@@ -1529,3 +1529,10 @@ The existing offline work has expanded since the original 17 December tracker en
 - Added the shim source to the prototype service-worker shell cache so first-time and offline compiler runs have the same startup behavior.
 - The existing WASI host remains responsible for confining writes to `/work`, enforcing the 8 MiB per-file / 16 MiB aggregate caps and the 256-entry cap, and keeping the sysroot read-only.
 - Implementation is committed to the isolated draft PR. Defer the full browser/security/offline validation suite until the compiler implementation is complete, per the project owner's instruction. No provider registration, production deployment, paid service or production execution change is authorized.
+
+
+## Compiler prototype — WASI preopen path resolution — 23 December 2026
+
+- Root cause identified from the pinned wasi-libc `preopens.c`: libc strips leading slashes from preopen names and performs path-prefix matching before calling WASI `path_open`. Advertising the private host directory as guest preopen name `/work` means a relative path such as `large.bin` does not match the preopen prefix `work`; libc returns `ENOENT` before the host `path_open` import is reached. This explains why preopen discovery succeeds while neither `path_open` nor file-descriptor writes appear in the trace.
+- Fix: keep the host-side preopen descriptor rooted at `/work`, but expose its guest-visible preopen name as `.`. wasi-libc then resolves relative paths through fd 3; the host resolves those paths against the descriptor's `/work` path. The existing `/work` write confinement, 8 MiB per-file cap, 16 MiB aggregate cap and 256-entry cap remain unchanged.
+- Keep PR #1251 draft and isolated. The existing browser fixtures are the final acceptance gate; defer the broad test pass until implementation is complete, as requested.
