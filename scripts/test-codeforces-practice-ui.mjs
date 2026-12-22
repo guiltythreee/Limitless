@@ -126,24 +126,24 @@ function executionApi(configured) {
     clearTimeout
   };
   runInNewContext(execution, { window, URL, DOMException });
-  return window.LimitlessCodeforcesExecution;
+  return { api: window.LimitlessCodeforcesExecution, events: window.events };
 }
-assert.equal(executionApi("https://judge0.example").getJudge0Endpoint(), "https://judge0.example/submissions");
-assert.equal(executionApi("https://judge0.example/gateway/").getJudge0Endpoint("abc-123"), "https://judge0.example/gateway/submissions/abc-123");
-assert.equal(executionApi("/api/judge0").getJudge0Endpoint(), "https://limitless.example/api/judge0/submissions");
-assert.equal(executionApi("").getJudge0Endpoint(), "https://ce.judge0.com/submissions");
-assert.throws(() => executionApi("http://judge0.example").getJudge0Endpoint(), /HTTPS/);
-assert.throws(() => executionApi("https://user:pass@judge0.example").getJudge0Endpoint(), /credentials/);
-assert.throws(() => executionApi("https://judge0.example/?token=secret").getJudge0Endpoint(), /credentials/);
-const registry = executionApi("https://judge0.example");
+assert.equal(executionApi("https://judge0.example").api.getJudge0Endpoint(), "https://judge0.example/submissions");
+assert.equal(executionApi("https://judge0.example/gateway/").api.getJudge0Endpoint("abc-123"), "https://judge0.example/gateway/submissions/abc-123");
+assert.equal(executionApi("/api/judge0").api.getJudge0Endpoint(), "https://limitless.example/api/judge0/submissions");
+assert.equal(executionApi("").api.getJudge0Endpoint(), "https://ce.judge0.com/submissions");
+assert.throws(() => executionApi("http://judge0.example").api.getJudge0Endpoint(), /HTTPS/);
+assert.throws(() => executionApi("https://user:pass@judge0.example").api.getJudge0Endpoint(), /credentials/);
+assert.throws(() => executionApi("https://judge0.example/?token=secret").api.getJudge0Endpoint(), /credentials/);
+const { api: registry, events } = executionApi("https://judge0.example");
 assert.equal(registry.selectProvider({ language: "cpp17" })?.id, "judge0-ce", "the default provider supports C++17");
 assert.equal(registry.selectProvider({ language: "rust" }), null, "unsupported languages have no accidental provider");
 const unregister = registry.registerProvider({ id: "local-test", label: "Local test", priority: 10, canExecute: (context) => context.language === "cpp17" && context.sourceCode === "local", execute: async () => ({ status: "Accepted", stdout: "" }) });
 assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })?.id, "local-test", "higher-priority local providers take precedence");
 assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "remote" })?.id, "judge0-ce", "unsupported local source falls back to Judge0");
-assert.ok(registry.events.includes("limitless:execution-providers-changed"), "provider registration notifies the workspace to refresh availability");
+assert.ok(events.includes("limitless:execution-providers-changed"), "provider registration notifies the workspace to refresh availability");
 unregister();
 assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })?.id, "judge0-ce", "provider unregister removes its adapter");
-assert.ok(registry.events.filter((event) => event === "limitless:execution-providers-changed").length >= 3, "provider registration and removal both dispatch change notifications");
+assert.ok(events.filter((event) => event === "limitless:execution-providers-changed").length >= 3, "provider registration and removal both dispatch change notifications");
 
 process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
