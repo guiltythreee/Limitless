@@ -1,3 +1,20 @@
+# Current checkpoint — Codeforces catalogue staples and production release verified — 22 December 2026
+
+**Main:** `81a8f3343db0302313651e63cb2518e1273de2e3`.
+**Production:** Worker `f3fa8cc0-df33-4579-9e3b-2fdfdffdd5a5`, version `76c6b25a-e1c8-466e-a6f9-454a5b176d40`, deployed and smoke-verified by [run #51018929271](https://github.com/guiltythreee/Limitless/actions/runs/51018929271).
+
+## Codeforces catalogue curation follow-up
+
+- [PR #1129](https://github.com/guiltythreee/Limitless/pull/1129) merged as `81a8f3343db0302313651e63cb2518e1273de2e3`.
+- The live selector now pins 80 unique canonical problem keys. The 800-rated Core set contains all 40 most-solved classics audited against the rating-sorted Codeforces problemset; 22 missing old staples were added. Further canonical staples are pinned at current ratings from 900 through 1900.
+- Each exact rating retains up to 250 entries, ordered Core → 40 Popular → 30 Recent → topic-balanced Niche. Popular uses the live Codeforces solve count; Recent uses the newest contest IDs in a rolling 220-contest window. Non-Core history is bounded to 650 contests. Current API rating and tags remain authoritative for pinned problems.
+- Rating groups are 100 points below 1200, 200 points from 1200 through 1999, and 100 points from 2000 onward.
+- Exact-head P6 Codeforces catalogue contract [run #51018071220](https://github.com/guiltythreee/Limitless/actions/runs/51018071220), Open Source tooling/browser/security validation [run #51018071903](https://github.com/guiltythreee/Limitless/actions/runs/51018071903), and Agent PR evidence [run #51018349981](https://github.com/guiltythreee/Limitless/actions/runs/51018349981) passed on head `b966cadec3efd82ddb983a9310d76ee530dd2269`.
+- Production deployment [run #51018929271](https://github.com/guiltythreee/Limitless/actions/runs/51018929271) deployed that merge commit as Worker version `76c6b25a-e1c8-466e-a6f9-454a5b176d40`. Production route/static-asset checks, Open Source tooling smoke, Maths Trainer browser acceptance (7/7), and search-index verification (358 documents; six CP/ICPC lessons searchable) passed.
+- **Editorial audit boundary:** the deterministic selector fixtures verify tier ordering, quotas, bracket boundaries, uniqueness, old-Core inclusion and freshness. The entire live problemset has not yet been manually reviewed item-by-item across every rating bracket. The 80-key Core set is a curated seed; live Popular ordering uses lifetime solved count as a popularity proxy. Next audit should focus on whether the live 2000+ Popular tiers and the 1200–1999 combined brackets contain the expected canonical standards, adding pins only when a concrete gap is demonstrated.
+
+---
+
 # Current checkpoint — cross-section offline recovery acceptance complete — 22 December 2026
 
 **Main:** `699f6fa908e5da356db4653e6268f223e34e5608`.
