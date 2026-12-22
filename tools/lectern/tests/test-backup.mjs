@@ -3,7 +3,7 @@
      node tools/lectern/tests/test-backup.mjs
 */
 import assert from 'node:assert/strict';
-import { buildBackup, readBackup } from '../backup.mjs';
+import { buildBackup, readBackup, validateBackupPayloads, MAX_BACKUP_FILE_BYTES, MAX_BACKUP_TOTAL_BYTES } from '../backup.mjs';
 import { createNote, createHighlight } from '../annotations.mjs';
 
 const state = { books: [{ id: 'b1', outline: '# Book\n## Chapter 1\n### Problems\n1-3' }], done: { b1: { 'Chapter 1::Problems::1': 1 } }, reading: { b1: { page: 126, fraction: 0.4 } } };
@@ -57,5 +57,23 @@ assert.deepEqual(readBackup({ version: 2, books: state.books, done: {}, annotati
 assert.equal(readBackup(null).state.books.length, 0);
 assert.equal(readBackup('nope').state.books.length, 0);
 assert.equal(readBackup({ version: 99, books: 'x' }).state.books.length, 0);
+
+// ---- bounded binary payload preflight ----
+const encodedLength = bytes => Math.ceil(bytes / 3) * 4;
+const exactFile = { ...pdf, dataBase64: 'A'.repeat(encodedLength(MAX_BACKUP_FILE_BYTES)) };
+assert.equal(validateBackupPayloads([exactFile], []), MAX_BACKUP_FILE_BYTES,
+  'a PDF exactly at the per-file limit is accepted');
+assert.throws(() => validateBackupPayloads([{ ...pdf, dataBase64: 'A'.repeat(encodedLength(MAX_BACKUP_FILE_BYTES + 1)) }], []),
+  error => error.code === 'too-large', 'a PDF above the per-file limit is rejected');
+assert.throws(() => validateBackupPayloads([
+  { ...pdf, dataBase64: 'A'.repeat(encodedLength(25 * 1024 * 1024)) },
+  { ...pdf, bookId: 'b2', dataBase64: 'A'.repeat(encodedLength(25 * 1024 * 1024)) },
+  { ...pdf, bookId: 'b3', dataBase64: 'A'.repeat(encodedLength(1)) }
+], []), error => error.code === 'too-large', 'aggregate PDF bytes are capped');
+assert.throws(() => readBackup({
+  version: 3, books: state.books, done: state.done,
+  files: [{ ...pdf, dataBase64: 'A'.repeat(encodedLength(MAX_BACKUP_FILE_BYTES + 1)) }]
+}), error => error.code === 'too-large', 'oversized valid backup payloads fail closed');
+assert.ok(MAX_BACKUP_TOTAL_BYTES > MAX_BACKUP_FILE_BYTES);
 
 console.log('backup: all tests passed');
