@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Limitless — your personal learning and training workspace.">
+  <title>Limitless — Home</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="shared/studies/neon-cyberpunk.css">
+  <link rel="stylesheet" href="hub-theme.css">
+  <link rel="stylesheet" href="home-dashboard.css">
+  <link rel="stylesheet" href="shared/studies/learner-experience.css">
+  <link rel="stylesheet" href="site-search.css">
+  <script>
+    (function () {
+      var theme = 'dark';
+      try { theme = localStorage.getItem('limitless.site.theme') === 'light' ? 'light' : 'dark'; } catch (_) {}
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+<script src="/site-theme.js" defer></script></head>
+<body class="home-dashboard-page study-neon-hub">
+  <div class="background-art theme-bg" id="theme-bg" aria-hidden="true"></div>
+  <div class="particle-layer" id="particles" aria-hidden="true"></div>
+
+  <header class="home-topbar">
+    <a class="brand" href="./" aria-label="Limitless home"><span class="brand-mark">∞</span> LIMITLESS</a>
+    <label class="global-search" aria-label="Search modules">
+      <span aria-hidden="true">⌕</span>
+      <input id="module-search" type="search" placeholder="Search courses, chapters, books, tools and topics…" autocomplete="off">
+      <kbd>Ctrl K</kbd>
+    </label>
+    <div class="topbar-actions">
+      <button class="icon-action" type="button" aria-label="Toggle theme" id="theme-toggle">◐</button>
+      <a class="profile-chip" href="meta/" aria-label="Open profile and progression"><span class="profile-avatar">L</span><span>My space</span></a>
+    </div>
+  </header>
+
+  <div class="home-layout">
+    <aside class="home-sidebar" aria-label="Main navigation">
+      <nav>
+        <!-- site-nav:start -->
+        <a class="side-link active" href="#home"><span>⌂</span> Home</a>
+        <a class="side-link" href="#continue-learning"><span>▤</span> Study</a>
+        <a class="side-link" href="downloads/"><span>⇩</span> Downloads</a>
+        <a class="side-link" href="tools/typing/"><span>⌨</span> Bookkeys</a>
+        <a class="side-link" href="tools/lectern/"><span>☰</span> Lectern</a>
+        <a class="side-link" href="competition/"><span>♜</span> Competition</a>
+        <a class="side-link" href="codeforces-red/"><span>♛</span> Competitive Programming</a>
+        <a class="side-link" href="meta/"><span>✧</span> Progression</a>
+        <!-- site-nav:end -->
+      </nav>
+      <div class="sidebar-art-note">
+        <span>✧</span>
+        <p>Small steps every day create massive results.</p>
+      </div>
+    </aside>
+
+    <main class="home-main" id="home">
+      <section class="welcome-banner">
+        <div class="welcome-copy">
+          <div class="dashboard-eyebrow">YOUR PERSONAL LEARNING SPACE</div>
+          <h1>Welcome back.</h1>
+          <p>Keep building your future. One skill at a time.</p>
+          <div class="welcome-actions">
+            <a class="primary-link" href="#continue-learning">Continue learning <span>→</span></a>
+            <a class="subtle-link" href="meta/">View progression</a>
+          </div>
+        </div>
+        <div class="welcome-emblem" aria-hidden="true">∞</div>
+      </section>
+
+      <details class="learner-home-tools learner-disclosure">
+        <summary>Tools and reading</summary>
+        <div class="learner-disclosure__body">
+      <section class="module-shortcuts" aria-label="Featured modules">
+        <a class="shortcut-card shortcut-bookkeys" href="tools/typing/">
+          <span class="shortcut-icon">▤</span><span><strong>Bookkeys</strong><small>Type while you read</small></span><b>›</b>
+        </a>
+        <a class="shortcut-card shortcut-math" href="tools/math/index.html">
+          <span class="shortcut-icon">∑</span><span><strong>Math Trainer</strong><small>Sharpen your mind</small></span><b>›</b>
+        </a>
+        <a class="shortcut-card shortcut-mathematics" href="mathematics/">
+          <span class="shortcut-icon">∑</span><span><strong>Mathematics</strong><small>Explore mathematical disciplines</small></span><b>›</b>
+        </a>
+        <a class="shortcut-card shortcut-more" href="#continue-learning">
+          <span class="shortcut-icon">▦</span><span><strong>My learning</strong><small>See your active modules</small></span><b>›</b>
+        </a>
+      </section>
+
+      <a class="lectern-home-feature" href="tools/lectern/" aria-label="Open Lectern, your personal reading room">
+        <span class="lectern-feature-art" aria-hidden="true"></span>
+        <span class="lectern-feature-copy">
+          <span class="lectern-feature-kicker">YOUR PERSONAL READING ROOM</span>
+          <strong>Lectern</strong>
+          <span class="lectern-feature-description">A quiet place for books, notes and focused study.</span>
+          <span class="lectern-feature-cta">Enter the reading room <b>→</b></span>
+        </span>
+        <span class="lectern-feature-seal" aria-hidden="true">L</span>
+      </a>
+
+        </div>
+      </details>
+
+      <section class="dashboard-panel" id="continue-learning">
+        <div class="panel-heading">
+          <div><span class="panel-icon">◫</span><h2>Studies &amp; Disciplines</h2><p>Choose a subject and continue building structured expertise.</p></div>
+        </div>
+        <div class="learning-grid">
+          <!-- academic-directory:studies:start -->
+          <a class="learning-card learning-violet" href="metallurgy/"><span class="learning-symbol">⚗</span><span class="learning-label">STUDY</span><strong>Metallurgy</strong><small>Thermodynamics, physical metallurgy and polymers</small><span class="card-open">Open module →</span></a>
+          <a class="learning-card learning-blue" href="mathematics/"><span class="learning-symbol">∑</span><span class="learning-label">STUDY</span><strong>Mathematics</strong><small>Explore nine academic branches, from analysis and algebra to probability and applied mathematics</small><span class="card-open">Open discipline →</span></a>
+          <a class="learning-card learning-green" href="computer-science/"><span class="learning-symbol">⌘</span><span class="learning-label">STUDY</span><strong>Computer Science</strong><small>Algorithms, programming languages, computer systems and software engineering</small><span class="card-open">Explore discipline →</span></a>
+        <!-- academic-directory:studies:end -->
+        </div>
+      </section>
+
+      <section class="dashboard-panel" id="interdisciplinary-paths" aria-labelledby="interdisciplinary-paths-title">
+        <div class="panel-heading">
+          <div><span class="panel-icon">⌁</span><h2 id="interdisciplinary-paths-title">Interdisciplinary Exploration</h2><p>Follow ideas across fields through connected questions and applied learning paths.</p></div>
+        </div>
+        <div class="learning-grid">
+          <!-- academic-directory:interdisciplinary:start -->
+          <a class="learning-card learning-gold" href="explore/"><span class="learning-symbol">◎</span><span class="learning-label">INTERDISCIPLINARY</span><strong>Explore connected ideas</strong><small>Start with a question and follow evidence-backed connections across ecology, geography, livelihoods and governance.</small><span class="card-open">Explore ideas →</span></a>
+          <a class="learning-card learning-green" href="quant-trading/"><span class="learning-symbol">⌁</span><span class="learning-label">INTERDISCIPLINARY</span><strong>Quantitative Finance &amp; Trading</strong><small>Mathematics, statistics, programming, quantitative research and financial markets</small><span class="card-open">Open pathway →</span></a>
+        <!-- academic-directory:interdisciplinary:end -->
+        </div>
+      </section>
+
+      <section class="dashboard-panel learning-intelligence-panel" id="learning-intelligence" aria-label="Learning Pulse progress overview">
+        <div class="panel-heading">
+          <div><span class="panel-icon">✧</span><h2>Learning Pulse</h2><p>A quick snapshot of your progress. Open the breakdown only when you need it.</p></div>
+        </div>
+        <div id="learning-intelligence-content" aria-live="polite">
+          <p class="learning-intel-empty">Loading your existing learning history…</p>
+        </div>
+      </section>
+
+      <a class="competition-promo" href="competition/" aria-label="Open Regional Qualification competition dashboard">
+        <div class="promo-icon">♜</div>
+        <div class="promo-copy"><span>SEPARATE COMPETITION WORKSPACE</span><h2>Regional Qualification</h2><p>Track Codeforces, CSES, mathematics, mock tests and your 16-week preparation roadmap.</p></div>
+      </a>
+
+      <a class="red-promo" href="codeforces-red/" aria-label="Open Road to Codeforces Red progression">
+        <div class="red-promo-icon">♛</div>
+        <div class="red-promo-copy"><span>LONG-TERM RATING GOAL</span><h2>Road to Codeforces Red</h2><p>A dedicated seven-milestone climb from Pupil to Grandmaster, with live rating progress from your linked Codeforces account.</p></div>
+      </a>
+
+    </main>
+  </div>
+
+  <script src="hub-theme.js" defer></script>
+  <script src="limitless.js" defer></script>
+  <script src="studies-catalog.js" defer></script>
+  <script src="home-dashboard.js" defer></script>
+  <script src="site-search.js" defer></script>
+
+  <!-- Limitless account + Supabase foundation -->
+  <!-- Defer the ordered account runtime so it downloads without blocking first paint. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="./supabase/config.js" defer></script>
+  <script src="./supabase/client.js" defer></script>
+  <script src="./supabase/cloud-sync.js" defer></script>
+  <script src="./supabase/auth.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+name: Lectern Tests
+
+on:
+  pull_request:
+    paths:
+      - "tools/lectern/**"
+      - "tools/typing-next-source/scripts/audit-lectern-offline-app.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
+      - "scripts/build-pdf-lib-vendor.mjs"
+      - "tools/typing-next-source/package-lock.json"
+      - "shared/pdf/**"
+      - ".github/workflows/test-lectern.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/lectern/**"
+      - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
+      - "scripts/build-pdf-lib-vendor.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
+      - "tools/typing-next-source/package-lock.json"
+      - "shared/pdf/**"
+      - ".github/workflows/test-lectern.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node tools/lectern/tests/test-book-tracker.mjs
+      - run: node tools/lectern/tests/test-detect.mjs
+      - run: node tools/lectern/tests/test-lectern-rename.mjs
+      - run: node tools/lectern/tests/test-annotations.mjs
+      - run: node tools/lectern/tests/test-annotated-pdf.mjs
+      - run: node tools/lectern/tests/test-annotation-export.mjs
+      - run: node tools/lectern/tests/test-annotation-import.mjs
+      - run: node tools/lectern/tests/test-workspace.mjs
+      - run: node tools/lectern/tests/test-backup.mjs
+      - run: npm ci
+        working-directory: tools/lectern/tests
+      - run: node tools/lectern/tests/test-store.mjs
+      - run: node tools/lectern/tests/test-tracker-storage.mjs
+      - name: Install pinned pdf-lib for local static vendoring
+        run: npm ci --prefix tools/lectern/vendor-build --ignore-scripts --no-audit --no-fund
+      - name: Build the local pdf-lib browser asset and retain its license
+        run: node scripts/build-pdf-lib-vendor.mjs tools/lectern/vendor-build/node_modules/pdf-lib
+      - name: Install the repository-pinned Playwright runner
+        working-directory: tools/typing-next-source
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for Lectern backup acceptance
+        working-directory: tools/typing-next-source
+        run: npx playwright install --with-deps chromium
+      - name: Verify Lectern app shell and local outline creation offline
+        run: node tools/typing-next-source/scripts/audit-lectern-offline-app.mjs
+      - name: Verify Lectern backup and restore in Chromium, offline
+        run: node tools/typing-next-source/scripts/audit-lectern-backup.mjs
+      - name: Verify separate Lectern annotation exports in Chromium, offline
+        run: node tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs
+      - name: Verify separate Lectern annotation import in Chromium, offline
+        run: node tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs
+      - name: Verify annotated PDF export in Chromium
+        run: node tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs
+      - run: node tools/lectern/tests/test-offline-shell.mjs
+      - run: node tools/lectern/tests/test-viewer-math.mjs
+      - run: node tools/lectern/tests/test-viewer-storage.mjs
+      - run: node tools/lectern/tests/test-pdf-read.mjs
+      - run: node tools/lectern/tests/test-viewer-assets.mjs
+      - run: node --test shared/pdf/chapter-splitter.test.mjs
+      - run: node --test shared/pdf/chapter-metadata.test.mjs
+      - run: node --test shared/pdf/chapter-detection.test.mjs

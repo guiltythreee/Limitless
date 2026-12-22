@@ -1,0 +1,132 @@
+name: Agent PR evidence gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-evidence:
+    name: Agent PR evidence
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pull request merge ref without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test scoped Dependabot evidence validation
+        run: node --test .github/scripts/validate-dependabot-pr.test.cjs
+      - name: Test pinned reuse evidence verifier
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
+        run: node --test .github/scripts/verify-reuse-evidence.test.mjs
+      - name: Verify external reuse evidence against pinned sources
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/verify-reuse-evidence.mjs
+      - name: Require outcome, reuse and validation evidence
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const body = String(context.payload.pull_request?.body ?? "");
+            const lines = body.split(/\r?\n/);
+
+            function section(title) {
+              const start = lines.findIndex(line => line.trim().toLowerCase() === ("## " + title).toLowerCase());
+              if (start < 0) return null;
+              let end = lines.length;
+              for (let i = start + 1; i < lines.length; i++) {
+                if (lines[i].trim().startsWith("## ")) { end = i; break; }
+              }
+              return lines.slice(start + 1, end).join("\n").trim();
+            }
+
+            function checkedCount(value) {
+              return (value.match(/^\s*[-*]\s+\[x\]/gim) ?? []).length;
+            }
+
+            function meaningfulText(value) {
+              return value
+                .replace(/^\s*[-*]\s+\[[ xX]\].*$/gim, "")
+                .replace(/^\s*\*\*[^*]+\*\*\s*$/gm, "")
+                .replace(/\[[^\]]+\]\([^)]+\)/g, "link")
+                .replace(/[|_>#]/g, "")
+                .replace(/\s+/g, " ")
+                .trim();
+            }
+
+            const pullRequest = context.payload.pull_request;
+            if (pullRequest?.user?.login === "dependabot[bot]") {
+              const { validateDependabotUpdate } = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/validate-dependabot-pr.cjs`);
+              const files = await github.paginate(github.rest.pulls.listFiles, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pullRequest.number,
+                per_page: 100
+              });
+              const result = validateDependabotUpdate({
+                title: pullRequest.title,
+                files: files.map(file => file.filename)
+              });
+              if (!result.valid) core.setFailed("Dependabot PR is outside the permitted dependency-only scope: " + result.reason);
+              else core.info("Scoped Dependabot update accepted. Changed files: " + files.map(file => file.filename).join(", "));
+            } else {
+            const failures = [];
+            const outcome = section("User outcome and experience");
+            const product = section("Product experience acceptance");
+            const ecosystem = section("Ecosystem and reuse review");
+            const validation = section("Validation");
+            const reuseDecision = section("Reuse Decision");
+
+            if (outcome === null) failures.push("Missing 'User outcome and experience' section.");
+            else if (meaningfulText(outcome).length < 80) failures.push("Explain the concrete user outcome, what is actually delivered, and the first-use path (or the enabled capability for internal-only work).");
+
+            if (product === null) failures.push("Missing 'Product experience acceptance' section.");
+            else if (checkedCount(product) < 1 && !/not applicable|n\/a/i.test(product)) failures.push("Mark the applicable product-experience acceptance criteria or explain why they are not applicable.");
+
+            if (ecosystem === null) failures.push("Missing 'Ecosystem and reuse review' section.");
+            else if (checkedCount(ecosystem) < 2 && meaningfulText(ecosystem).length < 100) failures.push("Record evidence that current code, related PRs/branches, reusable upstream work and overlap were considered; check applicable review items.");
+
+            if (reuseDecision === null) failures.push("Missing 'Reuse Decision' section.");
+            else {
+              if (!/scope:/i.test(reuseDecision)) failures.push("Reuse Decision must state the assessed scope.");
+              if (!/evidence:/i.test(reuseDecision) || meaningfulText(reuseDecision).length < 100) failures.push("Reuse Decision must cite concrete local/upstream evidence and explain whether external research was warranted.");
+              const reuseLines = reuseDecision.split(/\r?\n/);
+              const architectureLine = reuseLines.findIndex(line => /^\s*\*{0,2}architecture reuse:\*{0,2}/i.test(line));
+              let architectureText = "";
+              if (architectureLine >= 0) {
+                const details = [reuseLines[architectureLine].replace(/^\s*\*{0,2}architecture reuse:\*{0,2}/i, "")];
+                for (let i = architectureLine + 1; i < reuseLines.length; i++) {
+                  if (/^\s*\*{0,2}(scope|evidence|candidates|decision|tests|verification|next):/i.test(reuseLines[i])) break;
+                  details.push(reuseLines[i]);
+                }
+                architectureText = meaningfulText(details.join(" "));
+              }
+              if (architectureLine < 0) failures.push("Reuse Decision must explicitly answer whether an existing architecture is reused or why a new architecture is necessary.");
+              else if (architectureText.length < 80) failures.push("Architecture reuse must name the existing architecture/owner and explain the reuse strategy, or explain why architecture review is not applicable to a small bounded change.");
+              else if (!/not applicable|\bn\/a\b/i.test(architectureText)) {
+                if (!/\b(reuse|extend|adapt|build|new architecture|competing)\b/i.test(architectureText)) failures.push("Architecture reuse must state the actual reuse or new-build strategy.");
+                if (!/\b(owner|module|boundary|contract|extension|gap|migration)\b/i.test(architectureText)) failures.push("Architecture reuse must identify ownership, boundaries, extension points, or a concrete gap/migration reason.");
+              }
+              const decisionMatch = reuseDecision.match(/\*{0,2}decision:\*{0,2}\s*(take|borrow|build|blocked|needs human approval)/i);
+              if (!decisionMatch) failures.push("Reuse Decision must explicitly choose Take, Borrow, Build, Blocked, or Needs human approval.");
+              if (decisionMatch?.[1].toLowerCase() === "build" && !/reject|unsuitable|incompatib|gap|not fit/i.test(reuseDecision)) failures.push("A Build decision must explain why the strongest reuse options do not fit.");
+            }
+
+            if (validation === null) failures.push("Missing 'Validation' section.");
+            else {
+              if (checkedCount(validation) < 1 && !/not applicable|n\/a/i.test(validation)) failures.push("Mark applicable validation checks or explain why they are not applicable.");
+              if (!/validation evidence|test evidence|test results|tests?:|not applicable|n\/a/i.test(validation) || meaningfulText(validation).length < 40) failures.push("Provide specific test/inspection evidence and identify anything not verified.");
+            }
+
+            if (failures.length) {
+              core.setFailed("PR evidence is incomplete:\n- " + failures.join("\n- "));
+            } else {
+              core.info("Required PR evidence sections are present and contain substantive responses. This checks evidence shape, not the truth or quality of the implementation; reviewers must still inspect the actual diff and user outcome.");
+            }
+            }

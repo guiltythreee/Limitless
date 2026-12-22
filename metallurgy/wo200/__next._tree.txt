@@ -1,0 +1,7 @@
+:HL["/metallurgy/_next/static/chunks/0vl95a_qo0mwk.css","style"]
+:HL["/metallurgy/_next/static/chunks/2a86gw0-qil9m.css","style"]
+:HC["/",""]
+:HL["/metallurgy/_next/static/chunks/3emg8koh4biiz.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"wo200","h":96,"c":"$Q2"}]]
+0:{"b":"metallurgy-ba33f6cc215e7f31d161","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

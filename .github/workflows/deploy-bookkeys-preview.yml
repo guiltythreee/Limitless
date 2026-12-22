@@ -1,0 +1,61 @@
+name: Deploy Bookkeys Preview
+
+on:
+  push:
+    branches:
+      - work/bookkeys-current-main-reconciliation-20261114
+      - work/bookkeys-clean-main-integration-20261115
+      - work/bookkeys-production-cutover-20261116
+    paths:
+      - "tools/typing-next-source/**"
+      - "wrangler.bookkeys-preview.jsonc"
+      - ".github/workflows/deploy-bookkeys-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bookkeys-preview-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: ""
+          package-manager-cache: false
+
+      - name: Install Bookkeys dependencies
+        working-directory: tools/typing-next-source
+        run: npm ci --no-audit --no-fund
+
+      - name: Build isolated static preview
+        working-directory: tools/typing-next-source
+        run: npm run build
+
+      - name: Stage preview under its URL base path
+        run: |
+          mkdir -p tools/typing-next-source/deploy/tools/typing-next-preview
+          cp -R tools/typing-next-source/out/. tools/typing-next-source/deploy/tools/typing-next-preview/
+          test -f tools/typing-next-source/deploy/tools/typing-next-preview/index.html
+          test -d tools/typing-next-source/deploy/tools/typing-next-preview/_next
+
+      - name: Deploy separate Bookkeys preview Worker
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.bookkeys-preview.jsonc
+          wranglerVersion: "4"

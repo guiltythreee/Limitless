@@ -1,0 +1,228 @@
+# Dependabot is the sole version-update bot. Updates are review PRs; no dependency PR is auto-merged.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      github-actions-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: npm
+    directory: /linear-algebra-source
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      npm-linear-algebra-source-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: npm
+    directory: /logical-reasoning-source
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      npm-logical-reasoning-source-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: npm
+    directory: /metallurgy-source
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      npm-metallurgy-source-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: npm
+    directory: /probability-source
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      npm-probability-source-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: npm
+    directory: /statistics-source
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      npm-statistics-source-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: npm
+    directory: /tooling/web-quality
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      npm-tooling-web-quality-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: npm
+    directory: /tools/lectern/tests
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      npm-tools-lectern-tests-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: npm
+    directory: /tools/typing-next-source
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      npm-tools-typing-next-source-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: npm
+    directory: /tools/typing/tests
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      npm-tools-typing-tests-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: pip
+    directory: /tooling/document_ingestion
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      pip-tooling-document_ingestion-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: pip
+    directory: /tooling/labs/jupyterlite
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      pip-tooling-labs-jupyterlite-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: pip
+    directory: /tooling/labs/manim
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      pip-tooling-labs-manim-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: pip
+    directory: /tooling/math_verification
+    schedule:
+      interval: monthly
+      time: '08:15'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      pip-tooling-math_verification-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch

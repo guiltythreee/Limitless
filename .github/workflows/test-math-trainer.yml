@@ -1,0 +1,75 @@
+name: Maths Trainer Regression Tests
+
+on:
+  pull_request:
+    paths:
+      - "tools/math/**"
+      - ".github/workflows/test-math-trainer.yml"
+      - "tools/typing-next-source/e2e/math-trainer.spec.ts"
+      - "tools/typing-next-source/playwright.math.config.ts"
+      - "tools/typing-next-source/playwright.config.ts"
+      - "tools/math/tests/serve-math-static.mjs"
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/math/**"
+      - ".github/workflows/test-math-trainer.yml"
+      - "tools/typing-next-source/e2e/math-trainer.spec.ts"
+      - "tools/typing-next-source/playwright.math.config.ts"
+      - "tools/math/tests/serve-math-static.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maths-trainer-regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: Node.js regression suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Run all maths trainer regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          test_files=(tools/math/tests/test-*.cjs tools/math/tests/test-*.mjs)
+          if (( ${#test_files[@]} == 0 )); then
+            echo "No maths trainer regression tests were found."
+            exit 1
+          fi
+          printf 'Found %s maths trainer regression test files.\\n' "${#test_files[@]}"
+          for test_file in "${test_files[@]}"; do
+            echo "::group::${test_file}"
+            node "${test_file}"
+            echo "::endgroup::"
+          done
+          node tools/math/tests/learning-intelligence.test.mjs
+          node --check tools/math/learning-intelligence.mjs
+          node --check tools/math/game.js
+
+      - name: Install existing Playwright test dependencies
+        working-directory: tools/typing-next-source
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for Maths Trainer browser acceptance
+        working-directory: tools/typing-next-source
+        run: npx playwright install --with-deps chromium
+      - name: Run Maths Trainer browser acceptance against the PR source
+        working-directory: tools/typing-next-source
+        run: npx playwright test --config playwright.math.config.ts

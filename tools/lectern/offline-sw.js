@@ -6,25 +6,16 @@ const MANIFEST_URL = new URL("offline-manifest.json", SCOPE_URL).href;
 let allowedPathsPromise;
 
 function validateManifest(manifest) {
-  if (!manifest || manifest.schemaVersion !== 1 || !Array.isArray(manifest.assets) || !manifest.assets.length) {
-    throw new Error("Lectern offline app manifest is invalid.");
-  }
+  if (!manifest || manifest.schemaVersion !== 1 || !Array.isArray(manifest.assets) || !manifest.assets.length) throw new Error("Lectern offline app manifest is invalid.");
   const paths = new Set(["/tools/lectern/", "/tools/lectern/index.html", "/tools/lectern/offline-manifest.json"]);
   for (const value of manifest.assets) {
-    if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) {
-      throw new Error("Lectern offline app manifest contains an invalid path.");
-    }
+    if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) throw new Error("Lectern offline app manifest contains an invalid path.");
     const url = new URL(value, self.location.origin);
-    if (url.origin !== self.location.origin || url.search || url.hash) {
-      throw new Error("Lectern offline app assets must be same-origin paths without query strings.");
-    }
-    if (!url.pathname.startsWith("/tools/lectern/") &&
-        !["/theme.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname) &&
-        !url.pathname.startsWith("/shared/pdf/")) {
+    if (url.origin !== self.location.origin || url.search || url.hash) throw new Error("Lectern offline app assets must be same-origin paths without query strings.");
+    if (!url.pathname.startsWith("/tools/lectern/") && !["/theme.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname) && !url.pathname.startsWith("/shared/pdf/")) {
       throw new Error("Lectern offline app asset is outside its reviewed runtime allowlist: " + url.pathname);
     }
-    if (/\.(?:pdf|epub|md|csv)$/i.test(url.pathname) ||
-        /(?:^|\/)(?:api|supabase|auth|uploads|private|user-data|lessons|question-bank|answers)(?:\/|$)/i.test(url.pathname)) {
+    if (/\.(?:pdf|epub|md|csv)$/i.test(url.pathname) || /(?:^|\/)(?:api|supabase|auth|uploads|private|user-data|lessons|question-bank|answers)(?:\/|$)/i.test(url.pathname)) {
       throw new Error("Lectern offline app cache rejected content, API or private data: " + url.pathname);
     }
     paths.add(url.pathname);
@@ -80,10 +71,8 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  const isLecternNavigation = request.mode === "navigate" &&
-    (url.pathname === "/tools/lectern/" || url.pathname === "/tools/lectern/index.html");
-  const candidate = url.pathname.startsWith("/tools/lectern/") || url.pathname.startsWith("/shared/pdf/") ||
-    ["/theme.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname);
+  const isLecternNavigation = request.mode === "navigate" && (url.pathname === "/tools/lectern/" || url.pathname === "/tools/lectern/index.html");
+  const candidate = url.pathname.startsWith("/tools/lectern/") || url.pathname.startsWith("/shared/pdf/") || ["/theme.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname);
   if (!isLecternNavigation && !candidate) return;
   event.respondWith((async () => {
     const paths = await getAllowedPaths();
@@ -104,8 +93,6 @@ self.addEventListener("fetch", event => {
       const response = await fetch(request);
       if (response.ok && paths.has(url.pathname)) await cache.put(url.pathname, response.clone());
       return response;
-    } catch {
-      return Response.error();
-    }
+    } catch { return Response.error(); }
   })());
 });

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Run a browser-based Monte Carlo probability experiment with Python.">
+<title>Probability Lab · Limitless</title>
+<link rel="stylesheet" href="../lab.css">
+<script>
+(function () {
+  var theme = null;
+  try { theme = localStorage.getItem("limitless.site.theme"); } catch (_) {}
+  document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "dark");
+})();
+</script>
+<script src="../../../site-theme.js" defer></script>
+</head>
+<body>
+<header class="site-global-nav"><nav aria-label="Global navigation">
+  <!-- site-nav:start -->
+  <a href="../../../">Home</a>
+  <a href="../../../#continue-learning" aria-current="page">Study</a>
+  <a href="../../../downloads/">Downloads</a>
+  <a href="../../../tools/typing/">Bookkeys</a>
+  <a href="../../../tools/lectern/">Lectern</a>
+  <a href="../../../competition/">Competition</a>
+  <a href="../../../codeforces-red/">Competitive Programming</a>
+  <a href="../../../meta/">Progression</a>
+  <!-- site-nav:end -->
+</nav></header>
+<main>
+  <header class="page-heading">
+    <div class="eyebrow">Interactive lab · Probability</div>
+    <h1>Test probability with a simulation.</h1>
+    <p class="lede">Run repeated coin-toss trials and see how closely a Monte Carlo estimate approaches the exact answer.</p>
+  </header>
+  <div class="workspace">
+    <section class="panel" aria-labelledby="controls-heading">
+      <h2 class="panel-heading" id="controls-heading">Set up your experiment</h2>
+      <p class="panel-copy">Event: at least one head in four fair coin tosses.</p>
+      <label for="trials">Number of trials <output id="trials-value" for="trials" aria-live="polite" aria-atomic="true">100,000</output></label>
+      <input id="trials" type="range" min="1000" max="250000" step="1000" value="100000">
+      <button id="run" type="button">Run simulation</button>
+      <p id="status" class="status" role="status" aria-live="polite">Ready. Python loads when you run the simulation.</p>
+      <pre id="result" class="result" aria-live="polite">No run yet. Choose a trial count and start.</pre>
+    </section>
+    <aside class="panel" aria-label="Expected result">
+      <div class="eyebrow">Theoretical probability</div>
+      <div class="metric">
+        <span class="metric-label">Exact answer</span>
+        <output class="metric-value">93.75%</output>
+      </div>
+      <h2 class="panel-heading" style="margin-top:24px">What to look for</h2>
+      <p class="panel-copy">As the number of trials increases, the estimate should usually move closer to 93.75%. Random variation means it will not match exactly every time.</p>
+      <p class="note">Runs locally in your browser. The experiment sends no code, account data or results to a server.</p>
+    </aside>
+  </div>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

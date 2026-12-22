@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { readFile, stat } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { resolve, posix } from "node:path";
+
+const root = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
+const manifest = JSON.parse(await readFile(resolve(root, "tools/lectern/offline-manifest.json"), "utf8"));
+const worker = await readFile(resolve(root, "tools/lectern/offline-sw.js"), "utf8");
+const client = await readFile(resolve(root, "tools/lectern/offline.js"), "utf8");
+const html = await readFile(resolve(root, "tools/lectern/index.html"), "utf8");
+assert.equal(manifest.schemaVersion, 1);
+assert.ok(Array.isArray(manifest.assets) && manifest.assets.length >= 45);
+assert.equal(new Set(manifest.assets).size, manifest.assets.length, "manifest paths must be unique");
+const included = new Set(manifest.assets);
+for (const asset of manifest.assets) {
+  assert.ok(asset.startsWith("/"), "manifest entries must be absolute same-origin paths: " + asset);
+  assert.ok(!/\.(?:pdf|epub|md|csv)$/i.test(asset), "document/content assets must not be cached: " + asset);
+  assert.ok(!/(?:^|\/)(?:api|supabase|auth|uploads|private|user-data)(?:\/|$)/i.test(asset), "private/API paths must not be cached: " + asset);
+  await stat(resolve(root, asset.slice(1)));
+}
+for (const source of manifest.assets.filter(path => /\.(?:mjs|js)$/.test(path))) {
+  const content = await readFile(resolve(root, source.slice(1)), "utf8");
+  for (const match of content.matchAll(/(?:from\s*|import\s*\()\s*["']([^"']+)["']/g)) {
+    const specifier = match[1];
+    if (!specifier.startsWith(".")) continue;
+    const target = "/" + posix.normalize(posix.join(posix.dirname(source), specifier));
+    assert.ok(included.has(target), "local runtime import missing from offline manifest: " + source + " -> " + target);
+  }
+}
+for (const stylesheet of ["/tools/lectern/lectern.css", "/tools/lectern/vendor/pdf_viewer.css"]) {
+  const content = await readFile(resolve(root, stylesheet.slice(1)), "utf8");
+  for (const match of content.matchAll(/url\(\s*["']?([^)"']+)["']?\s*\)/g)) {
+    const value = match[1].trim();
+    if (!value || /^(?:data:|https?:|\/\/|#)/i.test(value)) continue;
+    const target = "/" + posix.normalize(posix.join(posix.dirname(stylesheet), value));
+    assert.ok(included.has(target), "local stylesheet resource missing from offline manifest: " + target);
+  }
+}
+assert.ok(included.has("/tools/lectern/vendor/pdf.worker.min.mjs"));
+assert.ok(included.has("/tools/lectern/vendor/pdf-lib.min.js"));
+assert.match(html, /lectern-offline-status/);
+assert.match(html, /offline\.js/);
+assert.ok(worker.includes("await self.skipWaiting()"));
+assert.ok(worker.includes("await caches.delete(CACHE_NAME)"), "failed install must remove its incomplete cache");
+assert.ok(worker.includes("cache.match(MANIFEST_URL)"), "fetch handling must reload its allowlist after worker restart");
+assert.ok(client.includes("Lectern app ready offline"));
+console.log("lectern-offline-shell: manifest closure, content boundary and worker rollback contracts passed");

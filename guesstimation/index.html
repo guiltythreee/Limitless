@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Learn Fermi estimation: scientific notation, decomposition, rates and volumes, and error bounds, with scored practice.">
+  <title>Guesstimation — Limitless Studies</title>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../shared/studies/components.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var theme = "dark";
+      try {
+        theme = localStorage.getItem("limitless.site.theme") === "light" ? "light" : "dark";
+      } catch (_) {}
+      root.setAttribute("data-theme", theme);
+      root.setAttribute("data-study-theme", theme);
+      document.addEventListener("limitless:themechange", function (event) {
+        var next = event.detail && event.detail.theme === "light" ? "light" : "dark";
+        root.setAttribute("data-study-theme", next);
+      });
+    })();
+  </script>
+  <script src="../site-theme.js" defer></script>
+  <style>
+    .guesstimation-page {
+      --study-accent: #4fd1c5;
+      --study-accent-strong: #2fb8ac;
+      --study-accent-secondary: #59e7f5;
+      --study-accent-tertiary: #d77be9;
+    }
+    .guesstimation-topbar-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 110px;
+    }
+    .guesstimation-topbar-title small {
+      color: var(--study-text-dim);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+    }
+    .guesstimation-topbar-title strong {
+      color: var(--study-text);
+      font: 1rem var(--study-font-display);
+    }
+    .guesstimation-sidebar-heading {
+      margin: 22px 0 10px;
+      color: var(--study-text-dim);
+      font-size: .68rem;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .guesstimation-crumb {
+      margin-bottom: 18px;
+      color: var(--study-text-dim);
+      font-size: .78rem;
+    }
+    .guesstimation-crumb a {
+      color: var(--study-text-muted);
+      text-decoration: none;
+    }
+    .guesstimation-empty {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      padding: clamp(28px, 6vw, 56px);
+      text-align: center;
+    }
+    .guesstimation-empty-mark {
+      color: var(--study-accent);
+      font: 3.4rem var(--study-font-display);
+      line-height: 1;
+    }
+    .guesstimation-empty h3 {
+      margin: 0;
+      color: var(--study-text);
+      font: 1.5rem var(--study-font-display);
+    }
+    .guesstimation-empty p {
+      max-width: 480px;
+      margin: 0 0 8px;
+      color: var(--study-text-muted);
+      line-height: 1.7;
+    }
+    .guesstimation-topic-nav { gap: 7px; margin-top: 10px; }
+    .guesstimation-topic-link {
+      display: block;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--study-border);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--study-text-muted);
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+    }
+    .guesstimation-topic-link[aria-pressed="true"] {
+      color: var(--study-text);
+      border-color: var(--study-accent);
+      background: rgba(79,209,197,.1);
+    }
+    .guesstimation-learning { display: block; padding: clamp(18px,3vw,32px); }
+    .guesstimation-lesson-header h3 {
+      margin: 8px 0;
+      color: var(--study-text);
+      font: 1.5rem var(--study-font-display);
+    }
+    .guesstimation-lesson-header p, .guesstimation-objective p { color: var(--study-text-muted); line-height: 1.7; }
+    .guesstimation-objective {
+      margin: 18px 0 24px;
+      padding: 14px 16px;
+      border-left: 3px solid var(--study-accent);
+      background: rgba(79,209,197,.07);
+      border-radius: 10px;
+    }
+    .guesstimation-objective p { margin: 5px 0 0; }
+    .guesstimation-lesson-content { color: var(--study-text); line-height: 1.8; }
+    .guesstimation-lesson-content h3 { margin: 26px 0 8px; font: 1.12rem var(--study-font-display); }
+    .guesstimation-lesson-content p { margin: 9px 0; line-height: 1.8; }
+    .guesstimation-lesson-content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+    .guesstimation-subsection { margin-top: 30px; }
+    .guesstimation-subsection > h3 { margin: 0 0 10px; color: var(--study-text); font: 1.2rem var(--study-font-display); }
+    .guesstimation-illustrations, .guesstimation-resources {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .guesstimation-illustrations figure {
+      margin: 0 !important;
+      max-width: none !important;
+      padding: 14px;
+      border: 1px solid var(--study-border);
+      border-radius: 14px;
+      background: rgba(255,255,255,.025);
+    }
+    .guesstimation-illustrations svg { display: block; width: 100%; color: var(--study-text-muted); }
+    .guesstimation-illustrations figcaption { margin-top: 8px; color: var(--study-text-muted); font-size: .84rem; line-height: 1.5; }
+    .guesstimation-quiz-card {
+      margin: 14px 0;
+      padding: 14px;
+      border: 1px solid var(--study-border);
+      border-radius: 14px;
+    }
+    .guesstimation-quiz-question { margin: 0 0 10px; font-weight: 650; color: var(--study-text); }
+    .guesstimation-answers { display: grid; gap: 8px; }
+    .guesstimation-answer {
+      padding: 9px 12px;
+      border: 1px solid var(--study-border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--study-text);
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+    }
+    .guesstimation-answer:hover { border-color: var(--study-accent); }
+    .guesstimation-answer:disabled { cursor: default; opacity: .75; }
+    .guesstimation-answer[data-correct="true"] { border-color: #3aa76d; background: rgba(58,167,109,.1); }
+    .guesstimation-feedback { min-height: 1.4em; margin: 10px 0 0; color: var(--study-text-muted); line-height: 1.6; }
+    .guesstimation-resource { padding: 14px; border: 1px solid var(--study-border); border-radius: 14px; }
+    .guesstimation-resource a { color: var(--study-accent); font-weight: 650; }
+    .guesstimation-resource p { margin: 7px 0 0; color: var(--study-text-muted); line-height: 1.6; }
+    .guesstimation-practice-card { margin: 14px 0; padding: 14px; border: 1px solid var(--study-border); border-radius: 14px; }
+    .guesstimation-role { display: inline-block; margin-bottom: 8px; padding: 2px 9px; border: 1px solid var(--study-border); border-radius: 999px; color: var(--study-text-muted); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .guesstimation-role[data-role="challenge"] { border-color: var(--study-accent); color: var(--study-accent); }
+    .guesstimation-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+    .guesstimation-input { min-width: 0; flex: 1 1 180px; padding: 9px 12px; border: 1px solid var(--study-border); border-radius: 10px; background: transparent; color: var(--study-text); font: inherit; }
+    .guesstimation-btn { padding: 9px 14px; border: 1px solid var(--study-border); border-radius: 10px; background: transparent; color: var(--study-text); cursor: pointer; font: inherit; }
+    .guesstimation-btn:hover { border-color: var(--study-accent); }
+    .guesstimation-btn:disabled { cursor: default; opacity: .6; }
+    .guesstimation-hint, .guesstimation-solution { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--study-accent); border-radius: 8px; background: rgba(79,209,197,.07); color: var(--study-text); line-height: 1.7; }
+    .guesstimation-verdict { margin: 10px 0 0; color: var(--study-text); line-height: 1.6; font-weight: 600; }
+    .guesstimation-note { color: var(--study-text-muted); font-size: .84rem; line-height: 1.6; }
+    @media (max-width: 700px) {
+      .guesstimation-learning { padding: 16px; }
+      .guesstimation-illustrations, .guesstimation-resources { grid-template-columns: 1fr; }
+    }
+    .guesstimation-footer {
+      margin-top: 34px;
+      padding-top: 16px;
+      border-top: 1px solid var(--study-border);
+      color: var(--study-text-dim);
+      font-size: .75rem;
+    }
+    @media (max-width: 700px) {
+      .guesstimation-topbar-title { margin-right: auto; }
+      .guesstimation-page .study-nav { gap: 3px; }
+      .guesstimation-page .study-nav a { padding: 7px 8px; font-size: .8rem; }
+    }
+    .offline-download-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 18px; }
+    .offline-download-row [data-offline-export-status] { color:var(--muted, #98a4b3); font-size:.78rem; line-height:1.5; }
+    .offline-download-row [data-offline-export-button]:disabled { cursor:not-allowed; opacity:.55; }
+  </style>
+</head>
+<body class="study-ui learner-experience guesstimation-page">
+  <header class="study-topbar">
+    <a class="study-brand" href="../" aria-label="Limitless home">∞ LIMITLESS</a>
+    <div class="guesstimation-topbar-title">
+      <small>STUDIES &amp; DISCIPLINES</small>
+      <strong>Guesstimation</strong>
+    </div>
+    <nav class="study-nav" aria-label="Global navigation">
+      <!-- site-nav:start -->
+      <a href="../">Home</a>
+      <a href="../#continue-learning" aria-current="page">Study</a>
+      <a href="../downloads/">Downloads</a>
+      <a href="../tools/typing/">Bookkeys</a>
+      <a href="../tools/lectern/">Lectern</a>
+      <a href="../competition/">Competition</a>
+      <a href="../codeforces-red/">Competitive Programming</a>
+      <a href="../meta/">Progression</a>
+      <!-- site-nav:end -->
+    </nav>
+    <button class="study-button" id="theme-toggle" type="button" aria-label="Toggle theme">◐</button>
+  </header>
+
+  <div class="study-layout">
+    <aside class="study-sidebar" aria-label="Guesstimation navigation">
+      <a class="study-button" href="../#continue-learning">← All studies</a>
+      <div class="guesstimation-sidebar-heading">Studies</div>
+      <nav class="study-sidebar-list" aria-label="Study links">
+        <a href="../#continue-learning" aria-current="page">Studies &amp; Disciplines</a>
+        <a href="../tools/lectern/">Lectern</a>
+      </nav>
+      <details class="learner-disclosure" id="guesstimation-browse">
+        <summary>Browse lessons</summary>
+        <nav id="guesstimation-topic-nav" class="study-sidebar-list guesstimation-topic-nav" aria-label="Published Guesstimation lessons"></nav>
+      </details>
+    </aside>
+
+    <main class="study-main">
+      <div class="guesstimation-crumb">
+        <a href="../">Limitless</a> / <a href="../#continue-learning">Studies &amp; Disciplines</a> / Guesstimation
+      </div>
+
+      <section class="study-hero" aria-labelledby="guesstimation-title">
+        <div class="study-eyebrow">Mathematics</div>
+        <h1 id="guesstimation-title">Guesstimation</h1>
+        <p>Reason your way to a sensible number when you cannot look it up: break the unknown into pieces, multiply, and check the size.</p>
+      </section>
+
+      <div class="offline-download-row" data-offline-export-controls>
+        <button class="study-button" type="button"
+          data-offline-export-button
+          data-offline-export-filename="Limitless-Guesstimation-Offline.html"
+          data-offline-export-title="Guesstimation"
+          data-offline-export-status-id="guesstimation-offline-status"
+          data-offline-export-allowed-prefixes="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/"
+          data-offline-export-max-bytes="20971520"
+          data-offline-export-skip-legacy-fonts="true"
+          data-offline-export-notice="Lessons, worked examples, diagrams and practice are included. External reading links and navigation back to Limitless require internet; this file does not sync progress.">
+          Download offline copy
+        </button>
+        <span id="guesstimation-offline-status" data-offline-export-status role="status" aria-live="polite"></span>
+      </div>
+
+      <template data-offline-export-third-party-notices>
+        <details class="offline-export-third-party-notices">
+          <summary>Third-party notices and licences</summary>
+          <section>
+            <h3>KaTeX 0.16.9 — MIT License</h3>
+            <p>Source: https://github.com/KaTeX/KaTeX/tree/v0.16.9</p>
+            <pre>The MIT License (MIT)
+
+Copyright (c) 2013-2020 Khan Academy and other contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+          </section>
+          <section>
+            <h3>KaTeX fonts and adapted SVG glyphs — SIL Open Font License 1.1</h3>
+            <p>Font copyright: Copyright (c) 2009-2010 Design Science, Inc. (https://www.mathjax.org); Copyright (c) 2014-2018 Khan Academy (https://www.khanacademy.org).</p>
+            <p>Reserved Font Names: KaTeX_AMS, KaTeX_Caligraphic, KaTeX_Fraktur, KaTeX_Main, KaTeX_Math, KaTeX_SansSerif, KaTeX_Script, KaTeX_Size1, KaTeX_Size2, KaTeX_Size3, KaTeX_Size4, KaTeX_Typewriter.</p>
+            <p>Adapted SVG glyphs also acknowledge Design Science, Inc. (2009-2010) and Khan Academy (2014-2017).</p>
+            <p>Official licence text: https://openfontlicense.org/open-font-license-official-text/</p>
+            <pre>SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects, to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework in which fonts may be shared and improved in partnership with others.
+The OFL allows the licensed fonts to be used, studied, modified and redistributed freely as long as they are not sold by themselves. The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software provided that any reserved names are not used by derivative works. The fonts and derivatives, however, cannot be released under any other type of license.
+The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright Holder(s) under this license and clearly marked as such. This may include source files, build scripts and documentation.
+"Reserved Font Name" refers to any names specified as such after the copyright statement(s).
+"Original Version" refers to the collection of Font Software components as distributed by the Copyright Holder(s).
+"Modified Version" refers to any derivative made by adding to, deleting, or substituting — in part or in whole — any of the components of the Original Version, by changing formats or by porting the Font Software to a new environment.
+"Author" refers to any designer, engineer, programmer, technical writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to use, study, copy, merge, embed, modify, redistribute, and sell modified and unmodified copies of the Font Software, subject to the following conditions:
+1. Neither the Font Software nor any of its individual components, in Original or Modified Versions, may be sold by itself.
+2. Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold with any software, provided that each copy contains the above copyright notice and this license. These can be included either as stand-alone text files, human-readable headers or in the appropriate machine-readable metadata fields within text or binary files as long as those fields can be easily viewed by the user.
+3. No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written permission is granted by the corresponding Copyright Holder. This restriction only applies to the primary font name as presented to the users.
+4. The name(s) of the Copyright Holder(s) or the Author(s) of the Font Software shall not be used to promote, endorse or advertise any Modified Version, except to acknowledge the contribution(s) of the Copyright Holder(s) and the Author(s) or with their explicit written permission.
+5. The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license. The requirement for fonts to remain under this license does not apply to any document created using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
+          </section>
+        </details>
+      </template>
+
+      <section class="study-section" aria-labelledby="guesstimation-materials-title">
+        <div class="study-section-heading">
+          <div>
+            <div class="study-eyebrow">Guesstimation</div>
+            <h2 id="guesstimation-materials-title">Learning materials</h2>
+          </div>
+        </div>
+        <div class="study-panel guesstimation-learning">
+          <article class="guesstimation-lesson" aria-labelledby="guesstimation-lesson-title">
+            <header class="guesstimation-lesson-header">
+              <div class="study-eyebrow">Published lesson</div>
+              <h3 id="guesstimation-lesson-title"></h3>
+              <p id="guesstimation-lesson-summary"></p>
+            </header>
+            <div id="guesstimation-lesson-content" class="guesstimation-lesson-content"></div>
+            <section class="guesstimation-subsection" aria-labelledby="guesstimation-illustrations-title">
+              <h3 id="guesstimation-illustrations-title">Visual examples</h3>
+              <div id="guesstimation-illustrations" class="guesstimation-illustrations"></div>
+            </section>
+            <section class="guesstimation-subsection" aria-labelledby="guesstimation-practice-title">
+              <h3 id="guesstimation-practice-title">Practice: make your estimate</h3>
+              <p class="guesstimation-note">Type your estimate (for example 1.7e9 or 1,700,000,000). You are scored by how many times too high or too low you are, not by the exact value. Use the hints before the full solution. Problems marked Challenge are optional and never required.</p>
+              <div id="guesstimation-practice"></div>
+            </section>
+            <section class="guesstimation-subsection" aria-labelledby="guesstimation-resources-title">
+              <h3 id="guesstimation-resources-title">Further study</h3>
+              <div id="guesstimation-resources" class="guesstimation-resources"></div>
+            </section>
+          </article>
+        </div>
+      </section>
+
+      <footer class="guesstimation-footer">Limitless · Guesstimation</footer>
+    </main>
+  </div>
+
+
+  <script type="module">
+    import { LESSONS } from "./lessons.mjs";
+    import { FIGURES } from "./figures.mjs";
+    import { PRACTICE } from "./practice.mjs";
+    import { VARIANTS } from "./variants.mjs";
+    import { parseEstimate, errorFactor, verdictFor } from "./scoring.mjs";
+
+    const $ = (id) => document.getElementById(id);
+    const publishedTopics = [
+      { id: "powers-of-ten", title: "Powers of ten and orders of magnitude", summary: "Scientific notation, rounding and checking units" },
+      { id: "decomposition", title: "Fermi decomposition", summary: "Split an unknown into factors you can estimate" },
+      { id: "rates-areas-volumes", title: "Rates, areas and volumes", summary: "The three families behind most everyday estimates" },
+      { id: "bounds-and-error", title: "Bounds, error and sanity checks", summary: "Error factors, geometric means and compounding" },
+      { id: "market-sizing", title: "Market sizing", summary: "From a population to units and rupees, with a second route to check" },
+      { id: "estimation-under-uncertainty", title: "Estimation under uncertainty", summary: "Typical error factors and how they combine" }
+    ].filter((topic) => Object.prototype.hasOwnProperty.call(LESSONS, topic.id));
+    const topicNav = $("guesstimation-topic-nav");
+    const resources = [
+      { title: "Fermi problem  Wikipedia", url: "https://en.wikipedia.org/wiki/Fermi_problem", detail: "Overview", use: "See the history of the method and more worked examples." },
+      { title: "Order of magnitude  Wikipedia", url: "https://en.wikipedia.org/wiki/Order_of_magnitude", detail: "Reference", use: "Read how orders of magnitude are defined and compared." }
+    ];
+    const ROLE_LABEL = { core: "Core", canonical: "Canonical practice", mastery: "Mastery", challenge: "Challenge" };
+
+    function renderMath(root) {
+      if (typeof window.renderMathInElement === "function") {
+        window.renderMathInElement(root, { delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }] });
+      }
+    }
+
+    function fmt(n) {
+      if (!isFinite(n)) return String(n);
+      const abs = Math.abs(n);
+      return abs >= 1e6 || (abs > 0 && abs < 1e-2) ? n.toExponential(2) : String(Math.round(n * 100) / 100);
+    }
+
+    function buildPractice(topicId) {
+      const root = $("guesstimation-practice");
+      root.replaceChildren();
+      (PRACTICE[topicId] || []).forEach((item, index) => {
+        let current = item;
+        let usedVariant = false;
+        const card = document.createElement("div");
+        card.className = "guesstimation-practice-card";
+        const role = document.createElement("span");
+        role.className = "guesstimation-role";
+        role.dataset.role = item.role;
+        role.textContent = ROLE_LABEL[item.role] || item.role;
+        const q = document.createElement("p");
+        q.className = "guesstimation-quiz-question";
+
+        const row = document.createElement("div");
+        row.className = "guesstimation-row";
+        const input = document.createElement("input");
+        input.className = "guesstimation-input";
+        input.type = "text";
+        input.inputMode = "decimal";
+        input.autocomplete = "off";
+        input.placeholder = "Your estimate, in " + item.unit;
+        input.setAttribute("aria-label", "Your estimate for question " + (index + 1));
+        const check = document.createElement("button");
+        check.type = "button"; check.className = "guesstimation-btn"; check.textContent = "Check";
+        const hintBtn = document.createElement("button");
+        hintBtn.type = "button"; hintBtn.className = "guesstimation-btn"; hintBtn.textContent = "Hint";
+        const solBtn = document.createElement("button");
+        solBtn.type = "button"; solBtn.className = "guesstimation-btn"; solBtn.textContent = "Show solution";
+        const newBtn = document.createElement("button");
+        newBtn.type = "button"; newBtn.className = "guesstimation-btn"; newBtn.textContent = "Try a new version";
+        newBtn.hidden = true;
+        row.append(input, check, hintBtn, solBtn, newBtn);
+
+        const verdict = document.createElement("p");
+        verdict.className = "guesstimation-verdict";
+        verdict.setAttribute("aria-live", "polite");
+        const hints = document.createElement("div");
+        const solution = document.createElement("div");
+        let shown = 0;
+
+        function load(problem, label) {
+          current = problem;
+          q.textContent = (index + 1) + ". " + (label ? label + " " : "") + problem.q;
+          input.value = ""; verdict.textContent = "";
+          hints.replaceChildren(); solution.replaceChildren();
+          shown = 0; hintBtn.disabled = false; solBtn.disabled = false; newBtn.hidden = true;
+        }
+
+        function doCheck() {
+          const guess = parseEstimate(input.value);
+          if (guess === null) { verdict.textContent = "Enter a positive number, such as 1.7e9 or 1,700,000,000."; return; }
+          const f = errorFactor(guess, current.answer);
+          verdict.textContent = verdictFor(f) + " You were off by a factor of " + fmt(f) + ". Reference value: " + fmt(current.answer) + " " + item.unit + ".";
+        }
+        check.addEventListener("click", doCheck);
+        input.addEventListener("keydown", (e) => { if (e.key === "Enter") doCheck(); });
+        hintBtn.addEventListener("click", () => {
+          if (shown >= current.hints.length) return;
+          const p = document.createElement("p");
+          p.className = "guesstimation-hint";
+          p.textContent = "Hint " + (shown + 1) + " of " + current.hints.length + ": " + current.hints[shown];
+          hints.append(p);
+          shown += 1;
+          if (shown >= current.hints.length) hintBtn.disabled = true;
+        });
+        solBtn.addEventListener("click", () => {
+          solution.replaceChildren();
+          const p = document.createElement("p");
+          p.className = "guesstimation-solution";
+          p.innerHTML = "<b>Solution.</b> " + current.solution + " <span class=\"guesstimation-note\">Seeing a solution is part of learning. A new version with different numbers will show whether you can do it on your own.</span>";
+          solution.append(p);
+          solBtn.disabled = true;
+          if (!usedVariant && VARIANTS[item.id]) newBtn.hidden = false;
+          renderMath(solution);
+        });
+        newBtn.addEventListener("click", () => {
+          usedVariant = true;
+          load({ ...item, ...VARIANTS[item.id] }, "(New version)");
+          input.focus();
+        });
+        load(item, "");
+        card.append(role, q, row, verdict, hints, solution);
+        root.append(card);
+      });
+    }
+
+    function renderResources() {
+      const root = $("guesstimation-resources");
+      root.replaceChildren();
+      resources.forEach((resource) => {
+        const card = document.createElement("div");
+        card.className = "guesstimation-resource";
+        const detail = document.createElement("div");
+        detail.className = "study-eyebrow";
+        detail.textContent = resource.detail;
+        const link = document.createElement("a");
+        link.href = resource.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = resource.title;
+        const usage = document.createElement("p");
+        usage.textContent = resource.use;
+        card.append(detail, link, usage);
+        root.append(card);
+      });
+    }
+
+    function showTopic(topicId) {
+      const topic = publishedTopics.find((candidate) => candidate.id === topicId);
+      if (!topic) return;
+      $("guesstimation-lesson-title").textContent = topic.title;
+      $("guesstimation-lesson-summary").textContent = topic.summary;
+      $("guesstimation-lesson-content").innerHTML = LESSONS[topicId].html;
+      $("guesstimation-illustrations").innerHTML = (FIGURES[topicId] || []).join("");
+      renderMath($("guesstimation-lesson-content"));
+      buildPractice(topicId);
+      topicNav.querySelectorAll("button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.topic === topicId));
+      });
+      history.replaceState(null, "", "#topic-" + topicId);
+    }
+
+    publishedTopics.forEach((topic) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "guesstimation-topic-link";
+      button.textContent = topic.title;
+      button.dataset.topic = topic.id;
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => showTopic(topic.id));
+      topicNav.append(button);
+    });
+
+    renderResources();
+    const requestedTopic = location.hash.startsWith("#topic-") ? location.hash.slice(7) : "";
+    const initialTopic = publishedTopics.some((topic) => topic.id === requestedTopic) ? requestedTopic : (publishedTopics[0] && publishedTopics[0].id);
+    if (initialTopic) showTopic(initialTopic);
+    else $("guesstimation-lesson-title").textContent = "No published lessons yet.";
+  </script>
+
+
+  <script src="../hub-theme.js" defer></script>
+  <script src="../shared/offline/standalone-export.js" defer data-offline-export-helper></script>
+</body>
+</html>

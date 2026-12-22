@@ -1,0 +1,39 @@
+{
+  "name": "metallurgy-archive",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "sync201": "node scripts/sync-mt201.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test:lsr1": "node --import ./scripts/ts-resolve-hook.mjs scripts/test-lsr1.mjs",
+    "test:quality": "node question-quality/tests/format-evidence.test.mjs && node question-quality/tests/validate.test.mjs && node question-quality/tests/mt203-adapter.test.mjs && node question-quality/tests/mt201-adapter.test.mjs && node question-quality/tests/mt202-adapter.test.mjs && node question-quality/tests/registry-profiles.test.mjs && node scripts/test-mcq-qs.mjs",
+    "test:ingestion": "node resource-ingestion/tests/ingest.test.mjs && node resource-ingestion/tests/review.test.mjs",
+    "test:cloud-sync-wiring": "node scripts/test-cloud-sync-wiring.mjs",
+    "test:resilience": "node --import ./scripts/ts-resolve-hook.mjs scripts/test-course-loading-resilience.mjs",
+    "test:degree-planner": "node --experimental-strip-types --import ./scripts/ts-resolve-hook.mjs scripts/test-degree-planner.mjs",
+    "test:career-pathways": "node scripts/test-career-pathways.mjs",
+    "test:study-path": "node --experimental-strip-types --import ./scripts/ts-resolve-hook.mjs scripts/test-study-path.mjs"
+  },
+  "dependencies": {
+    "katex": "^0.19.1",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.0.0",
+    "jsdom": "^31.3.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.2"
+  }
+}

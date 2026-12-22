@@ -1,0 +1,51 @@
+name: Central Downloads manager browser contract
+
+on:
+  pull_request:
+    paths:
+      - "downloads/**"
+      - "shared/offline/downloads-manager.mjs"
+      - "shared/site-nav.mjs"
+      - "scripts/sync-site-nav.mjs"
+      - "scripts/test-downloads-manager.mjs"
+      - "scripts/test-downloads-manager-browser.mjs"
+      - "tooling/web-quality/package.json"
+      - "tooling/web-quality/package-lock.json"
+      - ".github/workflows/test-downloads-manager.yml"
+  push:
+    branches: [main]
+    paths:
+      - "downloads/**"
+      - "shared/offline/downloads-manager.mjs"
+      - "shared/site-nav.mjs"
+      - "scripts/sync-site-nav.mjs"
+      - "scripts/test-downloads-manager.mjs"
+      - "scripts/test-downloads-manager-browser.mjs"
+      - ".github/workflows/test-downloads-manager.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limitless-downloads-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  downloads-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Run Downloads adapter and service-worker lifecycle contracts
+        run: node --test scripts/test-downloads-manager.mjs
+      - name: Install the repository's existing pinned Playwright tooling
+        run: npm ci --prefix tooling/web-quality --no-audit --no-fund
+      - name: Install Chromium
+        run: tooling/web-quality/node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise the central Downloads page and both adapters
+        run: node --test scripts/test-downloads-manager-browser.mjs

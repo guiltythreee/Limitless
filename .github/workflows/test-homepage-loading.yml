@@ -1,0 +1,71 @@
+name: Homepage Loading Contract
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "scripts/test-homepage-script-loading.mjs"
+      - ".github/workflows/test-homepage-loading.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limitless-homepage-loading-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  homepage-loading:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Verify non-blocking homepage script loading
+        run: node --test scripts/test-homepage-script-loading.mjs
+      - name: Syntax-check production performance audit
+        run: node --check scripts/audit-homepage-production-performance.mjs
+
+  production-homepage-performance:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+    name: Homepage performance (${{ matrix.origin }})
+    strategy:
+      fail-fast: false
+      matrix:
+        origin:
+          - https://limitless.beyondthelimits.workers.dev
+          - https://798d0c96-limitless.beyondthelimits.workers.dev
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install existing pinned Playwright tooling
+        run: npm ci --prefix tooling/web-quality --no-audit --no-fund
+      - name: Install Chromium
+        run: tooling/web-quality/node_modules/.bin/playwright install --with-deps chromium
+      - name: Measure production homepage loading and resource timing
+        env:
+          LIMITLESS_PERF_ORIGIN: ${{ matrix.origin }}
+        run: |
+          set -euo pipefail
+          mkdir -p homepage-performance-report
+          node scripts/audit-homepage-production-performance.mjs > homepage-performance-report/report.json
+          test -s homepage-performance-report/report.json
+          cat homepage-performance-report/report.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: homepage-performance-${{ github.run_id }}-${{ strategy.job-index }}
+          path: homepage-performance-report/
+          if-no-files-found: error
+          retention-days: 30

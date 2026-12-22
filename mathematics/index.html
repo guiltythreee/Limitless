@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Explore nine branches of mathematics in Limitless, from analysis and algebra to probability, statistics, discrete and applied mathematics.">
+  <title>Mathematics — Limitless Studies</title>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../home-dashboard.css">
+  <link rel="stylesheet" href="./mathematics.css">
+  <script>
+    (function () {
+      var theme = "dark";
+      try { theme = localStorage.getItem("limitless.site.theme") === "light" ? "light" : "dark"; } catch (_) {}
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script src="../site-theme.js" defer></script>
+<link rel="stylesheet" href="../shared/studies/learner-experience.css">
+</head>
+<body class="home-dashboard-page mathematics-page">
+  <div class="background-art theme-bg" id="theme-bg" aria-hidden="true"></div>
+  <div class="particle-layer" id="particles" aria-hidden="true"></div>
+  <header class="home-topbar">
+    <a class="brand" href="../" aria-label="Limitless home"><span class="brand-mark">∞</span> LIMITLESS</a>
+    <div class="mathematics-top-title"><small>STUDIES &amp; DISCIPLINES</small><strong>Mathematics</strong></div>
+    <div class="topbar-actions">
+      <nav class="mathematics-global" aria-label="Global navigation">
+        <!-- site-nav:start -->
+        <a href="../">Home</a>
+        <a href="../#continue-learning" aria-current="page">Study</a>
+        <a href="../downloads/">Downloads</a>
+        <a href="../tools/typing/">Bookkeys</a>
+        <a href="../tools/lectern/">Lectern</a>
+        <a href="../competition/">Competition</a>
+        <a href="../codeforces-red/">Competitive Programming</a>
+        <a href="../meta/">Progression</a>
+        <!-- site-nav:end -->
+      </nav>
+      <button class="icon-action" type="button" aria-label="Toggle theme" id="theme-toggle">◐</button>
+    </div>
+  </header>
+  <main class="home-main mathematics-main">
+    <!-- academic-breadcrumb:start -->
+    <div class="mathematics-breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><a href="../#continue-learning">Studies &amp; Disciplines</a><span>/</span><strong>Mathematics</strong></div>
+    <!-- academic-breadcrumb:end -->
+    <section class="mathematics-hero">
+      <div class="mathematics-hero-symbol" aria-hidden="true">∑</div>
+      <div class="mathematics-hero-copy">
+        <span class="mathematics-eyebrow">MATHEMATICAL SCIENCES</span>
+        <h1>Mathematics</h1>
+        <p>Explore mathematics across nine branches. Study available courses now, and discover the subjects coming soon.</p>
+        <span class="mathematics-meta">Courses and upcoming subjects by branch</span>
+      </div>
+    </section>
+
+    <section class="dashboard-panel mathematics-disciplines" aria-labelledby="mathematics-disciplines-title">
+      <div class="panel-heading mathematics-branches-heading">
+        <div><span class="panel-icon">∑</span><h2 id="mathematics-disciplines-title">Branches of Mathematics</h2><p>Choose an available course to begin, or explore the subjects coming soon.</p></div>
+        <span class="mathematics-branch-count">9 branches</span>
+      </div>
+      <div class="mathematics-branch-grid">
+        <!-- academic-directory:branches:start -->
+        <section class="math-branch" id="analysis" aria-labelledby="analysis-title">
+          <header class="math-branch-header">
+            <span class="math-branch-symbol" aria-hidden="true">∫</span>
+            <div><span class="math-branch-index">BRANCH 01</span><h3 id="analysis-title">Analysis</h3><p>Change, limits, continuity and the rigorous study of functions.</p></div>
+          </header>
+          <div class="math-subject-grid">
+            <a class="math-subject-card math-subject-available" href="../calculus/"><span class="math-subject-state">Study</span><strong>Calculus</strong><small>Limits, continuity, derivatives, integrals and modelling.</small></a>
+            <div class="math-subject-card math-subject-planned" aria-label="Real Analysis, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Real Analysis</strong><small>Rigorous foundations of limits, sequences, continuity and integration.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Complex Analysis, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Complex Analysis</strong><small>Functions of a complex variable and their analytic structure.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Functional Analysis, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Functional Analysis</strong><small>Normed spaces, operators and infinite-dimensional analysis.</small></div>
+          </div>
+        </section>
+
+        <section class="math-branch" id="algebra" aria-labelledby="algebra-title">
+          <header class="math-branch-header">
+            <span class="math-branch-symbol" aria-hidden="true">⊞</span>
+            <div><span class="math-branch-index">BRANCH 02</span><h3 id="algebra-title">Algebra</h3><p>Linear structures and the abstract systems that govern algebraic operations.</p></div>
+          </header>
+          <div class="math-subject-grid">
+            <a class="math-subject-card math-subject-available" href="../linear-algebra/studies/"><span class="math-subject-state">Study</span><strong>Linear Algebra</strong><small>Vectors, matrices, vector spaces, eigenvalues and transformations.</small></a>
+            <div class="math-subject-card math-subject-planned" aria-label="Abstract Algebra, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Abstract Algebra</strong><small>Algebraic structures, operations and structure-preserving maps.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Group Theory, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Group Theory</strong><small>Symmetry, groups, subgroups and group actions.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Ring Theory, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Ring Theory</strong><small>Rings, ideals, homomorphisms and quotient structures.</small></div>
+          </div>
+        </section>
+
+        <section class="math-branch" id="number-theory" aria-labelledby="number-theory-title">
+          <header class="math-branch-header">
+            <span class="math-branch-symbol" aria-hidden="true">ℕ</span>
+            <div><span class="math-branch-index">BRANCH 03</span><h3 id="number-theory-title">Number Theory</h3><p>Integers, primes, divisibility, congruences and arithmetic structure.</p></div>
+          </header>
+          <div class="math-subject-grid">
+            <div class="math-subject-card math-subject-planned" aria-label="Elementary Number Theory, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Elementary Number Theory</strong><small>Divisibility, prime numbers, congruences and Diophantine equations.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Analytic Number Theory, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Analytic Number Theory</strong><small>Analytic methods for understanding prime numbers and arithmetic functions.</small></div>
+          </div>
+        </section>
+
+        <section class="math-branch" id="geometry-topology" aria-labelledby="geometry-topology-title">
+          <header class="math-branch-header">
+            <span class="math-branch-symbol" aria-hidden="true">△</span>
+            <div><span class="math-branch-index">BRANCH 04</span><h3 id="geometry-topology-title">Geometry and Topology</h3><p>Shape, space, curvature, continuity and geometric structure.</p></div>
+          </header>
+          <div class="math-subject-grid">
+            <div class="math-subject-card math-subject-planned" aria-label="Euclidean Geometry, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Euclidean Geometry</strong><small>Points, lines, angles, geometric constructions and proofs.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Differential Geometry, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Differential Geometry</strong><small>Curves, surfaces, manifolds and curvature.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Topology, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Topology</strong><small>Continuity, topological spaces, connectedness and compactness.</small></div>
+          </div>
+        </section>
+
+        <section class="math-branch" id="probability-stochastic" aria-labelledby="probability-stochastic-title">
+          <header class="math-branch-header">
+            <span class="math-branch-symbol" aria-hidden="true">◇</span>
+            <div><span class="math-branch-index">BRANCH 05</span><h3 id="probability-stochastic-title">Probability and Stochastic Mathematics</h3><p>Randomness, uncertainty, random variables and evolving random systems.</p></div>
+          </header>
+          <div class="math-subject-grid">
+            <a class="math-subject-card math-subject-available" href="../probability/studies/"><span class="math-subject-state">Study</span><strong>Probability</strong><small>Events, random variables, distributions and expectation.</small></a>
+            <div class="math-subject-card math-subject-planned" aria-label="Stochastic Processes, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Stochastic Processes</strong><small>Random processes evolving over time or space.</small></div>
+          </div>
+        </section>
+
+        <section class="math-branch" id="statistics" aria-labelledby="statistics-title">
+          <header class="math-branch-header">
+            <span class="math-branch-symbol" aria-hidden="true">σ</span>
+            <div><span class="math-branch-index">BRANCH 06</span><h3 id="statistics-title">Statistics</h3><p>Learning from data through estimation, inference and statistical models.</p></div>
+          </header>
+          <div class="math-subject-grid">
+            <a class="math-subject-card math-subject-available" href="../statistics/studies/"><span class="math-subject-state">Study</span><strong>Statistics</strong><small>Five chapters on descriptive statistics, random variables, sampling distributions and estimation.</small></a>
+            <div class="math-subject-card math-subject-planned" aria-label="Mathematical Statistics, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Mathematical Statistics</strong><small>Probability-based foundations of statistical methods.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Statistical Inference, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Statistical Inference</strong><small>Estimation, confidence procedures and hypothesis testing.</small></div>
+          </div>
+        </section>
+
+        <section class="math-branch" id="logic-foundations" aria-labelledby="logic-foundations-title">
+          <header class="math-branch-header">
+            <span class="math-branch-symbol" aria-hidden="true">⊢</span>
+            <div><span class="math-branch-index">BRANCH 07</span><h3 id="logic-foundations-title">Logic and Foundations</h3><p>Formal reasoning, mathematical language, sets and the foundations of proof.</p></div>
+          </header>
+          <div class="math-subject-grid">
+            <a class="math-subject-card math-subject-available" href="../logical-reasoning/studies/"><span class="math-subject-state">Study</span><strong>Logical Reasoning</strong><small>Formal logic, deduction, proof techniques and problem solving.</small></a>
+            <div class="math-subject-card math-subject-planned" aria-label="Mathematical Logic, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Mathematical Logic</strong><small>Formal languages, predicates, models and logical systems.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Set Theory, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Set Theory</strong><small>Sets, relations, functions, cardinality and axiomatic foundations.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Proof Theory, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Proof Theory</strong><small>Formal proofs, inference systems and the structure of derivations.</small></div>
+          </div>
+        </section>
+
+        <section class="math-branch" id="discrete-mathematics" aria-labelledby="discrete-mathematics-title">
+          <header class="math-branch-header">
+            <span class="math-branch-symbol" aria-hidden="true">⌘</span>
+            <div><span class="math-branch-index">BRANCH 08</span><h3 id="discrete-mathematics-title">Discrete Mathematics</h3><p>Finite and countable structures, arrangements, networks and discrete systems.</p></div>
+          </header>
+          <div class="math-subject-grid">
+            <a class="math-subject-card math-subject-available" href="../combinatorics/"><span class="math-subject-state">Study</span><strong>Combinatorics</strong><small>Counting, arrangements, recurrence and extremal methods.</small></a>
+            <div class="math-subject-card math-subject-planned" aria-label="Graph Theory, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Graph Theory</strong><small>Vertices, edges, paths, trees, connectivity and networks.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Discrete Structures, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Discrete Structures</strong><small>Relations, orders, recurrence, Boolean structures and finite systems.</small></div>
+          </div>
+        </section>
+
+        <section class="math-branch" id="applied-mathematics" aria-labelledby="applied-mathematics-title">
+          <header class="math-branch-header">
+            <span class="math-branch-symbol" aria-hidden="true">∇</span>
+            <div><span class="math-branch-index">BRANCH 09</span><h3 id="applied-mathematics-title">Applied Mathematics, Mathematical Economics and Operations Research</h3><p>Mathematical methods for computation, optimisation, modelling, strategic interaction and economic decisions.</p></div>
+          </header>
+          <div class="math-subject-grid">
+            <a class="math-subject-card math-subject-available" href="../game-theory/"><span class="math-subject-state">Study</span><strong>Game Theory</strong><small>Strategic interaction, equilibria and mechanism design.</small></a>
+            <a class="math-subject-card math-subject-available" href="../guesstimation/"><span class="math-subject-state">Study</span><strong>Guesstimation</strong><small>Fermi estimation: orders of magnitude, decomposition, bounds and error.</small></a>
+            <div class="math-subject-card math-subject-planned" aria-label="Optimization, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Optimization</strong><small>Objective functions, constraints, convexity and optimal decisions.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Numerical Analysis, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Numerical Analysis</strong><small>Numerical methods, approximation, stability and error analysis.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Mathematical Modelling, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Mathematical Modelling</strong><small>Representing real systems with mathematical structures.</small></div>
+            <div class="math-subject-card math-subject-planned" aria-label="Operations Research, coming soon"><span class="math-subject-state">Coming Soon</span><strong>Operations Research</strong><small>Optimisation and quantitative methods for complex decisions.</small></div>
+          </div>
+        </section>
+        <!-- academic-directory:branches:end -->
+      </div>
+    </section>
+
+    <section class="math-cross-disciplinary" aria-labelledby="math-cross-disciplinary-title">
+      <div class="math-cross-disciplinary-symbol" aria-hidden="true">⌁</div>
+      <div class="math-cross-disciplinary-copy">
+        <span class="mathematics-eyebrow">INTERDISCIPLINARY APPLICATION</span>
+        <h2 id="math-cross-disciplinary-title">Quantitative Finance</h2>
+        <p>Quant Trading combines mathematical foundations with programming, quantitative research and financial markets. It remains a separate interdisciplinary study path.</p>
+      </div>
+      <a href="../quant-trading/">Explore Quant Trading <span aria-hidden="true">→</span></a>
+    </section>
+
+    <footer class="mathematics-footer"><a href="../#continue-learning">← Back to Studies &amp; Disciplines</a><span>Limitless · Mathematics</span></footer>
+  </main>
+  <script src="../hub-theme.js" defer></script>
+</body>
+</html>
+
+
+

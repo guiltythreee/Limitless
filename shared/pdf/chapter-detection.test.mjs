@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { detectChapterStarts } from "./chapter-detection.mjs";
+
+const H = 800;
+const page = (...texts) => ({ height: H, lines: texts.map((entry, index) => typeof entry === "string"
+  ? { text: entry, y: H - 120 - index * 18, size: 12 }
+  : entry) });
+
+test("PDF outline bookmarks take precedence and duplicate page entries are removed", () => {
+  assert.deepEqual(detectChapterStarts([page("Chapter 1", "Chapter 2"), page("Chapter 3")], [
+    { p: 1, title: "Methods" }, { p: 1, title: "Duplicate" }, { p: 8, title: "Out of range" },
+  ]), [{ p: 1, title: "Methods" }]);
+});
+
+test("recognises sequential chapter headings and ignores contents-page entries", () => {
+  assert.deepEqual(detectChapterStarts([
+    page("Contents", "Chapter 1 Introduction 1", "Chapter 2 Methods 12"),
+    page({ text: "CHAPTER 1", y: H - 100, size: 24 }, { text: "Introduction", y: H - 140, size: 20 }),
+    page({ text: "CHAPTER 2", y: H - 100, size: 24 }, { text: "Methods", y: H - 140, size: 20 }),
+  ]), [
+    { p: 1, title: "Chapter 1: Introduction" },
+    { p: 2, title: "Chapter 2: Methods" },
+  ]);
+});
+
+test("recognises numbered academic headings", () => {
+  assert.deepEqual(detectChapterStarts([
+    page({ text: "1 Introduction", y: H - 100, size: 24 }, "body", "body"),
+    page({ text: "2 Literature Review", y: H - 100, size: 24 }, "body", "body"),
+  ]), [
+    { p: 0, title: "Chapter 1: Introduction" },
+    { p: 1, title: "Chapter 2: Literature Review" },
+  ]);
+});
+
+test("returns no guessed chapters for scanned or ordinary prose pages", () => {
+  assert.deepEqual(detectChapterStarts([{ height: H, lines: [] }, page("Ordinary prose", "more prose")]), []);
+});

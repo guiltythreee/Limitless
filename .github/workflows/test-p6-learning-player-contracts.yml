@@ -1,0 +1,380 @@
+name: P6 Learning Player Contract Types
+
+on:
+  pull_request:
+    paths:
+      - "shared/learning-player/**"
+      - "shared/studies/**"
+      - "home-dashboard.js"
+      - "home-dashboard.css"
+      - "home-learning-intelligence.mjs"
+      - "competition/learning-intelligence.mjs"
+      - "competition/learning-intelligence.test.mjs"
+      - "competition/codeforces-sync.mjs"
+      - "competition/codeforces-sync.test.mjs"
+      - "competition/competition-rewards.mjs"
+      - "competition/competition-rewards.test.mjs"
+      - "shared/rewards.mjs"
+      - "competition/accounts.js"
+      - "competition/codeforces-api.mjs"
+      - "competition/codeforces-api.test.mjs"
+      - "competition/competition-backup.mjs"
+      - "competition/competition-backup.test.mjs"
+      - "competition/competition.js"
+      - "competition/today-plan-ui.test.mjs"
+      - "competition/competition.css"
+      - "competition/index.html"
+      - "competition/practice-recommendations.mjs"
+      - "competition/practice-recommendations.test.mjs"
+      - "scripts/test-learning-intelligence-ui-contract.mjs"
+      - "competition/competition-dashboard.css"
+      - "codeforces-red/codeforces-red.js"
+      - "codeforces-red/codeforces-problems.js"
+      - "codeforces-red/codeforces-analytics.mjs"
+      - "codeforces-red/codeforces-analytics.test.mjs"
+      - "codeforces-red/codeforces-analytics-ui.js"
+      - "scripts/test-codeforces-analytics-ui.mjs"
+      - "competition/learning-intelligence.mjs"
+      - "shared/studies/intelligence.mjs"
+      - "codeforces-red/codeforces-contests.js"
+      - "codeforces-red/index.html"
+      - "codeforces-red/codeforces-red.css"
+      - "codeforces-red/codeforces-problems.css"
+      - "codeforces-red/cp-scroll-usability.test.mjs"
+      - "codeforces-red/codeforces-contests.css"
+      - "codeforces-red/featured-contests.mjs"
+      - "codeforces-red/featured-contests.test.mjs"
+      - "codeforces-red/catalogue-selection.test.mjs"
+      - "codeforces-red/codeforces-practice.js"
+      - "codeforces-red/codeforces-execution.js"
+      - "codeforces-red/codeforces-stress.js"
+      - "codeforces-red/codeforces-stress-workbench.js"
+      - "codeforces-red/codeforces-stress.test.mjs"
+      - "codeforces-red/codeforces-stress-generators.js"
+      - "codeforces-red/codeforces-stress-generators.test.mjs"
+      - "codeforces-red/codeforces-submission-state.mjs"
+      - "codeforces-red/codeforces-submission-state.test.mjs"
+      - "codeforces-red/codeforces-offline-sw.js"
+      - "scripts/verify-static-assets-production.mjs"
+      - "scripts/test-codeforces-problems-ui.mjs"
+      - "scripts/test-codeforces-stress-support.mjs"
+      - "scripts/test-codeforces-practice-ui.mjs"
+      - "scripts/test-codeforces-stress-settings.cjs"
+      - "scripts/test-codeforces-practice-worker.mjs"
+      - "worker.js"
+      - "scripts/build-codeforces-catalogue.mjs"
+      - "meta/index.html"
+      - "meta/meta.js"
+      - "meta/test-meta.mjs"
+      - "probability-source/scripts/test-reward-standard.mjs"
+      - "metallurgy-source/app/mt203/dashboard.tsx"
+      - "metallurgy-source/app/platform/learning/**"
+      - "metallurgy-source/app/lib/mt203-progress.ts"
+      - "metallurgy-source/scripts/test-mt203-learning-intelligence.mjs"
+      - "probability-source/app/lib/learning-intelligence.ts"
+      - "probability-source/app/lib/learning-intelligence.test.mjs"
+      - "scripts/generate-studies-catalog.mjs"
+      - "studies-catalog.js"
+      - "quant-trading/**"
+      - "supabase/cloud-sync.js"
+      - "supabase/cloud-sync.test.mjs"
+      - "docs/CLOUD_SYNC_STORAGE_REGISTRY.md"
+      - "tools.js"
+      - "index.html"
+      - "metallurgy-source/app/layout.tsx"
+      - "probability-source/app/layout.tsx"
+      - "probability-source/app/page.tsx"
+      - "probability-source/app/studies/**"
+      - "metallurgy-source/app/learning-player/**"
+      - "metallurgy-source/app/mt201/quiz.tsx"
+      - "metallurgy-source/app/mt202/quiz.tsx"
+      - "metallurgy-source/app/mt203/player.tsx"
+      - "metallurgy-source/app/mt201/exam.tsx"
+      - "metallurgy-source/app/mt202/exam.tsx"
+      - "metallurgy-source/app/mt203/exam.tsx"
+      - "probability-source/app/learning-player/**"
+      - "probability-source/app/components/Practice.tsx"
+      - "probability-source/app/components/Test.tsx"
+      - "metallurgy-source/next.config.ts"
+      - "probability-source/next.config.ts"
+      - ".github/workflows/test-p6-learning-player-contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+
+jobs:
+  codeforces-practice-contracts:
+    name: Codeforces practice and offline library contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Validate Codeforces workspace, Worker routes and offline asset limits
+        run: |
+          node --check codeforces-red/codeforces-problems.js
+          node --check codeforces-red/codeforces-analytics.mjs
+          node --check codeforces-red/codeforces-analytics-ui.js
+          node codeforces-red/codeforces-analytics.test.mjs
+          node scripts/test-codeforces-analytics-ui.mjs
+          node codeforces-red/catalogue-selection.test.mjs
+          node --check codeforces-red/codeforces-submission-state.mjs
+          node codeforces-red/codeforces-submission-state.test.mjs
+          node scripts/test-codeforces-problems-ui.mjs
+          node --check codeforces-red/codeforces-practice.js
+          node --check codeforces-red/codeforces-execution.js
+          node --check codeforces-red/codeforces-stress.js
+          node --check codeforces-red/codeforces-stress-workbench.js
+          node --test scripts/test-codeforces-stress-settings.cjs
+          node codeforces-red/codeforces-stress.test.mjs
+          node --check codeforces-red/codeforces-stress-generators.js
+          node codeforces-red/codeforces-stress-generators.test.mjs
+          node --check codeforces-red/codeforces-offline.js
+          node --check codeforces-red/codeforces-offline-sw.js
+          node --check worker.js
+          node scripts/test-codeforces-practice-ui.mjs
+          node scripts/test-codeforces-practice-worker.mjs
+          node codeforces-red/catalogue-selection.test.mjs
+      - name: One-off live Codeforces catalogue audit for the 189-key Core expansion
+        if: github.head_ref == 'feat/codeforces-core-coverage-live-audit-20261222'
+        run: |
+          node scripts/build-codeforces-catalogue.mjs
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const source = readFileSync('codeforces-red/codeforces-problems.js', 'utf8');
+          const fixtureSource = readFileSync('codeforces-red/catalogue-selection.test.mjs', 'utf8');
+          const { problems } = JSON.parse(readFileSync('codeforces-red/catalogue.json', 'utf8'));
+          const seedMatch = source.match(/const CORE_PROBLEM_KEYS = new Set\(\[([\s\S]*?)\]\);/);
+          const fixtureMatch = fixtureSource.match(/const auditedCore = \[([\s\S]*?)\n  \];/);
+          if (!seedMatch || !fixtureMatch) throw new Error('Could not read the canonical Core seed or its rating fixture.');
+          const seedKeys = [...seedMatch[1].matchAll(/'(\d+-[A-Z]\d*)'/g)].map(match => match[1]);
+          const fixtureRows = [...fixtureMatch[1].matchAll(/\[(\d+),\s*"([A-Z]\d*)",\s*(\d+)\]/g)];
+          const expectedRatings = new Map(fixtureRows.map(match => [match[1] + '-' + match[2], Number(match[3])]));
+          const fixtureKeys = new Set(expectedRatings.keys());
+          const fixtureMismatch = seedKeys.filter(key => !fixtureKeys.has(key))
+            .concat([...fixtureKeys].filter(key => !seedKeys.includes(key)));
+          const liveByKey = new Map(problems.map(problem => [problem.contestId + '-' + problem.index, problem]));
+          const duplicates = seedKeys.filter((key, index) => seedKeys.indexOf(key) !== index);
+          const missing = seedKeys.filter(key => !liveByKey.has(key) || liveByKey.get(key).catalogueTier !== 'core');
+          const ratingDrift = seedKeys.filter(key => liveByKey.has(key) && expectedRatings.has(key)
+            && Number(liveByKey.get(key).rating) !== expectedRatings.get(key))
+            .map(key => key + ': fixture r' + expectedRatings.get(key) + ', live r' + liveByKey.get(key).rating);
+          if (duplicates.length) throw new Error('Duplicate Core seed keys: ' + duplicates.join(', '));
+          if (expectedRatings.size !== seedKeys.length || fixtureMismatch.length) throw new Error('Core fixture key/rating parity failed: ' + fixtureMismatch.join(', '));
+          if (missing.length) throw new Error('Core pins absent from the live API/catalogue: ' + missing.join(', '));
+          if (ratingDrift.length) throw new Error('Core rating drift: ' + ratingDrift.join('; '));
+          if (new Set(problems.map(problem => problem.contestId + '-' + problem.index)).size !== problems.length) {
+            throw new Error('Live catalogue contains duplicate problem identities.');
+          }
+          const bandStart = rating => rating < 1200
+            ? Math.floor(rating / 100) * 100
+            : rating < 2000
+              ? 1200 + Math.floor((rating - 1200) / 200) * 200
+              : Math.floor(rating / 100) * 100;
+          const starts = [800, 900, 1000, 1100, 1200, 1400, 1600, 1800,
+            ...Array.from({ length: 16 }, (_, index) => 2000 + index * 100)];
+          const format = problem => problem.contestId + '-' + problem.index + ' [r' + problem.rating
+            + ', solves ' + (problem.catalogueSolvedCount ?? 0) + '] ' + problem.name;
+          for (const start of starts) {
+            const end = start < 1200 ? start + 99 : start < 2000 ? start + 199 : start + 99;
+            const rows = problems.filter(problem => bandStart(problem.rating) === start);
+            const core = rows.filter(problem => problem.catalogueTier === 'core');
+            const counts = Object.fromEntries(['core', 'popular', 'recent', 'niche'].map(tier =>
+              [tier, rows.filter(problem => problem.catalogueTier === tier).length]));
+            if (start >= 900 && core.length < 5) {
+              throw new Error('Live rating band ' + start + '-' + end + ' has only ' + core.length + ' Core problems.');
+            }
+            console.log('RATING ' + start + '-' + end + ': ' + rows.length + ' total ' + JSON.stringify(counts));
+            for (const rating of [...new Set(rows.map(problem => problem.rating))].sort((a, b) => a - b)) {
+              const exact = rows.filter(problem => problem.rating === rating);
+              console.log('  r' + rating + ': ' + JSON.stringify(Object.fromEntries(['core', 'popular', 'recent', 'niche'].map(tier =>
+                [tier, exact.filter(problem => problem.catalogueTier === tier).length]))));
+              const exactCore = exact.filter(problem => problem.catalogueTier === 'core');
+              for (let index = 1; index < exactCore.length; index++) {
+                if ((exactCore[index - 1].catalogueSolvedCount ?? 0) < (exactCore[index].catalogueSolvedCount ?? 0)) {
+                  throw new Error('Core solve-count ordering failed at rating ' + rating + '.');
+                }
+              }
+              for (const tier of ['core', 'popular', 'recent', 'niche']) {
+                const selected = exact.filter(problem => problem.catalogueTier === tier);
+                const shown = tier === 'core' ? selected : selected.slice(0, 3);
+                console.log('    ' + tier + ': ' + (shown.map(format).join(' | ') || 'none'));
+              }
+            }
+          }
+          console.log('Live Core integrity passed: all ' + seedKeys.length + ' pins are present and fixture ratings match the current Codeforces API.');
+          NODE
+
+  typecheck:
+    name: "Type-check shared contracts (${{ matrix.project }})"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - metallurgy-source
+          - probability-source
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+
+      - name: Install project TypeScript toolchain
+        working-directory: ${{ matrix.project }}
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Test pure player lifecycle
+        working-directory: ${{ matrix.project }}
+        run: |
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/learning-player/state.test.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/learning-player/runtime.test.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs app/learning-player/adapter.test.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/learning-player/cross-discipline.test.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/learning-player/player-shell.test.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/studies/registry.test.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/studies/intelligence.test.mjs
+          node ../shared/studies/overview.test.mjs
+          node ../shared/studies/activity.test.mjs
+          node --check ../shared/studies/activity.mjs
+          node --check ../shared/studies/activity.test.mjs
+          node --check ../meta/meta.js
+          node ../meta/test-meta.mjs
+          node --check ../home-learning-intelligence.mjs
+          node --check ../home-learning-completion.mjs
+          node ../home-learning-completion.test.mjs
+          node --check ../home-dashboard.js
+          node ../competition/learning-intelligence.test.mjs
+          node ../competition/practice-recommendations.test.mjs
+          node ../scripts/test-learning-intelligence-ui-contract.mjs
+          node ../competition/codeforces-sync.test.mjs
+          node ../competition/codeforces-account-history.integration.test.mjs
+          node ../competition/competition-rewards.test.mjs
+          node --check ../competition/competition-rewards.mjs
+          node --check ../competition/competition-rewards.test.mjs
+          node --check ../competition/learning-intelligence.mjs
+          node --check ../competition/codeforces-sync.mjs
+          node --check ../competition/codeforces-sync.test.mjs
+          node --check ../competition/accounts.js
+          node ../competition/codeforces-api.test.mjs
+          node --check ../competition/codeforces-api.mjs
+          node --check ../competition/codeforces-api.test.mjs
+          node --check ../competition/competition.js
+          node ../competition/today-plan-ui.test.mjs
+          node ../competition/competition-backup.test.mjs
+          node --check ../competition/competition-backup.mjs
+          node --check ../competition/competition-backup.test.mjs
+          node --check ../codeforces-red/codeforces-red.js
+          node --check ../codeforces-red/codeforces-problems.js
+          node --check ../scripts/build-codeforces-catalogue.mjs
+          node --check ../codeforces-red/codeforces-practice.js
+          node ../scripts/test-codeforces-practice-ui.mjs
+          node --check ../worker.js
+          node ../scripts/test-codeforces-practice-worker.mjs
+          node ../codeforces-red/featured-contests.test.mjs
+          node ../codeforces-red/cp-scroll-usability.test.mjs
+          if [ "${{ matrix.project }}" = "probability-source" ]; then node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs app/lib/learning-intelligence.test.mjs; node scripts/test-reward-standard.mjs; fi
+          if [ "${{ matrix.project }}" = "probability-source" ]; then node ../supabase/cloud-sync.test.mjs; fi
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/studies/reference-registrations.test.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../quant-trading/quant-trading.test.mjs
+          node --check ../quant-trading/quant-trading.js
+          node --check ../quant-trading/topics.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/studies/study-utility-nav.test.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/studies/study-mode-tabs.test.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/studies/landing.test.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/studies/workspace-layout.test.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/studies/study-navigation.test.mjs
+          node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/studies/probability-topic-picker.test.mjs
+          if [ "${{ matrix.project }}" = "probability-source" ]; then node app/studies/probability-landing.test.mjs; fi
+
+      - name: Type-check shared contract and fixtures
+        working-directory: ${{ matrix.project }}
+        run: >-
+          npx tsc --noEmit --strict --skipLibCheck
+          --target ES2017 --lib ESNext,DOM
+          --module ESNext --moduleResolution bundler --jsx react-jsx
+          ../shared/learning-player/contracts.ts
+          ../shared/studies/contracts.ts
+          ../shared/studies/intelligence.ts
+          ../shared/studies/registry.ts
+          ../shared/studies/StudyModeTabs.ts
+          app/studies/registration.ts
+          ../shared/learning-player/state.ts
+          ../shared/learning-player/runtime.ts
+          ../shared/learning-player/PlayerShell.ts
+          ../shared/learning-player/contracts.type-test.ts
+          app/learning-player/adapter.ts
+
+  app-build:
+    name: "Production build (${{ matrix.project }})"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - metallurgy-source
+          - probability-source
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+
+      - name: Install project dependencies
+        working-directory: ${{ matrix.project }}
+        run: npm ci --no-audit --no-fund
+
+      - name: Build application without deployment
+        working-directory: ${{ matrix.project }}
+        run: npm run build
+
+  studies-catalogue:
+    name: "Validate generated Studies homepage catalogue"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Validate registrations and generated catalogue
+        run: >-
+          node --experimental-strip-types
+          --experimental-loader ./shared/learning-player/ts-extension-loader.mjs
+          scripts/generate-studies-catalog.mjs --write
+          && node --check tools.js
+          && node --check studies-catalog.js
+          && git diff --exit-code -- studies-catalog.js
