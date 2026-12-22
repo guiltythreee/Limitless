@@ -30,10 +30,20 @@ const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage();
+  const externalRequests = [];
+  await page.route("**/*", async route => {
+    const requestUrl = new URL(route.request().url());
+    if (requestUrl.origin !== origin) {
+      externalRequests.push(requestUrl.href);
+      await route.abort();
+      return;
+    }
+    await route.continue();
+  });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin + "/tools/lectern/", { waitUntil: "domcontentloaded" });
-  await page.addScriptTag({ url: "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" });
+  await page.addScriptTag({ url: origin + "/tools/lectern/vendor/pdf-lib.min.js" });
   const result = await page.evaluate(async () => {
     const { buildAnnotatedPdf } = await import("/tools/lectern/annotated-pdf.mjs");
     const sourceDoc = await PDFLib.PDFDocument.create();
@@ -65,7 +75,8 @@ try {
   assert.equal(result.outputLarger, true, "the annotated output contains additional PDF content");
   assert.equal(result.outputHeader, "%PDF-");
   assert.deepEqual(errors, []);
-  console.log("Lectern annotated PDF browser acceptance: passed");
+  assert.deepEqual(externalRequests, [], "annotated PDF export must not request a CDN or other external resource");
+  console.log("Lectern annotated PDF cold-offline browser acceptance: passed");
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
