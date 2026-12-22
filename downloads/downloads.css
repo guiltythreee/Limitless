@@ -44,3 +44,10 @@
 .downloads-remove:hover { background:rgba(112,43,49,.4); border-color:rgba(240,170,154,.6); }
 
 .downloads-empty a { color:#8be8ff; text-decoration:underline; text-underline-offset:3px; }
+
+.downloads-catalog { margin: 2rem 0; }
+.downloads-catalog > p, .downloads-catalog .downloads-card p { color: #c6c8d5; line-height: 1.55; }
+.downloads-catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
+.downloads-id-form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1rem 0; }
+.downloads-id-form label { width: 100%; }
+.downloads-id-form input { min-width: 0; flex: 1; padding: .6rem; border: 1px solid #507086; border-radius: 8px; color: #e4edf6; background: #0a1420; }

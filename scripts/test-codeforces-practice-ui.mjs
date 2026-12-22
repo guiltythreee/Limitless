@@ -12,7 +12,7 @@ const css = readFileSync(new URL("../codeforces-red/codeforces-problems.css", im
 const serviceWorker = readFileSync(new URL("../codeforces-red/codeforces-offline-sw.js", import.meta.url), "utf8");
 const storageUi = readFileSync(new URL("../codeforces-red/storage-health-ui.js", import.meta.url), "utf8");
 const productionVerifier = readFileSync(new URL("../scripts/verify-static-assets-production.mjs", import.meta.url), "utf8");
-assert.match(catalogue, /data-practice-key/, "catalogue rows expose an in-place practice action");
+assert.match(catalogue, /workspace\.html\?problem=/, "catalogue rows open an independent problem workspace");
 assert.match(catalogue, /import\('\.\/codeforces-submission-state\.mjs'\)/, "the catalogue imports its official submission-state classifier");
 assert.match(serviceWorker, /codeforces-submission-state\.mjs/, "the submission-state module is cached in the offline app shell");
 assert.ok(productionVerifier.includes('"/codeforces-red/codeforces-submission-state.mjs"'), "the production verifier checks the published submission-state module");
@@ -72,7 +72,7 @@ assert.match(offline, /data-offline-refresh/, "saved problem packages expose a p
 assert.match(offline, /Refresh failed; your previous offline copy was kept/, "a failed package refresh preserves and reports the last-known-good copy");
 assert.match(offline, /Problem statement wrapper is missing/, "incomplete statement packages are rejected before IndexedDB writes");
 assert.match(practice, /LimitlessCodeforcesOffline\?\.validatePackage/, "offline workspace opening reuses the package validator");
-assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalogue action opens the selected problem");
+assert.match(catalogue, /workspace\.html\?problem=' \+ encodeURIComponent\(String\(p\.contestId\) \+ String\(p\.index\)\)/, "catalogue action opens the selected problem in the workspace");
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
 assert.match(html, /id="cf-practice-custom-tests"/, "the workspace includes a collapsed custom-test panel");
 assert.match(practice, /async function runCustomTests\(/, "saved custom tests can be executed through the provider interface");
@@ -81,7 +81,7 @@ assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtSta
 assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
 assert.match(practice, /provider\.requiresNetwork/, "execution availability follows the selected provider network requirement");
 assert.match(practice, /executionProviderFor/, "sample and custom tests select a provider through the shared interface");
-assert.match(serviceWorker, /limitless-codeforces-shell-v7/, "offline shell cache version changes when cached practice assets change");
+assert.match(serviceWorker, /limitless-codeforces-shell-v8/, "offline shell cache version changes when cached practice assets change");
 assert.ok(serviceWorker.includes("const KATEX_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/'"), "the Codeforces offline shell pins the existing KaTeX release");
 assert.ok(serviceWorker.includes("const KATEX_SCRIPTS = [KATEX_BASE + 'katex.min.js', KATEX_BASE + 'contrib/auto-render.min.js']"), "the offline shell preloads both KaTeX renderer scripts");
 assert.match(serviceWorker, /katexCss\.matchAll/, "the offline shell discovers every font referenced by the KaTeX stylesheet");
@@ -125,13 +125,14 @@ assert.match(serviceWorker, /Required offline shell asset unavailable/, "a missi
 assert.doesNotMatch(serviceWorker, /Promise\.allSettled\(SHELL\.map/, "required shell assets cannot be silently skipped");
 assert.match(css, /Integrated Codeforces practice session/, "workspace has dedicated responsive styling");
 const practiceMarkup = html.indexOf('<section id="cf-practice-workspace"');
-const virtualContestMarkup = html.indexOf('id="cf-vc-section"');
 const offlineLibraryMarkup = html.indexOf('<section id="cf-offline-library"');
+const workspacePage = readFileSync(new URL("../codeforces-red/workspace.html", import.meta.url), "utf8");
+const contestPage = readFileSync(new URL("../codeforces-red/virtual-contests.html", import.meta.url), "utf8");
 const workspaceClose = html.lastIndexOf("</section>", offlineLibraryMarkup);
 assert.ok(workspaceClose > practiceMarkup && html.slice(workspaceClose + "</section>".length, offlineLibraryMarkup).trim() === "", "the offline library is outside the initially hidden practice workspace");
-assert.ok(offlineLibraryMarkup > workspaceClose && virtualContestMarkup > offlineLibraryMarkup, "offline library and virtual contests follow the workspace as visible catalogue sections");
-assert.ok(practiceMarkup >= 0 && virtualContestMarkup > practiceMarkup, "workspace stays between the problem catalogue and virtual contests");
-
+assert.ok(!html.includes('id="cf-vc-section"') && html.includes('./virtual-contests.html'), "virtual contests open on their own page");
+assert.ok(contestPage.includes('id="cf-vc-section"'), "the contest page contains the contest workspace");
+assert.ok(workspacePage.includes('id="cf-practice-workspace"') && workspacePage.includes('id="workspace-open-form"'), "the independent workspace can open a problem by ID");
 assert.match(html, /name="limitless-code-execution-base-url"/, "the execution provider is configurable without changing the editor");
 assert.ok(productionVerifier.includes('"/codeforces-red/"'), "the production smoke includes the Codeforces route");
 assert.ok(productionVerifier.includes("codeforces-practice.js"), "the production smoke checks the integrated practice controller asset");
@@ -176,3 +177,4 @@ assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })
 assert.ok(events.filter((event) => event === "limitless:execution-providers-changed").length >= 3, "provider registration and removal both dispatch change notifications");
 
 process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
+

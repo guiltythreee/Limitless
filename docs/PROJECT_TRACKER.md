@@ -1,3 +1,7 @@
+## Codeforces workspace and offline navigation
+
+Separate virtual contests and coding workspace pages, problem-ID entry, and direct offline options for Codeforces and Math Trainer are proposed in this change. See [the handoff](./CP_WORKSPACE_NAVIGATION_HANDOFF.md) for validation and remaining limits.
+
 ## Codeforces submission history — 2026-12-22
 
 Based on `d0ec17ad15afb74327b088175d12b98e89cc6e39`, branch `feat/codeforces-submission-history` adds bounded official submission details to the existing linked-account snapshot and catalogue. Local submission-state tests and syntax checks passed. Browser verification and deployment remain pending. See [handoff](CODEFORCES_SUBMISSION_HISTORY_HANDOFF.md). Draft recovery is separately proposed in PR #1238.
