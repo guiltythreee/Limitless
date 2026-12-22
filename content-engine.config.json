@@ -175,8 +175,8 @@
     {
       "id": "humanities-knowledge-base",
       "root": "humanities/content",
-      "category": "Humanities",
-      "route": "/humanities/",
+      "category": "Interdisciplinary Exploration",
+      "route": "/explore/",
       "extensions": [
         ".md",
         ".json"

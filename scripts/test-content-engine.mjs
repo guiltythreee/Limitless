@@ -49,19 +49,19 @@ for (const title of [
 console.log("Competitive Programming curriculum modules: " + cpModules.length);
 console.log("Content engine tests passed.");
 
-const publishedHumanitiesNodes = HUMANITIES_NODES.filter((node) => node.status === "published");
+const publishedHumanitiesNodes = HUMANITIES_NODES.filter((node) => node.status === "published" && node.type !== "source");
 const humanitiesRegistry = registry.documents.filter((document) => document.sourceGroup === "humanities-graph-nodes");
 const humanitiesSearch = search.documents.filter((document) => document.source?.startsWith("humanities/graph/graph-data.mjs#"));
 if (humanitiesRegistry.length !== publishedHumanitiesNodes.length
   || humanitiesSearch.length !== publishedHumanitiesNodes.length) {
-  throw new Error("Humanities graph search adapter must index every published node and exclude draft/reviewed nodes.");
+  throw new Error("Interdisciplinary graph search adapter must index every published idea and exclude source records and draft/reviewed nodes.");
 }
 for (const node of publishedHumanitiesNodes) {
   const source = "humanities/graph/graph-data.mjs#" + node.id;
   const document = humanitiesRegistry.find((item) => item.source === source);
   const indexed = humanitiesSearch.find((item) => item.source === source);
   if (!document || !indexed || !document.url.endsWith("#" + encodeURIComponent(node.id))) {
-    throw new Error("Published Humanities concept is missing from the global search index: " + node.id);
+    throw new Error("Published interdisciplinary idea is missing from the global search index: " + node.id);
   }
 }
 console.log("Published Humanities graph nodes indexed: " + humanitiesRegistry.length + "; draft nodes excluded.");
