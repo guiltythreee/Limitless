@@ -104,7 +104,8 @@
         version: 2, handle, capturedAt: new Date().toISOString(),
         submittedKeys: [...submissionState.submitted], solvedKeys: [...submissionState.solved], wrongEntries: [...submissionState.wrong]
       }));
-    } catch (_) {}
+      return true;
+    } catch (_) { return false; }
   }
   // Shelf snapshot: one saved set of solved problem keys per fixed handle.
   function readShelfSnapshot() {
@@ -576,8 +577,8 @@
       }
       state.submitted = fetched.submitted; state.solved = fetched.solved; state.wrong = fetched.wrong;
       state.submissionHistoryComplete = true; state.badgeState = 'fresh';
-      state.badgeNote = 'Full submission history for ' + handle + ' synced · ' + fetched.submitted.size.toLocaleString() + ' attempted problems · ' + fetched.solved.size.toLocaleString() + ' officially solved.';
-      persistReplacementSnapshot(fetched, handle);
+      const snapshotSaved = persistReplacementSnapshot(fetched, handle);
+      state.badgeNote = 'Full submission history for ' + handle + ' synced · ' + fetched.submitted.size.toLocaleString() + ' attempted problems · ' + fetched.solved.size.toLocaleString() + ' officially solved.' + (snapshotSaved ? '' : ' This history could not be cached for offline use; sync again when online.');
       return true;
     } catch (error) {
       if (!sameHandle(linkedHandle(), handle)) {
