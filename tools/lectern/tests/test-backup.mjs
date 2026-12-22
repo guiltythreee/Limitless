@@ -29,14 +29,14 @@ assert.equal(readBackup(state).state.books.length, 1, 'a bare state object (no v
 // ---- round trip ----
 const pdf = { bookId: 'b1', name: 'Book.pdf', type: 'application/pdf', fingerprint: 'fp-123', dataBase64: 'JVBERi0xLjQ=' };
 const built = buildBackup(state, [note, hl], { b1: 'fp-123' }, [], [pdf]);
-assert.equal(built.version, 3);
+assert.equal(built.version, 4);
 const back = readBackup(JSON.parse(JSON.stringify(built)));
 assert.deepEqual(back.state, state);
 assert.equal(back.annotations.length, 2);
 assert.deepEqual(back.annotations.find(a => a.id === note.id), note, 'the note comes back exactly');
 assert.deepEqual(back.fingerprints, { b1: 'fp-123' });
 assert.deepEqual(back.files, [pdf], 'the original PDF is preserved byte-for-byte in the backup');
-assert.equal(back.filesIncluded, true, 'v3 backups explicitly carry their PDF payload list');
+assert.equal(back.filesIncluded, true, 'v4 backups explicitly carry their book-file payload list');
 
 // ---- attachments are only there when passed in ----
 assert.deepEqual(built.attachments, []);
@@ -98,4 +98,16 @@ assert.throws(() => readBackup({
 }), error => error.code === 'too-large', 'oversized valid backup payloads fail closed');
 assert.ok(MAX_BACKUP_TOTAL_BYTES > MAX_BACKUP_FILE_BYTES);
 
+
+{
+  const epub = {
+    bookId: 'b1', name: 'Book.epub', type: 'application/epub+zip', format: 'epub',
+    fingerprint: 'epub-fp', dataBase64: 'UEsDBA=='
+  };
+  const roundTrip = readBackup(JSON.parse(JSON.stringify(buildBackup(state, [], {}, [], [epub]))));
+  assert.deepEqual(roundTrip.files, [epub], 'EPUB bytes and format survive backup/restore');
+  assert.equal(roundTrip.filesIncluded, true);
+  const oldV3 = readBackup({ version: 3, books: state.books, files: [pdf] });
+  assert.deepEqual(oldV3.files, [pdf], 'existing v3 PDF backups remain importable');
+}
 console.log('backup: all tests passed');
