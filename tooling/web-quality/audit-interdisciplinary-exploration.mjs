@@ -60,7 +60,7 @@ try {
   const governanceMatches = await page.locator("#hm-node-list button").allTextContents();
   assert.ok(governanceMatches.some((label) => label.includes("Forest access and governance")),
     "Search should find the published governance concept");
-  await page.getByRole("button", { name: /Forest access and governance/ }).click();
+  await page.locator("#hm-node-list button").filter({ hasText: "Forest access and governance" }).click();
   assert.equal(await page.locator("#hm-detail-title").textContent(), "Forest access and governance");
   assert.equal(await page.locator("#hm-sources a").count(), 1, "The governance concept must expose its World Bank source");
 
