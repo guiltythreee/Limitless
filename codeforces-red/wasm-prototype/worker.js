@@ -45,6 +45,31 @@ let programInstance = null;  // the running program, for the debugger's memory r
 const modules = new Map();
 const shims = new Map();     // target -> exception/debug object path
 const cwdShims = new Map();  // target -> process-working-directory object path
+let memoryTelemetry = null;
+
+function recordMemory(target, wasi, moduleName = null) {
+  if (!memoryTelemetry) return;
+  let bytes = 0;
+  try {
+    const memory = wasi.memory;
+    bytes = memory && memory.buffer ? memory.buffer.byteLength : 0;
+  } catch {
+    return;
+  }
+  if (!Number.isSafeInteger(bytes) || bytes <= 0) return;
+  if (target === 'compiler') {
+    const sample = memoryTelemetry.compilerByModule[moduleName] || {
+      runs: 0,
+      peakBytes: 0,
+    };
+    sample.runs += 1;
+    sample.peakBytes = Math.max(sample.peakBytes, bytes);
+    memoryTelemetry.compilerByModule[moduleName] = sample;
+    memoryTelemetry.compilerPeakBytes = Math.max(memoryTelemetry.compilerPeakBytes, bytes);
+  } else {
+    memoryTelemetry.guestPeakBytes = Math.max(memoryTelemetry.guestPeakBytes, bytes);
+  }
+}
 
 function post(msg) { self.postMessage(msg); }
 const MAX_LOG_BYTES = 1024 * 1024;
@@ -136,8 +161,13 @@ async function run(moduleName, argv0, args, options = {}) {
   });
 
   const instance = await WebAssembly.instantiate(module, wasi.imports);
-  const code = wasi.start(instance);
-  write('\n');
+  let code;
+  try {
+    code = wasi.start(instance);
+  } finally {
+    recordMemory('compiler', wasi, moduleName);
+  }
+  write('\\n');
   if (code !== 0 && !options.allowFailure) {
     throw new Error(`${argv0} exited with code ${code}`);
   }
@@ -344,6 +374,11 @@ function stopThreads() {
 async function build(payload) {
   logBytes = 0;
   logTruncated = false;
+  memoryTelemetry = {
+    compilerPeakBytes: 0,
+    compilerByModule: {},
+    guestPeakBytes: 0,
+  };
   const { files, stdin } = payload;
   const opts = payload.options || {};
   const requestedOutput = Number(opts.maxOutputBytes);
@@ -489,22 +524,24 @@ async function build(payload) {
   } catch (e) {
     stopThreads();
     if (session) post({ id: 'dbg-ended' });
+    recordMemory('guest', wasi);
     if (e instanceof OutputLimitError) {
       return {
         code: 122, stdout: programOutput.stdout, stderr: programOutput.stderr,
-        reason: 'output-limit', outputLimitExceeded: true,
+        reason: 'output-limit', outputLimitExceeded: true, memory: memoryTelemetry,
       };
     }
     reportCrash(e, binary, opts, rewrite);
     return {
       code: TRAP_EXIT, stdout: programOutput.stdout, stderr: programOutput.stderr,
-      reason: 'runtime-trap',
+      reason: 'runtime-trap', memory: memoryTelemetry,
     };
   }
+  recordMemory('guest', wasi);
   stopThreads();
   if (session) post({ id: 'dbg-ended' });
-  if (code !== 0) write(`\n\x1b[91mprogram exited with code ${code}\x1b[0m\n`);
-  return { code, stdout: programOutput.stdout, stderr: programOutput.stderr, reason: null };
+  if (code !== 0) write(`\\n\\x1b[91mprogram exited with code ${code}\\x1b[0m\\n`);
+  return { code, stdout: programOutput.stdout, stderr: programOutput.stderr, reason: null, memory: memoryTelemetry };
 }
 
 // Matches the shell's convention for a process killed by a signal, which is
@@ -571,6 +608,7 @@ self.onmessage = async (event) => {
     post({ id: 'done', data: {
       ok: false, compileFailed: true, code: 1,
       message: e && e.message ? e.message : String(e),
+      memory: memoryTelemetry,
     } });
   }
 };
