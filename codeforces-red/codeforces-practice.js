@@ -620,8 +620,21 @@
     updateExecutionAvailability();
   }
   async function loadProblem(problem) {
+    const switchGeneration = ++draftSwitchGeneration;
+    const editor = $('cf-practice-code');
+    editor.disabled = true;
+    const flushed = await flushDraftSave();
+    if (switchGeneration !== draftSwitchGeneration) { editor.disabled = false; return false; }
+    if (!flushed) {
+      editor.disabled = false;
+      setDraftStatus(draftConflict ? 'Resolve the draft conflict before switching problems.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
+      return false;
+    }
     cancelActiveExecution();
     activeProblem = problem;
+    editor.value = '';
+    editor.disabled = false;
+    void loadDraft(problem);
     samples = [];
     customTests = [];
     resetCustomTestForm();
@@ -665,10 +678,21 @@
       return false;
     }
   }
-  function close() {
+  async function close() {
+    const switchGeneration = ++draftSwitchGeneration;
+    const editor = $('cf-practice-code');
+    editor.disabled = true;
+    const flushed = await flushDraftSave();
+    if (switchGeneration !== draftSwitchGeneration) { editor.disabled = false; return; }
+    if (!flushed) {
+      editor.disabled = false;
+      setDraftStatus(draftConflict ? 'Resolve the draft conflict before closing this problem.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
+      return;
+    }
     cancelActiveExecution();
     $('cf-practice-workspace').hidden = true;
     activeProblem = null;
+    editor.disabled = false;
     samples = [];
     customTests = [];
     resetCustomTestForm();
@@ -808,9 +832,12 @@
       if (action) void resolveDraftConflict(action);
     });
     $('cf-practice-draft-history-list')?.addEventListener('click', event => {
+      const conflictButton = event.target.closest('[data-draft-conflict-open]');
+      if (conflictButton) { void openSavedDraftConflict(conflictButton.dataset.draftConflictOpen); return; }
       const button = event.target.closest('[data-draft-restore]');
       if (button) void restoreDraftVersion(button.dataset.draftRestore);
     });
+    $('cf-practice-draft-save-version')?.addEventListener('click', () => void saveNamedDraftVersion());
     if ('BroadcastChannel' in window) {
       try { draftChannel = new BroadcastChannel('limitless-codeforces-drafts-v1'); draftChannel.onmessage = event => void handleRemoteDraftUpdate(event.data); } catch {}
     }
@@ -845,10 +872,8 @@
   }
   window.LimitlessCodeforcesPractice = {
     open(problem) {
-      $('cf-practice-code').value = '';
-      setDraftStatus('Loading saved draft…');
-      void loadProblem(problem);
-      void loadDraft(problem);
+      setDraftStatus('Saving the previous draft before switching…');
+      return loadProblem(problem);
     },
     async preparePackage(problem) {
       const loaded = await loadProblem(problem);
@@ -864,7 +889,7 @@
       if (!activeProblem || !$('cf-practice-statement').querySelector('.problem-statement')) throw new Error('Load a problem statement before downloading it.');
       return { version: 1, problem: { contestId: Number(activeProblem.contestId), index: String(activeProblem.index), name: String(activeProblem.name || 'Codeforces problem'), rating: Number.isFinite(activeProblem.rating) ? activeProblem.rating : null, tags: Array.isArray(activeProblem.tags) ? activeProblem.tags : [], type: Number(activeProblem.contestId) >= 100000 ? 'gym' : 'standard' }, statementHtml: $('cf-practice-statement').innerHTML, samples: samples.slice(), downloadedAt: new Date().toISOString(), sourceUrl: 'https://codeforces.com/' + (Number(activeProblem.contestId) >= 100000 ? 'gym/' + activeProblem.contestId + '/problem/' : 'problemset/problem/' + activeProblem.contestId + '/') + encodeURIComponent(activeProblem.index) };
     },
-    openOffline(pack) {
+    async openOffline(pack) {
       const validatePackage = window.LimitlessCodeforcesOffline?.validatePackage;
       if (typeof validatePackage === 'function') {
         const invalidReason = validatePackage(pack);
@@ -873,6 +898,16 @@
         throw new Error('This offline problem package is invalid or unsupported.');
       }
       const sanitized = sanitizeStatement(pack.statementHtml);
+      const switchGeneration = ++draftSwitchGeneration;
+      const editor = $('cf-practice-code');
+      editor.disabled = true;
+      const flushed = await flushDraftSave();
+      if (switchGeneration !== draftSwitchGeneration) { editor.disabled = false; return false; }
+      if (!flushed) {
+        editor.disabled = false;
+        setDraftStatus(draftConflict ? 'Resolve the draft conflict before switching problems.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
+        return false;
+      }
       cancelActiveExecution();
       activeProblem = pack.problem;
       samples = pack.samples.slice();
@@ -884,7 +919,8 @@
       renderStatementMath($('cf-practice-statement'));
       $('cf-practice-sample-count').textContent = samples.length + ' saved sample' + (samples.length === 1 ? '' : 's');
       $('cf-practice-sample-list').innerHTML = samples.length ? samples.map((sample, index) => '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong><span>Expected output</span></div><pre>' + escapeHtml(sample.input) + '</pre><pre>' + escapeHtml(sample.output) + '</pre></article>').join('') : '<p class="cf-empty">No public samples were saved.</p>';
-      $('cf-practice-code').value = '';
+      editor.value = '';
+      editor.disabled = false;
       setDraftStatus('Loading saved draft…');
       void loadDraft(pack.problem);
       $('cf-practice-run-status').textContent = 'Offline problem copy loaded. ' + (pack.assetSummary ? (Number(pack.assetSummary.unavailable) ? Number(pack.assetSummary.unavailable) + ' statement image(s) were not stored and may be missing offline. ' : 'Detected statement images were stored. ') : 'Statement image coverage is unknown. ') + 'Running code still requires an execution runtime and an internet connection.';
