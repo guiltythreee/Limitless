@@ -13,19 +13,24 @@ const pdfLib = {
   rgb: (r, g, b) => ({ r, g, b }),
 };
 const viewport = { width: 600, height: 800, transform: [1, 0, 0, -1, 0, 800] };
+const sourceBytes = new Uint8Array([37, 80, 68, 70]);
+const originalBytes = [...sourceBytes];
 const result = await buildAnnotatedPdf({
-  sourceBytes: new Uint8Array([37, 80, 68, 70]),
+  sourceBytes,
   pageViewports: [viewport], pdfLib,
   annotations: [
     { kind: 'highlight', page: 1, color: 'yellow', rects: [{ x: 0.1, y: 0.2, w: 0.3, h: 0.05 }] },
-    { kind: 'note', page: 1, color: 'blue', x: 0.2, y: 0.3, w: 0.3, h: 0.2, text: 'A saved note' },
+    { kind: 'note', page: 1, color: 'blue', x: 0.2, y: 0.3, w: 0.3, h: 0.2, text: 'A saved note with enough words to wrap across multiple lines — including a Unicode dash.\\nA second line\\twith tabs.' },
     { kind: 'marker', page: 1, x: 0.5, y: 0.5 },
     { kind: 'note', page: 3, x: 0, y: 0, w: 0.2, h: 0.2, text: 'Wrong page' },
   ],
 });
 assert.deepEqual([...result], [9, 8, 7]);
 assert.equal(calls.filter(call => call[0] === 'rect').length, 2, 'highlight and note overlays are drawn');
-assert.equal(calls.filter(call => call[0] === 'text').length, 1, 'note text is drawn');
+assert.ok(calls.filter(call => call[0] === 'text').length >= 2, 'long note text is wrapped across lines');
+assert.ok(calls.filter(call => call[0] === 'text').some(call => call[1].includes('?')), 'unsupported WinAnsi characters are replaced safely');
+assert.ok(calls.filter(call => call[0] === 'text').every(call => !call[1].includes('\\n') && !call[1].includes('\\t')), 'line breaks and tabs are normalized before drawing');
+assert.deepEqual([...sourceBytes], originalBytes, 'the original PDF bytes are not modified');
 assert.equal(calls.find(call => call[0] === 'rect')[1].x, 60);
 assert.equal(calls.find(call => call[0] === 'rect')[1].y, 600);
 assert.equal(calls.some(call => call[0] === 'subject'), true);
