@@ -1,9 +1,52 @@
+# Current checkpoint — catalogue, offline platform and exploration release complete — 22 December 2026
+
+**Production source commit:** `b124b2455084522f260f1c747f23aaaa2d9d12c7`.
+**Production:** Cloudflare Worker version `cee20987-783a-4140-8555-a24a066f452f`, deployed and fully smoke-verified by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
+
+## Production release acceptance
+
+- All five generated academic exports are current and deployed: Probability, Statistics, Linear Algebra, Logical Reasoning and Metallurgy.
+- Production verified 19 routes, including `/explore/`, `/codeforces-red/`, `/downloads/`, `/metallurgy/mt200/` and `/metallurgy/mt200/practice/`.
+- Interdisciplinary Exploration verified its page shell plus seven assets: theme CSS, site theme JS, Humanities CSS/JS, shared learner-experience CSS, graph data and graph traversal module.
+- Codeforces catalogue, practice, execution-provider, offline-library, service-worker and CSS assets returned successfully.
+- MT200 production data verified 87 questions with matching model solutions across four papers: 22, 22, 22 and 21 questions.
+- Maths Trainer production browser/progress-backup acceptance passed 7/7. Production search index verified 364 documents, including six CP/ICPC lessons.
+- Exact release: [#51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
+
+## Merged product and infrastructure work
+
+- [PR #1126](https://github.com/guiltythreee/Limitless/pull/1126) — Interdisciplinary Exploration hub, academic taxonomy projection and Humanities graph adapter.
+- [PR #1130](https://github.com/guiltythreee/Limitless/pull/1130) — MT200 in-app practice papers and model-solution viewer; Chromium acceptance passed before export publication.
+- [PR #1137](https://github.com/guiltythreee/Limitless/pull/1137) and refreshed export PRs [#1139](https://github.com/guiltythreee/Limitless/pull/1139), [#1140](https://github.com/guiltythreee/Limitless/pull/1140), [#1141](https://github.com/guiltythreee/Limitless/pull/1141), [#1142](https://github.com/guiltythreee/Limitless/pull/1142), [#1143](https://github.com/guiltythreee/Limitless/pull/1143) — all five static exports validated and merged through the shared protected-main publisher.
+- [PR #1138](https://github.com/guiltythreee/Limitless/pull/1138) — Codeforces Core catalogue audit and expansion; exact-head P6, Open Source tooling and Agent evidence all passed before merge.
+- [PR #1149](https://github.com/guiltythreee/Limitless/pull/1149) — production smoke now explicitly verifies the Interdisciplinary Exploration route and graph assets.
+- PRs [#1145](https://github.com/guiltythreee/Limitless/pull/1145)–[#1148](https://github.com/guiltythreee/Limitless/pull/1148) — Codeforces custom-test browser-audit race correction, isolated Judge0 audit submissions, production execution-provider verification and handoff documentation.
+
+## Codeforces catalogue acceptance — PR #1138
+
+- The live catalogue has **187 unique pinned Core keys**. The deterministic fixture contains the same 187 unique identities with explicit rating rows.
+- Tier order remains **Core → Popular → Recent → Niche**. Core entries sort by live solve count; Popular and Recent remain dynamic and freshness-aware.
+- Rating bands remain 100 points below 1200, 200 points from 1200–1999, and 100 points from 2000 onward.
+- Core coverage is now explicit: at least five standards in every exact 100-point band from 1200 through 3500. The 2900 band has six; 3000, 3100, 3200, 3300, 3400 and 3500 each have at least five. The 200-point bands from 1200–1999 therefore contain at least ten Core entries apiece.
+- The high-rating seed audit covers 2900–3500, including the currently popular 3300–3500 standards: 2122-G, 576-E, 700-E, 2135-E1, 1063-F; 1491-H, 843-D, 1827-E, 1630-F, 1119-F; and 2159-E, 1305-G, 1264-F, 2129-F1, 1707-E.
+- Existing Popular quota (40), Recent quota (30), 250-per-rating cap, rolling freshness and topic-balanced Niche selection remain intact. Runtime ratings/tags still come from the live Codeforces problemset; solve count is a popularity proxy, not a substitute for editorial judgement.
+- Exact-head validation: P6 [#51030012347](https://github.com/guiltythreee/Limitless/actions/runs/51030012347), Open Source tooling [#51030012823](https://github.com/guiltythreee/Limitless/actions/runs/51030012823), Agent evidence [#51030051574](https://github.com/guiltythreee/Limitless/actions/runs/51030051574). Production assets were included in release [#51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
+
+## Remaining integration work
+
+- [PR #1121](https://github.com/guiltythreee/Limitless/pull/1121) — Maths Trainer assessment consistency remains open but is not merge-ready. Its branch is 36 commits ahead / 24 behind current main and GitHub reports it non-mergeable. Passing results on the old head do not validate the current main merge result; reconcile the 12-file feature against current Maths Trainer code and rerun exact-head tests before merge.
+- Bookkeys remains deliberately deferred while the HTML-to-Node migration is bypassed. Do not reintroduce a Bookkeys migration or new dependency as part of unrelated work.
+
+---
+
 # Current checkpoint — cross-section offline recovery acceptance complete — 22 December 2026
 
 **Main:** `699f6fa908e5da356db4653e6268f223e34e5608`.
 **Production:** Worker `927d54b7-ad8e-46db-a3d2-26c0d758eaa8`, version `4c8dde6b-60e7-40c6-a392-0127e9912615`, deployed and smoke-verified by [run #51014444007](https://github.com/guiltythreee/Limitless/actions/runs/51014444007).
 
-## Current Codeforces catalogue checkpoint — 22 December 2026
+## Previous Codeforces catalogue checkpoint — superseded by PR #1138 — 22 December 2026
+
+> Historical snapshot only. Its 80-key Core count and stated 2000–3500 Core coverage gap were resolved by PR #1138; use the current checkpoint above.
 
 **Current main:** `1afc5ec42fa743b9e137686a3b66980cd7079988`.
 **Production Worker version:** `aefe5d20-f7dd-4795-aa10-a64c7a74955e`, deployed and smoke-verified by [run #51020352750](https://github.com/guiltythreee/Limitless/actions/runs/51020352750).
@@ -13,7 +56,7 @@
 - [PR #1131](https://github.com/guiltythreee/Limitless/pull/1131) corrected four rating annotations in the deterministic Core fixture to match official Codeforces pages: 313-B and 456-A → 1100; 1056-D → 1600; 13-E → 2700. This was test-only; no live selector code changed.
 - **Exact-head PR #1131 validation:** P6 [run #51019589796](https://github.com/guiltythreee/Limitless/actions/runs/51019589796), Agent PR evidence [run #51019589530](https://github.com/guiltythreee/Limitless/actions/runs/51019589530), and Open-source tooling/browser validation [run #51019590183](https://github.com/guiltythreee/Limitless/actions/runs/51019590183) all passed on head `403a663448490b6974e221cae6d3f912b41bcec3`. The P6 Codeforces contract job executed `catalogue-selection.test.mjs` and the integrated practice UI contract.
 - **Production:** deployment [run #51020352750](https://github.com/guiltythreee/Limitless/actions/runs/51020352750) completed successfully for main `1afc5ec42fa743b9e137686a3b66980cd7079988`. Worker version `aefe5d20-f7dd-4795-aa10-a64c7a74955e` smoke-verified `/codeforces-red/` and the catalogue, practice, offline, service-worker and CSS assets; static-route checks and 7/7 Maths Trainer browser acceptance also passed.
-- **Editorial boundary:** the selector is live-API-driven and deterministic tests cover rating brackets, quotas, freshness, and selected standards. The 2000–3500 bands have Popular and Recent coverage checks at every 100-point step, but the explicit Core fixture does not establish that every one of those bands has a separately hand-curated staple. A complete manual, item-by-item editorial audit of the live feed is still outstanding; solve count is a popularity proxy, not a judgement of canonical importance or learning value.
+- **Editorial boundary (historical):** this gap was closed by PR #1138, which added deterministic Core coverage in every 2000–3500 100-point band and expanded the unique Core set to 187 keys. The live selector still uses current ratings and solve counts; solve count remains a popularity proxy rather than a substitute for expert pedagogical judgement.
 
 **Preservation:** `backup/codeforces-rating-fixture-audit-deployed-20261222` preserves the pre-documentation main `1afc5ec42fa743b9e137686a3b66980cd7079988`.
 
