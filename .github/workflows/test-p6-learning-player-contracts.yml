@@ -134,7 +134,8 @@ jobs:
             const rows = problems.filter(p => bandStart(p.rating) === start);
             const counts = Object.fromEntries(['core', 'popular', 'recent', 'niche'].map(tier =>
               [tier, rows.filter(p => p.catalogueTier === tier).length]));
-            console.log(`\\nRATING ${start}-${end}: ${rows.length} total ${JSON.stringify(counts)}`);
+            console.log('');
+            console.log(`RATING ${start}-${end}: ${rows.length} total ${JSON.stringify(counts)}`);
             for (const tier of ['core', 'popular', 'recent', 'niche']) {
               const selected = rows.filter(p => p.catalogueTier === tier);
               const shown = tier === 'core' && start === 800 ? selected : selected.slice(0, 3);
