@@ -92,7 +92,7 @@ const unsafe = await stress.runDifferentialStress({
   generateInput: () => "1"
 });
 assert.equal(unsafe.status, "unsafe-provider", "local providers without hard resource guarantees are rejected");
-assert.deepEqual(unsafe.missingCapabilities, [
+assert.deepEqual(Array.from(unsafe.missingCapabilities), [
   "dedicatedWorker", "terminatesOnAbort", "enforcesOutputLimit", "enforcesMemoryLimit"
 ], "the missing isolation and resource guarantees are explicit");
 assert.equal(unsafeCalls.length, 0, "an unbounded local provider is rejected before execution");
