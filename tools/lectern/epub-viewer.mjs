@@ -64,6 +64,14 @@ export async function openEpubViewer(host, {
     ]);
     annotations = await store.listAnnotations(bookId);
     const toc = flattenToc(book.navigation?.toc || []);
+    if (!toc.length) {
+      for (const item of book.spine?.spineItems || []) {
+        if (item.linear === false || item.properties?.includes('nav')) continue;
+        const href = String(item.href || item.url || '');
+        if (!href) continue;
+        toc.push({ href, label: href.split('/').pop().split('#')[0].replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), depth: 0 });
+      }
+    }
     const reader = el('div', { class: 'lc-epub-page', role: 'region', 'aria-label': 'EPUB reading area' });
     const workspace = el('aside', { class: 'lc-epub-workspace', 'aria-label': 'Book notes and highlights' });
     const selectionActions = el('div', { class: 'lc-epub-selection', hidden: true });
@@ -88,7 +96,8 @@ export async function openEpubViewer(host, {
     const tabs = el('div', { class: 'lc-epub-tabs' },
       el('button', { type: 'button', class: 'lc-epub-tab is-active', onclick: () => showWorkspace('read') }, 'Read'),
       el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('highlights') }, 'Highlights'),
-      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('notes') }, 'Notes'));
+      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('notes') }, 'Notes'),
+      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('markers') }, 'Markers'));
     const layout = el('div', { class: 'lc-epub-layout' }, reader, workspace);
     host.replaceChildren(toolbar, title, selectionActions, status, tabs, layout);
 
