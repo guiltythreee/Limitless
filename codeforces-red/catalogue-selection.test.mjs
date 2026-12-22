@@ -116,6 +116,18 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     assert.equal(problem.rating, rating, `canonical ${contestId}-${index} remains in its live rating band`);
     assert.equal(problem.catalogueTier, "core", `canonical ${contestId}-${index} is ranked in the Core tier`);
   }
+  for (const start of [800, 900, 1000, 1100, 1200, 1400, 1600, 1800]) {
+    const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
+    assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
+      `rating bracket ${start}–${start + (start < 1200 ? 99 : 199)} begins with enduring Core standards`);
+  }
+  for (let start = 2000; start <= 3500; start += 100) {
+    const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
+    assert.ok(bracket.some(problem => problem.catalogueTier === "popular"),
+      `rating bracket ${start}–${start + 99} contains a Popular tier`);
+    assert.ok(bracket.some(problem => problem.catalogueTier === "recent"),
+      `rating bracket ${start}–${start + 99} contains a Recent tier`);
+  }
 
   for (const rating of ratings) {
     const band = curated.filter(problem => problem.rating === rating);
