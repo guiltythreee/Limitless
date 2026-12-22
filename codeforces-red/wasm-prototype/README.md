@@ -15,11 +15,11 @@
 
 - Compilation and execution happen in a dedicated classic Worker.
 - The prototype page can terminate the worker on cancellation or timeout; the wrapper creates a fresh worker for the next run.
-- The linked guest program is capped at **256 MiB** of WebAssembly memory.
-- Combined stdout/stderr is capped per run (maximum hard cap: **200,000 bytes**) before UTF-8 decoding; exceeding the cap aborts the WASI run and returns an explicit output-limit result. Compiler diagnostics have a separate **1 MiB** byte cap before decoding.
+- The linked guest program is capped at **256 MiB** of WebAssembly memory. The compiler and linker WASM modules are patched in-memory before compilation so their declared linear-memory maximum cannot exceed **1 GiB**; modules with an incompatible memory layout fail closed.
+- Each project is limited to **32 files / 16 C/C++ translation units**, **256 KiB per file**, **1 MiB total UTF-8 source**, and safe relative paths. Compilation has a **120 second** watchdog; guest execution has a **10 second** watchdog. Combined stdout/stderr is capped per run (maximum hard cap: **200,000 bytes**) before UTF-8 decoding; exceeding the cap aborts the WASI run and returns an explicit output-limit result. Compiler diagnostics have a separate **1 MiB** byte cap before decoding.
 - The WASI filesystem is in-memory. Guest writes are confined to `/work`; the compiler sysroot is read-only. Per run, file writes are capped at **8 MiB per file / 16 MiB total**, with at most **256** newly created filesystem entries. No host filesystem, browser storage, or network imports are exposed to the C++ program.
 - Threads are disabled; SharedArrayBuffer and cross-origin isolation are not required.
-- The compiler WASM module itself is prebuilt with a 4 GiB maximum memory declaration. It is trusted toolchain code and runs in the dedicated, watchdog-controlled worker; this is a residual device-memory risk that must be measured on low-memory mobile devices before any production integration.
+- Compiler and linker module memory growth is bounded to **1 GiB** per module. The harness records each tool's linear-memory high-water mark; the 1 GiB ceiling is a defensive prototype cap, not a claim that low-memory mobile performance has been validated.
 
 ## Offline asset lifecycle
 
