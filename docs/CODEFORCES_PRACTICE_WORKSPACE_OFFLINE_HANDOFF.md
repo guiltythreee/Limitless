@@ -1,3 +1,19 @@
+# Current checkpoint — Stress counterexample persistence follow-up — 22 December 2026
+
+**Follow-up PR:** [#1205](https://github.com/guiltythreee/Limitless/pull/1205), branch `feat/codeforces-stress-counterexample-persistence-20261222`.
+**Current main:** `6a920a717e14282870c54841b5d81e3e0aa805c4`, including merged provider hard-resource contract [#1206](https://github.com/guiltythreee/Limitless/pull/1206).
+
+- `saveStressCounterexample(problem, result)` persists only confirmed mismatch results through the existing `customTests` IndexedDB store. Saved cases include exact input, expected reference output, comparison mode, seed and iteration label.
+- `exact` mode is preserved through custom-test execution and editing; it normalizes CRLF line endings only. `tokens` mode keeps the current whitespace-insensitive behavior. Ordinary learner-created custom tests default to `tokens`.
+- Explicit empty expected output is retained; an omitted expected output remains `null`.
+- No new IndexedDB store, schema migration, compiler, network service, or paid dependency is introduced.
+- Merged #1206 now requires a stress provider to declare dedicated-worker isolation, termination on abort, output-limit enforcement and memory-limit enforcement. The engine passes per-execution time, output and memory budgets to the provider. A provider without these capabilities is rejected before execution.
+- The persistence PR does not yet expose stress controls in the learner UI. A production browser-local compiler remains gated by #1059's licensing and persistent-storage/device acceptance.
+- Mainline deployment #51061137520 publishes the merged #1197 engine in dormant form; it does not expose stress testing. #1205 is not deployed.
+- The current synchronized #1205 head needs fresh exact-head P6, Chromium and Open-source tooling validation. Earlier pre-exact-mode CI results are not current-head evidence.
+
+---
+
 # Current checkpoint — Codeforces differential stress engine merged — 22 December 2026
 
 **Merged PR:** [#1197](https://github.com/guiltythreee/Limitless/pull/1197)  

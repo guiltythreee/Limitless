@@ -1,3 +1,23 @@
+# Current checkpoint — Codeforces stress counterexample persistence follow-up — 22 December 2026
+
+**Follow-up PR:** [#1205](https://github.com/guiltythreee/Limitless/pull/1205)
+**Implementation branch:** `feat/codeforces-stress-counterexample-persistence-20261222`
+**Synced main:** `6a920a717e14282870c54841b5d81e3e0aa805c4` (includes the hard-resource provider contract from [#1206](https://github.com/guiltythreee/Limitless/pull/1206)).
+
+- Adds `saveStressCounterexample(problem, result)` to the existing Codeforces offline-store API. It accepts only a confirmed mismatch with valid seed/iteration, exact input, distinct expected/actual outputs, and an explicit `exact` or `tokens` comparison mode.
+- Stores the failing input, reference expected output, comparison mode, seed and one-based case label in the existing per-problem `customTests` IndexedDB store. It does not add a second store or schema migration.
+- The custom-test runner now preserves the saved comparison semantics: exact mode normalizes CRLF line endings only; token mode retains the existing whitespace-insensitive behavior. Editing a saved counterexample preserves its comparison mode. Ordinary custom tests continue to default to token comparison.
+- Explicit empty expected output is preserved as a real expected value. The ordinary form still passes `null` when the learner omits expected output.
+- Static contracts and the Chromium practice audit cover persistence, invalid-result rejection, empty expected output, and a replay case that must fail under exact comparison even though token normalization would pass.
+- [PR #1206](https://github.com/guiltythreee/Limitless/pull/1206) is merged as `6a920a717e14282870c54841b5d81e3e0aa805c4`. Stress providers must now declare dedicated-worker isolation, termination on abort, hard output limits and hard memory limits; bounded time/output/memory budgets are passed to both executions.
+- **Not yet delivered:** learner-facing stress editor/run controls, production browser-local compiler, saved stress-session history, counterexample shrinking, and complete weak-device/offline acceptance. PR #1059 remains the sole compiler candidate with licensing and storage/device gates.
+- **Validation:** the earlier PR #1205 head passed P6 and the Chromium Codeforces audit before the exact-mode replay extension. The synchronized final head requires fresh exact-head CI; do not reuse the earlier run as current evidence.
+- **Release boundary:** mainline deployment [#51061137520](https://github.com/guiltythreee/Limitless/actions/runs/51061137520) published the merged, dormant #1197 engine only. PR #1205 persistence changes are not deployed and do not expose a learner-facing stress feature.
+
+Related: [#1057](https://github.com/guiltythreee/Limitless/issues/1057), [#1192](https://github.com/guiltythreee/Limitless/issues/1192), [#1194](https://github.com/guiltythreee/Limitless/issues/1194), [#1059](https://github.com/guiltythreee/Limitless/pull/1059).
+
+---
+
 # Current checkpoint — Codeforces differential stress engine merged — 22 December 2026
 
 **Merged PR:** [#1197](https://github.com/guiltythreee/Limitless/pull/1197)  
