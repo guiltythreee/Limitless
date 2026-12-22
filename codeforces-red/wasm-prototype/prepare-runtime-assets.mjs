@@ -88,6 +88,10 @@ for (const marker of [
 ]) {
   assert.ok(adaptedWorker.includes(marker), `Adapted worker is missing required hardening marker: ${marker}`);
 }
+const adaptedWasi = await readFile(join(PROTOTYPE_ROOT, "wasi.js"), "utf8");
+for (const marker of ["stdoutBytes", "restrictGuestFsWrites", "maxGuestFileWriteBytes", "isGuestWritablePath"]) {
+  assert.ok(adaptedWasi.includes(marker), `Adapted WASI host is missing required hardening marker: ${marker}`);
+}
 
 // Verify the complete local license texts against their pinned Git blobs.
 const licenseAudit = [];
