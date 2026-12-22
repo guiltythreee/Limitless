@@ -1,3 +1,19 @@
+# Current checkpoint — Lectern legacy backup restore safety — 22 December 2026
+
+**Current main at branch point:** `60dc8bd609b63016a747c3da865e0702842beff7` (includes merged [PR #1218](https://github.com/guiltythreee/Limitless/pull/1218), which introduced bounded complete v3 PDF backups).
+**Follow-up:** [PR #1226](https://github.com/guiltythreee/Limitless/pull/1226), branch `fix/lectern-legacy-backup-pdf-preservation-current-main-20261222`, exact tested head `a37997191a5faf1e7ba583a4c78b71e6eca78667`.
+
+- Root cause: after #1218, the import path always replaced the IndexedDB `files` store. Legacy v1/v2 backups have no PDF bytes, so restoring one passed an empty file list and deleted all locally stored PDFs, including those belonging to books retained by the backup.
+- Fix: v1/v2 imports now preserve existing local PDFs for book IDs retained by the imported state and remove PDFs only for books removed by that backup. They still replace annotations and attachments from the backup. The UI confirmation/completion message explains this behavior.
+- v3 backups must include an explicit PDF payload list. Corrupt, malformed, duplicate or oversized PDF records fail closed before localStorage or IndexedDB is changed.
+- No new IndexedDB store, schema version, dependency, remote storage or cloud upload. The existing backup validator, three-store transaction and tracker import flow remain the owners.
+- Exact-head Lectern unit/fake-IndexedDB/offline Chromium tests passed: [run #51074193001](https://github.com/guiltythreee/Limitless/actions/runs/51074193001). This covers v1/v2 retention, stale-file removal, v3 contract validation, corrupt/oversized rejection, transaction rollback, offline full restore and annotation export.
+- Exact-head five-export static staging and asset-tree assembly passed: [run #51074192967](https://github.com/guiltythreee/Limitless/actions/runs/51074192967). Bookkeys TypeScript migration passed: [run #51074193082](https://github.com/guiltythreee/Limitless/actions/runs/51074193082). Agent PR evidence gate passed: [run #51074193127](https://github.com/guiltythreee/Limitless/actions/runs/51074193127).
+- No deployment workflow was triggered for #1226; no production deployment was requested or performed. Merge remains pending the repository's verified auto-merge controller.
+- Preserved checkpoints: `backup/lectern-pdf-backup-pre-v3-contract-fix-20261222`, `backup/lectern-latest-main-pr1223-before-v3-guard-20261222`, and `backup/lectern-legacy-pdf-preservation-pre-unknown-version-guard-20261222`.
+
+---
+
 # Current checkpoint — browser-local C++ provider evaluation — 22 December 2026
 
 **Current Limitless main:** `d1c17cce897d30b5d8711076f17f82a09d7c40ea`  
