@@ -152,7 +152,8 @@ export async function openStore(factory = globalThis.indexedDB) {
             if (!eligibleNoteIds.has(attachment.annotationId)) continue;
             const get = attachmentStore.get(attachment.id);
             get.onsuccess = () => {
-              if (!get.result) attachmentStore.put(attachment);
+              if (!get.result) { attachmentStore.put(attachment); attachmentsSaved++; }
+              else attachmentsSkipped++;
             };
           }
         };
@@ -167,6 +168,7 @@ export async function openStore(factory = globalThis.indexedDB) {
               const sameIdentity = existing && existing.bookId === incoming.bookId && existing.kind === incoming.kind;
               if (!existing || (sameIdentity && incoming.updated > existing.updated)) {
                 annotationStore.put(incoming);
+                annotationsSaved++;
               }
               if (incoming.kind === 'note' && (!existing || sameIdentity)) eligibleNoteIds.add(incoming.id);
               remaining--;
@@ -180,6 +182,7 @@ export async function openStore(factory = globalThis.indexedDB) {
         throw error;
       }
       await done;
+      return { annotationsSaved, attachmentsSaved, attachmentsSkipped };
     },
 
     // Replace the complete local library in one IndexedDB transaction. If any write
