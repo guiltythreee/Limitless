@@ -95,6 +95,23 @@ try {
     window.__storagePersistCalls = 0;
     window.__storagePersistGranted = false;
     window.__draftAuditTrace = [];
+    window.__draftAuditInsideEditorInput = false;
+    const originalSetTimeout = window.setTimeout.bind(window);
+    const originalClearTimeout = window.clearTimeout.bind(window);
+    window.setTimeout = (callback, delay, ...args) => {
+      if (window.__draftAuditInsideEditorInput) {
+        window.__draftAuditTrace.push({ op: "timer-scheduled", delay });
+        return originalSetTimeout((...callbackArgs) => {
+          window.__draftAuditTrace.push({ op: "timer-fired", delay });
+          return callback(...callbackArgs);
+        }, delay, ...args);
+      }
+      return originalSetTimeout(callback, delay, ...args);
+    };
+    window.clearTimeout = timer => {
+      if (window.__draftAuditInsideEditorInput) window.__draftAuditTrace.push({ op: "timer-cleared" });
+      return originalClearTimeout(timer);
+    };
     const originalAddEventListener = EventTarget.prototype.addEventListener;
     EventTarget.prototype.addEventListener = function (type, listener, options) {
       if (this?.id === "cf-practice-code" && type === "input" && typeof listener === "function") {
@@ -106,7 +123,9 @@ try {
             op: "listener-enter", name: listener.name || "anonymous", activeProblem,
             disabled: this.disabled, status: document.getElementById("cf-practice-save-status")?.textContent || ""
           });
+          window.__draftAuditInsideEditorInput = true;
           const result = listener.call(this, event);
+          window.__draftAuditInsideEditorInput = false;
           window.__draftAuditTrace.push({
             op: "listener-exit", name: listener.name || "anonymous",
             status: document.getElementById("cf-practice-save-status")?.textContent || ""
