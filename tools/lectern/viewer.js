@@ -6,6 +6,7 @@
 import { fitScale, clampZoom, pageAtScroll } from './viewer-math.mjs';
 import { COLORS, newId } from './annotations.mjs';
 import { mountOverlay, highlightSelection, swatch } from './overlay.js';
+import { workspaceItems, workspaceItemLabel } from './workspace.mjs';
 
 const ZOOM_STEP = 1.25;
 const PAGE_PADDING = 24;     // space left and right of a page, in px
@@ -171,8 +172,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
 
   function renderWorkspace() {
     if (workspace.hidden) return;
-    const kind = activeMode === 'notes' ? 'note' : 'highlight';
-    const items = annotations.filter(a => a.kind === kind).sort((a, b) => a.page - b.page || a.created - b.created);
+    const items = workspaceItems(annotations, activeMode);
     workspace.replaceChildren();
     const heading = el('h2', '', activeMode === 'notes' ? 'Saved notes' : 'Saved highlights');
     const description = el('p', 'lc-workspace-help',
@@ -187,9 +187,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     }
     const list = el('div', 'lc-workspace-list');
     for (const item of items) {
-      const label = item.kind === 'note'
-        ? (item.text.trim() || 'Untitled note')
-        : (item.text.trim() || 'Highlighted passage');
+      const label = workspaceItemLabel(item);
       const entry = button(`Page ${item.page} · ${label.slice(0, 110)}`, `Go to page ${item.page}`, () => goTo(item.page, item.kind === 'note' ? item.id : null));
       entry.classList.add('lc-workspace-item');
       list.append(entry);
