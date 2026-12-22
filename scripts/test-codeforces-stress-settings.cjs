@@ -149,6 +149,15 @@ test("the standalone coding workspace loads the workbench and offline problems n
   assert.match(practice, /renderComparedOutput\(expected, firstDifferenceIndex\)/);
 });
 
+test("practice diagnostics expose provider exit code, time and memory when available", () => {
+  const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
+  const execution = fs.readFileSync(require.resolve("../codeforces-red/codeforces-execution.js"), "utf8");
+  assert.match(execution, /exitCode: result\.exit_code/);
+  assert.match(practice, /result\.exitCode != null/);
+  assert.match(practice, /result\.time != null/);
+  assert.match(practice, /result\.memory != null/);
+});
+
 test("first-difference segments highlight complete Unicode characters and output endings", () => {
   assert.deepEqual({ ...stress.differenceSegments("abXcd", 2) }, {
     before: "ab", character: "X", after: "cd", atEnd: false
