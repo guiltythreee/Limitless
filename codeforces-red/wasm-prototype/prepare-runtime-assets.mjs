@@ -38,11 +38,17 @@ async function fetchPinnedText(repository, ref, path, expectedSha1) {
 }
 
 async function fetchPinnedJson(url) {
+  const headers = {
+    "User-Agent": "Limitless-WASM-prototype-build",
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  // The build verifies a small number of immutable Git refs/trees. Use the
+  // workflow's read-only token to avoid anonymous API rate limits on shared
+  // GitHub-hosted runners; no token is needed for raw pinned asset downloads.
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const response = await fetch(url, {
-    headers: {
-      "User-Agent": "Limitless-WASM-prototype-build",
-      "Accept": "application/vnd.github+json",
-    },
+    headers,
     signal: AbortSignal.timeout(120000),
   });
   if (!response.ok) throw new Error(`Pinned metadata fetch failed (${response.status}): ${url}`);
