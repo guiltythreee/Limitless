@@ -49,6 +49,10 @@ try {
       assert.notEqual(built.status, 0, 'invalid source must fail compilation');
     } else {
       assert.equal(built.status, 0, item.id + ' harness fixture should compile');
+      if (item.wasiOnly) {
+        process.stdout.write('PASS harness/' + item.id + ' (compile-only WASI-specific boundary)\\n');
+        continue;
+      }
       if (item.id === 'memory-cap') {
         process.stdout.write('PASS harness/memory-cap (compile-only native reference)\n');
         continue;
