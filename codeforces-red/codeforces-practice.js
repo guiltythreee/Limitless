@@ -827,6 +827,11 @@
         const actual = normalizeOutput(result.stdout);
         const compileError = result.compileOutput || result.compile_output || '';
         const runtimeError = result.stderr || '';
+        const executionDetails = [
+          result.exitCode != null ? 'Exit code: ' + escapeHtml(result.exitCode) : '',
+          result.time != null ? 'Time: ' + escapeHtml(result.time) + ' s' : '',
+          result.memory != null ? 'Memory: ' + escapeHtml(result.memory) + ' KB' : ''
+        ].filter(Boolean);
         const matches = !hasExpected || actual === expected;
         const outputDiff = hasExpected && !matches
           ? window.LimitlessCodeforcesStress?.compareOutputs?.(expected, actual, 'exact') || null
@@ -838,6 +843,7 @@
         card.innerHTML = '<strong>' + (accepted ? '✓ ' : '✕ ') + escapeHtml(testLabel) + ' · ' + escapeHtml(status) + ' · ' + escapeHtml(provider.label || provider.id) + (status === 'Accepted' && hasExpected && !matches ? ' · Output mismatch' : '') + '</strong>' +
           (compileError ? '<pre>' + escapeHtml(compileError) + '</pre>' : '') +
           (runtimeError ? '<pre>' + escapeHtml(runtimeError) + '</pre>' : '') +
+          (executionDetails.length ? '<small>' + executionDetails.join(' · ') + '</small>' : '') +
           '<span>Expected</span><pre>' + (outputDiff ? renderComparedOutput(expected, firstDifferenceIndex) : escapeHtml(hasExpected ? expected : 'Not supplied — inspect the received output.')) + '</pre>' +
           '<span>Received</span><pre>' + (outputDiff ? renderComparedOutput(actual, firstDifferenceIndex) : escapeHtml(actual)) + '</pre>' +
           (outputDiff ? '<small>First differing character is highlighted; ∅ marks the end of a shorter output.</small>' : '');
