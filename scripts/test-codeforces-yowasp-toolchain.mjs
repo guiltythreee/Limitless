@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { closeSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { closeSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -112,6 +112,8 @@ const source = `#include <bits/stdc++.h>
 #include <variant>
 using namespace std;
 int main() {
+  int stdinValue = 0;
+  cin >> stdinValue;
   vector<int> values{3, 4, 5};
   unordered_set<int> uniqueValues{1, 2, 3};
   optional<int> maybe = 7;
@@ -120,7 +122,7 @@ int main() {
   int parsed = 0;
   input >> parsed;
   __int128 wide = static_cast<__int128>(1) << 100;
-  cout << accumulate(values.begin(), values.end(), 0) << ' '
+  cout << stdinValue << ' ' << accumulate(values.begin(), values.end(), 0) << ' '
        << gcd(18, 12) << ' ' << uniqueValues.size() << ' '
        << *maybe << ' ' << get<int>(choice) << ' ' << parsed << ' '
        << (wide > 0) << ' ' << __builtin_popcountll(7) << '\\n';
@@ -138,7 +140,39 @@ const compiled = await runClang([
   include: { bits: { "stdc++.h": bitsHeader } }
 }, compileOptions);
 assert.ok(compiled["main.wasm"] instanceof Uint8Array, "GNU++17 STL compatibility fixture must compile");
-process.stdout.write("PASS GNU++17 standard-library fixture: bits/stdc++.h, accumulate, gcd, unordered_set, optional, variant, stringstream, __int128, builtin popcount\n");
+const runtimeDirectory = mkdtempSync(join(tmpdir(), "limitless-yowasp-run-"));
+const stdinPath = join(runtimeDirectory, "stdin.txt");
+const stdoutPath = join(runtimeDirectory, "stdout.txt");
+const stderrPath = join(runtimeDirectory, "stderr.txt");
+writeFileSync(stdinPath, "23\n");
+const stdinFd = openSync(stdinPath, "r");
+const stdoutFd = openSync(stdoutPath, "w+");
+const stderrFd = openSync(stderrPath, "w+");
+try {
+  const { WASI } = await import("node:wasi");
+  const wasi = new WASI({
+    version: "preview1",
+    args: ["main"],
+    env: {},
+    preopens: {},
+    stdin: stdinFd,
+    stdout: stdoutFd,
+    stderr: stderrFd,
+    returnOnExit: true
+  });
+  const { instance: runnable } = await WebAssembly.instantiate(compiled["main.wasm"], {
+    wasi_snapshot_preview1: wasi.wasiImport
+  });
+  assert.equal(wasi.start(runnable), 0, "GNU++17 fixture should exit successfully");
+} finally {
+  closeSync(stdinFd);
+  closeSync(stdoutFd);
+  closeSync(stderrFd);
+}
+const actualOutput = readFileSync(stdoutPath, "utf8").trim();
+assert.equal(actualOutput, "23 12 6 3 7 9 17 1 3", "GNU++17 fixture should run with deterministic stdin/stdout");
+rmSync(runtimeDirectory, { recursive: true, force: true });
+process.stdout.write("PASS GNU++17 compile/run: stdin, bits/stdc++.h, accumulate, gcd, unordered_set, optional, variant, stringstream, __int128, builtin popcount\n");
 
 const memorySource = `__attribute__((export_name("grow"))) int grow(unsigned pages) {
   return __builtin_wasm_memory_grow(0, pages);
