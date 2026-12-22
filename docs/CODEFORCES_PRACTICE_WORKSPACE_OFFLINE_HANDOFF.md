@@ -4,7 +4,7 @@
 
 **Merged:** [PR #1138](https://github.com/guiltythreee/Limitless/pull/1138). **Latest production release:** source commit `44f148b743cdc9cfc344f42071c8420351ac33e8`, Worker version `dee0e06d-67a5-4f6d-a5af-da861869cdc9`, deployed by [run #51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699). That exact-version release verified the Codeforces execution-provider asset.
 
-- The catalogue now has **187 unique pinned Core problem keys**, with a one-to-one deterministic rating fixture and no duplicate identities.
+- The catalogue now has **189 unique pinned Core problem keys** after PR #1150, with a one-to-one deterministic rating fixture and no duplicate identities.
 - Ordering remains **Core → Popular → Recent → Niche**. Core entries are ordered by current live solve count, then dynamic Popular/Recent selections and progressively more niche, topic-balanced entries.
 - Rating buckets remain 100 points below 1200, 200 points from 1200 through 1999, and 100 points from 2000 onward.
 - Core coverage is enforced in every exact 100-point rating band from 1200 through 3500: at least five standards per exact rating. The 2900 band has six; every 3000–3500 band has at least five. This provides at least ten Core entries in each 200-point 1200–1999 bracket.
@@ -119,15 +119,16 @@ This closes statistics-identity misattribution for the available identity fields
 
 
 
-### Durable Core rating-integrity gate — implementation in progress
+### Durable Core rating-integrity gate — merged in PR #1159
 
 The Core seed and deterministic fixture contain 189 unique `contestId-index` identities after merged PR #1150. The fixture is a selector-test input, not an authority for ratings: Codeforces' live `problemset.problems` response is authoritative.
 
 - The dedicated audit script checks one-to-one seed/fixture identity parity, duplicate keys, live problem presence, exact fixture-vs-API ratings, and confirms the production selector retains each pin in its Core tier.
 - The dedicated workflow runs the deterministic selector test and live API audit for PRs touching the Core seed, fixture, audit script or workflow; it also runs weekly and supports manual dispatch. API retrieval failures fail closed after bounded retries.
 - No runtime selection logic or production data changes are intended.
-- The prior feature branch's live audit passed [run #51039768533](https://github.com/guiltythreee/Limitless/actions/runs/51039768533): all 189 pins matched official ratings and remained in the production Core tier. This is prior-head evidence; exact-head validation is required on the reconciled PR.
-- Current implementation branch: `feat/codeforces-core-rating-integrity-mainline-20261222`, based on current main after PR #1153.
+- [PR #1159](https://github.com/guiltythreee/Limitless/pull/1159) merged as `4f81a9b66a396b4e25f7d0a1ec5e025495c33a4b` after exact-head validation.
+- Exact-head live rating/Core-placement audit passed [run #51040755173](https://github.com/guiltythreee/Limitless/actions/runs/51040755173); dashboard contracts [#51040755132](https://github.com/guiltythreee/Limitless/actions/runs/51040755132), Agent PR evidence [#51041219290](https://github.com/guiltythreee/Limitless/actions/runs/51041219290), static export staging [#51040755098](https://github.com/guiltythreee/Limitless/actions/runs/51040755098), and Open Source tooling/browser validation [#51040755597](https://github.com/guiltythreee/Limitless/actions/runs/51040755597) also passed.
+- The gate is CI-only and does not alter production selector behavior or require deployment.
 
 ### Canonical Core coverage and rating-fixture correction — PRs #1129 and #1131
 

@@ -1,3 +1,18 @@
+# Current checkpoint — Codeforces Core live-rating integrity gate merged — 22 December 2026
+
+**Current main:** `4f81a9b66a396b4e25f7d0a1ec5e025495c33a4b`.
+**Merged implementation:** [PR #1159](https://github.com/guiltythreee/Limitless/pull/1159), commit `4f81a9b66a396b4e25f7d0a1ec5e025495c33a4b`.
+**Known-good pre-change backup:** `backup/codeforces-core-rating-gate-pre-20261222`.
+**Superseded original PR:** [#1155](https://github.com/guiltythreee/Limitless/pull/1155) closed unmerged after its work was reconciled onto current main; the original branch remains preserved.
+
+- The current Core seed and deterministic fixture contain **189 unique problem identities**.
+- `scripts/audit-codeforces-core-live.mjs` verifies seed/fixture identity parity, duplicates, live problem presence, exact fixture-vs-official-API ratings, and Core-tier retention using the existing production `curateProblemset` selector.
+- `.github/workflows/codeforces-core-rating-integrity.yml` runs deterministic selector contracts and the live audit for relevant PRs, weekly, and on manual dispatch. API failures fail closed after bounded retries.
+- Exact-head validation passed: live rating integrity [#51040755173](https://github.com/guiltythreee/Limitless/actions/runs/51040755173) (all 189 pins); dashboard contracts [#51040755132](https://github.com/guiltythreee/Limitless/actions/runs/51040755132); Agent PR evidence [#51041219290](https://github.com/guiltythreee/Limitless/actions/runs/51041219290); static export staging [#51040755098](https://github.com/guiltythreee/Limitless/actions/runs/51040755098); and Open Source tooling/browser validation [#51040755597](https://github.com/guiltythreee/Limitless/actions/runs/51040755597).
+- This is a CI-only integrity gate: it does not change runtime ranking, catalogue output, learner data, production routes or deployed assets. No production deployment was required.
+
+---
+
 # Current checkpoint — Codeforces Core live-rating integrity gate in progress — 22 December 2026
 
 **Verified main base:** `7355fd02a7eafb163f58462627f150bd8d387f07`.
@@ -41,7 +56,7 @@
 
 ## Codeforces catalogue acceptance — PR #1138
 
-- The live catalogue has **187 unique pinned Core keys**. The deterministic fixture contains the same 187 unique identities with explicit rating rows.
+- The live catalogue has **189 unique pinned Core keys** after PR #1150. The deterministic fixture contains the same 189 unique identities with explicit rating rows; the live API remains authoritative for ratings and tags.
 - Tier order remains **Core → Popular → Recent → Niche**. Core entries sort by live solve count; Popular and Recent remain dynamic and freshness-aware.
 - Rating bands remain 100 points below 1200, 200 points from 1200–1999, and 100 points from 2000 onward.
 - Core coverage is now explicit: at least five standards in every exact 100-point band from 1200 through 3500. The 2900 band has six; 3000, 3100, 3200, 3300, 3400 and 3500 each have at least five. The 200-point bands from 1200–1999 therefore contain at least ten Core entries apiece.
@@ -51,7 +66,7 @@
 
 ## Remaining integration work
 
-- [PR #1121](https://github.com/guiltythreee/Limitless/pull/1121) — Maths Trainer assessment consistency remains open but is not merge-ready. Its branch is 36 commits ahead / 24 behind current main and GitHub reports it non-mergeable. Passing results on the old head do not validate the current main merge result; reconcile the 12-file feature against current Maths Trainer code and rerun exact-head tests before merge.
+- [PR #1121](https://github.com/guiltythreee/Limitless/pull/1121) — Maths Trainer assessment consistency was merged as `764ed090cdeaf5b67e678ea6fb24016a0a6abd5a` on 22 December 2026. The prior stale-branch/non-mergeable warning is superseded.
 - Bookkeys remains deliberately deferred while the HTML-to-Node migration is bypassed. Do not reintroduce a Bookkeys migration or new dependency as part of unrelated work.
 
 ---
