@@ -1,3 +1,21 @@
+# Current checkpoint — Lectern annotation recovery and reader workspaces — 22 December 2026
+
+## Merged reliability and reader work
+
+- [PR #1165](https://github.com/guiltythreee/Limitless/pull/1165) merged as `b6e3e77eb14a959fba524854a2e304207f4bb060`. The PDF reader remains usable when the local annotation list cannot be read, and the failure is reported instead of silently treating saved annotations as absent.
+- [PR #1167](https://github.com/guiltythreee/Limitless/pull/1167) merged as `029437a4c8c944e45c5066ee5f2d7a0193e317eb`. Attachment read failures are visible, and failed attachment deletion does not discard the note's stored attachment reference.
+- [PR #1171](https://github.com/guiltythreee/Limitless/pull/1171) merged as `f3e66038672c75993bcc20198febc89d232f4d8f`. The existing Lectern reader now has Read, Highlights and Notes workspaces, direct navigation to saved annotation pages, mode-specific tools and mobile-aware layout.
+- Exact-head PR #1171 checks passed: Lectern/Chromium acceptance [#51045177552](https://github.com/guiltythreee/Limitless/actions/runs/51045177552), Open Source tooling [#51045178210](https://github.com/guiltythreee/Limitless/actions/runs/51045178210), static build/staging [#51045177411](https://github.com/guiltythreee/Limitless/actions/runs/51045177411), Bookkeys TypeScript migration [#51045177510](https://github.com/guiltythreee/Limitless/actions/runs/51045177510), and Agent PR evidence [#51045804953](https://github.com/guiltythreee/Limitless/actions/runs/51045804953). These are merge-time CI checks, not a production deployment.
+
+## Current follow-up and release boundary
+
+- [PR #1177](https://github.com/guiltythreee/Limitless/pull/1177) is the narrow follow-up: it ensures an annotation-read failure is not rendered as a genuinely empty Notes/Highlights list, and adds keyboard activation plus workspace-specific 390px overflow assertions. Exact-head CI is pending; do not merge until all required checks pass.
+- PR #1172 was closed unmerged as a duplicate after #1171 merged. Its additional work was reduced to #1177; no competing workspace implementation remains.
+- [PR #1166](https://github.com/guiltythreee/Limitless/pull/1166) remains draft. Its complete-PDF backup/restore proposal has unresolved unbounded-memory and partial-restore risks. Keep it out of production until preflight limits, malformed/oversized payload validation, rollback-safe restore and quota-failure acceptance are implemented.
+- The last documented production Worker remains `dee0e06d-67a5-4f6d-a5af-da861869cdc9` from [deployment #51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699). Do not infer that the subsequently merged Lectern reader workspaces are deployed; a version-pinned release smoke is still required before claiming production availability.
+
+---
+
 # Current checkpoint — Codeforces Core live-rating integrity gate merged — 22 December 2026
 
 **Core gate merge commit:** `4f81a9b66a396b4e25f7d0a1ec5e025495c33a4b`.
