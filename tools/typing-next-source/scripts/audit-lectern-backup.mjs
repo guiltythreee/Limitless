@@ -239,7 +239,7 @@ try {
   await restorePage.goto(origin + "/tools/lectern/", { waitUntil: "networkidle" });
   await restorePage.getByRole("heading", { name: "Lectern", exact: true }).waitFor();
   await restoreContext.setOffline(true);
-  await restorePage.locator('input[type="file"][accept="application/json"]').setInputFiles(backupPath);
+  await restorePage.getByLabel("Import backup").setInputFiles(backupPath);
   await restorePage.getByRole("button", { name: "Probability - Ross", exact: true }).waitFor();
   const restored = await readRestoredLibrary(restorePage);
   assert.deepEqual(restored.state, state);
