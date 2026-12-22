@@ -31,6 +31,11 @@ const code = [
   slice("  function curateProblemset", "  async function loadProblemset")
 ].join("\n") + "\nreturn {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart};";
 const {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart} = new Function(code)();
+const coreSeed = source.match(/const CORE_PROBLEM_KEYS = new Set\\(\\[([\\s\\S]*?)\\]\\);/);
+assert.ok(coreSeed, "the source has one explicit Core seed");
+const coreSeedKeys = [...coreSeed[1].matchAll(/'(\\d+-[A-Z]\\d*)'/g)].map(match => match[1]);
+assert.equal(coreSeedKeys.length, new Set(coreSeedKeys).size, "the source Core seed contains no duplicate keys");
+assert.equal(coreSeedKeys.length, CORE_PROBLEM_KEYS.size, "every source Core key has one unique seed literal");
 assert.equal(CORE_PROBLEM_KEYS.size, 186, "the bounded Core seed contains 186 unique stable problem keys");
 
 function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implementation"]) {
