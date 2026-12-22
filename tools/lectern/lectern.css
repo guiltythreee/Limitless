@@ -354,3 +354,15 @@ body {
   .bt-split-row { grid-template-columns: minmax(0, 1fr) 7.5rem; }
   .bt-split-row > button { grid-column: 1 / -1; justify-self: start; }
 }
+
+
+/* Focused Read, Highlights and Notes workspaces. */
+.lc-modebar { display: flex; flex-wrap: wrap; gap: .4rem; padding: .55rem .75rem; border-bottom: 1px solid rgba(232, 203, 139, .2); }
+#app .lc-modebar .lc-btn[aria-pressed="true"] { background: var(--gold); color: #120d08; border-color: var(--gold); }
+.lc-workspace { max-height: 12rem; overflow: auto; padding: .65rem .85rem; border-bottom: 1px solid rgba(232, 203, 139, .2); background: rgba(8, 8, 14, .58); }
+.lc-workspace h2 { margin: 0 0 .25rem; color: var(--gold-bright); font-size: 1rem; font-weight: normal; }
+.lc-workspace-help, .lc-workspace-empty { margin: .2rem 0 .55rem; color: #c1c5cf; font-size: .82rem; }
+.lc-workspace-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+#app .lc-workspace-item { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: .8rem; }
+.lc-toolbar [hidden], .lc-workspace[hidden] { display: none !important; }
+@media (max-width: 560px) { .lc-modebar { padding: .45rem; } .lc-workspace { max-height: 10rem; } }
