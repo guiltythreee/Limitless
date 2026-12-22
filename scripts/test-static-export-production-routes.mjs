@@ -10,6 +10,8 @@ const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", i
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
 const homepageAssetsBlock = verifier.match(/const homepageAssets = \[([\s\S]*?)\];/);
+const explorationAssetsBlock = verifier.match(/const explorationAssets = \[([\s\S]*?)\];/);
+const explorationPage = readFileSync(new URL("../explore/index.html", import.meta.url), "utf8");
 const downloadsAssetsStart = verifier.indexOf("const downloadsAssets =");
 const downloadsAssetsEnd = verifier.indexOf("];", downloadsAssetsStart);
 const downloadsAssetsBlock = downloadsAssetsStart >= 0 && downloadsAssetsEnd >= 0
@@ -44,6 +46,35 @@ test("production smoke covers all five generated modules, Guesstimation and the 
 });
 
 
+
+test("production smoke covers the Interdisciplinary Exploration hub and graph assets", () => {
+  assert.ok(routesBlock && routesBlock[1].includes('"/explore/"'), "production smoke must request the /explore/ hub");
+  const publishedStart = verifier.indexOf("const publishedDirectories = [");
+  const publishedEnd = verifier.indexOf("];", publishedStart);
+  const published = publishedStart >= 0 && publishedEnd >= 0 ? verifier.slice(publishedStart, publishedEnd + 2) : "";
+  assert.ok(published.includes('"explore/"'), "the exploration hub must remain in the published asset tree");
+  assert.ok(explorationAssetsBlock, "production verifier must declare the exploration graph asset list");
+  for (const path of [
+    "/theme.css",
+    "/site-theme.js",
+    "/humanities/humanities.css",
+    "/shared/studies/learner-experience.css",
+    "/humanities/humanities.js",
+    "/humanities/graph/graph-data.mjs",
+    "/humanities/graph/knowledge-graph.mjs",
+  ]) assert.ok(explorationAssetsBlock[1].includes(path), "production smoke is missing " + path);
+  assert.ok(verifier.includes('path === "/explore/"'), "the /explore/ HTML shell must receive route-specific checks");
+  assert.ok(verifier.includes("for (const asset of explorationAssets)") && verifier.includes("fetchUntil(asset.path"),
+    "every exploration asset must be fetched from the pinned Worker version");
+  for (const marker of [
+    "<title>Interdisciplinary Exploration — Limitless</title>",
+    'id="hm-exploration"',
+    'id="hm-empty-state"',
+    'id="hm-search"',
+    'id="hm-explorer-section"',
+    'src="../humanities/humanities.js"',
+  ]) assert.ok(explorationPage.includes(marker), "the checked-in exploration route is missing " + marker);
+});
 
 test("production smoke resolves same-origin relative and root-absolute homepage script references", () => {
   assert.ok(homepageAssetsBlock, "production verifier must declare the homepage script list");
