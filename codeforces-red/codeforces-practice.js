@@ -237,6 +237,7 @@
     try { mirror = JSON.parse(localStorage.getItem(draftMetaKey(problem)) || 'null'); } catch {}
     const sourceCode = typeof mirror?.sourceCode === 'string' ? mirror.sourceCode : legacy;
     const updatedAt = Date.parse(mirror?.updatedAt || '');
+    draftMirrorAvailable = typeof mirror?.sourceCode === 'string' || legacy !== '';
     return { legacy, mirror, sourceCode, updatedAt: Number.isFinite(updatedAt) ? updatedAt : 0 };
   }
   function writeDraftMirror(problem, sourceCode, savedAt = '') {
@@ -265,6 +266,7 @@
     const detail = $('cf-practice-draft-conflict-detail');
     if (detail) detail.textContent = 'Another tab saved revision ' + conflict.currentRevision + ' while this tab was editing from revision ' + conflict.baseRevision + '. Both copies are preserved on this device.';
     if (panel) panel.hidden = false;
+    if (draftSaveTimer) { clearTimeout(draftSaveTimer); draftSaveTimer = null; }
     setDraftStatus('Draft conflict · choose which copy to keep');
   }
   function hideDraftConflict() {
@@ -312,6 +314,7 @@
   async function loadDraft(problem) {
     const generation = ++draftGeneration;
     const inputAtStart = draftInputGeneration;
+    draftMirrorAvailable = false;
     draftRevision = 0;
     draftSavedSource = '';
     draftSavedAt = '';
@@ -552,6 +555,8 @@
     if (!activeProblem || draftConflict) return;
     const problem = activeProblem;
     const generation = draftGeneration;
+    const saved = await flushDraftSave();
+    if (!saved || activeProblem !== problem || draftConflict) return;
     const store = window.LimitlessCodeforcesOffline;
     try {
       const version = await store.getDraftVersion(problem, versionId, 'cpp17');
@@ -596,8 +601,13 @@
   }
   async function openSavedDraftConflict(conflictId) {
     if (!activeProblem) return;
-    const conflict = await window.LimitlessCodeforcesOffline?.getDraftConflict?.(activeProblem, conflictId, 'cpp17');
-    if (conflict) showDraftConflict(conflict);
+    const problem = activeProblem;
+    if (!draftConflict) {
+      const saved = await flushDraftSave();
+      if (!saved || activeProblem !== problem) return;
+    }
+    const conflict = await window.LimitlessCodeforcesOffline?.getDraftConflict?.(problem, conflictId, 'cpp17');
+    if (activeProblem === problem && conflict) showDraftConflict(conflict);
   }
   async function handleRemoteDraftUpdate(message) {
     if (!activeProblem || !message || message.problemId !== key(activeProblem) || message.writerId === draftWriterId || draftConflict) return;
@@ -625,9 +635,21 @@
           draftLastSaveStatus = 'saved';
           showDraftConflict(result.conflict);
           await renderDraftHistory(problem);
+        } else if (result?.status === 'saved') {
+          draftRevision = result.record.revision;
+          draftSavedSource = editor.value;
+          draftSavedAt = result.record.updatedAt || '';
+          draftLastSaveStatus = 'saved';
+          writeDraftMirror(problem, editor.value, draftSavedAt);
+          setDraftStatus('Saved local copy after another tab update · revision ' + draftRevision);
         }
       }
-    } catch (error) { setDraftStatus('Another tab updated this draft; refresh to compare copies. ' + (error.message || '')); }
+    } catch (error) {
+      draftLastSaveStatus = draftMirrorAvailable ? 'fallback' : 'failed';
+      setDraftStatus(draftMirrorAvailable
+        ? 'Another tab updated this draft; your local copy remains in the browser recovery copy.'
+        : 'Another tab updated this draft and the local copy could not be saved. Keep this tab open and copy your code.');
+    }
   }
   function saveDraft() {
     if (!activeProblem) return;
@@ -650,9 +672,9 @@
     const editor = $('cf-practice-code');
     editor.disabled = true;
     const flushed = await flushDraftSave();
-    if (switchGeneration !== draftSwitchGeneration) { editor.disabled = false; return false; }
+    if (switchGeneration !== draftSwitchGeneration) return false;
     if (!flushed) {
-      editor.disabled = false;
+      editor.disabled = Boolean(draftConflict);
       setDraftStatus(draftConflict ? 'Resolve the draft conflict before switching problems.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
       return false;
     }
@@ -709,9 +731,9 @@
     const editor = $('cf-practice-code');
     editor.disabled = true;
     const flushed = await flushDraftSave();
-    if (switchGeneration !== draftSwitchGeneration) { editor.disabled = false; return; }
+    if (switchGeneration !== draftSwitchGeneration) return;
     if (!flushed) {
-      editor.disabled = false;
+      editor.disabled = Boolean(draftConflict);
       setDraftStatus(draftConflict ? 'Resolve the draft conflict before closing this problem.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
       return;
     }
@@ -934,9 +956,9 @@
       const editor = $('cf-practice-code');
       editor.disabled = true;
       const flushed = await flushDraftSave();
-      if (switchGeneration !== draftSwitchGeneration) { editor.disabled = false; return false; }
+      if (switchGeneration !== draftSwitchGeneration) return false;
       if (!flushed) {
-        editor.disabled = false;
+        editor.disabled = Boolean(draftConflict);
         setDraftStatus(draftConflict ? 'Resolve the draft conflict before switching problems.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
         return false;
       }
