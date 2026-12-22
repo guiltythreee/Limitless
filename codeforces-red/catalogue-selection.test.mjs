@@ -29,7 +29,7 @@ const code = [
   slice("  const CATEGORIES", "  function readSaved"),
   slice("  function categoriesFor", "  function esc("),
   slice("  function curateProblemset", "  async function loadProblemset")
-].join("\n") + "\nreturn {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS};";
+].join("\n") + "\nreturn {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart};";
 const {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart} = new Function(code)();
 
 function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implementation"]) {
