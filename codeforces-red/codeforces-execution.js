@@ -92,6 +92,7 @@
         }
         return {
           status: result.status.description || "Unknown status",
+          exitCode: result.exit_code,
           stdout: result.stdout,
           stderr: result.stderr,
           compileOutput: result.compile_output,
