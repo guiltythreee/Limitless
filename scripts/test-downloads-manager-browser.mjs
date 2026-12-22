@@ -120,14 +120,14 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
     await page.evaluate(() => window.__limitlessSeedDone);
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
     await page.getByRole("heading", { name: "Offline demo problem" }).waitFor();
-    await page.getByRole("heading", { name: "Math Trainer offline pack" }).waitFor();
+    await page.getByRole("heading", { name: "Math Trainer offline app" }).waitFor();
     assert.equal(await page.locator("#downloads-count").textContent(), "2");
     assert.match(await page.locator("#downloads-feedback").textContent(), /saved packages/i);
     assert.match(await page.locator(".downloads-limitations").first().textContent(), /online runtime/i);
 
     const search = page.getByRole("searchbox", { name: "Search saved downloads" });
     await search.fill("math trainer");
-    await page.getByRole("heading", { name: "Math Trainer offline pack" }).waitFor();
+    await page.getByRole("heading", { name: "Math Trainer offline app" }).waitFor();
     assert.equal(await page.getByRole("heading", { name: "Offline demo problem" }).count(), 0);
     await search.fill("");
     await page.getByRole("button", { name: "Refresh list" }).click();
@@ -163,10 +163,10 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
     assert.equal(offlineResponse.status(), 200);
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
     await page.getByRole("heading", { name: "Offline demo problem" }).waitFor();
-    await page.getByRole("heading", { name: "Math Trainer offline pack" }).waitFor();
+    await page.getByRole("heading", { name: "Math Trainer offline app" }).waitFor();
     await page.locator('[data-download-remove="math-trainer:math-pack-test"]').click();
     await page.waitForFunction(() => document.querySelector("#downloads-count")?.textContent === "1");
-    assert.equal(await page.getByRole("heading", { name: "Math Trainer offline pack" }).count(), 0);
+    assert.equal(await page.getByRole("heading", { name: "Math Trainer offline app" }).count(), 0);
     await page.locator('[data-download-remove="codeforces:123-A"]').click();
     await page.waitForFunction(() => document.querySelector("#downloads-count")?.textContent === "0");
     const preserved = await page.evaluate(() => new Promise((resolve, reject) => {
@@ -231,7 +231,7 @@ test("a failing section adapter does not hide packages from a healthy adapter", 
   try {
     const response = await page.goto(origin + "/downloads/", { waitUntil: "load" });
     assert.equal(response.status(), 200);
-    await page.getByRole("heading", { name: "Math Trainer offline pack" }).waitFor();
+    await page.getByRole("heading", { name: "Math Trainer offline app" }).waitFor();
     assert.equal(await page.locator("#downloads-count").textContent(), "1");
     assert.match(await page.locator("#downloads-feedback").textContent(), /Codeforces.*simulated IndexedDB unavailable/i);
     assert.equal(await page.locator(".downloads-card").count(), 1);
@@ -295,7 +295,7 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     assert.equal(await page.evaluate(() => !!navigator.serviceWorker.controller), true);
     const shellCaches = await page.evaluate(() => caches.keys());
-    assert.ok(shellCaches.includes("limitless-downloads-shell-v3"));
+    assert.ok(shellCaches.includes("limitless-downloads-shell-v4"));
 
     await context.close();
     context = null;
@@ -312,7 +312,7 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
     await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
     assert.equal(await page.locator("#downloads-count").textContent(), "1");
-    assert.deepEqual(await page.evaluate(() => caches.keys()), ["limitless-downloads-shell-v3"]);
+    assert.deepEqual(await page.evaluate(() => caches.keys()), ["limitless-downloads-shell-v4"]);
   } finally {
     if (context) await context.close();
     await rm(userDataDir, { recursive: true, force: true });
