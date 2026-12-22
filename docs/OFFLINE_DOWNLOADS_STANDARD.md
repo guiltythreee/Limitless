@@ -9,7 +9,7 @@
 - Standalone HTML downloads are available for Guesstimation, Calculus, Game Theory, Logical Reasoning question sets, selected Probability lessons, selected Linear Algebra lessons and complete Statistics chapters.
 - Metallurgy MT200 provides individual paper/model-solution downloads, not a whole-course offline application.
 - Probability and Linear Algebra selected lessons use `shared/offline/lesson-export.ts`. Statistics chapters use the canonical Markdown reader and `shared/offline/standalone-export.js`, preserving native expandable answers.
-- Production [run #50993207696](https://github.com/guiltythreee/Limitless/actions/runs/50993207696) deployed Worker `3252adea-d5c4-4e38-8012-a4b458395398` from main `fd26615b6d64397c08cc199e7f7ff509aaea25f0`. The five-export freshness gate, production route/assets, Maths Trainer browser/progress-backup checks and 358-document search-index verification passed.
+- Latest production [run #50996587525](https://github.com/guiltythreee/Limitless/actions/runs/50996587525) deployed Worker `efea733b-1b55-42d2-b16c-9ed7d11e8d75` from main `d866f5533b836698db2d60510d779cc4367af814`. All five deterministic export build IDs matched their current source inputs. Exact-version smoke passed all five academic module routes, `/downloads/`, the manager CSS/module/worker/shared-adapter assets and `/downloads/`-only worker contract, excluded build/source assets, Maths Trainer browser/progress-backup checks and the 358-document production search index.
 
 ## Decision rules
 
