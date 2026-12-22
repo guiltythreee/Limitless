@@ -74,6 +74,8 @@ const CPP_HEADERS = [
   "cfloat",
   "cinttypes",
   "ciso646",
+  "cstdalign",
+  "cstdbool",
   "climits",
   "clocale",
   "cmath",
