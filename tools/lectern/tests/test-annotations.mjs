@@ -105,6 +105,24 @@ const merged = mergeAnnotations([older], [newer, extra]);
 assert.equal(merged.length, 2);
 assert.equal(merged.find(a => a.id === note.id).text, 'new');
 assert.equal(mergeAnnotations([newer], [older]).find(a => a.id === note.id).text, 'new', 'older incoming does not overwrite');
+const otherBookCollision = { ...older, bookId: 'b2', text: 'unrelated book', updated: 300 };
+assert.equal(
+  mergeAnnotations([newer], [otherBookCollision]).find(a => a.id === note.id).text,
+  'new',
+  'same ID from another book must not replace existing learner data'
+);
+const otherKindCollision = { ...older, kind: 'highlight', text: 'different kind', updated: 300 };
+assert.equal(
+  mergeAnnotations([newer], [otherKindCollision]).find(a => a.id === note.id).text,
+  'new',
+  'same ID from another annotation kind must not replace existing learner data'
+);
+const matchingNewer = { ...newer, text: 'newer matching annotation', updated: 400 };
+assert.equal(
+  mergeAnnotations([newer], [matchingNewer]).find(a => a.id === note.id).text,
+  'newer matching annotation',
+  'newer version of the same book and kind still wins'
+);
 
 // ---- collapsed notes are remembered ----
 assert.equal(note.collapsed, false, 'new notes start open');
