@@ -226,12 +226,17 @@
       if (!problem || !Number.isFinite(problem.rating)) return;
       const keyedCount = solvedCounts.get(problemKey(problem));
       const positionalStat = stats[index];
-      // Use the parallel-array fallback only when that row has no complete identity.
-      // A row with an explicit, different contestId-index belongs to another problem.
-      const positionalHasIdentity = !!positionalStat &&
-        positionalStat.contestId != null && typeof positionalStat.index === 'string';
-      const positionalIdentityMatches = !positionalHasIdentity ||
-        problemKey(positionalStat) === problemKey(problem);
+      // Reject any contradictory identity component, even when contestId is omitted.
+      // ProblemStatistics.contestId is optional, but its index can still disprove alignment.
+      const positionalIndexMismatch =
+        typeof positionalStat?.index === 'string' &&
+        typeof problem.index === 'string' &&
+        positionalStat.index !== problem.index;
+      const positionalContestMismatch =
+        positionalStat?.contestId != null &&
+        problem.contestId != null &&
+        Number(positionalStat.contestId) !== Number(problem.contestId);
+      const positionalIdentityMatches = !positionalIndexMismatch && !positionalContestMismatch;
       const positionalCount = positionalIdentityMatches
         ? Number(positionalStat && positionalStat.solvedCount) : NaN;
       const solvedCount = keyedCount ?? (Number.isFinite(positionalCount) && positionalCount >= 0 ? positionalCount : 0);
