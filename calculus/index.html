@@ -131,6 +131,16 @@
     .calculus-lesson-content h3 { margin: 26px 0 8px; font: 1.12rem var(--study-font-display); }
     .calculus-lesson-content p { margin: 9px 0; line-height: 1.8; }
     .calculus-lesson-content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+    /* Keep long inline equations inside the reader on narrow screens; the equation itself remains horizontally scrollable. */
+    @media (max-width: 700px) {
+      .calculus-lesson-content .katex, #calculus-depth .katex, .calculus-illustrations figcaption .katex {
+        display: inline-block;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        vertical-align: middle;
+      }
+    }
     .calculus-subsection { margin-top: 30px; }
     .calculus-subsection > h3 { margin: 0 0 10px; color: var(--study-text); font: 1.2rem var(--study-font-display); }
     .calculus-illustrations, .calculus-resources {
@@ -139,6 +149,8 @@
       gap: 12px;
       margin-top: 12px;
     }
+    /* Grid items must be allowed to shrink below long table/SVG min-content widths. */
+    .calculus-illustrations > *, .calculus-resources > * { min-width: 0; max-width: 100%; }
     .calculus-illustrations figure {
       margin: 0 !important;
       max-width: none !important;
@@ -147,7 +159,14 @@
       border-radius: 14px;
       background: rgba(255,255,255,.025);
     }
-    .calculus-illustrations svg { display: block; width: 100%; color: var(--study-text-muted); }
+    .calculus-illustrations svg { display: block; width: 100%; color: var(--study-text); }
+    .calculus-illustrations figcaption { line-height: 1.6; }
+    .calculus-illustrations .calc-fig { grid-column: 1 / -1; }
+    @media (min-width: 900px) { .calculus-illustrations .calc-fig:not(.calc-fig-table) { grid-column: auto; } }
+    .calc-fig-table table { display: block; width: 100%; min-width: 0; max-width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; overflow-x: auto; }
+    .calc-fig-table th, .calc-fig-table td { padding: 6px 10px; border: 1px solid var(--study-border); text-align: center; white-space: nowrap; }
+    .calculus-hint { margin-top: 6px; }
+    .calculus-hint summary { cursor: pointer; color: var(--study-text-muted); }
     .calculus-illustrations figcaption { margin-top: 8px; color: var(--study-text-muted); font-size: .84rem; line-height: 1.5; }
     .calculus-practice { padding-left: 22px; }
     .calculus-practice li { margin: 14px 0; line-height: 1.7; }
@@ -293,11 +312,12 @@
               <h3 id="calculus-depth-title">Go deeper</h3>
               <div id="calculus-depth" class="calculus-lesson-content"></div>
               <h3 id="calculus-practice-title">Practice problems</h3>
-              <p class="calculus-practice-note">Try each problem on paper first, then open the answer.</p>
+              <p class="calculus-practice-note">Try each problem on paper first. Open the hint only if you are stuck, then the answer to check your reasoning. Problems marked Enrichment are optional extensions; nothing later depends on them.</p>
               <ol id="calculus-practice" class="calculus-practice"></ol>
             </section>
             <section class="calculus-subsection" aria-labelledby="calculus-illustrations-title">
               <h3 id="calculus-illustrations-title">Visual examples</h3>
+              <p class="calculus-practice-note">Each figure has labelled axes, a text description for screen readers and a note on what to look for. Read the note before moving on.</p>
               <div id="calculus-illustrations" class="calculus-illustrations"></div>
             </section>
             <section class="calculus-subsection" aria-labelledby="calculus-quiz-title">
@@ -443,10 +463,22 @@
       const list = $("calculus-practice");
       list.replaceChildren();
       if (!depth) return;
-      depth.practice.forEach(([question, answer]) => {
+      depth.practice.forEach(([question, answer, hint]) => {
         const item = document.createElement("li");
         const prompt = document.createElement("div");
         prompt.innerHTML = question;
+        item.append(prompt);
+        if (hint) {
+          const hintBox = document.createElement("details");
+          hintBox.className = "calculus-hint";
+          const hintSummary = document.createElement("summary");
+          hintSummary.textContent = "Hint";
+          const hintBody = document.createElement("div");
+          hintBody.innerHTML = hint;
+          hintBox.append(hintSummary, hintBody);
+          hintBox.addEventListener("toggle", () => renderMath(hintBody));
+          item.append(hintBox);
+        }
         const details = document.createElement("details");
         const summary = document.createElement("summary");
         summary.textContent = "Show answer";
@@ -454,7 +486,7 @@
         body.innerHTML = answer;
         details.append(summary, body);
         details.addEventListener("toggle", () => renderMath(body));
-        item.append(prompt, details);
+        item.append(details);
         list.append(item);
       });
       renderMath($("calculus-depth"));
@@ -502,6 +534,7 @@
       $("calculus-lesson-summary").textContent = topic.summary;
       $("calculus-lesson-content").innerHTML = LESSONS[topicId].html;
       $("calculus-illustrations").innerHTML = (FIGURES[topicId] || []).join("");
+      renderMath($("calculus-illustrations"));
       renderMath($("calculus-lesson-content"));
       renderDepth(topicId);
       buildQuiz(topicId);
