@@ -10,6 +10,13 @@ const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", i
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
 const homepageAssetsBlock = verifier.match(/const homepageAssets = \[([\s\S]*?)\];/);
+const downloadsAssetsStart = verifier.indexOf("const downloadsAssets =");
+const downloadsAssetsEnd = verifier.indexOf("];", downloadsAssetsStart);
+const downloadsAssetsBlock = downloadsAssetsStart >= 0 && downloadsAssetsEnd >= 0
+  ? verifier.slice(downloadsAssetsStart, downloadsAssetsEnd + 2)
+  : "";
+const downloadsPageScript = readFileSync(new URL("../downloads/downloads.mjs", import.meta.url), "utf8");
+const downloadsWorker = readFileSync(new URL("../downloads/downloads-sw.js", import.meta.url), "utf8");
 
 test("production smoke covers all five generated modules, Guesstimation and the recovered Lectern route", () => {
   assert.ok(routesBlock, "production verifier must declare its route list");
@@ -25,10 +32,12 @@ test("production smoke covers all five generated modules, Guesstimation and the 
     assert.ok(routesBlock[1].includes(route), `production smoke is missing ${route}`);
   }
   assert.match(verifier, /Cloudflare-Workers-Version-Overrides/, "smoke requests must target the exact deployed Worker version");
-  const published = verifier.match(/const publishedDirectories = \[([\s\S]*?)\];/);
+  const publishedStart = verifier.indexOf("const publishedDirectories = [");
+  const publishedEnd = verifier.indexOf("];", publishedStart);
+  const published = publishedStart >= 0 && publishedEnd >= 0 ? verifier.slice(publishedStart, publishedEnd + 2) : "";
   assert.ok(published, "asset policy must declare published directories");
-  assert.ok(published[1].includes('"tools/lectern/"'), "Lectern must remain a published static directory");
-  assert.ok(published[1].includes('"guesstimation/"'), "Guesstimation must remain a published static directory");
+  assert.ok(published.includes('"tools/lectern/"'), "Lectern must remain a published static directory");
+  assert.ok(published.includes('"guesstimation/"'), "Guesstimation must remain a published static directory");
   assert.match(verifier, /Practice: make your estimate/, "Guesstimation production smoke must verify the learner practice workflow");
   assert.ok(verifier.includes('process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["/guesstimation/"]'),
     "read-only smoke against the old Worker must not require the not-yet-deployed Guesstimation route");
@@ -134,6 +143,30 @@ test("production smoke covers the MT200 practice workspace and all four publishe
   assert.match(verifier, /mt200SolutionFor\(solutionSource, id\)/, "production smoke must confirm every question has an extractable model solution");
 });
 
+test("production smoke covers the central Downloads manager route and scoped assets", () => {
+  assert.ok(routesBlock, "production verifier must declare its route list");
+  assert.ok(routesBlock[1].includes('"/downloads/"'), "production smoke must request the central Downloads page");
+  assert.match(verifier, /process\.env\.LIMITLESS_READ_ONLY === "1" \? \[\] : \["\/downloads\/"\]/, "read-only smoke must not require a route that has not been deployed yet");
+  const publishedStart = verifier.indexOf("const publishedDirectories = [");
+  const publishedEnd = verifier.indexOf("];", publishedStart);
+  const published = publishedStart >= 0 && publishedEnd >= 0 ? verifier.slice(publishedStart, publishedEnd + 2) : "";
+  assert.ok(published && published.includes('"downloads/"'), "Downloads must remain in the published asset tree");
+  assert.ok(downloadsAssetsBlock, "production verifier must declare Downloads manager assets");
+  assert.match(verifier, /const downloadsAssets = process\.env\.LIMITLESS_READ_ONLY === "1" \? \[\] : \[/, "read-only smoke must skip new assets until the production release");
+  for (const path of [
+    "/downloads/downloads.css",
+    "/downloads/downloads.mjs",
+    "/downloads/downloads-sw.js",
+    "/shared/offline/downloads-manager.mjs",
+  ]) assert.ok(downloadsAssetsBlock.includes(path), "production smoke is missing " + path);
+  assert.match(verifier, /path === "\/downloads\/"/, "the Downloads HTML shell must be checked for its expected controls");
+  assert.match(verifier, /for \(const asset of downloadsAssets\)[\s\S]*fetchUntil\(asset\.path/, "every manager asset must be fetched from the pinned Worker version");
+  assert.match(downloadsPageScript, /navigator\.serviceWorker\.register\("\.\/downloads-sw\.js", \{ scope: "\.\/" \}\)/, "Downloads must register only its /downloads-scoped worker");
+  assert.match(verifier, /if \(process\.env\.LIMITLESS_READ_ONLY !== "1"\) \{[\s\S]*downloadsScriptResponse/, "worker assertions must run in the release smoke, not against the old production version");
+  assert.match(downloadsWorker, /limitless-downloads-shell-/);
+  assert.match(downloadsWorker, /SHELL_PATHS/);
+  assert.match(downloadsWorker, /url\.origin !== self\.location\.origin/);
+});
 test("pull-request static-asset validation is isolated from production deploy concurrency", () => {
   assert.ok(
     deployWorkflow.includes("limitless-cloudflare-validation-pr-"),
@@ -190,6 +223,32 @@ test("trusted mainline dispatcher requests the existing release owner without ru
     "dispatcher must invoke the existing release owner on main with the automatic freshness behavior");
   assert.match(deployWorkflow, /workflow_dispatch:[\s\S]*automatic:/,
     "the existing release owner must accept the dispatcher's automatic flag");
+});
+
+test("docs-only and release-dispatch contract changes do not request a redundant Cloudflare deployment", () => {
+  const ignoredBlock = dispatchWorkflow.match(/paths-ignore:\s*\n((?:\s{6}-\s+.+\n)+)/);
+  assert.ok(ignoredBlock, "the mainline dispatcher must exclude documentation-only pushes");
+  const ignoredPaths = ignoredBlock[1].split(/\r?\n/).filter(Boolean)
+    .map(line => line.trim().replace(/^-\s+/, "").replace(/^["']|["']$/g, ""));
+  assert.deepEqual(ignoredPaths, [
+    "docs/**",
+    ".agents/**",
+    ".claude/**",
+    ".cursor/**",
+    ".roo/**",
+    ".windsurfrules",
+    "AGENTS.md",
+    "CHATGPT.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "README.md",
+    ".github/workflows/dispatch-cloudflare-deploy.yml",
+    "scripts/test-static-export-production-routes.mjs",
+  ], "only repository documentation, agent instructions and release-dispatch test/policy files may be ignored");
+  assert.ok(!ignoredPaths.includes("**/*.md"), "module-owned markdown content must still trigger a release");
+  assert.ok(!ignoredPaths.includes("metallurgy-source/**"), "course source changes must still trigger the freshness-gated release");
+  assert.ok(dispatchWorkflow.includes('gh workflow run deploy-cloudflare.yml --repo "$GH_REPO" --ref main -f automatic=true'),
+    "runtime changes must still dispatch the existing main-only freshness-gated release owner");
 });
 
 test("Bookkeys legacy-route restoration does not activate the unfinished Next.js migration", () => {
