@@ -121,7 +121,10 @@
     if ($('cf-practice-custom-edit-id')) $('cf-practice-custom-edit-id').value = '';
     if ($('cf-practice-custom-label')) $('cf-practice-custom-label').value = '';
     if ($('cf-practice-custom-input')) $('cf-practice-custom-input').value = '';
-    if ($('cf-practice-custom-expected')) $('cf-practice-custom-expected').value = '';
+    if ($('cf-practice-custom-expected')) {
+      $('cf-practice-custom-expected').value = '';
+      $('cf-practice-custom-expected').dataset.preserveEmptyExpected = 'false';
+    }
     if ($('cf-practice-custom-save')) $('cf-practice-custom-save').textContent = 'Save custom test';
     if ($('cf-practice-custom-cancel')) $('cf-practice-custom-cancel').hidden = true;
   }
@@ -169,13 +172,15 @@
     if (!store?.saveCustomTest) { setCustomStatus('Custom test storage is unavailable.'); return; }
     const id = $('cf-practice-custom-edit-id').value || undefined;
     const existing = id ? customTests.find(test => test.id === id) : null;
-    const expected = $('cf-practice-custom-expected').value;
+    const expectedInput = $('cf-practice-custom-expected');
+    const expected = expectedInput.value;
+    const preserveEmptyExpected = expectedInput.dataset.preserveEmptyExpected === 'true';
     try {
       await store.saveCustomTest(activeProblem, {
         id,
         label: $('cf-practice-custom-label').value,
         input: $('cf-practice-custom-input').value,
-        expectedOutput: expected.trim() ? expected : null,
+        expectedOutput: expected.trim() ? expected : (preserveEmptyExpected ? '' : null),
         comparisonMode: existing?.comparisonMode || 'tokens',
       });
       resetCustomTestForm();
@@ -192,7 +197,9 @@
     $('cf-practice-custom-edit-id').value = test.id;
     $('cf-practice-custom-label').value = test.label || '';
     $('cf-practice-custom-input').value = test.input;
-    $('cf-practice-custom-expected').value = test.expectedOutput || '';
+    const expectedInput = $('cf-practice-custom-expected');
+    expectedInput.value = typeof test.expectedOutput === 'string' ? test.expectedOutput : '';
+    expectedInput.dataset.preserveEmptyExpected = test.expectedOutput === '' ? 'true' : 'false';
     $('cf-practice-custom-save').textContent = 'Update custom test';
     $('cf-practice-custom-cancel').hidden = false;
     $('cf-practice-custom-tests').open = true;
@@ -403,6 +410,9 @@
     $('cf-practice-code').addEventListener('input', saveDraft);
     $('cf-practice-run').addEventListener('click', runSamples);
     $('cf-practice-custom-save').addEventListener('click', saveCustomTestFromForm);
+    $('cf-practice-custom-expected').addEventListener('input', () => {
+      $('cf-practice-custom-expected').dataset.preserveEmptyExpected = 'false';
+    });
     $('cf-practice-custom-cancel').addEventListener('click', resetCustomTestForm);
     $('cf-practice-custom-run').addEventListener('click', runCustomTests);
     $('cf-practice-custom-list').addEventListener('click', async event => {
