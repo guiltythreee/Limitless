@@ -4,6 +4,7 @@ import { runInNewContext } from "node:vm";
 const root = new URL("../", import.meta.url);
 const html = readFileSync(new URL("../codeforces-red/index.html", import.meta.url), "utf8");
 const catalogue = readFileSync(new URL("../codeforces-red/codeforces-problems.js", import.meta.url), "utf8");
+const submissionState = readFileSync(new URL("../codeforces-red/codeforces-submission-state.mjs", import.meta.url), "utf8");
 const practice = readFileSync(new URL("../codeforces-red/codeforces-practice.js", import.meta.url), "utf8");
 const execution = readFileSync(new URL("../codeforces-red/codeforces-execution.js", import.meta.url), "utf8");
 const offline = readFileSync(new URL("../codeforces-red/codeforces-offline.js", import.meta.url), "utf8");
@@ -12,6 +13,10 @@ const serviceWorker = readFileSync(new URL("../codeforces-red/codeforces-offline
 const storageUi = readFileSync(new URL("../codeforces-red/storage-health-ui.js", import.meta.url), "utf8");
 const productionVerifier = readFileSync(new URL("../scripts/verify-static-assets-production.mjs", import.meta.url), "utf8");
 assert.match(catalogue, /data-practice-key/, "catalogue rows expose an in-place practice action");
+assert.match(catalogue, /import\('\.\/codeforces-submission-state\.mjs'\)/, "the catalogue imports its official submission-state classifier");
+assert.match(serviceWorker, /codeforces-submission-state\.mjs/, "the submission-state module is cached in the offline app shell");
+assert.ok(productionVerifier.includes('"/codeforces-red/codeforces-submission-state.mjs"'), "the production verifier checks the published submission-state module");
+assert.match(submissionState, /submission\.verdict === 'OK'/, "the cached state module uses official Accepted verdicts only");
 assert.match(catalogue, /data-offline-select/, "catalogue rows expose selectable offline-download checkboxes");
 assert.match(catalogue, /data-offline-download/, "catalogue rows expose individual offline-download buttons");
 assert.match(catalogue, /cf-offline-download-selected/, "the selected-problem bulk action is wired");
@@ -76,7 +81,7 @@ assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtSta
 assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
 assert.match(practice, /provider\.requiresNetwork/, "execution availability follows the selected provider network requirement");
 assert.match(practice, /executionProviderFor/, "sample and custom tests select a provider through the shared interface");
-assert.match(serviceWorker, /limitless-codeforces-shell-v5/, "offline shell cache version changes when cached practice assets change");
+assert.match(serviceWorker, /limitless-codeforces-shell-v6/, "offline shell cache version changes when cached practice assets change");
 assert.ok(serviceWorker.includes("const KATEX_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/'"), "the Codeforces offline shell pins the existing KaTeX release");
 assert.ok(serviceWorker.includes("const KATEX_SCRIPTS = [KATEX_BASE + 'katex.min.js', KATEX_BASE + 'contrib/auto-render.min.js']"), "the offline shell preloads both KaTeX renderer scripts");
 assert.match(serviceWorker, /katexCss\.matchAll/, "the offline shell discovers every font referenced by the KaTeX stylesheet");
