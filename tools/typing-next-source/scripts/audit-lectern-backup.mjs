@@ -436,3 +436,4 @@ try {
   await new Promise(resolve => server.close(resolve));
   rmSync(tempRoot, { recursive: true, force: true });
 }
+
