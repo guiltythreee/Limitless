@@ -1,15 +1,15 @@
 // Shared test helpers for Bookkeys (tools/typing/bookkeys-legacy.html).
 //
-// The app page embeds everything it needs (pdf.js, JSZip, epub.js and the app itself) as inline
-// scripts, exactly so it works from a file with no internet. These helpers read those scripts back
-// out of the page: BLOCKS and EPUB are extracted as pure helper regions, while NAV remains a
-// reserved no-op region documenting that gesture navigation is delegated to the browser; libraries
-// are extracted by script id.
+// The app remains self-contained and offline. EPUB engine tests load the exact shared local
+// JSZip/epub.js bundles that Lectern uses; Bookkeys' production inline copies are parity-checked
+// against those bundles in production-entry.test.mjs.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 
 const BOOKKEYS_PATH = fileURLToPath(new URL("../bookkeys-legacy.html", import.meta.url));
+const JSZIP_VENDOR_PATH = fileURLToPath(new URL("../../lectern/vendor/jszip.min.js", import.meta.url));
+const EPUBJS_VENDOR_PATH = fileURLToPath(new URL("../../lectern/vendor/epub.min.js", import.meta.url));
 
 let pageCache = null;
 export function pageSource() {
@@ -38,8 +38,10 @@ export function helperSource() {
     if (i < 0 || j < 0 || j < i) throw new Error(`markers ${start} / ${end} not found`);
     return html.slice(i, j + end.length);
   }
+  const sharedEpub = readFileSync(fileURLToPath(new URL("../../../shared/epub/epub-reader.mjs", import.meta.url)), "utf8")
+    .replace(/^export /gm, "");
   return region("/*BLOCKS-START*/", "/*BLOCKS-END*/") + "\n" +
-         region("/*EPUB-START*/", "/*EPUB-END*/") + "\n" +
+         sharedEpub + "\n" +
          region("/*NAV-START*/", "/*NAV-END*/") + "\n";
 }
 
@@ -67,8 +69,8 @@ export function epubSandbox() {
   // this is purely a test-harness shim.
   w.setImmediate = (fn, ...a) => setImmediate(fn, ...a);
   w.clearImmediate = (h) => clearImmediate(h);
-  w.eval(scriptById("jszip-lib"));
-  w.eval(scriptById("epubjs-lib"));
+  w.eval(readFileSync(JSZIP_VENDOR_PATH, "utf8"));
+  w.eval(readFileSync(EPUBJS_VENDOR_PATH, "utf8"));
   if (!w.JSZip) throw new Error("JSZip did not load into the jsdom sandbox");
   if (!w.ePub) throw new Error("ePub did not load into the jsdom sandbox");
   if (!w.URL.createObjectURL) w.URL.createObjectURL = () => "blob:fake";
