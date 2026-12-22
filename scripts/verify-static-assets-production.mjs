@@ -121,7 +121,10 @@ const codeforcesAssets = [
   { path: "/codeforces-red/codeforces-problems.js", contentType: /(?:javascript|ecmascript)/i },
   ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_SUBMISSION_STATE === "1" ? [{ path: "/codeforces-red/codeforces-submission-state.mjs", contentType: /(?:javascript|ecmascript)/i }] : []),
   { path: "/codeforces-red/codeforces-practice.js", contentType: /(?:javascript|ecmascript)/i },
-  ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? [{ path: "/codeforces-red/codeforces-execution.js", contentType: /(?:javascript|ecmascript)/i }] : []),
+  { path: "/codeforces-red/codeforces-execution.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-stress.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-stress-generators.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-stress-workbench.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-offline.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-offline-sw.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-problems.css", contentType: /text.*css/i },
@@ -189,7 +192,7 @@ for (const path of routes) {
   }
   if (path === "/codeforces-red/") {
     assert.match(html, /id="cf-practice-workspace"/, "Codeforces production route must include the integrated practice workspace");
-    for (const script of ["codeforces-practice.js", ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? ["codeforces-execution.js"] : []), "codeforces-offline.js", "codeforces-problems.js"]) {
+    for (const script of ["codeforces-practice.js", "codeforces-execution.js", "codeforces-stress.js", "codeforces-stress-generators.js", "codeforces-stress-workbench.js", "codeforces-offline.js", "codeforces-problems.js"]) {
       assert.ok(html.includes(script), `Codeforces production route is missing ${script}`);
     }
   }
