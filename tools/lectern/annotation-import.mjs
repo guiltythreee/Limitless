@@ -17,7 +17,7 @@ export function readAnnotationExport(raw, books, expectedKind) {
   const annotations = [];
 
   for (const item of raw.items) {
-    if (!item || item.kind !== wantedKind || !exportedBookIds.has(item.bookId) || !knownBooks.has(item.bookId)) continue;
+    if (!item || (item.kind != null && item.kind !== wantedKind) || !exportedBookIds.has(item.bookId) || !knownBooks.has(item.bookId)) continue;
     const annotation = sanitizeAnnotation({ ...item, kind: wantedKind });
     if (!annotation || annotation.kind !== wantedKind || seen.has(annotation.id)) continue;
     seen.add(annotation.id);
