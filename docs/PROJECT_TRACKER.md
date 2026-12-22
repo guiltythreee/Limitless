@@ -1,3 +1,17 @@
+## Codeforces catalogue ranking and statistics integrity — 22 December 2026
+
+**Latest verified production main:** `98b76c4b93856a5411772aa64cc774ebb3ac99cd`; Worker `aef38dd8-c207-4099-afd8-f7d2fa7e0bc7`, deployed by [run #51010260452](https://github.com/guiltythreee/Limitless/actions/runs/51010260452).
+
+- [PR #1109](https://github.com/guiltythreee/Limitless/pull/1109) introduced the live Codeforces catalogue's Core → Popular → Recent → Niche ranking, rolling freshness and 100/200/100 rating-bracket progression. It remains API-driven; the static virtual-contest snapshot is not a second live catalogue.
+- [PR #1114](https://github.com/guiltythreee/Limitless/pull/1114) closed a statistics-identity edge case. The authoritative popularity join is `contestId-index`; an aligned positional fallback remains only for rows without a complete identity or with a matching identity. A position containing an explicit different problem identity is ignored instead of lending that problem's solve count to the current row.
+- **Exact-head validation:** P6 Learning Player Contract Types [run #51009360056](https://github.com/guiltythreee/Limitless/actions/runs/51009360056) passed the catalogue selector test in both workspace matrix jobs and the Codeforces UI/Worker contracts. Open-source tooling validation [run #51009360593](https://github.com/guiltythreee/Limitless/actions/runs/51009360593) passed the real Chromium Codeforces practice/offline-library and Virtual Contests recovery audits, plus the remaining jobs. Agent PR evidence [run #51009777872](https://github.com/guiltythreee/Limitless/actions/runs/51009777872) passed.
+- **Production:** deployment [run #51010260452](https://github.com/guiltythreee/Limitless/actions/runs/51010260452) verified the published `/codeforces-red/` route and the catalogue, practice, offline, service-worker and CSS assets against Worker `aef38dd8-c207-4099-afd8-f7d2fa7e0bc7`. The deployment also completed the normal published-route, offline/Maths Trainer and search-index checks.
+- **Editorial audit boundary:** the current Codeforces API feed could not be retrieved for a manual item-by-item per-rating review in this environment. The deterministic fixtures prove the selector contract, not that every current bracket has been manually reviewed. Core pins are a canonical seed; dynamic Popular ordering uses lifetime solved counts as a popularity proxy, not as a measure of intrinsic difficulty or solve probability.
+
+**Preservation:** `backup/codeforces-stats-guard-docs-prechange-20261222` preserves pre-documentation main `98b76c4b93856a5411772aa64cc774ebb3ac99cd`.
+
+---
+
 ## Learner navigation and course outlines — 2026-12-22
 
 Course outlines link to published lessons in Probability, Linear Algebra and Logical Reasoning. Browser checks cover selecting lessons from another stage. See [the handoff](LEARNER_EXPERIENCE_HANDOFF.md) for scope and verification.
