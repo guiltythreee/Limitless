@@ -94,6 +94,29 @@ try {
     };
     window.__storagePersistCalls = 0;
     window.__storagePersistGranted = false;
+    window.__draftAuditTrace = [];
+    const originalAddEventListener = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type, listener, options) {
+      if (this?.id === "cf-practice-code" && type === "input" && typeof listener === "function") {
+        window.__draftAuditTrace.push({ op: "listener-registered", name: listener.name || "anonymous" });
+        const wrapped = function (event) {
+          let activeProblem = false;
+          try { activeProblem = Boolean(window.LimitlessCodeforcesPractice?.currentPackage?.()); } catch {}
+          window.__draftAuditTrace.push({
+            op: "listener-enter", name: listener.name || "anonymous", activeProblem,
+            disabled: this.disabled, status: document.getElementById("cf-practice-save-status")?.textContent || ""
+          });
+          const result = listener.call(this, event);
+          window.__draftAuditTrace.push({
+            op: "listener-exit", name: listener.name || "anonymous",
+            status: document.getElementById("cf-practice-save-status")?.textContent || ""
+          });
+          return result;
+        };
+        return originalAddEventListener.call(this, type, wrapped, options);
+      }
+      return originalAddEventListener.call(this, type, listener, options);
+    };
     Object.defineProperty(navigator, "storage", {
       configurable: true,
       value: {
@@ -261,7 +284,7 @@ try {
   await page.waitForFunction(() => typeof window.LimitlessCodeforcesOffline?.createDraftVersion === "function"
     && typeof window.LimitlessCodeforcesPractice?.openOffline === "function", null, { timeout: 15000 });
   await page.evaluate(() => {
-    window.__draftAuditTrace = [];
+    window.__draftAuditTrace = window.__draftAuditTrace || [];
     const store = window.LimitlessCodeforcesOffline;
     const originalGetDraft = store.getDraft.bind(store);
     const originalSaveDraft = store.saveDraft.bind(store);
@@ -279,9 +302,6 @@ try {
       });
       return result;
     };
-    document.getElementById("cf-practice-code")?.addEventListener("input", event => {
-      window.__draftAuditTrace.push({ op: "input", source: String(event.target.value || "").slice(0, 80), disabled: event.target.disabled });
-    });
   });
   await page.waitForFunction(() => {
     const library = document.querySelector("#cf-offline-library");
