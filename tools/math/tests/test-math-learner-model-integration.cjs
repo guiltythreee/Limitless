@@ -7,7 +7,7 @@ let attempts=[];
 let assessments=[];
 const storage={KEYS:{att:'attempts',profile:'profile',assessments:'assessments',runs:'runs'},LIMITS:{SKILL_WINDOW:60},load(key,fallback){return key==='attempts'?attempts:(key==='assessments'?assessments:fallback);}};
 const ui={median(values){const sorted=values.slice().sort((a,b)=>a-b);if(!sorted.length)return 0;const m=Math.floor(sorted.length/2);return sorted.length%2?sorted[m]:(sorted[m-1]+sorted[m])/2;}};
-const window={MathEngine:{TIERS:[{id:'adept'}]},MathStorage:storage,MathUI:ui,MathSkillTaxonomy:{SKILLS:[{id:skill}],getSkill(){return null;}}};
+const window={MathEngine:{TIERS:[{id:'adept'}]},MathStorage:storage,MathUI:ui,MathSkillTaxonomy:{SKILLS:[{id:'math.arithmetic.addition.with-carry'}],getSkill(){return null;}}};
 vm.runInNewContext(fs.readFileSync(require.resolve('../learner-model.js'),'utf8'),{window,globalThis:window,module:undefined},{filename:'learner-model.js'});
 vm.runInNewContext(fs.readFileSync(require.resolve('../exercise-planner.js'),'utf8'),{window,globalThis:window,module:undefined},{filename:'exercise-planner.js'});
 window.MathExercisePlanner=window.MathExercisePlanner||globalThis.MathExercisePlanner;
