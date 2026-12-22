@@ -154,7 +154,7 @@ self.onmessage = ({ data }) => {
     ? data.files.map((file) => ({ path: String(file.path || ''), content: String(file.content || '') }))
     : [{ path: "main.cpp", content: code }];
   if (!projectFiles.some((file) => file.path === "bits/stdc++.h")) {
-    projectFiles.push({ path: "bits/stdc++.h", content: CPP_HEADERS });
+    projectFiles.push({ path: "bits/stdc++.h", content: CPP_HEADERS, virtual: true });
   }
   worker.postMessage({
     id: "run",
