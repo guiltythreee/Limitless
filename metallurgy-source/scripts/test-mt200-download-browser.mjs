@@ -57,7 +57,7 @@ test("MT200 practice papers and solutions stay inside the course workspace", asy
 
   for (const id of ["I", "II", "III", "IV"]) {
     await page.getByRole("heading", { name: "Practice Paper " + id, exact: true }).waitFor();
-    assert.equal(await page.getByRole("link", { name: /download/i }).count(), 0, "The overview must not expose download controls");
+    assert.equal(await page.locator('a[download], a[href*="/data/mt200/"]').count(), 0, "The overview must not expose download controls");
   }
 
   await page.getByRole("link", { name: "Start paper" }).first().click();
@@ -66,7 +66,7 @@ test("MT200 practice papers and solutions stay inside the course workspace", asy
   for (const id of ["I", "II", "III", "IV"]) {
     if (id !== "I") await page.getByRole("button", { name: "Paper " + id, exact: true }).click();
     await page.getByRole("heading", { name: "Practice Paper " + id, exact: true }).waitFor();
-    assert.equal(await page.getByRole("link", { name: /download/i }).count(), 0, "The practice workspace must not expose download controls");
+    assert.equal(await page.locator('a[download], a[href*="/data/mt200/"]').count(), 0, "The practice workspace must not expose download controls");
     await page.getByRole("button", { name: "Reveal model solution" }).click();
     await page.getByRole("heading", { name: /Model solution ·/ }).waitFor();
     await page.getByRole("button", { name: "View complete marking scheme" }).click();
