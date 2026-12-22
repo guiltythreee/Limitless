@@ -1,6 +1,86 @@
 (function (root) {
   "use strict";
 
+  // Keep the workspace preferences alongside the editor's existing browser recovery data.
+  // Candidate drafts and saved counterexamples remain owned by their existing stores.
+  const SETTINGS_PREFIX = "limitless.codeforces.stress-workspace.v1.";
+  const SETTING_FIELDS = Object.freeze({
+    "cf-stress-reference": "text",
+    "cf-stress-generator-type": "generator",
+    "cf-stress-min-size": "number",
+    "cf-stress-max-size": "number",
+    "cf-stress-min-columns": "number",
+    "cf-stress-max-columns": "number",
+    "cf-stress-min-value": "number",
+    "cf-stress-max-value": "number",
+    "cf-stress-alphabet": "text",
+    "cf-stress-min-edges": "number",
+    "cf-stress-max-edges": "number",
+    "cf-stress-directed": "check",
+    "cf-stress-weighted": "check",
+    "cf-stress-include-length": "check",
+    "cf-stress-seed": "number",
+    "cf-stress-iterations": "number",
+    "cf-stress-duration": "number",
+    "cf-stress-execution": "number",
+    "cf-stress-comparison": "comparison"
+  });
+  function settingsKey(problem) {
+    const contest = Number(problem?.contestId);
+    const index = String(problem?.index || "").trim().toUpperCase();
+    if (!Number.isSafeInteger(contest) || contest < 1 || !/^[A-Z0-9]{1,20}$/.test(index)) return null;
+    return SETTINGS_PREFIX + contest + "-" + index;
+  }
+  function cleanSettings(values) {
+    const clean = {};
+    if (!values || typeof values !== "object" || Array.isArray(values)) return clean;
+    for (const [id, type] of Object.entries(SETTING_FIELDS)) {
+      const value = values[id];
+      if (type === "check") {
+        if (typeof value === "boolean") clean[id] = value;
+      } else if (typeof value === "string") {
+        if (id === "cf-stress-reference") {
+          if (value.length <= 200000) clean[id] = value;
+        } else if (type === "generator") {
+          if (["array", "matrix", "string", "tree", "graph"].includes(value)) clean[id] = value;
+        } else if (type === "comparison") {
+          if (["tokens", "exact"].includes(value)) clean[id] = value;
+        } else if (type === "number") {
+          if (value === "" || (value.length <= 24 && Number.isFinite(Number(value)))) clean[id] = value;
+        } else if (value.length <= 64) clean[id] = value;
+      }
+    }
+    return clean;
+  }
+  function readSettings(storage, problem) {
+    const key = settingsKey(problem);
+    if (!key) return { status: "no-problem" };
+    try {
+      const raw = storage.getItem(key);
+      if (raw === null) return { status: "empty" };
+      const record = JSON.parse(raw);
+      if (!record || record.version !== 1 || !record.values || typeof record.values !== "object" || Array.isArray(record.values)) {
+        return { status: "error" };
+      }
+      return { status: "loaded", values: cleanSettings(record.values) };
+    } catch { return { status: "error" }; }
+  }
+  function writeSettings(storage, problem, values) {
+    const key = settingsKey(problem);
+    if (!key) return { status: "no-problem" };
+    if (typeof values?.["cf-stress-reference"] === "string" && values["cf-stress-reference"].length > 200000) {
+      return { status: "too-large" };
+    }
+    try {
+      storage.setItem(key, JSON.stringify({ version: 1, values: cleanSettings(values) }));
+      return { status: "saved" };
+    } catch { return { status: "error" }; }
+  }
+  if (typeof module === "object" && module.exports) {
+    module.exports = { SETTING_FIELDS, settingsKey, cleanSettings, readSettings, writeSettings };
+    return;
+  }
+
   const $ = id => root.document.getElementById(id);
   const escapeHtml = value => String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
@@ -8,6 +88,11 @@
   let controller = null;
   let lastMismatch = null;
   let lastProblemId = "";
+  let workspaceProblem = null;
+  let workspaceGeneration = 0;
+  let activeReplay = null;
+  let defaultSettings = {};
+  let settingsStatus = null;
 
   function currentProblem() {
     try {
@@ -130,6 +215,61 @@
     };
   }
 
+  function collectSettings() {
+    const values = {};
+    for (const [id, type] of Object.entries(SETTING_FIELDS)) {
+      const field = $(id);
+      if (field) values[id] = type === "check" ? field.checked : field.value;
+    }
+    return values;
+  }
+
+  function applySettings(values) {
+    for (const [id, type] of Object.entries(SETTING_FIELDS)) {
+      const field = $(id);
+      if (!field || !(id in values)) continue;
+      if (type === "check") field.checked = values[id];
+      else field.value = values[id];
+    }
+    updateGeneratorFields();
+  }
+
+  function describeSettings(message) {
+    if (settingsStatus) settingsStatus.textContent = message;
+  }
+
+  function saveWorkspaceSettings() {
+    if (!workspaceProblem) return;
+    let result;
+    try { result = writeSettings(root.localStorage, workspaceProblem, collectSettings()); }
+    catch { result = { status: "error" }; }
+    describeSettings(result.status === "saved" ? "Reference and settings saved in this browser."
+      : result.status === "too-large" ? "Reference exceeds 200,000 characters. Previous recovery copy is unchanged."
+      : "Could not save reference and settings in this browser. Keep a separate copy.");
+  }
+
+  function openWorkspaceSettings(problem) {
+    if (!settingsKey(problem) || settingsKey(problem) === settingsKey(workspaceProblem)) return;
+    workspaceGeneration++;
+    if (controller) controller.abort();
+    if (activeReplay) activeReplay.abort();
+    lastProblemId = "";
+    workspaceProblem = problem;
+    lastMismatch = null;
+    $("cf-stress-save-counterexample").hidden = true;
+    setResult("");
+    setStatus("Configure a reference and generator for this problem.");
+    applySettings(defaultSettings);
+    let result;
+    try { result = readSettings(root.localStorage, problem); }
+    catch { result = { status: "error" }; }
+    if (result.status === "loaded") applySettings(result.values);
+    describeSettings(result.status === "loaded" ? "Restored reference and settings from this browser."
+      : result.status === "empty" ? "Reference and settings are saved locally as you edit."
+      : "Saved settings could not be read. Browser recovery may be unavailable.");
+    if ($("cf-stress-workbench")?.open) void renderCounterexamples(problem);
+  }
+
   function showResult(result, provider) {
     lastMismatch = result?.status === "mismatch" ? result : null;
     $("cf-stress-save-counterexample").hidden = !lastMismatch;
@@ -201,6 +341,7 @@
       return;
     }
     controller = new AbortController();
+    const generation = workspaceGeneration;
     lastMismatch = null;
     $("cf-stress-save-counterexample").hidden = true;
     setBusy(true);
@@ -225,12 +366,14 @@
           }
         }
       });
+      if (generation !== workspaceGeneration) return;
       showResult(result, provider);
       if (result.status === "mismatch") setStatus("Stopped at the first mismatch. Save it as a replayable custom test.");
       else if (result.status === "passed") setStatus("Completed without a mismatch. This is not an official Codeforces verdict.");
       else if (result.status === "cancelled") setStatus("Stress run cancelled. The local provider received an abort signal.");
       else setStatus("Stress run ended: " + result.status + ".");
     } catch (error) {
+      if (generation !== workspaceGeneration) return;
       setResult("<p>" + escapeHtml(error.message || "Stress execution failed.") + "</p>");
       setStatus("Stress execution failed. Previous saved counterexamples are unchanged.");
     } finally {
@@ -240,10 +383,10 @@
     }
   }
 
-  async function renderCounterexamples() {
+  async function renderCounterexamples(problemOverride) {
     const host = $("cf-stress-saved-list");
     if (!host) return;
-    const problem = currentProblem();
+    const problem = problemOverride || workspaceProblem || currentProblem();
     if (!problem) {
       host.innerHTML = "<p class=\"cf-empty\">Open a problem to view its saved stress counterexamples.</p>";
       return;
@@ -261,6 +404,7 @@
     }
     try {
       const tests = await store.listCustomTests(problem);
+      if (lastProblemId !== problemId) return;
       const stressTests = tests.filter(test => String(test.label || "").startsWith("Stress "));
       host.innerHTML = stressTests.length ? stressTests.map(test =>
         "<article class=\"cf-stress-saved-item\"><div><strong>" + escapeHtml(test.label) + "</strong><small>"
@@ -269,6 +413,7 @@
         + "\">Replay saved case</button></article>"
       ).join("") : "<p class=\"cf-empty\">No stress counterexamples saved for this problem yet.</p>";
     } catch (error) {
+      if (lastProblemId !== problemId) return;
       host.innerHTML = "<p class=\"cf-empty\">Saved counterexamples could not be read: " + escapeHtml(error.message || "Storage unavailable.") + "</p>";
     }
   }
@@ -276,13 +421,16 @@
   async function saveCounterexample() {
     const problem = currentProblem();
     if (!problem || !lastMismatch) return;
+    const mismatch = lastMismatch;
+    const generation = workspaceGeneration;
     try {
-      const saved = await root.LimitlessCodeforcesOffline.saveStressCounterexample(problem, lastMismatch);
-      setStatus("Saved counterexample · seed " + lastMismatch.seed + " · case " + (lastMismatch.iteration + 1) + ".");
+      const saved = await root.LimitlessCodeforcesOffline.saveStressCounterexample(problem, mismatch);
+      if (generation !== workspaceGeneration) return saved;
+      setStatus("Saved counterexample · seed " + mismatch.seed + " · case " + (mismatch.iteration + 1) + ".");
       await renderCounterexamples();
       return saved;
     } catch (error) {
-      setStatus(error.message || "The counterexample could not be saved.");
+      if (generation === workspaceGeneration) setStatus(error.message || "The counterexample could not be saved.");
     }
   }
 
@@ -290,15 +438,19 @@
     const problem = currentProblem();
     const store = root.LimitlessCodeforcesOffline;
     if (!problem || !store?.getCustomTest) return;
+    const generation = workspaceGeneration;
+    if (activeReplay) activeReplay.abort();
+    const replayController = new AbortController();
+    activeReplay = replayController;
     try {
       const test = await store.getCustomTest(id);
+      if (generation !== workspaceGeneration || replayController.signal.aborted) return;
       const invalid = store.validateCustomTest(test, problem);
       if (invalid || !String(test?.label || "").startsWith("Stress ")) throw new Error(invalid || "This is not a saved stress counterexample for the current problem.");
       const sourceCode = $("cf-practice-code").value;
       const provider = providerFor(sourceCode);
       if (!provider) throw new Error("No compatible execution provider is available for this C++17 solution.");
       if (provider.requiresNetwork && !root.navigator.onLine) throw new Error("The selected provider needs an internet connection.");
-      const replayController = new AbortController();
       setStatus("Replaying one saved counterexample with " + (provider.label || provider.id) + "…");
       const result = await provider.execute({
         problem,
@@ -309,6 +461,7 @@
         expectedOutput: test.expectedOutput,
         signal: replayController.signal
       });
+      if (generation !== workspaceGeneration || replayController.signal.aborted) return;
       const actual = String(result?.stdout == null ? "" : result.stdout);
       const hasExpected = typeof test.expectedOutput === "string";
       const comparison = hasExpected
@@ -326,13 +479,30 @@
       setStatus("Single-case replay finished. Provider: " + (provider.label || provider.id)
         + (provider.requiresNetwork ? " · source and input were sent to the configured remote provider." : " · local execution."));
     } catch (error) {
-      setStatus(error.message || "The saved counterexample could not be replayed.");
+      if (generation === workspaceGeneration && !replayController.signal.aborted) setStatus(error.message || "The saved counterexample could not be replayed.");
+    } finally {
+      if (activeReplay === replayController) activeReplay = null;
     }
   }
 
   function init() {
     const panel = $("cf-stress-workbench");
     if (!panel) return;
+    defaultSettings = collectSettings();
+    settingsStatus = root.document.createElement("p");
+    settingsStatus.className = "cf-stress-note";
+    settingsStatus.setAttribute("role", "status");
+    $("cf-stress-reference").insertAdjacentElement("afterend", settingsStatus);
+    for (const id of Object.keys(SETTING_FIELDS)) {
+      const field = $(id);
+      if (field) {
+        field.addEventListener("input", saveWorkspaceSettings);
+        field.addEventListener("change", saveWorkspaceSettings);
+      }
+    }
+    root.addEventListener("limitless:codeforces-problem-opened", event => openWorkspaceSettings(event.detail));
+    const initialProblem = currentProblem();
+    if (initialProblem) openWorkspaceSettings(initialProblem);
     $("cf-stress-generator-type").addEventListener("change", updateGeneratorFields);
     $("cf-stress-weighted").addEventListener("change", updateGeneratorFields);
     $("cf-stress-generate-seed").addEventListener("click", () => {
@@ -340,6 +510,7 @@
       if (root.crypto?.getRandomValues) root.crypto.getRandomValues(bytes);
       else bytes[0] = Math.floor(Math.random() * 0x100000000);
       $("cf-stress-seed").value = String(bytes[0]);
+      saveWorkspaceSettings();
     });
     $("cf-stress-run").addEventListener("click", runStress);
     $("cf-stress-cancel").addEventListener("click", () => controller?.abort());
@@ -361,4 +532,4 @@
   });
   if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", init);
   else init();
-})(window);
+})(typeof window === "undefined" ? globalThis : window);

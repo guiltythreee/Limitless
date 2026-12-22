@@ -227,6 +227,7 @@
   async function loadProblem(problem) {
     cancelActiveExecution();
     activeProblem = problem;
+    window.dispatchEvent(new CustomEvent("limitless:codeforces-problem-opened", { detail: problem }));
     samples = [];
     customTests = [];
     resetCustomTestForm();

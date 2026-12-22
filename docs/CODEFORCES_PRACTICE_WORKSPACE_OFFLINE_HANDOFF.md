@@ -485,3 +485,10 @@ Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the 
 - Current-main P6 contracts, Codeforces practice browser audit, static-asset policy, read-only production smoke, site navigation, dashboard security/contracts, virtual-contest browser acceptance and Content Processing Engine checks passed.
 - Agent PR evidence is skipped while the PR is draft; it must pass after ready-for-review.
 - No production deployment was performed. Do not enable production stress execution through this UI-only PR.
+## Stress workspace recovery follow-up
+
+The existing workbench now restores the reference solution, generator options, seed and budgets per problem in browser storage. It resets the form when switching problems and ignores late results from a cancelled run or replay. Saved counterexamples continue to use the existing custom-test store. Candidate draft history remains the responsibility of the durable-drafts work.
+
+This recovery copy uses browser local storage and has a 200,000-character reference limit. Storage failures are shown in the workbench. It does not provide reference version history or cross-device recovery. Browser storage can be cleared or evicted.
+
+The focused Node tests cover per-problem restoration, invalid records, storage failures, and switching during a run. A compatible local compiler remains a separate dependency. No repeated Judge0 requests or browser compiler execution are enabled by this change.

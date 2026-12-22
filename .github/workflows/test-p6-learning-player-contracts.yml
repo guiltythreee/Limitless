@@ -59,6 +59,7 @@ on:
       - "scripts/test-codeforces-problems-ui.mjs"
       - "scripts/test-codeforces-stress-support.mjs"
       - "scripts/test-codeforces-practice-ui.mjs"
+      - "scripts/test-codeforces-stress-settings.cjs"
       - "scripts/test-codeforces-practice-worker.mjs"
       - "worker.js"
       - "scripts/build-codeforces-catalogue.mjs"
@@ -135,6 +136,7 @@ jobs:
           node --check codeforces-red/codeforces-execution.js
           node --check codeforces-red/codeforces-stress.js
           node --check codeforces-red/codeforces-stress-workbench.js
+          node --test scripts/test-codeforces-stress-settings.cjs
           node codeforces-red/codeforces-stress.test.mjs
           node --check codeforces-red/codeforces-stress-generators.js
           node codeforces-red/codeforces-stress-generators.test.mjs
