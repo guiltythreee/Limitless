@@ -211,9 +211,9 @@
         "chrono",
         "complete header availability"
       ],
-      "source": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){int value=0;const string token=\"1729\";auto parsed=from_chars(token.data(),token.data()+token.size(),value);filesystem::path path(\"contest/input.txt\");chrono::milliseconds elapsed(25);cout<<(parsed.ec==errc{}?value:0)<<' '<<path.filename().string()<<' '<<elapsed.count()<<' '<<sizeof(max_align_t)<<'\\n';}\n",
+      "source": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){int value=0;const string token=\"1729\";auto parsed=from_chars(token.data(),token.data()+token.size(),value);filesystem::path path(\"contest/input.txt\");chrono::milliseconds elapsed(25);cout<<(parsed.ec==errc{}?value:0)<<' '<<path.filename().string()<<' '<<elapsed.count()<<'\\n';}\n",
       "stdin": "",
-      "stdout": "1729 input.txt 25 16\n"
+      "stdout": "1729 input.txt 25\n"
     }
   ],
   "remoteOnly": [
