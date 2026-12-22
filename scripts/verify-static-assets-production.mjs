@@ -29,6 +29,7 @@ const publishedDirectories = [
   "statistics/",
   "linear-algebra/",
   "metallurgy/",
+  "explore/",
   "guesstimation/",
   "tools/lectern/",
   "downloads/",
@@ -36,7 +37,7 @@ const publishedDirectories = [
 for (const directory of publishedDirectories) {
   assert.ok(!ignoreEntries.has(directory), `.assetsignore must keep published output ${directory}`);
 }
-console.log(`Static asset exclusion policy passed (${requiredExclusions.length} exclusions; ${publishedDirectories.length} published module roots retained).`);
+console.log(`Static asset exclusion policy passed (${requiredExclusions.length} exclusions; ${publishedDirectories.length} published route roots retained).`);
 
 if (process.argv.includes("--check-config")) process.exit(0);
 
@@ -62,6 +63,7 @@ const routes = [
   "/metallurgy/",
   "/metallurgy/mt200/",
   "/metallurgy/mt200/practice/",
+  "/explore/",
   "/codeforces-red/",
   ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["/guesstimation/"]),
   "/calculus/",
@@ -104,6 +106,15 @@ const homepageAssets = [
 ];
 const standaloneCourseAssets = [
   { path: "/shared/offline/standalone-export.js", contentType: /(?:javascript|ecmascript)/i },
+];
+const explorationAssets = [
+  { path: "/theme.css", contentType: /text\/css/i },
+  { path: "/site-theme.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/humanities/humanities.css", contentType: /text\/css/i },
+  { path: "/shared/studies/learner-experience.css", contentType: /text\/css/i },
+  { path: "/humanities/humanities.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/humanities/graph/graph-data.mjs", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/humanities/graph/knowledge-graph.mjs", contentType: /(?:javascript|ecmascript)/i },
 ];
 const codeforcesAssets = [
   { path: "/codeforces-red/codeforces-red.js", contentType: /(?:javascript|ecmascript)/i },
@@ -168,6 +179,13 @@ for (const path of routes) {
   if (moduleKey) inspectStaticExportHomepage(moduleKey, html);
   assert.match(html, /<html\b/i, `Expected an HTML document at ${path}`);
   assert.ok(html.length > 500, `Expected a non-empty page at ${path}`);
+  if (path === "/explore/") {
+    assert.match(html, /<title>Interdisciplinary Exploration — Limitless<\/title>/,
+      "Interdisciplinary Exploration production route must render its actual hub page");
+    for (const marker of ['id="hm-exploration"', 'id="hm-empty-state"', 'id="hm-search"', 'id="hm-explorer-section"', "../humanities/humanities.js"]) {
+      assert.ok(html.includes(marker), \`Interdisciplinary Exploration route is missing its graph workspace marker: \${marker}\`);
+    }
+  }
   if (path === "/codeforces-red/") {
     assert.match(html, /id="cf-practice-workspace"/, "Codeforces production route must include the integrated practice workspace");
     for (const script of ["codeforces-practice.js", ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? ["codeforces-execution.js"] : []), "codeforces-offline.js", "codeforces-problems.js"]) {
@@ -208,7 +226,7 @@ for (const path of routes) {
         "Game Theory production route must expose its standalone offline download");
     }
   }
-  console.log(`Published module route verified: ${path}`);
+  console.log(`Published route verified: ${path}`);
 }
 
 // Verify the actual public homepage and every deferred script it references.
@@ -239,6 +257,14 @@ if (process.env.LIMITLESS_READ_ONLY !== "1") {
     assert.ok(bytes.byteLength > 0, `Expected a non-empty asset at ${asset.path}`);
     console.log(`Published standalone course exporter verified: ${asset.path}`);
   }
+}
+
+for (const asset of explorationAssets) {
+  const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
+  assert.match(response.headers.get("content-type") || "", asset.contentType, \`Expected the correct content type at \${asset.path}\`);
+  const bytes = await response.arrayBuffer();
+  assert.ok(bytes.byteLength > 0, \`Expected a non-empty asset at \${asset.path}\`);
+  console.log(\`Published Interdisciplinary Exploration asset verified: \${asset.path}\`);
 }
 
 for (const asset of codeforcesAssets) {
