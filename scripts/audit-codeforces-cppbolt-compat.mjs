@@ -188,4 +188,9 @@ const report = {
   outcomes
 };
 console.log(JSON.stringify(report, null, 2));
+const harnessFailures = outcomes.filter(item =>
+  item.group === "harness" && !item.status.startsWith("pass-")
+);
+assert.equal(harnessFailures.length, 0,
+  "CPPBolt worker timeout/output-cap/compile-error harness must pass: " + JSON.stringify(harnessFailures));
 console.log("CPPBolt compatibility report complete. This is an informational candidate audit, not production approval.");
