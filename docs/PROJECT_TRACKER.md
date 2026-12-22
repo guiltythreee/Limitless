@@ -3,6 +3,22 @@
 **Main:** `699f6fa908e5da356db4653e6268f223e34e5608`.
 **Production:** Worker `927d54b7-ad8e-46db-a3d2-26c0d758eaa8`, version `4c8dde6b-60e7-40c6-a392-0127e9912615`, deployed and smoke-verified by [run #51014444007](https://github.com/guiltythreee/Limitless/actions/runs/51014444007).
 
+## Current Codeforces catalogue checkpoint — 22 December 2026
+
+**Current main:** `1afc5ec42fa743b9e137686a3b66980cd7079988`.
+**Production Worker version:** `aefe5d20-f7dd-4795-aa10-a64c7a74955e`, deployed and smoke-verified by [run #51020352750](https://github.com/guiltythreee/Limitless/actions/runs/51020352750).
+
+- [PR #1109](https://github.com/guiltythreee/Limitless/pull/1109) merged the live Core → Popular → Recent → Niche curation, rolling freshness, and the requested 100/200/100 rating brackets. The Core set now contains 80 unique `contestId-index` keys, including the 40 highest-solved 800-rated classics identified from Codeforces' rating-ascending problemset. Live problem ratings/tags still determine each pin's current bracket.
+- [PR #1114](https://github.com/guiltythreee/Limitless/pull/1114) and [PR #1123](https://github.com/guiltythreee/Limitless/pull/1123) corrected statistics attribution: keyed `contestId-index` joins are authoritative, and positional fallback is rejected whenever an available identity component contradicts.
+- [PR #1131](https://github.com/guiltythreee/Limitless/pull/1131) corrected four rating annotations in the deterministic Core fixture to match official Codeforces pages: 313-B and 456-A → 1100; 1056-D → 1600; 13-E → 2700. This was test-only; no live selector code changed.
+- **Exact-head PR #1131 validation:** P6 [run #51019589796](https://github.com/guiltythreee/Limitless/actions/runs/51019589796), Agent PR evidence [run #51019589530](https://github.com/guiltythreee/Limitless/actions/runs/51019589530), and Open-source tooling/browser validation [run #51019590183](https://github.com/guiltythreee/Limitless/actions/runs/51019590183) all passed on head `403a663448490b6974e221cae6d3f912b41bcec3`. The P6 Codeforces contract job executed `catalogue-selection.test.mjs` and the integrated practice UI contract.
+- **Production:** deployment [run #51020352750](https://github.com/guiltythreee/Limitless/actions/runs/51020352750) completed successfully for main `1afc5ec42fa743b9e137686a3b66980cd7079988`. Worker version `aefe5d20-f7dd-4795-aa10-a64c7a74955e` smoke-verified `/codeforces-red/` and the catalogue, practice, offline, service-worker and CSS assets; static-route checks and 7/7 Maths Trainer browser acceptance also passed.
+- **Editorial boundary:** the selector is live-API-driven and deterministic tests cover rating brackets, quotas, freshness, and selected standards. The 2000–3500 bands have Popular and Recent coverage checks at every 100-point step, but the explicit Core fixture does not establish that every one of those bands has a separately hand-curated staple. A complete manual, item-by-item editorial audit of the live feed is still outstanding; solve count is a popularity proxy, not a judgement of canonical importance or learning value.
+
+**Preservation:** `backup/codeforces-rating-fixture-audit-deployed-20261222` preserves the pre-documentation main `1afc5ec42fa743b9e137686a3b66980cd7079988`.
+
+---
+
 ## Final Codeforces refresh recovery acceptance
 
 - [PR #1125](https://github.com/guiltythreee/Limitless/pull/1125) merged as `699f6fa908e5da356db4653e6268f223e34e5608`.
