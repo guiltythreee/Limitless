@@ -120,7 +120,8 @@ assert.ok(homeModule.includes('tools/math/index.html'), "homepage focus must use
 
 assert.ok(mathHtml.includes('id="math-learning-insights"'));
 assert.ok(mathJs.includes("import('./learning-intelligence.mjs')"));
-assert.match(mathJs, /independent:\s*!showHint/, "attempt independence must remain tied to whether the hint was shown");
+assert.match(mathJs, /independent:\s*!\s*\(\s*showHint\s*\|\|\s*teachingHintCount\s*>\s*0\s*\)/, "attempt independence must exclude both prompt hints and teaching hints");
+assert.match(mathJs, /hintCount:\s*teachingHintCount\s*\+\s*\(\s*showHint\s*\?\s*1\s*:\s*0\s*\)/, "attempt hint count must include teaching hints and the prompt hint");
 assert.match(mathJs, /mistakeCategory:\s*a\.mistakeCategory\s*\|\|\s*undefined/, "attempt classification must remain optional and preserve legacy attempts");
 assert.ok(mathJs.includes("persistMistakeClassification"));
 assert.match(mathJs, /questionInstanceId:\s*a\.questionInstanceId\s*\|\|\s*\(String\(r\.id\)\s*\+\s*['"]:['"]\s*\+\s*String\(a\.i\)\)/, "legacy attempt fallback must retain a stable per-run instance identity");
