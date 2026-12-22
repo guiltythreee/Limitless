@@ -20,14 +20,14 @@ function chapterNumber(token) {
 }
 
 
-const CONTENTS_TITLE_RE = /^(?:table\\s+of\\s+)?contents(?:\\s+and\\s+index)?$/i;
-const TOC_LEADER_RE = /^(.*?)(?:\\.{2,}|…+|·{2,})\\s*([ivxlcdm]+|\\d{1,4})$/i;
-const TOC_TRAILING_PAGE_RE = /^((?:chapter|chap\\.?|part|book)\\s+\\S+\\s+.+?|\\d{1,3}\\s+.+?)\\s+([ivxlcdm]+|\\d{1,4})$/i;
+const CONTENTS_TITLE_RE = /^(?:table\s+of\s+)?contents(?:\s+and\s+index)?$/i;
+const TOC_LEADER_RE = /^(.*?)(?:\.{2,}|…+|·{2,})\s*([ivxlcdm]+|\d{1,4})$/i;
+const TOC_TRAILING_PAGE_RE = /^((?:chapter|chap\.?|part|book)\s+\S+\s+.+?|\d{1,3}\s+.+?)\s+([ivxlcdm]+|\d{1,4})$/i;
 
 function normalizeChapterLabel(value) {
   return clean(value)
-    .replace(/^(?:chapter|chap\\.?|part|book)\\s+(?:\\d+|[ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\b[\\s.:—-]*/i, "")
-    .replace(/^\\d{1,3}\\s+/, "")
+    .replace(/^(?:chapter|chap\.?|part|book)\s+(?:\d+|[ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b[\s.:—-]*/i, "")
+    .replace(/^\d{1,3}\s+/, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
@@ -40,7 +40,7 @@ function chapterTitleFromContents(label) {
     const kind = /^chap/i.test(text) ? "Chapter" : /^part/i.test(text) ? "Part" : "Book";
     return kind + " " + named[1].toUpperCase() + (clean(named[2]) ? ": " + clean(named[2]) : "");
   }
-  const numbered = /^(\\d{1,3})\\s+(.{2,100})$/.exec(text);
+  const numbered = /^(\d{1,3})\s+(.{2,100})$/.exec(text);
   return numbered ? "Chapter " + numbered[1] + ": " + clean(numbered[2]) : text;
 }
 
@@ -66,7 +66,7 @@ function readContentsEntries(pages) {
       if (!match) match = TOC_TRAILING_PAGE_RE.exec(text);
       if (!match) continue;
       const label = clean(match[1]);
-      if (!/^(?:(?:chapter|chap\\.?|part|book)\\s+|\\d{1,3}\\s+)/i.test(label)) continue;
+      if (!/^(?:(?:chapter|chap\.?|part|book)\s+|\d{1,3}\s+)/i.test(label)) continue;
       const normalized = normalizeChapterLabel(label);
       if (normalized.length < 3) continue;
       entries.push({ label, normalized, page: pageIndex });

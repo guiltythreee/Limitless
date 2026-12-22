@@ -21,7 +21,7 @@ export async function requestStorageHealth(storageManager = globalThis.navigator
     if (typeof storageManager.persisted === "function") persisted = await storageManager.persisted();
   } catch { /* storage persistence is best-effort */ }
 
-  if (persisted === false && typeof storageManager.persist === "function") {
+  if (persisted !== true && typeof storageManager.persist === "function") {
     persistenceRequested = true;
     try { persisted = await storageManager.persist(); }
     catch { /* denial or unsupported browser behavior is reported, not fatal */ }
@@ -36,12 +36,12 @@ export async function requestStorageHealth(storageManager = globalThis.navigator
   } catch { /* estimates are advisory and must not block reading */ }
 
   return {
-    supported: true,
+    supported: [storageManager.persisted, storageManager.persist, storageManager.estimate].some(method => typeof method === "function"),
     persisted,
     persistenceRequested,
     usage,
     quota,
-    available: quota === null ? null : Math.max(0, quota - (usage || 0)),
+    available: quota === null || usage === null ? null : Math.max(0, quota - usage),
   };
 }
 
