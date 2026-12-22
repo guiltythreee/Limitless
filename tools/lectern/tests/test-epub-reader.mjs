@@ -15,7 +15,7 @@ test("EPUB outline uses TOC chapters as reading checklists without inventing pro
 
 test("EPUB title/author lines cannot inject outline headings", () => {
   const outline = outlineFromEpub({ title: "# Evil\n## Injected", author: "Writer\n## Injected", chapters: [] }, "Fallback");
-  assert.equal(outline.includes("## Injected"), false);
+  assert.equal(outline.split("\n").some(line => line.startsWith("## Injected")), false);
   assert.match(outline, /^# Evil ## Injected/m);
 });
 
