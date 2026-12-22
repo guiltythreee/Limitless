@@ -260,8 +260,9 @@ try {
   resumePage.on("pageerror", error => resumeErrors.push(error.message));
   await resumePage.goto(origin + "/tools/lectern/", { waitUntil: "networkidle" });
   const resumeBookId = "resume-position-book";
+  const resumeNoteId = "resume-position-note";
   const resumePdfBase64 = makeTinyPdf().toString("base64");
-  await resumePage.evaluate(async ({ storageKey, resumeBookId, resumePdfBase64 }) => {
+  await resumePage.evaluate(async ({ storageKey, resumeBookId, resumeNoteId, resumePdfBase64 }) => {
     localStorage.setItem(storageKey, JSON.stringify({
       books: [{ id: resumeBookId, outline: "# Resume Test\n## Chapter 1\n1-2" }],
       done: {},
@@ -273,15 +274,34 @@ try {
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
-    const tx = db.transaction("files", "readwrite");
+    const tx = db.transaction(["files", "annotations"], "readwrite");
     tx.objectStore("files").put({ bookId: resumeBookId, fingerprint: "resume-test", name: "Resume Test.pdf", data });
+    tx.objectStore("annotations").put({
+      id: resumeNoteId,
+      bookId: resumeBookId,
+      kind: "note",
+      page: 2,
+      color: "blue",
+      x: 0.2,
+      y: 0.2,
+      w: 0.22,
+      h: 0.12,
+      rects: [],
+      text: "Resume alongside this note",
+      label: "",
+      problemKey: null,
+      attachmentIds: [],
+      collapsed: false,
+      created: 1,
+      updated: 1,
+    });
     await new Promise((resolve, reject) => {
       tx.oncomplete = resolve;
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error || new Error("Resume seed transaction aborted"));
     });
     db.close();
-  }, { storageKey, resumeBookId, resumePdfBase64 });
+  }, { storageKey, resumeBookId, resumeNoteId, resumePdfBase64 });
   await resumePage.reload({ waitUntil: "networkidle" });
   await resumePage.getByRole("button", { name: "Resume Test", exact: true }).click();
   await resumePage.getByRole("button", { name: "Read", exact: true }).click();
@@ -302,6 +322,10 @@ try {
   await resumePage.getByRole("button", { name: "Resume Test", exact: true }).click();
   await resumePage.getByRole("button", { name: "Continue reading", exact: true }).click();
   await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "2", null, { timeout: 10_000 });
+  const resumedNote = resumePage.locator('.lc-note[data-id="' + resumeNoteId + '"] .lc-note-text');
+  await resumedNote.waitFor({ state: "visible", timeout: 10_000 });
+  assert.equal(await resumedNote.inputValue(), "Resume alongside this note",
+    "resuming a book must retain and render its existing page note");
   const resumedFraction = await resumePage.evaluate(() => {
     const scroller = document.querySelector(".lc-scroll");
     const secondPage = document.querySelector('.lc-page[data-page="2"]');
