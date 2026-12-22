@@ -24,7 +24,14 @@
         "localPath": "wasi.js",
         "upstreamPath": "src/js/wasi.js",
         "gitBlobSha1": "cbb457456b5cec45279e6ae66bee3983b0a0c219",
-        "verifyLocalBlobSha1": true
+        "verifyLocalBlobSha1": false,
+        "modifications": [
+          "byte-oriented stdout/stderr callbacks enforce output budgets before UTF-8 decoding",
+          "guest writes confined to /work; sysroot mutation denied",
+          "per-run 8 MiB per-file and 16 MiB total file-write budgets",
+          "maximum 256 created filesystem entries and bounded directory depth",
+          "user program receives /work as its preopened directory"
+        ]
       },
       {
         "localPath": "tar.js",
