@@ -1,3 +1,7 @@
+## Codeforces editor accessibility — 2026-12-22
+
+Bounded interface milestone based on `d0ec17ad15afb74327b088175d12b98e89cc6e39`. The editor and custom-test fields now expose their existing explanations to assistive technology. Two markup tests passed locally. Browser review remains pending. See [handoff](CODEFORCES_EDITOR_ACCESSIBILITY_HANDOFF.md). Compiler integration and production validation remain outstanding.
+
 ## Codeforces submission-state and Unsubmitted queue — 22 December 2026 (merged and validated)
 
 [PR #1230](https://github.com/guiltythreee/Limitless/pull/1230) merged as `91e7029926ccbaa72ed6eebfa1e940b16d85b236`; [issue #1190](https://github.com/guiltythreee/Limitless/issues/1190) is closed. The implementation extends the existing Codeforces explorer and does not create a second catalogue or learner-progress store.
