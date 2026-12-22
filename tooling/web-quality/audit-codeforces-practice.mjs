@@ -277,6 +277,8 @@ try {
   if (!migration.hasCustomTests || !migration.indexPresent || !migration.hasDrafts || !migration.draftIndexPresent || !migration.preserved || !migration.customTestPreserved) fail("the v2-to-v3 IndexedDB migration did not create the draft store while preserving existing offline packages and custom tests");
   await page.evaluate(async () => { await window.LimitlessCodeforcesOffline.remove("1999-A"); await window.LimitlessCodeforcesOffline.removeCustomTest("1999-A:migration"); });
 
+  const legacyDraft = "// legacy localStorage draft\\nint main(){ return 0; }\\n";
+  await page.evaluate((source) => localStorage.setItem("limitless.codeforces.practice-draft.v1.2000-A", source), legacyDraft);
   const problemButton = page.locator('#cf-problem-list [data-practice-key="2000-A"]');
   await problemButton.waitFor({ state: "visible", timeout: 30000 });
   await problemButton.click();
@@ -285,6 +287,10 @@ try {
     null,
     { timeout: 20000 },
   );
+  await page.waitForFunction(async (expected) => {
+    const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
+    return document.getElementById("cf-practice-code")?.value === expected && draft?.sourceCode === expected;
+  }, legacyDraft, { timeout: 10000 });
 
   if (!(await page.locator("#cf-practice-statement").textContent()).includes("Read two integers")) {
     fail("the bounded Worker statement response was not rendered");
@@ -307,6 +313,14 @@ try {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
     return draft?.sourceCode?.includes("int main");
   }, null, { timeout: 10000 });
+  await page.locator("#cf-practice-draft-history summary").click();
+  await page.locator("#cf-practice-draft-version-name").fill("Known-good addition");
+  await page.locator("#cf-practice-draft-save-version").click();
+  await page.waitForFunction(async () => {
+    const versions = await window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" });
+    return versions.some(version => version.label === "Known-good addition");
+  }, null, { timeout: 10000 });
+  const namedVersion = await page.evaluate(async () => (await window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" })).find(version => version.label === "Known-good addition"));
   const changedCode = code.replace("cout << a+b", "cout << a-b");
   await page.locator("#cf-practice-code").fill(changedCode);
   await page.waitForFunction(async () => {
@@ -316,8 +330,7 @@ try {
   }, null, { timeout: 10000 });
   const savedVersions = await page.evaluate(() => window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" }));
   if (!savedVersions.some(version => version.sourceCode.includes("a+b"))) fail("the previous editor source was not retained in draft history");
-  await page.locator("#cf-practice-draft-history summary").click();
-  await page.locator('[data-draft-restore="' + savedVersions[0].id + '"]').click();
+  await page.locator('[data-draft-restore="' + namedVersion.id + '"]').click();
   await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, code, { timeout: 10000 });
   const conflictCheck = await page.evaluate(async () => {
     const problem = { contestId: 2000, index: "A" };
@@ -330,7 +343,15 @@ try {
     return { status: result?.status, currentSource: preserved?.sourceCode, conflictSource: conflicts[0]?.sourceCode, conflictId: conflicts[0]?.id };
   });
   if (conflictCheck.status !== "conflict" || !conflictCheck.currentSource.includes("a+b") || !conflictCheck.conflictSource.includes("conflicting tab")) fail("a stale concurrent edit overwrote the current draft instead of preserving both copies");
-  await page.evaluate((id) => window.LimitlessCodeforcesOffline.removeDraftConflict({ contestId: 2000, index: "A" }, id), conflictCheck.conflictId);
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
+  await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 15000 });
+  await page.locator('#cf-practice-draft-conflict [data-draft-conflict-choice="current"]').click();
+  await page.waitForFunction(async (expected) => {
+    const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
+    return document.getElementById("cf-practice-draft-conflict")?.hidden && draft?.sourceCode === expected;
+  }, code, { timeout: 10000 });
 
   await page.locator("#cf-practice-run").click();
   await page.waitForFunction(
