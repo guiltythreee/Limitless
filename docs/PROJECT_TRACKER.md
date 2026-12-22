@@ -11,6 +11,7 @@
 - Exact-current-head PR validation passed: Lectern unit + offline Chromium acceptance [#51071298830](https://github.com/guiltythreee/Limitless/actions/runs/51071298830), Bookkeys TypeScript migration [#51071298893](https://github.com/guiltythreee/Limitless/actions/runs/51071298893), non-production five-module static staging [#51071298850](https://github.com/guiltythreee/Limitless/actions/runs/51071298850), Agent PR evidence [#51071586597](https://github.com/guiltythreee/Limitless/actions/runs/51071586597), and backlog sync [#51071586659](https://github.com/guiltythreee/Limitless/actions/runs/51071586659).
 - The merge triggered the repository's freshness-gated Cloudflare release. Production verification passed for the root homepage, five homepage scripts, 19 routes, anonymous dashboard denial, 12 excluded paths, Downloads Manager, all MT200 datasets, seven Open Source tooling assets, Maths Trainer production browser/progress-backup acceptance, and the production search index (364 documents).
 - No new dependency, hosted storage service, compiler runtime, or separate backup architecture was introduced.
+- Compatibility follow-up [PR #1228](https://github.com/guiltythreee/Limitless/pull/1228) is validating legacy v1/v2 restore preservation and confirms backup-only size limits do not restrict ordinary local PDF imports.
 
 ---
 
