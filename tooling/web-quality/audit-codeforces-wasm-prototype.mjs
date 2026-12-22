@@ -326,8 +326,19 @@ try {
   );
   if (runtimeFailures.length) throw new Error("Limitless-hosted compiler asset requests failed: " + JSON.stringify(runtimeFailures));
   if (externalRequests.length) throw new Error("The local compiler made external network requests: " + JSON.stringify(externalRequests));
+  const memorySamples = await page.evaluate(() => window.__compilerMemorySamples || []);
+  const memoryPeaks = memorySamples.reduce((peak, sample) => ({
+    compilerBytes: Math.max(peak.compilerBytes, sample.compilerPeakBytes || 0),
+    guestBytes: Math.max(peak.guestBytes, sample.guestPeakBytes || 0),
+  }), { compilerBytes: 0, guestBytes: 0 });
   console.log(result.summary);
   console.log(result.output);
+  console.log("WASM linear-memory benchmark:", JSON.stringify({
+    runs: memorySamples.length,
+    peakCompilerLinearMemoryBytes: memoryPeaks.compilerBytes,
+    peakGuestLinearMemoryBytes: memoryPeaks.guestBytes,
+    samples: memorySamples,
+  }));
   console.log("Compiler cache:", JSON.stringify(result.cache));
   console.log(offlineResult.summary);
 } finally {
