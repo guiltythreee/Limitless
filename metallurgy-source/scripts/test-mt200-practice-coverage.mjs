@@ -78,8 +78,14 @@ if (process.argv.includes("--export")) {
   for (const title of ["Practice Paper I", "Practice Paper II", "Practice Paper III", "Practice Paper IV"]) {
     assert.ok(landing.includes(title), "Missing in-app paper title " + title);
   }
-  assert.doesNotMatch(landing, /MT200-Paper-[IVX]+(?:-Model-Solutions)?\.txt|Download paper|Download solutions|download="MT200-/);
+  for (const paper of ["I", "II", "III", "IV"]) {
+    assert.match(landing, new RegExp(`download="MT200-Paper-${paper}\\.txt"`), `Paper ${paper} must remain downloadable`);
+    assert.match(landing, new RegExp(`download="MT200-Paper-${paper}-Model-Solutions\\.txt"`), `Paper ${paper} model solutions must remain downloadable`);
+  }
   const practice = readFileSync(exportRoot + "/mt200/practice/index.html", "utf8");
-  assert.doesNotMatch(practice, /MT200-Paper-[IVX]+(?:-Model-Solutions)?\.txt|Download paper|Download model solutions|download="MT200-/);
-  console.log("MT200 in-app paper and solution routes and all four Markdown content pairs passed.");
+  for (const paper of ["I", "II", "III", "IV"]) {
+    assert.match(practice, new RegExp(`download="MT200-Paper-${paper}\\.txt"`), `Practice workspace must expose Paper ${paper} download`);
+    assert.match(practice, new RegExp(`download="MT200-Paper-${paper}-Model-Solutions\\.txt"`), `Practice workspace must expose Paper ${paper} solution download`);
+  }
+  console.log("MT200 in-app paper/solution routes and optional offline copies passed for all four papers.");
 }
