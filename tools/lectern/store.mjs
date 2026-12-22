@@ -147,9 +147,12 @@ export async function openStore(factory = globalThis.indexedDB) {
         const annotationStore = tx.objectStore('annotations');
         const attachmentStore = tx.objectStore('attachments');
         const eligibleNoteIds = new Set();
+        let annotationsSaved = 0;
+        let attachmentsSaved = 0;
+        let attachmentsSkipped = 0;
         const processAttachments = () => {
           for (const attachment of attachments) {
-            if (!eligibleNoteIds.has(attachment.annotationId)) continue;
+            if (!eligibleNoteIds.has(attachment.annotationId)) { attachmentsSkipped++; continue; }
             const get = attachmentStore.get(attachment.id);
             get.onsuccess = () => {
               if (!get.result) { attachmentStore.put(attachment); attachmentsSaved++; }
