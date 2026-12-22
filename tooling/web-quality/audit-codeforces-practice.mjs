@@ -488,6 +488,7 @@ try {
     const prototype = IDBObjectStore.prototype;
     const original = prototype.put;
     prototype.put = function (...args) {
+      if (this.name !== "problems") return original.apply(this, args);
       prototype.put = original;
       throw new DOMException("simulated quota exhaustion during offline refresh", "QuotaExceededError");
     };
