@@ -24,6 +24,12 @@ const markdownReader = readFileSync(fileURLToPath(new URL("../app/mt200/practice
 const documentStyles = readFileSync(fileURLToPath(new URL("../app/globals.css", import.meta.url)), "utf8");
 const practiceStyles = readFileSync(fileURLToPath(new URL("../app/mt200/practice/practice.module.css", import.meta.url)), "utf8");
 assert.match(coursePage, /href=\{`\/mt200\/practice\/\?paper=\$\{p\.id\}`\}/);
+const paperRegistry = readFileSync(fileURLToPath(new URL("../app/lib/mt200-papers.ts", import.meta.url)), "utf8");
+for (const id of ["I", "II", "III", "IV"]) {
+  assert.ok(coursePage.includes('title: "Practice Paper ' + id + '"'), "The overview must label Practice Paper " + id);
+  assert.ok(paperRegistry.includes('title: "Practice Paper ' + id + '"'), "The paper registry must label Practice Paper " + id);
+}
+assert.doesNotMatch(coursePage + paperRegistry, /Rigorous Practice Paper|Exam-Format Practice Paper/);
 assert.match(coursePage, /Start paper/);
 assert.match(coursePage, /mt200DownloadHref\(p\.id, "paper"\)/);
 assert.match(coursePage, /mt200DownloadHref\(p\.id, "solutions"\)/);
