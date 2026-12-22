@@ -71,7 +71,7 @@
     '2159-E', '1305-G', '1264-F', '2129-F1', '1707-E'
   ]);
   const $ = id => document.getElementById(id);
-  const state = { problems: [], problemsetResult: null, submitted: new Set(), solved: new Set(), wrong: new Map(), submissionHistoryComplete: false, badgeState: 'unavailable', saved: new Set(), revisit: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, refreshOnReconnect: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
+  const state = { problems: [], problemsetResult: null, submitted: new Set(), solved: new Set(), wrong: new Map(), submissionHistoryComplete: false, badgeState: 'unavailable', saved: new Set(), revisit: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, refreshAfterCurrentLoad: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
   // Two separate jobs, kept apart on purpose:
   //   SHELF  - which problems are listed. Anything solved by a FIXED handle in
   //            SHELF_HANDLES (lord_limitless) is swapped out. Problems solved by
@@ -660,8 +660,8 @@
       clearTimeout(catalogueTimeout);
       state.loading = false;
       $('cf-sync-codeforces').disabled = false;
-      if (state.refreshOnReconnect) {
-        state.refreshOnReconnect = false;
+      if (state.refreshAfterCurrentLoad) {
+        state.refreshAfterCurrentLoad = false;
         setTimeout(() => loadProblemset(true), 0);
       }
     }
@@ -827,19 +827,19 @@
     // or when the tab returns to the foreground). Re-read everything we keep in memory, so a
     // later write never saves a stale copy over the account's cloud data.
     window.addEventListener('online', () => {
-      if (state.loading) state.refreshOnReconnect = true;
+      if (state.loading) state.refreshAfterCurrentLoad = true;
       else loadProblemset(true);
     });
     window.addEventListener('storage', event => {
       if (event.key !== 'limitless.competition.linked-accounts.v1') return;
-      if (state.loading) state.refreshOnReconnect = true;
+      if (state.loading) state.refreshAfterCurrentLoad = true;
       else loadProblemset(true);
     });
     window.addEventListener('limitless:cloud-sync-hydrated', () => {
       const handleChanged = !sameHandle(linkedHandle(), state.badgeHandle);
       readSaved(); readMistakeTags(); readNotes();
       if (handleChanged) {
-        if (state.loading) state.refreshOnReconnect = true;
+        if (state.loading) state.refreshAfterCurrentLoad = true;
         else loadProblemset(true);
         return;
       }
