@@ -132,7 +132,10 @@
 
   async function runDifferentialStress(options) {
     const config = options || {};
-    if (typeof config.execute !== "function") throw new TypeError("A provider-neutral execute function is required.");
+    const provider = config.provider;
+    if (!provider || typeof provider.execute !== "function" || typeof provider.id !== "string" || !provider.id.trim()) {
+      throw new TypeError("A registered execution provider is required.");
+    }
     if (typeof config.generateInput !== "function") throw new TypeError("A bounded input generator is required.");
     if (typeof config.candidateSource !== "string" || !config.candidateSource.trim()) {
       throw new TypeError("Candidate source code is required.");
@@ -142,9 +145,12 @@
     }
 
     const seed = Number(config.seed) >>> 0;
+    const remote = provider.requiresNetwork !== false;
     const limits = {
-      maxIterations: boundedInteger(config.maxIterations, DEFAULTS.maxIterations, HARD_LIMITS.maxIterations),
-      maxDurationMs: boundedInteger(config.maxDurationMs, DEFAULTS.maxDurationMs, HARD_LIMITS.maxDurationMs),
+      maxIterations: boundedInteger(config.maxIterations, DEFAULTS.maxIterations,
+        remote ? 10 : HARD_LIMITS.maxIterations),
+      maxDurationMs: boundedInteger(config.maxDurationMs, DEFAULTS.maxDurationMs,
+        remote ? 10000 : HARD_LIMITS.maxDurationMs),
       maxExecutionMs: boundedInteger(config.maxExecutionMs, DEFAULTS.maxExecutionMs, HARD_LIMITS.maxExecutionMs),
       maxInputChars: boundedInteger(config.maxInputChars, DEFAULTS.maxInputChars, HARD_LIMITS.maxInputChars),
       maxOutputChars: boundedInteger(config.maxOutputChars, DEFAULTS.maxOutputChars, HARD_LIMITS.maxOutputChars)
@@ -159,6 +165,7 @@
       const snapshot = Object.freeze({
         status,
         seed,
+        providerId: provider.id,
         iterationsCompleted: completed,
         maxIterations: limits.maxIterations,
         elapsedMs: Date.now() - startedAt,
@@ -166,6 +173,27 @@
       });
       if (typeof config.onProgress === "function") config.onProgress(snapshot);
       return snapshot;
+    }
+
+    if (remote && config.remoteConsent !== true) {
+      return progress("remote-consent-required", { providerLabel: provider.label || provider.id });
+    }
+
+    for (const [role, sourceCode] of [["reference", config.referenceSource], ["candidate", config.candidateSource]]) {
+      if (typeof provider.canExecute === "function") {
+        let supported = false;
+        try {
+          supported = provider.canExecute({
+            language: "cpp17",
+            compilerOptions: "-std=gnu++17",
+            sourceCode,
+            role
+          }) === true;
+        } catch {
+          supported = false;
+        }
+        if (!supported) return progress("unsupported-provider", { role, providerLabel: provider.label || provider.id });
+      }
     }
 
     function nextExecutionBudget() {
@@ -200,9 +228,12 @@
 
       let reference;
       try {
-        reference = await executeWithBudget(config.execute, {
+        reference = await executeWithBudget(provider.execute.bind(provider), {
           sourceCode: config.referenceSource,
           stdin: input,
+          language: "cpp17",
+          compilerOptions: "-std=gnu++17",
+          limits: { maxOutputChars: limits.maxOutputChars },
           role: "reference",
           iteration,
           seed
@@ -226,9 +257,12 @@
 
       let candidate;
       try {
-        candidate = await executeWithBudget(config.execute, {
+        candidate = await executeWithBudget(provider.execute.bind(provider), {
           sourceCode: config.candidateSource,
           stdin: input,
+          language: "cpp17",
+          compilerOptions: "-std=gnu++17",
+          limits: { maxOutputChars: limits.maxOutputChars },
           role: "candidate",
           iteration,
           seed
