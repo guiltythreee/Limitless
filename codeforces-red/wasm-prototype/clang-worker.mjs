@@ -127,6 +127,21 @@ self.onmessage = ({ data }) => {
   clearRunTimers();
   compileTimer = setTimeout(() => terminateTimedOutRun('compile'), COMPILE_TIMEOUT_MS);
   self.postMessage({ type: "status", status: "compiling" });
+  const code = String(data.code || '');
+  const stdin = String(data.stdin || '');
+  const encoder = new TextEncoder();
+  if (encoder.encode(code).byteLength > 256 * 1024) {
+    activeRun = false;
+    self.postMessage({ type: 'done', compileStatus: 'failed', exitCode: 1,
+      message: 'Source file exceeds the 256 KiB per-file limit.' });
+    return;
+  }
+  if (encoder.encode(stdin).byteLength > 1024 * 1024) {
+    activeRun = false;
+    self.postMessage({ type: 'done', compileStatus: 'failed', exitCode: 1,
+      message: 'Standard input exceeds the 1 MiB input limit.' });
+    return;
+  }
   const requestedOutput = Number(data.outputLimitChars);
   const maxOutputBytes = Number.isSafeInteger(requestedOutput)
     ? Math.min(Math.max(requestedOutput, 256), 200000)
@@ -137,10 +152,10 @@ self.onmessage = ({ data }) => {
     id: "run",
     data: {
       files: [
-        { path: "main.cpp", content: String(data.code || "") },
+        { path: "main.cpp", content: code },
         { path: "bits/stdc++.h", content: CPP_HEADERS },
       ],
-      stdin: String(data.stdin || ""),
+      stdin,
       args: "",
       options: {
         std: "gnu++17",
