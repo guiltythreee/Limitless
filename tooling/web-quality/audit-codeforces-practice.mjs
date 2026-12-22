@@ -353,7 +353,7 @@ try {
     return document.getElementById("cf-practice-draft-conflict")?.hidden && draft?.sourceCode === expected;
   }, code, { timeout: 10000 });
 
-  const interruptedCode = code.replace("cout << a+b", "cout << a-b") + "\\n// recovered after interrupted write";
+  const interruptedCode = code.replace("cout << a+b", "cout << a-b") + "\n// recovered after interrupted write";
   await page.evaluate(() => {
     const prototype = IDBObjectStore.prototype;
     const original = prototype.put;
@@ -383,7 +383,7 @@ try {
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
   await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, interruptedCode, { timeout: 15000 });
 
-  const quotaCode = interruptedCode.replace("a-b", "a+b") + "\\n// recovered after quota failure";
+  const quotaCode = interruptedCode.replace("a-b", "a+b") + "\n// recovered after quota failure";
   await page.evaluate(() => {
     const prototype = IDBObjectStore.prototype;
     const original = prototype.put;
