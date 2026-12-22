@@ -305,6 +305,21 @@ try {
   await resumePage.reload({ waitUntil: "networkidle" });
   await resumePage.getByRole("button", { name: "Resume Test", exact: true }).click();
   await resumePage.getByRole("button", { name: "Read", exact: true }).click();
+  await resumePage.getByRole("button", { name: "Notes", exact: true }).focus();
+  await resumePage.keyboard.press("Enter");
+  await resumePage.getByRole("heading", { name: "Saved notes" }).waitFor({ state: "visible" });
+  await resumePage.getByRole("button", { name: /Page 2 · Resume alongside this note/ }).waitFor({ state: "visible" });
+  await resumePage.locator('.lc-toolbar button[data-tool="note"]').click();
+  await resumePage.getByRole("button", { name: "Highlights", exact: true }).click();
+  await resumePage.getByRole("heading", { name: "Saved highlights" }).waitFor({ state: "visible" });
+  assert.equal(await resumePage.locator('.lc-toolbar button[data-tool="note"]').getAttribute("aria-pressed"), "false",
+    "switching away from Notes must clear the hidden note-placement tool");
+  await resumePage.locator('.lc-toolbar button[data-tool="marker"]').click();
+  await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
+  assert.equal(await resumePage.locator('.lc-toolbar button[data-tool="marker"]').getAttribute("aria-pressed"), "false",
+    "switching away from Highlights must clear the hidden marker tool");
+  await resumePage.getByRole("button", { name: "Read", exact: true }).click();
+  await resumePage.locator(".lc-workspace").waitFor({ state: "hidden" });
   await resumePage.getByLabel("Page number").fill("2");
   await resumePage.getByLabel("Page number").press("Enter");
   await resumePage.evaluate(() => {
@@ -336,10 +351,25 @@ try {
   // Exercise the same real reader at a narrow mobile viewport, not just the default desktop size.
   await resumePage.setViewportSize({ width: 390, height: 844 });
   await resumePage.waitForTimeout(150);
+  await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
+  await resumePage.getByRole("heading", { name: "Saved notes" }).waitFor({ state: "visible" });
+  const mobileWorkspaceWidth = await resumePage.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    modebar: document.querySelector(".lc-modebar").scrollWidth,
+    modebarClient: document.querySelector(".lc-modebar").clientWidth,
+    workspace: document.querySelector(".lc-workspace").scrollWidth,
+    workspaceClient: document.querySelector(".lc-workspace").clientWidth,
+  }));
+  assert.ok(mobileWorkspaceWidth.document <= mobileWorkspaceWidth.viewport + 1 &&
+    mobileWorkspaceWidth.modebar <= mobileWorkspaceWidth.modebarClient + 1 &&
+    mobileWorkspaceWidth.workspace <= mobileWorkspaceWidth.workspaceClient + 1,
+    "mobile reader workspaces must remain within the viewport: " + JSON.stringify(mobileWorkspaceWidth));
+  await resumePage.getByRole("button", { name: "Read", exact: true }).click();
   const mobileLayout = await resumePage.evaluate(() => {
     const toolbar = document.querySelector(".lc-toolbar");
     const reader = document.querySelector(".lc-reader");
-    const buttons = [...toolbar.querySelectorAll("button")];
+    const buttons = [...toolbar.querySelectorAll("button")].filter(button => button.getClientRects().length > 0);
     return {
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
