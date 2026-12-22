@@ -4,7 +4,6 @@ import SiteHeader, { METALLURGY_COURSE_LINKS } from "../platform/SiteHeader";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadTheme, saveTheme } from "../lib/progress";
-import { mt200DownloadHref } from "../lib/mt200-papers";
 
 const papers = [
   { id: "I", title: "Practice Paper I", scope: "Full-course foundations; derivations, theory and numericals", duration: "3 hours", marks: "100 + 8 bonus" },
@@ -63,8 +62,6 @@ export default function Mt200Course() {
               <p>{p.scope}</p>
               <div className="mt200-actions">
                 <Link className="btn btn-gold" href={`/mt200/practice/?paper=${p.id}`}>Start paper</Link>
-                <a className="btn" href={mt200DownloadHref(p.id, "paper")} download={`MT200-Paper-${p.id}.txt`}>Download paper (.txt)</a>
-                <a className="btn" href={mt200DownloadHref(p.id, "solutions")} download={`MT200-Paper-${p.id}-Model-Solutions.txt`}>Download solutions (.txt)</a>
               </div>
             </article>)}
           </div>
