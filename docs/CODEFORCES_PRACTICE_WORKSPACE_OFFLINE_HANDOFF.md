@@ -1,3 +1,17 @@
+# Differential stress counterexample persistence — current-main reconciliation — 22 December 2026
+
+**Implementation branch:** `reconcile/codeforces-stress-counterexamples-current-main-20261222`
+**Base:** `1010a0d24b5320c619603d16fad6e8126729d802`
+**Preserved source branch:** `feat/codeforces-stress-counterexample-persistence-20261222`
+**Preserved pre-change checkpoint:** `backup/codeforces-stress-persistence-pre-20261222`
+
+- Reconciles the existing counterexample-persistence implementation from its one-commit-stale branch onto current `main`. The only mainline commit since the original stress-engine merge changed this handoff and the project tracker; the four source/test paths were unchanged, so their exact tested candidate content was ported without replacing current-main documentation.
+- Reuses `codeforces-red/codeforces-offline.js` and the existing per-problem `customTests` IndexedDB store. `saveStressCounterexample(problem, result)` accepts only a confirmed mismatch with a valid uint32 seed, nonnegative iteration, supported comparison mode, exact input and distinct expected/actual output.
+- Stores the exact failing input and reference output as a normal custom test. The existing custom-test list/edit/run path replays it; exact-versus-token comparison mode is preserved. An explicitly empty expected output remains a comparison target, while an omitted form value remains optional.
+- Extends the existing P6 practice contracts and Chromium practice/offline-library audit. No new store, database version, runtime dependency, compiler, remote request, learner-facing stress UI, or production deployment is added.
+- **Validation:** pending exact-head P6 and Chromium practice/offline-library checks on this reconciled branch. The previous branch's evidence is not treated as validation of this new head.
+- **Reuse decision — Borrow:** preserve the merged provider-neutral stress engine and existing custom-test store; extend only the storage adapter and existing browser tests. No parallel persistence architecture is introduced.
+
 # Current checkpoint — Codeforces differential stress engine merged — 22 December 2026
 
 **Merged PR:** [#1197](https://github.com/guiltythreee/Limitless/pull/1197)  
