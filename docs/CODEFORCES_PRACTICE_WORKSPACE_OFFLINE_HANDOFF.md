@@ -101,7 +101,16 @@ These corrections affect the synthetic test fixture only. Production reads curre
 - Exact-head P6 [#51019589796](https://github.com/guiltythreee/Limitless/actions/runs/51019589796), Agent PR evidence [#51019589530](https://github.com/guiltythreee/Limitless/actions/runs/51019589530), and Open-source tooling/browser acceptance [#51019590183](https://github.com/guiltythreee/Limitless/actions/runs/51019590183) passed on `403a663448490b6974e221cae6d3f912b41bcec3`. The selector test and integrated practice UI contracts passed; the browser suite also passed the Codeforces practice/offline-library and Virtual Contests recovery audits.
 - Production deployment [#51020352750](https://github.com/guiltythreee/Limitless/actions/runs/51020352750) deployed main `1afc5ec42fa743b9e137686a3b66980cd7079988` as Worker `aefe5d20-f7dd-4795-aa10-a64c7a74955e`. It verified the published Codeforces route and its six explorer/workspace assets.
 
-**Remaining editorial work:** tests assert Popular and Recent tiers in every 100-point band from 2000 through 3500, but the explicit Core fixture does not contain a separately curated standard for every one of those bands. The current live feed has not received a full manual, item-by-item audit across every rating bracket. Do not describe the current Core list as a complete editorial catalogue; keep popularity ordering separate from an expert judgement of canonical importance.
+### Historical Core expansion — PR #1136
+
+- PR #1136 expands the Core set from 80 to 173 unique stable `contestId-index` keys. It preserves the existing live Codeforces API rating/tag source of truth and does not widen the non-Core history window.
+- The P6 live catalogue audit passed on head `283da276973bda39ebf99803009535ac269cb4f3`. Every Core key appeared in its current API rating band. Core counts were: 40 at 800; 6 at 900; 12 at 1000; 7 at 1100; 12 across 1200–1399; 12 across 1400–1599; 11 across 1600–1799; 10 across 1800–1999; five at each exact rating 2000–2400; 9 at 2500; 8 at 2600; 6 at 2700; 5 at 2800; 3 at 2900, 3000 and 3100; and 1 at 3200.
+- The live 3300–3500 bands remain dynamic Popular/Recent/Niche because the current feed has no older Core candidates there. The 3400 band currently has only 30 problems total.
+- Up to 40 Popular and up to 30 Recent problems are selected per exact rating when the live API has enough eligible rows. Sparse bands may have fewer; the 250-per-exact-rating cap and rolling windows are unchanged.
+- The deterministic selector fixture now includes all 173 Core keys with their current official ratings and checks no duplicate identities, Core presence, the 100/200/100 brackets, Popular/Recent quotas and the 250 cap.
+- [Live P6 run #51023306594](https://github.com/guiltythreee/Limitless/actions/runs/51023306594) passed the Codeforces practice/offline-library contract job. Full P6, Open Source tooling, Agent PR evidence and dashboard checks are still pending.
+
+**Editorial boundary:** The Core set now covers the established standards identified by this targeted rating-band audit, but this is not a manual item-by-item editorial review of every live problem. Keep popularity ordering separate from expert judgement of canonical importance.
 
 ## Remaining release checks and limitations
 
