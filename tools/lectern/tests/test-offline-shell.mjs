@@ -38,6 +38,12 @@ for (const stylesheet of ["/theme.css", "/theme-backgrounds.css", "/site-header.
 }
 assert.ok(included.has("/tools/lectern/vendor/pdf.worker.min.mjs"));
 assert.ok(included.has("/tools/lectern/vendor/pdf-lib.min.js"));
+for (const match of html.matchAll(/<(?:script|link)\\b[^>]*\\b(?:src|href)=["']([^"']+)["'][^>]*>/gi)) {
+  const value = match[1];
+  if (/^https?:/i.test(value)) continue;
+  const target = new URL(value, "https://limitless.test/tools/lectern/index.html");
+  assert.ok(included.has(target.pathname), "HTML runtime resource missing from offline manifest: " + target.pathname);
+}
 assert.match(html, /lectern-offline-status/);
 assert.match(html, /offline\.js/);
 assert.ok(worker.includes("await self.skipWaiting()"));
