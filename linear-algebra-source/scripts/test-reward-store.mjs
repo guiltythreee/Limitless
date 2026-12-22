@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -33,7 +33,8 @@ try {
   assert.equal(result.error, undefined, "the TypeScript CLI must start successfully");
   assert.equal(result.status, 0, `the TypeScript CLI must emit without diagnostics; stdout: ${result.stdout}; stderr: ${result.stderr}`);
   const outputPath = join(outputDir, "store.js");
-  assert.ok(existsSync(outputPath), "the TypeScript CLI must emit the store as CommonJS");
+  assert.ok(existsSync(outputPath),
+    `the TypeScript CLI must emit the store as CommonJS (exit=${result.status}; files=${readdirSync(outputDir).join(",")}; stdout=${result.stdout}; stderr=${result.stderr})`);
   compiled = readFileSync(outputPath, "utf8");
   assert.ok(compiled.length > 0, "the store must transpile to a CommonJS module");
 } finally {
