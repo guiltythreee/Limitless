@@ -26,7 +26,7 @@ const statement = `<div class="problem-statement">
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
 const katexBase = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/";
-await context.route(katexBase + "**", async route => {
+const handleKatexFixture = async route => {
   const url = new URL(route.request().url());
   if (url.pathname.endsWith("/katex.min.css")) {
     return route.fulfill({
@@ -69,7 +69,8 @@ await context.route(katexBase + "**", async route => {
     return route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*" }, contentType: "font/woff2", body: Buffer.from("KaTeX font cache fixture") });
   }
   return route.fulfill({ status: 404, body: "Unknown KaTeX asset" });
-});
+};
+await context.route(katexBase + "**", handleKatexFixture);
 const page = await context.newPage();
 const pageErrors = [];
 const judgeRequests = [];
@@ -1273,6 +1274,7 @@ try {
   let restartContext = null;
   try {
     restartContext = await chromium.launchPersistentContext(restartProfile, { headless: true, viewport: { width: 1365, height: 900 } });
+    await restartContext.route(katexBase + "**", handleKatexFixture);
     await restartContext.route("https://codeforces.com/api/**", async route => {
       const url = new URL(route.request().url());
       if (url.pathname.endsWith("/problemset.problems")) {
