@@ -7,8 +7,8 @@ import { createHighlight, createNote, createMarker } from '../annotations.mjs';
 import { buildHighlightsExport, buildNotesExport } from '../annotation-export.mjs';
 
 const books = [
-  { id: 'b1', outline: '# Probability - Ross\\n## Chapter 1\\n### Problems\\n1-3' },
-  { id: 'b2', outline: '# Linear Algebra\\n## Chapter 1\\n### Exercises\\n1-2' },
+  { id: 'b1', outline: '# Probability - Ross\n## Chapter 1\n### Problems\n1-3' },
+  { id: 'b2', outline: '# Linear Algebra\n## Chapter 1\n### Exercises\n1-2' },
 ];
 const note = { ...createNote({ bookId: 'b1', page: 7, x: 0.2, y: 0.3, color: 'blue' }), text: 'Conditional probability', problemKey: 'Chapter 1::Problems::2', attachmentIds: ['att-1'] };
 const highlight = createHighlight({ bookId: 'b2', page: 3, rects: [{ x: 0.1, y: 0.2, w: 0.4, h: 0.03 }], text: 'A highlighted theorem', color: 'green' });
