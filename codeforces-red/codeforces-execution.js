@@ -118,9 +118,13 @@
     if (existing >= 0) providers.splice(existing, 1, normalized);
     else providers.push(normalized);
     providers.sort((left, right) => Number(left.priority) - Number(right.priority));
+    root.dispatchEvent(new root.CustomEvent("limitless:execution-providers-changed"));
     return () => {
-      const index = providers.findIndex((item) => item.id === normalized.id);
-      if (index >= 0) providers.splice(index, 1);
+      const index = providers.findIndex((item) => item === normalized);
+      if (index >= 0) {
+        providers.splice(index, 1);
+        root.dispatchEvent(new root.CustomEvent("limitless:execution-providers-changed"));
+      }
     };
   }
 
