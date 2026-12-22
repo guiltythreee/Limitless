@@ -7,6 +7,12 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '../..');
 const APP = __dirname;
 const MANIFEST_FILE = path.join(APP, 'offline-manifest.json');
+// These pure shared modules are imported by Math Trainer's own runtime. Keep
+// the worker scoped to /tools/math/ while admitting only these exact assets.
+const ALLOWED_SHARED_DEPENDENCIES = new Set([
+  'shared/rewards.mjs',
+  'shared/studies/intelligence.mjs',
+]);
 const RUNTIME_EXTENSIONS = new Set([
   '.html', '.js', '.mjs', '.css', '.webp', '.svg', '.png', '.jpg', '.jpeg',
   '.woff', '.woff2', '.ttf', '.otf', '.wasm'
@@ -21,13 +27,23 @@ function isExcluded(relativePath) {
   return segments.some(segment => forbidden.has(segment)) || /\.(?:pdf|epub)$/i.test(relativePath);
 }
 
+function isAllowedOfflineFile(file) {
+  const absolute = path.resolve(file);
+  const appRelative = path.relative(APP, absolute);
+  if (!appRelative.startsWith('..') && !path.isAbsolute(appRelative)) return true;
+  const relative = path.relative(ROOT, absolute).split(path.sep).join('/');
+  return ALLOWED_SHARED_DEPENDENCIES.has(relative);
+}
+
 function addFile(file, assets) {
   const absolute = path.resolve(file);
-  if (!absolute.startsWith(APP + path.sep)) throw new Error('Offline asset escaped the Math Trainer service-worker scope: ' + file);
-  if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
-    throw new Error('Offline asset is missing: ' + path.relative(ROOT, absolute));
-  }
   const relative = path.relative(ROOT, absolute).split(path.sep).join('/');
+  if (!isAllowedOfflineFile(absolute)) {
+    throw new Error('Offline asset is outside the Math Trainer scope and shared dependency allowlist: ' + relative);
+  }
+  if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
+    throw new Error('Offline asset is missing: ' + relative);
+  }
   if (isExcluded(relative)) return;
   assets.add('/' + relative);
 }
@@ -42,14 +58,14 @@ function resolveLocalUrl(value, baseFile) {
 
 function addLocalUrl(value, baseFile, assets) {
   const file = resolveLocalUrl(value, baseFile);
-  if (!file) return;
+  if (!file) return null;
   const relative = path.relative(ROOT, file).split(path.sep).join('/');
-  if (isExcluded(relative)) return;
-  const appRelative = path.relative(APP, file);
-  if (appRelative.startsWith('..') || path.isAbsolute(appRelative)) {
-    throw new Error('Offline dependency is outside the Math Trainer service-worker scope: ' + relative);
+  if (isExcluded(relative)) return null;
+  if (!isAllowedOfflineFile(file)) {
+    throw new Error('Offline dependency is outside the Math Trainer scope and shared dependency allowlist: ' + relative);
   }
   addFile(file, assets);
+  return file;
 }
 
 function walk(directory, assets) {
@@ -90,6 +106,26 @@ function scanCss(file, assets) {
   }
 }
 
+function scanModuleImports(file, assets, visited = new Set()) {
+  const absolute = path.resolve(file);
+  if (visited.has(absolute)) return;
+  visited.add(absolute);
+  const source = fs.readFileSync(absolute, 'utf8');
+  const specifiers = new Set();
+  for (const match of source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) specifiers.add(match[1]);
+  for (const match of source.matchAll(/\b(?:from\s*|import\s*)["']([^"']+)["']/g)) specifiers.add(match[1]);
+  for (const specifier of specifiers) {
+    if (!specifier.startsWith('.')) {
+      throw new Error('Offline module has a non-relative runtime dependency: ' + specifier + ' in ' + path.relative(ROOT, absolute));
+    }
+    const dependency = addLocalUrl(specifier, absolute, assets);
+    if (!dependency) {
+      throw new Error('Offline module dependency was excluded or unresolved: ' + specifier + ' in ' + path.relative(ROOT, absolute));
+    }
+    if (/\.m?js$/i.test(dependency)) scanModuleImports(dependency, assets, visited);
+  }
+}
+
 function collectAssets() {
   const assets = new Set();
   assets.add('/tools/math/');
@@ -104,6 +140,14 @@ function collectAssets() {
     if (!next) break;
     scannedCss.add(next);
     scanCss(path.join(ROOT, next.slice(1)), assets);
+  }
+
+  const scannedModules = new Set();
+  while (true) {
+    const next = [...assets].find(asset => /\.m?js$/i.test(asset) && !scannedModules.has(asset));
+    if (!next) break;
+    scannedModules.add(next);
+    scanModuleImports(path.join(ROOT, next.slice(1)), assets, scannedModules);
   }
   return [...assets].sort();
 }
