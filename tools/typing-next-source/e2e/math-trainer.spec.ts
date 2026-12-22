@@ -517,6 +517,7 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
   expect(cachedPaths).toContain("/tools/math/index.html");
   expect(cachedPaths).toContain("/tools/math/game.js");
   expect(cachedPaths).toContain("/tools/math/engine.js");
+  expect(cachedPaths).toContain("/tools/math/teaching-content.js");
   expect(cachedPaths).toContain("/tools/math/storage.js");
   expect(cachedPaths).toContain("/shared/rewards.mjs");
   expect(cachedPaths).toContain("/shared/studies/intelligence.mjs");
