@@ -217,8 +217,11 @@ test('typed curriculum metadata uses its module validator rather than the browse
   ]);
   assert.equal(result.autoMerge, true);
   assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability']);
-  assert.equal(classify(['probability-source/scripts/curriculum-evidence.mjs']).autoMerge, true);
+  const evidenceScript = classify(['probability-source/scripts/curriculum-evidence.mjs']);
+  assert.equal(evidenceScript.autoMerge, true);
+  assert.deepEqual(evidenceScript.requiredValidationWorkflows, ['Build Probability', 'Content Processing Engine']);
   assert.equal(policy.isUiPath('probability-source/scripts/curriculum-evidence.mjs'), false);
+  assert.equal(policy.isUiPath('studies-catalog.js'), false);
   assert.equal(policy.isUiPath('public/scripts/app.js'), true);
   assert.equal(classify(['probability-source/app/client.js']).autoMerge, false);
   assert.equal(classify(['tools/math/game.js']).autoMerge, false);
@@ -285,6 +288,13 @@ test('Quant Trading registration and its exact test require Content Processing E
   const registration = classify(['quant-trading/registration.ts']);
   assert.equal(registration.autoMerge, true);
   assert.deepEqual(registration.requiredValidationWorkflows, [
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+  ]);
+
+  const profile = classify(['quant-trading/curriculum-quality-profile.ts']);
+  assert.equal(profile.autoMerge, true);
+  assert.deepEqual(profile.requiredValidationWorkflows, [
     'Content Processing Engine',
     'Development dashboard security and contract tests',
   ]);
