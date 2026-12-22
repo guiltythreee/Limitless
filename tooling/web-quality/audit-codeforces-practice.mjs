@@ -289,13 +289,23 @@ try {
   const code = "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ int a,b; cin >> a >> b; cout << a+b << '\\n'; }\n";
   const normalizeSource = value => String(value || "").replace(/\r\n/g, "\n").trimEnd();
   await page.locator("#cf-practice-code").fill(code);
-  await page.waitForFunction(async () => {
+  const firstSaveHandle = await page.waitForFunction(async () => {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
-    return draft?.sourceCode?.includes("int main")
-      && document.getElementById("cf-practice-save-status")?.textContent?.includes("Saved locally · revision");
+    const status = document.getElementById("cf-practice-save-status")?.textContent || "";
+    return draft?.sourceCode?.includes("int main") && status.includes("Saved locally · revision") ? { draft, status } : false;
   }, null, { timeout: 10000 });
+  const firstSaveSnapshot = await firstSaveHandle.jsonValue();
   const initialDraft = await page.evaluate(() => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
-  if (normalizeSource(initialDraft?.sourceCode) !== normalizeSource(code)) fail("the first editor draft was not durably saved before the version test: " + JSON.stringify({ expected: code.slice(0, 120), actual: String(initialDraft?.sourceCode || "").slice(0, 120), revision: initialDraft?.revision }));
+  if (normalizeSource(initialDraft?.sourceCode) !== normalizeSource(code)) {
+    const stored = await page.evaluate(async () => {
+      const request = indexedDB.open("limitless-codeforces-offline", 3);
+      const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+      const records = await new Promise((resolve, reject) => { const get = db.transaction("drafts", "readonly").objectStore("drafts").getAll(); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
+      db.close();
+      return records.map(record => ({ id: record.id, kind: record.kind, revision: record.revision, sourceCode: String(record.sourceCode || "").slice(0, 120) }));
+    });
+    fail("the first editor draft changed or disappeared after the save status: " + JSON.stringify({ expected: code.slice(0, 120), snapshot: firstSaveSnapshot, current: initialDraft, stored }));
+  }
   const changedCode = code.replace("cout << a+b", "cout << a-b");
   await page.locator("#cf-practice-code").fill(changedCode);
   await page.waitForFunction(async () => {
