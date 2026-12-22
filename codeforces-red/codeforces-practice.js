@@ -6,6 +6,7 @@
   const draftWriterId = window.crypto?.randomUUID?.() || ('draft-tab-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
   let draftRevision = 0;
   let draftSavedSource = '';
+  let draftMirrorAvailable = true;
   let draftGeneration = 0;
   let draftSaveTimer = null;
   let draftSaveChain = Promise.resolve();
@@ -231,8 +232,9 @@
       // Store the timestamped recovery record first; the legacy raw key is a compatibility mirror.
       localStorage.setItem(draftMetaKey(problem), JSON.stringify({ sourceCode, updatedAt: now, writerId: draftWriterId }));
       try { localStorage.setItem(draftStorageKey(problem), sourceCode); } catch { /* the timestamped mirror still contains the complete source */ }
+      draftMirrorAvailable = true;
       return true;
-    } catch { return false; }
+    } catch { draftMirrorAvailable = false; return false; }
   }
   function setDraftStatus(message) {
     const node = $('cf-practice-save-status');
@@ -340,7 +342,9 @@
         await renderDraftHistory(problem);
       } catch (error) {
         if (generation !== draftGeneration || activeProblem !== problem) return;
-        setDraftStatus('Latest edit is in the browser fallback; previous durable version is preserved.');
+        setDraftStatus(draftMirrorAvailable
+          ? 'Latest edit is in the browser recovery copy; previous durable version is preserved.'
+          : 'Save failed. Latest edit remains only in this tab; previous durable version is preserved.');
       }
     });
     return draftSaveChain;
