@@ -112,6 +112,37 @@ jobs:
           node --check worker.js
           node scripts/test-codeforces-practice-ui.mjs
           node scripts/test-codeforces-practice-worker.mjs
+      - name: One-off live Codeforces catalogue audit for this handoff
+        if: github.head_ref == 'feat/codeforces-historical-core-standards-v2-20261222'
+        run: |
+          node scripts/build-codeforces-catalogue.mjs
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const { problems } = JSON.parse(readFileSync('codeforces-red/catalogue.json', 'utf8'));
+          const bandStart = rating => rating < 1200
+            ? Math.floor(rating / 100) * 100
+            : rating < 2000
+              ? 1200 + Math.floor((rating - 1200) / 200) * 200
+              : Math.floor(rating / 100) * 100;
+          const starts = [
+            800, 900, 1000, 1100, 1200, 1400, 1600, 1800,
+            ...Array.from({ length: 16 }, (_, i) => 2000 + i * 100)
+          ];
+          const format = p => `${p.contestId}-${p.index} [r${p.rating}, solves ${p.catalogueSolvedCount ?? 0}] ${p.name}`;
+          for (const start of starts) {
+            const end = start < 1200 ? start + 99 : start < 2000 ? start + 199 : start + 99;
+            const rows = problems.filter(p => bandStart(p.rating) === start);
+            const counts = Object.fromEntries(['core', 'popular', 'recent', 'niche'].map(tier =>
+              [tier, rows.filter(p => p.catalogueTier === tier).length]));
+            console.log('');
+            console.log(`RATING ${start}-${end}: ${rows.length} total ${JSON.stringify(counts)}`);
+            for (const tier of ['core', 'popular', 'recent', 'niche']) {
+              const selected = rows.filter(p => p.catalogueTier === tier);
+              const shown = tier === 'core' ? selected : selected.slice(0, 3);
+              console.log(`  ${tier}: ${shown.map(format).join(' | ') || 'none'}`);
+            }
+          }
+          NODE
 
   typecheck:
     name: "Type-check shared contracts (${{ matrix.project }})"
