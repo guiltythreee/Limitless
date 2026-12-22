@@ -44,7 +44,7 @@ try {
   await page.goto(origin + "/tools/lectern/", { waitUntil: "networkidle" });
   await page.evaluate(async ({ bookId }) => {
     localStorage.setItem("limitless.bookTracker.v1", JSON.stringify({
-      books: [{ id: bookId, outline: "# Probability\\n## Chapter 1\\n### Problems\\n1-3" }],
+      books: [{ id: bookId, outline: "# Probability\n## Chapter 1\n### Problems\n1-3" }],
       done: { [bookId]: { "Chapter 1::Problems::1": 1 } },
       reading: { [bookId]: { page: 9, fraction: 0.4 } },
     }));
