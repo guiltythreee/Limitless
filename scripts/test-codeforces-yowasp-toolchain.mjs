@@ -67,14 +67,14 @@ function parseCoreWasmMemories(bytes) {
         const kind = bytes[cursor.offset++];
         if (kind === 0) readLeb(bytes, cursor);
         else if (kind === 1) { cursor.offset += 1; readLimits(bytes, cursor); }
-        else if (kind === 2) memories.push(readLimits(bytes, cursor));
+        else if (kind === 2) memories.push({ ...readLimits(bytes, cursor), imported: true });
         else if (kind === 3) cursor.offset += 2;
         else if (kind === 4) { cursor.offset += 1; readLeb(bytes, cursor); }
         else throw new Error("Unknown WebAssembly import kind " + kind);
       }
     } else if (sectionId === 5) {
       const count = readLeb(bytes, cursor);
-      for (let index = 0; index < count; index += 1) memories.push(readLimits(bytes, cursor));
+      for (let index = 0; index < count; index += 1) memories.push({ ...readLimits(bytes, cursor), imported: false });
     }
     cursor.offset = sectionEnd;
   }
@@ -105,7 +105,8 @@ assert.ok(primaryCompiler.memories.length > 0, "primary compiler module must dec
 for (const module of compilerModules) {
   for (const memory of module.memories) {
     if (memory.maximum === null) {
-      process.stdout.write(`WARN unbounded auxiliary WASM memory: ${module.name}; imports=[${module.imports.join(", ")}]; exports=[${module.exports.join(", ")}]\\n`);
+      assert.ok(memory.imported, module.name + " defines an unbounded WebAssembly memory");
+      process.stdout.write(`INFO imported memory contract in ${module.name}: the supplying module must enforce the actual maximum\\n`);
       continue;
     }
     const maxBytes = Number(memory.maximum) * 65536;
@@ -114,9 +115,16 @@ for (const module of compilerModules) {
     process.stdout.write(`PASS WASM memory maximum: ${module.name} <= ${maxBytes} bytes\\n`);
   }
 }
-assert.ok(primaryCompiler.memories.every((memory) => memory.maximum !== null),
-  "primary Clang/LLVM compiler module must have a declared memory maximum");
-process.stdout.write("Compiler WASM module inventory: " + compilerModules.map((module) => module.name + " [imports=" + module.imports.length + ", exports=" + module.exports.length + "]").join("; ") + "\\n");
+assert.ok(primaryCompiler.memories.some((memory) => !memory.imported && memory.maximum !== null),
+  "primary Clang/LLVM compiler module must define a memory with a declared maximum");
+assert.ok(primaryCompiler.exports.includes("memory:memory"),
+  "primary compiler module must export its bounded memory to the WASI adapter");
+const adapterModule = compilerModules.find((module) => module.name === "llvm.core2.wasm");
+assert.ok(adapterModule?.imports.includes("env.memory:memory"),
+  "WASI adapter must import the primary compiler module's bounded memory");
+process.stdout.write("Compiler WASM module inventory: " + compilerModules.map((module) =>
+  module.name + " [imports=" + module.imports.length + ", exports=" + module.exports.join(",") + "]"
+).join("; ") + "\\n");
 
 const headerNames = [
   "algorithm", "array", "bit", "bitset", "cassert", "cctype", "cfloat", "chrono", "climits", "cmath", "complex",
@@ -145,15 +153,35 @@ int main() {
        << (wide > 0) << ' ' << __builtin_popcountll(7) << '\\n';
 }
 `;
+// MIT test fixture adapted from cpp·forge public/assets/eh.cpp at d06d569694fec9360d97eef6f95c1f57b0f27023.
+// The WASI libc++abi has no exception runtime; this stub links thrown exceptions to an explicit abort.
+const exceptionStub = `#include <cstdio>
+#include <cstdlib>
+#include <typeinfo>
+extern "C" {
+char *__cxa_demangle(const char *, char *, std::size_t *, int *);
+void *__cxa_allocate_exception(std::size_t size) noexcept { return std::calloc(1, size); }
+void __cxa_free_exception(void *object) noexcept { std::free(object); }
+void __cxa_throw(void *, std::type_info *type, void (*)(void *)) {
+  int status = 0;
+  const char *raw = type ? type->name() : "unknown";
+  char *name = __cxa_demangle(raw, nullptr, nullptr, &status);
+  std::fflush(stdout);
+  std::fprintf(stderr, "terminate called after throwing an instance of '%s'\\n", name ? name : raw);
+  std::abort();
+}
+}
+`;
 const compileOptions = {
   stdout: () => {},
   stderr: (bytes) => { if (bytes) process.stderr.write(new TextDecoder().decode(bytes)); }
 };
 const compiled = await runClang([
   "clang++", "-std=gnu++17", "-O2", "-Wall", "-isystem", "/include",
-  "-Wl,--max-memory=268435456", "main.cpp", "-o", "main.wasm"
+  "-Wl,--max-memory=268435456", "main.cpp", "eh.cpp", "-o", "main.wasm"
 ], {
   "main.cpp": source,
+  "eh.cpp": exceptionStub,
   include: { bits: { "stdc++.h": bitsHeader } }
 }, compileOptions);
 assert.ok(compiled["main.wasm"] instanceof Uint8Array, "GNU++17 STL compatibility fixture must compile");
