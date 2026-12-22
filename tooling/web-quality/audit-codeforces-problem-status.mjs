@@ -81,7 +81,7 @@ try {
   if (!(await page.locator('[data-problem-key="99999-D"]').textContent()).includes('Unsubmitted')) fail('a problem with no recorded submissions was not labelled Unsubmitted');
   if ((await page.locator('#cf-submission-status').getAttribute('role')) !== 'status') fail('submission history freshness is not exposed as a live status region');
 
-  await page.locator('[data-cf-status-tab="wrong"]').click();
+  await page.locator('[data-cf-status-tab="attempted"]').click();
   await waitForKeys(page, ['99999-A', '99999-B', '99999-F']);
   if ((await problemKeys(page)).includes('99999-C')) fail('Attempted incorrectly included an officially solved problem');
   if (!(await page.locator('[data-problem-key="99999-A"]').textContent()).includes('Attempted')) fail('a TESTING submission was incorrectly treated as Unsubmitted');
