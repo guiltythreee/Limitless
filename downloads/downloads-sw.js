@@ -5,7 +5,7 @@
 // Bump this cache version whenever the shell asset set or worker behavior changes.
 // A new worker stages into a separate cache; activation removes older shell versions
 // only after the replacement has installed successfully.
-const CACHE_NAME = "limitless-downloads-shell-v3";
+const CACHE_NAME = "limitless-downloads-shell-v4";
 const SCOPE_URL = self.registration.scope;
 const SHELL_ASSETS = [
   new URL("./", SCOPE_URL).href,
