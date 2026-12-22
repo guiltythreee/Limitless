@@ -1029,7 +1029,7 @@ async function importData(event) {
     }));
     for (const item of files) {
       const book = imported.state.books.find(entry => entry.id === item.bookId);
-      if (book && !book.format) book.format = item.format;
+      if (book && !book.format && item.format === 'epub') book.format = 'epub';
     }
     attachments = imported.attachments.map(attachment => ({
       id: attachment.id,
