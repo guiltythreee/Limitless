@@ -37,7 +37,14 @@ assert.ok(ratingValues.includes("2000-2099") && ratingValues.includes("3400-3499
 assert.ok(!ratingValues.some(value => ["800-1200", "1200-1600", "1600-2000", "2000-3500"].includes(value)),
   "the obsolete broad rating presets are removed");
 assert.match(offline, /LimitlessStorageHealth\?\.reportFailure/, "IndexedDB failures are reported through the existing CP storage-health banner");
-assert.match(offline, /const DB_VERSION = 2/, "offline database uses an additive v2 schema migration");
+assert.match(offline, /const DB_VERSION = 3/, "offline database adds durable drafts through an additive v3 schema migration");
+assert.match(offline, /const DRAFT_STORE = 'drafts'/, "drafts reuse the existing Codeforces offline database");
+assert.ok(offline.includes("createIndex('draftId', 'draftId'"), "draft versions and conflicts are indexed by their owning draft");
+assert.ok(offline.includes("async function saveDraft("), "drafts are persisted through the existing IndexedDB adapter");
+assert.ok(offline.includes("currentRevision !== baseRevision"), "draft writes use compare-and-swap revision checks");
+assert.ok(offline.includes("kind: 'conflict'"), "concurrent edits are preserved as explicit conflict records");
+assert.ok(offline.includes("async function listDraftVersions("), "previous draft versions can be listed and restored");
+assert.ok(offline.includes("async function listDraftConflicts("), "draft conflicts remain recoverable");
 assert.match(offline, /const CUSTOM_TEST_STORE = 'customTests'/, "custom tests have a separate IndexedDB store");
 assert.match(offline, /createIndex\('problemId', 'problemId'/, "custom tests are indexed by their owning Codeforces problem");
 assert.match(offline, /async function saveCustomTest\(/, "custom tests can be saved independently of offline problem packages");
@@ -59,7 +66,14 @@ assert.match(offline, /reportStorageRecovered\(/, "successful IndexedDB operatio
 assert.match(offline, /dbPromise = null/, "a failed IndexedDB open clears its rejected promise so the learner can retry");
 assert.match(offline, /retrySave\(pack\)/, "a retried package write refreshes the offline library and status");
 assert.match(offline, /Partial copy/, "packages with unavailable statement images are not presented as complete offline copies");
-assert.match(offline, /const DB_VERSION = 2/, "offline database uses an additive v2 schema migration");
+assert.match(offline, /const DB_VERSION = 3/, "offline database adds durable drafts through an additive v3 schema migration");
+assert.match(offline, /const DRAFT_STORE = 'drafts'/, "drafts reuse the existing Codeforces offline database");
+assert.ok(offline.includes("createIndex('draftId', 'draftId'"), "draft versions and conflicts are indexed by their owning draft");
+assert.ok(offline.includes("async function saveDraft("), "drafts are persisted through the existing IndexedDB adapter");
+assert.ok(offline.includes("currentRevision !== baseRevision"), "draft writes use compare-and-swap revision checks");
+assert.ok(offline.includes("kind: 'conflict'"), "concurrent edits are preserved as explicit conflict records");
+assert.ok(offline.includes("async function listDraftVersions("), "previous draft versions can be listed and restored");
+assert.ok(offline.includes("async function listDraftConflicts("), "draft conflicts remain recoverable");
 assert.match(offline, /const CUSTOM_TEST_STORE = 'customTests'/, "custom tests have a separate IndexedDB store");
 assert.match(offline, /createIndex\('problemId', 'problemId'/, "custom tests are indexed by their owning Codeforces problem");
 assert.match(offline, /async function saveCustomTest\(/, "custom tests can be saved independently of offline problem packages");
@@ -72,6 +86,15 @@ assert.match(offline, /data-offline-refresh/, "saved problem packages expose a p
 assert.match(offline, /Refresh failed; your previous offline copy was kept/, "a failed package refresh preserves and reports the last-known-good copy");
 assert.match(offline, /Problem statement wrapper is missing/, "incomplete statement packages are rejected before IndexedDB writes");
 assert.match(practice, /LimitlessCodeforcesOffline\?\.validatePackage/, "offline workspace opening reuses the package validator");
+assert.ok(practice.includes("getDraft?.(problem, 'cpp17')"), "the editor restores its durable IndexedDB draft");
+assert.ok(practice.includes("persistDraft("), "editor changes are debounced into durable draft storage");
+assert.ok(practice.includes("showDraftConflict("), "concurrent edits are surfaced instead of silently overwritten");
+assert.ok(practice.includes("restoreDraftVersion("), "saved draft versions can be restored as new revisions");
+assert.ok(practice.includes("new BroadcastChannel('limitless-codeforces-drafts-v1')"), "separate tabs coordinate draft updates");
+assert.ok(html.includes('id="cf-practice-draft-history"'), "the editor exposes saved draft history");
+assert.ok(html.includes('data-draft-conflict-choice="current"'), "the learner can choose the latest saved draft");
+assert.ok(html.includes('data-draft-conflict-choice="mine"'), "the learner can preserve and promote their own conflicting draft");
+assert.ok(serviceWorker.includes("limitless-codeforces-shell-v7"), "the offline shell version changes for durable draft UI");
 assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalogue action opens the selected problem");
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
 assert.match(html, /id="cf-practice-custom-tests"/, "the workspace includes a collapsed custom-test panel");
