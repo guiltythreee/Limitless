@@ -12,16 +12,24 @@
   const MAX_PER_RATING = 250;
   const MIN_PER_TOPIC = 6;
   const TOPIC_BALANCE = 0.6;
+  const POPULAR_PER_RATING = 40;
+  const RECENT_PER_RATING = 30;
+  // Contest IDs rise over time. Calculate freshness windows from the latest live problemset response.
+  const RECENT_CONTEST_WINDOW = 220;
+  const HISTORY_CONTEST_WINDOW = 650;
   const PERSONAL_REPLACEMENT_RATING_MIN = 800;
   const PERSONAL_REPLACEMENT_RATING_MAX = 1000;
-  // Recency window: for these ratings the shelf prefers problems from newer contests, so it matches
-  // today's difficulty. Contest ids grow with time (about 1900 is late 2023). A rating with fewer than
-  // 250 newer problems is topped up with the newest older ones, but never from before RECENT_FLOOR_CONTEST_ID
-  // (about 1470 is January 2021). Below that floor nothing is shown, so a sparse rating may show fewer than 250.
-  const RECENT_RATING_MIN = 800;
-  const RECENT_RATING_MAX = 1200;
-  const RECENT_MIN_CONTEST_ID = 1900;
-  const RECENT_FLOOR_CONTEST_ID = 1470;
+  // Canonical Codeforces staples are pinned when present, regardless of age. Current ratings and tags
+  // still come from the live API, so these move automatically if Codeforces re-rates a problem.
+  const CORE_PROBLEM_KEYS = new Set([
+    '4-A', '71-A', '231-A', '282-A', '158-A', '50-A', '263-A', '112-A',
+    '236-A', '339-A', '281-A', '791-A', '546-A', '617-A', '734-A', '977-A',
+    '96-A', '318-A', '266-A', '110-A',
+    '706-B', '1352-C', '279-B', '371-C', '580-B', '455-A', '545-C', '466-C',
+    '448-C', '103-B', '1528-A', '1056-D', '2005-C',
+    '13-E', '61-E', '840-D', '755-F', '484-E', '580-E', '914-F', '3-D',
+    '896-E', '911-G', '1067-C'
+  ]);
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
   // Two separate jobs, kept apart on purpose:
@@ -176,46 +184,40 @@
   // `excludedKeys` = problems that must not be on the shelf (solved by the shelf handles).
   function curateProblemset(result, excludedKeys) {
     const excluded = excludedKeys instanceof Set ? excludedKeys : new Set(excludedKeys || []);
-    const problems = result.problems || [], stats = result.problemStatistics || [];
+    const problems = Array.isArray(result.problems) ? result.problems : [];
+    const stats = Array.isArray(result.problemStatistics) ? result.problemStatistics : [];
+    const latestContestId = problems.reduce((latest, problem) => {
+      const id = Number(problem && problem.contestId);
+      return Number.isInteger(id) && id > 0 && id < 100000 ? Math.max(latest, id) : latest;
+    }, 0);
+    const recentFloor = Math.max(1, latestContestId - RECENT_CONTEST_WINDOW);
+    const historyFloor = Math.max(1, latestContestId - HISTORY_CONTEST_WINDOW);
+    const isRecent = row => Number(row.contestId) >= recentFloor && Number(row.contestId) < 100000;
+    const isCore = row => CORE_PROBLEM_KEYS.has(problemKey(row));
     const buckets = new Map();
     problems.forEach((problem, index) => {
-      if (!Number.isFinite(problem.rating)) return;
-      const solvedCount = Number(stats[index] && stats[index].solvedCount) || 0;
-      const row = {...problem, catalogueSolvedCount: solvedCount};
+      if (!problem || !Number.isFinite(problem.rating)) return;
+      const row = {...problem, catalogueSolvedCount: Number(stats[index] && stats[index].solvedCount) || 0};
       if (!buckets.has(problem.rating)) buckets.set(problem.rating, []);
       buckets.get(problem.rating).push(row);
     });
-
-    // Start with the original balanced catalogue: up to 250 problems at every rating.
-    const inRecentBand = rating => rating >= RECENT_RATING_MIN && rating <= RECENT_RATING_MAX;
-    const isRecent = row => Number(row.contestId) >= RECENT_MIN_CONTEST_ID;
-    const aboveFloor = row => Number(row.contestId) >= RECENT_FLOOR_CONTEST_ID;
-    // Eligible rows for one rating: inside the recency band, newer contests, topped up with the newest
-    // older problems (not before the floor) when there are fewer than MAX_PER_RATING of them.
     function eligibleRows(rating) {
-      const all = buckets.get(rating) || [];
-      if (!inRecentBand(rating)) return all;
-      const recent = all.filter(isRecent);
-      if (recent.length >= MAX_PER_RATING) return recent;
-      const older = all.filter(row => !isRecent(row) && aboveFloor(row))
-        .sort((a, b) => Number(b.contestId) - Number(a.contestId));
-      return recent.concat(older.slice(0, MAX_PER_RATING - recent.length));
+      return (buckets.get(rating) || []).filter(row => {
+        const id = Number(row.contestId);
+        return isCore(row) || !Number.isFinite(id) || id >= historyFloor;
+      });
     }
     const curated = [];
     [...buckets.keys()].sort((a,b)=>a-b).forEach(rating => {
-      curated.push(...selectBalanced(eligibleRows(rating), MAX_PER_RATING));
+      curated.push(...selectCuratedRating(eligibleRows(rating), MAX_PER_RATING, recentFloor));
     });
 
-    // Replace solved 800–1000 entries only with unsolved problems having the exact
-    // same rating and complete tag set. If no exact match exists, omit that solved
-    // entry rather than silently changing its topic. Recency constraints still apply.
-    const popular = (a, b) =>
-      (b.catalogueSolvedCount || 0) - (a.catalogueSolvedCount || 0) ||
-      (a.name || '').localeCompare(b.name || '');
+    // The existing fixed-handle replacement rule stays exact-rating/exact-tag. Core staples
+    // are protected; replacements must also come from the rolling freshness-eligible pool.
     const pools = new Map();
     function poolFor(rating) {
       if (!pools.has(rating)) {
-        pools.set(rating, (buckets.get(rating) || []).slice().sort(popular)
+        pools.set(rating, eligibleRows(rating).slice().sort(cataloguePopularityCompare)
           .map(row => ({row, key: problemKey(row), signature: tagsSignature(row.tags)})));
       }
       return pools.get(rating);
@@ -224,9 +226,8 @@
     curated.forEach((problem, index) => {
       if (problem.rating >= PERSONAL_REPLACEMENT_RATING_MIN &&
           problem.rating <= PERSONAL_REPLACEMENT_RATING_MAX &&
-          excluded.has(problemKey(problem))) slots.push(index);
+          !isCore(problem) && excluded.has(problemKey(problem))) slots.push(index);
     });
-
     const taken = new Set(curated.map(problemKey));
     const removed = new Set();
     const replacementKeys = new Set();
@@ -237,34 +238,23 @@
       const signature = tagsSignature(original.tags);
       taken.delete(originalKey);
       const pool = poolFor(original.rating).filter(candidate =>
-        !excluded.has(candidate.key) && candidate.signature === signature);
-      // Keep the existing 800–1200 recency window: recent candidates first, then
-      // the newest eligible older candidates above the established floor.
-      let eligible = pool;
-      if (inRecentBand(original.rating)) {
-        const fresh = pool.filter(candidate => isRecent(candidate.row));
-        eligible = fresh.length ? fresh : pool.filter(candidate => aboveFloor(candidate.row))
-          .sort((a, b) => Number(b.row.contestId) - Number(a.row.contestId)).slice(0, 40);
-      }
+        !excluded.has(candidate.key) && !CORE_PROBLEM_KEYS.has(candidate.key) &&
+        candidate.signature === signature);
+      const recentPool = pool.filter(candidate => isRecent(candidate.row));
+      const eligible = recentPool.length ? recentPool : pool;
       const available = eligible.filter(candidate => !taken.has(candidate.key));
       let replacement = available[0] || null;
-      let selectedIndex = -1;
       if (!replacement) {
-        // An exact-tag replacement may already occupy another catalogue slot.
-        // Move it into the solved slot and refill its former slot with an unused,
-        // unsolved same-rating problem. If that cannot be done safely, drop the
-        // solved slot rather than duplicate or displace catalogue data.
         const selected = eligible.find(candidate => taken.has(candidate.key) && !replacementKeys.has(candidate.key));
         if (selected) {
-          selectedIndex = curated.findIndex(problem => problemKey(problem) === selected.key);
-          const fillers = poolFor(original.rating).filter(candidate =>
+          const selectedIndex = curated.findIndex(problem => problemKey(problem) === selected.key);
+          const filler = eligible.find(candidate =>
             candidate.key !== selected.key && candidate.key !== originalKey &&
-            !excluded.has(candidate.key) && !taken.has(candidate.key) &&
-            (!inRecentBand(original.rating) || isRecent(candidate.row) ||
-              (!pool.some(item => isRecent(item.row)) && aboveFloor(candidate.row))));
-          const filler = fillers[0];
+            !excluded.has(candidate.key) && !CORE_PROBLEM_KEYS.has(candidate.key) &&
+            !taken.has(candidate.key));
           if (selectedIndex >= 0 && filler) {
-            curated[selectedIndex] = filler.row;
+            const displacedTier = curated[selectedIndex].catalogueTier || 'niche';
+            curated[selectedIndex] = {...filler.row, catalogueTier: displacedTier};
             taken.delete(selected.key);
             taken.add(filler.key);
             replacement = selected;
@@ -276,36 +266,81 @@
         removed.add(index);
         return;
       }
-      curated[index] = replacement.row;
+      curated[index] = {...replacement.row, catalogueTier: original.catalogueTier || 'niche'};
       taken.add(replacement.key);
       replacementKeys.add(replacement.key);
       replacementCount += 1;
     });
-
     const shelf = curated.filter((problem, index) => !removed.has(index));
-    shelf.sort((a,b) => a.rating-b.rating ||
-      (b.catalogueSolvedCount||0)-(a.catalogueSolvedCount||0) ||
-      (a.name||'').localeCompare(b.name||''));
+    shelf.sort((a,b) => a.rating-b.rating || compareCataloguePriority(a,b));
     Object.defineProperty(shelf, 'replacementCount', {value:replacementCount, enumerable:false});
     Object.defineProperty(shelf, 'droppedCount', {value:removed.size, enumerable:false});
+    Object.defineProperty(shelf, 'latestContestId', {value:latestContestId, enumerable:false});
+    Object.defineProperty(shelf, 'historyFloor', {value:historyFloor, enumerable:false});
+    Object.defineProperty(shelf, 'recentFloor', {value:recentFloor, enumerable:false});
     return shelf;
   }
+
+  function selectCuratedRating(rows, limit, recentFloor) {
+    if (!rows.length || limit <= 0) return [];
+    const selected = new Map();
+    function addTier(candidates, tier) {
+      for (const row of candidates) {
+        if (selected.size >= limit) break;
+        const key = problemKey(row);
+        if (!selected.has(key)) selected.set(key, {...row, catalogueTier: tier});
+      }
+    }
+    addTier(rows.filter(row => CORE_PROBLEM_KEYS.has(problemKey(row))).sort(cataloguePopularityCompare), 'core');
+    const remaining = rows.filter(row => !selected.has(problemKey(row)));
+    addTier(remaining.slice().sort(cataloguePopularityCompare)
+      .slice(0, Math.min(POPULAR_PER_RATING, limit - selected.size)), 'popular');
+    const afterPopular = rows.filter(row => !selected.has(problemKey(row)));
+    const recent = afterPopular.filter(row => {
+      const id = Number(row.contestId);
+      return Number.isInteger(id) && id >= recentFloor && id < 100000;
+    }).sort((a,b) => Number(b.contestId)-Number(a.contestId) || cataloguePopularityCompare(a,b))
+      .slice(0, Math.min(RECENT_PER_RATING, limit - selected.size));
+    addTier(recent, 'recent');
+    const remainder = rows.filter(row => !selected.has(problemKey(row)));
+    addTier(selectBalanced(remainder, limit - selected.size), 'niche');
+    return [...selected.values()].sort(compareCataloguePriority);
+  }
+
   function problemKey(problem) {
     return String(problem.contestId || 'gym') + '-' + String(problem.index || problem.name || '');
   }
   function tagsSignature(tags) {
     return JSON.stringify([...new Set((tags || []).map(tag => String(tag)))].sort());
   }
-  // Select a topic-balanced sample; within each topic, prefer the most-solved problems.
+  function cataloguePopularityCompare(a, b) {
+    return (Number(b.catalogueSolvedCount) || 0) - (Number(a.catalogueSolvedCount) || 0) ||
+      (Number(b.contestId) || 0) - (Number(a.contestId) || 0) ||
+      (a.name || '').localeCompare(b.name || '');
+  }
+  const CATALOGUE_TIER_ORDER = {core: 0, popular: 1, recent: 2, niche: 3};
+  function compareCataloguePriority(a, b) {
+    const tier = (CATALOGUE_TIER_ORDER[a.catalogueTier] ?? 4) -
+      (CATALOGUE_TIER_ORDER[b.catalogueTier] ?? 4);
+    return tier || cataloguePopularityCompare(a, b);
+  }
+  function sortProblemRows(rows, sort) {
+    return rows.slice().sort((a,b) => {
+      if (sort === 'name') return (a.name || '').localeCompare(b.name || '');
+      const ar = Number.isFinite(a.rating) ? a.rating : (sort === 'rating-desc' ? -Infinity : Infinity);
+      const br = Number.isFinite(b.rating) ? b.rating : (sort === 'rating-desc' ? -Infinity : Infinity);
+      return (sort === 'rating-desc' ? br-ar : ar-br) || compareCataloguePriority(a,b);
+    });
+  }
   function selectBalanced(rows, limit) {
-    if (rows.length <= limit) return rows.slice();
-    const popular = (a,b) => b.catalogueSolvedCount-a.catalogueSolvedCount || (a.name||'').localeCompare(b.name||'');
+    if (!rows.length || limit <= 0) return [];
+    if (rows.length <= limit) return rows.slice().sort(cataloguePopularityCompare);
     const lists = new Map();
     rows.forEach(row => categoriesFor(row.tags).forEach(cat => {
       if (!lists.has(cat)) lists.set(cat, []);
       lists.get(cat).push(row);
     }));
-    lists.forEach(list => list.sort(popular));
+    lists.forEach(list => list.sort(cataloguePopularityCompare));
     const cats = [...lists.keys()].sort((a,b) => lists.get(a).length-lists.get(b).length);
     const weight = new Map(cats.map(cat => [cat, Math.pow(lists.get(cat).length, TOPIC_BALANCE)]));
     const total = [...weight.values()].reduce((a,b) => a+b, 0);
@@ -334,8 +369,9 @@
       if(!best) break;
       takeFrom(best);
     }
-    return rows.filter(row=>picked.has(row)).sort(popular);
+    return rows.filter(row=>picked.has(row)).sort(cataloguePopularityCompare);
   }
+
   function catalogueStatus() {
     // Only warnings are shown. When everything worked, the line stays empty.
     const parts = [];
@@ -515,13 +551,7 @@
       if (mistakeFilter && !mistakeTagsFor(key).includes(mistakeFilter)) return false;
       return true;
     });
-    rows.sort((a,b) => {
-      if (sort === 'name') return (a.name||'').localeCompare(b.name||'');
-      const ar = Number.isFinite(a.rating) ? a.rating : (sort === 'rating-desc' ? -Infinity : Infinity);
-      const br = Number.isFinite(b.rating) ? b.rating : (sort === 'rating-desc' ? -Infinity : Infinity);
-      return (sort === 'rating-desc' ? br-ar : ar-br) || (a.name||'').localeCompare(b.name||'');
-    });
-    return rows;
+    return sortProblemRows(rows, sort);
   }
   function render() {
     if (!state.loaded) return;
@@ -584,7 +614,7 @@
     $('cf-rating-preset').addEventListener('change', () => {
       const preset = $('cf-rating-preset').value;
       if (preset === 'custom') return;
-      const bounds = preset === 'any' ? ['', ''] : preset === '2000-3500' ? ['2000', '3500'] : preset.split('-');
+      const bounds = preset === 'any' ? ['', ''] : preset === '3500-plus' ? ['3500', ''] : preset.split('-');
       $('cf-rating-min').value = bounds[0];
       $('cf-rating-max').value = bounds[1];
       $('cf-include-unrated').checked = preset === 'any';
@@ -598,12 +628,12 @@
       loadProblemset(true);
     });
     $('cf-clear-filters').addEventListener('click', () => {
-      $('cf-rating-preset').value = '800-1200'; $('cf-rating-min').value = '800'; $('cf-rating-max').value = '1200'; $('cf-include-unrated').checked = false; $('cf-search').value = '';
+      $('cf-rating-preset').value = '800-899'; $('cf-rating-min').value = '800'; $('cf-rating-max').value = '899'; $('cf-include-unrated').checked = false; $('cf-search').value = '';
       $('cf-tag-filter').selectedIndex = -1; $('cf-category-filter').value = ''; $('cf-status-filter').value = 'all'; $('cf-sort').value = 'rating-asc'; $('cf-mistake-filter').value = ''; state.page = 0; render();
     });
   }
   function init() {
-    readSaved(); readMistakeTags(); readNotes(); $('cf-rating-preset').value = '800-1200'; $('cf-rating-min').value = '800'; $('cf-rating-max').value = '1200';
+    readSaved(); readMistakeTags(); readNotes(); $('cf-rating-preset').value = '800-899'; $('cf-rating-min').value = '800'; $('cf-rating-max').value = '899';
     // Supabase hydrates localStorage a moment after the page starts (and again after sign-in
     // or when the tab returns to the foreground). Re-read everything we keep in memory, so a
     // later write never saves a stale copy over the account's cloud data.
