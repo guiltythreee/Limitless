@@ -43,24 +43,27 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin + "/tools/lectern/", { waitUntil: "domcontentloaded" });
-  await page.addScriptTag({ url: origin + "/tools/lectern/vendor/pdf-lib.min.js" });
   const result = await page.evaluate(async () => {
-    const { buildAnnotatedPdf } = await import("/tools/lectern/annotated-pdf.mjs");
-    const sourceDoc = await PDFLib.PDFDocument.create();
+    const [{ buildAnnotatedPdf }, { loadPdfLib }] = await Promise.all([
+      import("/tools/lectern/annotated-pdf.mjs"),
+      import("/shared/pdf/chapter-splitter.mjs"),
+    ]);
+    const pdfLib = await loadPdfLib();
+    const sourceDoc = await pdfLib.PDFDocument.create();
     const sourcePage = sourceDoc.addPage([600, 800]);
     sourcePage.drawText("Original source text", { x: 40, y: 740, size: 14 });
     const sourceBytes = await sourceDoc.save();
     const originalCopy = [...sourceBytes];
     const output = await buildAnnotatedPdf({
       sourceBytes,
-      pdfLib: PDFLib,
+      pdfLib,
       pageViewports: [{ width: 600, height: 800, transform: [1, 0, 0, -1, 0, 800] }],
       annotations: [
         { kind: "highlight", page: 1, color: "yellow", rects: [{ x: 0.1, y: 0.2, w: 0.35, h: 0.04 }] },
         { kind: "note", page: 1, color: "blue", x: 0.2, y: 0.35, w: 0.35, h: 0.18, text: "A saved note from Lectern." },
       ],
     });
-    const reopened = await PDFLib.PDFDocument.load(output);
+    const reopened = await pdfLib.PDFDocument.load(output);
     return {
       pages: reopened.getPageCount(),
       subject: reopened.getSubject(),
