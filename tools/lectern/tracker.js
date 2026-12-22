@@ -1,7 +1,7 @@
 // Lectern page. All logic lives in books.mjs; this file only draws and saves.
 import {
   parseOutline, itemKey, summarize, nextUp, setMany, sectionKeys,
-  emptyState, addBook, updateOutline, removeBook, sanitizeState
+  emptyState, addBook, updateOutline, removeBook, sanitizeState, setReadingPosition
 } from './books.mjs';
 import { readPdfPages } from './pdf-read.mjs';
 import { openStore } from './store.mjs';
@@ -675,7 +675,18 @@ async function showReader(target) {
       h('div', { class: 'bt-actions' }, h('button', { onclick: back }, '← Back to problems'))),
     host);
   try {
-    viewer = await openViewer(host, { bookId: currentId, store, pdfjs: await loadPdfjs(), getProblems: () => problemsOf(currentId) });
+    viewer = await openViewer(host, {
+      bookId: currentId, store, pdfjs: await loadPdfjs(),
+      getProblems: () => problemsOf(currentId),
+      getReadingPosition: () => state.reading?.[currentId],
+      saveReadingPosition: position => {
+        const nextState = setReadingPosition(state, currentId, position);
+        if (nextState === state) return true;
+        if (!save(nextState)) return false;
+        state = nextState;
+        return true;
+      }
+    });
     if (target) viewer.goTo(target.page, target.noteId);
   } catch (error) {
     mode = 'book';
