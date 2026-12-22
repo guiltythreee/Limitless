@@ -318,7 +318,7 @@
           '<span>Received</span><pre>' + escapeHtml(actual) + '</pre>';
         if (status !== 'Accepted') break;
       }
-      if (activeProblem !== problemAtStart) return false;
+      if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return false;
       if (suiteLabel === 'Sample') {
         setStatus(passed === testsToRun.length ? 'All ' + passed + ' sample tests passed. This is not an online-judge verdict.' : passed + ' of ' + testsToRun.length + ' sample tests passed.');
       } else {
