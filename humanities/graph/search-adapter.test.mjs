@@ -16,15 +16,15 @@ const graph = {
 };
 
 const docs = buildHumanitiesSearchDocuments(graph, {
-  category: "Humanities",
-  route: "/humanities/",
+  category: "Interdisciplinary Exploration",
+  route: "/explore/",
   graphFile: "humanities/graph/graph-data.mjs",
   sourceGroup: "humanities-graph-nodes"
 });
 assert.equal(docs.length, 2, "only published nodes should be indexed");
 const forest = docs.find((doc) => doc.title === "Forest ecosystems");
 assert.ok(forest);
-assert.equal(forest.url, "/humanities/#concept%3Aforest");
+assert.equal(forest.url, "/explore/#concept%3Aforest");
 assert.match(forest.content, /Local livelihoods/);
 assert.match(forest.content, /reviewed connection/);
 assert.ok(!docs.some((doc) => doc.title === "Draft-only concept"));
