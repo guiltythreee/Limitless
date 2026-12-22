@@ -11,6 +11,20 @@
 - Probability and Linear Algebra selected lessons use `shared/offline/lesson-export.ts`. Statistics chapters use the canonical Markdown reader and `shared/offline/standalone-export.js`, preserving native expandable answers.
 - Production [run #50993207696](https://github.com/guiltythreee/Limitless/actions/runs/50993207696) deployed Worker `3252adea-d5c4-4e38-8012-a4b458395398` from main `fd26615b6d64397c08cc199e7f7ff509aaea25f0`. The five-export freshness gate, production route/assets, Maths Trainer browser/progress-backup checks and 358-document search-index verification passed.
 
+
+
+## Clarified scope — offline feature availability, not content downloads
+
+The current product objective is to make Limitless application functionality usable offline after the learner has visited the relevant feature while online. It is **not** to let learners bulk-download Limitless-owned academic content or entire course sections.
+
+- Cache only the reviewed application shell and the code/runtime assets required to operate the feature (HTML shell, JavaScript modules, CSS, fonts and essential interface assets where they contain no course material).
+- Do not create or publish whole-course, chapter, lesson, question-bank, example, answer-key, PDF/EPUB or generated academic-content bundles as part of this work.
+- Do not cache API responses, account/authentication state, Supabase data, cloud-sync payloads, private responses or learner records. Keep existing local-first learner storage under its owning feature.
+- Keep each feature's service worker and cache scope owned by that feature. Do not introduce a global service worker, second package database or cross-feature cache that absorbs module-owned data.
+- If a feature's HTML or JavaScript currently embeds substantial academic content, it is not safe to label that asset as application-only. Split the app shell from the content source first, or leave that feature online-only.
+- Existing, separately approved offline capabilities (for example the Codeforces selected-problem library and Math Trainer's current local practice support) are not silently migrated or deleted by this scope change. Do not expand them or claim their content is application code; preserve their existing explicit ownership and labels until separately reviewed.
+- The central Downloads experience should describe offline-ready features and their actual capabilities, not offer new Limitless course-content bundles. Offline availability must be verified by a cold reopen with networking disabled.
+
 ## Decision rules
 
 1. **Choose the artifact around the learner task.** Download a problem, lesson, paper, practice pack or standalone page—not an entire application by default.
