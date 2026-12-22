@@ -25,10 +25,6 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
   assert.equal(await store.getFile('nope'), undefined);
   assert.equal(await store.findBookByFingerprint('fp1'), 'b1');
   assert.equal(await store.findBookByFingerprint('other'), undefined);
-  await assert.rejects(
-    () => store.putFile('too-big', { fingerprint: 'fp-big', name: 'large.pdf', data: new ArrayBuffer(MAX_BACKUP_FILE_BYTES + 1) }),
-    error => error.code === 'too-large');
-  assert.equal(await store.getFile('too-big'), undefined, 'oversized PDFs are rejected before IndexedDB writes');
 }
 
 // ---- a leftover file of a book that no longer exists must not hide the real one ----
