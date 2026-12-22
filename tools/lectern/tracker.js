@@ -4,6 +4,8 @@ import {
   emptyState, addBook, updateOutline, removeBook, sanitizeState, setReadingPosition
 } from './books.mjs';
 import { readPdfPages } from './pdf-read.mjs';
+import { inspectEpub, EPUB_MIME } from './epub-reader.mjs';
+import { openEpubViewer } from './epub-viewer.mjs';
 import { openStore } from './store.mjs';
 import { openViewer } from './viewer.js';
 import { detectBook, detectChapterStarts, outlineText } from './detect.mjs';
@@ -17,7 +19,7 @@ import { mergeAnnotations } from './annotations.mjs';
 import { readJsonState, writeJsonState, deleteBookWithState } from './tracker-storage.mjs';
 
 const STORAGE_KEY = 'limitless.bookTracker.v1';
-const HINTS_KEY = 'limitless.lectern.fingerprints';   // PDF fingerprint -> book, from an imported backup
+const HINTS_KEY = 'limitless.lectern.fingerprints';   // file fingerprint -> book, from an imported backup
 
 const EXAMPLE = `# Introduction to Probability - Ross
 // "# " = book, "## " = chapter, "### " = section, lines below = problems
@@ -42,7 +44,7 @@ let hideDone = false;
 let message = storageReadBlocked
   ? 'Saved Lectern progress could not be read. Existing data is protected; import a valid backup to replace it safely.'
   : '';
-let pendingPdf = null;      // the PDF chosen in the add form, stored once the book is added
+let pendingBook = null;    // the selected PDF or EPUB, stored once the book is added
 let viewer = null;          // the open reading view, if any
 let notes = [];             // the notes of the open book, for the badges on the problem chips
 let includeAttachments = false;   // Export option
@@ -201,7 +203,7 @@ function tabs() {
     const title = parseOutline(b.outline).book.title || b.id;
     return h('button', {
       class: b.id === currentId && mode !== 'add' ? 'is-active' : '',
-      onclick: () => { pendingPdf = null; currentId = b.id; mode = 'book'; message = ''; render(); },
+      onclick: () => { pendingBook = null; currentId = b.id; mode = 'book'; message = ''; render(); },
       disabled: splitBusy
     }, title);
   }));
@@ -209,7 +211,7 @@ function tabs() {
 
 function addForm() {
   const status = h('p', { class: 'bt-hint' },
-    'Choose your book as a PDF. It is read on this device and never uploaded anywhere.');
+    'Choose a PDF or EPUB. Your original book is read and stored on this device; it is never uploaded.');
   const area = h('textarea', { class: 'bt-outline', rows: 18, spellcheck: false, placeholder: EXAMPLE, hidden: true });
   const addBtn = h('button', { hidden: true, onclick: () => submitOutline(null, area.value) }, 'Add book');
   const showText = () => { area.hidden = false; addBtn.hidden = false; };
@@ -218,45 +220,73 @@ function addForm() {
     const file = event.target.files[0];
     if (!file) return;
     message = '';
-    pendingPdf = null;               // never carry an earlier choice into this one
-    status.textContent = 'Opening the PDF…';
+    pendingBook = null;               // never carry an earlier choice into this one
+    let format;
     try {
-      const pdfjs = await loadPdfjs();
+      format = file.type === EPUB_MIME || /\.epub$/i.test(file.name) ? 'epub' : 'pdf';
       const data = await file.arrayBuffer();
-      const { title, fingerprint, pages } = await readPdfPages(data, pdfjs,
-        (n, total) => { status.textContent = `Reading page ${n} of ${total}…`; });
-      // The same PDF again: open the book it already belongs to instead of making a duplicate.
+      let fingerprint, outline, title;
+      if (format === 'epub') {
+        status.textContent = 'Reading EPUB navigation and chapter structure…';
+        const parsed = await inspectEpub(data, file.name.replace(/\.epub$/i, '').replace(/[_-]+/g, ' ').trim());
+        fingerprint = parsed.fingerprint;
+        outline = parsed.outline;
+        title = parsed.title;
+      } else {
+        status.textContent = 'Opening the PDF…';
+        const pdfjs = await loadPdfjs();
+        const parsed = await readPdfPages(data, pdfjs,
+          (n, total) => { status.textContent = `Reading page ${n} of ${total}…`; });
+        fingerprint = parsed.fingerprint;
+        title = parsed.title;
+        const name = title || file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim() || 'Untitled book';
+        const detected = detectBook(parsed.pages, name);
+        if (!detected.stats.problems) {
+          status.textContent = 'I could not find chapters with problems in this PDF. It may be scanned pages (pictures, not text) or use a layout I do not recognise. You can type the outline instead.';
+          showText();
+          return;
+        }
+        outline = outlineText(detected.book);
+        status.textContent = `Found ${detected.stats.chapters} chapters, ${detected.stats.sections} sections and ${detected.stats.problems} problems. Check the list below, fix anything that is wrong, then add the book.`;
+      }
+
       const known = store ? await store.findBookByFingerprint(fingerprint, id => state.books.some(b => b.id === id)) : undefined;
       if (known) {
         currentId = known;
         mode = 'book';
-        message = 'This PDF is already in Lectern, so I opened that book.';
+        message = `This ${format.toUpperCase()} is already in Lectern, so I opened that book.`;
         render();
         return;
       }
       const hinted = hintedBook(fingerprint);
+      const fileRecord = {
+        fingerprint, name: file.name, data,
+        type: format === 'epub' ? EPUB_MIME : 'application/pdf', format
+      };
       if (hinted) {
-        // A book from an imported backup, getting its PDF back: notes and highlights are already waiting for it.
-        await store.putFile(hinted, { fingerprint, name: file.name, data });
+        await store.putFile(hinted, fileRecord);
+        const next = {
+          ...state,
+          books: state.books.map(book => book.id === hinted ? { ...book, format } : book)
+        };
+        if (save(next)) state = next;
         currentId = hinted;
         mode = 'book';
-        message = 'That PDF matches a book from your backup. Its notes and highlights are back.';
+        message = `That ${format.toUpperCase()} matches a book from your backup. Its notes and highlights are back.`;
         render();
         return;
       }
-      pendingPdf = { fingerprint, name: file.name, data };
-      const name = title || file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim() || 'Untitled book';
-      const { book, stats } = detectBook(pages, name);
-      if (!stats.problems) {
-        status.textContent = 'I could not find chapters with problems in this PDF. It may be scanned pages (pictures, not text) or use a layout I do not recognise. You can type the outline instead.';
-        showText();
-        return;
-      }
-      area.value = outlineText(book);
+      pendingBook = fileRecord;
+      area.value = outline;
       showText();
-      status.textContent = `Found ${stats.chapters} chapters, ${stats.sections} sections and ${stats.problems} problems. Check the list below, fix anything that is wrong, then add the book.`;
-    } catch {
-      status.textContent = 'That file could not be read as a PDF.';
+      if (format === 'epub') {
+        const chapters = (outline.match(/^## /gm) || []).length;
+        status.textContent = `Found ${chapters} EPUB chapters. Review the chapter list below, then add the book.`;
+      }
+    } catch (error) {
+      status.textContent = format === 'epub'
+        ? (error.message || 'That file could not be read as an EPUB.')
+        : 'That file could not be read as a PDF.';
     }
   };
 
@@ -264,14 +294,13 @@ function addForm() {
     h('h2', {}, 'Add a book'),
     status,
     h('div', { class: 'bt-actions' },
-      h('label', { class: 'bt-button' }, 'Choose PDF',
-        h('input', { type: 'file', accept: 'application/pdf,.pdf', hidden: true, onchange: onFile })),
+      h('label', { class: 'bt-button' }, 'Choose PDF or EPUB',
+        h('input', { type: 'file', accept: 'application/pdf,.pdf,application/epub+zip,.epub', hidden: true, onchange: onFile })),
       h('button', { onclick: showText }, 'Type an outline instead'),
-      state.books.length ? h('button', { onclick: () => { pendingPdf = null; mode = 'book'; message = ''; render(); } }, 'Cancel') : ''),
+      state.books.length ? h('button', { onclick: () => { pendingBook = null; mode = 'book'; message = ''; render(); } }, 'Cancel') : ''),
     area,
     h('div', { class: 'bt-actions' }, addBtn));
 }
-
 function outlineForm(editId) {
   const existing = state.books.find(b => b.id === editId);
   const area = h('textarea', { class: 'bt-outline', rows: 18, spellcheck: false });
@@ -283,29 +312,29 @@ function outlineForm(editId) {
     area,
     h('div', { class: 'bt-actions' },
       h('button', { onclick: () => submitOutline(editId, area.value) }, 'Save changes'),
-      h('button', { onclick: () => { pendingPdf = null; mode = 'book'; message = ''; render(); } }, 'Cancel'),
+      h('button', { onclick: () => { pendingBook = null; mode = 'book'; message = ''; render(); } }, 'Cancel'),
       h('button', { class: 'bt-danger', onclick: () => deleteBook(editId) }, 'Delete book')));
 }
 
 async function submitOutline(editId, text) {
-  const result = editId ? updateOutline(state, editId, text) : addBook(state, text);
+  const result = editId ? updateOutline(state, editId, text) : addBook(state, text, pendingBook?.format);
   if (result.errors.length) { message = result.errors.join(' '); render(); return; }
   if (!save(result.state)) { render(); return; }
   state = result.state;
   if (!editId) currentId = result.id;
   mode = 'book';
   message = '';
-  if (!editId && pendingPdf) {
+  if (!editId && pendingBook) {
     try {
       if (!store) throw new Error('no storage');
-      await store.putFile(result.id, pendingPdf);
+      await store.putFile(result.id, pendingBook);
     } catch (error) {
       message = error?.code === 'quota-exceeded'
-        ? 'Browser storage is full. The book outline was saved, but its PDF was not. Export a backup or free device storage, then add the PDF again.'
-        : 'The book was added, but its PDF could not be kept on this device, so it cannot be read here.';
+        ? 'Browser storage is full. The book outline was saved, but its original file was not. Export a backup or free device storage, then add the file again.'
+        : 'The book was added, but its original file could not be kept on this device, so it cannot be read here.';
     }
   }
-  pendingPdf = null;
+  pendingBook = null;
   render();
 }
 
@@ -349,6 +378,12 @@ async function deleteBook(id) {
 }
 
 function prepareChapterSplit() {
+  const currentBook = state.books.find(book => book.id === currentId);
+  if (currentBook?.format === 'epub') {
+    message = 'EPUB chapters are navigated in the reader. PDF chapter splitting is available for PDF books.';
+    render();
+    return;
+  }
   if (!currentId || !store || splitBusy) return;
   const id = currentId;
   splitBusy = true;
@@ -585,7 +620,9 @@ function bookView() {
       h('p', { class: 'bt-next' }, next
         ? `Next: ${next.chapter} › ${next.section} › ${next.label}`
         : 'Everything in this book is done.'),
-      readingPosition ? h('p', { class: 'bt-reading-position' }, `Last read: page ${readingPosition.page}`) : '',
+      readingPosition ? h('p', { class: 'bt-reading-position' }, readingPosition.format === 'epub'
+        ? `Last read: ${Math.round((readingPosition.percentage || 0) * 100)}% through the EPUB`
+        : `Last read: page ${readingPosition.page}`) : '',
       h('div', { class: 'bt-actions' },
         h('label', {}, h('input', {
           type: 'checkbox', checked: hideDone,
@@ -593,7 +630,7 @@ function bookView() {
         }), ' Hide done problems'),
         h('button', { onclick: openReader }, readingPosition ? 'Continue reading' : 'Read'),
         h('button', { onclick: () => { mode = 'edit'; message = ''; render(); } }, 'Edit outline'),
-        h('button', { onclick: prepareChapterSplit, disabled: !store || splitBusy }, 'Split chapters into PDFs'))),
+        entry.format === 'epub' ? '' : h('button', { onclick: prepareChapterSplit, disabled: !store || splitBusy }, 'Split chapters into PDFs'))),
     splitPlan && splitPlan.bookId === currentId ? chapterSplitPanel() : '',
     book.chapters.map((chapter, ci) => chapterView(chapter, stats.chapters[ci], done)));
 }
@@ -626,11 +663,13 @@ function sectionView(chapter, section, sStats, done) {
       }, label);
       const linked = notes.filter(n => n.problemKey === key).sort((a, b) => a.page - b.page || a.y - b.y);
       if (!linked.length) return h('span', { class: 'bt-chip-wrap' }, chip);
-      const snippets = linked.map(n => `p.${n.page}: ${(n.text || '(empty note)').replace(/\s+/g, ' ').slice(0, 80)}`).join('\n');
+      const snippets = linked.map(n => `${n.anchor?.type === 'epub-cfi' ? 'section' : 'p'}. ${n.page}: ${(n.text || n.anchor?.quote || '(empty note)').replace(/\s+/g, ' ').slice(0, 80)}`).join('\n');
       return h('span', { class: 'bt-chip-wrap' }, chip,
         h('button', {
           class: 'bt-badge', title: snippets, 'aria-label': `${linked.length} note(s) on problem ${label}`,
-          onclick: () => openReader({ page: linked[0].page, noteId: linked[0].id })
+          onclick: () => openReader(linked[0].anchor?.type === 'epub-cfi'
+            ? { cfi: linked[0].anchor.cfiRange || linked[0].anchor.cfi, href: linked[0].anchor.href, noteId: linked[0].id }
+            : { page: linked[0].page, noteId: linked[0].id })
         }, String(linked.length)));
     })));
 }
@@ -666,26 +705,42 @@ async function openReader(target) {
     render();
     return;
   }
-  if (stored) { showReader(target); return; }
-  // A book added from a typed outline has no PDF yet: ask for it once.
-  const input = h('input', { type: 'file', accept: 'application/pdf,.pdf', hidden: true });
+  if (stored) { await showReader(target, stored); return; }
+
+  // A book added from a typed outline has no source file yet: ask for it once.
+  const input = h('input', { type: 'file', accept: 'application/pdf,.pdf,application/epub+zip,.epub', hidden: true });
   input.addEventListener('change', async () => {
     const file = input.files[0];
     if (!file) return;
     try {
+      const format = file.type === EPUB_MIME || /\.epub$/i.test(file.name) ? 'epub' : 'pdf';
       const data = await file.arrayBuffer();
-      const { fingerprint } = await readPdfPages(data, await loadPdfjs());
-      await store.putFile(currentId, { fingerprint, name: file.name, data });
-      showReader(target);
-    } catch {
-      message = 'That file could not be read as a PDF.';
+      const parsed = format === 'epub'
+        ? await inspectEpub(data, file.name)
+        : await readPdfPages(data, await loadPdfjs());
+      const fileRecord = {
+        fingerprint: parsed.fingerprint, name: file.name, data,
+        type: format === 'epub' ? EPUB_MIME : 'application/pdf', format
+      };
+      await store.putFile(currentId, fileRecord);
+      const next = {
+        ...state,
+        books: state.books.map(book => book.id === currentId ? { ...book, format } : book)
+      };
+      if (!save(next)) { render(); return; }
+      state = next;
+      await showReader(target, fileRecord);
+    } catch (error) {
+      message = error?.code === 'epub-empty' || error?.code === 'epub-invalid'
+        ? (error.message || 'That file could not be read as an EPUB.')
+        : 'That file could not be read as a PDF or EPUB.';
       render();
     }
   });
   input.click();
 }
 
-async function showReader(target) {
+async function showReader(target, storedFile) {
   const entry = state.books.find(b => b.id === currentId);
   mode = 'read';
   message = '';
@@ -697,32 +752,46 @@ async function showReader(target) {
       h('div', { class: 'bt-actions' }, h('button', { onclick: back }, '← Back to problems'))),
     host);
   try {
-    viewer = await openViewer(host, {
-      bookId: currentId, store, pdfjs: await loadPdfjs(),
+    const file = storedFile || await store.getFile(currentId);
+    const isEpub = file?.type === EPUB_MIME || file?.format === 'epub' || /\.epub$/i.test(file?.name || '') ||
+      (!file?.type && !file?.format && entry?.format === 'epub');
+    const savePosition = position => {
+      const nextState = setReadingPosition(state, currentId, position);
+      if (nextState === state) return true;
+      if (!save(nextState)) return false;
+      state = nextState;
+      return true;
+    };
+    const viewerOptions = {
+      bookId: currentId, file, store,
       getProblems: () => problemsOf(currentId),
       getReadingPosition: () => state.reading?.[currentId],
-      onExportAnnotatedPdf: async ({ sourceBytes, annotations, pageViewports }) => {
-        if (!sourceBytes) throw new Error('The original PDF is not available in this browser.');
-        const pdfLib = await loadPdfLib();
-        const bytes = await buildAnnotatedPdf({ sourceBytes, annotations, pageViewports, pdfLib });
-        const title = entry ? (parseOutline(entry.outline).book.title || 'Lectern') : 'Lectern';
-        downloadBlob(new Blob([bytes], { type: 'application/pdf' }), safePdfFileName(title, 'Lectern') + ' - annotated.pdf');
-      },
-      saveReadingPosition: position => {
-        const nextState = setReadingPosition(state, currentId, position);
-        if (nextState === state) return true;
-        if (!save(nextState)) return false;
-        state = nextState;
-        return true;
-      }
-    });
-    if (target) viewer.goTo(target.page, target.noteId);
+      saveReadingPosition: savePosition
+    };
+    if (isEpub) {
+      viewer = await openEpubViewer(host, viewerOptions);
+      if (target) await viewer.goTo(target);
+    } else {
+      viewer = await openViewer(host, {
+        ...viewerOptions,
+        pdfjs: await loadPdfjs(),
+        onExportAnnotatedPdf: async ({ sourceBytes, annotations, pageViewports }) => {
+          if (!sourceBytes) throw new Error('The original PDF is not available in this browser.');
+          const pdfLib = await loadPdfLib();
+          const bytes = await buildAnnotatedPdf({ sourceBytes, annotations, pageViewports, pdfLib });
+          const title = entry ? (parseOutline(entry.outline).book.title || 'Lectern') : 'Lectern';
+          downloadBlob(new Blob([bytes], { type: 'application/pdf' }), safePdfFileName(title, 'Lectern') + ' - annotated.pdf');
+        }
+      });
+      if (target) viewer.goTo(target.page, target.noteId);
+    }
   } catch (error) {
     mode = 'book';
-    message = error.code === 'cannot-open' ? 'This PDF cannot be opened.' : (error.message || 'This PDF cannot be opened.');
+    message = error.message || (entry?.format === 'epub' ? 'This EPUB cannot be opened.' : 'This PDF cannot be opened.');
     render();
   }
 }
+
 
 const readHints = () => { try { return JSON.parse(localStorage.getItem(HINTS_KEY)) || {}; } catch { return {}; } };
 function hintedBook(fingerprint) {
@@ -759,20 +828,23 @@ async function exportData() {
       if (file) {
         const fileBytes = file.data?.byteLength ?? file.data?.size ?? 0;
         if (fileBytes > 25 * 1024 * 1024) {
-          throw Object.assign(new Error('A PDF exceeds the 25 MB per-file backup limit.'), { code: 'too-large' });
+          throw Object.assign(new Error('A book file exceeds the 25 MB per-file backup limit.'), { code: 'too-large' });
         }
         binaryBytes += fileBytes;
         if (binaryBytes > 50 * 1024 * 1024) {
-          throw Object.assign(new Error('The combined PDFs and attachments exceed the 50 MB backup limit.'), { code: 'too-large' });
+          throw Object.assign(new Error('The combined book files and attachments exceed the 50 MB backup limit.'), { code: 'too-large' });
         }
         fingerprints[book.id] = file.fingerprint;
-        files.push({
+        const type = file.type || (file.format === 'epub' ? EPUB_MIME : 'application/pdf');
+        const record = {
           bookId: book.id,
-          name: file.name || 'book.pdf',
-          type: 'application/pdf',
+          name: file.name || (type === EPUB_MIME ? 'book.epub' : 'book.pdf'),
+          type,
           fingerprint: file.fingerprint || '',
-          dataBase64: await toBase64(new Blob([file.data], { type: 'application/pdf' })),
-        });
+          dataBase64: await toBase64(new Blob([file.data], { type })),
+        };
+        if (file.format === 'epub' || type === EPUB_MIME) record.format = 'epub';
+        files.push(record);
       }
       if (includeAttachments) {
         for (const note of list) {
@@ -782,7 +854,7 @@ async function exportData() {
             }
             binaryBytes += attachment.blob.size;
             if (binaryBytes > 50 * 1024 * 1024) {
-              throw Object.assign(new Error('The combined PDFs and attachments exceed the 50 MB backup limit.'), { code: 'too-large' });
+              throw Object.assign(new Error('The combined book files and attachments exceed the 50 MB backup limit.'), { code: 'too-large' });
             }
             attachments.push({
               id: attachment.id,
@@ -813,9 +885,8 @@ async function exportData() {
     link.remove();
     // Keep the object URL alive long enough for the browser to finish the download.
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
-    message = 'Backup downloaded. It contains your Lectern problem lists, ticks and notes' +
-      (includeAttachments ? ' plus the selected note attachments' : '') +
-      '. Original PDFs' + (files.length ? ' are included' : ' are included when stored in Lectern') + '; the backup may be large.';
+    message = 'Backup downloaded. It contains your Lectern problem lists, ticks, notes and stored PDF/EPUB files' +
+      (includeAttachments ? ' plus the selected note attachments' : '') + '; the backup may be large.';
   } catch (error) {
     message = error.code === 'too-large'
       ? (error.message || 'The library exceeds the safe backup size.')
@@ -948,12 +1019,18 @@ async function importData(event) {
     imported = readBackup(JSON.parse(await file.text()));
     if (!imported.state.books.length) throw new Error('empty');
     // Decode every binary payload before touching either storage system.
-    files = imported.files.map(pdf => ({
-      bookId: pdf.bookId,
-      fingerprint: pdf.fingerprint,
-      name: pdf.name,
-      data: Uint8Array.from(atob(pdf.dataBase64), char => char.charCodeAt(0)).buffer,
+    files = imported.files.map(item => ({
+      bookId: item.bookId,
+      fingerprint: item.fingerprint,
+      name: item.name,
+      type: item.type || 'application/pdf',
+      format: item.format || (item.type === EPUB_MIME ? 'epub' : 'pdf'),
+      data: Uint8Array.from(atob(item.dataBase64), char => char.charCodeAt(0)).buffer,
     }));
+    for (const item of files) {
+      const book = imported.state.books.find(entry => entry.id === item.bookId);
+      if (book && !book.format) book.format = item.format;
+    }
     attachments = imported.attachments.map(attachment => ({
       id: attachment.id,
       annotationId: attachment.annotationId,
@@ -976,8 +1053,8 @@ async function importData(event) {
   }
   const preserveExistingFiles = !imported.filesIncluded;
   const confirmation = preserveExistingFiles
-    ? 'This older backup has no PDF payloads. Importing replaces its problem lists, ticks, notes and attachments, while keeping existing PDFs only for books retained in the backup. Continue?'
-    : 'Importing replaces the complete Lectern library on this device, including PDFs, notes, attachments and problem progress. Continue?';
+    ? 'This older backup has no original book files. Importing replaces its problem lists, ticks, notes and attachments, while keeping existing files only for books retained in the backup. Continue?'
+    : 'Importing replaces the complete Lectern library on this device, including PDF/EPUB files, notes, attachments and problem progress. Continue?';
   if (state.books.length && !window.confirm(confirmation)) {
     render();
     return;
@@ -1012,7 +1089,7 @@ async function importData(event) {
       if (previousRaw === null) localStorage.removeItem(STORAGE_KEY);
       else localStorage.setItem(STORAGE_KEY, previousRaw);
       storageReadBlocked = previousReadBlocked;
-      message = 'The browser could not restore the complete backup. The previous library was preserved; no PDFs, notes or attachments were partially replaced.';
+      message = 'The browser could not restore the complete backup. The previous library was preserved; no book files, notes or attachments were partially replaced.';
     } catch {
       message = 'The browser could not finish restoring the backup or restore the previous problem list. Keep this tab open and retain the backup file before continuing.';
     }
@@ -1024,7 +1101,7 @@ async function importData(event) {
   currentId = state.books[0].id;
   mode = 'book';
   message = preserveExistingFiles
-    ? 'Older backup restored. Existing PDFs for retained books were preserved; PDFs for books removed by the backup were discarded.'
+    ? 'Older backup restored. Existing book files for retained books were preserved; files for books removed by the backup were discarded.'
     : '';
   notesFor = null;
   try {
