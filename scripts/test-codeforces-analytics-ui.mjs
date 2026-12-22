@@ -39,7 +39,7 @@ assert.match(analyticsUi, /!panel\.open\) return/, "analytics stays lazy until t
 assert.match(analyticsUi, /Core → Popular → Recent → Niche/);
 assert.match(analyticsUi, /Unrecorded assistance is unknown, not independent/);
 assert.match(analyticsUi, /Solve duration is not reported/);
-assert.match(serviceWorker, /limitless-codeforces-shell-v8/);
+assert.match(serviceWorker, /limitless-codeforces-shell-v9/);
 for (const asset of [
   "codeforces-analytics-ui.js",
   "codeforces-analytics.mjs",
@@ -51,4 +51,5 @@ for (const asset of [
 }
 
 process.stdout.write("PASS Codeforces learning analytics UI and data-source contracts\n");
+
 
