@@ -1,3 +1,18 @@
+# Current checkpoint — Codeforces Core live-rating integrity gate in progress — 22 December 2026
+
+**Verified main base:** `7355fd02a7eafb163f58462627f150bd8d387f07`.
+**Known-good backup branch:** `backup/codeforces-core-rating-gate-pre-20261222`.
+**Implementation branch:** `feat/codeforces-core-rating-integrity-mainline-20261222`.
+
+- PR #1150 is merged; the current Core seed and deterministic fixture contain 189 unique problem identities.
+- The audit reads the existing Core seed and `auditedCore` fixture, fetches the official Codeforces problemset, compares every fixture rating with the live rating, and invokes the production selector against the same live payload to confirm each pin remains in the Core tier.
+- A dedicated GitHub Actions workflow runs the deterministic selector test and live API audit for relevant PR changes, weekly, and on manual dispatch. API retrieval failures fail closed after bounded retries.
+- This is a CI integrity gate only: no runtime selector, catalogue data, learner state, production route or deployment change.
+- The first exact-head live audit passed on the prior feature branch: [run #51039768533](https://github.com/guiltythreee/Limitless/actions/runs/51039768533), confirming all 189 pins matched official ratings and remained in the production Core tier. This is prior-head evidence; the new mainline PR must pass exact-head checks independently.
+- **Current PR:** to be opened from `feat/codeforces-core-rating-integrity-mainline-20261222` after the two documentation records and verifier files are reconciled on current main.
+
+---
+
 # Current checkpoint — catalogue, offline platform, exploration, Codeforces provider and Lectern resume release complete — 22 December 2026
 
 **Production source commit:** `44f148b743cdc9cfc344f42071c8420351ac33e8`.
