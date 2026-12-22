@@ -145,6 +145,8 @@ export function mountOverlay(pageEl, ctx) {
     // ---- attachments ----
     const files = el('div', 'lc-note-files');
     const error = el('div', 'lc-note-error');
+    error.setAttribute('role', 'status');
+    error.setAttribute('aria-live', 'polite');
     error.hidden = true;
     const input = el('input', 'lc-note-file');
     input.type = 'file';
