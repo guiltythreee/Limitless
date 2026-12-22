@@ -1,7 +1,8 @@
 # Differential stress counterexample persistence — reconciled with provider safety gate — 22 December 2026
 
 **Implementation branch:** `reconcile/codeforces-stress-counterexamples-mainline-safety-20261222`
-**Pull request:** [#1210](https://github.com/guiltythreee/Limitless/pull/1210)
+**Merged PR:** [#1210](https://github.com/guiltythreee/Limitless/pull/1210)
+**Merge commit:** `f4b30e7368281b6953be8cecd25d7707ed7ead93`
 **Base:** `6a920a717e14282870c54841b5d81e3e0aa805c4`
 **Preserved source branch:** `reconcile/codeforces-stress-counterexamples-current-main-20261222`
 **Preserved original branch:** `feat/codeforces-stress-counterexample-persistence-20261222`
@@ -13,7 +14,7 @@
 - Stores the exact failing input and reference output as a normal custom test. The existing custom-test list/edit/run path replays it; exact-versus-token comparison mode is preserved. An explicitly empty expected output remains a comparison target, including after opening and saving the counterexample in the editor, until the learner changes that field.
 - Extends the existing P6 practice contracts and Chromium practice/offline-library audit. Browser acceptance covers per-problem persistence, empty-output edit preservation, invalid receipts, out-of-range iterations, exact-mode replay and cleanup.
 - No new store, database version, runtime dependency, compiler, remote request, learner-facing stress UI, or production deployment is introduced.
-- **Validation:** pending exact-head P6 and Chromium practice/offline-library checks on this current-main branch. Results from earlier branch heads are historical only.
+- **Validation:** merged exact implementation head passed P6 Codeforces practice contracts (run `51065396390`), Chromium practice/offline-library acceptance and open-source tooling checks (run `51065397196`), all five non-production static exports plus Cloudflare asset-tree assembly (run `51065396428`), and development-dashboard security/contract tests (run `51065396499`). The Agent PR evidence gate passed on run `51065438038`.
 - **Reuse decision — Borrow:** preserve the merged provider-neutral stress engine and current provider-safety contract; extend only the existing custom-test persistence adapter and its established tests.
 
 ---
