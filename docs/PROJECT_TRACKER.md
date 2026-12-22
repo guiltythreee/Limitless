@@ -1,3 +1,37 @@
+# Current checkpoint — Lectern annotation export and import merged; production release gated — 23 December 2026
+
+**Annotated PDF export:** [PR #1243](https://github.com/guiltythreee/Limitless/pull/1243), merge commit `32ba633ab53967072765e7e907c6ec8055fd06a2`.
+
+**Safe Notes/Highlights import:** [PR #1240](https://github.com/guiltythreee/Limitless/pull/1240), merge commit `326263662dcb740a4070d348914abf383e82ded8`.
+
+- Lectern exports a separate annotated PDF copy. Saved highlights and notes are placed using PDF.js viewport transforms, including rotated pages and non-zero crop-box origins; the source PDF remains unchanged.
+- A pinned `pdf-lib@1.17.1` browser bundle is built locally, preloaded from the same origin and shipped with its MIT licence. There is no runtime CDN dependency.
+- Existing shared PDF chapter splitting uses the same local library. Offline Chromium acceptance covers annotated-PDF export and chapter splitting.
+- Notes and Highlights JSON imports are additive. They validate format/version, known book IDs, annotation IDs and kinds; only newer matching records replace existing ones. Note attachments are restored only for accepted notes and declared attachment IDs.
+- Annotation and attachment writes use one IndexedDB transaction. Failed imports cannot leave partially imported annotations or attachments; reading progress, problem ticks, book lists and source PDFs are not overwritten.
+- No new database schema, remote storage service or competing annotation store was introduced. Existing Lectern tracker, sanitizer, IndexedDB stores, shared PDF loader and Chromium harness remain the owners.
+
+## Exact-head validation
+
+- PR #1243 Lectern Tests: [#51156462131](https://github.com/guiltythreee/Limitless/actions/runs/51156462131); non-production static stage: [#51156461386](https://github.com/guiltythreee/Limitless/actions/runs/51156461386); Agent PR evidence: [#51157657064](https://github.com/guiltythreee/Limitless/actions/runs/51157657064).
+- PR #1240 Lectern Tests, including annotation import and offline Chromium acceptance: [#51158567518](https://github.com/guiltythreee/Limitless/actions/runs/51158567518); Bookkeys TypeScript migration: [#51158567398](https://github.com/guiltythreee/Limitless/actions/runs/51158567398); open-source tooling validation: [#51158568165](https://github.com/guiltythreee/Limitless/actions/runs/51158568165); five-module static staging and isolated asset-tree verification: [#51158567363](https://github.com/guiltythreee/Limitless/actions/runs/51158567363); Agent PR evidence: [#51160065531](https://github.com/guiltythreee/Limitless/actions/runs/51160065531).
+- Mainline Lectern Tests after both merges passed: [#51160195482](https://github.com/guiltythreee/Limitless/actions/runs/51160195482).
+- The non-production stage built and staged the local Lectern PDF library, verified all five module exports and the isolated asset tree, and completed a Wrangler dry run. It did not deploy.
+
+## Production release gate
+
+**No production deployment of these two changes has occurred.** Automatic deployment [run #51160375566](https://github.com/guiltythreee/Limitless/actions/runs/51160375566) correctly stopped at the generated-export freshness gate. The five published static exports are stale relative to current source inputs:
+
+- Metallurgy — [PR #1252](https://github.com/guiltythreee/Limitless/pull/1252)
+- Logical Reasoning — [PR #1253](https://github.com/guiltythreee/Limitless/pull/1253)
+- Linear Algebra — [PR #1254](https://github.com/guiltythreee/Limitless/pull/1254)
+- Statistics — [PR #1255](https://github.com/guiltythreee/Limitless/pull/1255)
+- Probability — [PR #1256](https://github.com/guiltythreee/Limitless/pull/1256)
+
+These generated-export PRs must be validated and merged before the normal freshness-gated release can deploy. Do not bypass the gate. After deployment, run read-only production smoke with `LIMITLESS_EXPECT_LECTERN_PDF_LIB=1` against the exact deployed Worker version.
+
+---
+
 # Current checkpoint — Lectern complete backups bounded and deployed — 22 December 2026
 
 **Merged PR:** [#1218](https://github.com/guiltythreee/Limitless/pull/1218)  
