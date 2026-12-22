@@ -432,6 +432,7 @@ try {
   await page.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
 
   const secondPage = await context.newPage();
+  secondPage.on("pageerror", error => pageErrors.push(error.message));
   await secondPage.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
   await secondPage.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await secondPage.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
@@ -446,7 +447,6 @@ try {
     });
     const channel = new BroadcastChannel("limitless-codeforces-drafts-v1");
     channel.postMessage({ problemId: "2000-A", revision: result.record.revision, writerId: "browser-audit-first-tab" });
-    channel.close();
     return result.record.revision;
   }, code.replace("cout << a+b", "cout << a-b"));
   await secondPage.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 10000 });
