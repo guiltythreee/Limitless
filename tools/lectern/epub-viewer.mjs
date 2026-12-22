@@ -1,0 +1,364 @@
+import { COLOR_HEX, createEpubHighlight, createEpubMarker, createEpubNote, updateAnnotation } from './annotations.mjs';
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === 'class') node.className = value;
+    else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else if (value === true) node.setAttribute(key, '');
+    else if (value !== false && value != null) node.setAttribute(key, value);
+  }
+  for (const child of children.flat()) {
+    if (child == null || child === false) continue;
+    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+
+function flattenToc(items, depth = 0, out = []) {
+  for (const item of items || []) {
+    if (!item) continue;
+    if (item.href) out.push({ href: String(item.href), label: String(item.label || item.href).replace(/\s+/g, ' ').trim(), depth });
+    flattenToc(item.subitems, depth + 1, out);
+  }
+  return out;
+}
+
+function currentLocation(rendition) {
+  try { return rendition.currentLocation()?.start || null; }
+  catch { return null; }
+}
+
+function highlightStyle(annotation) {
+  return {
+    fill: COLOR_HEX[annotation.color] || COLOR_HEX.yellow,
+    'fill-opacity': '0.38',
+    'mix-blend-mode': 'multiply'
+  };
+}
+
+export async function openEpubViewer(host, {
+  bookId, file, store, getProblems = () => [], getReadingPosition = () => null,
+  saveReadingPosition = () => true
+} = {}) {
+  if (typeof window.ePub !== 'function') throw new Error('The local EPUB reader engine is unavailable.');
+  if (!file?.data) throw new Error('The original EPUB is not available in this browser.');
+
+  const book = window.ePub(undefined, { replacements: 'blobUrl' });
+  let rendition = null;
+  let destroyed = false;
+  let annotations = [];
+  let selected = null;
+  let workspaceKind = 'notes';
+  let noteEditor = null;
+
+  try {
+    await book.open(file.data);
+    await Promise.race([
+      Promise.resolve(book.opened),
+      new Promise((_, reject) => window.setTimeout(() => reject(new Error('The EPUB took too long to open.')), 10000))
+    ]);
+    await Promise.race([
+      Promise.resolve(book.loaded?.navigation),
+      new Promise(resolve => window.setTimeout(resolve, 2500))
+    ]);
+    annotations = await store.listAnnotations(bookId);
+    const toc = flattenToc(book.navigation?.toc || []);
+    const reader = el('div', { class: 'lc-epub-page', role: 'region', 'aria-label': 'EPUB reading area' });
+    const workspace = el('aside', { class: 'lc-epub-workspace', 'aria-label': 'Book notes and highlights' });
+    const selectionActions = el('div', { class: 'lc-epub-selection', hidden: true });
+    const status = el('p', { class: 'lc-epub-status', role: 'status', 'aria-live': 'polite' });
+    const title = el('div', { class: 'lc-epub-chapter-title' }, 'Loading book…');
+
+    const chapterSelect = el('select', { class: 'lc-epub-chapters', 'aria-label': 'Go to chapter' });
+    chapterSelect.append(el('option', { value: '' }, 'Contents'));
+    toc.forEach(item => chapterSelect.append(el('option', { value: item.href }, \`\${'— '.repeat(item.depth)}\${item.label}\`)));
+    chapterSelect.addEventListener('change', () => {
+      if (chapterSelect.value) void rendition.display(chapterSelect.value);
+    });
+
+    const toolbar = el('div', { class: 'lc-epub-toolbar' },
+      el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void rendition.prev() }, 'Previous'),
+      chapterSelect,
+      el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void rendition.next() }, 'Next'),
+      el('label', { class: 'lc-epub-font-label' }, 'Text size ',
+        el('select', { 'aria-label': 'Text size', onchange: event => rendition.themes.fontSize(event.target.value) },
+          ...['90%', '100%', '110%', '120%', '140%', '160%'].map(size => el('option', { value: size, selected: size === '100%' }, size)))),
+      el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void addMarker() }, 'Add marker'));
+    const tabs = el('div', { class: 'lc-epub-tabs' },
+      el('button', { type: 'button', class: 'lc-epub-tab is-active', onclick: () => showWorkspace('read') }, 'Read'),
+      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('highlights') }, 'Highlights'),
+      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('notes') }, 'Notes'));
+    const layout = el('div', { class: 'lc-epub-layout' }, reader, workspace);
+    host.replaceChildren(toolbar, title, selectionActions, status, tabs, layout);
+
+    rendition = book.renderTo(reader, {
+      width: '100%',
+      height: '100%',
+      flow: 'scrolled-doc',
+      manager: 'continuous',
+      spread: 'none'
+    });
+
+    function showWorkspace(kind) {
+      workspaceKind = kind;
+      tabs.querySelectorAll('button').forEach(button => {
+        button.classList.toggle('is-active', button.textContent.toLowerCase() === kind || (kind === 'read' && button.textContent === 'Read'));
+      });
+      workspace.hidden = kind === 'read';
+      selectionActions.hidden = true;
+      if (kind !== 'read') void renderWorkspace();
+    }
+
+    function addSelectionButton(label, action) {
+      return el('button', { type: 'button', class: 'lc-epub-button', onclick: action }, label);
+    }
+
+    function applyHighlight(annotation) {
+      const cfi = annotation.anchor?.cfiRange;
+      if (!cfi || annotation.kind !== 'highlight') return;
+      try {
+        rendition.annotations.highlight(cfi, { id: annotation.id }, () => {}, 'lc-epub-highlight', highlightStyle(annotation));
+      } catch {
+        status.textContent = 'A saved highlight could not be placed. Its note record remains available in the workspace.';
+      }
+    }
+
+    function locationForSelection() {
+      const location = currentLocation(rendition);
+      return {
+        spineIndex: Number.isInteger(location?.index) ? location.index : 0,
+        href: location?.href || selected?.href || ''
+      };
+    }
+
+    async function addHighlight(color) {
+      if (!selected?.cfiRange) return;
+      const location = locationForSelection();
+      const annotation = createEpubHighlight({
+        bookId, cfiRange: selected.cfiRange, href: location.href,
+        spineIndex: location.spineIndex, text: selected.text, color
+      });
+      await store.putAnnotation(annotation);
+      annotations.push(annotation);
+      applyHighlight(annotation);
+      selectionActions.hidden = true;
+      selected = null;
+      status.textContent = 'Highlight saved.';
+      if (workspaceKind === 'highlights') await renderWorkspace();
+    }
+
+    async function addNote() {
+      if (!selected?.cfiRange) return;
+      const location = locationForSelection();
+      const annotation = createEpubNote({
+        bookId, cfiRange: selected.cfiRange, href: location.href,
+        spineIndex: location.spineIndex, quote: selected.text
+      });
+      await store.putAnnotation(annotation);
+      annotations.push(annotation);
+      selected = null;
+      selectionActions.hidden = true;
+      status.textContent = 'Note anchor saved. Add your note in the Notes workspace.';
+      showWorkspace('notes');
+      await openNote(annotation);
+    }
+
+    async function addMarker() {
+      const location = currentLocation(rendition);
+      if (!location?.cfi) {
+        status.textContent = 'The current reading position is not ready yet.';
+        return;
+      }
+      const label = window.prompt('Marker label (optional):', 'Review later');
+      if (label === null) return;
+      const annotation = createEpubMarker({
+        bookId, cfi: location.cfi, href: location.href || '',
+        spineIndex: Number.isInteger(location.index) ? location.index : 0, label: label.trim()
+      });
+      await store.putAnnotation(annotation);
+      annotations.push(annotation);
+      status.textContent = 'Reading marker saved.';
+      if (workspaceKind !== 'read') await renderWorkspace();
+    }
+
+    function goToAnnotation(annotation) {
+      const anchor = annotation.anchor || {};
+      const target = anchor.cfiRange || anchor.cfi || anchor.href;
+      if (target) void rendition.display(target);
+    }
+
+    async function removeAnnotation(annotation) {
+      if (annotation.kind === 'highlight' && annotation.anchor?.cfiRange) {
+        try { rendition.annotations.remove(annotation.anchor.cfiRange, 'highlight'); } catch {}
+      }
+      await store.deleteAnnotation(annotation.id);
+      annotations = annotations.filter(item => item.id !== annotation.id);
+      if (noteEditor === annotation.id) noteEditor = null;
+      await renderWorkspace();
+      status.textContent = 'Annotation deleted.';
+    }
+
+    async function downloadAttachment(attachment) {
+      const url = URL.createObjectURL(attachment.blob);
+      const link = el('a', { href: url, download: attachment.name || 'attachment' });
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    async function openNote(annotation) {
+      noteEditor = annotation.id;
+      const body = el('textarea', { class: 'lc-epub-note-body', rows: 5, placeholder: 'Write your note…' });
+      body.value = annotation.text || '';
+      const problem = el('select', { class: 'lc-epub-problem-link', 'aria-label': 'Link note to a problem' },
+        el('option', { value: '' }, 'No linked problem'));
+      for (const item of getProblems()) problem.append(el('option', { value: item.key }, item.label));
+      problem.value = annotation.problemKey || '';
+      const attachmentList = el('div', { class: 'lc-epub-attachments' });
+      const refreshAttachments = async () => {
+        attachmentList.replaceChildren();
+        for (const attachment of await store.listAttachments(annotation.id)) {
+          attachmentList.append(el('div', { class: 'lc-epub-attachment' },
+            el('span', {}, attachment.name),
+            el('button', { type: 'button', onclick: () => void downloadAttachment(attachment) }, 'Download'),
+            el('button', { type: 'button', onclick: async () => {
+              await store.deleteAttachment(attachment.id);
+              const current = annotations.find(item => item.id === annotation.id);
+              if (current) {
+                const next = updateAnnotation(current, { attachmentIds: current.attachmentIds.filter(id => id !== attachment.id) });
+                await store.putAnnotation(next);
+                annotations = annotations.map(item => item.id === next.id ? next : item);
+              }
+              await refreshAttachments();
+            } }, 'Remove')));
+        }
+      };
+      const upload = el('input', { type: 'file', class: 'lc-epub-attachment-input', 'aria-label': 'Attach a file to this note' });
+      upload.addEventListener('change', async () => {
+        const file = upload.files?.[0];
+        if (!file) return;
+        try {
+          const id = 'att-' + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36));
+          await store.putAttachment({ id, annotationId: annotation.id, name: file.name, type: file.type || 'application/octet-stream', blob: file });
+          const current = annotations.find(item => item.id === annotation.id);
+          const next = updateAnnotation(current, { attachmentIds: [...current.attachmentIds, id] });
+          await store.putAnnotation(next);
+          annotations = annotations.map(item => item.id === next.id ? next : item);
+          await refreshAttachments();
+          status.textContent = 'Attachment saved with this note.';
+        } catch (error) {
+          status.textContent = error?.code === 'too-large' ? error.message : 'The attachment could not be saved.';
+        }
+        upload.value = '';
+      });
+      const save = async () => {
+        const current = annotations.find(item => item.id === annotation.id);
+        if (!current) return;
+        const next = updateAnnotation(current, { text: body.value, problemKey: problem.value || null });
+        await store.putAnnotation(next);
+        annotations = annotations.map(item => item.id === next.id ? next : item);
+        status.textContent = 'Note saved.';
+        await renderWorkspace();
+      };
+      const quote = annotation.anchor?.quote
+        ? el('blockquote', { class: 'lc-epub-note-quote' }, annotation.anchor.quote)
+        : '';
+      const editor = el('section', { class: 'lc-epub-note-editor' },
+        quote,
+        body,
+        problem,
+        upload,
+        attachmentList,
+        el('div', { class: 'lc-epub-note-actions' },
+          el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void save() }, 'Save note'),
+          el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void removeAnnotation(annotation) }, 'Delete note')));
+      workspace.replaceChildren(editor);
+      await refreshAttachments();
+    }
+
+    async function renderWorkspace() {
+      if (workspaceKind === 'read') { workspace.replaceChildren(); return; }
+      const kind = workspaceKind === 'highlights' ? 'highlight' : workspaceKind === 'markers' ? 'marker' : 'note';
+      const items = annotations.filter(item => item.kind === kind).sort((a, b) => a.page - b.page || a.created - b.created);
+      const list = el('div', { class: 'lc-epub-annotation-list' });
+      for (const annotation of items) {
+        const description = annotation.kind === 'highlight'
+          ? (annotation.anchor?.quote || annotation.text || 'Highlighted passage')
+          : annotation.kind === 'marker'
+            ? (annotation.label || 'Reading marker')
+            : (annotation.text || annotation.anchor?.quote || 'Untitled note');
+        list.append(el('article', { class: 'lc-epub-annotation' },
+          el('button', { type: 'button', class: 'lc-epub-annotation-open', onclick: () => {
+            goToAnnotation(annotation);
+            if (annotation.kind === 'note') void openNote(annotation);
+          } }, description),
+          el('span', { class: 'lc-epub-annotation-meta' }, \`Section \${annotation.page}\`),
+          el('button', { type: 'button', class: 'lc-epub-annotation-delete', onclick: () => void removeAnnotation(annotation) }, 'Delete')));
+      }
+      if (!items.length) list.append(el('p', { class: 'lc-epub-empty' }, 'No saved items in this workspace yet.'));
+      workspace.replaceChildren(list);
+    }
+
+    selectionActions.append(
+      el('span', { class: 'lc-epub-selection-label' }, 'Selected text'),
+      addSelectionButton('Highlight yellow', () => void addHighlight('yellow')),
+      addSelectionButton('Highlight green', () => void addHighlight('green')),
+      addSelectionButton('Highlight blue', () => void addHighlight('blue')),
+      addSelectionButton('Add note', () => void addNote()));
+
+    rendition.on('selected', (cfiRange, contents) => {
+      let text = '';
+      try { text = contents.window.getSelection()?.toString().replace(/\s+/g, ' ').trim() || ''; } catch {}
+      if (!cfiRange || !text) return;
+      const location = currentLocation(rendition);
+      selected = { cfiRange, text: text.slice(0, 1000), href: location?.href || '' };
+      selectionActions.hidden = false;
+    });
+
+    rendition.on('relocated', location => {
+      const start = location?.start;
+      if (!start?.cfi) return;
+      title.textContent = start.href ? start.href.split('/').pop().split('#')[0] : 'Reading';
+      if (start.href) {
+        const matching = toc.find(item => item.href.split('#')[0] === start.href.split('#')[0]);
+        if (matching) chapterSelect.value = matching.href;
+      }
+      const position = {
+        format: 'epub',
+        cfi: start.cfi,
+        href: start.href || '',
+        spineIndex: Number.isInteger(start.index) ? start.index : 0,
+        percentage: Number.isFinite(start.percentage) ? start.percentage : 0
+      };
+      if (!saveReadingPosition(position)) status.textContent = 'Reading position could not be saved. Export a backup before closing this tab.';
+    });
+
+    await rendition.display(getReadingPosition()?.cfi || getReadingPosition()?.href || undefined);
+    for (const annotation of annotations) applyHighlight(annotation);
+    showWorkspace('read');
+    return {
+      async goTo(target) {
+        if (!target) return;
+        const value = typeof target === 'string' ? target : target.cfi || target.href;
+        if (value) await rendition.display(value);
+        if (target?.noteId) {
+          const note = annotations.find(item => item.id === target.noteId);
+          if (note) { showWorkspace('notes'); await openNote(note); }
+        }
+      },
+      destroy() {
+        if (destroyed) return;
+        destroyed = true;
+        try { rendition?.destroy(); } catch {}
+        try { book.destroy(); } catch {}
+        host.replaceChildren();
+      }
+    };
+  } catch (error) {
+    try { rendition?.destroy(); } catch {}
+    try { book.destroy(); } catch {}
+    throw error;
+  }
+}
