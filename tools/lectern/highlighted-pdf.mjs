@@ -15,14 +15,14 @@ function clippedRect(rect) {
 }
 
 /** Convert top-left normalized PDF.js viewport geometry into PDF user-space geometry. */
-export function highlightRectToPdfRect(rect, pageWidth, pageHeight, rotation = 0) {
+export function highlightRectToPdfRect(rect, pageWidth, pageHeight, rotation = 0, originX = 0, originY = 0) {
   const r = clippedRect(rect);
   if (!r || !Number.isFinite(pageWidth) || !Number.isFinite(pageHeight) || pageWidth <= 0 || pageHeight <= 0) return null;
   const angle = ((Number(rotation) % 360) + 360) % 360;
-  if (angle === 0) return { x: r.x * pageWidth, y: (1 - r.y - r.h) * pageHeight, width: r.w * pageWidth, height: r.h * pageHeight };
-  if (angle === 90) return { x: r.y * pageWidth, y: r.x * pageHeight, width: r.h * pageWidth, height: r.w * pageHeight };
-  if (angle === 180) return { x: (1 - r.x - r.w) * pageWidth, y: r.y * pageHeight, width: r.w * pageWidth, height: r.h * pageHeight };
-  if (angle === 270) return { x: (1 - r.y - r.h) * pageWidth, y: (1 - r.x - r.w) * pageHeight, width: r.h * pageWidth, height: r.w * pageHeight };
+  if (angle === 0) return { x: originX + r.x * pageWidth, y: originY + (1 - r.y - r.h) * pageHeight, width: r.w * pageWidth, height: r.h * pageHeight };
+  if (angle === 90) return { x: originX + r.y * pageWidth, y: originY + r.x * pageHeight, width: r.h * pageWidth, height: r.w * pageHeight };
+  if (angle === 180) return { x: originX + (1 - r.x - r.w) * pageWidth, y: originY + r.y * pageHeight, width: r.w * pageWidth, height: r.h * pageHeight };
+  if (angle === 270) return { x: originX + (1 - r.y - r.h) * pageWidth, y: originY + (1 - r.x - r.w) * pageHeight, width: r.h * pageWidth, height: r.w * pageHeight };
   throw new RangeError('This PDF page uses an unsupported rotation. Only 0, 90, 180 and 270 degrees can be exported.');
 }
 function pdfColor(pdfLib, name) {
@@ -44,9 +44,10 @@ export async function createHighlightedPdf(sourceBytes, annotations, options = {
     const page = pages[annotation.page - 1];
     if (!page) continue;
     const rotation = page.getRotation?.().angle ?? 0;
+    const crop = page.getCropBox?.() || { x: 0, y: 0, width: page.getWidth(), height: page.getHeight() };
     const color = pdfColor(pdfLib, annotation.color);
     for (const rect of Array.isArray(annotation.rects) ? annotation.rects : []) {
-      const position = highlightRectToPdfRect(rect, page.getWidth(), page.getHeight(), rotation);
+      const position = highlightRectToPdfRect(rect, crop.width, crop.height, rotation, crop.x, crop.y);
       if (!position) continue;
       page.drawRectangle({ ...position, color, opacity: 0.38, borderWidth: 0 });
       count++;
