@@ -149,6 +149,8 @@
       gap: 12px;
       margin-top: 12px;
     }
+    /* Grid items must be allowed to shrink below long table/SVG min-content widths. */
+    .calculus-illustrations > *, .calculus-resources > * { min-width: 0; max-width: 100%; }
     .calculus-illustrations figure {
       margin: 0 !important;
       max-width: none !important;
@@ -161,7 +163,7 @@
     .calculus-illustrations figcaption { line-height: 1.6; }
     .calculus-illustrations .calc-fig { grid-column: 1 / -1; }
     @media (min-width: 900px) { .calculus-illustrations .calc-fig:not(.calc-fig-table) { grid-column: auto; } }
-    .calc-fig-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; overflow-x: auto; display: block; }
+    .calc-fig-table table { display: block; width: 100%; min-width: 0; max-width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; overflow-x: auto; }
     .calc-fig-table th, .calc-fig-table td { padding: 6px 10px; border: 1px solid var(--study-border); text-align: center; white-space: nowrap; }
     .calculus-hint { margin-top: 6px; }
     .calculus-hint summary { cursor: pointer; color: var(--study-text-muted); }
