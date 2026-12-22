@@ -360,17 +360,26 @@ try {
         status: 'passed', seed: 1, iteration: 0, input: '1', expected: '1', actual: '1',
       });
     } catch { rejectedNonMismatch = true; }
+    let rejectedOutOfRangeIteration = false;
+    try {
+      await window.LimitlessCodeforcesOffline.saveStressCounterexample(problem, {
+        status: 'mismatch', seed: 1, iteration: 1000, comparison: 'tokens',
+        input: '1', expected: '1', actual: '2',
+      });
+    } catch { rejectedOutOfRangeIteration = true; }
     const remaining = await window.LimitlessCodeforcesOffline.listCustomTests(problem);
     return {
       id: saved.id,
       label: saved.label,
       persisted: Boolean(persisted && persisted.input === '' && persisted.expectedOutput === '' && persisted.comparisonMode === 'exact'),
       rejectedNonMismatch,
+      rejectedOutOfRangeIteration,
       remainingCount: remaining.length,
     };
   });
   if (!stressCounterexample.persisted || !stressCounterexample.label.includes('seed 4294967295')
-    || !stressCounterexample.rejectedNonMismatch || stressCounterexample.remainingCount !== 2) {
+    || !stressCounterexample.rejectedNonMismatch || !stressCounterexample.rejectedOutOfRangeIteration
+    || stressCounterexample.remainingCount !== 2) {
     fail('stress counterexample was not safely persisted/rejected through the existing custom-test store: ' + JSON.stringify(stressCounterexample));
   }
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
