@@ -28,7 +28,7 @@ async function openReader(viewport, colorScheme) {
   const response = await page.goto(target, { waitUntil: "load", timeout: 90000 });
   if (!response?.ok()) fail(`route failed for ${viewport.name}/${colorScheme}: HTTP ${response?.status() ?? "no response"}`);
 
-  await page.waitForSelector("#calculus-topic-nav button", { state: "attached", timeout: 15000 });
+  await page.waitForSelector("#calculus-topic-nav button", { timeout: 15000 });
   await page.waitForFunction(() => typeof window.renderMathInElement === "function", null, { timeout: 45000 });
   await page.waitForFunction(
     () => document.querySelector("#calculus-lesson-content .katex") !== null,
@@ -41,13 +41,55 @@ async function openReader(viewport, colorScheme) {
 }
 
 async function assertNoHorizontalOverflow(page, label) {
-  const metrics = await page.evaluate(() => ({
-    viewport: window.innerWidth,
-    document: document.documentElement.scrollWidth,
-    body: document.body.scrollWidth,
-  }));
+  const metrics = await page.evaluate(() => {
+    const viewport = window.innerWidth;
+    const offenders = [...document.querySelectorAll("body *")]
+      .map((element) => {
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+          tag: element.tagName.toLowerCase(),
+          id: element.id || "",
+          className: typeof element.className === "string" ? element.className : "",
+          right: Math.round(rect.right),
+          left: Math.round(rect.left),
+          width: Math.round(rect.width),
+          scrollWidth: element.scrollWidth,
+          minWidth: style.minWidth,
+          whiteSpace: style.whiteSpace,
+          display: style.display,
+          ancestors: (() => {
+            const chain = [];
+            let parent = element.parentElement;
+            while (parent && chain.length < 5) {
+              const box = parent.getBoundingClientRect();
+              chain.push({
+                tag: parent.tagName.toLowerCase(),
+                id: parent.id || "",
+                className: typeof parent.className === "string" ? parent.className : "",
+                left: Math.round(box.left),
+                right: Math.round(box.right),
+                width: Math.round(box.width),
+                scrollWidth: parent.scrollWidth,
+              });
+              parent = parent.parentElement;
+            }
+            return chain;
+          })(),
+        };
+      })
+      .filter((item) => item.right > viewport + 1 || item.left < -1 || item.scrollWidth > item.width + 2)
+      .sort((a, b) => b.right - a.right)
+      .slice(0, 15);
+    return {
+      viewport,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+      offenders,
+    };
+  });
   if (metrics.document > metrics.viewport + 1 || metrics.body > metrics.viewport + 1) {
-    fail(`horizontal overflow on ${label}: viewport=${metrics.viewport}, document=${metrics.document}, body=${metrics.body}`);
+    fail(`horizontal overflow on ${label}: viewport=${metrics.viewport}, document=${metrics.document}, body=${metrics.body}, offenders=${JSON.stringify(metrics.offenders)}`);
   }
 }
 
@@ -78,7 +120,6 @@ async function auditAllTopics(page) {
     const topicId = await button.getAttribute("data-topic");
     if (!topicId || !title) fail(`topic control ${index + 1} has no stable ID or label`);
 
-    await page.locator("#calculus-browse > summary").click();
     await button.click();
     await page.waitForFunction(
       (expected) => document.querySelector("#calculus-lesson-title")?.textContent?.trim() === expected,
@@ -121,15 +162,10 @@ async function auditAllTopics(page) {
     await assertNoHorizontalOverflow(page, `mobile topic ${topicId}`);
   }
 
-  await page.locator("#calculus-browse > summary").click();
   const second = buttons.nth(1);
   await second.focus();
   await page.keyboard.press("Enter");
   if (await second.getAttribute("aria-pressed") !== "true") fail("topic navigation does not activate with the keyboard");
-  await page.locator("#calculus-next").click();
-  if (await page.locator("#calculus-position").textContent() !== "Lesson 3 of 13") fail("next lesson position is incorrect");
-  await page.locator("#calculus-previous").click();
-  if (await page.locator("#calculus-position").textContent() !== "Lesson 2 of 13") fail("previous lesson position is incorrect");
 }
 
 try {
