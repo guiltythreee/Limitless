@@ -132,4 +132,28 @@ assert.equal(openKind(''), 'download');
 assert.equal(openKind(undefined), 'download');
 assert.equal(openKind('IMAGE/PNG'), 'view', 'case does not matter');
 
+
+{
+  const highlight = createEpubHighlight({
+    bookId: 'epub-book', cfiRange: 'epubcfi(/6/4!/4/2/1:0,/1:12)', href: 'chapter.xhtml',
+    spineIndex: 2, text: 'selected passage', color: 'green'
+  });
+  assert.equal(highlight.page, 3, 'spine index is only a stable section-order surrogate');
+  assert.deepEqual(highlight.anchor, {
+    type: 'epub-cfi', cfiRange: 'epubcfi(/6/4!/4/2/1:0,/1:12)', href: 'chapter.xhtml',
+    spineIndex: 2, quote: 'selected passage'
+  });
+  assert.deepEqual(sanitizeAnnotation(highlight), highlight, 'EPUB CFI anchors survive sanitization');
+
+  const note = createEpubNote({
+    bookId: 'epub-book', cfiRange: 'epubcfi(/6/4!/4/2/1:0,/1:12)', href: 'chapter.xhtml',
+    spineIndex: 2, quote: 'selected passage'
+  });
+  const marker = createEpubMarker({ bookId: 'epub-book', cfi: 'epubcfi(/6/4!/4/2)', href: 'chapter.xhtml', spineIndex: 2 });
+  assert.equal(note.kind, 'note');
+  assert.equal(marker.kind, 'marker');
+  assert.equal(sanitizeAnnotation({ ...note, anchor: { type: 'epub-cfi', cfiRange: 'x'.repeat(5000) } }).anchor, undefined,
+    'oversized CFI anchors are dropped');
+}
+
 console.log('annotations: all tests passed');
