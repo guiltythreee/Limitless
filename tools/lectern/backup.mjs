@@ -92,7 +92,7 @@ export function readBackup(raw) {
     .map(a => ({ id: a.id, annotationId: a.annotationId, name: a.name, type: a.type, dataBase64: a.dataBase64 }));
 
   const filesIncluded = Number(body.version) >= BACKUP_VERSION && Array.isArray(body.files);
-  if (Number(body.version) >= BACKUP_VERSION && !Array.isArray(body.files)) {
+  if (Number(body.version) === BACKUP_VERSION && !Array.isArray(body.files)) {
     throw fail('invalid-backup', 'The PDF file list in this backup is malformed.');
   }
   const files = [];
