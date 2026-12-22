@@ -3,14 +3,14 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const source = readFileSync(new URL("./codeforces-stress.js", import.meta.url), "utf8");
-const window = {
-  setTimeout,
-  clearTimeout,
-  AbortController
-};
+const window = { setTimeout, clearTimeout, AbortController };
 runInNewContext(source, { window, AbortController, Date, Math, Number, String, TypeError, RangeError, Error, Object, Promise });
 const stress = window.LimitlessCodeforcesStress;
 assert.ok(stress, "stress engine exports its browser API");
+
+function localProvider(execute, extra = {}) {
+  return { id: "test-local", label: "Test local", requiresNetwork: false, execute, ...extra };
+}
 
 const firstRandom = stress.createSeededRandom(123456);
 const secondRandom = stress.createSeededRandom(123456);
@@ -32,30 +32,31 @@ assert.equal(exactMismatch.firstDifferenceIndex, 1, "comparison reports the firs
 
 const executions = [];
 const pass = await stress.runDifferentialStress({
+  provider: localProvider(async ({ sourceCode, stdin }) => {
+    executions.push({ sourceCode, stdin });
+    return { status: "Accepted", stdout: String(Number(stdin) * 2) };
+  }),
   candidateSource: "candidate",
   referenceSource: "reference",
   seed: 42,
   maxIterations: 8,
-  generateInput: ({ randomInt }) => String(randomInt(1, 99)),
-  execute: async ({ sourceCode, stdin }) => {
-    executions.push({ sourceCode, stdin });
-    return { status: "Accepted", stdout: String(Number(stdin) * 2) };
-  }
+  generateInput: ({ randomInt }) => String(randomInt(1, 99))
 });
 assert.equal(pass.status, "passed", "matching candidate and reference complete the bounded run");
+assert.equal(pass.providerId, "test-local", "result provenance identifies the selected provider");
 assert.equal(pass.iterationsCompleted, 8, "the engine reports completed comparisons");
 assert.equal(executions.length, 16, "each iteration runs reference and candidate exactly once");
 
 const mismatch = await stress.runDifferentialStress({
+  provider: localProvider(async ({ sourceCode, stdin }) => ({
+    status: "Accepted",
+    stdout: sourceCode === "reference" ? "expected " + stdin : "wrong " + stdin
+  })),
   candidateSource: "wrong",
   referenceSource: "reference",
   seed: 8,
   maxIterations: 5,
-  generateInput: ({ iteration }) => "case-" + iteration,
-  execute: async ({ sourceCode, stdin }) => ({
-    status: "Accepted",
-    stdout: sourceCode === "reference" ? "expected " + stdin : "wrong " + stdin
-  })
+  generateInput: ({ iteration }) => "case-" + iteration
 });
 assert.equal(mismatch.status, "mismatch", "the first differing output stops the run");
 assert.equal(mismatch.iteration, 0, "the first mismatch is reported immediately");
@@ -63,52 +64,66 @@ assert.equal(mismatch.input, "case-0", "the exact failing input is preserved for
 assert.equal(mismatch.seed, 8, "the replay seed is retained");
 
 const unsupported = await stress.runDifferentialStress({
+  provider: localProvider(async ({ role }) => role === "reference"
+    ? { status: "Accepted", stdout: "1" }
+    : { status: "Unsupported language feature" }),
   candidateSource: "candidate",
   referenceSource: "reference",
-  generateInput: () => "1",
-  execute: async ({ role }) => role === "reference"
-    ? { status: "Accepted", stdout: "1" }
-    : { status: "Unsupported language feature" }
+  generateInput: () => "1"
 });
 assert.equal(unsupported.status, "candidate-failed", "unsupported candidate execution is not misreported as a mismatch");
 assert.equal(unsupported.failure, "unsupported", "unsupported execution remains distinguishable");
 
+const providerUnsupported = await stress.runDifferentialStress({
+  provider: localProvider(async () => ({ status: "Accepted", stdout: "1" }), {
+    canExecute: ({ role }) => role !== "candidate"
+  }),
+  candidateSource: "unsupported candidate",
+  referenceSource: "reference",
+  generateInput: () => "1"
+});
+assert.equal(providerUnsupported.status, "unsupported-provider", "provider capability rejection is distinct from wrong output");
+assert.equal(providerUnsupported.role, "candidate", "the unsupported source role is identified");
+
 const generatorFailure = await stress.runDifferentialStress({
+  provider: localProvider(async () => ({ status: "Accepted", stdout: "" })),
   candidateSource: "candidate",
   referenceSource: "reference",
-  generateInput: () => { throw new Error("bad generator"); },
-  execute: async () => ({ status: "Accepted", stdout: "" })
+  generateInput: () => { throw new Error("bad generator"); }
 });
 assert.equal(generatorFailure.status, "generator-error", "generator failures are surfaced separately");
 
 const inputLimit = await stress.runDifferentialStress({
+  provider: localProvider(async () => ({ status: "Accepted", stdout: "" })),
   candidateSource: "candidate",
   referenceSource: "reference",
   maxInputChars: 3,
-  generateInput: () => "1234",
-  execute: async () => ({ status: "Accepted", stdout: "" })
+  generateInput: () => "1234"
 });
 assert.equal(inputLimit.status, "input-limit", "oversized generated inputs are rejected before execution");
 
 const outputLimit = await stress.runDifferentialStress({
+  provider: localProvider(async ({ role }) => ({
+    status: "Accepted",
+    stdout: role === "reference" ? "1234" : "1"
+  })),
   candidateSource: "candidate",
   referenceSource: "reference",
   maxOutputChars: 3,
-  generateInput: () => "1",
-  execute: async ({ role }) => ({ status: "Accepted", stdout: role === "reference" ? "1234" : "1" })
+  generateInput: () => "1"
 });
 assert.equal(outputLimit.status, "output-limit", "oversized outputs are rejected");
 
 const timeoutSignals = [];
 const timeout = await stress.runDifferentialStress({
+  provider: localProvider(({ signal }) => new Promise((resolve) => {
+    timeoutSignals.push(signal);
+    signal.addEventListener("abort", () => resolve({ status: "Cancelled" }), { once: true });
+  })),
   candidateSource: "candidate",
   referenceSource: "reference",
   maxExecutionMs: 5,
-  generateInput: () => "1",
-  execute: ({ signal }) => new Promise((resolve) => {
-    timeoutSignals.push(signal);
-    signal.addEventListener("abort", () => resolve({ status: "Cancelled" }), { once: true });
-  })
+  generateInput: () => "1"
 });
 assert.equal(timeout.status, "reference-timeout", "a stuck reference run is bounded by the execution timeout");
 assert.equal(timeoutSignals[0].aborted, true, "timeout aborts the provider execution signal");
@@ -116,23 +131,55 @@ assert.equal(timeoutSignals[0].aborted, true, "timeout aborts the provider execu
 const abortController = new AbortController();
 abortController.abort();
 const cancelled = await stress.runDifferentialStress({
+  provider: localProvider(async () => ({ status: "Accepted", stdout: "" })),
   candidateSource: "candidate",
   referenceSource: "reference",
   signal: abortController.signal,
-  generateInput: () => "1",
-  execute: async () => ({ status: "Accepted", stdout: "" })
+  generateInput: () => "1"
 });
 assert.equal(cancelled.status, "cancelled", "a user cancellation stops before another execution");
 
 const bounded = await stress.runDifferentialStress({
+  provider: localProvider(async () => ({ status: "Accepted", stdout: "" })),
   candidateSource: "candidate",
   referenceSource: "reference",
   maxIterations: 500000,
   maxDurationMs: 500000,
-  generateInput: () => "1",
-  execute: async () => ({ status: "Accepted", stdout: "" })
+  generateInput: () => "1"
 });
-assert.equal(bounded.maxIterations, 1000, "iteration count is clamped to the hard safety ceiling");
+assert.equal(bounded.maxIterations, 1000, "local iteration count is clamped to the hard safety ceiling");
 assert.equal(bounded.status, "passed", "the clamped bounded run completes");
+
+let remoteCalls = 0;
+const remoteProvider = {
+  id: "judge0-ce",
+  label: "Judge0 CE",
+  requiresNetwork: true,
+  canExecute: () => true,
+  async execute() {
+    remoteCalls += 1;
+    return { status: "Accepted", stdout: "same" };
+  }
+};
+const remoteBlocked = await stress.runDifferentialStress({
+  provider: remoteProvider,
+  candidateSource: "candidate",
+  referenceSource: "reference",
+  generateInput: () => "1"
+});
+assert.equal(remoteBlocked.status, "remote-consent-required", "network providers require explicit remote-stress consent");
+assert.equal(remoteCalls, 0, "the engine never sends code or input before remote consent");
+
+const remoteBounded = await stress.runDifferentialStress({
+  provider: remoteProvider,
+  remoteConsent: true,
+  candidateSource: "candidate",
+  referenceSource: "reference",
+  maxIterations: 1000,
+  generateInput: () => "1"
+});
+assert.equal(remoteBounded.maxIterations, 10, "remote stress runs have a stricter ten-iteration ceiling");
+assert.equal(remoteBounded.status, "passed", "explicitly approved remote runs remain bounded");
+assert.equal(remoteCalls, 20, "remote runs perform at most ten candidate/reference pairs");
 
 console.log("Codeforces differential stress engine contracts passed.");
