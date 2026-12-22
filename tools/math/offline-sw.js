@@ -208,7 +208,7 @@ self.addEventListener('message', event => {
   } else if (event.data && event.data.type === 'REMOVE_OFFLINE_PACK') {
     event.waitUntil(enqueuePackOperation(() => removeOfflinePack(port)));
   } else if (event.data && event.data.type === 'CHECK_OFFLINE_PACK') {
-    event.waitUntil(sendPackStatus(port));
+    event.waitUntil(enqueuePackOperation(() => sendPackStatus(port)));
   }
 });
 
