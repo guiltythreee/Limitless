@@ -455,6 +455,9 @@
 
         fd_write(fd, iovsPtr, iovsLen, nwrittenPtr) {
           const desc = self_.fds.get(fd);
+          if (self_.onPathOpen && !(desc instanceof StdioDesc)) {
+            self_.onPathOpen({ syscall: 'fd_write.enter', fd, path: desc?.path || null, nodeType: desc?.node?.type || null, iovsLen });
+          }
           if (!desc) return E.BADF;
           let written = 0;
           for (const buf of self_.iovs(iovsPtr, iovsLen)) {
@@ -586,6 +589,11 @@
 
         path_open(dirfd, dirflags, pathPtr, pathLen, oflags, rightsBase, rightsInh,
                   fdflags, fdPtr) {
+          if (self_.onPathOpen) self_.onPathOpen({
+            syscall: 'path_open.enter', dirfd, pathLen, oflags, fdflags,
+            cwdFd: self_.isCurrentWorkingDirectoryFd(dirfd),
+            fdKnown: self_.fds.has(self_.isCurrentWorkingDirectoryFd(dirfd) ? 3 : dirfd),
+          });
           const rawPath = self_.readString(pathPtr, pathLen);
           const path = self_.resolve(dirfd, rawPath);
           const traceOpen = (code) => {
