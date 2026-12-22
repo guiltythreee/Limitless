@@ -80,8 +80,8 @@ assert.match(execution, /registerProvider/, "local and remote execution adapters
 assert.match(execution, /selectProvider/, "the workspace can select a compatible execution provider");
 assert.match(execution, /id: "judge0-ce"/, "Judge0 remains the default remote provider");
 assert.match(execution, /requiresNetwork: true/, "the Judge0 adapter declares its network requirement");
-assert.ok(html.includes('katex.min.css'), 'Codeforces statement workspace loads the shared KaTeX stylesheet');
-assert.ok(html.includes('auto-render.min.js'), 'Codeforces statement workspace loads KaTeX auto-render');
+assert.ok(html.includes('katex.min.css') && html.includes('crossorigin="anonymous"'), 'Codeforces statement workspace loads the shared KaTeX stylesheet with CORS enabled for the service-worker cache');
+assert.ok(html.includes('auto-render.min.js') && html.includes('crossorigin="anonymous"'), 'Codeforces statement workspace loads KaTeX auto-render with CORS enabled for the service-worker cache');
 assert.ok(practice.includes('left: ' + String.fromCharCode(39) + String.fromCharCode(36).repeat(3) + String.fromCharCode(39)), 'Codeforces triple-dollar math delimiters are recognised');
 assert.ok(practice.split("renderStatementMath($('cf-practice-statement'))").length - 1 >= 2, "online and offline statements both invoke the math renderer");
 assert.match(practice, /sanitizeStatement/, "external statement markup is sanitized before insertion");
