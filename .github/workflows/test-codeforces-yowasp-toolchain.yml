@@ -1,0 +1,40 @@
+name: Codeforces YoWASP compiler compatibility spike
+
+on:
+  pull_request:
+    paths:
+      - "scripts/test-codeforces-yowasp-toolchain.mjs"
+      - ".github/workflows/test-codeforces-yowasp-toolchain.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeforces-yowasp-toolchain-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pinned-toolchain:
+    name: Exact Clang 21 WASI compatibility and memory proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install exact YoWASP toolchain into temporary CI storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOOLCHAIN_DIR="$RUNNER_TEMP/yowasp-clang"
+          mkdir -p "$TOOLCHAIN_DIR"
+          npm install --prefix "$TOOLCHAIN_DIR" --no-save --ignore-scripts --no-audit --no-fund @yowasp/clang@21.1.4-3
+          echo "YOWASP_CLANG_PACKAGE=$TOOLCHAIN_DIR/node_modules/@yowasp/clang" >> "$GITHUB_ENV"
+      - name: Verify pinned toolchain, GNU++17 headers and guest memory ceiling
+        run: node scripts/test-codeforces-yowasp-toolchain.mjs
