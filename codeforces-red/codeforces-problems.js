@@ -332,7 +332,7 @@
       .slice(0, Math.min(POPULAR_PER_RATING, limit - selected.size)), 'popular');
     const afterPopular = rows.filter(row => !selected.has(problemKey(row)));
     const recent = afterPopular.filter(isRecent)
-      .sort((a,b) => Number(b.contestId)-Number(a.contestId) || cataloguePopularityCompare(a,b))
+      .sort((a,b) => compareContestRecency(a,b) || cataloguePopularityCompare(a,b))
       .slice(0, Math.min(RECENT_PER_RATING, limit - selected.size));
     addTier(recent, 'recent');
     const remainder = rows.filter(row => !selected.has(problemKey(row)));
@@ -346,9 +346,15 @@
   function tagsSignature(tags) {
     return JSON.stringify([...new Set((tags || []).map(tag => String(tag)))].sort());
   }
+  function compareContestRecency(a, b) {
+    const aGym = Number(a.contestId) >= 100000 ? 1 : 0;
+    const bGym = Number(b.contestId) >= 100000 ? 1 : 0;
+    return aGym - bGym ||
+      (Number(b.contestId) || 0) - (Number(a.contestId) || 0);
+  }
   function cataloguePopularityCompare(a, b) {
     return (Number(b.catalogueSolvedCount) || 0) - (Number(a.catalogueSolvedCount) || 0) ||
-      (Number(b.contestId) || 0) - (Number(a.contestId) || 0) ||
+      compareContestRecency(a, b) ||
       (a.name || '').localeCompare(b.name || '');
   }
   const CATALOGUE_TIER_ORDER = {core: 0, popular: 1, recent: 2, niche: 3};
@@ -357,8 +363,7 @@
       (CATALOGUE_TIER_ORDER[b.catalogueTier] ?? 4);
     if (tier) return tier;
     if (a.catalogueTier === 'recent') {
-      return (Number(b.contestId) || 0) - (Number(a.contestId) || 0) ||
-        cataloguePopularityCompare(a, b);
+      return compareContestRecency(a, b) || cataloguePopularityCompare(a, b);
     }
     return cataloguePopularityCompare(a, b);
   }
