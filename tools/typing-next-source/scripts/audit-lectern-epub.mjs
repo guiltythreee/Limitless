@@ -190,7 +190,7 @@ try {
   assert.equal(beforeReload.attachments.length, 1);
 
   await page.reload({ waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Lectern Test EPUB", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Lectern Test EPUB", exact: true }).waitFor();
   await page.getByRole("button", { name: "Continue reading", exact: true }).click();
   const restoredFrame = page.frameLocator(".lc-epub-page iframe").first();
   await restoredFrame.locator("#epub-two").waitFor({ timeout: 20_000 });
