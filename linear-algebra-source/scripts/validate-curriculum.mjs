@@ -1,21 +1,43 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import ts from "typescript";
+import { spawnSync } from "node:child_process";
+import os from "node:os";
 
 const root = process.cwd();
 const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
 const fail = (message) => { throw new Error(message); };
 
 // Evaluate a content module that only has type-only imports and plain exports.
+// TypeScript 7 exposes its compiler through the CLI, so emit one file into a
+// temporary directory instead of depending on the removed programmatic API.
 function load(relative) {
-  const source = read(relative);
-  const output = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  }).outputText;
-  const module = { exports: {} };
-  vm.runInNewContext(output, { module, exports: module.exports });
-  return module.exports;
+  const sourcePath = path.join(root, relative);
+  const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "curriculum-validate-"));
+  try {
+    const compilerPath = path.join(root, "node_modules/typescript/bin/tsc");
+    const result = spawnSync(process.execPath, [
+      compilerPath, sourcePath,
+      "--ignoreConfig",
+      "--module", "commonjs",
+      "--target", "ES2022",
+      "--noCheck",
+      "--noResolve",
+      "--rootDir", path.dirname(sourcePath),
+      "--outDir", outputDir,
+      "--pretty", "false",
+    ], { encoding: "utf8" });
+    if (result.error || result.status !== 0) {
+      fail("TypeScript CLI failed to emit " + relative + ": " + (result.error?.message || result.stdout + result.stderr));
+    }
+    const outputPath = path.join(outputDir, path.basename(sourcePath).replace(/\\.ts$/, ".js"));
+    const output = fs.readFileSync(outputPath, "utf8");
+    const module = { exports: {} };
+    vm.runInNewContext(output, { module, exports: module.exports });
+    return module.exports;
+  } finally {
+    fs.rmSync(outputDir, { recursive: true, force: true });
+  }
 }
 
 const lessonFiles = [
