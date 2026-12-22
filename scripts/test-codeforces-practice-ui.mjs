@@ -6,6 +6,9 @@ const html = readFileSync(new URL("../codeforces-red/index.html", import.meta.ur
 const catalogue = readFileSync(new URL("../codeforces-red/codeforces-problems.js", import.meta.url), "utf8");
 const submissionState = readFileSync(new URL("../codeforces-red/codeforces-submission-state.mjs", import.meta.url), "utf8");
 const practice = readFileSync(new URL("../codeforces-red/codeforces-practice.js", import.meta.url), "utf8");
+const stress = readFileSync(new URL("../codeforces-red/codeforces-stress.js", import.meta.url), "utf8");
+const stressGenerators = readFileSync(new URL("../codeforces-red/codeforces-stress-generators.js", import.meta.url), "utf8");
+const stressWorkbench = readFileSync(new URL("../codeforces-red/codeforces-stress-workbench.js", import.meta.url), "utf8");
 const execution = readFileSync(new URL("../codeforces-red/codeforces-execution.js", import.meta.url), "utf8");
 const offline = readFileSync(new URL("../codeforces-red/codeforces-offline.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../codeforces-red/codeforces-problems.css", import.meta.url), "utf8");
@@ -122,7 +125,7 @@ assert.ok(practice.includes("new BroadcastChannel('limitless-codeforces-drafts-v
 assert.ok(html.includes('id="cf-practice-draft-history"'), "the editor exposes saved draft history");
 assert.ok(html.includes('data-draft-conflict-choice="current"'), "the learner can choose the latest saved draft");
 assert.ok(html.includes('data-draft-conflict-choice="mine"'), "the learner can preserve and promote their own conflicting draft");
-assert.ok(serviceWorker.includes("limitless-codeforces-shell-v8"), "the offline shell version changes for durable draft UI");
+assert.ok(serviceWorker.includes("limitless-codeforces-shell-v9"), "the offline shell version changes for durable draft UI");
 assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalogue action opens the selected problem");
 assert.match(catalogue, /workspace\.html\?problem=' \+ encodeURIComponent\(String\(p\.contestId\) \+ String\(p\.index\)\)/, "catalogue action opens the selected problem in the workspace");
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
@@ -133,13 +136,27 @@ assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtSta
 assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
 assert.match(practice, /provider\.requiresNetwork/, "execution availability follows the selected provider network requirement");
 assert.match(practice, /executionProviderFor/, "sample and custom tests select a provider through the shared interface");
-assert.match(serviceWorker, /limitless-codeforces-shell-v8/, "offline shell cache version changes when cached practice assets change");
+assert.match(serviceWorker, /limitless-codeforces-shell-v9/, "offline shell cache version changes when cached practice assets change");
 assert.ok(serviceWorker.includes("const KATEX_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/'"), "the Codeforces offline shell pins the existing KaTeX release");
 assert.ok(serviceWorker.includes("const KATEX_SCRIPTS = [KATEX_BASE + 'katex.min.js', KATEX_BASE + 'contrib/auto-render.min.js']"), "the offline shell preloads both KaTeX renderer scripts");
 assert.match(serviceWorker, /katexCss\.matchAll/, "the offline shell discovers every font referenced by the KaTeX stylesheet");
 assert.match(serviceWorker, /url\.startsWith\(KATEX_BASE\)/, "only pinned KaTeX CDN assets are admitted to the offline cache");
 assert.match(serviceWorker, /(?:caches|cache)\.match\(request\)/, "KaTeX CDN requests are served from the versioned offline shell cache first");
 assert.match(serviceWorker, /codeforces-execution\.js/, "the provider interface is included in the offline app shell");
+assert.match(serviceWorker, /codeforces-stress-workbench\.js/, "the stress workbench is included in the offline app shell");
+assert.match(html, /id="cf-stress-workbench"/, "the integrated practice editor exposes the stress workbench");
+assert.match(html, /id="cf-stress-reference"/, "the learner can provide a brute-force/reference solution");
+assert.match(html, /id="cf-stress-generator-type"/, "the guided structured generator builder is available");
+assert.match(html, /id="cf-stress-iterations"/, "stress iterations are bounded and configurable");
+assert.match(html, /id="cf-stress-save-counterexample"/, "a first mismatch can be saved into the existing custom-test store");
+assert.match(html, /codeforces-stress-workbench\.js/, "the workbench controller is loaded after its dependencies");
+assert.match(stress, /runDifferentialStress/, "the workbench reuses the merged differential stress engine");
+assert.match(stressGenerators, /createInputGenerator/, "the workbench reuses the merged structured generator templates");
+assert.match(stressWorkbench, /provider\.requiresNetwork !== false/, "repeated stress execution is restricted to local providers");
+assert.match(stressWorkbench, /runDifferentialStress/, "the learner UI invokes the existing differential engine");
+assert.match(stressWorkbench, /saveStressCounterexample/, "confirmed mismatches reuse the existing counterexample persistence API");
+assert.match(stressWorkbench, /listCustomTests/, "saved counterexamples reuse the per-problem custom-test store");
+assert.match(stressWorkbench, /AbortController/, "the learner can cancel an active stress run");
 assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded");
 assert.match(html, /codeforces-execution\.js/, "the provider registry loads before the practice controller");
 assert.match(execution, /registerProvider/, "local and remote execution adapters can register through one interface");
@@ -232,9 +249,11 @@ process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
 
 
 
+
 const standaloneWorkspace = readFileSync(new URL("../codeforces-red/workspace.html", import.meta.url), "utf8");
 const workspaceController = readFileSync(new URL("../codeforces-red/workspace.mjs", import.meta.url), "utf8");
 assert.ok(standaloneWorkspace.includes('id="cf-practice-draft-history"'), "standalone workspace exposes draft history");
 assert.ok(standaloneWorkspace.includes('id="cf-practice-draft-conflict"'), "standalone workspace exposes draft conflict recovery");
 assert.match(workspaceController, /await practice\.openOffline\(pack\)/, "offline switching waits for draft recovery");
 assert.match(workspaceController, /limitless:codeforces-problem-closed/, "navigation updates after a successful close");
+

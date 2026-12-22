@@ -1,3 +1,9 @@
+## Compiler and stress workspace checkpoint — 22 December 2026
+
+[PR #1250](https://github.com/guiltythreee/Limitless/pull/1250) contains durable candidate drafts and recovery. [PR #1247](https://github.com/guiltythreee/Limitless/pull/1247) builds on that work with the stress panel in the standalone coding workspace. Merge #1250 first and revalidate #1247 against the resulting main revision.
+
+The workbench restores reference code and settings on this device. Actual browser compilation remains a separate prototype and repeated Judge0 execution remains disabled. Exact-head checks are required before either merge.
+
 ## Codeforces workspace and offline navigation
 
 Separate virtual contests and coding workspace pages, problem-ID entry, and direct offline options for Codeforces and Math Trainer are proposed in this change. See [the handoff](./CP_WORKSPACE_NAVIGATION_HANDOFF.md) for validation and remaining limits.
@@ -30,16 +36,17 @@ Separate virtual contests and coding workspace pages, problem-ID entry, and dire
 - A later run showed the offline workspace was not active when the test attempted the local edit. The offline-open handler now awaits the asynchronous workspace load and surfaces a blocked-draft failure instead of silently returning. The browser test asserts that the expected problem is active and emits workspace/status diagnostics if it is not.
 - The branch has been synchronized with current main after the #1241 and #1245 merges. Exact-head P6/browser validation must pass before #1191 is considered complete. No merge or production deployment has occurred.
 
-## Codeforces differential stress workbench — PR #1246 (ready for review; hold merge until #1238 exits)
+## Codeforces differential stress workbench — PR #1247 (draft; current-main checks passed)
 
-[PR #1246](https://github.com/guiltythreee/Limitless/pull/1246) implements the learner-facing #1192 workbench slice on top of merged #1197 engine and #1210 persistence. Closed PR #1242 is superseded; its branch is retained as backup.
+[PR #1247](https://github.com/guiltythreee/Limitless/pull/1247) implements the learner-facing #1192 workbench slice on top of merged #1197 engine and #1210 persistence. Closed #1242 and #1246 are superseded; their branches are retained as backups.
 
 - Adds a collapsed candidate/reference workbench, guided array/matrix/string/tree/graph generators, bounded seed/iteration/time/execution controls, comparison mode, progress/cancellation, first-mismatch diagnostics and saved-counterexample replay.
 - Reuses #1197's deterministic stress engine/generators, #1135's provider registry and #1210's existing custom-test store. No second engine, provider registry, database or test store.
 - Repeated stress execution is local-only. The UI requires `requiresNetwork: false` plus dedicated-worker, abort-termination, output-limit and memory-limit capabilities. Judge0 is excluded from stress loops.
 - The Chromium audit uses a deterministic test-only provider; this validates the UI and local-only boundary, not actual C++ compilation. The production run control remains disabled until the #1057 local compiler provider is integrated and validated.
 - Automatic shrinking, durable reference/generator configuration and remote stress orchestration are not included.
-- P6, Codeforces browser, static-asset and read-only production-smoke checks passed on the predecessor head. The current head must pass the Agent PR evidence gate and exact-head checks. Per the roadmap, hold merge until #1238 is validated and merged. No production deployment was made.
+- Current-main P6, Codeforces browser, static-asset, read-only production-smoke, site navigation, dashboard security/contracts, virtual-contest browser and Content Processing Engine checks passed. The Agent PR evidence gate is skipped while draft and must pass after ready-for-review. No production deployment was made.
+- Hold merge until #1238 passes its durable-draft acceptance gate and merges, preserving #1191 → #1192 sequencing.
 
 ## Codeforces submission-state and Unsubmitted queue — 22 December 2026 (merged and validated)
 
@@ -1495,4 +1502,5 @@ The existing offline work has expanded since the original 17 December tracker en
 - No lesson IDs, registration IDs, routes, progress records, local storage, IndexedDB, Supabase data or learner records are migrated or reset.
 - Policy and implementation evidence: `docs/ACADEMIC_CLASSIFICATION_POLICY.md` and `docs/INTERDISCIPLINARY_EXPLORATION_HANDOFF.md`.
 - Validation and production deployment remain pending until exact-head CI, independent review, direct learner-page review, merge and Cloudflare verification complete.
+
 

@@ -197,6 +197,7 @@ jobs:
           LIMITLESS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
           LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
           LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER: "1"
+          LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH: "1"
         run: node scripts/verify-static-assets-production.mjs
       - name: Verify deployed Open Source tooling lab assets
         if: steps.export-freshness.outputs.ready == 'true'
