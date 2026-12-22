@@ -76,7 +76,6 @@ export async function openStore(factory = globalThis.indexedDB) {
 
   return {
     async putFile(bookId, { fingerprint, name, data }) {
-      if (binarySize(data) > MAX_BACKUP_FILE_BYTES) throw fail('too-large', 'A PDF exceeds the 25 MB per-file limit.');
       await one('files', s => s.put({ bookId, fingerprint, name, data }));
     },
     async getFile(bookId) {
