@@ -57,7 +57,7 @@ try {
     " serviceWorkerSupported: 'serviceWorker' in navigator,",
     " storageSupported: !!navigator.storage",
     "};"
-  ].join("\\n");
+  ].join("\n");
   const deadline = Date.now() + 45_000;
   let snapshot;
   while (Date.now() < deadline) {
@@ -71,8 +71,10 @@ try {
   assert.ok(snapshot.status.includes("Lectern app ready offline"), "The application shell must finish caching before the offline test.");
   assert.ok(snapshot.scrollWidth <= snapshot.width + 1, "The mobile app shell must not overflow horizontally.");
 
+  const evaluateAsync = script => command("POST", "/execute/async", { script, args: [] });
   const storageScript = [
-    "return (async () => {",
+    "const done = arguments[arguments.length - 1];",
+    "(async () => {",
     " const estimate = navigator.storage?.estimate ? await navigator.storage.estimate() : null;",
     " const persisted = navigator.storage?.persisted ? await navigator.storage.persisted() : null;",
     " const registration = await navigator.serviceWorker.getRegistration('./');",
@@ -81,9 +83,9 @@ try {
     " for (const name of cacheNames) { const cache = await caches.open(name); for (const request of await cache.keys()) urls.push(request.url); }",
     " return { usage: estimate?.usage ?? null, quota: estimate?.quota ?? null, persisted, serviceWorkerActive: !!registration?.active,",
     "   cachedBookFiles: urls.filter(url => /\\.(?:pdf|epub)$/i.test(new URL(url).pathname)) };",
-    "})();"
-  ].join("\\n");
-  const storage = await evaluate(storageScript);
+    "})().then(done).catch(error => done({ error: error.message }));"
+  ].join("\n");
+  const storage = await evaluateAsync(storageScript);
   assert.ok(storage.serviceWorkerActive, "The mobile browser must activate the offline app worker.");
   assert.deepEqual(storage.cachedBookFiles, [], "The offline cache must never contain user PDF/EPUB files.");
 
@@ -99,7 +101,7 @@ try {
     persistentStorageGranted: storage.persisted,
     cachedUserBookFiles: storage.cachedBookFiles.length,
     note: "This smoke test validates the mobile browser shell and storage boundary. Complete the manual EPUB/PDF workflow in README.md on the same device."
-  }, null, 2) + "\\n");
+  }, null, 2) + "\n");
 } finally {
   if (sessionId) await request("/session/" + sessionId, "DELETE").catch(() => {});
 }

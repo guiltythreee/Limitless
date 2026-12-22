@@ -23,20 +23,20 @@ appium
 Android:
 
 ~~~sh
-APPIUM_SERVER_URL=http://127.0.0.1:4723 \\
-LECTERN_BASE_URL=http://10.0.2.2:8787/tools/lectern/ \\
-APPIUM_PLATFORM=Android \\
-APPIUM_DEVICE_NAME=Android \\
+APPIUM_SERVER_URL=http://127.0.0.1:4723 \
+LECTERN_BASE_URL=http://10.0.2.2:8787/tools/lectern/ \
+APPIUM_PLATFORM=Android \
+APPIUM_DEVICE_NAME=Android \
 node tools/lectern/mobile/appium-smoke.mjs
 ~~~
 
 iOS (run on macOS):
 
 ~~~sh
-APPIUM_SERVER_URL=http://127.0.0.1:4723 \\
-LECTERN_BASE_URL=https://YOUR-REACHABLE-HOST/tools/lectern/ \\
-APPIUM_PLATFORM=iOS \\
-APPIUM_DEVICE_NAME="iPhone" \\
+APPIUM_SERVER_URL=http://127.0.0.1:4723 \
+LECTERN_BASE_URL=https://YOUR-REACHABLE-HOST/tools/lectern/ \
+APPIUM_PLATFORM=iOS \
+APPIUM_DEVICE_NAME="iPhone" \
 node tools/lectern/mobile/appium-smoke.mjs
 ~~~
 
