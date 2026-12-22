@@ -1,5 +1,13 @@
 # Limitless downloadable learning and offline platform
 
+## Lectern offline reader update — 23 December 2026
+
+- [PR #1274](https://github.com/guiltythreee/Limitless/pull/1274) is merged. Lectern now has a feature-scoped service worker and reviewed application-shell manifest.
+- The worker caches only reader code, styles, fonts, local libraries and other reviewed application assets. It does not cache course content, PDFs, EPUBs, learner annotations, progress, account state or API responses.
+- [PR #1275](https://github.com/guiltythreee/Limitless/pull/1275) is in validation and adds the EPUB.js/JSZip runtime plus the shared EPUB parser to that application-only manifest. Its acceptance test reopens a locally stored EPUB with networking disabled and asserts no PDF/EPUB file is present in CacheStorage.
+- The existing site-wide Downloads manager remains separate. This Lectern shell is app-functionality availability, not a content-download package and not cloud sync.
+- Production deployment of the merged Lectern shell still requires a post-merge Worker deployment and exact-version smoke verification.
+
 ## Product-scope correction — offline feature availability
 
 **Decision:** New cross-section offline work must make application functionality available offline; it must not let learners bulk-download Limitless-owned academic content. PR #1257 was closed because its generated per-course content packs violated this boundary.
