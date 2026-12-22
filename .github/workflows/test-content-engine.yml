@@ -9,6 +9,8 @@ on:
       - "scripts/build-search-index.mjs"
       - "scripts/test-content-engine.mjs"
       - "scripts/test-content-relationships.mjs"
+      - "scripts/content-engine-pr-report.mjs"
+      - "scripts/test-content-engine-pr-report.mjs"
       - "scripts/test-search-index.mjs"
       - "scripts/generate-studies-catalog.mjs"
       - "scripts/generate-parity-matrix.mjs"
@@ -88,6 +90,8 @@ jobs:
           node --check scripts/build-search-index.mjs
           node --check scripts/test-content-engine.mjs
           node --check scripts/test-content-relationships.mjs
+          node --check scripts/content-engine-pr-report.mjs
+          node --check scripts/test-content-engine-pr-report.mjs
           node --check scripts/validate-content-registrations.mjs
           node --check scripts/generate-parity-matrix.mjs
           node --check scripts/validate-curriculum-quality-change-impact.mjs
@@ -161,7 +165,9 @@ jobs:
           node humanities/graph/knowledge-graph.test.mjs
           node humanities/graph/search-adapter.test.mjs
       - name: Test relationship graph algorithm
-        run: node scripts/test-content-relationships.mjs
+        run: |
+          node scripts/test-content-relationships.mjs
+          node scripts/test-content-engine-pr-report.mjs
       - name: Build Statistics routes for registry validation
         working-directory: statistics-source
         run: |
@@ -225,6 +231,24 @@ jobs:
         run: node scripts/test-content-engine.mjs
       - name: Verify site-wide search compatibility
         run: node scripts/test-search-index.mjs
+      - name: Report PR source and coverage deltas
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPORT_DIR: ${{ runner.temp }}
+        run: node scripts/content-engine-pr-report.mjs
+      - name: Upload PR source and coverage delta report
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: content-engine-pr-delta-${{ github.event.pull_request.head.sha }}
+          path: |
+            ${{ runner.temp }}/content-engine-pr-report.json
+            ${{ runner.temp }}/content-engine-pr-report.md
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Publish content report
         run: |
           printf '### Content processing report\n\n```text\n' >> "$GITHUB_STEP_SUMMARY"
