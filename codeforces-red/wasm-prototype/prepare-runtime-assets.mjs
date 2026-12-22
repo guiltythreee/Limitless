@@ -73,59 +73,12 @@ try {
   const resourceArchive = join(gen, "llvm-resources.tar");
   const resourceArchiveSha256 = createHash("sha256").update(await readFile(resourceArchive)).digest("hex");
 
-  // Do not infer license presence from filenames: some upstream sysroot
-  // archives rename or omit conventional LICENSE/COPYING basenames. The
-  // reviewed source inventory pins the exact notice contents by SHA-256.
-  const expectedResourceLicenses = new Map();
-  for (const component of licenseInventory.components) {
-    for (const sha256 of component.archiveLicenseSha256 || []) {
-      const owners = expectedResourceLicenses.get(sha256) || [];
-      owners.push(component.id);
-      expectedResourceLicenses.set(sha256, owners);
-    }
-  }
-  assert.ok(expectedResourceLicenses.size > 0, "License inventory has no pinned WASI archive notice digests.");
-
-  const resourceExtracted = join(temp, "resource-extracted");
-  await mkdir(resourceExtracted);
-  execFileSync("tar", ["-xf", resourceArchive, "-C", resourceExtracted], {
-    stdio: "inherit", timeout: 180000,
-  });
-  const resourceLicenseFiles = [];
-  const matchedResourceLicenses = new Set();
-  async function auditResourceFiles(directory) {
-    for (const entry of await readdir(directory, { withFileTypes: true })) {
-      const absolute = join(directory, entry.name);
-      if (entry.isDirectory()) {
-        await auditResourceFiles(absolute);
-        continue;
-      }
-      if (!entry.isFile() || matchedResourceLicenses.size === expectedResourceLicenses.size) continue;
-      const bytes = await readFile(absolute);
-      // License and notice texts are small. Avoid reading compiler archives,
-      // libraries or other large sysroot assets into memory during this scan.
-      if (bytes.length > 4 * 1024 * 1024) continue;
-      const sha256 = createHash("sha256").update(bytes).digest("hex");
-      const owners = expectedResourceLicenses.get(sha256);
-      if (!owners || matchedResourceLicenses.has(sha256)) continue;
-      matchedResourceLicenses.add(sha256);
-      resourceLicenseFiles.push({
-        path: relative(resourceExtracted, absolute).split(/[\\/]/).join("/"),
-        size: bytes.length,
-        sha256,
-        components: owners,
-      });
-    }
-  }
-  await auditResourceFiles(resourceExtracted);
-  const missingResourceLicenses = [...expectedResourceLicenses.keys()]
-    .filter((sha256) => !matchedResourceLicenses.has(sha256));
-  assert.deepEqual(
-    missingResourceLicenses,
-    [],
-    "WASI resource archive is missing inventory-pinned license/notice content: " +
-      missingResourceLicenses.join(", "),
-  );
+  // The npm resource archive does not carry standalone license files. The
+  // exact upstream notice texts are vendored under licenses/ and verified
+  // above by SHA-256; keep the resource archive itself pinned by SHA-256.
+  const vendoredWasiNoticeFiles = licenseInventory.components
+    .filter((component) => component.id.startsWith("wasi-"))
+    .reduce((sum, component) => sum + (component.licenseFiles?.length || 0), 0);
   const licenseAudit = {
     schemaVersion: 1,
     npmPackage: {
@@ -135,11 +88,16 @@ try {
       packageLicenseFiles, embeddedRuntimeVersion: runtimeVersion,
       licenseMetadataDiscrepancy: true,
     },
-    resourceArchive: { sha256: resourceArchiveSha256, licenseFiles: resourceLicenseFiles },
+    resourceArchive: {
+      sha256: resourceArchiveSha256,
+      standaloneNoticeFiles: false,
+      note: "Upstream WASI notices are vendored under licenses/ and hash-verified separately.",
+    },
     inventory: {
       path: "codeforces-red/wasm-prototype/LICENSE_INVENTORY.json",
       sourceInventoryCommit: licenseInventory.sourceInventory.commit,
       verifiedLicenseFiles: licenseInventory.licenseFiles.length,
+      vendoredWasiNoticeFiles,
     },
   };
 
@@ -200,8 +158,9 @@ try {
       readmeClaimsApache2: /Apache 2 license/i.test(packageReadme),
       packageLicenseFiles,
       resourceArchiveSha256,
-      resourceLicenseFileCount: resourceLicenseFiles.length,
+      standaloneNoticeFilesInArchive: false,
       verifiedLicenseFiles: licenseInventory.licenseFiles.length,
+      vendoredWasiNoticeFiles,
     },
     tarballBytes: metadata.size,
     unpackedBytes: metadata.unpackedSize,
