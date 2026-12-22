@@ -43,7 +43,12 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
 // for every rating. Old but canonical staples are the deliberate exception.
 {
   const rows = [], stats = [];
-  const ratings = [800, 850, 900, 1000, 1100, 1200, 1300, 1500, 1700, 1900, 2100, 2300, 2500];
+  const ratings = [
+    800, 850, 900, 1000, 1100,
+    1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900,
+    2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900,
+    3000, 3100, 3200, 3300, 3400, 3500
+  ];
   for (const rating of ratings) {
     for (let i = 0; i < 252; i += 1) {
       const tags = [["math", "number theory"], ["greedy"], ["implementation"], ["dp"], ["graphs", "dfs and similar"]][i % 5];
@@ -52,6 +57,33 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     }
   }
   add(rows, stats, 800, 4, "A", 999999, ["math", "number theory"]); // pinned classic, older than freshness floor
+  const auditedCore = [
+    // Existing pins plus newly added top-solved 800s from the live Codeforces rating/success lists.
+    [71, "A", 800], [231, "A", 800], [282, "A", 800], [158, "A", 800], [50, "A", 800],
+    [263, "A", 800], [112, "A", 800], [236, "A", 800], [339, "A", 800], [281, "A", 800],
+    [791, "A", 800], [617, "A", 800], [266, "A", 800], [546, "A", 800], [977, "A", 800],
+    [110, "A", 800], [734, "A", 800],
+    [59, "A", 800], [41, "A", 800], [677, "A", 800], [271, "A", 800], [116, "A", 800],
+    [1030, "A", 800], [266, "B", 800], [486, "A", 800], [467, "A", 800], [344, "A", 800],
+    [200, "B", 800], [136, "A", 800], [228, "A", 800], [61, "A", 800], [705, "A", 800],
+    [520, "A", 800], [469, "A", 800], [144, "A", 800], [996, "A", 800], [443, "A", 800],
+    [148, "A", 800], [1328, "A", 800],
+    // Canonical older staples at the next levels, verified against their Codeforces ratings.
+    [160, "A", 900],
+    [1, "A", 1000], [118, "A", 1000], [69, "A", 1000], [58, "A", 1000], [230, "A", 1000],
+    [158, "B", 1100], [349, "A", 1100],
+    [466, "A", 1200], [313, "B", 1200], [456, "A", 1200],
+    [4, "C", 1300],
+    [520, "B", 1400],
+    [455, "A", 1500],
+    [371, "C", 1600],
+    [466, "C", 1700],
+    [1056, "D", 1800],
+    [13, "E", 1900],
+    [20, "C", 1900]
+  ];
+  auditedCore.forEach(([contestId, index, rating], i) =>
+    add(rows, stats, rating, contestId, index, 900000 - i, ["standard"]));
   add(rows, stats, 800, 2000, "Z", 2000000, ["implementation"]); // stale non-core, deliberately more popular
   add(rows, stats, 800, 1002000, "OLDGYM", 3000000, ["greedy"]); // stale Gym ID in a separate namespace
   add(rows, stats, 800, 1003050, "NEWGYM", 11000, ["greedy"]); // recent Gym practice problem
@@ -78,6 +110,26 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     "standard contest problems keep priority over Gym problems when recent contest ties are ranked");
   assert.equal(new Set(curated.map(problem => problem.contestId + "-" + problem.index)).size, curated.length,
     "no problem identifier is duplicated");
+  for (const [contestId, index, rating] of auditedCore) {
+    const problem = curated.find(row => row.contestId === contestId && row.index === index);
+    assert.ok(problem, `canonical ${contestId}-${index} survives outside the rolling history window`);
+    assert.equal(problem.rating, rating, `canonical ${contestId}-${index} remains in its live rating band`);
+    assert.equal(problem.catalogueTier, "core", `canonical ${contestId}-${index} is ranked in the Core tier`);
+  }
+  assert.equal(curated.filter(problem => problem.rating === 800 && problem.catalogueTier === "core").length, 40,
+    "all 40 most-solved 800-rated classics are retained in Core");
+  for (const start of [800, 900, 1000, 1100, 1200, 1400, 1600, 1800]) {
+    const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
+    assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
+      `rating bracket ${start}–${start + (start < 1200 ? 99 : 199)} begins with enduring Core standards`);
+  }
+  for (let start = 2000; start <= 3500; start += 100) {
+    const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
+    assert.ok(bracket.some(problem => problem.catalogueTier === "popular"),
+      `rating bracket ${start}–${start + 99} contains a Popular tier`);
+    assert.ok(bracket.some(problem => problem.catalogueTier === "recent"),
+      `rating bracket ${start}–${start + 99} contains a Recent tier`);
+  }
 
   for (const rating of ratings) {
     const band = curated.filter(problem => problem.rating === rating);
@@ -86,8 +138,9 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
       `rating ${rating} reserves a most-solved tier`);
     assert.equal(band.filter(problem => problem.catalogueTier === "recent").length, 30,
       `rating ${rating} reserves a recent-contest tier`);
-    assert.equal(band[0].catalogueTier, rating === 800 ? "core" : "popular",
-      `rating ${rating} starts with a pinned standard when present, otherwise its most-solved problems`);
+    assert.equal(band[0].catalogueTier,
+      band.some(problem => problem.catalogueTier === "core") ? "core" : "popular",
+      `rating ${rating} starts with its pinned standards when present, otherwise its most-solved problems`);
     assert.ok(band.filter(problem => problem.catalogueTier !== "core")
       .every(problem => problem.contestId >= 2450),
       `rating ${rating} excludes non-core problems beyond the rolling history window`);
@@ -96,14 +149,19 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   const middleBand = sortProblemRows(curated.filter(problem => problem.rating >= 1200 && problem.rating <= 1399), "rating-asc");
   const firstRecent = middleBand.findIndex(problem => problem.catalogueTier === "recent");
   const firstNiche = middleBand.findIndex(problem => problem.catalogueTier === "niche");
+  const core1200 = middleBand.findIndex(problem => problem.rating === 1200 && problem.catalogueTier === "core");
+  const core1300 = middleBand.findIndex(problem => problem.rating === 1300 && problem.catalogueTier === "core");
+  const popular1200 = middleBand.findIndex(problem => problem.rating === 1200 && problem.catalogueTier === "popular");
   const popular1300 = middleBand.findIndex(problem => problem.rating === 1300 && problem.catalogueTier === "popular");
   const niche1200 = middleBand.findIndex(problem => problem.rating === 1200 && problem.catalogueTier === "niche");
   assert.ok(firstRecent > 0 && firstNiche > firstRecent,
-    "within a 200-point bracket all popular problems are shown before recent and niche problems");
-  assert.ok(popular1300 >= 0 && niche1200 >= 0 && popular1300 < niche1200,
-    "the 1200–1399 bracket ranks Popular problems from both exact ratings before Niche problems");
-  assert.ok(middleBand.slice(0, 40).every(problem => problem.rating === 1200),
-    "the easier exact rating leads inside a bracket's highest-priority tier");
+    "within a 200-point bracket all Core and Popular problems are shown before Recent and Niche problems");
+  assert.ok(core1200 >= 0 && core1300 >= 0 && core1200 < core1300,
+    "the easier exact rating leads within the Core tier");
+  assert.ok(popular1200 >= 0 && popular1300 >= 0 && popular1200 < popular1300,
+    "the easier exact rating leads within the Popular tier");
+  assert.ok(niche1200 >= 0 && popular1300 < niche1200,
+    "the 1200–1399 bracket ranks both exact ratings' Popular problems before Niche problems");
   assert.equal(ratingBracketStart(800), 800);
   assert.equal(ratingBracketStart(899), 800);
   assert.equal(ratingBracketStart(900), 900);
@@ -112,9 +170,14 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   assert.equal(ratingBracketStart(1399), 1200);
   assert.equal(ratingBracketStart(1400), 1400);
   assert.equal(ratingBracketStart(1999), 1800);
-  assert.equal(ratingBracketStart(2000), 2000);
-  assert.equal(ratingBracketStart(2099), 2000);
-  assert.equal(ratingBracketStart(2100), 2100);
+  for (let rating = 1200; rating < 2000; rating += 200) {
+    assert.equal(ratingBracketStart(rating), rating);
+    assert.equal(ratingBracketStart(rating + 199), rating);
+  }
+  for (let rating = 2000; rating <= 3500; rating += 100) {
+    assert.equal(ratingBracketStart(rating), rating);
+    assert.equal(ratingBracketStart(rating + 99), rating);
+  }
 
   const at800 = sortProblemRows(curated.filter(problem => problem.rating === 800), "rating-asc");
   assert.equal(at800[0].contestId, 4, "Core appears before popularity and recency");
