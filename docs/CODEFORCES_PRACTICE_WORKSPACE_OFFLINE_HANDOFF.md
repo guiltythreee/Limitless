@@ -17,6 +17,12 @@
 - The pinned `@yowasp/clang@22.0.0-git20542-10` package still has an ISC npm manifest while its README and source-root license claim Apache-2.0. A third-party consumer documents an interpretation in which ISC covers packaging/runtime wrapper code and Apache-2.0 covers LLVM payloads, but that is not an authoritative rights-holder clarification. Do not treat it as legal clearance. Production redistribution remains blocked pending authoritative clarification or legal review.
 - The package source repository is archived; no issue-based clarification path is available. Keep the license inventory and both declarations intact.
 
+## Additional reuse candidate — WASM-OJ / forge
+
+- Re-audited [wasm-oj/forge](https://github.com/wasm-oj/forge) at the current main source. Its browser SDK separates compiler and runner Workers, pins toolchain assets by byte length and SHA-256, uses explicit toolchain registration, and has bounded compiler/runner request deadlines with worker replacement/termination. Its deterministic WASI runner applies guest memory limits, instruction budgets, filesystem quotas and a shared stdout/stderr output budget. This is materially closer to the merged Limitless hard-resource contract than CPPBolt.
+- It is not a drop-in provider. The runner explicitly requires a cross-origin-isolated page (COOP `same-origin` + COEP `require-corp`); these headers affect the entire Limitless origin and require a compatibility audit of all cross-origin resources and embedded flows. The published browser and Clang packages require Node `>=24.18.0 <27`, while current Limitless workflows use Node 22. Its Clang 22/libc++ WASI profile is not GNU++17/GCC parity and does not provide GNU PBDS. The SDK is also a broader multi-language judge platform with its own project/artifact contracts and IndexedDB stores, which must not be imported wholesale into the existing Codeforces workspace.
+- **Reuse disposition:** high-priority architecture reference and possible isolated pilot for worker lifecycle, deterministic execution, resource metering and content-addressed toolchain assets. Do not adopt the SDK or its storage/editor model wholesale. First test a minimal Clang-only browser integration against Limitless' exact GNU++17 corpus, inspect all licenses and toolchain bytes, measure the COOP/COEP impact, and prove its resource limits in the target browsers. No dependency or runtime was added.
+
 ## Validation and next gate
 
 - No compiler runtime, production route, editor change, cache, dependency, or hosted service was added in this audit.
