@@ -3,7 +3,7 @@ const CACHE_NAME = "limitless-lectern-app-v1";
 const CACHE_PREFIX = "limitless-lectern-app-";
 const SCOPE_URL = self.registration.scope;
 const MANIFEST_URL = new URL("offline-manifest.json", SCOPE_URL).href;
-let allowedPathsPromise;\n\nasync function getAllowedPaths() {\n  if (!allowedPathsPromise) {\n    allowedPathsPromise = (async () => {\n      const cache = await caches.open(CACHE_NAME);\n      const response = await cache.match(MANIFEST_URL) || await fetch(MANIFEST_URL);\n      if (!response.ok || response.type === "opaque") throw new Error("Lectern offline manifest is unavailable.");\n      return validateManifest(await response.json());\n    })().catch(error => { allowedPathsPromise = null; throw error; });\n  }\n  return allowedPathsPromise;\n}
+let allowedPathsPromise;
 
 function validateManifest(manifest) {
   if (!manifest || manifest.schemaVersion !== 1 || !Array.isArray(manifest.assets) || !manifest.assets.length) {
@@ -18,11 +18,13 @@ function validateManifest(manifest) {
     if (url.origin !== self.location.origin || url.search || url.hash) {
       throw new Error("Lectern offline app assets must be same-origin paths without query strings.");
     }
-    if (!url.pathname.startsWith("/tools/lectern/") && !["/theme.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname)
-      && !url.pathname.startsWith("/shared/pdf/")) {
+    if (!url.pathname.startsWith("/tools/lectern/") &&
+        !["/theme.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname) &&
+        !url.pathname.startsWith("/shared/pdf/")) {
       throw new Error("Lectern offline app asset is outside its reviewed runtime allowlist: " + url.pathname);
     }
-    if (/\.(?:pdf|epub|md|csv)$/i.test(url.pathname) || /(?:^|\/)(?:api|supabase|auth|uploads|private|user-data|lessons|question-bank|answers)(?:\/|$)/i.test(url.pathname)) {
+    if (/\.(?:pdf|epub|md|csv)$/i.test(url.pathname) ||
+        /(?:^|\/)(?:api|supabase|auth|uploads|private|user-data|lessons|question-bank|answers)(?:\/|$)/i.test(url.pathname)) {
       throw new Error("Lectern offline app cache rejected content, API or private data: " + url.pathname);
     }
     paths.add(url.pathname);
@@ -30,16 +32,28 @@ function validateManifest(manifest) {
   return paths;
 }
 
+async function getAllowedPaths() {
+  if (!allowedPathsPromise) {
+    allowedPathsPromise = (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const response = await cache.match(MANIFEST_URL) || await fetch(MANIFEST_URL);
+      if (!response.ok || response.type === "opaque") throw new Error("Lectern offline manifest is unavailable.");
+      return validateManifest(await response.json());
+    })().catch(error => { allowedPathsPromise = null; throw error; });
+  }
+  return allowedPathsPromise;
+}
+
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     try {
       const manifestResponse = await fetch(MANIFEST_URL, { cache: "reload" });
       if (!manifestResponse.ok || manifestResponse.type === "opaque") throw new Error("Lectern offline manifest could not be fetched.");
-      const manifest = await manifestResponse.json();
-      allowedPaths = validateManifest(manifest);
+      const manifestForCache = manifestResponse.clone();
+      const paths = validateManifest(await manifestResponse.json());
       const cache = await caches.open(CACHE_NAME);
-      await cache.put(MANIFEST_URL, manifestResponse.clone());
-      for (const path of allowedPaths) {
+      await cache.put(MANIFEST_URL, manifestForCache);
+      for (const path of paths) {
         const url = new URL(path, self.location.origin).href;
         const response = await fetch(url, { cache: "reload" });
         if (!response.ok || response.type === "opaque") throw new Error("Required Lectern app asset unavailable: " + path);
@@ -68,8 +82,12 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
   const isLecternNavigation = request.mode === "navigate" &&
     (url.pathname === "/tools/lectern/" || url.pathname === "/tools/lectern/index.html");
-  if (!isLecternNavigation && !allowedPaths.has(url.pathname)) return;
+  const candidate = url.pathname.startsWith("/tools/lectern/") || url.pathname.startsWith("/shared/pdf/") ||
+    ["/theme.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname);
+  if (!isLecternNavigation && !candidate) return;
   event.respondWith((async () => {
+    const paths = await getAllowedPaths();
+    if (!isLecternNavigation && !paths.has(url.pathname)) return fetch(request);
     const cache = await caches.open(CACHE_NAME);
     if (isLecternNavigation) {
       try {
