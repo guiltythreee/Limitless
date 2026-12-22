@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   epubHash, epubFlattenToc, epubResolveRel, epubHrefKey, epubSpineIndexFor, epubErr
-} from "../../shared/epub/epub-reader.mjs";
+} from "../../../shared/epub/epub-reader.mjs";
 
 test("shared EPUB parser preserves Bookkeys' stable byte fingerprint", () => {
   const bytes = new TextEncoder().encode("same EPUB bytes");

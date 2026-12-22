@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "tools/lectern/**"
+      - "shared/epub/**"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs"
