@@ -7,6 +7,7 @@ const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudfl
 const dispatchWorkflow = readFileSync(new URL("../.github/workflows/dispatch-cloudflare-deploy.yml", import.meta.url), "utf8");
 
 const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", import.meta.url), "utf8");
+const codeforcesAnalyticsUi = readFileSync(new URL("../codeforces-red/codeforces-analytics-ui.js", import.meta.url), "utf8");
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
 const homepageAssetsBlock = verifier.match(/const homepageAssets = \[([\s\S]*?)\];/);
@@ -314,4 +315,15 @@ test("Codeforces production route waits for enabled scripts to propagate on the 
     "a persistent stale or incomplete HTML response must report the script references actually served");
   assert.ok(verifier.includes("expectedCodeforcesScripts.every(script => body.includes(script))"),
     "readiness must wait for every script enabled for this release");
+});
+
+test("Codeforces analytics module is verified as a dynamic asset, not an HTML script tag", () => {
+  assert.match(codeforcesAnalyticsUi, /import\(["']\.\/codeforces-analytics\.mjs["']\)/,
+    "the analytics UI dynamically imports its module after the page loads");
+  const expectedScripts = verifier.match(/const expectedCodeforcesScripts = \[([\s\S]*?)\];/)?.[1] ?? "";
+  assert.ok(!expectedScripts.includes("codeforces-analytics.mjs"),
+    "a dynamically imported module must not be required as a literal script tag in the HTML");
+  assert.ok(verifier.includes('{ path: "/codeforces-red/codeforces-analytics.mjs"') &&
+    verifier.includes("for (const asset of codeforcesAssets)"),
+    "the dynamically imported analytics module must still be fetched and content-type checked as a production asset");
 });

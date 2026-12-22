@@ -225,7 +225,7 @@ const expectedCodeforcesScripts = [
   ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH === "1" ? ["codeforces-stress.js", "codeforces-stress-generators.js", "codeforces-stress-workbench.js"] : []),
   "codeforces-offline.js",
   "codeforces-problems.js",
-  ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["codeforces-analytics-ui.js", "codeforces-analytics.mjs"]),
+  ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["codeforces-analytics-ui.js"]), // analytics.mjs is dynamically imported and verified as a standalone asset below.
 ];
 
 for (const path of routes) {
