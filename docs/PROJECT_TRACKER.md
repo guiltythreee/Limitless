@@ -2,9 +2,44 @@
 
 Separate virtual contests and coding workspace pages, problem-ID entry, and direct offline options for Codeforces and Math Trainer are proposed in this change. See [the handoff](./CP_WORKSPACE_NAVIGATION_HANDOFF.md) for validation and remaining limits.
 
-## Codeforces submission history — 2026-12-22
+## Codeforces submission history — PR #1241 (merged; 22 December 2026)
 
-Based on `d0ec17ad15afb74327b088175d12b98e89cc6e39`, branch `feat/codeforces-submission-history` adds bounded official submission details to the existing linked-account snapshot and catalogue. Local submission-state tests and syntax checks passed. Browser verification and deployment remain pending. See [handoff](CODEFORCES_SUBMISSION_HISTORY_HANDOFF.md). Draft recovery is separately proposed in PR #1238.
+[PR #1241](https://github.com/guiltythreee/Limitless/pull/1241) merged as `bb0ea93d00107ed33762c17363948deaf859d1e9`. It adds up to five recent official verdicts, timestamps and languages per attempted problem from the latest 1,000 synced submissions, using the existing linked-account snapshot.
+
+- Reuses the existing submission-state module and catalogue; no second history store was added.
+- Detailed rows are preserved when storage permits; summary fallback remains available when detail storage fails. Older snapshots remain readable and pending verdicts remain distinct.
+- Automated submission-state and browser fixture tests passed. Live account synchronization and manual accessibility review remain unverified.
+- No production deployment was made.
+
+## Codeforces verdict-aware learning analytics — PR #1245 (merged; 22 December 2026)
+
+[PR #1245](https://github.com/guiltythreee/Limitless/pull/1245) merged as `a344a053b0110335e65989b5f11d17f7c2c19f5a`.
+
+- Adds distinct-problem attempted/solved counts, rating-bracket and topic acceptance, recent verdict distribution and retry counts from official Codeforces history.
+- Adds optional per-problem mistake categories and self-reported assistance attribution. Missing attribution remains unknown, not independent.
+- Reuses `competition/learning-intelligence.mjs` and `shared/studies/intelligence.mjs`; no second mastery engine or storage layer.
+- Weakness labels require at least five distinct problems and failures on at least two distinct problems. Recommendations appear only after complete official history and preserve Core → Popular → Recent → Niche catalogue order.
+- Local/remote practice-test results are excluded; solve duration is not inferred from submission timestamps.
+- Automated unit and browser fixture tests passed. Live linked-account synchronization and manual accessibility review remain unverified. No production deployment was made.
+
+## Codeforces durable drafts — PR #1238 (ready for review; exact-head revalidation pending)
+
+[PR #1238](https://github.com/guiltythreee/Limitless/pull/1238) extends the existing offline IndexedDB database to v3 for durable per-problem C++17 drafts, versions, recovery and conflict records. localStorage remains a compatibility/recovery mirror; no second database or cloud-sync key is introduced.
+
+- The previous browser conflict test did not reliably hold the first tab's 450 ms autosave debounce; it could save the local edit before the second tab wrote. The audit now captures and cancels the pending debounce before the remote write so the test exercises a genuine stale-write race.
+- A later run showed the offline workspace was not active when the test attempted the local edit. The offline-open handler now awaits the asynchronous workspace load and surfaces a blocked-draft failure instead of silently returning. The browser test asserts that the expected problem is active and emits workspace/status diagnostics if it is not.
+- The branch has been synchronized with current main after the #1241 and #1245 merges. Exact-head P6/browser validation must pass before #1191 is considered complete. No merge or production deployment has occurred.
+
+## Codeforces differential stress workbench — PR #1246 (ready for review; hold merge until #1238 exits)
+
+[PR #1246](https://github.com/guiltythreee/Limitless/pull/1246) implements the learner-facing #1192 workbench slice on top of merged #1197 engine and #1210 persistence. Closed PR #1242 is superseded; its branch is retained as backup.
+
+- Adds a collapsed candidate/reference workbench, guided array/matrix/string/tree/graph generators, bounded seed/iteration/time/execution controls, comparison mode, progress/cancellation, first-mismatch diagnostics and saved-counterexample replay.
+- Reuses #1197's deterministic stress engine/generators, #1135's provider registry and #1210's existing custom-test store. No second engine, provider registry, database or test store.
+- Repeated stress execution is local-only. The UI requires `requiresNetwork: false` plus dedicated-worker, abort-termination, output-limit and memory-limit capabilities. Judge0 is excluded from stress loops.
+- The Chromium audit uses a deterministic test-only provider; this validates the UI and local-only boundary, not actual C++ compilation. The production run control remains disabled until the #1057 local compiler provider is integrated and validated.
+- Automatic shrinking, durable reference/generator configuration and remote stress orchestration are not included.
+- P6, Codeforces browser, static-asset and read-only production-smoke checks passed on the predecessor head. The current head must pass the Agent PR evidence gate and exact-head checks. Per the roadmap, hold merge until #1238 is validated and merged. No production deployment was made.
 
 ## Codeforces submission-state and Unsubmitted queue — 22 December 2026 (merged and validated)
 
@@ -1460,3 +1495,4 @@ The existing offline work has expanded since the original 17 December tracker en
 - No lesson IDs, registration IDs, routes, progress records, local storage, IndexedDB, Supabase data or learner records are migrated or reset.
 - Policy and implementation evidence: `docs/ACADEMIC_CLASSIFICATION_POLICY.md` and `docs/INTERDISCIPLINARY_EXPLORATION_HANDOFF.md`.
 - Validation and production deployment remain pending until exact-head CI, independent review, direct learner-page review, merge and Cloudflare verification complete.
+

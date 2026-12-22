@@ -436,3 +436,52 @@ Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the 
 - Do not deploy production, change secrets, apply database migrations, or make destructive data changes without explicit authorization.
 - Do not assume GitHub Copilot access or depend on Copilot services.
 - Keep the browser-local compiler evaluation isolated from production until bundle-size, GNU++17 compatibility, sandbox, offline-cache and weak-device acceptance pass. Do not provision a paid or hosted runtime without explicit approval.
+
+
+# Phase 1 — durable Codeforces drafts — 22 December 2026
+
+**Implementation PR:** [#1238](https://github.com/guiltythreee/Limitless/pull/1238) (ready for review; exact-head revalidation pending). PR #1234 was closed as superseded.  
+**Implementation branch:** `feat/codeforces-durable-drafts-verified-20261222`  
+**Base:** current main after #1241 and #1245 merges (`a344a053b0110335e65989b5f11d17f7c2c19f5a`)  
+**Backup:** `backup/codeforces-durable-drafts-pr1238-pre-port-20261222`  
+**Issue:** [#1191](https://github.com/guiltythreee/Limitless/issues/1191)
+
+## Corrected storage baseline
+
+The editor's existing per-problem draft is a localStorage string at `limitless.codeforces.practice-draft.v1.<contest>-<index>`, not an IndexedDB record. The existing `limitless-codeforces-offline` IndexedDB database is version 2 and owns `problems` and `customTests`.
+
+The implementation extends that same database to version 3 with a `drafts` object store and a `draftId` index. The old localStorage key remains a recovery mirror and migration source. No second database, editor, custom-test store or cloud-sync key is introduced. Cross-device synchronization remains explicitly out of scope; PR #920 is a separate draft and is not activated by this work.
+
+## Required learner behavior
+
+- Autosave per-problem GNU++17 source locally.
+- Keep a timestamped local recovery copy while durable IndexedDB writes are pending.
+- Preserve the last good durable record when a transaction aborts or quota is exceeded.
+- Provide automatic snapshots, explicitly named checkpoints and restore as a new current revision.
+- Use compare-and-swap revisions so stale tabs cannot silently overwrite one another.
+- Persist conflict copies and make them recoverable after reload; let the learner choose the latest saved copy or promote their own copy.
+- Notify other tabs through BroadcastChannel; never replace dirty editor contents without an explicit resolution.
+- Flush pending writes before switching problems or closing the workspace. Warn before leaving if neither durable storage nor a recovery copy exists.
+- Keep the current draft and history in the existing offline database; do not put source code into Supabase/cloud-sync allowlists.
+- Keep all source code local unless the learner explicitly invokes an execution provider. Remote Judge0 execution remains separately subject to the production CORS blocker.
+
+## Validation gates
+
+- Additive v2-to-v3 migration preserves existing offline problem packages and custom-test records.
+- Legacy localStorage drafts migrate without losing source.
+- Browser reload/restart and cold offline reopen restore the latest saved source.
+- Named and automatic snapshots restore exact source text.
+- Real two-tab stale-write tests preserve both copies and exercise both conflict-resolution choices.
+- Interrupted and quota-failed writes retain the previous good IndexedDB record, expose the recovery mirror and recover on the next successful open.
+- Close/switch navigation flushes pending debounce writes; unchanged reloads do not create spurious revisions.
+- The earlier cross-tab test could allow the first tab's 450 ms debounce to save before the remote write. The audit now explicitly cancels that pending debounce to create the intended stale-write race.
+- A later run found the offline workspace was not active when the test edited the first tab. The offline-open handler now awaits the asynchronous load and surfaces blocked-draft failures; the audit asserts the expected active problem and reports workspace/status diagnostics on failure.
+- Exact-head P6, browser-quality, Open-source tooling, Agent PR evidence and static-export validation must pass after the current-main sync.
+- No production deployment before all acceptance gates pass. The PR remains unmerged; the current-main exact-head validation is pending.
+
+**Independent blocker:** Judge0 CE's deployed browser-origin POST response still lacks `Access-Control-Allow-Origin` ([#1066](https://github.com/guiltythreee/Limitless/pull/1066)). Do not send further diagnostic submissions until the upstream CORS response is corrected. Compiler implementation is delegated separately and remains the final roadmap phase.
+
+
+## Standalone workspace integration
+
+Draft history and conflict recovery are available in the standalone coding workspace. Navigation waits for offline draft switching and updates the URL after a successful close. The browser compiler remains separate from this draft work.

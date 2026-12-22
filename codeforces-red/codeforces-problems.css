@@ -571,3 +571,20 @@ html[data-theme="light"] .cf-learning-analytics>summary,html[data-theme="light"]
 html[data-theme="light"] .cf-learning-analytics>summary small,html[data-theme="light"] .cf-analytics-status p,html[data-theme="light"] .cf-analytics-method,html[data-theme="light"] .cf-analytics-warning,html[data-theme="light"] .cf-analytics-solve-time,html[data-theme="light"] .cf-analytics-grid section>p,html[data-theme="light"] .cf-analytics-next>p,html[data-theme="light"] .cf-analytics-kpis span,html[data-theme="light"] .cf-analytics-list small,html[data-theme="light"] .cf-analytics-empty,html[data-theme="light"] .cf-analytics-error,html[data-theme="light"] .cf-analytics-recommendation small{color:#536d85}
 html[data-theme="light"] .cf-analytics-status,html[data-theme="light"] .cf-analytics-kpis>div,html[data-theme="light"] .cf-analytics-grid>section,html[data-theme="light"] .cf-analytics-next{background:#fff;border-color:#d3e0eb}
 @media(max-width:720px){.cf-analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-analytics-grid{grid-template-columns:1fr}.cf-learning-analytics>summary{align-items:flex-start;flex-direction:column;gap:4px}}
+
+
+/* Durable Codeforces draft history and explicit concurrent-edit resolution. */
+.cf-practice-draft-history{margin:0 0 10px;border:1px solid var(--comp-border);border-radius:8px;padding:8px 10px;background:rgba(90,145,190,.06)}
+.cf-practice-draft-history>summary{cursor:pointer;color:var(--comp-muted);font-size:11px;font-weight:700}
+.cf-practice-draft-version-save{display:grid;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--comp-border)}
+.cf-practice-draft-version-save label{font-size:10px;font-weight:700;color:var(--comp-muted)}
+.cf-practice-draft-version-save>div{display:flex;gap:8px;align-items:center}
+.cf-practice-draft-version-save input{min-width:0;flex:1;border:1px solid var(--comp-border);border-radius:6px;padding:7px 8px;background:var(--comp-panel);color:var(--comp-ink);font:12px Arial,sans-serif}
+.cf-practice-draft-version-save button{border:1px solid var(--comp-border);border-radius:6px;padding:7px 9px;background:rgba(75,142,200,.12);color:var(--comp-ink);cursor:pointer;font:600 11px Arial,sans-serif}
+.cf-practice-draft-conflict-version{border-left:2px solid #dca050;padding-left:8px}
+.cf-practice-draft-version{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--comp-border);font-size:11px;color:var(--comp-muted)}
+.cf-practice-draft-version button,.cf-practice-draft-conflict button{border:1px solid var(--comp-border);border-radius:6px;padding:5px 9px;background:rgba(75,142,200,.12);color:var(--comp-ink);cursor:pointer;font:600 11px Arial,sans-serif}
+.cf-practice-draft-conflict{margin:0 0 10px;padding:10px;border:1px solid rgba(220,160,80,.55);border-radius:8px;background:rgba(220,160,80,.09);color:var(--comp-ink);font-size:11px}
+.cf-practice-draft-conflict p{margin:5px 0 8px;color:var(--comp-muted);line-height:1.45}
+.cf-practice-draft-conflict>div{display:flex;gap:8px;flex-wrap:wrap}
+.cf-practice-draft-history button:focus-visible,.cf-practice-draft-conflict button:focus-visible{outline:2px solid #79c5ff;outline-offset:2px}

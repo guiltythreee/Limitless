@@ -11,6 +11,8 @@ const offline = readFileSync(new URL("../codeforces-red/codeforces-offline.js", 
 const css = readFileSync(new URL("../codeforces-red/codeforces-problems.css", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../codeforces-red/codeforces-offline-sw.js", import.meta.url), "utf8");
 const storageUi = readFileSync(new URL("../codeforces-red/storage-health-ui.js", import.meta.url), "utf8");
+const storageHealthCore = readFileSync(new URL("../codeforces-red/storage-health-core.js", import.meta.url), "utf8");
+const browserAudit = readFileSync(new URL("../tooling/web-quality/audit-codeforces-practice.mjs", import.meta.url), "utf8");
 const productionVerifier = readFileSync(new URL("../scripts/verify-static-assets-production.mjs", import.meta.url), "utf8");
 assert.match(catalogue, /workspace\.html\?problem=/, "catalogue rows open an independent problem workspace");
 assert.match(catalogue, /import\('\.\/codeforces-submission-state\.mjs'\)/, "the catalogue imports its official submission-state classifier");
@@ -37,7 +39,40 @@ assert.ok(ratingValues.includes("2000-2099") && ratingValues.includes("3400-3499
 assert.ok(!ratingValues.some(value => ["800-1200", "1200-1600", "1600-2000", "2000-3500"].includes(value)),
   "the obsolete broad rating presets are removed");
 assert.match(offline, /LimitlessStorageHealth\?\.reportFailure/, "IndexedDB failures are reported through the existing CP storage-health banner");
-assert.match(offline, /const DB_VERSION = 2/, "offline database uses an additive v2 schema migration");
+assert.match(offline, /const DB_VERSION = 3/, "offline database adds durable drafts through an additive v3 schema migration");
+assert.match(offline, /const DRAFT_STORE = 'drafts'/, "drafts reuse the existing Codeforces offline database");
+assert.ok(offline.includes("createIndex('draftId', 'draftId'"), "draft versions and conflicts are indexed by their owning draft");
+assert.ok(offline.includes("async function saveDraft("), "drafts are persisted through the existing IndexedDB adapter");
+assert.ok(offline.includes("currentRevision !== baseRevision"), "draft writes use compare-and-swap revision checks");
+assert.ok(offline.includes("kind: 'conflict'"), "concurrent edits are preserved as explicit conflict records");
+assert.ok(offline.includes("async function listDraftVersions("), "previous draft versions can be listed and restored");
+assert.ok(offline.includes("async function listDraftConflicts("), "draft conflicts remain recoverable");
+assert.ok(offline.includes("async function createDraftVersion("), "learners can save explicitly named checkpoints");
+assert.ok(offline.includes("const DRAFT_CONFLICT_LIMIT = 10"), "persisted conflict copies have a hard retention bound");
+assert.ok(offline.includes("slice(0, DRAFT_CONFLICT_LIMIT)"), "conflict recovery reads stay bounded");
+assert.ok(practice.includes("async function saveNamedDraftVersion("), "the editor can create named draft checkpoints");
+assert.ok(practice.includes("data-draft-conflict-open"), "persisted conflicts can be reopened after a reload");
+assert.ok(practice.includes("draftInputGeneration !== inputAtStart"), "a late IndexedDB read cannot overwrite text typed while the draft is loading");
+assert.ok(practice.includes("if (editor) editor.disabled = true;"), "the editor stays locked until the initial durable draft hydration and migration finish");
+assert.ok(practice.includes("if (!draftConflict && editor) editor.disabled = false;"), "the editor unlocks only after hydration completes without a pending conflict");
+assert.ok(practice.includes("await flushDraftSave()"), "problem switches and closing wait for pending draft writes");
+assert.ok(practice.includes("draftMirrorAvailable = typeof mirror?.sourceCode === 'string' || legacy !== ''"), "recovery availability is recalculated per problem rather than inherited from the previous problem");
+assert.ok(practice.includes("editor.disabled = Boolean(draftConflict)"), "failed navigation cannot unlock the editor while a conflict is unresolved");
+assert.ok(practice.includes("if (sourceCode === draftSavedSource && draftLastSaveStatus === 'saved' && !draftConflict) return;"), "unchanged editor input does not create a spurious draft revision");
+assert.ok(practice.includes("const saved = await flushDraftSave();"), "restoring a version first checkpoints pending edits");
+assert.ok(practice.includes("writeDraftMirror(problem, current.sourceCode, draftSavedAt)"), "reloading an unchanged draft aligns the recovery timestamp with its durable revision");
+assert.ok(practice.includes("sourceCode === draftSavedSource && draftLastSaveStatus === 'saved'"), "closing an unchanged draft does not create a spurious revision");
+assert.ok(practice.includes("window.addEventListener('beforeunload'"), "the browser warns when neither durable storage nor a recovery copy is available");
+assert.ok(html.includes('id="cf-practice-draft-version-name"') && html.includes('id="cf-practice-draft-save-version"'), "named version controls are progressively disclosed in draft history");
+assert.ok(storageHealthCore.includes('typeof input.message === "string"'), "storage-health reports can explain when a local recovery copy exists");
+assert.ok(browserAudit.includes("launchPersistentContext"), "browser acceptance simulates an actual browser-process restart");
+assert.ok(browserAudit.includes("reloadDraftDeadline"), "browser acceptance waits for IndexedDB draft hydration after a page reload");
+assert.ok(browserAudit.includes("restartContext.setOffline(true)"), "browser acceptance reopens the saved draft with networking disabled after restart");
+assert.ok(browserAudit.includes("listener-registered"), "browser diagnostics confirm the editor autosave listener is actually attached");
+assert.ok(browserAudit.includes("timer-fired"), "browser diagnostics confirm the debounced autosave timer fires");
+assert.ok(browserAudit.includes("listener-enter"), "browser diagnostics trace the autosave listener execution");
+assert.ok(browserAudit.includes("timer-scheduled"), "browser diagnostics trace debounce scheduling");
+assert.equal((browserAudit.match(/window\.__draftAuditTrace = \[\];/g) || []).length, 1, "browser diagnostics are not reset after listener registration");
 assert.match(offline, /const CUSTOM_TEST_STORE = 'customTests'/, "custom tests have a separate IndexedDB store");
 assert.match(offline, /createIndex\('problemId', 'problemId'/, "custom tests are indexed by their owning Codeforces problem");
 assert.match(offline, /async function saveCustomTest\(/, "custom tests can be saved independently of offline problem packages");
@@ -59,7 +94,14 @@ assert.match(offline, /reportStorageRecovered\(/, "successful IndexedDB operatio
 assert.match(offline, /dbPromise = null/, "a failed IndexedDB open clears its rejected promise so the learner can retry");
 assert.match(offline, /retrySave\(pack\)/, "a retried package write refreshes the offline library and status");
 assert.match(offline, /Partial copy/, "packages with unavailable statement images are not presented as complete offline copies");
-assert.match(offline, /const DB_VERSION = 2/, "offline database uses an additive v2 schema migration");
+assert.match(offline, /const DB_VERSION = 3/, "offline database adds durable drafts through an additive v3 schema migration");
+assert.match(offline, /const DRAFT_STORE = 'drafts'/, "drafts reuse the existing Codeforces offline database");
+assert.ok(offline.includes("createIndex('draftId', 'draftId'"), "draft versions and conflicts are indexed by their owning draft");
+assert.ok(offline.includes("async function saveDraft("), "drafts are persisted through the existing IndexedDB adapter");
+assert.ok(offline.includes("currentRevision !== baseRevision"), "draft writes use compare-and-swap revision checks");
+assert.ok(offline.includes("kind: 'conflict'"), "concurrent edits are preserved as explicit conflict records");
+assert.ok(offline.includes("async function listDraftVersions("), "previous draft versions can be listed and restored");
+assert.ok(offline.includes("async function listDraftConflicts("), "draft conflicts remain recoverable");
 assert.match(offline, /const CUSTOM_TEST_STORE = 'customTests'/, "custom tests have a separate IndexedDB store");
 assert.match(offline, /createIndex\('problemId', 'problemId'/, "custom tests are indexed by their owning Codeforces problem");
 assert.match(offline, /async function saveCustomTest\(/, "custom tests can be saved independently of offline problem packages");
@@ -72,6 +114,16 @@ assert.match(offline, /data-offline-refresh/, "saved problem packages expose a p
 assert.match(offline, /Refresh failed; your previous offline copy was kept/, "a failed package refresh preserves and reports the last-known-good copy");
 assert.match(offline, /Problem statement wrapper is missing/, "incomplete statement packages are rejected before IndexedDB writes");
 assert.match(practice, /LimitlessCodeforcesOffline\?\.validatePackage/, "offline workspace opening reuses the package validator");
+assert.ok(practice.includes("getDraft?.(problem, 'cpp17')"), "the editor restores its durable IndexedDB draft");
+assert.ok(practice.includes("persistDraft("), "editor changes are debounced into durable draft storage");
+assert.ok(practice.includes("showDraftConflict("), "concurrent edits are surfaced instead of silently overwritten");
+assert.ok(practice.includes("restoreDraftVersion("), "saved draft versions can be restored as new revisions");
+assert.ok(practice.includes("new BroadcastChannel('limitless-codeforces-drafts-v1')"), "separate tabs coordinate draft updates");
+assert.ok(html.includes('id="cf-practice-draft-history"'), "the editor exposes saved draft history");
+assert.ok(html.includes('data-draft-conflict-choice="current"'), "the learner can choose the latest saved draft");
+assert.ok(html.includes('data-draft-conflict-choice="mine"'), "the learner can preserve and promote their own conflicting draft");
+assert.ok(serviceWorker.includes("limitless-codeforces-shell-v8"), "the offline shell version changes for durable draft UI");
+assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalogue action opens the selected problem");
 assert.match(catalogue, /workspace\.html\?problem=' \+ encodeURIComponent\(String\(p\.contestId\) \+ String\(p\.index\)\)/, "catalogue action opens the selected problem in the workspace");
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
 assert.match(html, /id="cf-practice-custom-tests"/, "the workspace includes a collapsed custom-test panel");
@@ -178,3 +230,11 @@ assert.ok(events.filter((event) => event === "limitless:execution-providers-chan
 
 process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
 
+
+
+const standaloneWorkspace = readFileSync(new URL("../codeforces-red/workspace.html", import.meta.url), "utf8");
+const workspaceController = readFileSync(new URL("../codeforces-red/workspace.mjs", import.meta.url), "utf8");
+assert.ok(standaloneWorkspace.includes('id="cf-practice-draft-history"'), "standalone workspace exposes draft history");
+assert.ok(standaloneWorkspace.includes('id="cf-practice-draft-conflict"'), "standalone workspace exposes draft conflict recovery");
+assert.match(workspaceController, /await practice\.openOffline\(pack\)/, "offline switching waits for draft recovery");
+assert.match(workspaceController, /limitless:codeforces-problem-closed/, "navigation updates after a successful close");

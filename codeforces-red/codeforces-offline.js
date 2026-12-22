@@ -1,14 +1,18 @@
 (function () {
   'use strict';
   const DB_NAME = 'limitless-codeforces-offline';
-  const DB_VERSION = 2;
+  const DB_VERSION = 3;
   const STORE = 'problems';
   const CUSTOM_TEST_STORE = 'customTests';
+  const DRAFT_STORE = 'drafts';
+  const DRAFT_HISTORY_LIMIT = 25;
+  const DRAFT_CONFLICT_LIMIT = 10;
+  const DRAFT_MAX_SOURCE_CHARS = 200000;
   const $ = id => document.getElementById(id);
-  const STORAGE_OWNER = 'Codeforces offline library';
+  const STORAGE_OWNER = 'Codeforces offline library and drafts';
   let dbPromise;
-  function reportStorageFailure(operation, error, retry) {
-    window.LimitlessStorageHealth?.reportFailure({ owner: STORAGE_OWNER, key: DB_NAME, operation, error, retry });
+  function reportStorageFailure(operation, error, retry, message) {
+    window.LimitlessStorageHealth?.reportFailure({ owner: STORAGE_OWNER, key: DB_NAME, operation, error, retry, message });
   }
   function reportStorageRecovered(operation) {
     window.LimitlessStorageHealth?.reportRecovered(STORAGE_OWNER, DB_NAME, operation);
@@ -36,6 +40,11 @@
           ? transaction.objectStore(CUSTOM_TEST_STORE)
           : db.createObjectStore(CUSTOM_TEST_STORE, { keyPath: 'id' });
         if (!customTests.indexNames.contains('problemId')) customTests.createIndex('problemId', 'problemId', { unique: false });
+        const drafts = db.objectStoreNames.contains(DRAFT_STORE)
+          ? transaction.objectStore(DRAFT_STORE)
+          : db.createObjectStore(DRAFT_STORE, { keyPath: 'id' });
+        if (!drafts.indexNames.contains('draftId')) drafts.createIndex('draftId', 'draftId', { unique: false });
+        if (!drafts.indexNames.contains('problemId')) drafts.createIndex('problemId', 'problemId', { unique: false });
       };
       request.onsuccess = () => {
         const db = request.result;
@@ -276,6 +285,194 @@
       + ' · seed ' + result.seed + ' · case ' + (result.iteration + 1);
     return saveCustomTest(problem, { label, input: result.input, expectedOutput: result.expected, comparisonMode: result.comparison });
   }
+  function draftIdentity(problem, language = 'cpp17') {
+    if (!problem || !Number.isSafeInteger(Number(problem.contestId)) || !String(problem.index || '').trim()) {
+      throw new Error('Open a Codeforces problem before saving its draft.');
+    }
+    if (language !== 'cpp17') throw new Error('This draft language is not supported.');
+    const problemId = idFor(problem);
+    return { problemId, language, id: 'current:' + problemId + ':' + language };
+  }
+  function validateDraftSource(sourceCode) {
+    if (typeof sourceCode !== 'string') throw new Error('Draft source must be text.');
+    if (sourceCode.length > DRAFT_MAX_SOURCE_CHARS) throw new Error('Draft exceeds the 200,000-character safety limit.');
+  }
+  function draftRecordTime(record) {
+    const time = Date.parse(record?.updatedAt || record?.createdAt || '');
+    return Number.isFinite(time) ? time : 0;
+  }
+  async function pruneDraftHistory(draftId) {
+    const records = await transactStore(DRAFT_STORE, 'readonly', store => store.index('draftId').getAll(draftId));
+    const versions = (Array.isArray(records) ? records : []).filter(record => record?.kind === 'version')
+      .sort((a, b) => draftRecordTime(b) - draftRecordTime(a) || Number(b.revision) - Number(a.revision));
+    const removeIds = versions.slice(DRAFT_HISTORY_LIMIT).map(record => record.id);
+    if (!removeIds.length) return;
+    await transactStore(DRAFT_STORE, 'readwrite', store => {
+      for (const id of removeIds) store.delete(id);
+    });
+  }
+  async function pruneDraftConflicts(draftId) {
+    const records = await transactStore(DRAFT_STORE, 'readonly', store => store.index('draftId').getAll(draftId));
+    const conflicts = (Array.isArray(records) ? records : []).filter(record => record?.kind === 'conflict')
+      .sort((a, b) => draftRecordTime(b) - draftRecordTime(a));
+    const removeIds = conflicts.slice(DRAFT_CONFLICT_LIMIT).map(record => record.id);
+    if (!removeIds.length) return;
+    await transactStore(DRAFT_STORE, 'readwrite', store => {
+      for (const id of removeIds) store.delete(id);
+    });
+  }
+  async function getDraft(problem, language = 'cpp17') {
+    const identity = draftIdentity(problem, language);
+    try {
+      const record = await transactStore(DRAFT_STORE, 'readonly', store => store.get(identity.id));
+      reportStorageRecovered('read');
+      return record?.kind === 'current' ? record : null;
+    } catch (error) {
+      reportStorageFailure('read', error, () => getDraft(problem, language));
+      throw error;
+    }
+  }
+  async function saveDraft(problem, draft) {
+    const identity = draftIdentity(problem, draft?.language || 'cpp17');
+    validateDraftSource(draft?.sourceCode);
+    const baseRevision = Number.isSafeInteger(draft?.baseRevision) && draft.baseRevision >= 0 ? draft.baseRevision : 0;
+    const writerId = typeof draft?.writerId === 'string' && draft.writerId.length <= 100 ? draft.writerId : 'unknown-writer';
+    const recoveryCopyAvailable = draft?.recoveryCopyAvailable === true;
+    const now = new Date().toISOString();
+    try {
+      const db = await openDb();
+      const outcome = await new Promise((resolve, reject) => {
+        const tx = db.transaction(DRAFT_STORE, 'readwrite');
+        const store = tx.objectStore(DRAFT_STORE);
+        let result = null;
+        const request = store.get(identity.id);
+        request.onsuccess = () => {
+          try {
+            const current = request.result?.kind === 'current' ? request.result : null;
+            const currentRevision = current?.revision || 0;
+            if (currentRevision !== baseRevision) {
+              const conflict = {
+                id: 'conflict:' + identity.id + ':' + Date.now() + ':' + writerId + ':' + Math.random().toString(36).slice(2),
+                kind: 'conflict', draftId: identity.id, problemId: identity.problemId, language: identity.language,
+                sourceCode: draft.sourceCode, baseRevision, currentRevision, writerId, createdAt: now, updatedAt: now
+              };
+              store.put(conflict);
+              result = { status: 'conflict', current, conflict };
+              return;
+            }
+            if (current && current.sourceCode !== draft.sourceCode) {
+              store.put({
+                id: 'version:auto:' + identity.id + ':' + current.revision,
+                kind: 'version', draftId: identity.id, problemId: identity.problemId, language: identity.language,
+                sourceCode: current.sourceCode, revision: current.revision, writerId: current.writerId || '',
+                label: 'Automatic checkpoint', reason: 'auto',
+                createdAt: current.createdAt || current.updatedAt, updatedAt: current.updatedAt
+              });
+            }
+            const record = {
+              id: identity.id, kind: 'current', draftId: identity.id, problemId: identity.problemId,
+              language: identity.language, sourceCode: draft.sourceCode, revision: currentRevision + 1,
+              writerId, createdAt: current?.createdAt || now, updatedAt: now
+            };
+            store.put(record);
+            result = { status: 'saved', record };
+          } catch (error) {
+            try { tx.abort(); } catch {}
+            reject(error);
+          }
+        };
+        request.onerror = () => { try { tx.abort(); } catch {} };
+        tx.oncomplete = () => resolve(result);
+        tx.onerror = () => reject(tx.error || new Error('Draft save transaction failed.'));
+        tx.onabort = () => reject(tx.error || new Error('Draft save transaction was interrupted.'));
+      });
+      if (outcome?.status === 'saved') {
+        reportStorageRecovered('write');
+        try { await pruneDraftHistory(identity.id); }
+        catch (error) { reportStorageFailure('write', error, () => pruneDraftHistory(identity.id), 'The draft was saved, but old-version cleanup did not finish. Your current draft is safe.'); }
+      } else if (outcome?.status === 'conflict') {
+        try { await pruneDraftConflicts(identity.id); }
+        catch (error) { reportStorageFailure('write', error, () => pruneDraftConflicts(identity.id), 'The conflicting draft was preserved, but old conflict-copy cleanup did not finish.'); }
+      }
+      return outcome;
+    } catch (error) {
+      reportStorageFailure('write', error, () => saveDraft(problem, draft), recoveryCopyAvailable
+        ? 'The durable draft write failed, but a browser recovery copy is available. Retry to restore durable saving and version history.'
+        : undefined);
+      throw error;
+    }
+  }
+  async function createDraftVersion(problem, draft) {
+    const identity = draftIdentity(problem, draft?.language || 'cpp17');
+    validateDraftSource(draft?.sourceCode);
+    const label = String(draft?.label || '').trim().slice(0, 80) || 'Manual checkpoint';
+    const writerId = typeof draft?.writerId === 'string' && draft.writerId.length <= 100 ? draft.writerId : 'unknown-writer';
+    const revision = Number.isSafeInteger(draft?.revision) && draft.revision >= 0 ? draft.revision : 0;
+    const recoveryCopyAvailable = draft?.recoveryCopyAvailable === true;
+    const now = new Date().toISOString();
+    const record = {
+      id: 'version:manual:' + identity.id + ':' + Date.now() + ':' + Math.random().toString(36).slice(2),
+      kind: 'version', draftId: identity.id, problemId: identity.problemId, language: identity.language,
+      sourceCode: draft.sourceCode, revision, writerId, label, reason: 'manual', createdAt: now, updatedAt: now
+    };
+    try {
+      await transactStore(DRAFT_STORE, 'readwrite', store => {
+        store.put(record);
+        return record;
+      });
+      reportStorageRecovered('write');
+      try { await pruneDraftHistory(identity.id); }
+      catch (error) { reportStorageFailure('write', error, () => pruneDraftHistory(identity.id), 'The named version was saved, but old-version cleanup did not finish.'); }
+      return { status: 'saved', record };
+    } catch (error) {
+      reportStorageFailure('write', error, () => createDraftVersion(problem, draft), recoveryCopyAvailable
+        ? 'The named version could not be stored in IndexedDB, but the current draft has a browser recovery copy.'
+        : undefined);
+      throw error;
+    }
+  }
+  async function listDraftVersions(problem, language = 'cpp17') {
+    const identity = draftIdentity(problem, language);
+    try {
+      const records = await transactStore(DRAFT_STORE, 'readonly', store => store.index('draftId').getAll(identity.id));
+      return (Array.isArray(records) ? records : []).filter(record => record?.kind === 'version')
+        .sort((a, b) => draftRecordTime(b) - draftRecordTime(a) || Number(b.revision) - Number(a.revision))
+        .slice(0, DRAFT_HISTORY_LIMIT);
+    } catch (error) { reportStorageFailure('read', error, () => listDraftVersions(problem, language)); throw error; }
+  }
+  async function getDraftVersion(problem, versionId, language = 'cpp17') {
+    const identity = draftIdentity(problem, language);
+    try {
+      const record = await transactStore(DRAFT_STORE, 'readonly', store => store.get(versionId));
+      if (!record || record.kind !== 'version' || record.draftId !== identity.id) return null;
+      return record;
+    } catch (error) { reportStorageFailure('read', error, () => getDraftVersion(problem, versionId, language)); throw error; }
+  }
+  async function listDraftConflicts(problem, language = 'cpp17') {
+    const identity = draftIdentity(problem, language);
+    try {
+      const records = await transactStore(DRAFT_STORE, 'readonly', store => store.index('draftId').getAll(identity.id));
+      return (Array.isArray(records) ? records : []).filter(record => record?.kind === 'conflict')
+        .sort((a, b) => draftRecordTime(b) - draftRecordTime(a))
+        .slice(0, DRAFT_CONFLICT_LIMIT);
+    } catch (error) { reportStorageFailure('read', error, () => listDraftConflicts(problem, language)); throw error; }
+  }
+  async function getDraftConflict(problem, conflictId, language = 'cpp17') {
+    const identity = draftIdentity(problem, language);
+    try {
+      const record = await transactStore(DRAFT_STORE, 'readonly', store => store.get(conflictId));
+      return record?.kind === 'conflict' && record.draftId === identity.id ? record : null;
+    } catch (error) { reportStorageFailure('read', error, () => getDraftConflict(problem, conflictId, language)); throw error; }
+  }
+  async function removeDraftConflict(problem, conflictId, language = 'cpp17') {
+    const conflict = await getDraftConflict(problem, conflictId, language);
+    if (!conflict) return false;
+    try {
+      await transactStore(DRAFT_STORE, 'readwrite', store => store.delete(conflictId));
+      reportStorageRecovered('write');
+      return true;
+    } catch (error) { reportStorageFailure('write', error, () => removeDraftConflict(problem, conflictId, language)); throw error; }
+  }
   async function removeCustomTest(id) {
     try {
       await transactStore(CUSTOM_TEST_STORE, 'readwrite', store => store.delete(id));
@@ -371,7 +568,8 @@
           if (!pack) throw new Error('This saved problem is no longer available.');
           const invalidReason = validatePackage(pack);
           if (invalidReason) throw new Error('This saved problem cannot be opened: ' + invalidReason);
-          window.LimitlessCodeforcesPractice.openOffline(pack);
+          const opened = await window.LimitlessCodeforcesPractice.openOffline(pack);
+          if (opened === false) throw new Error('Resolve the current draft conflict before opening another problem.');
         } catch (error) { status(error.message || 'Could not open saved problem.'); }
       }
       const protectButton = event.target.closest('#cf-offline-protect-storage');
@@ -408,6 +606,6 @@
     });
     render();
   }
-  window.LimitlessCodeforcesOffline = { save, list, get, remove, render, download, refresh, validatePackage, listCustomTests, getCustomTest, saveCustomTest, saveStressCounterexample, removeCustomTest, validateCustomTest };
+  window.LimitlessCodeforcesOffline = { save, list, get, remove, render, download, refresh, validatePackage, listCustomTests, getCustomTest, saveCustomTest, saveStressCounterexample, removeCustomTest, validateCustomTest, getDraft, saveDraft, createDraftVersion, listDraftVersions, getDraftVersion, listDraftConflicts, getDraftConflict, removeDraftConflict };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
