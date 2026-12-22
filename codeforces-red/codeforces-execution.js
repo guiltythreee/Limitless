@@ -112,7 +112,7 @@
       ...provider,
       label: typeof provider.label === "string" && provider.label.trim() ? provider.label : provider.id,
       priority: Number.isFinite(provider.priority) ? provider.priority : 50,
-      requiresNetwork: Boolean(provider.requiresNetwork)
+      requiresNetwork: provider.requiresNetwork !== false
     });
     const existing = providers.findIndex((item) => item.id === normalized.id);
     if (existing >= 0) providers.splice(existing, 1, normalized);
