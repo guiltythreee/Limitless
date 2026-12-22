@@ -287,15 +287,28 @@ try {
   await resumePage.getByRole("button", { name: "Read", exact: true }).click();
   await resumePage.getByLabel("Page number").fill("2");
   await resumePage.getByLabel("Page number").press("Enter");
+  await resumePage.evaluate(() => {
+    const scroller = document.querySelector(".lc-scroll");
+    const secondPage = document.querySelector('.lc-page[data-page="2"]');
+    scroller.scrollTop = secondPage.offsetTop + secondPage.offsetHeight * 0.4;
+  });
   await resumePage.waitForFunction(({ storageKey, resumeBookId }) => {
     const state = JSON.parse(localStorage.getItem(storageKey));
-    return state.reading?.[resumeBookId]?.page === 2;
+    const position = state.reading?.[resumeBookId];
+    return position?.page === 2 && position.fraction > 0.3 && position.fraction < 0.5;
   }, { storageKey, resumeBookId }, { timeout: 10_000 });
   await resumePage.getByRole("button", { name: "Back to problems", exact: true }).click();
   await resumePage.reload({ waitUntil: "networkidle" });
   await resumePage.getByRole("button", { name: "Resume Test", exact: true }).click();
   await resumePage.getByRole("button", { name: "Continue reading", exact: true }).click();
   await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "2", null, { timeout: 10_000 });
+  const resumedFraction = await resumePage.evaluate(() => {
+    const scroller = document.querySelector(".lc-scroll");
+    const secondPage = document.querySelector('.lc-page[data-page="2"]');
+    return (scroller.scrollTop - secondPage.offsetTop) / secondPage.offsetHeight;
+  });
+  assert.ok(resumedFraction > 0.3 && resumedFraction < 0.5,
+    `the reader should restore the position within page 2 (got ${resumedFraction})`);
   assert.deepEqual(resumeErrors, [], "resuming a saved reading position must not throw in the live reader");
   await resumeContext.close();
 
