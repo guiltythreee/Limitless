@@ -12,7 +12,7 @@ const papers = [
 ];
 
 function questionIds(source) {
-  const matches = [...source.matchAll(/^[ \\t]*([A-D]\\d{1,2})\\.[ \\t]*/gm)];
+  const matches = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})\.[ \t]*/gm)];
   return matches.map((match, index) => {
     const start = match.index ?? 0;
     const end = index + 1 < matches.length ? (matches[index + 1].index ?? source.length) : source.length;
@@ -21,7 +21,7 @@ function questionIds(source) {
 }
 
 function solutionFor(source, id) {
-  const headings = [...source.matchAll(/^[ \\t]*([A-D]\\d{1,2})(?=[ \\t.)])/gm)];
+  const headings = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})(?=[ \t.)])/gm)];
   const index = headings.findIndex((heading) => heading[1] === id);
   if (index < 0) return "";
   const start = headings[index].index ?? 0;
@@ -29,7 +29,7 @@ function solutionFor(source, id) {
   return source.slice(start, end).trim();
 }
 
-const regressionFixture = "## SECTION A\\n\\nA1 True strain solution\\nStep one.\\n\\nA2 Next solution\\nStep two.";
+const regressionFixture = "## SECTION A\n\nA1 True strain solution\nStep one.\n\nA2 Next solution\nStep two.";
 assert.match(solutionFor(regressionFixture, "A1"), /^A1 True strain solution/);
 assert.match(solutionFor(regressionFixture, "A1"), /Step one/);
 assert.doesNotMatch(solutionFor(regressionFixture, "A1"), /A2 Next solution/);
@@ -52,7 +52,7 @@ for (const paper of papers) {
   const solutionText = readFileSync(`${dataRoot}solutions/paper-${paper.id}.txt`, "utf8");
   assert.ok(paperText.length > 1000, `Paper ${paper.id.toUpperCase()} text mirror is unexpectedly empty`);
   assert.ok(solutionText.length > 1000, `Paper ${paper.id.toUpperCase()} solution text mirror is unexpectedly empty`);
-  assert.match(paperText, /practice paper, not an\\s+official examination/i);
+  assert.match(paperText, /practice paper, not an\s+official examination/i);
   assert.match(solutionText, /Model Solutions and Marking Scheme/i);
   const ids = questionIds(questions);
 
@@ -78,8 +78,8 @@ if (process.argv.includes("--export")) {
   for (const title of ["Practice Paper I", "Practice Paper II", "Practice Paper III", "Practice Paper IV"]) {
     assert.ok(landing.includes(title), "Missing in-app paper title " + title);
   }
-  assert.doesNotMatch(landing, /MT200-Paper-[IVX]+(?:-Model-Solutions)?\\.txt|Download paper|Download solutions|download="MT200-/);
+  assert.doesNotMatch(landing, /MT200-Paper-[IVX]+(?:-Model-Solutions)?\.txt|Download paper|Download solutions|download="MT200-/);
   const practice = readFileSync(exportRoot + "/mt200/practice/index.html", "utf8");
-  assert.doesNotMatch(practice, /MT200-Paper-[IVX]+(?:-Model-Solutions)?\\.txt|Download paper|Download model solutions|download="MT200-/);
+  assert.doesNotMatch(practice, /MT200-Paper-[IVX]+(?:-Model-Solutions)?\.txt|Download paper|Download model solutions|download="MT200-/);
   console.log("MT200 in-app paper and solution routes and all four Markdown content pairs passed.");
 }
