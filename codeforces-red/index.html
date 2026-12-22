@@ -484,10 +484,10 @@ int main() {
                     </select>
                   </label>
                   <div id="cf-stress-size-field">
-                    <label><span id="cf-stress-size-label">Length</span> · minimum
+                    <label><span id="cf-stress-size-label">Minimum length</span>
                       <input id="cf-stress-min-size" type="number" min="1" max="10000" value="1">
                     </label>
-                    <label><span id="cf-stress-size-label">Length</span> · maximum
+                    <label><span id="cf-stress-size-label-max">Maximum length</span>
                       <input id="cf-stress-max-size" type="number" min="1" max="10000" value="20">
                     </label>
                   </div>
@@ -496,10 +496,10 @@ int main() {
                     <label>Maximum columns<input id="cf-stress-max-columns" type="number" min="1" max="1000" value="10"></label>
                   </div>
                   <div id="cf-stress-min-value-field" data-stress-types="array matrix graph">
-                    <label>Minimum value<input id="cf-stress-min-value" type="number" min="-1000000000" max="1000000000" value="-100"></label>
+                    <label><span id="cf-stress-value-label-min">Minimum value</span><input id="cf-stress-min-value" type="number" min="-1000000000" max="1000000000" value="-100"></label>
                   </div>
                   <div id="cf-stress-max-value-field" data-stress-types="array matrix graph">
-                    <label>Maximum value<input id="cf-stress-max-value" type="number" min="-1000000000" max="1000000000" value="100"></label>
+                    <label><span id="cf-stress-value-label-max">Maximum value</span><input id="cf-stress-max-value" type="number" min="-1000000000" max="1000000000" value="100"></label>
                   </div>
                   <label data-stress-types="string">Alphabet
                     <input id="cf-stress-alphabet" type="text" maxlength="64" value="abcdefghijklmnopqrstuvwxyz">
