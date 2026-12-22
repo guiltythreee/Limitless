@@ -112,12 +112,97 @@ async function timed(message, promise) {
   return result;
 }
 
+// The upstream compiler binaries declare a 4 GiB memory maximum. Clamp the
+// module's declared linear-memory maximum before compilation so memory.grow()
+// cannot exceed the prototype's compiler-process budget. The module is pinned;
+// fail closed if its expected single-memory layout changes.
+const COMPILER_MEMORY_LIMIT_BYTES = 1024 * 1024 * 1024;
+const COMPILER_MEMORY_LIMIT_PAGES = COMPILER_MEMORY_LIMIT_BYTES / 65536;
+
+function readUleb(bytes, cursor) {
+  let value = 0;
+  let shift = 0;
+  while (cursor.offset < bytes.length && shift < 35) {
+    const byte = bytes[cursor.offset++];
+    value += (byte & 0x7f) * (2 ** shift);
+    if (!(byte & 0x80)) return value;
+    shift += 7;
+  }
+  throw new Error('Invalid WebAssembly section length or memory limit.');
+}
+
+function encodeUleb(value) {
+  const out = [];
+  let remaining = value;
+  do {
+    let byte = remaining % 128;
+    remaining = Math.floor(remaining / 128);
+    if (remaining) byte |= 0x80;
+    out.push(byte);
+  } while (remaining);
+  return out;
+}
+
+function clampCompilerMemory(bytes, moduleName) {
+  const input = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (input.length < 8 || input[0] !== 0 || input[1] !== 0x61
+      || input[2] !== 0x73 || input[3] !== 0x6d) {
+    throw new Error(moduleName + ' is not a valid WebAssembly module.');
+  }
+  const output = Array.from(input.subarray(0, 8));
+  let offset = 8;
+  let memories = 0;
+  while (offset < input.length) {
+    const sectionStart = offset;
+    const id = input[offset++];
+    const sizeCursor = { offset };
+    const payloadSize = readUleb(input, sizeCursor);
+    offset = sizeCursor.offset;
+    const payloadStart = offset;
+    const payloadEnd = payloadStart + payloadSize;
+    if (payloadEnd > input.length) throw new Error('Truncated WebAssembly section.');
+    if (id !== 5) {
+      output.push(...input.subarray(sectionStart, payloadEnd));
+      offset = payloadEnd;
+      continue;
+    }
+
+    const cursor = { offset: payloadStart };
+    const count = readUleb(input, cursor);
+    const payload = [...encodeUleb(count)];
+    for (let index = 0; index < count; index++) {
+      memories++;
+      let flags = readUleb(input, cursor);
+      if (flags & 0x04) throw new Error('Memory64 compiler modules are not supported by the memory guard.');
+      const minimum = readUleb(input, cursor);
+      const maximumPresent = Boolean(flags & 0x01);
+      const declaredMaximum = maximumPresent ? readUleb(input, cursor) : COMPILER_MEMORY_LIMIT_PAGES;
+      if (minimum > COMPILER_MEMORY_LIMIT_PAGES) {
+        throw new Error(moduleName + ' requires more than the 1 GiB compiler memory ceiling.');
+      }
+      const maximum = Math.min(declaredMaximum, COMPILER_MEMORY_LIMIT_PAGES);
+      if (!maximumPresent) flags |= 0x01;
+      if (maximum < minimum) throw new Error('Invalid compiler WebAssembly memory limits.');
+      payload.push(...encodeUleb(flags), ...encodeUleb(minimum), ...encodeUleb(maximum));
+    }
+    if (cursor.offset !== payloadEnd) throw new Error('Unexpected data in compiler WebAssembly memory section.');
+    output.push(id, ...encodeUleb(payload.length), ...payload);
+    offset = payloadEnd;
+  }
+  if (memories !== 1) throw new Error(moduleName + ' must declare exactly one bounded linear memory.');
+  return new Uint8Array(output);
+}
+
 async function getModule(name) {
   if (modules.has(name)) return modules.get(name);
   const promise = timed(`loading ${name}`, (async () => {
     const response = await fetch(`${VENDOR}${name}.gz`);
     if (!response.ok) throw new Error(`cannot fetch ${name}.gz: HTTP ${response.status}`);
-    return WebAssembly.compile(await gunzip(await response.arrayBuffer()));
+    const unpacked = await gunzip(await response.arrayBuffer());
+    const bounded = name === 'clang.wasm' || name === 'wasm-ld.wasm'
+      ? clampCompilerMemory(unpacked, name)
+      : unpacked;
+    return WebAssembly.compile(bounded);
   })());
   modules.set(name, promise);
   return promise;
@@ -372,6 +457,7 @@ function stopThreads() {
 }
 
 async function build(payload) {
+  await validateProjectFiles(payload?.files);
   logBytes = 0;
   logTruncated = false;
   memoryTelemetry = {
