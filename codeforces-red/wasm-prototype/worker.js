@@ -149,7 +149,8 @@ function clampCompilerMemory(bytes, moduleName) {
       || input[2] !== 0x73 || input[3] !== 0x6d) {
     throw new Error(moduleName + ' is not a valid WebAssembly module.');
   }
-  const output = Array.from(input.subarray(0, 8));
+  const chunks = [input.subarray(0, 8)];
+  let outputLength = 8;
   let offset = 8;
   let memories = 0;
   while (offset < input.length) {
@@ -162,7 +163,9 @@ function clampCompilerMemory(bytes, moduleName) {
     const payloadEnd = payloadStart + payloadSize;
     if (payloadEnd > input.length) throw new Error('Truncated WebAssembly section.');
     if (id !== 5) {
-      output.push(...input.subarray(sectionStart, payloadEnd));
+      const unchanged = input.subarray(sectionStart, payloadEnd);
+      chunks.push(unchanged);
+      outputLength += unchanged.byteLength;
       offset = payloadEnd;
       continue;
     }
@@ -186,11 +189,19 @@ function clampCompilerMemory(bytes, moduleName) {
       payload.push(...encodeUleb(flags), ...encodeUleb(minimum), ...encodeUleb(maximum));
     }
     if (cursor.offset !== payloadEnd) throw new Error('Unexpected data in compiler WebAssembly memory section.');
-    output.push(id, ...encodeUleb(payload.length), ...payload);
+    const rewritten = new Uint8Array([id, ...encodeUleb(payload.length), ...payload]);
+    chunks.push(rewritten);
+    outputLength += rewritten.byteLength;
     offset = payloadEnd;
   }
   if (memories !== 1) throw new Error(moduleName + ' must declare exactly one bounded linear memory.');
-  return new Uint8Array(output);
+  const output = new Uint8Array(outputLength);
+  let writeOffset = 0;
+  for (const chunk of chunks) {
+    output.set(chunk, writeOffset);
+    writeOffset += chunk.byteLength;
+  }
+  return output;
 }
 
 async function getModule(name) {
