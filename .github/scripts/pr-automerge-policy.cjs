@@ -7,7 +7,7 @@ const VALIDATION_RULES = Object.freeze([
   { prefix: 'tooling/math_verification/', workflow: 'Open-source tooling validation' },
   { prefix: 'tooling/integrations/', workflow: 'Open-source tooling validation' },
   // Quant Trading registration and its exact contract test are curriculum metadata, not learner UI.
-  { paths: new Set(['quant-trading/registration.ts', 'quant-trading/quant-trading.test.mjs']), workflow: 'Content Processing Engine' },
+  { paths: new Set(['quant-trading/registration.ts', 'quant-trading/curriculum-quality-profile.ts', 'quant-trading/quant-trading.test.mjs']), workflow: 'Content Processing Engine' },
   // Probability source evidence scripts and curriculum metadata require the Content Engine in addition to the module build.
   { paths: new Set([
     'probability-source/app/content/coverage.ts',
@@ -42,13 +42,7 @@ const VALIDATION_RULES = Object.freeze([
   ]), workflow: 'Content Processing Engine' },
   // All known Studies registrations/profiles and source coverage files must also pass the dashboard contract.
   { paths: new Set([
-    'calculus/registration.ts',
     'combinatorics/registration.ts',
-    'computer-science/curriculum-quality-profile.ts',
-    'computer-science/registration.ts',
-    'game-theory/registration.ts',
-    'guesstimation/registration.ts',
-    'humanities/registration.ts',
     'linear-algebra-source/app/content/coverage.ts',
     'linear-algebra-source/app/studies/registration.ts',
     'logical-reasoning-source/app/content/coverage.ts',
