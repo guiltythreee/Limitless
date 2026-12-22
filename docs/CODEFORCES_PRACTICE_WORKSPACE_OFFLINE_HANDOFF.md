@@ -36,7 +36,7 @@
 Validated implementation:
 - Existing Codeforces catalogue rows launch the integrated workspace for standard and Gym problems.
 - Sanitized statement rendering, public sample extraction, C++17 editor, problem-local browser drafts, asynchronous Judge0 CE sample execution, and manual Codeforces submission handoff.
-- Statement math uses the existing KaTeX 0.16.9 renderer and triple-dollar delimiters. The Codeforces service worker precaches the renderer, auto-render extension, stylesheet and all referenced fonts, so saved statements retain formatted math on a cold offline reopen.
+- Statement math uses the existing KaTeX 0.16.9 renderer and triple-dollar delimiters. The Codeforces service worker precaches the renderer, auto-render extension, stylesheet and all referenced fonts, so saved statements retain formatted math on a cold offline reopen. The pinned CDN requests use CORS-enabled tags, and only the KaTeX 0.16.9 asset prefix is intercepted; unrelated cross-origin traffic is unchanged.
 - IndexedDB problem packages, individual catalogue downloads, selectable rows, bulk download for the current catalogue page, and a **My Offline Problems** library with open/remove/refresh actions.
 - Statement images are fetched through a same-origin Worker endpoint. It accepts HTTPS `*.codeforces.com` hosts only, rejects redirects and unsupported MIME types, and streams at most 1 MiB per image. Packages cap embedded images at 4 MiB total; unavailable images are reported rather than silently omitted.
 - A scoped service worker caches the Codeforces app shell and serves the cached page on navigation failure. The learner must visit the Codeforces page online once so the worker can install and populate its cache.
