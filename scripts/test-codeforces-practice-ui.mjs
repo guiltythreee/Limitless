@@ -117,6 +117,9 @@ function executionApi(configured) {
       }
     },
     fetch: async () => { throw new Error("fetch should not run during endpoint tests"); },
+    events: [],
+    CustomEvent: class CustomEvent { constructor(type) { this.type = type; } },
+    dispatchEvent(event) { this.events.push(event.type); },
     setTimeout,
     clearTimeout
   };
@@ -136,7 +139,9 @@ assert.equal(registry.selectProvider({ language: "rust" }), null, "unsupported l
 const unregister = registry.registerProvider({ id: "local-test", label: "Local test", priority: 10, canExecute: (context) => context.language === "cpp17" && context.sourceCode === "local", execute: async () => ({ status: "Accepted", stdout: "" }) });
 assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })?.id, "local-test", "higher-priority local providers take precedence");
 assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "remote" })?.id, "judge0-ce", "unsupported local source falls back to Judge0");
+assert.ok(registry.events.includes("limitless:execution-providers-changed"), "provider registration notifies the workspace to refresh availability");
 unregister();
 assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })?.id, "judge0-ce", "provider unregister removes its adapter");
+assert.ok(registry.events.filter((event) => event === "limitless:execution-providers-changed").length >= 3, "provider registration and removal both dispatch change notifications");
 
 process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
