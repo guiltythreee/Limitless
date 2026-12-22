@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,8 @@ try {
   if (install.error) throw install.error;
   if (install.status !== 0) throw new Error("Could not install the pinned pdf-lib@1.17.1 build dependency.");
   const packageRoot = path.join(temp, "node_modules", "pdf-lib");
+  const packageMetadata = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8"));
+  if (packageMetadata.version !== "1.17.1") throw new Error("The staged PDF library version is not the pinned 1.17.1 release.");
   const bundle = path.join(packageRoot, "dist", "pdf-lib.min.js");
   const license = path.join(packageRoot, "LICENSE.md");
   if (!existsSync(bundle) || statSync(bundle).size < 100_000) throw new Error("The expected pdf-lib browser bundle is missing or unexpectedly small.");
