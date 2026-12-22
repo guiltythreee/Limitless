@@ -2,7 +2,10 @@
 
 // This worker controls only /downloads/. It caches the manager shell and its
 // one shared adapter module; it never caches course payloads or learner data.
-const CACHE_NAME = "limitless-downloads-shell-v1";
+// Bump this cache version whenever the shell asset set or worker behavior changes.
+// A new worker stages into a separate cache; activation removes older shell versions
+// only after the replacement has installed successfully.
+const CACHE_NAME = "limitless-downloads-shell-v2";
 const SCOPE_URL = self.registration.scope;
 const SHELL_ASSETS = [
   new URL("./", SCOPE_URL).href,
@@ -16,8 +19,14 @@ const SHELL_PATHS = new Set(SHELL_ASSETS.map(url => new URL(url).pathname));
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(SHELL_ASSETS);
-    await self.skipWaiting();
+    try {
+      await cache.addAll(SHELL_ASSETS);
+      await self.skipWaiting();
+    } catch (error) {
+      // Do not leave a partial shell cache behind after a failed worker update.
+      await caches.delete(CACHE_NAME);
+      throw error;
+    }
   })());
 });
 

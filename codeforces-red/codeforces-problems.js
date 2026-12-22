@@ -225,7 +225,15 @@
     problems.forEach((problem, index) => {
       if (!problem || !Number.isFinite(problem.rating)) return;
       const keyedCount = solvedCounts.get(problemKey(problem));
-      const positionalCount = Number(stats[index] && stats[index].solvedCount);
+      const positionalStat = stats[index];
+      // Use the parallel-array fallback only when that row has no complete identity.
+      // A row with an explicit, different contestId-index belongs to another problem.
+      const positionalHasIdentity = !!positionalStat &&
+        positionalStat.contestId != null && typeof positionalStat.index === 'string';
+      const positionalIdentityMatches = !positionalHasIdentity ||
+        problemKey(positionalStat) === problemKey(problem);
+      const positionalCount = positionalIdentityMatches
+        ? Number(positionalStat && positionalStat.solvedCount) : NaN;
       const solvedCount = keyedCount ?? (Number.isFinite(positionalCount) && positionalCount >= 0 ? positionalCount : 0);
       const row = {...problem, catalogueSolvedCount: solvedCount};
       if (!buckets.has(problem.rating)) buckets.set(problem.rating, []);
