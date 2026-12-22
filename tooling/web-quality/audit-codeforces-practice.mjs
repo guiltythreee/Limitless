@@ -912,6 +912,37 @@ try {
   if (!(await offlinePage.locator("#cf-offline-status").textContent()).includes("Browser approved persistent storage")) fail("a granted persistent-storage request was not confirmed to the learner");
   const offlineImage = await offlinePage.locator("#cf-practice-statement img").evaluate((img) => ({ src: img.getAttribute("src"), complete: img.complete, width: img.naturalWidth }));
   if (!offlineImage.src?.startsWith("data:image/png;base64,") || !offlineImage.complete || offlineImage.width < 1) fail("the embedded statement image did not render in the cold offline tab");
+
+  await page.locator('[data-offline-open="2000-A"]').click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 10000 });
+  const closeFlushCode = code + "\n// close flush checkpoint";
+  await page.locator("#cf-practice-code").fill(closeFlushCode);
+  await page.locator("#cf-practice-close").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden, null, { timeout: 10000 });
+  const closeFlushState = await page.evaluate(async () => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
+  if (closeFlushState?.sourceCode !== closeFlushCode) fail("closing the practice workspace discarded a pending debounced draft write");
+  await page.locator('[data-offline-open="2000-A"]').click();
+  await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, closeFlushCode, { timeout: 10000 });
+
+  // Exercise a real second tab: its durable write broadcasts to this tab,
+  // whose unsaved editor text must become a persisted, recoverable conflict.
+  const localUnsavedCopy = code + "\n// local tab copy";
+  const remoteSavedCopy = code + "\n// second tab copy";
+  await page.evaluate((source) => { document.getElementById("cf-practice-code").value = source; }, localUnsavedCopy);
+  await offlinePage.locator("#cf-practice-code").fill(remoteSavedCopy);
+  await offlinePage.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, remoteSavedCopy, { timeout: 10000 });
+  await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 10000 });
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
+  await page.locator('[data-offline-open="2000-A"]').click();
+  await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 15000 });
+  await page.locator('#cf-practice-draft-conflict [data-draft-conflict-choice="mine"]').click();
+  await page.waitForFunction(async (expected) => {
+    const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
+    const conflicts = await window.LimitlessCodeforcesOffline.listDraftConflicts({ contestId: 2000, index: "A" });
+    return draft?.sourceCode === expected && conflicts.length === 0;
+  }, localUnsavedCopy, { timeout: 10000 });
+
   await page.context().setOffline(false);
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
