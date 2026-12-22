@@ -36,7 +36,7 @@ assert.ok(coreSeed, "the source has one explicit Core seed");
 const coreSeedKeys = [...coreSeed[1].matchAll(/'(\d+-[A-Z]\d*)'/g)].map(match => match[1]);
 assert.equal(coreSeedKeys.length, new Set(coreSeedKeys).size, "the source Core seed contains no duplicate keys");
 assert.equal(coreSeedKeys.length, CORE_PROBLEM_KEYS.size, "every source Core key has one unique seed literal");
-assert.equal(CORE_PROBLEM_KEYS.size, 187, "the bounded Core seed contains 187 unique stable problem keys");
+assert.equal(CORE_PROBLEM_KEYS.size, 189, "the bounded Core seed contains 189 unique stable problem keys");
 
 function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implementation"]) {
   rows.push({
@@ -75,7 +75,7 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     [520, "A", 800], [469, "A", 800], [144, "A", 800], [996, "A", 800], [443, "A", 800],
     [148, "A", 800], [1328, "A", 800],
     // Canonical older staples across rating levels, verified against current Codeforces ratings.
-    [160, "A", 900],
+    [160, "A", 900], [1850, "D", 900], [1883, "B", 900],
     [1, "A", 1000], [118, "A", 1000], [69, "A", 1000], [58, "A", 1000], [230, "A", 1000],
     [158, "B", 1100], [349, "A", 1100],
     [466, "A", 1200], [313, "B", 1100], [456, "A", 1100],
@@ -122,8 +122,8 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     [484, "E", 2500], [840, "D", 2500], [911, "G", 2500], [580, "E", 2500],
     [755, "F", 2600], [3, "D", 2600]
   ];
-  assert.equal(auditedCore.length, 187, "every pinned Core key has a deterministic rating fixture");
-  assert.equal(new Set(auditedCore.map(([contestId, index]) => `${contestId}-${index}`)).size, 187,
+  assert.equal(auditedCore.length, 189, "every pinned Core key has a deterministic rating fixture");
+  assert.equal(new Set(auditedCore.map(([contestId, index]) => `${contestId}-${index}`)).size, 189,
     "the deterministic Core fixture has no duplicate problem identities");
   assert.deepEqual(new Set(auditedCore.map(([contestId, index]) => `${contestId}-${index}`)), CORE_PROBLEM_KEYS,
     "the deterministic fixture covers every pinned Core key exactly once");
@@ -167,6 +167,10 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
     assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
       `rating bracket ${start}–${start + (start < 1200 ? 99 : 199)} begins with enduring Core standards`);
+  }
+  for (const rating of [900, 1000, 1100]) {
+    const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
+    assert.ok(coreCount >= 5, `rating ${rating} has at least five enduring Core standards before Popular/Recent/Niche`);
   }
   for (let rating = 1200; rating <= 2800; rating += 100) {
     const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
