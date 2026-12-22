@@ -6,6 +6,7 @@ const annotations = [
   { id: 'highlight', kind: 'highlight', page: 2, created: 2, text: 'Important passage' },
   { id: 'early-note', kind: 'note', page: 1, created: 1, text: 'First note' },
   { id: 'empty-note', kind: 'note', page: 1, created: 2, text: '  ' },
+  { id: 'empty-highlight', kind: 'highlight', page: 3, created: 4, text: '  ' },
   { id: 'marker', kind: 'marker', page: 1, created: 0, text: 'Page marker' },
 ];
 
