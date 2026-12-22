@@ -8,7 +8,8 @@
   const HISTORY_STATUSES = new Set([
     "passed", "mismatch", "cancelled", "error", "unsafe-provider", "unsupported-provider",
     "remote-provider-not-supported", "budget-exhausted", "generator-error", "input-limit",
-    "reference-failed", "output-limit", "candidate-failed"
+    "reference-failed", "reference-timeout", "reference-error", "candidate-failed",
+    "candidate-timeout", "candidate-error", "output-limit"
   ]);
   const SETTING_FIELDS = Object.freeze({
     "cf-stress-reference": "text",
