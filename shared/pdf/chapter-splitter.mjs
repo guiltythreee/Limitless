@@ -1,4 +1,4 @@
-const PDF_LIB_URL = "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+const PDF_LIB_URL = "/tools/lectern/vendor/pdf-lib.min.js";
 const PDF_LIB_SCRIPT_ID = "limitless-pdf-lib-1-17-1";
 let pdfLibPromise = null;
 
@@ -65,7 +65,7 @@ export function buildChapterRanges(chapters, pageCount, bookTitle = "Whole book"
 
 export function loadPdfLib() {
   if (typeof window === "undefined" || typeof document === "undefined") {
-    return Promise.reject(new Error("PDF splitting is available in the browser."));
+    return Promise.reject(new Error("PDF editing is available in the browser."));
   }
   if (window.PDFLib?.PDFDocument) return Promise.resolve(window.PDFLib);
   if (pdfLibPromise) return pdfLibPromise;
@@ -75,7 +75,7 @@ export function loadPdfLib() {
     const fail = () => {
       script?.remove();
       pdfLibPromise = null;
-      reject(new Error("The PDF splitting library could not be loaded. Check your internet connection and try again."));
+      reject(new Error("The local PDF editing library could not be loaded. Refresh the page and try again."));
     };
     const ready = () => {
       if (window.PDFLib?.PDFDocument) resolve(window.PDFLib);
