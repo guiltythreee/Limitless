@@ -1,0 +1,177 @@
+import assert from "node:assert/strict";
+import { closeSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const packageRoot = process.env.YOWASP_CLANG_PACKAGE;
+assert.ok(packageRoot, "YOWASP_CLANG_PACKAGE must point to the exact installed @yowasp/clang package");
+const packageJson = JSON.parse(readFileSync(join(packageRoot, "package.json"), "utf8"));
+assert.equal(packageJson.version, "21.1.4-3", "the spike must test the pinned compiler version");
+const { runClang, Exit } = await import(pathToFileURL(join(packageRoot, "gen", "bundle.js")).href);
+
+function readLeb(bytes, cursor) {
+  let value = 0;
+  let shift = 0;
+  while (cursor.offset < bytes.length && shift <= 35) {
+    const byte = bytes[cursor.offset++];
+    value |= (byte & 0x7f) << shift;
+    if ((byte & 0x80) === 0) return value >>> 0;
+    shift += 7;
+  }
+  throw new Error("Invalid or truncated WebAssembly LEB128 integer");
+}
+
+function readLebBig(bytes, cursor) {
+  let value = 0n;
+  let shift = 0n;
+  while (cursor.offset < bytes.length && shift <= 70n) {
+    const byte = bytes[cursor.offset++];
+    value |= BigInt(byte & 0x7f) << shift;
+    if ((byte & 0x80) === 0) return value;
+    shift += 7n;
+  }
+  throw new Error("Invalid or truncated WebAssembly 64-bit LEB128 integer");
+}
+
+function readLimits(bytes, cursor) {
+  const flags = readLeb(bytes, cursor);
+  const memory64 = (flags & 0x04) !== 0;
+  const readValue = memory64 ? readLebBig : readLeb;
+  const minimum = readValue(bytes, cursor);
+  const maximum = (flags & 0x01) !== 0 ? readValue(bytes, cursor) : null;
+  return { minimum, maximum, shared: (flags & 0x02) !== 0, memory64 };
+}
+
+function skipName(bytes, cursor) {
+  const length = readLeb(bytes, cursor);
+  cursor.offset += length;
+  if (cursor.offset > bytes.length) throw new Error("Truncated WebAssembly name");
+}
+
+function parseCoreWasmMemories(bytes) {
+  if (bytes.length < 8 || bytes[0] !== 0 || bytes[1] !== 0x61 || bytes[2] !== 0x73 || bytes[3] !== 0x6d) return null;
+  if (bytes[4] !== 1 || bytes[5] !== 0 || bytes[6] !== 0 || bytes[7] !== 0) return null;
+  const cursor = { offset: 8 };
+  const memories = [];
+  while (cursor.offset < bytes.length) {
+    const sectionId = bytes[cursor.offset++];
+    const sectionLength = readLeb(bytes, cursor);
+    const sectionEnd = cursor.offset + sectionLength;
+    if (sectionEnd > bytes.length) throw new Error("Truncated WebAssembly section");
+    if (sectionId === 2) {
+      const count = readLeb(bytes, cursor);
+      for (let index = 0; index < count; index += 1) {
+        skipName(bytes, cursor);
+        skipName(bytes, cursor);
+        const kind = bytes[cursor.offset++];
+        if (kind === 0) readLeb(bytes, cursor);
+        else if (kind === 1) { cursor.offset += 1; readLimits(bytes, cursor); }
+        else if (kind === 2) memories.push(readLimits(bytes, cursor));
+        else if (kind === 3) cursor.offset += 2;
+        else if (kind === 4) { cursor.offset += 1; readLeb(bytes, cursor); }
+        else throw new Error("Unknown WebAssembly import kind " + kind);
+      }
+    } else if (sectionId === 5) {
+      const count = readLeb(bytes, cursor);
+      for (let index = 0; index < count; index += 1) memories.push(readLimits(bytes, cursor));
+    }
+    cursor.offset = sectionEnd;
+  }
+  return memories;
+}
+
+const generatedDirectory = join(packageRoot, "gen");
+const wasmFiles = readdirSync(generatedDirectory).filter((name) => name.endsWith(".wasm"));
+assert.ok(wasmFiles.length > 0, "YoWASP package must contain its generated WebAssembly toolchain");
+const compilerModules = [];
+for (const name of wasmFiles) {
+  const bytes = readFileSync(join(generatedDirectory, name));
+  const memories = parseCoreWasmMemories(bytes);
+  if (memories?.length) compilerModules.push({ name, memories });
+}
+assert.ok(compilerModules.length > 0, "could not find a core Clang/LLVM WASM module with a memory section");
+for (const module of compilerModules) {
+  for (const memory of module.memories) {
+    assert.notEqual(memory.maximum, null, module.name + " has an unbounded WebAssembly memory");
+    const maxBytes = Number(memory.maximum) * 65536;
+    assert.ok(Number.isFinite(maxBytes) && maxBytes <= 4 * 1024 ** 3,
+      module.name + " exceeds the 4 GiB maximum declared by the upstream build recipe");
+    process.stdout.write(`PASS compiler memory maximum: ${module.name} <= ${maxBytes} bytes\n`);
+  }
+}
+
+const headerNames = [
+  "algorithm", "array", "bit", "bitset", "cassert", "cctype", "cfloat", "chrono", "climits", "cmath", "complex",
+  "cstdint", "cstdio", "cstdlib", "cstring", "ctime", "deque", "functional", "iomanip", "iostream", "iterator",
+  "limits", "list", "map", "memory", "numbers", "numeric", "optional", "queue", "random", "set", "sstream",
+  "stack", "string", "string_view", "tuple", "unordered_map", "unordered_set", "utility", "vector"
+];
+const bitsHeader = headerNames.map((name) => `#include <${name}>\n`).join("");
+const source = `#include <bits/stdc++.h>
+#include <variant>
+using namespace std;
+int main() {
+  vector<int> values{3, 4, 5};
+  unordered_set<int> uniqueValues{1, 2, 3};
+  optional<int> maybe = 7;
+  variant<int, string> choice = 9;
+  stringstream input("17");
+  int parsed = 0;
+  input >> parsed;
+  __int128 wide = static_cast<__int128>(1) << 100;
+  cout << accumulate(values.begin(), values.end(), 0) << ' '
+       << gcd(18, 12) << ' ' << uniqueValues.size() << ' '
+       << *maybe << ' ' << get<int>(choice) << ' ' << parsed << ' '
+       << (wide > 0) << ' ' << __builtin_popcountll(7) << '\\n';
+}
+`;
+const compileOptions = {
+  stdout: () => {},
+  stderr: (bytes) => { if (bytes) process.stderr.write(new TextDecoder().decode(bytes)); }
+};
+const compiled = await runClang([
+  "clang++", "-std=gnu++17", "-O2", "-Wall", "-isystem", "/include",
+  "-Wl,--max-memory=268435456", "main.cpp", "-o", "main.wasm"
+], {
+  "main.cpp": source,
+  include: { bits: { "stdc++.h": bitsHeader } }
+}, compileOptions);
+assert.ok(compiled["main.wasm"] instanceof Uint8Array, "GNU++17 STL compatibility fixture must compile");
+process.stdout.write("PASS GNU++17 standard-library fixture: bits/stdc++.h, accumulate, gcd, unordered_set, optional, variant, stringstream, __int128, builtin popcount\n");
+
+const memorySource = `__attribute__((export_name("grow"))) int grow(unsigned pages) {
+  return __builtin_wasm_memory_grow(0, pages);
+}
+`;
+const memoryBuild = await runClang([
+  "clang", "-nostdlib", "-Wl,--no-entry", "-Wl,--export=grow", "-Wl,--export-memory",
+  "-Wl,--initial-memory=131072", "-Wl,--max-memory=1048576", "memory.c", "-o", "memory.wasm"
+], { "memory.c": memorySource }, compileOptions);
+assert.ok(memoryBuild["memory.wasm"] instanceof Uint8Array, "guest memory-limit fixture must link");
+const { instance } = await WebAssembly.instantiate(memoryBuild["memory.wasm"], {});
+const memory = instance.exports.memory;
+assert.equal(memory.buffer.byteLength, 131072, "guest memory starts at 128 KiB");
+assert.equal(instance.exports.grow(14), 2, "guest memory grows to the declared 1 MiB ceiling");
+assert.equal(memory.buffer.byteLength, 1048576, "guest memory reaches exactly 1 MiB");
+assert.equal(instance.exports.grow(1), -1, "guest memory growth beyond the declared maximum fails");
+assert.equal(memory.buffer.byteLength, 1048576, "guest memory remains bounded at 1 MiB");
+process.stdout.write("PASS exact YoWASP guest memory cap: 1 MiB hard maximum\n");
+
+let pbdsSupported = false;
+try {
+  await runClang([
+    "clang++", "-std=gnu++17", "-c", "pbds.cpp", "-o", "pbds.o"
+  ], {
+    "pbds.cpp": `#include <ext/pb_ds/assoc_container.hpp>
+#include <ext/pb_ds/tree_policy.hpp>
+int main() { __gnu_pbds::tree<int, __gnu_pbds::null_type> values; return values.size(); }
+`
+  }, compileOptions);
+  pbdsSupported = true;
+} catch (error) {
+  if (!(error instanceof Exit)) throw error;
+}
+process.stdout.write(`PBDS compatibility result: ${pbdsSupported ? "supported" : "unsupported (expected for libc++ WASI profile)"}\n`);
+
+process.stdout.write("YOWASP_CLANG_TOOLCHAIN_SPIKE=PASS\n");
