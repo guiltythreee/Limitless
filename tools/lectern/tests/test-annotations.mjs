@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import {
   COLORS, COLOR_HEX, MAX_ATTACHMENT_BYTES, newId,
-  createHighlight, createMarker, createNote, updateAnnotation,
+  createHighlight, createMarker, createNote, createEpubHighlight, createEpubMarker, createEpubNote, updateAnnotation,
   rectsFromSelection, annotationsForPage, notesForProblem,
   sanitizeAnnotation, mergeAnnotations, describeProblemLink, openKind
 } from '../annotations.mjs';
