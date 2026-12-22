@@ -47,6 +47,8 @@ on:
       - "codeforces-red/codeforces-stress-generators.test.mjs"
       - "codeforces-red/codeforces-submission-state.mjs"
       - "codeforces-red/codeforces-submission-state.test.mjs"
+      - "codeforces-red/codeforces-offline-sw.js"
+      - "scripts/verify-static-assets-production.mjs"
       - "scripts/test-codeforces-problems-ui.mjs"
       - "scripts/test-codeforces-stress-support.mjs"
       - "scripts/test-codeforces-practice-ui.mjs"
