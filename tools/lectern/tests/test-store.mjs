@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import { openStore } from '../store.mjs';
-import { createNote, createMarker, MAX_ATTACHMENT_BYTES } from '../annotations.mjs';
+import { createNote, createMarker, MAX_ATTACHMENT_BYTES } from '../annotations.mjs';\nimport { MAX_BACKUP_FILE_BYTES, MAX_BACKUP_TOTAL_BYTES } from '../backup.mjs';
 
 const fresh = () => openStore(new IDBFactory());
 const bytes = (...v) => new Uint8Array(v).buffer;
@@ -24,6 +24,10 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
   assert.equal(await store.getFile('nope'), undefined);
   assert.equal(await store.findBookByFingerprint('fp1'), 'b1');
   assert.equal(await store.findBookByFingerprint('other'), undefined);
+  await assert.rejects(
+    () => store.putFile('too-big', { fingerprint: 'fp-big', name: 'large.pdf', data: new ArrayBuffer(MAX_BACKUP_FILE_BYTES + 1) }),
+    error => error.code === 'too-large');
+  assert.equal(await store.getFile('too-big'), undefined, 'oversized PDFs are rejected before IndexedDB writes');
 }
 
 // ---- a leftover file of a book that no longer exists must not hide the real one ----
@@ -119,6 +123,15 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
   assert.equal((await store.listAnnotations('new'))[0].id, newNote.id);
   assert.equal(await store.getAttachment('old-att'), undefined);
   assert.equal(await (await store.getAttachment('new-att')).blob.text(), 'new');
+
+  await assert.rejects(() => store.replaceLibrary({
+    files: [
+      { bookId: 'large-a', fingerprint: 'a', name: 'a.pdf', data: new ArrayBuffer(MAX_BACKUP_FILE_BYTES) },
+      { bookId: 'large-b', fingerprint: 'b', name: 'b.pdf', data: new ArrayBuffer(MAX_BACKUP_TOTAL_BYTES - MAX_BACKUP_FILE_BYTES + 1) }
+    ],
+    annotations: [], attachments: []
+  }), error => error.code === 'too-large');
+  assert.ok(await store.getFile('new'), 'aggregate size rejection happens before the existing library is touched');
 
   // A malformed record throws after the stores have been cleared. The transaction
   // must abort, preserving the entire previous library rather than a partial import.
