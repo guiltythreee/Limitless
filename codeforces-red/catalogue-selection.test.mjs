@@ -30,7 +30,7 @@ const code = [
   slice("  function categoriesFor", "  function esc("),
   slice("  function curateProblemset", "  async function loadProblemset")
 ].join("\n") + "\nreturn {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS};";
-const {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS} = new Function(code)();
+const {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart} = new Function(code)();
 
 function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implementation"]) {
   rows.push({
@@ -103,6 +103,35 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     "explicit name sorting remains available");
   assert.equal(sortProblemRows(curated, "rating-desc")[0].rating, 3500,
     "rating-desc still orders rating brackets correctly");
+
+  const midBand = sortProblemRows(curated.filter(problem => problem.rating >= 1200 && problem.rating < 1400), "rating-asc");
+  const popular1300 = midBand.findIndex(problem => problem.rating === 1300 && problem.catalogueTier === "popular");
+  const niche1200 = midBand.findIndex(problem => problem.rating === 1200 && problem.catalogueTier === "niche");
+  assert.ok(popular1300 >= 0 && niche1200 >= 0 && popular1300 < niche1200,
+    "the 1200–1399 bracket presents Popular problems from both exact ratings before Niche problems");
+  assert.equal(ratingBracketStart(1200), 1200);
+  assert.equal(ratingBracketStart(1300), 1200);
+  assert.equal(ratingBracketStart(1400), 1400);
+  assert.equal(ratingBracketStart(1999), 1800);
+  assert.equal(ratingBracketStart(2000), 2000);
+  assert.equal(ratingBracketStart(2099), 2000);
+  assert.equal(ratingBracketStart(2100), 2100);
+}
+
+// Problem statistics are a separate Codeforces API array. A shuffled response must
+// still attach lifetime solve counts to the matching problem identity, not its index.
+{
+  const rows = [], stats = [];
+  add(rows, stats, 900, 2900, "A", 100, ["implementation"]);
+  add(rows, stats, 900, 2901, "B", 900, ["implementation"]);
+  add(rows, stats, 3500, 3100, "LATEST", 1, ["implementation"]);
+  const reorderedStats = [stats[1], stats[0], stats[2]];
+  const curated = curateProblemset({problems: rows, problemStatistics: reorderedStats}, new Set());
+  const band = curated.filter(problem => problem.rating === 900);
+  assert.equal(band[0].contestId, 2901,
+    "the most-solved problem stays first even when the statistics array is reordered");
+  assert.equal(band[0].catalogueSolvedCount, 900,
+    "the solve count is joined by contestId and index");
 }
 
 // Sparse rating: recent candidates are retained, historical fill is allowed only within the
