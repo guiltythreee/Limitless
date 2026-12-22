@@ -186,6 +186,20 @@ assert.ok(taughtSub.solution[taughtSub.solution.length-1].includes('998'),
   'subtraction worked solution must conclude with the generated answer');
 assert.equal(TeachingContent.build({skill:'Subtraction',expr:'5-7'}),null,
   'unsupported negative subtraction must not receive an invented explanation');
+for(let a=3;a<=12;a++){
+  for(let b=3;b<=12;b++){
+    const taught=TeachingContent.build({skill:'Multiplication',expr:a+'*'+b});
+    assert.equal(taught.version,TeachingContent.VERSION,'multiplication fact '+a+' × '+b+' should have teaching content');
+    assert.equal(taught.hints.length,3);
+    assert.ok(taught.solution[taught.solution.length-1].includes(String(a*b)),
+      'multiplication worked solution must conclude with the correct product');
+  }
+}
+const taughtTable=E.GENERATORS.table(E.makeRng(0xC0FFEE),{lo:3,hi:12});
+assert.equal(taughtTable.teaching.version,TeachingContent.VERSION);
+assert.equal(taughtTable.teaching.hints.length,3);
+assert.equal(TeachingContent.build({skill:'Multiplication',expr:'13*14'}),null,
+  'unsupported larger multiplication must not receive a facts-level explanation');
 const subFeatures=E.GENERATORS.sub(E.makeRng(0xC0FFEE),{da:3,db:3}).questionFeatures;
 assert.ok(Number.isInteger(subFeatures.borrowColumns)&&subFeatures.borrowColumns>=0);
 assert.ok(Number.isInteger(subFeatures.borrowThroughZeroColumns)&&subFeatures.borrowThroughZeroColumns>=0);
