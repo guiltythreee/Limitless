@@ -45,3 +45,7 @@ worker.js
 wrangler.jsonc
 
 # Mainline release automation waits until all five validated exports match their source commits.
+
+# Experimental browser-local compiler prototype is CI-only, not a published learner route.
+codeforces-red/wasm-prototype/
+codeforces-red/wasm-compat/
