@@ -72,7 +72,7 @@ assert.throws(() => validateBackupPayloads([{ ...pdf, dataBase64: base64ForBytes
   error => error.code === 'too-large', 'a PDF above the per-file limit is rejected');
 assert.throws(() => validateBackupPayloads([
   { ...pdf, dataBase64: base64ForBytes(25 * 1024 * 1024) },
-  { ...pdf, bookId: 'b2', dataBase64: 'A'.repeat(base64ForBytes(25 * 1024 * 1024)) },
+  { ...pdf, bookId: 'b2', dataBase64: base64ForBytes(25 * 1024 * 1024) },
   { ...pdf, bookId: 'b3', dataBase64: base64ForBytes(1) }
 ], []), error => error.code === 'too-large', 'aggregate PDF bytes are capped');
 assert.throws(() => readBackup({
