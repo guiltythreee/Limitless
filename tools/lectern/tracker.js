@@ -556,6 +556,7 @@ function bookView() {
   const done = state.done[currentId] || {};
   const stats = summarize(book, done);
   const next = nextUp(book, done);
+  const readingPosition = state.reading?.[currentId];
 
   return h('section', { class: 'bt-book' },
     h('div', { class: 'bt-summary' },
@@ -564,12 +565,13 @@ function bookView() {
       h('p', { class: 'bt-next' }, next
         ? `Next: ${next.chapter} › ${next.section} › ${next.label}`
         : 'Everything in this book is done.'),
+      readingPosition ? h('p', { class: 'bt-reading-position' }, `Last read: page ${readingPosition.page}`) : '',
       h('div', { class: 'bt-actions' },
         h('label', {}, h('input', {
           type: 'checkbox', checked: hideDone,
           onchange: e => { hideDone = e.target.checked; render(); }
         }), ' Hide done problems'),
-        h('button', { onclick: openReader }, 'Read'),
+        h('button', { onclick: openReader }, readingPosition ? 'Continue reading' : 'Read'),
         h('button', { onclick: () => { mode = 'edit'; message = ''; render(); } }, 'Edit outline'),
         h('button', { onclick: prepareChapterSplit, disabled: !store || splitBusy }, 'Split chapters into PDFs'))),
     splitPlan && splitPlan.bookId === currentId ? chapterSplitPanel() : '',
