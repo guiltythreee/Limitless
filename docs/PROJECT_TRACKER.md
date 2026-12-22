@@ -1,3 +1,13 @@
+# Current checkpoint — Codeforces statement math deployed — 22 December 2026
+
+- [PR #1173](https://github.com/guiltythreee/Limitless/pull/1173) merged as `cbd99c2aa9034c263920a06535029370a7220e44`: Codeforces statement math now uses the existing KaTeX 0.16.9 renderer for online and saved offline statements.
+- [PR #1195](https://github.com/guiltythreee/Limitless/pull/1195) merged as `beba9369e5dc7f568f8bc641f27d96d2e0db326c`: the Codeforces service worker now caches the KaTeX renderer, auto-render extension, stylesheet and every font referenced by the stylesheet. Cold offline Chromium acceptance verifies math remains formatted after reopening a saved problem.
+- Exact-head #1195 validation passed: Codeforces P6 [#51054771989](https://github.com/guiltythreee/Limitless/actions/runs/51054771989), Open Source tooling/browser audit [#51054772464](https://github.com/guiltythreee/Limitless/actions/runs/51054772464), Agent evidence [#51054772104](https://github.com/guiltythreee/Limitless/actions/runs/51054772104), site navigation [#51054771929](https://github.com/guiltythreee/Limitless/actions/runs/51054771929), Content Processing Engine [#51054771978](https://github.com/guiltythreee/Limitless/actions/runs/51054771978), Virtual Contests browser acceptance [#51054771851](https://github.com/guiltythreee/Limitless/actions/runs/51054771851), and static staging [#51054771910](https://github.com/guiltythreee/Limitless/actions/runs/51054771910).
+- Production deployment succeeded from #1195 merge: Worker version `70756ce2-ebb5-4a70-8461-242edc7c2782`, deployment workflow [#51056088625](https://github.com/guiltythreee/Limitless/actions/runs/51056088625). Production static-asset verification included the Codeforces practice, execution-provider and offline-service-worker assets; the provider-asset flag was enabled. The 19-route static smoke, Open Source tooling smoke and production search verification passed.
+- No Codeforces catalogue, problem ratings, offline package schema, drafts, custom tests, execution provider semantics or learner progress were changed by the math-rendering work.
+
+---
+
 # Current checkpoint — Lectern annotation exports merged — 22 December 2026
 
 - [PR #1182](https://github.com/guiltythreee/Limitless/pull/1182) merged as `61e91e9acb354e45c69cb2b23a1736aa2a1c2bdd`. Notes/Highlights workspaces now distinguish failed annotation reads from genuine empty lists, and exact-head Chromium acceptance verifies keyboard activation and 390px workspace overflow.
