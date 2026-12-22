@@ -360,6 +360,7 @@ jobs:
       - name: Check isolated WASM worker and asset-builder syntax
         run: |
           node --check codeforces-red/wasm-prototype/worker.js
+          node --check codeforces-red/wasm-prototype/wasi.js
           node --check codeforces-red/wasm-prototype/clang-worker.mjs
           node --check codeforces-red/wasm-prototype/prepare-runtime-assets.mjs
       - name: Serve isolated static labs
