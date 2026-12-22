@@ -6,6 +6,7 @@
 import { fitScale, clampZoom, pageAtScroll } from './viewer-math.mjs';
 import { COLORS, newId } from './annotations.mjs';
 import { mountOverlay, highlightSelection, swatch } from './overlay.js';
+import { loadAnnotationsForViewer } from './viewer-storage.mjs';
 
 const ZOOM_STEP = 1.25;
 const PAGE_PADDING = 24;     // space left and right of a page, in px
@@ -77,11 +78,13 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   const hint = el('span', 'lc-hint');
   hint.hidden = true;
   let hintTimer = 0;
-  const showHint = text => {
+  hint.setAttribute('role', 'status');
+  hint.setAttribute('aria-live', 'polite');
+  const showHint = (text, duration = 3500) => {
     hint.textContent = text;
     hint.hidden = false;
     clearTimeout(hintTimer);
-    hintTimer = setTimeout(() => { hint.hidden = true; }, 3500);
+    if (duration > 0) hintTimer = setTimeout(() => { hint.hidden = true; }, duration);
   };
 
   const markerButton = button('Marker', 'Click, then click the page to drop a marker', () => setTool(tool === 'marker' ? null : 'marker'));
@@ -117,8 +120,11 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   host.replaceChildren(el('div', 'lc-reader', toolbar, scroller));
 
   // ---- highlights and markers ----
-  let annotations = [];
-  try { annotations = await store.listAnnotations(bookId); } catch { /* reading still works without notes */ }
+  const annotationLoad = await loadAnnotationsForViewer(store, bookId);
+  let annotations = annotationLoad.annotations;
+  if (annotationLoad.failed) {
+    showHint('Saved notes and highlights could not be loaded. Your book is still readable; reopen it after browser storage is available.', 0);
+  }
   let tool = null;
   const overlays = [];
 
