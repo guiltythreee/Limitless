@@ -128,10 +128,13 @@
     } catch (_) {}
   }
   function linkedHandle() {
-    let handle = '';
-    try { const linked = JSON.parse(localStorage.getItem('limitless.competition.linked-accounts.v1') || '{}'); handle = (linked.codeforcesHandle || '').trim(); } catch (_) {}
-    if (!handle) handle = $('linked-handle') ? $('linked-handle').textContent.trim() : '';
-    return handle === '—' ? '' : handle;
+    try {
+      const linked = JSON.parse(localStorage.getItem('limitless.competition.linked-accounts.v1') || '{}');
+      return (linked.codeforcesHandle || '').trim();
+    } catch (_) {
+      const fallback = $('linked-handle') ? $('linked-handle').textContent.trim() : '';
+      return fallback === '—' ? '' : fallback;
+    }
   }
   const CATEGORIES = {
     'Implementation & Basics':['implementation','brute force','bitmasks','strings'],
