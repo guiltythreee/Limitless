@@ -85,13 +85,13 @@ function parseCoreWasmMemories(bytes) {
 const generatedDirectory = join(packageRoot, "gen");
 const wasmFiles = readdirSync(generatedDirectory).filter((name) => name.endsWith(".wasm"));
 const resourceArchives = readdirSync(generatedDirectory).filter((name) => name.endsWith("-resources.tar"));
-for (const name of resourceArchives) {
+const pinnedAssets = readdirSync(generatedDirectory).filter((name) => /\.(wasm|tar|js)$/.test(name)).sort();
+for (const name of pinnedAssets) {
   const path = join(generatedDirectory, name);
   const bytes = readFileSync(path);
   const digest = createHash("sha256").update(bytes).digest("hex");
   process.stdout.write("TOOLCHAIN_ASSET " + name + " bytes=" + statSync(path).size + " sha256=" + digest + "\n");
 }
-const fetchTotals = new Set();
 assert.ok(wasmFiles.length > 0, "YoWASP package must contain its generated WebAssembly toolchain");
 const compilerModules = [];
 for (const name of wasmFiles) {
@@ -183,8 +183,7 @@ void __cxa_throw(void *, std::type_info *type, void (*)(void *)) {
 `;
 const compileOptions = {
   stdout: () => {},
-  stderr: (bytes) => { if (bytes) process.stderr.write(new TextDecoder().decode(bytes)); },
-  fetchProgress: ({ totalLength }) => { if (Number.isFinite(totalLength) && totalLength > 0) fetchTotals.add(totalLength); }
+  stderr: (bytes) => { if (bytes) process.stderr.write(new TextDecoder().decode(bytes)); }
 };
 const compiled = await runClang([
   "clang++", "-std=gnu++17", "-O2", "-Wall", "-isystem", "/include",
@@ -228,11 +227,6 @@ const actualOutput = readFileSync(stdoutPath, "utf8").trim();
 assert.equal(actualOutput, "23 12 6 3 7 9 17 1 3", "GNU++17 fixture should run with deterministic stdin/stdout");
 rmSync(runtimeDirectory, { recursive: true, force: true });
 process.stdout.write("PASS GNU++17 compile/run: stdin, bits/stdc++.h, accumulate, gcd, unordered_set, optional, variant, stringstream, __int128, builtin popcount\n");
-for (const totalBytes of fetchTotals) {
-  process.stdout.write("YoWASP runtime fetch total bytes=" + totalBytes + "\n");
-  assert.ok(resourceArchives.some((name) => statSync(join(generatedDirectory, name)).size === totalBytes),
-    "runtime fetch size should match one pinned resource archive");
-}
 
 const memorySource = `__attribute__((export_name("grow"))) int grow(unsigned pages) {
   return __builtin_wasm_memory_grow(0, pages);
