@@ -9,6 +9,7 @@
 - Production verified 19 routes, including `/explore/`, `/codeforces-red/`, `/downloads/`, `/metallurgy/mt200/` and `/metallurgy/mt200/practice/`.
 - Interdisciplinary Exploration verified its page shell plus seven assets: theme CSS, site theme JS, Humanities CSS/JS, shared learner-experience CSS, graph data and graph traversal module.
 - Codeforces catalogue, practice, execution-provider, offline-library, service-worker and CSS assets returned successfully; the latest release explicitly verified `/codeforces-red/codeforces-execution.js` against the newly deployed Worker version.
+- The current Codeforces Core selector contains 189 unique pinned problems; PR [#1150](https://github.com/guiltythreee/Limitless/pull/1150) verified live-rating parity and at least five Core problems in every 100-point band from 900 through 3500.
 - PR [#1144](https://github.com/guiltythreee/Limitless/pull/1144) added per-book Lectern reading-position persistence, resume navigation and backup round-trip support; its exact-head browser tests passed and the release verified the published Lectern viewer assets.
 - MT200 production data verified 87 questions with matching model solutions across four papers: 22, 22, 22 and 21 questions.
 - Maths Trainer production browser/progress-backup acceptance passed 7/7. Production search index verified 364 documents, including six CP/ICPC lessons.
