@@ -1,0 +1,427 @@
+{
+ "standard": "LQAS-1.0",
+ "batch": "mt200-mcq-1",
+ "status": "author-checked; independent review recorded in REVIEW.md",
+ "questions": [
+  {
+   "id": "mt200-m1-01",
+   "module": 1,
+   "topic": "Bonding and material classes",
+   "source": "Paper II B2",
+   "level": 1,
+   "type": "concept",
+   "answer": "a",
+   "misconceptions": {
+    "b": "secondary-bond",
+    "c": "covalent-metal",
+    "d": "ionic-metal"
+   }
+  },
+  {
+   "id": "mt200-m1-02",
+   "module": 1,
+   "topic": "Bonding and material classes",
+   "source": "Paper II B2",
+   "level": 2,
+   "type": "concept",
+   "answer": "c",
+   "misconceptions": {
+    "a": "low-modulus",
+    "b": "free-electrons",
+    "d": "weak-bond"
+   }
+  },
+  {
+   "id": "mt200-m1-03",
+   "module": 1,
+   "topic": "Bonding and material classes",
+   "source": "Paper II B2",
+   "level": 2,
+   "type": "concept",
+   "answer": "c",
+   "misconceptions": {
+    "a": "backbone-break",
+    "b": "dislocation-polymer",
+    "d": "metal-transfer"
+   }
+  },
+  {
+   "id": "mt200-m1-04",
+   "module": 1,
+   "topic": "Bonding and material classes",
+   "source": "Paper III B2",
+   "level": 3,
+   "type": "apply",
+   "answer": "b",
+   "misconceptions": {
+    "a": "expansion-trend",
+    "c": "reversed-trend",
+    "d": "class-average"
+   }
+  },
+  {
+   "id": "mt200-m1-05",
+   "module": 1,
+   "topic": "Bonding and material classes",
+   "source": "Paper II B2",
+   "level": 3,
+   "type": "apply",
+   "answer": "b",
+   "misconceptions": {
+    "a": "compound-formation",
+    "c": "exceeds-fibre",
+    "d": "temperature-gain"
+   }
+  },
+  {
+   "id": "mt200-m1-06",
+   "module": 1,
+   "topic": "Composites and selection",
+   "source": "Paper II D1",
+   "level": 3,
+   "type": "numerical",
+   "answer": "a",
+   "misconceptions": {
+    "b": "wrong-bound",
+    "c": "unweighted",
+    "d": "swapped-fraction"
+   }
+  },
+  {
+   "id": "mt200-m1-07",
+   "module": 1,
+   "topic": "Composites and selection",
+   "source": "Paper II D1",
+   "level": 4,
+   "type": "numerical",
+   "answer": "d",
+   "misconceptions": {
+    "a": "volume-only",
+    "b": "modulus-only",
+    "c": "matrix-share"
+   }
+  },
+  {
+   "id": "mt200-m1-08",
+   "module": 1,
+   "topic": "Composites and selection",
+   "source": "Paper III D2",
+   "level": 4,
+   "type": "data",
+   "answer": "c",
+   "misconceptions": {
+    "a": "max-modulus",
+    "b": "second-best",
+    "d": "strength-preference"
+   }
+  },
+  {
+   "id": "mt200-m1-09",
+   "module": 1,
+   "topic": "Composites and selection",
+   "source": "Paper II A9",
+   "level": 5,
+   "type": "apply",
+   "answer": "b",
+   "misconceptions": {
+    "a": "fibres-unloaded",
+    "c": "rigid-matrix",
+    "d": "isostrain-isostress"
+   }
+  },
+  {
+   "id": "mt200-m1-10",
+   "module": 1,
+   "topic": "Composites and selection",
+   "source": "Paper III D2",
+   "level": 5,
+   "type": "data",
+   "answer": "a",
+   "misconceptions": {
+    "b": "light-equals-stiff",
+    "c": "density-only",
+    "d": "modulus-only"
+   }
+  },
+  {
+   "id": "mt200-m1-11",
+   "module": 1,
+   "topic": "Crystal structure",
+   "source": "Paper III B1",
+   "level": 1,
+   "type": "concept",
+   "answer": "c",
+   "misconceptions": {
+    "a": "bcc-count",
+    "b": "no-sharing",
+    "d": "hcp-count"
+   }
+  },
+  {
+   "id": "mt200-m1-12",
+   "module": 1,
+   "topic": "Crystal structure",
+   "source": "Paper III B1",
+   "level": 2,
+   "type": "concept",
+   "answer": "a",
+   "misconceptions": {
+    "b": "packing-difference",
+    "c": "melting-point",
+    "d": "mixed-structure"
+   }
+  },
+  {
+   "id": "mt200-m1-13",
+   "module": 1,
+   "topic": "Crystal structure",
+   "source": "Paper III C1",
+   "level": 2,
+   "type": "numerical",
+   "answer": "b",
+   "misconceptions": {
+    "a": "swapped",
+    "c": "sc-for-bcc",
+    "d": "sc-for-fcc"
+   }
+  },
+  {
+   "id": "mt200-m1-14",
+   "module": 1,
+   "topic": "Crystal structure",
+   "source": "Paper III C1",
+   "level": 3,
+   "type": "numerical",
+   "answer": "d",
+   "misconceptions": {
+    "a": "sc-geometry",
+    "b": "bcc-geometry",
+    "c": "diameter-as-radius"
+   }
+  },
+  {
+   "id": "mt200-m1-15",
+   "module": 1,
+   "topic": "Crystal structure",
+   "source": "Paper III C1",
+   "level": 4,
+   "type": "numerical",
+   "answer": "c",
+   "misconceptions": {
+    "a": "one-atom",
+    "b": "bcc-count",
+    "d": "no-sharing"
+   }
+  },
+  {
+   "id": "mt200-m1-16",
+   "module": 1,
+   "topic": "Properties",
+   "source": "Paper IV B2",
+   "level": 1,
+   "type": "concept",
+   "answer": "b",
+   "misconceptions": {
+    "a": "stiffness-strength",
+    "c": "stiffness-toughness",
+    "d": "stiffness-hardness"
+   }
+  },
+  {
+   "id": "mt200-m1-17",
+   "module": 1,
+   "topic": "Properties",
+   "source": "Paper IV B2",
+   "level": 1,
+   "type": "concept",
+   "answer": "d",
+   "misconceptions": {
+    "a": "resilience-confusion",
+    "b": "hardness-formability",
+    "c": "malleable-ductile"
+   }
+  },
+  {
+   "id": "mt200-m1-18",
+   "module": 1,
+   "topic": "Properties",
+   "source": "Paper IV A3",
+   "level": 2,
+   "type": "concept",
+   "answer": "a",
+   "misconceptions": {
+    "b": "units-modulus",
+    "c": "units-compliance",
+    "d": "units-ductility"
+   }
+  },
+  {
+   "id": "mt200-m1-19",
+   "module": 1,
+   "topic": "Properties",
+   "source": "Paper I A5",
+   "level": 2,
+   "type": "numerical",
+   "answer": "d",
+   "misconceptions": {
+    "a": "missing-half",
+    "b": "strain-as-energy",
+    "c": "double-half"
+   }
+  },
+  {
+   "id": "mt200-m1-20",
+   "module": 1,
+   "topic": "Properties",
+   "source": "Paper I B1",
+   "level": 3,
+   "type": "apply",
+   "answer": "d",
+   "misconceptions": {
+    "a": "stiffness-ductility",
+    "b": "stiffness-implies-strength",
+    "c": "slope-toughness"
+   }
+  },
+  {
+   "id": "mt200-m1-21",
+   "module": 1,
+   "topic": "Properties",
+   "source": "Paper I A5",
+   "level": 3,
+   "type": "data",
+   "answer": "b",
+   "misconceptions": {
+    "a": "strength-toughness",
+    "c": "slope-toughness",
+    "d": "resilience-toughness"
+   }
+  },
+  {
+   "id": "mt200-m1-22",
+   "module": 1,
+   "topic": "Properties",
+   "source": "Paper III B3",
+   "level": 3,
+   "type": "apply",
+   "answer": "d",
+   "misconceptions": {
+    "a": "always-tradeoff",
+    "b": "composition-only",
+    "c": "reversed"
+   }
+  },
+  {
+   "id": "mt200-m1-23",
+   "module": 1,
+   "topic": "Properties",
+   "source": "Paper III B3",
+   "level": 3,
+   "type": "numerical",
+   "answer": "c",
+   "misconceptions": {
+    "a": "unit-slip",
+    "b": "sign-error",
+    "d": "missing-sigma0"
+   }
+  },
+  {
+   "id": "mt200-m1-24",
+   "module": 1,
+   "topic": "Properties",
+   "source": "Paper IV A3",
+   "level": 4,
+   "type": "numerical",
+   "answer": "a",
+   "misconceptions": {
+    "b": "ignore-strength",
+    "c": "linear-strength",
+    "d": "ignore-modulus"
+   }
+  },
+  {
+   "id": "mt200-m1-25",
+   "module": 1,
+   "topic": "Properties",
+   "source": "Paper IV D5",
+   "level": 4,
+   "type": "apply",
+   "answer": "a",
+   "misconceptions": {
+    "b": "inverted-index",
+    "c": "toughness-spring",
+    "d": "ductility-spring"
+   }
+  },
+  {
+   "id": "mt200-m1-26",
+   "module": 1,
+   "topic": "Properties",
+   "source": "Paper III B3",
+   "level": 5,
+   "type": "numerical",
+   "answer": "c",
+   "misconceptions": {
+    "a": "linear-step",
+    "b": "missing-sigma0",
+    "d": "inverse-d"
+   }
+  },
+  {
+   "id": "mt200-m1-27",
+   "module": 1,
+   "topic": "Structure levels",
+   "source": "course plan: atomic to mega structures",
+   "level": 1,
+   "type": "concept",
+   "answer": "d",
+   "misconceptions": {
+    "a": "macro-vs-micro",
+    "b": "scale-confusion",
+    "c": "scale-confusion"
+   }
+  },
+  {
+   "id": "mt200-m1-28",
+   "module": 1,
+   "topic": "Structure levels",
+   "source": "Paper II B1",
+   "level": 2,
+   "type": "concept",
+   "answer": "b",
+   "misconceptions": {
+    "a": "hardness-insensitive",
+    "c": "stiffness-vs-strength",
+    "d": "ductility-insensitive"
+   }
+  },
+  {
+   "id": "mt200-m1-29",
+   "module": 1,
+   "topic": "Structure levels",
+   "source": "Paper III B1",
+   "level": 2,
+   "type": "apply",
+   "answer": "a",
+   "misconceptions": {
+    "b": "creep-implies-modulus",
+    "c": "reversed-sensitivity",
+    "d": "creep-elastic"
+   }
+  },
+  {
+   "id": "mt200-m1-30",
+   "module": 1,
+   "topic": "Structure levels",
+   "source": "Paper II B1",
+   "level": 3,
+   "type": "apply",
+   "answer": "b",
+   "misconceptions": {
+    "a": "composition-ignored",
+    "c": "bonding-changed",
+    "d": "modulus-sets-hardness"
+   }
+  }
+ ]
+}
