@@ -1,57 +1,35 @@
-# Current checkpoint — browser-local C++ provider evaluation — 22 December 2026
+# Latest update — Simfeo Clang/WASI prototype — 22 December 2026
 
-**Current Limitless main:** `d1c17cce897d30b5d8711076f17f82a09d7c40ea`  
-**Compiler evaluation:** [issue #1057](https://github.com/guiltythreee/Limitless/issues/1057)  
-**Existing CPPBolt prototype:** [PR #1059](https://github.com/guiltythreee/Limitless/pull/1059), still draft and not suitable for wholesale synchronization.  
-**Prior compiler-audit PR:** [#1215](https://github.com/guiltythreee/Limitless/pull/1215) was based on an older main and is superseded by this current-main documentation update.
+**Base main:** `46d649ba211a1179bcd0a01c287f587ef6da8fcb`  
+**Prototype branch:** `prototype/codeforces-wasm-simfeo-runtime-20261222`  
+**Tracking issue:** [#1057 — browser-local C++ execution provider](https://github.com/guiltythreee/Limitless/issues/1057)  
+**Existing YoWASP prototype:** [PR #1059](https://github.com/guiltythreee/Limitless/pull/1059) remains preserved as a separate draft; do not wholesale synchronize its older branch.
 
-## Memory-limit refinement — guest cap proven; compiler cap needs reduction
+## Candidate decision
 
-A follow-up inspection of the archived [YoWASP/clang build recipe](https://github.com/YoWASP/clang/blob/develop/build.sh) found that its Clang/LLVM WebAssembly tools are linked with `-Wl,--max-memory=4294967296` (4 GiB). Correct the earlier shorthand that no compiler memory ceiling exists: the upstream recipe appears to set a hard 4 GiB linear-memory maximum, but that is not a practical per-run browser budget, and the exact pinned `@yowasp/clang@21.1.4-3` binaries' memory sections have not yet been inspected. A lower-cap rebuild is a possible experiment, subject to real compiler workload measurements.
+The next isolated compiler prototype now uses [simfeo/CppPlaygroundSelfHosted](https://github.com/simfeo/CppPlaygroundSelfHosted/tree/0f052b37a5735a2f250e4bf0598331125bb50b1f), pinned to commit `0f052b37a5735a2f250e4bf0598331125bb50b1f`. This supersedes cpp·forge as the preferred *prototype* candidate, not as a production-provider decision.
 
-Guest programs have a direct link-time cap path: append `-Wl,--max-memory=<bytes>` to the guest link. I tested the mechanism with the installed Clang 17/wasm-ld toolchain: a freestanding module linked with a 1 MiB maximum grew from 128 KiB to exactly 1 MiB; the next page-growth request returned `-1` and memory remained at 1 MiB. This validates generic wasm-ld behavior, not the exact Clang 21/WASI binary. The cpp·forge worker does not currently pass a per-run guest memory limit, so it still does not satisfy Limitless' provider contract.
-Implementation ownership remains at the existing Codeforces execution-provider owner/boundary: adapt the cpp·forge Worker/WASI runtime behind that provider contract, pass the merged stress engine's memory budget through the existing execution context, and keep the current editor and `customTests` store unchanged.
+- Clang/LLD 23.1.1, LLVM commit `6dfe1677ab8dffbc6ec13d53a1e0215d75147689`.
+- wasi-sdk 33.0, SDK commit `c10c0507deb3e5aad506f1f9f32084e49a21834b`.
+- wasi-libc submodule commit `161b3195fc2558d2b1ba3eb9ffae3b2b47407623`.
+- Three binary assets total approximately 42.5 MiB. The build step verifies their upstream Git blob SHA-1 values, generates SHA-256 manifests and stages same-origin files. The browser does not contact a third-party CDN.
+- The existing #1059 prototype page, service-worker cache/recovery harness and expanded GNU++17 compatibility corpus are reused. The YoWASP compiler payload/minimal host is not reused.
+- The vendored Simfeo JavaScript source and the LLVM, wasi-sdk, wasi-libc and allocator notices are pinned in `codeforces-red/wasm-prototype/LICENSE_INVENTORY.json`; the asset-preparation script verifies license/source hashes and release-tag/submodule resolution.
 
-**Updated resource disposition:** guest memory enforcement appears straightforward to prototype and test; compiler memory is currently capped at a generous 4 GiB by the upstream build recipe, pending verification of the exact pinned binaries and a lower-cap rebuild experiment. The independent compile/download timeout and unbounded pre-cap diagnostic buffer remain blockers. Output must be bounded before every append/decode/postMessage, not only at the final emit function.
+## Hardening in this prototype
 
-## New candidate: cpp·forge / Clang-in-browser
+- Dedicated classic WASI Worker behind a module-worker message adapter; cancellation terminates the inner Worker.
+- Guest WebAssembly memory maximum: 256 MiB.
+- Combined stdout/stderr hard cap: at most 200,000 bytes per run; compiler diagnostic forwarding has a separate 1 MiB cap.
+- GNU++17 mode, single-threaded WASI, and a local `bits/stdc++.h` shim. GNU PBDS remains explicitly remote-only.
+- Runtime files are generated during CI and ignored by Git. The prototype route, compatibility fixtures and browser audit are excluded from production static exports.
+- The upstream compiler module itself declares a 4 GiB maximum. This is a residual browser-device memory risk, not the guest-program budget; low-memory-device testing and a lower-cap compiler rebuild remain acceptance gates.
 
-- Re-audited [nothing12-glitch/cpp-forge](https://github.com/nothing12-glitch/cpp-forge) at source commit `d06d569694fec9360d97eef6f95c1f57b0f27023`. The MIT-licensed project vendors the MIT-licensed `devtoolry/clang-in-browser` worker and `devtoolry/tiny-wasi-host` runtime. It runs both Clang compilation and guest execution in one dedicated browser Worker. Unlike WASM-OJ's browser host, it does not require site-wide COOP/COEP headers.
-- This is a better integration starting point than CPPBolt: compile is already off the UI thread and the guest has a minimal WASI host with no filesystem or network access. It is not a production-ready provider and its safety claims are incomplete.
-- **Timeout gap:** the demo's 15-second timer is armed only after the Worker reports `ready`, so normal runs have no automatic compile/download deadline. The Stop control terminates the Worker, but user interaction is not a hard provider guarantee. The multi-case challenge path arms a timer earlier, but that does not fix the ordinary run path. Limitless must enforce an outer deadline from before Worker creation/postMessage through compile and execution, and terminate the Worker on expiry/abort.
-- **Output gap:** the worker has a nominal 200,000-character `emit()` cap, but compiler output is first accumulated by `lineBuffered()` in a `pending` string until a newline arrives. A very long unterminated diagnostic can therefore grow without bound before the cap is applied. A hard byte budget must be enforced before every append, decode, buffer, and postMessage; stdout/stderr need one shared budget.
-- **Memory gap:** the worker does not currently pass a per-run guest memory cap. Guest memory can be limited through `-Wl,--max-memory=<bytes>`; this was validated with local Clang 17/wasm-ld at 1 MiB (growth beyond the declared maximum returned `-1`). The archived YoWASP build recipe links the compiler tools with a 4 GiB maximum, but the exact pinned 21.1.4-3 binaries still need inspection and a lower-cap build must be benchmarked. Worker isolation alone is not a memory ceiling.
-- **Toolchain/offline gap:** it downloads approximately 23 MB compressed from jsDelivr on first use, pinned to `@yowasp/clang@21.1.4-3`. The browser uses ordinary HTTP cache; no content-digest verification or Limitless service-worker/offline-library integration was found. The precompiled-header manifest checks compiler version consistency but not SHA-256. Limitless must pin and verify every compiler/runtime asset and cache it through its existing offline package/service-worker architecture.
-- **Compatibility gap:** the project selects `-std=c++20`, not GNU++17. Its generated `bits/stdc++.h` shim covers a useful set of standard headers, but it is Clang/libc++ targeting WASI rather than GCC/libstdc++; GNU PBDS and other GCC-specific behavior remain unsupported until proven. The candidate has no dedicated automated test script/test suite in its package manifest. Run the exact Limitless GNU++17 corpus against native GCC and classify unsupported constructs explicitly.
-- **License:** cpp·forge and its vendored worker/WASI host are MIT according to its repository notices. Its notices identify the downloaded YoWASP Clang package as ISC and LLVM/Clang/LLD as Apache-2.0 with LLVM exception, with libc++/WASI sysroot carrying additional licenses. npm currently presents conflicting license metadata: the package README says Apache-2.0 while the package sidebar says ISC; the upstream YoWASP repository is archived. Treat the package-level rights and bundled component notices as a release gate; do not redistribute the toolchain until the exact package contents and licenses are reconciled. This remains distinct from the MIT license on the wrapper project.
-- **Disposition:** highest-priority isolated prototype candidate so far. Borrow the Worker/WASI integration pattern, not its editor, UI, task model, or storage. A Limitless spike must implement complete-operation timeout, hard output limits, enforceable compiler/guest memory ceilings, content-digest verification, existing offline-cache integration, and GNU++17 compatibility evidence before registering the provider.
+## Acceptance and release status
 
-## Existing alternatives — disposition unchanged
+The isolated branch adds native GNU++17 corpus validation and a Chromium browser audit for compilation, stdin/stdout, compile errors, runtime traps, guest-memory limits, output limits, timeout/cancellation, cold offline restart, integrity recovery after corruption/eviction, and CacheStorage quota failure. CI must pass on the exact branch head before this prototype can be considered technically acceptable.
 
-- **CPPBolt** at upstream `41257b1ca152d5f78ba386adf21389610e4b1540`: compile runs synchronously on the caller thread; output accumulation and memory ceilings are not safe; standard-library and GNU PBDS gaps remain. Not production-ready.
-- **WASM-OJ / forge** at source tree `64c9665037e001f36e3ead976a658ea4adda8dc7`: strongest explicit deterministic resource-metering architecture, but browser deployment requires COOP `same-origin`, COEP `require-corp` and CORP `same-origin`; current Limitless worker/wrangler configuration does not supply them. Its package Node engine and Clang/libc++ WASI profile also require compatibility work. Borrow selectively; do not adopt its full SDK or storage model.
-- **YoWASP** licensing discrepancy remains unresolved as described above. No paid or hosted compiler infrastructure is approved or provisioned.
-
-## Product and architecture constraints
-
-- Keep the agreed hybrid direction: browser-local WASM for offline practice, optional Judge0-compatible remote execution for online use.
-- Reuse the existing `codeforces-execution.js` provider boundary, existing editor and `customTests` IndexedDB store, existing service-worker/offline-package architecture, and merged stress engine. Do not add a second editor, progress store, custom-test store, provider registry, or hosted service.
-- The merged stress engine requires dedicated-worker isolation, termination on abort, hard output limits and hard memory limits. Capability declarations are a gate, not proof.
-- No compiler runtime, production route, dependency, learner-facing UI, or new infrastructure was added by this evaluation. Judge0 POST CORS blocker [#1066](https://github.com/guiltythreee/Limitless/pull/1066) remains independent and unresolved; do not send more diagnostic submissions while it is open.
-
-## Next acceptance gate
-
-Build a disposable, non-production provider spike from the cpp·forge worker/WASI approach. First implement an outer deadline covering download, compilation and execution; bounded streaming output; and a defensible compiler/guest memory limit. Then pin/checksum all assets, integrate with existing offline caching, and run the full GNU++17/native-GCC differential corpus in supported browsers. If memory cannot be enforced in the browser, fail closed or use the approved optional remote provider for those runs; never claim the provider satisfies the stress contract.
-
----
-
-# Current checkpoint — Codeforces statement math deployed — 22 December 2026
-
-- [PR #1173](https://github.com/guiltythreee/Limitless/pull/1173) merged as `cbd99c2aa9034c263920a06535029370a7220e44`: Codeforces statement math now uses the existing KaTeX 0.16.9 renderer for online and saved offline statements.
-- [PR #1195](https://github.com/guiltythreee/Limitless/pull/1195) merged as `beba9369e5dc7f568f8bc641f27d96d2e0db326c`: the Codeforces service worker now caches the KaTeX renderer, auto-render extension, stylesheet and every font referenced by the stylesheet. Cold offline Chromium acceptance verifies math remains formatted after reopening a saved problem.
-- Exact-head #1195 validation passed: Codeforces P6 [#51054771989](https://github.com/guiltythreee/Limitless/actions/runs/51054771989), Open Source tooling/browser audit [#51054772464](https://github.com/guiltythreee/Limitless/actions/runs/51054772464), Agent evidence [#51054772104](https://github.com/guiltythreee/Limitless/actions/runs/51054772104), site navigation [#51054771929](https://github.com/guiltythreee/Limitless/actions/runs/51054771929), Content Processing Engine [#51054771978](https://github.com/guiltythreee/Limitless/actions/runs/51054771978), Virtual Contests browser acceptance [#51054771851](https://github.com/guiltythreee/Limitless/actions/runs/51054771851), and static staging [#51054771910](https://github.com/guiltythreee/Limitless/actions/runs/51054771910).
-- Production deployment succeeded from #1195 merge: Worker version `70756ce2-ebb5-4a70-8461-242edc7c2782`, deployment workflow [#51056088625](https://github.com/guiltythreee/Limitless/actions/runs/51056088625). Production static-asset verification included the Codeforces practice, execution-provider and offline-service-worker assets; the provider-asset flag was enabled. The 19-route static smoke, Open Source tooling smoke and production search verification passed.
-- No Codeforces catalogue, problem ratings, offline package schema, drafts, custom tests, execution provider semantics or learner progress were changed by the math-rendering work.
+**No production provider registration, learner workspace UI, execution relay, schema change, paid service, or deployment is included.** Keep this as a draft prototype until the complete corpus and offline/cache gates pass; do not merge or expose it in the production Codeforces workspace yet.
 
 ---
 

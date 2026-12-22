@@ -22,3 +22,6 @@ Thumbs.db
 # local backups
 *.bak
 *.orig
+
+# Generated pinned compiler assets are staged by CI and never committed.
+/codeforces-red/wasm-prototype/runtime/
