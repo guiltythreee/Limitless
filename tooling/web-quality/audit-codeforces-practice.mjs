@@ -456,6 +456,35 @@ try {
   if (resolvedDraft?.sourceCode !== secondTabCode || resolvedDraft.revision <= remoteUpdate) fail("the second tab's explicit conflict resolution did not preserve its latest source as a new revision");
   await secondPage.close();
 
+  const failedDraftSource = secondTabCode.replace("cout << a*b", "cout << a/b");
+  await page.evaluate(() => {
+    const prototype = IDBObjectStore.prototype;
+    const original = prototype.put;
+    prototype.put = function (...args) {
+      if (this.name === "drafts") {
+        prototype.put = original;
+        throw new DOMException("simulated draft quota exhaustion", "QuotaExceededError");
+      }
+      return original.apply(this, args);
+    };
+  });
+  await page.locator("#cf-practice-code").fill(failedDraftSource);
+  await page.waitForFunction(() => document.getElementById("cf-practice-save-status")?.textContent?.includes("browser recovery copy"), null, { timeout: 10000 });
+  const failedWriteState = await page.evaluate(() => ({
+    current: null,
+    mirror: JSON.parse(localStorage.getItem("limitless.codeforces.practice-draft-meta.v1.2000-A") || "null")
+  }).then(async state => {
+    state.current = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
+    return state;
+  }));
+  if (failedWriteState.current?.sourceCode !== secondTabCode || failedWriteState.mirror?.sourceCode !== failedDraftSource) fail("a quota failure replaced the last good draft or failed to retain the local recovery copy");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
+  await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, failedDraftSource, { timeout: 15000 });
+  const recoveredAfterQuota = await page.evaluate(() => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
+  if (recoveredAfterQuota?.sourceCode !== failedDraftSource) fail("the local recovery mirror was not promoted after browser restart");
+
   await page.locator("#cf-practice-submit").click();
   const standardSubmitUrl = await page.evaluate(() => window.__openedUrls.at(-1));
   if (standardSubmitUrl !== "https://codeforces.com/problemset/submit?contestId=2000&problemIndex=A") {
