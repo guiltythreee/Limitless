@@ -1,22 +1,22 @@
-# Current checkpoint — Codeforces differential stress engine foundation — 22 December 2026
+# Current checkpoint — Codeforces differential stress engine merged — 22 December 2026
 
-**Implementation branch:** `feat/codeforces-differential-stress-core-20261222`
-**Base at branch creation:** `de1a11e848bdc0a0dd32f5792515cd24b4ff3765`
-**Synchronized main:** `beba9369e5dc7f568f8bc641f27d96d2e0db326c`
-**Scope:** provider-neutral deterministic differential-test orchestration; no editor UI or compiler runtime integration yet.
+**Merged PR:** [#1197](https://github.com/guiltythreee/Limitless/pull/1197)  
+**Merge commit:** `5632f03ae6237cd152cabede47efdc700b3ac045`  
+**Exact tested PR head:** `c874ac0b3174477a09c3a3545ee443b6824b79b3`  
+**Scope:** dormant provider-neutral differential stress engine and structured generators; no learner UI or compiler runtime integration.
 
-- Added `codeforces-red/codeforces-stress.js`, a browser-global engine that accepts the existing provider-shaped `execute({ sourceCode, stdin, role, iteration, seed, signal })` callback rather than owning a compiler or transport.
-- Added seeded reproducible input generation hooks, inclusive deterministic `randomInt`, exact/token output comparison, first-difference index, reference/candidate execution, first-mismatch stop, exact failing-input and seed return, progress callbacks, cancellation, per-execution timeout and hard-clamped iteration/duration/input/output budgets. It uses the selected provider object from the existing registry, checks both sources against provider capability, rejects network providers for differential stress runs; the existing Judge0 provider remains available for individual tests only.
-- The engine keeps compile/unsupported/runtime failures distinct from output mismatches. It returns a replayable counterexample but does not yet persist it; the next integration must reuse the existing `customTests` IndexedDB store rather than adding a stress-results database.
-- Added `codeforces-red/codeforces-stress.test.mjs` with deterministic seed, output comparison, successful run, mismatch replay, unsupported result, generator error, input/output caps, timeout signal and cancellation assertions. Added `codeforces-red/codeforces-stress-generators.js` with bounded deterministic array, matrix, string, tree and simple-graph input templates; no arbitrary learner code is evaluated. Its contract tests verify seed reproducibility, structure, uniqueness and generator bounds.
-- Extended `.github/workflows/test-p6-learning-player-contracts.yml` so the existing Codeforces contract job syntax-checks and runs the stress-engine tests.
-- **Reuse decision: Borrow/Build.** Borrow the existing registered provider contract from `codeforces-red/codeforces-execution.js`, the Node 22 contract-test workflow, and the custom-test persistence boundary. Build only the missing bounded differential orchestrator. No external package is required; standard platform APIs suffice.
-- **Not yet delivered:** learner-facing candidate/reference/generator editor, browser compiler, generator configuration UI, saved stress-session history, counterexample persistence, counterexample shrinking, or full browser acceptance. Structured generator templates are implemented, but this is still engine groundwork and must not be presented as a usable stress-testing product.
-- **Validation:** tests are wired into exact-head PR CI. No local execution environment was available in this session; CI results must be checked on the exact PR head before this work is treated as validated.
+- Merged the seeded candidate/reference stress orchestrator and bounded array, matrix, string, tree and graph generator templates. The engine uses the existing provider contract, runs both programs through the same provider, rejects network providers before sending source/input, and returns a replayable first mismatch.
+- Exact-head P6 contract tests passed, including stress-engine and generator tests. Repository-wide browser-quality, workflow-security, OSV, Python verifier and integration-health checks passed on the PR head.
+- The Agent PR evidence gate failed after merge because the original PR description did not contain the required evidence section headings. The PR description has since been amended to record the required outcome, experience, ecosystem, reuse and validation evidence; this does **not** retroactively turn the failed workflow run into a pass. Treat this as a process-gate miss and ensure the gate is green before future merges.
+- Mainline deployment [run #51061137520](https://github.com/guiltythreee/Limitless/actions/runs/51061137520) completed successfully, including static export freshness, asset exclusion, deployed Codeforces provider/routes, Maths Trainer production experience and production search-index checks. This deployment publishes the merged mainline revision; it does not enable stress testing in the learner workspace.
+- The feature is not yet usable by learners: no candidate/reference editor controls, generator builder UI, saved stress-session history, counterexample persistence/shrinking, or browser acceptance for the complete flow.
+- The production workspace still has Judge0 CE as its only registered provider. Its actual browser-origin POST is blocked by a missing CORS response header ([#1066](https://github.com/guiltythreee/Limitless/pull/1066)); do not use remote Judge0 for bulk stress loops. The browser-local compiler prototype [#1059](https://github.com/guiltythreee/Limitless/pull/1059) remains draft due unresolved package redistribution/licensing scope and real-device storage/eviction validation.
+- Next integration must use a local provider that can guarantee worker termination on cancellation/timeouts and enforce output/memory limits, add the learner-facing workflow to the existing editor, and persist failing inputs through the existing `customTests` IndexedDB store. No parallel storage, public remote stress loop, paid service, or new hosted infrastructure is authorized.
 
-Related product work: [#1192](https://github.com/guiltythreee/Limitless/issues/1192), integrated roadmap [#1194](https://github.com/guiltythreee/Limitless/issues/1194), compiler/provider boundary [#1057](https://github.com/guiltythreee/Limitless/issues/1057).
+Related product work: [#1192](https://github.com/guiltythreee/Limitless/issues/1192), integrated roadmap [#1194](https://github.com/guiltythreee/Limitless/issues/1194), compiler/provider boundary [#1057](https://github.com/guiltythreee/Limitless/issues/1057), draft durability [#1191](https://github.com/guiltythreee/Limitless/issues/1191).
 
 ---
+
 
 # Current checkpoint — Lectern annotation exports merged — 22 December 2026
 
