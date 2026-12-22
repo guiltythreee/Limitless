@@ -76,6 +76,8 @@ jobs:
         run: node tools/typing-next-source/scripts/audit-lectern-offline-app.mjs
       - name: Verify Lectern backup and restore in Chromium, offline
         run: node tools/typing-next-source/scripts/audit-lectern-backup.mjs
+      - name: Verify EPUB import, reading, CFI annotations and offline resume
+        run: node tools/typing-next-source/scripts/audit-lectern-epub.mjs
       - name: Verify separate Lectern annotation exports in Chromium, offline
         run: node tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs
       - name: Verify separate Lectern annotation import in Chromium, offline

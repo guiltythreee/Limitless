@@ -189,9 +189,24 @@ try {
   assert.ok(beforeReload.annotations.some(item => item.kind === "note" && item.anchor?.cfiRange));
   assert.equal(beforeReload.attachments.length, 1);
 
-  await page.reload({ waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: "Lectern Test EPUB", exact: true }).waitFor();
+  await page.waitForFunction(() =>
+    document.getElementById("lectern-offline-status")?.textContent.includes("Lectern app ready offline"),
+    null, { timeout: 30_000 }
+  );
+  await context.setOffline(true);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Lectern Test EPUB", exact: true }).waitFor({ timeout: 20_000 });
   await page.getByRole("button", { name: "Continue reading", exact: true }).click();
+  const cachedRuntime = await page.evaluate(async () => {
+    const urls = [];
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name);
+      for (const request of await cache.keys()) urls.push(request.url);
+    }
+    return urls;
+  });
+  assert.ok(!cachedRuntime.some(url => /\\.(?:pdf|epub)$/i.test(new URL(url).pathname)),
+    "the service-worker cache must contain application assets, never learner book files");
   const restoredFrame = page.frameLocator(".lc-epub-page iframe").first();
   await restoredFrame.locator("#epub-two").waitFor({ timeout: 20_000 });
   await page.getByRole("button", { name: "Notes", exact: true }).click();
