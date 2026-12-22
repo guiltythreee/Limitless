@@ -8,7 +8,22 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const shell = readFileSync(join(root, "tools/typing/index.html"), "utf8");
 const route = readFileSync(join(root, "tools/typing/bookkeys.html"), "utf8");
 const legacy = readFileSync(join(root, "tools/typing/bookkeys-legacy.html"), "utf8");
+const sharedJszip = readFileSync(join(root, "tools/lectern/vendor/jszip.min.js"), "utf8").trim();
+const sharedEpubjs = readFileSync(join(root, "tools/lectern/vendor/epub.min.js"), "utf8").trim();
+function inlineLibrary(id) {
+  const open = '<script id="' + id + '">';
+  const start = legacy.indexOf(open);
+  if (start < 0) return "";
+  const from = start + open.length;
+  const end = legacy.indexOf("</script>", from);
+  return end < 0 ? "" : legacy.slice(from, end).trim();
+}
 const deploy = readFileSync(join(root, ".github/workflows/deploy-cloudflare.yml"), "utf8");
+
+test("Bookkeys' preserved inline libraries stay byte-identical to Lectern's shared EPUB engine", () => {
+  assert.equal(inlineLibrary("jszip-lib"), sharedJszip, "Bookkeys and Lectern use the same JSZip bytes");
+  assert.equal(inlineLibrary("epubjs-lib"), sharedEpubjs, "Bookkeys and Lectern use the same epub.js bytes");
+});
 
 test("production shell opens the preserved standalone Bookkeys implementation", () => {
   assert.match(shell, /<iframe[^>]+src=["']bookkeys-legacy\.html["']/i);

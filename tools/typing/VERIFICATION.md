@@ -33,10 +33,10 @@ Both formats feed one model: an ordered list of *sections*, each an array of blo
 
 ## 3. Libraries and offline guarantees
 
-- JSZip 3.10.1 and epub.js 0.3.93 are inlined as `<script id="jszip-lib">` and
-  `<script id="epubjs-lib">` under the page's CSP. No CDN, no runtime fetch, no
-  service worker. epub.js opens buffers with `replacements: "none"`, so it creates no
-  blob URLs and touches no network path.
+- JSZip 3.10.1 and epub.js 0.3.93 remain inlined in Bookkeys for its standalone offline
+  page; Lectern uses byte-identical same-origin vendor files. A parity test compares
+  the exact bundle bytes. No CDN or runtime third-party fetch is used. epub.js opens
+  buffers with `replacements: "none"`, so parsing creates no blob URLs or network requests.
 - Parsing happens in the page from local bytes only. Nothing about a user's book
   leaves the machine.
 
