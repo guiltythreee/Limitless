@@ -81,7 +81,7 @@ assert.match(practice, /catch \(error\) \{\s*\/\/ A failed older request[\s\S]*?
 assert.match(practice, /const testsToRun = testCases\.slice\(\)/, "sample and custom execution use a stable snapshot of the selected problem");
 assert.match(practice, /activeProblem !== problemAtStart/, "sample execution stops writing results after the learner switches problems");
 assert.match(practice, /passed === testsToRun\.length/, "sample/custom summary cannot report success from a cleared or replaced test list");
-assert.match(practice, /catch \\(error\\) \\{\\s*if \\(activeProblem === problemAtStart && executionGeneration === generationAtStart\\)/, "an old sample-run error cannot overwrite the new problem status or a newer execution");
+assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtStart && executionGeneration === generationAtStart\)/, "an old sample-run error cannot overwrite the new problem status or a newer execution");
 assert.match(practice, /\.problem-statement/, "the official Codeforces statement is extracted");
 assert.match(practice, /sample-test/, "sample tests are parsed from the official statement");
 assert.match(practice, /normalizeSampleOutput\(result\.stdout\)/, "sample comparison ignores insignificant output whitespace");
