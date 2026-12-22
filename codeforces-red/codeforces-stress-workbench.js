@@ -72,10 +72,27 @@
     });
     const sizeField = $("cf-stress-size-field");
     if (sizeField) sizeField.hidden = false;
+    const minSize = $("cf-stress-min-size");
+    const maxSize = $("cf-stress-max-size");
+    const sizeLimits = type === "tree" ? [2, 5000] : type === "graph" ? [2, 2000]
+      : type === "matrix" ? [1, 1000] : type === "string" ? [1, 100000] : [1, 10000];
+    minSize.min = String(sizeLimits[0]);
+    minSize.max = String(sizeLimits[1]);
+    maxSize.min = String(sizeLimits[0]);
+    maxSize.max = String(sizeLimits[1]);
+    if (Number(minSize.value) < sizeLimits[0]) minSize.value = String(sizeLimits[0]);
+    if (Number(maxSize.value) < Number(minSize.value)) maxSize.value = String(minSize.value);
+    if (Number(maxSize.value) > sizeLimits[1]) maxSize.value = String(sizeLimits[1]);
     const minValue = $("cf-stress-min-value-field");
     const maxValue = $("cf-stress-max-value-field");
-    if (minValue) $("cf-stress-value-label-min").textContent = type === "graph" ? "Minimum weight" : "Minimum value";
-    if (maxValue) $("cf-stress-value-label-max").textContent = type === "graph" ? "Maximum weight" : "Maximum value";
+    if (minValue) {
+      $("cf-stress-value-label-min").textContent = type === "graph" ? "Minimum weight" : "Minimum value";
+      minValue.hidden = type === "graph" && !$("cf-stress-weighted").checked;
+    }
+    if (maxValue) {
+      $("cf-stress-value-label-max").textContent = type === "graph" ? "Maximum weight" : "Maximum value";
+      maxValue.hidden = type === "graph" && !$("cf-stress-weighted").checked;
+    }
   }
 
   function generatorConfig() {
@@ -312,6 +329,7 @@
     const panel = $("cf-stress-workbench");
     if (!panel) return;
     $("cf-stress-generator-type").addEventListener("change", updateGeneratorFields);
+    $("cf-stress-weighted").addEventListener("change", updateGeneratorFields);
     $("cf-stress-generate-seed").addEventListener("click", () => {
       const bytes = new Uint32Array(1);
       if (root.crypto?.getRandomValues) root.crypto.getRandomValues(bytes);
