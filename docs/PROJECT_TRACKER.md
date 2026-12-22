@@ -1,3 +1,41 @@
+# Current checkpoint — browser-local compiler candidate re-audit — 22 December 2026
+
+**Current main:** `6425b948e42d4120eb62da58e08c30344068c9ef`  
+**Open evaluation PR:** [#1059](https://github.com/guiltythreee/Limitless/pull/1059), draft head `6523c46d709fcb34d1407a12f3e757c94e78cc3b`.  
+**Comparison:** 20 commits ahead / 45 behind; merge base `a211df735d6f9d1c28c7467379d19019b54412c8`. Do not merge or wholesale synchronize this branch. Its changed files overlap current-main production audit scripts.
+
+## CPPBolt current-source audit
+
+- Rechecked upstream `AJTimePyro/cppbolt` at `41257b1ca152d5f78ba386adf21389610e4b1540` (21 December 2026). It is active, Apache-2.0, dependency-light and has a browser Worker execution API. The latest upstream merge materially expands C++17 templates, variadic ABI, exception handling and container support.
+- The current public `stdlib/` tree still lacks `<numeric>`, `<optional>`, `<variant>`, `<sstream>`, and `<unordered_set>`; current `bits/stdc++.h` does not include these APIs. The corresponding five portable-corpus gaps remain source-level findings: accumulate; gcd/lcm; unordered_set; optional/variant/visit; stringstream. GNU PBDS remains unsupported. These findings are not a substitute for exact execution against the pinned revision.
+- **Resource-contract blocker:** `compileAndRunAsync()` compiles synchronously on the caller thread; only guest execution is off-thread. The worker runner terminates the guest-execution worker on timeout/abort, but does not isolate compilation. The current output channel accumulates stdout/stderr in unbounded strings and has no byte cap. No enforceable guest-memory ceiling was found in the inspected browser runner/host. CPPBolt therefore does not satisfy Limitless PR #1206's provider contract (dedicated worker for the complete operation, abort termination, output cap and memory cap).
+- A viable isolated fork would need compilation and execution inside a dedicated worker, source/input/compiler-time bounds, output caps before accumulation and postMessage, and an enforceable guest-memory policy. It must then pass exact GNU++17/native-oracle differential fixtures. Unsupported constructs must be classified as unsupported, never as learner wrong answers.
+- **Disposition:** CPPBolt remains a promising lightweight research candidate, not a production provider. No dependency or runtime was added.
+
+## YoWASP redistribution clarification
+
+- The pinned `@yowasp/clang@22.0.0-git20542-10` package still has an ISC npm manifest while its README and source-root license claim Apache-2.0. A third-party consumer documents an interpretation in which ISC covers packaging/runtime wrapper code and Apache-2.0 covers LLVM payloads, but that is not an authoritative rights-holder clarification. Do not treat it as legal clearance. Production redistribution remains blocked pending authoritative clarification or legal review.
+- The package source repository is archived; no issue-based clarification path is available. Keep the license inventory and both declarations intact.
+
+## Additional reuse candidate — WASM-OJ / forge
+
+- Re-audited [wasm-oj/forge](https://github.com/wasm-oj/forge) at current main. Its browser SDK separates compiler and runner Workers, pins toolchain assets by byte length and SHA-256, uses explicit toolchain registration, and has bounded compiler/runner request deadlines with worker replacement/termination. Its deterministic WASI runner applies guest memory limits, instruction budgets, filesystem quotas and a shared stdout/stderr output budget. This is materially closer to the merged Limitless hard-resource contract than CPPBolt.
+- It is not a drop-in provider. The runner explicitly requires a cross-origin-isolated page (COOP `same-origin` + COEP `require-corp`); these headers affect the entire Limitless origin and require a compatibility audit of all cross-origin resources and embedded flows. Published browser and Clang packages require Node `>=24.18.0 <27`, while current Limitless workflows use Node 22. Its Clang 22/libc++ WASI profile is not GNU++17/GCC parity and does not provide GNU PBDS. The SDK is also a broader multi-language judge platform with its own project/artifact contracts and IndexedDB stores, which must not be imported wholesale into the existing Codeforces workspace.
+- **Reuse disposition:** high-priority architecture reference and possible isolated pilot for worker lifecycle, deterministic execution, resource metering and content-addressed toolchain assets. Do not adopt the SDK or its storage/editor model wholesale. First test a minimal Clang-only browser integration against Limitless' exact GNU++17 corpus, inspect all licenses and toolchain bytes, measure the COOP/COEP impact, and prove resource limits in target browsers. No dependency or runtime was added.
+
+## Product experience acceptance
+
+Not applicable for this documentation-only audit: no learner-facing UI, compiler runtime, or execution behavior changed.
+
+## Validation and next gate
+
+- No compiler runtime, production route, editor change, cache, dependency, or hosted service was added in this audit.
+- Existing PR #1059 CI applies only to its exact old head and is not validation of current main. Its old storage/eviction gate is still unproven on real devices.
+- Next meaningful experiment: a disposable, non-production Clang-only WASM-OJ compatibility spike, reusing only its compiler/runner worker and deterministic resource concepts where compatible. Measure the site-wide COOP/COEP impact first; then run the same 13 portable fixtures and remote-only GNU++17 fixtures. Compare against native GCC and preserve the existing editor/customTests store. Do not integrate UI until the provider satisfies the merged hard-resource contract and compatibility evidence is complete.
+- The Judge0 browser-origin POST CORS blocker in [#1066](https://github.com/guiltythreee/Limitless/pull/1066) remains independent and unresolved; do not send further diagnostic submissions while it is open.
+
+---
+
 # Current checkpoint — Codeforces stress counterexample persistence — current main — 22 December 2026
 
 **Implementation branch:** `reconcile/codeforces-stress-counterexamples-mainline-safety-20261222`
