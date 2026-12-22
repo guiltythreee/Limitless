@@ -23,6 +23,10 @@ try {
 
   const startingPoints = page.locator("#hm-entry-grid button");
   assert.equal(await startingPoints.count(), 5, "The first release must expose the reviewed question and four published concept entry points");
+  const entryLabels = await startingPoints.allTextContents();
+  for (const label of ["Start with a question", "Start with a concept", "Start with livelihoods", "Start with forest products", "Start with governance"]) {
+    assert.ok(entryLabels.some((entry) => entry.includes(label)), "Missing published exploration entry point: " + label);
+  }
   await page.getByRole("button", { name: /Start with a question/ }).click();
   assert.equal(await page.locator("#hm-detail-title").textContent(), "How do forests shape human life?");
 
