@@ -13,7 +13,7 @@ const papers = [
 ];
 
 function questionIds(source) {
-  const matches = [...source.matchAll(/^[ \t]*([A-D]\\d{1,2})\\.[ \t]*/gm)];
+  const matches = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})\\.[ \t]*/gm)];
   return matches.map((match, index) => {
     const start = match.index ?? 0;
     const end = index + 1 < matches.length ? (matches[index + 1].index ?? source.length) : source.length;
@@ -22,7 +22,7 @@ function questionIds(source) {
 }
 
 function solutionFor(source, id) {
-  const headings = [...source.matchAll(/^[ \t]*([A-D]\\d{1,2})(?=[ \t.)])/gm)];
+  const headings = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})(?=[ \t.)])/gm)];
   const index = headings.findIndex((heading) => heading[1] === id);
   if (index < 0) return "";
   const start = headings[index].index ?? 0;
@@ -30,7 +30,7 @@ function solutionFor(source, id) {
   return source.slice(start, end).trim();
 }
 
-const regressionFixture = "## SECTION A\\n\\nA1 True strain solution\\nStep one.\\n\\nA2 Next solution\\nStep two.";
+const regressionFixture = "## SECTION A\n\nA1 True strain solution\nStep one.\n\nA2 Next solution\nStep two.";
 assert.match(solutionFor(regressionFixture, "A1"), /^A1 True strain solution/);
 assert.match(solutionFor(regressionFixture, "A1"), /Step one/);
 assert.doesNotMatch(solutionFor(regressionFixture, "A1"), /A2 Next solution/);
