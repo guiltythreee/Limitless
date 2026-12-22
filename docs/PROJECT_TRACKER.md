@@ -1543,7 +1543,7 @@ PR #1251 remains an isolated draft; no production provider registration or deplo
 - The `/work` cwd shim is linked before user constructors, and the shim source is included in the prototype's offline shell cache.
 - Existing guest filesystem controls remain in force: `/work`-only writes, 8 MiB per file, 16 MiB aggregate writes, 256 created entries, and read-only sysroot.
 - Compiler and linker WASM binaries are clamped to a 1 GiB linear-memory maximum before `WebAssembly.compile`; incompatible or unexpected memory layouts fail closed. Per-module high-water telemetry remains available to refine this defensive ceiling after final browser measurements.
-- Project inputs are bounded before runtime loading: 32 files, 16 C/C++ translation units, 256 KiB per file, 1 MiB total UTF-8 source, safe relative paths, and 1 MiB stdin.
+- Project inputs are bounded before runtime loading: 32 files, 16 C/C++ translation units, 256 KiB per file, 1 MiB total UTF-8 source, safe relative paths (16 levels / 128 directories), 1 MiB stdin, and 64 KiB arguments.
 - The adapter enforces a 120-second compilation watchdog and 10-second guest-execution watchdog by terminating the inner runtime Worker.
 - Existing stdout/stderr, diagnostics, guest-memory, and filesystem ceilings remain unchanged.
 - Full browser/security/offline validation is intentionally deferred until implementation is complete, as requested. No tests were run during this implementation pass.
