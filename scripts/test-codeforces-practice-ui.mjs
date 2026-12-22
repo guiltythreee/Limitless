@@ -62,6 +62,7 @@ assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalog
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
 assert.match(html, /id="cf-practice-custom-tests"/, "the workspace includes a collapsed custom-test panel");
 assert.match(practice, /async function runCustomTests\(/, "saved custom tests can be executed through the provider interface");
+assert.match(practice, /const records = await store\\.listCustomTests\\(problemAtStart\\);\\s*if \\(activeProblem !== problemAtStart\\) return;/, "a problem switch during the IndexedDB read cannot run stale custom tests against the new problem");
 assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
 assert.match(practice, /provider\.requiresNetwork/, "execution availability follows the selected provider network requirement");
 assert.match(practice, /executionProviderFor/, "sample and custom tests select a provider through the shared interface");
