@@ -308,8 +308,16 @@ try {
   await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
   await resumePage.getByRole("heading", { name: "Saved notes" }).waitFor({ state: "visible" });
   await resumePage.getByRole("button", { name: /Page 2 · Resume alongside this note/ }).waitFor({ state: "visible" });
+  await resumePage.locator('.lc-toolbar button[data-tool="note"]').click();
+  await resumePage.locator('.lc-toolbar button[data-tool="note"]').waitFor({ state: "visible" });
   await resumePage.getByRole("button", { name: "Highlights", exact: true }).click();
   await resumePage.getByRole("heading", { name: "Saved highlights" }).waitFor({ state: "visible" });
+  assert.equal(await resumePage.locator('.lc-toolbar button[data-tool="note"]').getAttribute("aria-pressed"), "false",
+    "switching away from Notes must clear the hidden note-placement tool");
+  await resumePage.locator('.lc-toolbar button[data-tool="marker"]').click();
+  await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
+  assert.equal(await resumePage.locator('.lc-toolbar button[data-tool="marker"]').getAttribute("aria-pressed"), "false",
+    "switching away from Highlights must clear the hidden marker tool");
   await resumePage.getByRole("button", { name: "Read", exact: true }).click();
   await resumePage.locator(".lc-workspace").waitFor({ state: "hidden" });
   await resumePage.getByLabel("Page number").fill("2");
