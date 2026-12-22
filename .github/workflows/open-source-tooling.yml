@@ -356,6 +356,8 @@ jobs:
       - name: Install Chromium for Playwright and Lighthouse
         run: tooling/web-quality/node_modules/.bin/playwright install chromium
       - name: Prepare pinned Clang 23 and WASI 33 assets for isolated prototype
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: node codeforces-red/wasm-prototype/prepare-runtime-assets.mjs
       - name: Check isolated WASM worker and asset-builder syntax
         run: |
