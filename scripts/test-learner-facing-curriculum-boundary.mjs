@@ -88,12 +88,12 @@ console.log("Learner-facing curriculum boundary: all visibility and preservation
   assert.match(page, /import \{ FIGURES \} from "\.\/figures\.mjs"/);
   assert.doesNotMatch(page, /curriculum-data\.mjs|COMBINATORICS_STAGES|COMBINATORICS_TOPICS/);
   assert.match(page, /hasOwnProperty\.call\(LESSONS, topic\.id\)/);
-  assert.deepEqual(Object.keys(combLessons), ["counting", "permutations", "combinations", "binomial"]);
+  assert.deepEqual(Object.keys(combLessons), ["counting", "permutations", "combinations", "binomial", "stars-bars", "inclusion", "recurrence", "pigeonhole", "generating"]);
   assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.id), Object.keys(combLessons));
   assert.ok(page.includes('import { COMBINATORICS_PUBLISHED_TOPICS } from "./published-topics.mjs"'));
   assert.ok(page.includes("const publishedTopics = COMBINATORICS_PUBLISHED_TOPICS"));
   assert.ok(!page.includes("const publishedTopics = ["));
-  assert.deepEqual(Object.keys(combFigures), ["counting", "permutations", "combinations", "binomial"]);
+  assert.deepEqual(Object.keys(combFigures), ["counting", "permutations", "combinations", "binomial", "stars-bars", "inclusion", "recurrence", "pigeonhole", "generating"]);
   for (const [id, lesson] of Object.entries(combLessons)) {
     assert.equal(lesson.quiz.length, 3, id + " should have three check questions");
     for (const [q, options, answerIndex, explanation] of lesson.quiz) {

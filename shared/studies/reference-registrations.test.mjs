@@ -131,16 +131,18 @@ assert.equal(logicalReasoningLessons.find((item) => item.id === "tautologies-sim
 const combinatorics = COMBINATORICS_STUDIES_REGISTRATION;
 const combinatoricsTopics = combinatorics.content.filter((item) => item.kind === "topic");
 const combinatoricsLessons = combinatorics.content.filter((item) => item.kind === "lesson");
-assert.equal(Object.keys(COMBINATORICS_LESSONS).length, 4);
-assert.equal(COMBINATORICS_PUBLISHED_TOPICS.length, 4);
-assert.equal(combinatoricsTopics.length, 4, "only published Combinatorics topics belong in Studies");
-assert.equal(combinatoricsLessons.length, 4, "each published Combinatorics topic must expose its existing lesson");
+assert.equal(Object.keys(COMBINATORICS_LESSONS).length, 9);
+assert.equal(COMBINATORICS_PUBLISHED_TOPICS.length, 9);
+assert.equal(combinatoricsTopics.length, 9, "only published Combinatorics topics belong in Studies");
+assert.equal(combinatoricsLessons.length, 9, "each published Combinatorics topic must expose its existing lesson");
 assert.ok(combinatoricsLessons.every((item) =>
   combinatoricsTopics.some((topic) => topic.id === item.parentId)));
 assert.ok(combinatoricsTopics.every((topic) => topic.route?.startsWith("/combinatorics/#topic-")));
 assert.ok(!combinatorics.content.some((item) =>
-  ["stars-bars", "inclusion", "recurrence", "pigeonhole", "generating"].some((id) => item.id.includes(id))),
-  "internal Combinatorics outlines must not be presented as published topics or lessons");
+  ["stars-bars", "inclusion", "recurrence", "pigeonhole", "generating"]
+    .filter((id) => !Object.prototype.hasOwnProperty.call(COMBINATORICS_LESSONS, id))
+    .some((id) => item.id.includes(id))),
+  "internal Combinatorics outlines without a published lesson must not be presented as published topics or lessons");
 
 const calculus = CALCULUS_STUDIES_REGISTRATION;
 const calculusTopics = calculus.content.filter((item) => item.kind === "topic");
