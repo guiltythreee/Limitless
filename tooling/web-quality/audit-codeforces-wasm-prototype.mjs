@@ -331,6 +331,15 @@ try {
     compilerBytes: Math.max(peak.compilerBytes, sample.compilerPeakBytes || 0),
     guestBytes: Math.max(peak.guestBytes, sample.guestPeakBytes || 0),
   }), { compilerBytes: 0, guestBytes: 0 });
+  if (!memorySamples.length || memoryPeaks.compilerBytes <= 0 || memoryPeaks.guestBytes <= 0) {
+    throw new Error("Compiler/guest WASM memory telemetry was not captured.");
+  }
+  if (memoryPeaks.compilerBytes > 1024 * 1024 * 1024) {
+    throw new Error("Compiler/linker linear memory exceeded the 1 GiB hard ceiling: " + memoryPeaks.compilerBytes);
+  }
+  if (memoryPeaks.guestBytes > 256 * 1024 * 1024) {
+    throw new Error("Guest linear memory exceeded the 256 MiB hard ceiling: " + memoryPeaks.guestBytes);
+  }
   console.log(result.summary);
   console.log(result.output);
   console.log("WASM linear-memory benchmark:", JSON.stringify({
