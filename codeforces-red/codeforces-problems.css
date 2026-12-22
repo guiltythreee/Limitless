@@ -501,3 +501,21 @@ html[data-theme="light"] .cf-practice-custom-actions button,html[data-theme="lig
 
 .cf-curation-guide { margin: .45rem 0 .8rem; color: var(--cf-muted, #94a3b8); font-size: .82rem; line-height: 1.45; }
 .cf-curation-tier { font-weight: 650; letter-spacing: .015em; }
+/* First-class submission-state navigation. The tabs are filters, not separate progress stores. */
+.cf-status-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin:4px 0 0;scrollbar-width:thin}
+.cf-status-tabs button{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;min-height:36px;padding:8px 11px;border:1px solid var(--comp-border);border-radius:8px;background:rgba(75,142,200,.08);color:var(--comp-muted);cursor:pointer;font:600 11px Arial,sans-serif;white-space:nowrap}
+.cf-status-tabs button[aria-pressed="true"]{border-color:rgba(90,185,255,.6);background:rgba(55,145,220,.18);color:var(--comp-ink);box-shadow:inset 0 0 0 1px rgba(90,185,255,.12)}
+.cf-status-tabs button:disabled{opacity:.38;cursor:not-allowed}
+.cf-status-tabs [data-status-count]{display:inline-flex;align-items:center;justify-content:center;min-width:18px;padding:2px 5px;border-radius:10px;background:rgba(120,160,195,.12);color:var(--comp-muted);font:10px Arial,sans-serif}
+.cf-submission-status{margin:0 0 10px;color:var(--comp-muted);font:11px/1.5 Arial,sans-serif}
+.cf-submission-status[data-state="fresh"]{color:#73d9b5}
+.cf-submission-status[data-state="stale"]{color:#e4bf76}
+.cf-submission-status[data-state="unavailable"]{color:#d99b9b}
+.cf-submission-status[data-state="loading"]{color:#8fcaff}
+.cf-chip.wrong{color:#efbd73;border-color:rgba(239,189,115,.35)}
+.cf-chip.unsolved{color:#8fcaff;border-color:rgba(143,202,255,.3)}
+.cf-chip.unknown{color:var(--comp-muted);border-style:dashed}
+.cf-chip.revisit{color:#c3b2ff;border-color:rgba(195,178,255,.45)}
+.cf-revisit-problem{padding:7px 9px;border:1px solid var(--comp-border);border-radius:7px;background:rgba(150,120,220,.10);color:var(--comp-ink);cursor:pointer;font:10px Arial,sans-serif}
+.cf-revisit-problem[aria-pressed="true"]{color:#c3b2ff;border-color:rgba(195,178,255,.55)}
+@media(max-width:720px){.cf-status-tabs{margin-right:-2px;padding-bottom:10px}.cf-status-tabs button{min-height:34px;padding:7px 9px}.cf-problem-right{flex-wrap:wrap;justify-content:flex-end}}
