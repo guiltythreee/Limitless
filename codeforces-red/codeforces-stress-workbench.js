@@ -64,16 +64,18 @@
   function updateGeneratorFields() {
     const type = $("cf-stress-generator-type").value;
     const sizeLabel = $("cf-stress-size-label");
-    if (sizeLabel) sizeLabel.textContent = type === "matrix" ? "Rows" : type === "tree" || type === "graph" ? "Vertices" : "Length";
+    if (sizeLabel) sizeLabel.textContent = type === "matrix" ? "Minimum rows" : type === "tree" || type === "graph" ? "Minimum vertices" : "Minimum length";
+    const sizeLabelMax = $("cf-stress-size-label-max");
+    if (sizeLabelMax) sizeLabelMax.textContent = type === "matrix" ? "Maximum rows" : type === "tree" || type === "graph" ? "Maximum vertices" : "Maximum length";
     root.document.querySelectorAll("[data-stress-types]").forEach(field => {
       field.hidden = !fieldVisible(field.dataset.stressTypes || "");
     });
     const sizeField = $("cf-stress-size-field");
-    if (sizeField) sizeField.hidden = type === "matrix" || type === "tree" || type === "graph" ? false : false;
+    if (sizeField) sizeField.hidden = false;
     const minValue = $("cf-stress-min-value-field");
     const maxValue = $("cf-stress-max-value-field");
-    if (minValue) minValue.querySelector("label").textContent = type === "graph" ? "Minimum weight" : "Minimum value";
-    if (maxValue) maxValue.querySelector("label").textContent = type === "graph" ? "Maximum weight" : "Maximum value";
+    if (minValue) $("cf-stress-value-label-min").textContent = type === "graph" ? "Minimum weight" : "Minimum value";
+    if (maxValue) $("cf-stress-value-label-max").textContent = type === "graph" ? "Maximum weight" : "Maximum value";
   }
 
   function generatorConfig() {
