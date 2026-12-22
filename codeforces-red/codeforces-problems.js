@@ -566,12 +566,24 @@
     }
     try {
       const fetched = await fetchLinkedHandle(handle, 240000);
+      if (!sameHandle(linkedHandle(), handle)) {
+        state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
+        state.submissionHistoryComplete = false; state.badgeState = 'unavailable';
+        state.badgeNote = 'The linked Codeforces handle changed during sync. Sync again to load the active account history.';
+        return false;
+      }
       state.submitted = fetched.submitted; state.solved = fetched.solved; state.wrong = fetched.wrong;
       state.submissionHistoryComplete = true; state.badgeState = 'fresh';
       state.badgeNote = 'Full submission history for ' + handle + ' synced · ' + fetched.submitted.size.toLocaleString() + ' attempted problems · ' + fetched.solved.size.toLocaleString() + ' officially solved.';
       persistReplacementSnapshot(fetched, handle);
       return true;
     } catch (error) {
+      if (!sameHandle(linkedHandle(), handle)) {
+        state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
+        state.submissionHistoryComplete = false; state.badgeState = 'unavailable';
+        state.badgeNote = 'The linked Codeforces handle changed during sync. Sync again to load the active account history.';
+        return false;
+      }
       if (snapshotMatches) {
         state.submitted = snapshot.submitted; state.solved = snapshot.solved; state.wrong = snapshot.wrong;
         state.submissionHistoryComplete = snapshot.complete; state.badgeState = 'stale';
