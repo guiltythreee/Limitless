@@ -99,6 +99,13 @@ const lecternViewerAssets = [
   { path: "/tools/lectern/vendor/images/toolbarButton-editorHighlight.svg", contentType: /image\/svg\+xml/i },
   { path: "/tools/lectern/vendor/images/toolbarButton-menuArrow.svg", contentType: /image\/svg\+xml/i },
 ];
+// The read-only PR smoke targets the currently deployed Worker, which cannot contain
+// assets introduced by an unmerged PR. Release verification includes these by default;
+// a manual read-only run can opt in after the new Worker version is deployed.
+const requiredLecternViewerAssets = process.env.LIMITLESS_READ_ONLY === "1" &&
+  process.env.LIMITLESS_EXPECT_LECTERN_PDF_LIB !== "1"
+  ? lecternViewerAssets.filter(asset => !asset.path.includes("/pdf-lib."))
+  : lecternViewerAssets;
 const homepageAssets = [
   { path: "/hub-theme.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
   { path: "/limitless.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
@@ -297,7 +304,7 @@ assert.match(downloadsWorker, /SHELL_PATHS/);
   console.log("Downloads manager production route and /downloads-only worker contract verified.");
 }
 
-for (const asset of lecternViewerAssets) {
+for (const asset of requiredLecternViewerAssets) {
   const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
   assert.match(response.headers.get("content-type") || "", asset.contentType, `Expected the correct content type at ${asset.path}`);
   const bytes = await response.arrayBuffer();
