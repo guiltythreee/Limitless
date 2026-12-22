@@ -172,6 +172,17 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
   assert.equal((await store.listAnnotations('b1')).some(item => item.id === newNote.id), true, 'new annotations are added');
   assert.equal(await (await store.getAttachment('new-import-attachment')).blob.text(), 'imported', 'note attachments commit with annotations');
 
+  const newerLocalNote = { ...createNote({ bookId: 'b1', page: 8, x: 0.2, y: 0.2, color: 'blue' }), id: 'stale-note-with-attachment', text: 'newer local version', updated: 200 };
+  const staleImportedNote = { ...newerLocalNote, text: 'older exported version', updated: 100 };
+  await store.putAnnotation(newerLocalNote);
+  const staleResult = await store.importAnnotations({
+    annotations: [staleImportedNote],
+    attachments: [{ id: 'stale-note-attachment', annotationId: staleImportedNote.id, name: 'old.txt', type: 'text/plain', blob: new Blob(['stale']) }],
+  });
+  assert.deepEqual(staleResult, { annotationsSaved: 0, attachmentsSaved: 0, attachmentsSkipped: 1 }, 'attachments for a stale note are skipped');
+  assert.equal((await store.listAnnotations('b1')).find(item => item.id === newerLocalNote.id).text, 'newer local version', 'stale import preserves the newer note');
+  assert.equal(await store.getAttachment('stale-note-attachment'), undefined, 'stale note attachments are not orphaned');
+
   await assert.rejects(() => store.importAnnotations({
     annotations: [{ ...createNote({ bookId: 'b1', page: 6, x: 0.1, y: 0.1, color: 'blue' }), id: 'must-not-write' }],
     attachments: [{ id: 'too-large-import', annotationId: 'must-not-write', name: 'large.bin', type: 'application/octet-stream', blob: { size: MAX_ATTACHMENT_BYTES + 1 } }],
