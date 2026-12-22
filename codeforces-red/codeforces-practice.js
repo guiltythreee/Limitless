@@ -121,7 +121,10 @@
     if ($('cf-practice-custom-edit-id')) $('cf-practice-custom-edit-id').value = '';
     if ($('cf-practice-custom-label')) $('cf-practice-custom-label').value = '';
     if ($('cf-practice-custom-input')) $('cf-practice-custom-input').value = '';
-    if ($('cf-practice-custom-expected')) $('cf-practice-custom-expected').value = '';
+    if ($('cf-practice-custom-expected')) {
+      $('cf-practice-custom-expected').value = '';
+      $('cf-practice-custom-expected').dataset.preserveEmptyExpected = 'false';
+    }
     if ($('cf-practice-custom-save')) $('cf-practice-custom-save').textContent = 'Save custom test';
     if ($('cf-practice-custom-cancel')) $('cf-practice-custom-cancel').hidden = true;
   }
@@ -168,13 +171,17 @@
     const store = window.LimitlessCodeforcesOffline;
     if (!store?.saveCustomTest) { setCustomStatus('Custom test storage is unavailable.'); return; }
     const id = $('cf-practice-custom-edit-id').value || undefined;
-    const expected = $('cf-practice-custom-expected').value;
+    const existing = id ? customTests.find(test => test.id === id) : null;
+    const expectedInput = $('cf-practice-custom-expected');
+    const expected = expectedInput.value;
+    const preserveEmptyExpected = expectedInput.dataset.preserveEmptyExpected === 'true';
     try {
       await store.saveCustomTest(activeProblem, {
         id,
         label: $('cf-practice-custom-label').value,
         input: $('cf-practice-custom-input').value,
-        expectedOutput: expected.trim() ? expected : null,
+        expectedOutput: expected.trim() ? expected : (preserveEmptyExpected ? '' : null),
+        comparisonMode: existing?.comparisonMode || 'tokens',
       });
       resetCustomTestForm();
       await renderCustomTests(activeProblem);
@@ -190,7 +197,9 @@
     $('cf-practice-custom-edit-id').value = test.id;
     $('cf-practice-custom-label').value = test.label || '';
     $('cf-practice-custom-input').value = test.input;
-    $('cf-practice-custom-expected').value = test.expectedOutput || '';
+    const expectedInput = $('cf-practice-custom-expected');
+    expectedInput.value = typeof test.expectedOutput === 'string' ? test.expectedOutput : '';
+    expectedInput.dataset.preserveEmptyExpected = test.expectedOutput === '' ? 'true' : 'false';
     $('cf-practice-custom-save').textContent = 'Update custom test';
     $('cf-practice-custom-cancel').hidden = false;
     $('cf-practice-custom-tests').open = true;
@@ -293,7 +302,11 @@
         const testCase = testsToRun[index];
         const testLabel = testCase.label || (suiteLabel + ' ' + (index + 1));
         const hasExpected = typeof testCase.output === 'string';
-        const expected = hasExpected ? normalizeSampleOutput(testCase.output) : null;
+        const comparisonMode = testCase.comparisonMode === 'exact' ? 'exact' : 'tokens';
+        const normalizeOutput = value => comparisonMode === 'exact'
+          ? String(value == null ? '' : value).replace(/\r\n?/g, '\n')
+          : normalizeSampleOutput(value);
+        const expected = hasExpected ? normalizeOutput(testCase.output) : null;
         const provider = executionProviderFor(testCase, suiteLabel, source);
         if (!provider) throw new Error('No compatible C++17 execution provider is available for this test.');
         if (provider.requiresNetwork && !navigator.onLine) {
@@ -318,7 +331,7 @@
         if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return false;
         if (!result || typeof result.status !== 'string') throw new Error('The selected execution provider returned an invalid result.');
         const status = result.status || 'Unknown status';
-        const actual = normalizeSampleOutput(result.stdout);
+        const actual = normalizeOutput(result.stdout);
         const compileError = result.compileOutput || result.compile_output || '';
         const runtimeError = result.stderr || '';
         const matches = !hasExpected || actual === expected;
@@ -371,6 +384,7 @@
         label: test.label || ('Custom test ' + (index + 1)),
         input: test.input,
         output: test.expectedOutput,
+        comparisonMode: test.comparisonMode || 'tokens',
       })), 'Custom');
       if (activeProblem !== problemAtStart) return;
       setCustomStatus(completed ? 'Custom test run finished. See the execution results above.' : 'Custom test execution did not complete. See the status above.');
@@ -396,6 +410,9 @@
     $('cf-practice-code').addEventListener('input', saveDraft);
     $('cf-practice-run').addEventListener('click', runSamples);
     $('cf-practice-custom-save').addEventListener('click', saveCustomTestFromForm);
+    $('cf-practice-custom-expected').addEventListener('input', () => {
+      $('cf-practice-custom-expected').dataset.preserveEmptyExpected = 'false';
+    });
     $('cf-practice-custom-cancel').addEventListener('click', resetCustomTestForm);
     $('cf-practice-custom-run').addEventListener('click', runCustomTests);
     $('cf-practice-custom-list').addEventListener('click', async event => {
