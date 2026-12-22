@@ -416,7 +416,6 @@
       return { version: 1, problem: { contestId: Number(activeProblem.contestId), index: String(activeProblem.index), name: String(activeProblem.name || 'Codeforces problem'), rating: Number.isFinite(activeProblem.rating) ? activeProblem.rating : null, tags: Array.isArray(activeProblem.tags) ? activeProblem.tags : [], type: Number(activeProblem.contestId) >= 100000 ? 'gym' : 'standard' }, statementHtml: $('cf-practice-statement').innerHTML, samples: samples.slice(), downloadedAt: new Date().toISOString(), sourceUrl: 'https://codeforces.com/' + (Number(activeProblem.contestId) >= 100000 ? 'gym/' + activeProblem.contestId + '/problem/' : 'problemset/problem/' + activeProblem.contestId + '/') + encodeURIComponent(activeProblem.index) };
     },
     openOffline(pack) {
-      cancelActiveExecution();
       const validatePackage = window.LimitlessCodeforcesOffline?.validatePackage;
       if (typeof validatePackage === 'function') {
         const invalidReason = validatePackage(pack);
@@ -425,6 +424,7 @@
         throw new Error('This offline problem package is invalid or unsupported.');
       }
       const sanitized = sanitizeStatement(pack.statementHtml);
+      cancelActiveExecution();
       activeProblem = pack.problem;
       samples = pack.samples.slice();
       $('cf-practice-workspace').hidden = false;
