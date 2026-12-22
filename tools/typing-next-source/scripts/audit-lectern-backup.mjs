@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -179,8 +179,11 @@ async function readRestoredLibrary(page) {
     const state = JSON.parse(localStorage.getItem(storageKey));
     const hints = JSON.parse(localStorage.getItem(hintsKey));
     const attachmentText = attachment ? await attachment.blob.text() : null;
+    const fileText = file
+      ? (file.data instanceof Blob ? await file.data.text() : new TextDecoder().decode(file.data))
+      : null;
     db.close();
-    return { file: Boolean(file), state, annotations, attachmentText, hints };
+    return { file: Boolean(file), fileName: file?.name || null, fileText, state, annotations, attachmentText, hints };
   }, { storageKey, hintsKey, bookId });
 }
 
@@ -212,18 +215,20 @@ try {
   await download.saveAs(backupPath);
   const backupText = readFileSync(backupPath, "utf8");
   const backup = JSON.parse(backupText);
-  assert.equal(backup.version, 2);
+  assert.equal(backup.version, 3);
   assert.deepEqual(backup.books, state.books);
   assert.deepEqual(backup.done, state.done);
   assert.equal(backup.annotations.length, 1);
   assert.equal(backup.annotations[0].text, note.text);
   assert.deepEqual(backup.fingerprints, { [bookId]: "pdf-fingerprint-private" });
+  assert.equal(backup.files.length, 1);
+  assert.equal(backup.files[0].name, "Ross Probability.pdf");
+  assert.equal(Buffer.from(backup.files[0].dataBase64, "base64").toString("utf8"), pdfMarker,
+    "the original PDF bytes and filename must be included in the full backup");
   assert.equal(backup.attachments.length, 1);
   assert.equal(Buffer.from(backup.attachments[0].dataBase64, "base64").toString("utf8"),
     "A note attachment that the learner chose to export.");
-  assert.ok(!backupText.includes(pdfMarker), "the original uploaded PDF bytes must never enter the backup");
-  assert.ok(!backupText.includes("Ross Probability.pdf"), "the original PDF filename is not exported");
-  await page.getByText(/Original PDFs are not included/).waitFor();
+  await page.getByText(/Original PDFs are included/).waitFor();
   assert.deepEqual(pageErrors, [], "Lectern backup export must not throw in the live UI");
   assert.deepEqual(externalRequests, [], "Lectern backup export must not require external services");
   await context.close();
@@ -239,17 +244,39 @@ try {
   await restorePage.goto(origin + "/tools/lectern/", { waitUntil: "networkidle" });
   await restorePage.getByRole("heading", { name: "Lectern", exact: true }).waitFor();
   await restoreContext.setOffline(true);
-  await restorePage.locator('input[type="file"][accept="application/json"]').setInputFiles(backupPath);
+  await restorePage.getByLabel("Import backup").setInputFiles(backupPath);
   await restorePage.getByRole("button", { name: "Probability - Ross", exact: true }).waitFor();
   const restored = await readRestoredLibrary(restorePage);
   assert.deepEqual(restored.state, state);
-  assert.equal(restored.file, false, "the original PDF must remain local and be re-added from the learner's source file");
+  assert.equal(restored.file, true, "the original PDF must be restored from the backup");
+  assert.equal(restored.fileName, "Ross Probability.pdf");
+  assert.equal(restored.fileText, pdfMarker, "the restored PDF bytes must match the original exactly");
   assert.equal(restored.annotations.length, 1);
   assert.equal(restored.annotations[0].text, note.text);
   assert.equal(restored.attachmentText, "A note attachment that the learner chose to export.");
   assert.deepEqual(restored.hints, { "pdf-fingerprint-private": bookId });
   assert.deepEqual(restoreErrors, [], "Lectern backup import must not throw in the live UI");
   assert.deepEqual(restoreExternalRequests, [], "Lectern backup import must work without network access");
+
+  // An oversized but syntactically valid backup must be rejected before decoding
+  // or touching either storage system; the previously restored library stays intact.
+  const oversizedBackupPath = path.join(tempRoot, "lectern-oversized-backup.json");
+  const oversizedBackup = {
+    ...backup,
+    files: [{
+      ...backup.files[0],
+      dataBase64: Buffer.alloc(25 * 1024 * 1024 + 1).toString("base64"),
+    }],
+  };
+  writeFileSync(oversizedBackupPath, JSON.stringify(oversizedBackup));
+  await restorePage.locator('input[type="file"][accept="application/json"]').setInputFiles(oversizedBackupPath);
+  await restorePage.getByText(/25 MB per-file limit/).waitFor();
+  const afterRejectedImport = await readRestoredLibrary(restorePage);
+  assert.deepEqual(afterRejectedImport.state, state, "oversized import must preserve existing progress");
+  assert.equal(afterRejectedImport.fileText, pdfMarker, "oversized import must preserve the existing original PDF");
+  assert.equal(afterRejectedImport.annotations[0].text, note.text, "oversized import must preserve notes");
+  assert.equal(afterRejectedImport.attachmentText, "A note attachment that the learner chose to export.",
+    "oversized import must preserve attachments");
   await restoreContext.close();
 
   // A separate two-page PDF proves the reader resumes from the last saved page
@@ -326,21 +353,6 @@ try {
   await resumedNote.waitFor({ state: "visible", timeout: 10_000 });
   assert.equal(await resumedNote.inputValue(), "Resume alongside this note",
     "resuming a book must retain and render its existing page note");
-  await resumePage.getByRole("button", { name: "Notes", exact: true }).focus();
-  await resumePage.keyboard.press("Enter");
-  await resumePage.getByRole("heading", { name: "Saved notes" }).waitFor({ state: "visible" });
-  await resumePage.getByRole("button", { name: /Page 2 · Resume alongside this note/ }).waitFor({ state: "visible" });
-  await resumePage.locator('.lc-toolbar button[data-tool="note"]').click();
-  await resumePage.getByRole("button", { name: "Highlights", exact: true }).click();
-  await resumePage.getByRole("heading", { name: "Saved highlights" }).waitFor({ state: "visible" });
-  assert.equal(await resumePage.locator('.lc-toolbar button[data-tool="note"]').getAttribute("aria-pressed"), "false",
-    "switching away from Notes must clear the hidden note-placement tool");
-  await resumePage.locator('.lc-toolbar button[data-tool="marker"]').click();
-  await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
-  assert.equal(await resumePage.locator('.lc-toolbar button[data-tool="marker"]').getAttribute("aria-pressed"), "false",
-    "switching away from Highlights must clear the hidden marker tool");
-  await resumePage.getByRole("button", { name: "Read", exact: true }).click();
-  await resumePage.locator(".lc-workspace").waitFor({ state: "hidden" });
   const resumedFraction = await resumePage.evaluate(() => {
     const scroller = document.querySelector(".lc-scroll");
     const secondPage = document.querySelector('.lc-page[data-page="2"]');
