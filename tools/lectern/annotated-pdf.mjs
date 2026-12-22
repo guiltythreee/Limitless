@@ -34,11 +34,11 @@ function pdfRect(viewport, rect) {
 function safePdfText(value) {
   // Standard Helvetica is intentionally used to keep this export self-contained.
   // Characters outside WinAnsi are replaced rather than making the entire export fail.
-  return String(value ?? '').replace(/[\\u0100-\\uFFFF]/g, '?').replace(/[\\r\\n\\t]+/g, ' ').trim();
+  return String(value ?? '').replace(/[\u0100-\uFFFF]/g, '?').replace(/[\r\n\t]+/g, ' ').trim();
 }
 
 function wrappedLines(text, font, size, maxWidth) {
-  const words = safePdfText(text).split(/\\s+/).filter(Boolean);
+  const words = safePdfText(text).split(/\s+/).filter(Boolean);
   const lines = [];
   let line = '';
   for (const word of words) {
