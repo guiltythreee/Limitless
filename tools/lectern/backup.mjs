@@ -87,7 +87,8 @@ export function readBackup(raw) {
     .filter(file => file && text(file.bookId) && bookIds.has(file.bookId) &&
       text(file.name) && text(file.type) && text(file.fingerprint) &&
       text(file.dataBase64) && file.dataBase64.length > 0 &&
-      /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(file.dataBase64))
+      (file.dataBase64.length > Math.ceil(MAX_BACKUP_FILE_BYTES / 3) * 4 ||
+        /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(file.dataBase64)))
     .map(file => ({
       bookId: file.bookId, name: file.name, type: file.type,
       fingerprint: file.fingerprint, dataBase64: file.dataBase64
