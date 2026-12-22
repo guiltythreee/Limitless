@@ -228,8 +228,9 @@
   function writeDraftMirror(problem, sourceCode) {
     const now = new Date().toISOString();
     try {
-      localStorage.setItem(draftStorageKey(problem), sourceCode);
+      // Store the timestamped recovery record first; the legacy raw key is a compatibility mirror.
       localStorage.setItem(draftMetaKey(problem), JSON.stringify({ sourceCode, updatedAt: now, writerId: draftWriterId }));
+      try { localStorage.setItem(draftStorageKey(problem), sourceCode); } catch { /* the timestamped mirror still contains the complete source */ }
       return true;
     } catch { return false; }
   }
@@ -301,12 +302,13 @@
         writeDraftMirror(problem, current.sourceCode);
         setDraftStatus('Saved locally · revision ' + current.revision);
       } else {
-        $('cf-practice-code').value = legacy;
-        draftSavedSource = legacy;
-        if (legacy) {
-          const result = await store?.saveDraft?.(problem, { sourceCode: legacy, baseRevision: 0, writerId: draftWriterId, language: 'cpp17' });
+        const recoveredSource = typeof mirror?.sourceCode === 'string' ? mirror.sourceCode : legacy;
+        $('cf-practice-code').value = recoveredSource;
+        draftSavedSource = recoveredSource;
+        if (recoveredSource) {
+          const result = await store?.saveDraft?.(problem, { sourceCode: recoveredSource, baseRevision: 0, writerId: draftWriterId, language: 'cpp17' });
           if (activeProblem !== problem || generation !== draftGeneration) return;
-          if (result?.status === 'saved') { draftRevision = result.record.revision; draftSavedSource = legacy; setDraftStatus('Recovered previous draft · revision ' + draftRevision); }
+          if (result?.status === 'saved') { draftRevision = result.record.revision; draftSavedSource = recoveredSource; setDraftStatus('Recovered previous draft · revision ' + draftRevision); }
           else if (result?.status === 'conflict') showDraftConflict(result.conflict);
           else setDraftStatus('Draft remains in the browser fallback; version history is unavailable.');
         } else {
