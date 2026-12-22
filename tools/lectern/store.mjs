@@ -155,8 +155,10 @@ export async function openStore(factory = globalThis.indexedDB) {
             if (!eligibleNoteIds.has(attachment.annotationId)) { attachmentsSkipped++; continue; }
             const get = attachmentStore.get(attachment.id);
             get.onsuccess = () => {
-              if (!get.result) { attachmentStore.put(attachment); attachmentsSaved++; }
-              else attachmentsSkipped++;
+              if (!get.result) {
+                try { attachmentStore.put(attachment); attachmentsSaved++; }
+                catch { try { tx.abort(); } catch {} }
+              } else attachmentsSkipped++;
             };
           }
         };
@@ -170,8 +172,8 @@ export async function openStore(factory = globalThis.indexedDB) {
               const existing = get.result;
               const sameIdentity = existing && existing.bookId === incoming.bookId && existing.kind === incoming.kind;
               if (!existing || (sameIdentity && incoming.updated > existing.updated)) {
-                annotationStore.put(incoming);
-                annotationsSaved++;
+                try { annotationStore.put(incoming); annotationsSaved++; }
+                catch { try { tx.abort(); } catch {} }
               }
               if (incoming.kind === 'note' && (!existing || sameIdentity)) eligibleNoteIds.add(incoming.id);
               remaining--;
