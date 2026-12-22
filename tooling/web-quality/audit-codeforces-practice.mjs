@@ -431,6 +431,32 @@ try {
   }
   await page.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
 
+  const secondPage = await context.newPage();
+  await secondPage.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
+  await secondPage.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
+  await secondPage.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
+  await secondPage.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, code, { timeout: 15000 });
+  const secondTabCode = code.replace("cout << a+b", "cout << a*b");
+  await secondPage.locator("#cf-practice-code").fill(secondTabCode);
+  const remoteUpdate = await page.evaluate(async () => {
+    const problem = { contestId: 2000, index: "A" };
+    const current = await window.LimitlessCodeforcesOffline.getDraft(problem);
+    const sourceCode = "#include <bits/stdc++.h>\\nusing namespace std;\\nint main(){ int a,b; cin >> a >> b; cout << a-b << '\\\\n'; }\\n";
+    const result = await window.LimitlessCodeforcesOffline.saveDraft(problem, {
+      sourceCode, baseRevision: current.revision, writerId: "browser-audit-first-tab"
+    });
+    const channel = new BroadcastChannel("limitless-codeforces-drafts-v1");
+    channel.postMessage({ problemId: "2000-A", revision: result.record.revision, writerId: "browser-audit-first-tab" });
+    channel.close();
+    return result.record.revision;
+  });
+  await secondPage.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 10000 });
+  await secondPage.locator('[data-draft-conflict-choice="mine"]').click();
+  await secondPage.waitForFunction(() => document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 10000 });
+  const resolvedDraft = await page.evaluate(() => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
+  if (resolvedDraft?.sourceCode !== secondTabCode || resolvedDraft.revision <= remoteUpdate) fail("the second tab's explicit conflict resolution did not preserve its latest source as a new revision");
+  await secondPage.close();
+
   await page.locator("#cf-practice-submit").click();
   const standardSubmitUrl = await page.evaluate(() => window.__openedUrls.at(-1));
   if (standardSubmitUrl !== "https://codeforces.com/problemset/submit?contestId=2000&problemIndex=A") {
