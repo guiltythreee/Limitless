@@ -11,6 +11,7 @@ import { buildChapterRanges, downloadBlob, safePdfFileName, splitPdfToZip } from
 import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from '../../shared/pdf/chapter-metadata.mjs';
 import { buildBackup, readBackup } from './backup.mjs';
 import { buildNotesExport, buildHighlightsExport } from './annotation-export.mjs';
+import { createHighlightedPdf } from './highlighted-pdf.mjs';
 import { mergeAnnotations } from './annotations.mjs';
 import { readJsonState, writeJsonState, deleteBookWithState } from './tracker-storage.mjs';
 
@@ -47,6 +48,7 @@ let includeAttachments = false;   // Export option
 let notesFor = null;        // which book `notes` belongs to
 let splitPlan = null;       // editable chapter boundaries for the local PDF export
 let splitBusy = false;
+let highlightExportBusy = false;
 
 
 // Book files live in the browser's own storage. If it is blocked, problem tracking still works.
@@ -505,6 +507,36 @@ async function downloadSplitChapters() {
   }
 }
 
+async function exportHighlightedPdf() {
+  if (!currentId || !store || highlightExportBusy) return;
+  const id = currentId;
+  const entry = state.books.find(book => book.id === id);
+  if (!entry) return;
+  highlightExportBusy = true;
+  message = 'Preparing your highlighted PDF on this device…';
+  render();
+  try {
+    const [file, annotations] = await Promise.all([store.getFile(id), store.listAnnotations(id)]);
+    if (!file) throw new Error('The original PDF is not available in this browser.');
+    const highlights = annotations.filter(item => item?.kind === 'highlight');
+    if (!highlights.length) {
+      message = 'There are no saved highlights in this book yet. Add a highlight while reading, then export again.';
+      return;
+    }
+    const { book } = parseOutline(entry.outline);
+    const title = book.title || id;
+    const result = await createHighlightedPdf(file.data, highlights);
+    downloadBlob(result.blob, safePdfFileName(title, 'book') + '-highlighted.pdf');
+    message = result.count + ' saved highlight' + (result.count === 1 ? '' : 's') +
+      ' added to a copy of "' + title + '". Your original PDF, notes and progress were not changed.';
+  } catch (error) {
+    message = error instanceof Error ? error.message : 'Could not create the highlighted PDF. Your original book and saved annotations were not changed.';
+  } finally {
+    highlightExportBusy = false;
+    render();
+  }
+}
+
 function chapterSplitPanel() {
   if (!splitPlan || splitPlan.bookId !== currentId) return '';
   let ranges = null;
@@ -576,6 +608,7 @@ function bookView() {
         }), ' Hide done problems'),
         h('button', { onclick: openReader }, readingPosition ? 'Continue reading' : 'Read'),
         h('button', { onclick: () => { mode = 'edit'; message = ''; render(); } }, 'Edit outline'),
+        h('button', { onclick: exportHighlightedPdf, disabled: !store || highlightExportBusy }, highlightExportBusy ? 'Preparing highlighted PDF…' : 'Export highlighted PDF'),
         h('button', { onclick: prepareChapterSplit, disabled: !store || splitBusy }, 'Split chapters into PDFs'))),
     splitPlan && splitPlan.bookId === currentId ? chapterSplitPanel() : '',
     book.chapters.map((chapter, ci) => chapterView(chapter, stats.chapters[ci], done)));
