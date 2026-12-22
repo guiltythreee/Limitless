@@ -55,7 +55,16 @@
     '741-D', '19-E', '364-D',
     '526-F', '739-E',
     '765-F', '855-F',
-    '487-E'
+    '487-E',
+    // Earlier rating bands also retain their highest-solve historical standards.
+    '492-B', '514-A', '1520-D', '474-B', '433-B',
+    '25-A', '230-B', '189-A', '451-B',
+    '489-C', '698-A', '1201-C',
+    '580-C', '550-A', '276-C',
+    '1398-C', '1526-C2', '431-C',
+    '486-C', '1406-C', '1336-B', '1093-D',
+    '478-C', '161-D', '448-D', '1509-C',
+    '5-C', '607-B'
   ]);
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
