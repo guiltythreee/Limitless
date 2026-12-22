@@ -161,6 +161,19 @@ test("run history is bounded, validated and survives later settings saves", () =
   }).status, "invalid-entry");
 });
 
+test("run history preserves distinct execution failure outcomes", () => {
+  const storage = memoryStorage();
+  const statuses = ["reference-timeout", "reference-error", "candidate-timeout", "candidate-error"];
+  statuses.forEach((status, index) => {
+    assert.equal(workbench.appendRunHistory(storage, first, {
+      timestamp: new Date(1700000000000 + index * 1000).toISOString(),
+      status, seed: index, iterationsCompleted: index, maxIterations: 20,
+      elapsedMs: 100, comparison: "tokens", settings: { "cf-stress-seed": String(index) }
+    }).status, "saved");
+  });
+  assert.deepEqual(workbench.readRunHistory(storage, first).history.map(entry => entry.status), statuses);
+});
+
 test("run history excludes reference source and rejects malformed entries", () => {
   const storage = memoryStorage();
   workbench.appendRunHistory(storage, first, {
