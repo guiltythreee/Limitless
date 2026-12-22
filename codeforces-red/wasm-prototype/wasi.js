@@ -581,7 +581,8 @@
           if (String(rawPath).endsWith('large.bin') || String(path).endsWith('large.bin')) {
             const base = self_.fds.get(dirfd);
             const parent = self_.fs.parentOf(path)[0];
-            self_.onStderr(`DEBUG wasi path_open raw=${rawPath} dirfd=${dirfd} base=${base instanceof FileDesc ? base.path : 'none'} path=${path} parent=${Boolean(parent)} writable=${self_.isGuestWritablePath(path)}\n`);
+            const diagnostic = `DEBUG wasi path_open raw=${rawPath} dirfd=${dirfd} base=${base instanceof FileDesc ? base.path : 'none'} path=${path} parent=${Boolean(parent)} writable=${self_.isGuestWritablePath(path)}\n`;
+            if (self_.onStderrBytes) self_.onStderrBytes(new TextEncoder().encode(diagnostic));
           }
           let node = self_.fs.lookup(path);
           if (self_.restrictGuestFsWrites && (oflags & (OFLAGS.CREAT | OFLAGS.TRUNC)) && !self_.isGuestWritablePath(path)) return E.ACCES;
