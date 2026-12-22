@@ -1,3 +1,26 @@
+# Current checkpoint — Codeforces submission queue merged; durable drafts in progress — 22 December 2026
+
+**Current main after PR #1230:** `91e7029926ccbaa72ed6eebfa1e940b16d85b236`  
+**Merged:** [PR #1230](https://github.com/guiltythreee/Limitless/pull/1230), issue #1190 closed. It adds official submission-state filtering and Revisit using the existing catalogue, submission API and problemset record. Exact-head P6, Codeforces rating integrity, Open-source tooling/browser acceptance, Agent PR evidence, production read-only smoke, Virtual Contests browser acceptance, Content Processing Engine and static export staging passed. The deploy job was skipped; no production deployment was initiated by that PR run.
+
+## Phase 1 — durable drafts
+
+**Branch:** `feat/codeforces-durable-drafts-20261222`  
+**Backup:** `backup/codeforces-drafts-pre-phase1-20261222`  
+**Issue:** [#1191](https://github.com/guiltythreee/Limitless/issues/1191)
+
+Corrected baseline: the existing editor draft is stored in per-problem localStorage keys; only offline problem packages and custom tests are in the existing `limitless-codeforces-offline` IndexedDB database (v2). The implementation extends that same database to v3 with a `drafts` store; localStorage remains a recovery mirror and legacy migration source. No second database or editor is introduced.
+
+Implemented on the branch: durable per-problem source records; debounced autosave; revision history and restore; compare-and-swap writes; explicit preserved conflict copies and resolution controls; cross-tab notifications; reuse of the existing storage-health reporting path. Exact-head browser validation is pending. Do not claim the issue complete until migration, restart/offline recovery, history, stale-tab conflict, quota-failure and regression acceptance pass.
+
+## Phase 0 remote execution disposition
+
+Judge0 CE's deployed browser-origin POST response still lacks `Access-Control-Allow-Origin` ([PR #1066](https://github.com/guiltythreee/Limitless/pull/1066)). The current production browser workspace cannot reliably execute through Judge0. Keep the validation PR open as a blocker; do not send further diagnostic submissions until the upstream response CORS policy is corrected. No new proxy, paid service or hosted compiler is authorized.
+
+Compiler work remains outside this phase and is delegated separately. Do not reopen broad compiler research.
+
+---
+
 ## Codeforces submission-state and Unsubmitted queue — 22 December 2026
 
 Implementation for [issue #1190](https://github.com/guiltythreee/Limitless/issues/1190) is being added to the existing Codeforces problem explorer; it does not create a second catalogue or progress store.
