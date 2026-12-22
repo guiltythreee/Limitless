@@ -43,6 +43,7 @@ jobs:
       - run: node tools/lectern/tests/test-lectern-rename.mjs
       - run: node tools/lectern/tests/test-annotations.mjs
       - run: node tools/lectern/tests/test-annotation-export.mjs
+      - run: node tools/lectern/tests/test-highlighted-pdf.mjs
       - run: node tools/lectern/tests/test-workspace.mjs
       - run: node tools/lectern/tests/test-backup.mjs
       - run: npm ci
@@ -59,6 +60,8 @@ jobs:
         run: node tools/typing-next-source/scripts/audit-lectern-backup.mjs
       - name: Verify separate Lectern annotation exports in Chromium, offline
         run: node tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs
+      - name: Verify highlighted PDF export in Chromium, offline
+        run: node tools/typing-next-source/scripts/audit-lectern-highlighted-pdf.mjs
       - run: node tools/lectern/tests/test-viewer-math.mjs
       - run: node tools/lectern/tests/test-viewer-storage.mjs
       - run: node tools/lectern/tests/test-pdf-read.mjs
