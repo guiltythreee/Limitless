@@ -467,13 +467,14 @@ function stopThreads() {
   post({ id: 'threads-done' });
 }
 
-async function validateProjectFiles(files) {
-  const limits = { files: 32, sources: 16, fileBytes: 256 * 1024, totalBytes: 1024 * 1024, pathChars: 240 };
+async function validateProjectFiles(files, stdin, args) {
+  const limits = { files: 32, sources: 16, fileBytes: 256 * 1024, totalBytes: 1024 * 1024, pathChars: 240, pathDepth: 16, directories: 128 };
   if (!Array.isArray(files) || files.length === 0 || files.length > limits.files) {
     throw new Error('Project must contain between 1 and 32 files.');
   }
   const encoder = new TextEncoder();
   const seen = new Set();
+  const directories = new Set();
   let totalBytes = 0;
   let sourceCount = 0;
   for (const file of files) {
@@ -486,8 +487,14 @@ async function validateProjectFiles(files) {
         || path.split('/').some((part) => !part || part === '.' || part === '..')) {
       throw new Error('Invalid project path: ' + path.slice(0, 80));
     }
+    const parts = path.split('/');
+    if (parts.length > limits.pathDepth) throw new Error(path + ' exceeds the 16-level path depth limit.');
     if (seen.has(path)) throw new Error('Duplicate project path: ' + path);
     seen.add(path);
+    for (let depth = 1; depth < parts.length; depth++) {
+      directories.add(parts.slice(0, depth).join('/'));
+    }
+    if (directories.size > limits.directories) throw new Error('Project exceeds the 128-directory limit.');
     const bytes = encoder.encode(file.content).byteLength;
     if (bytes > limits.fileBytes) throw new Error(path + ' exceeds the 256 KiB per-file source limit.');
     totalBytes += bytes;
@@ -497,6 +504,11 @@ async function validateProjectFiles(files) {
   if (sourceCount === 0 || sourceCount > limits.sources) {
     throw new Error('Project must contain between 1 and 16 C/C++ source files.');
   }
+  const stdinBytes = typeof stdin === 'string' ? encoder.encode(stdin).byteLength
+    : stdin instanceof Uint8Array ? stdin.byteLength : 0;
+  if (stdinBytes > 1024 * 1024) throw new Error('Standard input exceeds the 1 MiB input limit.');
+  const argsBytes = encoder.encode(String(args || '')).byteLength;
+  if (argsBytes > 64 * 1024) throw new Error('Program arguments exceed the 64 KiB input limit.');
 }
 
 async function build(payload) {
@@ -507,7 +519,7 @@ async function build(payload) {
     compilerByModule: {},
     guestPeakBytes: 0,
   };
-  await validateProjectFiles(payload?.files);
+  await validateProjectFiles(payload?.files, payload?.stdin, payload?.args);
   const { files, stdin } = payload;
   const opts = payload.options || {};
   const requestedOutput = Number(opts.maxOutputBytes);
