@@ -187,7 +187,7 @@ export function buildCodeforcesAnalytics(input = {}) {
     }
   }
   const developingConcepts = (learning?.mastery || [])
-    .filter((item) => item.status === "developing" && item.distinctQuestions >= 3 &&
+    .filter((item) => item.status === "developing" && item.distinctQuestions >= 5 &&
       (failedQuestionsByConcept.get(item.label.toLowerCase())?.size || 0) >= 2)
     .map((item) => ({
       ...item,
