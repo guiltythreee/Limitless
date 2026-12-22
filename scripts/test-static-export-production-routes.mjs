@@ -63,8 +63,8 @@ test("production smoke covers the Interdisciplinary Exploration hub and graph as
     "/humanities/graph/graph-data.mjs",
     "/humanities/graph/knowledge-graph.mjs",
   ]) assert.ok(explorationAssetsBlock[1].includes(path), "production smoke is missing " + path);
-  assert.match(verifier, /path === "\/explore\/"/, "the /explore/ HTML shell must receive route-specific checks");
-  assert.match(verifier, /for \(const asset of explorationAssets\)[\s\S]*fetchUntil\(asset\.path/,
+  assert.ok(verifier.includes('path === "/explore/"'), "the /explore/ HTML shell must receive route-specific checks");
+  assert.ok(verifier.includes("for (const asset of explorationAssets)") && verifier.includes("fetchUntil(asset.path"),
     "every exploration asset must be fetched from the pinned Worker version");
   for (const marker of [
     "<title>Interdisciplinary Exploration — Limitless</title>",
