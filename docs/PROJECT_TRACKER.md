@@ -1,6 +1,6 @@
 # Current checkpoint — Codeforces catalogue curation and freshness — 22 December 2026
 
-**Main:** `81a8f3343db0302313651e63cb2518e1273de2e3`.
+**Main:** `1afc5ec42fa743b9e137686a3b66980cd7079988`.
 **Production:** Worker `f3fa8cc0-df33-4579-9e3b-2fdfdffdd5a5`, version `76c6b25a-e1c8-466e-a6f9-454a5b176d40`, deployed and smoke-verified by [run #51018929271](https://github.com/guiltythreee/Limitless/actions/runs/51018929271).
 
 ## PR #1129 — preserve canonical standards and retain fresh problems
@@ -14,6 +14,23 @@
 - Exact-head P6 workflow passed [#51018071220](https://github.com/guiltythreee/Limitless/actions/runs/51018071220). Exact-head Open Source tooling workflow passed [#51018071903](https://github.com/guiltythreee/Limitless/actions/runs/51018071903). Agent PR evidence gate passed [#51018407688](https://github.com/guiltythreee/Limitless/actions/runs/51018407688).
 - Production deployment [#51018929271](https://github.com/guiltythreee/Limitless/actions/runs/51018929271) passed: search index 358 documents, six CP/ICPC lessons searchable, production route and shared checklist controller reachable.
 - Known-good backup: `backup/codeforces-core-staples-per-rating-green-20261222` at `b966cadec3efd82ddb983a9310d76ee530dd2269`.
+
+## PR #1131 — canonical fixture rating correction
+
+- [PR #1131](https://github.com/guiltythreee/Limitless/pull/1131) merged as `1afc5ec42fa743b9e137686a3b66980cd7079988`.
+- Corrected the synthetic fixture ratings for 313B and 456A to 1100, 1056D to 1600, and 13E to 2700. The live selector already uses current Codeforces API ratings; no production ranking behavior changed.
+- Exact-head Codeforces P6 contract and browser-quality passed in [run #51019589796](https://github.com/guiltythreee/Limitless/actions/runs/51019589796), Open Source tooling passed in [run #51019590183](https://github.com/guiltythreee/Limitless/actions/runs/51019590183), and Agent PR evidence passed in [run #51019589530](https://github.com/guiltythreee/Limitless/actions/runs/51019589530). This was test-only; production remains Worker version `76c6b25a-e1c8-466e-a6f9-454a5b176d40`.
+
+## One-off live catalogue snapshot — 22 December 2026
+
+The one-off P6 audit on the current live Codeforces API produced these Core counts by rating group:
+
+- 800–899: 40; 900–999: 3; 1000–1099: 5; 1100–1199: 5.
+- 1200–1399: 3; 1400–1599: 6; 1600–1799: 4; 1800–1999: 4.
+- 2000–2099: 0; 2100–2199: 0; 2200–2299: 0; 2300–2399: 0; 2400–2499: 0.
+- 2500–2599: 4; 2600–2699: 3; 2700–2799: 1; 2800–2899: 0; 2900–2999: 0; 3000–3099: 1; 3100–3199: 1; 3200–3299: 0; 3300–3399: 0; 3400–3499: 0; 3500–3599: 0.
+
+This confirms a real coverage gap: the rolling 650-contest window leaves no pinned Core standards at all from 2000 through 2499, then leaves several later 100-point bands without any Core. The current Popular tier still selects the most-solved *eligible* problems, but that does not preserve old standards that the history window has already excluded. A follow-up is required to pin a small, reviewed historical Core set per rating band. The one-off audit is a snapshot, not a claim of a permanent live catalogue.
 
 ## Audit scope and remaining editorial limitation
 
