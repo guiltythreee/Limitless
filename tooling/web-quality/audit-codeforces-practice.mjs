@@ -249,15 +249,17 @@ try {
   if (!response?.ok()) fail("Codeforces route failed: HTTP " + (response?.status() ?? "no response"));
   await page.locator('[data-offline-id="1999-A"]').waitFor({ state: "visible", timeout: 15000 });
   const migration = await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const hasCustomTests = db.objectStoreNames.contains("customTests");
     const indexPresent = hasCustomTests && db.transaction("customTests", "readonly").objectStore("customTests").indexNames.contains("problemId");
+    const hasDrafts = db.objectStoreNames.contains("drafts");
+    const draftIndexPresent = hasDrafts && db.transaction("drafts", "readonly").objectStore("drafts").indexNames.contains("draftId");
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("1999-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
-    return { hasCustomTests, indexPresent, preserved: Boolean(record?.statementHtml?.includes("Preserved by the v2 upgrade")) };
+    return { hasCustomTests, indexPresent, hasDrafts, draftIndexPresent, preserved: Boolean(record?.statementHtml?.includes("Preserved by the v2 upgrade")) };
   });
-  if (!migration.hasCustomTests || !migration.indexPresent || !migration.preserved) fail("the v1-to-v2 IndexedDB migration did not create the custom-test store while preserving existing offline packages");
+  if (!migration.hasCustomTests || !migration.indexPresent || !migration.hasDrafts || !migration.draftIndexPresent || !migration.preserved) fail("the additive IndexedDB migration did not create custom-test and draft stores while preserving existing offline packages");
   await page.evaluate(() => window.LimitlessCodeforcesOffline.remove("1999-A"));
 
   const problemButton = page.locator('#cf-problem-list [data-practice-key="2000-A"]');
@@ -286,11 +288,33 @@ try {
 
   const code = "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ int a,b; cin >> a >> b; cout << a+b << '\\n'; }\n";
   await page.locator("#cf-practice-code").fill(code);
-  await page.waitForFunction(
-    () => localStorage.getItem("limitless.codeforces.practice-draft.v1.2000-A")?.includes("int main"),
-    null,
-    { timeout: 10000 },
-  );
+  await page.waitForFunction(async () => {
+    const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
+    return draft?.sourceCode?.includes("int main");
+  }, null, { timeout: 10000 });
+  const changedCode = code.replace("cout << a+b", "cout << a-b");
+  await page.locator("#cf-practice-code").fill(changedCode);
+  await page.waitForFunction(async () => {
+    const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
+    const versions = await window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" });
+    return draft?.sourceCode?.includes("a-b") && versions.length >= 1;
+  }, null, { timeout: 10000 });
+  const savedVersions = await page.evaluate(() => window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" }));
+  if (!savedVersions.some(version => version.sourceCode.includes("a+b"))) fail("the previous editor source was not retained in draft history");
+  await page.locator('[data-draft-restore="' + savedVersions[0].id + '"]').click();
+  await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, code, { timeout: 10000 });
+  const conflictCheck = await page.evaluate(async () => {
+    const problem = { contestId: 2000, index: "A" };
+    const current = await window.LimitlessCodeforcesOffline.getDraft(problem);
+    const result = await window.LimitlessCodeforcesOffline.saveDraft(problem, {
+      sourceCode: "// conflicting tab copy\\n", baseRevision: Math.max(0, current.revision - 1), writerId: "browser-audit-second-tab"
+    });
+    const preserved = await window.LimitlessCodeforcesOffline.getDraft(problem);
+    const conflicts = await window.LimitlessCodeforcesOffline.listDraftConflicts(problem);
+    return { status: result?.status, currentSource: preserved?.sourceCode, conflictSource: conflicts[0]?.sourceCode, conflictId: conflicts[0]?.id };
+  });
+  if (conflictCheck.status !== "conflict" || !conflictCheck.currentSource.includes("a+b") || !conflictCheck.conflictSource.includes("conflicting tab")) fail("a stale concurrent edit overwrote the current draft instead of preserving both copies");
+  await page.evaluate((id) => window.LimitlessCodeforcesOffline.removeDraftConflict({ contestId: 2000, index: "A" }, id), conflictCheck.conflictId);
 
   await page.locator("#cf-practice-run").click();
   await page.waitForFunction(
