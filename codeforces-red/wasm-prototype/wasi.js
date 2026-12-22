@@ -145,9 +145,6 @@
       this.onStdoutBytes = options.stdoutBytes || null;
       this.onStderrBytes = options.stderrBytes || options.stdoutBytes || null;
       this.restrictGuestFsWrites = Boolean(options.restrictGuestFsWrites);
-      if (this.restrictGuestFsWrites) {
-        global.postMessage({ id: 'write', data: `DEBUG guest WASI constructed preopen=${options.preopenPath} restrict=${this.restrictGuestFsWrites}\n` });
-      }
       this.maxGuestFileSize = Number.isSafeInteger(options.maxGuestFileSize) ? options.maxGuestFileSize : 8 * 1024 * 1024;
       this.maxGuestFileWriteBytes = Number.isSafeInteger(options.maxGuestFileWriteBytes) ? options.maxGuestFileWriteBytes : 16 * 1024 * 1024;
       this.maxGuestFsEntries = Number.isSafeInteger(options.maxGuestFsEntries) ? options.maxGuestFsEntries : 256;
@@ -236,11 +233,15 @@
       return fd;
     }
 
+    isCurrentWorkingDirectoryFd(dirfd) {
+      // wasi-libc toolchains expose AT_FDCWD as either -2 or -100 depending
+      // on the libc compatibility layer. Both resolve through the private
+      // /work preopen; neither grants access to the host/root filesystem.
+      return dirfd === -2 || dirfd === -100;
+    }
+
     resolve(dirfd, path) {
-      // WASI preview1 uses AT_FDCWD (-2) for ordinary relative file opens.
-      // Treat it as the private /work preopen; otherwise relative ofstream/open
-      // calls resolve at / and are rejected by the guest write policy.
-      const base = this.fds.get(dirfd === -2 ? 3 : dirfd);
+      const base = this.fds.get(this.isCurrentWorkingDirectoryFd(dirfd) ? 3 : dirfd);
       if (path.startsWith('/')) return path;
       const prefix = base instanceof FileDesc ? base.path : '/';
       return (prefix === '/' ? '' : prefix) + '/' + path;
@@ -581,15 +582,6 @@
                   fdflags, fdPtr) {
           const rawPath = self_.readString(pathPtr, pathLen);
           const path = self_.resolve(dirfd, rawPath);
-          if (self_.restrictGuestFsWrites) {
-            const base = self_.fds.get(dirfd);
-            const cwdBase = self_.fds.get(dirfd === -2 ? 3 : dirfd);
-            const parent = self_.fs.parentOf(path)[0];
-            global.postMessage({
-              id: 'write',
-              data: `DEBUG wasi path_open raw=${rawPath} dirfd=${dirfd} base=${base instanceof FileDesc ? base.path : 'none'} cwdBase=${cwdBase instanceof FileDesc ? cwdBase.path : 'none'} path=${path} parent=${Boolean(parent)} writable=${self_.isGuestWritablePath(path)} oflags=${oflags}\n`,
-            });
-          }
           let node = self_.fs.lookup(path);
           if (self_.restrictGuestFsWrites && (oflags & (OFLAGS.CREAT | OFLAGS.TRUNC)) && !self_.isGuestWritablePath(path)) return E.ACCES;
 
