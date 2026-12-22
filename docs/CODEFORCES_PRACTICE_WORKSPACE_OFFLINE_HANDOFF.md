@@ -1,16 +1,31 @@
-# Current checkpoint — learner-facing differential stress workbench — 22 December 2026
+# Current checkpoint — Codeforces workspace implementation reconciled — 23 December 2026
 
-**PR:** [#1242](https://github.com/guiltythreee/Limitless/pull/1246) — draft; current-main exact-head CI pending  
-**Issue:** [#1192](https://github.com/guiltythreee/Limitless/issues/1192)
+## Merged implementation
 
-- The workbench UI is implemented inside the existing Codeforces practice workspace. The existing editor is the candidate; a separate field holds the reference/brute-force source.
-- Guided generators cover integer arrays, matrices, strings, trees and graphs. The learner can set the seed, iteration cap, total-duration cap, per-execution cap and exact/token comparison mode.
-- The UI displays the first mismatch, failing input, reference/candidate outputs, seed, provider and available execution diagnostics. Confirmed mismatches are saved via the existing `saveStressCounterexample` API and appear in a per-problem saved list with one-case replay.
-- Reuse audit: #1197 engine and generators; #1135 provider registry; #1210 persistence and custom-test store. No new DB, compiler, execution provider, hosted service or remote stress endpoint was added.
-- Safety: repeated stress runs only dispatch to `requiresNetwork: false` providers with dedicated-worker isolation, abort termination, output-limit enforcement and memory-limit enforcement. The engine independently checks the same capabilities. Judge0 remains available only through the existing single-test path; replay labels the provider and discloses remote transmission.
-- The production stress button remains disabled until the #1057 local compiler provider is integrated and validated. The Chromium workflow uses a deterministic test-only provider; it validates the UI and local-only dispatch boundary, not actual C++ compilation.
-- Not included: automatic counterexample shrinking; persistent reference/generator configuration across reloads. First mismatches are preserved exactly.
-- The predecessor branch passed P6, Codeforces browser, static-asset and read-only production-smoke checks. The current-main PR is rerunning exact-head checks; the Agent PR evidence gate is skipped while the PR remains draft. No production deployment occurred. Do not mark #1192 complete until exact-head CI passes and the local provider dependency is resolved.
+- **Durable candidate drafts:** [PR #1250](https://github.com/guiltythreee/Limitless/pull/1250), merge commit `820c3873afa3bfbe7bfd8192b502ac094ff8202b`. Per-problem drafts, version history, recovery and conflict handling use the existing offline IndexedDB database.
+- **Differential stress workbench:** [PR #1247](https://github.com/guiltythreee/Limitless/pull/1247), merge commit `43779bc23165ff65b6beb799e8576e7ee3d21de5`. Candidate/reference controls, guided generators, bounded deterministic settings, mismatch display and custom-test counterexample replay are integrated into the standalone workspace.
+- **Official submission history:** [PR #1241](https://github.com/guiltythreee/Limitless/pull/1241), merge commit `bb0ea93d00107ed33762c17363948deaf859d1e9`.
+- **Verdict-aware analytics:** [PR #1245](https://github.com/guiltythreee/Limitless/pull/1245), merge commit `a344a053b0110335e65989b5f11d17f7c2c19f5a`.
+- **Durable-drafts tracker issue:** #1191 is closed as completed. #1192 remains open because the local execution provider is not integrated and validated. #1193 remains open for remaining integrated acceptance.
+
+## Stress-workbench persistence and execution boundary
+
+- `codeforces-red/codeforces-stress-workbench.js` persists reference code, generator parameters, seed, iteration/time limits and comparison mode in versioned per-problem `localStorage` keys. It restores those settings when the problem is reopened and writes them on input/change. This survives reloads in the same browser profile; it is not cross-device synchronization.
+- Confirmed counterexamples are saved through the existing `saveStressCounterexample` API into the existing per-problem `customTests` IndexedDB store and can be replayed through the custom-test workflow.
+- Automatic counterexample shrinking is not implemented.
+- The stress-run control remains disabled unless the selected provider is local and declares dedicated-worker isolation, abort termination, hard output enforcement and hard memory enforcement. These declarations must be backed by actual provider tests before the provider can be trusted.
+- Judge0 remains a one-off remote execution option only; it is never used for repeated stress loops. Production-origin POST CORS remains a known blocker, so deployed browser execution must not be represented as available until that exact-origin flow passes.
+
+## Compiler status
+
+[PR #1251](https://github.com/guiltythreee/Limitless/pull/1251) is an isolated draft prototype, not a production provider. Its pinned Clang/WASI assets, licence inventory, download/cache lifecycle and resource guards are preserved for the final compiler phase. The stated combined asset download is approximately 42.5 MiB; the compiler WASM cap is 1 GiB. Full GNU++17/sysroot compatibility, practical low-memory-device behavior and the final browser/offline acceptance have not been established. Do not merge or register the prototype based on its header inventory or source guards alone.
+
+The compiler work remains behind the existing provider registry. Do not create a second editor, draft store, custom-test store, stress engine, compiler service or compiler-candidate research workstream.
+
+## Remaining integrated acceptance
+
+The remaining workspace work is tracked by #1192 and #1194: exact-head desktop/mobile first-use and returning-user journeys, keyboard/screen-reader review, offline/reconnect behavior, quota/interrupted-write recovery, worker cancellation/cleanup, and truthful provider availability. Local candidate/reference execution and repeated local stress runs remain unavailable until a validated provider satisfies the hard-resource contract.
+
 
 ---
 
