@@ -79,8 +79,13 @@ const mt200PaperAssets = [
   { id: "IV", expectedQuestions: 21, questions: "/metallurgy/data/mt200/papers/paper-iv.md", solutions: "/metallurgy/data/mt200/solutions/paper-iv.md" },
 ];
 const lecternViewerAssets = [
-  { path: "/tools/lectern/vendor/pdf-lib.min.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
-  { path: "/tools/lectern/vendor/pdf-lib.LICENSE.md", contentType: /text\/(?:plain|markdown)/i },
+  // The read-only PR smoke test targets the currently deployed Worker, which
+  // cannot contain assets introduced by an unmerged PR. Verify these two
+  // newly staged files only in the post-deployment (non-read-only) smoke run.
+  ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : [
+    { path: "/tools/lectern/vendor/pdf-lib.min.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+    { path: "/tools/lectern/vendor/pdf-lib.LICENSE.md", contentType: /text\/(?:plain|markdown)/i },
+  ]),
   { path: "/tools/lectern/vendor/pdf_viewer.css", contentType: /text\/css/i },
   { path: "/tools/lectern/vendor/images/altText_add.svg", contentType: /image\/svg\+xml/i },
   { path: "/tools/lectern/vendor/images/altText_disclaimer.svg", contentType: /image\/svg\+xml/i },
