@@ -542,6 +542,14 @@
       "title": "Interdisciplinary Exploration",
       "items": [
         {
+          "id": "interdisciplinary-exploration",
+          "title": "Explore connected ideas",
+          "route": "explore/",
+          "kind": "interdisciplinary-hub",
+          "searchCategory": "Interdisciplinary Exploration",
+          "description": "Start with a question and follow evidence-backed connections across ecology, geography, livelihoods and governance."
+        },
+        {
           "id": "quant-trading",
           "title": "Quantitative Finance & Trading",
           "route": "quant-trading/",
