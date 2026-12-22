@@ -122,7 +122,7 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
     await page.getByRole("heading", { name: "Offline demo problem" }).waitFor();
     await page.getByRole("heading", { name: "Math Trainer offline app" }).waitFor();
     assert.equal(await page.locator("#downloads-count").textContent(), "2");
-    assert.match(await page.locator("#downloads-feedback").textContent(), /saved packages/i);
+    assert.match(await page.locator("#downloads-feedback").textContent(), /offline-ready features/i);
     assert.match(await page.locator(".downloads-limitations").first().textContent(), /online runtime/i);
 
     const search = page.getByRole("searchbox", { name: "Search saved downloads" });
