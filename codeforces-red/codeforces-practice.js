@@ -168,6 +168,7 @@
     const store = window.LimitlessCodeforcesOffline;
     if (!store?.saveCustomTest) { setCustomStatus('Custom test storage is unavailable.'); return; }
     const id = $('cf-practice-custom-edit-id').value || undefined;
+    const existing = id ? customTests.find(test => test.id === id) : null;
     const expected = $('cf-practice-custom-expected').value;
     try {
       await store.saveCustomTest(activeProblem, {
@@ -175,6 +176,7 @@
         label: $('cf-practice-custom-label').value,
         input: $('cf-practice-custom-input').value,
         expectedOutput: expected.trim() ? expected : null,
+        comparisonMode: existing?.comparisonMode || 'tokens',
       });
       resetCustomTestForm();
       await renderCustomTests(activeProblem);
