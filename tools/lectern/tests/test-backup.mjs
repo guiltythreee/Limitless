@@ -69,6 +69,8 @@ assert.deepEqual(readBackup({ version: 2, books: state.books, done: {}, annotati
 assert.equal(readBackup(null).state.books.length, 0);
 assert.equal(readBackup('nope').state.books.length, 0);
 assert.equal(readBackup({ version: 99, books: 'x' }).state.books.length, 0);
+assert.throws(() => readBackup({ version: 3, books: state.books, done: state.done }),
+  error => error.code === 'invalid-backup', 'v3 backups require an explicit PDF file list');
 
 // ---- bounded binary payload preflight ----
 const base64ForBytes = bytes => {
