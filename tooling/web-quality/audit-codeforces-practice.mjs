@@ -344,6 +344,14 @@ try {
   if (!savedVersions.some(version => version.sourceCode.includes("a+b"))) fail("the previous editor source was not retained in draft history");
   await page.locator('[data-draft-restore="' + namedVersion.id + '"]').click();
   await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, code, { timeout: 10000 });
+  const pendingRestoreCode = code.replace("a+b", "a-b") + "\n// saved before restoring a checkpoint";
+  await page.locator("#cf-practice-code").fill(pendingRestoreCode);
+  await page.locator('[data-draft-restore="' + namedVersion.id + '"]').click();
+  await page.waitForFunction(async (expected) => {
+    const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
+    const versions = await window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" });
+    return draft?.sourceCode === code && versions.some(version => version.sourceCode === expected);
+  }, pendingRestoreCode, { timeout: 15000 });
   const conflictCheck = await page.evaluate(async () => {
     const problem = { contestId: 2000, index: "A" };
     const current = await window.LimitlessCodeforcesOffline.getDraft(problem);
@@ -360,6 +368,8 @@ try {
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
   await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 15000 });
+  await page.locator("#cf-practice-close").click();
+  await page.waitForFunction(() => !document.getElementById("cf-practice-workspace")?.hidden && document.getElementById("cf-practice-code")?.disabled, null, { timeout: 5000 });
   await page.locator('#cf-practice-draft-conflict [data-draft-conflict-choice="current"]').click();
   await page.waitForFunction(async (expected) => {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
