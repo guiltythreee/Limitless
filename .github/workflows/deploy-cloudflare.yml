@@ -16,7 +16,10 @@ on:
       # Stage the Bookkeys legacy-route restoration for the next approved static-export release.
       - "tools/typing/index.html"
       - "tools/typing/bookkeys.html"
-      - "tools/typing/tests/production-entry.test.mjs"\n      - "scripts/verify-bookkeys-production.mjs"\n      - "tools/typing-next-source/playwright.bookkeys-production.config.ts"\n      - "tools/typing-next-source/e2e/bookkeys-legacy-production.spec.ts"
+      - "tools/typing/tests/production-entry.test.mjs"
+      - "scripts/verify-bookkeys-production.mjs"
+      - "tools/typing-next-source/playwright.bookkeys-production.config.ts"
+      - "tools/typing-next-source/e2e/bookkeys-legacy-production.spec.ts"
   # The deploy owner runs only through workflow_dispatch on main. A separate trusted
   # mainline dispatcher requests routine releases after each merge.
   workflow_dispatch:
