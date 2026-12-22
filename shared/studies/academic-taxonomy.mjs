@@ -71,7 +71,7 @@ export function flattenAcademicTaxonomy(taxonomy) {
 export function buildAcademicSearchCategoryRules(taxonomy) {
   const rules = new Map();
   for (const node of flattenAcademicTaxonomy(taxonomy)) {
-    if (node.visibility === "hidden" || !node.route || !node.searchCategory || node.kind === "learning-tool") continue;
+    if (!node.route || !node.searchCategory || node.kind === "learning-tool") continue;
     const prefix = routePrefix(node.route);
     if (!prefix) continue;
     const existing = rules.get(prefix);
