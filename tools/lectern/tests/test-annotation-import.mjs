@@ -3,7 +3,7 @@ import { createHighlight, createNote } from '../annotations.mjs';
 import { buildHighlightsExport, buildNotesExport } from '../annotation-export.mjs';
 import { readAnnotationExport } from '../annotation-import.mjs';
 
-const books = [{ id: 'b1', outline: '# Probability\\n## Chapter 1\\n### Problems\\n1-3' }];
+const books = [{ id: 'b1', outline: '# Probability\n## Chapter 1\n### Problems\n1-3' }];
 const note = { ...createNote({ bookId: 'b1', page: 2, x: 0.2, y: 0.3 }), text: 'Restore this note', attachmentIds: ['att-1'] };
 const highlight = createHighlight({ bookId: 'b1', page: 3, rects: [{ x: 0.1, y: 0.2, w: 0.4, h: 0.03 }], text: 'Restore this highlight', color: 'green' });
 const attachment = { id: 'att-1', annotationId: note.id, name: 'diagram.png', type: 'image/png', dataBase64: 'aW1hZ2U=' };
