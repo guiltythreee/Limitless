@@ -43,7 +43,12 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
 // for every rating. Old but canonical staples are the deliberate exception.
 {
   const rows = [], stats = [];
-  const ratings = [800, 850, 900, 1000, 1100, 1200, 1300, 1500, 1700, 1900, 2100, 2300, 2500];
+  const ratings = [
+    800, 850, 900, 1000, 1100,
+    1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900,
+    2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900,
+    3000, 3100, 3200, 3300, 3400, 3500
+  ];
   for (const rating of ratings) {
     for (let i = 0; i < 252; i += 1) {
       const tags = [["math", "number theory"], ["greedy"], ["implementation"], ["dp"], ["graphs", "dfs and similar"]][i % 5];
@@ -52,6 +57,24 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     }
   }
   add(rows, stats, 800, 4, "A", 999999, ["math", "number theory"]); // pinned classic, older than freshness floor
+  const auditedCore = [
+    // Top-solved classic 800s from the live Codeforces rating/success lists.
+    [59, "A", 800], [41, "A", 800], [677, "A", 800], [271, "A", 800], [116, "A", 800],
+    [1030, "A", 800], [266, "B", 800], [486, "A", 800], [467, "A", 800], [344, "A", 800],
+    [200, "B", 800], [136, "A", 800], [228, "A", 800], [61, "A", 800], [705, "A", 800],
+    [520, "A", 800], [469, "A", 800], [144, "A", 800], [996, "A", 800], [443, "A", 800],
+    [148, "A", 800], [1328, "A", 800],
+    // Canonical older staples at the next levels, verified against their Codeforces ratings.
+    [160, "A", 900],
+    [1, "A", 1000], [118, "A", 1000], [69, "A", 1000], [58, "A", 1000], [230, "A", 1000],
+    [158, "B", 1100], [349, "A", 1100],
+    [466, "A", 1200], [313, "B", 1200], [456, "A", 1200],
+    [4, "C", 1300],
+    [520, "B", 1400],
+    [20, "C", 1900]
+  ];
+  auditedCore.forEach(([contestId, index, rating], i) =>
+    add(rows, stats, rating, contestId, index, 900000 - i, ["standard"]));
   add(rows, stats, 800, 2000, "Z", 2000000, ["implementation"]); // stale non-core, deliberately more popular
   add(rows, stats, 800, 1002000, "OLDGYM", 3000000, ["greedy"]); // stale Gym ID in a separate namespace
   add(rows, stats, 800, 1003050, "NEWGYM", 11000, ["greedy"]); // recent Gym practice problem
@@ -78,6 +101,12 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     "standard contest problems keep priority over Gym problems when recent contest ties are ranked");
   assert.equal(new Set(curated.map(problem => problem.contestId + "-" + problem.index)).size, curated.length,
     "no problem identifier is duplicated");
+  for (const [contestId, index, rating] of auditedCore) {
+    const problem = curated.find(row => row.contestId === contestId && row.index === index);
+    assert.ok(problem, `canonical ${contestId}-${index} survives outside the rolling history window`);
+    assert.equal(problem.rating, rating, `canonical ${contestId}-${index} remains in its live rating band`);
+    assert.equal(problem.catalogueTier, "core", `canonical ${contestId}-${index} is ranked in the Core tier`);
+  }
 
   for (const rating of ratings) {
     const band = curated.filter(problem => problem.rating === rating);
@@ -86,8 +115,9 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
       `rating ${rating} reserves a most-solved tier`);
     assert.equal(band.filter(problem => problem.catalogueTier === "recent").length, 30,
       `rating ${rating} reserves a recent-contest tier`);
-    assert.equal(band[0].catalogueTier, rating === 800 ? "core" : "popular",
-      `rating ${rating} starts with a pinned standard when present, otherwise its most-solved problems`);
+    assert.equal(band[0].catalogueTier,
+      band.some(problem => problem.catalogueTier === "core") ? "core" : "popular",
+      `rating ${rating} starts with its pinned standards when present, otherwise its most-solved problems`);
     assert.ok(band.filter(problem => problem.catalogueTier !== "core")
       .every(problem => problem.contestId >= 2450),
       `rating ${rating} excludes non-core problems beyond the rolling history window`);
@@ -112,9 +142,14 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   assert.equal(ratingBracketStart(1399), 1200);
   assert.equal(ratingBracketStart(1400), 1400);
   assert.equal(ratingBracketStart(1999), 1800);
-  assert.equal(ratingBracketStart(2000), 2000);
-  assert.equal(ratingBracketStart(2099), 2000);
-  assert.equal(ratingBracketStart(2100), 2100);
+  for (let rating = 1200; rating < 2000; rating += 200) {
+    assert.equal(ratingBracketStart(rating), rating);
+    assert.equal(ratingBracketStart(rating + 199), rating);
+  }
+  for (let rating = 2000; rating <= 3500; rating += 100) {
+    assert.equal(ratingBracketStart(rating), rating);
+    assert.equal(ratingBracketStart(rating + 99), rating);
+  }
 
   const at800 = sortProblemRows(curated.filter(problem => problem.rating === 800), "rating-asc");
   assert.equal(at800[0].contestId, 4, "Core appears before popularity and recency");
