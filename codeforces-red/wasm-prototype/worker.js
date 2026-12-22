@@ -11,7 +11,7 @@ self.importScripts('wasi.js', 'tar.js', 'stdin-channel.js', 'debuginfo.js', 'dbg
 // V8 keeps 10 frames by default, which a C++ call chain blows through easily.
 Error.stackTraceLimit = 64;
 
-const VENDOR = '../vendor/';
+const VENDOR = './runtime/gen/';
 const SOURCE_EXT = /\.(c|cc|cpp|cxx|c\+\+)$/i;
 const THREAD_HEADERS = /#\s*include\s*[<"](thread|future|shared_mutex|stop_token|pthread\.h)[>"]|std::(thread|jthread|async)/;
 const TARGET = 'wasm32-wasip1';
@@ -25,7 +25,7 @@ const THREAD_MAX_PAGES = 4096;       // 256 MiB
 // Compiled once per target and kept outside /work, which is wiped between runs.
 // The two targets cannot share an object file: one has atomics and shared
 // memory in its ABI and the other does not.
-const SHIM_URL = '../runtime/throw_shim.cpp';
+const SHIM_URL = './throw_shim.cpp';
 const SHIM_SOURCE = '/opt/throw_shim.cpp';
 
 let fs = null;
@@ -36,7 +36,29 @@ const modules = new Map();
 const shims = new Map();     // target -> object path
 
 function post(msg) { self.postMessage(msg); }
-function write(s) { post({ id: 'write', data: s }); }
+const MAX_LOG_BYTES = 1024 * 1024;
+let logBytes = 0;
+function write(s) {
+  const text = String(s ?? '');
+  if (!text || logBytes >= MAX_LOG_BYTES) return;
+  const bytes = new TextEncoder().encode(text);
+  const remaining = MAX_LOG_BYTES - logBytes;
+  if (bytes.byteLength > remaining) {
+    const clipped = new TextDecoder().decode(bytes.subarray(0, remaining));
+    logBytes = MAX_LOG_BYTES;
+    post({ id: 'write', data: clipped + '\n[compiler log truncated]\n' });
+    return;
+  }
+  logBytes += bytes.byteLength;
+  post({ id: 'write', data: text });
+}
+
+class OutputLimitError extends Error {
+  constructor() {
+    super('Program output exceeded the hard local output limit.');
+    this.name = 'OutputLimitError';
+  }
+}
 
 function log(message) {
   write(`\x1b[1;93m>\x1b[0m ${message}`);
@@ -192,6 +214,10 @@ async function ensureShim(opts) {
 
 async function link(objs, out, opts) {
   const target = opts.threads ? TARGET_THREADS : TARGET;
+  const requestedMemory = Number(opts.maxMemoryBytes);
+  const maxMemoryBytes = Number.isSafeInteger(requestedMemory)
+    ? Math.min(Math.max(requestedMemory, 16 * 1024 * 1024), 256 * 1024 * 1024)
+    : 256 * 1024 * 1024;
   const libdir = `/lib/${target}`;
   const builtins = opts.threads
     ? `${resourceDir}/lib/wasm32-unknown-wasip1-threads/libclang_rt.builtins.a`
@@ -215,7 +241,7 @@ async function link(objs, out, opts) {
       ? ['--shared-memory', '--import-memory', '--export-memory',
          `--initial-memory=${THREAD_INITIAL_PAGES * 65536}`,
          `--max-memory=${THREAD_MAX_PAGES * 65536}`]
-      : ['--max-memory=1073741824']),
+      : [`--max-memory=${maxMemoryBytes}`]),
     '-o', out,
   ]);
 }
@@ -282,8 +308,24 @@ function stopThreads() {
 }
 
 async function build(payload) {
+  logBytes = 0;
   const { files, stdin } = payload;
-  const opts = payload.options;
+  const opts = payload.options || {};
+  const requestedOutput = Number(opts.maxOutputBytes);
+  const maxOutputBytes = Number.isSafeInteger(requestedOutput)
+    ? Math.min(Math.max(requestedOutput, 256), 200000)
+    : 200000;
+  const programOutput = { stdout: '', stderr: '' };
+  let outputBytes = 0;
+  const captureProgramOutput = (stream) => (value) => {
+    const text = String(value ?? '');
+    if (!text) return;
+    const bytes = new TextEncoder().encode(text).byteLength;
+    if (outputBytes + bytes > maxOutputBytes) throw new OutputLimitError();
+    outputBytes += bytes;
+    programOutput[stream] += text;
+    post({ id: 'program-output', data: { stream, text } });
+  };
 
   await loadSysroot();
   await ensureShim(opts);
@@ -361,8 +403,8 @@ async function build(payload) {
     memory,
     args: argv,
     env: { USER: 'you', HOME: '/work', PATH: '/bin' },
-    stdout: write,
-    stderr: write,
+    stdout: captureProgramOutput('stdout'),
+    stderr: captureProgramOutput('stderr'),
     stdin: makeStdin(stdin || ''),
   });
 
@@ -395,18 +437,28 @@ async function build(payload) {
   instance = await WebAssembly.instantiate(module, imports);
   programInstance = instance;
   let code;
+  post({ id: 'program-ready' });
   try {
     code = wasi.start(instance);
   } catch (e) {
     stopThreads();
     if (session) post({ id: 'dbg-ended' });
+    if (e instanceof OutputLimitError) {
+      return {
+        code: 122, stdout: programOutput.stdout, stderr: programOutput.stderr,
+        reason: 'output-limit', outputLimitExceeded: true,
+      };
+    }
     reportCrash(e, binary, opts, rewrite);
-    return TRAP_EXIT;
+    return {
+      code: TRAP_EXIT, stdout: programOutput.stdout, stderr: programOutput.stderr,
+      reason: 'runtime-trap',
+    };
   }
   stopThreads();
   if (session) post({ id: 'dbg-ended' });
   if (code !== 0) write(`\n\x1b[91mprogram exited with code ${code}\x1b[0m\n`);
-  return code;
+  return { code, stdout: programOutput.stdout, stderr: programOutput.stderr, reason: null };
 }
 
 // Matches the shell's convention for a process killed by a signal, which is
@@ -436,7 +488,7 @@ function reportCrash(error, binary, opts, rewrite) {
   const trap = error instanceof WebAssembly.RuntimeError
     ? error.message
     : (error && error.message) || String(error);
-  write(`\n\x1b[91mprogram crashed: ${trap}\x1b[0m\n`);
+  write(`\n\x1b[91mRuntime trap: ${trap}\x1b[0m\n`);
   writeBacktrace(error, binary, rewrite);
 }
 
@@ -463,9 +515,16 @@ self.onmessage = async (event) => {
   }
   if (id !== 'run') return;
   try {
-    const code = await build(data);
-    post({ id: 'done', data: { ok: code === 0, message: `exit code ${code}` } });
+    const result = await build(data);
+    post({ id: 'done', data: {
+      ...result,
+      ok: result.code === 0,
+      message: `exit code ${result.code}`,
+    } });
   } catch (e) {
-    post({ id: 'done', data: { ok: false, message: e && e.message ? e.message : String(e) } });
+    post({ id: 'done', data: {
+      ok: false, compileFailed: true, code: 1,
+      message: e && e.message ? e.message : String(e),
+    } });
   }
 };
