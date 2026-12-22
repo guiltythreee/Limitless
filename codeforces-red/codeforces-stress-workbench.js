@@ -59,29 +59,6 @@
     }
     return clean;
   }
-  function differenceSegments(value, index) {
-    const text = String(value == null ? "" : value);
-    if (!Number.isSafeInteger(index) || index < 0) {
-      return { before: text, character: "", after: "", atEnd: false };
-    }
-    let start = Math.min(index, text.length);
-    if (start > 0 && start < text.length) {
-      const current = text.charCodeAt(start);
-      const previous = text.charCodeAt(start - 1);
-      if (current >= 0xdc00 && current <= 0xdfff && previous >= 0xd800 && previous <= 0xdbff) start -= 1;
-    }
-    let end = start;
-    if (start < text.length) {
-      const codePoint = text.codePointAt(start);
-      end = start + (codePoint > 0xffff ? 2 : 1);
-    }
-    return {
-      before: text.slice(0, start),
-      character: text.slice(start, end),
-      after: text.slice(end),
-      atEnd: start >= text.length
-    };
-  }
   function readSettings(storage, problem) {
     const key = settingsKey(problem);
     if (!key) return { status: "no-problem" };
@@ -161,7 +138,7 @@
     } catch { return { status: "error" }; }
   }
   if (typeof module === "object" && module.exports) {
-    module.exports = { SETTING_FIELDS, settingsKey, cleanSettings, differenceSegments, cleanHistory, readSettings, readRunHistory, appendRunHistory, writeSettings };
+    module.exports = { SETTING_FIELDS, settingsKey, cleanSettings, cleanHistory, readSettings, readRunHistory, appendRunHistory, writeSettings };
     return;
   }
 
@@ -195,7 +172,7 @@
   }
 
   function renderDifference(value, index) {
-    const parts = differenceSegments(value, index);
+    const parts = root.LimitlessCodeforcesStress.differenceSegments(value, index);
     if (parts.atEnd) {
       return escapeHtml(parts.before) + '<mark class="cf-stress-diff-end" aria-label="end of output">∅ end of output</mark>';
     }
