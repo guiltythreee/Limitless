@@ -19,9 +19,11 @@ assert.match(catalogue, /sortProblemRows\(rows, sort\)/, "default ordering retai
 assert.match(catalogue, /RECENT_CONTEST_WINDOW = 220/, "freshness follows a rolling contest window");
 assert.match(html, /Core → Popular → Recent → Niche/, "the catalogue explains the within-rating progression");
 assert.match(css, /cf-curation-guide/, "curation guidance has a dedicated readable style");
-const ratingPreset = html.match(/<select id="cf-rating-preset">([\\s\\S]*?)<\\/select>/);
-assert.ok(ratingPreset, "the catalogue exposes rating brackets");
-const ratingValues = [...ratingPreset[1].matchAll(/<option value="([^"]+)"/g)].map(match => match[1]);
+const ratingStart = html.indexOf('<select id="cf-rating-preset">');
+const ratingEnd = html.indexOf('</select>', ratingStart);
+assert.ok(ratingStart >= 0 && ratingEnd > ratingStart, "the catalogue exposes rating brackets");
+const ratingPreset = html.slice(ratingStart, ratingEnd);
+const ratingValues = [...ratingPreset.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]);
 assert.ok(ratingValues.includes("1200-1399") && ratingValues.includes("1800-1999"),
   "ratings above 1200 use 200-point brackets until 2000");
 assert.ok(ratingValues.includes("2000-2099") && ratingValues.includes("3400-3499") && ratingValues.includes("3500-plus"),
