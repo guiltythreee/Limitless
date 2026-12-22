@@ -9,6 +9,9 @@ const shell = readFileSync(join(root, "tools/typing/index.html"), "utf8");
 const route = readFileSync(join(root, "tools/typing/bookkeys.html"), "utf8");
 const legacy = readFileSync(join(root, "tools/typing/bookkeys-legacy.html"), "utf8");
 const deploy = readFileSync(join(root, ".github/workflows/deploy-cloudflare.yml"), "utf8");
+const smoke = readFileSync(join(root, "scripts/verify-bookkeys-production.mjs"), "utf8");
+const productionSpec = readFileSync(join(root, "tools/typing-next-source/e2e/bookkeys-legacy-production.spec.ts"), "utf8");
+const productionConfig = readFileSync(join(root, "tools/typing-next-source/playwright.bookkeys-production.config.ts"), "utf8");
 
 test("production shell opens the preserved standalone Bookkeys implementation", () => {
   assert.match(shell, /<iframe[^>]+src=["']bookkeys-legacy\.html["']/i);
@@ -21,7 +24,7 @@ test("the legacy Bookkeys URL redirects to the preserved standalone implementati
   assert.match(route, /location\.replace\(["']\/tools\/typing\/bookkeys-legacy\.html["']\)/);
 });
 
-test("production deployment holds the unfinished React migration while retaining Maths Trainer verification", () => {
+test("production deployment verifies the preserved reader without cutting over the unfinished React migration", () => {
   for (const retiredStep of [
     "Install Bookkeys dependencies",
     "Build production Bookkeys app",
