@@ -29,6 +29,7 @@ assert.ok(traverse("question:forests-and-people", { maxDepth: "invalid" }).every
 
 const noEvidence = structuredClone(graph);
 noEvidence.relationships[0].status = "published";
+noEvidence.relationships[0].evidence = [];
 assert.ok(validateKnowledgeGraph(noEvidence).some((error) => error.includes("requires evidence")));
 
 const dangling = structuredClone(graph);
@@ -72,4 +73,13 @@ const publishedGraph = {
 };
 assert.deepEqual(validateKnowledgeGraph(publishedGraph), []);
 
-console.log("Humanities graph tests passed: " + HUMANITIES_NODES.length + " nodes, " + graph.relationships.length + " draft edges.");
+const publicIdeas = graph.nodes.filter((node) => node.status === "published" && node.type !== "source");
+const publicSources = graph.nodes.filter((node) => node.status === "published" && node.type === "source");
+assert.equal(publicIdeas.length, 5, "The first exploration must publish one question and four connected ideas");
+assert.equal(publicSources.length, 3, "Every published idea must cite the reviewed source set");
+assert.ok(publicIdeas.every((node) => node.sourceRefs?.length), "Every published idea must have source references");
+assert.ok(getConnections("question:forests-and-people").some((item) => item.node.id === "concept:resource-governance"),
+  "The question must connect to the governance lens");
+assert.ok(getConnections("concept:forest-ecosystem").some((item) => item.node.id === "concept:local-livelihoods"),
+  "The graph must expose an evidence-backed ecosystem-to-livelihood connection");
+console.log("Interdisciplinary graph tests passed: " + publicIdeas.length + " published ideas, " + publicSources.length + " sources, " + graph.relationships.length + " total relationships.");

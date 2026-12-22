@@ -13,6 +13,7 @@ const cards = {
   "computer-science": ["⌘", "learning-green", "Explore discipline"],
   metallurgy: ["⚗", "learning-violet", "Open module"],
   humanities: ["◎", "learning-gold", "Explore knowledge"],
+  "interdisciplinary-exploration": ["◎", "learning-gold", "Explore ideas"],
   "quant-trading": ["⌁", "learning-green", "Open pathway"],
 };
 const branches = {
@@ -29,8 +30,8 @@ const branches = {
 
 const esc = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const allItems = (id) => taxonomy.directories.find((d) => d.id === id)?.items ?? [];
-const studies = allItems("studies-disciplines");
-const interdisciplinary = allItems("interdisciplinary-paths");
+const studies = allItems("studies-disciplines").filter((item) => item.visibility !== "hidden");
+const interdisciplinary = allItems("interdisciplinary-paths").filter((item) => item.visibility !== "hidden");
 
 function homeCard(item, label) {
   const meta = cards[item.id];
@@ -50,9 +51,17 @@ function renderHome() {
 function renderMathBranch(branch, index) {
   const meta = branches[branch.id];
   if (!meta) throw new Error("Missing Mathematics branch presentation metadata: " + branch.id);
-  const subjectCards = branch.subjects.filter((subject) => subject.status === "available").map((subject) => {
-    const content = '<span class="math-subject-state">Study</span><strong>' + esc(subject.title) + '</strong><small>' + esc(subject.description ?? "") + '</small>';
-    return '            <a class="math-subject-card math-subject-available" href="../' + esc(subject.route) + '">' + content + '</a>';
+  const subjectCards = branch.subjects.map((subject) => {
+    const available = subject.status === "available";
+    const state = available ? "Study" : "Coming Soon";
+    const content = '<span class="math-subject-state">' + state + '</span><strong>' + esc(subject.title) + '</strong><small>' + esc(subject.description ?? "") + '</small>';
+    if (available) {
+      return '            <a class="math-subject-card math-subject-available" href="../' + esc(subject.route) + '">' + content + '</a>';
+    }
+    if (subject.status === "planned") {
+      return '            <div class="math-subject-card math-subject-planned" aria-label="' + esc(subject.title) + ', coming soon">' + content + '</div>';
+    }
+    throw new Error("Unsupported Mathematics subject status: " + subject.status);
   }).join("\n");
   return '        <section class="math-branch" id="' + esc(branch.id) + '" aria-labelledby="' + esc(branch.id) + '-title">\n' +
     '          <header class="math-branch-header">\n' +
@@ -63,7 +72,7 @@ function renderMathBranch(branch, index) {
 function renderMathematics() {
   const item = studies.find((entry) => entry.id === "mathematics");
   if (!item?.branches) throw new Error("Mathematics branches are missing from the academic taxonomy");
-  return replaceBetween(mathematics, "<!-- academic-directory:branches:start -->", "<!-- academic-directory:branches:end -->", item.branches.filter((branch) => branch.subjects.some((subject) => subject.status === "available")).map(renderMathBranch).join("\n\n"), "Mathematics branches");
+  return replaceBetween(mathematics, "<!-- academic-directory:branches:start -->", "<!-- academic-directory:branches:end -->", item.branches.map(renderMathBranch).join("\n\n"), "Mathematics branches");
 }
 function output(path, current, next) {
   if (current === next) return false;
