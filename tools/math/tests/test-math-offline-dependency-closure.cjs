@@ -7,6 +7,10 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '../../..');
 const page = path.join(root, 'tools/math/index.html');
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'tools/math/offline-manifest.json'), 'utf8'));
+const allowedSharedAssets = new Set(['/shared/rewards.mjs', '/shared/studies/intelligence.mjs']);
+assert.ok(manifest.assets.every(asset => asset.startsWith('/tools/math/') || allowedSharedAssets.has(asset)),
+  'the offline pack may include only Math Trainer files and explicitly approved shared modules');
 const html = fs.readFileSync(page, 'utf8');
 const scriptTags = [...html.matchAll(/<script\b([^>]*)>/gi)].map(match => match[1]);
 const styleLinks = [...html.matchAll(/<link\b([^>]*rel=["']stylesheet["'][^>]*)>/gi)].map(match => match[1]);
@@ -65,12 +69,17 @@ while (queue.length) {
   const source = fs.readFileSync(file, 'utf8');
   const specifiers = [];
   for (const match of source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) specifiers.push(match[1]);
-  for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/g)) specifiers.push(match[1]);
-  for (const match of source.matchAll(/\bimport\s*["']([^"']+)["']/g)) specifiers.push(match[1]);
+  if (/\.mjs$/i.test(file)) {
+    for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/g)) specifiers.push(match[1]);
+    for (const match of source.matchAll(/\bimport\s*["']([^"']+)["']/g)) specifiers.push(match[1]);
+  }
   for (const specifier of specifiers) {
     if (!specifier.startsWith('.')) continue;
     const resolved = path.resolve(path.dirname(file), specifier);
     assert.ok(fs.existsSync(resolved), 'transitive Math Trainer module is missing: ' + specifier + ' from ' + path.relative(root, file));
+    const assetPath = '/' + path.relative(root, resolved).split(path.sep).join('/');
+    assert.ok(manifest.assets.includes(assetPath),
+      'every transitive local module dependency must be cached offline: ' + assetPath + ' imported by ' + path.relative(root, file));
     if (/\.(?:m?js)$/.test(resolved)) queue.push(resolved);
   }
 }
