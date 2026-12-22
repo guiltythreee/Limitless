@@ -53,6 +53,8 @@ assert.ok(practice.includes("async function saveNamedDraftVersion("), "the edito
 assert.ok(practice.includes("data-draft-conflict-open"), "persisted conflicts can be reopened after a reload");
 assert.ok(practice.includes("draftInputGeneration !== inputAtStart"), "a late IndexedDB read cannot overwrite text typed while the draft is loading");
 assert.ok(practice.includes("await flushDraftSave()"), "problem switches and closing wait for pending draft writes");
+assert.ok(practice.includes("writeDraftMirror(problem, current.sourceCode, draftSavedAt)"), "reloading an unchanged draft aligns the recovery timestamp with its durable revision");
+assert.ok(practice.includes("sourceCode === draftSavedSource && draftLastSaveStatus === 'saved'"), "closing an unchanged draft does not create a spurious revision");
 assert.ok(practice.includes("window.addEventListener('beforeunload'"), "the browser warns when neither durable storage nor a recovery copy is available");
 assert.ok(html.includes('id="cf-practice-draft-version-name"') && html.includes('id="cf-practice-draft-save-version"'), "named version controls are progressively disclosed in draft history");
 assert.ok(storageHealthCore.includes("typeof input.message === 'string'"), "storage-health reports can explain when a local recovery copy exists");
