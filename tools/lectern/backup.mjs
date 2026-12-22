@@ -37,6 +37,7 @@ export function validateBackupPayloads(files = [], attachments = []) {
 // state: outlines and ticks; annotations: highlights, markers, notes; fingerprints: bookId -> PDF fingerprint;
 // attachments: [{ id, annotationId, name, type, dataBase64 }]; files: original PDFs as base64.
 export function buildBackup(state, annotations, fingerprints, attachments = [], files = []) {
+  validateBackupPayloads(files, attachments);
   return {
     version: BACKUP_VERSION,
     books: state.books,
@@ -83,5 +84,6 @@ export function readBackup(raw) {
       fingerprint: file.fingerprint, dataBase64: file.dataBase64
     }));
 
-  validateBackupPayloads(files, attachments);\n  return { state, annotations, fingerprints, attachments, files };
+  validateBackupPayloads(files, attachments);
+  return { state, annotations, fingerprints, attachments, files };
 }
