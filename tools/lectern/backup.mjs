@@ -3,7 +3,7 @@
 import { sanitizeState } from './books.mjs';
 import { sanitizeAnnotation, MAX_ATTACHMENT_BYTES } from './annotations.mjs';
 
-export const BACKUP_VERSION = 3;
+export const BACKUP_VERSION = 4;
 export const MAX_BACKUP_FILE_BYTES = 25 * 1024 * 1024;
 export const MAX_BACKUP_TOTAL_BYTES = 50 * 1024 * 1024;
 export const MAX_BACKUP_JSON_BYTES = Math.ceil(MAX_BACKUP_TOTAL_BYTES / 3) * 4 + 2 * 1024 * 1024;
@@ -31,7 +31,7 @@ export function validateBackupPayloads(files = [], attachments = []) {
   let total = 0;
   for (const file of files) {
     const size = base64Bytes(file?.dataBase64);
-    if (size > MAX_BACKUP_FILE_BYTES) throw fail('too-large', 'A PDF in this backup exceeds the 25 MB per-file limit.');
+    if (size > MAX_BACKUP_FILE_BYTES) throw fail('too-large', 'A book file in this backup exceeds the 25 MB per-file limit.');
     total += size;
   }
   for (const attachment of attachments) {
@@ -39,12 +39,12 @@ export function validateBackupPayloads(files = [], attachments = []) {
     if (size > MAX_ATTACHMENT_BYTES) throw fail('too-large', 'An attachment in this backup exceeds the 25 MB per-file limit.');
     total += size;
   }
-  if (total > MAX_BACKUP_TOTAL_BYTES) throw fail('too-large', 'The combined PDFs and attachments exceed the 50 MB backup limit.');
+  if (total > MAX_BACKUP_TOTAL_BYTES) throw fail('too-large', 'The combined book files and attachments exceed the 50 MB backup limit.');
   return total;
 }
 
-// state: outlines and ticks; annotations: highlights, markers, notes; fingerprints: bookId -> PDF fingerprint;
-// attachments: [{ id, annotationId, name, type, dataBase64 }]; files: original PDFs as base64.
+// state: outlines and ticks; annotations: highlights, markers, notes; fingerprints: bookId -> file fingerprint;
+// attachments: [{ id, annotationId, name, type, dataBase64 }]; files: original PDF/EPUB files as base64.
 export function buildBackup(state, annotations, fingerprints, attachments = [], files = []) {
   validateBackupPayloads(files, attachments);
   return {
@@ -61,7 +61,7 @@ export function buildBackup(state, annotations, fingerprints, attachments = [], 
 
 const text = v => typeof v === 'string';
 
-// Accepts anything (a version 1 backup, a version 2 backup, garbage) and returns safe data.
+// Accepts versions 1-4 (including older PDF-only file backups) and returns safe data.
 export function readBackup(raw) {
   const state = sanitizeState(raw);
   const bookIds = new Set(state.books.map(b => b.id));
@@ -87,12 +87,12 @@ export function readBackup(raw) {
   if (!Number.isInteger(version) || version < 1 || version > BACKUP_VERSION) {
     throw fail('unsupported-version', 'This Lectern backup version is not supported.');
   }
-  const isPdfBackup = version === BACKUP_VERSION;
-  if ((isPdfBackup && !Array.isArray(body.files)) ||
-      (!isPdfBackup && body.files !== undefined && !Array.isArray(body.files))) {
-    throw fail('invalid-backup', 'The PDF file list in this backup is missing or malformed.');
+  const hasFilePayloads = version >= 3;
+  if ((hasFilePayloads && !Array.isArray(body.files)) ||
+      (!hasFilePayloads && body.files !== undefined && !Array.isArray(body.files))) {
+    throw fail('invalid-backup', 'The book file list in this backup is missing or malformed.');
   }
-  const filesIncluded = isPdfBackup;
+  const filesIncluded = hasFilePayloads;
   const files = [];
   const seenFileBooks = new Set();
   for (const file of (filesIncluded ? body.files : [])) {
@@ -100,13 +100,19 @@ export function readBackup(raw) {
     if (!text(file.name) || !text(file.type) || !text(file.fingerprint) ||
         !text(file.dataBase64) || !file.dataBase64.length ||
         !isBase64(file.dataBase64) || seenFileBooks.has(file.bookId)) {
-      throw fail('invalid-backup', 'A PDF record in this backup is invalid or duplicated.');
+      throw fail('invalid-backup', 'A book file record in this backup is invalid or duplicated.');
     }
     seenFileBooks.add(file.bookId);
-    files.push({
+    if (!['application/pdf', 'application/epub+zip'].includes(file.type)) {
+      throw fail('invalid-backup', 'A book file has an unsupported format.');
+    }
+    const record = {
       bookId: file.bookId, name: file.name, type: file.type,
       fingerprint: file.fingerprint, dataBase64: file.dataBase64
-    });
+    };
+    if (file.format === 'epub' || file.type === 'application/epub+zip') record.format = 'epub';
+    else if (file.format === 'pdf') record.format = 'pdf';
+    files.push(record);
   }
   validateBackupPayloads(files, attachments);
   return { state, annotations, fingerprints, attachments, files, filesIncluded };
