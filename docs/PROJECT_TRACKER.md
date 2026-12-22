@@ -1,25 +1,21 @@
-# Current checkpoint — Codeforces submission queue merged; durable drafts in progress — 22 December 2026
+# Current checkpoint — Codeforces workspace Phase 1: durable drafts in progress — 22 December 2026
 
-**Current main after PR #1230:** `91e7029926ccbaa72ed6eebfa1e940b16d85b236`  
-**Merged:** [PR #1230](https://github.com/guiltythreee/Limitless/pull/1230), issue #1190 closed. It adds official submission-state filtering and Revisit using the existing catalogue, submission API and problemset record. Exact-head P6, Codeforces rating integrity, Open-source tooling/browser acceptance, Agent PR evidence, production read-only smoke, Virtual Contests browser acceptance, Content Processing Engine and static export staging passed. The deploy job was skipped; no production deployment was initiated by that PR run.
-
-## Phase 1 — durable drafts
-
-**Branch:** `feat/codeforces-durable-drafts-20261222`  
-**Backup:** `backup/codeforces-drafts-pre-phase1-20261222`  
+**Current main baseline:** `d0ec17` (PR #1233 documentation reconciliation is merged).  
+**Implementation PR:** [#1234 — durable drafts, version history and conflict recovery](https://github.com/guiltythreee/Limitless/pull/1234), currently Draft and not yet validated.  
+**Implementation branch:** `feat/codeforces-durable-drafts-20261222`  
+**Backup:** `backup/codeforces-durable-drafts-pre-review-20261222`  
 **Issue:** [#1191](https://github.com/guiltythreee/Limitless/issues/1191)
 
-Corrected baseline: the existing editor draft is stored in per-problem localStorage keys; only offline problem packages and custom tests are in the existing `limitless-codeforces-offline` IndexedDB database (v2). The implementation extends that same database to v3 with a `drafts` store; localStorage remains a recovery mirror and legacy migration source. No second database or editor is introduced.
+The corrected baseline is that editor drafts were stored in per-problem localStorage keys; only offline problem packages and custom tests were in the existing `limitless-codeforces-offline` IndexedDB database (v2). The implementation extends that same database to v3 with a `drafts` store. localStorage remains a timestamped recovery mirror and legacy migration source. No second database, editor, custom-test store or cloud-sync key is introduced.
 
-Implemented on the branch: durable per-problem source records; debounced autosave; revision history and restore; compare-and-swap writes; explicit preserved conflict copies and resolution controls; cross-tab notifications; reuse of the existing storage-health reporting path. Exact-head browser validation is pending. Do not claim the issue complete until migration, restart/offline recovery, history, stale-tab conflict, quota-failure and regression acceptance pass.
+The branch now includes durable per-problem C++17 draft records, debounced autosave, automatic and named snapshots, restore, revision compare-and-swap, persisted conflict copies, explicit conflict resolution, cross-tab notifications, flush-before-navigation/close, and bounded history/conflict retention. The browser audit is being expanded to cover v2-to-v3 migration (including existing custom tests), legacy localStorage migration, named version restore, conflict recovery after reload, real two-tab conflict handling, interrupted/quota write recovery and close-time flush.
 
-## Phase 0 remote execution disposition
+**Validation status:** exact-head CI and browser acceptance are pending. Do not close #1191 or mark this phase complete until the exact PR head passes all required checks. No production deployment is authorized.
 
-Judge0 CE's deployed browser-origin POST response still lacks `Access-Control-Allow-Origin` ([PR #1066](https://github.com/guiltythreee/Limitless/pull/1066)). The current production browser workspace cannot reliably execute through Judge0. Keep the validation PR open as a blocker; do not send further diagnostic submissions until the upstream response CORS policy is corrected. No new proxy, paid service or hosted compiler is authorized.
-
-Compiler work remains outside this phase and is delegated separately. Do not reopen broad compiler research.
+**Execution boundary:** Judge0 production-origin POST CORS remains blocked in [#1066](https://github.com/guiltythreee/Limitless/pull/1066). Remote execution is not verified in the deployed browser. Compiler implementation is delegated separately and remains Phase 6; no new compiler research or infrastructure is part of this phase.
 
 ---
+
 ## Codeforces submission-state and Unsubmitted queue — 22 December 2026 (merged and validated)
 
 [PR #1230](https://github.com/guiltythreee/Limitless/pull/1230) merged as `91e7029926ccbaa72ed6eebfa1e940b16d85b236`; [issue #1190](https://github.com/guiltythreee/Limitless/issues/1190) is closed. The implementation extends the existing Codeforces explorer and does not create a second catalogue or learner-progress store.
