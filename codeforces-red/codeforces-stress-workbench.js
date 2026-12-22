@@ -359,7 +359,7 @@
       const date = new Date(entry.timestamp);
       const stamp = Number.isNaN(date.getTime()) ? entry.timestamp : date.toLocaleString();
       return `<article class="cf-stress-saved-item" role="listitem"><div><strong>${escapeHtml(entry.status)} · seed ${entry.seed}</strong>
-        <small>${escapeHtml(stamp)} · ${entry.iterationsCompleted}/${entry.maxIterations} cases · ${escapeHtml(entry.comparison)} · ${escapeHtml(entry.provider)}</small></div>
+        <small>${escapeHtml(stamp)} · ${entry.iterationsCompleted}/${entry.maxIterations} cases · ${entry.elapsedMs == null ? "time not reported" : Math.round(entry.elapsedMs) + " ms"} · ${escapeHtml(entry.comparison)} · ${escapeHtml(entry.provider)}</small></div>
         <button type="button" data-stress-restore-run="${index}">Restore generator settings</button></article>`;
     }).join("") : '<p class="cf-empty">No stress runs recorded for this problem yet.</p>';
   }
