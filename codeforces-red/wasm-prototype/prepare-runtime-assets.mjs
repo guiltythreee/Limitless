@@ -108,7 +108,7 @@ for (const marker of ["stdoutBytes", "restrictGuestFsWrites", "writableRoots", "
 }
 
 const adaptedAdapter = await readFile(join(PROTOTYPE_ROOT, "clang-worker.mjs"), "utf8");
-for (const marker of ["COMPILE_TIMEOUT_MS", "EXECUTION_TIMEOUT_MS", "terminateTimedOutRun", "256 * 1024", "1024 * 1024"]) {
+for (const marker of ["COMPILE_TIMEOUT_MS", "EXECUTION_TIMEOUT_MS", "terminateTimedOutRun", "256 * 1024", "1024 * 1024", "32 user files"]) {
   assert.ok(adaptedAdapter.includes(marker), `Compiler adapter is missing required resource guard: ${marker}`);
 }
 
