@@ -1,3 +1,20 @@
+# Current checkpoint — Lectern complete backups bounded and deployed — 22 December 2026
+
+**Merged PR:** [#1218](https://github.com/guiltythreee/Limitless/pull/1218)  
+**Merge commit:** `60dc8bd609b63016a747c3da865e0702842beff7`  
+**Production deployment:** [run #51072316308](https://github.com/guiltythreee/Limitless/actions/runs/51072316308)  
+**Deployed Worker version:** `2305e8ac-39a0-40af-a69b-9bca8a6841ec`
+
+- Lectern now supports complete library backups containing problem progress, original PDFs, notes and selected attachments.
+- Import/export bounds: 25 MiB per PDF or attachment, 50 MiB combined binary payload, and an approximately 69 MiB JSON import ceiling. Export checks stored binary sizes before base64 encoding; import checks file size before reading and validates decoded payload sizes before allocating or writing.
+- IndexedDB files, annotations and attachments are replaced in one transaction. The previous localStorage progress snapshot is restored if the transaction fails; a failed or oversized import does not partially replace the library.
+- Exact-current-head PR validation passed: Lectern unit + offline Chromium acceptance [#51071298830](https://github.com/guiltythreee/Limitless/actions/runs/51071298830), Bookkeys TypeScript migration [#51071298893](https://github.com/guiltythreee/Limitless/actions/runs/51071298893), non-production five-module static staging [#51071298850](https://github.com/guiltythreee/Limitless/actions/runs/51071298850), Agent PR evidence [#51071586597](https://github.com/guiltythreee/Limitless/actions/runs/51071586597), and backlog sync [#51071586659](https://github.com/guiltythreee/Limitless/actions/runs/51071586659).
+- The merge triggered the repository's freshness-gated Cloudflare release. Production verification passed for the root homepage, five homepage scripts, 19 routes, anonymous dashboard denial, 12 excluded paths, Downloads Manager, all MT200 datasets, seven Open Source tooling assets, Maths Trainer production browser/progress-backup acceptance, and the production search index (364 documents).
+- No new dependency, hosted storage service, compiler runtime, or separate backup architecture was introduced.
+- Compatibility follow-up [PR #1228](https://github.com/guiltythreee/Limitless/pull/1228) merged as `8f0f1026ac9db8da8f69116017c7ae38c399819e`. It preserves local PDFs during legacy v1/v2 restore for retained books, rejects corrupt v3 payloads before storage mutation, and keeps ordinary local PDF imports unrestricted by backup-only limits. Exact-head Lectern, Bookkeys, Agent evidence and non-production staging passed.
+
+---
+
 ## Compiler and stress workspace checkpoint — 22 December 2026
 
 [PR #1250](https://github.com/guiltythreee/Limitless/pull/1250) contains durable candidate drafts and recovery. [PR #1247](https://github.com/guiltythreee/Limitless/pull/1247) builds on that work with the stress panel in the standalone coding workspace. Merge #1250 first and revalidate #1247 against the resulting main revision.
