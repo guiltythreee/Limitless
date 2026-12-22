@@ -167,19 +167,19 @@ const remoteBlocked = await stress.runDifferentialStress({
   referenceSource: "reference",
   generateInput: () => "1"
 });
-assert.equal(remoteBlocked.status, "remote-consent-required", "network providers require explicit remote-stress consent");
-assert.equal(remoteCalls, 0, "the engine never sends code or input before remote consent");
+assert.equal(remoteBlocked.status, "remote-provider-not-supported",
+  "network providers are not used for repeated differential stress runs");
+assert.equal(remoteCalls, 0, "the engine never sends code or input to a network provider");
 
-const remoteBounded = await stress.runDifferentialStress({
+const remoteConsentCannotOverride = await stress.runDifferentialStress({
   provider: remoteProvider,
   remoteConsent: true,
   candidateSource: "candidate",
   referenceSource: "reference",
-  maxIterations: 1000,
   generateInput: () => "1"
 });
-assert.equal(remoteBounded.maxIterations, 10, "remote stress runs have a stricter ten-iteration ceiling");
-assert.equal(remoteBounded.status, "passed", "explicitly approved remote runs remain bounded");
-assert.equal(remoteCalls, 20, "remote runs perform at most ten candidate/reference pairs");
+assert.equal(remoteConsentCannotOverride.status, "remote-provider-not-supported",
+  "consent does not turn a single-submission service into a bulk stress backend");
+assert.equal(remoteCalls, 0, "even an explicit consent flag cannot dispatch bulk remote runs");
 
 console.log("Codeforces differential stress engine contracts passed.");
