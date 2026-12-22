@@ -29,8 +29,8 @@ const branches = {
 
 const esc = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const allItems = (id) => taxonomy.directories.find((d) => d.id === id)?.items ?? [];
-const studies = allItems("studies-disciplines");
-const interdisciplinary = allItems("interdisciplinary-paths");
+const studies = allItems("studies-disciplines").filter((item) => item.visibility !== "hidden");
+const interdisciplinary = allItems("interdisciplinary-paths").filter((item) => item.visibility !== "hidden");
 
 function homeCard(item, label) {
   const meta = cards[item.id];
