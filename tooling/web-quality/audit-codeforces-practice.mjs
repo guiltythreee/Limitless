@@ -224,17 +224,31 @@ try {
   }));
   await page.goto(new URL("/codeforces-red/__offline-migration-seed__", base).toString(), { waitUntil: "domcontentloaded" });
   await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 1);
-    request.onupgradeneeded = () => request.result.createObjectStore("problems", { keyPath: "id" });
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      db.createObjectStore("problems", { keyPath: "id" });
+      const customTests = db.createObjectStore("customTests", { keyPath: "id" });
+      customTests.createIndex("problemId", "problemId", { unique: false });
+    };
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
-    const tx = db.transaction("problems", "readwrite");
+    const tx = db.transaction(["problems", "customTests"], "readwrite");
     tx.objectStore("problems").put({
       id: "1999-A",
       version: 1,
-      problem: { contestId: 1999, index: "A", name: "V1 migration fixture", rating: 800, tags: [], type: "standard" },
-      statementHtml: '<div class="problem-statement"><p>Preserved by the v2 upgrade.</p></div>',
+      problem: { contestId: 1999, index: "A", name: "V2 migration fixture", rating: 800, tags: [], type: "standard" },
+      statementHtml: '<div class="problem-statement"><p>Preserved by the v3 upgrade.</p></div>',
       samples: [],
       downloadedAt: new Date().toISOString(),
+    });
+    tx.objectStore("customTests").put({
+      id: "1999-A:migration",
+      problemId: "1999-A",
+      label: "Preserved migration test",
+      input: "3 4",
+      expectedOutput: "7",
+      comparisonMode: "tokens",
+      createdAt: new Date().toISOString(),
     });
     await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error); });
     db.close();
@@ -256,12 +270,15 @@ try {
     const hasDrafts = db.objectStoreNames.contains("drafts");
     const draftIndexPresent = hasDrafts && db.transaction("drafts", "readonly").objectStore("drafts").indexNames.contains("draftId");
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("1999-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
+    const customTest = await new Promise((resolve, reject) => { const get = db.transaction("customTests", "readonly").objectStore("customTests").get("1999-A:migration"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
-    return { hasCustomTests, indexPresent, hasDrafts, draftIndexPresent, preserved: Boolean(record?.statementHtml?.includes("Preserved by the v2 upgrade")) };
+    return { hasCustomTests, indexPresent, hasDrafts, draftIndexPresent, preserved: Boolean(record?.statementHtml?.includes("Preserved by the v3 upgrade")), customTestPreserved: customTest?.input === "3 4" && customTest?.expectedOutput === "7" };
   });
-  if (!migration.hasCustomTests || !migration.indexPresent || !migration.hasDrafts || !migration.draftIndexPresent || !migration.preserved) fail("the additive IndexedDB migration did not create custom-test and draft stores while preserving existing offline packages");
-  await page.evaluate(() => window.LimitlessCodeforcesOffline.remove("1999-A"));
+  if (!migration.hasCustomTests || !migration.indexPresent || !migration.hasDrafts || !migration.draftIndexPresent || !migration.preserved || !migration.customTestPreserved) fail("the v2-to-v3 IndexedDB migration did not create the draft store while preserving existing offline packages and custom tests");
+  await page.evaluate(async () => { await window.LimitlessCodeforcesOffline.remove("1999-A"); await window.LimitlessCodeforcesOffline.removeCustomTest("1999-A:migration"); });
 
+  const legacyDraft = "// legacy localStorage draft\nint main(){ return 0; }\n";
+  await page.evaluate((source) => localStorage.setItem("limitless.codeforces.practice-draft.v1.2000-A", source), legacyDraft);
   const problemButton = page.locator('#cf-problem-list [data-practice-key="2000-A"]');
   await problemButton.waitFor({ state: "visible", timeout: 30000 });
   await problemButton.click();
@@ -270,6 +287,10 @@ try {
     null,
     { timeout: 20000 },
   );
+  await page.waitForFunction(async (expected) => {
+    const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
+    return document.getElementById("cf-practice-code")?.value === expected && draft?.sourceCode === expected;
+  }, legacyDraft, { timeout: 10000 });
 
   if (!(await page.locator("#cf-practice-statement").textContent()).includes("Read two integers")) {
     fail("the bounded Worker statement response was not rendered");
@@ -287,36 +308,36 @@ try {
   }
 
   const code = "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ int a,b; cin >> a >> b; cout << a+b << '\\n'; }\n";
+  await page.locator("#cf-practice-code").fill(code);
   const normalizeSource = value => String(value || "").replace(/\r\n/g, "\n").trimEnd();
   await page.locator("#cf-practice-code").fill(code);
-  const firstSaveHandle = await page.waitForFunction(async () => {
+  await page.waitForFunction(async (expected) => {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
-    const status = document.getElementById("cf-practice-save-status")?.textContent || "";
-    return draft?.sourceCode?.includes("int main") && status.includes("Saved locally · revision") ? { draft, status } : false;
-  }, null, { timeout: 10000 });
-  const firstSaveSnapshot = await firstSaveHandle.jsonValue();
+    const normalize = value => String(value || "").replace(/\r\n/g, "\n").trimEnd();
+    return normalize(draft?.sourceCode) === normalize(expected)
+      && document.getElementById("cf-practice-save-status")?.textContent?.includes("Saved locally · revision");
+  }, code, { timeout: 10000 });
   const initialDraft = await page.evaluate(() => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
-  if (normalizeSource(initialDraft?.sourceCode) !== normalizeSource(code)) {
-    const stored = await page.evaluate(async () => {
-      const request = indexedDB.open("limitless-codeforces-offline", 3);
-      const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
-      const records = await new Promise((resolve, reject) => { const get = db.transaction("drafts", "readonly").objectStore("drafts").getAll(); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
-      db.close();
-      return records.map(record => ({ id: record.id, kind: record.kind, revision: record.revision, sourceCode: String(record.sourceCode || "").slice(0, 120) }));
-    });
-    fail("the first editor draft changed or disappeared after the save status: " + JSON.stringify({ expected: code.slice(0, 120), snapshot: firstSaveSnapshot, current: initialDraft, stored }));
-  }
+  if (normalizeSource(initialDraft?.sourceCode) !== normalizeSource(code)) fail("the first editor draft was not durably saved before the version test: " + JSON.stringify({ expected: code.slice(0, 120), actual: String(initialDraft?.sourceCode || "").slice(0, 120), revision: initialDraft?.revision }));
+  await page.locator("#cf-practice-draft-history summary").click();
+  await page.locator("#cf-practice-draft-version-name").fill("Known-good addition");
+  await page.locator("#cf-practice-draft-save-version").click();
+  await page.waitForFunction(async () => {
+    const versions = await window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" });
+    return versions.some(version => version.label === "Known-good addition");
+  }, null, { timeout: 10000 });
+  const namedVersion = await page.evaluate(async () => (await window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" })).find(version => version.label === "Known-good addition"));
   const changedCode = code.replace("cout << a+b", "cout << a-b");
   await page.locator("#cf-practice-code").fill(changedCode);
   await page.waitForFunction(async () => {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
     const versions = await window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" });
-    return draft?.sourceCode?.includes("a-b") && versions.length >= 1;
+    return draft?.sourceCode?.includes("a-b") && versions.some(version => version.sourceCode?.includes("a+b"))
+      && document.getElementById("cf-practice-save-status")?.textContent?.includes("Saved locally · revision");
   }, null, { timeout: 10000 });
   const savedVersions = await page.evaluate(() => window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" }));
-  if (!savedVersions.some(version => normalizeSource(version.sourceCode) === normalizeSource(code))) fail("the previous editor source was not retained in draft history: " + JSON.stringify(savedVersions.map(version => ({ revision: version.revision, sourceCode: String(version.sourceCode || "").slice(0, 120) }))));
-  await page.locator("#cf-practice-draft-history summary").click();
-  await page.locator('[data-draft-restore="' + savedVersions[0].id + '"]').click();
+  if (!savedVersions.some(version => version.sourceCode.includes("a+b"))) fail("the previous editor source was not retained in draft history");
+  await page.locator('[data-draft-restore="' + namedVersion.id + '"]').click();
   await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, code, { timeout: 10000 });
   const conflictCheck = await page.evaluate(async () => {
     const problem = { contestId: 2000, index: "A" };
@@ -329,7 +350,72 @@ try {
     return { status: result?.status, currentSource: preserved?.sourceCode, conflictSource: conflicts[0]?.sourceCode, conflictId: conflicts[0]?.id };
   });
   if (conflictCheck.status !== "conflict" || !conflictCheck.currentSource.includes("a+b") || !conflictCheck.conflictSource.includes("conflicting tab")) fail("a stale concurrent edit overwrote the current draft instead of preserving both copies");
-  await page.evaluate((id) => window.LimitlessCodeforcesOffline.removeDraftConflict({ contestId: 2000, index: "A" }, id), conflictCheck.conflictId);
+  const revisionBeforeConflictReload = await page.evaluate(async () => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.revision);
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
+  await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 15000 });
+  await page.locator('#cf-practice-draft-conflict [data-draft-conflict-choice="current"]').click();
+  await page.waitForFunction(async (expected) => {
+    const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
+    return document.getElementById("cf-practice-draft-conflict")?.hidden && draft?.sourceCode === expected;
+  }, code, { timeout: 10000 });
+  const revisionAfterReload = await page.evaluate(async () => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.revision);
+  if (revisionAfterReload !== revisionBeforeConflictReload) fail("opening an unchanged draft after reload created a spurious new revision");
+
+  const interruptedCode = code.replace("cout << a+b", "cout << a-b") + "\n// recovered after interrupted write";
+  await page.evaluate(() => {
+    const prototype = IDBObjectStore.prototype;
+    const original = prototype.put;
+    prototype.put = function (...args) {
+      if (this.name !== "drafts" || !window.__draftWriteFailure) return original.apply(this, args);
+      const mode = window.__draftWriteFailure;
+      window.__draftWriteFailure = null;
+      prototype.put = original;
+      if (mode === "abort") {
+        this.transaction.abort();
+        throw new DOMException("simulated interrupted draft transaction", "AbortError");
+      }
+      throw new DOMException("simulated draft quota exhaustion", "QuotaExceededError");
+    };
+    window.__draftWriteFailure = "abort";
+  });
+  await page.locator("#cf-practice-code").fill(interruptedCode);
+  await page.waitForFunction(() => document.getElementById("cf-practice-save-status")?.textContent?.includes("browser recovery copy"), null, { timeout: 10000 });
+  await page.waitForFunction(() => document.querySelector(".cf-storage-health")?.textContent?.includes("browser recovery copy is available"), null, { timeout: 10000 });
+  const interruptedState = await page.evaluate(async () => ({
+    current: await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }),
+    mirror: JSON.parse(localStorage.getItem("limitless.codeforces.practice-draft-meta.v1.2000-A") || "null")
+  }));
+  if (interruptedState.current?.sourceCode !== code || interruptedState.mirror?.sourceCode !== interruptedCode) fail("an interrupted draft transaction replaced the last good record or lost its browser recovery copy");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
+  await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, interruptedCode, { timeout: 15000 });
+
+  const quotaCode = interruptedCode.replace("a-b", "a+b") + "\n// recovered after quota failure";
+  await page.evaluate(() => {
+    const prototype = IDBObjectStore.prototype;
+    const original = prototype.put;
+    prototype.put = function (...args) {
+      if (this.name !== "drafts" || !window.__draftWriteFailure) return original.apply(this, args);
+      window.__draftWriteFailure = null;
+      prototype.put = original;
+      throw new DOMException("simulated draft quota exhaustion", "QuotaExceededError");
+    };
+    window.__draftWriteFailure = "quota";
+  });
+  await page.locator("#cf-practice-code").fill(quotaCode);
+  await page.waitForFunction(() => document.getElementById("cf-practice-save-status")?.textContent?.includes("browser recovery copy"), null, { timeout: 10000 });
+  const quotaState = await page.evaluate(async () => ({
+    current: await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }),
+    mirror: JSON.parse(localStorage.getItem("limitless.codeforces.practice-draft-meta.v1.2000-A") || "null")
+  }));
+  if (quotaState.current?.sourceCode !== interruptedCode || quotaState.mirror?.sourceCode !== quotaCode) fail("a quota failure replaced the last good draft or lost its recovery copy");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
+  await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, quotaCode, { timeout: 15000 });
 
   await page.locator("#cf-practice-run").click();
   await page.waitForFunction(
@@ -444,60 +530,6 @@ try {
     fail("the local solution draft was not restored after reloading the page");
   }
   await page.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
-
-  const secondPage = await context.newPage();
-  secondPage.on("pageerror", error => pageErrors.push(error.message));
-  await secondPage.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
-  await secondPage.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
-  await secondPage.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
-  await secondPage.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, code, { timeout: 15000 });
-  const secondTabCode = code.replace("cout << a+b", "cout << a*b");
-  await secondPage.locator("#cf-practice-code").fill(secondTabCode);
-  const remoteUpdate = await page.evaluate(async (sourceCode) => {
-    const problem = { contestId: 2000, index: "A" };
-    const current = await window.LimitlessCodeforcesOffline.getDraft(problem);
-    const result = await window.LimitlessCodeforcesOffline.saveDraft(problem, {
-      sourceCode, baseRevision: current.revision, writerId: "browser-audit-first-tab"
-    });
-    const channel = new BroadcastChannel("limitless-codeforces-drafts-v1");
-    channel.postMessage({ problemId: "2000-A", revision: result.record.revision, writerId: "browser-audit-first-tab" });
-    return result.record.revision;
-  }, code.replace("cout << a+b", "cout << a-b"));
-  await secondPage.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 10000 });
-  await secondPage.locator('[data-draft-conflict-choice="mine"]').click();
-  await secondPage.waitForFunction(() => document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 10000 });
-  const resolvedDraft = await page.evaluate(() => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
-  if (normalizeSource(resolvedDraft?.sourceCode) !== normalizeSource(secondTabCode) || resolvedDraft.revision <= remoteUpdate) fail("the second tab's explicit conflict resolution did not preserve its latest source as a new revision");
-  await secondPage.close();
-
-  const failedDraftSource = secondTabCode.replace("cout << a*b", "cout << a/b");
-  await page.evaluate(() => {
-    const prototype = IDBObjectStore.prototype;
-    const original = prototype.put;
-    prototype.put = function (...args) {
-      if (this.name === "drafts") {
-        prototype.put = original;
-        throw new DOMException("simulated draft quota exhaustion", "QuotaExceededError");
-      }
-      return original.apply(this, args);
-    };
-  });
-  await page.locator("#cf-practice-code").fill(failedDraftSource);
-  await page.waitForFunction(() => document.getElementById("cf-practice-save-status")?.textContent?.includes("browser recovery copy"), null, { timeout: 10000 });
-  const failedWriteState = await page.evaluate(async () => {
-    const state = {
-      mirror: JSON.parse(localStorage.getItem("limitless.codeforces.practice-draft-meta.v1.2000-A") || "null")
-    };
-    state.current = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
-    return state;
-  });
-  if (normalizeSource(failedWriteState.current?.sourceCode) !== normalizeSource(secondTabCode) || normalizeSource(failedWriteState.mirror?.sourceCode) !== normalizeSource(failedDraftSource)) fail("a quota failure replaced the last good draft or failed to retain the local recovery copy");
-  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
-  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
-  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
-  await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, failedDraftSource, { timeout: 15000 });
-  const recoveredAfterQuota = await page.evaluate(() => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
-  if (normalizeSource(recoveredAfterQuota?.sourceCode) !== normalizeSource(failedDraftSource)) fail("the local recovery mirror was not promoted after browser restart");
 
   await page.locator("#cf-practice-submit").click();
   const standardSubmitUrl = await page.evaluate(() => window.__openedUrls.at(-1));
@@ -822,7 +854,7 @@ try {
   const shellCacheReady = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
-    const cache = await caches.open("limitless-codeforces-shell-v6");
+    const cache = await caches.open("limitless-codeforces-shell-v7");
     const required = [
       "/codeforces-red/", "/codeforces-red/index.html",
       "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
@@ -846,7 +878,7 @@ try {
     const missing = [];
     for (const path of required) if (!(await cache.match(path))) missing.push(path);
     for (const path of requiredExternal) if (!(await cache.match(path))) missing.push(path);
-    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v6")), missing };
+    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v7")), missing };
   });
   if (!shellCacheReady.active || shellCacheReady.missing.length) fail("the service worker app shell is incomplete: " + shellCacheReady.missing.join(", "));
   await page.context().setOffline(true);
@@ -890,6 +922,37 @@ try {
   if (!(await offlinePage.locator("#cf-offline-status").textContent()).includes("Browser approved persistent storage")) fail("a granted persistent-storage request was not confirmed to the learner");
   const offlineImage = await offlinePage.locator("#cf-practice-statement img").evaluate((img) => ({ src: img.getAttribute("src"), complete: img.complete, width: img.naturalWidth }));
   if (!offlineImage.src?.startsWith("data:image/png;base64,") || !offlineImage.complete || offlineImage.width < 1) fail("the embedded statement image did not render in the cold offline tab");
+
+  await page.locator('[data-offline-open="2000-A"]').click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 10000 });
+  const closeFlushCode = code + "\n// close flush checkpoint";
+  await page.locator("#cf-practice-code").fill(closeFlushCode);
+  await page.locator("#cf-practice-close").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden, null, { timeout: 10000 });
+  const closeFlushState = await page.evaluate(async () => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
+  if (closeFlushState?.sourceCode !== closeFlushCode) fail("closing the practice workspace discarded a pending debounced draft write");
+  await page.locator('[data-offline-open="2000-A"]').click();
+  await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, closeFlushCode, { timeout: 10000 });
+
+  // Exercise a real second tab: its durable write broadcasts to this tab,
+  // whose unsaved editor text must become a persisted, recoverable conflict.
+  const localUnsavedCopy = code + "\n// local tab copy";
+  const remoteSavedCopy = code + "\n// second tab copy";
+  await page.evaluate((source) => { document.getElementById("cf-practice-code").value = source; }, localUnsavedCopy);
+  await offlinePage.locator("#cf-practice-code").fill(remoteSavedCopy);
+  await offlinePage.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, remoteSavedCopy, { timeout: 10000 });
+  await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 10000 });
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
+  await page.locator('[data-offline-open="2000-A"]').click();
+  await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 15000 });
+  await page.locator('#cf-practice-draft-conflict [data-draft-conflict-choice="mine"]').click();
+  await page.waitForFunction(async (expected) => {
+    const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
+    const conflicts = await window.LimitlessCodeforcesOffline.listDraftConflicts({ contestId: 2000, index: "A" });
+    return draft?.sourceCode === expected && conflicts.length === 0;
+  }, localUnsavedCopy, { timeout: 10000 });
+
   await page.context().setOffline(false);
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
