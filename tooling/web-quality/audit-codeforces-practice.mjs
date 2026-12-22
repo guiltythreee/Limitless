@@ -632,8 +632,24 @@ try {
     null,
     { timeout: 20000 },
   );
-  if (await page.locator("#cf-practice-code").inputValue() !== code) {
-    fail("the local solution draft was not restored after reloading the page");
+  let reloadDraftState = null;
+  const reloadDraftDeadline = Date.now() + 15000;
+  while (Date.now() < reloadDraftDeadline) {
+    reloadDraftState = await page.evaluate(async () => {
+      const editor = document.getElementById("cf-practice-code");
+      const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
+      return { editorValue: editor?.value || "", editorDisabled: Boolean(editor?.disabled), sourceCode: draft?.sourceCode || "", revision: draft?.revision || 0 };
+    });
+    if (!reloadDraftState.editorDisabled
+      && normalizeSource(reloadDraftState.editorValue) === normalizeSource(code)
+      && normalizeSource(reloadDraftState.sourceCode) === normalizeSource(code)) break;
+    await page.waitForTimeout(100);
+  }
+  if (reloadDraftState?.editorDisabled
+    || normalizeSource(reloadDraftState?.editorValue) !== normalizeSource(code)
+    || normalizeSource(reloadDraftState?.sourceCode) !== normalizeSource(code)) {
+    const trace = await page.evaluate(() => window.__draftAuditTrace || []);
+    fail("the local solution draft was not restored after reloading the page: " + JSON.stringify({ ...reloadDraftState, trace }));
   }
   await page.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
 
