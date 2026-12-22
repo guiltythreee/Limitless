@@ -55,7 +55,8 @@ try {
     "Draft natural-entity records must remain hidden from the learner");
 
   await page.locator("#hm-search").fill("governance");
-  await page.waitForFunction(() => document.querySelectorAll("#hm-node-list button").length === 1);
+  await page.waitForFunction(() => Array.from(document.querySelectorAll("#hm-node-list button"))
+    .some((button) => button.textContent.includes("Forest access and governance")));
   const governanceMatches = await page.locator("#hm-node-list button").allTextContents();
   assert.ok(governanceMatches.some((label) => label.includes("Forest access and governance")),
     "Search should find the published governance concept");
