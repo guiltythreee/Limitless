@@ -555,7 +555,7 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 **Implementation:** [PR #1271](https://github.com/guiltythreee/Limitless/pull/1271) — open draft, current-main branch `feat/codeforces-stress-run-history-current-main-20261223`.
 
 - Adds a per-problem history of the most recent 20 differential stress outcomes, including status, seed, compared-case count, elapsed time when supplied, comparison mode, provider and timestamp.
-- Learners can restore the generator settings and budgets from a prior run. The current candidate and reference must be reviewed before rerunning; source snapshots are not duplicated into run history.
+- Learners can restore the generator settings and budgets from a prior run. Restore is blocked during an active stress run, and the UI reports whether the restored settings were actually persisted. The current candidate and reference must be reviewed before rerunning; source snapshots are not duplicated into run history.
 - History is appended to the existing per-problem stress-settings localStorage record. No new database, IndexedDB store, cloud-sync record or compiler/provider is introduced.
 - Candidate and reference source are excluded from history snapshots. The reference continues to live only in the existing per-problem local settings record; history itself remains browser-profile-local.
 - The same history view is added to embedded and standalone workspace entry points. Execution outcomes retain distinct reference/candidate errors and timeouts.
