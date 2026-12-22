@@ -128,6 +128,70 @@ export async function openStore(factory = globalThis.indexedDB) {
       await finished(tx);
     },
 
+    // Merge a separate annotation export in one transaction. Existing records with an
+    // ID collision across books or kinds are preserved; matching records update only
+    // when the imported timestamp is newer. Annotation and attachment writes commit
+    // together, so a quota/storage failure cannot leave a half-imported set.
+    async importAnnotations({ annotations = [], attachments = [] } = {}) {
+      for (const attachment of attachments) {
+        if (!attachment || typeof attachment.id !== 'string' || !attachment.id ||
+            typeof attachment.annotationId !== 'string' || !attachment.annotationId ||
+            !Number.isFinite(attachment.blob?.size) || attachment.blob.size > MAX_ATTACHMENT_BYTES) {
+          throw fail('invalid-attachment', 'An imported note attachment is invalid or exceeds the 25 MB limit.');
+        }
+      }
+      const tx = db.transaction(['annotations', 'attachments'], 'readwrite');
+      const done = finished(tx);
+      let annotationsSaved = 0;
+      let attachmentsSaved = 0;
+      let attachmentsSkipped = 0;
+      try {
+        const annotationStore = tx.objectStore('annotations');
+        const attachmentStore = tx.objectStore('attachments');
+        const eligibleNoteIds = new Set();
+        const processAttachments = () => {
+          for (const attachment of attachments) {
+            if (!eligibleNoteIds.has(attachment.annotationId)) { attachmentsSkipped++; continue; }
+            const get = attachmentStore.get(attachment.id);
+            get.onsuccess = () => {
+              if (!get.result) {
+                try { attachmentStore.put(attachment); attachmentsSaved++; }
+                catch { try { tx.abort(); } catch {} }
+              } else attachmentsSkipped++;
+            };
+          }
+        };
+        if (!annotations.length) {
+          processAttachments();
+        } else {
+          let remaining = annotations.length;
+          for (const incoming of annotations) {
+            const get = annotationStore.get(incoming.id);
+            get.onsuccess = () => {
+              const existing = get.result;
+              const sameIdentity = existing && existing.bookId === incoming.bookId && existing.kind === incoming.kind;
+              const accepted = !existing || (sameIdentity && incoming.updated > existing.updated);
+              if (accepted) {
+                try {
+                  annotationStore.put(incoming);
+                  annotationsSaved++;
+                  if (incoming.kind === 'note') eligibleNoteIds.add(incoming.id);
+                } catch { try { tx.abort(); } catch {} }
+              }
+              remaining--;
+              if (remaining === 0) processAttachments();
+            };
+          }
+        }
+      } catch (error) {
+        try { tx.abort(); } catch {}
+        await done.catch(() => {});
+        throw error;
+      }
+      await done;
+      return { annotationsSaved, attachmentsSaved, attachmentsSkipped };
+    },
+
     // Replace the complete local library in one IndexedDB transaction. If any write
     // fails, the browser aborts the transaction and retains the previous records.
     async replaceLibrary({
