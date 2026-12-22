@@ -1,6 +1,6 @@
 # Current checkpoint — Codeforces Core live-rating integrity gate merged — 22 December 2026
 
-**Current main:** `4f81a9b66a396b4e25f7d0a1ec5e025495c33a4b`.
+**Core gate merge commit:** `4f81a9b66a396b4e25f7d0a1ec5e025495c33a4b`.
 **Merged implementation:** [PR #1159](https://github.com/guiltythreee/Limitless/pull/1159), commit `4f81a9b66a396b4e25f7d0a1ec5e025495c33a4b`.
 **Known-good pre-change backup:** `backup/codeforces-core-rating-gate-pre-20261222`.
 **Superseded original PR:** [#1155](https://github.com/guiltythreee/Limitless/pull/1155) closed unmerged after its work was reconciled onto current main; the original branch remains preserved.
@@ -54,15 +54,15 @@
 - [PR #1149](https://github.com/guiltythreee/Limitless/pull/1149) — production smoke now explicitly verifies the Interdisciplinary Exploration route and graph assets.
 - PRs [#1145](https://github.com/guiltythreee/Limitless/pull/1145)–[#1148](https://github.com/guiltythreee/Limitless/pull/1148) — Codeforces custom-test browser-audit race correction, isolated Judge0 audit submissions, production execution-provider verification and handoff documentation.
 
-## Codeforces catalogue acceptance — PR #1138
+## Codeforces catalogue acceptance — PRs #1138 and #1150
 
 - The live catalogue has **189 unique pinned Core keys** after PR #1150. The deterministic fixture contains the same 189 unique identities with explicit rating rows; the live API remains authoritative for ratings and tags.
 - Tier order remains **Core → Popular → Recent → Niche**. Core entries sort by live solve count; Popular and Recent remain dynamic and freshness-aware.
 - Rating bands remain 100 points below 1200, 200 points from 1200–1999, and 100 points from 2000 onward.
-- Core coverage is now explicit: at least five standards in every exact 100-point band from 1200 through 3500. The 2900 band has six; 3000, 3100, 3200, 3300, 3400 and 3500 each have at least five. The 200-point bands from 1200–1999 therefore contain at least ten Core entries apiece.
+- PR #1150 expanded the curated Core set to 189 unique pins and closed the 900–999 coverage gap. Core coverage is now at least five standards in every exact 100-point band from 900 through 3500. The 900 band includes 1850-D and 1883-B; the 2900 band has six; every 3000–3500 band has at least five. The 200-point bands from 1200–1999 therefore contain at least ten Core entries apiece.
 - The high-rating seed audit covers 2900–3500, including the currently popular 3300–3500 standards: 2122-G, 576-E, 700-E, 2135-E1, 1063-F; 1491-H, 843-D, 1827-E, 1630-F, 1119-F; and 2159-E, 1305-G, 1264-F, 2129-F1, 1707-E.
 - Existing Popular quota (40), Recent quota (30), 250-per-rating cap, rolling freshness and topic-balanced Niche selection remain intact. Runtime ratings/tags still come from the live Codeforces problemset; solve count is a popularity proxy, not a substitute for editorial judgement.
-- Exact-head validation: P6 [#51030012347](https://github.com/guiltythreee/Limitless/actions/runs/51030012347), Open Source tooling [#51030012823](https://github.com/guiltythreee/Limitless/actions/runs/51030012823), Agent evidence [#51030051574](https://github.com/guiltythreee/Limitless/actions/runs/51030051574). Production assets were included in release [#51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
+- PR #1150 merged as `401e694280e50c1b953f564634d4ccac7b618437`; its current-main-synced P6/live audit passed [#51034577113](https://github.com/guiltythreee/Limitless/actions/runs/51034577113), Open Source tooling/browser validation passed [#51034577762](https://github.com/guiltythreee/Limitless/actions/runs/51034577762), and Agent PR evidence passed [#51034577092](https://github.com/guiltythreee/Limitless/actions/runs/51034577092). The exact live audit verified all 189 pins and five Core entries in every 900–3599 band. Production assets were included in release [#51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699).
 
 ## Remaining integration work
 
