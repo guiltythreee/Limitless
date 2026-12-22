@@ -440,9 +440,10 @@ Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the 
 
 # Phase 1 — durable Codeforces drafts — 22 December 2026
 
-**Implementation PR:** [#1234](https://github.com/guiltythreee/Limitless/pull/1234) (Draft; validation pending)  
-**Implementation branch:** `feat/codeforces-durable-drafts-20261222`  
-**Backup:** `backup/codeforces-durable-drafts-pre-review-20261222`  
+**Implementation PR:** [#1238](https://github.com/guiltythreee/Limitless/pull/1238) (Draft; validation pending). PR #1234 was closed as superseded.  
+**Implementation branch:** `feat/codeforces-durable-drafts-verified-20261222`  
+**Base:** `d0ec17ad15afb74327b088175d12b98e89cc6e39`  
+**Backup:** `backup/codeforces-durable-drafts-pr1238-pre-port-20261222`  
 **Issue:** [#1191](https://github.com/guiltythreee/Limitless/issues/1191)
 
 ## Corrected storage baseline
