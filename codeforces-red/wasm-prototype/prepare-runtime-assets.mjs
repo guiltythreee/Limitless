@@ -90,6 +90,9 @@ for (const marker of [
   "const SHIM_URL = './throw_shim.cpp';",
   "class OutputLimitError",
   "maxMemoryBytes",
+  "COMPILER_MEMORY_LIMIT_BYTES",
+  "clampCompilerMemory",
+  "validateProjectFiles",
   "program-ready",
 ]) {
   assert.ok(adaptedWorker.includes(marker), `Adapted worker is missing required hardening marker: ${marker}`);
