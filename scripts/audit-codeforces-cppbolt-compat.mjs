@@ -40,12 +40,12 @@ const headersToProbe = [
   "tuple", "type_traits", "unordered_map", "unordered_set", "utility", "vector"
 ];
 const headerSupport = headersToProbe.map(header => {
-  const result = compile("#include <" + header + ">\\nint main(){return 0;}", "header-" + header);
+  const result = compile("#include <" + header + ">\nint main(){return 0;}", "header-" + header);
   return { header, supported: result.status !== "unsupported",
     ...(result.diagnostic ? { diagnostic: result.diagnostic.slice(0, 180) } : {}) };
 });
 const bitsShim = headerSupport.filter(item => item.supported)
-  .map(item => "#include <" + item.header + ">").join("\\n") + "\\n";
+  .map(item => "#include <" + item.header + ">").join("\n") + "\n";
 
 function stdinFor(item) {
   if (!item.stdinGenerator) return item.stdin || "";
@@ -112,9 +112,9 @@ async function run(bytes, stdin, options = {}) {
 for (const item of fixtures.portableRequired) {
   const directBuild = compile(item.source, item.id);
   const usedBitsShim = directBuild.status === "unsupported"
-    && /#include\\s*<bits\\/stdc\\+\\+\\.h>/.test(item.source);
+    && /#include\s*<bits\/stdc\+\+\.h>/.test(item.source);
   const built = usedBitsShim
-    ? compile(item.source.replace(/#include\\s*<bits\\/stdc\\+\\+\\.h>/g, bitsShim), item.id + "-bits-shim")
+    ? compile(item.source.replace(/#include\s*<bits\/stdc\+\+\.h>/g, bitsShim), item.id + "-bits-shim")
     : directBuild;
   if (built.status === "unsupported") {
     outcomes.push({
