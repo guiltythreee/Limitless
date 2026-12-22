@@ -7,6 +7,7 @@
 const assert = require('node:assert/strict');
 const E=require('../engine.js');
 const Taxonomy=require('../skill-taxonomy.js');
+const TeachingContent=require('../teaching-content.js');
 assert.deepEqual(Object.keys(E.RECIPE_SKILL).sort(),Taxonomy.listRecipeIds(),
   'every active tier recipe must have an explicit taxonomy family');
 assert.deepEqual(E.TRICKS.map(trick=>trick.id).sort(),Taxonomy.listTrickIds(),
@@ -170,6 +171,14 @@ const addFeatures=E.GENERATORS.add(E.makeRng(0xC0FFEE),{da:3,db:3}).questionFeat
 assert.ok(Number.isInteger(addFeatures.carryColumns)&&addFeatures.carryColumns>=0);
 assert.ok(Number.isInteger(addFeatures.carryThroughZeroColumns)&&addFeatures.carryThroughZeroColumns>=0);
 assert.ok(Number.isInteger(addFeatures.zeroOperandColumns)&&addFeatures.zeroOperandColumns>=0);
+const taughtAdd=E.GENERATORS.add(E.makeRng(0xC0FFEE),{da:3,db:3});
+assert.equal(taughtAdd.teaching.version,TeachingContent.VERSION);
+assert.equal(taughtAdd.teaching.hints.length,3);
+assert.ok(taughtAdd.teaching.solution.length>=2);
+assert.ok(taughtAdd.teaching.solution[taughtAdd.teaching.solution.length-1].includes(taughtAdd.answerText),
+  'addition worked solution must conclude with the generated answer');
+assert.equal(TeachingContent.build({skill:'Subtraction',expr:'100-1'}),null,
+  'unsupported families must not receive invented explanations');
 const subFeatures=E.GENERATORS.sub(E.makeRng(0xC0FFEE),{da:3,db:3}).questionFeatures;
 assert.ok(Number.isInteger(subFeatures.borrowColumns)&&subFeatures.borrowColumns>=0);
 assert.ok(Number.isInteger(subFeatures.borrowThroughZeroColumns)&&subFeatures.borrowThroughZeroColumns>=0);
