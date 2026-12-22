@@ -7,7 +7,7 @@
   async function check() {
     const ready = await caches.has(CACHE_NAME);
     message(ready
-      ? "Lectern app ready offline. Your PDFs, notes and reading progress remain stored locally on this device."
+      ? "Lectern app ready offline. Your PDF/EPUB book files, notes and reading progress remain in local device storage; the app cache contains application assets only."
       : "Lectern is online, but its offline app cache is not ready yet.");
   }
   async function setup() {
@@ -21,7 +21,7 @@
   window.addEventListener("online", () => check().catch(() => {}));
   window.addEventListener("offline", () => {
     caches.has(CACHE_NAME).then(ready => message(ready
-      ? "Offline: Lectern app is available. Open PDFs and local annotations remain on this device."
+      ? "Offline: Lectern app is available. Your book files and annotations remain in local device storage; only app assets are cached."
       : "Offline: Lectern has not finished preparing its app cache on this device."));
   });
   setup().catch(error => message("Lectern offline setup could not finish: " + (error?.message || "service worker registration failed.")));

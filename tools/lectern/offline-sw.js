@@ -15,7 +15,7 @@ function validateManifest(manifest) {
     const url = new URL(value, self.location.origin);
     if (url.origin !== self.location.origin || url.search || url.hash) throw new Error("Lectern offline app assets must be same-origin paths without query strings.");
     const allowedShared = ["/theme.css", "/theme-backgrounds.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname) ||
-      url.pathname.startsWith("/themes/shared/") || url.pathname.startsWith("/shared/pdf/");
+      url.pathname.startsWith("/themes/shared/") || url.pathname.startsWith("/shared/pdf/") || url.pathname.startsWith("/shared/epub/");
     if (!url.pathname.startsWith("/tools/lectern/") && !allowedShared) {
       throw new Error("Lectern offline app asset is outside its reviewed runtime allowlist: " + url.pathname);
     }
@@ -76,7 +76,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   const isLecternNavigation = request.mode === "navigate" && (url.pathname === "/tools/lectern/" || url.pathname === "/tools/lectern/index.html");
-  const candidate = url.pathname.startsWith("/tools/lectern/") || url.pathname.startsWith("/shared/pdf/") || ["/theme.css", "/theme-backgrounds.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname) || url.pathname.startsWith("/themes/shared/");
+  const candidate = url.pathname.startsWith("/tools/lectern/") || url.pathname.startsWith("/shared/pdf/") || url.pathname.startsWith("/shared/epub/") || ["/theme.css", "/theme-backgrounds.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname) || url.pathname.startsWith("/themes/shared/");
   if (!isLecternNavigation && !candidate) return;
   event.respondWith((async () => {
     const paths = await getAllowedPaths();

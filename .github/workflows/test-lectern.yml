@@ -6,12 +6,14 @@ on:
       - "tools/lectern/**"
       - "tools/typing-next-source/scripts/audit-lectern-offline-app.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-epub.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
       - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
+      - "shared/epub/**"
       - ".github/workflows/test-lectern.yml"
   push:
     branches: [main]
@@ -20,9 +22,11 @@ on:
       - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
       - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-epub.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
+      - "shared/epub/**"
       - ".github/workflows/test-lectern.yml"
   workflow_dispatch:
 
@@ -57,6 +61,7 @@ jobs:
         working-directory: tools/lectern/tests
       - run: node tools/lectern/tests/test-store.mjs
       - run: node tools/lectern/tests/test-tracker-storage.mjs
+      - run: node tools/lectern/tests/test-epub-reader.mjs
       - name: Install pinned pdf-lib for local static vendoring
         run: npm ci --prefix tools/lectern/vendor-build --ignore-scripts --no-audit --no-fund
       - name: Build the local pdf-lib browser asset and retain its license

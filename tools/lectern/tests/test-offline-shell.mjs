@@ -38,6 +38,15 @@ for (const stylesheet of ["/theme.css", "/theme-backgrounds.css", "/site-header.
 }
 assert.ok(included.has("/tools/lectern/vendor/pdf.worker.min.mjs"));
 assert.ok(included.has("/tools/lectern/vendor/pdf-lib.min.js"));
+for (const asset of [
+  "/tools/lectern/vendor/jszip.min.js",
+  "/tools/lectern/vendor/epub.min.js",
+  "/tools/lectern/epub-reader.mjs",
+  "/tools/lectern/epub-viewer.mjs",
+  "/shared/epub/epub-reader.mjs",
+  "/shared/epub/normalize.mjs"
+]) assert.ok(included.has(asset), "EPUB runtime asset missing from offline cache manifest: " + asset);
+assert.ok(worker.includes("/shared/epub/"), "offline worker must cache the shared EPUB parser modules");
 assert.ok(included.has("/tools/lectern/offline.js"));
 for (const match of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^"']+)["'][^>]*>/gi)) {
   const value = match[1];
