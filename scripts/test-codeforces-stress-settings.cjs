@@ -41,7 +41,12 @@ test("invalid records and storage failures are reported without overwriting a co
     timestamp: new Date().toISOString(), status: "passed", seed: 1,
     iterationsCompleted: 1, maxIterations: 1, comparison: "tokens", settings: {}
   }).status, "error");
-  assert.equal(storage.getItem(workbench.settingsKey(first)), "{", "corrupt settings are not overwritten by history writes");
+  assert.equal(workbench.writeSettings(storage, first, valid).status, "error");
+  assert.equal(storage.getItem(workbench.settingsKey(first)), "{", "corrupt settings are not overwritten by history or settings writes");
+  const futureRecord = JSON.stringify({ version: 2, values: valid, history: [] });
+  storage.setItem(workbench.settingsKey(first), futureRecord);
+  assert.equal(workbench.writeSettings(storage, first, valid).status, "error");
+  assert.equal(storage.getItem(workbench.settingsKey(first)), futureRecord, "unknown schema versions are preserved");
   assert.equal(workbench.readSettings({ getItem() { throw Error("unavailable"); } }, first).status, "error");
   assert.equal(workbench.writeSettings({ setItem() { throw Error("quota"); } }, first, valid).status, "error");
 });
@@ -189,7 +194,8 @@ test("run history preserves distinct execution failure outcomes", () => {
     assert.equal(workbench.appendRunHistory(storage, first, {
       timestamp: new Date(1700000000000 + index * 1000).toISOString(),
       status, seed: index, iterationsCompleted: index, maxIterations: 20,
-      elapsedMs: 100, comparison: "tokens", settings: { "cf-stress-seed": String(index) }
+      elapsedMs: status === "candidate-timeout" ? 60001 : 100,
+      comparison: "tokens", settings: { "cf-stress-seed": String(index) }
     }).status, "saved");
   });
   assert.deepEqual(workbench.readRunHistory(storage, first).history.map(entry => entry.status), statuses);
