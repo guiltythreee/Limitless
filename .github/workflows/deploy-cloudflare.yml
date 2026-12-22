@@ -5,6 +5,9 @@ on:
     paths:
       - ".assetsignore"
       - "scripts/verify-static-assets-production.mjs"
+      - "scripts/stage-lectern-pdf-lib.mjs"
+      - "shared/pdf/**"
+      - "tools/lectern/**"
       - "scripts/verify-static-export-stage.mjs"
       - "guesstimation/**"
       - ".github/workflows/dispatch-cloudflare-deploy.yml"
@@ -148,6 +151,9 @@ jobs:
 
           echo "ready=true" >> "$GITHUB_OUTPUT"
           echo "All five generated static exports match the current source inputs."
+      - name: Stage the pinned local PDF library
+        if: steps.export-freshness.outputs.ready == 'true'
+        run: node scripts/stage-lectern-pdf-lib.mjs
       - name: Validate static asset exclusion policy
         if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/verify-static-assets-production.mjs --check-config
