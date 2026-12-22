@@ -16,6 +16,11 @@ on:
         required: false
         default: false
         type: boolean
+      include_codeforces_submission_state_asset:
+        description: "Verify the Codeforces submission-state module after its release is deployed"
+        required: false
+        default: false
+        type: boolean
       include_lectern_pdf_lib_assets:
         description: "Verify the Lectern PDF editing assets after their release is deployed"
         required: false
@@ -35,6 +40,7 @@ jobs:
       LIMITLESS_WORKER_VERSION_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.worker_version_id || 'e31fea6e-f3c8-4ad8-803e-7fdec205605f' }}
       LIMITLESS_READ_ONLY: "1"
       LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER: ${{ github.event_name == 'workflow_dispatch' && inputs.include_codeforces_execution_provider_asset && '1' || '0' }}
+      LIMITLESS_INCLUDE_CODEFORCES_SUBMISSION_STATE: ${{ github.event_name == 'workflow_dispatch' && inputs.include_codeforces_submission_state_asset && '1' || '0' }}
       LIMITLESS_EXPECT_LECTERN_PDF_LIB: ${{ github.event_name == 'workflow_dispatch' && inputs.include_lectern_pdf_lib_assets && '1' || '0' }}
     steps:
       - name: Check out repository
