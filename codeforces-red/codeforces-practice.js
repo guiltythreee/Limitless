@@ -100,6 +100,14 @@
   function normalizeSampleOutput(value) {
     return String(value == null ? '' : value).replace(/\r\n?/g, '\n').trim().split(/\s+/).filter(Boolean).join(' ');
   }
+  function renderComparedOutput(value, index) {
+    const diff = window.LimitlessCodeforcesStress?.differenceSegments;
+    if (typeof diff !== 'function' || !Number.isSafeInteger(index) || index < 0) return escapeHtml(value);
+    const parts = diff(value, index);
+    if (parts.atEnd) return escapeHtml(parts.before) + '<mark class="cf-stress-diff-end" aria-label="end of output">∅ end of output</mark>';
+    if (!parts.character) return escapeHtml(parts.before);
+    return escapeHtml(parts.before) + '<mark>' + escapeHtml(parts.character) + '</mark>' + escapeHtml(parts.after);
+  }
   function setStatus(message) { $('cf-practice-run-status').textContent = message; }
   function setCustomStatus(message) { if ($('cf-practice-custom-status')) $('cf-practice-custom-status').textContent = message; }
   function executionProviderFor(testCase, suiteLabel, sourceCode = $('cf-practice-code')?.value || '') {
@@ -820,14 +828,19 @@
         const compileError = result.compileOutput || result.compile_output || '';
         const runtimeError = result.stderr || '';
         const matches = !hasExpected || actual === expected;
+        const outputDiff = hasExpected && !matches
+          ? window.LimitlessCodeforcesStress?.compareOutputs?.(expected, actual, 'exact') || null
+          : null;
+        const firstDifferenceIndex = outputDiff?.firstDifferenceIndex;
         const accepted = status === 'Accepted' && matches;
         if (accepted) passed++;
         card.className = 'cf-practice-result ' + (accepted ? 'pass' : 'fail');
         card.innerHTML = '<strong>' + (accepted ? '✓ ' : '✕ ') + escapeHtml(testLabel) + ' · ' + escapeHtml(status) + ' · ' + escapeHtml(provider.label || provider.id) + (status === 'Accepted' && hasExpected && !matches ? ' · Output mismatch' : '') + '</strong>' +
           (compileError ? '<pre>' + escapeHtml(compileError) + '</pre>' : '') +
           (runtimeError ? '<pre>' + escapeHtml(runtimeError) + '</pre>' : '') +
-          '<span>Expected</span><pre>' + escapeHtml(hasExpected ? expected : 'Not supplied — inspect the received output.') + '</pre>' +
-          '<span>Received</span><pre>' + escapeHtml(actual) + '</pre>';
+          '<span>Expected</span><pre>' + (outputDiff ? renderComparedOutput(expected, firstDifferenceIndex) : escapeHtml(hasExpected ? expected : 'Not supplied — inspect the received output.')) + '</pre>' +
+          '<span>Received</span><pre>' + (outputDiff ? renderComparedOutput(actual, firstDifferenceIndex) : escapeHtml(actual)) + '</pre>' +
+          (outputDiff ? '<small>First differing character is highlighted; ∅ marks the end of a shorter output.</small>' : '');
         if (status !== 'Accepted') break;
       }
       if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return false;
