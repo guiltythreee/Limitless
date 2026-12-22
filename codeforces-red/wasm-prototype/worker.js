@@ -482,7 +482,7 @@ async function validateProjectFiles(files) {
     }
     const path = file.path;
     if (!path || path.length > limits.pathChars || path.startsWith('/')
-        || path.includes('\\\\') || path.includes('\\0')
+        || path.includes('\\') || path.includes('\0')
         || path.split('/').some((part) => !part || part === '.' || part === '..')) {
       throw new Error('Invalid project path: ' + path.slice(0, 80));
     }
