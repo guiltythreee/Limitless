@@ -338,7 +338,7 @@
           "file-write-cap fixture did not complete successfully");
         assert(output.slice(fileWriteOutputStart).includes("file-write-cap-enforced"),
           "guest filesystem per-file write cap was not enforced");
-        write("pass", "PASS harness/file-write-cap\\n");
+        write("pass", "PASS harness/file-write-cap\n");
         passed += 1;
 
         const sysrootWriteCase = manifest.harness.find((item) => item.id === "sysroot-write-denied");
@@ -348,7 +348,7 @@
           "sysroot-write-denied fixture did not complete successfully");
         assert(output.slice(sysrootWriteOutputStart).includes("sysroot-write-denied"),
           "guest was able to mutate the read-only sysroot");
-        write("pass", "PASS harness/sysroot-write-denied\\n");
+        write("pass", "PASS harness/sysroot-write-denied\n");
         passed += 1;
 
         const totalFileWriteCase = manifest.harness.find((item) => item.id === "total-file-write-cap");
@@ -358,7 +358,7 @@
           "total-file-write-cap fixture did not complete successfully");
         assert(output.slice(totalFileWriteOutputStart).includes("total-file-write-cap-enforced"),
           "guest filesystem total write budget was not enforced");
-        write("pass", "PASS harness/total-file-write-cap\\n");
+        write("pass", "PASS harness/total-file-write-cap\n");
         passed += 1;
 
         const entryCapCase = manifest.harness.find((item) => item.id === "filesystem-entry-cap");
@@ -368,7 +368,7 @@
           "filesystem-entry-cap fixture did not complete successfully");
         assert(output.slice(entryCapOutputStart).includes("filesystem-entry-cap-enforced"),
           "guest filesystem entry budget was not enforced");
-        write("pass", "PASS harness/filesystem-entry-cap\\n");
+        write("pass", "PASS harness/filesystem-entry-cap\n");
         passed += 1;
 
         const timeoutCase = manifest.harness.find((item) => item.id === "timeout");
