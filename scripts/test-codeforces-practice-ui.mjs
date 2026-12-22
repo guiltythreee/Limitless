@@ -37,6 +37,10 @@ assert.match(offline, /const CUSTOM_TEST_STORE = 'customTests'/, "custom tests h
 assert.match(offline, /createIndex\('problemId', 'problemId'/, "custom tests are indexed by their owning Codeforces problem");
 assert.match(offline, /async function saveCustomTest\(/, "custom tests can be saved independently of offline problem packages");
 assert.ok(offline.includes('async function saveStressCounterexample('), 'differential mismatches can be saved through the existing custom-test store');
+assert.ok(offline.includes("test.comparisonMode !== 'exact' && test.comparisonMode !== 'tokens'"), 'custom tests validate their output comparison mode');
+assert.ok(offline.includes("comparisonMode: test.comparisonMode === 'exact' ? 'exact' : 'tokens'"), 'custom tests preserve exact versus token comparison semantics');
+assert.ok(practice.includes("comparisonMode: test.comparisonMode || 'tokens'"), 'the custom-test runner restores the saved comparison mode');
+assert.ok(practice.includes("String(value == null ? '' : value).replace(/\\r\\n?/g, '\\n')"), 'exact custom-test comparisons normalize line endings without trimming output');
 assert.ok(offline.includes("typeof test.expectedOutput === 'string' ? test.expectedOutput : null"), 'an explicitly empty expected output remains a real comparison target');
 assert.match(offline, /async function listCustomTests\(/, "custom tests can be listed per problem");
 assert.match(offline, /async function removeCustomTest\(/, "custom tests can be removed independently");
