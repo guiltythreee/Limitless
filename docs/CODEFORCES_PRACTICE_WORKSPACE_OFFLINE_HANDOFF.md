@@ -1,3 +1,22 @@
+# Differential stress counterexample persistence — reconciled with provider safety gate — 22 December 2026
+
+**Implementation branch:** `reconcile/codeforces-stress-counterexamples-mainline-safety-20261222`
+**Base:** `6a920a717e14282870c54841b5d81e3e0aa805c4`
+**Preserved source branch:** `reconcile/codeforces-stress-counterexamples-current-main-20261222`
+**Preserved original branch:** `feat/codeforces-stress-counterexample-persistence-20261222`
+**Known-good backup:** `backup/codeforces-stress-persistence-pre-20261222`
+
+- Reconciles the counterexample-persistence work onto current `main` after the stress engine added mandatory provider safety capabilities. This PR does not alter or bypass those engine safeguards.
+- Current mainline stress execution now rejects providers that do not declare dedicated-worker isolation, termination on abort, hard output caps and hard memory caps. No local compiler provider is registered yet.
+- Reuses `codeforces-red/codeforces-offline.js` and the existing per-problem `customTests` IndexedDB store. `saveStressCounterexample(problem, result)` accepts only a confirmed mismatch with a valid uint32 seed, an iteration index within the 0–999 engine hard range, supported comparison mode, exact input and distinct expected/actual output.
+- Stores the exact failing input and reference output as a normal custom test. The existing custom-test list/edit/run path replays it; exact-versus-token comparison mode is preserved. An explicitly empty expected output remains a comparison target, including after opening and saving the counterexample in the editor, until the learner changes that field.
+- Extends the existing P6 practice contracts and Chromium practice/offline-library audit. Browser acceptance covers per-problem persistence, empty-output edit preservation, invalid receipts, out-of-range iterations, exact-mode replay and cleanup.
+- No new store, database version, runtime dependency, compiler, remote request, learner-facing stress UI, or production deployment is introduced.
+- **Validation:** pending exact-head P6 and Chromium practice/offline-library checks on this current-main branch. Results from earlier branch heads are historical only.
+- **Reuse decision — Borrow:** preserve the merged provider-neutral stress engine and current provider-safety contract; extend only the existing custom-test persistence adapter and its established tests.
+
+---
+
 # Current checkpoint — Codeforces differential stress engine merged — 22 December 2026
 
 **Merged PR:** [#1197](https://github.com/guiltythreee/Limitless/pull/1197)  
