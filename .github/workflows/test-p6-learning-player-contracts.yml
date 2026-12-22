@@ -40,6 +40,7 @@ on:
       - "codeforces-red/featured-contests.test.mjs"
       - "codeforces-red/catalogue-selection.test.mjs"
       - "codeforces-red/codeforces-practice.js"
+      - "codeforces-red/codeforces-execution.js"
       - "scripts/test-codeforces-practice-ui.mjs"
       - "scripts/test-codeforces-practice-worker.mjs"
       - "worker.js"
