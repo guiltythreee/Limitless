@@ -24,14 +24,15 @@ export function readAnnotationExport(raw, books, expectedKind) {
     annotations.push(annotation);
   }
 
-  const noteIds = new Set(annotations.filter(item => item.kind === 'note').map(item => item.id));
+  const noteAttachmentIds = new Map(annotations.filter(item => item.kind === 'note')
+    .map(item => [item.id, new Set(item.attachmentIds)]));
   const attachments = [];
   let skippedAttachments = 0;
   if (expectedKind === 'notes' && Array.isArray(raw.attachments)) {
     const seenAttachments = new Set();
     for (const file of raw.attachments) {
       if (!file || typeof file.id !== 'string' || !file.id ||
-          typeof file.annotationId !== 'string' || !noteIds.has(file.annotationId) ||
+          typeof file.annotationId !== 'string' || !noteAttachmentIds.get(file.annotationId)?.has(file.id) ||
           typeof file.name !== 'string' || typeof file.type !== 'string' ||
           typeof file.dataBase64 !== 'string' || file.dataBase64.length % 4 !== 0 ||
           file.dataBase64.length > Math.ceil(MAX_ATTACHMENT_BYTES / 3) * 4 ||
