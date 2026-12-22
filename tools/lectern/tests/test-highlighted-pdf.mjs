@@ -7,6 +7,7 @@ assert.deepEqual(highlightRectToPdfRect(rect, 600, 800, 180), { x: 300, y: 160, 
 assert.deepEqual(highlightRectToPdfRect(rect, 800, 600, 270), { x: 616, y: 300, width: 24, height: 240 });
 assert.equal(highlightRectToPdfRect({ x: 1.1, y: 0, w: 0.2, h: 0.1 }, 600, 800), null);
 assert.equal(highlightRectToPdfRect({ x: 0, y: 0, w: 0, h: 0.1 }, 600, 800), null);
+assert.deepEqual(highlightRectToPdfRect(rect, 600, 800, 0, 20, 30), { x: 80, y: 646, width: 240, height: 24 });
 assert.throws(() => highlightRectToPdfRect(rect, 600, 800, 45), /unsupported rotation/);
 const calls = [];
 const pages = [
