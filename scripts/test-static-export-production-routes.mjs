@@ -305,12 +305,13 @@ test("production deploy verifies the Codeforces execution-provider asset on the 
 });
 
 test("Codeforces production route waits for enabled scripts to propagate on the pinned Worker version", () => {
-  assert.match(verifier, /async function fetchTextUntil\\(path, predicate, expected\\)/,
+  assert.ok(verifier.includes("async function fetchTextUntil(path, predicate, expected)"),
     "HTML readiness needs a bounded retry helper rather than accepting the first HTTP 200");
-  assert.match(verifier, /path === "\\/codeforces-red\\/"[\\s\\S]*fetchTextUntil\\(/,
+  assert.ok(verifier.includes('if (path === "/codeforces-red/")') &&
+    verifier.includes("const result = await fetchTextUntil("),
     "the Codeforces route must use content-aware readiness polling");
-  assert.match(verifier, /observed script sources:/,
+  assert.ok(verifier.includes("observed script sources:"),
     "a persistent stale or incomplete HTML response must report the script references actually served");
-  assert.match(verifier, /expectedCodeforcesScripts\\.every\\(script => body\\.includes\\(script\\)\\)/,
+  assert.ok(verifier.includes("expectedCodeforcesScripts.every(script => body.includes(script))"),
     "readiness must wait for every script enabled for this release");
 });
