@@ -204,6 +204,7 @@
     if (typeof test.input !== 'string' || test.input.length > 1024 * 1024) return 'Custom test input is invalid or exceeds 1 MiB.';
     if (test.expectedOutput !== null && typeof test.expectedOutput !== 'string') return 'Custom expected output is invalid.';
     if (typeof test.expectedOutput === 'string' && test.expectedOutput.length > 1024 * 1024) return 'Custom expected output exceeds 1 MiB.';
+    if (test.comparisonMode != null && test.comparisonMode !== 'exact' && test.comparisonMode !== 'tokens') return 'Custom output comparison mode is invalid.';
     if (test.label != null && (typeof test.label !== 'string' || test.label.length > 80)) return 'Custom test label is invalid.';
     return null;
   }
@@ -244,6 +245,7 @@
       label: String(test.label || '').trim().slice(0, 80),
       input: test.input,
       expectedOutput,
+      comparisonMode: test.comparisonMode === 'exact' ? 'exact' : 'tokens',
       createdAt: test.createdAt || now,
       updatedAt: now,
     };
@@ -263,13 +265,16 @@
       || !Number.isSafeInteger(result.iteration) || result.iteration < 0) {
       throw new Error('The stress counterexample seed or iteration is invalid.');
     }
+    if (result.comparison !== 'exact' && result.comparison !== 'tokens') {
+      throw new Error('The stress counterexample comparison mode is invalid.');
+    }
     if (typeof result.input !== 'string' || typeof result.expected !== 'string' || typeof result.actual !== 'string'
       || result.expected === result.actual) {
       throw new Error('The stress counterexample must contain a distinct expected and actual output plus its exact input.');
     }
     const label = 'Stress ' + (result.comparison === 'exact' ? 'exact' : 'tokens')
       + ' · seed ' + result.seed + ' · case ' + (result.iteration + 1);
-    return saveCustomTest(problem, { label, input: result.input, expectedOutput: result.expected });
+    return saveCustomTest(problem, { label, input: result.input, expectedOutput: result.expected, comparisonMode: result.comparison });
   }
   async function removeCustomTest(id) {
     try {
