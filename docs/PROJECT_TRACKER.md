@@ -1204,3 +1204,14 @@ The existing offline work has expanded since the original 17 December tracker en
 **Next action:** implement the shared Downloads view and adapter contract against Codeforces and Math Trainer, without changing their package formats or learner-data stores. Then audit the academic modules for stable portable content IDs and dependency closure before selecting topic-level packs. Follow the section adoption register and exact offline acceptance gates in the handoff.
 
 **Privacy/release constraints:** Bookkeys original books and Lectern source PDFs/reading records remain device-local; never put them in shared Cache Storage, server packages, telemetry or cloud sync. Keep auth/private responses, cloud-sync state and learner progress out of static package caches. Codeforces Judge0 execution remains online-only. No new paid service, hosted compiler, production deployment, destructive migration or learner-data migration is authorized by this checkpoint.
+
+## Interdisciplinary Exploration and academic classification — 2026-12-22
+
+- Implementation branch: `feat/interdisciplinary-exploration-current-main-20261222`, reconciled with current `main`.
+- The existing `shared/studies/academic-taxonomy.json` remains the single placement source. Published academic disciplines now carry explicit Limitless disciplinary-family metadata and ISCED-F 2013 broad/narrow mappings where supported.
+- The homepage's former Interdisciplinary Paths section is now **Interdisciplinary Exploration**. Quantitative Finance & Trading remains the active pathway; its route, registration and source content are unchanged.
+- Humanities is moved out of academic disciplines into the interdisciplinary domain layer. It is not forced into one academic field. Its route, registration and graph model remain intact, and its directory card remains hidden. The new `/explore/` hub reuses its graph infrastructure and publishes one forest question with four connected ideas, three source records and evidence-backed relationships; other records remain draft.
+- Mathematics' nine branches and Coming Soon cards are integrated into this branch, preserving the earlier PR #1112 intent without overlapping PRs.
+- No lesson IDs, registration IDs, routes, progress records, local storage, IndexedDB, Supabase data or learner records are migrated or reset.
+- Policy and implementation evidence: `docs/ACADEMIC_CLASSIFICATION_POLICY.md` and `docs/INTERDISCIPLINARY_EXPLORATION_HANDOFF.md`.
+- Validation and production deployment remain pending until exact-head CI, independent review, direct learner-page review, merge and Cloudflare verification complete.
