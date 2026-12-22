@@ -333,6 +333,35 @@ try {
   });
   assert.ok(resumedFraction > 0.3 && resumedFraction < 0.5,
     `the reader should restore the position within page 2 (got ${resumedFraction})`);
+  // Exercise the same real reader at a narrow mobile viewport, not just the default desktop size.
+  await resumePage.setViewportSize({ width: 390, height: 844 });
+  await resumePage.waitForTimeout(150);
+  const mobileLayout = await resumePage.evaluate(() => {
+    const toolbar = document.querySelector(".lc-toolbar");
+    const reader = document.querySelector(".lc-reader");
+    const buttons = [...toolbar.querySelectorAll("button")];
+    return {
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      toolbarWidth: toolbar.clientWidth,
+      toolbarScrollWidth: toolbar.scrollWidth,
+      readerWidth: reader.getBoundingClientRect().width,
+      buttonsInsideToolbar: buttons.every(button => {
+        const rect = button.getBoundingClientRect();
+        const bounds = toolbar.getBoundingClientRect();
+        return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
+      }),
+      pageInputVisible: !!document.querySelector(".lc-page-input") &&
+        document.querySelector(".lc-page-input").getBoundingClientRect().width > 0,
+    };
+  });
+  assert.ok(mobileLayout.documentWidth <= mobileLayout.viewportWidth + 1,
+    `mobile reader must not create horizontal page overflow: ${JSON.stringify(mobileLayout)}`);
+  assert.ok(mobileLayout.toolbarScrollWidth <= mobileLayout.toolbarWidth + 1,
+    `mobile reader toolbar must wrap within the viewport: ${JSON.stringify(mobileLayout)}`);
+  assert.ok(mobileLayout.readerWidth <= mobileLayout.viewportWidth + 1 && mobileLayout.buttonsInsideToolbar &&
+    mobileLayout.pageInputVisible,
+    `mobile reader controls must remain visible inside the reader: ${JSON.stringify(mobileLayout)}`);
   assert.deepEqual(resumeErrors, [], "resuming a saved reading position must not throw in the live reader");
   await resumeContext.close();
 
