@@ -138,7 +138,7 @@ jobs:
             console.log(`RATING ${start}-${end}: ${rows.length} total ${JSON.stringify(counts)}`);
             for (const tier of ['core', 'popular', 'recent', 'niche']) {
               const selected = rows.filter(p => p.catalogueTier === tier);
-              const shown = tier === 'core' && start === 800 ? selected : selected.slice(0, 3);
+              const shown = tier === 'core' ? selected : selected.slice(0, 3);
               console.log(`  ${tier}: ${shown.map(format).join(' | ') || 'none'}`);
             }
           }
