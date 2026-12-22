@@ -33,6 +33,8 @@ export function flattenAcademicTaxonomy(taxonomy) {
       parentId: parentId ?? null,
       route: source.route ?? null,
       searchCategory: source.searchCategory ?? parent?.searchCategory ?? null,
+      academicClassification: source.academicClassification ?? null,
+      visibility: source.visibility ?? "visible",
       registrationId: source.registrationId ?? null,
       status: source.status ?? null,
       curriculumReadiness: source.curriculumReadiness ?? null,
