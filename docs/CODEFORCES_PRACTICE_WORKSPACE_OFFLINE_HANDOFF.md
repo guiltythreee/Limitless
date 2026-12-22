@@ -57,6 +57,18 @@ The default view is 800–899. “Any rating” and the advanced custom range re
 
 The catalogue is refreshed from Codeforces at runtime, so current solve counts, contest IDs and ratings—not a manually copied static snapshot—drive ranking. The selection contract tests use deterministic fixtures to verify tier caps, per-bracket ordering, dynamic freshness, pinned old staples, stale-problem exclusion, uniqueness and exact-tag replacement. The browser acceptance workflow continues to exercise the real catalogue page and integrated practice workspace against a controlled API response.
 
+### Statistics identity integrity — PR #1114
+
+The selector builds the authoritative popularity map using the composite `contestId-index` identity. It retains a compatibility fallback to the parallel `problemStatistics[index]` row only when that row has no complete identity or its identity matches the problem. When a positional row explicitly identifies a different problem, the selector ignores that row and assigns no positional solve-count fallback to the current problem; it cannot borrow another problem's popularity count.
+
+- Regression fixture: a rating-900 problem has no matching keyed statistics record, while its same-position row explicitly identifies a different problem with 900 solves. The first problem receives 0 fallback solves; the second still receives its 900 solves from the keyed map.
+- Existing fixtures remain for reordered keyed statistics and identity-free positional fallback.
+- Exact PR head `ff37389f6857a19faa88048a54e19a260644ac5c`: the P6 selector contracts passed in both workspace matrix jobs; Codeforces UI/Worker contracts passed; real Chromium Codeforces practice/offline-library and Virtual Contests recovery audits passed; the Agent PR evidence gate passed.
+- [PR #1114](https://github.com/guiltythreee/Limitless/pull/1114) merged as `b2cae84c78f7f02eaef4aadc38b150262969f874`. The merged change is included in verified production main `98b76c4b93856a5411772aa64cc774ebb3ac99cd`, deployed as Worker `aef38dd8-c207-4099-afd8-f7d2fa7e0bc7` by [run #51010260452](https://github.com/guiltythreee/Limitless/actions/runs/51010260452). The exact Worker smoke verified `/codeforces-red/` and its `codeforces-problems.js`, practice, offline, service-worker and CSS assets.
+
+This validates the identity guard and shipped assets, not a manual editorial review of the current live problem feed. The feed could not be retrieved item-by-item in this audit environment.
+
+
 ## Remaining release checks and limitations
 
 - **Compiler/runtime:** no production compiler is integrated or bundled in the browser. Online C++17 sample and custom-test execution uses the external Judge0 CE endpoint. Offline reading, drafts and custom-test storage work; compiling/running code still requires internet. Hidden Codeforces tests are not downloaded, and passing local samples/custom cases is not an official verdict.
