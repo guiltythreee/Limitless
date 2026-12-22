@@ -543,6 +543,10 @@
     return { excluded, missing };
   }
   // BADGES: the handle linked on the page. `fresh` (the Sync button) always re-fetches.
+  function snapshotTimeLabel(snapshot) {
+    const timestamp = Date.parse(snapshot && snapshot.capturedAt || '');
+    return Number.isFinite(timestamp) ? ' (last synced ' + new Date(timestamp).toLocaleString() + ')' : '';
+  }
   // A complete paginated history is required before a problem can be called Unsubmitted.
   // Version-1 snapshots contain only the former 10,000-submission window and are never complete.
   async function loadBadges() {
@@ -560,8 +564,8 @@
       state.submitted = snapshot.submitted; state.solved = snapshot.solved; state.wrong = snapshot.wrong;
       state.submissionHistoryComplete = snapshot.complete; state.badgeState = 'stale';
       state.badgeNote = snapshot.complete
-        ? 'Using the last complete submission history for ' + handle + ' while a fresh sync runs.'
-        : 'The saved history for ' + handle + ' is an older partial snapshot; Unsubmitted stays disabled until a full sync succeeds.';
+        ? 'Using the last complete submission history for ' + handle + snapshotTimeLabel(snapshot) + ' while a fresh sync runs.'
+        : 'The saved history for ' + handle + ' is an older partial snapshot' + snapshotTimeLabel(snapshot) + '; Unsubmitted stays disabled until a full sync succeeds.';
     } else {
       state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
       state.submissionHistoryComplete = false; state.badgeState = 'loading';
@@ -590,7 +594,7 @@
       if (snapshotMatches) {
         state.submitted = snapshot.submitted; state.solved = snapshot.solved; state.wrong = snapshot.wrong;
         state.submissionHistoryComplete = snapshot.complete; state.badgeState = 'stale';
-        state.badgeNote = 'Could not refresh ' + handle + ' (' + (error.message || 'request failed') + '); showing the last ' + (snapshot.complete ? 'complete' : 'partial') + ' saved history.' + (snapshot.complete ? ' Unsubmitted reflects the last successful sync.' : ' Unsubmitted remains disabled.');
+        state.badgeNote = 'Could not refresh ' + handle + ' (' + (error.message || 'request failed') + '); showing the last ' + (snapshot.complete ? 'complete' : 'partial') + ' saved history' + snapshotTimeLabel(snapshot) + '.' + (snapshot.complete ? ' Unsubmitted reflects the last successful sync.' : ' Unsubmitted remains disabled.');
         return true;
       }
       state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
