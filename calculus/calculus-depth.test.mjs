@@ -9,6 +9,9 @@ assert.deepEqual(
   [...published].sort(),
   "every published Calculus topic must have a depth section",
 );
+assert.ok(DEPTH.limits.html.includes("0<x<\\\\frac{\\\\pi}{2}"), "geometric sine squeeze must state its domain");
+assert.ok(DEPTH.limits.html.includes("all trigonometric arguments are in radians"), "standard trigonometric limits must specify radians");
+assert.ok(DEPTH.limits.html.includes("g(x)=x") && DEPTH.limits.html.includes("f(0)=0"), "composition counterexample must distinguish continuity from mere existence of a limit");
 const MIN_HTML = 6000;
 const MIN_PRACTICE = 10;
 assert.equal(DEPTH.limits.practice.length, 20, "Limits must retain 20 practice problems");
