@@ -262,8 +262,8 @@
       throw new Error('Only a confirmed differential mismatch can be saved as a counterexample.');
     }
     if (!Number.isSafeInteger(result.seed) || result.seed < 0 || result.seed > 0xffffffff
-      || !Number.isSafeInteger(result.iteration) || result.iteration < 0) {
-      throw new Error('The stress counterexample seed or iteration is invalid.');
+      || !Number.isSafeInteger(result.iteration) || result.iteration < 0 || result.iteration >= 1000) {
+      throw new Error('The stress counterexample seed or iteration is outside the supported bounds.');
     }
     if (result.comparison !== 'exact' && result.comparison !== 'tokens') {
       throw new Error('The stress counterexample comparison mode is invalid.');
