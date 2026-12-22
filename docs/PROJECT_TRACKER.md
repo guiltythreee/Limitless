@@ -1572,3 +1572,8 @@ PR #1251 remains an isolated draft; no production provider registration or deplo
 - Compiler/linker processes share the cumulative per-build counters across all tool instances; guest programs use their own stricter counters.
 - Added a browser acceptance fixture that fills the guest write budget through `ftruncate` plus `pwrite`, then requires the next positioned write to fail with `ENOSPC`. This closes a syscall path that ordinary stream-write fixtures did not exercise.
 - Full acceptance execution remains deferred until the implementation pass is complete.
+## Compiler prototype — WASI directory creation semantics — 23 December 2026
+
+- `path_create_directory` now requires the parent directory to exist and creates exactly one child, returning `ENOENT` rather than implicitly creating missing parents. This matches WASI semantics instead of exposing the host-side `MemFS.mkdirp` convenience behavior to guest programs.
+- Directory creation now charges one entry per actual directory creation rather than conservatively charging the full absolute path depth.
+- Added an acceptance case for successful single-level creation and `ENOENT` on a missing parent.
