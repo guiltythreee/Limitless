@@ -326,6 +326,20 @@ try {
   await resumedNote.waitFor({ state: "visible", timeout: 10_000 });
   assert.equal(await resumedNote.inputValue(), "Resume alongside this note",
     "resuming a book must retain and render its existing page note");
+  await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
+  await resumePage.getByRole("heading", { name: "Saved notes" }).waitFor({ state: "visible" });
+  await resumePage.getByRole("button", { name: /Page 2 · Resume alongside this note/ }).waitFor({ state: "visible" });
+  await resumePage.locator('.lc-toolbar button[data-tool="note"]').click();
+  await resumePage.getByRole("button", { name: "Highlights", exact: true }).click();
+  await resumePage.getByRole("heading", { name: "Saved highlights" }).waitFor({ state: "visible" });
+  assert.equal(await resumePage.locator('.lc-toolbar button[data-tool="note"]').getAttribute("aria-pressed"), "false",
+    "switching away from Notes must clear the hidden note-placement tool");
+  await resumePage.locator('.lc-toolbar button[data-tool="marker"]').click();
+  await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
+  assert.equal(await resumePage.locator('.lc-toolbar button[data-tool="marker"]').getAttribute("aria-pressed"), "false",
+    "switching away from Highlights must clear the hidden marker tool");
+  await resumePage.getByRole("button", { name: "Read", exact: true }).click();
+  await resumePage.locator(".lc-workspace").waitFor({ state: "hidden" });
   const resumedFraction = await resumePage.evaluate(() => {
     const scroller = document.querySelector(".lc-scroll");
     const secondPage = document.querySelector('.lc-page[data-page="2"]');
@@ -339,7 +353,7 @@ try {
   const mobileLayout = await resumePage.evaluate(() => {
     const toolbar = document.querySelector(".lc-toolbar");
     const reader = document.querySelector(".lc-reader");
-    const buttons = [...toolbar.querySelectorAll("button")];
+    const buttons = [...toolbar.querySelectorAll("button")].filter(button => button.getClientRects().length > 0);
     return {
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
