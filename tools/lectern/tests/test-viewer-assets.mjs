@@ -1,4 +1,11 @@
 import assert from "node:assert/strict";
+
+const pdfLibBundle = await readFile(new URL("../vendor/pdf-lib.min.js", import.meta.url), "utf8");
+const pdfLibLicense = await readFile(new URL("../vendor/pdf-lib.LICENSE.txt", import.meta.url), "utf8");
+assert.ok(pdfLibBundle.length > 100_000, "the pinned pdf-lib browser bundle must be generated locally");
+assert.match(pdfLibBundle, /PDFLib/, "the local pdf-lib bundle must expose its browser global");
+assert.match(pdfLibLicense, /MIT License/, "the vendored pdf-lib MIT license must be present");
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { access, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
