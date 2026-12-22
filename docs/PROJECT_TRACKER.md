@@ -5,6 +5,7 @@
 **Audited PR head:** `c5e655bee5b70021fda10fdf30478a5316fe1d27`.
 
 - The permanent CI gate compares all 189 Core seed identities and deterministic fixture ratings with the official live Codeforces `problemset.problems` API.
+- Integration history: initial PR #1155 was superseded when main advanced; reconciled PR #1159 is the merged implementation. The original feature branch remains preserved.
 - It invokes the existing production `curateProblemset` selector against that same live response and verifies every pin remains in the Core tier at the authoritative rating.
 - The dedicated workflow runs the deterministic selector contract and live audit on relevant pull requests, weekly on the default branch, and on manual dispatch. API failures fail closed after bounded retries.
 - Exact-head validation: live rating/selector audit [#51040755173](https://github.com/guiltythreee/Limitless/actions/runs/51040755173), dashboard security/contracts [#51040755132](https://github.com/guiltythreee/Limitless/actions/runs/51040755132), Open Source tooling/browser/security [#51040755597](https://github.com/guiltythreee/Limitless/actions/runs/51040755597), static export build/stage [#51040755098](https://github.com/guiltythreee/Limitless/actions/runs/51040755098), and Agent PR evidence [#51041219290](https://github.com/guiltythreee/Limitless/actions/runs/51041219290) all passed.
