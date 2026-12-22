@@ -166,18 +166,15 @@
       this.fds.set(0, new StdioDesc('stdin', null));
       this.fds.set(1, new StdioDesc('stdout', this.onStdout, this.onStdoutBytes));
       this.fds.set(2, new StdioDesc('stderr', this.onStderr, this.onStderrBytes));
-      // The descriptor's host path and its guest-visible preopen name are
-      // separate. wasi-libc strips leading slashes from preopen names and
-      // matches them against paths before issuing path_open. Exposing "/work"
-      // here makes a relative path such as "large.bin" fail in libc before the
-      // host receives path_open. Expose "." for the private working directory
-      // while keeping the descriptor rooted at /work inside MemFS.
+      // The program can use a private /work preopen; absolute sysroot paths
+      // remain readable, but mutation is separately restricted below.
       const preopenPath = options.preopenPath || '/';
-      const preopenName = options.preopenName === undefined
-        ? preopenPath : String(options.preopenName);
+      // A preopen must exist in MemFS as well as in the descriptor table. If
+      // /work is absent, falling back to the root while labeling the descriptor
+      // /work makes parentOf('/work/file') fail with ENOENT on the first write.
       const preopenNode = this.fs.lookup(preopenPath) || this.fs.mkdirp(preopenPath);
       this.fds.set(3, new FileDesc(preopenNode, preopenPath));
-      this.preopens = new Map([[3, preopenName]]);
+      this.preopens = new Map([[3, preopenPath]]);
       this.nextFd = 4;
 
       this.instance = null;
