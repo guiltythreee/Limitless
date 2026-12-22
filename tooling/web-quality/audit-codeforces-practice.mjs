@@ -1085,16 +1085,36 @@ try {
   const closeFlushState = await page.evaluate(async () => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
   if (closeFlushState?.sourceCode !== closeFlushCode) fail("closing the practice workspace discarded a pending debounced draft write");
   await page.locator('[data-offline-open="2000-A"]').click();
-  await page.waitForFunction((expected) => {
-    const workspace = document.getElementById("cf-practice-workspace");
-    if (!workspace || workspace.hidden || document.getElementById("cf-practice-code")?.value !== expected) return false;
-    try {
-      const pack = window.LimitlessCodeforcesPractice.currentPackage();
-      return pack?.problem?.contestId === 2000 && pack?.problem?.index === "A";
-    } catch {
-      return false;
-    }
-  }, closeFlushCode, { timeout: 10000 });
+  try {
+    await page.waitForFunction((expected) => {
+      const workspace = document.getElementById("cf-practice-workspace");
+      if (!workspace || workspace.hidden || document.getElementById("cf-practice-code")?.value !== expected) return false;
+      try {
+        const pack = window.LimitlessCodeforcesPractice.currentPackage();
+        return pack?.problem?.contestId === 2000 && pack?.problem?.index === "A";
+      } catch {
+        return false;
+      }
+    }, closeFlushCode, { timeout: 10000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => {
+      let activeProblem = null;
+      let currentPackageError = null;
+      try { activeProblem = window.LimitlessCodeforcesPractice.currentPackage()?.problem || null; }
+      catch (reason) { currentPackageError = reason?.message || String(reason); }
+      return {
+        workspaceHidden: document.getElementById("cf-practice-workspace")?.hidden,
+        editor: document.getElementById("cf-practice-code")?.value,
+        editorDisabled: document.getElementById("cf-practice-code")?.disabled,
+        draftStatus: document.getElementById("cf-practice-save-status")?.textContent,
+        offlineStatus: document.getElementById("cf-offline-status")?.textContent,
+        conflictHidden: document.getElementById("cf-practice-draft-conflict")?.hidden,
+        activeProblem,
+        currentPackageError,
+      };
+    });
+    fail("The offline workspace did not reopen with an active problem: " + JSON.stringify(diagnostic) + "; " + error.message);
+  }
 
   // Exercise a real second tab: its durable write broadcasts to this tab,
   // whose unsaved editor text must become a persisted, recoverable conflict.
