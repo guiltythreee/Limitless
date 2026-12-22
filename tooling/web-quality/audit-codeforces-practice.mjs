@@ -729,13 +729,13 @@ try {
   const shellCacheReady = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
-    const cache = await caches.open("limitless-codeforces-shell-v5");
+    const cache = await caches.open("limitless-codeforces-shell-v6");
     const required = [
       "/codeforces-red/", "/codeforces-red/index.html",
       "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
       "/codeforces-red/codeforces-contests.css", "/codeforces-red/cp-learning-centre.css",
       "/codeforces-red/storage-health.css", "/codeforces-red/codeforces-red.js",
-      "/codeforces-red/codeforces-problems.js", "/codeforces-red/codeforces-practice.js", "/codeforces-red/codeforces-execution.js",
+      "/codeforces-red/codeforces-problems.js", "/codeforces-red/codeforces-submission-state.mjs", "/codeforces-red/codeforces-practice.js", "/codeforces-red/codeforces-execution.js",
       "/codeforces-red/codeforces-offline.js", "/codeforces-red/codeforces-contests.js",
       "/codeforces-red/cp-learning-centre.js", "/codeforces-red/icpc-regional.js",
       "/codeforces-red/storage-health-core.js", "/codeforces-red/storage-health-ui.js",
@@ -753,7 +753,7 @@ try {
     const missing = [];
     for (const path of required) if (!(await cache.match(path))) missing.push(path);
     for (const path of requiredExternal) if (!(await cache.match(path))) missing.push(path);
-    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v5")), missing };
+    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v6")), missing };
   });
   if (!shellCacheReady.active || shellCacheReady.missing.length) fail("the service worker app shell is incomplete: " + shellCacheReady.missing.join(", "));
   await page.context().setOffline(true);
