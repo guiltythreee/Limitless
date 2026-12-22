@@ -31,11 +31,11 @@ function resolveFile(pathname) {
 async function makeEpub() {
   const zip = new JSZip();
   zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
-  zip.file("META-INF/container.xml", \`<?xml version="1.0" encoding="UTF-8"?>
+  zip.file("META-INF/container.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
   <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
-</container>\`);
-  zip.file("OEBPS/content.opf", \`<?xml version="1.0" encoding="UTF-8"?>
+</container>`);
+  zip.file("OEBPS/content.opf", `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="en">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:identifier id="book-id">urn:uuid:lectern-epub-test</dc:identifier>
@@ -52,25 +52,25 @@ async function makeEpub() {
     <itemref idref="chapter-one"/>
     <itemref idref="chapter-two"/>
   </spine>
-</package>\`);
-  zip.file("OEBPS/nav.xhtml", \`<?xml version="1.0" encoding="UTF-8"?>
+</package>`);
+  zip.file("OEBPS/nav.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
   <head><title>Contents</title></head>
   <body><nav epub:type="toc"><h1>Contents</h1><ol>
     <li><a href="chapter-one.xhtml">Chapter One</a></li>
     <li><a href="chapter-two.xhtml">Chapter Two</a></li>
   </ol></nav></body>
-</html>\`);
-  zip.file("OEBPS/chapter-one.xhtml", \`<?xml version="1.0" encoding="UTF-8"?>
+</html>`);
+  zip.file("OEBPS/chapter-one.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
   <head><title>Chapter One</title></head>
   <body><h1>Chapter One</h1><p id="epub-one">The first chapter contains a distinctive passage for highlighting and note anchoring.</p><p>More reading text.</p></body>
-</html>\`);
-  zip.file("OEBPS/chapter-two.xhtml", \`<?xml version="1.0" encoding="UTF-8"?>
+</html>`);
+  zip.file("OEBPS/chapter-two.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
   <head><title>Chapter Two</title></head>
   <body><h1>Chapter Two</h1><p id="epub-two">The second chapter verifies chapter navigation and reading-position persistence.</p></body>
-</html>\`);
+</html>`);
   const bytes = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
   const file = path.join(tempRoot, "lectern-test.epub");
   writeFileSync(file, bytes);
