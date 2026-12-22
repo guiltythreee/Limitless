@@ -18,6 +18,7 @@ on:
       - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
+      - "scripts/stage-lectern-pdf-lib.mjs"
       - ".github/workflows/test-lectern.yml"
   workflow_dispatch:
 
