@@ -1,6 +1,8 @@
 {
   "schemaVersion": 1,
   "assets": [
+    "/shared/rewards.mjs",
+    "/shared/studies/intelligence.mjs",
     "/tools/math/",
     "/tools/math/assessment.js",
     "/tools/math/base.css",
