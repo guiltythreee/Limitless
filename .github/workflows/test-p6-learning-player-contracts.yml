@@ -114,6 +114,7 @@ jobs:
           node --check worker.js
           node scripts/test-codeforces-practice-ui.mjs
           node scripts/test-codeforces-practice-worker.mjs
+          node codeforces-red/catalogue-selection.test.mjs
       - name: One-off live Codeforces catalogue audit for the 189-key Core expansion
         if: github.head_ref == 'feat/codeforces-core-coverage-live-audit-20261222'
         run: |
@@ -129,6 +130,9 @@ jobs:
           const seedKeys = [...seedMatch[1].matchAll(/'(\d+-[A-Z]\d*)'/g)].map(match => match[1]);
           const fixtureRows = [...fixtureMatch[1].matchAll(/\[(\d+),\s*"([A-Z]\d*)",\s*(\d+)\]/g)];
           const expectedRatings = new Map(fixtureRows.map(match => [match[1] + '-' + match[2], Number(match[3])]));
+          const fixtureKeys = new Set(expectedRatings.keys());
+          const fixtureMismatch = seedKeys.filter(key => !fixtureKeys.has(key))
+            .concat([...fixtureKeys].filter(key => !seedKeys.includes(key)));
           const liveByKey = new Map(problems.map(problem => [problem.contestId + '-' + problem.index, problem]));
           const duplicates = seedKeys.filter((key, index) => seedKeys.indexOf(key) !== index);
           const missing = seedKeys.filter(key => !liveByKey.has(key) || liveByKey.get(key).catalogueTier !== 'core');
@@ -136,7 +140,7 @@ jobs:
             && Number(liveByKey.get(key).rating) !== expectedRatings.get(key))
             .map(key => key + ': fixture r' + expectedRatings.get(key) + ', live r' + liveByKey.get(key).rating);
           if (duplicates.length) throw new Error('Duplicate Core seed keys: ' + duplicates.join(', '));
-          if (expectedRatings.size !== seedKeys.length) throw new Error('Core fixture has ' + expectedRatings.size + ' ratings for ' + seedKeys.length + ' keys.');
+          if (expectedRatings.size !== seedKeys.length || fixtureMismatch.length) throw new Error('Core fixture key/rating parity failed: ' + fixtureMismatch.join(', '));
           if (missing.length) throw new Error('Core pins absent from the live API/catalogue: ' + missing.join(', '));
           if (ratingDrift.length) throw new Error('Core rating drift: ' + ratingDrift.join('; '));
           if (new Set(problems.map(problem => problem.contestId + '-' + problem.index)).size !== problems.length) {
