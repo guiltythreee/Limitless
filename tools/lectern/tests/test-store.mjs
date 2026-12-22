@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import { openStore } from '../store.mjs';
-import { createNote, createMarker, MAX_ATTACHMENT_BYTES } from '../annotations.mjs';\nimport { MAX_BACKUP_FILE_BYTES, MAX_BACKUP_TOTAL_BYTES } from '../backup.mjs';
+import { createNote, createMarker, MAX_ATTACHMENT_BYTES } from '../annotations.mjs';
+import { MAX_BACKUP_FILE_BYTES, MAX_BACKUP_TOTAL_BYTES } from '../backup.mjs';
 
 const fresh = () => openStore(new IDBFactory());
 const bytes = (...v) => new Uint8Array(v).buffer;
