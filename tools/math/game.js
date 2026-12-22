@@ -1275,7 +1275,7 @@
   function renderSkills(r) {
     var table = $('res-skills'); U.clear(table);
     var head = U.h('tr');
-    ['Skill', 'Questions', 'Accuracy', 'Median time', 'Diagnosis', 'Next step'].forEach(function (t) { head.appendChild(U.h('th', '', t)); });
+    ['Skill', 'Questions', 'Accuracy', 'Median time', 'Session signal', 'Next step'].forEach(function (t) { head.appendChild(U.h('th', '', t)); });
     table.appendChild(head);
     var bySkill = {};
     r.attempts.forEach(function (a) { (bySkill[a.skill] = bySkill[a.skill] || []).push(a); });
@@ -1285,7 +1285,15 @@
       var right = answered.filter(function (a) { return a.result === 'correct'; }).length;
       var acc = answered.length ? right / answered.length : 0;
       var ratio = median(answered.map(function (a) { return a.time / effTarget(r, a); }));
-      var dg = C.diagnose(acc, ratio, answered.length);
+      var questionIdentity = function (a) {
+        if (typeof a.questionId === 'string' && a.questionId) return a.questionId;
+        if (typeof a.text === 'string' && a.text.trim()) return a.text.normalize('NFKC').replace(/\\s+/g, ' ').trim();
+        return null;
+      };
+      var distinctQuestions = new Set(answered.map(questionIdentity).filter(Boolean)).size;
+      var distinctIncorrectQuestions = new Set(answered.filter(function (a) { return a.result === 'wrong'; })
+        .map(questionIdentity).filter(Boolean)).size;
+      var dg = C.diagnose(acc, ratio, answered.length, distinctQuestions, distinctIncorrectQuestions);
       var tr = U.h('tr');
       tr.appendChild(U.h('td', '', skill));
       tr.appendChild(U.h('td', '', String(list.length)));
