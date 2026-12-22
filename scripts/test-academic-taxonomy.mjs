@@ -270,35 +270,22 @@ assert.equal(subjects.filter((item) => item.status === "planned").length, 23, "M
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 6, "Mathematics must identify six partial curricula, including Game Theory, Combinatorics, Guesstimation and Statistics");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 0, "Statistics has partial published content; no Mathematics route should remain empty");
-assert.ok(mathematics.includes("9 academic branches · 8 existing study spaces · 23 planned subjects"), "Mathematics directory summary must match the current taxonomy counts");
-const readinessLabels = new Map([
-  ["published", "Curriculum published"],
-  ["partial", "Partial curriculum"],
-  ["empty", "No lessons published"],
-  ["planned", "Planned"],
-]);
-for (const readiness of new Set(subjects.map((item) => item.curriculumReadiness))) {
-  const label = readinessLabels.get(readiness);
-  assert.ok(label && mathematics.includes(label), "Mathematics directory must visibly distinguish " + readiness + " curriculum readiness");
-}
+assert.ok(mathematics.includes("9 academic branches · 8 available courses · 23 coming soon subjects"), "Mathematics directory summary must match the current taxonomy counts");
 for (const subject of subjects) {
   const title = "<strong>" + subject.title + "</strong>";
   const titleAt = mathematics.indexOf(title);
   assert.ok(titleAt >= 0, "Missing rendered Mathematics subject " + subject.id);
-  const linkStart = mathematics.lastIndexOf('<a class="math-subject-card ', titleAt);
-  const divStart = mathematics.lastIndexOf('<div class="math-subject-card ', titleAt);
-  const cardStart = Math.max(linkStart, divStart);
+  const cardStart = Math.max(
+    mathematics.lastIndexOf('<a class="math-subject-card ', titleAt),
+    mathematics.lastIndexOf('<div class="math-subject-card ', titleAt)
+  );
   const card = mathematics.slice(cardStart, mathematics.indexOf("</", titleAt));
-  const expectedLabel = ({
-    published: "Curriculum published",
-    partial: "Partial curriculum",
-    empty: "No lessons published",
-    planned: "Planned",
-  })[subject.curriculumReadiness];
-  assert.ok(card.includes(expectedLabel), subject.title + " rendered readiness label must match taxonomy");
   if (subject.status === "available") {
+    assert.ok(card.includes('<span class="math-subject-state">Study</span>'), subject.title + " must retain its Study label");
     assert.ok(card.includes('href="../' + subject.route + '"'), subject.title + " must keep its existing route");
   } else {
+    assert.ok(card.includes('<span class="math-subject-state">Coming Soon</span>'), subject.title + " must show Coming Soon");
+    assert.ok(card.includes('aria-label="' + subject.title + ', coming soon"'), subject.title + " must be a non-clickable Coming Soon card");
     assert.ok(!card.includes("href="), subject.title + " planned entry must not link to a nonexistent route");
   }
 }
@@ -318,11 +305,6 @@ for (const branch of branches) {
   assert.ok(mathematics.includes('id="' + branch.id + '"'), "Mathematics page is missing branch " + branch.title);
   for (const subject of branch.subjects) {
     assert.ok(mathematics.includes("<strong>" + subject.title + "</strong>"), "Mathematics page is missing " + subject.title);
-    if (subject.status === "available") {
-      assert.ok(mathematics.includes('href="../' + subject.route + '"'), subject.title + " must retain its working route");
-    } else {
-      assert.ok(!mathematics.includes('href="../' + subject.route + '"'), subject.title + " must not become a dead link");
-    }
   }
 }
 for (const [prefix, category] of [
