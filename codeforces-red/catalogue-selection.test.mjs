@@ -80,7 +80,24 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     [466, "C", 1700],
     [1056, "D", 1600],
     [13, "E", 2700],
-    [20, "C", 1900]
+    [20, "C", 1900],
+    [61, "E", 1900],
+    [380, "C", 2000], [2, "B", 2000], [432, "D", 2000], [1366, "D", 2000], [242, "E", 2000],
+    [1187, "E", 2100], [474, "F", 2100], [543, "B", 2100], [546, "E", 2100], [525, "E", 2100],
+    [86, "D", 2200], [52, "C", 2200], [617, "E", 2200], [165, "E", 2200], [570, "D", 2200],
+    [600, "E", 2300], [438, "D", 2300], [786, "B", 2300], [1009, "F", 2300], [558, "E", 2300],
+    [342, "E", 2400], [375, "D", 2400], [865, "D", 2400], [449, "D", 2400], [1083, "E", 2400],
+    [868, "F", 2500], [55, "D", 2500], [508, "D", 2500], [1100, "F", 2500], [1305, "F", 2500],
+    [321, "E", 2600], [622, "F", 2600], [896, "C", 2600], [662, "C", 2600], [1208, "F", 2600],
+    [13, "E", 2700], [383, "E", 2700], [932, "F", 2700], [455, "D", 2700], [1270, "G", 2700], [906, "D", 2700],
+    [10, "D", 2800], [613, "D", 2800], [19, "D", 2800], [555, "E", 2800], [1442, "D", 2800],
+    [741, "D", 2900], [19, "E", 2900], [364, "D", 2900],
+    [526, "F", 3000], [739, "E", 3000], [914, "F", 3000],
+    [896, "E", 3100], [765, "F", 3100], [855, "F", 3100],
+    [487, "E", 3200],
+    // Existing high-rated pins are asserted with their current official ratings too.
+    [484, "E", 2500], [840, "D", 2500], [911, "G", 2500], [580, "E", 2500],
+    [755, "F", 2600], [3, "D", 2600]
   ];
   auditedCore.forEach(([contestId, index, rating], i) =>
     add(rows, stats, rating, contestId, index, 900000 - i, ["standard"]));
@@ -122,6 +139,11 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
     assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
       `rating bracket ${start}–${start + (start < 1200 ? 99 : 199)} begins with enduring Core standards`);
+  }
+  for (let start = 2000; start <= 3200; start += 100) {
+    const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
+    assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
+      `rating bracket ${start}–${start + 99} begins with an enduring historical Core standard`);
   }
   for (let start = 2000; start <= 3500; start += 100) {
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
