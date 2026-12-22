@@ -20,7 +20,8 @@ The next isolated compiler prototype now uses [simfeo/CppPlaygroundSelfHosted](h
 
 - Dedicated classic WASI Worker behind a module-worker message adapter; cancellation terminates the inner Worker.
 - Guest WebAssembly memory maximum: 256 MiB.
-- Combined stdout/stderr hard cap: at most 200,000 bytes per run; compiler diagnostic forwarding has a separate 1 MiB cap.
+- Combined stdout/stderr hard cap: at most 200,000 bytes per run before decoding; compiler diagnostics have a separate 1 MiB byte cap.
+- Guest filesystem writes are confined to /work (sysroot read-only), with 8 MiB per-file / 16 MiB total write budgets and at most 256 new entries per run.
 - GNU++17 mode, single-threaded WASI, and a local `bits/stdc++.h` shim. GNU PBDS remains explicitly remote-only.
 - Runtime files are generated during CI and ignored by Git. The prototype route, compatibility fixtures and browser audit are excluded from production static exports.
 - The upstream compiler module itself declares a 4 GiB maximum. This is a residual browser-device memory risk, not the guest-program budget; low-memory-device testing and a lower-cap compiler rebuild remain acceptance gates.
