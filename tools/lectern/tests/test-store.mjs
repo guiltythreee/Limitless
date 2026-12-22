@@ -141,6 +141,17 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
     annotations: [],
     attachments: []
   }));
+  // Legacy v1/v2 backups have no PDF bytes. Retain files only for books
+  // that remain in the imported problem list.
+  await store.putFile('stale', { fingerprint: 'stale-fp', name: 'stale.pdf', data: bytes(7, 7) });
+  await store.replaceLibrary({
+    files: [], annotations: [newNote], attachments: [],
+    preserveExistingFiles: true, keepFileBookIds: ['new']
+  });
+  assert.ok(await store.getFile('new'), 'legacy restore preserves a matching local PDF');
+  assert.equal(await store.getFile('stale'), undefined, 'legacy restore removes PDFs for books absent from the backup');
+  await store.putAttachment({ id: 'new-att', annotationId: newNote.id, name: 'new.txt', type: 'text/plain', blob: new Blob(['new']) });
+
   assert.ok(await store.getFile('new'), 'failed replacement preserves the prior PDF');
   assert.equal(await store.getFile('partial'), undefined, 'failed replacement leaves no partial PDF');
   assert.equal((await store.listAnnotations('new')).length, 1, 'failed replacement preserves annotations');
