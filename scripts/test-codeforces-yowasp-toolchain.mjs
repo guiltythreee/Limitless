@@ -84,7 +84,6 @@ function parseCoreWasmMemories(bytes) {
 
 const generatedDirectory = join(packageRoot, "gen");
 const wasmFiles = readdirSync(generatedDirectory).filter((name) => name.endsWith(".wasm"));
-const resourceArchives = readdirSync(generatedDirectory).filter((name) => name.endsWith("-resources.tar"));
 const pinnedAssets = readdirSync(generatedDirectory).filter((name) => /\.(wasm|tar|js)$/.test(name)).sort();
 for (const name of pinnedAssets) {
   const path = join(generatedDirectory, name);
