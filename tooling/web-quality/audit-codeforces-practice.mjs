@@ -346,6 +346,7 @@ try {
   }
   if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing Judge0 execution path");
 
+  if (!(await page.locator("#cf-stress-run").isDisabled())) fail("stress execution was enabled without a compatible local provider");
   await page.evaluate(() => {
     window.__stressTestProviderCalls = [];
     window.__unregisterStressTestProvider = window.LimitlessCodeforcesExecution.registerProvider({
@@ -375,7 +376,7 @@ try {
     });
   });
   await page.locator("#cf-stress-workbench summary").click();
-  if (!(await page.locator("#cf-stress-run").isDisabled())) fail("stress execution was enabled without a compatible local provider");
+  if (await page.locator("#cf-stress-run").isDisabled()) fail("the safety-capable test-only local provider did not enable stress execution");
   await page.locator("#cf-stress-reference").fill("int main(){ /* brute force reference */ }");
   await page.locator("#cf-stress-generator-type").selectOption("array");
   await page.locator("#cf-stress-min-size").fill("1");
