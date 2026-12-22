@@ -34,7 +34,8 @@ export function readAnnotationExport(raw, books, expectedKind) {
           typeof file.annotationId !== 'string' || !noteIds.has(file.annotationId) ||
           typeof file.name !== 'string' || typeof file.type !== 'string' ||
           typeof file.dataBase64 !== 'string' ||
-          !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(file.dataBase64) ||
+          file.dataBase64.length % 4 !== 0 ||
+          !/^[A-Za-z0-9+/]*={0,2}$/.test(file.dataBase64) ||
           seenAttachments.has(file.id)) {
         skippedAttachments++;
         continue;
