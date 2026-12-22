@@ -14,6 +14,15 @@
 - [PR #1166](https://github.com/guiltythreee/Limitless/pull/1166) remains draft. Its complete-PDF backup/restore proposal has unresolved unbounded-memory and partial-restore risks. Keep it out of production until preflight limits, malformed/oversized payload validation, rollback-safe restore and quota-failure acceptance are implemented.
 - The last documented production Worker remains `dee0e06d-67a5-4f6d-a5af-da861869cdc9` from [deployment #51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699). Do not infer that the subsequently merged Lectern reader workspaces are deployed; a version-pinned release smoke is still required before claiming production availability.
 
+
+## Compiler tooling migrations — TypeScript 7.0.2
+
+- [PR #1169](https://github.com/guiltythreee/Limitless/pull/1169) merged as `e97299ac5c2ee578c0c076b8cdf63d6726d4e11c`, migrating Linear Algebra's development compiler from TypeScript 5.9.2 to 7.0.2.
+- [PR #1168](https://github.com/guiltythreee/Limitless/pull/1168) merged as `dca596901dfed986dd8c76bb6f6a1e0ce007b7e6`, applying the same migration to Logical Reasoning.
+- Both packages now use the TypeScript 7 CLI for isolated one-file CommonJS emit in their store regression tests and curriculum validators. `--noCheck` is confined to that emit step; the normal module builds perform type-checking and the integration tests still execute the real stores.
+- Exact-head build, Open Source tooling/security/browser, isolated five-module static staging and Agent evidence gates passed for both PRs. No production deployment or learner-data change was performed.
+
+
 ---
 
 # Current checkpoint — Codeforces Core live-rating integrity gate merged — 22 December 2026
