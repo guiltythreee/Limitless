@@ -130,6 +130,7 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
   });
   assert.ok(await store.getFile('new'), 'legacy restore preserves a matching local PDF');
   assert.equal(await store.getFile('stale'), undefined, 'legacy restore removes PDFs for books absent from the backup');
+  await store.putAttachment({ id: 'new-att', annotationId: newNote.id, name: 'new.txt', type: 'text/plain', blob: new Blob(['new']) });
 
   // Backup-only size limits must not restrict normal local PDF imports.
   const largeLocalPdf = new ArrayBuffer(MAX_BACKUP_FILE_BYTES + 1);
