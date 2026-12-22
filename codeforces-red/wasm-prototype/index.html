@@ -398,6 +398,26 @@
         write("pass", "PASS harness/positioned-write-budget\\n");
         passed += 1;
 
+        const mkdirSemanticsResult = await runCase({
+          id: "wasi-mkdir-parent-semantics",
+          source: [
+            "#include <cerrno>",
+            "#include <cstdio>",
+            "#include <sys/stat.h>",
+            "int main() {",
+            "  if (mkdir(\"/work/created-parent\", 0700) != 0) return 2;",
+            "  errno = 0;",
+            "  if (mkdir(\"/work/missing-parent/child\", 0700) != -1 || errno != ENOENT) return 3;",
+            "  std::puts(\"mkdir-parent-semantics-enforced\");",
+            "  return 0;",
+            "}",
+          ].join("\n"),
+        });
+        assert(mkdirSemanticsResult.compileStatus === "success" && mkdirSemanticsResult.exitCode === 0,
+          "WASI mkdir created missing parent directories instead of returning ENOENT");
+        write("pass", "PASS harness/wasi-mkdir-parent-semantics\n");
+        passed += 1;
+
         const compileError = manifest.harness.find((item) => item.id === "compile-error");
         const compileResult = await runCase(compileError);
         assert(compileResult.compileStatus === "failed", "invalid source did not fail compilation");
