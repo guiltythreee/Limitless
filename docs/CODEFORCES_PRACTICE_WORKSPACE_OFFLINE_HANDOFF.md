@@ -2,7 +2,7 @@
 
 ## Current catalogue curation and production state — 22 December 2026
 
-**Merged:** [PR #1138](https://github.com/guiltythreee/Limitless/pull/1138). **Production:** Worker version \`cee20987-783a-4140-8555-a24a066f452f\`, deployed and smoke-verified by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
+**Merged:** [PR #1138](https://github.com/guiltythreee/Limitless/pull/1138). **Production:** Worker version `cee20987-783a-4140-8555-a24a066f452f`, deployed and smoke-verified by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
 
 - The catalogue now has **187 unique pinned Core problem keys**, with a one-to-one deterministic rating fixture and no duplicate identities.
 - Ordering remains **Core → Popular → Recent → Niche**. Core entries are ordered by current live solve count, then dynamic Popular/Recent selections and progressively more niche, topic-balanced entries.
@@ -22,7 +22,7 @@
 
 **Editorial note:** solved count is a popularity proxy, not a substitute for expert judgement. The Core tier is a stable curated shortlist; the runtime still uses current problem ratings/tags and live solve counts.
 
-**Status:** The integrated workspace, offline problem library, package hardening, browser-storage protection, configurable Judge0 endpoint and learner-authored custom tests are merged. Relevant implementations: [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011), [#1040](https://github.com/guiltythreee/Limitless/pull/1040), [#1042](https://github.com/guiltythreee/Limitless/pull/1042), [#1049](https://github.com/guiltythreee/Limitless/pull/1049), [#1052](https://github.com/guiltythreee/Limitless/pull/1052) and the [GNU++17 reference corpus in PR #1058](https://github.com/guiltythreee/Limitless/pull/1058). The latest verified production release was built from main `b124b2455084522f260f1c747f23aaaa2d9d12c7`; Worker version `cee20987-783a-4140-8555-a24a066f452f`, deployed by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
+**Status:** The integrated workspace, offline problem library, package hardening, browser-storage protection, configurable Judge0 endpoint and learner-authored custom tests are merged. Relevant implementations: [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011), [#1040](https://github.com/guiltythreee/Limitless/pull/1040), [#1042](https://github.com/guiltythreee/Limitless/pull/1042), [#1049](https://github.com/guiltythreee/Limitless/pull/1049), [#1052](https://github.com/guiltythreee/Limitless/pull/1052) and the [GNU++17 reference corpus in PR #1058](https://github.com/guiltythreee/Limitless/pull/1058). The latest verified production release was built from source commit `b124b2455084522f260f1c747f23aaaa2d9d12c7`; Worker version `cee20987-783a-4140-8555-a24a066f452f`, deployed by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
 
 **Current implementation:** PR #1011 provides the integrated Codeforces workspace and selected-problem offline library; PR #1040 hardens package validation, IndexedDB transaction handling, corruption recovery and refresh; PR #1042 exposes browser persistent-storage protection; PR #1049 makes the Judge0 CE base configurable; PR #1052 adds learner-authored custom tests in a separate IndexedDB store. The production editor still uses Judge0 CE for execution.
 
