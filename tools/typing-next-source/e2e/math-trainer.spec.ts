@@ -502,7 +502,7 @@ test("Math Trainer offline app reloads and supports first-use practice without n
   const enableButton = page.getByRole("button", { name: "Enable offline app" });
   await expect(enableButton).toBeEnabled();
   await enableButton.click();
-  await expect(page.locator("#offline-pack-status")).toContainText("Offline app ready", { timeout: 30_000 });
+  await expect(page.locator("#offline-pack-status")).toContainText("Math Trainer app ready", { timeout: 30_000 });
 
   // Reload once online so this page is controlled by the newly activated worker.
   await page.reload({ waitUntil: "domcontentloaded" });
