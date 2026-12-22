@@ -174,7 +174,7 @@ export function buildCodeforcesAnalytics(input = {}) {
     : null;
   const failedQuestionsByConcept = new Map();
   for (const submission of submissions) {
-    if (submission.verdict === "OK" || submission.verdict === "TESTING") continue;
+    if (["OK", "PARTIAL", "TESTING"].includes(submission.verdict)) continue;
     for (const concept of submission.problem.tags) {
       const tag = String(concept).trim().toLowerCase();
       if (!tag) continue;
