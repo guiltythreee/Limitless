@@ -2,7 +2,6 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const DRAFT_PREFIX = 'limitless.codeforces.practice-draft.v1.';
-  const DEFAULT_JUDGE0_BASE_URL = 'https://ce.judge0.com';
   const LANGUAGE_ID = 54; // Judge0 CE C++ GCC; compiler_options pins GNU++17 below.
   // This runner checks published samples and learner-authored cases only; Codeforces remains the source of final verdicts.
   let activeProblem = null;
@@ -61,19 +60,6 @@
     });
     clone.querySelectorAll('.sample-test').forEach(node => node.remove());
     return { html: clone.outerHTML, samples: tests };
-  }
-  function judge0SubmissionsUrl(token) {
-    const setting = document.querySelector('meta[name="limitless-code-execution-base-url"]');
-    const configured = setting && typeof setting.content === 'string' ? setting.content.trim() : '';
-    let base;
-    try { base = new URL(configured || DEFAULT_JUDGE0_BASE_URL, window.location.origin); }
-    catch { throw new Error('The code-execution endpoint is not a valid URL.'); }
-    if ((base.protocol !== 'https:' && base.origin !== window.location.origin) || base.username || base.password || base.search || base.hash) {
-      throw new Error('The code-execution endpoint must use HTTPS (or this app origin) and cannot contain credentials or query parameters.');
-    }
-    const path = base.pathname.replace(/\/+$/, '') + '/submissions' + (token == null ? '' : '/' + encodeURIComponent(String(token)));
-    base.pathname = path;
-    return base.href;
   }
   function normalizeSampleOutput(value) {
     return String(value == null ? '' : value).replace(/\r\n?/g, '\n').trim().split(/\s+/).filter(Boolean).join(' ');
@@ -395,7 +381,11 @@
       if (!loaded || activeProblem !== problem || !$('cf-practice-statement').innerHTML.trim()) throw new Error('The problem statement could not be loaded for download.');
       return this.currentPackage();
     },
-    executionEndpoint(token) { return judge0SubmissionsUrl(token); },
+    executionEndpoint(token) {
+      const execution = window.LimitlessCodeforcesExecution;
+      if (!execution?.getJudge0Endpoint) throw new Error('The code-execution provider interface is unavailable.');
+      return execution.getJudge0Endpoint(token);
+    },
     currentPackage() {
       if (!activeProblem || !$('cf-practice-statement').querySelector('.problem-statement')) throw new Error('Load a problem statement before downloading it.');
       return { version: 1, problem: { contestId: Number(activeProblem.contestId), index: String(activeProblem.index), name: String(activeProblem.name || 'Codeforces problem'), rating: Number.isFinite(activeProblem.rating) ? activeProblem.rating : null, tags: Array.isArray(activeProblem.tags) ? activeProblem.tags : [], type: Number(activeProblem.contestId) >= 100000 ? 'gym' : 'standard' }, statementHtml: $('cf-practice-statement').innerHTML, samples: samples.slice(), downloadedAt: new Date().toISOString(), sourceUrl: 'https://codeforces.com/' + (Number(activeProblem.contestId) >= 100000 ? 'gym/' + activeProblem.contestId + '/problem/' : 'problemset/problem/' + activeProblem.contestId + '/') + encodeURIComponent(activeProblem.index) };
