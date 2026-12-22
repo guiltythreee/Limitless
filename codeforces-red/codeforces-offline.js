@@ -605,6 +605,6 @@
     });
     render();
   }
-  window.LimitlessCodeforcesOffline = { save, list, get, remove, render, download, refresh, validatePackage, listCustomTests, getCustomTest, saveCustomTest, saveStressCounterexample, removeCustomTest, validateCustomTest, getDraft, saveDraft, listDraftVersions, getDraftVersion, listDraftConflicts, getDraftConflict, removeDraftConflict };
+  window.LimitlessCodeforcesOffline = { save, list, get, remove, render, download, refresh, validatePackage, listCustomTests, getCustomTest, saveCustomTest, saveStressCounterexample, removeCustomTest, validateCustomTest, getDraft, saveDraft, createDraftVersion, listDraftVersions, getDraftVersion, listDraftConflicts, getDraftConflict, removeDraftConflict };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
