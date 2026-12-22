@@ -44,7 +44,12 @@
   function hasLocalProvider() {
     const source = $("cf-practice-code")?.value || "int main() {}";
     const provider = providerFor(source);
-    return Boolean(provider && provider.requiresNetwork === false);
+    const capabilities = provider?.stressCapabilities || {};
+    return Boolean(provider && provider.requiresNetwork === false &&
+      capabilities.dedicatedWorker === true &&
+      capabilities.terminatesOnAbort === true &&
+      capabilities.enforcesOutputLimit === true &&
+      capabilities.enforcesMemoryLimit === true);
   }
 
   function refreshAvailability() {
@@ -54,7 +59,7 @@
     run.disabled = !local;
     $("cf-stress-provider-note").textContent = local
       ? "Local provider available. Stress runs stay on this device."
-      : "No compatible local C++17 provider is available. Judge0 is deliberately excluded from repeated stress runs.";
+      : "No compatible local C++17 provider with worker, abort, output and memory safeguards is available. Judge0 is deliberately excluded from repeated stress runs.";
   }
 
   function fieldVisible(types) {
