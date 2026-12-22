@@ -27,7 +27,7 @@ The current product objective is to make Limitless application functionality usa
 
 ## Decision rules
 
-1. **Choose the artifact around the learner task.** Download a problem, lesson, paper, practice pack or standalone page—not an entire application by default.
+1. **Separate application availability from content exports.** For new offline-function work, cache only the reviewed app shell and feature/runtime code; do not add downloads of Limitless-owned lessons, papers, question banks, examples or whole courses. Existing explicitly approved, task-scoped content exports remain separately governed by their owning modules and are not a template for new work.
 2. **Separate content from progress.** Static content and learner state have different lifecycles. Do not embed credentials, authentication state, Supabase records or cloud-sync state in a download.
 3. **Preserve stable identity.** Structured packs need schema version, stable topic/problem IDs, source/update metadata and explicit prerequisites where relevant.
 4. **Make the offline boundary explicit.** Reading, editing, saving drafts and executing code are separate capabilities. A cached statement does not imply an available compiler or online-judge verdict.
@@ -41,6 +41,8 @@ The current product objective is to make Limitless application functionality usa
 ### Downloads interface acceptance
 
 The central Downloads page must distinguish application assets from content records. Use **Enable offline app** / **Refresh offline app** for a feature-owned code cache; describe the actual code or interaction made available. Label optional third-party public problem copies as such. Never describe a Limitless-owned course, chapter, lesson, question bank or answer key as an app shell. If a feature cannot separate code from academic content, do not offer it as an application-only offline capability until the boundary is fixed.
+
+The following matrix records existing, separately approved offline artifacts and their module-owned limits. It is an inventory of shipped behavior, not authorization to add new Limitless content downloads under the app-only scope.
 
 ## Current decision matrix
 
