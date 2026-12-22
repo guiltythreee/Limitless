@@ -1,4 +1,4 @@
-const PDF_LIB_URL = new URL("../../tools/lectern/vendor/pdf-lib.min.js", import.meta.url).href;
+const PDF_LIB_URL = "/tools/lectern/vendor/pdf-lib.min.js";
 const PDF_LIB_SCRIPT_ID = "limitless-pdf-lib-1-17-1";
 let pdfLibPromise = null;
 
