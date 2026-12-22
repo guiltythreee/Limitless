@@ -354,7 +354,6 @@ try {
     });
     const records = await window.LimitlessCodeforcesOffline.listCustomTests(problem);
     const persisted = records.find((record) => record.id === saved.id);
-    await window.LimitlessCodeforcesOffline.removeCustomTest(saved.id);
     let rejectedNonMismatch = false;
     try {
       await window.LimitlessCodeforcesOffline.saveStressCounterexample(problem, {
@@ -373,6 +372,16 @@ try {
     || !stressCounterexample.rejectedNonMismatch || stressCounterexample.remainingCount !== 1) {
     fail('stress counterexample was not safely persisted/rejected through the existing custom-test store: ' + JSON.stringify(stressCounterexample));
   }
+  await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("2 saved"), null, { timeout: 10000 });
+  await page.locator("#cf-practice-custom-tests summary").click();
+  await page.locator('#cf-practice-custom-list [data-custom-edit="' + stressCounterexample.id + '"]').click();
+  await page.locator("#cf-practice-custom-save").click();
+  await page.waitForFunction(async (id) => {
+    const saved = await window.LimitlessCodeforcesOffline.getCustomTest(id);
+    return saved?.expectedOutput === '' && saved?.comparisonMode === 'exact';
+  }, stressCounterexample.id, { timeout: 10000 });
+  await page.evaluate((id) => window.LimitlessCodeforcesOffline.removeCustomTest(id), stressCounterexample.id);
 
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
