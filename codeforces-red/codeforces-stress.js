@@ -108,15 +108,15 @@
     }));
     const timeout = new Promise((resolve, reject) => {
       timer = root.setTimeout(() => {
-        controller.abort();
         const error = new Error("Execution exceeded the per-run time budget.");
         error.name = "TimeoutError";
         reject(error);
+        controller.abort();
       }, timeoutMs);
       if (outerSignal) {
         abortListener = () => {
-          controller.abort();
           reject(createAbortError());
+          controller.abort();
         };
         outerSignal.addEventListener("abort", abortListener, { once: true });
       }
