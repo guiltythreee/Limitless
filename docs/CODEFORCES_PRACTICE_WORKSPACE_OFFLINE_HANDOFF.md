@@ -84,6 +84,25 @@ This closes statistics-identity misattribution for the available identity fields
 
 
 
+### Canonical Core coverage and rating-fixture correction — PRs #1129 and #1131
+
+PR #1129 expanded the existing `CORE_PROBLEM_KEYS` set to 80 unique stable `contestId-index` keys. It includes the 40 most-solved 800-rated classics from the Codeforces rating-ascending problemset, plus canonical older problems across additional rating levels. Each pin is still included only when present in the live API; the problem's live API rating and tags determine its displayed bracket. No static snapshot or parallel catalogue source was created.
+
+PR #1129's deterministic `auditedCore` fixture originally assigned four canonical problems to the wrong ratings. PR #1131 corrected those fixture values:
+- [313-B — Ilya and Queries](https://codeforces.com/problemset/problem/313/B): **1100**, not 1200.
+- [456-A — Laptops](https://codeforces.com/problemset/problem/456/A): **1100**, not 1200.
+- [1056-D — Decorate Apple Tree](https://codeforces.com/problemset/problem/1056/D): **1600**, not 1800.
+- [13-E — Holes](https://codeforces.com/problemset/problem/13/E): **2700**, not 1900.
+
+These corrections affect the synthetic test fixture only. Production reads current ratings from Codeforces; no runtime selector, learner data or API contract changed in PR #1131.
+
+- [PR #1129](https://github.com/guiltythreee/Limitless/pull/1129) merged as `81a8f3343db0302313651e63cb2518e1273de2e3`; it introduced the expanded Core set and moved `catalogue-selection.test.mjs` into the owning P6 Codeforces contract job.
+- [PR #1131](https://github.com/guiltythreee/Limitless/pull/1131) merged as `1afc5ec42fa743b9e137686a3b66980cd7079988`; its only changed file was `codeforces-red/catalogue-selection.test.mjs`.
+- Exact-head P6 [#51019589796](https://github.com/guiltythreee/Limitless/actions/runs/51019589796), Agent PR evidence [#51019589530](https://github.com/guiltythreee/Limitless/actions/runs/51019589530), and Open-source tooling/browser acceptance [#51019590183](https://github.com/guiltythreee/Limitless/actions/runs/51019590183) passed on `403a663448490b6974e221cae6d3f912b41bcec3`. The selector test and integrated practice UI contracts passed; the browser suite also passed the Codeforces practice/offline-library and Virtual Contests recovery audits.
+- Production deployment [#51020352750](https://github.com/guiltythreee/Limitless/actions/runs/51020352750) deployed main `1afc5ec42fa743b9e137686a3b66980cd7079988` as Worker `aefe5d20-f7dd-4795-aa10-a64c7a74955e`. It verified the published Codeforces route and its six explorer/workspace assets.
+
+**Remaining editorial work:** tests assert Popular and Recent tiers in every 100-point band from 2000 through 3500, but the explicit Core fixture does not contain a separately curated standard for every one of those bands. The current live feed has not received a full manual, item-by-item audit across every rating bracket. Do not describe the current Core list as a complete editorial catalogue; keep popularity ordering separate from an expert judgement of canonical importance.
+
 ## Remaining release checks and limitations
 
 - **Compiler/runtime:** no production compiler is integrated or bundled in the browser. Online C++17 sample and custom-test execution uses the external Judge0 CE endpoint. Offline reading, drafts and custom-test storage work; compiling/running code still requires internet. Hidden Codeforces tests are not downloaded, and passing local samples/custom cases is not an official verdict.
