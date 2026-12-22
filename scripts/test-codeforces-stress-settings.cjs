@@ -119,3 +119,15 @@ test("switching problems cancels a run and ignores its late result", async () =>
   assert.equal(get("cf-stress-save-counterexample").hidden, true);
   assert.equal(get("cf-stress-result").innerHTML, "");
 });
+
+test("the standalone coding workspace loads the workbench and offline problems notify it", () => {
+  const html = fs.readFileSync(require.resolve("../codeforces-red/workspace.html"), "utf8");
+  const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
+  assert.match(html, /id="cf-stress-workbench"/);
+  for (const id of Object.keys(workbench.SETTING_FIELDS)) assert.ok(html.includes('id="' + id + '"'), id);
+  const engine = html.indexOf("./codeforces-stress.js");
+  const generators = html.indexOf("./codeforces-stress-generators.js");
+  const ui = html.indexOf("./codeforces-stress-workbench.js");
+  assert.ok(engine >= 0 && generators > engine && ui > generators);
+  assert.match(practice, /detail: pack\.problem/);
+});

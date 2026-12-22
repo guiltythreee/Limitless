@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="../hub-theme.css">
   <link rel="stylesheet" href="./codeforces-red.css">
   <link rel="stylesheet" href="./codeforces-problems.css">
+  <link rel="stylesheet" href="./workspace-navigation.css">
   <link rel="stylesheet" href="./codeforces-contests.css">
   <link rel="stylesheet" href="./cp-learning-centre.css">
   <link rel="stylesheet" href="./storage-health.css">
@@ -244,7 +245,7 @@ sort(a.begin(), a.end());</code></pre></div>
 
     <section class="cr-learning-view" id="cf-icpc-view" hidden>
       <div class="cr-learning-header"><div><div class="cr-eyebrow">ICPC REGIONAL QUALIFICATION</div><h1>Prepare as a team. Compete as a team.</h1><p>A regional-focused pathway that shares the existing Learning Centre and contest tools while tracking team preparation independently from Road to Red.</p></div><button class="cr-learning-back" type="button" id="cf-icpc-back-home">← Back to CP Home</button></div>
-      <div class="icpc-intro"><strong>Three-person team standard</strong><p>Build broad algorithmic coverage, practise parallel problem solving, keep one shared codebase reliable, and review every timed simulation. This checklist is a readiness aid, not an official ICPC qualification guarantee.</p><div class="icpc-links"><a href="https://u.icpc.global/curriculum/" target="_blank" rel="noopener noreferrer">ICPC curriculum ↗</a><a href="https://cp-algorithms.com/" target="_blank" rel="noopener noreferrer">CP-Algorithms ↗</a><a href="https://usaco.guide/" target="_blank" rel="noopener noreferrer">USACO Guide ↗</a><a href="https://cses.fi/problemset/" target="_blank" rel="noopener noreferrer">CSES practice ↗</a><a href="../mathematics/">Mathematics foundations ↗</a><a href="#cf-vc-section" data-icpc-contests>Open virtual contests ↓</a></div></div>
+      <div class="icpc-intro"><strong>Three-person team standard</strong><p>Build broad algorithmic coverage, practise parallel problem solving, keep one shared codebase reliable, and review every timed simulation. This checklist is a readiness aid, not an official ICPC qualification guarantee.</p><div class="icpc-links"><a href="https://u.icpc.global/curriculum/" target="_blank" rel="noopener noreferrer">ICPC curriculum ↗</a><a href="https://cp-algorithms.com/" target="_blank" rel="noopener noreferrer">CP-Algorithms ↗</a><a href="https://usaco.guide/" target="_blank" rel="noopener noreferrer">USACO Guide ↗</a><a href="https://cses.fi/problemset/" target="_blank" rel="noopener noreferrer">CSES practice ↗</a><a href="../mathematics/">Mathematics foundations ↗</a><a href="./virtual-contests.html">Open virtual contests ↗</a></div></div>
       <div class="icpc-progress"><div><span>Team preparation</span><strong id="icpc-progress-label">0 / 25 complete</strong></div><div class="lc-progress"><span id="icpc-progress-bar"></span></div></div>
       <section class="icpc-stage icpc-lesson" id="icpc-team-problem-solving">
         <header><div><h2>Lesson · Three people, one computer</h2><p>Build a shared operating protocol so parallel thinking produces one correct submission instead of three competing implementations.</p></div></header>
@@ -359,7 +360,7 @@ sort(a.begin(), a.end());</code></pre></div>
         <span class="cr-launch-copy">Prepare as a three-person team: breadth, collaboration, timed practice and readiness reviews.</span>
         <span class="cr-launch-action">Open ICPC pathway <span aria-hidden="true">→</span></span>
       </button>
-      <a class="cr-training-launch-tile cr-launch-contests" href="#cf-vc-section">
+      <a class="cr-training-launch-tile cr-launch-contests" href="./virtual-contests.html">
         <span class="cr-launch-icon" aria-hidden="true">◷</span>
         <span class="cr-eyebrow">CONTEST SIMULATION</span>
         <strong>Virtual Contests</strong>
@@ -372,6 +373,7 @@ sort(a.begin(), a.end());</code></pre></div>
     <section class="cr-problem-explorer-section" id="codeforces-problems">
       <div class="cr-section-head">
         <div><div class="cr-eyebrow">OFFICIAL PROBLEMSET</div><h2>Codeforces problem explorer</h2></div>
+        <a class="cf-workspace-link" href="./workspace.html" target="_blank" rel="noopener">Open coding workspace ↗</a>
         
       </div>
       <div class="cf-explorer">
@@ -551,33 +553,6 @@ int main() {
       </section>
       <section id="cf-offline-library" class="cf-offline-library" aria-labelledby="cf-offline-title"><header><div><div class="cr-eyebrow">YOUR DOWNLOADS</div><h3 id="cf-offline-title">My Offline Problems</h3><p>Problems saved on this device, available without an internet connection.</p></div><div class="cf-offline-library-actions"><button id="cf-offline-refresh" type="button">Refresh library</button><button id="cf-offline-protect-storage" type="button">Protect downloads</button></div></header><div id="cf-offline-list" role="list" aria-live="polite"><p class="cf-empty">No problems downloaded yet.</p></div><p id="cf-offline-status" role="status"></p></section>
 
-    <section class="cr-problem-explorer-section" id="cf-vc-section">
-      <div class="cr-section-head">
-        <div><div class="cr-eyebrow">VIRTUAL CONTESTS</div><h2>Virtual Contests</h2></div>
-        
-      </div>
-      <div class="cf-explorer">
-        <section class="cf-featured-archive" aria-labelledby="cf-featured-title">
-          <div class="cf-featured-head">
-            <div>
-              <div class="cr-eyebrow">OFFICIAL CONTEST ARCHIVE</div>
-              <h3 id="cf-featured-title">Featured Codeforces rounds</h3>
-              <p>Actual past Codeforces contests, grouped by training use. Open a round on Codeforces to practise or start a virtual participation when available.</p>
-            </div>
-            <a href="https://codeforces.com/contests" target="_blank" rel="noopener noreferrer">Full contest archive ↗</a>
-          </div>
-          <div id="cf-featured-contests" class="cf-featured-groups" aria-live="polite">
-            <p class="cf-vc-note">Loading featured official rounds…</p>
-          </div>
-        </section>
-        <div class="cf-vc-toolbar">
-          <p id="cf-vc-status" role="status">Loading virtual contests…</p>
-          <label class="cf-vc-band-field">Rating band<select id="cf-vc-band"></select></label>
-        </div>
-        <div id="cf-vc-list-view" class="cf-vc-list-view"><div id="cf-vc-list" class="cf-problem-list"></div></div>
-        <div id="cf-vc-contest" class="cf-vc-contest" hidden></div>
-      </div>
-    </section>
 
     
     </section>
@@ -628,6 +603,7 @@ int main() {
         showView(location.hash === '#training' ? 'training' : location.hash === '#learning' ? 'learning' : location.hash === '#icpc' ? 'icpc' : 'home');
       });
 
+      if (location.hash === '#cf-vc-section') { location.replace('./virtual-contests.html'); return; }
       if (location.hash === '#training') showView('training');
       else if (location.hash === '#learning') showView('learning');
       else if (location.hash === '#icpc') showView('icpc');
@@ -645,7 +621,6 @@ int main() {
   <script src="./codeforces-stress.js" defer></script>
   <script src="./codeforces-stress-generators.js" defer></script>
   <script src="./codeforces-stress-workbench.js" defer></script>
-  <script src="./codeforces-contests.js" defer></script>
   <script src="./cp-learning-centre.js" defer></script>
   <script src="./icpc-regional.js" defer></script>
   <script src="../supabase/config.js"></script>
@@ -654,3 +629,5 @@ int main() {
   <script src="../supabase/auth.js"></script>
 </body>
 </html>
+
+

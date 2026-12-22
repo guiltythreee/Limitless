@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="limitless-code-execution-base-url" content="https://ce.judge0.com">
+  <title>Virtual Contests | Limitless</title>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../hub-theme.css">
+  <link rel="stylesheet" href="./codeforces-red.css">
+  <link rel="stylesheet" href="./codeforces-problems.css">
+  <link rel="stylesheet" href="./codeforces-contests.css">
+  <link rel="stylesheet" href="./storage-health.css">
+  <link rel="stylesheet" href="./workspace-navigation.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous">
+  <script>
+    try { document.documentElement.setAttribute('data-theme', localStorage.getItem('limitless.site.theme') === 'light' ? 'light' : 'dark'); }
+    catch (_) { document.documentElement.setAttribute('data-theme', 'dark'); }
+  </script>
+  <script src="../site-theme.js" defer></script>
+  <script src="./storage-health-core.js" defer></script>
+  <script src="./storage-health-ui.js" defer></script>
+</head>
+<body class="cf-red-page">
+  <div class="background-art theme-bg" aria-hidden="true"></div>
+  <header class="cr-topbar">
+    <a class="cr-brand" href="../">∞ LIMITLESS</a>
+    <nav aria-label="Codeforces navigation">
+      <a href="./">CP home</a>
+      <a href="./index.html#codeforces-problems">Problem explorer</a>
+      <a href="./workspace.html">Coding workspace</a>
+      <a href="./virtual-contests.html">Virtual contests</a>
+      <a href="../downloads/">Downloads</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">Theme</button>
+  </header>
+  <main class="cr-main">
+    <a class="cr-back" href="./">← Back to CP home</a>
+    <h1>Virtual Contests</h1>
+    <section class="cr-problem-explorer-section" id="cf-vc-section">
+      <div class="cr-section-head">
+        <div><div class="cr-eyebrow">VIRTUAL CONTESTS</div><h2>Virtual Contests</h2></div>
+        
+      </div>
+      <div class="cf-explorer">
+        <section class="cf-featured-archive" aria-labelledby="cf-featured-title">
+          <div class="cf-featured-head">
+            <div>
+              <div class="cr-eyebrow">OFFICIAL CONTEST ARCHIVE</div>
+              <h3 id="cf-featured-title">Featured Codeforces rounds</h3>
+              <p>Actual past Codeforces contests, grouped by training use. Open a round on Codeforces to practise or start a virtual participation when available.</p>
+            </div>
+            <a href="https://codeforces.com/contests" target="_blank" rel="noopener noreferrer">Full contest archive ↗</a>
+          </div>
+          <div id="cf-featured-contests" class="cf-featured-groups" aria-live="polite">
+            <p class="cf-vc-note">Loading featured official rounds…</p>
+          </div>
+        </section>
+        <div class="cf-vc-toolbar">
+          <p id="cf-vc-status" role="status">Loading virtual contests…</p>
+          <label class="cf-vc-band-field">Rating band<select id="cf-vc-band"></select></label>
+        </div>
+        <div id="cf-vc-list-view" class="cf-vc-list-view"><div id="cf-vc-list" class="cf-problem-list"></div></div>
+        <div id="cf-vc-contest" class="cf-vc-contest" hidden></div>
+      </div>
+    </section>
+
+  <script src="./codeforces-contests.js" defer></script>
+  <script src="../supabase/config.js"></script>
+  <script src="../supabase/client.js"></script>
+  <script src="../supabase/cloud-sync.js"></script>
+  <script src="../supabase/auth.js"></script>
+  </main>
+  <script src="../hub-theme.js" defer></script>
+</body>
+</html>

@@ -492,3 +492,5 @@ The existing workbench now restores the reference solution, generator options, s
 This recovery copy uses browser local storage and has a 200,000-character reference limit. Storage failures are shown in the workbench. It does not provide reference version history or cross-device recovery. Browser storage can be cleared or evicted.
 
 The focused Node tests cover per-problem restoration, invalid records, storage failures, and switching during a run. A compatible local compiler remains a separate dependency. No repeated Judge0 requests or browser compiler execution are enabled by this change.
+
+The same workbench is also wired into the standalone coding workspace. Online and downloaded problems both restore their settings when opened.

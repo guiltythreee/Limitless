@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 const KEY = "limitless.codeforces.virtual-contests.v1";
-const PAGE_URL = "/codeforces-red/";
+const PAGE_URL = "/codeforces-red/virtual-contests.html";
 
 const FIXTURE = {
   bands: [{

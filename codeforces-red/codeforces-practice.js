@@ -253,6 +253,13 @@
       if (activeProblem !== problem) return;
       samples = parsed.samples;
       $('cf-practice-statement').innerHTML = parsed.html;
+      if (problem.name === 'Codeforces ' + String(problem.contestId) + String(problem.index)) {
+        const title = $('cf-practice-statement').querySelector('.problem-statement .header .title')?.textContent?.trim();
+        if (title) {
+          problem.name = title.replace(/^[A-Z0-9]+\.\s*/, '') || problem.name;
+          $('cf-practice-title').textContent = problem.name;
+        }
+      }
       renderStatementMath($('cf-practice-statement'));
       updateExecutionAvailability();
       $('cf-practice-sample-count').textContent = samples.length + ' sample' + (samples.length === 1 ? '' : 's');
@@ -441,7 +448,7 @@
       try { $('cf-practice-code').value = localStorage.getItem(DRAFT_PREFIX + key(problem)) || ''; }
       catch { $('cf-practice-code').value = ''; }
       $('cf-practice-save-status').textContent = 'Draft stays in this browser';
-      loadProblem(problem);
+      return loadProblem(problem);
     },
     async preparePackage(problem) {
       const loaded = await loadProblem(problem);
@@ -468,6 +475,7 @@
       const sanitized = sanitizeStatement(pack.statementHtml);
       cancelActiveExecution();
       activeProblem = pack.problem;
+      window.dispatchEvent(new CustomEvent("limitless:codeforces-problem-opened", { detail: pack.problem }));
       samples = pack.samples.slice();
       $('cf-practice-workspace').hidden = false;
       $('cf-practice-workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });

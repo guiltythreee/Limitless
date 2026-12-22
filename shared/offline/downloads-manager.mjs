@@ -98,8 +98,8 @@ function readCodeforcesPackages() {
           canRemove: true,
           capabilities: ["Statement", "Public samples", "Local draft editing"],
           limitations,
-          href: "/codeforces-red/#cf-offline-library",
-          managerLabel: "Open Codeforces library",
+          href: valid ? "/codeforces-red/workspace.html?problem=" + encodeURIComponent(String(record.problem.contestId) + String(record.problem.index)) + "&offline=1" : "/codeforces-red/#cf-offline-library",
+          managerLabel: valid ? "Open saved problem" : "Open Codeforces library",
           source: "codeforces"
         };
       });
