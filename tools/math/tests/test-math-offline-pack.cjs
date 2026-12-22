@@ -42,13 +42,15 @@ const totalBytes = manifest.assets.reduce((sum, asset) => {
   const file = path.join(root, asset.replace(/^\//, ''));
   return sum + (fs.existsSync(file) && fs.statSync(file).isFile() ? fs.statSync(file).size : 0);
 }, 0);
-assert.ok(totalBytes < 6 * 1024 * 1024, 'the static Math Trainer pack should remain small enough for a normal browser download');
+assert.ok(totalBytes < 6 * 1024 * 1024, 'the app asset cache should remain below the browser size budget');
 
 const html = fs.readFileSync(path.join(app, 'index.html'), 'utf8');
 assert.match(html, /id=["']btn-offline-pack["']/);
 assert.match(html, /id=["']offline-pack-status["']/);
 assert.match(html, /offline\.js/);
 assert.match(html, /Offline access/i);
+assert.match(html, /Enable offline app/i);
+assert.doesNotMatch(html, /Download offline pack/i);
 assert.match(html, /does not include progress, authentication state or uploaded files/i);
 
 const workerSource = fs.readFileSync(path.join(app, 'offline-sw.js'), 'utf8');
