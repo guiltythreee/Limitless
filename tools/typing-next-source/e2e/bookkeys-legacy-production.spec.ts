@@ -15,8 +15,15 @@ test("the deployed Bookkeys shell loads the working legacy reader and its core c
   await expect(reader.locator("#openLibrary")).toBeVisible();
   await expect(reader.locator("#openLoader")).toBeVisible();
   await expect(reader.locator("#openSettings")).toBeVisible();
-  await expect(reader.locator("#shelfTabs")).toBeVisible();
+  await expect(reader.locator("#home h1")).toContainText("Type your way through the books you love");
   await expect(reader.locator("#pdfInput")).toHaveAttribute("type", "file");
+
+  // Use the built-in sample in this isolated browser context to prove the reader
+  // itself opens content, rather than only rendering the outer shell.
+  await reader.locator("#homeSample").click();
+  await expect(reader.locator("#bookText")).toBeVisible();
+  await reader.locator("#openLibrary").click();
+  await expect(reader.locator("#home")).toBeVisible();
 
   await reader.locator("#openSettings").click();
   await expect(reader.locator("#settings")).toBeVisible();
