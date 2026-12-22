@@ -722,12 +722,22 @@ async function exportData() {
   const annotations = [];
   const fingerprints = {};
   const attachments = [];
+  const files = [];
   try {
     for (const book of state.books) {
       const list = await store.listAnnotations(book.id);
       annotations.push(...list);
       const file = await store.getFile(book.id);
-      if (file) fingerprints[book.id] = file.fingerprint;
+      if (file) {
+        fingerprints[book.id] = file.fingerprint;
+        files.push({
+          bookId: book.id,
+          name: file.name || 'book.pdf',
+          type: 'application/pdf',
+          fingerprint: file.fingerprint || '',
+          dataBase64: await toBase64(new Blob([file.data], { type: 'application/pdf' })),
+        });
+      }
       if (includeAttachments) {
         for (const note of list) {
           for (const attachment of await store.listAttachments(note.id)) {
@@ -748,7 +758,7 @@ async function exportData() {
     return;
   }
   try {
-    const backup = buildBackup(state, annotations, fingerprints, attachments);
+    const backup = buildBackup(state, annotations, fingerprints, attachments, files);
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const objectUrl = URL.createObjectURL(blob);
     const link = h('a', { href: objectUrl, download: 'lectern-backup.json' });
@@ -760,7 +770,7 @@ async function exportData() {
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
     message = 'Backup downloaded. It contains your Lectern problem lists, ticks and notes' +
       (includeAttachments ? ' plus the selected note attachments' : '') +
-      '. Original PDFs are not included; keep your source files on this device.';
+      '. Original PDFs' + (files.length ? ' are included' : ' are included when stored in Lectern') + '; the backup may be large.';
   } catch {
     message = 'Could not create the Lectern backup file. Your saved library has not been changed; retry after checking browser storage.';
   }
@@ -782,7 +792,7 @@ async function importData(event) {
     return;
   }
 
-  if (imported.annotations.length && !store) {
+  if ((imported.annotations.length || imported.files.length || imported.attachments.length) && !store) {
     message = storeProblem || 'Browser storage is unavailable. No part of this backup was imported; retry when storage is available.';
     render();
     return;
@@ -807,9 +817,20 @@ async function importData(event) {
     // Fingerprint hints are optional; the original PDF can still be re-imported manually.
   }
 
-  if (imported.annotations.length) {
+  if (imported.files.length) {
     try {
-      // Notes are saved under their book; they show up when that book's PDF is added again.
+      for (const pdf of imported.files) {
+        const data = Uint8Array.from(atob(pdf.dataBase64), char => char.charCodeAt(0)).buffer;
+        await store.putFile(pdf.bookId, { fingerprint: pdf.fingerprint, name: pdf.name, data });
+      }
+    } catch {
+      message = 'Problem lists were restored, but one or more original PDFs could not be restored. Keep the backup and retry after checking browser storage.';
+    }
+  }
+
+  if (imported.annotations.length || imported.attachments.length) {
+    try {
+      // Notes are saved under their book; they show up when that book's PDF is restored.
       const have = (await Promise.all(state.books.map(book => store.listAnnotations(book.id)))).flat();
       const incoming = new Set(imported.annotations.map(annotation => annotation.id));
       const merged = mergeAnnotations(have.filter(annotation => incoming.has(annotation.id)), imported.annotations);
