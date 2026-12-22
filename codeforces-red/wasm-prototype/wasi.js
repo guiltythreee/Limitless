@@ -648,10 +648,14 @@
         path_create_directory(dirfd, pathPtr, pathLen) {
           const path = self_.resolve(dirfd, self_.readString(pathPtr, pathLen));
           if (self_.fs.lookup(path)) return E.EXIST;
+          const [parent] = self_.fs.parentOf(path);
+          // WASI path_create_directory creates exactly one child and requires
+          // its parent to exist; MemFS.mkdirp is intentionally more permissive
+          // for host-side setup, so do not expose that behavior to guests.
+          if (!parent) return E.NOENT;
           if (self_.restrictGuestFsWrites) {
             if (!self_.isGuestWritablePath(path)) return E.ACCES;
-            const depth = path.split('/').filter((part) => part && part !== '.' && part !== '..').length;
-            if (depth > 16 || !self_.chargeFsEntries(depth)) return E.NOSPC;
+            if (!self_.chargeFsEntries(1)) return E.NOSPC;
           }
           self_.fs.mkdirp(path);
           return ok;
