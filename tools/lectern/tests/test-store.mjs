@@ -160,4 +160,56 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
   assert.equal(await store.getAttachment('new-att') !== undefined, true, 'failed replacement preserves attachments');
 }
 
+// ---- separate annotation imports are additive, identity-safe and transactional ----
+{
+  const store = await fresh();
+  const otherBook = { ...createNote({ bookId: 'other-book', page: 1, x: 0.1, y: 0.1, color: 'blue' }), id: 'collision-book' };
+  const otherKind = { ...createMarker({ bookId: 'b1', page: 1, x: 0.1, y: 0.1 }), id: 'collision-kind' };
+  const oldHighlight = { ...createNote({ bookId: 'b1', page: 2, x: 0.2, y: 0.2, color: 'green' }), id: 'same-highlight', kind: 'highlight', updated: 10 };
+  await store.putAnnotation(otherBook);
+  await store.putAnnotation(otherKind);
+  await store.putAnnotation(oldHighlight);
+
+  const collisionBook = { ...createNote({ bookId: 'b1', page: 3, x: 0.3, y: 0.3, color: 'pink' }), id: 'collision-book' };
+  const collisionKind = { ...createNote({ bookId: 'b1', page: 4, x: 0.4, y: 0.4, color: 'pink' }), id: 'collision-kind' };
+  const newerHighlight = { ...oldHighlight, text: 'new imported text', updated: 20 };
+  const newNote = { ...createNote({ bookId: 'b1', page: 5, x: 0.5, y: 0.5, color: 'yellow' }), id: 'new-import-note' };
+  const result = await store.importAnnotations({
+    annotations: [collisionBook, collisionKind, newerHighlight, newNote],
+    attachments: [{ id: 'new-import-attachment', annotationId: newNote.id, name: 'note.txt', type: 'text/plain', blob: new Blob(['imported']) }],
+  });
+  assert.deepEqual(result, { annotationsSaved: 2, attachmentsSaved: 1, attachmentsSkipped: 0 }, 'the import reports committed writes after the transaction completes');
+  assert.equal((await store.listAnnotations('other-book'))[0].text, otherBook.text, 'cross-book ID collision preserves the original');
+  assert.equal((await store.listAnnotations('b1')).find(item => item.id === 'collision-kind').kind, 'marker', 'cross-kind ID collision preserves the original');
+  assert.equal((await store.listAnnotations('b1')).find(item => item.id === 'same-highlight').text, 'new imported text', 'newer matching annotation replaces the old record');
+  assert.equal((await store.listAnnotations('b1')).some(item => item.id === newNote.id), true, 'new annotations are added');
+  assert.equal(await (await store.getAttachment('new-import-attachment')).blob.text(), 'imported', 'note attachments commit with annotations');
+
+  const newerLocalNote = { ...createNote({ bookId: 'b1', page: 8, x: 0.2, y: 0.2, color: 'blue' }), id: 'stale-note-with-attachment', text: 'newer local version', updated: 200 };
+  const staleImportedNote = { ...newerLocalNote, text: 'older exported version', updated: 100 };
+  await store.putAnnotation(newerLocalNote);
+  const staleResult = await store.importAnnotations({
+    annotations: [staleImportedNote],
+    attachments: [{ id: 'stale-note-attachment', annotationId: staleImportedNote.id, name: 'old.txt', type: 'text/plain', blob: new Blob(['stale']) }],
+  });
+  assert.deepEqual(staleResult, { annotationsSaved: 0, attachmentsSaved: 0, attachmentsSkipped: 1 }, 'attachments for a stale note are skipped');
+  assert.equal((await store.listAnnotations('b1')).find(item => item.id === newerLocalNote.id).text, 'newer local version', 'stale import preserves the newer note');
+  assert.equal(await store.getAttachment('stale-note-attachment'), undefined, 'stale note attachments are not orphaned');
+
+  await assert.rejects(() => store.importAnnotations({
+    annotations: [{ ...createNote({ bookId: 'b1', page: 6, x: 0.1, y: 0.1, color: 'blue' }), id: 'must-not-write' }],
+    attachments: [{ id: 'too-large-import', annotationId: 'must-not-write', name: 'large.bin', type: 'application/octet-stream', blob: { size: MAX_ATTACHMENT_BYTES + 1 } }],
+  }), error => error.code === 'invalid-attachment');
+  assert.equal((await store.listAnnotations('b1')).some(item => item.id === 'must-not-write'), false, 'invalid attachment preflight leaves annotations untouched');
+
+  const abortNote = { ...createNote({ bookId: 'b1', page: 7, x: 0.2, y: 0.2, color: 'green' }), id: 'abort-import-note' };
+  const uncloneableAttachment = {
+    id: 'abort-import-attachment', annotationId: abortNote.id, name: 'bad.txt', type: 'text/plain',
+    blob: new Blob(['bad']), unsupportedFunction: () => 'not cloneable',
+  };
+  await assert.rejects(() => store.importAnnotations({ annotations: [abortNote], attachments: [uncloneableAttachment] }));
+  assert.equal((await store.listAnnotations('b1')).some(item => item.id === abortNote.id), false, 'attachment write failure aborts the annotation write too');
+  assert.equal(await store.getAttachment(uncloneableAttachment.id), undefined, 'aborted import leaves no attachment');
+}
+
 console.log('store: all tests passed');
