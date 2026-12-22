@@ -1,3 +1,22 @@
+# Current checkpoint — Codeforces differential stress engine foundation — 22 December 2026
+
+**Implementation branch:** `feat/codeforces-differential-stress-core-20261222`
+**Base:** `de1a11e848bdc0a0dd32f5792515cd24b4ff3765` (main at branch creation)
+**Scope:** provider-neutral deterministic differential-test orchestration; no editor UI or compiler runtime integration yet.
+
+- Added `codeforces-red/codeforces-stress.js`, a browser-global engine that accepts the existing provider-shaped `execute({ sourceCode, stdin, role, iteration, seed, signal })` callback rather than owning a compiler or transport.
+- Added seeded reproducible input generation hooks, inclusive deterministic `randomInt`, exact/token output comparison, first-difference index, reference/candidate execution, first-mismatch stop, exact failing-input and seed return, progress callbacks, cancellation, per-execution timeout and hard-clamped iteration/duration/input/output budgets.
+- The engine keeps compile/unsupported/runtime failures distinct from output mismatches. It returns a replayable counterexample but does not yet persist it; the next integration must reuse the existing `customTests` IndexedDB store rather than adding a stress-results database.
+- Added `codeforces-red/codeforces-stress.test.mjs` with deterministic seed, output comparison, successful run, mismatch replay, unsupported result, generator error, input/output caps, timeout signal and cancellation assertions.
+- Extended `.github/workflows/test-p6-learning-player-contracts.yml` so the existing Codeforces contract job syntax-checks and runs the stress-engine tests.
+- **Reuse decision: Borrow/Build.** Borrow the existing provider-neutral execution callback contract from `codeforces-red/codeforces-execution.js`, the Node 22 contract-test workflow, and the custom-test persistence boundary. Build only the missing bounded differential orchestrator. No external package is required; the standard platform APIs (AbortController, timers, seeded integer arithmetic) suffice.
+- **Not yet delivered:** learner-facing candidate/reference/generator editor, browser compiler, actual generator sandbox, saved stress-session history, counterexample persistence, counterexample shrinking, or remote execution consent UI. This commit is engine groundwork only and must not be presented as a usable stress-testing product.
+- **Validation:** tests are wired into exact-head PR CI. No local execution environment was available in this session; CI results must be checked on the exact PR head before this work is treated as validated.
+
+Related product work: [#1192](https://github.com/guiltythreee/Limitless/issues/1192), integrated roadmap [#1194](https://github.com/guiltythreee/Limitless/issues/1194), compiler/provider boundary [#1057](https://github.com/guiltythreee/Limitless/issues/1057).
+
+---
+
 # Codeforces Practice Workspace and Offline Problem Library
 
 ## Current catalogue curation and production state — 22 December 2026
