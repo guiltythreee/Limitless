@@ -1,3 +1,40 @@
+# Current checkpoint — exact Clang 21 WASI spike — 22 December 2026
+
+**Current Limitless main at branch creation:** `60dc8bd609b63016a747c3da865e0702842beff7`  
+**Evaluation issue:** [#1057](https://github.com/guiltythreee/Limitless/issues/1057)  
+**Version comparison PR:** [#1224](https://github.com/guiltythreee/Limitless/pull/1224) — Clang 21.1.4-3 baseline and Clang 22.0.0-git20695-13 matrix; latest run pending.
+
+## Exact Clang 21.1.4-3 findings
+
+The dedicated CI-only toolchain probe passed against the exact `@yowasp/clang@21.1.4-3` package:
+
+- `llvm.core.wasm` defines and exports compiler memory with a 4 GiB maximum. `llvm.core2.wasm` is the WASI adapter and imports `env.memory`; it does not create a second independent unbounded memory. The initial test misclassified the import's unconstrained type; the corrected probe verifies the memory owner/export relationship.
+- A GNU++17 fixture compiled and ran with deterministic stdin/stdout. It covered the generated `bits/stdc++.h` shim, `std::accumulate`, `std::gcd`, `std::unordered_set`, `std::optional`, `std::variant`, `std::stringstream`, `__int128`, and `__builtin_popcountll`.
+- Guest memory enforcement passed with the exact package: `-Wl,--max-memory=1048576` capped a guest module at 1 MiB; the next `memory.grow` returned `-1`.
+- GNU PBDS is unsupported in this libc++ WASI profile.
+- The sysroot lacks a usable C++ exception runtime. The fixture needs cpp·forge's MIT `eh.cpp` shim; it converts thrown exceptions into process aborts, not catchable C++ exceptions.
+- The exact `llvm-resources.tar` is 29,603,840 bytes; SHA-256: `87a8be5f079692dee3e01c419361f766e2664c4fc60e01278858a8470f3c87d4`. The version-matrix probe emits hashes for every generated JS/WASM/archive asset.
+
+## Deployment and offline-cache constraint
+
+Cloudflare Workers static assets have a 25 MiB maximum per individual file ([official limits](https://developers.cloudflare.com/workers/platform/limits/)). The 29.6 MB raw toolchain archive cannot be uploaded unchanged as one static asset. The current CI probe measures gzip size. If the compressed archive fits, it can be served as a precompressed static asset with an appropriate response encoding; otherwise split it into sub-25-MiB chunks and expose a streaming same-origin response using the existing Worker/ASSETS binding. No R2, new paid storage, or other hosted service is required. The existing service worker can cache the same-origin compiler asset response under a separate optional compiler-cache version.
+
+## Remaining blockers
+
+- The compiler module's 4 GiB maximum is far above a sensible browser budget. The exact binary cap is proven; a lower-cap rebuild must be benchmarked with representative C++17 submissions and low-memory devices.
+- The worker's ordinary Run path has no compile/download deadline. Limitless must start its execution deadline before Worker creation and terminate on timeout/abort.
+- Compiler diagnostics can accumulate in an unbounded line buffer/PCH array before the nominal output cap. Bound bytes before append/decode/postMessage and share one budget across stdout, stderr and diagnostics.
+- Toolchain assets need content-digest verification, a versioned offline package manifest, explicit user-initiated download, quota checks, interrupted-download recovery and cold offline reload.
+- The current cpp·forge default is C++20/Clang/libc++; the GNU++17 subset passed, but GCC parity is not established. PBDS remains remote-only. Clang 22 comparison is pending.
+
+## Architecture and release disposition
+
+Borrow cpp·forge's Clang/WASI Worker approach behind the existing `LimitlessCodeforcesExecution.registerProvider()` boundary. Keep the current editor, `customTests` IndexedDB store, stress engine and service-worker architecture. Do not add another editor, store, compiler registry or hosted service. Do not set stress capability flags until the provider proves worker termination, hard output enforcement and the guest memory limit with the actual browser worker.
+
+No compiler runtime, production route, dependency, UI, static asset or deployment change has been made. The current work is a CI-only compatibility spike. Judge0 POST CORS issue #1066 remains independent and unresolved.
+
+---
+
 # Current checkpoint — browser-local C++ provider evaluation — 22 December 2026
 
 **Current Limitless main:** `d1c17cce897d30b5d8711076f17f82a09d7c40ea`  
