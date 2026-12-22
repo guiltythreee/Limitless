@@ -587,7 +587,7 @@
           const rawPath = self_.readString(pathPtr, pathLen);
           const path = self_.resolve(dirfd, rawPath);
           const traceOpen = (code) => {
-            if (self_.onPathOpen && /large\\.bin|cwd-relative/.test(rawPath)) {
+            if (self_.onPathOpen && /large\.bin|cwd-relative/.test(rawPath)) {
               const [parent] = self_.fs.parentOf(path);
               self_.onPathOpen({
                 dirfd, rawPath, path, oflags, code,
