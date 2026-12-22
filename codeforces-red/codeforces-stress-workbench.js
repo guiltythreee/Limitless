@@ -59,6 +59,29 @@
     }
     return clean;
   }
+  function differenceSegments(value, index) {
+    const text = String(value == null ? "" : value);
+    if (!Number.isSafeInteger(index) || index < 0) {
+      return { before: text, character: "", after: "", atEnd: false };
+    }
+    let start = Math.min(index, text.length);
+    if (start > 0 && start < text.length) {
+      const current = text.charCodeAt(start);
+      const previous = text.charCodeAt(start - 1);
+      if (current >= 0xdc00 && current <= 0xdfff && previous >= 0xd800 && previous <= 0xdbff) start -= 1;
+    }
+    let end = start;
+    if (start < text.length) {
+      const codePoint = text.codePointAt(start);
+      end = start + (codePoint > 0xffff ? 2 : 1);
+    }
+    return {
+      before: text.slice(0, start),
+      character: text.slice(start, end),
+      after: text.slice(end),
+      atEnd: start >= text.length
+    };
+  }
   function readSettings(storage, problem) {
     const key = settingsKey(problem);
     if (!key) return { status: "no-problem" };
@@ -138,7 +161,7 @@
     } catch { return { status: "error" }; }
   }
   if (typeof module === "object" && module.exports) {
-    module.exports = { SETTING_FIELDS, settingsKey, cleanSettings, cleanHistory, readSettings, readRunHistory, appendRunHistory, writeSettings };
+    module.exports = { SETTING_FIELDS, settingsKey, cleanSettings, differenceSegments, cleanHistory, readSettings, readRunHistory, appendRunHistory, writeSettings };
     return;
   }
 
@@ -169,6 +192,15 @@
       compilerOptions: "-std=gnu++17",
       sourceCode
     }) || null;
+  }
+
+  function renderDifference(value, index) {
+    const parts = differenceSegments(value, index);
+    if (parts.atEnd) {
+      return escapeHtml(parts.before) + '<mark class="cf-stress-diff-end" aria-label="end of output">∅ end of output</mark>';
+    }
+    if (!parts.character) return escapeHtml(parts.before);
+    return escapeHtml(parts.before) + "<mark>" + escapeHtml(parts.character) + "</mark>" + escapeHtml(parts.after);
   }
 
   function setStatus(message) {
@@ -412,10 +444,12 @@
       if (execution.stdout != null) details += "<h4>Standard output</h4><pre>" + escapeHtml(execution.stdout) + "</pre>";
     }
     if (result.status === "mismatch") {
+      const differenceIndex = Number(result.firstDifferenceIndex);
       details += "<h4>Failing input</h4><pre>" + escapeHtml(result.input) + "</pre>"
-        + "<div class=\"cf-stress-output-grid\"><section><h4>Reference output</h4><pre>" + escapeHtml(result.expected) + "</pre></section>"
-        + "<section><h4>Candidate output</h4><pre>" + escapeHtml(result.actual) + "</pre></section></div>"
-        + "<p>First differing character: " + Number(result.firstDifferenceIndex) + " · Comparison: " + escapeHtml(result.comparison) + "</p>";
+        + "<div class=\"cf-stress-output-grid\"><section><h4>Reference output</h4><pre>" + renderDifference(result.expected, differenceIndex) + "</pre></section>"
+        + "<section><h4>Candidate output</h4><pre>" + renderDifference(result.actual, differenceIndex) + "</pre></section></div>"
+        + "<p>First differing character: " + differenceIndex + " · Comparison: " + escapeHtml(result.comparison)
+        + ". The differing character is highlighted; ∅ marks the end of a shorter output.</p>";
     }
     setResult(details);
   }
