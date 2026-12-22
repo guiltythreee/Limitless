@@ -659,6 +659,13 @@
     }
   }
   function saveDraft() {
+    if (Array.isArray(window.__draftAuditTrace)) window.__draftAuditTrace.push({
+      type: 'input-handler',
+      activeProblem: Boolean(activeProblem),
+      draftConflict: Boolean(draftConflict),
+      inputGeneration: draftInputGeneration,
+      source: String($('cf-practice-code')?.value || '').slice(0, 80),
+    });
     if (!activeProblem) return;
     draftInputGeneration++;
     const problem = activeProblem;
