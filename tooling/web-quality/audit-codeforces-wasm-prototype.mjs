@@ -17,7 +17,8 @@ assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/clang.wasm.
 assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/wasm-ld.wasm.gz"));
 assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/sysroot.tar.gz"));
 const compatibility = JSON.parse(await readFile(resolve("codeforces-red/wasm-compat/fixtures.json"), "utf8"));
-assert.ok(compatibility.portableRequired.length >= 13, "The portable GNU++17 corpus is too small.");
+assert.ok(compatibility.portableRequired.length >= 14, "The portable GNU++17 corpus is too small.");
+assert.ok(compatibility.portableRequired.some((item) => item.id === "map-unordered-map-operations"), "The ordered/hash map compatibility fixture is missing.");
 assert.ok(compatibility.portableRequired.some((item) => item.id === "large-input-sum" && item.stdinGenerator?.count >= 100000), "The generated large-input case is missing.");
 assert.ok(compatibility.harness.some((item) => item.id === "runtime-trap"), "The runtime-trap case is missing.");
 assert.ok(compatibility.harness.some((item) => item.id === "at-fdcwd-relative-open"), "The relative AT_FDCWD filesystem fixture is missing.");
@@ -93,7 +94,7 @@ try {
     output: document.querySelector("#results")?.textContent,
     cache: window.__compilerCacheStats,
   }));
-  if (result.status !== "complete" || !result.summary?.startsWith("PASS — 24 compiler prototype checks")) {
+  if (result.status !== "complete" || !result.summary?.startsWith("PASS — 25 compiler prototype checks")) {
     throw new Error("Browser WASM corpus failed: " + JSON.stringify(result));
   }
   if (!result.cache?.controlled || !result.cache.hasCore || !result.cache.hasLinker || !result.cache.hasResources || !result.cache.complete) {
