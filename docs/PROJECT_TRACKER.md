@@ -31,7 +31,7 @@ The one-off P6 audit built a catalogue from the live Codeforces API before the f
 - 2500–2599: 4; 2600–2699: 3; 2700–2799: 1; 2800–2899 and 2900–2999: zero.
 - 3000–3099: 1; 3100–3199: 1; 3200–3299 through 3500–3599: zero.
 
-This confirmed that the rolling 650-contest non-Core history floor was excluding older canonical standards before Popular selection. The fix is to pin a bounded set of historical standards, not to widen the global history window and flood the catalogue with stale niche problems.
+This confirmed that the rolling 650-contest non-Core history floor was excluding older canonical standards before Popular selection. The official solved-descending 2000-rated page includes legacy examples such as 380C, 2B and 432D, which are absent from the 80-key baseline and older than the history floor. Rating-filtered official problemset pages were checked for each affected band; representative sources are [1200](https://codeforces.com/problemset?order=BY_SOLVED_DESC&tags=1200-1200), [1700](https://codeforces.com/problemset?order=BY_SOLVED_DESC&tags=1700-1700), [2000](https://codeforces.com/problemset?order=BY_SOLVED_DESC&tags=2000-2000), [2500](https://codeforces.com/problemset?order=BY_SOLVED_DESC&tags=2500-2500), [2800](https://codeforces.com/problemset?order=BY_SOLVED_DESC&tags=2800-2800), and [3200](https://codeforces.com/problemset?order=BY_SOLVED_DESC&tags=3200-3200). The fix is to pin a bounded set of historical standards, not to widen the global history window and flood the catalogue with stale niche problems.
 
 ## PR #1133 — expand historical Core coverage
 
