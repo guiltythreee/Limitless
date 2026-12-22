@@ -468,7 +468,7 @@ int main() {
             <details id="cf-stress-workbench" class="cf-stress-workbench">
               <summary><span>Differential stress testing</span><small>Candidate vs reference · local only</small></summary>
               <div class="cf-stress-body">
-                <p class="cf-stress-note">Use the solution above as the candidate and add a small brute-force/reference solution. Stress loops require a local provider with worker isolation and hard resource limits. Judge0 is never used for repeated stress runs.</p>
+                <p class="cf-stress-note">Use the solution above as the candidate and add a small brute-force/reference solution. Stress loops require a local provider with worker isolation and hard resource limits. Judge0 is never used for repeated stress runs. The first mismatch is preserved exactly; automatic counterexample shrinking is not included in this slice.</p>
                 <label>Reference / brute-force solution
                   <textarea id="cf-stress-reference" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="#include &lt;bits/stdc++.h&gt;\nusing namespace std;\nint main() { /* simple reference */ }"></textarea>
                 </label>
