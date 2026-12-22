@@ -64,7 +64,11 @@
     '1398-C', '1526-C2', '431-C',
     '486-C', '1406-C', '1336-B', '1093-D',
     '478-C', '161-D', '448-D', '1509-C',
-    '5-C', '607-B'
+    '5-C', '607-B',
+    // Additional highest-solve 900–1100 standards that predate the history floor.
+    '405-A', '1374-B', '451-A',
+    '122-A', '479-A', '131-A', '339-B', '579-A', '43-A', '500-A',
+    '363-B', '368-B'
   ]);
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
