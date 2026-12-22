@@ -705,6 +705,8 @@ try {
   if (!(await offlinePage.locator("#cf-practice-statement").textContent()).includes("Read two integers")) fail("downloaded statement did not open offline");
   await offlinePage.locator("#cf-practice-statement .katex").waitFor({ state: "visible", timeout: 10000 });
   if ((await offlinePage.locator("#cf-practice-statement").textContent()).includes(String.fromCharCode(36).repeat(3))) fail("cold offline statement reopen lost its rendered math");
+  const offlineMathStyle = await offlinePage.locator("#cf-practice-statement .katex").evaluate(element => getComputedStyle(element).fontFamily);
+  if (!offlineMathStyle.includes("KaTeX_Main")) fail("the cold offline statement did not load the cached KaTeX stylesheet");
   if (await offlinePage.locator("#cf-practice-code").inputValue() !== code) fail("the offline workspace did not restore its local draft");
   if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("requires an execution runtime")) fail("offline execution limitation was not communicated");
   await offlinePage.locator("#cf-practice-custom-tests summary").click();
