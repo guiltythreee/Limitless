@@ -290,8 +290,11 @@ try {
   await page.locator("#cf-practice-code").fill(code);
   await page.waitForFunction(async () => {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
-    return draft?.sourceCode?.includes("int main");
+    return draft?.sourceCode?.includes("int main")
+      && document.getElementById("cf-practice-save-status")?.textContent?.includes("Saved locally · revision");
   }, null, { timeout: 10000 });
+  const initialDraft = await page.evaluate(() => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
+  if (initialDraft?.sourceCode !== code) fail("the first editor draft was not durably saved before the version test");
   const changedCode = code.replace("cout << a+b", "cout << a-b");
   await page.locator("#cf-practice-code").fill(changedCode);
   await page.waitForFunction(async () => {
@@ -300,7 +303,7 @@ try {
     return draft?.sourceCode?.includes("a-b") && versions.length >= 1;
   }, null, { timeout: 10000 });
   const savedVersions = await page.evaluate(() => window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" }));
-  if (!savedVersions.some(version => version.sourceCode.includes("a+b"))) fail("the previous editor source was not retained in draft history");
+  if (!savedVersions.some(version => version.sourceCode === code)) fail("the previous editor source was not retained in draft history: " + JSON.stringify(savedVersions.map(version => ({ revision: version.revision, sourceCode: version.sourceCode }))));
   await page.locator("#cf-practice-draft-history summary").click();
   await page.locator('[data-draft-restore="' + savedVersions[0].id + '"]').click();
   await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, code, { timeout: 10000 });
