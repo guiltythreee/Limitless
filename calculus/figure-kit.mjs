@@ -80,6 +80,6 @@ export function figure({
 export function tableFigure({ title, alt, headers, rows, notice }) {
   const th = headers.map((h) => `<th scope="col">${h}</th>`).join("");
   const tr = rows.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("");
-  return `<figure class="calc-fig calc-fig-table"><table aria-label="${esc(alt)}"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>` +
+  return `<figure class="calc-fig calc-fig-table"><table tabindex="0" aria-label="${esc(alt)}"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>` +
     `<figcaption><b>${esc(title)}.</b> ${notice}</figcaption></figure>`;
 }
