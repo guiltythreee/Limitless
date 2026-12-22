@@ -36,6 +36,8 @@ assert.match(offline, /const DB_VERSION = 2/, "offline database uses an additive
 assert.match(offline, /const CUSTOM_TEST_STORE = 'customTests'/, "custom tests have a separate IndexedDB store");
 assert.match(offline, /createIndex\('problemId', 'problemId'/, "custom tests are indexed by their owning Codeforces problem");
 assert.match(offline, /async function saveCustomTest\(/, "custom tests can be saved independently of offline problem packages");
+assert.ok(offline.includes('async function saveStressCounterexample('), 'differential mismatches can be saved through the existing custom-test store');
+assert.ok(offline.includes("typeof test.expectedOutput === 'string' ? test.expectedOutput : null"), 'an explicitly empty expected output remains a real comparison target');
 assert.match(offline, /async function listCustomTests\(/, "custom tests can be listed per problem");
 assert.match(offline, /async function removeCustomTest\(/, "custom tests can be removed independently");
 assert.match(html, /id="cf-offline-protect-storage"/, "offline library exposes an explicit storage-protection action");
