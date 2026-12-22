@@ -51,6 +51,7 @@
       id: "judge0-ce",
       label: "Judge0 CE",
       priority: 100,
+      requiresNetwork: true,
       canExecute(context) {
         return Number(context?.languageId) === 54;
       },
