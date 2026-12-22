@@ -77,7 +77,7 @@ assert.throws(() => validateBackupPayloads([
 ], []), error => error.code === 'too-large', 'aggregate PDF bytes are capped');
 assert.throws(() => readBackup({
   version: 3, books: state.books, done: state.done,
-  files: [{ ...pdf, dataBase64: 'A'.repeat(base64ForBytes(MAX_BACKUP_FILE_BYTES + 1)) }]
+  files: [{ ...pdf, dataBase64: base64ForBytes(MAX_BACKUP_FILE_BYTES + 1) }]
 }), error => error.code === 'too-large', 'oversized valid backup payloads fail closed');
 assert.ok(MAX_BACKUP_TOTAL_BYTES > MAX_BACKUP_FILE_BYTES);
 
