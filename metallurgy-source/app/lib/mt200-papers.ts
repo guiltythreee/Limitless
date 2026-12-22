@@ -4,10 +4,10 @@
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export const MT200_PAPERS = [
-  { id: "I", title: "Rigorous Practice Paper", questions: "papers/paper-i.md", solutions: "solutions/paper-i.md", duration: "3 hours", marks: "100 + 8 bonus" },
-  { id: "II", title: "Rigorous Practice Paper II", questions: "papers/paper-ii.md", solutions: "solutions/paper-ii.md", duration: "3 hours", marks: "100 + 8 bonus" },
-  { id: "III", title: "Rigorous Practice Paper III", questions: "papers/paper-iii.md", solutions: "solutions/paper-iii.md", duration: "3 hours", marks: "100 + 8 bonus" },
-  { id: "IV", title: "Exam-Format Practice Paper IV", questions: "papers/paper-iv.md", solutions: "solutions/paper-iv.md", duration: "2.5 hours", marks: "100" },
+  { id: "I", title: "Practice Paper I", questions: "papers/paper-i.md", solutions: "solutions/paper-i.md", duration: "3 hours", marks: "100 + 8 bonus" },
+  { id: "II", title: "Practice Paper II", questions: "papers/paper-ii.md", solutions: "solutions/paper-ii.md", duration: "3 hours", marks: "100 + 8 bonus" },
+  { id: "III", title: "Practice Paper III", questions: "papers/paper-iii.md", solutions: "solutions/paper-iii.md", duration: "3 hours", marks: "100 + 8 bonus" },
+  { id: "IV", title: "Practice Paper IV", questions: "papers/paper-iv.md", solutions: "solutions/paper-iv.md", duration: "2.5 hours", marks: "100" },
 ] as const;
 
 export type Mt200DownloadKind = "paper" | "solutions";
