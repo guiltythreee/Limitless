@@ -101,6 +101,19 @@ try {
   await context.setOffline(true);
   await page.waitForFunction(() => navigator.onLine === false);
 
+  const splitAcceptance = await page.evaluate(async () => {
+    const { loadPdfLib, splitPdfToZip } = await import("/shared/pdf/chapter-splitter.mjs");
+    const pdfLib = await loadPdfLib();
+    const source = await pdfLib.PDFDocument.create();
+    source.addPage([300, 400]);
+    const sourceBytes = await source.save();
+    const result = await splitPdfToZip(sourceBytes, [{ p: 0, title: "Offline chapter" }], { pdfLib, bookTitle: "Offline acceptance" });
+    return { libraryReady: Boolean(pdfLib.PDFDocument), count: result.count, zipSize: result.blob.size };
+  });
+  assert.equal(splitAcceptance.libraryReady, true, "the real local pdf-lib bundle must load offline");
+  assert.equal(splitAcceptance.count, 1, "chapter splitting must work with the local library");
+  assert.ok(splitAcceptance.zipSize > 100, "chapter splitting must produce a non-empty ZIP");
+
   const [notesDownload] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Export notes", exact: true }).click(),
