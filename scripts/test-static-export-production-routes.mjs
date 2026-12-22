@@ -303,3 +303,15 @@ test("production deploy verifies the Codeforces execution-provider asset on the 
   assert.match(verifier, /process\.env\.LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH === "1"/,
     "unpublished stress assets remain excluded from read-only production smoke until explicitly enabled");
 });
+
+test("Codeforces production route waits for enabled scripts to propagate on the pinned Worker version", () => {
+  assert.ok(verifier.includes("async function fetchTextUntil(path, predicate, expected)"),
+    "HTML readiness needs a bounded retry helper rather than accepting the first HTTP 200");
+  assert.ok(verifier.includes('if (path === "/codeforces-red/")') &&
+    verifier.includes("const result = await fetchTextUntil("),
+    "the Codeforces route must use content-aware readiness polling");
+  assert.ok(verifier.includes("observed script sources:"),
+    "a persistent stale or incomplete HTML response must report the script references actually served");
+  assert.ok(verifier.includes("expectedCodeforcesScripts.every(script => body.includes(script))"),
+    "readiness must wait for every script enabled for this release");
+});

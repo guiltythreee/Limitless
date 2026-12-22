@@ -201,10 +201,51 @@ async function fetchUntil(path, predicate, expected) {
   throw last ?? new Error(`Could not verify ${url}`);
 }
 
+async function fetchTextUntil(path, predicate, expected) {
+  const url = new URL(path, origin);
+  let last;
+  for (let attempt = 1; attempt <= 20; attempt += 1) {
+    try {
+      const response = await fetch(url, { cache: "no-store", redirect: "follow", headers: versionHeaders });
+      const body = await response.text();
+      if (predicate(response, body)) return { response, body };
+      const scriptSources = [...body.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(match => match[1]);
+      last = new Error(`${url.pathname}: expected ${expected}; received HTTP ${response.status}; observed script sources: ${scriptSources.join(", ") || "(none)"}`);
+    } catch (error) {
+      last = error;
+    }
+    if (attempt < 20) await wait(2000);
+  }
+  throw last ?? new Error(`Could not verify ${url}`);
+}
+
+const expectedCodeforcesScripts = [
+  "codeforces-practice.js",
+  ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? ["codeforces-execution.js"] : []),
+  ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH === "1" ? ["codeforces-stress.js", "codeforces-stress-generators.js", "codeforces-stress-workbench.js"] : []),
+  "codeforces-offline.js",
+  "codeforces-problems.js",
+  ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["codeforces-analytics-ui.js", "codeforces-analytics.mjs"]),
+];
+
 for (const path of routes) {
-  const response = await fetchUntil(path, (value) => value.status === 200, "HTTP 200");
-  assert.match(response.headers.get("content-type") || "", /text\/html/i, `Expected HTML at ${path}`);
-  const html = await response.text();
+  let response;
+  let html;
+  if (path === "/codeforces-red/") {
+    const result = await fetchTextUntil(
+      path,
+      (value, body) => value.status === 200 &&
+        body.includes('id="cf-practice-workspace"') &&
+        expectedCodeforcesScripts.every(script => body.includes(script)),
+      `HTTP 200 with the Codeforces workspace and scripts: ${expectedCodeforcesScripts.join(", ")}`,
+    );
+    response = result.response;
+    html = result.body;
+  } else {
+    response = await fetchUntil(path, (value) => value.status === 200, "HTTP 200");
+    html = await response.text();
+  }
+  assert.match(response.headers.get("content-type") || "", /text\/html/i, "Expected HTML at " + path);
   const moduleKey = homepageModules.get(path);
   if (moduleKey) inspectStaticExportHomepage(moduleKey, html);
   assert.match(html, /<html\b/i, `Expected an HTML document at ${path}`);
@@ -218,7 +259,7 @@ for (const path of routes) {
   }
   if (path === "/codeforces-red/") {
     assert.match(html, /id="cf-practice-workspace"/, "Codeforces production route must include the integrated practice workspace");
-    for (const script of ["codeforces-practice.js", ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? ["codeforces-execution.js"] : []), ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH === "1" ? ["codeforces-stress.js", "codeforces-stress-generators.js", "codeforces-stress-workbench.js"] : []), "codeforces-offline.js", "codeforces-problems.js", ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["codeforces-analytics-ui.js", "codeforces-analytics.mjs"])]) {
+    for (const script of expectedCodeforcesScripts) {
       assert.ok(html.includes(script), `Codeforces production route is missing ${script}`);
     }
   }
