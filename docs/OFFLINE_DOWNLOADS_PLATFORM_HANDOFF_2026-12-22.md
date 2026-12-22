@@ -2,12 +2,12 @@
 
 ## Latest release checkpoint — 22 December 2026
 
-**Main:** \`b124b2455084522f260f1c747f23aaaa2d9d12c7\`.
-**Production:** Cloudflare Worker version \`cee20987-783a-4140-8555-a24a066f452f\`, deployed and fully smoke-verified by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
+**Production source commit:** `b124b2455084522f260f1c747f23aaaa2d9d12c7`.
+**Production:** Cloudflare Worker version `cee20987-783a-4140-8555-a24a066f452f`, deployed and fully smoke-verified by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
 
 - The shared Downloads manager, scoped service worker, static-export pipeline and existing module adapters remain the site-wide infrastructure. Do not build a separate download engine for each chapter.
 - All five generated academic exports are current and deployed: Probability, Statistics, Linear Algebra, Logical Reasoning and Metallurgy. The export PRs were validated through the existing protected-main publisher and assembled into the same Cloudflare asset tree.
-- The production smoke verified 19 routes, including \`/downloads/\`, \`/metallurgy/mt200/\`, \`/metallurgy/mt200/practice/\` and \`/explore/\`; it also checked the shared Downloads shell and graph assets.
+- The production smoke verified 19 routes, including `/downloads/`, `/metallurgy/mt200/`, `/metallurgy/mt200/practice/` and `/explore/`; it also checked the shared Downloads shell and graph assets.
 - MT200 now has an in-app practice workspace with four papers, 87 questions and matching model solutions. The production smoke independently verified 22 + 22 + 22 + 21 question/solution pairs. Learners can reveal a question's model solution or open the complete marking scheme without leaving the course workspace.
 - MT200 practice is an in-app learner workflow, not another download button or chapter-specific download engine. The course overview and practice workspace do not expose file-download controls; the existing shared platform remains responsible for the published static module and offline shell.
 - Probability standalone HTML lesson export and the five academic static exports continue to use the existing shared standalone exporter and module-specific adapters. Offline reading, local practice, local saving and code execution remain separate capabilities.
