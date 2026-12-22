@@ -1,7 +1,7 @@
 # Limitless downloadable learning and offline platform
 
 **Status:** The shared Downloads manager and selective offline-learning pilots are merged and production-verified.
-**Production:** Cloudflare Worker `3252adea-d5c4-4e38-8012-a4b458395398`, deployed from main `fd26615b6d64397c08cc199e7f7ff509aaea25f0` and verified by [run #50993207696](https://github.com/guiltythreee/Limitless/actions/runs/50993207696) on 22 December 2026. All five academic exports passed the source-freshness gate. Production route/asset checks, Maths Trainer browser/progress-backup acceptance and the 358-document search-index verification passed.
+**Production:** Cloudflare Worker `efea733b-1b55-42d2-b16c-9ed7d11e8d75`, deployed from main `d866f5533b836698db2d60510d779cc4367af814` and verified by [run #50996587525](https://github.com/guiltythreee/Limitless/actions/runs/50996587525) on 22 December 2026. All five academic exports passed the source-freshness gate. Production route/asset checks, Maths Trainer browser/progress-backup acceptance and the 358-document search-index verification passed.
 
 **Tracking issue:** [#697 — Cross-section offline downloads](https://github.com/guiltythreee/Limitless/issues/697).
 
@@ -46,7 +46,15 @@ The central Downloads manager lists structured packages from **Codeforces and Ma
 
 - Shared Probability and Linear Algebra lesson export tests passed, including grader parity and disconnected Chromium acceptance: [Probability run #50911862698](https://github.com/guiltythreee/Limitless/actions/runs/50911862698) and [Linear Algebra run #50911862701](https://github.com/guiltythreee/Limitless/actions/runs/50911862701).
 - Statistics chapter export was validated by [PR #1090](https://github.com/guiltythreee/Limitless/pull/1090), including the static build, complete-chapter contract and disconnected Chromium acceptance. The browser audit downloaded Chapters 1 and 5 from the actual UI, reopened Chapter 1 from a local file with networking disabled, exercised native answer disclosures and verified that Chapter 5 did not invent disabled MCQs.
-- Production [run #50993207696](https://github.com/guiltythreee/Limitless/actions/runs/50993207696) deployed Worker `3252adea-d5c4-4e38-8012-a4b458395398`. It verified all five export build IDs, the static-asset exclusion policy, route/navigation contracts, published Open Source tooling assets, Maths Trainer browser/progress-backup behavior and 358 searchable documents.
+- Production [run #50996587525](https://github.com/guiltythreee/Limitless/actions/runs/50996587525) deployed Worker `efea733b-1b55-42d2-b16c-9ed7d11e8d75`. It verified all five export build IDs, the static-asset exclusion policy, route/navigation contracts, published Open Source tooling assets, Maths Trainer browser/progress-backup behavior and 358 searchable documents.
+
+## Adjacent data-durability work
+
+- [PR #1098](https://github.com/guiltythreee/Limitless/pull/1098) adds a disconnected Chromium export/import round-trip for Lectern's existing local backup format. It preserves progress, notes, fingerprints and user-selected note attachments while excluding original PDF bytes and filenames. It also verifies corrupt saved progress cannot be overwritten by an ordinary UI save.
+- [PR #1099](https://github.com/guiltythreee/Limitless/pull/1099) extends Math Trainer's offline-pack test to simulate Cache Storage quota exhaustion during staging. The old complete pack remains active, incomplete caches are removed, and retry succeeds.
+- The exact production release [#50996587525](https://github.com/guiltythreee/Limitless/actions/runs/50996587525) passed after both changes. No Bookkeys/Lectern source books, cloud data or Supabase records were uploaded or migrated.
+- Cross-device CAS PR #920 is stale (137 commits behind current main) and remains draft. A fresh current-main reconciliation, independent review, live Supabase migration/security verification and disposable two-browser test are still required. Do not merge or apply the migration yet.
+- Bookkeys remains deliberately deferred while the HTML-to-Node migration is bypassed.
 
 ## Next engineering priorities
 
