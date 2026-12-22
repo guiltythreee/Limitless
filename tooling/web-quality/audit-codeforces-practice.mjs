@@ -1099,11 +1099,13 @@ try {
     // Simulate a real unsaved edit, then cancel only its pending debounce so
     // the other tab can commit before this tab attempts its own write.
     const traceStart = window.__draftAuditTrace.length;
+    window.__draftAuditInsideEditorInput = true;
     editor.value = source;
     editor.dispatchEvent(new Event("input", { bubbles: true }));
+    window.__draftAuditInsideEditorInput = false;
     const scheduled = window.__draftAuditTrace.slice(traceStart)
       .filter(entry => entry.op === "timer-scheduled" && entry.delay === 450).at(-1);
-    if (!scheduled) throw new Error("The first tab did not schedule its draft debounce.");
+    if (!scheduled) throw new Error("The first tab did not schedule its draft debounce: " + JSON.stringify(window.__draftAuditTrace.slice(traceStart)));
     window.clearTimeout(scheduled.timerId);
     window.__draftAuditTrace.push({ op: "test-held-draft-debounce", timerId: scheduled.timerId });
   }, localUnsavedCopy);
