@@ -83,13 +83,12 @@ export function readBackup(raw) {
     .filter(a => a && [a.id, a.annotationId, a.name, a.type, a.dataBase64].every(text) && a.id && kept.has(a.annotationId))
     .map(a => ({ id: a.id, annotationId: a.annotationId, name: a.name, type: a.type, dataBase64: a.dataBase64 }));
 
-  if (body.files !== undefined && !Array.isArray(body.files)) {
-    throw fail('invalid-backup', 'The PDF file list in this backup is invalid.');
+  const isPdfBackup = Number(body.version) >= BACKUP_VERSION;
+  if ((isPdfBackup && !Array.isArray(body.files)) ||
+      (!isPdfBackup && body.files !== undefined && !Array.isArray(body.files))) {
+    throw fail('invalid-backup', 'The PDF file list in this backup is missing or malformed.');
   }
-  const filesIncluded = Number(body.version) >= BACKUP_VERSION && Array.isArray(body.files);
-  if (Number(body.version) >= BACKUP_VERSION && body.files != null && !Array.isArray(body.files)) {
-    throw fail('invalid-backup', 'The PDF file list in this backup is malformed.');
-  }
+  const filesIncluded = isPdfBackup;
   const files = [];
   const seenFileBooks = new Set();
   for (const file of (filesIncluded ? body.files : [])) {
