@@ -322,7 +322,12 @@
   function compareCataloguePriority(a, b) {
     const tier = (CATALOGUE_TIER_ORDER[a.catalogueTier] ?? 4) -
       (CATALOGUE_TIER_ORDER[b.catalogueTier] ?? 4);
-    return tier || cataloguePopularityCompare(a, b);
+    if (tier) return tier;
+    if (a.catalogueTier === 'recent') {
+      return (Number(b.contestId) || 0) - (Number(a.contestId) || 0) ||
+        cataloguePopularityCompare(a, b);
+    }
+    return cataloguePopularityCompare(a, b);
   }
   function sortProblemRows(rows, sort) {
     return rows.slice().sort((a,b) => {
