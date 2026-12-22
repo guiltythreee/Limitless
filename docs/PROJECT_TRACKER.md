@@ -1,3 +1,17 @@
+# Current checkpoint — Codeforces Core live-rating integrity gate in progress — 22 December 2026
+
+**Verified main base:** `44f148b743cdc9cfc344f42071c8420351ac33e8`.
+**Known-good backup branch:** `backup/codeforces-core-rating-gate-pre-20261222` (points to the verified base).
+**Implementation branch:** `feat/codeforces-core-rating-integrity-gate-20261222`.
+
+- PR #1150 is merged; the current Core seed and deterministic fixture contain 189 unique problem identities.
+- The permanent-gate change adds `scripts/audit-codeforces-core-live.mjs`, which reads the existing Core seed and `auditedCore` fixture, fetches the official Codeforces problemset, compares each fixture rating with the live rating, and runs the existing production selector against that same live payload to confirm each pin remains in the Core tier.
+- A dedicated GitHub Actions workflow is scoped to changes in the Core seed, fixture, audit script or workflow. It runs deterministic selector contracts plus the live audit on relevant pull requests, weekly on the default branch, and on manual dispatch.
+- This is a CI integrity gate only: it does not change the runtime selector, catalogue data, learner state, production routes or deployment.
+- **Status:** implementation is on the feature branch; exact-head CI and independent verification remain pending. Do not mark it accepted or merged until those checks pass.
+
+---
+
 # Current checkpoint — catalogue, offline platform and exploration release complete — 22 December 2026
 
 **Production source commit:** `b124b2455084522f260f1c747f23aaaa2d9d12c7`.
