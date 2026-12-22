@@ -485,7 +485,8 @@ function stopThreads() {
 
 async function validateProjectFiles(files, stdin, args) {
   const limits = { files: 32, sources: 16, fileBytes: 256 * 1024, totalBytes: 1024 * 1024, pathChars: 240, pathDepth: 16, directories: 128 };
-  if (!Array.isArray(files) || files.length === 0 || files.length > limits.files) {
+  const projectFiles = Array.isArray(files) ? files.filter((file) => file?.virtual !== true) : [];
+  if (!Array.isArray(files) || projectFiles.length === 0 || projectFiles.length > limits.files || files.length > limits.files + 1) {
     throw new Error('Project must contain between 1 and 32 files.');
   }
   const encoder = new TextEncoder();
@@ -516,7 +517,7 @@ async function validateProjectFiles(files, stdin, args) {
     if (directories.size > limits.directories) throw new Error('Project exceeds the 128-directory limit.');
     const bytes = encoder.encode(file.content).byteLength;
     if (bytes > limits.fileBytes) throw new Error(path + ' exceeds the 256 KiB per-file source limit.');
-    totalBytes += bytes;
+    if (file.virtual !== true) totalBytes += bytes;
     if (totalBytes > limits.totalBytes) throw new Error('Project exceeds the 1 MiB total source limit.');
     if (SOURCE_EXT.test(path)) sourceCount++;
   }
