@@ -65,13 +65,7 @@ assert.match(practice, /async function runCustomTests\(/, "saved custom tests ca
 assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
 assert.match(practice, /provider\.requiresNetwork/, "execution availability follows the selected provider network requirement");
 assert.match(practice, /executionProviderFor/, "sample and custom tests select a provider through the shared interface");
-assert.match(serviceWorker, /limitless-codeforces-shell-v3/, "offline shell cache version changes when cached practice assets change");
-assert.match(serviceWorker, /codeforces-execution\.js/, "the provider interface is included in the offline app shell");
-assert.match(html, /id="cf-practice-custom-tests"/, "the workspace includes a collapsed custom-test panel");
-assert.match(practice, /async function runCustomTests\(/, "saved custom tests can be executed through the existing Judge0 runner");
-assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
-assert.match(practice, /!provider\.requiresNetwork \|\| navigator\.onLine/, "offline execution remains available when a local provider is selected");
-assert.match(serviceWorker, /limitless-codeforces-shell-v3/, "offline shell cache version changes when the cached practice assets change");
+assert.match(serviceWorker, /limitless-codeforces-shell-v4/, "offline shell cache version changes when cached practice assets change");
 assert.match(serviceWorker, /codeforces-execution\.js/, "the provider interface is included in the offline app shell");
 assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded");
 assert.match(html, /codeforces-execution\.js/, "the provider registry loads before the practice controller");
@@ -91,9 +85,8 @@ assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtSta
 assert.match(practice, /\.problem-statement/, "the official Codeforces statement is extracted");
 assert.match(practice, /sample-test/, "sample tests are parsed from the official statement");
 assert.match(practice, /normalizeSampleOutput\(result\.stdout\)/, "sample comparison ignores insignificant output whitespace");
-assert.match(execution, /ce\.judge0\.com/, "the Judge0 adapter owns the declared remote endpoint");
-assert.match(execution, /wait=false/, "the Judge0 adapter creates asynchronous submissions");
-assert.match(execution, /compiler_options: String\(context\.compilerOptions \|\| "-std=gnu\+\+17"\)/, "the Judge0 adapter maps the provider context to GNU++17 mode");
+assert.match(practice, /provider\.execute\(/, "execution is delegated to the selected provider");
+assert.ok(practice.includes("compilerOptions: '-std=gnu++17'"), "the workspace requests GNU++17 without coupling to provider-specific language IDs");
 assert.match(practice, /navigator\.clipboard\.writeText/, "submission flow copies the local solution");
 assert.match(practice, /window\.open\(destination/, "submission flow opens the corresponding Codeforces form");
 assert.ok(practice.includes("https://codeforces.com/problemset/submit?contestId="), "standard problems open the preselected Codeforces submission form");
@@ -113,38 +106,37 @@ assert.ok(practiceMarkup >= 0 && virtualContestMarkup > practiceMarkup, "workspa
 assert.match(html, /name="limitless-code-execution-base-url"/, "the execution provider is configurable without changing the editor");
 assert.ok(productionVerifier.includes('"/codeforces-red/"'), "the production smoke includes the Codeforces route");
 assert.ok(productionVerifier.includes("codeforces-practice.js"), "the production smoke checks the integrated practice controller asset");
-assert.ok(productionVerifier.includes("codeforces-execution.js"), "the production smoke can verify the execution provider asset after deployment");
-assert.match(execution, /function judge0SubmissionsUrl\(token\)/, "the remote adapter resolves its configured Judge0 endpoint");
-assert.match(execution, /judge0SubmissionsUrl\(created\.token\)/, "Judge0 submission polling uses the same configured remote adapter");
-assert.doesNotMatch(practice, /const JUDGE0 =/, "the practice controller does not hard-code the provider URL");
-function executionEndpoint(configured) {
-  const document = {
-    readyState: "loading",
-    querySelector(selector) {
-      assert.equal(selector, 'meta[name="limitless-code-execution-base-url"]');
-      return configured == null ? null : { content: configured };
-    },
-    addEventListener() {},
-  };
+assert.ok(productionVerifier.includes("codeforces-execution.js"), "the production smoke checks the execution provider registry asset");
+function executionApi(configured) {
   const window = {
     location: { origin: "https://limitless.example" },
-    document,
-    fetch: async () => { throw new Error("unexpected network request in endpoint contract test"); },
+    document: {
+      querySelector(selector) {
+        assert.equal(selector, 'meta[name="limitless-code-execution-base-url"]');
+        return configured == null ? null : { content: configured };
+      }
+    },
+    fetch: async () => { throw new Error("fetch should not run during endpoint tests"); },
     setTimeout,
-    clearTimeout,
-    CustomEvent: class { constructor(type) { this.type = type; } },
-    dispatchEvent() { return true; }
+    clearTimeout
   };
-  runInNewContext(execution, { window, document, URL });
-  runInNewContext(practice, { window, document, URL });
-  return window.LimitlessCodeforcesPractice.executionEndpoint;
+  runInNewContext(execution, { window, URL, DOMException });
+  return window.LimitlessCodeforcesExecution;
 }
-assert.equal(executionEndpoint("https://judge0.example")(), "https://judge0.example/submissions");
-assert.equal(executionEndpoint("https://judge0.example/gateway/")("abc-123"), "https://judge0.example/gateway/submissions/abc-123");
-assert.equal(executionEndpoint("/api/judge0")(), "https://limitless.example/api/judge0/submissions");
-assert.equal(executionEndpoint("")(), "https://ce.judge0.com/submissions");
-assert.throws(() => executionEndpoint("http://judge0.example")(), /HTTPS/);
-assert.throws(() => executionEndpoint("https://user:pass@judge0.example")(), /credentials/);
-assert.throws(() => executionEndpoint("https://judge0.example/?token=secret")(), /credentials/);
+assert.equal(executionApi("https://judge0.example").getJudge0Endpoint(), "https://judge0.example/submissions");
+assert.equal(executionApi("https://judge0.example/gateway/").getJudge0Endpoint("abc-123"), "https://judge0.example/gateway/submissions/abc-123");
+assert.equal(executionApi("/api/judge0").getJudge0Endpoint(), "https://limitless.example/api/judge0/submissions");
+assert.equal(executionApi("").getJudge0Endpoint(), "https://ce.judge0.com/submissions");
+assert.throws(() => executionApi("http://judge0.example").getJudge0Endpoint(), /HTTPS/);
+assert.throws(() => executionApi("https://user:pass@judge0.example").getJudge0Endpoint(), /credentials/);
+assert.throws(() => executionApi("https://judge0.example/?token=secret").getJudge0Endpoint(), /credentials/);
+const registry = executionApi("https://judge0.example");
+assert.equal(registry.selectProvider({ language: "cpp17" })?.id, "judge0-ce", "the default provider supports C++17");
+assert.equal(registry.selectProvider({ language: "rust" }), null, "unsupported languages have no accidental provider");
+const unregister = registry.registerProvider({ id: "local-test", label: "Local test", priority: 10, canExecute: (context) => context.language === "cpp17" && context.sourceCode === "local", execute: async () => ({ status: "Accepted", stdout: "" }) });
+assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })?.id, "local-test", "higher-priority local providers take precedence");
+assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "remote" })?.id, "judge0-ce", "unsupported local source falls back to Judge0");
+unregister();
+assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })?.id, "judge0-ce", "provider unregister removes its adapter");
 
 process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
