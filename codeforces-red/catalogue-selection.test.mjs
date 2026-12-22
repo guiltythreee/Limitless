@@ -56,9 +56,9 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
       add(rows, stats, rating, 2800 + i, "A" + rating, solved, tags);
     }
   }
-  add(rows, stats, 800, 4, "A", 999999, ["math", "number theory"]); // pinned classic, older than freshness floor
   const auditedCore = [
-    // Existing pins plus newly added top-solved 800s from the live Codeforces rating/success lists.
+    // Complete Core fixture: every pinned key is represented with its current official rating.
+    [4, "A", 800],
     [71, "A", 800], [231, "A", 800], [282, "A", 800], [158, "A", 800], [50, "A", 800],
     [263, "A", 800], [112, "A", 800], [236, "A", 800], [339, "A", 800], [281, "A", 800],
     [791, "A", 800], [617, "A", 800], [266, "A", 800], [546, "A", 800], [977, "A", 800],
@@ -103,6 +103,16 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     [486, "C", 1700], [1406, "C", 1700], [1336, "B", 1700], [1093, "D", 1700],
     [478, "C", 1800], [161, "D", 1800], [448, "D", 1800], [1509, "C", 1800],
     [5, "C", 1900], [607, "B", 1900],
+    // Remaining original Core pins, verified against their current official ratings.
+    [96, "A", 900], [318, "A", 900],
+    [706, "B", 1100],
+    [1352, "C", 1200],
+    [279, "B", 1400],
+    [580, "B", 1500], [545, "C", 1500], [103, "B", 1500],
+    [1528, "A", 1600],
+    [2005, "C", 1800],
+    [448, "C", 1900],
+    [1067, "C", 2600],
     // Existing high-rated pins are asserted with their current official ratings too.
     [484, "E", 2500], [840, "D", 2500], [911, "G", 2500], [580, "E", 2500],
     [755, "F", 2600], [3, "D", 2600]
