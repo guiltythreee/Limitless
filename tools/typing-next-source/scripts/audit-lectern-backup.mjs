@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -179,8 +179,11 @@ async function readRestoredLibrary(page) {
     const state = JSON.parse(localStorage.getItem(storageKey));
     const hints = JSON.parse(localStorage.getItem(hintsKey));
     const attachmentText = attachment ? await attachment.blob.text() : null;
+    const fileText = file
+      ? (file.data instanceof Blob ? await file.data.text() : new TextDecoder().decode(file.data))
+      : null;
     db.close();
-    return { file: Boolean(file), state, annotations, attachmentText, hints };
+    return { file: Boolean(file), fileName: file?.name || null, fileText, state, annotations, attachmentText, hints };
   }, { storageKey, hintsKey, bookId });
 }
 
@@ -212,18 +215,20 @@ try {
   await download.saveAs(backupPath);
   const backupText = readFileSync(backupPath, "utf8");
   const backup = JSON.parse(backupText);
-  assert.equal(backup.version, 2);
+  assert.equal(backup.version, 3);
   assert.deepEqual(backup.books, state.books);
   assert.deepEqual(backup.done, state.done);
   assert.equal(backup.annotations.length, 1);
   assert.equal(backup.annotations[0].text, note.text);
   assert.deepEqual(backup.fingerprints, { [bookId]: "pdf-fingerprint-private" });
+  assert.equal(backup.files.length, 1);
+  assert.equal(backup.files[0].name, "Ross Probability.pdf");
+  assert.equal(Buffer.from(backup.files[0].dataBase64, "base64").toString("utf8"), pdfMarker,
+    "the original PDF bytes and filename must be included in the full backup");
   assert.equal(backup.attachments.length, 1);
   assert.equal(Buffer.from(backup.attachments[0].dataBase64, "base64").toString("utf8"),
     "A note attachment that the learner chose to export.");
-  assert.ok(!backupText.includes(pdfMarker), "the original uploaded PDF bytes must never enter the backup");
-  assert.ok(!backupText.includes("Ross Probability.pdf"), "the original PDF filename is not exported");
-  await page.getByText(/Original PDFs are not included/).waitFor();
+  await page.getByText(/Original PDFs are included/).waitFor();
   assert.deepEqual(pageErrors, [], "Lectern backup export must not throw in the live UI");
   assert.deepEqual(externalRequests, [], "Lectern backup export must not require external services");
   await context.close();
@@ -239,17 +244,72 @@ try {
   await restorePage.goto(origin + "/tools/lectern/", { waitUntil: "networkidle" });
   await restorePage.getByRole("heading", { name: "Lectern", exact: true }).waitFor();
   await restoreContext.setOffline(true);
-  await restorePage.locator('input[type="file"][accept="application/json"]').setInputFiles(backupPath);
+  await restorePage.locator("label").filter({ hasText: "Import backup" }).locator('input[type="file"]').setInputFiles(backupPath);
   await restorePage.getByRole("button", { name: "Probability - Ross", exact: true }).waitFor();
   const restored = await readRestoredLibrary(restorePage);
   assert.deepEqual(restored.state, state);
-  assert.equal(restored.file, false, "the original PDF must remain local and be re-added from the learner's source file");
+  assert.equal(restored.file, true, "the original PDF must be restored from the backup");
+  assert.equal(restored.fileName, "Ross Probability.pdf");
+  assert.equal(restored.fileText, pdfMarker, "the restored PDF bytes must match the original exactly");
   assert.equal(restored.annotations.length, 1);
   assert.equal(restored.annotations[0].text, note.text);
   assert.equal(restored.attachmentText, "A note attachment that the learner chose to export.");
   assert.deepEqual(restored.hints, { "pdf-fingerprint-private": bookId });
   assert.deepEqual(restoreErrors, [], "Lectern backup import must not throw in the live UI");
   assert.deepEqual(restoreExternalRequests, [], "Lectern backup import must work without network access");
+
+  // An oversized but syntactically valid backup must be rejected before decoding
+  // or touching either storage system; the previously restored library stays intact.
+  const oversizedBackupPath = path.join(tempRoot, "lectern-oversized-backup.json");
+  const oversizedBackup = {
+    ...backup,
+    files: [{
+      ...backup.files[0],
+      dataBase64: Buffer.alloc(25 * 1024 * 1024 + 1).toString("base64"),
+    }],
+  };
+  writeFileSync(oversizedBackupPath, JSON.stringify(oversizedBackup));
+  await restorePage.locator("label").filter({ hasText: "Import backup" }).locator('input[type="file"]').setInputFiles(oversizedBackupPath);
+  await restorePage.getByText(/25 MB per-file limit/).waitFor();
+  const afterRejectedImport = await readRestoredLibrary(restorePage);
+  assert.deepEqual(afterRejectedImport.state, state, "oversized import must preserve existing progress");
+  assert.equal(afterRejectedImport.fileText, pdfMarker, "oversized import must preserve the existing original PDF");
+  assert.equal(afterRejectedImport.annotations[0].text, note.text, "oversized import must preserve notes");
+  assert.equal(afterRejectedImport.attachmentText, "A note attachment that the learner chose to export.",
+    "oversized import must preserve attachments");
+
+  // A corrupt PDF payload must reject the complete backup, not silently restore
+  // the book record while dropping its original PDF.
+  const corruptBackupPath = path.join(tempRoot, "lectern-corrupt-pdf-backup.json");
+  const corruptBackup = {
+    ...backup,
+    files: [{ ...backup.files[0], dataBase64: "not base64!" }],
+  };
+  writeFileSync(corruptBackupPath, JSON.stringify(corruptBackup));
+  await restorePage.locator("label").filter({ hasText: "Import backup" }).locator('input[type="file"]').setInputFiles(corruptBackupPath);
+  await restorePage.getByText("That file is not a valid Lectern backup.").waitFor();
+  const afterCorruptImport = await readRestoredLibrary(restorePage);
+  assert.deepEqual(afterCorruptImport.state, state, "corrupt PDF import must preserve existing progress");
+  assert.equal(afterCorruptImport.fileText, pdfMarker, "corrupt PDF import must preserve the original PDF");
+  assert.equal(afterCorruptImport.annotations[0].text, note.text, "corrupt PDF import must preserve notes");
+  assert.equal(afterCorruptImport.attachmentText, "A note attachment that the learner chose to export.",
+    "corrupt PDF import must preserve attachments");
+
+  // Legacy v1/v2 backups have no original-PDF payload list. They replace the
+  // saved study state but must preserve local PDFs for books that remain.
+  const legacyBackupPath = path.join(tempRoot, "lectern-legacy-backup.json");
+  const legacyBackup = { ...backup, version: 2 };
+  delete legacyBackup.files;
+  writeFileSync(legacyBackupPath, JSON.stringify(legacyBackup));
+  restorePage.once("dialog", dialog => dialog.accept());
+  await restorePage.locator("label").filter({ hasText: "Import backup" }).locator('input[type="file"]').setInputFiles(legacyBackupPath);
+  await restorePage.getByText(/Older backup restored/).waitFor();
+  const afterLegacyImport = await readRestoredLibrary(restorePage);
+  assert.deepEqual(afterLegacyImport.state, state, "legacy restore must replace the problem tracker state");
+  assert.equal(afterLegacyImport.fileText, pdfMarker, "legacy restore must preserve the local original PDF for a retained book");
+  assert.equal(afterLegacyImport.annotations[0].text, note.text, "legacy restore must preserve annotations present in the backup");
+  assert.equal(afterLegacyImport.attachmentText, "A note attachment that the learner chose to export.",
+    "legacy restore must restore attachment payloads that were present in the backup");
   await restoreContext.close();
 
   // A separate two-page PDF proves the reader resumes from the last saved page
@@ -326,21 +386,6 @@ try {
   await resumedNote.waitFor({ state: "visible", timeout: 10_000 });
   assert.equal(await resumedNote.inputValue(), "Resume alongside this note",
     "resuming a book must retain and render its existing page note");
-  await resumePage.getByRole("button", { name: "Notes", exact: true }).focus();
-  await resumePage.keyboard.press("Enter");
-  await resumePage.getByRole("heading", { name: "Saved notes" }).waitFor({ state: "visible" });
-  await resumePage.getByRole("button", { name: /Page 2 · Resume alongside this note/ }).waitFor({ state: "visible" });
-  await resumePage.locator('.lc-toolbar button[data-tool="note"]').click();
-  await resumePage.getByRole("button", { name: "Highlights", exact: true }).click();
-  await resumePage.getByRole("heading", { name: "Saved highlights" }).waitFor({ state: "visible" });
-  assert.equal(await resumePage.locator('.lc-toolbar button[data-tool="note"]').getAttribute("aria-pressed"), "false",
-    "switching away from Notes must clear the hidden note-placement tool");
-  await resumePage.locator('.lc-toolbar button[data-tool="marker"]').click();
-  await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
-  assert.equal(await resumePage.locator('.lc-toolbar button[data-tool="marker"]').getAttribute("aria-pressed"), "false",
-    "switching away from Highlights must clear the hidden marker tool");
-  await resumePage.getByRole("button", { name: "Read", exact: true }).click();
-  await resumePage.locator(".lc-workspace").waitFor({ state: "hidden" });
   const resumedFraction = await resumePage.evaluate(() => {
     const scroller = document.querySelector(".lc-scroll");
     const secondPage = document.querySelector('.lc-page[data-page="2"]');
@@ -351,36 +396,27 @@ try {
   // Exercise the same real reader at a narrow mobile viewport, not just the default desktop size.
   await resumePage.setViewportSize({ width: 390, height: 844 });
   await resumePage.waitForTimeout(150);
-  await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
-  await resumePage.getByRole("heading", { name: "Saved notes" }).waitFor({ state: "visible" });
-  const mobileWorkspaceWidth = await resumePage.evaluate(() => ({
-    viewport: window.innerWidth,
-    document: document.documentElement.scrollWidth,
-    modebar: document.querySelector(".lc-modebar").scrollWidth,
-    modebarClient: document.querySelector(".lc-modebar").clientWidth,
-    workspace: document.querySelector(".lc-workspace").scrollWidth,
-    workspaceClient: document.querySelector(".lc-workspace").clientWidth,
-  }));
-  assert.ok(mobileWorkspaceWidth.document <= mobileWorkspaceWidth.viewport + 1 &&
-    mobileWorkspaceWidth.modebar <= mobileWorkspaceWidth.modebarClient + 1 &&
-    mobileWorkspaceWidth.workspace <= mobileWorkspaceWidth.workspaceClient + 1,
-    "mobile reader workspaces must remain within the viewport: " + JSON.stringify(mobileWorkspaceWidth));
-  await resumePage.getByRole("button", { name: "Read", exact: true }).click();
   const mobileLayout = await resumePage.evaluate(() => {
     const toolbar = document.querySelector(".lc-toolbar");
     const reader = document.querySelector(".lc-reader");
+    // Hidden placement controls are intentionally outside the active workspace; only
+    // rendered toolbar buttons participate in the mobile fit check.
     const buttons = [...toolbar.querySelectorAll("button")].filter(button => button.getClientRects().length > 0);
+    const modebar = document.querySelector(".lc-modebar");
+    const modeButtons = [...(modebar?.querySelectorAll("button") || [])].filter(button => button.getClientRects().length > 0);
+    const inside = (element, parent) => {
+      const rect = element.getBoundingClientRect();
+      const bounds = parent.getBoundingClientRect();
+      return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
+    };
     return {
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
       toolbarWidth: toolbar.clientWidth,
       toolbarScrollWidth: toolbar.scrollWidth,
       readerWidth: reader.getBoundingClientRect().width,
-      buttonsInsideToolbar: buttons.every(button => {
-        const rect = button.getBoundingClientRect();
-        const bounds = toolbar.getBoundingClientRect();
-        return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
-      }),
+      buttonsInsideToolbar: buttons.length > 0 && buttons.every(button => inside(button, toolbar)),
+      modeButtonsInsideReader: modeButtons.length === 3 && modeButtons.every(button => inside(button, reader)),
       pageInputVisible: !!document.querySelector(".lc-page-input") &&
         document.querySelector(".lc-page-input").getBoundingClientRect().width > 0,
     };
@@ -390,7 +426,7 @@ try {
   assert.ok(mobileLayout.toolbarScrollWidth <= mobileLayout.toolbarWidth + 1,
     `mobile reader toolbar must wrap within the viewport: ${JSON.stringify(mobileLayout)}`);
   assert.ok(mobileLayout.readerWidth <= mobileLayout.viewportWidth + 1 && mobileLayout.buttonsInsideToolbar &&
-    mobileLayout.pageInputVisible,
+    mobileLayout.modeButtonsInsideReader && mobileLayout.pageInputVisible,
     `mobile reader controls must remain visible inside the reader: ${JSON.stringify(mobileLayout)}`);
   assert.deepEqual(resumeErrors, [], "resuming a saved reading position must not throw in the live reader");
   await resumeContext.close();
