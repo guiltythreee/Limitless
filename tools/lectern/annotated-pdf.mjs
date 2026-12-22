@@ -17,7 +17,7 @@ function pdfPoint(viewport, x, y) {
   };
 }
 
-function pdfRect(viewport, rect) {
+export function annotatedRectToPdfRect(viewport, rect) {
   const x1 = clamp(Number(rect.x), 0, 1) * viewport.width;
   const y1 = clamp(Number(rect.y), 0, 1) * viewport.height;
   const x2 = clamp(Number(rect.x) + Number(rect.w), 0, 1) * viewport.width;
@@ -81,10 +81,10 @@ export async function buildAnnotatedPdf({ sourceBytes, annotations, pageViewport
       const rects = Array.isArray(item.rects) && item.rects.length ? item.rects : [item];
       for (const rect of rects) {
         if (![rect.x, rect.y, rect.w, rect.h].every(Number.isFinite) || rect.w <= 0 || rect.h <= 0) continue;
-        page.drawRectangle({ ...pdfRect(viewport, rect), color, opacity: 0.34, borderWidth: 0 });
+        page.drawRectangle({ ...annotatedRectToPdfRect(viewport, rect), color, opacity: 0.34, borderWidth: 0 });
       }
     } else if (item.kind === 'note') {
-      const box = pdfRect(viewport, item);
+      const box = annotatedRectToPdfRect(viewport, item);
       if (box.width < 8 || box.height < 8) continue;
       page.drawRectangle({ ...box, color, opacity: 0.15, borderColor: color, borderWidth: 0.8, borderOpacity: 0.85 });
       const padding = 5;
