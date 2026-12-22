@@ -50,6 +50,9 @@ const result = await buildAnnotatedPdf({
   ],
 });
 assert.deepEqual([...result], [9, 8, 7]);
+await assert.rejects(() => buildAnnotatedPdf({
+  sourceBytes, annotations: [], pageViewports: [viewport, viewport], pdfLib,
+}), /PDF page layout changed/, 'a changed page count is rejected before exporting');
 assert.equal(calls.filter(call => call[0] === 'rect').length, 2, 'highlight and note overlays are drawn');
 assert.ok(calls.filter(call => call[0] === 'text').length >= 2, 'long note text is wrapped across lines');
 assert.ok(calls.filter(call => call[0] === 'text').some(call => call[1].includes('?')), 'unsupported WinAnsi characters are replaced safely');
