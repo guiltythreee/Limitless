@@ -341,6 +341,21 @@
         write("pass", "PASS harness/multi-file-object-paths\\n");
         passed += 1;
 
+        const projectFileCountResult = await runCase({
+          id: "project-file-count-cap",
+          source: "",
+        }, {
+          files: Array.from({ length: 33 }, (_, index) => ({
+            path: index === 0 ? "main.cpp" : "file-" + index + ".txt",
+            content: index === 0 ? "int main() { return 0; }" : "",
+          })),
+        });
+        assert(projectFileCountResult.compileStatus === "failed"
+          && projectFileCountResult.message.includes("32 user files"),
+          "project file count was not rejected by the adapter");
+        write("pass", "PASS harness/project-file-count-cap\\n");
+        passed += 1;
+
         const conflictingPathResult = await runCase({
           id: "project-file-directory-conflict",
           source: "",
