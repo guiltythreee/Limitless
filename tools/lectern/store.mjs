@@ -1,9 +1,34 @@
 // Lectern storage on the device (IndexedDB). Book files, annotations and attachments live here;
 // nothing is uploaded. The IndexedDB factory is passed in so tests can use an in-memory fake.
-import { MAX_ATTACHMENT_BYTES } from './annotations.mjs';
+import { MAX_ATTACHMENT_BYTES } from './annotations.mjs';\nimport { MAX_BACKUP_FILE_BYTES, MAX_BACKUP_TOTAL_BYTES } from './backup.mjs';
 
 const DB_NAME = 'lectern';
 const DB_VERSION = 1;
+
+function fail(code, message) {
+  return Object.assign(new Error(message), { code });
+}
+
+function binarySize(value) {
+  if (Number.isFinite(value?.size)) return value.size;
+  if (Number.isFinite(value?.byteLength)) return value.byteLength;
+  return 0;
+}
+
+function validateLibrarySize(files, attachments) {
+  let total = 0;
+  for (const file of files) {
+    const size = binarySize(file?.data);
+    if (size > MAX_BACKUP_FILE_BYTES) throw fail('too-large', 'A PDF exceeds the 25 MB per-file limit.');
+    total += size;
+  }
+  for (const attachment of attachments) {
+    const size = binarySize(attachment?.blob);
+    if (size > MAX_ATTACHMENT_BYTES) throw fail('too-large', 'An attachment exceeds the 25 MB per-file limit.');
+    total += size;
+  }
+  if (total > MAX_BACKUP_TOTAL_BYTES) throw fail('too-large', 'The combined PDFs and attachments exceed the 50 MB library limit.');
+}
 
 function fail(code, message) {
   return Object.assign(new Error(message), { code });
