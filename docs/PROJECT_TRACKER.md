@@ -1,4 +1,4 @@
-# Current checkpoint — catalogue, offline platform and exploration release complete — 22 December 2026
+# Current checkpoint — catalogue, offline platform, exploration, Codeforces provider and Lectern resume release complete — 22 December 2026
 
 **Production source commit:** `44f148b743cdc9cfc344f42071c8420351ac33e8`.
 **Production:** Cloudflare Worker version `dee0e06d-67a5-4f6d-a5af-da861869cdc9`, deployed by [run #51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699). The exact-version deployment smoke verified the Codeforces execution-provider asset and the Lectern viewer assets.
