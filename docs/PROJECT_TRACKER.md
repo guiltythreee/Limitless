@@ -9,7 +9,7 @@
 
 ## Current follow-up and release boundary
 
-- [PR #1177](https://github.com/guiltythreee/Limitless/pull/1177) is the narrow follow-up: it ensures an annotation-read failure is not rendered as a genuinely empty Notes/Highlights list, and adds keyboard activation plus workspace-specific 390px overflow assertions. Exact-head CI is pending; do not merge until all required checks pass.
+- [PR #1177](https://github.com/guiltythreee/Limitless/pull/1177) is the narrow follow-up: it ensures an annotation-read failure is not rendered as a genuinely empty Notes/Highlights list, and adds keyboard activation, direct navigation from a saved note to its page, and workspace-specific 390px overflow assertions. Exact-head CI is pending; do not merge until all required checks pass.
 - PR #1172 was closed unmerged as a duplicate after #1171 merged. Its additional work was reduced to #1177; no competing workspace implementation remains.
 - [PR #1166](https://github.com/guiltythreee/Limitless/pull/1166) remains draft. Its complete-PDF backup/restore proposal has unresolved unbounded-memory and partial-restore risks. Keep it out of production until preflight limits, malformed/oversized payload validation, rollback-safe restore and quota-failure acceptance are implemented.
 - The last documented production Worker remains `dee0e06d-67a5-4f6d-a5af-da861869cdc9` from [deployment #51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699). Do not infer that the subsequently merged Lectern reader workspaces are deployed; a version-pinned release smoke is still required before claiming production availability.
