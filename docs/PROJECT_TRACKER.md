@@ -38,6 +38,16 @@ All jobs in [release run #51165572522](https://github.com/guiltythreee/Limitless
 
 The deployed Worker version was `6a3d814a-8f0f-4324-9451-965ad913de5e`. No remaining Lectern/static-export release blocker is known.
 
+## Codeforces editor accessibility carry-forward — 23 December 2026
+
+The unmerged accessibility implementation from [PR #1239](https://github.com/guiltythreee/Limitless/pull/1239) is being reconciled onto current main rather than merged from its stale branch. The current-main change associates the solution editor and custom-test inputs with their existing execution/storage disclosures, labels the editor panel and test-results region, and adds markup-contract tests.
+
+- Reuses the existing Codeforces editor, custom-test store and execution disclosure; no runtime behavior or storage contract changes.
+- Contract tests are added but intentionally not run until the implementation batch is complete.
+- Browser/screen-reader acceptance remains part of integrated workspace Phase 5.
+- No local compiler provider or production stress execution is enabled.
+- Handoff: [CODEFORCES_EDITOR_ACCESSIBILITY_HANDOFF.md](CODEFORCES_EDITOR_ACCESSIBILITY_HANDOFF.md).
+
 ---
 
 # Historical checkpoint — Lectern annotation export/import merged; pre-release state — 23 December 2026
