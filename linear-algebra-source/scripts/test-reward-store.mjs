@@ -5,7 +5,6 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
-import { createRequire } from "node:module";
 import { createStorageGuard } from "../../shared/studies/storage-guard.ts";
 import {
   buildRewardRecords,
@@ -14,8 +13,6 @@ import {
 } from "../../shared/rewards.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const require = createRequire(import.meta.url);
-const ts = require("typescript");
 const sourcePath = join(here, "../app/lib/store.ts");
 const outputDir = mkdtempSync(join(tmpdir(), "limitless-store-test-"));
 let compiled;
