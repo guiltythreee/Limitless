@@ -68,6 +68,21 @@ The selector builds the authoritative popularity map using the composite `contes
 
 This validates the identity guard and shipped assets, not a manual editorial review of the current live problem feed. The feed could not be retrieved item-by-item in this audit environment.
 
+### Partial statistics identity correction — PR #1123
+
+Codeforces documents `ProblemStatistics.contestId` as optional while `index` remains present. The positional compatibility path must therefore reject any contradictory identity component it can observe, not only a complete `contestId-index` pair.
+
+- The selector rejects a positional row when its string `index` differs from the problem's string `index`, even if the statistics row omits `contestId`.
+- It also rejects a positional row when both rows supply contest IDs and the numeric IDs differ.
+- It still accepts a positional fallback when no available identity component contradicts; a complete keyed `contestId-index` match remains authoritative.
+- Regression fixture: a rating-900 problem `2900-A` has no keyed statistics row, while its same-position partial statistics row is `{index:"B", solvedCount:900}`. The problem receives zero positional solves; `2901-B` retains its 900 solves via its full keyed record.
+- Exact-head P6 [#51011922282](https://github.com/guiltythreee/Limitless/actions/runs/51011922282), Open-source tooling/browser acceptance [#51011922969](https://github.com/guiltythreee/Limitless/actions/runs/51011922969) and Agent PR evidence [#51011922394](https://github.com/guiltythreee/Limitless/actions/runs/51011922394) passed on head `f575cc67768c0ed60e6841f359b503deb377295b`.
+- [PR #1123](https://github.com/guiltythreee/Limitless/pull/1123) merged as `a9d25683561e7f701246337e58d1f84c982b3acf`. Production deployment [#51012596658](https://github.com/guiltythreee/Limitless/actions/runs/51012596658) completed successfully and smoke-verified Worker version `4a76e8aa-c5a9-4ce5-b298-152e4922b1e2`, including the live Codeforces catalogue route and its problem/practice/offline assets.
+
+This closes statistics-identity misattribution for the available identity fields. It does not constitute a manual editorial review of the current live problem feed or every rating bracket.
+
+
+
 
 ## Remaining release checks and limitations
 
