@@ -111,8 +111,16 @@ try {
 
   await page.goto(origin + "/tools/lectern/", { waitUntil: "networkidle" });
   await page.getByRole("heading", { name: "Lectern", exact: true }).waitFor();
+  const engines = await page.evaluate(() => ({ epub: typeof window.ePub, zip: typeof window.JSZip }));
+  assert.equal(engines.epub, "function", "the pinned local epub.js bundle must expose window.ePub");
+  assert.equal(engines.zip, "function", "the pinned local JSZip bundle must expose window.JSZip");
   await page.locator(".bt-form input[type=file]").setInputFiles(epubPath);
-  await page.getByText(/Found 2 EPUB chapters/).waitFor({ timeout: 20_000 });
+  try {
+    await page.getByText(/Found 2 EPUB chapters/).waitFor({ timeout: 20_000 });
+  } catch (error) {
+    const status = await page.locator(".bt-hint").textContent().catch(() => "no import status");
+    throw new Error("EPUB chapter detection did not complete. Import status: " + status + "; browser errors: " + pageErrors.join(" | ") + "; " + error.message);
+  }
   const outline = await page.locator("textarea.bt-outline").inputValue();
   assert.match(outline, /Chapter One/);
   assert.match(outline, /Chapter Two/);
