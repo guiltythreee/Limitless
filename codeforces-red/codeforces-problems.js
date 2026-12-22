@@ -94,7 +94,7 @@
         ? saved.wrongEntries.filter(entry => Array.isArray(entry) && typeof entry[0] === 'string' && Number.isFinite(entry[1]))
         : []);
       const hasSubmittedKeys = Array.isArray(saved.submittedKeys);
-      const submitted = new Set(hasSubmittedKeys ? saved.submittedKeys.filter(key => typeof key === 'string') : [...solved, ...wrong.keys()]);
+      const submitted = new Set([...(hasSubmittedKeys ? saved.submittedKeys.filter(key => typeof key === 'string') : []), ...solved, ...wrong.keys()]);
       return { handle: typeof saved.handle === 'string' ? saved.handle : '', capturedAt: typeof saved.capturedAt === 'string' ? saved.capturedAt : '', submitted, solved, wrong, complete: saved.version === 2 && hasSubmittedKeys };
     } catch (_) { return null; }
   }
