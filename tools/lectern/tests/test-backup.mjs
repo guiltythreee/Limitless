@@ -42,7 +42,7 @@ assert.deepEqual(withAtt.attachments, [att]);
 
 // ---- bad data is dropped, good data kept ----
 const messy = readBackup({
-  version: 2, books: state.books, done: state.done,
+  version: 3, books: state.books, done: state.done,
   annotations: [{ ...note, kind: 'sticker' }, note, null, 'x', { id: 'n' }],
   fingerprints: { b1: 'fp', b2: 42, '': 'x' },
   attachments: [att, { id: 'a2' }, { ...att, id: 'a3', dataBase64: 5 }, { ...att, id: 'a4', annotationId: 'ghost-note' }],
