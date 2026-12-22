@@ -747,7 +747,8 @@ async function showReader(target, storedFile) {
     host);
   try {
     const file = storedFile || await store.getFile(currentId);
-    const isEpub = entry?.format === 'epub' || file?.format === 'epub' || file?.type === EPUB_MIME || /\.epub$/i.test(file?.name || '');
+    const isEpub = file?.type === EPUB_MIME || file?.format === 'epub' || /\.epub$/i.test(file?.name || '') ||
+      (!file?.type && !file?.format && entry?.format === 'epub');
     const savePosition = position => {
       const nextState = setReadingPosition(state, currentId, position);
       if (nextState === state) return true;
@@ -847,7 +848,7 @@ async function exportData() {
             }
             binaryBytes += attachment.blob.size;
             if (binaryBytes > 50 * 1024 * 1024) {
-              throw Object.assign(new Error('The combined PDFs and attachments exceed the 50 MB backup limit.'), { code: 'too-large' });
+              throw Object.assign(new Error('The combined book files and attachments exceed the 50 MB backup limit.'), { code: 'too-large' });
             }
             attachments.push({
               id: attachment.id,
