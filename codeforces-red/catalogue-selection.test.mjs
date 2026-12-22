@@ -31,6 +31,12 @@ const code = [
   slice("  function curateProblemset", "  async function loadProblemset")
 ].join("\n") + "\nreturn {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart};";
 const {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart} = new Function(code)();
+const coreSeed = source.match(/const CORE_PROBLEM_KEYS = new Set\(\[([\s\S]*?)\]\);/);
+assert.ok(coreSeed, "the source has one explicit Core seed");
+const coreSeedKeys = [...coreSeed[1].matchAll(/'(\d+-[A-Z]\d*)'/g)].map(match => match[1]);
+assert.equal(coreSeedKeys.length, new Set(coreSeedKeys).size, "the source Core seed contains no duplicate keys");
+assert.equal(coreSeedKeys.length, CORE_PROBLEM_KEYS.size, "every source Core key has one unique seed literal");
+assert.equal(CORE_PROBLEM_KEYS.size, 187, "the bounded Core seed contains 187 unique stable problem keys");
 
 function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implementation"]) {
   rows.push({
@@ -68,7 +74,7 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     [200, "B", 800], [136, "A", 800], [228, "A", 800], [61, "A", 800], [705, "A", 800],
     [520, "A", 800], [469, "A", 800], [144, "A", 800], [996, "A", 800], [443, "A", 800],
     [148, "A", 800], [1328, "A", 800],
-    // Canonical older staples at the next levels, verified against their Codeforces ratings.
+    // Canonical older staples across rating levels, verified against current Codeforces ratings.
     [160, "A", 900],
     [1, "A", 1000], [118, "A", 1000], [69, "A", 1000], [58, "A", 1000], [230, "A", 1000],
     [158, "B", 1100], [349, "A", 1100],
@@ -80,8 +86,47 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     [466, "C", 1700],
     [1056, "D", 1600],
     [13, "E", 2700],
-    [20, "C", 1900]
+    [20, "C", 1900],
+    [61, "E", 1900],
+    [380, "C", 2000], [2, "B", 2000], [432, "D", 2000], [1366, "D", 2000], [242, "E", 2000],
+    [1187, "E", 2100], [474, "F", 2100], [543, "B", 2100], [546, "E", 2100], [525, "E", 2100],
+    [86, "D", 2200], [52, "C", 2200], [617, "E", 2200], [165, "E", 2200], [570, "D", 2200],
+    [600, "E", 2300], [438, "D", 2300], [786, "B", 2300], [1009, "F", 2300], [558, "E", 2300],
+    [342, "E", 2400], [375, "D", 2400], [865, "D", 2400], [449, "D", 2400], [1083, "E", 2400],
+    [868, "F", 2500], [55, "D", 2500], [508, "D", 2500], [1100, "F", 2500], [1305, "F", 2500],
+    [321, "E", 2600], [622, "F", 2600], [896, "C", 2600], [662, "C", 2600], [1208, "F", 2600],
+    [383, "E", 2700], [932, "F", 2700], [455, "D", 2700], [1270, "G", 2700], [906, "D", 2700],
+    [10, "D", 2800], [613, "D", 2800], [19, "D", 2800], [555, "E", 2800], [1442, "D", 2800],
+    [741, "D", 2900], [2152, "G", 2900], [2115, "D", 2900], [2152, "H1", 2900], [19, "E", 2900], [364, "D", 2900],
+    [526, "F", 3000], [739, "E", 3000], [914, "F", 3000], [618, "F", 3000], [1446, "D2", 3000],
+    [2101, "E", 3100], [2127, "H", 3100], [765, "F", 3100], [896, "E", 3100], [438, "E", 3100],
+    [487, "E", 3200], [573, "E", 3200], [1017, "G", 3200], [1810, "G", 3200], [1037, "H", 3200],
+    // Complete rating audit for every pinned Core key, including foundational classics.
+    [4, "A", 800], [96, "A", 900], [318, "A", 900], [706, "B", 1100],
+    [1352, "C", 1200], [279, "B", 1400],
+    [580, "B", 1500], [545, "C", 1500], [103, "B", 1500],
+    [1528, "A", 1600], [2005, "C", 1800], [448, "C", 1900], [1067, "C", 2600],
+    // Official Codeforces problemset, sorted by solved count: 3300/3400/3500 staples.
+    [2122, "G", 3300], [576, "E", 3300], [700, "E", 3300], [2135, "E1", 3300], [1063, "F", 3300],
+    [1491, "H", 3400], [843, "D", 3400], [1827, "E", 3400], [1630, "F", 3400], [1119, "F", 3400],
+    [2159, "E", 3500], [1305, "G", 3500], [1264, "F", 3500], [1707, "E", 3500], [2159, "F", 3500],
+    [492, "B", 1200], [514, "A", 1200], [1520, "D", 1200], [474, "B", 1200], [433, "B", 1200],
+    [25, "A", 1300], [230, "B", 1300], [189, "A", 1300], [451, "B", 1300],
+    [489, "C", 1400], [698, "A", 1400], [1201, "C", 1400],
+    [580, "C", 1500], [550, "A", 1500], [276, "C", 1500],
+    [1398, "C", 1600], [1526, "C2", 1600], [431, "C", 1600],
+    [486, "C", 1700], [1406, "C", 1700], [1336, "B", 1700], [1093, "D", 1700],
+    [478, "C", 1800], [161, "D", 1800], [448, "D", 1800], [1509, "C", 1800],
+    [5, "C", 1900], [607, "B", 1900],
+    // Existing high-rated pins are asserted with their current official ratings too.
+    [484, "E", 2500], [840, "D", 2500], [911, "G", 2500], [580, "E", 2500],
+    [755, "F", 2600], [3, "D", 2600]
   ];
+  assert.equal(auditedCore.length, 187, "every pinned Core key has a deterministic rating fixture");
+  assert.equal(new Set(auditedCore.map(([contestId, index]) => `${contestId}-${index}`)).size, 187,
+    "the deterministic Core fixture has no duplicate problem identities");
+  assert.deepEqual(new Set(auditedCore.map(([contestId, index]) => `${contestId}-${index}`)), CORE_PROBLEM_KEYS,
+    "the deterministic fixture covers every pinned Core key exactly once");
   auditedCore.forEach(([contestId, index, rating], i) =>
     add(rows, stats, rating, contestId, index, 900000 - i, ["standard"]));
   add(rows, stats, 800, 2000, "Z", 2000000, ["implementation"]); // stale non-core, deliberately more popular
@@ -122,6 +167,18 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
     assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
       `rating bracket ${start}–${start + (start < 1200 ? 99 : 199)} begins with enduring Core standards`);
+  }
+  for (let rating = 1200; rating <= 2800; rating += 100) {
+    const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
+    assert.ok(coreCount >= 5, `rating ${rating} has at least five enduring Core standards before Popular/Recent/Niche`);
+  }
+  for (let rating = 2900; rating <= 3500; rating += 100) {
+    const coreRows = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core");
+    assert.ok(coreRows.length >= 5, `rating ${rating} has five top-solved Core standards before Popular/Recent/Niche`);
+    for (let index = 1; index < coreRows.length; index++) {
+      assert.ok(coreRows[index - 1].catalogueSolvedCount >= coreRows[index].catalogueSolvedCount,
+        `rating ${rating} Core standards are ordered by live popularity before other tiers`);
+    }
   }
   for (let start = 2000; start <= 3500; start += 100) {
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
