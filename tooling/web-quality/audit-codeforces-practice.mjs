@@ -284,6 +284,23 @@ try {
 
   const legacyDraft = "// legacy localStorage draft\nint main(){ return 0; }\n";
   await page.evaluate((source) => localStorage.setItem("limitless.codeforces.practice-draft.v1.2000-A", source), legacyDraft);
+  await page.evaluate(() => {
+    const store = window.LimitlessCodeforcesOffline;
+    const originalGetDraft = store.getDraft.bind(store);
+    const originalSaveDraft = store.saveDraft.bind(store);
+    window.__draftAuditTrace = [];
+    store.getDraft = async (...args) => {
+      const result = await originalGetDraft(...args);
+      window.__draftAuditTrace.push({ type: "get", revision: result?.revision ?? null, source: String(result?.sourceCode || "").slice(0, 80) });
+      return result;
+    };
+    store.saveDraft = async (problem, draft) => {
+      window.__draftAuditTrace.push({ type: "save-start", baseRevision: draft.baseRevision, source: String(draft.sourceCode || "").slice(0, 80) });
+      const result = await originalSaveDraft(problem, draft);
+      window.__draftAuditTrace.push({ type: "save-end", status: result?.status, revision: result?.record?.revision ?? null, currentRevision: result?.current?.revision ?? null, source: String(result?.record?.sourceCode || "").slice(0, 80) });
+      return result;
+    };
+  });
   const problemButton = page.locator('#cf-problem-list [data-practice-key="2000-A"]');
   await problemButton.waitFor({ state: "visible", timeout: 30000 });
   await problemButton.click();
@@ -324,7 +341,10 @@ try {
       && document.getElementById("cf-practice-save-status")?.textContent?.includes("Saved locally · revision");
   }, code, { timeout: 10000 });
   const initialDraft = await page.evaluate(() => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
-  if (normalizeSource(initialDraft?.sourceCode) !== normalizeSource(code)) fail("the first editor draft was not durably saved before the version test: " + JSON.stringify({ expected: code.slice(0, 120), actual: String(initialDraft?.sourceCode || "").slice(0, 120), revision: initialDraft?.revision }));
+  if (normalizeSource(initialDraft?.sourceCode) !== normalizeSource(code)) {
+    const trace = await page.evaluate(() => window.__draftAuditTrace || []);
+    fail("the first editor draft was not durably saved before the version test: " + JSON.stringify({ expected: code.slice(0, 120), actual: String(initialDraft?.sourceCode || "").slice(0, 120), revision: initialDraft?.revision, trace }));
+  }
   await page.locator("#cf-practice-draft-history summary").click();
   await page.locator("#cf-practice-draft-version-name").fill("Known-good addition");
   await page.locator("#cf-practice-draft-save-version").click();
