@@ -1,4 +1,7 @@
 import { chromium } from "playwright";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
 const target = new URL("/codeforces-red/", base).toString();
@@ -954,6 +957,67 @@ try {
     const conflicts = await window.LimitlessCodeforcesOffline.listDraftConflicts({ contestId: 2000, index: "A" });
     return draft?.sourceCode === expected && conflicts.length === 0;
   }, localUnsavedCopy, { timeout: 10000 });
+
+  // Verify a real browser-process restart using a persistent profile, then
+  // reopen the saved problem and draft with networking disabled.
+  const restartProfile = await mkdtemp(join(tmpdir(), "limitless-cf-draft-restart-"));
+  let restartContext = null;
+  try {
+    restartContext = await chromium.launchPersistentContext(restartProfile, { headless: true, viewport: { width: 1365, height: 900 } });
+    await restartContext.route("https://codeforces.com/api/**", async route => {
+      const url = new URL(route.request().url());
+      if (url.pathname.endsWith("/problemset.problems")) {
+        return route.fulfill({
+          status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" },
+          body: JSON.stringify({ status: "OK", result: { problems: [standardProblem], problemStatistics: [] } })
+        });
+      }
+      return route.fulfill({
+        status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" },
+        body: JSON.stringify({ status: "OK", result: [] })
+      });
+    });
+    await restartContext.route("**/contests.json", route => route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({ bands: [{ id: "restart-audit", label: "Restart audit", durationMinutes: 60, ratings: [800], contests: [{ id: "restart-audit-contest", title: "Restart audit", problems: [{ contestId: 2000, index: "A", name: "A+B practice audit", rating: 800, topic: "Implementation" }] }] }] })
+    }));
+    const restartStatement = '<div class="problem-statement"><div class="header"><div class="title">A. A+B</div></div><div class="statement"><p>Read two integers and print their sum.</p></div><div class="sample-test"><div class="input"><div class="title">Input</div><pre>1 2</pre></div><div class="output"><div class="title">Output</div><pre>3</pre></div></div></div>';
+    await restartContext.route("**/api/codeforces-problem/**", route => route.fulfill({ status: 200, contentType: "text/html", body: restartStatement }));
+    let restartPage = restartContext.pages()[0] || await restartContext.newPage();
+    await restartPage.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
+    await restartPage.waitForFunction(() => document.querySelector('#cf-problem-list [data-practice-key="2000-A"]'), null, { timeout: 20000 });
+    await restartPage.waitForFunction(async () => { await navigator.serviceWorker?.ready; return Boolean(navigator.serviceWorker?.controller); }, null, { timeout: 20000 });
+    await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v7"), null, { timeout: 15000 });
+    await restartPage.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
+    await restartPage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
+    const restartDraft = code + "\n// restored after browser process restart";
+    await restartPage.locator("#cf-practice-code").fill(restartDraft);
+    await restartPage.waitForFunction(async expected => {
+      const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
+      return draft?.sourceCode === expected && document.getElementById("cf-practice-save-status")?.textContent?.includes("Saved locally · revision");
+    }, restartDraft, { timeout: 15000 });
+    const packageSaved = await restartPage.evaluate(async () => {
+      const pack = await window.LimitlessCodeforcesPractice.preparePackage({ contestId: 2000, index: "A" });
+      return Boolean(await window.LimitlessCodeforcesOffline.save(pack));
+    });
+    if (!packageSaved) fail("the persistent-profile restart fixture could not save its offline problem package");
+    await restartPage.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+    await restartPage.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
+    await restartContext.close();
+    restartContext = null;
+
+    restartContext = await chromium.launchPersistentContext(restartProfile, { headless: true, viewport: { width: 1365, height: 900 } });
+    await restartContext.setOffline(true);
+    restartPage = restartContext.pages()[0] || await restartContext.newPage();
+    await restartPage.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
+    await restartPage.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 20000 });
+    await restartPage.locator('[data-offline-open="2000-A"]').click();
+    await restartPage.waitForFunction(expected => document.getElementById("cf-practice-code")?.value === expected, restartDraft, { timeout: 15000 });
+    if (await restartPage.evaluate(() => navigator.onLine)) fail("the restarted browser profile unexpectedly had network access during offline draft recovery");
+  } finally {
+    if (restartContext) await restartContext.close();
+    await rm(restartProfile, { recursive: true, force: true });
+  }
 
   await page.context().setOffline(false);
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
