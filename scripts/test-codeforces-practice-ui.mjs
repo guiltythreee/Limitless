@@ -67,7 +67,12 @@ assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtSta
 assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
 assert.match(practice, /provider\.requiresNetwork/, "execution availability follows the selected provider network requirement");
 assert.match(practice, /executionProviderFor/, "sample and custom tests select a provider through the shared interface");
-assert.match(serviceWorker, /limitless-codeforces-shell-v4/, "offline shell cache version changes when cached practice assets change");
+assert.match(serviceWorker, /limitless-codeforces-shell-v5/, "offline shell cache version changes when cached practice assets change");
+assert.match(serviceWorker, /KATEX_BASE = 'https:\\/\\/cdnjs\\.cloudflare\\.com\\/ajax\\/libs\\/KaTeX\\/0\\.16\\.9\\//, "the Codeforces offline shell pins the existing KaTeX release");
+assert.match(serviceWorker, /KATEX_SCRIPTS = \[.*katex\\.min\\.js.*auto-render\\.min\\.js/s, "the offline shell preloads both KaTeX renderer scripts");
+assert.match(serviceWorker, /katexCss\.matchAll/, "the offline shell discovers every font referenced by the KaTeX stylesheet");
+assert.match(serviceWorker, /url\.startsWith\(KATEX_BASE\)/, "only pinned KaTeX CDN assets are admitted to the offline cache");
+assert.match(serviceWorker, /caches\.match\(request\)/, "KaTeX CDN requests are served from the offline shell cache first");
 assert.match(serviceWorker, /codeforces-execution\.js/, "the provider interface is included in the offline app shell");
 assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded");
 assert.match(html, /codeforces-execution\.js/, "the provider registry loads before the practice controller");
