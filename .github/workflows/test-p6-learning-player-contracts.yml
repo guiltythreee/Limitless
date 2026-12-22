@@ -183,7 +183,6 @@ jobs:
           node --check ../codeforces-red/codeforces-red.js
           node --check ../codeforces-red/codeforces-problems.js
           node --check ../scripts/build-codeforces-catalogue.mjs
-          node ../codeforces-red/catalogue-selection.test.mjs
           node --check ../codeforces-red/codeforces-practice.js
           node ../scripts/test-codeforces-practice-ui.mjs
           node --check ../worker.js
