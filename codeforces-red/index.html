@@ -390,7 +390,7 @@ sort(a.begin(), a.end());</code></pre></div>
         <nav class="cf-status-tabs" aria-label="Problem submission status">
           <button type="button" data-cf-status-tab="all" aria-pressed="true">All <span data-status-count>0</span></button>
           <button type="button" data-cf-status-tab="unsolved" aria-pressed="false" disabled>Unsubmitted <span data-status-count>—</span></button>
-          <button type="button" data-cf-status-tab="wrong" aria-pressed="false" disabled>Attempted <span data-status-count>—</span></button>
+          <button type="button" data-cf-status-tab="attempted" aria-pressed="false" disabled>Attempted <span data-status-count>—</span></button>
           <button type="button" data-cf-status-tab="solved" aria-pressed="false" disabled>Solved <span data-status-count>—</span></button>
           <button type="button" data-cf-status-tab="revisit" aria-pressed="false">Revisit <span data-status-count>0</span></button>
           <button type="button" data-cf-status-tab="saved" aria-pressed="false">Bookmarked <span data-status-count>0</span></button>
@@ -405,7 +405,7 @@ sort(a.begin(), a.end());</code></pre></div>
             <label>Maximum rating<input id="cf-rating-max" type="number" min="800" max="3500" step="1" value="899"></label>
             <label class="cf-check-label"><span>Include unrated problems</span><input id="cf-include-unrated" type="checkbox"></label>
             <label class="cf-wide">Tags (Ctrl/Cmd-click to select multiple)<select id="cf-tag-filter" class="cf-tag-select" multiple></select></label>
-            <label>Problem status<select id="cf-status-filter"><option value="all">All problems</option><option value="unsolved">Unsubmitted (no submissions)</option><option value="wrong">Attempted / unsolved</option><option value="solved">Solved (official Accepted)</option><option value="revisit">Revisit</option><option value="saved">Bookmarked</option><option value="noted">Has a note</option></select></label>
+            <label>Problem status<select id="cf-status-filter"><option value="all">All problems</option><option value="unsolved">Unsubmitted (no submissions)</option><option value="attempted">Attempted / unsolved</option><option value="solved">Solved (official Accepted)</option><option value="revisit">Revisit</option><option value="saved">Bookmarked</option><option value="noted">Has a note</option></select></label>
             <label>Mistake tag<select id="cf-mistake-filter"><option value="">All mistake tags</option><option value="conceptual">Conceptual error</option><option value="observation">Observation error</option><option value="mathematical">Mathematical error</option><option value="implementation">Implementation error</option><option value="syntax-gap">Syntax gap</option></select></label>
             <label>Sort by<select id="cf-sort"><option value="rating-asc">Rating: easiest first</option><option value="rating-desc">Rating: hardest first</option><option value="name">Problem name</option></select></label>
           </div>
