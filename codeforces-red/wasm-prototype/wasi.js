@@ -234,7 +234,10 @@
     }
 
     resolve(dirfd, path) {
-      const base = this.fds.get(dirfd);
+      // WASI preview1 uses AT_FDCWD (-2) for ordinary relative file opens.
+      // Treat it as the private /work preopen; otherwise relative ofstream/open
+      // calls resolve at / and are rejected by the guest write policy.
+      const base = this.fds.get(dirfd === -2 ? 3 : dirfd);
       if (path.startsWith('/')) return path;
       const prefix = base instanceof FileDesc ? base.path : '/';
       return (prefix === '/' ? '' : prefix) + '/' + path;
