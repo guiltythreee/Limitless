@@ -364,7 +364,7 @@ try {
     const remaining = await window.LimitlessCodeforcesOffline.listCustomTests(problem);
     return {
       label: saved.label,
-      persisted: Boolean(persisted && persisted.input === '' && persisted.expectedOutput === ''),
+      persisted: Boolean(persisted && persisted.input === '' && persisted.expectedOutput === '' && persisted.comparisonMode === 'exact'),
       rejectedNonMismatch,
       remainingCount: remaining.length,
     };
@@ -443,7 +443,8 @@ try {
       canExecute: (context) => context.language === "cpp17" && !context.sourceCode.includes("__force_remote__"),
       execute: async (context) => {
         window.__localProviderCalls.push({ problemId: context.problem.id, stdin: context.stdin });
-        return { status: "Accepted", stdout: "3\n", stderr: "", compileOutput: "", time: "0.00", memory: 0 };
+        const stdout = context.stdin === "exact-mode" ? "x " : context.stdin === "10 20" ? "30\n" : "3\n";
+        return { status: "Accepted", stdout, stderr: "", compileOutput: "", time: "0.00", memory: 0 };
       }
     });
   });
@@ -457,6 +458,20 @@ try {
     provider: window.LimitlessCodeforcesExecution.getProviders().find((item) => item.id === "audit-local-provider")
   }));
   if (localProviderState.calls !== 1 || localProviderState.provider?.priority !== 10) fail("the registered local provider was not selected for a supported source");
+
+  const exactCounterexample = await page.evaluate(async () => window.LimitlessCodeforcesOffline.saveStressCounterexample(
+    { contestId: 2000, index: 'A' },
+    { status: 'mismatch', seed: 91, iteration: 0, comparison: 'exact', input: 'exact-mode', expected: 'x\n', actual: 'x ' },
+  ));
+  await page.locator('#cf-practice-custom-tests').evaluate((element) => { element.open = true; });
+  await page.locator('#cf-practice-custom-run').click();
+  await page.waitForFunction(() => {
+    const failures = [...document.querySelectorAll('#cf-practice-results .cf-practice-result.fail')];
+    return failures.some((card) => card.textContent.includes('Stress exact') && card.textContent.includes('Output mismatch'));
+  }, null, { timeout: 15000 });
+  const exactReplayCalls = await page.evaluate(() => window.__localProviderCalls.filter((call) => call.stdin === 'exact-mode').length);
+  if (exactReplayCalls !== 1) fail('the saved exact-mode counterexample was not replayed by the local provider');
+  await page.evaluate((id) => window.LimitlessCodeforcesOffline.removeCustomTest(id), exactCounterexample.id);
   if (judgeRequests.length !== 3) fail("the local provider path unexpectedly contacted Judge0");
   await page.context().setOffline(false);
   await page.waitForFunction(() => navigator.onLine === true && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
