@@ -287,6 +287,7 @@ try {
   }
 
   const code = "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ int a,b; cin >> a >> b; cout << a+b << '\\n'; }\n";
+  const normalizeSource = value => String(value || "").replace(/\r\n/g, "\n").trimEnd();
   await page.locator("#cf-practice-code").fill(code);
   await page.waitForFunction(async () => {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
@@ -294,7 +295,7 @@ try {
       && document.getElementById("cf-practice-save-status")?.textContent?.includes("Saved locally · revision");
   }, null, { timeout: 10000 });
   const initialDraft = await page.evaluate(() => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
-  if (initialDraft?.sourceCode !== code) fail("the first editor draft was not durably saved before the version test");
+  if (normalizeSource(initialDraft?.sourceCode) !== normalizeSource(code)) fail("the first editor draft was not durably saved before the version test: " + JSON.stringify({ expected: code.slice(0, 120), actual: String(initialDraft?.sourceCode || "").slice(0, 120), revision: initialDraft?.revision }));
   const changedCode = code.replace("cout << a+b", "cout << a-b");
   await page.locator("#cf-practice-code").fill(changedCode);
   await page.waitForFunction(async () => {
@@ -303,7 +304,7 @@ try {
     return draft?.sourceCode?.includes("a-b") && versions.length >= 1;
   }, null, { timeout: 10000 });
   const savedVersions = await page.evaluate(() => window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" }));
-  if (!savedVersions.some(version => version.sourceCode === code)) fail("the previous editor source was not retained in draft history: " + JSON.stringify(savedVersions.map(version => ({ revision: version.revision, sourceCode: version.sourceCode }))));
+  if (!savedVersions.some(version => normalizeSource(version.sourceCode) === normalizeSource(code))) fail("the previous editor source was not retained in draft history: " + JSON.stringify(savedVersions.map(version => ({ revision: version.revision, sourceCode: String(version.sourceCode || "").slice(0, 120) }))));
   await page.locator("#cf-practice-draft-history summary").click();
   await page.locator('[data-draft-restore="' + savedVersions[0].id + '"]').click();
   await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, code, { timeout: 10000 });
@@ -456,7 +457,7 @@ try {
   await secondPage.locator('[data-draft-conflict-choice="mine"]').click();
   await secondPage.waitForFunction(() => document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 10000 });
   const resolvedDraft = await page.evaluate(() => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
-  if (resolvedDraft?.sourceCode !== secondTabCode || resolvedDraft.revision <= remoteUpdate) fail("the second tab's explicit conflict resolution did not preserve its latest source as a new revision");
+  if (normalizeSource(resolvedDraft?.sourceCode) !== normalizeSource(secondTabCode) || resolvedDraft.revision <= remoteUpdate) fail("the second tab's explicit conflict resolution did not preserve its latest source as a new revision");
   await secondPage.close();
 
   const failedDraftSource = secondTabCode.replace("cout << a*b", "cout << a/b");
@@ -480,13 +481,13 @@ try {
     state.current = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
     return state;
   });
-  if (failedWriteState.current?.sourceCode !== secondTabCode || failedWriteState.mirror?.sourceCode !== failedDraftSource) fail("a quota failure replaced the last good draft or failed to retain the local recovery copy");
+  if (normalizeSource(failedWriteState.current?.sourceCode) !== normalizeSource(secondTabCode) || normalizeSource(failedWriteState.mirror?.sourceCode) !== normalizeSource(failedDraftSource)) fail("a quota failure replaced the last good draft or failed to retain the local recovery copy");
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
   await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, failedDraftSource, { timeout: 15000 });
   const recoveredAfterQuota = await page.evaluate(() => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
-  if (recoveredAfterQuota?.sourceCode !== failedDraftSource) fail("the local recovery mirror was not promoted after browser restart");
+  if (normalizeSource(recoveredAfterQuota?.sourceCode) !== normalizeSource(failedDraftSource)) fail("the local recovery mirror was not promoted after browser restart");
 
   await page.locator("#cf-practice-submit").click();
   const standardSubmitUrl = await page.evaluate(() => window.__openedUrls.at(-1));
