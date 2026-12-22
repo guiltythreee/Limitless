@@ -470,13 +470,13 @@ try {
   });
   await page.locator("#cf-practice-code").fill(failedDraftSource);
   await page.waitForFunction(() => document.getElementById("cf-practice-save-status")?.textContent?.includes("browser recovery copy"), null, { timeout: 10000 });
-  const failedWriteState = await page.evaluate(() => ({
-    current: null,
-    mirror: JSON.parse(localStorage.getItem("limitless.codeforces.practice-draft-meta.v1.2000-A") || "null")
-  }).then(async state => {
+  const failedWriteState = await page.evaluate(async () => {
+    const state = {
+      mirror: JSON.parse(localStorage.getItem("limitless.codeforces.practice-draft-meta.v1.2000-A") || "null")
+    };
     state.current = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
     return state;
-  }));
+  });
   if (failedWriteState.current?.sourceCode !== secondTabCode || failedWriteState.mirror?.sourceCode !== failedDraftSource) fail("a quota failure replaced the last good draft or failed to retain the local recovery copy");
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
