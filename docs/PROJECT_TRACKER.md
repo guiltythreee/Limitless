@@ -1,3 +1,18 @@
+# Current checkpoint — Codeforces stress counterexample persistence reconciled to current main — 22 December 2026
+
+**Implementation branch:** `reconcile/codeforces-stress-counterexamples-current-main-20261222`
+**Base:** `1010a0d24b5320c619603d16fad6e8126729d802`
+**Preserved source branch:** `feat/codeforces-stress-counterexample-persistence-20261222`
+**Known-good backup:** `backup/codeforces-stress-persistence-pre-20261222`
+
+- Reconciled the existing PR #1205 implementation onto current `main`; the only intervening mainline commit changed the Codeforces handoff and project tracker. The four implementation/test files were unchanged on main and were ported without a wholesale stale-branch merge.
+- Reuses the existing `customTests` IndexedDB store and custom-test replay flow. Confirmed mismatches save the exact input, reference output, seed/iteration label and comparison mode; invalid/non-mismatch receipts are rejected.
+- Adds static practice contracts and Chromium acceptance for persistence, problem scoping, explicit empty expected output, rejection, cleanup and exact-mode replay.
+- No compiler runtime, stress UI, new datastore/schema, network execution, production deployment or paid service is introduced.
+- **Exact-head validation is pending** on this reconciled branch. Prior results from the original branch are historical only.
+
+---
+
 # Current checkpoint — Codeforces differential stress engine merged — 22 December 2026
 
 **Merged PR:** [#1197](https://github.com/guiltythreee/Limitless/pull/1197)  
