@@ -45,3 +45,8 @@ worker.js
 wrangler.jsonc
 
 # Mainline release automation waits until all five validated exports match their source commits.
+
+# Isolated local compiler prototype and its compatibility corpus are CI-only.
+codeforces-red/wasm-prototype/
+codeforces-red/wasm-compat/
+tooling/web-quality/audit-codeforces-wasm-prototype.mjs
