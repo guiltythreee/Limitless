@@ -384,6 +384,7 @@
         fd_filestat_set_size(fd, size) {
           const desc = self_.fds.get(fd);
           if (!desc || desc instanceof StdioDesc) return E.BADF;
+          if (desc.node.type !== 'file') return E.ISDIR;
           const nextSize = Number(size);
           if (!Number.isSafeInteger(nextSize) || nextSize < 0) return E.INVAL;
           if (self_.restrictGuestFsWrites) {
@@ -450,6 +451,7 @@
               else desc.io(decodeBytes(buf));
             } else {
               const node = desc.node;
+              if (node.type !== 'file') return E.ISDIR;
               const at = desc.append ? node.data.length : desc.offset;
               const end = at + buf.length;
               if (self_.restrictGuestFsWrites) {
@@ -478,6 +480,7 @@
           if (!desc || desc instanceof StdioDesc) return E.BADF;
           let pos = Number(offset), written = 0;
           const node = desc.node;
+          if (node.type !== 'file') return E.ISDIR;
           if (!Number.isSafeInteger(pos) || pos < 0) return E.INVAL;
           for (const buf of self_.iovs(iovsPtr, iovsLen)) {
             const end = pos + buf.length;
