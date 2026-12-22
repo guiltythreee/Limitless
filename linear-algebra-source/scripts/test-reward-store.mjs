@@ -14,15 +14,17 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const ts = require("typescript");
-assert.ok(ts.ModuleKind?.CommonJS !== undefined, "CommonJS module kind must be available from the TypeScript CommonJS API");
 const source = readFileSync(join(here, "../app/lib/store.ts"), "utf8");
+const compilerOptionsResult = ts.convertCompilerOptionsFromJson({
+  module: "commonjs",
+  target: "ES2022",
+  esModuleInterop: true,
+}, here);
+assert.equal(compilerOptionsResult.errors.length, 0, "TypeScript must accept the CommonJS compiler options");
 const compiled = ts.transpileModule(source, {
-  compilerOptions: {
-    module: ts.ModuleKind.CommonJS,
-    target: ts.ScriptTarget.ES2022,
-    esModuleInterop: true,
-  },
+  compilerOptions: compilerOptionsResult.options,
 }).outputText;
+assert.ok(compiled.length > 0, "the store must transpile to a CommonJS module");
 
 const questions = [];
 for (const lessonId of ["lesson-a", "lesson-b"]) {
