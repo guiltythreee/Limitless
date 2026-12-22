@@ -255,6 +255,8 @@ try {
   });
 
   const response = await page.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.waitForFunction(() => typeof window.LimitlessCodeforcesOffline?.createDraftVersion === "function"
+    && typeof window.LimitlessCodeforcesPractice?.openOffline === "function", null, { timeout: 15000 });
   await page.waitForFunction(() => {
     const library = document.querySelector("#cf-offline-library");
     const workspace = document.querySelector("#cf-practice-workspace");
