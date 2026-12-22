@@ -3,7 +3,8 @@
   const API = 'https://codeforces.com/api/';
   const STORAGE = 'limitless.competition.codeforces-problemset.v2';
   const MISTAKE_STORAGE = 'limitless.competition.codeforces-mistake-tags.v1';
-  const MISTAKE_TYPES = [['conceptual','Conceptual error'],['observation','Observation error'],['mathematical','Mathematical error'],['implementation','Implementation error'],['syntax-gap','Syntax gap']];
+  const MISTAKE_TYPES = [['conceptual','Conceptual error'],['observation','Observation error'],['mathematical','Mathematical error'],['algorithm-choice','Algorithm choice'],['boundary-condition','Boundary condition'],['overflow','Integer overflow'],['implementation','Implementation error'],['complexity','Complexity analysis'],['statement-misunderstanding','Statement misunderstanding'],['syntax-gap','Syntax gap']];
+  const ASSISTANCE_TYPES = [['assist:independent','Solved independently'],['assist:hint','Used a hint'],['assist:editorial','Read an editorial'],['assist:external','Used an external solution']];
   // One localStorage record per problem, so the cloud adapter backs each note up as its own
   // row and two devices editing different notes can never overwrite each other.
   const NOTE_PREFIX = 'limitless.competition.codeforces-note.v1.';
@@ -211,10 +212,19 @@
     const values = state.mistakeTags[key];
     return Array.isArray(values) ? values.filter(value => MISTAKE_TYPES.some(([id]) => id === value)) : [];
   }
+  function assistanceFor(key) {
+    const values = state.mistakeTags[key];
+    return Array.isArray(values) ? values.find(value => ASSISTANCE_TYPES.some(([id]) => id === value)) || '' : '';
+  }
   function mistakeTagControls(key) {
     const selected = new Set(mistakeTagsFor(key));
+    const assistance = assistanceFor(key);
     const labels = MISTAKE_TYPES.map(([id, label]) => '<label class="cf-mistake-option"><input type="checkbox" data-mistake-key="' + esc(key) + '" data-mistake="' + id + '"' + (selected.has(id) ? ' checked' : '') + '><span>' + label + '</span></label>').join('');
-    return '<details class="cf-mistake-editor"><summary>' + (selected.size ? '⚑ Tags · ' + selected.size : '⚑ Tag') + '</summary><div class="cf-mistake-options">' + labels + '</div></details>';
+    const assistanceOptions = '<option value="">Not recorded</option>' + ASSISTANCE_TYPES.map(([id, label]) =>
+      '<option value="' + id + '"' + (assistance === id ? ' selected' : '') + '>' + label + '</option>').join('');
+    return '<details class="cf-mistake-editor"><summary>' + (selected.size || assistance ? '⚑ Tags · ' + selected.size + (assistance ? ' · assistance recorded' : '') : '⚑ Tag') +
+      '</summary><div class="cf-mistake-options">' + labels + '</div><label class="cf-assistance-control">Assistance (optional; self-reported)' +
+      '<select data-assistance-key="' + esc(key) + '">' + assistanceOptions + '</select></label></details>';
   }
   function categoriesFor(tags) {
     const lower = (tags || []).map(x => x.toLowerCase());
@@ -788,7 +798,17 @@
       const key = input.dataset.mistakeKey, type = input.dataset.mistake;
       const selected = new Set(mistakeTagsFor(key));
       if (input.checked) selected.add(type); else selected.delete(type);
-      if (selected.size) state.mistakeTags[key] = [...selected]; else delete state.mistakeTags[key];
+      const values = [...selected];
+      const assistance = assistanceFor(key);
+      if (assistance) values.push(assistance);
+      if (values.length) state.mistakeTags[key] = values; else delete state.mistakeTags[key];
+      persistMistakeTags(); render();
+    }));
+    $('cf-problem-list').querySelectorAll('[data-assistance-key]').forEach(select => select.addEventListener('change', () => {
+      const key = select.dataset.assistanceKey;
+      const values = [...mistakeTagsFor(key)];
+      if (select.value) values.push(select.value);
+      if (values.length) state.mistakeTags[key] = values; else delete state.mistakeTags[key];
       persistMistakeTags(); render();
     }));
     $('cf-problem-list').querySelectorAll('[data-note-key]').forEach(box => box.addEventListener('input', () => {
@@ -822,6 +842,7 @@
       if (state.saved.has(key)) state.saved.delete(key); else state.saved.add(key);
       persistSaved(); render();
     }));
+    window.dispatchEvent(new Event('limitless:codeforces-analytics-source-updated'));
 
   }
   function bindFilters() {
@@ -896,5 +917,21 @@
     });
     bindFilters(); loadProblemset(true); // every page load syncs fresh data
   }
+  window.LimitlessCodeforcesProblems = Object.freeze({
+    getAnalyticsSnapshot() {
+      return {
+        loaded: state.loaded,
+        problems: state.problems.map(problem => ({...problem, tags: Array.isArray(problem.tags) ? problem.tags.slice() : []})),
+        submitted: [...state.submitted],
+        solved: [...state.solved],
+        wrong: [...state.wrong],
+        recent: Array.isArray(state.recent) ? state.recent.map(row => ({...row})) : null,
+        historyComplete: state.submissionHistoryComplete,
+        badgeState: state.badgeState,
+        badgeNote: state.badgeNote,
+        mistakeTags: Object.fromEntries(Object.entries(state.mistakeTags).map(([key, values]) => [key, Array.isArray(values) ? values.slice() : []]))
+      };
+    }
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
