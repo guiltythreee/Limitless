@@ -454,6 +454,7 @@
               if (node.type !== 'file') return E.ISDIR;
               const at = desc.append ? node.data.length : desc.offset;
               const end = at + buf.length;
+              if (!Number.isSafeInteger(at) || at < 0 || !Number.isSafeInteger(end)) return E.INVAL;
               if (self_.restrictGuestFsWrites) {
                 if (!self_.isGuestWritablePath(desc.path)) return E.ACCES;
                 if (end > self_.maxGuestFileSize) return E.NOSPC;
@@ -484,6 +485,7 @@
           if (!Number.isSafeInteger(pos) || pos < 0) return E.INVAL;
           for (const buf of self_.iovs(iovsPtr, iovsLen)) {
             const end = pos + buf.length;
+            if (!Number.isSafeInteger(end)) return E.INVAL;
             if (self_.restrictGuestFsWrites) {
               if (!self_.isGuestWritablePath(desc.path)) return E.ACCES;
               if (end > self_.maxGuestFileSize) return E.NOSPC;
@@ -507,12 +509,13 @@
           const desc = self_.fds.get(fd);
           if (!desc) return E.BADF;
           if (desc instanceof StdioDesc) return E.SPIPE;
+          if (desc.node.type !== 'file') return E.ISDIR;
           const delta = Number(offset);
-          if (whence === 0) desc.offset = delta;
-          else if (whence === 1) desc.offset += delta;
-          else if (whence === 2) desc.offset = desc.node.data.length + delta;
-          else return E.INVAL;
-          if (desc.offset < 0) { desc.offset = 0; return E.INVAL; }
+          const base = whence === 0 ? 0 : whence === 1 ? desc.offset : whence === 2 ? desc.node.data.length : null;
+          if (base === null) return E.INVAL;
+          const next = base + delta;
+          if (!Number.isSafeInteger(next) || next < 0) return E.INVAL;
+          desc.offset = next;
           self_.view.setBigUint64(newOffsetPtr, BigInt(desc.offset), true);
           return ok;
         },
