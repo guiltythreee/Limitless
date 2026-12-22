@@ -173,8 +173,12 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
       `rating bracket ${start}–${start + 99} begins with an enduring historical Core standard`);
   }
   for (let rating = 3300; rating <= 3500; rating += 100) {
-    const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
-    assert.ok(coreCount >= 5, `rating ${rating} has five enduring Core standards before Popular/Recent/Niche`);
+    const coreRows = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core");
+    assert.ok(coreRows.length >= 5, `rating ${rating} has five enduring Core standards before Popular/Recent/Niche`);
+    for (let index = 1; index < coreRows.length; index++) {
+      assert.ok(coreRows[index - 1].catalogueSolvedCount >= coreRows[index].catalogueSolvedCount,
+        `rating ${rating} Core standards are ordered by live popularity before other tiers`);
+    }
   }
   for (let start = 2000; start <= 3500; start += 100) {
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
