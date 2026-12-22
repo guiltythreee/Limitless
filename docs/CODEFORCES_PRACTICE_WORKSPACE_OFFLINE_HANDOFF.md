@@ -119,6 +119,16 @@ This closes statistics-identity misattribution for the available identity fields
 
 
 
+### Durable Core rating-integrity gate — implementation in progress
+
+The Core seed and deterministic fixture contain 189 unique `contestId-index` identities after merged PR #1150. The fixture is a selector-test input, not an authority for ratings: Codeforces' live `problemset.problems` response is authoritative.
+
+- The dedicated audit script checks one-to-one seed/fixture identity parity, duplicate keys, live problem presence, exact fixture-vs-API ratings, and confirms the production selector retains each pin in its Core tier.
+- The dedicated workflow runs the deterministic selector test and live API audit for PRs touching the Core seed, fixture, audit script or workflow; it also runs weekly and supports manual dispatch. API retrieval failures fail closed after bounded retries.
+- No runtime selection logic or production data changes are intended.
+- The prior feature branch's live audit passed [run #51039768533](https://github.com/guiltythreee/Limitless/actions/runs/51039768533): all 189 pins matched official ratings and remained in the production Core tier. This is prior-head evidence; exact-head validation is required on the reconciled PR.
+- Current implementation branch: `feat/codeforces-core-rating-integrity-mainline-20261222`, based on current main after PR #1153.
+
 ### Canonical Core coverage and rating-fixture correction — PRs #1129 and #1131
 
 PR #1129 expanded the existing `CORE_PROBLEM_KEYS` set to 80 unique stable `contestId-index` keys. It includes the 40 most-solved 800-rated classics from the Codeforces rating-ascending problemset, plus canonical older problems across additional rating levels. Each pin is still included only when present in the live API; the problem's live API rating and tags determine its displayed bracket. No static snapshot or parallel catalogue source was created.
