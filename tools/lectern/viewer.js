@@ -7,6 +7,7 @@ import { fitScale, clampZoom, pageAtScroll } from './viewer-math.mjs';
 import { COLORS, newId } from './annotations.mjs';
 import { mountOverlay, highlightSelection, swatch } from './overlay.js';
 import { loadAnnotationsForViewer } from './viewer-storage.mjs';
+import { workspaceItems, workspaceItemLabel } from './workspace.mjs';
 
 const ZOOM_STEP = 1.25;
 const PAGE_PADDING = 24;     // space left and right of a page, in px
@@ -98,6 +99,17 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   const swatches = el('span', 'lc-swatches');
   for (const name of COLORS) swatches.append(swatch(name, () => onHighlight(name)));
 
+  const modeButtons = el('nav', 'lc-modebar');
+  modeButtons.setAttribute('aria-label', 'Reader workspace');
+  const readModeButton = button('Read', 'Read the PDF', () => setMode('read'));
+  const highlightModeButton = button('Highlights', 'Review and create saved highlights', () => setMode('highlights'));
+  const notesModeButton = button('Notes', 'Review and create saved notes', () => setMode('notes'));
+  modeButtons.append(readModeButton, highlightModeButton, notesModeButton);
+
+  const workspace = el('section', 'lc-workspace');
+  workspace.hidden = true;
+  workspace.setAttribute('aria-live', 'polite');
+
   const toolbar = el('div', 'lc-toolbar',
     pageInput, el('span', 'lc-total', `/ ${total}`),
     button('−', 'Zoom out', () => setZoom(zoom / ZOOM_STEP)),
@@ -117,7 +129,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     pageEls.push(page);
     scroller.append(page);
   }
-  host.replaceChildren(el('div', 'lc-reader', toolbar, scroller));
+  host.replaceChildren(el('div', 'lc-reader', modeButtons, toolbar, workspace, scroller));
 
   // ---- highlights and markers ----
   const annotationLoad = await loadAnnotationsForViewer(store, bookId);
@@ -127,6 +139,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   }
   let tool = null;
   const overlays = [];
+  let activeMode = 'read';
 
   const redraw = page => overlays[page - 1]?.render();
   const api = {
@@ -153,14 +166,55 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
         showHint('Could not save this on the device.');
       }
       if (again) redraw(annotation.page);
+      renderWorkspace();
     },
     async remove(id) {
       const gone = annotations.find(a => a.id === id);
       try { await store.deleteAnnotation(id); } catch { showHint('Could not remove this from the device.'); return; }
       annotations = annotations.filter(a => a.id !== id);
       if (gone) redraw(gone.page);
+      renderWorkspace();
     }
   };
+
+  function renderWorkspace() {
+    if (workspace.hidden) return;
+    const items = workspaceItems(annotations, activeMode);
+    workspace.replaceChildren();
+    const heading = el('h2', '', activeMode === 'notes' ? 'Saved notes' : 'Saved highlights');
+    const description = el('p', 'lc-workspace-help',
+      activeMode === 'notes'
+        ? 'Notes stay attached to their original PDF pages. Select one to return to it.'
+        : 'Highlights remain saved on the original pages. Select one to return to its passage.');
+    workspace.append(heading, description);
+    if (!items.length) {
+      workspace.append(el('p', 'lc-workspace-empty',
+        activeMode === 'notes' ? 'No notes yet. Choose a page and use Add note.' : 'No highlights yet. Select text and choose a colour.'));
+      return;
+    }
+    const list = el('div', 'lc-workspace-list');
+    for (const item of items) {
+      const label = workspaceItemLabel(item);
+      const entry = button('Page ' + item.page + ' · ' + label.slice(0, 110), 'Go to page ' + item.page, () => goTo(item.page, item.kind === 'note' ? item.id : null));
+      entry.classList.add('lc-workspace-item');
+      list.append(entry);
+    }
+    workspace.append(list);
+  }
+
+  function setMode(next) {
+    activeMode = ['read', 'highlights', 'notes'].includes(next) ? next : 'read';
+    for (const [name, control] of [['read', readModeButton], ['highlights', highlightModeButton], ['notes', notesModeButton]]) {
+      control.setAttribute('aria-pressed', String(activeMode === name));
+    }
+    swatches.hidden = activeMode !== 'highlights';
+    markerButton.hidden = activeMode !== 'highlights';
+    noteButton.hidden = activeMode !== 'notes';
+    workspace.hidden = activeMode === 'read';
+    if ((tool === 'marker' && activeMode !== 'highlights') ||
+        (tool === 'note' && activeMode !== 'notes')) setTool(null);
+    renderWorkspace();
+  }
 
   function setTool(next) {
     tool = next;
@@ -175,6 +229,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   }
 
   pageEls.forEach((pageEl, i) => overlays.push(mountOverlay(pageEl, { page: i + 1, bookId, api })));
+  setMode('read');
 
   // ---- layout and drawing ----
   const availableWidth = () => Math.max(120, scroller.clientWidth - PAGE_PADDING * 2);
