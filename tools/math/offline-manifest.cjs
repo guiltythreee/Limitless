@@ -143,11 +143,10 @@ function collectAssets() {
   }
 
   const scannedModules = new Set();
-  while (true) {
-    const next = [...assets].find(asset => /\.m?js$/i.test(asset) && !scannedModules.has(asset));
-    if (!next) break;
-    scannedModules.add(next);
-    scanModuleImports(path.join(ROOT, next.slice(1)), assets, scannedModules);
+  for (const asset of [...assets]) {
+    if (/\.m?js$/i.test(asset)) {
+      scanModuleImports(path.join(ROOT, asset.slice(1)), assets, scannedModules);
+    }
   }
   return [...assets].sort();
 }
