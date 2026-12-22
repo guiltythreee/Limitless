@@ -329,7 +329,15 @@ try {
   await resumePage.getByRole("button", { name: "Notes", exact: true }).focus();
   await resumePage.keyboard.press("Enter");
   await resumePage.getByRole("heading", { name: "Saved notes" }).waitFor({ state: "visible" });
-  await resumePage.getByRole("button", { name: /Page 2 · Resume alongside this note/ }).waitFor({ state: "visible" });
+  const workspaceItem = resumePage.locator(".lc-workspace-item").first();
+  await workspaceItem.waitFor({ state: "visible", timeout: 10000 });
+  const workspaceItemText = (await workspaceItem.textContent())?.trim() || "";
+  assert.match(workspaceItemText, /Page 2 .*Resume alongside this note/,
+    "the Notes workspace must list the saved page-2 note; workspace text: " + await resumePage.locator(".lc-workspace").innerText());
+  await resumePage.getByLabel("Page number").fill("1");
+  await resumePage.getByLabel("Page number").press("Enter");
+  await workspaceItem.click();
+  await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "2", null, { timeout: 10000 });
   await resumePage.locator('.lc-toolbar button[data-tool="note"]').click();
   await resumePage.getByRole("button", { name: "Highlights", exact: true }).click();
   await resumePage.getByRole("heading", { name: "Saved highlights" }).waitFor({ state: "visible" });
