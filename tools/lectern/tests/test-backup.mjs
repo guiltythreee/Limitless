@@ -82,3 +82,4 @@ assert.throws(() => readBackup({
 assert.ok(MAX_BACKUP_TOTAL_BYTES > MAX_BACKUP_FILE_BYTES);
 
 console.log('backup: all tests passed');
+
