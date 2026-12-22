@@ -33,7 +33,7 @@ try {
   await page.getByRole("heading", { name:"Lectern", exact:true }).waitFor();
   await page.waitForFunction(() => document.getElementById("lectern-offline-status")?.textContent.includes("Lectern app ready offline"), null, { timeout:30000 });
   const cacheState = await page.evaluate(async () => {
-    const cache = await caches.open("limitless-lectern-app-v1");
+    const cache = await caches.open("limitless-lectern-app-v2");
     const manifest = await (await cache.match("/tools/lectern/offline-manifest.json")).json();
     const missing = [];
     for (const path of manifest.assets) if (!await cache.match(path)) missing.push(path);

@@ -2,7 +2,7 @@
   "use strict";
   const status = document.getElementById("lectern-offline-status");
   if (!status) return;
-  const CACHE_NAME = "limitless-lectern-app-v1";
+  const CACHE_NAME = "limitless-lectern-app-v2";
   function message(text) { status.textContent = text; }
   async function check() {
     const ready = await caches.has(CACHE_NAME);
