@@ -201,6 +201,19 @@
       "source": "#include <bits/stdc++.h>\nusing namespace std;\nstring decimal(unsigned __int128 value){if(value==0)return \"0\";string out;while(value){out.push_back(char('0'+value%10));value/=10;}reverse(out.begin(),out.end());return out;}\nint main(){unsigned long long x;cin>>x;unsigned __int128 square=static_cast<unsigned __int128>(x)*x;cout<<decimal(square)<<' '<<__builtin_popcountll(x)<<' '<<__builtin_parityll(x)<<'\\n';}\n",
       "stdin": "9000000000\n",
       "stdout": "81000000000000000000 10 0\n"
+    },
+    {
+      "id": "complete-cpp17-header-inventory",
+      "capabilities": [
+        "all 86 standard C++17 headers exposed by bits/stdc++.h",
+        "charconv",
+        "filesystem path type",
+        "chrono",
+        "complete header availability"
+      ],
+      "source": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){int value=0;const string token=\"1729\";auto parsed=from_chars(token.data(),token.data()+token.size(),value);filesystem::path path(\"contest/input.txt\");chrono::milliseconds elapsed(25);cout<<(parsed.ec==errc{}?value:0)<<' '<<path.filename().string()<<' '<<elapsed.count()<<' '<<sizeof(max_align_t)<<'\\n';}\n",
+      "stdin": "",
+      "stdout": "1729 input.txt 25 16\n"
     }
   ],
   "remoteOnly": [
