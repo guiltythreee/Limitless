@@ -368,6 +368,8 @@
         reportStorageRecovered('write');
         try { await pruneDraftHistory(identity.id); }
         catch (error) { reportStorageFailure('write', error, () => pruneDraftHistory(identity.id)); }
+      } else if (outcome?.status === 'conflict') {
+        reportStorageRecovered('write');
       }
       return outcome;
     } catch (error) {
@@ -379,6 +381,7 @@
     const identity = draftIdentity(problem, language);
     try {
       const records = await transactStore(DRAFT_STORE, 'readonly', store => store.index('draftId').getAll(identity.id));
+      reportStorageRecovered('read');
       return (Array.isArray(records) ? records : []).filter(record => record?.kind === 'version')
         .sort((a, b) => Number(b.revision) - Number(a.revision)).slice(0, DRAFT_HISTORY_LIMIT);
     } catch (error) { reportStorageFailure('read', error, () => listDraftVersions(problem, language)); throw error; }
@@ -387,6 +390,7 @@
     const identity = draftIdentity(problem, language);
     try {
       const record = await transactStore(DRAFT_STORE, 'readonly', store => store.get(versionId));
+      reportStorageRecovered('read');
       if (!record || record.kind !== 'version' || record.draftId !== identity.id) return null;
       return record;
     } catch (error) { reportStorageFailure('read', error, () => getDraftVersion(problem, versionId, language)); throw error; }
@@ -395,6 +399,7 @@
     const identity = draftIdentity(problem, language);
     try {
       const records = await transactStore(DRAFT_STORE, 'readonly', store => store.index('draftId').getAll(identity.id));
+      reportStorageRecovered('read');
       return (Array.isArray(records) ? records : []).filter(record => record?.kind === 'conflict')
         .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     } catch (error) { reportStorageFailure('read', error, () => listDraftConflicts(problem, language)); throw error; }
@@ -403,6 +408,7 @@
     const identity = draftIdentity(problem, language);
     try {
       const record = await transactStore(DRAFT_STORE, 'readonly', store => store.get(conflictId));
+      reportStorageRecovered('read');
       return record?.kind === 'conflict' && record.draftId === identity.id ? record : null;
     } catch (error) { reportStorageFailure('read', error, () => getDraftConflict(problem, conflictId, language)); throw error; }
   }
