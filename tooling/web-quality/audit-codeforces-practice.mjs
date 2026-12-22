@@ -301,6 +301,7 @@ try {
   }, null, { timeout: 10000 });
   const savedVersions = await page.evaluate(() => window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" }));
   if (!savedVersions.some(version => version.sourceCode.includes("a+b"))) fail("the previous editor source was not retained in draft history");
+  await page.locator("#cf-practice-draft-history summary").click();
   await page.locator('[data-draft-restore="' + savedVersions[0].id + '"]').click();
   await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, code, { timeout: 10000 });
   const conflictCheck = await page.evaluate(async () => {
