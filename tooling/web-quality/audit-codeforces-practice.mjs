@@ -375,6 +375,7 @@ try {
     });
   });
   await page.locator("#cf-stress-workbench summary").click();
+  if (!(await page.locator("#cf-stress-run").isDisabled())) fail("stress execution was enabled without a compatible local provider");
   await page.locator("#cf-stress-reference").fill("int main(){ /* brute force reference */ }");
   await page.locator("#cf-stress-generator-type").selectOption("array");
   await page.locator("#cf-stress-min-size").fill("1");
