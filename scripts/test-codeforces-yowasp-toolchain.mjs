@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { closeSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -93,6 +94,13 @@ for (const name of pinnedAssets) {
   const digest = createHash("sha256").update(bytes).digest("hex");
   process.stdout.write("TOOLCHAIN_ASSET " + name + " bytes=" + statSync(path).size + " sha256=" + digest + "\n");
 }
+const resourceTarPath = join(generatedDirectory, "llvm-resources.tar");
+const resourceTar = readFileSync(resourceTarPath);
+const compressedResourceTar = gzipSync(resourceTar, { level: 9 });
+const staticAssetLimitBytes = 25 * 1024 * 1024;
+process.stdout.write("TOOLCHAIN_ASSET_GZIP llvm-resources.tar.gz bytes=" + compressedResourceTar.length
+  + " sha256=" + createHash("sha256").update(compressedResourceTar).digest("hex")
+  + " underCloudflare25MiBLimit=" + (compressedResourceTar.length <= staticAssetLimitBytes) + "\n");
 assert.ok(wasmFiles.length > 0, "YoWASP package must contain its generated WebAssembly toolchain");
 const compilerModules = [];
 for (const name of wasmFiles) {
