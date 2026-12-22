@@ -26,6 +26,7 @@
     "/tools/math/run-state.js",
     "/tools/math/skill-taxonomy.js",
     "/tools/math/storage.js",
+    "/tools/math/teaching-content.js",
     "/tools/math/themes/dark/landscape.webp",
     "/tools/math/themes/dark/portrait.webp",
     "/tools/math/themes/light/landscape.webp",

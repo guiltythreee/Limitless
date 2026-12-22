@@ -57,7 +57,13 @@ assert.equal(statFor([
   { s: 'arithmetic', r: 'skip', time: 1, target: 10 }
 ]).n, 2, 'Legacy records and skips should aggregate safely');
 assert.equal(coach.diagnose(1, 0.8, 3).text, 'Strong',
-  'Diagnosis should continue to use the resulting pace ratio and accuracy');
+  'Legacy callers without evidence breadth retain their existing session calculation');
+assert.equal(coach.diagnose(1, 0.8, 3, 3, 0).text, 'Too few to judge',
+  'a short session with fewer than five distinct prompts must not emit a strong skill signal');
+assert.equal(coach.diagnose(0.6, 1.1, 5, 5, 1).text, 'Too few to judge',
+  'one distinct failed prompt among five questions is insufficient for a practice diagnosis');
+assert.equal(coach.diagnose(0.6, 1.1, 5, 5, 2).text, 'Needs practice',
+  'five distinct prompts with two independent failed prompts may support a session-level practice signal');
 assert.equal(coach.analyse().length,1,'Skill aggregation should remain available');
 attempts=Array.from({length:5},()=>({s:'arithmetic',r:'wrong',q:'999 + 1',time:3,target:5,effectiveTarget:5}));
 assert.equal(coach.analyse()[0].distinctQuestions,1);

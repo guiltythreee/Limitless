@@ -68,6 +68,24 @@ assert.deepEqual(A.remainingCandidates(oneFailure.screeningAttempts,[
   {skillId:'math.arithmetic.multiplication',status:'no-concern-observed'}
 ]),[],'a settled confirmation is not needlessly repeated');
 
+const firstRound=A.mergeConfirmationEvidence('math.arithmetic.multiplication',null,varied);
+assert.equal(firstRound.responses.length,3,'first confirmation round must retain all response-level evidence');
+assert.equal(firstRound.roundHistory.length,1,'first confirmation round must be recorded');
+
+const secondRound=[
+  {targetSkillId:'math.arithmetic.multiplication',result:'wrong',questionFingerprint:'m-4',questionFamilyId:'math.family.multiplication.near-10',independent:true,primarySkillId:'math.arithmetic.multiplication',text:'new prompt 4',createdAt:4},
+  {targetSkillId:'math.arithmetic.multiplication',result:'wrong',questionFingerprint:'m-5',questionFamilyId:'math.family.multiplication.general',independent:true,primarySkillId:'math.arithmetic.multiplication',text:'new prompt 5',createdAt:5},
+  {targetSkillId:'math.arithmetic.multiplication',result:'correct',questionFingerprint:'m-6',questionFamilyId:'math.family.multiplication.facts',independent:true,primarySkillId:'math.arithmetic.multiplication',text:'new prompt 6',createdAt:6},
+  {...varied[0],result:'correct'}
+];
+const cumulative=A.mergeConfirmationEvidence('math.arithmetic.multiplication',firstRound,secondRound);
+assert.equal(cumulative.responses.length,6,'later rounds must retain earlier unique response evidence');
+assert.equal(cumulative.attempts,6,'a repeated prompt across rounds must not inflate evidence');
+assert.equal(cumulative.roundHistory.length,2,'confirmation history must preserve both rounds');
+assert.equal(cumulative.roundHistory[1].attempts,4,'round history must retain the current round summary');
+assert.equal(cumulative.responses.find(x=>x.questionFingerprint==='m-1').result,'wrong',
+  'a repeated prompt must retain its first independent observation');
+
 const variedRng=E.makeRng(0xC0FFEE),variedCtx={recent:[]},multiplication=[];
 for(let i=0;i<3;i++){
   const q=E.assessmentQuestion('math.arithmetic.multiplication','adept',variedRng,variedCtx,
