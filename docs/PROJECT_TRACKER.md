@@ -28,7 +28,7 @@ The next isolated compiler prototype now uses [simfeo/CppPlaygroundSelfHosted](h
 
 ## Acceptance and release status
 
-The isolated branch adds native GNU++17 corpus validation and a Chromium browser audit for compilation, stdin/stdout, compile errors, runtime traps, guest-memory limits, output limits, timeout/cancellation, cold offline restart, integrity recovery after corruption/eviction, and CacheStorage quota failure. CI must pass on the exact branch head before this prototype can be considered technically acceptable.
+The isolated branch adds native GNU++17 corpus validation and a Chromium browser audit for compilation, stdin/stdout, compile errors, runtime traps, guest-memory limits, output limits, per-file guest write caps, read-only sysroot enforcement, timeout/cancellation, cold offline restart, integrity recovery after corruption/eviction, and CacheStorage quota failure. CI must pass on the exact branch head before this prototype can be considered technically acceptable.
 
 **No production provider registration, learner workspace UI, execution relay, schema change, paid service, or deployment is included.** Keep this as a draft prototype until the complete corpus and offline/cache gates pass; do not merge or expose it in the production Codeforces workspace yet.
 
