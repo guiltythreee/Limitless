@@ -393,6 +393,14 @@ test('Combinatorics metadata is validated while its learner-facing page remains 
   assert.equal(policy.isUiPath('combinatorics/index.html'), true);
 });
 
+test('Codeforces browser audit is test infrastructure validated by Open-source tooling', () => {
+  const path = 'tooling/web-quality/audit-codeforces-practice.mjs';
+  const result = classify([path]);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Open-source tooling validation']);
+  assert.equal(policy.isUiPath(path), false);
+});
+
 test('unmapped tooling paths remain fail-closed', () => {
   const result = classify(['tooling/new-unregistered-module/adapter.py']);
   assert.equal(result.autoMerge, false);
