@@ -38,7 +38,7 @@ async function openProblem(id, updateUrl = true, preferSaved = false) {
   if (current !== generation) return;
   const practice = window.LimitlessCodeforcesPractice;
   if ((preferSaved || !navigator.onLine) && pack) {
-    try { practice.openOffline(pack); feedback("Opened the saved offline copy."); }
+    try { if (await practice.openOffline(pack) !== false) feedback("Opened the saved offline copy."); else feedback("Resolve the current draft before switching problems."); }
     catch (error) { feedback(error.message); }
     return;
   }
@@ -46,7 +46,7 @@ async function openProblem(id, updateUrl = true, preferSaved = false) {
   const loaded = await practice.open(problem);
   if (current !== generation) return;
   if (!loaded && pack) {
-    try { practice.openOffline(pack); feedback("Online statement unavailable. Opened the saved copy."); }
+    try { if (await practice.openOffline(pack) !== false) feedback("Online statement unavailable. Opened the saved copy."); else feedback("Resolve the current draft before switching problems."); }
     catch (error) { feedback(error.message); }
   } else {
     feedback(loaded ? "Workspace ready." : "Could not load this problem. Check the ID or try again online.");
@@ -111,10 +111,7 @@ function clearSelection() {
   feedback("Choose another problem.");
   input.focus();
 }
-byId("cf-practice-close").addEventListener("click", clearSelection);
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && new URLSearchParams(location.search).has("problem")) clearSelection();
-});
+window.addEventListener("limitless:codeforces-problem-closed", clearSelection);
 window.addEventListener("popstate", () => {
   if (!new URLSearchParams(location.search).has("problem")) {
     generation++;

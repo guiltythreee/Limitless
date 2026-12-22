@@ -1,3 +1,9 @@
+## Compiler and stress workspace checkpoint — 22 December 2026
+
+[PR #1250](https://github.com/guiltythreee/Limitless/pull/1250) contains durable candidate drafts and recovery. [PR #1247](https://github.com/guiltythreee/Limitless/pull/1247) builds on that work with the stress panel in the standalone coding workspace. Merge #1250 first and revalidate #1247 against the resulting main revision.
+
+The workbench restores reference code and settings on this device. Actual browser compilation remains a separate prototype and repeated Judge0 execution remains disabled. Exact-head checks are required before either merge.
+
 ## Codeforces workspace and offline navigation
 
 Separate virtual contests and coding workspace pages, problem-ID entry, and direct offline options for Codeforces and Math Trainer are proposed in this change. See [the handoff](./CP_WORKSPACE_NAVIGATION_HANDOFF.md) for validation and remaining limits.
@@ -28,7 +34,7 @@ Separate virtual contests and coding workspace pages, problem-ID entry, and dire
 
 - The previous browser conflict test did not reliably hold the first tab's 450 ms autosave debounce; it could save the local edit before the second tab wrote. The audit now captures and cancels the pending debounce before the remote write so the test exercises a genuine stale-write race.
 - A later run showed the offline workspace was not active when the test attempted the local edit. The offline-open handler now awaits the asynchronous workspace load and surfaces a blocked-draft failure instead of silently returning. The browser test asserts that the expected problem is active and emits workspace/status diagnostics if it is not.
-- The branch has been synchronized with current main after the #1241 and #1245 merges. Exact-head P6/browser validation is queued. No merge or production deployment has occurred.
+- The branch has been synchronized with current main after the #1241 and #1245 merges. Exact-head P6/browser validation must pass before #1191 is considered complete. No merge or production deployment has occurred.
 
 ## Codeforces differential stress workbench — PR #1247 (draft; current-main checks passed)
 
@@ -1496,4 +1502,5 @@ The existing offline work has expanded since the original 17 December tracker en
 - No lesson IDs, registration IDs, routes, progress records, local storage, IndexedDB, Supabase data or learner records are migrated or reset.
 - Policy and implementation evidence: `docs/ACADEMIC_CLASSIFICATION_POLICY.md` and `docs/INTERDISCIPLINARY_EXPLORATION_HANDOFF.md`.
 - Validation and production deployment remain pending until exact-head CI, independent review, direct learner-page review, merge and Cloudflare verification complete.
+
 
