@@ -2,8 +2,8 @@
  * Adapted from simfeo/CppPlaygroundSelfHosted src/js/worker.js
  * at commit 0f052b37a5735a2f250e4bf0598331125bb50b1f
  * (upstream Git blob 6cfdf80f0b05b41d56a3d9c43d499a4ceaf276de).
- * Local changes: Limitless same-origin asset paths, 256 MiB guest memory
- * ceiling, bounded stdout/stderr, structured result messages and explicit
+ * Local changes: Limitless same-origin asset paths, 1 GiB compiler / 256 MiB
+ * guest memory ceilings, bounded project inputs and stdout/stderr, structured result messages and explicit
  * program-ready/output-limit events. See LICENSE_INVENTORY.json.
  */
 /*
