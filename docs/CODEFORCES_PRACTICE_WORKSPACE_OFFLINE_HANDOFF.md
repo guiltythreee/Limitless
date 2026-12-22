@@ -36,7 +36,7 @@ The Codeforces explorer is a live API catalogue, not a committed list of problem
 
 ### New selection and ordering contract
 
-- Pin canonical Codeforces staples by stable `contestId-index`. The current Core set contains 80 unique keys, including the 40 most-solved 800-rated classics from the live rating-ascending problemset. A pin is included only when present in the live API. Its current API rating and tags determine where it appears; a re-rating moves it automatically. The fixed `lord_limitless` replacement process does not remove a pinned core problem.
+- Pin canonical Codeforces staples by stable `contestId-index`. The PR #1129 baseline contained 80 unique Core keys, including the 40 most-solved 800-rated classics from the live rating-ascending problemset. PR #1133 expands that set to 161 unique keys with historical standards from 1200 through 3200. A pin is included only when present in the live API. Its current API rating and tags determine where it appears; a re-rating moves it automatically. The fixed `lord_limitless` replacement process does not remove a pinned core problem.
 - For each exact rating, keep at most 250 problems: pinned **Core** problems first; then the 40 most-solved non-core problems as **Popular**; then up to 30 additional problems from the newest contests as **Recent**; finally fill remaining places with topic-balanced **Niche** problems. Popularity uses the current Codeforces solve count, and tie-breaks use contest recency and problem name.
 - Compute the latest regular contest ID and latest Gym contest ID separately from the current API response because Gym uses a distinct 100000+ ID namespace. Each namespace gets its own rolling 220-contest recent-priority window and 650-contest maximum non-core history. Older non-core problems are excluded, while pinned regular-contest staples remain available. These thresholds roll forward without code edits or another API request.
 - In each selected rating bracket, order all Core → Popular → Recent → Niche rows before moving to the next bracket. Easiest/hardest ordering remains available within a bracket, and explicit name sort remains available. Each row displays its curation tier.
@@ -94,9 +94,11 @@ This closes statistics-identity misattribution for the available identity fields
 ### One-off live catalogue audit — PR #1133
 
 - The P6 contract job built a live catalogue from the current Codeforces API and printed tier counts and representative rows for every rating band.
-- The snapshot found zero Core rows in 2000–2499, 2800–2999 and 3200–3599. It found only 4 Core at 2500, 3 at 2600, 1 at 2700, 1 at 3000 and 1 at 3100. The 1200–1999 groups had 3–6 Core rows each.
-- The Popular tier is correctly ranked among eligible rows, but the 650-contest history floor removes older classics before Popular selection. A separate Core pin set is therefore required to preserve historically important problems.
-- PR #1131 corrected the test fixture to match current ratings for 313B (1100), 456A (1100), 1056D (1600) and 13E (2700). This is a fixture-only correction; the live selector already uses Codeforces API ratings.
+- Before the historical-Core expansion, the snapshot found zero Core rows in 2000–2499, 2800–2999 and 3200–3599. It found only 4 Core at 2500, 3 at 2600, 1 at 2700, 1 at 3000 and 1 at 3100. The 1200–1999 groups had 3–6 Core rows each.
+- The Popular tier was correctly ranked among eligible rows, but the 650-contest history floor removed older classics before Popular selection. A separate Core pin set was therefore required to preserve historically important problems.
+- PR #1133 adds 81 historical keys, increasing the Core set from 80 to 161. It adds at least five Core standards at each exact rating from 1200 through 2800, and at least one at each 2900, 3000, 3100 and 3200 rating. It does not alter Popular/Recent quotas or the rolling windows.
+- The deterministic fixture contains 148 audited rows and uses current Codeforces ratings for the canonical problems, including PR #1131's corrections: 313B/456A are 1100, 1056D is 1600, and 13E is 2700.
+- The post-change live audit is part of the P6 job on this PR branch. Its final counts must be checked before merging; production deployment is a separate release gate.
 
 **Editorial scope:** This was a targeted manual audit of the top 40 high-solve 800-rated classics and representative canonical standards across 900–1900, combined with deterministic selector coverage across all exact ratings 800–3500. It is not a manual item-by-item editorial review of every problem in every rating band. The live Popular/Recent tiers and bracket ordering are tested; further per-band editorial review remains a distinct task.
 
