@@ -1826,6 +1826,11 @@
       "taxonomyId": "probability"
     },
     {
+      "prefix": "humanities/",
+      "category": "Humanities",
+      "taxonomyId": "humanities"
+    },
+    {
       "prefix": "metallurgy/",
       "category": "Metallurgy",
       "taxonomyId": "metallurgy"
