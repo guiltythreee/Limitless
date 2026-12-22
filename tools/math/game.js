@@ -645,8 +645,9 @@
   }
 
   function storeConfirmationResult(skillId,attempts) {
-    var result=A.summarizeConfirmation(skillId,attempts);
     var existing=assessmentState.confirmationResults.findIndex(function(row){return row.skillId===skillId;});
+    var previous=existing>=0?assessmentState.confirmationResults[existing]:null;
+    var result=A.mergeConfirmationEvidence(skillId,previous,attempts);
     if(existing>=0)assessmentState.confirmationResults[existing]=result;
     else assessmentState.confirmationResults.push(result);
   }
@@ -693,6 +694,10 @@
     var host=$('assessment-report');U.clear(host);
     var summary=A.screeningSummary(assessmentState.screeningAttempts);
     var correct=summary.filter(function(row){return row.result==='correct';}).length;
+    var incorrect=summary.filter(function(row){return row.result==='wrong';}).length;
+    var answered=correct+incorrect;
+    var skipped=summary.filter(function(row){return row.result==='skipped';}).length;
+    var unmeasured=summary.filter(function(row){return row.result==='unmeasured';}).length;
     var remaining=A.remainingCandidates(assessmentState.screeningAttempts,assessmentState.confirmationResults);
     var concerns=assessmentState.confirmationResults.filter(function(row){return row.status==='provisional-concern';});
     var unresolved=assessmentState.confirmationResults.filter(function(row){
@@ -708,15 +713,17 @@
     var outcome=U.h('div','assessment-outcome');
     var demonstratedCard=U.h('section','assessment-outcome-item');
     demonstratedCard.appendChild(U.h('h3','','What you demonstrated'));
-    demonstratedCard.appendChild(U.h('p','assessment-outcome-value',String(demonstrated)+' of '+summary.length+' sampled areas answered correctly'));
-    demonstratedCard.appendChild(U.h('p','assessment-outcome-note','Each area was sampled once. A correct answer is an encouraging observation, not proof of mastery.'));
+    demonstratedCard.appendChild(U.h('p','assessment-outcome-value',String(demonstrated)+' of '+answered+' answered areas correct'));
+    demonstratedCard.appendChild(U.h('p','assessment-outcome-note',
+      summary.length+' areas sampled · '+incorrect+' incorrect · '+skipped+' skipped · '+unmeasured+' not reached. A correct answer is an encouraging observation, not proof of mastery.'));
     outcome.appendChild(demonstratedCard);
     var checkCard=U.h('section','assessment-outcome-item');
     checkCard.appendChild(U.h('h3','','What needs another look'));
     checkCard.appendChild(U.h('p','assessment-outcome-value',needsCheck
-      ?String(needsCheck)+' area'+(needsCheck===1?'':'s')+' to revisit':'No repeated difficulty confirmed'));
+      ?String(needsCheck)+' area'+(needsCheck===1?'':'s')+' to revisit':answered===0?'No areas assessed yet':'No repeated difficulty confirmed'));
     checkCard.appendChild(U.h('p','assessment-outcome-note',needsCheck
       ?'A missed screening item is only a prompt to check again. It is not a weakness label.'
+      :answered===0?'No answers were recorded, so this check-in cannot yet identify areas to revisit.'
       :'The confirmation questions did not reproduce a consistent difficulty. Keep practising to build a fuller picture.'));
     outcome.appendChild(checkCard);
     host.appendChild(outcome);
@@ -747,8 +754,13 @@
     });
     host.appendChild(details);
     $('assessment-confirm').hidden=!remaining.length;
+    var nextSkillId=remaining[0];
+    var nextSkill=nextSkillId?window.MathSkillTaxonomy.getSkill(nextSkillId):null;
+    var priorCheck=nextSkillId?assessmentState.confirmationResults.find(function(row){return row.skillId===nextSkillId;}):null;
+    var nextLabel=nextSkill?nextSkill.label:(nextSkillId||'area');
+    var actionLabel=priorCheck?'Gather more evidence: ':'Confirm: ';
     $('assessment-confirm').textContent=remaining.length
-      ?('Check another area ('+remaining.length+' remaining)'):'No further checks pending';
+      ?actionLabel+nextLabel+(remaining.length>1?' (+'+(remaining.length-1)+' more)':''):'No further checks pending';
     $('assessment-confirm').disabled=!remaining.length;
     $('assessment-finish').textContent='Save check-in and return';
     show('screen-assessment');
@@ -811,7 +823,7 @@
      A RUN
      cfg (all optional): { mode, drill:{skills,weights,kind,before}, trick:{id,phase} }
      ================================================================== */
-  var tickTimer = null, lastCfg = null;
+  var tickTimer = null, lastCfg = null, teachingHintCount = 0;
 
   function modeOf(r) { return r.trick ? TRICK_MODE : MODES[r.mode]; }
 
@@ -884,6 +896,17 @@
       $('method').textContent = (s.trick && s.trick.phase === 'practice') ? 'Method: ' + E.TRICK_BY_ID[s.trick.id].short : '';
     }
     $('answer').value = '';
+    $('answer').disabled = false;
+    teachingHintCount = 0;
+    var teaching = q.teaching && Array.isArray(q.teaching.hints) ? q.teaching : null;
+    $('teaching-tools').hidden = !teaching;
+    $('teaching-hints').textContent = '';
+    $('teaching-solution').hidden = true;
+    $('teaching-solution-steps').textContent = '';
+    $('teaching-next').hidden = true;
+    $('teaching-hint').hidden = !teaching || !teaching.hints.length;
+    $('teaching-hint').disabled = false;
+    $('teaching-hint').textContent = 'Show a hint';
   }
 
   function elapsed() { return (performance.now() - MathRunState.state().t0) / 1000; }
@@ -945,7 +968,7 @@
       s.bestStreak = Math.max(s.bestStreak, s.streak);
       var gained = 10 + Math.min(5, Math.floor(s.streak / 2));
       s.points += gained;
-      msg = showHint ? '✓ ' + q.hint : '✓ +' + gained; cls += ' is-good';
+      msg = showHint ? '✓ ' + q.hint : (teachingHintCount ? '✓ Correct · used hints' : '✓ +' + gained); cls += ' is-good';
     } else if (result === 'wrong' || result === 'timeout') {
       s.wrong++; s.streak = 0; s.wrongRow++;
       if (result === 'timeout') s.timeouts++;
@@ -966,7 +989,7 @@
     s.attempts.push({
       i:s.attempts.length+1,gen:q.id,skill:q.skill,text:q.text,answerText:q.answerText,
       given:given,result:result,time:Math.round(time*100)/100,target:q.target,diff:q.diff,
-      tier:q.tier,independent:!showHint,hintCount:showHint?1:0,
+      tier:q.tier,independent:!(showHint || teachingHintCount > 0),hintCount:teachingHintCount + (showHint ? 1 : 0),
       questionInstanceId:String(s.id||'run')+':'+String(s.attempts.length+1),
       questionId:q.questionFingerprint||null,questionFamilyId:q.questionFamilyId||null,
       primarySkillId:q.primarySkillId||null,conceptIds:Array.isArray(q.conceptIds)?q.conceptIds.slice():[],
@@ -982,12 +1005,29 @@
       adaptiveRetentionEvidenceAt:q.adaptiveRetentionEvidenceAt,adaptiveReviewId:q.adaptiveReviewId
     });
 
+    var teaching = q.teaching && Array.isArray(q.teaching.solution) ? q.teaching : null;
+    if (teaching && result !== 'correct' && teaching.solution.length) {
+      $('teaching-tools').hidden = false;
+      $('teaching-hint').hidden = true;
+      $('teaching-solution-title').textContent = 'Worked solution · ' + (teaching.concept || 'Explanation');
+      teaching.solution.forEach(function (step) {
+        var item = document.createElement('li');
+        item.textContent = step;
+        $('teaching-solution-steps').appendChild(item);
+      });
+      $('teaching-solution').hidden = false;
+      $('teaching-next').hidden = false;
+      $('answer').disabled = true;
+      updateHud();
+      return;
+    }
     var done = (s.count && s.attempts.length >= s.count) || (s.maxLives && s.lives <= 0);
     if (done) { updateHud(); finishRun(s.maxLives && s.lives <= 0 ? 'Out of lives' : 'Run complete'); return; }
     var nq = MathRunState.nextQuestion();
     renderQuestion(nq);
     updateHud();
     s.busy = false;
+    $('answer').disabled = false;
     $('answer').focus();
   }
 
@@ -1263,7 +1303,7 @@
   function renderSkills(r) {
     var table = $('res-skills'); U.clear(table);
     var head = U.h('tr');
-    ['Skill', 'Questions', 'Accuracy', 'Median time', 'Diagnosis', 'Next step'].forEach(function (t) { head.appendChild(U.h('th', '', t)); });
+    ['Skill', 'Questions', 'Accuracy', 'Median time', 'Session signal', 'Next step'].forEach(function (t) { head.appendChild(U.h('th', '', t)); });
     table.appendChild(head);
     var bySkill = {};
     r.attempts.forEach(function (a) { (bySkill[a.skill] = bySkill[a.skill] || []).push(a); });
@@ -1273,7 +1313,15 @@
       var right = answered.filter(function (a) { return a.result === 'correct'; }).length;
       var acc = answered.length ? right / answered.length : 0;
       var ratio = median(answered.map(function (a) { return a.time / effTarget(r, a); }));
-      var dg = C.diagnose(acc, ratio, answered.length);
+      var questionIdentity = function (a) {
+        if (typeof a.questionId === 'string' && a.questionId) return a.questionId;
+        if (typeof a.text === 'string' && a.text.trim()) return a.text.normalize('NFKC').replace(/\\s+/g, ' ').trim();
+        return null;
+      };
+      var distinctQuestions = new Set(answered.map(questionIdentity).filter(Boolean)).size;
+      var distinctIncorrectQuestions = new Set(answered.filter(function (a) { return a.result === 'wrong'; })
+        .map(questionIdentity).filter(Boolean)).size;
+      var dg = C.diagnose(acc, ratio, answered.length, distinctQuestions, distinctIncorrectQuestions);
       var tr = U.h('tr');
       tr.appendChild(U.h('td', '', skill));
       tr.appendChild(U.h('td', '', String(list.length)));
@@ -1673,6 +1721,36 @@
   }
   $('nav-home').addEventListener('click', function () { navigate('home'); });
   $('nav-topic').addEventListener('click', function () { navigate('topic'); });
+
+  $('teaching-hint').addEventListener('click', function () {
+    var s = MathRunState.state(), teaching = s && s.q && s.q.teaching;
+    if (!teaching || !Array.isArray(teaching.hints) || teachingHintCount >= teaching.hints.length) return;
+    var item = document.createElement('p');
+    item.className = 'teaching-hint-item';
+    item.textContent = 'Hint ' + (teachingHintCount + 1) + ': ' + teaching.hints[teachingHintCount];
+    $('teaching-hints').appendChild(item);
+    teachingHintCount++;
+    if (teachingHintCount >= teaching.hints.length) {
+      $('teaching-hint').disabled = true;
+      $('teaching-hint').textContent = 'All hints shown';
+    } else {
+      $('teaching-hint').textContent = 'Show next hint (' + (teachingHintCount + 1) + ' of ' + teaching.hints.length + ')';
+    }
+  });
+  $('teaching-next').addEventListener('click', function () {
+    var s = MathRunState.state();
+    if (!s || s.ended || !s.busy) return;
+    $('teaching-solution').hidden = true;
+    $('teaching-next').hidden = true;
+    var done = (s.count && s.attempts.length >= s.count) || (s.maxLives && s.lives <= 0);
+    if (done) { finishRun(s.maxLives && s.lives <= 0 ? 'Out of lives' : 'Run complete'); return; }
+    var nq = MathRunState.nextQuestion();
+    renderQuestion(nq);
+    updateHud();
+    s.busy = false;
+    $('answer').disabled = false;
+    $('answer').focus();
+  });
 
   var answerBox = $('answer');
   /* Preserve numeric punctuation for the engine parser to validate instead of

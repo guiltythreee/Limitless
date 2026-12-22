@@ -7,6 +7,7 @@
 const assert = require('node:assert/strict');
 const E=require('../engine.js');
 const Taxonomy=require('../skill-taxonomy.js');
+const TeachingContent=require('../teaching-content.js');
 assert.deepEqual(Object.keys(E.RECIPE_SKILL).sort(),Taxonomy.listRecipeIds(),
   'every active tier recipe must have an explicit taxonomy family');
 assert.deepEqual(E.TRICKS.map(trick=>trick.id).sort(),Taxonomy.listTrickIds(),
@@ -170,8 +171,83 @@ const addFeatures=E.GENERATORS.add(E.makeRng(0xC0FFEE),{da:3,db:3}).questionFeat
 assert.ok(Number.isInteger(addFeatures.carryColumns)&&addFeatures.carryColumns>=0);
 assert.ok(Number.isInteger(addFeatures.carryThroughZeroColumns)&&addFeatures.carryThroughZeroColumns>=0);
 assert.ok(Number.isInteger(addFeatures.zeroOperandColumns)&&addFeatures.zeroOperandColumns>=0);
+const taughtAdd=E.GENERATORS.add(E.makeRng(0xC0FFEE),{da:3,db:3});
+assert.equal(taughtAdd.teaching.version,TeachingContent.VERSION);
+assert.equal(taughtAdd.teaching.hints.length,3);
+assert.ok(taughtAdd.teaching.solution.length>=2);
+assert.ok(taughtAdd.teaching.solution[taughtAdd.teaching.solution.length-1].includes(taughtAdd.answerText),
+  'addition worked solution must conclude with the generated answer');
+const taughtSub=TeachingContent.build({skill:'Subtraction',expr:'1005-7'});
+assert.equal(taughtSub.version,TeachingContent.VERSION);
+assert.equal(taughtSub.hints.length,3);
+assert.ok(taughtSub.solution.some(step=>step.includes('zero columns between become 9')),
+  'borrowing through zero must explain the regrouping chain');
+assert.ok(taughtSub.solution[taughtSub.solution.length-1].includes('998'),
+  'subtraction worked solution must conclude with the generated answer');
+assert.equal(TeachingContent.build({skill:'Subtraction',expr:'5-7'}),null,
+  'unsupported negative subtraction must not receive an invented explanation');
+for(let a=3;a<=12;a++){
+  for(let b=3;b<=12;b++){
+    const taught=TeachingContent.build({skill:'Multiplication',expr:a+'*'+b});
+    assert.equal(taught.version,TeachingContent.VERSION,'multiplication fact '+a+' × '+b+' should have teaching content');
+    assert.equal(taught.hints.length,3);
+    assert.ok(taught.solution[taught.solution.length-1].includes(String(a*b)),
+      'multiplication worked solution must conclude with the correct product');
+  }
+}
+const taughtTable=E.GENERATORS.table(E.makeRng(0xC0FFEE),{lo:3,hi:12});
+assert.equal(taughtTable.teaching.version,TeachingContent.VERSION);
+assert.equal(taughtTable.teaching.hints.length,3);
+assert.equal(TeachingContent.build({skill:'Multiplication',expr:'13*14'}),null,
+  'unsupported larger multiplication must not receive a facts-level explanation');
 const subFeatures=E.GENERATORS.sub(E.makeRng(0xC0FFEE),{da:3,db:3}).questionFeatures;
 assert.ok(Number.isInteger(subFeatures.borrowColumns)&&subFeatures.borrowColumns>=0);
 assert.ok(Number.isInteger(subFeatures.borrowThroughZeroColumns)&&subFeatures.borrowThroughZeroColumns>=0);
+
+
+for (const [expr, answer] of [['84/7', 12], ['1005/5', 201], ['144/12', 12], ['1236/4', 309]]) {
+  const taught = TeachingContent.build({ skill: 'Division', expr });
+  assert.equal(taught.version, TeachingContent.VERSION, 'exact division should have teaching content: ' + expr);
+  assert.equal(taught.hints.length, 3);
+  assert.ok(taught.solution[taught.solution.length - 1].includes(String(answer)),
+    'division worked solution must conclude with the correct quotient: ' + expr);
+}
+const taughtDivision = E.GENERATORS.div(E.makeRng(0xC0FFEE), { dq: 2, dd: 1 });
+assert.equal(taughtDivision.teaching.version, TeachingContent.VERSION,
+  'generated exact-division questions should carry teaching content');
+assert.equal(taughtDivision.teaching.hints.length, 3);
+assert.equal(TeachingContent.build({ skill: 'Division', expr: '85/6' }), null,
+  'non-exact division must not receive an exact-division explanation');
+assert.equal(TeachingContent.build({ skill: 'Division', expr: '12%5' }), null,
+  'remainder questions must not receive an exact-division explanation');
+assert.equal(TeachingContent.build({ skill: 'Division', expr: '4/0' }), null,
+  'division by zero must not receive teaching content');
+
+
+for (const [expr, expected] of [
+  ['1/2+1/3', '5/6'],
+  ['3/4-1/4', '1/2'],
+  ['2/3*3/5', '2/5'],
+  ['1/2/(3/4)', '2/3']
+]) {
+  const taught = TeachingContent.build({ skill: 'Fractions', expr });
+  assert.equal(taught.version, TeachingContent.VERSION, 'fraction operation should have teaching content: ' + expr);
+  assert.equal(taught.hints.length, 3);
+  assert.ok(taught.solution[taught.solution.length - 1].includes(expected),
+    'fraction worked solution must conclude with ' + expected + ': ' + expr);
+}
+for (const [name, params] of [
+  ['fracAdd', { dens: [2, 3, 4, 5] }],
+  ['fracMul', { dens: [2, 3, 4, 5] }],
+  ['fracDiv', { dens: [2, 3, 4, 5] }]
+]) {
+  const generated = E.GENERATORS[name](E.makeRng(0xF123), params);
+  assert.equal(generated.teaching.version, TeachingContent.VERSION,
+    name + ' generated questions should carry fraction teaching content');
+}
+assert.equal(TeachingContent.build({ skill: 'Fractions', expr: '1/2/(0/3)' }), null,
+  'zero-divisor fraction expressions must not receive teaching content');
+assert.equal(TeachingContent.build({ skill: 'Fractions', expr: '1/2+1/0' }), null,
+  'invalid fraction denominators must not receive teaching content');
 
 console.log('PASS: maths engine generation, answer consistency, seeded reproducibility, recent-repeat avoidance, decks, drills, retries, and tricks');

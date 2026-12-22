@@ -380,3 +380,14 @@ kbd { padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; bac
 /* User-initiated static asset pack; no learner records enter CacheStorage. */
 .offline-pack-status { flex: 1 1 260px; min-width: 0; }
 #btn-offline-pack:disabled { opacity: .55; cursor: wait; }
+
+
+/* Progressive help and worked solutions for supported Mathstrainer items. */
+.teaching-tools { margin: 18px auto 0; max-width: 680px; text-align: left; }
+.teaching-tools[hidden], .teaching-solution[hidden] { display: none; }
+.teaching-hints { margin: 10px 0; }
+.teaching-hint-item { margin: 8px 0; padding: 10px 12px; border-left: 2px solid var(--gold); background: var(--plate); color: var(--ink-soft); font: 13px/1.6 Arial, sans-serif; }
+.teaching-solution { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--line); background: var(--plate); }
+.teaching-solution h3 { margin: 0 0 10px; color: var(--gold); font: 600 13px/1.4 Arial, sans-serif; }
+.teaching-solution ol { margin: 0; padding-left: 22px; color: var(--ink-soft); font: 13px/1.65 Arial, sans-serif; }
+.teaching-solution li + li { margin-top: 6px; }

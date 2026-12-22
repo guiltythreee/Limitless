@@ -364,8 +364,9 @@ test("Maths Trainer saves the completed check-in and opens adaptive practice fro
   }
 
   await expect(page.locator("#assessment-results")).toBeVisible();
-  await expect(page.locator("#assessment-report")).toContainText("0 of 18 sampled areas answered correctly");
-  await expect(page.locator("#assessment-report")).toContainText("No repeated difficulty confirmed");
+  await expect(page.locator("#assessment-report")).toContainText("0 of 0 answered areas correct");
+  await expect(page.locator("#assessment-report")).toContainText("18 areas sampled · 0 incorrect · 18 skipped · 0 not reached");
+  await expect(page.locator("#assessment-report")).toContainText("No areas assessed yet");
   const evidence = page.locator("#assessment-report details.assessment-evidence");
   expect(await evidence.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
   await expect(page.getByRole("button", { name: "Save and start adaptive practice" })).toBeVisible();
@@ -388,6 +389,99 @@ test("Maths Trainer saves the completed check-in and opens adaptive practice fro
   expect(persisted.assessmentDraft).toBeNull();
   expect(persisted.runs).toEqual([existingRun]);
   expect(persisted.attempts).toEqual([existingAttempt]);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Maths Trainer preserves inconclusive confirmation history across another round and resume", async ({ page }) => {
+  await page.setViewportSize({ width: 1365, height: 900 });
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+
+  const skillId = "math.arithmetic.multiplication";
+  const screeningAttempts = [
+    { targetSkillId: skillId, result: "wrong", questionFingerprint: "screen-multiply-1",
+      questionFamilyId: "math.family.multiplication.facts", independent: true, text: "screening prompt" },
+  ];
+  const priorResponses = [
+    { questionId: "confirm-prior-1", questionFingerprint: "confirm-prior-1",
+      questionFamilyId: "math.family.multiplication.facts", primarySkillId: skillId,
+      q: "prior prompt 1", result: "wrong", independent: true, hintCount: 0, tier: "adept", ts: 1 },
+    { questionId: "confirm-prior-2", questionFingerprint: "confirm-prior-2",
+      questionFamilyId: "math.family.multiplication.facts", primarySkillId: skillId,
+      q: "prior prompt 2", result: "wrong", independent: true, hintCount: 0, tier: "adept", ts: 2 },
+    { questionId: "confirm-prior-3", questionFingerprint: "confirm-prior-3",
+      questionFamilyId: "math.family.multiplication.facts", primarySkillId: skillId,
+      q: "prior prompt 3", result: "correct", independent: true, hintCount: 0, tier: "adept", ts: 3 },
+  ];
+  const priorSummary = {
+    skillId, status: "insufficient-evidence", reason: "The earlier confirmation did not cover enough families.",
+    attempts: 3, distinctQuestions: 3, distinctFamilies: 1, questionFingerprints: priorResponses.map(row => row.questionFingerprint),
+    questionFamilyIds: ["math.family.multiplication.facts"], correct: 1, incorrect: 2,
+    responses: priorResponses,
+    roundHistory: [{ status: "insufficient-evidence", attempts: 3, distinctQuestions: 3,
+      distinctFamilies: 1, correct: 1, incorrect: 2 }],
+  };
+  const draft = {
+    id: "assessment-browser-resumable-confirmation", createdAt: 1, updatedAt: 2,
+    version: 1, phase: "confirming", completionStatus: "partial",
+    screeningAttempts, confirmationResults: [priorSummary],
+    activeConfirmation: {
+      skillId,
+      attempts: [
+        { targetSkillId: skillId, result: "skipped", questionFingerprint: "confirm-round-2-skip-1",
+          questionFamilyId: "math.family.multiplication.general", independent: true, text: "skipped prompt 1" },
+        { targetSkillId: skillId, result: "skipped", questionFingerprint: "confirm-round-2-skip-2",
+          questionFamilyId: "math.family.multiplication.near-10", independent: true, text: "skipped prompt 2" },
+      ],
+    },
+  };
+  await page.evaluate((value) => {
+    localStorage.setItem("limitless.math.v1.assessmentDraft", JSON.stringify(value));
+  }, draft);
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const resume = page.getByRole("button", { name: "Resume check-in" });
+  await expect(resume).toBeVisible();
+  await resume.click();
+  await expect(page.locator("#assessment-progress")).toContainText("Targeted confirmation · 3 of 3");
+  await expect(page.locator("#assessment-skill")).toBeVisible();
+
+  await page.getByRole("button", { name: "Pause and return later" }).click();
+  await expect(page.getByRole("button", { name: "Resume check-in" })).toBeVisible();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Resume check-in" }).click();
+  await expect(page.locator("#assessment-progress")).toContainText("Targeted confirmation · 3 of 3");
+
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.locator("#assessment-results")).toBeVisible();
+  const moreEvidence = page.getByRole("button", { name: /Gather more evidence: Multiplication/ });
+  await expect(moreEvidence).toBeVisible();
+
+  const mergedBeforeSave = await page.evaluate(() => {
+    const draftValue = JSON.parse(localStorage.getItem("limitless.math.v1.assessmentDraft") || "null");
+    return draftValue?.confirmationResults?.[0] ?? null;
+  });
+  expect(mergedBeforeSave.responses).toHaveLength(3);
+  expect(mergedBeforeSave.roundHistory).toHaveLength(2);
+  expect(mergedBeforeSave.roundHistory[0].attempts).toBe(3);
+  expect(mergedBeforeSave.roundHistory[1].attempts).toBe(0);
+  expect(mergedBeforeSave.responses.find((row: { questionFingerprint: string }) =>
+    row.questionFingerprint === "confirm-prior-1").result).toBe("wrong");
+
+  await page.getByRole("button", { name: "Save check-in and return" }).click();
+  await expect(page.getByRole("button", { name: "Resume check-in" })).toBeVisible();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Resume check-in" }).click();
+  await expect(page.getByRole("button", { name: /Gather more evidence: Multiplication/ })).toBeVisible();
+
+  const persisted = await page.evaluate(() => {
+    const value = JSON.parse(localStorage.getItem("limitless.math.v1.assessmentDraft") || "null");
+    return value?.confirmationResults?.[0] ?? null;
+  });
+  expect(persisted.responses).toHaveLength(3);
+  expect(persisted.roundHistory).toHaveLength(2);
   expect(pageErrors).toEqual([]);
 });
 
@@ -423,6 +517,7 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
   expect(cachedPaths).toContain("/tools/math/index.html");
   expect(cachedPaths).toContain("/tools/math/game.js");
   expect(cachedPaths).toContain("/tools/math/engine.js");
+  expect(cachedPaths).toContain("/tools/math/teaching-content.js");
   expect(cachedPaths).toContain("/tools/math/storage.js");
   expect(cachedPaths).toContain("/shared/rewards.mjs");
   expect(cachedPaths).toContain("/shared/studies/intelligence.mjs");
@@ -489,4 +584,35 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
   await expect(page.locator("#offline-pack-status")).toContainText("Connection restored", { timeout: 10_000 });
   expect(pageErrors).toEqual([]);
   await context.close();
+});
+
+
+test("Maths Trainer reveals progressive hints and a worked solution without crediting assisted answers as independent", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+
+  await page.evaluate(() => {
+    (window as any).MathGame.startRun({
+      mode: "drill",
+      drill: { skills: ["Addition"], weights: { Addition: 1 }, kind: "accuracy", before: {} },
+    });
+  });
+  await expect(page.locator("#screen-play")).toBeVisible();
+  await expect(page.locator("#teaching-tools")).toBeVisible();
+  await page.getByRole("button", { name: "Show a hint" }).click();
+  await expect(page.locator("#teaching-hints")).toContainText("Hint 1:");
+  await page.locator("#answer").fill("0");
+  await page.locator("#answer").press("Enter");
+  await expect(page.locator("#teaching-solution")).toBeVisible();
+  await expect(page.locator("#teaching-solution-steps li").last()).toContainText("The total is");
+  const assistedAttempt = await page.evaluate(() => (window as any).MathGame.state().attempts[0]);
+  expect(assistedAttempt.independent).toBe(false);
+  expect(assistedAttempt.hintCount).toBe(1);
+  await page.getByRole("button", { name: "Continue to next question" }).click();
+  await expect(page.locator("#answer")).toBeEnabled();
+  await expect(page.locator("#teaching-tools")).toBeVisible();
+  expect(pageErrors).toEqual([]);
 });
