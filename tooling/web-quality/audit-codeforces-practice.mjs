@@ -1079,7 +1079,10 @@ try {
   // flushes on visibilitychange, which would turn this into a sequential save
   // rather than a genuine concurrent-edit conflict.
   await page.bringToFront();
-  await page.evaluate((source) => { document.getElementById("cf-practice-code").value = source; }, localUnsavedCopy);
+  await page.locator("#cf-practice-code").evaluate((editor, source) => {
+    editor.value = source;
+    editor.dispatchEvent(new Event("input", { bubbles: true }));
+  }, localUnsavedCopy);
   // Simulate the second tab's input without focusing it, so the first tab stays
   // visible with its unsaved copy while the durable write and BroadcastChannel
   // notification happen in the other tab.
