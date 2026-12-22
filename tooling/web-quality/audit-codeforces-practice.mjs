@@ -495,12 +495,13 @@ try {
   await page.context().setOffline(false);
   await page.waitForFunction(() => navigator.onLine === true && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
 
+  await page.evaluate(() => { window.__localProviderCalls.length = 0; });
   await page.locator("#cf-practice-code").fill(code + "\n// __force_remote__");
   await page.locator("#cf-practice-run").click();
   await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"), null, { timeout: 10000 });
   if (judgeRequests.length !== 4) fail("an unsupported local source did not fall back to the remote Judge0 provider");
   const localCallsAfterFallback = await page.evaluate(() => window.__localProviderCalls.length);
-  if (localCallsAfterFallback !== 1) fail("the local provider was invoked for a source it declared unsupported");
+  if (localCallsAfterFallback !== 0) fail("the local provider was invoked for a source it declared unsupported");
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
   // Offline library: package the loaded problem, then reopen it with network access disabled.
