@@ -45,6 +45,21 @@ async function fetchLatestManifest() {
   return manifest;
 }
 
+async function cleanupIncompleteCaches() {
+  const names = await caches.keys();
+  let removed = 0;
+  for (const name of names) {
+    if (name.startsWith(STAGE_PREFIX)) {
+      if (await caches.delete(name)) removed += 1;
+      continue;
+    }
+    if (!name.startsWith(PACK_PREFIX)) continue;
+    const cache = await caches.open(name);
+    if (!(await cache.match(MARKER_URL)) && await caches.delete(name)) removed += 1;
+  }
+  return removed;
+}
+
 async function loadManifest(preferNetwork = false) {
   // A user-requested refresh must not reuse the previous pack's cached manifest.
   if (preferNetwork) return fetchLatestManifest();
@@ -91,6 +106,9 @@ async function downloadPack(port) {
   let stageName = null;
   let finalName = null;
   try {
+    // A prior worker may have been terminated before its catch cleanup ran.
+    // Prune only this section's abandoned staging and unmarked promotion caches.
+    await cleanupIncompleteCaches();
     const manifest = await loadManifest(true);
     const assets = validateManifest(manifest);
     const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
@@ -164,6 +182,13 @@ async function removeOfflinePack(port) {
 }
 
 async function sendPackStatus(port) {
+  try {
+    // A cold reopen can be the first code to run after an interrupted download.
+    await cleanupIncompleteCaches();
+  } catch (error) {
+    send(port, { type: 'ERROR', message: error && error.message ? error.message : 'Could not recover the offline pack state.' });
+    return;
+  }
   const active = await findActiveCache();
   if (!active) {
     send(port, { type: 'PACK_STATUS', ready: false, canRemove: true });
