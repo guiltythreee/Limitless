@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { createSeededRandom } from "./codeforces-stress.test-support.mjs";
+import { createSeededRandom } from "../scripts/test-codeforces-stress-support.mjs";
 
 const source = readFileSync(new URL("./codeforces-stress-generators.js", import.meta.url), "utf8");
 const window = {};
