@@ -13,7 +13,7 @@ const papers = [
 ];
 
 function questionIds(source) {
-  const matches = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})\\.[ \t]*/gm)];
+  const matches = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})\.[ \t]*/gm)];
   return matches.map((match, index) => {
     const start = match.index ?? 0;
     const end = index + 1 < matches.length ? (matches[index + 1].index ?? source.length) : source.length;
@@ -65,7 +65,7 @@ if (process.argv.includes("--export")) {
   const landing = readFileSync(exportRoot + "/mt200/index.html", "utf8");
   const practice = readFileSync(exportRoot + "/mt200/practice/index.html", "utf8");
   for (const [route, html] of [["overview", landing], ["practice", practice]]) {
-    assert.doesNotMatch(html, /<a\\b[^>]*\\bdownload(?:=|\\s|>)/i, `MT200 ${route} exposes a download link`);
+    assert.doesNotMatch(html, /<a\b[^>]*\bdownload(?:=|\s|>)/i, `MT200 ${route} exposes a download link`);
     assert.doesNotMatch(html, /download=|Download (?:paper|solution)/i, `MT200 ${route} exposes download UI`);
   }
   assert.match(landing, /Practice Paper (?:I|II|III|IV)/, "Overview does not render the in-app practice papers");
