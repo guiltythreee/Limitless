@@ -81,8 +81,9 @@
     return Boolean(provider && (!provider.requiresNetwork || navigator.onLine));
   }
   function updateExecutionAvailability() {
+    const sourceReady = Boolean($('cf-practice-code')?.value?.trim());
     const sampleProvider = samples.length ? executionProviderFor(samples[0], 'Sample') : null;
-    const canRunSamples = !running && providerCanRun(sampleProvider);
+    const canRunSamples = !running && sourceReady && providerCanRun(sampleProvider);
     if ($('cf-practice-run')) $('cf-practice-run').disabled = !canRunSamples;
     if ($('cf-practice-custom-run')) {
       const store = window.LimitlessCodeforcesOffline;
@@ -90,7 +91,7 @@
         ? customTests.find(test => !store.validateCustomTest(test, activeProblem))
         : null;
       const customProvider = valid ? executionProviderFor(valid, 'Custom') : null;
-      $('cf-practice-custom-run').disabled = running || !valid || !providerCanRun(customProvider);
+      $('cf-practice-custom-run').disabled = running || !sourceReady || !valid || !providerCanRun(customProvider);
     }
   }
   function resetCustomTestForm() {
