@@ -295,7 +295,7 @@
         const hasExpected = typeof testCase.output === 'string';
         const comparisonMode = testCase.comparisonMode === 'exact' ? 'exact' : 'tokens';
         const normalizeOutput = value => comparisonMode === 'exact'
-          ? String(value == null ? '' : value).replace(/\\r\\n?/g, '\\n')
+          ? String(value == null ? '' : value).replace(/\r\n?/g, '\n')
           : normalizeSampleOutput(value);
         const expected = hasExpected ? normalizeOutput(testCase.output) : null;
         const provider = executionProviderFor(testCase, suiteLabel, source);
