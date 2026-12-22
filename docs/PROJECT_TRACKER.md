@@ -1,3 +1,18 @@
+# Current checkpoint — Codeforces Core live-rating integrity gate merged — 22 December 2026
+
+**Current main:** `4f81a9b66a396b4e25f7d0a1ec5e025495c33a4b`.
+**Merged PR:** [#1159](https://github.com/guiltythreee/Limitless/pull/1159), merge commit `4f81a9b66a396b4e25f7d0a1ec5e025495c33a4b`.
+**Audited PR head:** `c5e655bee5b70021fda10fdf30478a5316fe1d27`.
+
+- The permanent CI gate compares all 189 Core seed identities and deterministic fixture ratings with the official live Codeforces `problemset.problems` API.
+- It invokes the existing production `curateProblemset` selector against that same live response and verifies every pin remains in the Core tier at the authoritative rating.
+- The dedicated workflow runs the deterministic selector contract and live audit on relevant pull requests, weekly on the default branch, and on manual dispatch. API failures fail closed after bounded retries.
+- Exact-head validation: live rating/selector audit [#51040755173](https://github.com/guiltythreee/Limitless/actions/runs/51040755173), dashboard security/contracts [#51040755132](https://github.com/guiltythreee/Limitless/actions/runs/51040755132), Open Source tooling/browser/security [#51040755597](https://github.com/guiltythreee/Limitless/actions/runs/51040755597), static export build/stage [#51040755098](https://github.com/guiltythreee/Limitless/actions/runs/51040755098), and Agent PR evidence [#51041219290](https://github.com/guiltythreee/Limitless/actions/runs/51041219290) all passed.
+- All 189 pinned problems matched their official live ratings and remained in the production Core tier.
+- This is CI/test infrastructure only. No runtime selector, learner data, production route or deployed asset changed; no Cloudflare deployment was required. Production remains on its prior verified release until a separate production change is made.
+
+---
+
 # Current checkpoint — Codeforces Core live-rating integrity gate in progress — 22 December 2026
 
 **Verified main base:** `7355fd02a7eafb163f58462627f150bd8d387f07`.
