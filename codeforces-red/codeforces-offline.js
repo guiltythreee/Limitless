@@ -568,7 +568,8 @@
           if (!pack) throw new Error('This saved problem is no longer available.');
           const invalidReason = validatePackage(pack);
           if (invalidReason) throw new Error('This saved problem cannot be opened: ' + invalidReason);
-          window.LimitlessCodeforcesPractice.openOffline(pack);
+          const opened = await window.LimitlessCodeforcesPractice.openOffline(pack);
+          if (opened === false) throw new Error('Resolve the current draft conflict before opening another problem.');
         } catch (error) { status(error.message || 'Could not open saved problem.'); }
       }
       const protectButton = event.target.closest('#cf-offline-protect-storage');
