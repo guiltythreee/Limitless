@@ -309,10 +309,14 @@ try {
 
   const code = "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ int a,b; cin >> a >> b; cout << a+b << '\\n'; }\n";
   await page.locator("#cf-practice-code").fill(code);
-  await page.waitForFunction(async () => {
+  const normalizeSource = value => String(value || "").replace(/\r\n/g, "\n").trimEnd();
+  await page.locator("#cf-practice-code").fill(code);
+  await page.waitForFunction(async (expected) => {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
-    return draft?.sourceCode?.includes("int main");
-  }, null, { timeout: 10000 });
+    const normalize = value => String(value || "").replace(/\r\n/g, "\n").trimEnd();
+    return normalize(draft?.sourceCode) === normalize(expected)
+      && document.getElementById("cf-practice-save-status")?.textContent?.includes("Saved locally · revision");
+  }, code, { timeout: 10000 });
   await page.locator("#cf-practice-draft-history summary").click();
   await page.locator("#cf-practice-draft-version-name").fill("Known-good addition");
   await page.locator("#cf-practice-draft-save-version").click();
@@ -326,7 +330,8 @@ try {
   await page.waitForFunction(async () => {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
     const versions = await window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" });
-    return draft?.sourceCode?.includes("a-b") && versions.length >= 1;
+    return draft?.sourceCode?.includes("a-b") && versions.some(version => version.sourceCode?.includes("a+b"))
+      && document.getElementById("cf-practice-save-status")?.textContent?.includes("Saved locally · revision");
   }, null, { timeout: 10000 });
   const savedVersions = await page.evaluate(() => window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" }));
   if (!savedVersions.some(version => version.sourceCode.includes("a+b"))) fail("the previous editor source was not retained in draft history");
