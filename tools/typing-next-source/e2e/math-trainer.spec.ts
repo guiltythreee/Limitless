@@ -584,3 +584,34 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
   expect(pageErrors).toEqual([]);
   await context.close();
 });
+
+
+test("Maths Trainer reveals progressive hints and a worked solution without crediting assisted answers as independent", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+
+  await page.evaluate(() => {
+    (window as any).MathGame.startRun({
+      mode: "drill",
+      drill: { skills: ["Addition"], weights: { Addition: 1 }, kind: "accuracy", before: {} },
+    });
+  });
+  await expect(page.locator("#screen-play")).toBeVisible();
+  await expect(page.locator("#teaching-tools")).toBeVisible();
+  await page.getByRole("button", { name: "Show a hint" }).click();
+  await expect(page.locator("#teaching-hints")).toContainText("Hint 1:");
+  await page.locator("#answer").fill("0");
+  await page.locator("#answer").press("Enter");
+  await expect(page.locator("#teaching-solution")).toBeVisible();
+  await expect(page.locator("#teaching-solution-steps li").last()).toContainText("The total is");
+  const assistedAttempt = await page.evaluate(() => (window as any).MathGame.state().attempts[0]);
+  expect(assistedAttempt.independent).toBe(false);
+  expect(assistedAttempt.hintCount).toBe(1);
+  await page.getByRole("button", { name: "Continue to next question" }).click();
+  await expect(page.locator("#answer")).toBeEnabled();
+  await expect(page.locator("#teaching-tools")).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
