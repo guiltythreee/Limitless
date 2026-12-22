@@ -330,7 +330,7 @@ async function submitOutline(editId, text) {
       await store.putFile(result.id, pendingBook);
     } catch (error) {
       message = error?.code === 'quota-exceeded'
-        ? 'Browser storage is full. The book outline was saved, but its PDF was not. Export a backup or free device storage, then add the PDF again.'
+        ? 'Browser storage is full. The book outline was saved, but its original file was not. Export a backup or free device storage, then add the file again.'
         : 'The book was added, but its original file could not be kept on this device, so it cannot be read here.';
     }
   }
@@ -378,6 +378,12 @@ async function deleteBook(id) {
 }
 
 function prepareChapterSplit() {
+  const currentBook = state.books.find(book => book.id === currentId);
+  if (currentBook?.format === 'epub') {
+    message = 'EPUB chapters are navigated in the reader. PDF chapter splitting is available for PDF books.';
+    render();
+    return;
+  }
   if (!currentId || !store || splitBusy) return;
   const id = currentId;
   splitBusy = true;
@@ -657,7 +663,7 @@ function sectionView(chapter, section, sStats, done) {
       }, label);
       const linked = notes.filter(n => n.problemKey === key).sort((a, b) => a.page - b.page || a.y - b.y);
       if (!linked.length) return h('span', { class: 'bt-chip-wrap' }, chip);
-      const snippets = linked.map(n => `p.${n.page}: ${(n.text || '(empty note)').replace(/\s+/g, ' ').slice(0, 80)}`).join('\n');
+      const snippets = linked.map(n => `${n.anchor?.type === 'epub-cfi' ? 'section' : 'p'}. ${n.page}: ${(n.text || n.anchor?.quote || '(empty note)').replace(/\s+/g, ' ').slice(0, 80)}`).join('\n');
       return h('span', { class: 'bt-chip-wrap' }, chip,
         h('button', {
           class: 'bt-badge', title: snippets, 'aria-label': `${linked.length} note(s) on problem ${label}`,
