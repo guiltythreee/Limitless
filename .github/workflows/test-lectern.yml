@@ -6,6 +6,7 @@ on:
       - "tools/lectern/**"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
       - ".github/workflows/test-lectern.yml"
@@ -14,6 +15,8 @@ on:
     paths:
       - "tools/lectern/**"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
       - ".github/workflows/test-lectern.yml"
@@ -42,6 +45,7 @@ jobs:
       - run: node tools/lectern/tests/test-lectern-rename.mjs
       - run: node tools/lectern/tests/test-annotations.mjs
       - run: node tools/lectern/tests/test-annotated-pdf.mjs
+      - run: node tools/lectern/tests/test-annotation-export.mjs
       - run: node tools/lectern/tests/test-workspace.mjs
       - run: node tools/lectern/tests/test-backup.mjs
       - run: npm ci
@@ -56,6 +60,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Verify Lectern backup and restore in Chromium, offline
         run: node tools/typing-next-source/scripts/audit-lectern-backup.mjs
+      - name: Verify separate Lectern annotation exports in Chromium, offline
+        run: node tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs
       - name: Verify annotated PDF export in Chromium
         run: node tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs
       - run: node tools/lectern/tests/test-viewer-math.mjs
