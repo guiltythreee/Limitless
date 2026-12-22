@@ -15,7 +15,7 @@ assert.equal(DEPTH.limits.practice.length, 20, "Limits must retain 20 practice p
 assert.equal(DEPTH.limits.practice.filter(([question]) => question.includes("[Enrichment]")).length, 2,
   "Limits must keep exactly two explicitly optional enrichment problems");
 assert.ok(DEPTH.limits.practice.every(([question, answer, hint]) =>
-  question.includes("[core]") || question.includes("[Enrichment]") ?
+  question.includes("— core]") || question.includes("[Enrichment]") ?
     typeof hint === "string" && hint.length > 10 : false),
   "every Limits problem must be scoped and have a usable hint");
 
