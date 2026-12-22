@@ -131,12 +131,14 @@ self.onmessage = ({ data }) => {
   const stdin = String(data.stdin || '');
   const encoder = new TextEncoder();
   if (encoder.encode(code).byteLength > 256 * 1024) {
+    clearRunTimers();
     activeRun = false;
     self.postMessage({ type: 'done', compileStatus: 'failed', exitCode: 1,
       message: 'Source file exceeds the 256 KiB per-file limit.' });
     return;
   }
   if (encoder.encode(stdin).byteLength > 1024 * 1024) {
+    clearRunTimers();
     activeRun = false;
     self.postMessage({ type: 'done', compileStatus: 'failed', exitCode: 1,
       message: 'Standard input exceeds the 1 MiB input limit.' });
