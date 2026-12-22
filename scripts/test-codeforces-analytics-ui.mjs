@@ -21,6 +21,7 @@ assert.match(catalogue, /algorithm-choice/);
 assert.match(catalogue, /boundary-condition/);
 assert.match(catalogue, /statement-misunderstanding/);
 assert.match(catalogue, /data-assistance-key/, "assistance attribution is an explicit optional per-problem selection");
+assert.match(catalogue, /aria-label="Assistance attribution for /, "assistance attribution has a problem-specific accessible label");
 assert.match(catalogue, /ASSISTANCE_TYPES/, "mistake and assistance labels share the existing per-problem mistake-tag record");
 assert.match(analytics, /analyzeCompetitionLearning/, "topic evidence reuses shared Studies intelligence");
 assert.match(analytics, /failedDistinctQuestions/);
