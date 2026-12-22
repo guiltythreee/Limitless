@@ -72,6 +72,7 @@ const VALIDATION_RULES = Object.freeze([
     'scripts/validate-content-registrations.mjs',
   ]), workflow: 'Content Processing Engine' },
   { paths: new Set(['scripts/test-production-search.mjs']), workflow: 'Site-wide Search Validation' },
+  { paths: new Set(['tooling/web-quality/audit-codeforces-practice.mjs']), workflow: 'Open-source tooling validation' },
   { paths: new Set(['tools/typing-next-source/e2e/math-trainer.spec.ts']), workflow: 'Maths Trainer Regression Tests' },
   // Test-only changes are eligible only when the existing workflow executes the
   // changed test on the exact PR head. Sensitive progress/reward/backup/sync
@@ -183,7 +184,8 @@ function isTestPath(value) {
   const basename = path.split('/').at(-1) ?? path;
   return /(^|\/)(?:tests?|__tests__)\/[^/]+\.(?:cjs|mjs|js|ts|tsx)$/i.test(path)
     || /^(?:test|spec)-[^/]+\.(?:cjs|mjs|js|ts|tsx)$/i.test(basename)
-    || /\.(?:test|spec)\.(?:cjs|mjs|js|ts|tsx)$/i.test(basename);
+    || /\.(?:test|spec)\.(?:cjs|mjs|js|ts|tsx)$/i.test(basename)
+    || path === 'tooling/web-quality/audit-codeforces-practice.mjs';
 }
 
 function isUiPath(value) {
