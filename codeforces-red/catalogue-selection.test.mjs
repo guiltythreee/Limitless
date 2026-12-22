@@ -32,7 +32,6 @@ const code = [
 ].join("\n") + "\nreturn {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart};";
 const {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart} = new Function(code)();
 assert.equal(CORE_PROBLEM_KEYS.size, 176, "the bounded Core seed contains 176 unique stable problem keys");
-assert.equal(auditedCore.length, 176, "every pinned Core key has a deterministic rating fixture");
 
 function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implementation"]) {
   rows.push({
@@ -118,6 +117,7 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     [484, "E", 2500], [840, "D", 2500], [911, "G", 2500], [580, "E", 2500],
     [755, "F", 2600], [3, "D", 2600]
   ];
+  assert.equal(auditedCore.length, 176, "every pinned Core key has a deterministic rating fixture");
   auditedCore.forEach(([contestId, index, rating], i) =>
     add(rows, stats, rating, contestId, index, 900000 - i, ["standard"]));
   add(rows, stats, 800, 2000, "Z", 2000000, ["implementation"]); // stale non-core, deliberately more popular
@@ -158,19 +158,6 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
     assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
       `rating bracket ${start}–${start + (start < 1200 ? 99 : 199)} begins with enduring Core standards`);
-  }
-  for (let rating = 1200; rating <= 2800; rating += 100) {
-    const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
-    assert.ok(coreCount >= 5, `rating ${rating} has at least five enduring Core standards before Popular/Recent/Niche`);
-  }
-  for (let start = 2900; start <= 3500; start += 100) {
-    const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
-    assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
-      `rating bracket ${start}–${start + 99} begins with an enduring historical Core standard`);
-  }
-  for (let rating = 3300; rating <= 3500; rating += 100) {
-    const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
-    assert.ok(coreCount >= 5, `rating ${rating} has five enduring Core standards before Popular/Recent/Niche`);
   }
   for (let rating = 1200; rating <= 2800; rating += 100) {
     const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
