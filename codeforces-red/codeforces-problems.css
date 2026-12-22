@@ -497,3 +497,7 @@ html[data-theme="light"] .cf-practice-custom-note,html[data-theme="light"] .cf-p
 html[data-theme="light"] .cf-practice-custom-body input,html[data-theme="light"] .cf-practice-custom-body textarea{background:#fff;color:#243c54;border-color:#c6d6e5}
 html[data-theme="light"] .cf-practice-custom-actions button,html[data-theme="light"] .cf-practice-custom-test button{background:#e4f0fa;border-color:#a9c8e2;color:#205a87}
 @media(max-width:520px){.cf-practice-custom-test{grid-template-columns:1fr}.cf-practice-custom-test>div:last-child{display:flex;gap:8px}}
+
+
+.cf-curation-guide { margin: .45rem 0 .8rem; color: var(--cf-muted, #94a3b8); font-size: .82rem; line-height: 1.45; }
+.cf-curation-tier { font-weight: 650; letter-spacing: .015em; }

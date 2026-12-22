@@ -14,6 +14,22 @@ assert.match(catalogue, /data-practice-key/, "catalogue rows expose an in-place 
 assert.match(catalogue, /data-offline-select/, "catalogue rows expose selectable offline-download checkboxes");
 assert.match(catalogue, /data-offline-download/, "catalogue rows expose individual offline-download buttons");
 assert.match(catalogue, /cf-offline-download-selected/, "the selected-problem bulk action is wired");
+assert.match(catalogue, /catalogueTier/, "the catalogue labels each row's Core/Popular/Recent/Niche curation tier");
+assert.match(catalogue, /sortProblemRows\(rows, sort\)/, "default ordering retains curation priority instead of sorting ties alphabetically");
+assert.match(catalogue, /RECENT_CONTEST_WINDOW = 220/, "freshness follows a rolling contest window");
+assert.match(html, /Core → Popular → Recent → Niche/, "the catalogue explains the within-rating progression");
+assert.match(css, /cf-curation-guide/, "curation guidance has a dedicated readable style");
+const ratingStart = html.indexOf('<select id="cf-rating-preset">');
+const ratingEnd = html.indexOf('</select>', ratingStart);
+assert.ok(ratingStart >= 0 && ratingEnd > ratingStart, "the catalogue exposes rating brackets");
+const ratingPreset = html.slice(ratingStart, ratingEnd);
+const ratingValues = [...ratingPreset.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]);
+assert.ok(ratingValues.includes("1200-1399") && ratingValues.includes("1800-1999"),
+  "ratings above 1200 use 200-point brackets until 2000");
+assert.ok(ratingValues.includes("2000-2099") && ratingValues.includes("3400-3499") && ratingValues.includes("3500-plus"),
+  "ratings from 2000 upward use 100-point brackets");
+assert.ok(!ratingValues.some(value => ["800-1200", "1200-1600", "1600-2000", "2000-3500"].includes(value)),
+  "the obsolete broad rating presets are removed");
 assert.match(offline, /LimitlessStorageHealth\?\.reportFailure/, "IndexedDB failures are reported through the existing CP storage-health banner");
 assert.match(offline, /const DB_VERSION = 2/, "offline database uses an additive v2 schema migration");
 assert.match(offline, /const CUSTOM_TEST_STORE = 'customTests'/, "custom tests have a separate IndexedDB store");
