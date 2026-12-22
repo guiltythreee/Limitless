@@ -38,7 +38,7 @@ for (const stylesheet of ["/theme.css", "/theme-backgrounds.css", "/site-header.
 }
 assert.ok(included.has("/tools/lectern/vendor/pdf.worker.min.mjs"));
 assert.ok(included.has("/tools/lectern/vendor/pdf-lib.min.js"));
-for (const match of html.matchAll(/<(?:script|link)\\b[^>]*\\b(?:src|href)=["']([^"']+)["'][^>]*>/gi)) {
+for (const match of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^"']+)["'][^>]*>/gi)) {
   const value = match[1];
   if (/^https?:/i.test(value)) continue;
   const target = new URL(value, "https://limitless.test/tools/lectern/index.html");
