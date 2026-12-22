@@ -70,6 +70,7 @@ test("MT200 paper cards and practice workspace download the selected paper and c
   await page.getByRole("heading", { name: "Practice papers" }).waitFor();
   for (const id of ["I", "II", "III", "IV"]) {
     const suffix = id.toLowerCase();
+    await page.getByRole("heading", { name: "Practice Paper " + id, exact: true }).waitFor();
     await verifyDownload(page, `a[download="MT200-Paper-${id}.txt"]`, `MT200-Paper-${id}.txt`, "Practice Paper");
     await verifyDownload(page, `a[download="MT200-Paper-${id}-Model-Solutions.txt"]`, `MT200-Paper-${id}-Model-Solutions.txt`, "Model Solutions and Marking Scheme");
     const paperUrl = await page.locator(`a[download="MT200-Paper-${id}.txt"]`).getAttribute("href");
@@ -80,6 +81,10 @@ test("MT200 paper cards and practice workspace download the selected paper and c
   await page.locator('a[download="MT200-Paper-II.txt"]').waitFor();
   await verifyDownload(page, 'a[download="MT200-Paper-II.txt"]', "MT200-Paper-II.txt", "Practice Paper");
   await verifyDownload(page, 'a[download="MT200-Paper-II-Model-Solutions.txt"]', "MT200-Paper-II-Model-Solutions.txt", "Model Solutions and Marking Scheme");
-  assert.deepEqual(pageErrors, [], "The download flow should not introduce browser page errors.");
+  await page.getByRole("button", { name: "Reveal model solution" }).click();
+  await page.getByRole("heading", { name: /Model solution ·/ }).waitFor();
+  await page.getByRole("button", { name: "View complete marking scheme" }).click();
+  await page.getByRole("heading", { name: "Complete marking scheme · Paper II" }).waitFor();
+  assert.deepEqual(pageErrors, [], "The in-app practice and download flow should not introduce browser page errors.");
   await page.close();
 });
