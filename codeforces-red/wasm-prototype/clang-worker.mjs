@@ -150,13 +150,16 @@ self.onmessage = ({ data }) => {
     : 200000;
 
   const worker = runtimeWorker || spawnRuntimeWorker();
+  const projectFiles = Array.isArray(data.files)
+    ? data.files.map((file) => ({ path: String(file.path || ''), content: String(file.content || '') }))
+    : [{ path: "main.cpp", content: code }];
+  if (!projectFiles.some((file) => file.path === "bits/stdc++.h")) {
+    projectFiles.push({ path: "bits/stdc++.h", content: CPP_HEADERS });
+  }
   worker.postMessage({
     id: "run",
     data: {
-      files: [
-        { path: "main.cpp", content: code },
-        { path: "bits/stdc++.h", content: CPP_HEADERS },
-      ],
+      files: projectFiles,
       stdin,
       args: "",
       options: {
