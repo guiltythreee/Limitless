@@ -91,8 +91,12 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     "the 1200–1399 bracket ranks Popular problems from both exact ratings before Niche problems");
   assert.ok(middleBand.slice(0, 40).every(problem => problem.rating === 1200),
     "the easier exact rating leads inside a bracket's highest-priority tier");
+  assert.equal(ratingBracketStart(800), 800);
+  assert.equal(ratingBracketStart(899), 800);
+  assert.equal(ratingBracketStart(900), 900);
+  assert.equal(ratingBracketStart(1199), 1100);
   assert.equal(ratingBracketStart(1200), 1200);
-  assert.equal(ratingBracketStart(1300), 1200);
+  assert.equal(ratingBracketStart(1399), 1200);
   assert.equal(ratingBracketStart(1400), 1400);
   assert.equal(ratingBracketStart(1999), 1800);
   assert.equal(ratingBracketStart(2000), 2000);
