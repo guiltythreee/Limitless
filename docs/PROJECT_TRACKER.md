@@ -1,14 +1,15 @@
-# Current checkpoint — catalogue, offline platform and exploration release complete — 22 December 2026
+# Current checkpoint — catalogue, offline platform, exploration, Codeforces provider and Lectern resume release complete — 22 December 2026
 
-**Production source commit:** `b124b2455084522f260f1c747f23aaaa2d9d12c7`.
-**Production:** Cloudflare Worker version `cee20987-783a-4140-8555-a24a066f452f`, deployed and fully smoke-verified by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
+**Production source commit:** `44f148b743cdc9cfc344f42071c8420351ac33e8`.
+**Production:** Cloudflare Worker version `dee0e06d-67a5-4f6d-a5af-da861869cdc9`, deployed by [run #51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699). The exact-version deployment smoke verified the Codeforces execution-provider asset and the Lectern viewer assets.
 
 ## Production release acceptance
 
 - All five generated academic exports are current and deployed: Probability, Statistics, Linear Algebra, Logical Reasoning and Metallurgy.
 - Production verified 19 routes, including `/explore/`, `/codeforces-red/`, `/downloads/`, `/metallurgy/mt200/` and `/metallurgy/mt200/practice/`.
 - Interdisciplinary Exploration verified its page shell plus seven assets: theme CSS, site theme JS, Humanities CSS/JS, shared learner-experience CSS, graph data and graph traversal module.
-- Codeforces catalogue, practice, execution-provider, offline-library, service-worker and CSS assets returned successfully.
+- Codeforces catalogue, practice, execution-provider, offline-library, service-worker and CSS assets returned successfully; the latest release explicitly verified `/codeforces-red/codeforces-execution.js` against the newly deployed Worker version.
+- PR [#1144](https://github.com/guiltythreee/Limitless/pull/1144) added per-book Lectern reading-position persistence, resume navigation and backup round-trip support; its exact-head browser tests passed and the release verified the published Lectern viewer assets.
 - MT200 production data verified 87 questions with matching model solutions across four papers: 22, 22, 22 and 21 questions.
 - Maths Trainer production browser/progress-backup acceptance passed 7/7. Production search index verified 364 documents, including six CP/ICPC lessons.
 - Exact release: [#51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
@@ -19,6 +20,7 @@
 - [PR #1130](https://github.com/guiltythreee/Limitless/pull/1130) — MT200 in-app practice papers and model-solution viewer; Chromium acceptance passed before export publication.
 - [PR #1137](https://github.com/guiltythreee/Limitless/pull/1137) and refreshed export PRs [#1139](https://github.com/guiltythreee/Limitless/pull/1139), [#1140](https://github.com/guiltythreee/Limitless/pull/1140), [#1141](https://github.com/guiltythreee/Limitless/pull/1141), [#1142](https://github.com/guiltythreee/Limitless/pull/1142), [#1143](https://github.com/guiltythreee/Limitless/pull/1143) — all five static exports validated and merged through the shared protected-main publisher.
 - [PR #1138](https://github.com/guiltythreee/Limitless/pull/1138) — Codeforces Core catalogue audit and expansion; exact-head P6, Open Source tooling and Agent evidence all passed before merge.
+- [PR #1144](https://github.com/guiltythreee/Limitless/pull/1144) — per-book Lectern reading-position persistence, Continue reading navigation and backup round-trip; exact-head Chromium tests passed, and the release verified the published Lectern viewer assets.
 - [PR #1149](https://github.com/guiltythreee/Limitless/pull/1149) — production smoke now explicitly verifies the Interdisciplinary Exploration route and graph assets.
 - PRs [#1145](https://github.com/guiltythreee/Limitless/pull/1145)–[#1148](https://github.com/guiltythreee/Limitless/pull/1148) — Codeforces custom-test browser-audit race correction, isolated Judge0 audit submissions, production execution-provider verification and handoff documentation.
 
@@ -240,9 +242,11 @@ The generated static exports are now current and deployed. Each publication chan
 
 ### Codeforces execution provider boundary and release
 
+**Documentation ownership:** This tracker is the cross-project release/status source of truth; `docs/CODEFORCES_PRACTICE_WORKSPACE_OFFLINE_HANDOFF.md` is the Codeforces module's implementation and operational handoff. Keep release status here and provider-level design details in the module handoff.
+
 - **Provider architecture:** [PR #1135](https://github.com/guiltythreee/Limitless/pull/1135) merged as `bfc0ee6d2a929401853aa365ecde3db6d1046555`. The existing Codeforces practice controller now delegates execution through `codeforces-red/codeforces-execution.js`. The provider contract is language-neutral (`cpp17`); the Judge0 CE adapter owns endpoint resolution, language-ID mapping, submission creation and token polling. Sample and custom tests use the same provider selection path. Provider registration supports a future browser-local adapter, offline capability declaration, cancellation and stale-generation guards.
 - **Production compiler status:** Judge0 CE remains the only registered production provider. No browser-local WASM compiler is integrated. Offline statements, sample data, drafts and custom tests remain distinct from offline compilation/execution. Unsupported local syntax may later fall back to Judge0, but a local runtime failure must not silently execute remotely.
-- **Production release:** [Deployment run #51029857835](https://github.com/guiltythreee/Limitless/actions/runs/51029857835) succeeded and deployed Worker version `ed6e14c1-a262-4166-968d-58b3ea334f27`. Static asset staging included `/codeforces-red/codeforces-execution.js`; the deployment's route, search, Studies, Open Source tooling and Maths Trainer checks passed. The additional version-pinned [Read-only Production Smoke](https://github.com/guiltythreee/Limitless/actions/workflows/read-only-production-smoke.yml) that explicitly checks this provider asset has **not** yet been dispatched. Run it on `main` with `worker_version_id=ed6e14c1-a262-4166-968d-58b3ea334f27` and `include_codeforces_execution_provider_asset=true`.
+- **Production release:** [Deployment run #51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699) succeeded and deployed Worker version `dee0e06d-67a5-4f6d-a5af-da861869cdc9`. The deployment pinned its production asset smoke to that exact Worker version and explicitly reported `Published Codeforces asset verified: /codeforces-red/codeforces-execution.js`. The same run verified the published Lectern viewer assets and completed the Maths Trainer/search production checks. This closes the provider-asset publication check; it does not establish that the external Judge0 POST CORS issue is fixed.
 - **Exact-head validation:** PR #1135's P6 contract, browser-quality audit (including local-provider/offline selection and Judge0 fallback), Open Source tooling validation, static export assembly/Wrangler dry-run, site navigation, Virtual Contests acceptance and read-only production smoke all passed on its head before merge. The post-merge browser-quality run initially failed one custom-test assertion; rerunning the same job passed. [PR #1146](https://github.com/guiltythreee/Limitless/pull/1146) then made the audit fixture deterministic by issuing a unique mock Judge0 token per POST and resolving each poll against that token's submission. It merged as `5228dffa7b94d2247aa769afb30027d797b37734`; its exact-head Codeforces browser audit, full Open Source tooling validation and Agent PR evidence gate passed.
 - [PR #1066](https://github.com/guiltythreee/Limitless/pull/1066) remains open and test-only. Its real Chromium test still documents the deployed Judge0 browser-origin CORS failure: the actual POST response omitted `Access-Control-Allow-Origin`, so Chromium could not read the response or receive a submission token. This is an upstream CORS failure, not a local compiler defect or a failure of the provider abstraction.
 - The public endpoint's read-only `/config_info` reports `enable_wait_result: false`; a synchronous `wait=true` submission is not an available fallback. The [Judge0 CE API documentation](https://ce.judge0.com/docs) describes asynchronous submission creation with a token followed by a separate result request.
@@ -251,10 +255,9 @@ The generated static exports are now current and deployed. Each publication chan
 
 ### Next engineering priorities
 
-1. Dispatch the version-pinned read-only production smoke above to explicitly verify `/codeforces-red/codeforces-execution.js` on the deployed Worker.
-2. Close the Judge0 browser-origin CORS gap through an operator-side correction or an approved CORS-capable provider. Consider an authenticated same-origin relay only after its identity, per-user abuse controls and operational ownership are reviewed; never add an open proxy.
-3. Continue the isolated Clang/WASI evaluation only after PR #1059's license, compatibility, bundle-size, offline and real-device storage gates are complete. Keep it outside production until those checks pass.
-4. Preserve the provider-independent interface; do not couple the workspace back to Judge0 IDs or add another execution path beside the registry.
+1. Close the Judge0 browser-origin CORS gap through an operator-side correction or an approved CORS-capable provider. Consider an authenticated same-origin relay only after its identity, per-user abuse controls and operational ownership are reviewed; never add an open proxy.
+2. Continue the isolated Clang/WASI evaluation only after PR #1059's package-license, compatibility, bundle-size, offline and real-device storage/eviction gates are complete. Keep it outside production until those checks pass.
+3. Preserve the provider-independent interface; do not couple the workspace back to Judge0 IDs or add another execution path beside the registry.
 
 ---
 
