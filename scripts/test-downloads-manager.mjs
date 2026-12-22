@@ -37,7 +37,7 @@ test("central manager federates existing stores without registering a global ser
   assert.match(page, /downloads\.mjs/);
   assert.match(page, /cached for offline reopening/i);
   const worker = readFileSync(new URL("../downloads/downloads-sw.js", import.meta.url), "utf8");
-  assert.match(worker, /limitless-downloads-shell-v2/);
+  assert.match(worker, /limitless-downloads-shell-v3/);
   assert.match(worker, /Bump this cache version/);
   assert.match(worker, /await caches\.delete\(CACHE_NAME\)/);
   assert.match(worker, /shared\/offline\/downloads-manager\.mjs/);
@@ -121,13 +121,13 @@ test("Downloads worker update rollback preserves the previous shell and unrelate
 
   failOn = null;
   await dispatch("install");
-  const replacement = await caches.open("limitless-downloads-shell-v2");
+  const replacement = await caches.open("limitless-downloads-shell-v3");
   assert.ok(await replacement.match(new URL("./downloads.mjs", scope).href));
   assert.ok(await replacement.match(new URL("../shared/offline/downloads-manager.mjs", scope).href));
   assert.ok((await caches.keys()).includes(oldName), "the previous shell remains until activation");
 
   await dispatch("activate");
-  assert.deepEqual((await caches.keys()).sort(), ["limitless-codeforces-offline", "limitless-downloads-shell-v2"]);
+  assert.deepEqual((await caches.keys()).sort(), ["limitless-codeforces-offline", "limitless-downloads-shell-v3"]);
   assert.equal(await (await (await caches.open(unrelatedName)).match("https://limitless.test/codeforces-red/")).text(), "Codeforces data");
 
   let handled;

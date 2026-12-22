@@ -1,3 +1,4 @@
+import { saveMathOffline } from "./math-offline.mjs";
 import { filterDownloads, formatBytes, getStorageEstimate, listDownloads, removeDownload, requestStoragePersistence } from "../shared/offline/downloads-manager.mjs";
 
 const $ = id => document.getElementById(id);
@@ -113,4 +114,20 @@ $("downloads-protect").addEventListener("click", async event => {
 
 refresh().catch(error => {
   $("downloads-feedback").textContent = "Could not inspect offline packages: " + (error.message || "Unknown error.");
+});
+
+$("downloads-math-save").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  const status = $("downloads-math-status");
+  button.disabled = true;
+  status.textContent = "Preparing the offline pack…";
+  try {
+    await saveMathOffline((completed, total) => {
+      status.textContent = "Saving " + completed + " of " + total + " assets. Keep this page open.";
+    });
+    status.textContent = "Offline pack ready.";
+    await refresh();
+  } catch (error) {
+    status.textContent = error.message || "The pack could not be saved.";
+  } finally { button.disabled = false; }
 });

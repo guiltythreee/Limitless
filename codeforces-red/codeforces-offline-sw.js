@@ -1,11 +1,19 @@
 'use strict';
-const CACHE = 'limitless-codeforces-shell-v7';
+const CACHE = 'limitless-codeforces-shell-v9';
 const KATEX_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/';
 const KATEX_CSS = KATEX_BASE + 'katex.min.css';
 const KATEX_SCRIPTS = [KATEX_BASE + 'katex.min.js', KATEX_BASE + 'contrib/auto-render.min.js'];
 const SHELL = [
   '/codeforces-red/',
   '/codeforces-red/index.html',
+  '/codeforces-red/workspace.html',
+  '/codeforces-red/virtual-contests.html',
+  '/codeforces-red/workspace.mjs',
+  '/codeforces-red/workspace-ids.mjs',
+  '/codeforces-red/workspace-navigation.css',
+  '/codeforces-red/featured-contests.mjs',
+  '/codeforces-red/contest-round.mjs',
+  '/competition/codeforces-api.mjs',
   '/codeforces-red/codeforces-red.css',
   '/codeforces-red/codeforces-problems.css',
   '/codeforces-red/codeforces-contests.css',
@@ -18,6 +26,9 @@ const SHELL = [
   '/codeforces-red/codeforces-submission-state.mjs',
   '/codeforces-red/codeforces-practice.js',
   '/codeforces-red/codeforces-execution.js',
+  '/codeforces-red/codeforces-stress-workbench.js',
+  '/codeforces-red/codeforces-stress-generators.js',
+  '/codeforces-red/codeforces-stress.js',
   '/competition/learning-intelligence.mjs',
   '/shared/studies/intelligence.mjs',
   '/codeforces-red/codeforces-offline.js',
@@ -93,17 +104,23 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  if (request.mode === 'navigate' && url.pathname.startsWith('/codeforces-red/')) {
+  const pages = {
+    '/codeforces-red/': '/codeforces-red/index.html',
+    '/codeforces-red/index.html': '/codeforces-red/index.html',
+    '/codeforces-red/workspace.html': '/codeforces-red/workspace.html',
+    '/codeforces-red/virtual-contests.html': '/codeforces-red/virtual-contests.html'
+  };
+  if (request.mode === 'navigate' && pages[url.pathname]) {
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
         if (response.ok) {
           const cache = await caches.open(CACHE);
-          cache.put('/codeforces-red/index.html', response.clone());
+          await cache.put(pages[url.pathname], response.clone());
         }
         return response;
       } catch {
-        return (await caches.match('/codeforces-red/index.html')) || Response.error();
+        return (await caches.match(pages[url.pathname])) || Response.error();
       }
     })());
     return;
@@ -118,3 +135,6 @@ self.addEventListener('fetch', event => {
     })());
   }
 });
+
+
+

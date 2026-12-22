@@ -428,6 +428,7 @@ async function build(payload) {
     maxGuestFileSize: 8 * 1024 * 1024,
     maxGuestFileWriteBytes: 16 * 1024 * 1024,
     maxGuestFsEntries: 256,
+    onPathOpen: (event) => write('[WASI path_open] ' + JSON.stringify(event) + '\\n'),
     env: { USER: 'you', HOME: '/work', PATH: '/bin', PWD: '/work', TMPDIR: '/work' },
   });
 

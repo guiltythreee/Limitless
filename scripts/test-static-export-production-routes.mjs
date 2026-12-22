@@ -298,4 +298,8 @@ test("production deploy verifies the Codeforces execution-provider asset on the 
     "the production verifier must include the provider script when the release opts in");
   assert.ok(verifier.includes("/codeforces-red/codeforces-execution.js"),
     "the production verifier must check the provider script path");
+  assert.match(deployWorkflow, /LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH:\s*"1"/,
+    "approved production releases verify the stress workbench assets after deployment");
+  assert.match(verifier, /process\.env\.LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH === "1"/,
+    "unpublished stress assets remain excluded from read-only production smoke until explicitly enabled");
 });

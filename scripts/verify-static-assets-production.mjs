@@ -117,6 +117,14 @@ const explorationAssets = [
   { path: "/humanities/graph/knowledge-graph.mjs", contentType: /(?:javascript|ecmascript)/i },
 ];
 const codeforcesAssets = [
+  ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_WORKSPACE_NAVIGATION === "1" ? [
+    { path: "/codeforces-red/workspace.html", contentType: /text\/html/i },
+    { path: "/codeforces-red/virtual-contests.html", contentType: /text\/html/i },
+    { path: "/codeforces-red/workspace.mjs", contentType: /(?:javascript|ecmascript)/i },
+    { path: "/codeforces-red/workspace-ids.mjs", contentType: /(?:javascript|ecmascript)/i },
+    { path: "/codeforces-red/contest-round.mjs", contentType: /(?:javascript|ecmascript)/i },
+    { path: "/codeforces-red/workspace-navigation.css", contentType: /text.*css/i },
+  ] : []),
   { path: "/codeforces-red/codeforces-red.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-problems.js", contentType: /(?:javascript|ecmascript)/i },
   ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : [
@@ -128,11 +136,17 @@ const codeforcesAssets = [
   ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_SUBMISSION_STATE === "1" ? [{ path: "/codeforces-red/codeforces-submission-state.mjs", contentType: /(?:javascript|ecmascript)/i }] : []),
   { path: "/codeforces-red/codeforces-practice.js", contentType: /(?:javascript|ecmascript)/i },
   ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? [{ path: "/codeforces-red/codeforces-execution.js", contentType: /(?:javascript|ecmascript)/i }] : []),
+  ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH === "1" ? [
+    { path: "/codeforces-red/codeforces-stress.js", contentType: /(?:javascript|ecmascript)/i },
+    { path: "/codeforces-red/codeforces-stress-generators.js", contentType: /(?:javascript|ecmascript)/i },
+    { path: "/codeforces-red/codeforces-stress-workbench.js", contentType: /(?:javascript|ecmascript)/i },
+  ] : []),
   { path: "/codeforces-red/codeforces-offline.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-offline-sw.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-problems.css", contentType: /text.*css/i },
 ];
 const downloadsAssets = process.env.LIMITLESS_READ_ONLY === "1" ? [] : [
+  ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_WORKSPACE_NAVIGATION === "1" ? [{ path: "/downloads/math-offline.mjs", contentType: /(?:javascript|ecmascript)/i }] : []),
   { path: "/downloads/downloads.css", contentType: /text\/css/i },
   { path: "/downloads/downloads.mjs", contentType: /(?:javascript|ecmascript)/i },
   { path: "/downloads/downloads-sw.js", contentType: /(?:javascript|ecmascript)/i },
@@ -195,7 +209,7 @@ for (const path of routes) {
   }
   if (path === "/codeforces-red/") {
     assert.match(html, /id="cf-practice-workspace"/, "Codeforces production route must include the integrated practice workspace");
-    for (const script of ["codeforces-practice.js", ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? ["codeforces-execution.js"] : []), "codeforces-offline.js", "codeforces-problems.js", ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["codeforces-analytics-ui.js", "codeforces-analytics.mjs"])]) {
+    for (const script of ["codeforces-practice.js", ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? ["codeforces-execution.js"] : []), ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH === "1" ? ["codeforces-stress.js", "codeforces-stress-generators.js", "codeforces-stress-workbench.js"] : []), "codeforces-offline.js", "codeforces-problems.js", ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["codeforces-analytics-ui.js", "codeforces-analytics.mjs"])]) {
       assert.ok(html.includes(script), `Codeforces production route is missing ${script}`);
     }
   }
@@ -370,3 +384,5 @@ for (const path of forbidden) {
 }
 
 console.log(`Production static-asset verification passed: root homepage, ${homepageAssets.length} homepage scripts, ${routes.length} routes, anonymous dashboard denial, and ${forbidden.length} excluded paths.`);
+
+

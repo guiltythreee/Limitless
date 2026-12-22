@@ -145,6 +145,7 @@
       this.onStdoutBytes = options.stdoutBytes || null;
       this.onStderrBytes = options.stderrBytes || options.stdoutBytes || null;
       this.restrictGuestFsWrites = Boolean(options.restrictGuestFsWrites);
+      this.onPathOpen = typeof options.onPathOpen === 'function' ? options.onPathOpen : null;
       this.maxGuestFileSize = Number.isSafeInteger(options.maxGuestFileSize) ? options.maxGuestFileSize : 8 * 1024 * 1024;
       this.maxGuestFileWriteBytes = Number.isSafeInteger(options.maxGuestFileWriteBytes) ? options.maxGuestFileWriteBytes : 16 * 1024 * 1024;
       this.maxGuestFsEntries = Number.isSafeInteger(options.maxGuestFsEntries) ? options.maxGuestFsEntries : 256;
@@ -585,19 +586,29 @@
                   fdflags, fdPtr) {
           const rawPath = self_.readString(pathPtr, pathLen);
           const path = self_.resolve(dirfd, rawPath);
+          const traceOpen = (code) => {
+            if (self_.onPathOpen && /large\\.bin|cwd-relative/.test(rawPath)) {
+              const [parent] = self_.fs.parentOf(path);
+              self_.onPathOpen({
+                dirfd, rawPath, path, oflags, code,
+                parentExists: Boolean(parent),
+                preopenPath: self_.preopens.get(3) || null,
+              });
+            }
+          };
           let node = self_.fs.lookup(path);
-          if (self_.restrictGuestFsWrites && (oflags & (OFLAGS.CREAT | OFLAGS.TRUNC)) && !self_.isGuestWritablePath(path)) return E.ACCES;
+          if (self_.restrictGuestFsWrites && (oflags & (OFLAGS.CREAT | OFLAGS.TRUNC)) && !self_.isGuestWritablePath(path)) { traceOpen(E.ACCES); return E.ACCES; }
 
-          if (oflags & OFLAGS.DIRECTORY && node && node.type !== 'dir') return E.NOTDIR;
-          if (node && (oflags & OFLAGS.EXCL) && (oflags & OFLAGS.CREAT)) return E.EXIST;
+          if (oflags & OFLAGS.DIRECTORY && node && node.type !== 'dir') { traceOpen(E.NOTDIR); return E.NOTDIR; }
+          if (node && (oflags & OFLAGS.EXCL) && (oflags & OFLAGS.CREAT)) { traceOpen(E.EXIST); return E.EXIST; }
 
           if (!node) {
-            if (!(oflags & OFLAGS.CREAT)) return E.NOENT;
+            if (!(oflags & OFLAGS.CREAT)) { traceOpen(E.NOENT); return E.NOENT; }
             const [parent] = self_.fs.parentOf(path);
-            if (!parent) return E.NOENT;
+            if (!parent) { traceOpen(E.NOENT); return E.NOENT; }
             if (self_.restrictGuestFsWrites) {
               if (!self_.isGuestWritablePath(path)) return E.ACCES;
-              if (self_.guestFsEntriesCreated >= self_.maxGuestFsEntries) return E.NOSPC;
+              if (self_.guestFsEntriesCreated >= self_.maxGuestFsEntries) { traceOpen(E.NOSPC); return E.NOSPC; }
               self_.guestFsEntriesCreated++;
             }
             node = self_.fs.writeFile(path, new Uint8Array(0));
@@ -607,6 +618,7 @@
 
           const desc = new FileDesc(node, path, { append: !!(fdflags & FDFLAGS.APPEND) });
           self_.view.setUint32(fdPtr, self_.allocFd(desc), true);
+          traceOpen(ok);
           return ok;
         },
 

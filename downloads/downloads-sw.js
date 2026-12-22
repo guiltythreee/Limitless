@@ -5,13 +5,14 @@
 // Bump this cache version whenever the shell asset set or worker behavior changes.
 // A new worker stages into a separate cache; activation removes older shell versions
 // only after the replacement has installed successfully.
-const CACHE_NAME = "limitless-downloads-shell-v2";
+const CACHE_NAME = "limitless-downloads-shell-v3";
 const SCOPE_URL = self.registration.scope;
 const SHELL_ASSETS = [
   new URL("./", SCOPE_URL).href,
   new URL("./index.html", SCOPE_URL).href,
   new URL("./downloads.css", SCOPE_URL).href,
   new URL("./downloads.mjs", SCOPE_URL).href,
+  new URL("./math-offline.mjs", SCOPE_URL).href,
   new URL("../shared/offline/downloads-manager.mjs", SCOPE_URL).href
 ];
 const SHELL_PATHS = new Set(SHELL_ASSETS.map(url => new URL(url).pathname));

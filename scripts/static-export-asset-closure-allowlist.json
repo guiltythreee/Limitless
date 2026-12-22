@@ -5,7 +5,7 @@
       "path": "codeforces-red/contests.json",
       "owner": "Codeforces",
       "status": "intentional-optional",
-      "reason": "The timed rating-band simulation data is not published yet. Its consumer explicitly handles a missing file, disables only that panel, and keeps the official Codeforces archive available."
+      "reason": "Fixed practice sets are optional. The contest page falls back to the official round catalogue when the generated file is unavailable."
     }
   ]
 }
