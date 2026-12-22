@@ -579,7 +579,7 @@ test("Math Trainer offline app reloads and supports first-use practice without n
   })).toBe(1);
 
   await context.setOffline(false);
-  await expect(page.locator("#offline-pack-status")).toContainText("Connection restored", { timeout: 10_000 });
+  await expect(page.locator("#offline-pack-status")).toContainText("Math Trainer app ready", { timeout: 10_000 });
   expect(pageErrors).toEqual([]);
   await context.close();
 });
