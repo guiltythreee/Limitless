@@ -331,6 +331,26 @@
         write("pass", "PASS harness/runtime-trap\n");
         passed += 1;
 
+        const fileWriteCase = manifest.harness.find((item) => item.id === "file-write-cap");
+        const fileWriteOutputStart = output.length;
+        const fileWriteResult = await runCase(fileWriteCase);
+        assert(fileWriteResult.compileStatus === "success" && fileWriteResult.exitCode === 0,
+          "file-write-cap fixture did not complete successfully");
+        assert(output.slice(fileWriteOutputStart).includes("file-write-cap-enforced"),
+          "guest filesystem per-file write cap was not enforced");
+        write("pass", "PASS harness/file-write-cap\\n");
+        passed += 1;
+
+        const sysrootWriteCase = manifest.harness.find((item) => item.id === "sysroot-write-denied");
+        const sysrootWriteOutputStart = output.length;
+        const sysrootWriteResult = await runCase(sysrootWriteCase);
+        assert(sysrootWriteResult.compileStatus === "success" && sysrootWriteResult.exitCode === 0,
+          "sysroot-write-denied fixture did not complete successfully");
+        assert(output.slice(sysrootWriteOutputStart).includes("sysroot-write-denied"),
+          "guest was able to mutate the read-only sysroot");
+        write("pass", "PASS harness/sysroot-write-denied\\n");
+        passed += 1;
+
         const timeoutCase = manifest.harness.find((item) => item.id === "timeout");
         const timeoutResult = await runCase(timeoutCase, { timeoutMs: 500 });
         assert(timeoutResult.timedOut === true, "infinite loop was not terminated by the page watchdog");
