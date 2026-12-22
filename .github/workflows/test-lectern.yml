@@ -50,6 +50,10 @@ jobs:
         working-directory: tools/lectern/tests
       - run: node tools/lectern/tests/test-store.mjs
       - run: node tools/lectern/tests/test-tracker-storage.mjs
+      - name: Install pinned pdf-lib for local static vendoring
+        run: npm install --prefix /tmp/limitless-pdf-lib --no-save --package-lock=false --ignore-scripts --no-audit --no-fund pdf-lib@1.17.1
+      - name: Build the local pdf-lib browser asset and retain its license
+        run: node scripts/build-pdf-lib-vendor.mjs /tmp/limitless-pdf-lib/node_modules/pdf-lib
       - name: Install the repository-pinned Playwright runner
         working-directory: tools/typing-next-source
         run: npm ci --no-audit --no-fund
