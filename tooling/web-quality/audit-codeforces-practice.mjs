@@ -1075,8 +1075,19 @@ try {
   // whose unsaved editor text must become a persisted, recoverable conflict.
   const localUnsavedCopy = code + "\n// local tab copy";
   const remoteSavedCopy = code + "\n// second tab copy";
+  // Keep the tab with the unsaved edit visible. A hidden tab intentionally
+  // flushes on visibilitychange, which would turn this into a sequential save
+  // rather than a genuine concurrent-edit conflict.
+  await page.bringToFront();
   await page.evaluate((source) => { document.getElementById("cf-practice-code").value = source; }, localUnsavedCopy);
-  await offlinePage.locator("#cf-practice-code").fill(remoteSavedCopy);
+  // Simulate the second tab's input without focusing it, so the first tab stays
+  // visible with its unsaved copy while the durable write and BroadcastChannel
+  // notification happen in the other tab.
+  await offlinePage.evaluate((source) => {
+    const editor = document.getElementById("cf-practice-code");
+    editor.value = source;
+    editor.dispatchEvent(new Event("input", { bubbles: true }));
+  }, remoteSavedCopy);
   await offlinePage.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, remoteSavedCopy, { timeout: 10000 });
   await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 10000 });
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
