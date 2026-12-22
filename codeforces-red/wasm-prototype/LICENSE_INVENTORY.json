@@ -100,7 +100,23 @@
         "dlmalloc CC0-1.0",
         "emmalloc MIT AND NCSA"
       ],
-      "submoduleOf": "WebAssembly/wasi-sdk@wasi-sdk-33"
+      "submoduleOf": "WebAssembly/wasi-sdk@wasi-sdk-33",
+      "subcomponents": [
+        {
+          "name": "dlmalloc",
+          "sourcePath": "dlmalloc/src/malloc.c",
+          "gitBlobSha1": "cce5cf1c93cc1f3500e52a17c85fc38760c97cc4",
+          "license": "CC0-1.0",
+          "noticeFile": "licenses/DLMALLOC-CC0-NOTICE.txt"
+        },
+        {
+          "name": "emmalloc",
+          "sourcePath": "emmalloc/emmalloc.c",
+          "gitBlobSha1": "e97ef44dc058772c640a2be5889513dce73ef592",
+          "license": "MIT AND NCSA",
+          "licenseFile": "licenses/EMSCRIPTEN-MIT-NCSA-LICENSE.txt"
+        }
+      ]
     }
   },
   "binaryAssets": [
