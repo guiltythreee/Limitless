@@ -83,9 +83,9 @@ if (process.argv.includes("--export")) {
     assert.match(landing, new RegExp(`download="MT200-Paper-${paper}-Model-Solutions\\.txt"`), `Paper ${paper} model solutions must remain downloadable`);
   }
   const practice = readFileSync(exportRoot + "/mt200/practice/index.html", "utf8");
-  for (const paper of ["I", "II", "III", "IV"]) {
-    assert.match(practice, new RegExp(`download="MT200-Paper-${paper}\\.txt"`), `Practice workspace must expose Paper ${paper} download`);
-    assert.match(practice, new RegExp(`download="MT200-Paper-${paper}-Model-Solutions\\.txt"`), `Practice workspace must expose Paper ${paper} solution download`);
-  }
-  console.log("MT200 in-app paper/solution routes and optional offline copies passed for all four papers.");
+  // The practice page is client-rendered and its server snapshot starts on Paper I.
+  // The Chromium test switches papers I–IV and verifies each selected download pair.
+  assert.match(practice, /download="MT200-Paper-I\\.txt"/, "Initial practice workspace must expose Paper I download");
+  assert.match(practice, /download="MT200-Paper-I-Model-Solutions\\.txt"/, "Initial practice workspace must expose Paper I solution download");
+  console.log("MT200 static export includes all overview download pairs and the initial practice-paper pair.");
 }
