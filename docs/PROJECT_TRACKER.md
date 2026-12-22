@@ -1,3 +1,14 @@
+# Current checkpoint — Lectern annotation exports merged — 22 December 2026
+
+- [PR #1182](https://github.com/guiltythreee/Limitless/pull/1182) merged as `61e91e9acb354e45c69cb2b23a1736aa2a1c2bdd`. Notes/Highlights workspaces now distinguish failed annotation reads from genuine empty lists, and exact-head Chromium acceptance verifies keyboard activation and 390px workspace overflow.
+- [PR #1183](https://github.com/guiltythreee/Limitless/pull/1183) merged as `e7f5f7c978a90cdfbb9923fbe9695fd62c2a2271`. Lectern now exports Notes and Highlights separately as JSON; Notes can include attachments, Highlights preserve page-relative geometry, and markers are excluded. Full-library backup/import remains a separate format.
+- Exact-head #1183 validation passed: Lectern Tests [#51051622311](https://github.com/guiltythreee/Limitless/actions/runs/51051622311), Bookkeys TypeScript migration [#51051622097](https://github.com/guiltythreee/Limitless/actions/runs/51051622097), non-production static export staging [#51051622112](https://github.com/guiltythreee/Limitless/actions/runs/51051622112), Open Source tooling [#51051622782](https://github.com/guiltythreee/Limitless/actions/runs/51051622782), and Agent evidence [#51051766676](https://github.com/guiltythreee/Limitless/actions/runs/51051766676).
+- PR #1174 also merged as `41296e70ab885a1495f634d0969b11c0a84b03af`, keeping annotation-save failure warnings persistent. All three Lectern improvements preserve device-local PDFs, annotations, attachments and progress.
+- Production deployment remains freshness-gated. The automatic release dispatch after #1182 did not publish while Logical Reasoning and Linear Algebra generated exports were stale; later merge-time deployment checks must be read before claiming these source changes are live.
+- PR #1166 remains draft: full-PDF backup/restore still needs bounded preflight, malformed/oversized payload validation, rollback-safe restore and quota-failure acceptance.
+
+---
+
 # Current checkpoint — Lectern workspace failure-state correction — 22 December 2026
 
 ## Merged reliability and reader work
