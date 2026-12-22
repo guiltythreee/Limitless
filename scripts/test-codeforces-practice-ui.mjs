@@ -137,9 +137,11 @@ assert.throws(() => executionApi("https://user:pass@judge0.example").api.getJudg
 assert.throws(() => executionApi("https://judge0.example/?token=secret").api.getJudge0Endpoint(), /credentials/);
 const { api: registry, events } = executionApi("https://judge0.example");
 assert.equal(registry.selectProvider({ language: "cpp17" })?.id, "judge0-ce", "the default provider supports C++17");
+assert.equal(registry.selectProvider({ language: "cpp17" })?.requiresNetwork, true, "unknown providers default to network-required for safety");
 assert.equal(registry.selectProvider({ language: "rust" }), null, "unsupported languages have no accidental provider");
-const unregister = registry.registerProvider({ id: "local-test", label: "Local test", priority: 10, canExecute: (context) => context.language === "cpp17" && context.sourceCode === "local", execute: async () => ({ status: "Accepted", stdout: "" }) });
+const unregister = registry.registerProvider({ id: "local-test", label: "Local test", priority: 10, requiresNetwork: false, canExecute: (context) => context.language === "cpp17" && context.sourceCode === "local", execute: async () => ({ status: "Accepted", stdout: "" }) });
 assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })?.id, "local-test", "higher-priority local providers take precedence");
+assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })?.requiresNetwork, false, "local providers must explicitly opt into offline execution");
 assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "remote" })?.id, "judge0-ce", "unsupported local source falls back to Judge0");
 assert.ok(events.includes("limitless:execution-providers-changed"), "provider registration notifies the workspace to refresh availability");
 unregister();
