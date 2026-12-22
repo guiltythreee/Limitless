@@ -95,6 +95,9 @@ for (const marker of [
   "validateProjectFiles",
   "pathDepth: 16",
   "directories: 128",
+  "objectPathOwners",
+  "Source object path hash collision",
+  "conflicts with a directory required by another project file",
   "program-ready",
 ]) {
   assert.ok(adaptedWorker.includes(marker), `Adapted worker is missing required hardening marker: ${marker}`);
