@@ -33,6 +33,19 @@
     clone.querySelectorAll('br').forEach(br => br.replaceWith(document.createTextNode('\n')));
     return clone.textContent.replace(/\u00a0/g, ' ').replace(/\r\n?/g, '\n');
   }
+  function renderStatementMath(root) {
+    if (!root || typeof window.renderMathInElement !== 'function') return false;
+    window.renderMathInElement(root, {
+      delimiters: [
+        { left: '$$$', right: '$$$', display: false },
+        { left: '\\[', right: '\\]', display: true },
+        { left: '\\(', right: '\\)', display: false }
+      ],
+      throwOnError: false,
+      strict: 'ignore'
+    });
+    return true;
+  }
   function sanitizeStatement(source) {
     const parsed = new DOMParser().parseFromString(source, 'text/html');
     const original = parsed.querySelector('.problem-statement');
@@ -230,6 +243,7 @@
       if (activeProblem !== problem) return;
       samples = parsed.samples;
       $('cf-practice-statement').innerHTML = parsed.html;
+      renderStatementMath($('cf-practice-statement'));
       updateExecutionAvailability();
       $('cf-practice-sample-count').textContent = samples.length + ' sample' + (samples.length === 1 ? '' : 's');
       $('cf-practice-sample-list').innerHTML = samples.length ? samples.map((sample, index) =>
@@ -442,6 +456,7 @@
       $('cf-practice-title').textContent = pack.problem.name || 'Codeforces problem';
       $('cf-practice-meta').textContent = 'Offline copy · ' + key(pack.problem) + (Number.isFinite(pack.problem.rating) ? ' · ' + pack.problem.rating + ' rating' : '');
       $('cf-practice-statement').innerHTML = sanitized.html;
+      renderStatementMath($('cf-practice-statement'));
       $('cf-practice-sample-count').textContent = samples.length + ' saved sample' + (samples.length === 1 ? '' : 's');
       $('cf-practice-sample-list').innerHTML = samples.length ? samples.map((sample, index) => '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong><span>Expected output</span></div><pre>' + escapeHtml(sample.input) + '</pre><pre>' + escapeHtml(sample.output) + '</pre></article>').join('') : '<p class="cf-empty">No public samples were saved.</p>';
       try { $('cf-practice-code').value = localStorage.getItem(DRAFT_PREFIX + key(pack.problem)) || ''; } catch { $('cf-practice-code').value = ''; }
