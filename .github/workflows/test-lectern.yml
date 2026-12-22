@@ -58,6 +58,7 @@ jobs:
         working-directory: tools/lectern/tests
       - run: node tools/lectern/tests/test-store.mjs
       - run: node tools/lectern/tests/test-tracker-storage.mjs
+      - run: node tools/lectern/tests/test-epub-reader.mjs
       - name: Install pinned pdf-lib for local static vendoring
         run: npm ci --prefix tools/lectern/vendor-build --ignore-scripts --no-audit --no-fund
       - name: Build the local pdf-lib browser asset and retain its license
