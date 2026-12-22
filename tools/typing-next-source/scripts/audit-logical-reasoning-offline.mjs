@@ -96,6 +96,15 @@ try {
   const uiContext = await browser.newContext({ acceptDownloads: true });
   const uiPage = await uiContext.newPage();
   await uiPage.goto(origin + "/logical-reasoning/");
+  await uiPage.getByRole("heading", { name: lessons[0].title, exact: true }).waitFor();
+  const other = lessons.find((item) => item.rank !== lessons[0].rank);
+  assert.ok(other, "the course must have another stage to navigate to");
+  await uiPage.getByRole("tab", { name: "Topic map" }).click();
+  const group = uiPage.locator('nav[aria-label="Published lessons"] details').filter({ hasText: other.title }).first();
+  await group.locator("summary").click();
+  await group.getByRole("button", { name: other.title, exact: true }).click();
+  await uiPage.getByRole("heading", { name: other.title, exact: true }).waitFor();
+  await uiPage.goto(origin + "/logical-reasoning/");
   await uiPage.getByRole("button", { name: "Practice", exact: true }).first().click();
   const downloadButton = uiPage.getByRole("button", { name: "Download current question set for offline practice" });
   await downloadButton.waitFor();

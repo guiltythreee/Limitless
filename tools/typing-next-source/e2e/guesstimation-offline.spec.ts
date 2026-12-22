@@ -19,6 +19,7 @@ test("Guesstimation downloads a self-contained file that works offline", async (
     console.log("Guesstimation live page loaded.");
     await expect(page.getByRole("heading", { name: "Guesstimation", exact: true })).toBeVisible();
     const topics = page.locator("#guesstimation-topic-nav button");
+    await page.locator("#guesstimation-browse > summary").click();
     await expect(topics.first()).toBeVisible();
     await topics.first().click();
     await expect(page.locator("#guesstimation-lesson-content")).not.toBeEmpty();
@@ -71,6 +72,7 @@ test("Guesstimation downloads a self-contained file that works offline", async (
     await expect(page.locator("#guesstimation-title")).toBeVisible();
 
     const offlineTopics = page.locator("#guesstimation-topic-nav button");
+    if (!(await offlineTopics.first().isVisible())) await page.locator("#guesstimation-browse > summary").click();
     await expect(offlineTopics.first()).toBeVisible();
     await offlineTopics.first().click();
     await expect(page.locator("#guesstimation-lesson-content .katex").first()).toBeVisible();
