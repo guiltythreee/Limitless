@@ -29,11 +29,24 @@ test("production deployment verifies the preserved reader without cutting over t
     "Install Bookkeys dependencies",
     "Build production Bookkeys app",
     "Stage production Bookkeys app",
-    "Verify deployed Bookkeys routes and static assets",
-    "Verify Bookkeys renders inside the production iframe",
   ]) {
-    assert.ok(!deploy.includes(retiredStep), `Bookkeys migration step must remain disabled: ${retiredStep}`);
+    assert.ok(!deploy.includes(retiredStep), `React migration step must remain disabled: ${retiredStep}`);
   }
+  assert.match(deploy, /Verify deployed Bookkeys legacy reader/);
+  assert.match(deploy, /node scripts\/verify-bookkeys-production\.mjs/);
+  assert.match(deploy, /playwright test --config playwright\.bookkeys-production\.config\.ts/);
   assert.match(deploy, /Install Maths Trainer browser-test dependencies/);
   assert.match(deploy, /Verify Maths Trainer production experience/);
+});
+
+test("the production smoke targets the actual legacy route and meaningful reader controls", () => {
+  assert.match(smoke, /bookkeys-legacy\.html/);
+  assert.match(smoke, /openLoader/);
+  assert.match(smoke, /openSettings/);
+  assert.doesNotMatch(smoke, /bookkeys-app\//);
+  assert.match(productionSpec, /iframe\[title="Bookkeys — Typing Trainer"\]/);
+  assert.match(productionSpec, /#openLoader/);
+  assert.match(productionSpec, /#openSettings/);
+  assert.match(productionConfig, /LIMITLESS_WORKER_VERSION_ID/);
+  assert.match(productionConfig, /BOOKKEYS_PRODUCTION_ORIGIN is required/);
 });
