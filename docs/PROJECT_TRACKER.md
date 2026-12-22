@@ -1,9 +1,9 @@
 # Current checkpoint — Codeforces workspace Phase 1: durable drafts in progress — 22 December 2026
 
-**Current main baseline:** `d0ec17` (PR #1233 documentation reconciliation is merged).  
-**Implementation PR:** [#1234 — durable drafts, version history and conflict recovery](https://github.com/guiltythreee/Limitless/pull/1234), currently Draft and not yet validated.  
-**Implementation branch:** `feat/codeforces-durable-drafts-20261222`  
-**Backup:** `backup/codeforces-durable-drafts-pre-review-20261222`  
+**Current main baseline:** `d0ec17ad15afb74327b088175d12b98e89cc6e39` (PR #1233 documentation reconciliation is merged).  
+**Implementation PR:** [#1238 — durable drafts, version history and conflict recovery](https://github.com/guiltythreee/Limitless/pull/1238), currently Draft and not yet validated. PR #1234 was closed as superseded.  
+**Implementation branch:** `feat/codeforces-durable-drafts-verified-20261222`  
+**Backup:** `backup/codeforces-durable-drafts-pr1238-pre-port-20261222`  
 **Issue:** [#1191](https://github.com/guiltythreee/Limitless/issues/1191)
 
 The corrected baseline is that editor drafts were stored in per-problem localStorage keys; only offline problem packages and custom tests were in the existing `limitless-codeforces-offline` IndexedDB database (v2). The implementation extends that same database to v3 with a `drafts` store. localStorage remains a timestamped recovery mirror and legacy migration source. No second database, editor, custom-test store or cloud-sync key is introduced.
