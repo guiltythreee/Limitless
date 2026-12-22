@@ -23,7 +23,7 @@ function activatedWorker(registration) {
 export async function saveMathOffline(onProgress = () => {}) {
   if (!("serviceWorker" in navigator) || !window.isSecureContext)
     throw new Error("Offline storage is unavailable in this browser.");
-  if (!navigator.onLine) throw new Error("Connect to the internet to save or refresh the pack.");
+  if (!navigator.onLine) throw new Error("Connect to the internet to enable or refresh offline app files.");
   const scope = new URL("/tools/math/", location.origin).href;
   const registration = await navigator.serviceWorker.register("/tools/math/offline-sw.js", { scope });
   const worker = await activatedWorker(registration);
@@ -45,7 +45,7 @@ export async function saveMathOffline(onProgress = () => {}) {
         deadline();
         onProgress(data.completed, data.total);
       } else if (data.type === "COMPLETE") finish(null, data);
-      else if (data.type === "ERROR") finish(new Error(data.message || "The offline pack could not be saved."));
+      else if (data.type === "ERROR") finish(new Error(data.message || "The offline app could not be prepared."));
     };
     deadline();
     try { worker.postMessage({ type: "DOWNLOAD_OFFLINE_PACK" }, [channel.port2]); }
