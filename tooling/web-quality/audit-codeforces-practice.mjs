@@ -333,6 +333,8 @@ try {
       }
     });
   });
+  await page.context().setOffline(true);
+  await page.waitForFunction(() => navigator.onLine === false && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
   await page.locator("#cf-practice-code").fill(code);
   await page.locator("#cf-practice-run").click();
   await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"), null, { timeout: 10000 });
@@ -342,6 +344,8 @@ try {
   }));
   if (localProviderState.calls !== 1 || localProviderState.provider?.priority !== 10) fail("the registered local provider was not selected for a supported source");
   if (judgeRequests.length !== 3) fail("the local provider path unexpectedly contacted Judge0");
+  await page.context().setOffline(false);
+  await page.waitForFunction(() => navigator.onLine === true && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
 
   await page.locator("#cf-practice-code").fill(code + "\n// __force_remote__");
   await page.locator("#cf-practice-run").click();
