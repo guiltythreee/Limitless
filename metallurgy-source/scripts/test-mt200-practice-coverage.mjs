@@ -13,7 +13,7 @@ const papers = [
 ];
 
 function questionIds(source) {
-  const matches = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})\.[ \t]*/gm)];
+  const matches = [...source.matchAll(/^[ \t]*([A-D]\\d{1,2})\\.[ \t]*/gm)];
   return matches.map((match, index) => {
     const start = match.index ?? 0;
     const end = index + 1 < matches.length ? (matches[index + 1].index ?? source.length) : source.length;
@@ -22,7 +22,7 @@ function questionIds(source) {
 }
 
 function solutionFor(source, id) {
-  const headings = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})(?=[ \t.)])/gm)];
+  const headings = [...source.matchAll(/^[ \t]*([A-D]\\d{1,2})(?=[ \t.)])/gm)];
   const index = headings.findIndex((heading) => heading[1] === id);
   if (index < 0) return "";
   const start = headings[index].index ?? 0;
@@ -30,7 +30,7 @@ function solutionFor(source, id) {
   return source.slice(start, end).trim();
 }
 
-const regressionFixture = "## SECTION A\n\nA1 True strain solution\nStep one.\n\nA2 Next solution\nStep two.";
+const regressionFixture = "## SECTION A\\n\\nA1 True strain solution\\nStep one.\\n\\nA2 Next solution\\nStep two.";
 assert.match(solutionFor(regressionFixture, "A1"), /^A1 True strain solution/);
 assert.match(solutionFor(regressionFixture, "A1"), /Step one/);
 assert.doesNotMatch(solutionFor(regressionFixture, "A1"), /A2 Next solution/);
@@ -46,7 +46,7 @@ for (const paper of papers) {
   assert.ok(paperText.length > 1000, `Paper ${paper.id.toUpperCase()} source text mirror is unexpectedly empty`);
   assert.ok(paperText.includes("Practice Paper " + paper.id.toUpperCase()), `Paper ${paper.id.toUpperCase()} title is not normalized`);
   assert.ok(solutionText.length > 1000, `Paper ${paper.id.toUpperCase()} solution source text mirror is unexpectedly empty`);
-  assert.match(paperText, /practice paper, not an\s+official examination/i);
+  assert.match(paperText, /practice paper, not an\\s+official examination/i);
   assert.match(solutionText, /Model Solutions and Marking Scheme/i);
   const ids = questionIds(questions);
 
@@ -65,10 +65,14 @@ if (process.argv.includes("--export")) {
   const landing = readFileSync(exportRoot + "/mt200/index.html", "utf8");
   const practice = readFileSync(exportRoot + "/mt200/practice/index.html", "utf8");
   for (const [route, html] of [["overview", landing], ["practice", practice]]) {
-    assert.doesNotMatch(html, /<a\b[^>]*\bdownload(?:=|\s|>)/i, `MT200 ${route} exposes a download link`);
+    assert.doesNotMatch(html, /<a\\b[^>]*\\bdownload(?:=|\\s|>)/i, `MT200 ${route} exposes a download link`);
     assert.doesNotMatch(html, /download=|Download (?:paper|solution)/i, `MT200 ${route} exposes download UI`);
   }
   assert.match(landing, /Practice Paper (?:I|II|III|IV)/, "Overview does not render the in-app practice papers");
-  assert.match(practice, /Model Solutions and Marking Scheme|Marking Scheme/i, "Practice route does not render the in-app solution experience");
-  console.log("MT200 exported overview and practice routes render in-app content without download controls.");
+  // The practice route is a client-hydrated workspace: model solutions are loaded
+  // after the learner selects a paper, so they are not expected in initial HTML.
+  // The dedicated Chromium acceptance test verifies reveal and full-scheme actions.
+  assert.match(practice, /Work through the papers|Loading the selected paper/i,
+    "Practice route does not render its in-app workspace shell");
+  console.log("MT200 exported overview and practice workspace shell render without download controls.");
 }
