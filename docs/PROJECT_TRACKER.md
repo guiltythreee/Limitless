@@ -1,3 +1,7 @@
+## Codeforces workspace and offline navigation
+
+Separate virtual contests and coding workspace pages, problem-ID entry, and direct offline options for Codeforces and Math Trainer are proposed in this change. See [the handoff](./CP_WORKSPACE_NAVIGATION_HANDOFF.md) for validation and remaining limits.
+
 ## Codeforces submission history — PR #1241 (merged; 22 December 2026)
 
 [PR #1241](https://github.com/guiltythreee/Limitless/pull/1241) merged as `bb0ea93d00107ed33762c17363948deaf859d1e9`. It adds up to five recent official verdicts, timestamps and languages per attempted problem from the latest 1,000 synced submissions, using the existing linked-account snapshot.
@@ -1491,3 +1495,4 @@ The existing offline work has expanded since the original 17 December tracker en
 - No lesson IDs, registration IDs, routes, progress records, local storage, IndexedDB, Supabase data or learner records are migrated or reset.
 - Policy and implementation evidence: `docs/ACADEMIC_CLASSIFICATION_POLICY.md` and `docs/INTERDISCIPLINARY_EXPLORATION_HANDOFF.md`.
 - Validation and production deployment remain pending until exact-head CI, independent review, direct learner-page review, merge and Cloudflare verification complete.
+

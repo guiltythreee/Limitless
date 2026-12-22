@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="limitless-code-execution-base-url" content="https://ce.judge0.com">
+  <title>Coding Workspace | Limitless</title>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../hub-theme.css">
+  <link rel="stylesheet" href="./codeforces-red.css">
+  <link rel="stylesheet" href="./codeforces-problems.css">
+  <link rel="stylesheet" href="./codeforces-contests.css">
+  <link rel="stylesheet" href="./storage-health.css">
+  <link rel="stylesheet" href="./workspace-navigation.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous">
+  <script>
+    try { document.documentElement.setAttribute('data-theme', localStorage.getItem('limitless.site.theme') === 'light' ? 'light' : 'dark'); }
+    catch (_) { document.documentElement.setAttribute('data-theme', 'dark'); }
+  </script>
+  <script src="../site-theme.js" defer></script>
+  <script src="./storage-health-core.js" defer></script>
+  <script src="./storage-health-ui.js" defer></script>
+</head>
+<body class="cf-red-page">
+  <div class="background-art theme-bg" aria-hidden="true"></div>
+  <header class="cr-topbar">
+    <a class="cr-brand" href="../">∞ LIMITLESS</a>
+    <nav aria-label="Codeforces navigation">
+      <a href="./">CP home</a>
+      <a href="./index.html#codeforces-problems">Problem explorer</a>
+      <a href="./workspace.html">Coding workspace</a>
+      <a href="./virtual-contests.html">Virtual contests</a>
+      <a href="../downloads/">Downloads</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">Theme</button>
+  </header>
+  <main class="cr-main">
+    <a class="cr-back" href="./index.html#codeforces-problems">← Browse problem set</a>
+    <section class="cf-workspace-picker" aria-labelledby="workspace-heading">
+      <div class="cr-eyebrow">CODEFORCES PRACTICE</div>
+      <h1 id="workspace-heading">Coding workspace</h1>
+      <p>Open a Codeforces problem by number, or continue a saved problem. Your draft stays in this browser.</p>
+      <form id="workspace-open-form" class="cf-workspace-form">
+        <label for="workspace-problem-id">Problem ID</label>
+        <input id="workspace-problem-id" name="problem" placeholder="e.g. 1900A or 1900/A" autocomplete="off" required>
+        <button type="submit">Open workspace</button>
+        <button type="button" id="workspace-save">Save for offline</button>
+      </form>
+      <p id="workspace-feedback" role="status" aria-live="polite"></p>
+      <details class="cf-workspace-saved">
+        <summary>Saved offline problems</summary>
+        <div id="workspace-saved-list"><p>Checking saved problems…</p></div>
+      </details>
+    </section>
+      <section id="cf-practice-workspace" class="cf-practice-workspace" hidden aria-labelledby="cf-practice-title">
+        <header class="cf-practice-header">
+          <div><div class="cr-eyebrow">LIMITLESS PRACTICE SESSION</div><h2 id="cf-practice-title">Problem workspace</h2><p id="cf-practice-meta">Loading problem…</p></div>
+          <div class="cf-practice-header-actions"><button id="cf-offline-download" class="cf-practice-close" type="button">↓ Download for offline</button><button id="cf-practice-close" class="cf-practice-close" type="button" aria-label="Close practice session">← Close problem</button></div>
+        </header>
+        <div class="cf-practice-layout">
+          <article class="cf-practice-statement-panel">
+            <div id="cf-practice-statement" class="cf-practice-statement"><p class="cf-empty">Fetching the official statement from Codeforces…</p></div>
+            <section class="cf-practice-samples" aria-labelledby="cf-practice-samples-title">
+              <div class="cf-practice-subhead"><h3 id="cf-practice-samples-title">Sample tests</h3><span id="cf-practice-sample-count">Waiting for statement</span></div>
+              <div id="cf-practice-sample-list"><p class="cf-empty">Samples will appear here.</p></div>
+            </section>
+            <details id="cf-practice-custom-tests" class="cf-practice-custom-tests">
+              <summary><span>Custom tests</span><small id="cf-practice-custom-count">0 saved</small></summary>
+              <div class="cf-practice-custom-body">
+                <p class="cf-practice-custom-note">Custom tests are saved on this device. Leave expected output blank to inspect output without comparison. Running tests sends your code and inputs to Judge0 and requires internet.</p>
+                <input id="cf-practice-custom-edit-id" type="hidden">
+                <label>Test name (optional)<input id="cf-practice-custom-label" type="text" maxlength="80" placeholder="e.g. Large values"></label>
+                <label>Input<textarea id="cf-practice-custom-input" rows="4" spellcheck="false" placeholder="Enter test input"></textarea></label>
+                <label>Expected output (optional)<textarea id="cf-practice-custom-expected" rows="3" spellcheck="false" placeholder="Leave blank to inspect the output"></textarea></label>
+                <div class="cf-practice-custom-actions">
+                  <button id="cf-practice-custom-save" type="button">Save custom test</button>
+                  <button id="cf-practice-custom-cancel" type="button" hidden>Cancel edit</button>
+                  <button id="cf-practice-custom-run" type="button" disabled>Run saved custom tests</button>
+                </div>
+                <p id="cf-practice-custom-status" role="status" aria-live="polite">Custom tests stay local to this device.</p>
+                <div id="cf-practice-custom-list" role="list"><p class="cf-empty">No custom tests saved for this problem yet.</p></div>
+              </div>
+            </details>
+          </article>
+          <aside class="cf-practice-editor-panel">
+            <div class="cf-practice-subhead"><h3>Solution · C++17</h3><span id="cf-practice-save-status" role="status" aria-live="polite">Draft stays in this browser</span></div>
+            <details id="cf-practice-draft-history" class="cf-practice-draft-history"><summary>Draft history</summary><div id="cf-practice-draft-history-list" role="list"><p class="cf-empty">Saved versions will appear here.</p></div><div class="cf-practice-draft-version-save"><label for="cf-practice-draft-version-name">Save a named checkpoint</label><div><input id="cf-practice-draft-version-name" type="text" maxlength="80" placeholder="e.g. Before optimization"><button id="cf-practice-draft-save-version" type="button">Save version</button></div></div></details>
+            <div id="cf-practice-draft-conflict" class="cf-practice-draft-conflict" role="alert" hidden><strong>Draft changed in another tab</strong><p id="cf-practice-draft-conflict-detail">Both copies are preserved.</p><div><button type="button" data-draft-conflict-choice="current">Use saved copy</button><button type="button" data-draft-conflict-choice="mine">Keep my copy</button></div></div>
+            <textarea id="cf-practice-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="C++ solution editor" placeholder="#include &lt;bits/stdc++.h&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    return 0;
+}"></textarea>
+            <div class="cf-practice-actions">
+              <button id="cf-practice-run" class="cf-practice-run" type="button">▶ Run sample tests</button>
+              <button id="cf-practice-submit" class="cf-practice-submit" type="button">Submit to Codeforces ↗</button>
+            </div>
+            <p class="cf-practice-run-note">Sample and custom-test execution uses the configured Judge0 CE service. Your source code and inputs are sent there for compilation and execution. Do not include secrets.</p>
+            <div id="cf-practice-run-status" class="cf-practice-run-status" role="status" aria-live="polite">Load a problem to begin.</div>
+            <div id="cf-practice-results" class="cf-practice-results"></div>
+          </aside>
+        </div>
+      </section>
+
+    <p id="cf-offline-status" role="status" aria-live="polite"></p>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" defer></script>
+  <script src="./codeforces-execution.js" defer></script>
+  <script src="./codeforces-practice.js" defer></script>
+  <script src="./codeforces-offline.js" defer></script>
+  <script type="module" src="./workspace.mjs"></script>
+  </main>
+  <script src="../hub-theme.js" defer></script>
+</body>
+</html>

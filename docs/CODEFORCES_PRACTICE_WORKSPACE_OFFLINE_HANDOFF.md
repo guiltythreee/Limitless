@@ -481,3 +481,7 @@ The implementation extends that same database to version 3 with a `drafts` objec
 
 **Independent blocker:** Judge0 CE's deployed browser-origin POST response still lacks `Access-Control-Allow-Origin` ([#1066](https://github.com/guiltythreee/Limitless/pull/1066)). Do not send further diagnostic submissions until the upstream CORS response is corrected. Compiler implementation is delegated separately and remains the final roadmap phase.
 
+
+## Standalone workspace integration
+
+Draft history and conflict recovery are available in the standalone coding workspace. Navigation waits for offline draft switching and updates the URL after a successful close. The browser compiler remains separate from this draft work.
