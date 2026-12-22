@@ -4,7 +4,7 @@
 
 ## Shipped v1 — production verified (22 December 2026)
 
-- The central `/downloads/` page federates Codeforces and Maths Trainer structured packages. It supports only adapter-advertised removal and does not own a global package database.
+- The central `/downloads/` page federates optional public Codeforces problem copies and reports Math Trainer's automatically cached app assets. It supports only adapter-advertised removal and does not own a global package database.
 - The `/downloads/` service worker is scoped to its own shell assets; it does not cache course packages, learner data or other sections.
 - Standalone HTML downloads are available for Guesstimation, Calculus, Game Theory, Logical Reasoning question sets, selected Probability lessons, selected Linear Algebra lessons and complete Statistics chapters.
 - Metallurgy MT200 papers and model solutions are read only inside the in-app practice workspace. No paper or solution download controls are provided.
@@ -49,7 +49,7 @@ The following matrix records existing, separately approved offline artifacts and
 | Area | Best offline artifact | Current state | Decision |
 |---|---|---|---|
 | Codeforces practice | Selected problem packages with statements, embedded assets, public samples and local drafts; separate local custom tests | Implemented. IndexedDB package library and offline reading work. Custom tests are stored separately in IndexedDB v2. Execution still uses external Judge0 CE and requires internet. | Keep extending the existing workspace. Never claim offline execution or an official verdict from local tests. |
-| Maths Trainer | Downloadable practice pack with questions and local-first progress backup/restore | Offline pack and browser round-trip acceptance are merged and production-tested. | Keep the existing pack format and storage boundaries. Extend only when a new exercise type requires it. |
+| Maths Trainer | Feature-owned app/runtime assets cached automatically after the first successful online visit | The app shell and exercise engine are cached by the Math Trainer service worker; local progress and backups remain separate. | Keep the app cache limited to reviewed runtime assets. Do not package lessons, question banks, answers or learner records. |
 | Guesstimation | Single-file HTML lesson/practice experience | Implemented; offline Chromium acceptance passed. | Good fit for standalone HTML because its lesson page is self-contained and has no cloud-progress dependency. |
 | Calculus | Single-file HTML course copy with lessons, formulas, figures and interactive practice | Implemented in PR #1056; disconnected-browser acceptance passed. | Use the shared standalone exporter. External links require internet; downloaded content does not sync progress. |
 | Game Theory | Single-file HTML course copy with stages, topics, lessons and answer disclosures | Implemented in PR #1056; three stages, seven topics and 17 lessons passed disconnected-browser acceptance. | Use the shared standalone exporter. The external Evolution of Trust simulation and publisher resources require internet. |

@@ -42,7 +42,7 @@ function renderPackages() {
       '</span><a class="downloads-button" href="' + escapeHtml(item.href) + '">' + escapeHtml(item.managerLabel) + " →</a>" + removeAction + "</div></article>";
   }).join("") : '<p class="downloads-empty">' + (state.packages.length
     ? "No saved packages match this search."
-    : 'No offline items are ready yet. <a href="/codeforces-red/">Open Codeforces</a> to enable its workspace shell or save selected public problems, or <a href="/tools/math/">open Math Trainer</a> to enable its offline app.') + '</p>';
+    : 'No offline items are ready yet. <a href="/codeforces-red/">Open Codeforces</a> to enable its workspace shell or save selected public problems, or <a href="/tools/math/">open Math Trainer</a> to prepare its app automatically while online.') + '</p>';
   $("downloads-feedback").textContent = state.errors.length
     ? "Some sections could not be inspected: " + state.errors.map(error => error.section + " — " + error.message).join(" · ")
     : state.packages.length ? "Your offline-ready features and optional public problem copies are listed below." : "No offline-ready items were found in the supported feature stores.";

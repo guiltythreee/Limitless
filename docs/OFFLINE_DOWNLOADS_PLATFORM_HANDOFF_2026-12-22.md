@@ -87,7 +87,7 @@ Merged as `699f6fa908e5da356db4653e6268f223e34e5608`.
 | Section | Downloaded artifact | Exclusions / online-only behavior |
 |---|---|---|
 | Codeforces | Selected problem statements, embedded assets, public samples and local drafts; custom tests remain separate local data | Judge0 compilation/execution and official verdicts require internet |
-| Maths Trainer | Existing section-owned offline practice pack | Cloud sync remains separate; learner progress is not owned by the central manager |
+| Maths Trainer | Feature-owned app/runtime cache, prepared automatically on first online visit | No manual app download or course-content bundle; local learner progress remains in the existing Math Trainer store |
 | Guesstimation | Standalone HTML lesson/practice experience | External links require internet |
 | Calculus | Standalone HTML course/practice experience | External links require internet; no progress sync |
 | Game Theory | Standalone HTML course/practice experience | Evolution of Trust and publisher resources require internet |
@@ -97,7 +97,7 @@ Merged as `699f6fa908e5da356db4653e6268f223e34e5608`.
 | Linear Algebra | One selected lesson as standalone HTML | Prerequisites, chapter tests, Analysis/Coverage, Experiment and Matrix Lab are excluded |
 | Metallurgy | Individual MT200 paper and model-solution files | Not a whole-course offline application |
 
-The central Downloads manager lists structured packages from **Codeforces and Maths Trainer only**. Standalone HTML and direct paper files remain browser/OS-managed downloads; they are not represented as centrally indexed packages.
+The central Downloads manager lists optional public Codeforces problem copies and reports Math Trainer's feature-owned app-cache status. It does not copy either feature's records into a global store. Standalone HTML and direct paper files remain browser/OS-managed exports; they are not represented as centrally indexed packages.
 
 ## Architecture and preservation boundaries
 
