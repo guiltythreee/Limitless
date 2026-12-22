@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const require = createRequire(new URL("./package.json", import.meta.url));
+const { chromium } = require("playwright");
+const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
+const browser = await chromium.launch({ headless: true });
+const pageErrors = [];
+const failedLocalRequests = [];
+
+try {
+  const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("requestfailed", (request) => {
+    if (request.url().startsWith(base)) failedLocalRequests.push(request.url());
+  });
+
+  const response = await page.goto(new URL("/explore/", base).toString(), { waitUntil: "domcontentloaded" });
+  assert.equal(response?.status(), 200, "The interdisciplinary exploration route must load");
+  await page.locator("#hm-exploration").waitFor({ state: "visible" });
+  await page.locator("#hm-explorer-section").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#hm-empty-state").isVisible(), false, "Published graph content must replace the empty state");
+
+  const startingPoints = page.locator("#hm-entry-grid button");
+  assert.equal(await startingPoints.count(), 1, "The first release must expose its reviewed question as the entry point");
+  await startingPoints.first().click();
+  assert.equal(await page.locator("#hm-detail-title").textContent(), "How do forests shape human life?");
+
+  const sourceLinks = page.locator("#hm-sources a");
+  assert.equal(await sourceLinks.count(), 3, "The published question must expose all three reviewed sources");
+  const sourceSafety = await sourceLinks.evaluateAll((links) => links.map((link) => ({
+    href: link.href,
+    target: link.target,
+    rel: link.rel,
+  })));
+  assert.ok(sourceSafety.every((link) => link.href.startsWith("https://") && link.target === "_blank" && link.rel.includes("noopener")),
+    "External source links must use HTTPS and safe new-tab attributes");
+
+  const questionConnections = page.locator("#hm-connections button");
+  assert.equal(await questionConnections.count(), 4, "The question must expose four evidence-backed exploration paths");
+  await page.getByRole("button", { name: /Forest ecosystems/ }).click();
+  assert.equal(await page.locator("#hm-detail-title").textContent(), "Forest ecosystems");
+  assert.equal(await page.locator("#hm-sources a").count(), 2, "The ecosystem concept must retain its source citations");
+  assert.ok(await page.locator("#hm-connections").textContent().then((text) => text.includes("Forest-based livelihoods")),
+    "The graph must expose the ecology-to-livelihood connection");
+
+  await page.locator("#hm-browse summary").click();
+  const browseIdeas = page.locator("#hm-node-list button");
+  assert.equal(await browseIdeas.count(), 5, "Only the five published non-source ideas should be browsable");
+  assert.ok(!(await page.locator("#hm-node-list").textContent()).includes("A tree in a mountain forest"),
+    "Draft natural-entity records must remain hidden from the learner");
+
+  await page.locator("#hm-search").fill("governance");
+  await page.waitForFunction(() => document.querySelectorAll("#hm-node-list button").length === 1);
+  await page.getByRole("button", { name: /Forest access and governance/ }).click();
+  assert.equal(await page.locator("#hm-detail-title").textContent(), "Forest access and governance");
+  assert.equal(await page.locator("#hm-sources a").count(), 1, "The governance concept must expose its World Bank source");
+
+  await page.locator("#hm-search").fill("mountain tree");
+  await page.waitForFunction(() => document.querySelector("#hm-node-list")?.textContent?.includes("No matching ideas"));
+  assert.equal(await page.locator("#hm-node-list button").count(), 0, "Search must not reveal draft-only ideas");
+
+  const deepLink = new URL("/explore/#concept%3Aforest-ecosystem", base).toString();
+  await page.goto(deepLink, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.getElementById("hm-detail-title")?.textContent === "Forest ecosystems");
+  assert.equal(await page.locator("#hm-detail-title").textContent(), "Forest ecosystems", "Published graph ideas must support stable deep links");
+
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await mobile.goto(new URL("/explore/", base).toString(), { waitUntil: "domcontentloaded" });
+  await mobile.locator("#hm-explorer-section").waitFor({ state: "visible" });
+  await mobile.locator("#hm-detail-title").waitFor({ state: "visible" });
+  assert.ok(await mobile.locator("#hm-detail").isVisible(), "The exploration detail panel must remain available on mobile");
+  await mobile.close();
+
+  assert.deepEqual(pageErrors, [], "The exploration experience must not emit browser page errors");
+  assert.deepEqual(failedLocalRequests, [], "The exploration route must not have failed same-origin resource requests");
+  await page.close();
+  process.stdout.write("PASS interdisciplinary exploration: published graph entry, four evidence-backed connections, source safety, search, draft exclusion, deep links and mobile layout.\\n");
+} finally {
+  await browser.close();
+}
