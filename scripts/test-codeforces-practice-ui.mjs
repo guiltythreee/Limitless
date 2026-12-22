@@ -54,6 +54,9 @@ assert.ok(practice.includes("async function saveNamedDraftVersion("), "the edito
 assert.ok(practice.includes("data-draft-conflict-open"), "persisted conflicts can be reopened after a reload");
 assert.ok(practice.includes("draftInputGeneration !== inputAtStart"), "a late IndexedDB read cannot overwrite text typed while the draft is loading");
 assert.ok(practice.includes("await flushDraftSave()"), "problem switches and closing wait for pending draft writes");
+assert.ok(practice.includes("draftMirrorAvailable = typeof mirror?.sourceCode === 'string' || legacy !== ''"), "recovery availability is recalculated per problem rather than inherited from the previous problem");
+assert.ok(practice.includes("editor.disabled = Boolean(draftConflict)"), "failed navigation cannot unlock the editor while a conflict is unresolved");
+assert.ok(practice.includes("const saved = await flushDraftSave();"), "restoring a version first checkpoints pending edits");
 assert.ok(practice.includes("writeDraftMirror(problem, current.sourceCode, draftSavedAt)"), "reloading an unchanged draft aligns the recovery timestamp with its durable revision");
 assert.ok(practice.includes("sourceCode === draftSavedSource && draftLastSaveStatus === 'saved'"), "closing an unchanged draft does not create a spurious revision");
 assert.ok(practice.includes("window.addEventListener('beforeunload'"), "the browser warns when neither durable storage nor a recovery copy is available");
