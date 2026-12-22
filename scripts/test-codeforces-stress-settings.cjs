@@ -138,6 +138,21 @@ test("the standalone coding workspace loads the workbench and offline problems n
   assert.match(practice, /detail: pack\.problem/);
 });
 
+test("first-difference segments highlight complete Unicode characters and output endings", () => {
+  assert.deepEqual(workbench.differenceSegments("abXcd", 2), {
+    before: "ab", character: "X", after: "cd", atEnd: false
+  });
+  assert.deepEqual(workbench.differenceSegments("ab😀z", 3), {
+    before: "ab", character: "😀", after: "z", atEnd: false
+  });
+  assert.deepEqual(workbench.differenceSegments("short", 5), {
+    before: "short", character: "", after: "", atEnd: true
+  });
+  assert.deepEqual(workbench.differenceSegments("unchanged", -1), {
+    before: "unchanged", character: "", after: "", atEnd: false
+  });
+});
+
 test("run history is bounded, validated and survives later settings saves", () => {
   const storage = memoryStorage();
   const settings = { "cf-stress-seed": "77", "cf-stress-generator-type": "array" };
