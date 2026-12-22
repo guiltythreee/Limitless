@@ -424,6 +424,8 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
   expect(cachedPaths).toContain("/tools/math/game.js");
   expect(cachedPaths).toContain("/tools/math/engine.js");
   expect(cachedPaths).toContain("/tools/math/storage.js");
+  expect(cachedPaths).toContain("/shared/rewards.mjs");
+  expect(cachedPaths).toContain("/shared/studies/intelligence.mjs");
   expect(cachedPaths).not.toContain("/supabase/client.js");
   expect(cachedPaths.some(path => path.includes("/supabase/"))).toBe(false);
 
@@ -434,8 +436,9 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
 
   const offlineAssetFailures = await page.evaluate(async () => {
     const manifest = await (await fetch("./offline-manifest.json")).json();
-    if (!manifest.assets.every((asset: string) => asset.startsWith("/tools/math/"))) {
-      return [{ asset: "manifest contains an asset outside the worker scope", status: 0 }];
+    const allowedSharedAssets = ["/shared/rewards.mjs", "/shared/studies/intelligence.mjs"];
+    if (!manifest.assets.every((asset: string) => asset.startsWith("/tools/math/") || allowedSharedAssets.includes(asset))) {
+      return [{ asset: "manifest contains an asset outside the worker scope and shared dependency allowlist", status: 0 }];
     }
     const results = await Promise.all(manifest.assets.map(async (asset: string) => {
       try {
@@ -461,6 +464,9 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
     scriptResources: performance.getEntriesByType("resource").map(entry => entry.name).filter(name => /(?:assessment|game|engine|math-coach|exercise-planner|math-rewards)/i.test(name)),
   }));
   console.log("Offline Math Trainer runtime diagnostics:", JSON.stringify({ offlineRuntime, pageErrors, consoleErrors, failedRequests }));
+  expect(offlineRuntime.rewards).toBe("object");
+  expect(failedRequests.some(url => url.includes("/shared/rewards.mjs") || url.includes("/shared/studies/intelligence.mjs"))).toBe(false);
+  await expect(page.locator("#math-learning-insights")).toContainText("Concept mastery across your training history", { timeout: 10_000 });
   await page.getByRole("button", { name: "Check my starting point" }).click();
   const afterClick = await page.evaluate(() => ({
     screenHidden: document.getElementById("screen-assessment")?.hidden,
