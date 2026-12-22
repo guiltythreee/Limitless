@@ -40,6 +40,7 @@ export async function inspectEpub(input, fallbackTitle = "Untitled book") {
     throw Object.assign(new Error("This file is not a valid EPUB archive."), { code: "epub-invalid" });
   }
   const parsed = await epubRead(data, normalizeEpubText, 900);
+  if (parsed?.epubInvalid) throw Object.assign(new Error(epubErr({ epubInvalid: true })), { code: "epub-invalid" });
   if (parsed?.empty) throw Object.assign(new Error(epubErr({ epubEmpty: true })), { code: "epub-empty" });
   return {
     ...parsed,

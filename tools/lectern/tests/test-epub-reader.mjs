@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { outlineFromEpub, EPUB_MIME } from "../epub-reader.mjs";
+import { outlineFromEpub, inspectEpub, EPUB_MIME } from "../epub-reader.mjs";
 import { normalizeEpubText } from "../../../shared/epub/normalize.mjs";
 
 test("EPUB outline uses TOC chapters as reading checklists without inventing problem sets", () => {
@@ -21,4 +21,10 @@ test("EPUB title/author lines cannot inject outline headings", () => {
 
 test("EPUB text normalization preserves unicode while folding typography", () => {
   assert.equal(normalizeEpubText("Café ﬁne — naïve words"), "Café fine - naïve words");
+});
+
+
+test("invalid EPUB archives are rejected instead of becoming a full-book outline", async () => {
+  const zipHeaderOnly = new Uint8Array([0x50, 0x4b, 0x03, 0x04]).buffer;
+  await assert.rejects(() => inspectEpub(zipHeaderOnly), error => error.code === "epub-invalid");
 });
