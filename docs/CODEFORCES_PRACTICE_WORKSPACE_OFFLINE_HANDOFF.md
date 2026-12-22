@@ -80,6 +80,10 @@ Related product work: [#1192](https://github.com/guiltythreee/Limitless/issues/1
 Validated implementation:
 - Existing Codeforces catalogue rows launch the integrated workspace for standard and Gym problems.
 - Sanitized statement rendering, public sample extraction, C++17 editor, problem-local browser drafts, asynchronous Judge0 CE sample execution, and manual Codeforces submission handoff.
+
+### Statement math and production acceptance
+
+The online renderer was merged in PR #1173 (`cbd99c2aa9034c263920a06535029370a7220e44`). Cold-offline dependency closure was added in PR #1195 (`beba9369e5dc7f568f8bc641f27d96d2e0db326c`) and deployed to Worker `70756ce2-ebb5-4a70-8461-242edc7c2782` in deployment run [#51056088625](https://github.com/guiltythreee/Limitless/actions/runs/51056088625). Production verification checked the Codeforces practice route, execution-provider asset and offline service worker with `LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER=1`; the 19-route static smoke passed. Exact-head Chromium acceptance verifies KaTeX stylesheet/font caching and cold offline statement reopening.
 - Statement math uses the existing KaTeX 0.16.9 renderer and triple-dollar delimiters. The Codeforces service worker precaches the renderer, auto-render extension, stylesheet and all referenced fonts, so saved statements retain formatted math on a cold offline reopen. The pinned CDN requests use CORS-enabled tags, and only the KaTeX 0.16.9 asset prefix is intercepted; unrelated cross-origin traffic is unchanged.
 - IndexedDB problem packages, individual catalogue downloads, selectable rows, bulk download for the current catalogue page, and a **My Offline Problems** library with open/remove/refresh actions.
 - Statement images are fetched through a same-origin Worker endpoint. It accepts HTTPS `*.codeforces.com` hosts only, rejects redirects and unsupported MIME types, and streams at most 1 MiB per image. Packages cap embedded images at 4 MiB total; unavailable images are reported rather than silently omitted.
