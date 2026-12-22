@@ -10,6 +10,18 @@ export const MT200_PAPERS = [
   { id: "IV", title: "Practice Paper IV", questions: "papers/paper-iv.md", solutions: "solutions/paper-iv.md", duration: "2.5 hours", marks: "100" },
 ] as const;
 
+export type Mt200DownloadKind = "paper" | "solutions";
+
+/** Download a plain-text copy for printing or offline work; the in-app reader remains primary. */
+export function mt200DownloadHref(paperId: string, kind: Mt200DownloadKind): string {
+  const paper = MT200_PAPERS.find((item) => item.id === paperId);
+  if (!paper) throw new Error("Unknown MT200 paper.");
+  const markdownPath = kind === "paper" ? paper.questions : paper.solutions;
+  const textPath = markdownPath.replace(/\\.md$/i, ".txt");
+  if (textPath === markdownPath) throw new Error("MT200 download source must have a Markdown extension.");
+  return `${basePath}/data/mt200/${textPath}`;
+}
+
 export type Mt200Question = { id: string; text: string };
 
 export function splitQuestions(source: string): Mt200Question[] {
