@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "tools/lectern/**"
+      - "tools/typing-next-source/scripts/audit-lectern-offline-app.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs"
@@ -74,6 +75,7 @@ jobs:
         run: node tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs
       - name: Verify annotated PDF export in Chromium
         run: node tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs
+      - run: node tools/lectern/tests/test-offline-shell.mjs
       - run: node tools/lectern/tests/test-viewer-math.mjs
       - run: node tools/lectern/tests/test-viewer-storage.mjs
       - run: node tools/lectern/tests/test-pdf-read.mjs

@@ -1,9 +1,0 @@
-{
-  "name": "limitless-lectern-pdf-lib-vendor",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Pinned build-time dependency used to vendor the Lectern PDF editing library.",
-  "devDependencies": {
-    "pdf-lib": "1.17.1"
-  }
-}

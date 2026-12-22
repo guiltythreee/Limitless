@@ -1,5 +1,0 @@
-:HL["/linear-algebra/_next/static/chunks/08oba5lfka13b.css","style"]
-:HL["/linear-algebra/_next/static/chunks/35bta2r7h2bcm.css","style"]
-2:[["children",{"s":"__PAGE__","h":160}]]
-1:[["children",{"s":"studies","h":96,"c":"$Q2"}]]
-0:{"b":"linear-algebra-fce008299ad254e05ac6","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
