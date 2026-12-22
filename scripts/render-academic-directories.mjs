@@ -13,6 +13,7 @@ const cards = {
   "computer-science": ["⌘", "learning-green", "Explore discipline"],
   metallurgy: ["⚗", "learning-violet", "Open module"],
   humanities: ["◎", "learning-gold", "Explore knowledge"],
+  "interdisciplinary-exploration": ["◎", "learning-gold", "Explore ideas"],
   "quant-trading": ["⌁", "learning-green", "Open pathway"],
 };
 const branches = {
