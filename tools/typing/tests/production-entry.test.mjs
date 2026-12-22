@@ -9,6 +9,9 @@ const shell = readFileSync(join(root, "tools/typing/index.html"), "utf8");
 const route = readFileSync(join(root, "tools/typing/bookkeys.html"), "utf8");
 const legacy = readFileSync(join(root, "tools/typing/bookkeys-legacy.html"), "utf8");
 const deploy = readFileSync(join(root, ".github/workflows/deploy-cloudflare.yml"), "utf8");
+const smoke = readFileSync(join(root, "scripts/verify-bookkeys-production.mjs"), "utf8");
+const productionSpec = readFileSync(join(root, "tools/typing-next-source/e2e/bookkeys-legacy-production.spec.ts"), "utf8");
+const productionConfig = readFileSync(join(root, "tools/typing-next-source/playwright.bookkeys-production.config.ts"), "utf8");
 
 test("production shell opens the preserved standalone Bookkeys implementation", () => {
   assert.match(shell, /<iframe[^>]+src=["']bookkeys-legacy\.html["']/i);
@@ -21,16 +24,29 @@ test("the legacy Bookkeys URL redirects to the preserved standalone implementati
   assert.match(route, /location\.replace\(["']\/tools\/typing\/bookkeys-legacy\.html["']\)/);
 });
 
-test("production deployment holds the unfinished React migration while retaining Maths Trainer verification", () => {
+test("production deployment verifies the preserved reader without cutting over the unfinished React migration", () => {
   for (const retiredStep of [
     "Install Bookkeys dependencies",
     "Build production Bookkeys app",
     "Stage production Bookkeys app",
-    "Verify deployed Bookkeys routes and static assets",
-    "Verify Bookkeys renders inside the production iframe",
   ]) {
-    assert.ok(!deploy.includes(retiredStep), `Bookkeys migration step must remain disabled: ${retiredStep}`);
+    assert.ok(!deploy.includes(retiredStep), `React migration step must remain disabled: ${retiredStep}`);
   }
+  assert.match(deploy, /Verify deployed Bookkeys legacy reader/);
+  assert.match(deploy, /node \.\.\/\.\.\/scripts\/verify-bookkeys-production\.mjs/);
+  assert.match(deploy, /playwright test --config playwright\.bookkeys-production\.config\.ts/);
   assert.match(deploy, /Install Maths Trainer browser-test dependencies/);
   assert.match(deploy, /Verify Maths Trainer production experience/);
+});
+
+test("the production smoke targets the actual legacy route and meaningful reader controls", () => {
+  assert.match(smoke, /bookkeys-legacy\.html/);
+  assert.match(smoke, /openLoader/);
+  assert.match(smoke, /openSettings/);
+  assert.doesNotMatch(smoke, /bookkeys-app\//);
+  assert.match(productionSpec, /iframe\[title="Bookkeys — Typing Trainer"\]/);
+  assert.match(productionSpec, /#openLoader/);
+  assert.match(productionSpec, /#openSettings/);
+  assert.match(productionConfig, /LIMITLESS_WORKER_VERSION_ID/);
+  assert.match(productionConfig, /BOOKKEYS_PRODUCTION_ORIGIN is required/);
 });

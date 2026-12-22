@@ -1,5 +1,23 @@
 # Bookkeys migration status
 
+## Current checkpoint — 22 December 2026
+
+**Current main base at this audit:** `75699978652e6eeca2c84de886c7242a093ff6f4`.
+**Production source commit last confirmed:** `44f148b743cdc9cfc344f42071c8420351ac33e8`.
+**Production Worker version last confirmed:** `dee0e06d-67a5-4f6d-a5af-da861869cdc9`, deployed by [run #51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699).
+**Known-good pre-change backup:** `backup/bookkeys-production-smoke-pre-20261222`.
+
+- The production shell `tools/typing/index.html` embeds `bookkeys-legacy.html`; `tools/typing/bookkeys.html` redirects to the preserved standalone reader.
+- The legacy-route restoration from PR #909 is an ancestor of the last confirmed production source commit. The published reader source therefore exists in the deployed Worker.
+- The later deployment workflow run [#51050877354](https://github.com/guiltythreee/Limitless/actions/runs/51050877354) on main passed its export-freshness check but skipped deployment and all post-deploy steps. It did not advance the Worker version.
+- The last confirmed deployment did not explicitly exercise the Bookkeys iframe or reader controls. The old `scripts/verify-bookkeys-production.mjs` still asserted the obsolete `bookkeys-app/` React route and was no longer invoked by the deploy workflow.
+- [PR #1187](https://github.com/guiltythreee/Limitless/pull/1187) adapts the HTTP verifier and adds an exact-Worker-version Chromium smoke for the preserved reader, sample-reading path, Settings, Open book/import dialog and compatibility URL. It does not deploy or change learner data. The deploy workflow change remains subject to its high-risk/manual-review gate.
+- The React/TypeScript reader remains an isolated migration/preview; do not build, stage or cut it over as a fix for the reported production issue.
+- The user does not plan a separate manual acceptance pass. Use automated regression/browser verification as the primary gate and record issues encountered during ordinary use. Do not require a real-user IndexedDB migration or real-user backup import as a release prerequisite.
+- Preserve the existing Bookkeys IndexedDB v1/localStorage keys, book files, metadata, progress, drafts, rewards and backup formats. Book data remains device-local; no Supabase/cloud-sync changes.
+
+The detailed migration-track inventory and 15 November 2026 checkpoints below are historical context. Their statements that production files were unchanged and that manual visual acceptance was still pending do not describe the current route restoration or the current user-directed acceptance scope.
+
 ## Repository audit: migration tracks
 
 Two Bookkeys migration tracks exist and must remain distinguishable:
