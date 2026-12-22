@@ -168,6 +168,26 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   assert.equal(band[0].catalogueSolvedCount, 900);
 }
 
+// An explicit, different identity at the same array position must not leak its popularity
+// count into a problem whose keyed statistics row is missing.
+{
+  const rows = [], stats = [];
+  add(rows, stats, 900, 2900, "A", 100, ["implementation"]);
+  add(rows, stats, 900, 2901, "B", 900, ["implementation"]);
+  add(rows, stats, 3500, 3100, "LATEST", 1, ["implementation"]);
+  const incompleteStats = [
+    {contestId: 2901, index: "B", solvedCount: 900},
+    {contestId: 3100, index: "LATEST", solvedCount: 1}
+  ];
+  const curated = curateProblemset({problems: rows, problemStatistics: incompleteStats}, new Set());
+  const problemA = curated.find(problem => problem.contestId === 2900);
+  const problemB = curated.find(problem => problem.contestId === 2901);
+  assert.equal(problemA.catalogueSolvedCount, 0,
+    "a mismatched keyed row is not treated as the missing problem's positional statistic");
+  assert.equal(problemB.catalogueSolvedCount, 900,
+    "available keyed statistics still attach to the matching problem identity");
+}
+
 // Sparse rating: recent candidates are retained, historical fill is allowed only within the
 // rolling history floor, and a highly solved ancient non-core candidate is not resurrected.
 {
