@@ -248,6 +248,10 @@
           }
           if (data.type === "output") write(data.stream, data.text);
           if (data.type === "done") {
+            if (data.memory) {
+              window.__compilerMemorySamples ||= [];
+              window.__compilerMemorySamples.push(data.memory);
+            }
             clearTimeout(readyTimer);
             clearTimeout(compileTimer);
             resolve(data);
@@ -276,6 +280,7 @@
     $("run").addEventListener("click", async () => {
       $("run").disabled = true;
       $("results").textContent = "";
+      window.__compilerMemorySamples = [];
       $("summary").dataset.status = "running";
       $("summary").textContent = "Loading compiler and running fixtures…";
       let passed = 0;
