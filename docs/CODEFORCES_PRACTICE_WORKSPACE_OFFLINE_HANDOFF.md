@@ -36,6 +36,7 @@ The practice workspace now delegates each sample/custom-test execution through `
 - The existing production editor still uses Judge0 CE because no local WASM provider is registered in production. The isolated WASM prototype in PR #1059 remains unmerged and unintegrated pending package-license clarification and real-device persistent-storage/eviction validation. PR #1066's direct production-origin Judge0 POST acceptance still has a CORS failure; do not claim the remote fallback is verified from the live browser origin until that check passes.
 - This provider-boundary change does not provision a new service, proxy, API key, paid infrastructure or production compiler deployment.
 
+
 ## Live problem catalogue curation — 22 December 2026
 
 The Codeforces explorer is a live API catalogue, not a committed list of problem IDs. It requests `problemset.problems` on every page load and explicit Sync. The optional `scripts/build-codeforces-catalogue.mjs` output is for deterministic virtual-contest generation; it is not the explorer's production data source, and `codeforces-red/catalogue.json` is not a committed production catalogue.
