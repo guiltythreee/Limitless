@@ -1,27 +1,24 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  epubHash, epubFlattenToc, epubResolveRel, epubHrefKey, epubSpineIndexFor, epubErr
-} from "../../../shared/epub/epub-reader.mjs";
+import { outlineFromEpub, EPUB_MIME } from "../epub-reader.mjs";
+import { normalizeEpubText } from "../../../shared/epub/normalize.mjs";
 
-test("shared EPUB parser preserves Bookkeys' stable byte fingerprint", () => {
-  const bytes = new TextEncoder().encode("same EPUB bytes");
-  assert.equal(epubHash(bytes), epubHash(new TextEncoder().encode("same EPUB bytes")));
-  assert.notEqual(epubHash(bytes), epubHash(new TextEncoder().encode("different bytes")));
-  assert.match(epubHash(bytes), /^[0-9a-f]{16}$/);
+test("EPUB outline uses TOC chapters as reading checklists without inventing problem sets", () => {
+  const outline = outlineFromEpub({
+    title: "  A Reflowable Book  ",
+    author: "A. Writer",
+    chapters: [{ title: "Part I" }, { title: "Part II" }, { title: "Part II" }],
+  });
+  assert.equal(outline, "# A Reflowable Book\n// Author: A. Writer\n## Part I\n### Reading\n1\n## Part II\n### Reading\n1\n## Part II (2)\n### Reading\n1");
+  assert.equal(EPUB_MIME, "application/epub+zip");
 });
 
-test("shared EPUB parser resolves nested navigation and fragments", () => {
-  const toc = epubFlattenToc([{ href: "ch1.xhtml", label: "Chapter One", subitems: [
-    { href: "ch1.xhtml#part", label: "Part One", subitems: [] }
-  ] }]);
-  assert.deepEqual(toc.map(item => item.label), ["Chapter One", "Part One"]);
-  assert.equal(epubHrefKey("ch%201.xhtml#part?mode=1"), "ch 1.xhtml");
-  assert.equal(epubResolveRel("OEBPS/nav", "../ch1.xhtml"), "OEBPS/ch1.xhtml");
-  assert.equal(epubSpineIndexFor("../ch1.xhtml#part", "OEBPS/nav", ["OEBPS/ch1.xhtml"]), 0);
+test("EPUB title/author lines cannot inject outline headings", () => {
+  const outline = outlineFromEpub({ title: "# Evil\n## Injected", author: "Writer\n## Injected", chapters: [] }, "Fallback");
+  assert.equal(outline.includes("## Injected"), false);
+  assert.match(outline, /^# Evil ## Injected/m);
 });
 
-test("shared EPUB parser maps unreadable EPUB errors to actionable copy", () => {
-  assert.match(epubErr({ epubInvalid: true }), /valid EPUB/i);
-  assert.match(epubErr({ epubEmpty: true }), /readable text/i);
+test("EPUB text normalization preserves unicode while folding typography", () => {
+  assert.equal(normalizeEpubText("Café ﬁne — naïve words"), "Café fine - naïve words");
 });
