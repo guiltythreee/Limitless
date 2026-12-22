@@ -57,7 +57,7 @@ assert.ok(practice.includes("writeDraftMirror(problem, current.sourceCode, draft
 assert.ok(practice.includes("sourceCode === draftSavedSource && draftLastSaveStatus === 'saved'"), "closing an unchanged draft does not create a spurious revision");
 assert.ok(practice.includes("window.addEventListener('beforeunload'"), "the browser warns when neither durable storage nor a recovery copy is available");
 assert.ok(html.includes('id="cf-practice-draft-version-name"') && html.includes('id="cf-practice-draft-save-version"'), "named version controls are progressively disclosed in draft history");
-assert.ok(storageHealthCore.includes("typeof input.message === 'string'"), "storage-health reports can explain when a local recovery copy exists");
+assert.ok(storageHealthCore.includes('typeof input.message === "string"'), "storage-health reports can explain when a local recovery copy exists");
 assert.match(offline, /const CUSTOM_TEST_STORE = 'customTests'/, "custom tests have a separate IndexedDB store");
 assert.match(offline, /createIndex\('problemId', 'problemId'/, "custom tests are indexed by their owning Codeforces problem");
 assert.match(offline, /async function saveCustomTest\(/, "custom tests can be saved independently of offline problem packages");
