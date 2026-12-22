@@ -28,7 +28,7 @@ async function openReader(viewport, colorScheme) {
   const response = await page.goto(target, { waitUntil: "load", timeout: 90000 });
   if (!response?.ok()) fail(`route failed for ${viewport.name}/${colorScheme}: HTTP ${response?.status() ?? "no response"}`);
 
-  await page.waitForSelector("#calculus-topic-nav button", { timeout: 15000 });
+  await page.waitForSelector("#calculus-topic-nav button", { state: "attached", timeout: 15000 });
   await page.waitForFunction(() => typeof window.renderMathInElement === "function", null, { timeout: 45000 });
   await page.waitForFunction(
     () => document.querySelector("#calculus-lesson-content .katex") !== null,
@@ -78,6 +78,7 @@ async function auditAllTopics(page) {
     const topicId = await button.getAttribute("data-topic");
     if (!topicId || !title) fail(`topic control ${index + 1} has no stable ID or label`);
 
+    await page.locator("#calculus-browse > summary").click();
     await button.click();
     await page.waitForFunction(
       (expected) => document.querySelector("#calculus-lesson-title")?.textContent?.trim() === expected,
@@ -120,10 +121,15 @@ async function auditAllTopics(page) {
     await assertNoHorizontalOverflow(page, `mobile topic ${topicId}`);
   }
 
+  await page.locator("#calculus-browse > summary").click();
   const second = buttons.nth(1);
   await second.focus();
   await page.keyboard.press("Enter");
   if (await second.getAttribute("aria-pressed") !== "true") fail("topic navigation does not activate with the keyboard");
+  await page.locator("#calculus-next").click();
+  if (await page.locator("#calculus-position").textContent() !== "Lesson 3 of 13") fail("next lesson position is incorrect");
+  await page.locator("#calculus-previous").click();
+  if (await page.locator("#calculus-position").textContent() !== "Lesson 2 of 13") fail("previous lesson position is incorrect");
 }
 
 try {

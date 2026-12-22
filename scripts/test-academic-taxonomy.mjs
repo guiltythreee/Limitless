@@ -249,7 +249,7 @@ const csDiscipline = academic.items.find((item) => item.id === "computer-science
 assert.equal(csDiscipline.branches.length, 5, "Computer Science must retain five academic branches");
 assert.ok(csDiscipline.branches.every((branch) => branch.subjects.length > 0), "Every Computer Science branch must classify subjects");
 assert.ok(csDiscipline.branches.flatMap((branch) => branch.subjects).every((subject) => subject.status === "planned" && subject.curriculumReadiness === "planned"), "Computer Science subjects without authored Limitless courses must remain planned");
-assert.ok(computerScience.toLowerCase().includes("curated external") && computerScience.includes("Mathematics stays canonical"), "Computer Science route must distinguish curated resources from internal courses and preserve Mathematics ownership");
+assert.ok(computerScience.toLowerCase().includes("curated external") && computerScience.includes('href="../mathematics/"'), "Computer Science links to external resources and Mathematics foundations");
 assert.ok(home.includes('href="computer-science/"'), "Homepage must link Computer Science");
 assert.ok(academicSearchRules.some((rule) => rule.prefix === "computer-science/" && rule.category === "Computer Science"), "Taxonomy search category mismatch for Computer Science");
 const branches = academic.items.find((item) => item.id === "mathematics").branches;
@@ -260,38 +260,17 @@ assert.equal(subjects.filter((item) => item.status === "planned").length, 23, "M
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 6, "Mathematics must identify six partial curricula, including Game Theory, Combinatorics, Guesstimation and Statistics");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 0, "Statistics has partial published content; no Mathematics route should remain empty");
-assert.ok(mathematics.includes("9 academic branches · 8 existing study spaces · 23 planned subjects"), "Mathematics directory summary must match the current taxonomy counts");
-const readinessLabels = new Map([
-  ["published", "Curriculum published"],
-  ["partial", "Partial curriculum"],
-  ["empty", "No lessons published"],
-  ["planned", "Planned"],
-]);
-for (const readiness of new Set(subjects.map((item) => item.curriculumReadiness))) {
-  const label = readinessLabels.get(readiness);
-  assert.ok(label && mathematics.includes(label), "Mathematics directory must visibly distinguish " + readiness + " curriculum readiness");
-}
+assert.ok(mathematics.includes("Courses by branch"), "Mathematics explains how available courses are grouped");
 for (const subject of subjects) {
   const title = "<strong>" + subject.title + "</strong>";
-  const titleAt = mathematics.indexOf(title);
-  assert.ok(titleAt >= 0, "Missing rendered Mathematics subject " + subject.id);
-  const linkStart = mathematics.lastIndexOf('<a class="math-subject-card ', titleAt);
-  const divStart = mathematics.lastIndexOf('<div class="math-subject-card ', titleAt);
-  const cardStart = Math.max(linkStart, divStart);
-  const card = mathematics.slice(cardStart, mathematics.indexOf("</", titleAt));
-  const expectedLabel = ({
-    published: "Curriculum published",
-    partial: "Partial curriculum",
-    empty: "No lessons published",
-    planned: "Planned",
-  })[subject.curriculumReadiness];
-  assert.ok(card.includes(expectedLabel), subject.title + " rendered readiness label must match taxonomy");
   if (subject.status === "available") {
-    assert.ok(card.includes('href="../' + subject.route + '"'), subject.title + " must keep its existing route");
+    assert.ok(mathematics.includes(title), subject.title + " must remain visible");
+    assert.ok(mathematics.includes('href="../' + subject.route + '"'), subject.title + " must keep its existing route");
   } else {
-    assert.ok(!card.includes("href="), subject.title + " planned entry must not link to a nonexistent route");
+    assert.ok(!mathematics.includes(title), subject.title + " belongs in the internal plan");
   }
 }
+
 assert.equal(subjects.find((item) => item.id === "game-theory")?.route, "game-theory/",
   "Game Theory must remain under Applied Mathematics with its existing route");
 
@@ -303,16 +282,10 @@ assert.ok(home.includes('id="interdisciplinary-paths"'), "Homepage must retain t
 assert.ok(home.includes('href="' + quant.route + '"'), "Quantitative Finance & Trading must remain linked from Interdisciplinary Paths");
 assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain linked from the Mathematics branch page");
 for (const branch of branches) {
-  assert.ok(mathematics.includes('id="' + branch.id + '"'), "Mathematics page is missing branch " + branch.title);
-  for (const subject of branch.subjects) {
-    assert.ok(mathematics.includes("<strong>" + subject.title + "</strong>"), "Mathematics page is missing " + subject.title);
-    if (subject.status === "available") {
-      assert.ok(mathematics.includes('href="../' + subject.route + '"'), subject.title + " must retain its working route");
-    } else {
-      assert.ok(!mathematics.includes('href="../' + subject.route + '"'), subject.title + " must not become a dead link");
-    }
-  }
+  const hasCourses = branch.subjects.some((subject) => subject.status === "available");
+  assert.equal(mathematics.includes('id="' + branch.id + '"'), hasCourses, branch.title + " is shown when it has courses");
 }
+
 for (const [prefix, category] of [
   ["game-theory/", "Mathematics"],
   ["quant-trading/", "Quantitative Finance"],

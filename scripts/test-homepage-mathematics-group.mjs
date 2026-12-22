@@ -153,9 +153,9 @@ const branches = [
     ]
   }
 ];
-assert.equal((mathematics.match(/class="math-branch"/g) || []).length, 9, "Mathematics must expose exactly nine academic branches");
+assert.equal((mathematics.match(/class="math-branch"/g) || []).length, branches.filter(branch => branch.available.length).length, "Only branches with available courses appear");
 assert.equal((mathematics.match(/class="math-subject-card math-subject-available/g) || []).length, 8, "All eight mathematical study routes must be available");
-assert.equal((mathematics.match(/class="math-subject-card math-subject-planned"/g) || []).length, 23, "New subjects must be visible as planned, non-clickable entries");
+assert.equal((mathematics.match(/class="math-subject-card math-subject-planned"/g) || []).length, 0, "Planned subjects stay in the internal taxonomy");
 assert.ok(mathematics.includes("<h1>Mathematics</h1>"));
 assert.ok(mathematics.includes('href="../" aria-label="Limitless home"'));
 assert.ok(mathematics.includes("<!-- site-nav:start -->") && mathematics.includes("<!-- site-nav:end -->"));
@@ -163,6 +163,10 @@ assert.ok(mathematics.includes("<!-- site-nav:start -->") && mathematics.include
 for (const branch of branches) {
   const marker = '<section class="math-branch" id="' + branch.id + '"';
   const start = mathematics.indexOf(marker);
+  if (!branch.available.length) {
+    assert.equal(start, -1, "Branches without available courses stay in the internal taxonomy");
+    continue;
+  }
   assert.ok(start >= 0, "Missing mathematics branch: " + branch.title);
   const end = mathematics.indexOf("</section>", start);
   assert.ok(end > start, "Unclosed mathematics branch: " + branch.title);
@@ -173,12 +177,7 @@ for (const branch of branches) {
     assert.ok(section.includes("<strong>" + name + "</strong>"), name + " must be nested under " + branch.title);
   }
   for (const name of branch.planned) {
-    const titleAt = section.indexOf("<strong>" + name + "</strong>");
-    assert.ok(titleAt >= 0, name + " must be listed under " + branch.title);
-    const cardStart = section.lastIndexOf('<div class="math-subject-card math-subject-planned"', titleAt);
-    const cardEnd = section.indexOf("</div>", titleAt);
-    assert.ok(cardStart >= 0 && cardEnd > titleAt, name + " must be a planned subject card");
-    assert.ok(!section.slice(cardStart, cardEnd).includes("href="), name + " must not link to an unbuilt page");
+    assert.ok(!section.includes("<strong>" + name + "</strong>"), name + " stays in the internal taxonomy");
   }
 }
 assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain available under Applied Mathematics");
@@ -192,4 +191,4 @@ assert.ok(academicSearchRules.some(rule => rule.prefix === "mathematics/" && rul
 for (const route of ["probability/studies/", "statistics/studies/", "logical-reasoning/studies/", "calculus/", "combinatorics/", "guesstimation/", "linear-algebra/studies/"]) {
   assert.equal(home.split('href="' + route + '"').length - 1, 0, route + " must remain nested under the Mathematics landing page");
 }
-console.log("Mathematics architecture: nine branches; all current routes retained; future subjects marked planned; search category registered.");
+console.log("Mathematics directory: available branches and routes are visible; future subjects remain internal.");

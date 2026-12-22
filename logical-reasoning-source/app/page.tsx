@@ -7,7 +7,7 @@ import Practice from "./components/Practice";
 import Analysis from "./components/Analysis";
 import Test from "./components/Test";
 import TopicTree from "./components/TopicTree";
-import Coverage from "./components/Coverage";
+import { createLessonOutline } from "../../shared/studies/lesson-outline";
 import TruthTable from "./components/TruthTable";
 import { allQuestions } from "./lib/questions";
 import { latestByQuestion, markComplete, resetAll, useHydrated, useStore } from "./lib/store";
@@ -39,7 +39,7 @@ export default function Home() {
   const hydrated = useHydrated();
   const [activeId, setActiveId] = useState(lessons[0].id);
   // No topic is shown until the reader picks one. (activeId still needs a lesson so the page always has data to work with.)
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(true);
   const [section, setSection] = useState<Section>("theory");
   const [tab, setTab] = useState<"archive" | "analysis" | "experiment" | "coverage">("archive");
   const [pathwayId, setPathwayId] = useState<string>("all");
@@ -49,6 +49,8 @@ export default function Home() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const articleRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
+  const resumed = useRef(false);
+  const resumeScroll = useRef(false);
 
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
@@ -101,10 +103,28 @@ export default function Home() {
   // Opening another chapter (or section) always starts at its top.
   useEffect(() => {
     if (firstRender.current) { firstRender.current = false; return; }
+    if (resumeScroll.current) { resumeScroll.current = false; return; }
     articleRef.current?.scrollIntoView({ block: "start" });
   }, [activeId, section]);
 
   const completed = store.completed;
+  // Resume the first unfinished lesson after local progress has loaded.
+  useEffect(() => {
+    if (!hydrated || resumed.current) return;
+    resumed.current = true;
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("lesson") || params.get("mode") === "practice") return;
+    const route = pathways.find((pathway) => pathway.id === params.get("pathway"));
+    const candidates = route
+      ? route.lessonIds.map((id) => lessons.find((lesson) => lesson.id === id)).filter((lesson): lesson is (typeof lessons)[number] => Boolean(lesson))
+      : lessons;
+    const next = candidates.find((lesson) => !store.completed.includes(lesson.id)) ?? candidates[0];
+    if (next && next.id !== lessons[0].id) {
+      resumeScroll.current = true;
+      setActiveId(next.id);
+    }
+  }, [hydrated, store.completed]);
+
   const visibleLessons = useMemo(() => {
     const selectedPathway = pathways.find((pathway) => pathway.id === pathwayId);
     return selectedPathway ? selectedPathway.lessonIds.map((id) => lessons.find((lesson) => lesson.id === id)!).filter(Boolean) : lessons;
@@ -170,7 +190,7 @@ export default function Home() {
   ];
 
   return (
-    <main className="reasoning-app relative isolate min-h-screen">
+    <main className="reasoning-app learner-experience relative isolate min-h-screen">
       {bgStyle && <div key={bgId} className="bg-layer" style={bgStyle} aria-hidden="true" />}
       <header className="reasoning-app-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-4 lg:px-10">
@@ -213,6 +233,7 @@ export default function Home() {
               <button onClick={() => { setTab("experiment"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/25 bg-ink/55 px-5 py-3 text-xs uppercase tracking-[.15em] text-gold transition hover:bg-gold/10">Explore a truth table</button>
             </div>
           </div>
+          <details className="learner-record"><summary>Study progress</summary>
           <div className="reasoning-record-panel panel relative mx-auto w-full max-w-md p-6 md:p-8">
             <div className="absolute right-6 top-5 text-3xl text-gold/70">☉</div>
             <div className="eyebrow">Your record</div>
@@ -228,6 +249,7 @@ export default function Home() {
             <div className="flex items-center justify-between text-xs text-dim"><span>Today <strong className="text-gold">{hydrated ? goal.today : 0} / {goal.goal}</strong></span><button onClick={() => setTab("analysis")} className="text-gold hover:underline">🔥 {hydrated ? goal.streak : 0} day streak</button></div>
             <p className="mt-4 text-xs leading-5 text-faint">Progress is saved on this browser. No account required.</p>
           </div>
+          </details>
         </div>
       </section>
 
@@ -237,9 +259,9 @@ export default function Home() {
           {createStudyModeTabs(createElement, {
             items: [
               { id: "archive", label: "Lessons" },
-              { id: "analysis", label: "Analysis" },
+              { id: "analysis", label: "Progress" },
               { id: "experiment", label: "Experiments" },
-              { id: "coverage", label: "Coverage" },
+              { id: "coverage", label: "Topic map" },
             ],
             activeId: tab,
             onSelect: (id) => setTab(id as "archive" | "analysis" | "experiment" | "coverage"),
@@ -254,7 +276,7 @@ export default function Home() {
         {tab === "analysis" ? (
           <Analysis />
         ) : tab === "coverage" ? (
-          <Coverage />
+          createLessonOutline(createElement, { lessons: visibleLessons, ranks, activeId, completed, onChoose: (id) => { chooseLesson(id); document.getElementById("study")?.scrollIntoView({ block: "start" }); } })
         ) : tab === "archive" ? (
           <div className="reasoning-learning-grid grid grid-cols-1 gap-6 md:grid-cols-[270px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
             <TopicPicker activeId={opened ? activeId : ""} completed={completed} onChoose={chooseLesson} title={opened ? activeLesson.title : "Choose a topic"} unit={opened ? unitOf[activeLesson.id] : ""} pathwayId={pathwayId} onPathwayChange={changePathway} />
@@ -314,13 +336,8 @@ export default function Home() {
         )}
       </section>
 
-      <section id="path" className="border-y border-gold/10">
-        <div className="mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
-          <div className="eyebrow art-text mb-3">The ascent</div>
-          <h2 className="serif art-text text-3xl md:text-4xl">A path through the labyrinth of argument</h2>
-          <p className="art-text mt-3 max-w-2xl text-sm leading-6 text-dim">Master each layer before advancing. The sequences run from 09 down to 00. Sealed sequences open as their lessons are written.</p>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{ranks.map((rank) => { const inRank = lessons.filter((lesson) => lesson.rank === rank.num); const done = inRank.filter((lesson) => completed.includes(lesson.id)).length; const sealed = inRank.length === 0; return <div key={rank.num} className={`panel p-5 ${sealed ? "opacity-60" : ""}`}><div className="flex items-center justify-between"><span className="serif text-2xl text-gold">{pad2(rank.num)}</span><span className="text-[9px] uppercase tracking-[.15em] text-faint">{sealed ? "Sealed" : `${done} / ${inRank.length} lessons`}</span></div><h3 className="serif mt-5 text-xl">{rank.name}</h3><p className="mt-2 text-xs leading-5 text-dim">{rank.detail}</p><div className="mt-5 h-px bg-gold/15"/></div>; })}</div>
-        </div>
+      <section id="path" className="mx-auto max-w-[1440px] px-5 py-8 md:px-10">
+        <button type="button" className="learner-navigation px-4" onClick={() => { setTab("coverage"); document.getElementById("study")?.scrollIntoView({ block: "start" }); }}>Browse course outline</button>
       </section>
 
       <footer className="art-text mx-auto flex max-w-[1440px] flex-col justify-between gap-3 px-5 py-8 text-xs text-faint md:flex-row md:px-10"><span className="serif text-sm tracking-wide text-mutedgold">HIDDEN CHAMBER IV · THE REASONING ARCHIVE</span><span>Clear thinking is the only lantern in the dark.</span></footer>

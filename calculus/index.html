@@ -224,19 +224,29 @@
       <a href="../meta/">Progression</a>
       <!-- site-nav:end -->
     </nav>
+    <details class="learner-global-menu">
+      <summary>Site menu</summary>
+      <nav aria-label="Site menu">
+        <a href="../">Home</a>
+        <a href="../#continue-learning" aria-current="page">Study</a>
+        <a href="../downloads/">Downloads</a>
+        <a href="../tools/typing/">Bookkeys</a>
+        <a href="../tools/lectern/">Lectern</a>
+        <a href="../competition/">Competition</a>
+        <a href="../codeforces-red/">Competitive Programming</a>
+        <a href="../meta/">Progression</a>
+      </nav>
+    </details>
     <button class="study-button" id="theme-toggle" type="button" aria-label="Toggle theme">◐</button>
   </header>
 
   <div class="study-layout">
     <aside class="study-sidebar" aria-label="Calculus navigation">
       <a class="study-button" href="../#continue-learning">← All studies</a>
-      <div class="calculus-sidebar-heading">Studies</div>
-      <nav class="study-sidebar-list" aria-label="Study links">
-        <a href="../#continue-learning" aria-current="page">Studies &amp; Disciplines</a>
-        <a href="../tools/lectern/">Lectern</a>
-      </nav>
-      <div class="calculus-sidebar-heading">Published lessons</div>
-      <nav id="calculus-topic-nav" class="study-sidebar-list calculus-topic-nav" aria-label="Published Calculus lessons"></nav>
+      <details class="learner-disclosure" id="calculus-browse">
+        <summary>Browse lessons</summary>
+        <nav id="calculus-topic-nav" class="learner-disclosure__body" aria-label="Calculus lessons"></nav>
+      </details>
     </aside>
 
     <main class="study-main">
@@ -265,18 +275,17 @@
         <span id="calculus-offline-status" data-offline-export-status role="status" aria-live="polite"></span>
       </div>
 
-      <section class="study-section" aria-labelledby="calculus-materials-title">
-        <div class="study-section-heading">
-          <div>
-            <div class="study-eyebrow">Calculus</div>
-            <h2 id="calculus-materials-title">Learning materials</h2>
-          </div>
-        </div>
+      <section class="study-section" aria-label="Calculus lesson">
+        <nav class="learner-navigation" aria-label="Lesson navigation">
+          <button type="button" id="calculus-previous">← Previous</button>
+          <span class="learner-navigation__position" id="calculus-position"></span>
+          <button type="button" id="calculus-next">Next lesson →</button>
+        </nav>
         <div class="study-panel calculus-learning">
           <article class="calculus-lesson" aria-labelledby="calculus-lesson-title">
             <header class="calculus-lesson-header">
-              <div class="study-eyebrow">Published lesson</div>
-              <h3 id="calculus-lesson-title"></h3>
+              <div class="study-eyebrow">Lesson</div>
+              <h2 id="calculus-lesson-title"></h2>
               <p id="calculus-lesson-summary"></p>
             </header>
             <div id="calculus-lesson-content" class="calculus-lesson-content"></div>
@@ -295,10 +304,15 @@
               <h3 id="calculus-quiz-title">Check your understanding</h3>
               <div id="calculus-quiz"></div>
             </section>
-            <section class="calculus-subsection" aria-labelledby="calculus-resources-title">
-              <h3 id="calculus-resources-title">Further study</h3>
-              <div id="calculus-resources" class="calculus-resources"></div>
-            </section>
+            <details class="learner-disclosure calculus-subsection">
+              <summary id="calculus-resources-title">Further study</summary>
+              <div id="calculus-resources" class="calculus-resources learner-disclosure__body"></div>
+            </details>
+            <nav class="learner-navigation" aria-label="Continue through calculus">
+              <button type="button" id="calculus-previous-bottom">← Previous</button>
+              <span class="learner-navigation__position" id="calculus-position-bottom"></span>
+              <button type="button" id="calculus-next-bottom">Next lesson →</button>
+            </nav>
           </article>
         </div>
       </section>
@@ -312,6 +326,8 @@
     import { LESSONS, PUBLISHED_CALCULUS_TOPICS } from "./lessons.mjs";
     import { FIGURES } from "./figures.mjs";
     import { DEPTH } from "./depth/index.mjs";
+    import { CALCULUS_LESSON_GROUPS } from "./lesson-navigation.mjs";
+    import { buildLessonGroups, lessonPosition } from "../shared/studies/learner-flow.mjs";
 
     const $ = (id) => document.getElementById(id);
     const publishedTopics = PUBLISHED_CALCULUS_TOPICS;
@@ -466,7 +482,20 @@
       });
     }
 
-    function showTopic(topicId) {
+    function updateNavigation(topicId) {
+      const { index, previous, next } = lessonPosition(publishedTopics, topicId);
+      for (const suffix of ["", "-bottom"]) {
+        const prev = $("calculus-previous" + suffix);
+        const forward = $("calculus-next" + suffix);
+        prev.disabled = !previous;
+        forward.disabled = !next;
+        prev.onclick = () => previous && showTopic(previous.id, true);
+        forward.onclick = () => next && showTopic(next.id, true);
+        $("calculus-position" + suffix).textContent = "Lesson " + (index + 1) + " of " + publishedTopics.length;
+      }
+    }
+
+    function showTopic(topicId, moveFocus = false) {
       const topic = publishedTopics.find((candidate) => candidate.id === topicId);
       if (!topic) return;
       $("calculus-lesson-title").textContent = topic.title;
@@ -479,23 +508,36 @@
       topicNav.querySelectorAll("button").forEach((button) => {
         button.setAttribute("aria-pressed", String(button.dataset.topic === topicId));
       });
+      updateNavigation(topicId);
+      $("calculus-browse").open = false;
       history.replaceState(null, "", "#topic-" + topicId);
+      if (moveFocus) {
+        const title = $("calculus-lesson-title");
+        title.tabIndex = -1;
+        title.focus();
+      }
     }
 
-    // The standalone exporter reruns this module in its cloned document.
-    // Clear the server-side/live-page render first so topic buttons are not duplicated.
+    // Clear existing buttons when the standalone copy reinitializes.
     topicNav.replaceChildren();
 
-    publishedTopics.forEach((topic) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "calculus-topic-link";
-      button.textContent = topic.title;
-      button.dataset.topic = topic.id;
-      button.setAttribute("aria-pressed", "false");
-      button.addEventListener("click", () => showTopic(topic.id));
-      topicNav.append(button);
-    });
+    for (const group of buildLessonGroups(publishedTopics, CALCULUS_LESSON_GROUPS)) {
+      const section = document.createElement("section");
+      section.className = "learner-browse-group";
+      const heading = document.createElement("h3");
+      heading.textContent = group.title;
+      section.append(heading);
+      for (const topic of group.lessons) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = topic.title;
+        button.dataset.topic = topic.id;
+        button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", () => showTopic(topic.id, true));
+        section.append(button);
+      }
+      topicNav.append(section);
+    }
 
     renderResources();
     const requestedTopic = location.hash.startsWith("#topic-") ? location.hash.slice(7) : "";
@@ -580,3 +622,4 @@ IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 
 </body>
 </html>
+

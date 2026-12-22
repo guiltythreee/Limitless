@@ -7,7 +7,7 @@ for(const id of ["principles","tokens","components","patterns","implementation"]
 for(const token of ["--study-bg","--study-surface","--study-text","--study-accent","--study-radius-md","--study-space-4"])assert.match(tokens,new RegExp(token));
 for(const component of ["study-topbar","study-sidebar","study-hero","study-card","study-button","study-tabs","study-field","study-table","study-callout","study-progress"])assert.match(components,new RegExp("\\."+component));
 assert.match(tokens,/data-study-theme="light"/);assert.match(components,/prefers-reduced-motion/);assert.match(components,/focus-visible/);assert.match(css,/@media\(max-width:600px\)/);assert.match(js,/addEventListener\("click"/);
-assert.match(read("index.html"),/href="studies-design-system\/"[^>]*>Explore the design system/);
+assert.doesNotMatch(read("index.html"), />Explore the design system/, "Developer design references stay off the learner home page");
 assert.match(read("docs/STUDIES_VISUAL_SYSTEM.md"),/studies-design-system\//);
 assert.doesNotMatch(read("metallurgy-source/app/layout.tsx"),/neon-cyberpunk\.css/);
 console.log("Studies design system: tokens, reusable components, live gallery, theme toggle, responsive and accessibility contracts passed.");
