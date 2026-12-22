@@ -33,6 +33,19 @@ const initStarted = performance.now();
 const compiler = await cppbolt.createCompiler();
 const compilerInitMs = performance.now() - initStarted;
 const outcomes = [];
+const headersToProbe = [
+  "algorithm", "array", "bitset", "cassert", "cctype", "cmath", "cstdint", "cstdio",
+  "cstdlib", "cstring", "deque", "exception", "functional", "iomanip", "iostream",
+  "limits", "list", "map", "numeric", "queue", "set", "sstream", "stack", "string",
+  "tuple", "type_traits", "unordered_map", "unordered_set", "utility", "vector"
+];
+const headerSupport = headersToProbe.map(header => {
+  const result = compile("#include <" + header + ">\\nint main(){return 0;}", "header-" + header);
+  return { header, supported: result.status !== "unsupported",
+    ...(result.diagnostic ? { diagnostic: result.diagnostic.slice(0, 180) } : {}) };
+});
+const bitsShim = headerSupport.filter(item => item.supported)
+  .map(item => "#include <" + item.header + ">").join("\\n") + "\\n";
 
 function stdinFor(item) {
   if (!item.stdinGenerator) return item.stdin || "";
@@ -97,9 +110,22 @@ async function run(bytes, stdin, options = {}) {
 }
 
 for (const item of fixtures.portableRequired) {
-  const built = compile(item.source, item.id);
+  const directBuild = compile(item.source, item.id);
+  const usedBitsShim = directBuild.status === "unsupported"
+    && /#include\\s*<bits\\/stdc\\+\\+\\.h>/.test(item.source);
+  const built = usedBitsShim
+    ? compile(item.source.replace(/#include\\s*<bits\\/stdc\\+\\+\\.h>/g, bitsShim), item.id + "-bits-shim")
+    : directBuild;
   if (built.status === "unsupported") {
-    outcomes.push({ id: item.id, group: "portable-required", status: "unsupported", diagnostic: built.diagnostic, compileMs: built.compileMs });
+    outcomes.push({
+      id: item.id,
+      group: "portable-required",
+      status: "unsupported",
+      usedBitsShim,
+      directDiagnostic: directBuild.diagnostic,
+      ...(usedBitsShim ? { shimDiagnostic: built.diagnostic } : {}),
+      compileMs: built.compileMs
+    });
     continue;
   }
   const result = await run(built.bytes, stdinFor(item));
@@ -114,6 +140,7 @@ for (const item of fixtures.portableRequired) {
     id: item.id,
     group: "portable-required",
     status,
+    usedBitsShim,
     compileMs: built.compileMs,
     runMs: result.runMs,
     outputBytes: result.outputBytes,
@@ -175,6 +202,8 @@ for (const item of fixtures.harness || []) {
 
 const portable = outcomes.filter(item => item.group === "portable-required");
 const passed = portable.filter(item => item.status === "pass").length;
+const directPassed = portable.filter(item => item.status === "pass" && !item.usedBitsShim).length;
+const shimPassed = portable.filter(item => item.status === "pass" && item.usedBitsShim).length;
 const unsupported = portable.filter(item => item.status === "unsupported").length;
 const mismatches = portable.filter(item => item.status === "output-mismatch").length;
 const runtimeFailures = portable.filter(item => !["pass", "unsupported", "output-mismatch"].includes(item.status)).length;
@@ -189,7 +218,8 @@ const report = {
   packageLicenseTextPresent: licenseTextPresent,
   compilerWasmBytes: wasmBytes,
   compilerInitMs: Math.round(compilerInitMs * 100) / 100,
-  portableRequired: { total: portable.length, passed, unsupported, mismatches, runtimeFailures },
+  headerSupport,
+  portableRequired: { total: portable.length, passed, directPassed, shimPassed, unsupported, mismatches, runtimeFailures },
   outcomes
 };
 console.log(JSON.stringify(report, null, 2));
