@@ -6,9 +6,27 @@
 - [PR #1167](https://github.com/guiltythreee/Limitless/pull/1167) merged as `029437a4c8c944e45c5066ee5f2d7a0193e317eb`: attachment read and delete failures are reported without discarding note references.
 - [PR #1171](https://github.com/guiltythreee/Limitless/pull/1171) merged as `f3e66038672c75993bcc20198febc89d232f4d8f`: Read, Highlights and Notes workspaces, original-page navigation, and mode-specific tools.
 - [PR #1174](https://github.com/guiltythreee/Limitless/pull/1174) merged as `41296e70ab885a1495f634d0969b11c0a84b03af`: local annotation save failures now retain a persistent warning that the latest edits may be lost.
-- The workspace empty-state follow-up exposed a browser-only wiring defect: the viewer called an undefined helper instead of its imported helper. [PR #1182](https://github.com/guiltythreee/Limitless/pull/1182) corrects that call, tests failed-read versus true-empty states, and retains real Chromium keyboard/mobile workspace checks. Exact-head CI is required before merge.
+- [PR #1182](https://github.com/guiltythreee/Limitless/pull/1182) merged as `61e91e9acb354e45c69cb2b23a1736aa2a1c2bdd`. It corrects the workspace helper call, tests failed-read versus true-empty and partial-session states, and verifies saved-note navigation, keyboard activation and mobile workspace overflow. Exact-head Lectern Tests [#51051056577](https://github.com/guiltythreee/Limitless/actions/runs/51051056577), Agent evidence [#51051056575](https://github.com/guiltythreee/Limitless/actions/runs/51051056575), static staging [#51051056674](https://github.com/guiltythreee/Limitless/actions/runs/51051056674), and Bookkeys migration [#51051056568](https://github.com/guiltythreee/Limitless/actions/runs/51051056568) all passed. PRs #1177 and #1181 were closed unmerged as superseded; their tested work is preserved.
 - These are source/CI changes. The last documented production Worker remains `dee0e06d-67a5-4f6d-a5af-da861869cdc9`; no deployment of the later reader workspace changes is claimed.
 - [PR #1166](https://github.com/guiltythreee/Limitless/pull/1166) remains draft because complete-PDF backup/restore still needs bounded preflight, malformed/oversized payload validation, rollback-safe restore and quota-failure acceptance.
+
+
+## Compiler tooling migrations — TypeScript 7.0.2
+
+- [PR #1169](https://github.com/guiltythreee/Limitless/pull/1169) merged as `e97299ac5c2ee578c0c076b8cdf63d6726d4e11c`, migrating Linear Algebra development tooling from TypeScript 5.9.2 to 7.0.2.
+- [PR #1168](https://github.com/guiltythreee/Limitless/pull/1168) merged as `dca596901dfed986dd8c76bb6f6a1e0ce007b7e6`, applying the same migration to Logical Reasoning.
+- Both packages use the TypeScript 7 CLI for isolated CommonJS emit in store regression tests and curriculum validators. `--noCheck` is limited to the emit step; normal module builds type-check and integration tests still execute the real stores.
+- Exact-head package builds, Open Source tooling/security/browser validation, isolated static staging and Agent evidence passed for both PRs. These are compiler/test-tooling changes only; no production deployment or learner-data migration occurred.
+
+## Current checkpoint — Calculus Limits depth revision — PR #1180
+
+- [PR #1180](https://github.com/guiltythreee/Limitless/pull/1180) is open on current-main-reconciled branch `feat/calculus-accessible-limits-figures-mainline-20261222`. It preserves the newer Calculus objective panel and lesson-navigation module while adding ten ordered Limits sections, 20 practice problems (18 core and 2 optional enrichment), 12 annotated figures and responsive/accessibility tests.
+- The composition counterexample is corrected; the geometric sine squeeze states (0<|x|<\pi/2) and radian measure; curriculum tests pin the 20/18/2 counts, hints and 12-figure set.
+- Reference baseline: OpenStax *Calculus Volume 1* §§2.2, 2.3, 2.5 and 4.6; MIT 18.01 *Single Variable Calculus* (Fall 2005). Exact links and section mapping are recorded in `docs/CURRICULUM_REAUDIT_2026-12-21.md`.
+- Desktop/mobile, light/dark screenshots were generated and visually inspected from artifact [#17544395537](https://github.com/guiltythreee/Limitless/actions/runs/51050344532). The UI rendering is sound; the browser-quality run then exposed a test-navigation issue because the current-main lesson disclosure auto-closes after topic selection. The audit now reopens it before each topic, and exact-head validation is pending.
+- The model cold-solved all 20 problems and independently recomputed displayed numerical examples. This is not independent human subject approval; a qualified human reviewer remains a merge blocker.
+- Original PR #1097 was closed unmerged after its `calculus/index.html` overlap was reconciled; its branch is preserved. No production deployment is authorized by PR #1180.
+
 
 ---
 
