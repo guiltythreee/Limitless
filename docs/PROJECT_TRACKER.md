@@ -1,3 +1,17 @@
+# Current checkpoint — Lectern workspace failure-state correction — 22 December 2026
+
+## Merged reliability and reader work
+
+- [PR #1165](https://github.com/guiltythreee/Limitless/pull/1165) merged as `b6e3e77eb14a959fba524854a2e304207f4bb060`: annotation-list read failures no longer block PDF reading or silently masquerade as an empty list.
+- [PR #1167](https://github.com/guiltythreee/Limitless/pull/1167) merged as `029437a4c8c944e45c5066ee5f2d7a0193e317eb`: attachment read and delete failures are reported without discarding note references.
+- [PR #1171](https://github.com/guiltythreee/Limitless/pull/1171) merged as `f3e66038672c75993bcc20198febc89d232f4d8f`: Read, Highlights and Notes workspaces, original-page navigation, and mode-specific tools.
+- [PR #1174](https://github.com/guiltythreee/Limitless/pull/1174) merged as `41296e70ab885a1495f634d0969b11c0a84b03af`: local annotation save failures now retain a persistent warning that the latest edits may be lost.
+- The workspace empty-state follow-up exposed a browser-only wiring defect: the viewer called an undefined helper instead of its imported helper. [PR #1182](https://github.com/guiltythreee/Limitless/pull/1182) corrects that call, tests failed-read versus true-empty states, and retains real Chromium keyboard/mobile workspace checks. Exact-head CI is required before merge.
+- These are source/CI changes. The last documented production Worker remains `dee0e06d-67a5-4f6d-a5af-da861869cdc9`; no deployment of the later reader workspace changes is claimed.
+- [PR #1166](https://github.com/guiltythreee/Limitless/pull/1166) remains draft because complete-PDF backup/restore still needs bounded preflight, malformed/oversized payload validation, rollback-safe restore and quota-failure acceptance.
+
+---
+
 # Current checkpoint — Codeforces Core live-rating integrity gate merged — 22 December 2026
 
 **Core gate merge commit:** `4f81a9b66a396b4e25f7d0a1ec5e025495c33a4b`.
