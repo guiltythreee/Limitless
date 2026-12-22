@@ -39,7 +39,36 @@
     '466-A', '313-B', '456-A',
     '4-C',
     '520-B',
-    '20-C'
+    '20-C',
+    // Historical high-solve standards outside the rolling 650-contest window.
+    // Keep a small canonical seed at each exact rating; Popular/Recent still
+    // fill dynamically from the live Codeforces statistics and contest feed.
+    '380-C', '2-B', '432-D', '1366-D', '242-E',
+    '1187-E', '474-F', '543-B', '546-E', '525-E',
+    '86-D', '52-C', '617-E', '165-E', '570-D',
+    '600-E', '438-D', '786-B', '1009-F', '558-E',
+    '342-E', '375-D', '865-D', '449-D', '1083-E',
+    '868-F', '55-D', '508-D', '1100-F', '1305-F',
+    '321-E', '622-F', '896-C', '662-C', '1208-F',
+    '383-E', '932-F', '455-D', '1270-G', '906-D',
+    '10-D', '613-D', '19-D', '555-E', '1442-D',
+    '741-D', '2152-G', '2115-D', '2152-H1', '19-E', '364-D',
+    '526-F', '739-E', '618-F', '1446-D2',
+    '2101-E', '2127-H', '765-F', '438-E',
+    '487-E', '573-E', '1017-G', '1810-G', '1037-H',
+    // Earlier rating bands also retain their highest-solve historical standards.
+    '492-B', '514-A', '1520-D', '474-B', '433-B',
+    '25-A', '230-B', '189-A', '451-B',
+    '489-C', '698-A', '1201-C',
+    '580-C', '550-A', '276-C',
+    '1398-C', '1526-C2', '431-C',
+    '486-C', '1406-C', '1336-B', '1093-D',
+    '478-C', '161-D', '448-D', '1509-C',
+    '5-C', '607-B',
+    // Top-solved enduring standards for the final 100-point rating bands.
+    '2122-G', '576-E', '700-E', '2135-E1', '1063-F',
+    '1491-H', '843-D', '1827-E', '1630-F', '1119-F',
+    '2159-E', '1305-G', '1264-F', '2129-F1', '1707-E'
   ]);
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
