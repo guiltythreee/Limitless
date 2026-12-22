@@ -3,7 +3,7 @@ const CACHE_NAME = "limitless-lectern-app-v1";
 const CACHE_PREFIX = "limitless-lectern-app-";
 const SCOPE_URL = self.registration.scope;
 const MANIFEST_URL = new URL("offline-manifest.json", SCOPE_URL).href;
-let allowedPaths = new Set();
+let allowedPathsPromise;\n\nasync function getAllowedPaths() {\n  if (!allowedPathsPromise) {\n    allowedPathsPromise = (async () => {\n      const cache = await caches.open(CACHE_NAME);\n      const response = await cache.match(MANIFEST_URL) || await fetch(MANIFEST_URL);\n      if (!response.ok || response.type === "opaque") throw new Error("Lectern offline manifest is unavailable.");\n      return validateManifest(await response.json());\n    })().catch(error => { allowedPathsPromise = null; throw error; });\n  }\n  return allowedPathsPromise;\n}
 
 function validateManifest(manifest) {
   if (!manifest || manifest.schemaVersion !== 1 || !Array.isArray(manifest.assets) || !manifest.assets.length) {
@@ -84,7 +84,7 @@ self.addEventListener("fetch", event => {
     if (cached) return cached;
     try {
       const response = await fetch(request);
-      if (response.ok && allowedPaths.has(url.pathname)) await cache.put(url.pathname, response.clone());
+      if (response.ok && paths.has(url.pathname)) await cache.put(url.pathname, response.clone());
       return response;
     } catch {
       return Response.error();
