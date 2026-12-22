@@ -73,7 +73,8 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
       `rating ${rating} reserves a most-solved tier`);
     assert.equal(band.filter(problem => problem.catalogueTier === "recent").length, 30,
       `rating ${rating} reserves a recent-contest tier`);
-    assert.equal(band[0].catalogueTier, "core", `rating ${rating} starts with a pinned standard when one exists`);
+    assert.equal(band[0].catalogueTier, rating === 800 ? "core" : "popular",
+      `rating ${rating} starts with a pinned standard when present, otherwise its most-solved problems`);
     assert.ok(band.filter(problem => problem.catalogueTier !== "core")
       .every(problem => problem.contestId >= 2450),
       `rating ${rating} excludes non-core problems beyond the rolling history window`);
