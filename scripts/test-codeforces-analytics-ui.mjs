@@ -24,6 +24,7 @@ assert.match(catalogue, /data-assistance-key/, "assistance attribution is an exp
 assert.match(catalogue, /ASSISTANCE_TYPES/, "mistake and assistance labels share the existing per-problem mistake-tag record");
 assert.match(analytics, /analyzeCompetitionLearning/, "topic evidence reuses shared Studies intelligence");
 assert.match(analytics, /failedDistinctQuestions/);
+assert.match(analytics, /item\.distinctQuestions >= 5/, "weakness labels require five distinct attempted problems");
 assert.match(analytics, /historyComplete && attemptedCount > 0/, "acceptance rate is withheld when the official history is incomplete");
 assert.match(analytics, /ratingBracketStart/, "rating breakdown reuses the catalogue's rating-band rules");
 assert.match(analytics, /problems\.filter\(\(problem\) => !submitted\.has/, "recommendations use only officially unattempted catalogue problems");
@@ -33,6 +34,7 @@ assert.match(analytics, /available: false/, "solve time is explicitly unavailabl
 assert.doesNotMatch(analytics, /timeConsumedMillis/, "Codeforces execution runtime is not misreported as solve duration");
 assert.doesNotMatch(analytics, /localStorage|indexedDB/, "analytics creates no second data store");
 assert.match(analyticsUi, /Local and remote practice-test results are not included/);
+assert.match(analyticsUi, /if \(!panel\.open\) return/, "analytics stays lazy until the learner opens the panel");
 assert.match(analyticsUi, /Core → Popular → Recent → Niche/);
 assert.match(analyticsUi, /Unrecorded assistance is unknown, not independent/);
 assert.match(analyticsUi, /Solve duration is not reported/);
