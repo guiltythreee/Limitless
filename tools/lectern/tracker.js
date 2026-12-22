@@ -11,6 +11,7 @@ import { buildChapterRanges, downloadBlob, loadPdfLib, safePdfFileName, splitPdf
 import { buildAnnotatedPdf } from './annotated-pdf.mjs';
 import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from '../../shared/pdf/chapter-metadata.mjs';
 import { buildBackup, readBackup } from './backup.mjs';
+import { buildNotesExport, buildHighlightsExport } from './annotation-export.mjs';
 import { mergeAnnotations } from './annotations.mjs';
 import { readJsonState, writeJsonState, deleteBookWithState } from './tracker-storage.mjs';
 
@@ -165,9 +166,11 @@ function render() {
           h('span', {}), h('span', {}), h('span', {})),
         h('span', { class: 'lc-art-star' }, '✦')),
       h('div', { class: 'lc-library-tools' },
-        h('label', { class: 'bt-small', title: 'Put files attached to notes in the backup (can make it large)' },
-          h('input', { type: 'checkbox', checked: includeAttachments, onchange: e => { includeAttachments = e.target.checked; } }), ' Include attachments'),
+        h('label', { class: 'bt-small', title: 'Include files attached to notes in exports (can make files large)' },
+          h('input', { type: 'checkbox', checked: includeAttachments, onchange: e => { includeAttachments = e.target.checked; } }), ' Include note attachments'),
         h('button', { onclick: exportData }, 'Export library'),
+        h('button', { onclick: () => exportAnnotations('notes') }, 'Export notes'),
+        h('button', { onclick: () => exportAnnotations('highlights') }, 'Export highlights'),
         h('label', { class: 'bt-button' }, 'Import backup',
           h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: importData })))),
     state.books.length ? tabs() : '',
@@ -771,6 +774,59 @@ async function exportData() {
       '. Original PDFs are not included; keep your source files on this device.';
   } catch {
     message = 'Could not create the Lectern backup file. Your saved library has not been changed; retry after checking browser storage.';
+  }
+  render();
+}
+
+async function exportAnnotations(kind) {
+  if (!store) {
+    message = storeProblem || 'Browser storage is unavailable. Saved annotations cannot be exported yet.';
+    render();
+    return;
+  }
+  const annotationKind = kind === 'notes' ? 'note' : 'highlight';
+  const annotations = [];
+  const attachments = [];
+  try {
+    for (const book of state.books) {
+      const saved = (await store.listAnnotations(book.id)).filter(item => item.kind === annotationKind);
+      annotations.push(...saved);
+      if (kind === 'notes' && includeAttachments) {
+        for (const note of saved) {
+          for (const attachment of await store.listAttachments(note.id)) {
+            attachments.push({
+              id: attachment.id,
+              annotationId: attachment.annotationId,
+              name: attachment.name,
+              type: attachment.type || '',
+              dataBase64: await toBase64(attachment.blob),
+            });
+          }
+        }
+      }
+    }
+  } catch {
+    message = 'Could not read all saved ' + kind + '. No partial export was downloaded; retry when browser storage is available.';
+    render();
+    return;
+  }
+
+  try {
+    const data = kind === 'notes'
+      ? buildNotesExport(state.books, annotations, attachments)
+      : buildHighlightsExport(state.books, annotations);
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = h('a', { href: objectUrl, download: 'lectern-' + kind + '.json' });
+    link.hidden = true;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    message = annotations.length + ' ' + kind + ' exported to lectern-' + kind + '.json' +
+      (kind === 'notes' && includeAttachments ? ' with ' + attachments.length + ' attached file(s).' : '.');
+  } catch {
+    message = 'Could not create the ' + kind + ' export. Your saved library has not been changed; retry after checking browser storage.';
   }
   render();
 }
