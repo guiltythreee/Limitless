@@ -9,7 +9,7 @@
 
   function addition(q){
     if(!q||q.skill!=='Addition'||typeof q.expr!=='string')return null;
-    var match=q.expr.match(/^(\\d+)\\+(\\d+)$/);
+    var match=q.expr.match(/^(\d+)\+(\d+)$/);
     if(!match)return null;
     var a=Number(match[1]),b=Number(match[2]);
     if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b))return null;
@@ -39,7 +39,7 @@
 
   function subtraction(q){
     if(!q||q.skill!=='Subtraction'||typeof q.expr!=='string')return null;
-    var match=q.expr.match(/^(\\d+)-(\\d+)$/);
+    var match=q.expr.match(/^(\d+)-(\d+)$/);
     if(!match)return null;
     var a=Number(match[1]),b=Number(match[2]);
     if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<b)return null;
