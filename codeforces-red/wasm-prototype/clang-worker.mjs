@@ -48,6 +48,9 @@ function terminateTimedOutRun(stage) {
 function spawnRuntimeWorker() {
   const worker = new Worker(new URL("./worker.js", import.meta.url));
   worker.onmessage = ({ data }) => {
+    // A cancelled or timed-out worker may already have queued a message. Never
+    // let a stale run mutate the state or output of a newer run.
+    if (runtimeWorker !== worker || !activeRun) return;
     if (data?.id === "write") {
       self.postMessage({ type: "output", stream: "system", text: String(data.data || "") });
       return;
@@ -86,6 +89,7 @@ function spawnRuntimeWorker() {
     if (data?.id === "stdin-request") self.postMessage({ type: "stdin-request" });
   };
   worker.onerror = (event) => {
+    if (runtimeWorker !== worker || !activeRun) return;
     clearRunTimers();
     activeRun = false;
     self.postMessage({
