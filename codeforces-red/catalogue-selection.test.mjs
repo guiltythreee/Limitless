@@ -120,6 +120,8 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   assert.equal(auditedCore.length, 176, "every pinned Core key has a deterministic rating fixture");
   assert.equal(new Set(auditedCore.map(([contestId, index]) => `${contestId}-${index}`)).size, 176,
     "the deterministic Core fixture has no duplicate problem identities");
+  assert.deepEqual(new Set(auditedCore.map(([contestId, index]) => `${contestId}-${index}`)), CORE_PROBLEM_KEYS,
+    "the deterministic fixture covers every pinned Core key exactly once");
   auditedCore.forEach(([contestId, index, rating], i) =>
     add(rows, stats, rating, contestId, index, 900000 - i, ["standard"]));
   add(rows, stats, 800, 2000, "Z", 2000000, ["implementation"]); // stale non-core, deliberately more popular
