@@ -26,6 +26,14 @@ const base64Bytes = value => {
   const padding = value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0;
   return value.length / 4 * 3 - padding;
 };
+const isValidFilePayload = value => {
+  if (typeof value !== 'string' || !value.length || value.length % 4 !== 0) return false;
+  const padding = value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0;
+  const estimatedBytes = value.length / 4 * 3 - padding;
+  // Let the bounded payload validator report oversize data before scanning it.
+  if (estimatedBytes > MAX_BACKUP_FILE_BYTES) return true;
+  return isBase64(value);
+};
 
 export function validateBackupPayloads(files = [], attachments = []) {
   let total = 0;
@@ -86,9 +94,7 @@ export function readBackup(raw) {
   const files = (Array.isArray(body.files) ? body.files : [])
     .filter(file => file && text(file.bookId) && bookIds.has(file.bookId) &&
       text(file.name) && text(file.type) && text(file.fingerprint) &&
-      text(file.dataBase64) && file.dataBase64.length > 0 &&
-      (file.dataBase64.length > Math.ceil(MAX_BACKUP_FILE_BYTES / 3) * 4 ||
-        /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(file.dataBase64)))
+      isValidFilePayload(file.dataBase64))
     .map(file => ({
       bookId: file.bookId, name: file.name, type: file.type,
       fingerprint: file.fingerprint, dataBase64: file.dataBase64
