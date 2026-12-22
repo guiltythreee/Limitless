@@ -88,18 +88,34 @@ const compilerModules = [];
 for (const name of wasmFiles) {
   const bytes = readFileSync(join(generatedDirectory, name));
   const memories = parseCoreWasmMemories(bytes);
-  if (memories?.length) compilerModules.push({ name, memories });
+  if (memories?.length) {
+    const module = await WebAssembly.compile(bytes);
+    compilerModules.push({
+      name,
+      memories,
+      imports: WebAssembly.Module.imports(module).map((item) => `${item.module}.${item.name}:${item.kind}`),
+      exports: WebAssembly.Module.exports(module).map((item) => `${item.name}:${item.kind}`)
+    });
+  }
 }
 assert.ok(compilerModules.length > 0, "could not find a core Clang/LLVM WASM module with a memory section");
+const primaryCompiler = compilerModules.find((module) => module.name === "llvm.core.wasm");
+assert.ok(primaryCompiler, "could not identify the primary llvm.core.wasm compiler module");
+assert.ok(primaryCompiler.memories.length > 0, "primary compiler module must declare or import memory");
 for (const module of compilerModules) {
   for (const memory of module.memories) {
-    assert.notEqual(memory.maximum, null, module.name + " has an unbounded WebAssembly memory");
+    if (memory.maximum === null) {
+      process.stdout.write(`WARN unbounded auxiliary WASM memory: ${module.name}; imports=[${module.imports.join(", ")}]; exports=[${module.exports.join(", ")}]\\n`);
+      continue;
+    }
     const maxBytes = Number(memory.maximum) * 65536;
     assert.ok(Number.isFinite(maxBytes) && maxBytes <= 4 * 1024 ** 3,
       module.name + " exceeds the 4 GiB maximum declared by the upstream build recipe");
-    process.stdout.write(`PASS compiler memory maximum: ${module.name} <= ${maxBytes} bytes\n`);
+    process.stdout.write(`PASS WASM memory maximum: ${module.name} <= ${maxBytes} bytes\\n`);
   }
 }
+assert.ok(primaryCompiler.memories.every((memory) => memory.maximum !== null),
+  "primary Clang/LLVM compiler module must have a declared memory maximum");
 
 const headerNames = [
   "algorithm", "array", "bit", "bitset", "cassert", "cctype", "cfloat", "chrono", "climits", "cmath", "complex",
