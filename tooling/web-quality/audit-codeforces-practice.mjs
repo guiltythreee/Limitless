@@ -261,7 +261,17 @@ try {
   await page.locator("#cf-practice-custom-save").click();
   await page.waitForFunction(async () => (await window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" }))[0]?.label === "Ten plus twenty edited", null, { timeout: 10000 });
   await page.locator("#cf-practice-custom-run").click();
-  await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 custom tests executed"), null, { timeout: 25000 });
+  try {
+    await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 custom tests executed"), null, { timeout: 25000 });
+  } catch {
+    const diagnostic = await page.evaluate(() => ({
+      online: navigator.onLine,
+      runStatus: document.getElementById("cf-practice-run-status")?.textContent || null,
+      customStatus: document.getElementById("cf-practice-custom-status")?.textContent || null,
+      runDisabled: document.getElementById("cf-practice-custom-run")?.disabled ?? null,
+    }));
+    fail("custom test execution did not complete: " + JSON.stringify({ ...diagnostic, judgeSubmissionCount: judgeRequests.length, pageErrors }));
+  }
   if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing Judge0 execution path");
 
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });

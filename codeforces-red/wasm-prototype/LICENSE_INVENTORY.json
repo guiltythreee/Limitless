@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "sourceInventory": {
+    "repository": "wasm-oj/forge",
+    "commit": "64c9665037e001f36e3ead976a658ea4adda8dc7",
+    "path": "licenses/components.json"
+  },
+  "package": {
+    "name": "@yowasp/clang",
+    "version": "22.0.0-git20542-10",
+    "sourceRevision": "944dd7c774954180e621cc8e12984023a7f8bcbe",
+    "npmIntegrity": "sha512-V31/z9GrJECKeACTDUyvg2llbEUiFi3bxtL5HSg7H/6sydSxdI/AoVAD9F5ozrfLjotWl0B9rghR87m+DUM/zg==",
+    "npmTarballSha256": "6230ea1afa9691fa065935cf68c01642ff9b31c183fe8ac64cdfda025df06009",
+    "metadataLicense": "ISC",
+    "readmeLicenseClaim": "Apache-2.0",
+    "sourceRootLicense": "Apache-2.0",
+    "discrepancy": "Package metadata declares ISC while README and source root LICENSE.txt claim Apache-2.0. Both texts are retained; this inventory does not make a legal determination."
+  },
+  "components": [
+    {
+      "id": "yowasp-clang-package",
+      "name": "@yowasp/clang",
+      "version": "22.0.0-git20542-10",
+      "licenseMetadata": "ISC",
+      "readmeAndSourceLicense": "Apache-2.0",
+      "licenseFiles": [
+        "licenses/yowasp-clang-LICENSE.txt"
+      ]
+    },
+    {
+      "id": "yowasp-runtime",
+      "name": "@yowasp/runtime",
+      "version": "11.0.67",
+      "license": "ISC",
+      "sourceRepository": "https://github.com/YoWASP/runtime-js",
+      "sourceRevision": "5fc0aad826ed31792632ec2d70ba66bda5c21db9",
+      "licenseFiles": [
+        "licenses/runtime-ISC.txt"
+      ]
+    },
+    {
+      "id": "nanotar",
+      "name": "nanotar",
+      "version": "0.2.1",
+      "license": "MIT",
+      "sourceRepository": "https://github.com/unjs/nanotar",
+      "sourceTag": "v0.2.1",
+      "licenseFiles": [
+        "licenses/nanotar-MIT.txt"
+      ]
+    },
+    {
+      "id": "llvm-project",
+      "name": "LLVM/Clang/LLD",
+      "sourceRevision": "97196c8eeb1d495fa43bb8af2fb26af5ef5b89fb",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "licenseFiles": [
+        "licenses/Apache-2.0.txt",
+        "licenses/LLVM-exception.txt"
+      ]
+    },
+    {
+      "id": "wasi-libc-ac020b86",
+      "name": "WASI libc",
+      "sourceRevision": "ac020b86fd44bafe60aa4fa12f407d16e3731329",
+      "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT; musl-fts is BSD-3-Clause",
+      "licenseFiles": [
+        "licenses/wasi-libc-ac020b86-LICENSE.txt",
+        "licenses/wasi-libc-ac020b86-musl-fts-BSD-3-Clause.txt",
+        "licenses/wasi-libc-b9ef79d-Apache-2.0.txt",
+        "licenses/wasi-libc-b9ef79d-LICENSE.txt",
+        "licenses/wasi-libc-b9ef79d-MIT.txt",
+        "licenses/wasi-libc-b9ef79d-cloudlibc-BSD-2-Clause.txt",
+        "licenses/wasi-libc-b9ef79d-dlmalloc-CC0-NOTICE.txt",
+        "licenses/wasi-libc-b9ef79d-emmalloc-NOTICE.txt",
+        "licenses/wasi-libc-b9ef79d-musl-MIT.txt"
+      ]
+    },
+    {
+      "id": "wasi-sdk-24",
+      "name": "WASI SDK",
+      "version": "24.0",
+      "sourceRevision": "d2bea01edcc46f731156a817f710cdd9fc9c1c19",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "licenseFiles": [
+        "licenses/wasi-sdk-24.0-Apache-2.0-LLVM-exception.txt",
+        "licenses/wasi-sdk-24.0-compiler-rt-LICENSE.txt"
+      ]
+    },
+    {
+      "id": "devtoolry-clang-in-browser",
+      "name": "devtoolry/clang-in-browser",
+      "sourceRevision": "72242786a4623fcef4896abcb8f5fcba872f2307",
+      "license": "MIT",
+      "licenseFiles": [
+        "licenses/devtoolry-MIT.txt"
+      ]
+    },
+    {
+      "id": "devtoolry-tiny-wasi-host",
+      "name": "devtoolry/tiny-wasi-host",
+      "sourceRevision": "b31a831b1271940d58f25a7b5ea8cb639c5bfca7",
+      "license": "MIT",
+      "licenseFiles": [
+        "licenses/devtoolry-MIT.txt"
+      ]
+    }
+  ],
+  "licenseFiles": [
+    {
+      "path": "licenses/Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "licenses/LLVM-exception.txt",
+      "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
+    },
+    {
+      "path": "licenses/runtime-ISC.txt",
+      "sha256": "dfc801f3db426280b60a2808c56b944e48f66025a2fcdd60826ae43084351800"
+    },
+    {
+      "path": "licenses/nanotar-MIT.txt",
+      "sha256": "46231df5a7733c3f52f11b71f3df61813007745b62b09031acfb45fb42d75082"
+    },
+    {
+      "path": "licenses/devtoolry-MIT.txt",
+      "sha256": "539ea1b38873f50edcd7177184390a38e4922beb3426e9d781926bd425653253"
+    },
+    {
+      "path": "licenses/yowasp-clang-LICENSE.txt",
+      "gitBlobSha1": "2bdccd5421a98bc1665881d7dcd589088a7a17da"
+    },
+    {
+      "path": "licenses/wasi-libc-ac020b86-LICENSE.txt",
+      "sha256": "2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a"
+    },
+    {
+      "path": "licenses/wasi-libc-ac020b86-musl-fts-BSD-3-Clause.txt",
+      "sha256": "55af87e4017668f54467a3380e7ebbac5e672d8c763bfe95e6fc882a6fdc4046"
+    },
+    {
+      "path": "licenses/wasi-sdk-24.0-Apache-2.0-LLVM-exception.txt",
+      "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5"
+    },
+    {
+      "path": "licenses/wasi-sdk-24.0-compiler-rt-LICENSE.txt",
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+      "path": "licenses/wasi-libc-b9ef79d-Apache-2.0.txt",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+      "path": "licenses/wasi-libc-b9ef79d-LICENSE.txt",
+      "sha256": "673f577e363e80e0058bd78214683f045d1d0c63930969a87f01a1d87d7cf1d6"
+    },
+    {
+      "path": "licenses/wasi-libc-b9ef79d-MIT.txt",
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    {
+      "path": "licenses/wasi-libc-b9ef79d-cloudlibc-BSD-2-Clause.txt",
+      "sha256": "c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0"
+    },
+    {
+      "path": "licenses/wasi-libc-b9ef79d-dlmalloc-CC0-NOTICE.txt",
+      "sha256": "5f7892f12d4d3eef88c379564dd1580e99d918e1128cabe1ec2cc3057727b6a2"
+    },
+    {
+      "path": "licenses/wasi-libc-b9ef79d-emmalloc-NOTICE.txt",
+      "sha256": "b33ff4cd6bfb1eb7e600546b5b2c95f25145ef2fecd72d6976a5263996a5594f"
+    },
+    {
+      "path": "licenses/wasi-libc-b9ef79d-musl-MIT.txt",
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    }
+  ]
+}
