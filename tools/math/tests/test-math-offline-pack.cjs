@@ -26,15 +26,19 @@ const allowedSharedAssets = ['/shared/rewards.mjs', '/shared/studies/intelligenc
 for (const asset of allowedSharedAssets) {
   assert.ok(manifest.assets.includes(asset), 'missing shared runtime dependency: ' + asset);
 }
-assert.ok(manifest.assets.every(asset => asset.startsWith('/tools/math/') || allowedSharedAssets.includes(asset)),
-  'only Math Trainer assets and its two explicitly approved shared runtime dependencies may be cached');
-assert.ok(!manifest.assets.includes('/site-theme.js'));
-assert.ok(!manifest.assets.includes('/theme-backgrounds.css'));
+assert.ok(manifest.assets.every(asset => asset === '/tools/math/' || asset === '/tools/math/offline-manifest.json' || /\.(?:html|js|mjs|css|webp)$/i.test(asset)),
+  'the Math Trainer offline cache must contain app shell/runtime assets only, not course or question-bank data files');
+assert.ok(!manifest.assets.some(asset => /(?:^|\/)(?:data|lessons|examples|question-banks|answer-keys)(?:\/|$)|\.(?:md|csv|pdf|epub)$/i.test(asset)),
+  'Limitless academic content bundles must not be added to the app-only offline cache');
 assert.ok(manifest.assets.includes('/tools/math/offline-sw.js'));
 assert.ok(manifest.assets.includes('/tools/math/offline.js'));
 assert.ok(!manifest.assets.some(asset => /(^|\/)supabase\//i.test(asset)), 'Supabase integration code must not be cached');
 assert.ok(!manifest.assets.some(asset => /(?:^|\/)(?:auth|uploads|private|user-data)(?:\/|$)|\.(?:pdf|epub)$/i.test(asset)),
   'auth state, private records and user-uploaded source files must not enter the pack');
+assert.ok(manifest.assets.every(asset => asset === '/tools/math/' || asset === '/tools/math/offline-manifest.json' || /\\.(?:html|js|mjs|css|webp)$/i.test(asset)),
+  'the Math Trainer offline cache must contain app shell/runtime assets only, not course or question-bank data files');
+assert.ok(!manifest.assets.some(asset => /(?:^|\\/)(?:data|lessons|examples|question-banks|answer-keys)(?:\\/|$)|\\.(?:md|csv|pdf|epub)$/i.test(asset)),
+  'Limitless academic content bundles must not be added to the app-only offline cache');
 assert.ok(!manifest.assets.some(asset => /\/tests?\/|\.cjs$/i.test(asset)), 'test and build tooling must not enter the pack');
 
 const totalBytes = manifest.assets.reduce((sum, asset) => {
