@@ -1085,7 +1085,16 @@ try {
   const closeFlushState = await page.evaluate(async () => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
   if (closeFlushState?.sourceCode !== closeFlushCode) fail("closing the practice workspace discarded a pending debounced draft write");
   await page.locator('[data-offline-open="2000-A"]').click();
-  await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, closeFlushCode, { timeout: 10000 });
+  await page.waitForFunction((expected) => {
+    const workspace = document.getElementById("cf-practice-workspace");
+    if (!workspace || workspace.hidden || document.getElementById("cf-practice-code")?.value !== expected) return false;
+    try {
+      const pack = window.LimitlessCodeforcesPractice.currentPackage();
+      return pack?.problem?.contestId === 2000 && pack?.problem?.index === "A";
+    } catch {
+      return false;
+    }
+  }, closeFlushCode, { timeout: 10000 });
 
   // Exercise a real second tab: its durable write broadcasts to this tab,
   // whose unsaved editor text must become a persisted, recoverable conflict.
