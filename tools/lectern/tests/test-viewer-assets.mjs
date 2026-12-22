@@ -18,7 +18,7 @@ assert.match(jszipBundle, /JSZip v3\.10\.1/, "the Bookkeys-tested JSZip version 
 assert.match(epubVersion, /0\.3\.93/, "the Bookkeys-tested epub.js version is reused");
 assert.match(epubLicense, /Copyright \(c\) 2013, FuturePress/, "epub.js BSD-2-Clause license is present");
 assert.match(jszipLicense, /Copyright \(c\) 2009-2016 Stuart Knightley/, "JSZip MIT license is present");
-assert.match(jszipLicense, /Copyright \(c\) 2009-2016 Stuart Knightley/, "JSZip MIT license is present");
+assert.match(jszipLicense, /Copyright \(C\) 2014-2017/, "bundled pako MIT license is present");
 assert.ok(pdfLibBundle.length > 100_000, "the pinned pdf-lib browser bundle must be generated locally");
 assert.match(pdfLibBundle, /PDFLib/, "the local pdf-lib bundle must expose its browser global");
 assert.match(pdfLibLicense, /MIT License/, "the vendored pdf-lib MIT license must be present");

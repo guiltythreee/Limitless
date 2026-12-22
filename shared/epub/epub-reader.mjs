@@ -1,7 +1,7 @@
-// ----- EPUB: reading a book's spine into the same block/section shape the typing app already uses -----
-// The tests extract this region the same way as BLOCKS, so it stays free of app state.
-// The file reader itself is epub.js 0.3.93 (embedded in this file, next to pdf.js); this code turns
-// what epub.js opens into blocks ({ t: "h" | "p", text }) and typing sections (about 900 characters).
+// ----- EPUB parser shared by Lectern and Bookkeys -----
+// This module is kept aligned with Bookkeys' preserved inline parser; the production parity test
+// compares every parser function. The ePub factory is supplied by the pinned local vendor bundle.
+// This code turns EPUB spine content into blocks ({ t: "h" | "p", text }) and reading sections.
 
 // Stable identity for an EPUB file: a hash of its bytes (epub.js has no fingerprint like pdf.js).
 // Two 32-bit FNV-1a passes with different multipliers; Math.imul keeps the maths exact.
