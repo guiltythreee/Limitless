@@ -36,6 +36,12 @@ The current product objective is to make Limitless application functionality usa
 7. **Test the real offline path.** Download while online, reopen in a fresh browser context with network disabled, exercise navigation and interactions, and assert there are no failed required-resource requests or page errors.
 8. **Prefer open, reusable tooling.** Before implementing a packager or renderer, inspect current repository implementations and compatible open-source alternatives. Record immutable version/commit and licence evidence for adopted components.
 
+
+
+### Downloads interface acceptance
+
+The central Downloads page must distinguish application assets from content records. Use **Enable offline app** / **Refresh offline app** for a feature-owned code cache; describe the actual code or interaction made available. Label optional third-party public problem copies as such. Never describe a Limitless-owned course, chapter, lesson, question bank or answer key as an app shell. If a feature cannot separate code from academic content, do not offer it as an application-only offline capability until the boundary is fixed.
+
 ## Current decision matrix
 
 | Area | Best offline artifact | Current state | Decision |
