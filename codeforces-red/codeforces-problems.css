@@ -431,6 +431,7 @@ html[data-theme="light"] .cf-note-text{background:#f7fafd;border-color:#c6d7e6;c
 .cf-practice-result.pass{border-color:rgba(54,190,140,.45)}
 .cf-practice-result.fail{border-color:rgba(225,112,112,.45)}
 .cf-practice-result strong{display:block;margin-bottom:5px;color:var(--comp-ink);font-size:10px}
+.cf-practice-result small{display:block;margin:5px 0;color:var(--comp-muted);font-size:9px;line-height:1.5}
 .cf-practice-result pre{overflow:auto;margin:5px 0;color:var(--comp-muted);font:10px/1.5 ui-monospace,monospace;white-space:pre-wrap}
 html[data-theme="light"] .cf-practice-workspace{background:rgba(248,252,255,.98)}
 html[data-theme="light"] .cf-practice-statement-panel,html[data-theme="light"] .cf-practice-editor-panel{background:rgba(232,242,252,.65)}
