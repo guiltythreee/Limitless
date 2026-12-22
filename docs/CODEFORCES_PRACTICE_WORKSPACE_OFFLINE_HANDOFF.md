@@ -1,18 +1,24 @@
-## Codeforces submission-state and Unsubmitted queue — 22 December 2026
+## Codeforces submission-state and Unsubmitted queue — 22 December 2026 (merged and validated)
 
-Implementation for [issue #1190](https://github.com/guiltythreee/Limitless/issues/1190) is being added to the existing Codeforces problem explorer; it does not create a second catalogue or progress store.
+[PR #1230](https://github.com/guiltythreee/Limitless/pull/1230) merged as `91e7029926ccbaa72ed6eebfa1e940b16d85b236`; [issue #1190](https://github.com/guiltythreee/Limitless/issues/1190) is closed. The implementation extends the existing Codeforces explorer and does not create a second catalogue or learner-progress store.
 
-- Root causes in the prior explorer: the linked-account query stopped at 10,000 submissions; `TESTING` and null verdicts were ignored and could be mislabelled as no submission; an unavailable/signed-out account left empty solved/wrong sets that made every problem appear Unsolved; and the Attempted filter included already-solved problems.
-- Linked-account history now uses the existing `fetchAllCodeforcesSubmissions` client (1,000-item pages, stable-overlap verification, existing request throttling, 100-page safety cap and a bounded abort). Only a completed full-history snapshot may establish Unsubmitted.
-- Snapshot v2 persists `submittedKeys`. Legacy v1 snapshots are treated as partial: known positive Attempted/Solved evidence can still be shown with a stale label, but Unsubmitted remains disabled. If no linked account or usable history exists, status is Unknown and account-derived tabs are disabled; no problem is falsely marked Unsubmitted.
-- State meanings: Unsubmitted = no submission record in a complete history; Attempted = at least one submission but no current official Accepted verdict (including pending/TESTING); Solved = Codeforces `OK`; Revisit = explicit learner flag; Bookmarked = existing saved-problem flag. A fresh full sync recalculates current verdicts, so rejudges are reflected. Local compiler/test results never affect these states.
+- Root causes in the prior explorer: the linked-account query stopped at 10,000 submissions; `TESTING` and null verdicts were ignored and could be mislabelled as no submission; unavailable/signed-out account state could make every problem appear Unsolved; and Attempted included already-solved problems.
+- Linked-account history uses the existing `fetchAllCodeforcesSubmissions` client (1,000-item pages, stable-overlap verification, existing request throttling, 100-page safety cap and bounded abort). Only a completed full-history snapshot may establish Unsubmitted.
+- Snapshot v2 persists `submittedKeys`. Legacy v1 snapshots are partial: known positive Attempted/Solved evidence remains available with a stale label, but Unsubmitted stays disabled. Without a linked account or usable history, status is Unknown; no problem is falsely marked Unsubmitted.
+- State meanings: Unsubmitted = no submission in a complete history; Attempted = at least one submission but no current official Accepted verdict (including pending/TESTING); Solved = Codeforces `OK`; Revisit = explicit learner flag; Bookmarked = existing saved-problem flag. Fresh full sync recalculates current verdicts, so rejudges are reflected. Local compiler/test results never affect these states.
 - Revisit is stored alongside bookmarks in the existing cloud-synced `limitless.competition.codeforces-problemset.v2` record. Existing rating, topic, difficulty, catalogue-tier, practice-session, draft, custom-test and note flows remain intact.
-- Online reconnect and linked-account changes trigger a fresh history sync. The browser acceptance covers desktop/mobile tabs, keyboard activation, ARIA state, pending submissions, multiple attempts, rejudges, signed-out state, legacy partial snapshots, stale complete snapshots and reconnect refresh.
-- Added pure submission-state contracts, a static UI/storage contract test and `audit-codeforces-problem-status.mjs`; exact-head P6 and Open-source tooling/browser results are pending. No production deployment has been made for this work.
+- Online reconnect and linked-account changes trigger a fresh history sync. Browser acceptance covers desktop/mobile tabs, keyboard activation, ARIA state, pending submissions, multiple attempts, rejudges, signed-out state, legacy partial snapshots, stale complete snapshots and reconnect refresh.
+- **Exact-head validation passed** on PR head `d1a6fb16a6aaed5d87a43b2be69e1e11b7128b51`: P6 contracts/builds, Codeforces Core rating integrity, Open-source tooling/browser acceptance (including the submission-status audit), static export asset assembly, read-only production smoke, Agent PR evidence, site navigation, dashboard security/contracts, virtual-contest browser acceptance and Content Processing Engine.
+- The production deployment job was skipped; no production deployment was made. The read-only production smoke passed against the existing Worker. After a separately approved deployment, the manual smoke workflow can verify the new module using `include_codeforces_submission_state_asset` and the exact deployed Worker version.
+- **Remote Judge0 status:** production-origin POST CORS remains blocked in [PR #1066](https://github.com/guiltythreee/Limitless/pull/1066). No further diagnostic POSTs were sent. Do not claim remote execution works from the deployed browser until the provider response CORS policy is fixed. Browser-local compiler implementation is delegated separately and was not changed in this work.
+- **Next workspace phase:** durable coding drafts and recovery, issue #1191. Keep compiler integration at Phase 6 of the delivery roadmap.
 
-# Current checkpoint — browser-local C++ provider evaluation — 22 December 2026
+# Historical compiler research checkpoint — 22 December 2026
 
-**Current Limitless main:** `d1c17cce897d30b5d8711076f17f82a09d7c40ea`  
+**Current Limitless main at the submission-state merge:** `91e7029926ccbaa72ed6eebfa1e940b16d85b236`  
+
+> **Compiler-workstream boundary:** compiler implementation is delegated separately. Candidate comparisons below are retained as historical research, not current implementation instructions. Do not reopen broad candidate research or pull compiler work forward; follow Phase 6 of `docs/CODEFORCES_WORKSPACE_DELIVERY_ROADMAP.md` and the current compiler-agent handoff.
+
 **Compiler evaluation:** [issue #1057](https://github.com/guiltythreee/Limitless/issues/1057)  
 **Existing CPPBolt prototype:** [PR #1059](https://github.com/guiltythreee/Limitless/pull/1059), still draft and not suitable for wholesale synchronization.  
 **Prior compiler-audit PR:** [#1215](https://github.com/guiltythreee/Limitless/pull/1215) was based on an older main and is superseded by this current-main documentation update.
@@ -434,39 +440,41 @@ Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the 
 
 # Phase 1 — durable Codeforces drafts — 22 December 2026
 
+**Implementation PR:** [#1234](https://github.com/guiltythreee/Limitless/pull/1234) (Draft; validation pending)  
 **Implementation branch:** `feat/codeforces-durable-drafts-20261222`  
-**Base:** `91e7029926ccbaa72ed6eebfa1e940b16d85b236`  
-**Backup:** `backup/codeforces-drafts-pre-phase1-20261222`  
-**Primary issue:** [#1191](https://github.com/guiltythreee/Limitless/issues/1191)
+**Backup:** `backup/codeforces-durable-drafts-pre-review-20261222`  
+**Issue:** [#1191](https://github.com/guiltythreee/Limitless/issues/1191)
 
-## Corrected baseline
+## Corrected storage baseline
 
 The editor's existing per-problem draft is a localStorage string at `limitless.codeforces.practice-draft.v1.<contest>-<index>`, not an IndexedDB record. The existing `limitless-codeforces-offline` IndexedDB database is version 2 and owns `problems` and `customTests`.
 
-The implementation extends that same database to version 3 with a `drafts` object store and a `draftId` index. The old localStorage draft remains a recovery mirror and migration source. No second database, editor, custom-test store or cloud-sync key is introduced.
+The implementation extends that same database to version 3 with a `drafts` object store and a `draftId` index. The old localStorage key remains a recovery mirror and migration source. No second database, editor, custom-test store or cloud-sync key is introduced. Cross-device synchronization remains explicitly out of scope; PR #920 is a separate draft and is not activated by this work.
 
-## Implemented on the feature branch
+## Required learner behavior
 
-- Durable per-problem GNU++17 draft records with monotonic revisions.
-- Debounced autosave to IndexedDB; synchronous localStorage mirror retained for last-moment crash recovery and migration.
-- Previous source snapshots stored in the same `drafts` store; 25 most recent versions are retained.
-- Atomic revision compare-and-swap. A stale writer creates a separate conflict record instead of replacing the current draft.
-- Explicit conflict resolution: use the latest saved copy or promote the local copy as a new revision.
-- Restore previous versions as new current revisions.
-- BroadcastChannel updates across tabs; dirty editors create a preserved conflict rather than silently accepting a remote overwrite.
-- Existing Codeforces storage-health reporting is reused for failed reads/writes.
-- Offline problem opening uses the same durable draft API.
+- Autosave per-problem GNU++17 source locally.
+- Keep a timestamped local recovery copy while durable IndexedDB writes are pending.
+- Preserve the last good durable record when a transaction aborts or quota is exceeded.
+- Provide automatic snapshots, explicitly named checkpoints and restore as a new current revision.
+- Use compare-and-swap revisions so stale tabs cannot silently overwrite one another.
+- Persist conflict copies and make them recoverable after reload; let the learner choose the latest saved copy or promote their own copy.
+- Notify other tabs through BroadcastChannel; never replace dirty editor contents without an explicit resolution.
+- Flush pending writes before switching problems or closing the workspace. Warn before leaving if neither durable storage nor a recovery copy exists.
+- Keep the current draft and history in the existing offline database; do not put source code into Supabase/cloud-sync allowlists.
+- Keep all source code local unless the learner explicitly invokes an execution provider. Remote Judge0 execution remains separately subject to the production CORS blocker.
 
-## Validation still required
+## Validation gates
 
-- Additive v2-to-v3 migration preserves existing problem packages and custom tests.
-- Browser restart/offline reload restores the last saved source.
-- Version snapshots and restore preserve exact source text.
-- Two-tab stale-write tests preserve both copies and verify explicit resolution.
-- Simulated IndexedDB quota/transaction failure keeps the last good durable version and exposes the local recovery mirror.
-- Exact-head P6, browser-quality, Open-source tooling, Agent PR evidence and static export validation.
-- No production deployment before the complete acceptance gate.
+- Additive v2-to-v3 migration preserves existing offline problem packages and custom-test records.
+- Legacy localStorage drafts migrate without losing source.
+- Browser reload/restart and cold offline reopen restore the latest saved source.
+- Named and automatic snapshots restore exact source text.
+- Real two-tab stale-write tests preserve both copies and exercise both conflict-resolution choices.
+- Interrupted and quota-failed writes retain the previous good IndexedDB record, expose the recovery mirror and recover on the next successful open.
+- Close/switch navigation flushes pending debounce writes; unchanged reloads do not create spurious revisions.
+- Exact-head P6, browser-quality, Open-source tooling, Agent PR evidence and static-export validation pass.
+- No production deployment before all acceptance gates pass.
 
-## Known independent blocker
+**Independent blocker:** Judge0 CE's deployed browser-origin POST response still lacks `Access-Control-Allow-Origin` ([#1066](https://github.com/guiltythreee/Limitless/pull/1066)). Do not send further diagnostic submissions until the upstream CORS response is corrected. Compiler implementation is delegated separately and remains the final roadmap phase.
 
-Judge0 CE's deployed browser-origin POST response still lacks `Access-Control-Allow-Origin` ([PR #1066](https://github.com/guiltythreee/Limitless/pull/1066)). Do not send further diagnostic submissions until the upstream CORS response is corrected. Remote execution must not be described as working in production. Compiler integration remains a separate final phase.
