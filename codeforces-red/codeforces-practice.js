@@ -46,6 +46,20 @@
     });
     return true;
   }
+  function renderStatementMath(root) {
+    if (!root || typeof window.renderMathInElement !== 'function') return false;
+    const delimiter = String.fromCharCode(36).repeat(3);
+    window.renderMathInElement(root, {
+      delimiters: [
+        { left: delimiter, right: delimiter, display: false },
+        { left: String.fromCharCode(92) + '[', right: String.fromCharCode(92) + ']', display: true },
+        { left: String.fromCharCode(92) + '(', right: String.fromCharCode(92) + ')', display: false }
+      ],
+      throwOnError: false,
+      strict: 'ignore'
+    });
+    return true;
+  }
   function sanitizeStatement(source) {
     const parsed = new DOMParser().parseFromString(source, 'text/html');
     const original = parsed.querySelector('.problem-statement');
@@ -243,6 +257,7 @@
       if (activeProblem !== problem) return;
       samples = parsed.samples;
       $('cf-practice-statement').innerHTML = parsed.html;
+      renderStatementMath($('cf-practice-statement'));
       renderStatementMath($('cf-practice-statement'));
       updateExecutionAvailability();
       $('cf-practice-sample-count').textContent = samples.length + ' sample' + (samples.length === 1 ? '' : 's');
@@ -456,6 +471,7 @@
       $('cf-practice-title').textContent = pack.problem.name || 'Codeforces problem';
       $('cf-practice-meta').textContent = 'Offline copy · ' + key(pack.problem) + (Number.isFinite(pack.problem.rating) ? ' · ' + pack.problem.rating + ' rating' : '');
       $('cf-practice-statement').innerHTML = sanitized.html;
+      renderStatementMath($('cf-practice-statement'));
       renderStatementMath($('cf-practice-statement'));
       $('cf-practice-sample-count').textContent = samples.length + ' saved sample' + (samples.length === 1 ? '' : 's');
       $('cf-practice-sample-list').innerHTML = samples.length ? samples.map((sample, index) => '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong><span>Expected output</span></div><pre>' + escapeHtml(sample.input) + '</pre><pre>' + escapeHtml(sample.output) + '</pre></article>').join('') : '<p class="cf-empty">No public samples were saved.</p>';
