@@ -41,13 +41,37 @@ async function openReader(viewport, colorScheme) {
 }
 
 async function assertNoHorizontalOverflow(page, label) {
-  const metrics = await page.evaluate(() => ({
-    viewport: window.innerWidth,
-    document: document.documentElement.scrollWidth,
-    body: document.body.scrollWidth,
-  }));
+  const metrics = await page.evaluate(() => {
+    const viewport = window.innerWidth;
+    const offenders = [...document.querySelectorAll("body *")]
+      .map((element) => {
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+          tag: element.tagName.toLowerCase(),
+          id: element.id || "",
+          className: typeof element.className === "string" ? element.className : "",
+          right: Math.round(rect.right),
+          left: Math.round(rect.left),
+          width: Math.round(rect.width),
+          scrollWidth: element.scrollWidth,
+          minWidth: style.minWidth,
+          whiteSpace: style.whiteSpace,
+          display: style.display,
+        };
+      })
+      .filter((item) => item.right > viewport + 1 || item.left < -1 || item.scrollWidth > item.width + 2)
+      .sort((a, b) => b.right - a.right)
+      .slice(0, 15);
+    return {
+      viewport,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+      offenders,
+    };
+  });
   if (metrics.document > metrics.viewport + 1 || metrics.body > metrics.viewport + 1) {
-    fail(`horizontal overflow on ${label}: viewport=${metrics.viewport}, document=${metrics.document}, body=${metrics.body}`);
+    fail(`horizontal overflow on ${label}: viewport=${metrics.viewport}, document=${metrics.document}, body=${metrics.body}, offenders=${JSON.stringify(metrics.offenders)}`);
   }
 }
 
