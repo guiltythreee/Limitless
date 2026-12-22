@@ -224,7 +224,7 @@
       '<option value="' + id + '"' + (assistance === id ? ' selected' : '') + '>' + label + '</option>').join('');
     return '<details class="cf-mistake-editor"><summary>' + (selected.size || assistance ? '⚑ Tags · ' + selected.size + (assistance ? ' · assistance recorded' : '') : '⚑ Tag') +
       '</summary><div class="cf-mistake-options">' + labels + '</div><label class="cf-assistance-control">Assistance (optional; self-reported)' +
-      '<select data-assistance-key="' + esc(key) + '">' + assistanceOptions + '</select></label></details>';
+      '<select data-assistance-key="' + esc(key) + '" aria-label="Assistance attribution for ' + esc(key) + '">' + assistanceOptions + '</select></label></details>';
   }
   function categoriesFor(tags) {
     const lower = (tags || []).map(x => x.toLowerCase());
