@@ -107,6 +107,11 @@ jobs:
           node --check codeforces-red/codeforces-problems.js
           node codeforces-red/catalogue-selection.test.mjs
           node --check codeforces-red/codeforces-practice.js
+          node --check codeforces-red/codeforces-offline.js
+          node --check codeforces-red/codeforces-offline-sw.js
+          node --check worker.js
+          node scripts/test-codeforces-practice-ui.mjs
+          node scripts/test-codeforces-practice-worker.mjs
       - name: One-off live Codeforces catalogue audit for this handoff
         if: github.head_ref == 'docs/codeforces-catalogue-curation-audit-20261222'
         run: |
@@ -137,11 +142,6 @@ jobs:
             }
           }
           NODE
-          node --check codeforces-red/codeforces-offline.js
-          node --check codeforces-red/codeforces-offline-sw.js
-          node --check worker.js
-          node scripts/test-codeforces-practice-ui.mjs
-          node scripts/test-codeforces-practice-worker.mjs
 
   typecheck:
     name: "Type-check shared contracts (${{ matrix.project }})"
