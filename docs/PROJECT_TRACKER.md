@@ -1581,7 +1581,7 @@ PR #1251 remains an isolated draft; no production provider registration or deplo
 
 - Branch: `prototype/codeforces-wasm-simfeo-preopen-fix-20261222`.
 - PR: [#1251](https://github.com/guiltythreee/Limitless/pull/1251), still draft and isolated from production.
-- Current PR head at this checkpoint: `766fb8c5b1197fc06755d7f318815cdb8fdf086a`.
+- Re-fetch the live PR head immediately before final validation; this tracker is updated in the same branch and therefore should not pin a stale SHA.
 - Backups created during this continuation: `backup/compiler-resource-guardrails-prechange-20261223`, `backup/compiler-multi-file-object-paths-prechange-20261223`, `backup/compiler-worker-cancel-race-prechange-20261223`, `backup/compiler-tool-filesystem-budget-prechange-20261223`, `backup/compiler-shared-budget-syscalls-prechange-20261223`, and `backup/compiler-wasi-mkdir-semantics-prechange-20261223`.
 - No browser, native, or CI tests were run in this continuation. The acceptance suite has been expanded and remains the final validation gate, as requested.
 - Next action: run the complete compiler acceptance workflow against the exact final PR head only after implementation is declared complete. No production integration, merge, or deployment is authorized.
