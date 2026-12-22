@@ -54,7 +54,7 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   add(rows, stats, 800, 4, "A", 999999, ["math", "number theory"]); // pinned classic, older than freshness floor
   add(rows, stats, 800, 2000, "Z", 2000000, ["implementation"]); // stale non-core, deliberately more popular
   add(rows, stats, 800, 1002000, "OLDGYM", 3000000, ["greedy"]); // stale Gym ID in a separate namespace
-  add(rows, stats, 800, 1003050, "NEWGYM", 5, ["greedy"]); // recent Gym practice problem
+  add(rows, stats, 800, 1003050, "NEWGYM", 11000, ["greedy"]); // recent Gym practice problem
   add(rows, stats, 3500, 3100, "A", 20, ["math"]); // latest regular contest marker
   add(rows, stats, 3500, 1003100, "LATESTGYM", 1, ["math"]); // latest Gym contest marker
 
@@ -71,8 +71,11 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     "non-core problems outside the rolling history window are excluded even when very popular");
   assert.ok(!curated.some(problem => problem.contestId === 1002000 && problem.index === "OLDGYM"),
     "stale Gym problems are excluded using the Gym contest-ID namespace");
-  assert.ok(curated.some(problem => problem.contestId === 1003050 && problem.index === "NEWGYM"),
+  const freshGym = curated.find(problem => problem.contestId === 1003050 && problem.index === "NEWGYM");
+  assert.ok(freshGym,
     "recent Gym problems remain eligible under their separate rolling window");
+  assert.equal(freshGym.catalogueTier, "niche",
+    "standard contest problems keep priority over Gym problems when recent contest ties are ranked");
   assert.equal(new Set(curated.map(problem => problem.contestId + "-" + problem.index)).size, curated.length,
     "no problem identifier is duplicated");
 
