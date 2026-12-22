@@ -179,8 +179,11 @@ async function readRestoredLibrary(page) {
     const state = JSON.parse(localStorage.getItem(storageKey));
     const hints = JSON.parse(localStorage.getItem(hintsKey));
     const attachmentText = attachment ? await attachment.blob.text() : null;
+    const fileText = file
+      ? (file.data instanceof Blob ? await file.data.text() : new TextDecoder().decode(file.data))
+      : null;
     db.close();
-    return { file: Boolean(file), state, annotations, attachmentText, hints };
+    return { file: Boolean(file), fileName: file?.name || null, fileText, state, annotations, attachmentText, hints };
   }, { storageKey, hintsKey, bookId });
 }
 
@@ -212,18 +215,20 @@ try {
   await download.saveAs(backupPath);
   const backupText = readFileSync(backupPath, "utf8");
   const backup = JSON.parse(backupText);
-  assert.equal(backup.version, 2);
+  assert.equal(backup.version, 3);
   assert.deepEqual(backup.books, state.books);
   assert.deepEqual(backup.done, state.done);
   assert.equal(backup.annotations.length, 1);
   assert.equal(backup.annotations[0].text, note.text);
   assert.deepEqual(backup.fingerprints, { [bookId]: "pdf-fingerprint-private" });
+  assert.equal(backup.files.length, 1);
+  assert.equal(backup.files[0].name, "Ross Probability.pdf");
+  assert.equal(Buffer.from(backup.files[0].dataBase64, "base64").toString("utf8"), pdfMarker,
+    "the original PDF bytes and filename must be included in the full backup");
   assert.equal(backup.attachments.length, 1);
   assert.equal(Buffer.from(backup.attachments[0].dataBase64, "base64").toString("utf8"),
     "A note attachment that the learner chose to export.");
-  assert.ok(!backupText.includes(pdfMarker), "the original uploaded PDF bytes must never enter the backup");
-  assert.ok(!backupText.includes("Ross Probability.pdf"), "the original PDF filename is not exported");
-  await page.getByText(/Original PDFs are not included/).waitFor();
+  await page.getByText(/Original PDFs are included/).waitFor();
   assert.deepEqual(pageErrors, [], "Lectern backup export must not throw in the live UI");
   assert.deepEqual(externalRequests, [], "Lectern backup export must not require external services");
   await context.close();
@@ -243,7 +248,9 @@ try {
   await restorePage.getByRole("button", { name: "Probability - Ross", exact: true }).waitFor();
   const restored = await readRestoredLibrary(restorePage);
   assert.deepEqual(restored.state, state);
-  assert.equal(restored.file, false, "the original PDF must remain local and be re-added from the learner's source file");
+  assert.equal(restored.file, true, "the original PDF must be restored from the backup");
+  assert.equal(restored.fileName, "Ross Probability.pdf");
+  assert.equal(restored.fileText, pdfMarker, "the restored PDF bytes must match the original exactly");
   assert.equal(restored.annotations.length, 1);
   assert.equal(restored.annotations[0].text, note.text);
   assert.equal(restored.attachmentText, "A note attachment that the learner chose to export.");
