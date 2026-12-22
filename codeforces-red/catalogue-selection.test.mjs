@@ -116,6 +116,8 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     assert.equal(problem.rating, rating, `canonical ${contestId}-${index} remains in its live rating band`);
     assert.equal(problem.catalogueTier, "core", `canonical ${contestId}-${index} is ranked in the Core tier`);
   }
+  assert.equal(curated.filter(problem => problem.rating === 800 && problem.catalogueTier === "core").length, 40,
+    "all 40 most-solved 800-rated classics are retained in Core");
   for (const start of [800, 900, 1000, 1100, 1200, 1400, 1600, 1800]) {
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
     assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
