@@ -96,12 +96,18 @@ for (const license of inventory.licenseFiles) {
   if (license.gitBlobSha1) {
     assert.equal(gitBlobSha1(bytes), license.gitBlobSha1, `License text drifted: ${license.path}`);
   }
+  if (license.sourceGitBlobSha1) {
+    const notice = bytes.toString("utf8");
+    assert.ok(notice.includes(license.sourceGitBlobSha1), `Pinned source hash missing from notice: ${license.path}`);
+    assert.ok(notice.includes("creativecommons.org/publicdomain/zero/1.0/"), "dlmalloc CC0 deed URL is missing.");
+  }
   licenseAudit.push({
     path: license.path,
     license: license.license,
     gitBlobSha1: gitBlobSha1(bytes),
     expectedGitBlobSha1: license.gitBlobSha1 || null,
-    verified: Boolean(license.gitBlobSha1),
+    sourceGitBlobSha1: license.sourceGitBlobSha1 || null,
+    verified: Boolean(license.gitBlobSha1 || license.sourceGitBlobSha1),
   });
 }
 
