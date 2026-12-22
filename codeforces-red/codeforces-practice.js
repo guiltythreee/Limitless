@@ -661,9 +661,10 @@
   }
   function saveDraft() {
     if (!activeProblem) return;
-    draftInputGeneration++;
     const problem = activeProblem;
     const sourceCode = $('cf-practice-code').value;
+    if (sourceCode === draftSavedSource && draftLastSaveStatus === 'saved' && !draftConflict) return;
+    draftInputGeneration++;
     const generation = draftGeneration;
     const mirrored = writeDraftMirror(problem, sourceCode);
     draftLastSaveStatus = mirrored ? 'fallback' : 'pending';
