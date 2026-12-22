@@ -8,7 +8,7 @@
     if (JUDGE0_CORS_BLOCKED_ORIGINS.has(origin)) {
       return Object.freeze({
         available: false,
-        reason: "Remote Judge0 execution is disabled on this production site because its submission response does not allow browser access (CORS). No source code or test input will be sent. Local compilation is not available yet."
+        reason: "Remote Judge0 execution is disabled on this production site because its submission response does not allow browser access (CORS). No source code or test input will be sent to Judge0. A compatible local provider, when available, remains usable."
       });
     }
     return Object.freeze({ available: true, reason: "" });
