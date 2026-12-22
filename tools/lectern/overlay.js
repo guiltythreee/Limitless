@@ -6,6 +6,7 @@ import {
   COLORS, COLOR_HEX, createHighlight, createMarker, createNote, updateAnnotation,
   annotationsForPage, rectsFromSelection, describeProblemLink, MAX_ATTACHMENT_BYTES, openKind
 } from './annotations.mjs';
+import { loadAttachmentsForViewer } from './viewer-storage.mjs';
 
 function el(tag, className, ...kids) {
   const node = document.createElement(tag);
@@ -164,11 +165,16 @@ export function mountOverlay(pageEl, ctx) {
     };
 
     async function showFiles() {
-      let list = [];
-      try { list = await ctx.api.attachments.list(a.id); } catch { /* shown empty */ }
+      const result = await loadAttachmentsForViewer(ctx.api.attachments, a.id);
       if (!box.isConnected) return;
       files.replaceChildren();
-      for (const f of list) {
+      if (result.failed) {
+        error.textContent = 'Attachments could not be loaded. They have not been deleted; reopen this note after browser storage is available.';
+        error.hidden = false;
+        return;
+      }
+      error.hidden = true;
+      for (const f of result.attachments) {
         const row = el('span', 'lc-att');
         row.dataset.id = f.id;
         if (f.type && f.type.startsWith('image/')) {
@@ -199,7 +205,11 @@ export function mountOverlay(pageEl, ctx) {
         const rm = el('button', 'lc-att-btn', 'Remove');
         rm.type = 'button'; rm.dataset.action = 'remove';
         rm.addEventListener('click', async () => {
-          try { await ctx.api.attachments.remove(f.id); } catch { /* list refresh shows the truth */ }
+          try { await ctx.api.attachments.remove(f.id); } catch {
+            error.textContent = 'Could not remove this attachment from the device.';
+            error.hidden = false;
+            return;
+          }
           const now = latest(a.id);
           if (now) change({ attachmentIds: now.attachmentIds.filter(id => id !== f.id) }, false);
           showFiles();
