@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { buildAnnotatedPdf } from '../annotated-pdf.mjs';
+
+const calls = [];
+const pages = [{ drawRectangle: options => calls.push(['rect', options]), drawText: (text, options) => calls.push(['text', text, options]) }];
+const font = { widthOfTextAtSize: (text, size) => text.length * size * 0.5 };
+const pdfLib = {
+  PDFDocument: { load: async bytes => {
+    assert.deepEqual([...bytes], [37, 80, 68, 70]);
+    return { getPages: () => pages, embedFont: async () => font, setSubject: value => calls.push(['subject', value]), save: async () => new Uint8Array([9, 8, 7]) };
+  } },
+  StandardFonts: { Helvetica: 'Helvetica' },
+  rgb: (r, g, b) => ({ r, g, b }),
+};
+const viewport = { width: 600, height: 800, transform: [1, 0, 0, -1, 0, 800] };
+const result = await buildAnnotatedPdf({
+  sourceBytes: new Uint8Array([37, 80, 68, 70]),
+  pageViewports: [viewport], pdfLib,
+  annotations: [
+    { kind: 'highlight', page: 1, color: 'yellow', rects: [{ x: 0.1, y: 0.2, w: 0.3, h: 0.05 }] },
+    { kind: 'note', page: 1, color: 'blue', x: 0.2, y: 0.3, w: 0.3, h: 0.2, text: 'A saved note' },
+    { kind: 'marker', page: 1, x: 0.5, y: 0.5 },
+    { kind: 'note', page: 3, x: 0, y: 0, w: 0.2, h: 0.2, text: 'Wrong page' },
+  ],
+});
+assert.deepEqual([...result], [9, 8, 7]);
+assert.equal(calls.filter(call => call[0] === 'rect').length, 2, 'highlight and note overlays are drawn');
+assert.equal(calls.filter(call => call[0] === 'text').length, 1, 'note text is drawn');
+assert.equal(calls.find(call => call[0] === 'rect')[1].x, 60);
+assert.equal(calls.find(call => call[0] === 'rect')[1].y, 600);
+assert.equal(calls.some(call => call[0] === 'subject'), true);
+console.log('annotated PDF export: all tests passed');
