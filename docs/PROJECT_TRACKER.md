@@ -1,3 +1,15 @@
+## Codeforces submission-state and Unsubmitted queue — 22 December 2026
+
+Implementation for [issue #1190](https://github.com/guiltythreee/Limitless/issues/1190) is being added to the existing Codeforces problem explorer; it does not create a second catalogue or progress store.
+
+- Root causes in the prior explorer: the linked-account query stopped at 10,000 submissions; `TESTING` and null verdicts were ignored and could be mislabelled as no submission; an unavailable/signed-out account left empty solved/wrong sets that made every problem appear Unsolved; and the Attempted filter included already-solved problems.
+- Linked-account history now uses the existing `fetchAllCodeforcesSubmissions` client (1,000-item pages, stable-overlap verification, existing request throttling, 100-page safety cap and a bounded abort). Only a completed full-history snapshot may establish Unsubmitted.
+- Snapshot v2 persists `submittedKeys`. Legacy v1 snapshots are treated as partial: known positive Attempted/Solved evidence can still be shown with a stale label, but Unsubmitted remains disabled. If no linked account or usable history exists, status is Unknown and account-derived tabs are disabled; no problem is falsely marked Unsubmitted.
+- State meanings: Unsubmitted = no submission record in a complete history; Attempted = at least one submission but no current official Accepted verdict (including pending/TESTING); Solved = Codeforces `OK`; Revisit = explicit learner flag; Bookmarked = existing saved-problem flag. A fresh full sync recalculates current verdicts, so rejudges are reflected. Local compiler/test results never affect these states.
+- Revisit is stored alongside bookmarks in the existing cloud-synced `limitless.competition.codeforces-problemset.v2` record. Existing rating, topic, difficulty, catalogue-tier, practice-session, draft, custom-test and note flows remain intact.
+- Online reconnect and linked-account changes trigger a fresh history sync. The browser acceptance covers desktop/mobile tabs, keyboard activation, ARIA state, pending submissions, multiple attempts, rejudges, signed-out state, legacy partial snapshots, stale complete snapshots and reconnect refresh.
+- Added pure submission-state contracts, a static UI/storage contract test and `audit-codeforces-problem-status.mjs`; exact-head P6 and Open-source tooling/browser results are pending. No production deployment has been made for this work.
+
 # Current checkpoint — browser-local C++ provider evaluation — 22 December 2026
 
 **Current Limitless main:** `d1c17cce897d30b5d8711076f17f82a09d7c40ea`  
