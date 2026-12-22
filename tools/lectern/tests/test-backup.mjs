@@ -3,7 +3,7 @@
      node tools/lectern/tests/test-backup.mjs
 */
 import assert from 'node:assert/strict';
-import { buildBackup, readBackup } from '../backup.mjs';
+import { buildBackup, readBackup, validateBackupPayloads, MAX_BACKUP_FILE_BYTES, MAX_BACKUP_TOTAL_BYTES } from '../backup.mjs';
 import { createNote, createHighlight } from '../annotations.mjs';
 
 const state = { books: [{ id: 'b1', outline: '# Book\n## Chapter 1\n### Problems\n1-3' }], done: { b1: { 'Chapter 1::Problems::1': 1 } }, reading: { b1: { page: 126, fraction: 0.4 } } };
@@ -16,16 +16,19 @@ assert.equal(v1.state.books.length, 1);
 assert.deepEqual(v1.annotations, []);
 assert.deepEqual(v1.fingerprints, {});
 assert.deepEqual(v1.attachments, []);
+assert.deepEqual(v1.files, [], 'older backups remain compatible without PDF files');
 assert.equal(readBackup(state).state.books.length, 1, 'a bare state object (no version) imports too');
 
 // ---- round trip ----
-const built = buildBackup(state, [note, hl], { b1: 'fp-123' });
-assert.equal(built.version, 2);
+const pdf = { bookId: 'b1', name: 'Book.pdf', type: 'application/pdf', fingerprint: 'fp-123', dataBase64: 'JVBERi0xLjQ=' };
+const built = buildBackup(state, [note, hl], { b1: 'fp-123' }, [], [pdf]);
+assert.equal(built.version, 3);
 const back = readBackup(JSON.parse(JSON.stringify(built)));
 assert.deepEqual(back.state, state);
 assert.equal(back.annotations.length, 2);
 assert.deepEqual(back.annotations.find(a => a.id === note.id), note, 'the note comes back exactly');
 assert.deepEqual(back.fingerprints, { b1: 'fp-123' });
+assert.deepEqual(back.files, [pdf], 'the original PDF is preserved byte-for-byte in the backup');
 
 // ---- attachments are only there when passed in ----
 assert.deepEqual(built.attachments, []);
@@ -38,11 +41,13 @@ const messy = readBackup({
   version: 2, books: state.books, done: state.done,
   annotations: [{ ...note, kind: 'sticker' }, note, null, 'x', { id: 'n' }],
   fingerprints: { b1: 'fp', b2: 42, '': 'x' },
-  attachments: [att, { id: 'a2' }, { ...att, id: 'a3', dataBase64: 5 }, { ...att, id: 'a4', annotationId: 'ghost-note' }]
+  attachments: [att, { id: 'a2' }, { ...att, id: 'a3', dataBase64: 5 }, { ...att, id: 'a4', annotationId: 'ghost-note' }],
+  files: [pdf, { ...pdf, bookId: 'missing-book' }, { ...pdf, dataBase64: 'not base64!' }]
 });
 assert.equal(messy.annotations.length, 1, 'only the valid annotation stays');
 assert.deepEqual(messy.fingerprints, { b1: 'fp' });
-assert.deepEqual(messy.attachments.map(a => a.id), ['a1', 'a4'].filter(id => id === 'a1'), 'attachments need a valid shape and a surviving note');
+assert.deepEqual(messy.attachments.map(a => a.id), ['a1'], 'attachments need a valid shape and a surviving note');
+assert.deepEqual(messy.files, [pdf], 'PDFs for unknown books or invalid base64 are discarded');
 
 // ---- annotations of books not in the backup are dropped ----
 const orphan = { ...hl, id: 'orphan', bookId: 'unknown-book' };
@@ -53,4 +58,28 @@ assert.equal(readBackup(null).state.books.length, 0);
 assert.equal(readBackup('nope').state.books.length, 0);
 assert.equal(readBackup({ version: 99, books: 'x' }).state.books.length, 0);
 
+// ---- bounded binary payload preflight ----
+const base64ForBytes = bytes => {
+  const remainder = bytes % 3;
+  const length = Math.ceil(bytes / 3) * 4;
+  const padding = remainder === 1 ? '==' : remainder === 2 ? '=' : '';
+  return 'A'.repeat(length - padding.length) + padding;
+};
+const exactFile = { ...pdf, dataBase64: base64ForBytes(MAX_BACKUP_FILE_BYTES) };
+assert.equal(validateBackupPayloads([exactFile], []), MAX_BACKUP_FILE_BYTES,
+  'a PDF exactly at the per-file limit is accepted');
+assert.throws(() => validateBackupPayloads([{ ...pdf, dataBase64: base64ForBytes(MAX_BACKUP_FILE_BYTES + 1) }], []),
+  error => error.code === 'too-large', 'a PDF above the per-file limit is rejected');
+assert.throws(() => validateBackupPayloads([
+  { ...pdf, dataBase64: base64ForBytes(25 * 1024 * 1024) },
+  { ...pdf, bookId: 'b2', dataBase64: base64ForBytes(25 * 1024 * 1024) },
+  { ...pdf, bookId: 'b3', dataBase64: base64ForBytes(1) }
+], []), error => error.code === 'too-large', 'aggregate PDF bytes are capped');
+assert.throws(() => readBackup({
+  version: 3, books: state.books, done: state.done,
+  files: [{ ...pdf, dataBase64: base64ForBytes(MAX_BACKUP_FILE_BYTES + 1) }]
+}), error => error.code === 'too-large', 'oversized valid backup payloads fail closed');
+assert.ok(MAX_BACKUP_TOTAL_BYTES > MAX_BACKUP_FILE_BYTES);
+
 console.log('backup: all tests passed');
+
