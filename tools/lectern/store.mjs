@@ -130,7 +130,10 @@ export async function openStore(factory = globalThis.indexedDB) {
 
     // Replace the complete local library in one IndexedDB transaction. If any write
     // fails, the browser aborts the transaction and retains the previous records.
-    async replaceLibrary({ files = [], annotations = [], attachments = [] } = {}) {
+    async replaceLibrary({
+      files = [], annotations = [], attachments = [],
+      preserveExistingFiles = false, keepFileBookIds = []
+    } = {}) {
       validateLibrarySize(files, attachments);
       const tx = db.transaction(['files', 'annotations', 'attachments'], 'readwrite');
       const done = finished(tx);
@@ -138,10 +141,20 @@ export async function openStore(factory = globalThis.indexedDB) {
         const fileStore = tx.objectStore('files');
         const annotationStore = tx.objectStore('annotations');
         const attachmentStore = tx.objectStore('attachments');
-        fileStore.clear();
+        if (preserveExistingFiles) {
+          // v1/v2 backups did not contain PDF bytes. Keep local PDFs for books
+          // retained by that backup, and discard only files for removed books.
+          const keep = new Set(keepFileBookIds);
+          const keys = fileStore.getAllKeys();
+          keys.onsuccess = () => {
+            for (const key of keys.result) if (!keep.has(key)) fileStore.delete(key);
+          };
+        } else {
+          fileStore.clear();
+          for (const file of files) fileStore.put(file);
+        }
         annotationStore.clear();
         attachmentStore.clear();
-        for (const file of files) fileStore.put(file);
         for (const annotation of annotations) annotationStore.put(annotation);
         for (const attachment of attachments) attachmentStore.put(attachment);
       } catch (error) {
