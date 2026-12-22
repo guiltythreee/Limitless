@@ -114,7 +114,7 @@ jobs:
           node --check worker.js
           node scripts/test-codeforces-practice-ui.mjs
           node scripts/test-codeforces-practice-worker.mjs
-      - name: One-off live Codeforces catalogue audit for the 187-key Core expansion
+      - name: One-off live Codeforces catalogue audit for the 189-key Core expansion
         if: github.head_ref == 'feat/codeforces-core-coverage-live-audit-20261222'
         run: |
           node scripts/build-codeforces-catalogue.mjs
@@ -157,7 +157,7 @@ jobs:
             const core = rows.filter(problem => problem.catalogueTier === 'core');
             const counts = Object.fromEntries(['core', 'popular', 'recent', 'niche'].map(tier =>
               [tier, rows.filter(problem => problem.catalogueTier === tier).length]));
-            if (start >= 1200 && core.length < 5) {
+            if (start >= 900 && core.length < 5) {
               throw new Error('Live rating band ' + start + '-' + end + ' has only ' + core.length + ' Core problems.');
             }
             console.log('RATING ' + start + '-' + end + ': ' + rows.length + ' total ' + JSON.stringify(counts));
