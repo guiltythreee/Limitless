@@ -5,7 +5,7 @@
 
 ## Current Codeforces catalogue checkpoint — 22 December 2026
 
-**Current main:** `1afc5ec42fa743b9e137686a3b66980cd7079988`.
+**Current main:** `a211df735d6f9d1c28c7467379d19019b54412c8`.
 **Production Worker version:** `aefe5d20-f7dd-4795-aa10-a64c7a74955e`, deployed and smoke-verified by [run #51020352750](https://github.com/guiltythreee/Limitless/actions/runs/51020352750).
 
 - [PR #1109](https://github.com/guiltythreee/Limitless/pull/1109) merged the live Core → Popular → Recent → Niche curation, rolling freshness, and the requested 100/200/100 rating brackets. The Core set now contains 80 unique `contestId-index` keys, including the 40 highest-solved 800-rated classics identified from Codeforces' rating-ascending problemset. Live problem ratings/tags still determine each pin's current bracket.
@@ -14,6 +14,15 @@
 - **Exact-head PR #1131 validation:** P6 [run #51019589796](https://github.com/guiltythreee/Limitless/actions/runs/51019589796), Agent PR evidence [run #51019589530](https://github.com/guiltythreee/Limitless/actions/runs/51019589530), and Open-source tooling/browser validation [run #51019590183](https://github.com/guiltythreee/Limitless/actions/runs/51019590183) all passed on head `403a663448490b6974e221cae6d3f912b41bcec3`. The P6 Codeforces contract job executed `catalogue-selection.test.mjs` and the integrated practice UI contract.
 - **Production:** deployment [run #51020352750](https://github.com/guiltythreee/Limitless/actions/runs/51020352750) completed successfully for main `1afc5ec42fa743b9e137686a3b66980cd7079988`. Worker version `aefe5d20-f7dd-4795-aa10-a64c7a74955e` smoke-verified `/codeforces-red/` and the catalogue, practice, offline, service-worker and CSS assets; static-route checks and 7/7 Maths Trainer browser acceptance also passed.
 - **Editorial boundary:** the selector is live-API-driven and deterministic tests cover rating brackets, quotas, freshness, and selected standards. The 2000–3500 bands have Popular and Recent coverage checks at every 100-point step, but the explicit Core fixture does not establish that every one of those bands has a separately hand-curated staple. A complete manual, item-by-item editorial audit of the live feed is still outstanding; solve count is a popularity proxy, not a judgement of canonical importance or learning value.
+
+## PR #1136 — historical Core expansion across the rating ladder
+
+- [PR #1136](https://github.com/guiltythreee/Limitless/pull/1136) expands the Core set from 80 to 173 unique stable problem keys, preserving the live Codeforces rating/tag source of truth.
+- The live P6 audit on head `283da276973bda39ebf99803009535ac269cb4f3` passed. It confirmed every Core pin is present at its current rating and reported these counts: 800: 40; 900: 6; 1000: 12; 1100: 7; 1200–1399: 12; 1400–1599: 12; 1600–1799: 11; 1800–1999: 10; 2000–2400: five at each exact rating; 2500: 9; 2600: 8; 2700: 6; 2800: 5; 2900: 3; 3000: 3; 3100: 3; 3200: 1.
+- 3300–3500 remain dynamic Popular/Recent/Niche bands: the live feed contains no older Core candidates there. At 3400, the API currently exposes only 30 total problems, all in Popular.
+- The 40/30 Popular/Recent quotas remain maximum selections where available; the live API can provide fewer Recent rows in a sparse band. The 250 per-exact-rating cap, rolling 220-contest Recent window, 650-contest non-Core history window and 100/200/100 rating groups are unchanged.
+- The deterministic fixture now audits all 173 Core keys at their current official ratings, with no duplicate key, and asserts Core minimums for 900–1100 and 1200–3200.
+- Exact-head live P6 audit [run #51023306594](https://github.com/guiltythreee/Limitless/actions/runs/51023306594) passed the Codeforces practice/offline contract job. The full P6, Open Source tooling, Agent PR evidence and dashboard checks are still running; do not treat this as a merge or production-release approval yet.
 
 **Preservation:** `backup/codeforces-rating-fixture-audit-deployed-20261222` preserves the pre-documentation main `1afc5ec42fa743b9e137686a3b66980cd7079988`.
 
