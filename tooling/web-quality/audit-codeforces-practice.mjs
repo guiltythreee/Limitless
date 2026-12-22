@@ -343,6 +343,7 @@ try {
     return { status: result?.status, currentSource: preserved?.sourceCode, conflictSource: conflicts[0]?.sourceCode, conflictId: conflicts[0]?.id };
   });
   if (conflictCheck.status !== "conflict" || !conflictCheck.currentSource.includes("a+b") || !conflictCheck.conflictSource.includes("conflicting tab")) fail("a stale concurrent edit overwrote the current draft instead of preserving both copies");
+  const revisionBeforeConflictReload = await page.evaluate(async () => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.revision);
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
@@ -352,6 +353,8 @@ try {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
     return document.getElementById("cf-practice-draft-conflict")?.hidden && draft?.sourceCode === expected;
   }, code, { timeout: 10000 });
+  const revisionAfterReload = await page.evaluate(async () => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.revision);
+  if (revisionAfterReload !== revisionBeforeConflictReload) fail("opening an unchanged draft after reload created a spurious new revision");
 
   const interruptedCode = code.replace("cout << a+b", "cout << a-b") + "\n// recovered after interrupted write";
   await page.evaluate(() => {
