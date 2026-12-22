@@ -1,0 +1,210 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import JSZip from "jszip";
+
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(scriptDir, "../../..");
+const tempRoot = mkdtempSync(path.join(os.tmpdir(), "limitless-lectern-epub-"));
+const mime = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
+  ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+  ".webp": "image/webp", ".ico": "image/x-icon", ".woff2": "font/woff2",
+  ".woff": "font/woff", ".ttf": "font/ttf", ".epub": "application/epub+zip"
+};
+
+function resolveFile(pathname) {
+  let relative = decodeURIComponent(pathname).replace(/^\/+/, "");
+  if (!relative || relative.endsWith("/")) relative += "index.html";
+  const target = path.resolve(repoRoot, relative);
+  if (target !== repoRoot && !target.startsWith(repoRoot + path.sep)) return null;
+  if (!existsSync(target) || !statSync(target).isFile()) return null;
+  return target;
+}
+
+async function makeEpub() {
+  const zip = new JSZip();
+  zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
+  zip.file("META-INF/container.xml", \`<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
+</container>\`);
+  zip.file("OEBPS/content.opf", \`<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="en">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:identifier id="book-id">urn:uuid:lectern-epub-test</dc:identifier>
+    <dc:title>Lectern Test EPUB</dc:title>
+    <dc:creator>Lectern Acceptance</dc:creator>
+    <dc:language>en</dc:language>
+  </metadata>
+  <manifest>
+    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="chapter-one" href="chapter-one.xhtml" media-type="application/xhtml+xml"/>
+    <item id="chapter-two" href="chapter-two.xhtml" media-type="application/xhtml+xml"/>
+  </manifest>
+  <spine>
+    <itemref idref="chapter-one"/>
+    <itemref idref="chapter-two"/>
+  </spine>
+</package>\`);
+  zip.file("OEBPS/nav.xhtml", \`<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+  <head><title>Contents</title></head>
+  <body><nav epub:type="toc"><h1>Contents</h1><ol>
+    <li><a href="chapter-one.xhtml">Chapter One</a></li>
+    <li><a href="chapter-two.xhtml">Chapter Two</a></li>
+  </ol></nav></body>
+</html>\`);
+  zip.file("OEBPS/chapter-one.xhtml", \`<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head><title>Chapter One</title></head>
+  <body><h1>Chapter One</h1><p id="epub-one">The first chapter contains a distinctive passage for highlighting and note anchoring.</p><p>More reading text.</p></body>
+</html>\`);
+  zip.file("OEBPS/chapter-two.xhtml", \`<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head><title>Chapter Two</title></head>
+  <body><h1>Chapter Two</h1><p id="epub-two">The second chapter verifies chapter navigation and reading-position persistence.</p></body>
+</html>\`);
+  const bytes = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+  const file = path.join(tempRoot, "lectern-test.epub");
+  writeFileSync(file, bytes);
+  return file;
+}
+
+const server = createServer((request, response) => {
+  const url = new URL(request.url || "/", "http://127.0.0.1");
+  const file = resolveFile(url.pathname);
+  if (!file) {
+    response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+    response.end("Not found");
+    return;
+  }
+  response.writeHead(200, {
+    "content-type": mime[path.extname(file).toLowerCase()] || "application/octet-stream",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+  });
+  if (request.method === "HEAD") response.end();
+  else response.end(readFileSync(file));
+});
+
+await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+const origin = "http://127.0.0.1:" + server.address().port;
+const browser = await chromium.launch({ headless: true });
+const epubPath = await makeEpub();
+const pageErrors = [];
+const externalRequests = [];
+
+try {
+  const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("request", request => {
+    if (!request.url().startsWith(origin + "/") && !request.url().startsWith("blob:")) externalRequests.push(request.url());
+  });
+
+  await page.goto(origin + "/tools/lectern/", { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: "Lectern", exact: true }).waitFor();
+  await page.locator(".bt-form input[type=file]").setInputFiles(epubPath);
+  await page.getByText(/Found 2 EPUB chapters/).waitFor({ timeout: 20_000 });
+  const outline = await page.locator("textarea.bt-outline").inputValue();
+  assert.match(outline, /Chapter One/);
+  assert.match(outline, /Chapter Two/);
+  assert.match(outline, /### Reading/);
+  await page.getByRole("button", { name: "Add book", exact: true }).click();
+  await page.getByRole("heading", { name: "Lectern Test EPUB", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Read", exact: true }).click();
+
+  const frame = page.frameLocator(".lc-epub-page iframe").first();
+  await frame.locator("#epub-one").waitFor({ timeout: 20_000 });
+  await frame.getByText(/distinctive passage for highlighting/).waitFor();
+
+  await frame.locator("#epub-one").evaluate(element => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    element.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  });
+  await page.getByRole("button", { name: "Highlight yellow", exact: true }).waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Highlight yellow", exact: true }).click();
+  await page.getByText("Highlight saved.").waitFor();
+
+  await frame.locator("#epub-one").evaluate(element => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    element.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  });
+  await page.getByRole("button", { name: "Add note", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  await page.locator(".lc-epub-note-body").fill("My EPUB note survives a reload.");
+  const problem = page.locator(".lc-epub-problem-link");
+  await problem.selectOption({ index: 1 });
+  const attachment = path.join(tempRoot, "note-attachment.txt");
+  writeFileSync(attachment, "EPUB note attachment.");
+  await page.locator(".lc-epub-attachment-input").setInputFiles(attachment);
+  await page.getByText("Attachment saved with this note.").waitFor();
+  await page.getByRole("button", { name: "Save note", exact: true }).click();
+  await page.getByText("My EPUB note survives a reload.").waitFor();
+
+  await page.getByRole("button", { name: "Read", exact: true }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await frame.locator("#epub-two").waitFor({ timeout: 15_000 });
+  await frame.getByText(/reading-position persistence/).waitFor();
+  await page.locator('select[aria-label="Text size"]').selectOption("140%");
+  await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+
+  const beforeReload = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("lectern", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction(["files", "annotations", "attachments"], "readonly");
+    const read = request => new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const [file, annotations, attachments] = await Promise.all([
+      read(tx.objectStore("files").getAll()),
+      read(tx.objectStore("annotations").getAll()),
+      read(tx.objectStore("attachments").getAll()),
+    ]);
+    db.close();
+    return { file: file[0], annotations, attachments };
+  });
+  assert.equal(beforeReload.file.format, "epub");
+  assert.equal(beforeReload.file.type, "application/epub+zip");
+  assert.ok(beforeReload.annotations.some(item => item.kind === "highlight" && item.anchor?.cfiRange));
+  assert.ok(beforeReload.annotations.some(item => item.kind === "note" && item.anchor?.cfiRange));
+  assert.equal(beforeReload.attachments.length, 1);
+
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: "Lectern Test EPUB", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Continue reading", exact: true }).click();
+  const restoredFrame = page.frameLocator(".lc-epub-page iframe").first();
+  await restoredFrame.locator("#epub-two").waitFor({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Notes", exact: true }).click();
+  await page.getByText("My EPUB note survives a reload.").waitFor();
+  await page.getByRole("button", { name: "Highlights", exact: true }).click();
+  await page.getByText(/distinctive passage for highlighting/).waitFor();
+
+  assert.deepEqual(pageErrors, [], "EPUB reading and annotation flows must not throw");
+  assert.deepEqual(externalRequests, [], "EPUB import, reading and annotations must use local assets only");
+  await context.close();
+  process.stdout.write("Lectern EPUB acceptance passed: import, TOC navigation, CFI highlights/notes, attachment, reflow, resume and mobile viewport.\n");
+} finally {
+  await browser.close();
+  await new Promise(resolve => server.close(resolve));
+  rmSync(tempRoot, { recursive: true, force: true });
+}
