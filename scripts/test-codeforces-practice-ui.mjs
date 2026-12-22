@@ -104,7 +104,8 @@ assert.match(practice, /passed === testsToRun\.length/, "sample/custom summary c
 assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtStart && executionGeneration === generationAtStart\)/, "an old sample-run error cannot overwrite the new problem status or a newer execution");
 assert.match(practice, /\.problem-statement/, "the official Codeforces statement is extracted");
 assert.match(practice, /sample-test/, "sample tests are parsed from the official statement");
-assert.match(practice, /normalizeSampleOutput\(result\.stdout\)/, "sample comparison ignores insignificant output whitespace");
+assert.ok(practice.includes("const normalizeOutput = value => comparisonMode === 'exact'"), "custom exact comparisons use an explicit output normalizer");
+assert.ok(practice.includes(": normalizeSampleOutput(value);") && practice.includes("const actual = normalizeOutput(result.stdout);"), "token comparisons continue to ignore insignificant output whitespace");
 assert.match(practice, /provider\.execute\(/, "execution is delegated to the selected provider");
 assert.match(practice, /signal: controller\.signal/, "provider execution can be cancelled when the learner switches problems or closes the workspace");
 assert.match(practice, /cancelActiveExecution\(\)/, "stale provider work is aborted before a new problem is opened");
