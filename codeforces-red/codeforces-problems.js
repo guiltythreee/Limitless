@@ -664,7 +664,7 @@
       $('cf-sync-codeforces').disabled = false;
       if (state.refreshAfterCurrentLoad) {
         state.refreshAfterCurrentLoad = false;
-        setTimeout(() => loadProblemset(true), 0);
+        if (state.badgeState !== 'fresh' || !sameHandle(linkedHandle(), state.badgeHandle)) setTimeout(() => loadProblemset(true), 0);
       }
     }
   }
