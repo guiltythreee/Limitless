@@ -275,7 +275,7 @@ try {
     }],
   };
   writeFileSync(oversizedBackupPath, JSON.stringify(oversizedBackup));
-  await restorePage.locator('input[type="file"][accept="application/json"]').setInputFiles(oversizedBackupPath);
+  await restorePage.getByLabel("Import backup").setInputFiles(oversizedBackupPath);
   await restorePage.getByText(/25 MB per-file limit/).waitFor();
   const afterRejectedImport = await readRestoredLibrary(restorePage);
   assert.deepEqual(afterRejectedImport.state, state, "oversized import must preserve existing progress");
