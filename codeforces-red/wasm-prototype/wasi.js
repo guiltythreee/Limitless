@@ -168,7 +168,10 @@
       // The program can use a private /work preopen; absolute sysroot paths
       // remain readable, but mutation is separately restricted below.
       const preopenPath = options.preopenPath || '/';
-      const preopenNode = this.fs.lookup(preopenPath) || this.fs.root;
+      // A preopen must exist in MemFS as well as in the descriptor table. If
+      // /work is absent, falling back to the root while labeling the descriptor
+      // /work makes parentOf('/work/file') fail with ENOENT on the first write.
+      const preopenNode = this.fs.lookup(preopenPath) || this.fs.mkdirp(preopenPath);
       this.fds.set(3, new FileDesc(preopenNode, preopenPath));
       this.preopens = new Map([[3, preopenPath]]);
       this.nextFd = 4;
