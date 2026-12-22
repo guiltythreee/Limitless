@@ -1,6 +1,7 @@
 # Differential stress counterexample persistence — reconciled with provider safety gate — 22 December 2026
 
 **Implementation branch:** `reconcile/codeforces-stress-counterexamples-mainline-safety-20261222`
+**Pull request:** [#1210](https://github.com/guiltythreee/Limitless/pull/1210)
 **Base:** `6a920a717e14282870c54841b5d81e3e0aa805c4`
 **Preserved source branch:** `reconcile/codeforces-stress-counterexamples-current-main-20261222`
 **Preserved original branch:** `feat/codeforces-stress-counterexample-persistence-20261222`
