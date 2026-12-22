@@ -177,8 +177,22 @@ export function buildCodeforcesAnalytics(input = {}) {
   const learning = attempts.length
     ? analyzeCompetitionLearning([], [], Number.isFinite(input.now) ? input.now : Date.now(), attempts)
     : null;
+  const failedQuestionsByConcept = new Map();
+  for (const attempt of attempts) {
+    if (attempt.outcome !== "incorrect") continue;
+    for (const concept of attempt.conceptIds) {
+      const questions = failedQuestionsByConcept.get(concept) || new Set();
+      questions.add(attempt.questionId);
+      failedQuestionsByConcept.set(concept, questions);
+    }
+  }
   const developingConcepts = (learning?.mastery || [])
-    .filter((item) => item.status === "developing" && item.distinctQuestions >= 3)
+    .filter((item) => item.status === "developing" && item.distinctQuestions >= 3 &&
+      (failedQuestionsByConcept.get(item.label.toLowerCase())?.size || 0) >= 2)
+    .map((item) => ({
+      ...item,
+      failedDistinctQuestions: failedQuestionsByConcept.get(item.label.toLowerCase()).size,
+    }))
     .sort((a, b) => a.accuracy - b.accuracy || b.incorrect - a.incorrect || a.label.localeCompare(b.label))
     .slice(0, 3);
   const developingTags = new Set(developingConcepts.map((item) => item.label.toLowerCase()));
@@ -193,7 +207,7 @@ export function buildCodeforcesAnalytics(input = {}) {
           key: problemKey(problem),
           problem,
           concept: concept?.label || "",
-          reason: concept ? "Developing topic across " + concept.distinctQuestions + " distinct problems" : "Topic practice",
+          reason: concept ? "At least 2 failed problems across " + concept.distinctQuestions + " distinct problems" : "Topic practice",
         };
       })
     : [];
