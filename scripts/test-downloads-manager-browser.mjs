@@ -19,9 +19,26 @@ const mime = {
   ".webp": "image/webp",
   ".png": "image/png"
 };
+let offlineFixture = null;
 const server = createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url || "/", "http://127.0.0.1").pathname);
+    if (offlineFixture) {
+      const send = (type, body, status = 200) => {
+        response.writeHead(status, { "content-type": type, "cache-control": "no-store" });
+        response.end(body);
+      };
+      const course = { id: "course-fixture", title: "Offline fixture", href: "/course-fixture/",
+        version: offlineFixture.version, sizeBytes: 100, assetCount: 2 };
+      if (pathname === "/offline-courses.json") return send("application/json", JSON.stringify({ schemaVersion: 1, courses: [course] }));
+      if (pathname === "/offline-course-packs/course-fixture.json") return send("application/json", JSON.stringify({
+        schemaVersion: 1, ...course, assets: ["/course-fixture/index.html", "/course-fixture/lesson.js"]
+      }));
+      if (pathname === "/course-fixture/index.html" || pathname === "/course-fixture/")
+        return send("text/html", "<!doctype html><h1>Lesson " + offlineFixture.version + "</h1>");
+      if (pathname === "/course-fixture/lesson.js")
+        return send("application/javascript", offlineFixture.fail ? "Unavailable" : "void 0;", offlineFixture.fail ? 503 : 200);
+    }
     let file = resolve(root, "." + pathname);
     if (file !== root && !file.startsWith(root + sep)) {
       response.writeHead(403).end("Forbidden");
@@ -295,7 +312,7 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     assert.equal(await page.evaluate(() => !!navigator.serviceWorker.controller), true);
     const shellCaches = await page.evaluate(() => caches.keys());
-    assert.ok(shellCaches.includes("limitless-downloads-shell-v3"));
+    assert.ok(shellCaches.includes("limitless-downloads-shell-v4"));
 
     await context.close();
     context = null;
@@ -312,7 +329,7 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
     await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
     assert.equal(await page.locator("#downloads-count").textContent(), "1");
-    assert.deepEqual(await page.evaluate(() => caches.keys()), ["limitless-downloads-shell-v3"]);
+    assert.deepEqual(await page.evaluate(() => caches.keys()), ["limitless-downloads-shell-v4"]);
   } finally {
     if (context) await context.close();
     await rm(userDataDir, { recursive: true, force: true });
@@ -357,5 +374,44 @@ test("Codeforces problem IDs open, save and reopen in the independent workspace"
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
+  }
+});
+
+
+test("study sections save, update and retain the last complete offline copy", async () => {
+  offlineFixture = { version: "one", fail: false };
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  try {
+    await page.goto(origin + "/downloads/");
+    const card = page.locator(".downloads-course-card").filter({ hasText: "Offline fixture" });
+    await card.getByRole("button", { name: "Save offline" }).click();
+    await card.getByRole("button", { name: "Refresh offline copy" }).waitFor();
+    const lesson = await context.newPage();
+    await lesson.goto(origin + "/course-fixture/");
+    assert.match(await lesson.locator("h1").textContent(), /Lesson one/);
+    await context.setOffline(true);
+    await lesson.reload();
+    assert.match(await lesson.locator("h1").textContent(), /Lesson one/);
+    await context.setOffline(false);
+
+    offlineFixture.version = "two";
+    await page.reload();
+    await card.getByText("Offline copy updated").waitFor();
+    await context.setOffline(true);
+    await lesson.reload();
+    assert.match(await lesson.locator("h1").textContent(), /Lesson two/);
+    await context.setOffline(false);
+
+    offlineFixture.version = "three";
+    offlineFixture.fail = true;
+    await card.getByRole("button", { name: "Refresh offline copy" }).click();
+    await page.waitForFunction(() => !document.querySelector(".downloads-course-card button").disabled);
+    await context.setOffline(true);
+    await lesson.reload();
+    assert.match(await lesson.locator("h1").textContent(), /Lesson two/);
+  } finally {
+    await context.close();
+    offlineFixture = null;
   }
 });

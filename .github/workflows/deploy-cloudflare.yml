@@ -163,6 +163,9 @@ jobs:
       - name: Verify search index compatibility
         if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/test-search-index.mjs
+      - name: Build offline study-section manifests
+        if: steps.export-freshness.outputs.ready == 'true'
+        run: node scripts/build-offline-course-manifests.mjs --root .
       - name: Deploy Worker and static assets
         id: deploy-worker
         if: steps.export-freshness.outputs.ready == 'true'

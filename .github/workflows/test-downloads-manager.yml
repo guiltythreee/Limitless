@@ -8,6 +8,10 @@ on:
       - "shared/site-nav.mjs"
       - "scripts/sync-site-nav.mjs"
       - "scripts/test-downloads-manager.mjs"
+      - "scripts/build-offline-course-manifests.mjs"
+      - "scripts/offline-course-manifests.test.mjs"
+      - "scripts/static-export-asset-closure.mjs"
+      - "course-offline-sw.js"
       - "scripts/test-downloads-manager-browser.mjs"
       - "tooling/web-quality/package.json"
       - "tooling/web-quality/package-lock.json"
@@ -20,6 +24,10 @@ on:
       - "shared/site-nav.mjs"
       - "scripts/sync-site-nav.mjs"
       - "scripts/test-downloads-manager.mjs"
+      - "scripts/build-offline-course-manifests.mjs"
+      - "scripts/offline-course-manifests.test.mjs"
+      - "scripts/static-export-asset-closure.mjs"
+      - "course-offline-sw.js"
       - "scripts/test-downloads-manager-browser.mjs"
       - ".github/workflows/test-downloads-manager.yml"
 
@@ -42,7 +50,7 @@ jobs:
         with:
           node-version: 22
       - name: Run Downloads adapter and service-worker lifecycle contracts
-        run: node --test scripts/test-downloads-manager.mjs
+        run: node --test scripts/test-downloads-manager.mjs scripts/offline-course-manifests.test.mjs
       - name: Install the repository's existing pinned Playwright tooling
         run: npm ci --prefix tooling/web-quality --no-audit --no-fund
       - name: Install Chromium

@@ -1,3 +1,7 @@
+## Offline study-section packs
+
+The shared publishing process can generate versioned offline packs for registered study sections. See [Offline study sections](./OFFLINE_STUDY_SECTIONS.md) for the learner flow, coverage and remaining compiler dependency.
+
 ## Codeforces workspace and offline navigation
 
 Separate virtual contests and coding workspace pages, problem-ID entry, and direct offline options for Codeforces and Math Trainer are proposed in this change. See [the handoff](./CP_WORKSPACE_NAVIGATION_HANDOFF.md) for validation and remaining limits.

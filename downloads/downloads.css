@@ -54,3 +54,11 @@
 
 .downloads-catalog-card { min-width: 0; padding: 20px; }
 .downloads-catalog-card h3 { margin: 0 0 7px; color: #f4e6c5; font-size: 17px; }
+
+.downloads-courses { margin: 2rem 0; }
+.downloads-courses > p, .downloads-course-card p { color: #c6c8d5; line-height: 1.55; }
+.downloads-course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+.downloads-course-card { min-width: 0; padding: 1.2rem; border: 1px solid rgba(130,207,236,.2); border-radius: 14px; background: rgba(12,18,31,.78); }
+.downloads-course-card h3 { margin: 0; color: #f4e6c5; }
+.downloads-course-card .downloads-button { margin: .2rem; }
+.downloads-course-card button[hidden] { display: none; }

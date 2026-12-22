@@ -372,6 +372,8 @@ jobs:
           node scripts/test-search-index.mjs
       - name: Test static export asset closure and synthetic version skew
         run: node --test scripts/test-static-export-asset-closure.mjs
+      - name: Build staged offline study-section manifests
+        run: node scripts/build-offline-course-manifests.mjs --root "$LIMITLESS_STAGE_DIR"
       - name: Verify root site, shared assets, module routes and exclusions
         shell: bash
         run: |

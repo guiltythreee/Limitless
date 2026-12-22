@@ -334,3 +334,6 @@ export async function compareStaticAssetCompatibility(previousRoot, nextRoot, op
     changedSharedAssets,
   };
 }
+
+// Shared by the offline course manifest builder.
+export { extractHtmlReferences, extractCssReferences, extractJsReferences, resolveLocalReference };

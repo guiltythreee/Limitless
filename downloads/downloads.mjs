@@ -1,3 +1,4 @@
+import "./course-packs.mjs";
 import { saveMathOffline } from "./math-offline.mjs";
 import { filterDownloads, formatBytes, getStorageEstimate, listDownloads, removeDownload, requestStoragePersistence } from "../shared/offline/downloads-manager.mjs";
 
