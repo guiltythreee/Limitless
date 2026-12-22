@@ -90,7 +90,7 @@
         + " failed problems across " + item.distinctQuestions + " distinct problems</small></span><strong>"
         + percent(item.accuracy) + " accuracy</strong></li>"
       ).join("") + "</ul>"
-      : "<p class=\"cf-analytics-empty\">No topic meets the evidence threshold yet. Recommendations require at least three distinct problems and failures on at least two of them.</p>";
+      : "<p class=\"cf-analytics-empty\">No topic meets the evidence threshold yet. Recommendations require at least five distinct problems and failures on at least two of them.</p>";
 
     return "<div class=\"cf-analytics-status\"><span>" + escapeHtml(historyLabel) + "</span><p>" + escapeHtml(coverage) + "</p></div>"
       + "<div class=\"cf-analytics-kpis\">" + kpis.map(([label, value]) =>
