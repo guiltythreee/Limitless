@@ -1,5 +1,5 @@
                           MT200 · TESTING OF MATERIALS
-                          Practice Paper I: Derivations, Theory and Numericals
+                          Rigorous Practice Paper: Derivations, Theory and Numericals
       Department of Metallurgical and Materials Engineering · NITK Surathkal (practice paper, not an
                                          official examination)
 
@@ -56,7 +56,7 @@ A6.     Derive the Brinell hardness formula BHN = 2P / [πD (D − √(D2 − d2
 
 
 
-MT200 Testing of Materials · Practice Paper I                                                             Page 1
+MT200 Testing of Materials · Rigorous Practice Paper                                                             Page 1
 
 A7.     Show that Brinell hardness can be written in terms of the included angle φ as BHN = 2P /           [4]
         [πD2(1 − cos(φ/2))]. Hence prove that two tests with different ball diameters give the same
@@ -122,7 +122,7 @@ C1.     A nickel-based alloy was cold-rolled to various reductions and tested fo
 
 
 
-MT200 Testing of Materials · Practice Paper I                                                     Page 2
+MT200 Testing of Materials · Rigorous Practice Paper                                                     Page 2
 
    (a) Compute UTS/BHN for each row. Develop a single conversion factor k in UTS (MPa) = k × BHN, and
        justify your method of fitting.
@@ -176,4 +176,4 @@ D2.     Explain why a Charpy test measures notch toughness and not fracture toug
 
 
 
-MT200 Testing of Materials · Practice Paper I                                                                            Page 3
+MT200 Testing of Materials · Rigorous Practice Paper                                                                            Page 3
