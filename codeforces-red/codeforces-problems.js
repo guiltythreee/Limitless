@@ -52,10 +52,10 @@
     '321-E', '622-F', '896-C', '662-C', '1208-F',
     '383-E', '932-F', '455-D', '1270-G', '906-D',
     '10-D', '613-D', '19-D', '555-E', '1442-D',
-    '741-D', '19-E', '364-D', '2152-G', '2115-D',
+    '741-D', '2152-G', '364-D', '19-E', '2115-D',
     '526-F', '739-E', '914-F', '618-F', '1446-D2',
-    '765-F', '855-F', '896-E', '2101-E', '2127-H', '438-E',
-    '487-E', '573-E', '1037-H', '1017-G', '1810-G',
+    '2101-E', '2127-H', '765-F', '896-E', '438-E',
+    '487-E', '573-E', '1017-G', '1810-G', '1037-H',
     // Earlier rating bands also retain their highest-solve historical standards.
     '492-B', '514-A', '1520-D', '474-B', '433-B',
     '25-A', '230-B', '189-A', '451-B',
@@ -66,9 +66,9 @@
     '478-C', '161-D', '448-D', '1509-C',
     '5-C', '607-B',
     // Top-solved enduring standards for the final 100-point rating bands.
-    '2122-G', '576-E', '700-E', '1063-F', '1270-H',
+    '2122-G', '576-E', '700-E', '2135-E1', '1063-F',
     '1491-H', '843-D', '1827-E', '1630-F', '1119-F',
-    '1305-G', '1264-F', '1707-E', '1994-H', '1290-F'
+    '2159-E', '1305-G', '1264-F', '1707-E', '2159-F'
   ]);
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
