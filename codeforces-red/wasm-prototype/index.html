@@ -351,6 +351,26 @@
         write("pass", "PASS harness/sysroot-write-denied\\n");
         passed += 1;
 
+        const totalFileWriteCase = manifest.harness.find((item) => item.id === "total-file-write-cap");
+        const totalFileWriteOutputStart = output.length;
+        const totalFileWriteResult = await runCase(totalFileWriteCase);
+        assert(totalFileWriteResult.compileStatus === "success" && totalFileWriteResult.exitCode === 0,
+          "total-file-write-cap fixture did not complete successfully");
+        assert(output.slice(totalFileWriteOutputStart).includes("total-file-write-cap-enforced"),
+          "guest filesystem total write budget was not enforced");
+        write("pass", "PASS harness/total-file-write-cap\\n");
+        passed += 1;
+
+        const entryCapCase = manifest.harness.find((item) => item.id === "filesystem-entry-cap");
+        const entryCapOutputStart = output.length;
+        const entryCapResult = await runCase(entryCapCase);
+        assert(entryCapResult.compileStatus === "success" && entryCapResult.exitCode === 0,
+          "filesystem-entry-cap fixture did not complete successfully");
+        assert(output.slice(entryCapOutputStart).includes("filesystem-entry-cap-enforced"),
+          "guest filesystem entry budget was not enforced");
+        write("pass", "PASS harness/filesystem-entry-cap\\n");
+        passed += 1;
+
         const timeoutCase = manifest.harness.find((item) => item.id === "timeout");
         const timeoutResult = await runCase(timeoutCase, { timeoutMs: 500 });
         assert(timeoutResult.timedOut === true, "infinite loop was not terminated by the page watchdog");
