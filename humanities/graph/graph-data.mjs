@@ -309,6 +309,9 @@ export const HUMANITIES_STARTING_POINTS = [
   { id: "question:forests-and-people", label: "Start with a question", kind: "Question", symbol: "?" },
   { id: "entity:mountain-forest-tree", label: "Start with a natural entity", kind: "Natural world", symbol: "♧" },
   { id: "concept:forest-ecosystem", label: "Start with a concept", kind: "Concept", symbol: "◇" },
+  { id: "concept:local-livelihoods", label: "Start with livelihoods", kind: "People & economy", symbol: "⇄" },
+  { id: "concept:timber-economy", label: "Start with forest products", kind: "Economy", symbol: "▤" },
+  { id: "concept:resource-governance", label: "Start with governance", kind: "Institutions", symbol: "⚖" },
   { id: "place:mountain-region", label: "Start with a place", kind: "Place", symbol: "⌖" },
   { id: "event:forest-policy-history", label: "Start with a historical event", kind: "History", symbol: "◷" },
   { id: "discipline:ecology", label: "Start with another discipline", kind: "Discipline", symbol: "⌘" }
