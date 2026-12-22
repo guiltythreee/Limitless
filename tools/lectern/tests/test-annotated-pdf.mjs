@@ -1,5 +1,29 @@
 import assert from 'node:assert/strict';
-import { buildAnnotatedPdf } from '../annotated-pdf.mjs';
+import { annotatedRectToPdfRect, buildAnnotatedPdf } from '../annotated-pdf.mjs';
+
+// PDF.js scale-1 viewport transforms for a crop box [20, 30, 620, 830].
+// These exercise the same inverse-matrix mapping used by the export writer.
+const normalizedRect = { x: 0.1, y: 0.2, w: 0.4, h: 0.03 };
+const rotatedViewports = [
+  { width: 600, height: 800, transform: [1, 0, 0, -1, -20, 830] },
+  { width: 800, height: 600, transform: [0, 1, 1, 0, -30, -20] },
+  { width: 600, height: 800, transform: [-1, 0, 0, 1, 620, -30] },
+  { width: 800, height: 600, transform: [0, -1, -1, 0, 830, 620] },
+];
+const expectedRects = [
+  { x: 80, y: 646, width: 240, height: 24 },
+  { x: 140, y: 110, width: 18, height: 320 },
+  { x: 320, y: 190, width: 240, height: 24 },
+  { x: 482, y: 430, width: 18, height: 320 },
+];
+for (let index = 0; index < rotatedViewports.length; index++) {
+  assert.deepEqual(annotatedRectToPdfRect(rotatedViewports[index], normalizedRect), expectedRects[index],
+    `rotation ${index * 90} with non-zero crop-box origin`);
+}
+assert.deepEqual(annotatedRectToPdfRect(rotatedViewports[0], { x: -0.1, y: 0.2, w: 0.3, h: 0.03 }),
+  { x: 20, y: 646, width: 180, height: 24 }, 'rectangles are clipped to the visible page bounds');
+assert.throws(() => annotatedRectToPdfRect({ width: 600, height: 800, transform: [0, 0, 0, 0, 0, 0] }, normalizedRect),
+  /unsupported coordinate transform/, 'singular viewport transforms are rejected');
 
 const calls = [];
 const pages = [{ drawRectangle: options => calls.push(['rect', options]), drawText: (text, options) => calls.push(['text', text, options]) }];
