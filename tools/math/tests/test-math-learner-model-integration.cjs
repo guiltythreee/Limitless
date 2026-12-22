@@ -4,7 +4,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 let attempts=[];
-const storage={KEYS:{att:'attempts',profile:'profile'},LIMITS:{SKILL_WINDOW:60},load(key,fallback){return key==='attempts'?attempts:fallback;}};
+let assessments=[];
+const storage={KEYS:{att:'attempts',profile:'profile',assessments:'assessments'},LIMITS:{SKILL_WINDOW:60},load(key,fallback){return key==='attempts'?attempts:(key==='assessments'?assessments:fallback);}};
 const ui={median(values){const sorted=values.slice().sort((a,b)=>a-b);if(!sorted.length)return 0;const m=Math.floor(sorted.length/2);return sorted.length%2?sorted[m]:(sorted[m-1]+sorted[m])/2;}};
 const window={MathEngine:{},MathStorage:storage,MathUI:ui};
 vm.runInNewContext(fs.readFileSync(require.resolve('../learner-model.js'),'utf8'),{window,globalThis:window,module:undefined},{filename:'learner-model.js'});
@@ -20,3 +21,35 @@ assert.equal(result.skills[0].status,'provisional-concern');
 assert.equal(window.MathCoach.analyse().length,0,
   'legacy skill summaries remain unchanged; the calibrated model is additive and taxonomy-specific');
 console.log('PASS: existing coach exposes the calibrated learner model without changing legacy summaries');
+
+attempts=[];
+assessments=[{
+  id:'math-assessment-integration',
+  screeningAttempts:[{
+    primarySkillId:skill,targetSkillId:'math.arithmetic.addition',
+    questionFingerprint:'screening-prompt',questionFamilyId:'family-a',
+    result:'wrong',independent:true,tier:'adept',createdAt:10
+  }],
+  confirmationResults:[{
+    skillId:'math.arithmetic.addition',
+    responses:Array.from({length:6},(_,i)=>({
+      primarySkillId:skill,questionId:'confirmation-'+i,
+      questionFingerprint:'confirmation-'+i,
+      questionFamilyId:i%2?'family-b':'family-a',
+      result:i<4?'wrong':'correct',independent:true,hintCount:0,
+      tier:'adept',ts:20+i
+    }))
+  }]
+}];
+const assessmentRows=window.MathCoach.learningEvidenceRows();
+assert.equal(assessmentRows.length,7,
+  'screening plus all cumulative confirmation responses must enter the evidence stream');
+const assessmentModel=window.MathCoach.learnerModel();
+const assessmentSkill=assessmentModel.skills.find(row=>row.skillId===skill);
+assert.ok(assessmentSkill,'assessment evidence must reach the calibrated learner model');
+assert.equal(assessmentSkill.distinctQuestions,7,
+  'the learner model must count each distinct screening/confirmation prompt once');
+assert.equal(assessmentSkill.questionFamilies,2,
+  'the learner model must retain question-family breadth from confirmation responses');
+console.log('PASS: screening and cumulative confirmation responses reach calibrated learner evidence');
+
