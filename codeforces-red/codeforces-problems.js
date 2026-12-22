@@ -131,7 +131,7 @@
   function linkedHandle() {
     try {
       const linked = JSON.parse(localStorage.getItem('limitless.competition.linked-accounts.v1') || '{}');
-      return (linked.codeforcesHandle || '').trim();
+      return linked && typeof linked.codeforcesHandle === 'string' ? linked.codeforcesHandle.trim() : '';
     } catch (_) {
       const fallback = $('linked-handle') ? $('linked-handle').textContent.trim() : '';
       return fallback === '—' ? '' : fallback;
