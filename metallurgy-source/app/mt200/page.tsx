@@ -7,10 +7,10 @@ import { loadTheme, saveTheme } from "../lib/progress";
 import { mt200DownloadHref } from "../lib/mt200-papers";
 
 const papers = [
-  { id: "I", title: "Rigorous Practice Paper", scope: "Full-course foundations; derivations, theory and numericals", duration: "3 hours", marks: "100 + 8 bonus" },
-  { id: "II", title: "Rigorous Practice Paper II", scope: "Torsion, impact, fatigue, creep, materials classification and mechanical behaviour", duration: "3 hours", marks: "100 + 8 bonus" },
-  { id: "III", title: "Rigorous Practice Paper III", scope: "Modules 1–3: materials world, tension/compression and hardness", duration: "3 hours", marks: "100 + 8 bonus" },
-  { id: "IV", title: "Exam-Format Practice Paper IV", scope: "Midsem-style statements, matching, empirical relations and applied curve-reading", duration: "2.5 hours", marks: "100" },
+  { id: "I", title: "Practice Paper I", scope: "Full-course foundations; derivations, theory and numericals", duration: "3 hours", marks: "100 + 8 bonus" },
+  { id: "II", title: "Practice Paper II", scope: "Torsion, impact, fatigue, creep, materials classification and mechanical behaviour", duration: "3 hours", marks: "100 + 8 bonus" },
+  { id: "III", title: "Practice Paper III", scope: "Modules 1–3: materials world, tension/compression and hardness", duration: "3 hours", marks: "100 + 8 bonus" },
+  { id: "IV", title: "Practice Paper IV", scope: "Midsem-style statements, matching, empirical relations and applied curve-reading", duration: "2.5 hours", marks: "100" },
 ];
 
 const modules = [
