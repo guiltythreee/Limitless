@@ -165,6 +165,19 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
     assert.ok(coreCount >= 5, `rating ${rating} has five enduring Core standards before Popular/Recent/Niche`);
   }
+  for (let rating = 1200; rating <= 2800; rating += 100) {
+    const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
+    assert.ok(coreCount >= 5, `rating ${rating} has at least five enduring Core standards before Popular/Recent/Niche`);
+  }
+  for (let start = 2900; start <= 3500; start += 100) {
+    const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
+    assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
+      `rating bracket ${start}–${start + 99} begins with an enduring historical Core standard`);
+  }
+  for (let rating = 3300; rating <= 3500; rating += 100) {
+    const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
+    assert.ok(coreCount >= 5, `rating ${rating} has five enduring Core standards before Popular/Recent/Niche`);
+  }
   for (let start = 2000; start <= 3500; start += 100) {
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
     assert.ok(bracket.some(problem => problem.catalogueTier === "popular"),
