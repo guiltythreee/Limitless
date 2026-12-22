@@ -10,7 +10,7 @@
 
   function renderButton() {
     button.disabled = busy || !registration;
-    button.textContent = packReady ? 'Refresh offline pack' : 'Download offline pack';
+    button.textContent = packReady ? 'Refresh app files' : 'Enable offline app';
   }
 
   function send(type) {
@@ -23,21 +23,21 @@
       if (data.type === 'PACK_STATUS') {
         packReady = !!data.ready;
         status.textContent = packReady
-          ? 'Offline pack ready (' + data.assetCount + ' static assets).'
-          : 'No offline pack has been downloaded yet.';
+          ? 'Offline app ready (' + data.assetCount + ' app assets).'
+          : 'Offline app files are not cached yet.';
         renderButton();
       } else if (data.type === 'PROGRESS') {
-        status.textContent = 'Downloading static assets: ' + data.completed + ' / ' + data.total + '. Keep this tab open.';
+        status.textContent = 'Caching app assets: ' + data.completed + ' / ' + data.total + '. Keep this tab open.';
       } else if (data.type === 'COMPLETE') {
         packReady = true;
         busy = false;
-        status.textContent = 'Offline pack ready. Reload the Math Trainer after disconnecting to verify offline practice.';
+        status.textContent = 'Math Trainer app ready. Reload after disconnecting to verify offline practice.';
         renderButton();
       } else if (data.type === 'ERROR') {
         busy = false;
         status.textContent = packReady
-          ? 'Update interrupted. The previous complete offline pack is still available. ' + data.message
-          : 'Offline pack download failed. Reconnect and retry. ' + data.message;
+          ? 'App refresh interrupted. The previous complete app files are still available. ' + data.message
+          : 'Offline app setup failed. Reconnect and retry. ' + data.message;
         renderButton();
       }
     };
@@ -65,11 +65,11 @@
   button.addEventListener('click', () => {
     if (busy) return;
     if (!navigator.onLine) {
-      status.textContent = 'Reconnect to download or refresh the offline pack. An existing complete pack remains usable.';
+      status.textContent = 'Reconnect to enable or refresh the offline app. Existing complete app files remain usable.';
       return;
     }
     busy = true;
-    status.textContent = 'Preparing the offline pack. Keep this tab open.';
+    status.textContent = 'Preparing Math Trainer app files. Keep this tab open.';
     renderButton();
     try { send('DOWNLOAD_OFFLINE_PACK'); }
     catch (error) {
@@ -81,16 +81,16 @@
 
   window.addEventListener('offline', () => {
     status.textContent = packReady
-      ? 'Offline. Static app assets are available from the last complete pack; progress remains in this browser.'
-      : 'You are offline and have not downloaded an offline pack yet.';
+      ? 'Offline. App assets are available from the last complete cache; progress remains in this browser.'
+      : 'You are offline and the app files have not been cached on this device yet.';
   });
   window.addEventListener('online', () => {
-    status.textContent = 'Connection restored. Local progress remains on this device; reload to resume optional account sync, or refresh the offline pack.';
+    status.textContent = 'Connection restored. Local progress remains on this device; reload to resume optional account sync, or refresh app files.';
     if (registration) registration.update().catch(() => {});
   });
 
   setup().catch(error => {
-    status.textContent = 'Offline installation is unavailable: ' + (error && error.message ? error.message : 'service worker registration failed.');
+    status.textContent = 'Offline app setup is unavailable: ' + (error && error.message ? error.message : 'service worker registration failed.');
     button.disabled = true;
   });
 })();
