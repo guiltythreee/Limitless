@@ -33,7 +33,7 @@ test("production deployment verifies the preserved reader without cutting over t
     assert.ok(!deploy.includes(retiredStep), `React migration step must remain disabled: ${retiredStep}`);
   }
   assert.match(deploy, /Verify deployed Bookkeys legacy reader/);
-  assert.match(deploy, /node scripts\/verify-bookkeys-production\.mjs/);
+  assert.match(deploy, /node \.\.\/\.\.\/scripts\/verify-bookkeys-production\.mjs/);
   assert.match(deploy, /playwright test --config playwright\.bookkeys-production\.config\.ts/);
   assert.match(deploy, /Install Maths Trainer browser-test dependencies/);
   assert.match(deploy, /Verify Maths Trainer production experience/);
