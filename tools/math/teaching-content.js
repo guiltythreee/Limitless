@@ -127,9 +127,9 @@
 
   function fraction(q){
     if(!q||q.skill!=='Fractions'||typeof q.expr!=='string')return null;
-    var add=q.expr.match(/^(\\d+)\\/(\\d+)([+-])(\\d+)\\/(\\d+)$/);
-    var mul=q.expr.match(/^(\\d+)\\/(\\d+)\\*(\\d+)\\/(\\d+)$/);
-    var div=q.expr.match(/^(\\d+)\\/(\\d+)\\/(?:\\()(\\d+)\\/(\\d+)(?:\\))$/);
+    var add=q.expr.match(/^(\d+)\/(\d+)([+-])(\d+)\/(\d+)$/);
+    var mul=q.expr.match(/^(\d+)\/(\d+)\*(\d+)\/(\d+)$/);
+    var div=q.expr.match(/^(\d+)\/(\d+)\/\((\d+)\/(\d+)\)$/);
     var a,b,c,d,kind;
     if(add){a=+add[1];b=+add[2];c=+add[4];d=+add[5];kind=add[3]==='+'?'add':'subtract';}
     else if(mul){a=+mul[1];b=+mul[2];c=+mul[3];d=+mul[4];kind='multiply';}
