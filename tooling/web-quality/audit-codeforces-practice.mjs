@@ -4,10 +4,12 @@ const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
 const target = new URL("/codeforces-red/", base).toString();
 const standardProblem = { contestId: 2000, index: "A", name: "A+B practice audit", rating: 800, tags: ["implementation"] };
 const gymProblem = { contestId: 100001, index: "A", name: "Gym A+B practice audit", rating: 800, tags: ["implementation"] };
+const mathDelimiter = String.fromCharCode(36).repeat(3);
 const statement = `<div class="problem-statement">
   <div class="header"><div class="title">A. A+B</div></div>
   <div class="statement">
     <p>Read two integers and print their sum.</p>
+    <p>Equation: ${mathDelimiter}x^2 + 1 = 0${mathDelimiter}.</p>
     <img src="https://codeforces.com/problemset/images/audit.png" alt="Statement diagram">
     <span onclick="window.__cfPracticeXss = true">Safe text</span>
     <script>window.__cfPracticeXss = true</script>
@@ -20,6 +22,51 @@ const statement = `<div class="problem-statement">
 
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+const katexBase = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/";
+await context.route(katexBase + "**", async route => {
+  const url = new URL(route.request().url());
+  if (url.pathname.endsWith("/katex.min.css")) {
+    return route.fulfill({
+      status: 200,
+      headers: { "Access-Control-Allow-Origin": "*" },
+      contentType: "text/css",
+      body: "@font-face{font-family:KaTeX_Main;src:url(fonts/KaTeX_Main-Regular.woff2) format('woff2')} .katex{font-family:KaTeX_Main,sans-serif}",
+    });
+  }
+  if (url.pathname.endsWith("/katex.min.js")) {
+    return route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*" }, contentType: "application/javascript", body: "window.katex = { version: '0.16.9' };" });
+  }
+  if (url.pathname.endsWith("/contrib/auto-render.min.js")) {
+    return route.fulfill({
+      status: 200,
+      headers: { "Access-Control-Allow-Origin": "*" },
+      contentType: "application/javascript",
+      body: `window.renderMathInElement = function(root) {
+        const delimiter = String.fromCharCode(36).repeat(3);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) if (walker.currentNode.nodeValue.includes(delimiter)) nodes.push(walker.currentNode);
+        for (const node of nodes) {
+          const fragment = document.createDocumentFragment();
+          const parts = node.nodeValue.split(delimiter);
+          parts.forEach((part, index) => {
+            if (index % 2 === 1) {
+              const span = document.createElement("span");
+              span.className = "katex";
+              span.textContent = part;
+              fragment.append(span);
+            } else if (part) fragment.append(document.createTextNode(part));
+          });
+          node.replaceWith(fragment);
+        }
+      };`,
+    });
+  }
+  if (url.pathname.endsWith('.woff2') || url.pathname.endsWith('.woff') || url.pathname.endsWith('.ttf') || url.pathname.endsWith('.otf')) {
+    return route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*" }, contentType: "font/woff2", body: Buffer.from("KaTeX font cache fixture") });
+  }
+  return route.fulfill({ status: 404, body: "Unknown KaTeX asset" });
+});
 const page = await context.newPage();
 const pageErrors = [];
 const judgeRequests = [];
@@ -224,6 +271,10 @@ try {
 
   if (!(await page.locator("#cf-practice-statement").textContent()).includes("Read two integers")) {
     fail("the bounded Worker statement response was not rendered");
+  }
+  await page.locator("#cf-practice-statement .katex").waitFor({ state: "visible", timeout: 10000 });
+  if (!(await page.locator("#cf-practice-statement .katex").textContent()).includes("x^2 + 1 = 0")) {
+    fail("the online statement math was not rendered through the KaTeX auto-render boundary");
   }
   if (await page.locator("#cf-practice-statement script, #cf-practice-statement [onclick]").count()) {
     fail("untrusted statement scripts or event-handler attributes survived sanitization");
@@ -615,7 +666,7 @@ try {
   const shellCacheReady = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
-    const cache = await caches.open("limitless-codeforces-shell-v4");
+    const cache = await caches.open("limitless-codeforces-shell-v5");
     const required = [
       "/codeforces-red/", "/codeforces-red/index.html",
       "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
@@ -629,9 +680,17 @@ try {
       "/supabase/config.js", "/supabase/client.js", "/supabase/cloud-sync.js",
       "/supabase/auth.js", "/favicon.svg"
     ];
+    const katexBase = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/";
+    const requiredExternal = [
+      katexBase + "katex.min.css",
+      katexBase + "katex.min.js",
+      katexBase + "contrib/auto-render.min.js",
+      katexBase + "fonts/KaTeX_Main-Regular.woff2",
+    ];
     const missing = [];
     for (const path of required) if (!(await cache.match(path))) missing.push(path);
-    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v4")), missing };
+    for (const path of requiredExternal) if (!(await cache.match(path))) missing.push(path);
+    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v5")), missing };
   });
   if (!shellCacheReady.active || shellCacheReady.missing.length) fail("the service worker app shell is incomplete: " + shellCacheReady.missing.join(", "));
   await page.context().setOffline(true);
@@ -644,6 +703,10 @@ try {
   await offlinePage.locator('[data-offline-open="2000-A"]').click();
   await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit" && document.getElementById("cf-practice-sample-count")?.textContent?.replace("saved ", "").includes("1 sample"), null, { timeout: 10000 });
   if (!(await offlinePage.locator("#cf-practice-statement").textContent()).includes("Read two integers")) fail("downloaded statement did not open offline");
+  await offlinePage.locator("#cf-practice-statement .katex").waitFor({ state: "visible", timeout: 10000 });
+  if ((await offlinePage.locator("#cf-practice-statement").textContent()).includes(String.fromCharCode(36).repeat(3))) fail("cold offline statement reopen lost its rendered math");
+  const offlineMathStyle = await offlinePage.locator("#cf-practice-statement .katex").evaluate(element => getComputedStyle(element).fontFamily);
+  if (!offlineMathStyle.includes("KaTeX_Main")) fail("the cold offline statement did not load the cached KaTeX stylesheet");
   if (await offlinePage.locator("#cf-practice-code").inputValue() !== code) fail("the offline workspace did not restore its local draft");
   if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("requires an execution runtime")) fail("offline execution limitation was not communicated");
   await offlinePage.locator("#cf-practice-custom-tests summary").click();
