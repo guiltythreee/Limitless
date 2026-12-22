@@ -209,7 +209,7 @@ async function fetchTextUntil(path, predicate, expected) {
       const response = await fetch(url, { cache: "no-store", redirect: "follow", headers: versionHeaders });
       const body = await response.text();
       if (predicate(response, body)) return { response, body };
-      const scriptSources = [...body.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["']/gi)].map(match => match[1]);
+      const scriptSources = [...body.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(match => match[1]);
       last = new Error(`${url.pathname}: expected ${expected}; received HTTP ${response.status}; observed script sources: ${scriptSources.join(", ") || "(none)"}`);
     } catch (error) {
       last = error;
@@ -245,7 +245,7 @@ for (const path of routes) {
     response = await fetchUntil(path, (value) => value.status === 200, "HTTP 200");
     html = await response.text();
   }
-  assert.match(response.headers.get("content-type") || "", /text\\/html/i, `Expected HTML at ${path}`);
+  assert.match(response.headers.get("content-type") || "", /text\/html/i, \`Expected HTML at \${path}\`);
   const moduleKey = homepageModules.get(path);
   if (moduleKey) inspectStaticExportHomepage(moduleKey, html);
   assert.match(html, /<html\b/i, `Expected an HTML document at ${path}`);
