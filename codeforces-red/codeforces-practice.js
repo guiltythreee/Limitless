@@ -319,8 +319,6 @@
       $('cf-practice-code').value = legacy;
       draftSavedSource = legacy;
       setDraftStatus(legacy ? 'Using the browser fallback · durable save unavailable' : 'Draft storage unavailable · edits may not survive this session');
-      const health = window.LimitlessStorageHealth;
-      health?.reportFailure?.({ owner: 'Codeforces drafts', key: draftStorageKey(problem), operation: 'read', error, retry: () => loadDraft(problem) });
     }
   }
   function persistDraft(problem, sourceCode, generation) {
@@ -341,7 +339,6 @@
       } catch (error) {
         if (generation !== draftGeneration || activeProblem !== problem) return;
         setDraftStatus('Latest edit is in the browser fallback; previous durable version is preserved.');
-        window.LimitlessStorageHealth?.reportFailure?.({ owner: 'Codeforces drafts', key: draftStorageKey(problem), operation: 'write', error, retry: () => persistDraft(problem, sourceCode, generation) });
       }
     });
     return draftSaveChain;
