@@ -556,6 +556,12 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const [pkg] = JSON.parse(readFileSync(process.env.RUNNER_TEMP + "/cppbolt-pack.json", "utf8"));
+          if (pkg.name !== "cppbolt" || pkg.version !== "1.1.0") {
+            throw new Error("Unexpected CPPBolt artifact identity.");
+          }
+          if (pkg.integrity !== "sha512-NTipM5ewiiAklKqQmdM5Qp60ds98sRncmpcw1TSJV8uYhX2MeLP7KzuteOUTDdyFPQuKlsR7AlXaXamthmuLBA==") {
+            throw new Error("CPPBolt npm artifact integrity changed.");
+          }
           console.log(JSON.stringify({
             name: pkg.name,
             version: pkg.version,
@@ -563,7 +569,8 @@ jobs:
             tarballBytes: pkg.size,
             unpackedBytes: pkg.unpackedSize,
             integrity: pkg.integrity,
-            fileCount: pkg.files?.length
+            fileCount: pkg.files?.length,
+            licenseFiles: pkg.files?.map(file => file.path).filter(path => /(license|licence|notice|copying)/i.test(path))
           }, null, 2));
           NODE
           mkdir -p "$RUNNER_TEMP/cppbolt"
