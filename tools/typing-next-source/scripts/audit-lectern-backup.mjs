@@ -191,14 +191,20 @@ try {
   const context = await browser.newContext({ acceptDownloads: true });
   const page = await context.newPage();
   const pageErrors = [];
+  const consoleErrors = [];
   const externalRequests = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
   page.on("request", request => {
     if (!request.url().startsWith(origin + "/")) externalRequests.push(request.url());
   });
 
   await page.goto(origin + "/tools/lectern/", { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: "Lectern", exact: true }).waitFor();
+  try {
+    await page.getByRole("heading", { name: "Lectern", exact: true }).waitFor({ timeout: 10_000 });
+  } catch (error) {
+    throw new Error("Lectern startup did not render its heading. Page errors: " + pageErrors.join(" | ") + "; console errors: " + consoleErrors.join(" | ") + "; original: " + error.message);
+  }
   await seedLibrary(page);
   await page.reload({ waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Probability - Ross", exact: true }).waitFor();
