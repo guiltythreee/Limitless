@@ -446,6 +446,9 @@ async function build(payload) {
     stderrBytes: captureProgramOutput('stderr'),
     stdin: makeStdin(stdin || ''),
     preopenPath: '/work',
+    // wasi-libc needs an empty path prefix for the process working directory.
+    // The host descriptor still resolves relative opens inside /work.
+    preopenName: '.',
     restrictGuestFsWrites: true,
     maxGuestFileSize: 8 * 1024 * 1024,
     maxGuestFileWriteBytes: 16 * 1024 * 1024,
