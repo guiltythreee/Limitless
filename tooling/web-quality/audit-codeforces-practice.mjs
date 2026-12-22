@@ -32,33 +32,36 @@ await context.route(katexBase + "**", async route => {
     });
   }
   if (url.pathname.endsWith("/katex.min.js")) {
-    return route.fulfill({ status: 200, contentType: "application/javascript", body: "window.katex = { version: '0.16.9' };" });
+    return route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*" }, contentType: "application/javascript", body: "window.katex = { version: '0.16.9' };" });
   }
   if (url.pathname.endsWith("/contrib/auto-render.min.js")) {
     return route.fulfill({
       status: 200,
+      headers: { "Access-Control-Allow-Origin": "*" },
       contentType: "application/javascript",
       body: `window.renderMathInElement = function(root) {
+        const delimiter = "$$";
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         const nodes = [];
-        while (walker.nextNode()) if (walker.currentNode.nodeValue.includes("$$")) nodes.push(walker.currentNode);
+        while (walker.nextNode()) if (walker.currentNode.nodeValue.includes(delimiter)) nodes.push(walker.currentNode);
         for (const node of nodes) {
           const fragment = document.createDocumentFragment();
-          for (const part of node.nodeValue.split(/(\\$\\$\\$[\\s\\S]+?\\$\\$\\$)/g)) {
-            if (part.startsWith("$$") && part.endsWith("$$")) {
+          const parts = node.nodeValue.split(delimiter);
+          parts.forEach((part, index) => {
+            if (index % 2 === 1) {
               const span = document.createElement("span");
               span.className = "katex";
-              span.textContent = part.slice(3, -3);
+              span.textContent = part;
               fragment.append(span);
-            } else fragment.append(document.createTextNode(part));
-          }
+            } else if (part) fragment.append(document.createTextNode(part));
+          });
           node.replaceWith(fragment);
         }
       };`,
     });
   }
   if (/\\.(?:woff2?|ttf|otf)$/.test(url.pathname)) {
-    return route.fulfill({ status: 200, contentType: "font/woff2", body: Buffer.from("KaTeX font cache fixture") });
+    return route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*" }, contentType: "font/woff2", body: Buffer.from("KaTeX font cache fixture") });
   }
   return route.fulfill({ status: 404, body: "Unknown KaTeX asset" });
 });
