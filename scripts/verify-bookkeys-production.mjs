@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 
 const origin = new URL(process.env.BOOKKEYS_PRODUCTION_ORIGIN || "https://limitless.beyondthelimits.workers.dev");
 const workerVersionId = process.env.LIMITLESS_WORKER_VERSION_ID;
-const versionHeaders = workerVersionId
-  ? { "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"` }
-  : {};
+assert.match(workerVersionId || "", /^[0-9a-fA-F-]{36}$/,
+  "LIMITLESS_WORKER_VERSION_ID must be a valid deployed Worker version UUID; refusing an unpinned production smoke");
+const versionHeaders = { "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"` };
 
 async function fetchWithRetry(url, attempts = 4) {
   let lastError;
