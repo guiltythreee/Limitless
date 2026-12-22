@@ -186,6 +186,16 @@
     const excluded = excludedKeys instanceof Set ? excludedKeys : new Set(excludedKeys || []);
     const problems = Array.isArray(result.problems) ? result.problems : [];
     const stats = Array.isArray(result.problemStatistics) ? result.problemStatistics : [];
+    // Codeforces returns problem and statistics arrays separately. Join by the public
+    // composite identity instead of assuming their array positions always correspond.
+    const solvedCounts = new Map();
+    stats.forEach(stat => {
+      if (!stat) return;
+      const key = problemKey(stat);
+      const solvedCount = Number(stat.solvedCount);
+      if (!Number.isFinite(solvedCount) || solvedCount < 0) return;
+      solvedCounts.set(key, Math.max(solvedCounts.get(key) || 0, solvedCount));
+    });
     const latestContestId = problems.reduce((latest, problem) => {
       const id = Number(problem && problem.contestId);
       return Number.isInteger(id) && id > 0 && id < 100000 ? Math.max(latest, id) : latest;
@@ -197,7 +207,7 @@
     const buckets = new Map();
     problems.forEach((problem, index) => {
       if (!problem || !Number.isFinite(problem.rating)) return;
-      const row = {...problem, catalogueSolvedCount: Number(stats[index] && stats[index].solvedCount) || 0};
+      const row = {...problem, catalogueSolvedCount: solvedCounts.get(problemKey(problem)) || 0};
       if (!buckets.has(problem.rating)) buckets.set(problem.rating, []);
       buckets.get(problem.rating).push(row);
     });
