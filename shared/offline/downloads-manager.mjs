@@ -148,16 +148,16 @@ async function listMathTrainerPack() {
   return [{
     id: "math-trainer:" + String(status.id || "offline-pack"),
     section: "Math Trainer",
-    kind: "Static app pack",
-    title: "Math Trainer offline pack",
+    kind: "Application assets",
+    title: "Math Trainer offline app",
     version: "Manifest v" + String(status.schemaVersion || 1),
     updatedAt: status.completedAt ? new Date(status.completedAt).toISOString() : null,
     sizeBytes: null,
     assetCount: Number(status.assetCount) || null,
-    status: "Available offline",
+    status: "App available offline",
     statusTone: "ready",
     canRemove: status.canRemove === true,
-    capabilities: ["Reload the app", "Offline mental-arithmetic practice"],
+    capabilities: ["Load the app interface", "Offline mental-arithmetic practice"],
     limitations: ["Progress stays in this browser and is not part of the static pack.", "Account sync and cloud features need an internet connection."],
     href: "/tools/math/",
     managerLabel: "Open Math Trainer",
@@ -220,7 +220,7 @@ async function removeMathTrainerPack() {
       window.clearTimeout(timeout);
       channel.port1.close();
       if (data.type === "REMOVED") resolve(data);
-      else reject(new Error(data.message || "Could not remove the Math Trainer offline pack."));
+      else reject(new Error(data.message || "Could not remove Math Trainer app files."));
     };
     try { worker.postMessage({ type: "REMOVE_OFFLINE_PACK" }, [channel.port2]); }
     catch (error) {

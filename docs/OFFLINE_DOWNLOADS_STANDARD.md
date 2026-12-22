@@ -4,30 +4,52 @@
 
 ## Shipped v1 — production verified (22 December 2026)
 
-- The central `/downloads/` page federates Codeforces and Maths Trainer structured packages. It supports only adapter-advertised removal and does not own a global package database.
+- The central `/downloads/` page federates optional public Codeforces problem copies and reports Math Trainer's automatically cached app assets. It supports only adapter-advertised removal and does not own a global package database.
 - The `/downloads/` service worker is scoped to its own shell assets; it does not cache course packages, learner data or other sections.
 - Standalone HTML downloads are available for Guesstimation, Calculus, Game Theory, Logical Reasoning question sets, selected Probability lessons, selected Linear Algebra lessons and complete Statistics chapters.
 - Metallurgy MT200 papers and model solutions are read only inside the in-app practice workspace. No paper or solution download controls are provided.
 - Probability and Linear Algebra selected lessons use `shared/offline/lesson-export.ts`. Statistics chapters use the canonical Markdown reader and `shared/offline/standalone-export.js`, preserving native expandable answers.
 - Production [run #50993207696](https://github.com/guiltythreee/Limitless/actions/runs/50993207696) deployed Worker `3252adea-d5c4-4e38-8012-a4b458395398` from main `fd26615b6d64397c08cc199e7f7ff509aaea25f0`. The five-export freshness gate, production route/assets, Maths Trainer browser/progress-backup checks and 358-document search-index verification passed.
 
+
+
+## Clarified scope — offline feature availability, not content downloads
+
+The current product objective is to make Limitless application functionality usable offline after the learner has visited the relevant feature while online. It is **not** to let learners bulk-download Limitless-owned academic content or entire course sections.
+
+- Cache only the reviewed application shell and the code/runtime assets required to operate the feature (HTML shell, JavaScript modules, CSS, fonts and essential interface assets where they contain no course material).
+- Do not create or publish whole-course, chapter, lesson, question-bank, example, answer-key, PDF/EPUB or generated academic-content bundles as part of this work.
+- Do not cache API responses, account/authentication state, Supabase data, cloud-sync payloads, private responses or learner records. Keep existing local-first learner storage under its owning feature.
+- Keep each feature's service worker and cache scope owned by that feature. Do not introduce a global service worker, second package database or cross-feature cache that absorbs module-owned data.
+- If a feature's HTML or JavaScript currently embeds substantial academic content, it is not safe to label that asset as application-only. Split the app shell from the content source first, or leave that feature online-only.
+- Existing, separately approved offline capabilities (for example the Codeforces selected-problem library and Math Trainer's current local practice support) are not silently migrated or deleted by this scope change. Do not expand them or claim their content is application code; preserve their existing explicit ownership and labels until separately reviewed.
+- The central Downloads experience should describe offline-ready features and their actual capabilities, not offer new Limitless course-content bundles. Offline availability must be verified by a cold reopen with networking disabled.
+
 ## Decision rules
 
-1. **Choose the artifact around the learner task.** Download a problem, lesson, paper, practice pack or standalone page—not an entire application by default.
+1. **Separate application availability from content exports.** For new offline-function work, cache only the reviewed app shell and feature/runtime code; do not add downloads of Limitless-owned lessons, papers, question banks, examples or whole courses. Existing explicitly approved, task-scoped content exports remain separately governed by their owning modules and are not a template for new work.
 2. **Separate content from progress.** Static content and learner state have different lifecycles. Do not embed credentials, authentication state, Supabase records or cloud-sync state in a download.
 3. **Preserve stable identity.** Structured packs need schema version, stable topic/problem IDs, source/update metadata and explicit prerequisites where relevant.
 4. **Make the offline boundary explicit.** Reading, editing, saving drafts and executing code are separate capabilities. A cached statement does not imply an available compiler or online-judge verdict.
 5. **Fail closed on incomplete packaging.** Validate every required asset, module dependency and resource URL. Report unavailable assets; never label a partial package complete.
 6. **Use existing storage and recovery systems.** Prefer established IndexedDB and storage-health abstractions for structured learner packages. Do not create a second cache/database or silently sync local packages to the cloud.
-7. **Test the real offline path.** Download while online, reopen in a fresh browser context with network disabled, exercise navigation and interactions, and assert there are no failed required-resource requests or page errors.
+7. **Test the real offline path.** Visit while online and allow automatic app caching to complete, reopen in a fresh browser context with network disabled, exercise navigation and interactions, and assert there are no failed required-resource requests or page errors.
 8. **Prefer open, reusable tooling.** Before implementing a packager or renderer, inspect current repository implementations and compatible open-source alternatives. Record immutable version/commit and licence evidence for adopted components.
+
+
+
+### Downloads interface acceptance
+
+The central Downloads page must distinguish application assets from content records. Feature-owned app code should be cached automatically after the first successful online visit and refreshed automatically when its service worker updates; do not require a manual download action. Label optional third-party public problem copies as such. Never describe a Limitless-owned course, chapter, lesson, question bank or answer key as an app shell. If a feature cannot separate code from academic content, do not offer it as an application-only offline capability until the boundary is fixed.
+
+The following matrix records existing, separately approved offline artifacts and their module-owned limits. It is an inventory of shipped behavior, not authorization to add new Limitless content downloads under the app-only scope.
 
 ## Current decision matrix
 
 | Area | Best offline artifact | Current state | Decision |
 |---|---|---|---|
 | Codeforces practice | Selected problem packages with statements, embedded assets, public samples and local drafts; separate local custom tests | Implemented. IndexedDB package library and offline reading work. Custom tests are stored separately in IndexedDB v2. Execution still uses external Judge0 CE and requires internet. | Keep extending the existing workspace. Never claim offline execution or an official verdict from local tests. |
-| Maths Trainer | Downloadable practice pack with questions and local-first progress backup/restore | Offline pack and browser round-trip acceptance are merged and production-tested. | Keep the existing pack format and storage boundaries. Extend only when a new exercise type requires it. |
+| Maths Trainer | Feature-owned app/runtime assets cached automatically after the first successful online visit | The app shell and exercise engine are cached by the Math Trainer service worker; local progress and backups remain separate. | Keep the app cache limited to reviewed runtime assets. Do not package lessons, question banks, answers or learner records. |
 | Guesstimation | Single-file HTML lesson/practice experience | Implemented; offline Chromium acceptance passed. | Good fit for standalone HTML because its lesson page is self-contained and has no cloud-progress dependency. |
 | Calculus | Single-file HTML course copy with lessons, formulas, figures and interactive practice | Implemented in PR #1056; disconnected-browser acceptance passed. | Use the shared standalone exporter. External links require internet; downloaded content does not sync progress. |
 | Game Theory | Single-file HTML course copy with stages, topics, lessons and answer disclosures | Implemented in PR #1056; three stages, seven topics and 17 lessons passed disconnected-browser acceptance. | Use the shared standalone exporter. The external Evolution of Trust simulation and publisher resources require internet. |

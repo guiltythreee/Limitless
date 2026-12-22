@@ -1,5 +1,16 @@
 # Limitless downloadable learning and offline platform
 
+## Product-scope correction — offline feature availability
+
+**Decision:** New cross-section offline work must make application functionality available offline; it must not let learners bulk-download Limitless-owned academic content. PR #1257 was closed because its generated per-course content packs violated this boundary.
+
+- Cache reviewed application shells and feature code only. Keep course lessons, examples, question banks, answer keys and other academic content out of new shared offline bundles.
+- Do not cache account/authentication state, Supabase responses, cloud-sync payloads, private API responses or learner records. Existing feature-owned local progress remains in its current storage.
+- Keep service workers scoped to the owning feature. No global worker, duplicate package database or cross-feature storage migration.
+- If app code and academic content are embedded in the same HTML/JS asset, do not cache it under an application-only claim until they are separated or the exact asset has been reviewed and classified.
+- Preserve existing Codeforces and Math Trainer offline implementations. This scope correction does not delete existing local problem packages or change learner data. Any changes to those capabilities require their own explicit acceptance.
+- Acceptance requires a real feature interaction after a cold offline reopen, with network-dependent data clearly unavailable and no false claim that backend functions work offline.
+
 ## Latest release checkpoint — 22 December 2026
 
 **Production source commit:** `b124b2455084522f260f1c747f23aaaa2d9d12c7`.
@@ -76,7 +87,7 @@ Merged as `699f6fa908e5da356db4653e6268f223e34e5608`.
 | Section | Downloaded artifact | Exclusions / online-only behavior |
 |---|---|---|
 | Codeforces | Selected problem statements, embedded assets, public samples and local drafts; custom tests remain separate local data | Judge0 compilation/execution and official verdicts require internet |
-| Maths Trainer | Existing section-owned offline practice pack | Cloud sync remains separate; learner progress is not owned by the central manager |
+| Maths Trainer | Feature-owned app/runtime cache, prepared automatically on first online visit | No manual app download or course-content bundle; local learner progress remains in the existing Math Trainer store |
 | Guesstimation | Standalone HTML lesson/practice experience | External links require internet |
 | Calculus | Standalone HTML course/practice experience | External links require internet; no progress sync |
 | Game Theory | Standalone HTML course/practice experience | Evolution of Trust and publisher resources require internet |
@@ -86,7 +97,7 @@ Merged as `699f6fa908e5da356db4653e6268f223e34e5608`.
 | Linear Algebra | One selected lesson as standalone HTML | Prerequisites, chapter tests, Analysis/Coverage, Experiment and Matrix Lab are excluded |
 | Metallurgy | Individual MT200 paper and model-solution files | Not a whole-course offline application |
 
-The central Downloads manager lists structured packages from **Codeforces and Maths Trainer only**. Standalone HTML and direct paper files remain browser/OS-managed downloads; they are not represented as centrally indexed packages.
+The central Downloads manager lists optional public Codeforces problem copies and reports Math Trainer's feature-owned app-cache status. It does not copy either feature's records into a global store. Standalone HTML and direct paper files remain browser/OS-managed exports; they are not represented as centrally indexed packages.
 
 ## Architecture and preservation boundaries
 
