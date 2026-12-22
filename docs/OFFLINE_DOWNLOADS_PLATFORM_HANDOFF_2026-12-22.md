@@ -1,5 +1,16 @@
 # Limitless downloadable learning and offline platform
 
+## Product-scope correction — offline feature availability
+
+**Decision:** New cross-section offline work must make application functionality available offline; it must not let learners bulk-download Limitless-owned academic content. PR #1257 was closed because its generated per-course content packs violated this boundary.
+
+- Cache reviewed application shells and feature code only. Keep course lessons, examples, question banks, answer keys and other academic content out of new shared offline bundles.
+- Do not cache account/authentication state, Supabase responses, cloud-sync payloads, private API responses or learner records. Existing feature-owned local progress remains in its current storage.
+- Keep service workers scoped to the owning feature. No global worker, duplicate package database or cross-feature storage migration.
+- If app code and academic content are embedded in the same HTML/JS asset, do not cache it under an application-only claim until they are separated or the exact asset has been reviewed and classified.
+- Preserve existing Codeforces and Math Trainer offline implementations. This scope correction does not delete existing local problem packages or change learner data. Any changes to those capabilities require their own explicit acceptance.
+- Acceptance requires a real feature interaction after a cold offline reopen, with network-dependent data clearly unavailable and no false claim that backend functions work offline.
+
 ## Latest release checkpoint — 22 December 2026
 
 **Production source commit:** `b124b2455084522f260f1c747f23aaaa2d9d12c7`.

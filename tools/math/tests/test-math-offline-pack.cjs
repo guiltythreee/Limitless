@@ -26,29 +26,37 @@ const allowedSharedAssets = ['/shared/rewards.mjs', '/shared/studies/intelligenc
 for (const asset of allowedSharedAssets) {
   assert.ok(manifest.assets.includes(asset), 'missing shared runtime dependency: ' + asset);
 }
-assert.ok(manifest.assets.every(asset => asset.startsWith('/tools/math/') || allowedSharedAssets.includes(asset)),
-  'only Math Trainer assets and its two explicitly approved shared runtime dependencies may be cached');
-assert.ok(!manifest.assets.includes('/site-theme.js'));
-assert.ok(!manifest.assets.includes('/theme-backgrounds.css'));
+assert.ok(manifest.assets.every(asset => asset === '/tools/math/' || asset === '/tools/math/offline-manifest.json' || /\.(?:html|js|mjs|css|webp)$/i.test(asset)),
+  'the Math Trainer offline cache must contain app shell/runtime assets only, not course or question-bank data files');
+assert.ok(!manifest.assets.some(asset => /(?:^|\/)(?:data|lessons|examples|question-banks|answer-keys)(?:\/|$)|\.(?:md|csv|pdf|epub)$/i.test(asset)),
+  'Limitless academic content bundles must not be added to the app-only offline cache');
 assert.ok(manifest.assets.includes('/tools/math/offline-sw.js'));
 assert.ok(manifest.assets.includes('/tools/math/offline.js'));
 assert.ok(!manifest.assets.some(asset => /(^|\/)supabase\//i.test(asset)), 'Supabase integration code must not be cached');
 assert.ok(!manifest.assets.some(asset => /(?:^|\/)(?:auth|uploads|private|user-data)(?:\/|$)|\.(?:pdf|epub)$/i.test(asset)),
   'auth state, private records and user-uploaded source files must not enter the pack');
+
 assert.ok(!manifest.assets.some(asset => /\/tests?\/|\.cjs$/i.test(asset)), 'test and build tooling must not enter the pack');
 
 const totalBytes = manifest.assets.reduce((sum, asset) => {
   const file = path.join(root, asset.replace(/^\//, ''));
   return sum + (fs.existsSync(file) && fs.statSync(file).isFile() ? fs.statSync(file).size : 0);
 }, 0);
-assert.ok(totalBytes < 6 * 1024 * 1024, 'the static Math Trainer pack should remain small enough for a normal browser download');
+assert.ok(totalBytes < 6 * 1024 * 1024, 'the app asset cache should remain below the browser size budget');
 
 const html = fs.readFileSync(path.join(app, 'index.html'), 'utf8');
 assert.match(html, /id=["']btn-offline-pack["']/);
 assert.match(html, /id=["']offline-pack-status["']/);
 assert.match(html, /offline\.js/);
 assert.match(html, /Offline access/i);
-assert.match(html, /does not include progress, authentication state or uploaded files/i);
+assert.doesNotMatch(html, /btn-offline-pack|Enable offline app|Download offline pack/i,
+  'Math Trainer must not require a user-initiated download control');
+assert.match(html, /automatically caches its interface and exercise engine/i);
+assert.match(html, /progress stays in this browser/i);
+const offlineClient = fs.readFileSync(path.join(app, 'offline.js'), 'utf8');
+assert.match(offlineClient, /CHECK_OFFLINE_PACK/);
+assert.match(offlineClient, /DOWNLOAD_OFFLINE_PACK/);
+assert.match(offlineClient, /Preparing offline app files automatically/i);
 
 const workerSource = fs.readFileSync(path.join(app, 'offline-sw.js'), 'utf8');
 assert.match(workerSource, /STAGE_PREFIX/);

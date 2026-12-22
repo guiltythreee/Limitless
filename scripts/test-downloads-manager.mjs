@@ -15,7 +15,7 @@ test("formats storage sizes without inventing unavailable values", () => {
 test("filters package metadata case-insensitively and preserves all matches", () => {
   const items = [
     { title: "A Problem", section: "Codeforces", kind: "Problem package", capabilities: ["Public samples"] },
-    { title: "Math Trainer offline pack", section: "Math Trainer", kind: "Static app pack", capabilities: ["Offline practice"] }
+    { title: "Math Trainer offline app", section: "Math Trainer", kind: "Application assets", capabilities: ["Offline practice"] }
   ];
   assert.deepEqual(filterDownloads(items, "codeforces"), [items[0]]);
   assert.deepEqual(filterDownloads(items, "OFFLINE"), [items[1]]);
@@ -35,9 +35,13 @@ test("central manager federates existing stores without registering a global ser
   assert.match(adapter, /removeCodeforcesPackage/);
   assert.doesNotMatch(adapter, /caches\.delete|navigator\.serviceWorker\.register/);
   assert.match(page, /downloads\.mjs/);
-  assert.match(page, /cached for offline reopening/i);
+  assert.match(page, /does not offer bulk downloads of Limitless academic course content/i);
+  assert.match(page, /automatically caches its interface and exercise engine/i);
+  assert.doesNotMatch(page, /downloads-math-save|Enable offline app/i);
+  assert.match(page, /public Codeforces statements and samples/i);
+  assert.match(page, /does not bundle Limitless lessons, examples, question banks or solutions/i);
   const worker = readFileSync(new URL("../downloads/downloads-sw.js", import.meta.url), "utf8");
-  assert.match(worker, /limitless-downloads-shell-v3/);
+  assert.match(worker, /limitless-downloads-shell-v4/);
   assert.match(worker, /Bump this cache version/);
   assert.match(worker, /await caches\.delete\(CACHE_NAME\)/);
   assert.match(worker, /shared\/offline\/downloads-manager\.mjs/);
@@ -121,13 +125,13 @@ test("Downloads worker update rollback preserves the previous shell and unrelate
 
   failOn = null;
   await dispatch("install");
-  const replacement = await caches.open("limitless-downloads-shell-v3");
+  const replacement = await caches.open("limitless-downloads-shell-v4");
   assert.ok(await replacement.match(new URL("./downloads.mjs", scope).href));
   assert.ok(await replacement.match(new URL("../shared/offline/downloads-manager.mjs", scope).href));
   assert.ok((await caches.keys()).includes(oldName), "the previous shell remains until activation");
 
   await dispatch("activate");
-  assert.deepEqual((await caches.keys()).sort(), ["limitless-codeforces-offline", "limitless-downloads-shell-v3"]);
+  assert.deepEqual((await caches.keys()).sort(), ["limitless-codeforces-offline", "limitless-downloads-shell-v4"]);
   assert.equal(await (await (await caches.open(unrelatedName)).match("https://limitless.test/codeforces-red/")).text(), "Codeforces data");
 
   let handled;
