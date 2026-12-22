@@ -32,6 +32,10 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Syntax-check the live audit and production selector
+        run: |
+          node --check scripts/audit-codeforces-core-live.mjs
+          node --check codeforces-red/codeforces-problems.js
       - name: Run deterministic selector contracts
         run: node codeforces-red/catalogue-selection.test.mjs
       - name: Compare Core fixtures and placement with the official live API
