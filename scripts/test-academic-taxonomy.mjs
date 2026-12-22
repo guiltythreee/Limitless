@@ -260,14 +260,17 @@ assert.equal(subjects.filter((item) => item.status === "planned").length, 23, "M
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 6, "Mathematics must identify six partial curricula, including Game Theory, Combinatorics, Guesstimation and Statistics");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 0, "Statistics has partial published content; no Mathematics route should remain empty");
-assert.ok(mathematics.includes("Courses by branch"), "Mathematics explains how available courses are grouped");
+assert.ok(mathematics.includes("Courses and upcoming subjects by branch"), "Mathematics explains that the directory includes upcoming subjects");
 for (const subject of subjects) {
   const title = "<strong>" + subject.title + "</strong>";
+  assert.ok(mathematics.includes(title), subject.title + " must be visible in the learner-facing directory");
   if (subject.status === "available") {
-    assert.ok(mathematics.includes(title), subject.title + " must remain visible");
     assert.ok(mathematics.includes('href="../' + subject.route + '"'), subject.title + " must keep its existing route");
+    assert.ok(mathematics.includes('<span class="math-subject-state">Study</span>' + title), subject.title + " must retain its Study label");
   } else {
-    assert.ok(!mathematics.includes(title), subject.title + " belongs in the internal plan");
+    assert.ok(mathematics.includes('<div class="math-subject-card math-subject-planned" aria-label="' + subject.title + ', coming soon">'), subject.title + " must render as a non-clickable Coming Soon card");
+    assert.ok(mathematics.includes('<span class="math-subject-state">Coming Soon</span>' + title), subject.title + " must show the learner-facing Coming Soon label");
+    assert.ok(!mathematics.includes('href="../' + subject.id + '/"'), subject.title + " must not invent or expose a route");
   }
 }
 
@@ -282,8 +285,7 @@ assert.ok(home.includes('id="interdisciplinary-paths"'), "Homepage must retain t
 assert.ok(home.includes('href="' + quant.route + '"'), "Quantitative Finance & Trading must remain linked from Interdisciplinary Paths");
 assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain linked from the Mathematics branch page");
 for (const branch of branches) {
-  const hasCourses = branch.subjects.some((subject) => subject.status === "available");
-  assert.equal(mathematics.includes('id="' + branch.id + '"'), hasCourses, branch.title + " is shown when it has courses");
+  assert.ok(mathematics.includes('id="' + branch.id + '"'), branch.title + " must remain visible, including branches with only upcoming subjects");
 }
 
 for (const [prefix, category] of [
