@@ -7,7 +7,7 @@
 
 - Reconciled the existing PR #1205 implementation onto current `main`; the only intervening mainline commit changed the Codeforces handoff and project tracker. The four implementation/test files were unchanged on main and were ported without a wholesale stale-branch merge.
 - Reuses the existing `customTests` IndexedDB store and custom-test replay flow. Confirmed mismatches save the exact input, reference output, seed/iteration label and comparison mode; invalid/non-mismatch receipts are rejected.
-- Adds static practice contracts and Chromium acceptance for persistence, problem scoping, explicit empty expected output, rejection, cleanup and exact-mode replay.
+- Adds static practice contracts and Chromium acceptance for persistence, problem scoping, explicit empty expected output, rejection, cleanup and exact-mode replay. The browser path also edits an empty-output counterexample without dropping comparison semantics and rejects an iteration index beyond the engine's 1000-case hard limit.
 - No compiler runtime, stress UI, new datastore/schema, network execution, production deployment or paid service is introduced.
 - **Exact-head validation is pending** on this reconciled branch. Prior results from the original branch are historical only.
 
