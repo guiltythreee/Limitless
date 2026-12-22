@@ -315,6 +315,40 @@ try {
   }
   if (codeforcesWriteRequests.length) fail("the workspace attempted an automatic Codeforces submission");
   if (judgeRequests.length !== 3) fail("the problem-switch test did not issue exactly one additional sample execution after the custom test run");
+
+  // Provider contract: a registered local provider wins when it supports the source;
+  // unsupported source syntax falls back to the existing remote Judge0 provider.
+  await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 15000 });
+  await page.evaluate(() => {
+    window.__localProviderCalls = [];
+    window.LimitlessCodeforcesExecution.registerProvider({
+      id: "audit-local-provider",
+      label: "Browser-local test provider",
+      priority: 10,
+      canExecute: (context) => !context.sourceCode.includes("__force_remote__"),
+      execute: async (context) => {
+        window.__localProviderCalls.push({ problemId: context.problem.id, stdin: context.stdin });
+        return { status: "Accepted", stdout: "3\\n", stderr: "", compileOutput: "", time: "0.00", memory: 0 };
+      }
+    });
+  });
+  await page.locator("#cf-practice-code").fill(code);
+  await page.locator("#cf-practice-run").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"), null, { timeout: 10000 });
+  const localProviderState = await page.evaluate(() => ({
+    calls: window.__localProviderCalls.length,
+    provider: window.LimitlessCodeforcesExecution.getProviders().find((item) => item.id === "audit-local-provider")
+  }));
+  if (localProviderState.calls !== 1 || localProviderState.provider?.priority !== 10) fail("the registered local provider was not selected for a supported source");
+  if (judgeRequests.length !== 3) fail("the local provider path unexpectedly contacted Judge0");
+
+  await page.locator("#cf-practice-code").fill(code + "\\n// __force_remote__");
+  await page.locator("#cf-practice-run").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"), null, { timeout: 10000 });
+  if (judgeRequests.length !== 4) fail("an unsupported local source did not fall back to the remote Judge0 provider");
+  const localCallsAfterFallback = await page.evaluate(() => window.__localProviderCalls.length);
+  if (localCallsAfterFallback !== 1) fail("the local provider was invoked for a source it declared unsupported");
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
   // Offline library: package the loaded problem, then reopen it with network access disabled.
