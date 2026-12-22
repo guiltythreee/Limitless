@@ -21,7 +21,7 @@ for (let index = 0; index < rotatedViewports.length; index++) {
     `rotation ${index * 90} with non-zero crop-box origin`);
 }
 assert.deepEqual(annotatedRectToPdfRect(rotatedViewports[0], { x: -0.1, y: 0.2, w: 0.3, h: 0.03 }),
-  { x: 20, y: 646, width: 180, height: 24 }, 'rectangles are clipped to the visible page bounds');
+  { x: 20, y: 646, width: 120, height: 24 }, 'rectangles are clipped to the visible page bounds');
 assert.throws(() => annotatedRectToPdfRect({ width: 600, height: 800, transform: [0, 0, 0, 0, 0, 0] }, normalizedRect),
   /unsupported coordinate transform/, 'singular viewport transforms are rejected');
 
