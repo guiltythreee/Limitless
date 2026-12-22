@@ -175,6 +175,85 @@ try {
   if (offlineResult.status !== "complete" || offlineResult.online !== false) {
     throw new Error("Offline reload/compile smoke test failed: " + JSON.stringify(offlineResult));
   }
+
+  // Simulate browser storage eviction while offline. The page must detect the
+  // missing compiler chunk and disable offline execution instead of claiming
+  // the package is complete; reconnecting must repair the chunk and restore
+  // offline compilation.
+  const evictedChunk = await page.evaluate(async () => {
+    const cache = await caches.open(window.__compilerCacheStats.cacheName);
+    const keys = await cache.keys();
+    const victim = keys.find((request) => request.url.includes("llvm-resources.tar"));
+    if (!victim) throw new Error("No cached resource-archive chunk was available to simulate eviction.");
+    await cache.delete(victim);
+    return victim.url;
+  });
+  await page.context().setOffline(true);
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.waitForFunction(
+    () => navigator.onLine === false &&
+      window.__compilerCacheStats?.complete === false &&
+      document.querySelector("#offline-smoke")?.disabled === true,
+    null,
+    { timeout: 30000 },
+  );
+  const evictedState = await page.evaluate(() => ({
+    online: navigator.onLine,
+    cache: window.__compilerCacheStats,
+    offlineDisabled: document.querySelector("#offline-smoke")?.disabled,
+  }));
+  if (evictedState.online !== false || evictedState.cache?.complete ||
+      !evictedState.offlineDisabled || evictedState.cache?.count !== result.cache.count - 1) {
+    throw new Error("An evicted compiler chunk was incorrectly treated as offline-ready: " + JSON.stringify(evictedState));
+  }
+
+  await page.context().setOffline(false);
+  const restoredResource = await page.evaluate(async () => {
+    const response = await fetch("/codeforces-red/wasm-prototype/runtime/gen/llvm-resources.tar");
+    const bytes = await response.arrayBuffer();
+    return {
+      status: response.status,
+      bytes: bytes.byteLength,
+      expectedBytes: Number(response.headers.get("Content-Length")),
+    };
+  });
+  await page.waitForFunction(
+    () => window.__compilerCacheStats?.complete === true &&
+      !document.querySelector("#offline-smoke")?.disabled,
+    null,
+    { timeout: 30000 },
+  );
+  const restoredState = await page.evaluate(() => ({
+    cache: window.__compilerCacheStats,
+    events: window.__compilerCacheEvents,
+  }));
+  if (restoredResource.status !== 200 || restoredResource.bytes !== restoredResource.expectedBytes ||
+      !restoredState.cache?.complete ||
+      !restoredState.events.some((event) => event.action === "stored" && event.url.includes("llvm-resources.tar"))) {
+    throw new Error("The service worker did not restore the evicted compiler chunk after reconnection: " +
+      JSON.stringify({ evictedChunk, restoredResource, restoredState }));
+  }
+
+  await page.context().setOffline(true);
+  await page.getByRole("button", { name: "Run offline smoke test" }).click();
+  await page.waitForFunction(
+    () => ["complete", "failed"].includes(document.querySelector("#offline-summary")?.dataset.status),
+    null,
+    { timeout: 150000 },
+  );
+  const evictionOfflineResult = await page.evaluate(() => ({
+    summary: document.querySelector("#offline-summary")?.textContent,
+    status: document.querySelector("#offline-summary")?.dataset.status,
+    online: navigator.onLine,
+    cache: window.__compilerCacheStats,
+  }));
+  await page.context().setOffline(false);
+  if (evictionOfflineResult.status !== "complete" || evictionOfflineResult.online !== false) {
+    throw new Error("Offline compile did not recover after storage eviction and online re-download: " +
+      JSON.stringify(evictionOfflineResult));
+  }
+  console.log("PASS — evicted compiler chunks disable offline mode and recover before offline execution resumes");
+
   await page.getByRole("button", { name: /Clear cached compiler/ }).click();
   await page.waitForFunction(() => window.__compilerCacheStats?.count === 0, null, { timeout: 10000 });
   if (!await page.locator("#offline-smoke").isDisabled()) throw new Error("Clearing the compiler cache did not disable offline smoke.");
