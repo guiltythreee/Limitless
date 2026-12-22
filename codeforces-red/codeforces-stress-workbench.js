@@ -5,7 +5,11 @@
   // Candidate drafts and saved counterexamples remain owned by their existing stores.
   const SETTINGS_PREFIX = "limitless.codeforces.stress-workspace.v1.";
   const HISTORY_LIMIT = 20;
-  const HISTORY_STATUSES = new Set(["passed", "mismatch", "cancelled", "timeout", "error", "unsafe-provider", "unsupported-provider", "remote-provider-not-supported"]);
+  const HISTORY_STATUSES = new Set([
+    "passed", "mismatch", "cancelled", "error", "unsafe-provider", "unsupported-provider",
+    "remote-provider-not-supported", "budget-exhausted", "generator-error", "input-limit",
+    "reference-failed", "output-limit", "candidate-failed"
+  ]);
   const SETTING_FIELDS = Object.freeze({
     "cf-stress-reference": "text",
     "cf-stress-generator-type": "generator",
