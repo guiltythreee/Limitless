@@ -531,3 +531,5 @@ html[data-theme="light"] .cf-chip.unknown{color:#647b90}
 html[data-theme="light"] .cf-chip.revisit{background:#f5f0ff;border-color:#cdbaf5;color:#6440a8}
 html[data-theme="light"] .cf-revisit-problem{background:#f3edff;border-color:#cdbaf5;color:#54358c}
 html[data-theme="light"] .cf-revisit-problem[aria-pressed="true"]{background:#e9ddff;border-color:#a88bdd;color:#4e2d8c}
+.cf-chip.attempted{color:#c3b2ff;border-color:rgba(195,178,255,.38)}
+html[data-theme="light"] .cf-chip.attempted{color:#62429c;border-color:#cdbaf5;background:#f5f0ff}
