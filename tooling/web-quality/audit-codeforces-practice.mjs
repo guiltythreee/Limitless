@@ -147,20 +147,25 @@ try {
       const output = submittedInput.length >= 2 && submittedInput.slice(0, 2).every(Number.isFinite)
         ? String(submittedInput[0] + submittedInput[1]) + "\n"
         : "3\n";
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        headers: corsHeaders,
-        body: JSON.stringify({
-          token: "practice-audit-token",
-          status: { id: 3, description: "Accepted" },
-          stdout: output,
-          stderr: "",
-          compile_output: "",
-          time: "0.01",
-          memory: 1024,
-        }),
-      });
+      try {
+        return await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          headers: corsHeaders,
+          body: JSON.stringify({
+            token: "practice-audit-token",
+            status: { id: 3, description: "Accepted" },
+            stdout: output,
+            stderr: "",
+            compile_output: "",
+            time: "0.01",
+            memory: 1024,
+          }),
+        });
+      } catch (error) {
+        if (request.failure()) return;
+        throw error;
+      }
     }
     return route.fulfill({ status: 405, headers: corsHeaders, body: "Method not allowed" });
   });
@@ -261,7 +266,19 @@ try {
   await page.locator("#cf-practice-custom-save").click();
   await page.waitForFunction(async () => (await window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" }))[0]?.label === "Ten plus twenty edited", null, { timeout: 10000 });
   await page.locator("#cf-practice-custom-run").click();
-  await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 custom tests executed"), null, { timeout: 25000 });
+  try {
+    await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 custom tests executed"), null, { timeout: 25000 });
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      runStatus: document.getElementById("cf-practice-run-status")?.textContent,
+      customStatus: document.getElementById("cf-practice-custom-status")?.textContent,
+      customRunDisabled: document.getElementById("cf-practice-custom-run")?.disabled,
+      online: navigator.onLine,
+      provider: window.LimitlessCodeforcesExecution?.selectProvider({ language: "cpp17", sourceCode: document.getElementById("cf-practice-code")?.value })?.id,
+      resultCount: document.querySelectorAll("#cf-practice-results .cf-practice-result").length
+    }));
+    fail("custom test execution did not finish: " + JSON.stringify(state) + "; " + error.message);
+  }
   if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing Judge0 execution path");
 
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
@@ -291,6 +308,9 @@ try {
   ]);
 
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), gymProblem);
+  // Opening a different problem restores that problem’s own draft (blank in this fixture).
+  // Supply source before asserting that the run control becomes available.
+  await page.locator("#cf-practice-code").fill(code);
   await page.waitForFunction(
     () => document.getElementById("cf-practice-title")?.textContent === "Gym A+B practice audit"
       && document.getElementById("cf-practice-sample-count")?.textContent?.replace("saved ", "").includes("1 sample"),
@@ -315,6 +335,45 @@ try {
   }
   if (codeforcesWriteRequests.length) fail("the workspace attempted an automatic Codeforces submission");
   if (judgeRequests.length !== 3) fail("the problem-switch test did not issue exactly one additional sample execution after the custom test run");
+
+  // Provider contract: a registered local provider wins when it supports the source;
+  // unsupported source syntax falls back to the existing remote Judge0 provider.
+  await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 15000 });
+  await page.evaluate(() => {
+    window.__localProviderCalls = [];
+    window.LimitlessCodeforcesExecution.registerProvider({
+      id: "audit-local-provider",
+      label: "Browser-local test provider",
+      priority: 10,
+      requiresNetwork: false,
+      canExecute: (context) => context.language === "cpp17" && !context.sourceCode.includes("__force_remote__"),
+      execute: async (context) => {
+        window.__localProviderCalls.push({ problemId: context.problem.id, stdin: context.stdin });
+        return { status: "Accepted", stdout: "3\n", stderr: "", compileOutput: "", time: "0.00", memory: 0 };
+      }
+    });
+  });
+  await page.context().setOffline(true);
+  await page.waitForFunction(() => navigator.onLine === false && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
+  await page.locator("#cf-practice-code").fill(code);
+  await page.locator("#cf-practice-run").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"), null, { timeout: 10000 });
+  const localProviderState = await page.evaluate(() => ({
+    calls: window.__localProviderCalls.length,
+    provider: window.LimitlessCodeforcesExecution.getProviders().find((item) => item.id === "audit-local-provider")
+  }));
+  if (localProviderState.calls !== 1 || localProviderState.provider?.priority !== 10) fail("the registered local provider was not selected for a supported source");
+  if (judgeRequests.length !== 3) fail("the local provider path unexpectedly contacted Judge0");
+  await page.context().setOffline(false);
+  await page.waitForFunction(() => navigator.onLine === true && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
+
+  await page.locator("#cf-practice-code").fill(code + "\n// __force_remote__");
+  await page.locator("#cf-practice-run").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"), null, { timeout: 10000 });
+  if (judgeRequests.length !== 4) fail("an unsupported local source did not fall back to the remote Judge0 provider");
+  const localCallsAfterFallback = await page.evaluate(() => window.__localProviderCalls.length);
+  if (localCallsAfterFallback !== 1) fail("the local provider was invoked for a source it declared unsupported");
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
   // Offline library: package the loaded problem, then reopen it with network access disabled.
@@ -542,13 +601,13 @@ try {
   const shellCacheReady = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
-    const cache = await caches.open("limitless-codeforces-shell-v2");
+    const cache = await caches.open("limitless-codeforces-shell-v4");
     const required = [
       "/codeforces-red/", "/codeforces-red/index.html",
       "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
       "/codeforces-red/codeforces-contests.css", "/codeforces-red/cp-learning-centre.css",
       "/codeforces-red/storage-health.css", "/codeforces-red/codeforces-red.js",
-      "/codeforces-red/codeforces-problems.js", "/codeforces-red/codeforces-practice.js",
+      "/codeforces-red/codeforces-problems.js", "/codeforces-red/codeforces-practice.js", "/codeforces-red/codeforces-execution.js",
       "/codeforces-red/codeforces-offline.js", "/codeforces-red/codeforces-contests.js",
       "/codeforces-red/cp-learning-centre.js", "/codeforces-red/icpc-regional.js",
       "/codeforces-red/storage-health-core.js", "/codeforces-red/storage-health-ui.js",
@@ -558,7 +617,7 @@ try {
     ];
     const missing = [];
     for (const path of required) if (!(await cache.match(path))) missing.push(path);
-    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v2")), missing };
+    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v4")), missing };
   });
   if (!shellCacheReady.active || shellCacheReady.missing.length) fail("the service worker app shell is incomplete: " + shellCacheReady.missing.join(", "));
   await page.context().setOffline(true);

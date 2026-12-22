@@ -2,13 +2,21 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const DRAFT_PREFIX = 'limitless.codeforces.practice-draft.v1.';
-  const DEFAULT_JUDGE0_BASE_URL = 'https://ce.judge0.com';
-  const LANGUAGE_ID = 54; // Judge0 CE C++ GCC; compiler_options pins GNU++17 below.
   // This runner checks published samples and learner-authored cases only; Codeforces remains the source of final verdicts.
   let activeProblem = null;
   let samples = [];
   let customTests = [];
   let running = false;
+  let activeExecutionController = null;
+  let executionGeneration = 0;
+  function cancelActiveExecution() {
+    executionGeneration++;
+    if (!activeExecutionController) return;
+    activeExecutionController.abort();
+    activeExecutionController = null;
+    running = false;
+    $('cf-practice-submit').disabled = false;
+  }
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
@@ -62,33 +70,38 @@
     clone.querySelectorAll('.sample-test').forEach(node => node.remove());
     return { html: clone.outerHTML, samples: tests };
   }
-  function judge0SubmissionsUrl(token) {
-    const setting = document.querySelector('meta[name="limitless-code-execution-base-url"]');
-    const configured = setting && typeof setting.content === 'string' ? setting.content.trim() : '';
-    let base;
-    try { base = new URL(configured || DEFAULT_JUDGE0_BASE_URL, window.location.origin); }
-    catch { throw new Error('The code-execution endpoint is not a valid URL.'); }
-    if ((base.protocol !== 'https:' && base.origin !== window.location.origin) || base.username || base.password || base.search || base.hash) {
-      throw new Error('The code-execution endpoint must use HTTPS (or this app origin) and cannot contain credentials or query parameters.');
-    }
-    const path = base.pathname.replace(/\/+$/, '') + '/submissions' + (token == null ? '' : '/' + encodeURIComponent(String(token)));
-    base.pathname = path;
-    return base.href;
-  }
   function normalizeSampleOutput(value) {
     return String(value == null ? '' : value).replace(/\r\n?/g, '\n').trim().split(/\s+/).filter(Boolean).join(' ');
   }
   function setStatus(message) { $('cf-practice-run-status').textContent = message; }
   function setCustomStatus(message) { if ($('cf-practice-custom-status')) $('cf-practice-custom-status').textContent = message; }
+  function executionProviderFor(testCase, suiteLabel, sourceCode = $('cf-practice-code')?.value || '') {
+    const execution = window.LimitlessCodeforcesExecution;
+    if (!execution?.selectProvider || !activeProblem) return null;
+    return execution.selectProvider({
+      problem: activeProblem,
+      sourceCode,
+      language: 'cpp17',
+      compilerOptions: '-std=gnu++17',
+      suiteLabel,
+      testCase: testCase || null
+    });
+  }
+  function providerCanRun(provider) {
+    return Boolean(provider && (!provider.requiresNetwork || navigator.onLine));
+  }
   function updateExecutionAvailability() {
-    const canRun = Boolean(navigator.onLine) && !running;
-    if ($('cf-practice-run')) $('cf-practice-run').disabled = !canRun || !samples.length;
+    const sourceReady = Boolean($('cf-practice-code')?.value?.trim());
+    const sampleProvider = samples.length ? executionProviderFor(samples[0], 'Sample') : null;
+    const canRunSamples = !running && sourceReady && providerCanRun(sampleProvider);
+    if ($('cf-practice-run')) $('cf-practice-run').disabled = !canRunSamples;
     if ($('cf-practice-custom-run')) {
       const store = window.LimitlessCodeforcesOffline;
       const valid = activeProblem && store?.validateCustomTest
-        ? customTests.some(test => !store.validateCustomTest(test, activeProblem))
-        : false;
-      $('cf-practice-custom-run').disabled = !canRun || !valid;
+        ? customTests.find(test => !store.validateCustomTest(test, activeProblem))
+        : null;
+      const customProvider = valid ? executionProviderFor(valid, 'Custom') : null;
+      $('cf-practice-custom-run').disabled = running || !sourceReady || !valid || !providerCanRun(customProvider);
     }
   }
   function resetCustomTestForm() {
@@ -187,8 +200,10 @@
     } catch {
       $('cf-practice-save-status').textContent = 'Draft could not be saved in this browser';
     }
+    updateExecutionAvailability();
   }
   async function loadProblem(problem) {
+    cancelActiveExecution();
     activeProblem = problem;
     samples = [];
     customTests = [];
@@ -233,6 +248,7 @@
     }
   }
   function close() {
+    cancelActiveExecution();
     $('cf-practice-workspace').hidden = true;
     activeProblem = null;
     samples = [];
@@ -242,107 +258,111 @@
     updateExecutionAvailability();
   }
   async function runTestCases(testCases, suiteLabel) {
-    if (!activeProblem || running) return;
-    if (!navigator.onLine) {
-      setStatus('Running code requires an internet-connected Judge0 runtime. Saved custom tests remain available offline.');
-      return;
-    }
-    if (!testCases.length) { setStatus('There are no ' + suiteLabel.toLowerCase() + ' tests to run.'); return; }
+    if (!activeProblem || running) return false;
+    if (!testCases.length) { setStatus('There are no ' + suiteLabel.toLowerCase() + ' tests to run.'); return false; }
     const problemAtStart = activeProblem;
+    const generationAtStart = executionGeneration;
     const testsToRun = testCases.slice();
     const source = $('cf-practice-code').value;
-    if (!source.trim()) { setStatus('Write a C++ solution before running tests.'); return; }
+    if (!source.trim()) { setStatus('Write a C++ solution before running tests.'); return false; }
+    const controller = new AbortController();
+    activeExecutionController = controller;
     running = true;
     updateExecutionAvailability();
     $('cf-practice-submit').disabled = true;
     $('cf-practice-results').innerHTML = '';
     let passed = 0;
-    setStatus('Compiling and running ' + testsToRun.length + ' ' + suiteLabel.toLowerCase() + ' test(s) with Judge0…');
+    let completed = false;
     try {
       for (let index = 0; index < testsToRun.length; index++) {
-        if (activeProblem !== problemAtStart) return;
+        if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return false;
         const testCase = testsToRun[index];
         const testLabel = testCase.label || (suiteLabel + ' ' + (index + 1));
         const hasExpected = typeof testCase.output === 'string';
         const expected = hasExpected ? normalizeSampleOutput(testCase.output) : null;
+        const provider = executionProviderFor(testCase, suiteLabel, source);
+        if (!provider) throw new Error('No compatible C++17 execution provider is available for this test.');
+        if (provider.requiresNetwork && !navigator.onLine) {
+          throw new Error('No compatible local compiler is available offline. Connect to the internet to use Judge0 CE.');
+        }
         const card = document.createElement('article');
         card.className = 'cf-practice-result';
         card.innerHTML = '<strong>' + escapeHtml(testLabel) + ' · Running…</strong>';
         $('cf-practice-results').appendChild(card);
-        const response = await fetch(judge0SubmissionsUrl() + '?base64_encoded=false&wait=false', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ source_code: source, language_id: LANGUAGE_ID, compiler_options: '-std=gnu++17', stdin: testCase.input, cpu_time_limit: 2, cpu_extra_time: 1, memory_limit: 256000 }),
+        setStatus('Compiling and running ' + testsToRun.length + ' ' + suiteLabel.toLowerCase() + ' test(s) with ' + (provider.label || provider.id) + '…');
+        const result = await provider.execute({
+          problem: problemAtStart,
+          sourceCode: source,
+          language: 'cpp17',
+          compilerOptions: '-std=gnu++17',
+          suiteLabel,
+          testCase,
+          stdin: testCase.input,
+          expectedOutput: testCase.output,
+          signal: controller.signal
         });
-        if (activeProblem !== problemAtStart) return;
-        if (!response.ok) throw new Error('Judge0 returned HTTP ' + response.status + '. It may be rate-limited; retry shortly.');
-        const created = await response.json();
-        if (activeProblem !== problemAtStart) return;
-        if (!created.token) throw new Error('Judge0 did not return a submission token.');
-        let result = null;
-        for (let attempt = 0; attempt < 20; attempt++) {
-          await new Promise(resolve => setTimeout(resolve, 800));
-          if (activeProblem !== problemAtStart) return;
-          const poll = await fetch(judge0SubmissionsUrl(created.token) + '?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory,token', { headers: { Accept: 'application/json' } });
-          if (activeProblem !== problemAtStart) return;
-          if (!poll.ok) throw new Error('Judge0 status request failed (HTTP ' + poll.status + ').');
-          result = await poll.json();
-          if (activeProblem !== problemAtStart) return;
-          if (result.status && result.status.id > 2) break;
-        }
-        if (!result || !result.status || result.status.id <= 2) throw new Error('Judge0 execution is still queued. Retry the test in a moment.');
-        if (activeProblem !== problemAtStart) return;
-        const status = result.status && result.status.description || 'Unknown status';
+        if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return false;
+        if (!result || typeof result.status !== 'string') throw new Error('The selected execution provider returned an invalid result.');
+        const status = result.status || 'Unknown status';
         const actual = normalizeSampleOutput(result.stdout);
-        const compileError = result.compile_output || '';
+        const compileError = result.compileOutput || result.compile_output || '';
         const runtimeError = result.stderr || '';
         const matches = !hasExpected || actual === expected;
         const accepted = status === 'Accepted' && matches;
         if (accepted) passed++;
         card.className = 'cf-practice-result ' + (accepted ? 'pass' : 'fail');
-        card.innerHTML = '<strong>' + (accepted ? '✓ ' : '✕ ') + escapeHtml(testLabel) + ' · ' + escapeHtml(status) + (status === 'Accepted' && hasExpected && !matches ? ' · Output mismatch' : '') + '</strong>' +
+        card.innerHTML = '<strong>' + (accepted ? '✓ ' : '✕ ') + escapeHtml(testLabel) + ' · ' + escapeHtml(status) + ' · ' + escapeHtml(provider.label || provider.id) + (status === 'Accepted' && hasExpected && !matches ? ' · Output mismatch' : '') + '</strong>' +
           (compileError ? '<pre>' + escapeHtml(compileError) + '</pre>' : '') +
           (runtimeError ? '<pre>' + escapeHtml(runtimeError) + '</pre>' : '') +
           '<span>Expected</span><pre>' + escapeHtml(hasExpected ? expected : 'Not supplied — inspect the received output.') + '</pre>' +
           '<span>Received</span><pre>' + escapeHtml(actual) + '</pre>';
         if (status !== 'Accepted') break;
       }
-      if (activeProblem !== problemAtStart) return;
+      if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return false;
       if (suiteLabel === 'Sample') {
         setStatus(passed === testsToRun.length ? 'All ' + passed + ' sample tests passed. This is not an online-judge verdict.' : passed + ' of ' + testsToRun.length + ' sample tests passed.');
       } else {
         setStatus(passed === testsToRun.length ? 'All ' + passed + ' custom tests executed. Expected-output checks passed where supplied.' : passed + ' of ' + testsToRun.length + ' custom tests executed successfully.');
       }
+      completed = true;
     } catch (error) {
-      if (activeProblem === problemAtStart) setStatus(error.message || 'Test execution failed. Check the connection and retry.');
+      if (activeProblem === problemAtStart && executionGeneration === generationAtStart) {
+        setStatus(error.message || 'Test execution failed. Check the connection and retry.');
+      }
     } finally {
-      running = false;
-      updateExecutionAvailability();
-      $('cf-practice-submit').disabled = false;
+      if (activeExecutionController === controller) {
+        activeExecutionController = null;
+        running = false;
+        updateExecutionAvailability();
+        $('cf-practice-submit').disabled = false;
+      }
     }
+    return completed;
   }
   function runSamples() { return runTestCases(samples, 'Sample'); }
   async function runCustomTests() {
     if (!activeProblem || running) return;
-    if (!navigator.onLine) {
-      setCustomStatus('Custom tests are saved locally; running them requires internet access and Judge0.');
-      setStatus('Running code requires an internet-connected Judge0 runtime.');
-      return;
-    }
     const store = window.LimitlessCodeforcesOffline;
     if (!store?.listCustomTests) { setCustomStatus('Custom test storage is unavailable.'); return; }
+    const problemAtStart = activeProblem;
     try {
-      const records = await store.listCustomTests(activeProblem);
-      const valid = records.filter(test => !store.validateCustomTest(test, activeProblem));
+      const records = await store.listCustomTests(problemAtStart);
+      // The learner may switch problems while IndexedDB is resolving. Never run
+      // one problem's saved tests against the newly selected problem.
+      if (activeProblem !== problemAtStart) return;
+      const valid = records.filter(test => !store.validateCustomTest(test, problemAtStart));
       if (!valid.length) { setCustomStatus('Save a valid custom test before running this suite.'); return; }
       setCustomStatus('Running ' + valid.length + ' custom test(s)…');
-      await runTestCases(valid.map((test, index) => ({
+      const completed = await runTestCases(valid.map((test, index) => ({
         label: test.label || ('Custom test ' + (index + 1)),
         input: test.input,
         output: test.expectedOutput,
       })), 'Custom');
-      setCustomStatus('Custom test run finished. See the execution results above.');
-    } catch (error) { setCustomStatus(error.message || 'Custom tests could not be loaded.'); }
+      if (activeProblem !== problemAtStart) return;
+      setCustomStatus(completed ? 'Custom test run finished. See the execution results above.' : 'Custom test execution did not complete. See the status above.');
+    } catch (error) {
+      if (activeProblem === problemAtStart) setCustomStatus(error.message || 'Custom tests could not be loaded.');
+    }
   }
   async function submitToCodeforces() {
     if (!activeProblem) return;
@@ -380,6 +400,7 @@
     $('cf-practice-submit').addEventListener('click', submitToCodeforces);
     window.addEventListener('online', () => { updateExecutionAvailability(); if (activeProblem) void renderCustomTests(activeProblem); });
     window.addEventListener('offline', updateExecutionAvailability);
+    window.addEventListener('limitless:execution-providers-changed', updateExecutionAvailability);
     updateExecutionAvailability();
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('cf-practice-workspace').hidden) close(); });
   }
@@ -395,7 +416,11 @@
       if (!loaded || activeProblem !== problem || !$('cf-practice-statement').innerHTML.trim()) throw new Error('The problem statement could not be loaded for download.');
       return this.currentPackage();
     },
-    executionEndpoint(token) { return judge0SubmissionsUrl(token); },
+    executionEndpoint(token) {
+      const execution = window.LimitlessCodeforcesExecution;
+      if (!execution?.getJudge0Endpoint) throw new Error('The code-execution provider interface is unavailable.');
+      return execution.getJudge0Endpoint(token);
+    },
     currentPackage() {
       if (!activeProblem || !$('cf-practice-statement').querySelector('.problem-statement')) throw new Error('Load a problem statement before downloading it.');
       return { version: 1, problem: { contestId: Number(activeProblem.contestId), index: String(activeProblem.index), name: String(activeProblem.name || 'Codeforces problem'), rating: Number.isFinite(activeProblem.rating) ? activeProblem.rating : null, tags: Array.isArray(activeProblem.tags) ? activeProblem.tags : [], type: Number(activeProblem.contestId) >= 100000 ? 'gym' : 'standard' }, statementHtml: $('cf-practice-statement').innerHTML, samples: samples.slice(), downloadedAt: new Date().toISOString(), sourceUrl: 'https://codeforces.com/' + (Number(activeProblem.contestId) >= 100000 ? 'gym/' + activeProblem.contestId + '/problem/' : 'problemset/problem/' + activeProblem.contestId + '/') + encodeURIComponent(activeProblem.index) };
@@ -409,6 +434,7 @@
         throw new Error('This offline problem package is invalid or unsupported.');
       }
       const sanitized = sanitizeStatement(pack.statementHtml);
+      cancelActiveExecution();
       activeProblem = pack.problem;
       samples = pack.samples.slice();
       $('cf-practice-workspace').hidden = false;
