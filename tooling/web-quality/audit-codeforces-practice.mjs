@@ -334,6 +334,7 @@ try {
       id: "audit-local-provider",
       label: "Browser-local test provider",
       priority: 10,
+      requiresNetwork: false,
       canExecute: (context) => context.language === "cpp17" && !context.sourceCode.includes("__force_remote__"),
       execute: async (context) => {
         window.__localProviderCalls.push({ problemId: context.problem.id, stdin: context.stdin });
