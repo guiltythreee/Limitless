@@ -22,8 +22,12 @@ assert.ok(manifest.assets.includes('/tools/math/game.js'));
 assert.ok(manifest.assets.includes('/tools/math/engine.js'));
 assert.ok(manifest.assets.includes('/tools/math/learning-intelligence.mjs'));
 assert.ok(manifest.assets.includes('/tools/math/math-rewards.mjs'));
-assert.ok(manifest.assets.every(asset => asset.startsWith('/tools/math/')),
-  'every offline asset must be inside the Math Trainer service-worker scope');
+const allowedSharedAssets = ['/shared/rewards.mjs', '/shared/studies/intelligence.mjs'];
+for (const asset of allowedSharedAssets) {
+  assert.ok(manifest.assets.includes(asset), 'missing shared runtime dependency: ' + asset);
+}
+assert.ok(manifest.assets.every(asset => asset.startsWith('/tools/math/') || allowedSharedAssets.includes(asset)),
+  'only Math Trainer assets and its two explicitly approved shared runtime dependencies may be cached');
 assert.ok(!manifest.assets.includes('/site-theme.js'));
 assert.ok(!manifest.assets.includes('/theme-backgrounds.css'));
 assert.ok(manifest.assets.includes('/tools/math/offline-sw.js'));
@@ -106,7 +110,10 @@ const manifestUrl = new URL('offline-manifest.json', scope).href;
 const markerUrl = new URL('.offline-pack-complete', scope).href;
 let currentManifest = {
   schemaVersion: 1,
-  assets: ['/tools/math/', '/tools/math/index.html', '/tools/math/game.js', '/tools/math/offline-manifest.json'],
+  assets: [
+    '/tools/math/', '/tools/math/index.html', '/tools/math/game.js', '/tools/math/offline-manifest.json',
+    '/shared/rewards.mjs', '/shared/studies/intelligence.mjs',
+  ],
 };
 let failAsset = '/tools/math/game.js';
 let offline = false;
@@ -185,6 +192,22 @@ assert.deepEqual((await cacheStorage.keys()).filter(name => name.startsWith('lim
 assert.equal((await cacheStorage.keys()).filter(name => name.startsWith('limitless-math-offline-pack-')).length, 1,
   'quota exhaustion must not leave a partial replacement pack');
 cacheStorage.failQuota = false;
+
+currentManifest = {
+  ...currentManifest,
+  assets: [...currentManifest.assets, '/shared/unapproved.mjs'],
+};
+const rejectedOutsideAsset = await message('DOWNLOAD_OFFLINE_PACK');
+assert.ok(rejectedOutsideAsset.some(item =>
+  item.type === 'ERROR' && /outside the service-worker scope and shared dependency allowlist/i.test(item.message)),
+  'the worker must reject any shared asset that is not explicitly allowlisted');
+assert.ok((await cacheStorage.keys()).includes('limitless-math-offline-pack-1'),
+  'rejecting an unapproved shared asset must preserve the previous complete pack');
+currentManifest = {
+  ...currentManifest,
+  assets: currentManifest.assets.filter(asset => asset !== '/shared/unapproved.mjs'),
+};
+
 const completedMessages = await message('DOWNLOAD_OFFLINE_PACK');
 assert.ok(completedMessages.some(item => item.type === 'COMPLETE'));
 const cacheNames = await cacheStorage.keys();
@@ -194,6 +217,10 @@ const activeName = cacheNames.find(name => name.startsWith('limitless-math-offli
 const activeCache = await cacheStorage.open(activeName);
 assert.ok(await activeCache.match(markerUrl), 'the completion marker is written after every asset has been copied');
 assert.ok(await activeCache.match(new URL('index.html', scope).href));
+assert.ok(await activeCache.match(new URL('/shared/rewards.mjs', scope).href),
+  'the shared rewards module must be part of the completed offline package');
+assert.ok(await activeCache.match(new URL('/shared/studies/intelligence.mjs', scope).href),
+  'the shared learning-intelligence module must be part of the completed offline package');
 
 
 offline = true;
@@ -204,6 +231,14 @@ handlers.fetch({
 });
 assert.ok(fetchResponse, 'the service worker must handle cached static asset requests');
 assert.equal(await (await fetchResponse).text(), 'asset:' + new URL('index.html', scope).href);
+
+let sharedResponse = null;
+handlers.fetch({
+  request: new Request(new URL('/shared/rewards.mjs', scope).href),
+  respondWith(promise) { sharedResponse = promise; },
+});
+assert.ok(sharedResponse, 'the worker must serve allowlisted shared dependencies from the offline pack');
+assert.equal(await (await sharedResponse).text(), 'asset:' + new URL('/shared/rewards.mjs', scope).href);
 
 const statusMessages = await message('CHECK_OFFLINE_PACK');
 assert.ok(statusMessages.some(item => item.type === 'PACK_STATUS' && item.ready));
