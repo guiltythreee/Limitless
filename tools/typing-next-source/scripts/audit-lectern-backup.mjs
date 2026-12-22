@@ -283,6 +283,39 @@ try {
   assert.equal(afterRejectedImport.annotations[0].text, note.text, "oversized import must preserve notes");
   assert.equal(afterRejectedImport.attachmentText, "A note attachment that the learner chose to export.",
     "oversized import must preserve attachments");
+
+  // Corrupt PDF payloads must reject the complete backup rather than silently
+  // restore problem state while dropping the original PDF.
+  const corruptBackupPath = path.join(tempRoot, "lectern-corrupt-pdf-backup.json");
+  const corruptBackup = {
+    ...backup,
+    files: [{ ...backup.files[0], dataBase64: "not base64!" }],
+  };
+  writeFileSync(corruptBackupPath, JSON.stringify(corruptBackup));
+  await restorePage.locator('input[type="file"][accept="application/json"]').setInputFiles(corruptBackupPath);
+  await restorePage.getByText("That file is not a valid Lectern backup.").waitFor();
+  const afterCorruptImport = await readRestoredLibrary(restorePage);
+  assert.deepEqual(afterCorruptImport.state, state, "corrupt PDF import must preserve existing progress");
+  assert.equal(afterCorruptImport.fileText, pdfMarker, "corrupt PDF import must preserve the original PDF");
+  assert.equal(afterCorruptImport.annotations[0].text, note.text, "corrupt PDF import must preserve notes");
+  assert.equal(afterCorruptImport.attachmentText, "A note attachment that the learner chose to export.",
+    "corrupt PDF import must preserve attachments");
+
+  // v1/v2 backups did not carry PDF bytes. Restoring one must preserve local
+  // PDFs for retained books, while still replacing the problem tracker state.
+  const legacyBackupPath = path.join(tempRoot, "lectern-legacy-backup.json");
+  const legacyBackup = { ...backup, version: 2 };
+  delete legacyBackup.files;
+  writeFileSync(legacyBackupPath, JSON.stringify(legacyBackup));
+  restorePage.once("dialog", dialog => dialog.accept());
+  await restorePage.locator('input[type="file"][accept="application/json"]').setInputFiles(legacyBackupPath);
+  await restorePage.getByText(/Older backup restored/).waitFor();
+  const afterLegacyImport = await readRestoredLibrary(restorePage);
+  assert.deepEqual(afterLegacyImport.state, state, "legacy restore must replace the problem tracker state");
+  assert.equal(afterLegacyImport.fileText, pdfMarker, "legacy restore must preserve the local original PDF for a retained book");
+  assert.equal(afterLegacyImport.annotations[0].text, note.text, "legacy restore must preserve annotations present in the backup");
+  assert.equal(afterLegacyImport.attachmentText, "A note attachment that the learner chose to export.",
+    "legacy restore must restore attachment payloads present in the backup");
   await restoreContext.close();
 
   // A separate two-page PDF proves the reader resumes from the last saved page
