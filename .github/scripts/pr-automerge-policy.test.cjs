@@ -445,9 +445,9 @@ test('mapped curriculum source scripts trigger Content Engine and dashboard vali
   ]) {
     assert.ok(contentEngineWorkflow.includes(`"${path}"`), path + ' must trigger Content Processing Engine');
   }
-  assert.equal((dashboardWorkflow.match(/"\\*\\*\\/app\\/content\\/coverage\\.ts"/g) || []).length, 2,
+  assert.equal(dashboardWorkflow.split('"**/app/content/coverage.ts"').length - 1, 2,
     'both pull_request and push events must validate coverage changes');
-  assert.equal((dashboardWorkflow.match(/"studies-catalog\\.js"/g) || []).length, 2,
+  assert.equal(dashboardWorkflow.split('"studies-catalog.js"').length - 1, 2,
     'both pull_request and push events must validate generated catalogue changes');
   assert.ok(dispatcherWorkflow.includes('- Development dashboard security and contract tests'));
 });
