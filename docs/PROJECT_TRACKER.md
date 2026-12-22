@@ -1,3 +1,23 @@
+# Current checkpoint — Codeforces differential stress engine foundation — 22 December 2026
+
+**Implementation branch:** `feat/codeforces-differential-stress-core-20261222`
+**Base at branch creation:** `de1a11e848bdc0a0dd32f5792515cd24b4ff3765`
+**Synchronized main:** `beba9369e5dc7f568f8bc641f27d96d2e0db326c`
+**Scope:** provider-neutral deterministic differential-test orchestration; no editor UI or compiler runtime integration yet.
+
+- Added `codeforces-red/codeforces-stress.js`, a browser-global engine that accepts the existing provider-shaped `execute({ sourceCode, stdin, role, iteration, seed, signal })` callback rather than owning a compiler or transport.
+- Added seeded reproducible input generation hooks, inclusive deterministic `randomInt`, exact/token output comparison, first-difference index, reference/candidate execution, first-mismatch stop, exact failing-input and seed return, progress callbacks, cancellation, per-execution timeout and hard-clamped iteration/duration/input/output budgets. It uses the selected provider object from the existing registry, checks both sources against provider capability, rejects network providers for differential stress runs; the existing Judge0 provider remains available for individual tests only.
+- The engine keeps compile/unsupported/runtime failures distinct from output mismatches. It returns a replayable counterexample but does not yet persist it; the next integration must reuse the existing `customTests` IndexedDB store rather than adding a stress-results database.
+- Added `codeforces-red/codeforces-stress.test.mjs` with deterministic seed, output comparison, successful run, mismatch replay, unsupported result, generator error, input/output caps, timeout signal and cancellation assertions. Added `codeforces-red/codeforces-stress-generators.js` with bounded deterministic array, matrix, string, tree and simple-graph input templates; no arbitrary learner code is evaluated. Its contract tests verify seed reproducibility, structure, uniqueness and generator bounds.
+- Extended `.github/workflows/test-p6-learning-player-contracts.yml` so the existing Codeforces contract job syntax-checks and runs the stress-engine tests.
+- **Reuse decision: Borrow/Build.** Borrow the existing registered provider contract from `codeforces-red/codeforces-execution.js`, the Node 22 contract-test workflow, and the custom-test persistence boundary. Build only the missing bounded differential orchestrator. No external package is required; standard platform APIs suffice.
+- **Not yet delivered:** learner-facing candidate/reference/generator editor, browser compiler, generator configuration UI, saved stress-session history, counterexample persistence, counterexample shrinking, or full browser acceptance. Structured generator templates are implemented, but this is still engine groundwork and must not be presented as a usable stress-testing product.
+- **Validation:** tests are wired into exact-head PR CI. No local execution environment was available in this session; CI results must be checked on the exact PR head before this work is treated as validated.
+
+Related product work: [#1192](https://github.com/guiltythreee/Limitless/issues/1192), integrated roadmap [#1194](https://github.com/guiltythreee/Limitless/issues/1194), compiler/provider boundary [#1057](https://github.com/guiltythreee/Limitless/issues/1057).
+
+---
+
 # Current checkpoint — Lectern annotation exports merged — 22 December 2026
 
 - [PR #1182](https://github.com/guiltythreee/Limitless/pull/1182) merged as `61e91e9acb354e45c69cb2b23a1736aa2a1c2bdd`. Notes/Highlights workspaces now distinguish failed annotation reads from genuine empty lists, and exact-head Chromium acceptance verifies keyboard activation and 390px workspace overflow.
