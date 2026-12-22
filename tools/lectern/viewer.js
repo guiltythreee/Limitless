@@ -33,7 +33,7 @@ function button(label, title, onclick) {
 }
 
 // opts: { bookId, store, pdfjs, getProblems }  (getProblems is used by the note blocks later)
-export async function openViewer(host, { bookId, store, pdfjs, getProblems, getReadingPosition, saveReadingPosition }) {
+export async function openViewer(host, { bookId, store, pdfjs, getProblems, getReadingPosition, saveReadingPosition, onExportAnnotatedPdf }) {
   const file = await store.getFile(bookId);
   if (!file) throw fail('no-file', 'This book has no PDF stored in Lectern yet.');
 
@@ -107,7 +107,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   modeButtons.append(readModeButton, highlightModeButton, notesModeButton);
 
   const toolbar = el('div', 'lc-toolbar',
-    pageInput, el('span', 'lc-total', `/ ${total}`),
+    pageInput, el('span', 'lc-total', `/ ${total}`), exportPdfButton,
     button('−', 'Zoom out', () => setZoom(zoom / ZOOM_STEP)),
     zoomLabel,
     button('+', 'Zoom in', () => setZoom(zoom * ZOOM_STEP)),
