@@ -18,6 +18,10 @@
 - Automatic shrinking and durable reference/generator configuration are not included. Remote stress orchestration is not included.
 - The predecessor branch passed P6 contracts, the Codeforces practice browser audit, static-asset policy and read-only production smoke. Current-main exact-head checks are pending; the Agent PR evidence gate is skipped while the PR remains draft. The deploy job was skipped; no production deployment was made.
 
+## Codeforces submission history — 2026-12-22
+
+Based on `d0ec17ad15afb74327b088175d12b98e89cc6e39`, branch `feat/codeforces-submission-history` adds bounded official submission details to the existing linked-account snapshot and catalogue. Local submission-state tests and syntax checks passed. Browser verification and deployment remain pending. See [handoff](CODEFORCES_SUBMISSION_HISTORY_HANDOFF.md). Draft recovery is separately proposed in PR #1238.
+
 ## Codeforces submission-state and Unsubmitted queue — 22 December 2026 (merged and validated)
 
 [PR #1230](https://github.com/guiltythreee/Limitless/pull/1230) merged as `91e7029926ccbaa72ed6eebfa1e940b16d85b236`; [issue #1190](https://github.com/guiltythreee/Limitless/issues/1190) is closed. The implementation extends the existing Codeforces explorer and does not create a second catalogue or learner-progress store.
