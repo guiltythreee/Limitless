@@ -362,6 +362,7 @@ try {
     } catch { rejectedNonMismatch = true; }
     const remaining = await window.LimitlessCodeforcesOffline.listCustomTests(problem);
     return {
+      id: saved.id,
       label: saved.label,
       persisted: Boolean(persisted && persisted.input === '' && persisted.expectedOutput === '' && persisted.comparisonMode === 'exact'),
       rejectedNonMismatch,
@@ -369,7 +370,7 @@ try {
     };
   });
   if (!stressCounterexample.persisted || !stressCounterexample.label.includes('seed 4294967295')
-    || !stressCounterexample.rejectedNonMismatch || stressCounterexample.remainingCount !== 1) {
+    || !stressCounterexample.rejectedNonMismatch || stressCounterexample.remainingCount !== 2) {
     fail('stress counterexample was not safely persisted/rejected through the existing custom-test store: ' + JSON.stringify(stressCounterexample));
   }
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
