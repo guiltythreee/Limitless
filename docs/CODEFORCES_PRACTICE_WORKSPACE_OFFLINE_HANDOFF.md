@@ -1,18 +1,24 @@
-## Codeforces submission-state and Unsubmitted queue — 22 December 2026
+## Codeforces submission-state and Unsubmitted queue — 22 December 2026 (merged and validated)
 
-Implementation for [issue #1190](https://github.com/guiltythreee/Limitless/issues/1190) is being added to the existing Codeforces problem explorer; it does not create a second catalogue or progress store.
+[PR #1230](https://github.com/guiltythreee/Limitless/pull/1230) merged as `91e7029926ccbaa72ed6eebfa1e940b16d85b236`; [issue #1190](https://github.com/guiltythreee/Limitless/issues/1190) is closed. The implementation extends the existing Codeforces explorer and does not create a second catalogue or learner-progress store.
 
-- Root causes in the prior explorer: the linked-account query stopped at 10,000 submissions; `TESTING` and null verdicts were ignored and could be mislabelled as no submission; an unavailable/signed-out account left empty solved/wrong sets that made every problem appear Unsolved; and the Attempted filter included already-solved problems.
-- Linked-account history now uses the existing `fetchAllCodeforcesSubmissions` client (1,000-item pages, stable-overlap verification, existing request throttling, 100-page safety cap and a bounded abort). Only a completed full-history snapshot may establish Unsubmitted.
-- Snapshot v2 persists `submittedKeys`. Legacy v1 snapshots are treated as partial: known positive Attempted/Solved evidence can still be shown with a stale label, but Unsubmitted remains disabled. If no linked account or usable history exists, status is Unknown and account-derived tabs are disabled; no problem is falsely marked Unsubmitted.
-- State meanings: Unsubmitted = no submission record in a complete history; Attempted = at least one submission but no current official Accepted verdict (including pending/TESTING); Solved = Codeforces `OK`; Revisit = explicit learner flag; Bookmarked = existing saved-problem flag. A fresh full sync recalculates current verdicts, so rejudges are reflected. Local compiler/test results never affect these states.
+- Root causes in the prior explorer: the linked-account query stopped at 10,000 submissions; `TESTING` and null verdicts were ignored and could be mislabelled as no submission; unavailable/signed-out account state could make every problem appear Unsolved; and Attempted included already-solved problems.
+- Linked-account history uses the existing `fetchAllCodeforcesSubmissions` client (1,000-item pages, stable-overlap verification, existing request throttling, 100-page safety cap and bounded abort). Only a completed full-history snapshot may establish Unsubmitted.
+- Snapshot v2 persists `submittedKeys`. Legacy v1 snapshots are partial: known positive Attempted/Solved evidence remains available with a stale label, but Unsubmitted stays disabled. Without a linked account or usable history, status is Unknown; no problem is falsely marked Unsubmitted.
+- State meanings: Unsubmitted = no submission in a complete history; Attempted = at least one submission but no current official Accepted verdict (including pending/TESTING); Solved = Codeforces `OK`; Revisit = explicit learner flag; Bookmarked = existing saved-problem flag. Fresh full sync recalculates current verdicts, so rejudges are reflected. Local compiler/test results never affect these states.
 - Revisit is stored alongside bookmarks in the existing cloud-synced `limitless.competition.codeforces-problemset.v2` record. Existing rating, topic, difficulty, catalogue-tier, practice-session, draft, custom-test and note flows remain intact.
-- Online reconnect and linked-account changes trigger a fresh history sync. The browser acceptance covers desktop/mobile tabs, keyboard activation, ARIA state, pending submissions, multiple attempts, rejudges, signed-out state, legacy partial snapshots, stale complete snapshots and reconnect refresh.
-- Added pure submission-state contracts, a static UI/storage contract test and `audit-codeforces-problem-status.mjs`; exact-head P6 and Open-source tooling/browser results are pending. No production deployment has been made for this work.
+- Online reconnect and linked-account changes trigger a fresh history sync. Browser acceptance covers desktop/mobile tabs, keyboard activation, ARIA state, pending submissions, multiple attempts, rejudges, signed-out state, legacy partial snapshots, stale complete snapshots and reconnect refresh.
+- **Exact-head validation passed** on PR head `d1a6fb16a6aaed5d87a43b2be69e1e11b7128b51`: P6 contracts/builds, Codeforces Core rating integrity, Open-source tooling/browser acceptance (including the submission-status audit), static export asset assembly, read-only production smoke, Agent PR evidence, site navigation, dashboard security/contracts, virtual-contest browser acceptance and Content Processing Engine.
+- The production deployment job was skipped; no production deployment was made. The read-only production smoke passed against the existing Worker. After a separately approved deployment, the manual smoke workflow can verify the new module using `include_codeforces_submission_state_asset` and the exact deployed Worker version.
+- **Remote Judge0 status:** production-origin POST CORS remains blocked in [PR #1066](https://github.com/guiltythreee/Limitless/pull/1066). No further diagnostic POSTs were sent. Do not claim remote execution works from the deployed browser until the provider response CORS policy is fixed. Browser-local compiler implementation is delegated separately and was not changed in this work.
+- **Next workspace phase:** durable coding drafts and recovery, issue #1191. Keep compiler integration at Phase 6 of the delivery roadmap.
 
-# Current checkpoint — browser-local C++ provider evaluation — 22 December 2026
+# Historical compiler research checkpoint — 22 December 2026
 
-**Current Limitless main:** `d1c17cce897d30b5d8711076f17f82a09d7c40ea`  
+**Current Limitless main at the submission-state merge:** `91e7029926ccbaa72ed6eebfa1e940b16d85b236`  
+
+> **Compiler-workstream boundary:** compiler implementation is delegated separately. Candidate comparisons below are retained as historical research, not current implementation instructions. Do not reopen broad candidate research or pull compiler work forward; follow Phase 6 of `docs/CODEFORCES_WORKSPACE_DELIVERY_ROADMAP.md` and the current compiler-agent handoff.
+
 **Compiler evaluation:** [issue #1057](https://github.com/guiltythreee/Limitless/issues/1057)  
 **Existing CPPBolt prototype:** [PR #1059](https://github.com/guiltythreee/Limitless/pull/1059), still draft and not suitable for wholesale synchronization.  
 **Prior compiler-audit PR:** [#1215](https://github.com/guiltythreee/Limitless/pull/1215) was based on an older main and is superseded by this current-main documentation update.
