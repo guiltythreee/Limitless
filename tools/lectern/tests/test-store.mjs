@@ -165,7 +165,7 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
     annotations: [collisionBook, collisionKind, newerHighlight, newNote],
     attachments: [{ id: 'new-import-attachment', annotationId: newNote.id, name: 'note.txt', type: 'text/plain', blob: new Blob(['imported']) }],
   });
-  assert.equal(result, undefined, 'storage API resolves only after the transaction commits');
+  assert.deepEqual(result, { annotationsSaved: 2, attachmentsSaved: 1, attachmentsSkipped: 0 }, 'the import reports committed writes after the transaction completes');
   assert.equal((await store.listAnnotations('other-book'))[0].text, otherBook.text, 'cross-book ID collision preserves the original');
   assert.equal((await store.listAnnotations('b1')).find(item => item.id === 'collision-kind').kind, 'marker', 'cross-kind ID collision preserves the original');
   assert.equal((await store.listAnnotations('b1')).find(item => item.id === 'same-highlight').text, 'new imported text', 'newer matching annotation replaces the old record');
