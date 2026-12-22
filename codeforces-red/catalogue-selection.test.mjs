@@ -147,14 +147,19 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   const middleBand = sortProblemRows(curated.filter(problem => problem.rating >= 1200 && problem.rating <= 1399), "rating-asc");
   const firstRecent = middleBand.findIndex(problem => problem.catalogueTier === "recent");
   const firstNiche = middleBand.findIndex(problem => problem.catalogueTier === "niche");
+  const core1200 = middleBand.findIndex(problem => problem.rating === 1200 && problem.catalogueTier === "core");
+  const core1300 = middleBand.findIndex(problem => problem.rating === 1300 && problem.catalogueTier === "core");
+  const popular1200 = middleBand.findIndex(problem => problem.rating === 1200 && problem.catalogueTier === "popular");
   const popular1300 = middleBand.findIndex(problem => problem.rating === 1300 && problem.catalogueTier === "popular");
   const niche1200 = middleBand.findIndex(problem => problem.rating === 1200 && problem.catalogueTier === "niche");
   assert.ok(firstRecent > 0 && firstNiche > firstRecent,
-    "within a 200-point bracket all popular problems are shown before recent and niche problems");
-  assert.ok(popular1300 >= 0 && niche1200 >= 0 && popular1300 < niche1200,
-    "the 1200–1399 bracket ranks Popular problems from both exact ratings before Niche problems");
-  assert.ok(middleBand.slice(0, 40).every(problem => problem.rating === 1200),
-    "the easier exact rating leads inside a bracket's highest-priority tier");
+    "within a 200-point bracket all Core and Popular problems are shown before Recent and Niche problems");
+  assert.ok(core1200 >= 0 && core1300 >= 0 && core1200 < core1300,
+    "the easier exact rating leads within the Core tier");
+  assert.ok(popular1200 >= 0 && popular1300 >= 0 && popular1200 < popular1300,
+    "the easier exact rating leads within the Popular tier");
+  assert.ok(niche1200 >= 0 && popular1300 < niche1200,
+    "the 1200–1399 bracket ranks both exact ratings' Popular problems before Niche problems");
   assert.equal(ratingBracketStart(800), 800);
   assert.equal(ratingBracketStart(899), 800);
   assert.equal(ratingBracketStart(900), 900);
