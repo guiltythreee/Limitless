@@ -24,6 +24,39 @@ Validated implementation:
 - Exact-head validation for the merged workspace and storage changes includes cold-offline Playwright acceptance, package restoration, image embedding, draft restoration, transaction abort/corruption recovery, refresh failure/success, storage-protection grant/denial, and the v1-to-v2 custom-test migration preserving an existing downloaded package.
 - Production release [run #50909621610](https://github.com/guiltythreee/Limitless/actions/runs/50909621610) deployed main `3f0068461be92714757ad6f0656cc841860dc006` as Worker `788efd15-5fec-4d4e-8c2c-54a08903a232`. It verified the Codeforces route and six Codeforces assets, all 18 published routes, the four central Downloads assets, excluded source/build paths, Open Source tooling, Maths Trainer browser/progress checks and the 353-document search index.
 
+## Live problem catalogue curation — 22 December 2026
+
+The Codeforces explorer is a live API catalogue, not a committed list of problem IDs. It requests `problemset.problems` on every page load and explicit Sync. The optional `scripts/build-codeforces-catalogue.mjs` output is for deterministic virtual-contest generation; it is not the explorer's production data source, and `codeforces-red/catalogue.json` is not a committed production catalogue.
+
+### Audit findings
+
+- The selector already read Codeforces' current `problem.rating`, `tags` and aligned `problemStatistics[].solvedCount`, but its final display sort reordered same-rating problems alphabetically. That discarded the selector's popularity ranking.
+- Freshness previously depended on fixed contest-ID cutoffs from 2021/2023 and applied only to ratings 800–1200. Higher ratings could keep arbitrarily old non-core problems.
+- The preset filters were too broad (800–1200, 1200–1600, 1600–2000 and 2000+), so learners could not work through the requested progression.
+
+### New selection and ordering contract
+
+- Pin a small hand-curated set of canonical Codeforces staples by stable `contestId-index`. A pin is included only when present in the live API. Its current API rating and tags determine where it appears; a re-rating moves it automatically. The fixed `lord_limitless` replacement process does not remove a pinned core problem.
+- For each exact rating, keep at most 250 problems: pinned **Core** problems first; then the 40 most-solved non-core problems as **Popular**; then up to 30 additional problems from the newest contests as **Recent**; finally fill remaining places with topic-balanced **Niche** problems. Popularity uses the current Codeforces solve count, and tie-breaks use contest recency and problem name.
+- Compute the latest regular contest ID from the current API response. The recent-priority window is the latest 220 contest IDs; the maximum non-core history is the latest 650. Older non-core problems are excluded, while pinned staples remain available. These thresholds roll forward without code edits or another API request.
+- In each selected rating bracket, order all Core → Popular → Recent → Niche rows before moving to the next bracket. Easiest/hardest ordering remains available within a bracket, and explicit name sort remains available. Each row displays its curation tier.
+- The fixed-handle personal replacement remains limited to ratings 800–1000 and exact rating + complete tag-set matches. Replacements must come from the eligible rolling history; an unavailable match is dropped rather than silently changing topics.
+
+### Rating bracket progression
+
+| Rating range | Bracket width |
+|---|---:|
+| 800–899, 900–999, 1000–1099, 1100–1199 | 100 |
+| 1200–1399, 1400–1599, 1600–1799, 1800–1999 | 200 |
+| 2000–2099 through 3400–3499 | 100 |
+| 3500+ | Open-ended |
+
+The default view is 800–899. “Any rating” and the advanced custom range remain available.
+
+### Validation boundary
+
+The catalogue is refreshed from Codeforces at runtime, so current solve counts, contest IDs and ratings—not a manually copied static snapshot—drive ranking. The selection contract tests use deterministic fixtures to verify tier caps, per-bracket ordering, dynamic freshness, pinned old staples, stale-problem exclusion, uniqueness and exact-tag replacement. The browser acceptance workflow continues to exercise the real catalogue page and integrated practice workspace against a controlled API response.
+
 ## Remaining release checks and limitations
 
 - **Compiler/runtime:** no production compiler is integrated or bundled in the browser. Online C++17 sample and custom-test execution uses the external Judge0 CE endpoint. Offline reading, drafts and custom-test storage work; compiling/running code still requires internet. Hidden Codeforces tests are not downloaded, and passing local samples/custom cases is not an official verdict.
