@@ -17,7 +17,7 @@ const failed = await loadAnnotationsForViewer({
 }, "book-1");
 assert.deepEqual(failed, { annotations: [], failed: true });
 
-console.log("viewer storage: annotation read failure is reported without blocking reading");
+console.log("viewer storage: annotation and attachment read failures are reported without hiding saved data");
 
 const attachments = [{ id: "attachment-1", annotationId: "note-1", name: "diagram.png" }];
 const attachmentsLoaded = await loadAttachmentsForViewer({
