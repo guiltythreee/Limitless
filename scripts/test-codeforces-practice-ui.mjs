@@ -41,6 +41,7 @@ assert.ok(offline.includes("test.comparisonMode !== 'exact' && test.comparisonMo
 assert.ok(offline.includes("comparisonMode: test.comparisonMode === 'exact' ? 'exact' : 'tokens'"), 'custom tests preserve exact versus token comparison semantics');
 assert.ok(practice.includes("comparisonMode: test.comparisonMode || 'tokens'"), 'the custom-test runner restores the saved comparison mode');
 assert.ok(practice.includes("comparisonMode: existing?.comparisonMode || 'tokens'"), 'editing a saved stress counterexample preserves its comparison mode');
+assert.ok(practice.includes("preserveEmptyExpected"), 'editing a saved counterexample preserves an explicitly empty expected output until the learner changes the field');
 assert.ok(practice.includes("String(value == null ? '' : value).replace(/\\r\\n?/g, '\\n')"), 'exact custom-test comparisons normalize line endings without trimming output');
 assert.ok(offline.includes("typeof test.expectedOutput === 'string' ? test.expectedOutput : null"), 'an explicitly empty expected output remains a real comparison target');
 assert.match(offline, /async function listCustomTests\(/, "custom tests can be listed per problem");
