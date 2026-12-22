@@ -20,6 +20,7 @@ try {
   const compilerPath = join(here, "../node_modules/typescript/bin/tsc");
   const result = spawnSync(process.execPath, [
     compilerPath, sourcePath,
+    "--ignoreConfig",
     "--module", "commonjs",
     "--target", "ES2022",
     "--esModuleInterop",
