@@ -4,11 +4,16 @@
  * executes in a dedicated classic Worker that can be terminated on timeout.
  */
 const CPP_HEADERS = [
-  "algorithm", "array", "bitset", "cassert", "cctype", "chrono", "climits", "cmath",
-  "cfloat", "cstdint", "cstdio", "cstdlib", "cstring", "deque", "functional",
-  "iomanip", "iostream", "iterator", "limits", "map", "memory", "numeric",
-  "optional", "queue", "random", "set", "sstream", "stack", "string", "tuple",
-  "type_traits", "unordered_map", "unordered_set", "utility", "variant", "vector"
+  "algorithm", "any", "array", "atomic", "bitset", "cassert", "cctype", "cerrno",
+  "cfenv", "cfloat", "cinttypes", "ciso646", "climits", "clocale", "cmath", "complex",
+  "csetjmp", "csignal", "cstdarg", "cstddef", "cstdint", "cstdio", "cstdlib", "cstring",
+  "ctgmath", "ctime", "cuchar", "cwchar", "cwctype", "deque", "exception", "forward_list",
+  "fstream", "functional", "iomanip", "ios", "iosfwd", "iostream", "istream", "iterator",
+  "limits", "list", "locale", "map", "memory", "memory_resource", "new", "numeric",
+  "optional", "ostream", "queue", "random", "ratio", "regex", "scoped_allocator", "set",
+  "sstream", "stack", "stdexcept", "streambuf", "string", "string_view", "system_error",
+  "tuple", "typeindex", "typeinfo", "type_traits", "unordered_map", "unordered_set",
+  "utility", "valarray", "variant", "vector"
 ].map((header) => `#include <${header}>\n`).join("");
 
 let runtimeWorker = null;
