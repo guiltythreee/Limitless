@@ -9,7 +9,19 @@ const stress = window.LimitlessCodeforcesStress;
 assert.ok(stress, "stress engine exports its browser API");
 
 function localProvider(execute, extra = {}) {
-  return { id: "test-local", label: "Test local", requiresNetwork: false, execute, ...extra };
+  return {
+    id: "test-local",
+    label: "Test local",
+    requiresNetwork: false,
+    stressCapabilities: {
+      dedicatedWorker: true,
+      terminatesOnAbort: true,
+      enforcesOutputLimit: true,
+      enforcesMemoryLimit: true
+    },
+    execute,
+    ...extra
+  };
 }
 
 const firstRandom = stress.createSeededRandom(123456);
@@ -32,8 +44,8 @@ assert.equal(exactMismatch.firstDifferenceIndex, 1, "comparison reports the firs
 
 const executions = [];
 const pass = await stress.runDifferentialStress({
-  provider: localProvider(async ({ sourceCode, stdin }) => {
-    executions.push({ sourceCode, stdin });
+  provider: localProvider(async ({ sourceCode, stdin, limits }) => {
+    executions.push({ sourceCode, stdin, limits });
     return { status: "Accepted", stdout: String(Number(stdin) * 2) };
   }),
   candidateSource: "candidate",
@@ -46,6 +58,9 @@ assert.equal(pass.status, "passed", "matching candidate and reference complete t
 assert.equal(pass.providerId, "test-local", "result provenance identifies the selected provider");
 assert.equal(pass.iterationsCompleted, 8, "the engine reports completed comparisons");
 assert.equal(executions.length, 16, "each iteration runs reference and candidate exactly once");
+assert.equal(executions[0].limits.maxMemoryBytes, 256 * 1024 * 1024, "the provider receives the default hard memory budget");
+assert.equal(executions[0].limits.maxOutputChars, 100000, "the provider receives the default output cap");
+assert.ok(executions[0].limits.maxExecutionMs <= 1500, "the provider receives the per-execution time budget");
 
 const mismatch = await stress.runDifferentialStress({
   provider: localProvider(async ({ sourceCode, stdin }) => ({
@@ -62,6 +77,25 @@ assert.equal(mismatch.status, "mismatch", "the first differing output stops the 
 assert.equal(mismatch.iteration, 0, "the first mismatch is reported immediately");
 assert.equal(mismatch.input, "case-0", "the exact failing input is preserved for replay");
 assert.equal(mismatch.seed, 8, "the replay seed is retained");
+
+const unsafeCalls = [];
+const unsafeProvider = {
+  id: "unbounded-local",
+  label: "Unbounded local",
+  requiresNetwork: false,
+  execute: async () => { unsafeCalls.push(true); return { status: "Accepted", stdout: "" }; }
+};
+const unsafe = await stress.runDifferentialStress({
+  provider: unsafeProvider,
+  candidateSource: "candidate",
+  referenceSource: "reference",
+  generateInput: () => "1"
+});
+assert.equal(unsafe.status, "unsafe-provider", "local providers without hard resource guarantees are rejected");
+assert.deepEqual(Array.from(unsafe.missingCapabilities), [
+  "dedicatedWorker", "terminatesOnAbort", "enforcesOutputLimit", "enforcesMemoryLimit"
+], "the missing isolation and resource guarantees are explicit");
+assert.equal(unsafeCalls.length, 0, "an unbounded local provider is rejected before execution");
 
 const unsupported = await stress.runDifferentialStress({
   provider: localProvider(async ({ role }) => role === "reference"
