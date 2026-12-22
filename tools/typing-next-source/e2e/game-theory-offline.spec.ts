@@ -18,7 +18,7 @@ test("Game Theory downloads its curriculum and works offline", async ({ browser 
     await expect(page.locator("#curriculum-empty")).toBeHidden();
     await expect(page.locator("#stage-cards .stage-card")).toHaveCount(3);
     await expect(page.locator("#topic-nav .topic-link")).toHaveCount(7);
-    await page.locator("#game-theory-browse > summary").click();
+    if (!(await page.locator("#topic-nav .topic-link").first().isVisible())) await page.locator("#game-theory-browse > summary").click();
     await page.locator("#topic-nav .topic-link").first().click();
     await expect(page.locator("#topic-view")).toBeVisible();
     await expect(page.locator("#lesson-list .lesson").first()).toBeVisible();
@@ -52,7 +52,7 @@ test("Game Theory downloads its curriculum and works offline", async ({ browser 
     await context.setOffline(true);
     await page.goto(pathToFileURL(filePath).href, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#topic-nav .topic-link")).toHaveCount(7);
-    await page.locator("#game-theory-browse > summary").click();
+    if (!(await page.locator("#topic-nav .topic-link").first().isVisible())) await page.locator("#game-theory-browse > summary").click();
     await page.locator("#topic-nav .topic-link").first().click();
     await expect(page.locator("#topic-view")).toBeVisible();
     const firstAnswer = page.locator("#lesson-list .qa-item details").first();
