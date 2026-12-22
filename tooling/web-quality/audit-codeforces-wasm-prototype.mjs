@@ -92,7 +92,7 @@ try {
     output: document.querySelector("#results")?.textContent,
     cache: window.__compilerCacheStats,
   }));
-  if (result.status !== "complete" || !result.summary?.startsWith("PASS — 21 compiler prototype checks")) {
+  if (result.status !== "complete" || !result.summary?.startsWith("PASS — 23 compiler prototype checks")) {
     throw new Error("Browser WASM corpus failed: " + JSON.stringify(result));
   }
   if (!result.cache?.controlled || !result.cache.hasCore || !result.cache.hasLinker || !result.cache.hasResources || !result.cache.complete) {
