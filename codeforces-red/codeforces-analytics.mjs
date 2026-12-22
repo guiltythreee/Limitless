@@ -64,7 +64,7 @@ function ratingBracketLabel(start) {
   return start + "–" + (start + width - 1);
 }
 
-function recentLearningAttempts(recent, problemByKey) {
+function recentCodeforcesSubmissions(recent, problemByKey) {
   if (!Array.isArray(recent)) return [];
   return recent.flatMap((row) => {
     if (!row || typeof row !== "object" || Array.isArray(row)) return [];
@@ -76,22 +76,17 @@ function recentLearningAttempts(recent, problemByKey) {
     const verdict = typeof row.verdict === "string" ? row.verdict : "";
     if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(created) || created <= 0 ||
         !Number.isSafeInteger(contestId) || contestId <= 0 || !index || !verdict) return [];
-    const outcome = verdict === "OK" ? "correct"
-      : verdict === "TESTING" ? "partial" : "incorrect";
-    const tags = Array.isArray(problem.tags)
-      ? [...new Set(problem.tags.filter((tag) => typeof tag === "string" && tag.trim()).map((tag) => tag.trim().toLowerCase()))]
-      : [];
     return [{
-      id: "codeforces:" + id,
-      disciplineId: "competitive-programming",
-      courseId: "codeforces",
-      contentId: String(row.key),
-      questionId: "codeforces:" + contestId + index,
-      subjectId: "codeforces",
-      conceptIds: tags,
-      outcome,
-      occurredAt: created * 1000,
-      mode: "practice",
+      id,
+      creationTimeSeconds: created,
+      contestId,
+      problem: {
+        contestId,
+        index,
+        tags: Array.isArray(problem.tags) ? problem.tags.slice() : [],
+      },
+      verdict,
+      author: { participantType: "PRACTICE" },
     }];
   });
 }
@@ -173,17 +168,19 @@ export function buildCodeforcesAnalytics(input = {}) {
     .map(([verdict, count]) => ({ verdict, label: VERDICT_LABELS[verdict] || verdict.replaceAll("_", " "), count }))
     .sort((a, b) => b.count - a.count || a.verdict.localeCompare(b.verdict));
 
-  const attempts = recentLearningAttempts(recent, problemByKey);
-  const learning = attempts.length
-    ? analyzeCompetitionLearning([], [], Number.isFinite(input.now) ? input.now : Date.now(), attempts)
+  const submissions = recentCodeforcesSubmissions(recent, problemByKey);
+  const learning = submissions.length
+    ? analyzeCompetitionLearning([], [], Number.isFinite(input.now) ? input.now : Date.now(), submissions)
     : null;
   const failedQuestionsByConcept = new Map();
-  for (const attempt of attempts) {
-    if (attempt.outcome !== "incorrect") continue;
-    for (const concept of attempt.conceptIds) {
-      const questions = failedQuestionsByConcept.get(concept) || new Set();
-      questions.add(attempt.questionId);
-      failedQuestionsByConcept.set(concept, questions);
+  for (const submission of submissions) {
+    if (submission.verdict === "OK" || submission.verdict === "TESTING") continue;
+    for (const concept of submission.problem.tags) {
+      const tag = String(concept).trim().toLowerCase();
+      if (!tag) continue;
+      const questions = failedQuestionsByConcept.get(tag) || new Set();
+      questions.add("codeforces:" + submission.contestId + submission.problem.index);
+      failedQuestionsByConcept.set(tag, questions);
     }
   }
   const developingConcepts = (learning?.mastery || [])
