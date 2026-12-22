@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
-import { createRequire } from "node:module";
 import { createStorageGuard } from "../../shared/studies/storage-guard.ts";
 import {
   buildRewardRecords,
@@ -12,17 +13,34 @@ import {
 } from "../../shared/rewards.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const require = createRequire(import.meta.url);
-const ts = require("typescript");
-assert.ok(ts.ModuleKind?.CommonJS !== undefined, "CommonJS module kind must be available from the TypeScript CommonJS API");
-const source = readFileSync(join(here, "../app/lib/store.ts"), "utf8");
-const compiled = ts.transpileModule(source, {
-  compilerOptions: {
-    module: ts.ModuleKind.CommonJS,
-    target: ts.ScriptTarget.ES2022,
-    esModuleInterop: true,
-  },
-}).outputText;
+const sourcePath = join(here, "../app/lib/store.ts");
+const outputDir = mkdtempSync(join(tmpdir(), "limitless-store-test-"));
+let compiled;
+try {
+  const compilerPath = join(here, "../node_modules/typescript/bin/tsc");
+  const result = spawnSync(process.execPath, [
+    compilerPath, sourcePath,
+    "--ignoreConfig",
+    "--module", "commonjs",
+    "--target", "ES2022",
+    "--esModuleInterop",
+    "--skipLibCheck",
+    "--noResolve",
+    "--noCheck",
+    "--rootDir", join(here, "../app/lib"),
+    "--outDir", outputDir,
+    "--pretty", "false",
+  ], { encoding: "utf8" });
+  assert.equal(result.error, undefined, "the TypeScript CLI must start successfully");
+  assert.equal(result.status, 0, `the TypeScript CLI must emit without diagnostics; stdout: ${result.stdout}; stderr: ${result.stderr}`);
+  const outputPath = join(outputDir, "store.js");
+  assert.ok(existsSync(outputPath),
+    `the TypeScript CLI must emit the store as CommonJS (exit=${result.status}; files=${readdirSync(outputDir).join(",")}; stdout=${result.stdout}; stderr=${result.stderr})`);
+  compiled = readFileSync(outputPath, "utf8");
+  assert.ok(compiled.length > 0, "the store must transpile to a CommonJS module");
+} finally {
+  rmSync(outputDir, { recursive: true, force: true });
+}
 
 const questions = [];
 for (const lessonId of ["lesson-a", "lesson-b"]) {
