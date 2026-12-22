@@ -104,6 +104,25 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   const readModeButton = button('Read', 'Read the PDF', () => setMode('read'));
   const highlightModeButton = button('Highlights', 'Review and create saved highlights', () => setMode('highlights'));
   const notesModeButton = button('Notes', 'Review and create saved notes', () => setMode('notes'));
+  const exportPdfButton = button('Export annotated PDF', 'Download a separate PDF copy with saved highlights and notes', async () => {
+    if (typeof onExportAnnotatedPdf !== 'function' || exportPdfButton.disabled) return;
+    exportPdfButton.disabled = true;
+    showHint('Preparing your annotated PDF copy…', 0);
+    try {
+      const pageViewports = [];
+      for (let number = 1; number <= total; number++) {
+        const page = await doc.getPage(number);
+        const viewport = page.getViewport({ scale: 1 });
+        pageViewports.push({ width: viewport.width, height: viewport.height, transform: [...viewport.transform] });
+      }
+      await onExportAnnotatedPdf({ sourceBytes: file.data, annotations: [...annotations], pageViewports });
+      showHint('Annotated PDF downloaded. Your original PDF remains unchanged.');
+    } catch (error) {
+      showHint(error instanceof Error ? error.message : 'Could not create the annotated PDF. Your original remains unchanged.', 0);
+    } finally {
+      exportPdfButton.disabled = false;
+    }
+  });
   modeButtons.append(readModeButton, highlightModeButton, notesModeButton);
 
   const toolbar = el('div', 'lc-toolbar',
