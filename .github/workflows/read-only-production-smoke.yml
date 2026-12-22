@@ -11,6 +11,11 @@ on:
         description: "Exact deployed Cloudflare Worker version UUID to inspect"
         required: true
         type: string
+      include_codeforces_execution_provider_asset:
+        description: "Verify the Codeforces execution-provider asset after its release is deployed"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -24,6 +29,7 @@ jobs:
       LIMITLESS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
       LIMITLESS_WORKER_VERSION_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.worker_version_id || 'e31fea6e-f3c8-4ad8-803e-7fdec205605f' }}
       LIMITLESS_READ_ONLY: "1"
+      LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER: ${{ github.event_name == 'workflow_dispatch' && inputs.include_codeforces_execution_provider_asset && '1' || '0' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

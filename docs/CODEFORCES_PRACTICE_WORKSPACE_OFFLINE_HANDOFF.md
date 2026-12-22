@@ -24,6 +24,19 @@ Validated implementation:
 - Exact-head validation for the merged workspace and storage changes includes cold-offline Playwright acceptance, package restoration, image embedding, draft restoration, transaction abort/corruption recovery, refresh failure/success, storage-protection grant/denial, and the v1-to-v2 custom-test migration preserving an existing downloaded package.
 - Production release [run #50909621610](https://github.com/guiltythreee/Limitless/actions/runs/50909621610) deployed main `3f0068461be92714757ad6f0656cc841860dc006` as Worker `788efd15-5fec-4d4e-8c2c-54a08903a232`. It verified the Codeforces route and six Codeforces assets, all 18 published routes, the four central Downloads assets, excluded source/build paths, Open Source tooling, Maths Trainer browser/progress checks and the 353-document search index.
 
+## Execution provider boundary — 22 December 2026
+
+The practice workspace now delegates each sample/custom-test execution through `codeforces-red/codeforces-execution.js` instead of owning the Judge0 submission and polling lifecycle.
+
+- `window.LimitlessCodeforcesExecution.registerProvider(provider)` registers an adapter with a stable `id`, `label`, numeric `priority`, `canExecute(context)` capability check, `execute(context)` method and optional `requiresNetwork` flag. Providers default to network-required; a local runtime must explicitly set `requiresNetwork: false` before its controls are enabled offline. Lower priority values are considered first.
+- The default `judge0-ce` adapter remains the remote fallback. It maps the workspace's provider-independent `language: "cpp17"` context to Judge0 language ID 54, submits the C++17 compiler options, polls the submission token and returns normalized `status`, `stdout`, `stderr`, `compileOutput`, `time` and `memory` fields.
+- A future browser-local WASM adapter can register at a higher priority and return `requiresNetwork: false`. The workspace selects a provider per test case; if the local adapter's capability check declines unsupported syntax (for example PBDS), the Judge0 adapter is selected. Runtime failures are surfaced rather than silently re-running the same source remotely.
+- The run controls remain available offline when the selected provider does not require a network connection. Provider registration/removal dispatches a workspace event so availability is recalculated.
+- The browser acceptance audit registers a deterministic mock local provider, proves supported source is routed locally without a Judge0 request, then proves unsupported source falls back to the remote adapter. This validates the routing contract, **not** the WASM compiler itself.
+- The existing production editor still uses Judge0 CE because no local WASM provider is registered in production. The isolated WASM prototype in PR #1059 remains unmerged and unintegrated pending package-license clarification and real-device persistent-storage/eviction validation. PR #1066's direct production-origin Judge0 POST acceptance still has a CORS failure; do not claim the remote fallback is verified from the live browser origin until that check passes.
+- This provider-boundary change does not provision a new service, proxy, API key, paid infrastructure or production compiler deployment.
+
+
 ## Live problem catalogue curation — 22 December 2026
 
 The Codeforces explorer is a live API catalogue, not a committed list of problem IDs. It requests `problemset.problems` on every page load and explicit Sync. The optional `scripts/build-codeforces-catalogue.mjs` output is for deterministic virtual-contest generation; it is not the explorer's production data source, and `codeforces-red/catalogue.json` is not a committed production catalogue.
