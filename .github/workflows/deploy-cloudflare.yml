@@ -7,6 +7,8 @@ on:
       - "scripts/verify-static-assets-production.mjs"
       - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/lectern/vendor-build/**"
+      - "tools/lectern/**"
+      - "shared/pdf/**"
       - "scripts/verify-static-export-stage.mjs"
       - "guesstimation/**"
       - ".github/workflows/dispatch-cloudflare-deploy.yml"
