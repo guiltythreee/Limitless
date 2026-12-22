@@ -38,6 +38,7 @@ test("central manager federates existing stores without registering a global ser
   assert.match(page, /does not offer bulk downloads of Limitless academic course content/i);
   assert.match(page, /Cache the app interface and exercise engine/i);
   assert.match(page, /public Codeforces statements and samples/i);
+  assert.match(page, /does not bundle Limitless lessons, examples, question banks or solutions/i);
   const worker = readFileSync(new URL("../downloads/downloads-sw.js", import.meta.url), "utf8");
   assert.match(worker, /limitless-downloads-shell-v4/);
   assert.match(worker, /Bump this cache version/);
