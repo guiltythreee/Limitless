@@ -20,6 +20,10 @@ assert.deepEqual(v1.files, [], 'older backups remain compatible without PDF file
 assert.equal(v1.filesIncluded, false, 'legacy backups are identified as lacking PDF payloads');
 assert.equal(readBackup({ version: 2, books: state.books, files: [] }).filesIncluded, false,
   'v2 backups without the v3 file contract do not clear local PDFs');
+assert.throws(() => readBackup({ version: 3, books: state.books, done: state.done }),
+  error => error.code === 'invalid-backup', 'v3 backups must include an explicit PDF payload list');
+assert.throws(() => readBackup({ version: 3, books: state.books, done: state.done, files: null }),
+  error => error.code === 'invalid-backup', 'v3 backups cannot use null to bypass the PDF payload contract');
 assert.equal(readBackup(state).state.books.length, 1, 'a bare state object (no version) imports too');
 
 // ---- round trip ----
