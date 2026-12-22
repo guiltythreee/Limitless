@@ -39,7 +39,23 @@
     '466-A', '313-B', '456-A',
     '4-C',
     '520-B',
-    '20-C'
+    '20-C',
+    // Historical high-solve standards outside the rolling 650-contest window.
+    // Keep a small canonical seed at each exact rating; Popular/Recent still
+    // fill dynamically from the live Codeforces statistics and contest feed.
+    '380-C', '2-B', '432-D', '1366-D', '242-E',
+    '1187-E', '474-F', '543-B', '546-E', '525-E',
+    '86-D', '52-C', '617-E', '165-E', '570-D',
+    '600-E', '438-D', '786-B', '1009-F', '558-E',
+    '342-E', '375-D', '865-D', '449-D', '1083-E',
+    '868-F', '55-D', '508-D', '1100-F', '1305-F',
+    '321-E', '622-F', '896-C', '662-C', '1208-F',
+    '383-E', '932-F', '455-D', '1270-G', '906-D',
+    '10-D', '613-D', '19-D', '555-E', '1442-D',
+    '741-D', '19-E', '364-D',
+    '526-F', '739-E',
+    '765-F', '855-F',
+    '487-E'
   ]);
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
