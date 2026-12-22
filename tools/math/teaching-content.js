@@ -79,7 +79,7 @@
 
   function multiplication(q){
     if(!q||q.skill!=='Multiplication'||typeof q.expr!=='string')return null;
-    var match=q.expr.match(/^(\\d+)\\*(\\d+)$/);
+    var match=q.expr.match(/^(\d+)\*(\d+)$/);
     if(!match)return null;
     var a=Number(match[1]),b=Number(match[2]);
     if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<2||b<2||a>12||b>12)return null;
