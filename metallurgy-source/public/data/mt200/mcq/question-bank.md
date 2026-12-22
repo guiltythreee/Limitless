@@ -2318,3 +2318,1122 @@ At very low loads, measured hardness of many metals rises as the depth falls. Wh
 
 *Source:* Module 3 · Vickers, Knoop and microhardness · Paper III B8
 
+
+---
+
+# Module 4. Torsion, Impact, Fatigue and Creep Testing
+
+## Questions (55)
+
+### Q1 (mt200-m4-01) · L1 · concept
+
+What is creep?
+
+- (a) Time-dependent permanent strain under sustained load  ← **correct**
+- (b) Instant yielding when the load is applied
+- (c) Recovery of strain after the load is removed
+- (d) Cracking caused by repeated loading cycles
+
+**Why:** Creep is strain that keeps growing with time while the stress is held, and it matters mainly at high homologous temperature.
+
+- *(b) wrong:* Creep builds up with time and is not an instant response.
+- *(c) wrong:* That is elastic or anelastic recovery.
+- *(d) wrong:* Damage from repeated loading cycles is fatigue, not creep.
+
+*Source:* Module 4 · Creep · Paper II B8
+
+### Q2 (mt200-m4-02) · L2 · concept
+
+Above what homologous temperature does creep usually become significant in metals?
+
+- (a) Only at exactly T_m
+- (b) About 0.95 T_m
+- (c) About 0.05 T_m
+- (d) About 0.4 T_m  ← **correct**
+
+**Why:** Above roughly 0.4 of the absolute melting temperature, diffusion is fast enough for dislocations to climb and creep to matter.
+
+- *(a) wrong:* Creep occurs in the solid, well below the melting temperature.
+- *(b) wrong:* Creep is already important far below the melting point.
+- *(c) wrong:* Atomic diffusion is far too slow that close to absolute zero.
+
+*Source:* Module 4 · Creep · Paper II B8
+
+### Q3 (mt200-m4-03) · L2 · concept
+
+In which creep stage is the strain rate nearly constant?
+
+- (a) Secondary  ← **correct**
+- (b) Elastic
+- (c) Tertiary
+- (d) Primary
+
+**Why:** In the secondary stage work hardening and thermal recovery balance, so the creep rate settles at its minimum, nearly constant value.
+
+- *(b) wrong:* The initial elastic strain is instantaneous.
+- *(c) wrong:* The rate rises during tertiary creep toward rupture.
+- *(d) wrong:* The rate falls during primary creep as hardening dominates.
+
+*Source:* Module 4 · Creep · Paper II B8
+
+### Q4 (mt200-m4-04) · L2 · apply
+
+Which microstructure best resists diffusional creep in a turbine blade?
+
+- (a) A heavily cold-worked fibrous structure
+- (b) A porous structure with many voids
+- (c) A very fine equiaxed grain structure
+- (d) A single crystal without grain boundaries  ← **correct**
+
+**Why:** Grain boundaries act as fast diffusion paths and sliding surfaces, so a single crystal removes both sources of creep strain.
+
+- *(a) wrong:* Stored work recovers and speeds creep at high temperature.
+- *(b) wrong:* Voids reduce the load-bearing section and speed up rupture.
+- *(c) wrong:* Fine grains add boundary area and speed up diffusional creep.
+
+*Source:* Module 4 · Creep · Paper II B8
+
+### Q5 (mt200-m4-05) · L3 · numerical
+
+Steady creep rate is 1.0×10⁻⁸ s⁻¹ at 873 K and 1.5×10⁻⁷ s⁻¹ at 923 K at equal stress. What is the activation energy?
+
+- (a) 158 kJ/mol
+- (b) 363 kJ/mol  ← **correct**
+- (c) 176 kJ/mol
+- (d) 181 kJ/mol
+
+**Why:** Divide the Arrhenius law at the two temperatures and solve: Q = R ln(15)/(1/873 − 1/923), which gives 363 kJ/mol.
+
+- *(a) wrong:* This uses log base 10 without the factor 2.303.
+- *(c) wrong:* This puts Celsius temperatures into the Arrhenius law, which needs kelvin.
+- *(d) wrong:* This halves the result as if the law had Q/2RT.
+
+*Source:* Module 4 · Creep · Paper II C3
+
+### Q6 (mt200-m4-06) · L3 · apply
+
+The Larson–Miller parameter T(C + log t_r) is used mainly to do what?
+
+- (a) Count the number of fatigue cycles to failure
+- (b) Find the elastic modulus at high temperature
+- (c) Predict long rupture times from short tests at higher temperature  ← **correct**
+- (d) Measure hardness during the creep test
+
+**Why:** The parameter trades temperature against time at a given stress, so short hot tests can be extrapolated to long service lives.
+
+- *(a) wrong:* It concerns time at constant load.
+- *(b) wrong:* The parameter deals with rupture life and gives no modulus.
+- *(d) wrong:* It is not a hardness measure.
+
+*Source:* Module 4 · Creep · Paper II A6
+
+### Q7 (mt200-m4-07) · L3 · apply
+
+At high stress and intermediate temperature, which mechanism usually dominates creep?
+
+- (a) Elastic stretching of bonds
+- (b) Diffusional flow of vacancies alone
+- (c) Mechanical twinning at constant load
+- (d) Dislocation climb and glide  ← **correct**
+
+**Why:** Dislocations glide and then climb past obstacles with the help of diffusion, which gives a strongly stress-dependent power law.
+
+- *(a) wrong:* Elastic strain is not time dependent.
+- *(b) wrong:* Diffusional flow dominates at low stress.
+- *(c) wrong:* Twinning is not the usual creep mechanism.
+
+*Source:* Module 4 · Creep · Paper II B8
+
+### Q8 (mt200-m4-08) · L3 · apply
+
+In a constant-load tensile creep test, why does the strain rate speed up in the tertiary stage?
+
+- (a) The specimen temperature falls steadily as it gets longer
+- (b) The effective stress rises as necking and voids reduce the section  ← **correct**
+- (c) The elastic modulus drops to zero just before rupture
+- (d) Work hardening becomes much stronger than recovery
+
+**Why:** The load is fixed, so any loss of load-bearing area from necking or internal voids raises the true stress and accelerates creep.
+
+- *(a) wrong:* The furnace holds the temperature constant, and cooling would slow creep.
+- *(c) wrong:* Elastic modulus does not control the creep rate or vanish.
+- *(d) wrong:* Dominant hardening would slow the rate, as in primary creep.
+
+*Source:* Module 4 · Creep · Paper II B8
+
+### Q9 (mt200-m4-09) · L4 · numerical
+
+With Q ≈ 363 kJ/mol and a rate of 1.5×10⁻⁷ s⁻¹ at 923 K, about how long does 1% steady creep take at 973 K?
+
+- (a) About 163 h
+- (b) About 98 h
+- (c) About 1.6 h  ← **correct**
+- (d) About 18.5 h
+
+**Why:** Extrapolate with Arrhenius: the rate at 973 K is 1.70e-06 s⁻¹, so the time is 0.01/rate = 5871 s.
+
+- *(a) wrong:* This uses a strain of 1 instead of 0.01.
+- *(b) wrong:* This converts seconds to hours with only one factor of 60.
+- *(d) wrong:* This uses the rate at 923 K.
+
+*Source:* Module 4 · Creep · Paper II C3
+
+### Q10 (mt200-m4-10) · L4 · numerical
+
+An alloy ruptures in 1000 h at 900 K, with C = 20. At the same stress, what is its life at 950 K?
+
+- (a) About 1478 h
+- (b) About 62 h  ← **correct**
+- (c) About 947 h
+- (d) About 1000 h
+
+**Why:** Equal stress means equal parameter: P = 900×(20+3) = 20700, so at 950 K log t = 20700/950 − 20 = 1.79.
+
+- *(a) wrong:* This multiplies by 24, although the parameter already uses hours.
+- *(c) wrong:* This scales life inversely with temperature.
+- *(d) wrong:* This assumes life is independent of temperature.
+
+*Source:* Module 4 · Creep · Paper II A6
+
+### Q11 (mt200-m4-11) · L5 · apply
+
+At low stress and very high temperature, how do creep rate and grain size usually relate for diffusional creep?
+
+- (a) Finer grains creep faster, since diffusion paths are shorter  ← **correct**
+- (b) Coarser grains creep faster, since diffusion paths are longer
+- (c) Grain size has no effect, since only temperature matters
+- (d) Finer grains creep slower, as Hall–Petch always applies
+
+**Why:** Vacancies travel a distance set by the grain size, so Nabarro–Herring creep scales with d⁻² and Coble creep with d⁻³.
+
+- *(b) wrong:* Longer diffusion paths slow the vacancy flux rather than raising it.
+- *(c) wrong:* Diffusional creep depends strongly on grain size.
+- *(d) wrong:* Hall–Petch describes low-temperature yield strength, not creep rate.
+
+*Source:* Module 4 · Creep · Paper II B8
+
+### Q12 (mt200-m4-12) · L1 · concept
+
+What is fatigue failure?
+
+- (a) Cracking under repeated loads, often below yield  ← **correct**
+- (b) Slow stretching under a constant load at high heat
+- (c) Sudden breakage from a single heavy blow
+- (d) Loss of thickness by chemical attack
+
+**Why:** Under repeated loading, damage accumulates until a crack forms and grows, and the remaining section finally breaks.
+
+- *(b) wrong:* Slow stretching under constant load at heat is creep.
+- *(c) wrong:* Breaking under one heavy blow is impact loading.
+- *(d) wrong:* Loss of section by chemical attack is corrosion, not fatigue.
+
+*Source:* Module 4 · Fatigue · Paper II B7
+
+### Q13 (mt200-m4-13) · L1 · concept
+
+Where do fatigue cracks usually start?
+
+- (a) In the unloaded grip region
+- (b) At the exact centre of a solid section
+- (c) At surface stress raisers  ← **correct**
+- (d) Only at internal grain boundaries
+
+**Why:** Notches, scratches and fillets concentrate stress at the free surface, where slip can also form crack nuclei most easily.
+
+- *(a) wrong:* The grip carries little cyclic stress.
+- *(b) wrong:* Bending and torsion put the highest stress at the surface.
+- *(d) wrong:* Surface slip bands are the usual origin.
+
+*Source:* Module 4 · Fatigue · Paper II B7
+
+### Q14 (mt200-m4-14) · L2 · numerical
+
+A cycle runs from σ_min = 100 MPa to σ_max = 400 MPa. What are σ_a and σ_m?
+
+- (a) σ_a = 300 MPa, σ_m = 250 MPa
+- (b) σ_a = 150 MPa, σ_m = 300 MPa
+- (c) σ_a = 250 MPa, σ_m = 150 MPa
+- (d) σ_a = 150 MPa, σ_m = 250 MPa  ← **correct**
+
+**Why:** The amplitude is half the range, σ_a = (400 − 100)/2, and the mean is the average, σ_m = (400 + 100)/2.
+
+- *(a) wrong:* The first value is the stress range, not the amplitude.
+- *(b) wrong:* The mean is the average of the two, not their difference.
+- *(c) wrong:* The amplitude and mean are swapped.
+
+*Source:* Module 4 · Fatigue · Paper II A5
+
+### Q15 (mt200-m4-15) · L2 · numerical
+
+For σ_max = 400 MPa and σ_min = 100 MPa, what is the stress ratio R?
+
+- (a) 4.00
+- (b) 0.25  ← **correct**
+- (c) −0.25
+- (d) 0.60
+
+**Why:** The stress ratio is defined as the minimum over the maximum stress in the cycle, R = 100/400 = 0.25.
+
+- *(a) wrong:* This divides the maximum stress by the minimum, the wrong way round.
+- *(c) wrong:* Both stresses are tensile, so the sign is positive.
+- *(d) wrong:* This is σ_a/σ_m = 150/250, the amplitude ratio, which is a different parameter.
+
+*Source:* Module 4 · Fatigue · Paper II A5
+
+### Q16 (mt200-m4-16) · L2 · concept
+
+What is the endurance limit of a steel?
+
+- (a) Stress at which creep starts at room heat
+- (b) Stress amplitude below which life is practically unlimited  ← **correct**
+- (c) Number of cycles at which all steels break
+- (d) Highest stress the steel survives once
+
+**Why:** Many steels show an S–N curve that turns flat, and below that amplitude they survive a practically unlimited number of cycles.
+
+- *(a) wrong:* Creep is a different mechanism, driven by time and temperature.
+- *(c) wrong:* It is a stress, not a number of cycles.
+- *(d) wrong:* The highest stress survived once is the ultimate strength.
+
+*Source:* Module 4 · Fatigue · Paper II B7
+
+### Q17 (mt200-m4-17) · L3 · apply
+
+Which treatment usually improves fatigue life of a steel shaft?
+
+- (a) Leaving a rough as-machined surface
+- (b) Grinding deep grooves around the fillet
+- (c) Shot peening the surface  ← **correct**
+- (d) Plating that leaves tensile residual stress
+
+**Why:** Shot peening leaves compressive residual stress in the surface, which offsets part of the tensile cycle where cracks start.
+
+- *(a) wrong:* Machining marks act as many small crack starting points.
+- *(b) wrong:* Deep grooves concentrate stress and shorten fatigue life.
+- *(d) wrong:* Tensile residual stress adds to the cycle.
+
+*Source:* Module 4 · Fatigue · Paper II B7
+
+### Q18 (mt200-m4-18) · L3 · data
+
+A fracture surface shows curved beach marks spreading from one point, with a rough remaining area. What does this indicate?
+
+- (a) Brittle cleavage from a single impact
+- (b) Ductile overload with necking throughout
+- (c) Fatigue crack growth followed by final overload  ← **correct**
+- (d) Creep rupture from long service at temperature
+
+**Why:** Beach marks record changes in cyclic loading; the rough zone is the last fast fracture.
+
+- *(a) wrong:* Cleavage shows facets and river lines without beach marks.
+- *(b) wrong:* A ductile overload has dimples and a neck.
+- *(d) wrong:* Creep rupture shows grain-boundary voids, not beach marks.
+
+*Source:* Module 4 · Fatigue · Paper II B7
+
+### Q19 (mt200-m4-19) · L3 · numerical
+
+A steel (σ_UTS = 600, σ_e = 250 MPa) sees σ_a = 150 and σ_m = 250 MPa. What is the Goodman safety factor?
+
+- (a) 0.98  ← **correct**
+- (b) 1.02
+- (c) 0.80
+- (d) 1.67
+
+**Why:** Goodman gives 1/n = σ_a/σ_e + σ_m/σ_UTS = 0.60 + 0.42 = 1.02, so n is just below 1 and infinite life is not expected.
+
+- *(b) wrong:* This is the reciprocal 1/n, not the safety factor itself.
+- *(c) wrong:* This swaps the two strength limits.
+- *(d) wrong:* This uses only the amplitude and ignores the mean stress.
+
+*Source:* Module 4 · Fatigue · Paper II C3
+
+### Q20 (mt200-m4-20) · L3 · concept
+
+What distinguishes low-cycle from high-cycle fatigue?
+
+- (a) Low-cycle is measured with a slower machine only
+- (b) Low-cycle means the stress never changes sign
+- (c) Low-cycle only occurs at very low temperature
+- (d) Low-cycle involves significant plastic strain each cycle  ← **correct**
+
+**Why:** In low-cycle fatigue each cycle goes beyond yield, so life is short and is correlated with plastic strain amplitude.
+
+- *(a) wrong:* Test speed does not define the regime.
+- *(b) wrong:* The stress can be reversed in either regime.
+- *(c) wrong:* Temperature does not define the term.
+
+*Source:* Module 4 · Fatigue · Paper II B7
+
+### Q21 (mt200-m4-21) · L4 · numerical
+
+For the same steel (σ_UTS = 600, σ_e = 250 MPa) with R = 0.25, what is the largest σ_max for infinite life by Goodman?
+
+- (a) 393 MPa  ← **correct**
+- (b) 667 MPa
+- (c) 250 MPa
+- (d) 320 MPa
+
+**Why:** With R = 0.25, σ_a = 0.375σ_max and σ_m = 0.625σ_max; solve the Goodman line 0.375σ/250 + 0.625σ/600 = 1.
+
+- *(b) wrong:* This drops the mean-stress term from the Goodman equation.
+- *(c) wrong:* This treats σ_max as the fully reversed limit.
+- *(d) wrong:* This exchanges the amplitude and mean fractions.
+
+*Source:* Module 4 · Fatigue · Paper II C3
+
+### Q22 (mt200-m4-22) · L4 · numerical
+
+An S–N line passes through 300 MPa at 10⁴ cycles and 200 MPa at 10⁶ cycles (log–log). What is the Basquin exponent b in σ_a ∝ N^b?
+
+- (a) 0.088
+- (b) -0.088  ← **correct**
+- (c) -11.4
+- (d) -0.167
+
+**Why:** On log–log axes the slope is the ratio of the log differences: b = log(300/200)/log(10⁴/10⁶) = -0.088.
+
+- *(a) wrong:* The exponent is negative, since stress falls with life.
+- *(c) wrong:* This divides the two logarithms the wrong way round.
+- *(d) wrong:* This divides the one-third fall in stress by two decades without taking logarithms.
+
+*Source:* Module 4 · Fatigue · Paper II A5
+
+### Q23 (mt200-m4-23) · L4 · apply
+
+At equal amplitude and mean stress, which design line is most conservative for a ductile steel?
+
+- (a) Gerber
+- (b) Gerber and Goodman equally
+- (c) Goodman
+- (d) Soderberg  ← **correct**
+
+**Why:** It joins σ_e to the yield strength, which lies below UTS, so it allows the least stress.
+
+- *(a) wrong:* Gerber is a parabola to UTS and the least conservative.
+- *(b) wrong:* The parabola lies above the straight Goodman line.
+- *(c) wrong:* Goodman ends at UTS, beyond yield.
+
+*Source:* Module 4 · Fatigue · Paper II A5
+
+### Q24 (mt200-m4-24) · L5 · apply
+
+Why can a tensile mean stress shorten fatigue life even when the amplitude is unchanged?
+
+- (a) It changes the elastic modulus during cycling
+- (b) It removes all plastic strain at the crack tip
+- (c) It keeps cracks open for more of each cycle  ← **correct**
+- (d) It raises the endurance limit of the steel
+
+**Why:** A higher mean raises both the maximum and minimum stress, so the crack stays open for more of each cycle and grows further.
+
+- *(a) wrong:* Modulus is unaffected by mean stress.
+- *(b) wrong:* Plastic deformation at the crack tip does not disappear.
+- *(d) wrong:* A tensile mean stress lowers the allowable amplitude instead.
+
+*Source:* Module 4 · Fatigue · Paper II B7
+
+### Q25 (mt200-m4-25) · L5 · numerical
+
+Using Miner's rule, a part spends 4×10⁴ cycles at a stress with N = 1×10⁵. How many cycles remain at a second stress with N = 5×10⁵?
+
+- (a) 3×10⁵ cycles  ← **correct**
+- (b) 6×10⁴ cycles
+- (c) 2×10⁵ cycles
+- (d) 4.6×10⁵ cycles
+
+**Why:** Miner adds life fractions: 4×10⁴/1×10⁵ = 0.4 is used, so the remaining fraction 0.6 of 5×10⁵ is 3×10⁵ cycles.
+
+- *(b) wrong:* This applies the remaining fraction to the first life.
+- *(c) wrong:* This applies the used fraction instead of the remaining one.
+- *(d) wrong:* This subtracts the used cycle count from the second life.
+
+*Source:* Module 4 · Fatigue · Paper II B7
+
+### Q26 (mt200-m4-26) · L1 · concept
+
+What does a Charpy test measure?
+
+- (a) Static load needed to bend a plain bar
+- (b) Depth of a mark made by a falling ball
+- (c) Energy absorbed in breaking a notched specimen  ← **correct**
+- (d) Stress at which a fatigue crack starts
+
+**Why:** A swinging pendulum breaks the notched specimen, and the height it fails to regain gives the energy absorbed in fracture.
+
+- *(a) wrong:* Slowly bending a plain bar is a bend test.
+- *(b) wrong:* A dent from a falling ball relates to hardness.
+- *(d) wrong:* Fatigue crack initiation is studied with repeated loading.
+
+*Source:* Module 4 · Impact · Paper II B6
+
+### Q27 (mt200-m4-27) · L1 · concept
+
+How is the Charpy specimen held?
+
+- (a) Gripped at both ends and pulled rapidly in tension
+- (b) Laid flat on an anvil and struck directly on the notch
+- (c) Supported at both ends, struck opposite the notch  ← **correct**
+- (d) Clamped vertically as a cantilever, struck above the notch
+
+**Why:** The Charpy bar rests on two supports as a simple beam, and the hammer strikes the face opposite the notch.
+
+- *(a) wrong:* That is a tensile impact test.
+- *(b) wrong:* The notch faces away from the hammer.
+- *(d) wrong:* A vertical cantilever held at one end is the Izod arrangement.
+
+*Source:* Module 4 · Impact · Paper II B6
+
+### Q28 (mt200-m4-28) · L2 · numerical
+
+A pendulum (m = 20 kg, R = 0.80 m) is released at 140° from the downward vertical and rises to 100° after fracture. What energy is absorbed?
+
+- (a) 9 J
+- (b) 147 J
+- (c) 277 J
+- (d) 93 J  ← **correct**
+
+**Why:** The energy lost is the drop in potential energy, E = mgR(cos β − cos α) = 20×9.81×0.8×(cos100° − cos140°) = 93 J.
+
+- *(a) wrong:* This leaves out g and mistakes mass for weight.
+- *(b) wrong:* This adds the two cosines instead of subtracting them.
+- *(c) wrong:* This is the machine capacity, the energy at release.
+
+*Source:* Module 4 · Impact · Paper II C2
+
+### Q29 (mt200-m4-29) · L2 · numerical
+
+A specimen with an 80 mm² ligament absorbs 110 J. What is the impact energy per unit area?
+
+- (a) 13.75 J/cm²
+- (b) 137.5 J/cm²  ← **correct**
+- (c) 88 J/cm²
+- (d) 1.375 J/cm²
+
+**Why:** Convert the ligament area first, 80 mm² = 0.80 cm², and then divide the absorbed energy: 110/0.80 = 137.5 J/cm².
+
+- *(a) wrong:* This converts mm² to cm² with a factor of ten.
+- *(c) wrong:* This multiplies by 0.8 instead of dividing.
+- *(d) wrong:* This divides by 80 as if it were in cm².
+
+*Source:* Module 4 · Impact · Paper II C2
+
+### Q30 (mt200-m4-30) · L2 · concept
+
+Why is the friction and windage loss measured with a free swing?
+
+- (a) To set the transition temperature of the steel
+- (b) To increase the velocity of the hammer at impact
+- (c) To find the yield strength of the specimen
+- (d) To subtract it from the energy read after fracture  ← **correct**
+
+**Why:** The pendulum loses some energy even without a specimen, which is not absorbed by the metal.
+
+- *(a) wrong:* Temperature behaviour is a material property.
+- *(b) wrong:* Subtracting a loss afterwards cannot add speed to the hammer.
+- *(c) wrong:* No strength is obtained from a free swing.
+
+*Source:* Module 4 · Impact · Paper II A4
+
+### Q31 (mt200-m4-31) · L2 · concept
+
+Why should the absorbed energy stay below about 80% of the machine capacity?
+
+- (a) So the friction loss becomes exactly zero
+- (b) So the hammer keeps enough speed through the fracture  ← **correct**
+- (c) So the specimen does not reach its elastic limit
+- (d) So the notch radius does not change on impact
+
+**Why:** If nearly all energy is used, the pendulum slows heavily and conditions change during fracture.
+
+- *(a) wrong:* Friction and windage losses never vanish, whatever the energy used.
+- *(c) wrong:* The specimen is meant to break.
+- *(d) wrong:* The notch is destroyed by the fracture.
+
+*Source:* Module 4 · Impact · Paper II A4
+
+### Q32 (mt200-m4-32) · L3 · numerical
+
+The same pendulum released from 140° with R = 0.80 m strikes the specimen at what speed?
+
+- (a) 5.26 m/s  ← **correct**
+- (b) 3.72 m/s
+- (c) 3.96 m/s
+- (d) 3.47 m/s
+
+**Why:** Potential energy from the release height becomes kinetic energy at the bottom, so v = √[2gR(1 − cos α)] = 5.26 m/s.
+
+- *(b) wrong:* This drops the factor two in v² = 2gh.
+- *(c) wrong:* This takes a drop height equal to the arm length.
+- *(d) wrong:* This takes the drop height as R cos 40° and leaves out the arm length below the pivot.
+
+*Source:* Module 4 · Impact · Paper II C2
+
+### Q33 (mt200-m4-33) · L3 · apply
+
+Which steel would most likely show a ductile-to-brittle transition on cooling?
+
+- (a) A copper bar at room temperature
+- (b) A pure aluminium alloy sheet
+- (c) An austenitic (FCC) stainless steel
+- (d) A ferritic (BCC) plain carbon steel  ← **correct**
+
+**Why:** The yield stress of BCC metals rises steeply on cooling and can exceed the cleavage stress.
+
+- *(a) wrong:* Copper is FCC and remains ductile to very low temperature.
+- *(b) wrong:* Aluminium is FCC and has no sharp transition.
+- *(c) wrong:* FCC yield stress is nearly temperature independent, so it stays tough.
+
+*Source:* Module 4 · Impact · Paper II B6
+
+### Q34 (mt200-m4-34) · L3 · apply
+
+Which change usually **lowers** the transition temperature of a structural steel?
+
+- (a) Raising the carbon content
+- (b) Raising the phosphorus content
+- (c) Sharpening the notch
+- (d) Refining the grain size  ← **correct**
+
+**Why:** Grain refinement raises yield strength but raises cleavage strength even more, so brittle fracture is delayed to lower temperatures.
+
+- *(a) wrong:* More carbon raises the transition temperature.
+- *(b) wrong:* Phosphorus segregates to boundaries and embrittles the steel.
+- *(c) wrong:* A sharper notch raises constraint and the apparent transition temperature.
+
+*Source:* Module 4 · Impact · Paper II B6
+
+### Q35 (mt200-m4-35) · L3 · apply
+
+Why does a Charpy result not give fracture toughness K_IC directly?
+
+- (a) It loads the specimen too slowly to start a crack
+- (b) It gives stress and not energy for the specimen
+- (c) It measures total energy from a blunt notch at high rate  ← **correct**
+- (d) It can only be run on non-metallic materials
+
+**Why:** K_IC concerns the stress intensity at a sharp crack under plane strain, which a V-notch energy does not isolate.
+
+- *(a) wrong:* The specimen is struck at several metres per second, which is fast.
+- *(b) wrong:* The Charpy reading is an absorbed energy, not a stress.
+- *(d) wrong:* It is widely used on steels.
+
+*Source:* Module 4 · Impact · Paper II D1
+
+### Q36 (mt200-m4-36) · L4 · data
+
+Charpy energies are: −80 °C 5 J, −40 °C 18 J, −20 °C 45 J, 0 °C 85 J, 20 °C 105 J, 40 °C 108 J. Using the mid-shelf criterion, what is the transition temperature, approximately?
+
+- (a) About −14 °C  ← **correct**
+- (b) About −32 °C
+- (c) About −60 °C
+- (d) About +20 °C
+
+**Why:** Mid-energy is (108 + 5)/2 = 56.5 J, which lies between 45 J at −20 °C and 85 J at 0 °C; interpolation gives about −14 °C.
+
+- *(b) wrong:* This is where the 27 J criterion falls, a different definition.
+- *(c) wrong:* This lies near the lower shelf.
+- *(d) wrong:* This is the start of the upper shelf, not the midpoint.
+
+*Source:* Module 4 · Impact · Paper II C2
+
+### Q37 (mt200-m4-37) · L4 · data
+
+With energies of 18 J at −40 °C and 45 J at −20 °C, at what temperature is the 27 J criterion met?
+
+- (a) About −20 °C
+- (b) About -33 °C  ← **correct**
+- (c) About −40 °C
+- (d) About -27 °C
+
+**Why:** The 27 J level lies between the two test points, so interpolate linearly: −40 + 20×(27 − 18)/(45 − 18) = −33 °C.
+
+- *(a) wrong:* This takes the upper data point without interpolating.
+- *(c) wrong:* This takes the lower data point without interpolating.
+- *(d) wrong:* This measures the fraction from the wrong end.
+
+*Source:* Module 4 · Impact · Paper II C2
+
+### Q38 (mt200-m4-38) · L4 · apply
+
+Why does the yield stress of a BCC metal rise so steeply at low temperature?
+
+- (a) The crystal structure changes to FCC on cooling
+- (b) The elastic modulus rises many times over on cooling
+- (c) Dislocations need thermal help to cross the high lattice resistance  ← **correct**
+- (d) The number of dislocations falls to nearly zero
+
+**Why:** Screw dislocations in BCC metals have non-planar cores, so they move only with thermal help, and less is available in the cold.
+
+- *(a) wrong:* Iron does not transform to FCC on cooling below room temperature.
+- *(b) wrong:* Modulus changes only slightly with temperature.
+- *(d) wrong:* Dislocation density does not vanish on cooling.
+
+*Source:* Module 4 · Impact · Paper II B6
+
+### Q39 (mt200-m4-39) · L4 · apply
+
+Cleavage fracture in steel is most favoured by which set of conditions?
+
+- (a) Low temperature, high loading rate and a sharp notch  ← **correct**
+- (b) High temperature, slow loading and a smooth surface
+- (c) High temperature, high rate and a smooth surface
+- (d) Low temperature, slow loading and no notch
+
+**Why:** Cold, fast loading raises the flow stress and a sharp notch adds constraint, so the cleavage stress is reached before general yield.
+
+- *(b) wrong:* Heat, slow loading and smoothness all favour ductile behaviour.
+- *(c) wrong:* Heat lowers flow stress and favours ductility.
+- *(d) wrong:* Without rate and constraint the tendency is weaker.
+
+*Source:* Module 4 · Impact · Paper II B6
+
+### Q40 (mt200-m4-40) · L5 · apply
+
+Two steels have equal Charpy energy at room temperature. Why might one still be unsafe for an Arctic pipeline?
+
+- (a) Its Young's modulus falls sharply as it is cooled
+- (b) Equal energies at 20 °C guarantee equal energies when cold
+- (c) Its density rises enough to overstress the pipe wall
+- (d) Its transition temperature may lie above the service temperature  ← **correct**
+
+**Why:** A single room-temperature value says nothing about the temperature at which the energy falls from the upper shelf.
+
+- *(a) wrong:* Elastic modulus changes only slightly over this temperature range.
+- *(b) wrong:* The claim is false, which is why it is unsafe to assume so.
+- *(c) wrong:* Thermal contraction has no such effect.
+
+*Source:* Module 4 · Impact · Paper II D1
+
+### Q41 (mt200-m4-41) · L1 · concept
+
+In a solid circular shaft under elastic torsion, where is the shear stress largest?
+
+- (a) At mid-radius
+- (b) At the central axis
+- (c) At the outer surface  ← **correct**
+- (d) It is equal at every radius
+
+**Why:** Shear stress grows linearly with radius, τ = Tr/J, so it peaks at the outer surface and is zero at the axis.
+
+- *(a) wrong:* The linear variation gives only half the surface value there.
+- *(b) wrong:* The stress is zero on the axis because the radius there is zero.
+- *(d) wrong:* A uniform shear stress would need a fully plastic section, not an elastic one.
+
+*Source:* Module 4 · Torsion · Paper II A1
+
+### Q42 (mt200-m4-42) · L1 · concept
+
+Why are torsion specimens made with a circular cross-section?
+
+- (a) Its sections stay plane and undistorted during twist  ← **correct**
+- (b) It is the only shape a testing machine can grip
+- (c) It removes all shear stress from the outer surface
+- (d) It gives a uniform shear stress across the whole section
+
+**Why:** Only circular sections twist without warping, which keeps the simple relation τ/r = T/J = Gθ/L valid for the whole length.
+
+- *(b) wrong:* Grips can be designed for many shapes; the reason is the stress analysis.
+- *(c) wrong:* The surface actually carries the highest shear stress.
+- *(d) wrong:* The stress varies linearly with radius and is zero at the centre.
+
+*Source:* Module 4 · Torsion · Paper II B5
+
+### Q43 (mt200-m4-43) · L2 · numerical
+
+A solid steel shaft of 30 mm diameter carries 400 N·m. What is the maximum shear stress?
+
+- (a) 75.5 MPa  ← **correct**
+- (b) 9.4 MPa
+- (c) 150.9 MPa
+- (d) 37.7 MPa
+
+**Why:** The peak stress is at the surface, and for a solid shaft it is τ_max = 16T/πd³ = 16×400000/(π×30³) = 75.5 MPa.
+
+- *(b) wrong:* This inserts the diameter as the radius in 16T/πd³.
+- *(c) wrong:* This uses πd⁴/64, the diametral second moment, where J is needed.
+- *(d) wrong:* This takes J as πd⁴/16, twice the true value, so the stress is halved.
+
+*Source:* Module 4 · Torsion · Paper II C1
+
+### Q44 (mt200-m4-44) · L2 · concept
+
+A ductile metal rod is twisted to failure. On what plane does it usually break?
+
+- (a) A cup-and-cone surface at mid-length
+- (b) A flat plane perpendicular to the axis  ← **correct**
+- (c) A 45° helical surface around the axis
+- (d) A longitudinal plane through the axis only
+
+**Why:** Ductile metals fail in shear, and in torsion the maximum shear stress acts on planes perpendicular to the axis.
+
+- *(a) wrong:* Cup-and-cone is a tensile fracture shape.
+- *(c) wrong:* That is the brittle failure plane, set by maximum tensile stress.
+- *(d) wrong:* Longitudinal splitting is typical of anisotropic materials like wood.
+
+*Source:* Module 4 · Torsion · Paper II B5
+
+### Q45 (mt200-m4-45) · L2 · data
+
+A shaft breaks on a helical surface at about 45° to its axis. What kind of behaviour is this?
+
+- (a) Ductile fracture from the maximum shear stress
+- (b) Brittle fracture from the maximum tensile stress  ← **correct**
+- (c) Fatigue initiation from a single overload
+- (d) Creep rupture after a long period at heat
+
+**Why:** In pure shear the largest tensile principal stress acts at 45° to the axis, and a brittle solid cracks normal to it.
+
+- *(a) wrong:* Ductile torsion failure is flat and transverse.
+- *(c) wrong:* One twisting to failure is not fatigue.
+- *(d) wrong:* No time or temperature effect is indicated.
+
+*Source:* Module 4 · Torsion · Paper II B5
+
+### Q46 (mt200-m4-46) · L2 · apply
+
+Why is torsion useful for studying very large plastic strains?
+
+- (a) The stress is the same at every point of the specimen
+- (b) The specimen volume increases steadily as it twists
+- (c) The shear modulus falls to zero at large twist
+- (d) No necking or barrelling limits the deformation  ← **correct**
+
+**Why:** The cross-section keeps its shape during twisting, so very large shear strains can be reached before any localisation.
+
+- *(a) wrong:* Shear stress varies with radius, from zero at the axis.
+- *(b) wrong:* Plastic flow keeps the volume of the specimen constant.
+- *(c) wrong:* The shear modulus is a material constant and does not vanish.
+
+*Source:* Module 4 · Torsion · Paper II B5
+
+### Q47 (mt200-m4-47) · L3 · numerical
+
+The same 30 mm solid shaft (G = 80 GPa) is 1.0 m long under 400 N·m. What is the angle of twist in radians?
+
+- (a) 0.0314
+- (b) 3.60
+- (c) 0.0629  ← **correct**
+- (d) 0.1258
+
+**Why:** Use θ = TL/GJ with the polar moment J = πd⁴/32 = 79522 mm⁴ and consistent N and mm units, giving 0.0629 rad.
+
+- *(a) wrong:* This uses J = πd⁴/16, the polar moment doubled.
+- *(b) wrong:* This is the value in degrees labelled as radians.
+- *(d) wrong:* This uses the diametral second moment πd⁴/64 instead of J.
+
+*Source:* Module 4 · Torsion · Paper II C1
+
+### Q48 (mt200-m4-48) · L3 · apply
+
+Compared with a solid shaft of equal outer diameter, why is a hollow shaft more efficient per unit mass?
+
+- (a) The bore stops all torsional shear stress from reaching the surface
+- (b) The removed core carried little stress and contributed little torque  ← **correct**
+- (c) The hollow section has a larger shear modulus than the solid one
+- (d) The hollow shaft has a smaller maximum shear stress at equal torque
+
+**Why:** Material near the axis works at low stress and small lever arm, so removing it saves far more mass than strength.
+
+- *(a) wrong:* The surface still carries the peak shear stress.
+- *(c) wrong:* G is a material property and does not change with shape.
+- *(d) wrong:* At equal torque it has slightly higher stress, since J is smaller.
+
+*Source:* Module 4 · Torsion · Paper II C1
+
+### Q49 (mt200-m4-49) · L3 · apply
+
+A state of pure shear τ has what principal stresses?
+
+- (a) +τ and −τ on planes at 45°  ← **correct**
+- (b) τ/2 and τ/2 on planes at 45°
+- (c) τ and τ on the original planes
+- (d) 2τ and zero on planes at 45°
+
+**Why:** Mohr's circle for pure shear is centred at zero with radius τ, so planes at 45° carry equal tension and compression.
+
+- *(b) wrong:* Principal values come from the Mohr circle radius τ.
+- *(c) wrong:* The original planes carry shear only, not principal stress.
+- *(d) wrong:* This would be uniaxial tension, not pure shear.
+
+*Source:* Module 4 · Torsion · Paper II A2
+
+### Q50 (mt200-m4-50) · L3 · numerical
+
+A steel has E = 200 GPa and ν = 0.30. What shear modulus should a torsion test give?
+
+- (a) 142.9 GPa
+- (b) 166.7 GPa
+- (c) 76.9 GPa  ← **correct**
+- (d) 153.8 GPa
+
+**Why:** For an isotropic solid the elastic constants are linked by G = E/[2(1 + ν)], which gives 200/2.6 = 76.9 GPa.
+
+- *(a) wrong:* This uses 2(1 − ν) in the denominator.
+- *(b) wrong:* This is the bulk modulus, E/3(1 − 2ν).
+- *(d) wrong:* This omits the factor 2 in the denominator.
+
+*Source:* Module 4 · Torsion · Paper II A2
+
+### Q51 (mt200-m4-51) · L3 · numerical
+
+A 30 mm solid shaft has σ_y = 350 MPa. Using τ_y = σ_y/√3, what torque first yields the surface?
+
+- (a) 1.86 kN·m
+- (b) 2.14 kN·m
+- (c) 0.93 kN·m
+- (d) 1.07 kN·m  ← **correct**
+
+**Why:** Von Mises gives τ_y = 202 MPa, and the surface reaches it when T = τ_y πd³/16, which is 1.07 kN·m.
+
+- *(a) wrong:* This uses σ_y as the shear yield stress.
+- *(b) wrong:* This uses πd³/8 in place of πd³/16.
+- *(c) wrong:* This uses the Tresca value σ_y/2 instead of von Mises.
+
+*Source:* Module 4 · Torsion · Paper II C1
+
+### Q52 (mt200-m4-52) · L4 · numerical
+
+A 30 mm solid shaft is replaced by a hollow one with the same outer diameter and 20 mm bore. By what percentage does the torsional stiffness fall?
+
+- (a) 44%
+- (b) 30%
+- (c) 67%
+- (d) 20%  ← **correct**
+
+**Why:** Stiffness is proportional to J, and J ratio = 1 − (20/30)⁴, so the loss is (20/30)⁴ = 20%.
+
+- *(a) wrong:* This is the loss of cross-sectional area, not of stiffness.
+- *(b) wrong:* This uses the cube, which applies to strength-per-radius forms.
+- *(c) wrong:* This takes the ratio of diameters directly.
+
+*Source:* Module 4 · Torsion · Paper II C1
+
+### Q53 (mt200-m4-53) · L4 · apply
+
+For an elastic–perfectly plastic solid circular shaft, what is the ratio of fully plastic torque to first-yield torque?
+
+- (a) 4/3  ← **correct**
+- (b) 1
+- (c) 2
+- (d) 3/2
+
+**Why:** Integrating τ_y over the whole section gives T_p = (2π/3)τ_y r³, against T_y = (π/2)τ_y r³.
+
+- *(b) wrong:* This assumes yielding at the surface means collapse.
+- *(c) wrong:* This assumes the elastic average is half the surface value.
+- *(d) wrong:* This is the shape factor of a rectangular beam in bending.
+
+*Source:* Module 4 · Torsion · Paper II C1
+
+### Q54 (mt200-m4-54) · L4 · data
+
+A material fails in torsion flat across the axis, and in tension shows a neck. What follows?
+
+- (a) It has no yield point and is wholly elastic
+- (b) It is ductile and limited by shear strength  ← **correct**
+- (c) It is weaker in shear along the axis like wood
+- (d) It is brittle and limited by tensile strength
+
+**Why:** Both observations show plastic flow, and a flat torsion fracture across the axis shows that shear controls the failure.
+
+- *(a) wrong:* A neck is itself large plastic deformation, so it was not elastic.
+- *(c) wrong:* Wood splits along the grain, which was not observed here.
+- *(d) wrong:* Brittle torsion failure is a 45° helix.
+
+*Source:* Module 4 · Torsion · Paper II B5
+
+### Q55 (mt200-m4-55) · L5 · apply
+
+Why is the maximum resolved shear stress in a single crystal in tension at most half the applied stress?
+
+- (a) Half the load is carried by elastic strain alone
+- (b) The crystal surface reflects half the applied stress
+- (c) The product cosφ·cosλ cannot exceed one half  ← **correct**
+- (d) Only half the slip systems can act at one time
+
+**Why:** Schmid's law τ = σcosφcosλ peaks when the slip plane normal and direction are both at 45° to the axis.
+
+- *(a) wrong:* Elastic and plastic strain do not split the load.
+- *(b) wrong:* No reflection occurs in static loading.
+- *(d) wrong:* The limit is geometric and applies to each system.
+
+*Source:* Module 4 · Torsion · Paper II A3
+
+
+---
+
+# Module 5. Practical Exposure
+
+## Questions (10)
+
+### Q1 (mt200-m5-01) · L1 · concept
+
+Before a tensile test, why are gauge marks and the initial diameter recorded?
+
+- (a) They harden the specimen surface before loading starts
+- (b) They are needed to calculate strain and stress afterwards  ← **correct**
+- (c) They decide whether the material is a metal or ceramic
+- (d) They set the maximum load that the machine can apply
+
+**Why:** Stress uses the original area and elongation uses the original gauge length, and neither can be recovered once the specimen has deformed.
+
+- *(a) wrong:* Light punch marks or scribes do not harden the specimen in any useful way.
+- *(c) wrong:* Material class is not found from the dimensions measured before testing.
+- *(d) wrong:* Machine capacity is fixed by the frame and load cell, not by marks on a specimen.
+
+*Source:* Module 5 · Laboratory practice · course plan: hands-on practice
+
+### Q2 (mt200-m5-02) · L1 · concept
+
+In hardness testing, why is the specimen surface made flat, clean and square to the indenter?
+
+- (a) So that the indentation reflects the material accurately  ← **correct**
+- (b) So that the indenter needs no load to make a mark
+- (c) So that the reading becomes independent of the scale used
+- (d) So that the specimen cannot work harden during the test
+
+**Why:** Scale, curvature or tilt change the contact area or depth, so the number would describe the surface condition and not the metal.
+
+- *(b) wrong:* A load is always required to produce an indentation in any metal.
+- *(c) wrong:* Each scale still has its own indenter and load, whatever the surface.
+- *(d) wrong:* Indentation always deforms and hardens the metal beneath it.
+
+*Source:* Module 5 · Laboratory practice · Paper I B6
+
+### Q3 (mt200-m5-03) · L2 · apply
+
+Why is a certified test block checked before a batch of Rockwell readings?
+
+- (a) To work harden the indenter before measuring parts
+- (b) To warm the indenter to the temperature of the parts
+- (c) To confirm that the machine and indenter read correctly  ← **correct**
+- (d) To replace the need for a minor load on real parts
+
+**Why:** A block of known hardness shows any error from a damaged indenter, wrong load or bad seating before real parts are judged.
+
+- *(a) wrong:* A diamond or hard steel indenter is not meant to change during use.
+- *(b) wrong:* A test block is a reference of hardness and transfers no useful heat.
+- *(d) wrong:* The minor load is part of every Rockwell reading, checked or not.
+
+*Source:* Module 5 · Laboratory practice · Paper I B6
+
+### Q4 (mt200-m5-04) · L3 · apply
+
+A student measures a modulus far below the handbook value from crosshead displacement. What should be done first?
+
+- (a) Repeat with an extensometer on the gauge length  ← **correct**
+- (b) Use a shorter specimen with the same crosshead method
+- (c) Multiply the loads by a factor until the values agree
+- (d) Report the low value as a new property of the alloy
+
+**Why:** Crosshead travel includes machine and grip deflection, which inflates strain and lowers the apparent modulus.
+
+- *(b) wrong:* A shorter specimen is more compliant relative to the machine, so the error grows.
+- *(c) wrong:* Adjusting data to match a handbook is not a measurement and hides the error.
+- *(d) wrong:* The discrepancy has a known instrumental cause that must be removed first.
+
+*Source:* Module 5 · Laboratory practice · Paper III A7
+
+### Q5 (mt200-m5-05) · L4 · apply
+
+A Charpy free swing with no specimen reads 3 J. A specimen test then reads 48 J. What absorbed energy should be reported?
+
+- (a) 16 J
+- (b) 45 J  ← **correct**
+- (c) 48 J
+- (d) 51 J
+
+**Why:** The free swing shows 3 J of friction and windage that the specimen did not absorb, so it is subtracted: 48 − 3 = 45 J.
+
+- *(a) wrong:* This divides the reading by the loss, which has no physical meaning.
+- *(c) wrong:* This ignores the friction and windage loss that was measured.
+- *(d) wrong:* This adds the loss to the reading instead of removing it.
+
+*Source:* Module 5 · Laboratory practice · Paper II A4
+
+### Q6 (mt200-m5-06) · L4 · data
+
+A compression specimen shows one side bulging more than the other and a bent shape. What is the most likely cause?
+
+- (a) A uniform material with perfectly parallel loaded ends
+- (b) A tensile stress applied by mistake to the specimen
+- (c) Good lubrication of both of the end faces of the specimen
+- (d) Off-centre loading or end faces that are not parallel  ← **correct**
+
+**Why:** Uneven ends or misalignment load one side first, adding bending to the compression and making the shape lopsided.
+
+- *(a) wrong:* This ideal case gives symmetrical barrelling at most, with no bend.
+- *(b) wrong:* The specimen is between platens, which cannot pull on it.
+- *(c) wrong:* Good lubrication reduces barrelling and does not bend the specimen.
+
+*Source:* Module 5 · Laboratory practice · Paper I B3
+
+### Q7 (mt200-m5-07) · L5 · apply
+
+A batch of tensile specimens from one plate gives high strength along rolling and lower ductility across it. What should the report do?
+
+- (a) State the specimen orientation and report both sets separately  ← **correct**
+- (b) Discard the transverse specimens as faulty measurements
+- (c) Report the longitudinal values only, since they are higher
+- (d) Average all the specimens and report one value for the plate
+
+**Why:** Rolled plate is often anisotropic, so direction is part of the result and averaging would hide a real difference.
+
+- *(b) wrong:* Lower transverse ductility is a genuine and common feature of rolled plate.
+- *(c) wrong:* Selecting the better values overstates the properties of the plate.
+- *(d) wrong:* An average would hide the directional difference that matters to design.
+
+*Source:* Module 5 · Laboratory practice · Paper II B3
+
+### Q8 (mt200-m5-08) · L2 · numerical
+
+Five Brinell readings on one plate are 201, 198, 203, 199 and 199. What is the mean to report?
+
+- (a) 203
+- (b) 200  ← **correct**
+- (c) 199
+- (d) 250
+
+**Why:** The mean is the sum of the five readings, 1000, divided by five, giving 200 as the reported hardness.
+
+- *(a) wrong:* This reports the highest reading rather than a representative value.
+- *(c) wrong:* This is the most frequent reading, the mode, not the mean.
+- *(d) wrong:* This divides the sum by four instead of by five readings.
+
+*Source:* Module 5 · Recording and reporting · course plan: assignments
+
+### Q9 (mt200-m5-09) · L3 · data
+
+Two students report 24% and 31% elongation for the same steel and diameter. Which record would explain the difference first?
+
+- (a) The order in which the two tests were run
+- (b) The Young's modulus each of them assumed
+- (c) The colour of each specimen surface
+- (d) The gauge length each of them used  ← **correct**
+
+**Why:** Neck extension is a fixed local amount, so a shorter gauge length gives a larger percentage for the same material.
+
+- *(a) wrong:* Test order does not change the deformation of a separate specimen.
+- *(b) wrong:* Elongation is measured from length marks and needs no modulus.
+- *(c) wrong:* Surface colour has no bearing on how far a specimen stretches.
+
+*Source:* Module 5 · Recording and reporting · Paper II A7
+
+### Q10 (mt200-m5-10) · L5 · data
+
+A yield strength is reported as 352.417 MPa from a load read to ±0.5 kN at about 27.6 kN on an accurately measured area. How should it be stated?
+
+- (a) 352.4 MPa, with an uncertainty near 0.5 MPa
+- (b) About 350 MPa, with no uncertainty needed
+- (c) About 352 MPa, with an uncertainty near 6 MPa  ← **correct**
+- (d) 352.417 MPa, keeping every calculator digit
+
+**Why:** The load error is 0.5/27.6 = 1.8%, which is about 6 MPa, so the decimals carry no information.
+
+- *(a) wrong:* This treats the 0.5 kN load error as if it were in MPa.
+- *(b) wrong:* A measured result should state its uncertainty, which is not negligible here.
+- *(d) wrong:* Extra digits claim a precision that the load reading cannot support.
+
+*Source:* Module 5 · Recording and reporting · course plan: assignments
+
