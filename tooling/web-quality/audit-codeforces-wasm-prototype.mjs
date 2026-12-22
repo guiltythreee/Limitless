@@ -17,9 +17,10 @@ assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/clang.wasm.
 assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/wasm-ld.wasm.gz"));
 assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/sysroot.tar.gz"));
 const compatibility = JSON.parse(await readFile(resolve("codeforces-red/wasm-compat/fixtures.json"), "utf8"));
-assert.ok(compatibility.portableRequired.length >= 16, "The portable GNU++17 corpus is too small.");
+assert.ok(compatibility.portableRequired.length >= 17, "The portable GNU++17 corpus is too small.");
 assert.ok(compatibility.portableRequired.some((item) => item.id === "map-unordered-map-operations"), "The ordered/hash map compatibility fixture is missing.");
 assert.ok(compatibility.portableRequired.some((item) => item.id === "common-cpp17-header-families"), "The common C++17 header-family fixture is missing.");
+assert.ok(compatibility.portableRequired.some((item) => item.id === "complete-cpp17-header-inventory"), "The complete C++17 header inventory fixture is missing.");
 assert.ok(compatibility.portableRequired.some((item) => item.id === "gnu-int128-and-builtins"), "The GNU integer/builtin extension fixture is missing.");
 assert.ok(compatibility.portableRequired.some((item) => item.id === "large-input-sum" && item.stdinGenerator?.count >= 100000), "The generated large-input case is missing.");
 assert.ok(compatibility.harness.some((item) => item.id === "runtime-trap"), "The runtime-trap case is missing.");
@@ -96,7 +97,7 @@ try {
     output: document.querySelector("#results")?.textContent,
     cache: window.__compilerCacheStats,
   }));
-  if (result.status !== "complete" || !result.summary?.startsWith("PASS — 27 compiler prototype checks")) {
+  if (result.status !== "complete" || !result.summary?.startsWith("PASS — 28 compiler prototype checks")) {
     throw new Error("Browser WASM corpus failed: " + JSON.stringify(result));
   }
   if (!result.cache?.controlled || !result.cache.hasCore || !result.cache.hasLinker || !result.cache.hasResources || !result.cache.complete) {
