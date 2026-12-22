@@ -23,6 +23,7 @@ assert.equal(notes.items.length, 1, 'notes export contains notes only');
 assert.equal(notes.items[0].bookTitle, 'Probability - Ross');
 assert.equal(notes.items[0].page, 7);
 assert.equal(notes.items[0].text, 'Conditional probability');
+assert.equal(notes.items[0].anchor, undefined, 'PDF annotation exports retain their existing shape');
 assert.deepEqual(notes.items[0].attachmentIds, ['att-1']);
 assert.deepEqual(notes.attachments, [attachment], 'note attachments are retained when supplied');
 assert.equal(notes.exportedAt, '2026-12-22T00:00:00.000Z');

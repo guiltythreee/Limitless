@@ -21,6 +21,9 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
   const file = await store.getFile('b1');
   assert.equal(file.name, 'ross.pdf');
   assert.equal(file.fingerprint, 'fp1');
+  await store.putFile('b-epub', { fingerprint: 'epub:fp2', name: 'novel.epub', data: bytes(5, 6), type: 'application/epub+zip', format: 'epub' });
+  assert.equal((await store.getFile('b-epub')).format, 'epub', 'file format is stored additively without a schema migration');
+  assert.equal((await store.getFile('b-epub')).type, 'application/epub+zip');
   assert.deepEqual([...new Uint8Array(file.data)], [1, 2, 3, 4], 'file bytes survive storage');
   assert.equal(await store.getFile('nope'), undefined);
   assert.equal(await store.findBookByFingerprint('fp1'), 'b1');
