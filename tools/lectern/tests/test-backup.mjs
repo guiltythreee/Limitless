@@ -16,16 +16,19 @@ assert.equal(v1.state.books.length, 1);
 assert.deepEqual(v1.annotations, []);
 assert.deepEqual(v1.fingerprints, {});
 assert.deepEqual(v1.attachments, []);
+assert.deepEqual(v1.files, [], 'older backups remain compatible without PDF files');
 assert.equal(readBackup(state).state.books.length, 1, 'a bare state object (no version) imports too');
 
 // ---- round trip ----
-const built = buildBackup(state, [note, hl], { b1: 'fp-123' });
-assert.equal(built.version, 2);
+const pdf = { bookId: 'b1', name: 'Book.pdf', type: 'application/pdf', fingerprint: 'fp-123', dataBase64: 'JVBERi0xLjQ=' };
+const built = buildBackup(state, [note, hl], { b1: 'fp-123' }, [], [pdf]);
+assert.equal(built.version, 3);
 const back = readBackup(JSON.parse(JSON.stringify(built)));
 assert.deepEqual(back.state, state);
 assert.equal(back.annotations.length, 2);
 assert.deepEqual(back.annotations.find(a => a.id === note.id), note, 'the note comes back exactly');
 assert.deepEqual(back.fingerprints, { b1: 'fp-123' });
+assert.deepEqual(back.files, [pdf], 'the original PDF is preserved byte-for-byte in the backup');
 
 // ---- attachments are only there when passed in ----
 assert.deepEqual(built.attachments, []);
@@ -38,11 +41,13 @@ const messy = readBackup({
   version: 2, books: state.books, done: state.done,
   annotations: [{ ...note, kind: 'sticker' }, note, null, 'x', { id: 'n' }],
   fingerprints: { b1: 'fp', b2: 42, '': 'x' },
-  attachments: [att, { id: 'a2' }, { ...att, id: 'a3', dataBase64: 5 }, { ...att, id: 'a4', annotationId: 'ghost-note' }]
+  attachments: [att, { id: 'a2' }, { ...att, id: 'a3', dataBase64: 5 }, { ...att, id: 'a4', annotationId: 'ghost-note' }],
+  files: [pdf, { ...pdf, bookId: 'missing-book' }, { ...pdf, dataBase64: 'not base64!' }]
 });
 assert.equal(messy.annotations.length, 1, 'only the valid annotation stays');
 assert.deepEqual(messy.fingerprints, { b1: 'fp' });
-assert.deepEqual(messy.attachments.map(a => a.id), ['a1', 'a4'].filter(id => id === 'a1'), 'attachments need a valid shape and a surviving note');
+assert.deepEqual(messy.attachments.map(a => a.id), ['a1'], 'attachments need a valid shape and a surviving note');
+assert.deepEqual(messy.files, [pdf], 'PDFs for unknown books or invalid base64 are discarded');
 
 // ---- annotations of books not in the backup are dropped ----
 const orphan = { ...hl, id: 'orphan', bookId: 'unknown-book' };
