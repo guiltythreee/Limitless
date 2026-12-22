@@ -58,7 +58,11 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   }
   add(rows, stats, 800, 4, "A", 999999, ["math", "number theory"]); // pinned classic, older than freshness floor
   const auditedCore = [
-    // Top-solved classic 800s from the live Codeforces rating/success lists.
+    // Existing pins plus newly added top-solved 800s from the live Codeforces rating/success lists.
+    [71, "A", 800], [231, "A", 800], [282, "A", 800], [158, "A", 800], [50, "A", 800],
+    [263, "A", 800], [112, "A", 800], [236, "A", 800], [339, "A", 800], [281, "A", 800],
+    [791, "A", 800], [617, "A", 800], [266, "A", 800], [546, "A", 800], [977, "A", 800],
+    [110, "A", 800], [734, "A", 800],
     [59, "A", 800], [41, "A", 800], [677, "A", 800], [271, "A", 800], [116, "A", 800],
     [1030, "A", 800], [266, "B", 800], [486, "A", 800], [467, "A", 800], [344, "A", 800],
     [200, "B", 800], [136, "A", 800], [228, "A", 800], [61, "A", 800], [705, "A", 800],
