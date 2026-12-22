@@ -297,7 +297,7 @@ try {
     const position = state.reading?.[resumeBookId];
     return position?.page === 2 && position.fraction > 0.3 && position.fraction < 0.5;
   }, { storageKey, resumeBookId }, { timeout: 10_000 });
-  await resumePage.getByRole("button", { name: "Back to problems", exact: true }).click();
+  await resumePage.getByRole("button", { name: /Back to problems/ }).click();
   await resumePage.reload({ waitUntil: "networkidle" });
   await resumePage.getByRole("button", { name: "Resume Test", exact: true }).click();
   await resumePage.getByRole("button", { name: "Continue reading", exact: true }).click();
