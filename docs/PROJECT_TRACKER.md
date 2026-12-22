@@ -21,16 +21,26 @@
 - Corrected the synthetic fixture ratings for 313B and 456A to 1100, 1056D to 1600, and 13E to 2700. The live selector already uses current Codeforces API ratings; no production ranking behavior changed.
 - Exact-head Codeforces P6 contract and browser-quality passed in [run #51019589796](https://github.com/guiltythreee/Limitless/actions/runs/51019589796), Open Source tooling passed in [run #51019590183](https://github.com/guiltythreee/Limitless/actions/runs/51019590183), and Agent PR evidence passed in [run #51019589530](https://github.com/guiltythreee/Limitless/actions/runs/51019589530). This was test-only; production remains Worker version `76c6b25a-e1c8-466e-a6f9-454a5b176d40`.
 
-## One-off live catalogue snapshot — 22 December 2026
+## One-off live catalogue snapshot before historical-Core expansion — 22 December 2026
 
-The one-off P6 audit on the current live Codeforces API produced these Core counts by rating group:
+The one-off P6 audit built a catalogue from the live Codeforces API before the follow-up Core expansion. It found:
 
-- 800–899: 40; 900–999: 3; 1000–1099: 5; 1100–1199: 5.
+- 800–899: 40 Core; 900–999: 3; 1000–1099: 5; 1100–1199: 5.
 - 1200–1399: 3; 1400–1599: 6; 1600–1799: 4; 1800–1999: 4.
-- 2000–2099: 0; 2100–2199: 0; 2200–2299: 0; 2300–2399: 0; 2400–2499: 0.
-- 2500–2599: 4; 2600–2699: 3; 2700–2799: 1; 2800–2899: 0; 2900–2999: 0; 3000–3099: 1; 3100–3199: 1; 3200–3299: 0; 3300–3399: 0; 3400–3499: 0; 3500–3599: 0.
+- 2000–2099 through 2400–2499: zero Core.
+- 2500–2599: 4; 2600–2699: 3; 2700–2799: 1; 2800–2899 and 2900–2999: zero.
+- 3000–3099: 1; 3100–3199: 1; 3200–3299 through 3500–3599: zero.
 
-This confirms a real coverage gap: the rolling 650-contest window leaves no pinned Core standards at all from 2000 through 2499, then leaves several later 100-point bands without any Core. The current Popular tier still selects the most-solved *eligible* problems, but that does not preserve old standards that the history window has already excluded. A follow-up is required to pin a small, reviewed historical Core set per rating band. The one-off audit is a snapshot, not a claim of a permanent live catalogue.
+This confirmed that the rolling 650-contest non-Core history floor was excluding older canonical standards before Popular selection. The fix is to pin a bounded set of historical standards, not to widen the global history window and flood the catalogue with stale niche problems.
+
+## PR #1133 — expand historical Core coverage
+
+- The original PR #1129 baseline contains 80 unique Core keys.
+- This PR expands the set to 161 unique keys, adding historical high-solve standards from 1200 through 3200. It fills every exact rating from 1200 through 3200 with at least one Core pin, and provides at least five Core problems at each exact rating from 1200 through 2800.
+- The exact-rating Popular 40 and Recent 30 quotas, the 250-problem cap, rolling 220/650 contest windows and 100/200/100 bracket widths remain unchanged.
+- The deterministic selector fixture now audits 148 canonical rows with current official ratings, checks no duplicate keys, requires five Core problems in each 1200–2800 exact rating and Core presence in every 2000–3200 rating band.
+- The live P6 audit in this PR verifies the post-change Core counts; no production release is claimed until exact-head CI passes and the merged main is deployed.
+
 
 ## Audit scope and remaining editorial limitation
 
