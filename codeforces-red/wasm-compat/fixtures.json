@@ -199,19 +199,23 @@
     },
     {
       "id": "file-write-cap",
-      "source": "#include <fstream>\n#include <iostream>\n#include <string>\nint main(){std::ofstream f(\"large.bin\",std::ios::binary);std::string block(1024*1024,'x');for(int i=0;i<9;++i){f.write(block.data(),static_cast<std::streamsize>(block.size()));if(!f){std::cout<<\"file-write-cap-enforced\\n\";return 0;}}std::cout<<\"file-write-cap-bypassed\\n\";return 1;}\n"
+      "source": "#include <fstream>\n#include <iostream>\n#include <string>\nint main(){std::ofstream f(\"large.bin\",std::ios::binary);std::string block(1024*1024,'x');for(int i=0;i<9;++i){f.write(block.data(),static_cast<std::streamsize>(block.size()));if(!f){std::cout<<\"file-write-cap-enforced\\n\";return 0;}}std::cout<<\"file-write-cap-bypassed\\n\";return 1;}\n",
+      "wasiOnly": true
     },
     {
       "id": "sysroot-write-denied",
-      "source": "#include <fstream>\n#include <iostream>\nint main(){std::ofstream f(\"/etc/limitless-write-test\");if(f){std::cout<<\"sysroot-write-allowed\\n\";return 1;}std::cout<<\"sysroot-write-denied\\n\";return 0;}\n"
+      "source": "#include <fstream>\n#include <iostream>\nint main(){std::ofstream f(\"/etc/limitless-write-test\");if(f){std::cout<<\"sysroot-write-allowed\\n\";return 1;}std::cout<<\"sysroot-write-denied\\n\";return 0;}\n",
+      "wasiOnly": true
     },
     {
       "id": "total-file-write-cap",
-      "source": "#include <fstream>\n#include <iostream>\n#include <string>\nint main(){std::string block(1024*1024,'x');for(int file=0;file<3;++file){std::ofstream out(\"part\"+std::to_string(file)+\".bin\",std::ios::binary);if(!out){std::cout<<\"total-file-write-cap-enforced\\n\";return 0;}for(int i=0;i<8;++i){out.write(block.data(),static_cast<std::streamsize>(block.size()));if(!out){std::cout<<\"total-file-write-cap-enforced\\n\";return 0;}}}std::cout<<\"total-file-write-cap-bypassed\\n\";return 1;}\n"
+      "source": "#include <fstream>\n#include <iostream>\n#include <string>\nint main(){std::string block(1024*1024,'x');for(int file=0;file<3;++file){std::ofstream out(\"part\"+std::to_string(file)+\".bin\",std::ios::binary);if(!out){std::cout<<\"total-file-write-cap-enforced\\n\";return 0;}for(int i=0;i<8;++i){out.write(block.data(),static_cast<std::streamsize>(block.size()));if(!out){std::cout<<\"total-file-write-cap-enforced\\n\";return 0;}}}std::cout<<\"total-file-write-cap-bypassed\\n\";return 1;}\n",
+      "wasiOnly": true
     },
     {
       "id": "filesystem-entry-cap",
-      "source": "#include <fstream>\n#include <iostream>\n#include <string>\nint main(){for(int i=0;i<300;++i){std::ofstream f(\"entry\"+std::to_string(i));if(!f){std::cout<<\"filesystem-entry-cap-enforced\\n\";return 0;}}std::cout<<\"filesystem-entry-cap-bypassed\\n\";return 1;}\n"
+      "source": "#include <fstream>\n#include <iostream>\n#include <string>\nint main(){for(int i=0;i<300;++i){std::ofstream f(\"entry\"+std::to_string(i));if(!f){std::cout<<\"filesystem-entry-cap-enforced\\n\";return 0;}}std::cout<<\"filesystem-entry-cap-bypassed\\n\";return 1;}\n",
+      "wasiOnly": true
     }
   ]
 }
