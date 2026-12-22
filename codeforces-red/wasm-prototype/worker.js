@@ -456,6 +456,38 @@ function stopThreads() {
   post({ id: 'threads-done' });
 }
 
+async function validateProjectFiles(files) {
+  const limits = { files: 32, sources: 16, fileBytes: 256 * 1024, totalBytes: 1024 * 1024, pathChars: 240 };
+  if (!Array.isArray(files) || files.length === 0 || files.length > limits.files) {
+    throw new Error('Project must contain between 1 and 32 files.');
+  }
+  const encoder = new TextEncoder();
+  const seen = new Set();
+  let totalBytes = 0;
+  let sourceCount = 0;
+  for (const file of files) {
+    if (!file || typeof file.path !== 'string' || typeof file.content !== 'string') {
+      throw new Error('Project files must have a relative path and text content.');
+    }
+    const path = file.path;
+    if (!path || path.length > limits.pathChars || path.startsWith('/')
+        || path.includes('\\\\') || path.includes('\\0')
+        || path.split('/').some((part) => !part || part === '.' || part === '..')) {
+      throw new Error('Invalid project path: ' + path.slice(0, 80));
+    }
+    if (seen.has(path)) throw new Error('Duplicate project path: ' + path);
+    seen.add(path);
+    const bytes = encoder.encode(file.content).byteLength;
+    if (bytes > limits.fileBytes) throw new Error(path + ' exceeds the 256 KiB per-file source limit.');
+    totalBytes += bytes;
+    if (totalBytes > limits.totalBytes) throw new Error('Project exceeds the 1 MiB total source limit.');
+    if (SOURCE_EXT.test(path)) sourceCount++;
+  }
+  if (sourceCount === 0 || sourceCount > limits.sources) {
+    throw new Error('Project must contain between 1 and 16 C/C++ source files.');
+  }
+}
+
 async function build(payload) {
   await validateProjectFiles(payload?.files);
   logBytes = 0;
