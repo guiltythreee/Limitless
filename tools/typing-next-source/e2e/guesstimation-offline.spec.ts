@@ -72,8 +72,8 @@ test("Guesstimation downloads a self-contained file that works offline", async (
     await expect(page.locator("#guesstimation-title")).toBeVisible();
 
     const offlineTopics = page.locator("#guesstimation-topic-nav button");
+    if (!(await offlineTopics.first().isVisible())) await page.locator("#guesstimation-browse > summary").click();
     await expect(offlineTopics.first()).toBeVisible();
-    await page.locator("#guesstimation-browse > summary").click();
     await offlineTopics.first().click();
     await expect(page.locator("#guesstimation-lesson-content .katex").first()).toBeVisible();
 
