@@ -268,6 +268,24 @@
         normalized === root || normalized.startsWith(root + '/'));
     }
 
+    chargeFileWrite(bytes) {
+      if (!this.restrictGuestFsWrites || bytes <= 0) return true;
+      const used = this.fsBudget ? this.fsBudget.fileBytesWritten : this.guestFileBytesWritten;
+      if (used + bytes > this.maxGuestFileWriteBytes) return false;
+      if (this.fsBudget) this.fsBudget.fileBytesWritten += bytes;
+      else this.guestFileBytesWritten += bytes;
+      return true;
+    }
+
+    chargeFsEntries(count) {
+      if (!this.restrictGuestFsWrites || count <= 0) return true;
+      const used = this.fsBudget ? this.fsBudget.entriesCreated : this.guestFsEntriesCreated;
+      if (used + count > this.maxGuestFsEntries) return false;
+      if (this.fsBudget) this.fsBudget.entriesCreated += count;
+      else this.guestFsEntriesCreated += count;
+      return true;
+    }
+
     /* --- filestat/fdstat writers --- */
 
     writeFilestat(ptr, node) {
@@ -412,8 +430,7 @@
             if (!self_.isGuestWritablePath(desc.path)) return E.ACCES;
             if (nextSize > self_.maxGuestFileSize) return E.NOSPC;
             const growth = Math.max(0, nextSize - desc.node.data.length);
-            if (self_.guestFileBytesWritten + growth > self_.maxGuestFileWriteBytes) return E.NOSPC;
-            self_.guestFileBytesWritten += growth;
+            if (!self_.chargeFileWrite(growth)) return E.NOSPC;
           }
           const next = new Uint8Array(nextSize);
           next.set(desc.node.data.subarray(0, nextSize));
@@ -479,10 +496,7 @@
               if (self_.restrictGuestFsWrites) {
                 if (!self_.isGuestWritablePath(desc.path)) return E.ACCES;
                 if (end > self_.maxGuestFileSize) return E.NOSPC;
-                const bytesWritten = self_.fsBudget ? self_.fsBudget.fileBytesWritten : self_.guestFileBytesWritten;
-                if (bytesWritten + buf.length > self_.maxGuestFileWriteBytes) return E.NOSPC;
-                if (self_.fsBudget) self_.fsBudget.fileBytesWritten += buf.length;
-                else self_.guestFileBytesWritten += buf.length;
+                if (!self_.chargeFileWrite(buf.length)) return E.NOSPC;
               }
               if (end > node.data.length) {
                 const next = new Uint8Array(end);
@@ -512,8 +526,7 @@
             if (self_.restrictGuestFsWrites) {
               if (!self_.isGuestWritablePath(desc.path)) return E.ACCES;
               if (end > self_.maxGuestFileSize) return E.NOSPC;
-              if (self_.guestFileBytesWritten + buf.length > self_.maxGuestFileWriteBytes) return E.NOSPC;
-              self_.guestFileBytesWritten += buf.length;
+              if (!self_.chargeFileWrite(buf.length)) return E.NOSPC;
             }
             if (end > node.data.length) {
               const next = new Uint8Array(end);
@@ -610,10 +623,7 @@
             if (!parent) { return E.NOENT; }
             if (self_.restrictGuestFsWrites) {
               if (!self_.isGuestWritablePath(path)) return E.ACCES;
-              const entriesCreated = self_.fsBudget ? self_.fsBudget.entriesCreated : self_.guestFsEntriesCreated;
-              if (entriesCreated >= self_.maxGuestFsEntries) { return E.NOSPC; }
-              if (self_.fsBudget) self_.fsBudget.entriesCreated++;
-              else self_.guestFsEntriesCreated++;
+              if (!self_.chargeFsEntries(1)) return E.NOSPC;
             }
             node = self_.fs.writeFile(path, new Uint8Array(0));
           } else if ((oflags & OFLAGS.TRUNC) && node.type === 'file') {
@@ -641,10 +651,7 @@
           if (self_.restrictGuestFsWrites) {
             if (!self_.isGuestWritablePath(path)) return E.ACCES;
             const depth = path.split('/').filter((part) => part && part !== '.' && part !== '..').length;
-            const entriesCreated = self_.fsBudget ? self_.fsBudget.entriesCreated : self_.guestFsEntriesCreated;
-            if (depth > 16 || entriesCreated + depth > self_.maxGuestFsEntries) return E.NOSPC;
-            if (self_.fsBudget) self_.fsBudget.entriesCreated += depth;
-            else self_.guestFsEntriesCreated += depth;
+            if (depth > 16 || !self_.chargeFsEntries(depth)) return E.NOSPC;
           }
           self_.fs.mkdirp(path);
           return ok;
