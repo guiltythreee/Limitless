@@ -734,12 +734,24 @@ async function exportData() {
     render();
     return;
   }
-  const link = h('a', {
-    href: URL.createObjectURL(new Blob([JSON.stringify(buildBackup(state, annotations, fingerprints, attachments), null, 2)], { type: 'application/json' })),
-    download: 'lectern-backup.json'
-  });
-  link.click();
-  URL.revokeObjectURL(link.href);
+  try {
+    const backup = buildBackup(state, annotations, fingerprints, attachments);
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = h('a', { href: objectUrl, download: 'lectern-backup.json' });
+    link.hidden = true;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    // Keep the object URL alive long enough for the browser to finish the download.
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    message = 'Backup downloaded. It contains your Lectern problem lists, ticks and notes' +
+      (includeAttachments ? ' plus the selected note attachments' : '') +
+      '. Original PDFs are not included; keep your source files on this device.';
+  } catch {
+    message = 'Could not create the Lectern backup file. Your saved library has not been changed; retry after checking browser storage.';
+  }
+  render();
 }
 
 async function importData(event) {
