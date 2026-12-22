@@ -80,6 +80,14 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
       `rating ${rating} excludes non-core problems beyond the rolling history window`);
   }
 
+  const middleBand = sortProblemRows(curated.filter(problem => problem.rating >= 1200 && problem.rating <= 1399), "rating-asc");
+  const firstRecent = middleBand.findIndex(problem => problem.catalogueTier === "recent");
+  const firstNiche = middleBand.findIndex(problem => problem.catalogueTier === "niche");
+  assert.ok(firstRecent > 0 && firstNiche > firstRecent,
+    "within a 200-point bracket all popular problems are shown before recent and niche problems");
+  assert.ok(middleBand.slice(0, 40).every(problem => problem.rating === 1200),
+    "the easier exact rating leads inside a bracket's highest-priority tier");
+
   const at800 = sortProblemRows(curated.filter(problem => problem.rating === 800), "rating-asc");
   assert.equal(at800[0].contestId, 4, "Core appears before popularity and recency");
   const popular = at800.filter(problem => problem.catalogueTier === "popular");
