@@ -4,13 +4,22 @@
 **Current implementation PR:** #776  
 **Last code-validation commit:** `3bed163c68b6e4660bb1de8f65c2afa64e3dd47d` (the later PR-head commit adds documentation only).
 
+## Latest Lectern backup correction — 22 December 2026
+
+- Bounded complete v3 backups, including original PDF bytes, were introduced by merged [PR #1218](https://github.com/guiltythreee/Limitless/pull/1218).
+- Follow-up [PR #1226](https://github.com/guiltythreee/Limitless/pull/1226) fixes legacy restore data loss: v1/v2 backups contain no PDF payloads, so restore now retains device-local PDFs for books present in the imported backup and removes PDFs only for books removed by it.
+- v3 imports require an explicit PDF list and reject malformed/corrupt/duplicate/oversized PDF records before changing either localStorage or IndexedDB.
+- The fix extends the existing three-store transaction and backup import flow. No new store, schema migration, cloud upload or dependency.
+- Exact-head Lectern unit, fake-IndexedDB and offline Chromium tests passed on `a37997191a5faf1e7ba583a4c78b71e6eca78667`: [run #51074193001](https://github.com/guiltythreee/Limitless/actions/runs/51074193001). Static staging, Bookkeys TypeScript and Agent evidence passed in runs [#51074192967](https://github.com/guiltythreee/Limitless/actions/runs/51074192967), [#51074193082](https://github.com/guiltythreee/Limitless/actions/runs/51074193082), and [#51074193127](https://github.com/guiltythreee/Limitless/actions/runs/51074193127).
+- No production deployment was triggered by #1226. Keep original source PDFs as an additional recovery copy: browser storage can still be cleared, evicted or lost with the device.
+
 ## Non-negotiable data boundaries
 
 - Bookkeys PDF/EPUB source files and contents remain on the learner's device. They are not uploaded to Limitless servers.
 - Bookkeys and Lectern state remain local. Legacy cloud-only rows must not overwrite device-local state during hydration.
 - Do not delete, rewrite, backfill, or clean up existing Supabase rows as part of this work. No destructive SQL or migration is authorized.
 - The production application of the older-client Supabase write guard has not been verified. Do not claim it is active until verified through an authorized deployment path.
-- Users must retain their original Bookkeys files in case browser storage is cleared or evicted. Lectern backups contain outlines, ticks, annotations, fingerprints and optional annotation attachments, not the original PDF.
+- Users should retain their original Bookkeys files as an additional recovery copy because browser storage can still be cleared or evicted. Lectern v3 backups now include the original PDF bytes alongside outlines, ticks, annotations, fingerprints and optional annotation attachments. Legacy v1/v2 backups contain no PDF bytes; restoring them preserves matching local PDFs rather than deleting them.
 - CP Learning Centre and Road to Red checklist keys remain local-only; the Competition backup includes them.
 
 ## Completed durability work
