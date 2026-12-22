@@ -16,6 +16,7 @@ const SHELL_URLS = [
   PROTOTYPE_PREFIX + "dbgsession.js",
   PROTOTYPE_PREFIX + "dwarfinfo.js",
   PROTOTYPE_PREFIX + "throw_shim.cpp",
+  PROTOTYPE_PREFIX + "cwd_shim.cpp",
   PROTOTYPE_PREFIX + "wasm-prototype-sw.js",
   "/codeforces-red/wasm-compat/fixtures.json",
   RUNTIME_MANIFEST,
