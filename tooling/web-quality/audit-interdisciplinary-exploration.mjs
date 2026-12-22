@@ -22,8 +22,8 @@ try {
   assert.equal(await page.locator("#hm-empty-state").isVisible(), false, "Published graph content must replace the empty state");
 
   const startingPoints = page.locator("#hm-entry-grid button");
-  assert.equal(await startingPoints.count(), 1, "The first release must expose its reviewed question as the entry point");
-  await startingPoints.first().click();
+  assert.equal(await startingPoints.count(), 5, "The first release must expose the reviewed question and four published concept entry points");
+  await page.getByRole("button", { name: /Start with a question/ }).click();
   assert.equal(await page.locator("#hm-detail-title").textContent(), "How do forests shape human life?");
 
   const sourceLinks = page.locator("#hm-sources a");
@@ -38,7 +38,7 @@ try {
 
   const questionConnections = page.locator("#hm-connections button");
   assert.equal(await questionConnections.count(), 4, "The question must expose four evidence-backed exploration paths");
-  await page.getByRole("button", { name: /Forest ecosystems/ }).click();
+  await page.locator("#hm-connections").getByRole("button", { name: /Forest ecosystems/ }).click();
   assert.equal(await page.locator("#hm-detail-title").textContent(), "Forest ecosystems");
   assert.equal(await page.locator("#hm-sources a").count(), 2, "The ecosystem concept must retain its source citations");
   assert.ok(await page.locator("#hm-connections").textContent().then((text) => text.includes("Forest-based livelihoods")),
