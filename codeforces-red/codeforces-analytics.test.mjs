@@ -58,19 +58,19 @@ assert.deepEqual(analytics.retryProblems.map(({ key, count }) => ({ key, count }
   { key: "102-A", count: 1 },
 ], "retry history counts non-accepted official verdicts, not local test runs");
 assert.deepEqual(analytics.verdictDistribution.map(({ verdict, count }) => ({ verdict, count })), [
-  { verdict: "WRONG_ANSWER", count: 1 },
-  { verdict: "TIME_LIMIT_EXCEEDED", count: 1 },
   { verdict: "OK", count: 1 },
+  { verdict: "TIME_LIMIT_EXCEEDED", count: 1 },
+  { verdict: "WRONG_ANSWER", count: 1 },
 ]);
 assert.deepEqual(analytics.mistakeCounts.map(({ category, count }) => ({ category, count })), [
   { category: "algorithm-choice", count: 1 },
-  { category: "observation", count: 1 },
   { category: "overflow", count: 1 },
+  { category: "observation", count: 1 },
 ], "mistake tags count once per problem");
 assert.deepEqual(analytics.assistanceCounts.map(({ assistance, count }) => ({ assistance, count })), [
   { assistance: "assist:editorial", count: 1 },
-  { assistance: "assist:hint", count: 1 },
   { assistance: "assist:independent", count: 1 },
+  { assistance: "assist:hint", count: 1 },
 ], "assistance attribution counts only explicit self-reported selections");
 assert.equal(analytics.recordedAssistanceCount, 3);
 assert.equal(analytics.solveTime.available, false);
