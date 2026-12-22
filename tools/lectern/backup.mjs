@@ -103,3 +103,4 @@ export function readBackup(raw) {
   validateBackupPayloads(files, attachments);
   return { state, annotations, fingerprints, attachments, files };
 }
+
