@@ -8,7 +8,7 @@ import Analysis from "./components/Analysis";
 import Test from "./components/Test";
 import TopicTree from "./components/TopicTree";
 import SiteHeader from "./components/SiteHeader";
-import LessonOutline from "../../shared/studies/LessonOutline";
+import { createLessonOutline } from "../../shared/studies/lesson-outline";
 import { allQuestions } from "./lib/questions";
 import { downloadOfflineLesson } from "./lib/offline-export";
 import { latestByQuestion, markComplete, resetAll, useHydrated, useStore } from "./lib/store";
@@ -265,7 +265,7 @@ export default function Home() {
         {tab === "analysis" ? (
           <Analysis />
         ) : tab === "coverage" ? (
-          <LessonOutline lessons={visibleLessons} ranks={ranks} activeId={activeId} completed={completed} onChoose={(id) => { chooseLesson(id); document.getElementById("study")?.scrollIntoView({ block: "start" }); }} />
+          createLessonOutline(createElement, { lessons: visibleLessons, ranks, activeId, completed, onChoose: (id) => { chooseLesson(id); document.getElementById("study")?.scrollIntoView({ block: "start" }); } })
         ) : tab === "archive" ? (
           <div className="probability-learning-grid grid grid-cols-1 gap-6 md:grid-cols-[270px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
             <TopicPicker activeId={opened ? activeId : ""} completed={completed} onChoose={chooseLesson} title={opened ? activeLesson.title : "Choose a topic"} unit={opened ? unitOf[activeLesson.id] : ""} pathwayId={pathwayId} onPathwayChange={changePathway} />
