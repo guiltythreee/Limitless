@@ -17,8 +17,8 @@
 
 ## PR #1136 — historical Core expansion across the rating ladder
 
-- [PR #1136](https://github.com/guiltythreee/Limitless/pull/1136) expands the Core set from 80 to 173 unique stable problem keys, preserving the live Codeforces rating/tag source of truth.
-- The live P6 audit on head `283da276973bda39ebf99803009535ac269cb4f3` passed. It confirmed every Core pin is present at its current rating and reported these counts: 800: 40; 900: 6; 1000: 12; 1100: 7; 1200–1399: 12; 1400–1599: 12; 1600–1799: 11; 1800–1999: 10; 2000–2400: five at each exact rating; 2500: 9; 2600: 8; 2700: 6; 2800: 5; 2900: 3; 3000: 3; 3100: 3; 3200: 1.
+- [PR #1136](https://github.com/guiltythreee/Limitless/pull/1136) expands the Core set from 80 to 200 unique stable problem keys, preserving the live Codeforces rating/tag source of truth.
+- The prior 173-key live P6 audit on head `283da276973bda39ebf99803009535ac269cb4f3` passed. It confirmed every pin in that version was present at its current rating. A further 27 historical pins have since been added at 3000–3500; the 200-key live audit is pending and must be checked before merge. The expected post-expansion Core counts are: 800: 40; 900: 6; 1000: 12; 1100: 7; 1200–1399: 12; 1400–1599: 12; 1600–1799: 11; 1800–1999: 10; 2000–2400: five at each exact rating; 2500: 9; 2600: 8; 2700: 6; 2800: 5; 2900: 3; 3000: 3; 3100: 3; 3200: 1.
 - 3300–3500 remain dynamic Popular/Recent/Niche bands: the live feed contains no older Core candidates there. At 3400, the API currently exposes only 30 total problems, all in Popular.
 - The 40/30 Popular/Recent quotas remain maximum selections where available; the live API can provide fewer Recent rows in a sparse band. The 250 per-exact-rating cap, rolling 220-contest Recent window, 650-contest non-Core history window and 100/200/100 rating groups are unchanged.
 - The deterministic fixture now audits all 173 Core keys at their current official ratings, with no duplicate key, and asserts Core minimums for 900–1100 and 1200–3200.
