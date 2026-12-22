@@ -76,9 +76,9 @@
     const coverage = "Source: official Codeforces submission history only. " + (snapshot.badgeNote || (complete
       ? "Complete official submission history is available."
       : "A complete official submission history is not available."));
-    const historyLabel = snapshot.badgeState === "stale"
-      ? "Saved complete snapshot · may be out of date"
-      : snapshot.badgeState === "fresh" ? "Fresh official history" : "History incomplete";
+    const historyLabel = !complete
+      ? "History incomplete"
+      : snapshot.badgeState === "stale" ? "Saved complete snapshot · may be out of date" : "Complete official history";
     const detailedCoverage = data.recentSubmissionCount == null
       ? "Detailed recent submissions are not available in this browser snapshot."
       : "Verdict distribution and topic evidence use " + data.recentSubmissionCount.toLocaleString()
