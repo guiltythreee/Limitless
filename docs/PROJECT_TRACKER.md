@@ -1,13 +1,13 @@
-**Last updated:** 2026-12-22 IST; main `fd26615b6d64397c08cc199e7f7ff509aaea25f0`; production Cloudflare Worker `3252adea-d5c4-4e38-8012-a4b458395398`, deployed and verified by [run #50993207696](https://github.com/guiltythreee/Limitless/actions/runs/50993207696).
+**Last updated:** 2026-12-22 IST; main `d866f5533b836698db2d60510d779cc4367af814`; production Cloudflare Worker `efea733b-1b55-42d2-b16c-9ed7d11e8d75`, deployed and verified by [run #50996587525](https://github.com/guiltythreee/Limitless/actions/runs/50996587525).
 
 ## Current checkpoint — selective offline downloads deployed across academic sections — 22 December 2026
 
 ### Production release
 
-- **Latest release completed:** [Cloudflare deployment #50993207696](https://github.com/guiltythreee/Limitless/actions/runs/50993207696) deployed main `fd26615b6d64397c08cc199e7f7ff509aaea25f0` as Worker `3252adea-d5c4-4e38-8012-a4b458395398`.
-- All five academic static exports matched their current source inputs and deterministic build IDs before deployment.
-- Exact-Worker smoke passed published routes and excluded-source/build checks, seven Open Source tooling route/assets, Maths Trainer browser/progress-backup acceptance, and the 358-document production search index (including six CP/ICPC lessons).
-- The release dispatcher correctly waited while generated exports were stale. After all five export-only PRs merged, the freshness gate passed and production deployment completed.
+- **Latest release completed:** [Cloudflare deployment #50996587525](https://github.com/guiltythreee/Limitless/actions/runs/50996587525) deployed main `d866f5533b836698db2d60510d779cc4367af814` as Worker `efea733b-1b55-42d2-b16c-9ed7d11e8d75`.
+- All five academic static exports matched their current source inputs and deterministic build IDs before deployment: Probability `probability-d8fa2d9468c2fd5373da`, Logical Reasoning `logical-reasoning-abd3411ac6050349699d`, Statistics `statistics-baae0b9941121404d191`, Linear Algebra `linear-algebra-063950b9f685e64df2a2a`, and Metallurgy `metallurgy-a90d4c86c18ebf63fe0e`.
+- Exact-Worker smoke passed Probability, Logical Reasoning, Statistics, Linear Algebra, Metallurgy and `/downloads/`; all four Downloads manager assets and the `/downloads/`-only worker contract; excluded source/build assets; Maths Trainer browser/progress-backup acceptance; and the 358-document production search index.
+- The earlier stale-export hold was resolved by refreshing and merging all five generated exports. The freshness gate passed before deployment; the release dispatcher and actual deploy workflow both completed successfully.
 
 ### Offline downloads now shipped
 
