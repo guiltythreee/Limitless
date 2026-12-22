@@ -195,6 +195,9 @@
         return progress("input-limit", { iteration, inputLength: input.length, maxInputChars: limits.maxInputChars });
       }
 
+      const referenceBudget = nextExecutionBudget();
+      if (referenceBudget <= 0) return progress("budget-exhausted", { reason: "duration", iteration, input });
+
       let reference;
       try {
         reference = await executeWithBudget(config.execute, {
@@ -203,7 +206,7 @@
           role: "reference",
           iteration,
           seed
-        }, nextExecutionBudget(), config.signal);
+        }, referenceBudget, config.signal);
       } catch (error) {
         if (isAbort(error)) return progress(config.signal?.aborted ? "cancelled" : "reference-timeout", { iteration, input });
         return progress(error?.name === "TimeoutError" ? "reference-timeout" : "reference-error", {
@@ -218,6 +221,9 @@
         return progress("output-limit", { iteration, input, role: "reference", outputLength: referenceOutput.length });
       }
 
+      const candidateBudget = nextExecutionBudget();
+      if (candidateBudget <= 0) return progress("budget-exhausted", { reason: "duration", iteration, input });
+
       let candidate;
       try {
         candidate = await executeWithBudget(config.execute, {
@@ -226,7 +232,7 @@
           role: "candidate",
           iteration,
           seed
-        }, limits.maxExecutionMs, config.signal);
+        }, candidateBudget, config.signal);
       } catch (error) {
         if (isAbort(error)) return progress(config.signal?.aborted ? "cancelled" : "candidate-timeout", { iteration, input });
         return progress(error?.name === "TimeoutError" ? "candidate-timeout" : "candidate-error", {
