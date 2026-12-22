@@ -386,16 +386,25 @@ try {
   // The editor debounces durable writes for 450 ms. Wait from the test
   // process rather than using the page's instrumented setTimeout wrapper.
   await page.waitForTimeout(600);
-  await page.waitForFunction(async (expected) => {
-    const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
-    const normalize = value => String(value || "").replace(/\r\n/g, "\n").trimEnd();
-    return normalize(draft?.sourceCode) === normalize(expected)
-      && document.getElementById("cf-practice-save-status")?.textContent?.includes("Saved locally · revision");
-  }, code, { timeout: 10000 });
-  const initialDraft = await page.evaluate(() => window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }));
+  let initialDraft = null;
+  let initialDraftStatus = "";
+  const draftSaveDeadline = Date.now() + 10000;
+  while (Date.now() < draftSaveDeadline) {
+    const observed = await page.evaluate(async () => ({
+      draft: await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }),
+      status: document.getElementById("cf-practice-save-status")?.textContent || ""
+    }));
+    initialDraft = observed.draft;
+    initialDraftStatus = observed.status;
+    if (normalizeSource(initialDraft?.sourceCode) === normalizeSource(code) && initialDraftStatus.includes("Saved locally · revision")) break;
+    await page.waitForTimeout(100);
+  }
   if (normalizeSource(initialDraft?.sourceCode) !== normalizeSource(code)) {
     const trace = await page.evaluate(() => window.__draftAuditTrace || []);
-    fail("the first editor draft was not durably saved before the version test: " + JSON.stringify({ expected: code.slice(0, 120), actual: String(initialDraft?.sourceCode || "").slice(0, 120), revision: initialDraft?.revision, trace }));
+    fail("the first editor draft was not durably saved before the version test: " + JSON.stringify({
+      expected: code.slice(0, 120), actual: String(initialDraft?.sourceCode || "").slice(0, 120),
+      revision: initialDraft?.revision, status: initialDraftStatus, pageErrors, trace
+    }));
   }
   await page.locator("#cf-practice-draft-history summary").click();
   await page.locator("#cf-practice-draft-version-name").fill("Known-good addition");
