@@ -241,6 +241,7 @@
     if (node) node.textContent = message;
   }
   function showDraftConflict(conflict) {
+    if (draftSaveTimer) { clearTimeout(draftSaveTimer); draftSaveTimer = null; }
     draftConflict = conflict;
     const panel = $('cf-practice-draft-conflict');
     const detail = $('cf-practice-draft-conflict-detail');
@@ -382,8 +383,9 @@
         draftSavedSource = current?.sourceCode || '';
         writeDraftMirror(problem, draftSavedSource);
       } else {
+        const mineSource = $('cf-practice-code').value;
         const result = await store.saveDraft(problem, {
-          sourceCode: conflict.sourceCode,
+          sourceCode: mineSource,
           baseRevision: current?.revision || 0,
           writerId: draftWriterId,
           language: 'cpp17'
@@ -391,9 +393,9 @@
         if (activeProblem !== problem || generation !== draftGeneration) return;
         if (result?.status === 'conflict') { showDraftConflict(result.conflict); return; }
         draftRevision = result.record.revision;
-        draftSavedSource = conflict.sourceCode;
-        $('cf-practice-code').value = conflict.sourceCode;
-        writeDraftMirror(problem, conflict.sourceCode);
+        draftSavedSource = mineSource;
+        $('cf-practice-code').value = mineSource;
+        writeDraftMirror(problem, mineSource);
       }
       await store.removeDraftConflict(problem, conflict.id, 'cpp17');
       hideDraftConflict();
@@ -449,6 +451,11 @@
     const sourceCode = $('cf-practice-code').value;
     const generation = draftGeneration;
     const mirrored = writeDraftMirror(problem, sourceCode);
+    if (draftConflict) {
+      setDraftStatus(mirrored ? 'Conflict unresolved · your latest edits are preserved locally' : 'Conflict unresolved · latest edits remain in this tab');
+      updateExecutionAvailability();
+      return;
+    }
     setDraftStatus(mirrored ? 'Saving draft…' : 'Browser fallback unavailable · saving durable copy…');
     if (draftSaveTimer) clearTimeout(draftSaveTimer);
     draftSaveTimer = setTimeout(() => {
