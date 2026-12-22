@@ -39,4 +39,4 @@ Interdisciplinary Exploration is a first-class Limitless learning area, not an a
 
 ## Coordination
 
-Open PR #1112 (Mathematics Coming Soon cards) also touches the directory renderer and taxonomy test. This branch starts from current main, not that PR's older base. Reconcile the two diffs before either is merged; do not overwrite the Mathematics changes or claim that PR #1112 has passed its currently failing checks.
+PR #1112 (Mathematics Coming Soon cards) was reviewed and its intended learner-facing changes have been ported into this branch's renderer, Mathematics page and taxonomy tests. Close #1112 as superseded only after this replacement PR is created. The old PR's failed checks are not evidence about this branch; validate this branch at its exact head.
