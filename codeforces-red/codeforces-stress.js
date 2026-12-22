@@ -7,6 +7,7 @@
     maxExecutionMs: 1500,
     maxInputChars: 20000,
     maxOutputChars: 100000,
+    maxMemoryBytes: 256 * 1024 * 1024,
     comparison: "tokens"
   });
   const HARD_LIMITS = Object.freeze({
@@ -14,7 +15,8 @@
     maxDurationMs: 60000,
     maxExecutionMs: 10000,
     maxInputChars: 200000,
-    maxOutputChars: 1000000
+    maxOutputChars: 1000000,
+    maxMemoryBytes: 512 * 1024 * 1024
   });
 
   function boundedInteger(value, fallback, maximum, minimum = 1) {
@@ -151,7 +153,8 @@
       maxDurationMs: boundedInteger(config.maxDurationMs, DEFAULTS.maxDurationMs, HARD_LIMITS.maxDurationMs),
       maxExecutionMs: boundedInteger(config.maxExecutionMs, DEFAULTS.maxExecutionMs, HARD_LIMITS.maxExecutionMs),
       maxInputChars: boundedInteger(config.maxInputChars, DEFAULTS.maxInputChars, HARD_LIMITS.maxInputChars),
-      maxOutputChars: boundedInteger(config.maxOutputChars, DEFAULTS.maxOutputChars, HARD_LIMITS.maxOutputChars)
+      maxOutputChars: boundedInteger(config.maxOutputChars, DEFAULTS.maxOutputChars, HARD_LIMITS.maxOutputChars),
+      maxMemoryBytes: boundedInteger(config.maxMemoryBytes, DEFAULTS.maxMemoryBytes, HARD_LIMITS.maxMemoryBytes)
     };
     const comparison = config.comparison || DEFAULTS.comparison;
     normalizeOutput("", comparison);
@@ -177,6 +180,22 @@
       return progress("remote-provider-not-supported", {
         providerLabel: provider.label || provider.id,
         reason: "Differential stress testing requires a local provider. Use network providers for individual tests only."
+      });
+    }
+
+    const stressCapabilities = provider.stressCapabilities || {};
+    const requiredStressCapabilities = [
+      "dedicatedWorker",
+      "terminatesOnAbort",
+      "enforcesOutputLimit",
+      "enforcesMemoryLimit"
+    ];
+    const missingStressCapabilities = requiredStressCapabilities.filter(name => stressCapabilities[name] !== true);
+    if (missingStressCapabilities.length) {
+      return progress("unsafe-provider", {
+        providerLabel: provider.label || provider.id,
+        missingCapabilities: missingStressCapabilities,
+        reason: "Stress testing requires an isolated worker that can be terminated and enforces hard output and memory limits."
       });
     }
 
@@ -234,7 +253,7 @@
           stdin: input,
           language: "cpp17",
           compilerOptions: "-std=gnu++17",
-          limits: { maxOutputChars: limits.maxOutputChars },
+          limits: { maxExecutionMs: referenceBudget, maxOutputChars: limits.maxOutputChars, maxMemoryBytes: limits.maxMemoryBytes },
           role: "reference",
           iteration,
           seed
@@ -263,7 +282,7 @@
           stdin: input,
           language: "cpp17",
           compilerOptions: "-std=gnu++17",
-          limits: { maxOutputChars: limits.maxOutputChars },
+          limits: { maxExecutionMs: candidateBudget, maxOutputChars: limits.maxOutputChars, maxMemoryBytes: limits.maxMemoryBytes },
           role: "candidate",
           iteration,
           seed
