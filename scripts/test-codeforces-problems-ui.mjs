@@ -12,7 +12,7 @@ assert.match(problems, /fetchAllCodeforcesSubmissions\(handle, \{ signal: contro
 assert.match(problems, /version: 2, handle, capturedAt: new Date\(\)\.toISOString\(\),[\s\S]*submittedKeys:/, 'new snapshots persist every problem with a recorded submission');
 assert.match(problems, /saved\.version === 2 && hasSubmittedKeys/, 'legacy 10,000-submission snapshots are never treated as complete');
 assert.match(problems, /statusFilter === 'unsolved' && \(!state\.submissionHistoryComplete \|\| state\.submitted\.has\(key\)\)/, 'Unsubmitted requires a complete history and no recorded submission');
-assert.match(problems, /statusFilter === 'wrong' && \(!state\.submitted\.has\(key\) \|\| state\.solved\.has\(key\)\)/, 'Attempted excludes official Accepted problems');
+assert.match(problems, /statusFilter === 'attempted' && \(!state\.submitted\.has\(key\) \|\| state\.solved\.has\(key\)\)/, 'Attempted excludes official Accepted problems');
 assert.match(problems, /statusFilter === 'revisit' && !state\.revisit\.has\(key\)/, 'Revisit is a distinct problem filter');
 assert.match(problems, /saved:\[\.\.\.state\.saved\], revisit:\[\.\.\.state\.revisit\]/, 'Revisit reuses the existing bookmarked-problem storage record');
 assert.match(problems, /window\.addEventListener\('online'/, 'submission history refreshes when connectivity returns');
