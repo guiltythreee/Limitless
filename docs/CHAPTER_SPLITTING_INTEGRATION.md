@@ -16,7 +16,7 @@ The design takes inspiration from OpenBookPublishers' [chapter-splitter](https:/
 
 Bookkeys supplies PDF.js text extraction and outline resolution through `tools/typing-next-source/src/domain/pdf/pdf-importer.ts`. Lectern calls the shared detector through `tools/lectern/detect.mjs` and retains its existing PDF reader. The two apps use the same detector and export modules but keep separate user interfaces and study workflows.
 
-The PDF splitter uses pdf-lib 1.17.1 (MIT) for page copying and loads it on demand. PDF bytes stay in the browser. The source PDF is not sent to Limitless or the PDF library CDN.
+The PDF splitter and annotated-PDF export use pdf-lib 1.17.1 (MIT) for local PDF editing. The deployment workflow installs the exact package version, generates the browser bundle into `tools/lectern/vendor/`, and retains the MIT license beside it. The shared loader resolves that same-origin asset on demand; it does not contact a CDN. CI blocks external browser requests during the annotated-PDF acceptance test. PDF bytes and annotations stay in the browser; the source PDF is not uploaded.
 
 ## Boundary source priority
 
