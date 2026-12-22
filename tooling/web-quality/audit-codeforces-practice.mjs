@@ -294,7 +294,8 @@ try {
   );
   await page.waitForFunction(async (expected) => {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
-    return document.getElementById("cf-practice-code")?.value === expected && draft?.sourceCode === expected;
+    const editor = document.getElementById("cf-practice-code");
+    return editor?.value === expected && !editor.disabled && draft?.sourceCode === expected;
   }, legacyDraft, { timeout: 10000 });
 
   if (!(await page.locator("#cf-practice-statement").textContent()).includes("Read two integers")) {
