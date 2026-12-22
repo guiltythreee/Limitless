@@ -46,7 +46,7 @@ for (const paper of papers) {
   assert.ok(paperText.length > 1000, `Paper ${paper.id.toUpperCase()} source text mirror is unexpectedly empty`);
   assert.ok(paperText.includes("Practice Paper " + paper.id.toUpperCase()), `Paper ${paper.id.toUpperCase()} title is not normalized`);
   assert.ok(solutionText.length > 1000, `Paper ${paper.id.toUpperCase()} solution source text mirror is unexpectedly empty`);
-  assert.match(paperText, /practice paper, not an\\s+official examination/i);
+  assert.match(paperText, /practice paper, not an\s+official examination/i);
   assert.match(solutionText, /Model Solutions and Marking Scheme/i);
   const ids = questionIds(questions);
 
