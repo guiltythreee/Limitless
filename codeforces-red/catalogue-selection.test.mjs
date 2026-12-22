@@ -113,6 +113,10 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     [2005, "C", 1800],
     [448, "C", 1900],
     [1067, "C", 2600],
+    [405, "A", 900], [1374, "B", 900], [451, "A", 900],
+    [122, "A", 1000], [479, "A", 1000], [131, "A", 1000], [339, "B", 1000],
+    [579, "A", 1000], [43, "A", 1000], [500, "A", 1000],
+    [363, "B", 1100], [368, "B", 1100],
     // Existing high-rated pins are asserted with their current official ratings too.
     [484, "E", 2500], [840, "D", 2500], [911, "G", 2500], [580, "E", 2500],
     [755, "F", 2600], [3, "D", 2600]
@@ -157,6 +161,10 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
     assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
       `rating bracket ${start}–${start + (start < 1200 ? 99 : 199)} begins with enduring Core standards`);
+  }
+  for (const [rating, minimum] of [[900, 6], [1000, 10], [1100, 7]]) {
+    const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
+    assert.ok(coreCount >= minimum, `rating ${rating} has its audited historical Core set`);
   }
   for (const rating of [1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900]) {
     const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
