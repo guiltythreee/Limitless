@@ -320,6 +320,7 @@
     draftSavedAt = '';
     draftLastSaveStatus = 'saved';
     draftConflict = null;
+    // Keep the editor locked until IndexedDB hydration and legacy migration finish; otherwise the first edit can race the migration transaction.
     const editor = $('cf-practice-code');
     const conflictPanel = $('cf-practice-draft-conflict');
     if (conflictPanel) conflictPanel.hidden = true;
