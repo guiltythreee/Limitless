@@ -229,6 +229,17 @@
         <input id="answer" class="answer" type="text" inputmode="decimal" autocomplete="off"
                autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="Type your answer">
         <div class="feedback" id="feedback" aria-live="polite">&nbsp;</div>
+        <section class="teaching-tools" id="teaching-tools" aria-label="Question help" hidden>
+          <div class="io-row">
+            <button class="button button-secondary small" id="teaching-hint" type="button">Show a hint</button>
+          </div>
+          <div id="teaching-hints" class="teaching-hints" aria-live="polite"></div>
+          <div id="teaching-solution" class="teaching-solution" hidden>
+            <h3 id="teaching-solution-title">Worked solution</h3>
+            <ol id="teaching-solution-steps"></ol>
+          </div>
+          <button class="button button-primary small" id="teaching-next" type="button" hidden>Continue to next question</button>
+        </section>
         <p class="keys-hint"><kbd>Enter</kbd> submit &nbsp;&middot;&nbsp; <kbd>Tab</kbd> skip &nbsp;&middot;&nbsp; <kbd>Esc</kbd> end run</p>
       </div>
     </section>
