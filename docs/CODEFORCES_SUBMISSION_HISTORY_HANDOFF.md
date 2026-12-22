@@ -2,16 +2,19 @@
 
 ## Completed
 
-The problem catalogue can show up to five official submissions for a problem from the latest 1,000 synced submissions. The existing linked-handle snapshot stores the bounded detail. Older snapshots remain readable. If detailed storage fails, the status summary is still saved when possible. Pending verdicts remain distinct from accepted and failed verdicts.
+- [PR #1241](https://github.com/guiltythreee/Limitless/pull/1241) merged as `bb0ea93d00107ed33762c17363948deaf859d1e9`. The catalogue shows up to five recent official verdicts, timestamps and languages per attempted problem from the latest 1,000 synced submissions. Detailed rows are preserved when storage permits, with summary fallback and backward-compatible older snapshots.
+- [PR #1245](https://github.com/guiltythreee/Limitless/pull/1245) merged as `a344a053b0110335e65989b5f11d17f7c2c19f5a`. The collapsed analytics panel derives distinct-problem outcomes, rating/topic acceptance, recent verdicts, retry counts, optional mistake categories and self-reported assistance. It reuses shared Studies intelligence and the existing catalogue/local record.
 
 ## Validation
 
-Run `node --test codeforces-red/codeforces-submission-state.test.mjs` and `node --check codeforces-red/codeforces-problems.js`. The tests cover ordering, duplicate IDs, pending verdicts and the detail cap. Browser verification and live account synchronization remain pending.
+Automated submission-state tests, analytics unit contracts and browser fixture audits passed on their merged exact heads. The analytics uses the complete official submission summary for overall denominators and the latest 1,000 detailed rows for topic/verdict evidence. It does not include local or remote practice-test results and does not infer solve duration from timestamps.
 
-## Existing work and scope
+Live linked-account synchronization and manual accessibility review remain outstanding. No production deployment was performed for either PR.
 
-The references numbered 1191, 1192 and 1193 are open issues in this repository. PR #1238 separately proposes durable drafts, version history and conflict recovery. PR #1239 separately proposes editor accessibility improvements. Neither is included here.
+## Remaining workspace work
 
-This change does not add a compiler, remote stress runner, provider integration or counterexample execution. The existing testing and provider restrictions remain unchanged. Full stress execution remains outstanding and requires an appropriately supported execution provider and independent specialist work.
+- [PR #1238](https://github.com/guiltythreee/Limitless/pull/1238): durable drafts and recovery, issue #1191. Exact-head browser acceptance and current-main reconciliation remain pending.
+- [PR #1246](https://github.com/guiltythreee/Limitless/pull/1246): learner-facing differential stress workbench, issue #1192. Keep merge sequenced after #1238. Production stress remains disabled until the #1057 local compiler provider is integrated and validated.
+- Remote stress orchestration is intentionally not included. Judge0 remains excluded from repeated stress loops.
 
-Base: `d0ec17ad15afb74327b088175d12b98e89cc6e39`. Branch: `feat/codeforces-submission-history`. No production deployment was performed.
+Base main at this handoff: `a344a053b0110335e65989b5f11d17f7c2c19f5a`.
