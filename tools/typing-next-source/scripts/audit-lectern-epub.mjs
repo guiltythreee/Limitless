@@ -121,7 +121,19 @@ try {
   await page.getByRole("heading", { name: "Lectern Test EPUB", exact: true }).waitFor();
   await page.getByRole("button", { name: "Read", exact: true }).click();
 
-  const frame = page.frameLocator(".lc-epub-page iframe").first();
+  async function frameContaining(selector) {
+    const deadline = Date.now() + 20_000;
+    while (Date.now() < deadline) {
+      for (const candidate of page.frames()) {
+        try {
+          if (await candidate.locator(selector).count()) return candidate;
+        } catch { /* a frame can detach while epub.js changes sections */ }
+      }
+      await page.waitForTimeout(200);
+    }
+    throw new Error("Timed out waiting for EPUB frame selector: " + selector);
+  }
+  const frame = await frameContaining("#epub-one");
   await frame.locator("#epub-one").waitFor({ timeout: 20_000 });
   await frame.getByText(/distinctive passage for highlighting/).waitFor();
 
@@ -158,9 +170,10 @@ try {
   await page.getByText("My EPUB note survives a reload.").waitFor();
 
   await page.getByRole("button", { name: "Read", exact: true }).click();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await frame.locator("#epub-two").waitFor({ timeout: 15_000 });
-  await frame.getByText(/reading-position persistence/).waitFor();
+  await page.locator('select[aria-label="Chapter navigation"]').selectOption({ label: "Chapter Two" });
+  const chapterTwoFrame = await frameContaining("#epub-two");
+  await chapterTwoFrame.locator("#epub-two").waitFor({ timeout: 15_000 });
+  await chapterTwoFrame.getByText(/reading-position persistence/).waitFor();
   await page.locator('select[aria-label="Text size"]').selectOption("140%");
   await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
@@ -207,7 +220,7 @@ try {
   });
   assert.ok(!cachedRuntime.some(url => /\.(?:pdf|epub)$/i.test(new URL(url).pathname)),
     "the service-worker cache must contain application assets, never learner book files");
-  const restoredFrame = page.frameLocator(".lc-epub-page iframe").first();
+  const restoredFrame = await frameContaining("#epub-two");
   await restoredFrame.locator("#epub-two").waitFor({ timeout: 20_000 });
   await page.getByRole("button", { name: "Notes", exact: true }).click();
   await page.getByText("My EPUB note survives a reload.").waitFor();
