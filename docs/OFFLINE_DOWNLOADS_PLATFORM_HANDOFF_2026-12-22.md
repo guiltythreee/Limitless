@@ -1,7 +1,7 @@
 # Limitless downloadable learning and offline platform
 
 **Status:** The shared Downloads manager and selective offline-learning pilots are merged and production-verified.
-**Production:** Cloudflare Worker `3252adea-d5c4-4e38-8012-a4b458395398`, deployed from main `fd26615b6d64397c08cc199e7f7ff509aaea25f0` and verified by [run #50993207696](https://github.com/guiltythreee/Limitless/actions/runs/50993207696) on 22 December 2026. All five academic exports passed the source-freshness gate. Production route/asset checks, Maths Trainer browser/progress-backup acceptance and the 358-document search-index verification passed.
+**Production:** Cloudflare Worker `efea733b-1b55-42d2-b16c-9ed7d11e8d75`, deployed from main `d866f5533b836698db2d60510d779cc4367af814` and verified by [run #50996587525](https://github.com/guiltythreee/Limitless/actions/runs/50996587525) on 22 December 2026. All five academic exports matched current source inputs and deterministic build IDs. Exact-version production smoke passed the Probability, Logical Reasoning, Statistics, Linear Algebra, Metallurgy and `/downloads/` routes; all four Downloads manager assets and its `/downloads/`-only worker contract; excluded build/source asset checks; Maths Trainer browser/progress-backup acceptance; and the 358-document production search index.
 
 **Tracking issue:** [#697 — Cross-section offline downloads](https://github.com/guiltythreee/Limitless/issues/697).
 
