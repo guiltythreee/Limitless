@@ -35,13 +35,13 @@ export function readAnnotationExport(raw, books, expectedKind) {
           typeof file.name !== 'string' || typeof file.type !== 'string' ||
           typeof file.dataBase64 !== 'string' ||
           file.dataBase64.length % 4 !== 0 ||
-          !/^[A-Za-z0-9+/]*={0,2}$/.test(file.dataBase64) ||
+          file.dataBase64.length > Math.ceil(MAX_ATTACHMENT_BYTES / 3) * 4 ||
           seenAttachments.has(file.id)) {
         skippedAttachments++;
         continue;
       }
       const estimatedBytes = Math.floor(file.dataBase64.length * 3 / 4) - (file.dataBase64.endsWith('==') ? 2 : file.dataBase64.endsWith('=') ? 1 : 0);
-      if (estimatedBytes > MAX_ATTACHMENT_BYTES) {
+      if (estimatedBytes > MAX_ATTACHMENT_BYTES || !/^[A-Za-z0-9+/]*={0,2}$/.test(file.dataBase64)) {
         skippedAttachments++;
         continue;
       }
