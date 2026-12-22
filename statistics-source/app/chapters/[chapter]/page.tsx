@@ -12,17 +12,25 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapte
   const chapter = statisticsChapters.find(item => item.id === id);
   if (!chapter) notFound();
   const sections = chapterSections(chapter);
-  return <main className="statistics-workspace">
-    <nav className="statistics-breadcrumb"><Link href="/studies/">Statistics</Link> / {chapter.id}</nav>
+  return <main className="statistics-workspace learner-experience">
+    <nav className="statistics-breadcrumb" aria-label="Breadcrumb"><Link href="/">← Statistics</Link></nav>
     <h1>{chapter.title}</h1>
-    <p>Choose the theory, question bank or worked solutions.</p>
-    <div className="statistics-sections">{sections.map(section =>
-      <Link key={section.id} href={`/chapters/${chapter.id}/${section.id}/`}>{section.title} →</Link>
-    )}</div>
-    <div className="statistics-offline-cta">
-      <Link href={`/chapters/${chapter.id}/offline/`}>Prepare a complete offline chapter →</Link>
-      <p>Includes all available sections, expandable MCQ answers, long problems and worked solutions.</p>
-    </div>
-    <nav className="statistics-breadcrumb"><Link href="/">All chapters</Link></nav>
+    <nav className="learner-navigation" aria-label="Start chapter">
+      <Link href={`/chapters/${chapter.id}/theory/`}>Read theory →</Link>
+    </nav>
+    <details className="learner-disclosure">
+      <summary>Practice and solutions</summary>
+      <nav className="learner-disclosure__body learner-browse-group" aria-label="Chapter materials">
+        {sections.filter(section => section.id !== "theory").map(section =>
+          <Link key={section.id} href={`/chapters/${chapter.id}/${section.id}/`}>{section.title}</Link>)}
+      </nav>
+    </details>
+    <details className="learner-disclosure">
+      <summary>Study offline</summary>
+      <div className="statistics-offline-cta learner-disclosure__body">
+        <Link href={`/chapters/${chapter.id}/offline/`}>Prepare a complete offline chapter →</Link>
+        <p>Includes available sections, expandable MCQ answers, long problems and worked solutions.</p>
+      </div>
+    </details>
   </main>;
 }

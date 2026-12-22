@@ -50,6 +50,7 @@ test("Calculus downloads a self-contained course that works offline", async ({ b
     await context.setOffline(true);
     await page.goto(pathToFileURL(filePath).href, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#calculus-title")).toBeVisible();
+    await page.locator("#calculus-browse > summary").click();
     const topics = page.locator("#calculus-topic-nav button");
     await expect(topics).toHaveCount(13);
     await topics.first().click();

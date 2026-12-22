@@ -24,12 +24,12 @@ export default function TopicTree({
     ? selectedPathway.lessonIds.map((id) => lessons.find((lesson) => lesson.id === id)).filter((lesson) => lesson !== undefined)
     : lessons;
   const activeRank = visibleLessons.find((l) => l.id === activeId)?.rank ?? 9;
-  const [open, setOpen] = useState<number[]>([]);
+  const [open, setOpen] = useState<number[]>([activeRank]);
 
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
-      if (Array.isArray(saved)) setOpen(saved);
+      if (Array.isArray(saved)) setOpen([...new Set([...saved, activeRank])]);
     } catch { /* ignore */ }
   }, []);
 
@@ -51,8 +51,8 @@ export default function TopicTree({
 
   return (
     <nav aria-label="Linear Algebra course navigation" data-study-topic-tree="true">
-      <div className="mb-4">
-        <label htmlFor="algebra-pathway" className="eyebrow mb-2 block px-2">Optional study focus</label>
+      <details className="learner-route-options mb-4"><summary>Study route</summary>
+        <label htmlFor="algebra-pathway" className="eyebrow mb-2 block px-2">Choose a route</label>
         <select
           id="algebra-pathway"
           value={pathwayId}
@@ -72,10 +72,10 @@ export default function TopicTree({
             </p>
           </div>
         )}
-      </div>
+      </details>
 
       <div className="mb-3 flex items-center justify-between px-2">
-        <div className="eyebrow">Chapters of the unknown</div>
+        <div className="eyebrow">Chapters</div>
         <button
           type="button"
           onClick={() => save(allOpen ? [] : withLessons.map((r) => r.num))}
