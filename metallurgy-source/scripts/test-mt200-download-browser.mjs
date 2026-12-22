@@ -25,7 +25,7 @@ const mime = {
 const server = createServer(async (request, response) => {
   try {
     let pathname = decodeURIComponent(new URL(request.url || "/", "http://127.0.0.1").pathname);
-    pathname = pathname.replace(/^\/metallurgy(?=\/|$)/, "") || "/";
+    pathname = pathname.replace(/^\\/metallurgy(?=\\/|$)/, "") || "/";
     let file = resolve(outRoot, "." + pathname);
     if (file !== outRoot && !file.startsWith(outRoot + sep)) {
       response.writeHead(403).end("Forbidden");
@@ -48,25 +48,16 @@ after(async () => {
   await new Promise((resolveClose) => server.close(resolveClose));
 });
 
-test("MT200 papers open in-app and retain optional offline paper and solution downloads", async () => {
+test("MT200 practice papers and solutions stay inside the course workspace", async () => {
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto(origin + "/metallurgy/mt200/", { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Practice papers" }).waitFor();
 
-  for (const [index, id] of ["I", "II", "III", "IV"].entries()) {
+  for (const id of ["I", "II", "III", "IV"]) {
     await page.getByRole("heading", { name: "Practice Paper " + id, exact: true }).waitFor();
-    const paperLink = page.getByRole("link", { name: "Download paper (.txt)", exact: true }).nth(index);
-    const solutionLink = page.getByRole("link", { name: "Download solutions (.txt)", exact: true }).nth(index);
-    assert.equal(await paperLink.getAttribute("download"), "MT200-Paper-" + id + ".txt");
-    assert.equal(await solutionLink.getAttribute("download"), "MT200-Paper-" + id + "-Model-Solutions.txt");
-    for (const link of [paperLink, solutionLink]) {
-      const href = await link.getAttribute("href");
-      const response = await page.request.get(new URL(href, origin).href);
-      assert.equal(response.status(), 200, "Paper " + id + " offline copy must be published");
-      assert.ok((await response.text()).length > 1000, "Paper " + id + " offline copy must contain substantive content");
-    }
+    assert.equal(await page.getByRole("link", { name: /download/i }).count(), 0, "The overview must not expose download controls");
   }
 
   await page.getByRole("link", { name: "Start paper" }).first().click();
@@ -75,12 +66,7 @@ test("MT200 papers open in-app and retain optional offline paper and solution do
   for (const id of ["I", "II", "III", "IV"]) {
     if (id !== "I") await page.getByRole("button", { name: "Paper " + id, exact: true }).click();
     await page.getByRole("heading", { name: "Practice Paper " + id, exact: true }).waitFor();
-    const paperDownload = page.getByRole("link", { name: "Download paper (.txt)", exact: true });
-    const solutionDownload = page.getByRole("link", { name: "Download model solutions (.txt)", exact: true });
-    assert.equal(await paperDownload.getAttribute("download"), "MT200-Paper-" + id + ".txt");
-    assert.equal(await solutionDownload.getAttribute("download"), "MT200-Paper-" + id + "-Model-Solutions.txt");
-    assert.ok((await paperDownload.getAttribute("href")).endsWith("papers/paper-" + id.toLowerCase() + ".txt"));
-    assert.ok((await solutionDownload.getAttribute("href")).endsWith("solutions/paper-" + id.toLowerCase() + ".txt"));
+    assert.equal(await page.getByRole("link", { name: /download/i }).count(), 0, "The practice workspace must not expose download controls");
     await page.getByRole("button", { name: "Reveal model solution" }).click();
     await page.getByRole("heading", { name: /Model solution ·/ }).waitFor();
     await page.getByRole("button", { name: "View complete marking scheme" }).click();
