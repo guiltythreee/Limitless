@@ -65,6 +65,7 @@ assert.ok(practice.includes("window.addEventListener('beforeunload'"), "the brow
 assert.ok(html.includes('id="cf-practice-draft-version-name"') && html.includes('id="cf-practice-draft-save-version"'), "named version controls are progressively disclosed in draft history");
 assert.ok(storageHealthCore.includes('typeof input.message === "string"'), "storage-health reports can explain when a local recovery copy exists");
 assert.ok(browserAudit.includes("launchPersistentContext"), "browser acceptance simulates an actual browser-process restart");
+assert.ok(browserAudit.includes("reloadDraftDeadline"), "browser acceptance waits for IndexedDB draft hydration after a page reload");
 assert.ok(browserAudit.includes("restartContext.setOffline(true)"), "browser acceptance reopens the saved draft with networking disabled after restart");
 assert.ok(browserAudit.includes("listener-registered"), "browser diagnostics confirm the editor autosave listener is actually attached");
 assert.ok(browserAudit.includes("timer-fired"), "browser diagnostics confirm the debounced autosave timer fires");
