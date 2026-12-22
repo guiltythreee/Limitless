@@ -576,7 +576,12 @@
 
         path_open(dirfd, dirflags, pathPtr, pathLen, oflags, rightsBase, rightsInh,
                   fdflags, fdPtr) {
-          const path = self_.resolve(dirfd, self_.readString(pathPtr, pathLen));
+          const rawPath = self_.readString(pathPtr, pathLen);
+          const path = self_.resolve(dirfd, rawPath);
+          if (rawPath === 'large.bin') {
+            const base = self_.fds.get(dirfd);
+            self_.onStderr(`DEBUG wasi path_open dirfd=${dirfd} base=${base instanceof FileDesc ? base.path : 'none'} path=${path} writable=${self_.isGuestWritablePath(path)}\n`);
+          }
           let node = self_.fs.lookup(path);
           if (self_.restrictGuestFsWrites && (oflags & (OFLAGS.CREAT | OFLAGS.TRUNC)) && !self_.isGuestWritablePath(path)) return E.ACCES;
 
