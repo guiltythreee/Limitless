@@ -118,12 +118,62 @@
     ],solution:steps};
   }
 
+
+  function gcd(a,b){
+    a=Math.abs(a);b=Math.abs(b);
+    while(b){var t=a%b;a=b;b=t;}
+    return a||1;
+  }
+
+  function fraction(q){
+    if(!q||q.skill!=='Fractions'||typeof q.expr!=='string')return null;
+    var add=q.expr.match(/^(\\d+)\\/(\\d+)([+-])(\\d+)\\/(\\d+)$/);
+    var mul=q.expr.match(/^(\\d+)\\/(\\d+)\\*(\\d+)\\/(\\d+)$/);
+    var div=q.expr.match(/^(\\d+)\\/(\\d+)\\/(?:\\()(\\d+)\\/(\\d+)(?:\\))$/);
+    var a,b,c,d,kind;
+    if(add){a=+add[1];b=+add[2];c=+add[4];d=+add[5];kind=add[3]==='+'?'add':'subtract';}
+    else if(mul){a=+mul[1];b=+mul[2];c=+mul[3];d=+mul[4];kind='multiply';}
+    else if(div){a=+div[1];b=+div[2];c=+div[3];d=+div[4];kind='divide';}
+    else return null;
+    if(![a,b,c,d].every(Number.isSafeInteger)||a<1||c<1||b<2||d<2||a>=b||c>=d)return null;
+    if(kind==='divide'&&c===0)return null;
+    var n,den,steps=[],concept,hints;
+    if(kind==='add'||kind==='subtract'){
+      var common=b/gcd(b,d)*d;
+      var left=a*(common/b),right=c*(common/d);
+      n=kind==='add'?left+right:left-right;den=common;
+      if(n<=0)return null;
+      steps.push('Find a common denominator. The least common denominator of '+b+' and '+d+' is '+common+'.');
+      steps.push('Rewrite '+a+'/'+b+' as '+left+'/'+common+' and '+c+'/'+d+' as '+right+'/'+common+'.');
+      steps.push((kind==='add'?'Add':'Subtract')+' the numerators: '+left+' '+(kind==='add'?'+':'−')+' '+right+' = '+n+'. Keep the denominator '+common+'.');
+      concept=kind==='add'?'Adding fractions with unlike denominators':'Subtracting fractions with unlike denominators';
+      hints=['The denominators tell you the size of the parts. Make the part sizes match first.','Find a common denominator and rewrite both fractions as equivalent fractions.','Combine the numerators and keep the common denominator; then simplify if possible.'];
+    } else if(kind==='multiply'){
+      n=a*c;den=b*d;
+      steps.push('Multiply the numerators: '+a+' × '+c+' = '+n+'.');
+      steps.push('Multiply the denominators: '+b+' × '+d+' = '+den+'.');
+      concept='Multiplying fractions';
+      hints=['For fraction multiplication, multiply the top numbers together and the bottom numbers together.','Calculate the numerator product and denominator product separately.','Write the two products as a fraction, then reduce it to simplest form.'];
+    } else {
+      n=a*d;den=b*c;
+      steps.push('Keep the first fraction and take the reciprocal of the second: '+c+'/'+d+' becomes '+d+'/'+c+'.');
+      steps.push('Turn division into multiplication: '+a+'/'+b+' × '+d+'/'+c+'.');
+      steps.push('Multiply across: numerator '+a+' × '+d+' = '+n+'; denominator '+b+' × '+c+' = '+den+'.');
+      concept='Dividing fractions using the reciprocal';
+      hints=['To divide by a fraction, multiply by its reciprocal.','Keep the first fraction; flip the numerator and denominator of the second fraction.','Multiply the resulting fractions and simplify.'];
+    }
+    var factor=gcd(n,den),reducedN=n/factor,reducedD=den/factor;
+    if(factor>1)steps.push('Simplify by dividing numerator and denominator by '+factor+': '+reducedN+'/'+reducedD+'.');
+    steps.push('The result is '+reducedN+'/'+reducedD+'.');
+    return {version:1,concept:concept,hints:hints,solution:steps};
+  }
+
   function build(q){
     if(!q)return null;
     if(q.skill==='Addition')return addition(q);
     if(q.skill==='Subtraction')return subtraction(q);
     if(q.skill==='Multiplication')return multiplication(q);
-    if(q.skill==='Division')return division(q);
+    if(q.skill==='Division')return division(q);\n    if(q.skill==='Fractions')return fraction(q);
     return null;
   }
   return {VERSION:1,build:build};
