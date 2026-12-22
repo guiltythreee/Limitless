@@ -329,7 +329,7 @@ try {
       canExecute: (context) => !context.sourceCode.includes("__force_remote__"),
       execute: async (context) => {
         window.__localProviderCalls.push({ problemId: context.problem.id, stdin: context.stdin });
-        return { status: "Accepted", stdout: "3\\n", stderr: "", compileOutput: "", time: "0.00", memory: 0 };
+        return { status: "Accepted", stdout: "3\n", stderr: "", compileOutput: "", time: "0.00", memory: 0 };
       }
     });
   });
@@ -343,7 +343,7 @@ try {
   if (localProviderState.calls !== 1 || localProviderState.provider?.priority !== 10) fail("the registered local provider was not selected for a supported source");
   if (judgeRequests.length !== 3) fail("the local provider path unexpectedly contacted Judge0");
 
-  await page.locator("#cf-practice-code").fill(code + "\\n// __force_remote__");
+  await page.locator("#cf-practice-code").fill(code + "\n// __force_remote__");
   await page.locator("#cf-practice-run").click();
   await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"), null, { timeout: 10000 });
   if (judgeRequests.length !== 4) fail("an unsupported local source did not fall back to the remote Judge0 provider");
