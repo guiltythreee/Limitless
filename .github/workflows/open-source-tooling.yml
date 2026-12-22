@@ -358,6 +358,13 @@ jobs:
       - name: Prepare pinned browser-local compiler assets as Cloudflare-safe chunks
         if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'prototype/wasm-cpp-local-runner-20261222'
         run: node codeforces-red/wasm-prototype/prepare-runtime-assets.mjs
+      - name: Upload compiler runtime license audit
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'prototype/wasm-cpp-local-runner-20261222' && hashFiles('codeforces-red/wasm-prototype/runtime/license-audit.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codeforces-wasm-license-audit-${{ github.sha }}
+          path: codeforces-red/wasm-prototype/runtime/license-audit.json
+          retention-days: 90
       - name: Serve isolated static labs
         run: |
           set -euo pipefail
