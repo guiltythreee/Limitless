@@ -128,6 +128,7 @@ const explorationAssets = [
 const codeforcesAssets = [
   { path: "/codeforces-red/codeforces-red.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-problems.js", contentType: /(?:javascript|ecmascript)/i },
+  ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_SUBMISSION_STATE === "1" ? [{ path: "/codeforces-red/codeforces-submission-state.mjs", contentType: /(?:javascript|ecmascript)/i }] : []),
   { path: "/codeforces-red/codeforces-practice.js", contentType: /(?:javascript|ecmascript)/i },
   ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? [{ path: "/codeforces-red/codeforces-execution.js", contentType: /(?:javascript|ecmascript)/i }] : []),
   { path: "/codeforces-red/codeforces-offline.js", contentType: /(?:javascript|ecmascript)/i },
