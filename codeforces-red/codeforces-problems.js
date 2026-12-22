@@ -695,7 +695,7 @@
       const key = (p.contestId || 'gym') + '-' + (p.index || '');
       if (statusFilter === 'solved' && !state.solved.has(key)) return false;
       if (statusFilter === 'unsolved' && (!state.submissionHistoryComplete || state.submitted.has(key))) return false;
-      if (statusFilter === 'wrong' && (!state.submitted.has(key) || state.solved.has(key))) return false;
+      if (statusFilter === 'attempted' && (!state.submitted.has(key) || state.solved.has(key))) return false;
       if (statusFilter === 'revisit' && !state.revisit.has(key)) return false;
       if (statusFilter === 'saved' && !state.saved.has(key)) return false;
       if (statusFilter === 'noted' && !noteFor(key).trim()) return false;
@@ -710,21 +710,21 @@
     const options = select ? [...select.options] : [];
     options.forEach(option => {
       if (option.value === 'unsolved') option.disabled = !state.submissionHistoryComplete;
-      if (option.value === 'wrong' || option.value === 'solved') option.disabled = !hasHistory;
+      if (option.value === 'attempted' || option.value === 'solved') option.disabled = !hasHistory;
     });
-    if (select && ((select.value === 'unsolved' && !state.submissionHistoryComplete) || ((select.value === 'wrong' || select.value === 'solved') && !hasHistory))) select.value = 'all';
-    const counts = { all: state.problems.length, unsolved: state.submissionHistoryComplete ? 0 : null, wrong: hasHistory ? 0 : null, solved: hasHistory ? 0 : null, revisit: 0, saved: 0 };
+    if (select && ((select.value === 'unsolved' && !state.submissionHistoryComplete) || ((select.value === 'attempted' || select.value === 'solved') && !hasHistory))) select.value = 'all';
+    const counts = { all: state.problems.length, unsolved: state.submissionHistoryComplete ? 0 : null, attempted: hasHistory ? 0 : null, solved: hasHistory ? 0 : null, revisit: 0, saved: 0 };
     state.problems.forEach(problem => {
       const key = problemKey(problem);
       if (state.submissionHistoryComplete && !state.submitted.has(key)) counts.unsolved += 1;
-      if (hasHistory && state.submitted.has(key) && !state.solved.has(key)) counts.wrong += 1;
+      if (hasHistory && state.submitted.has(key) && !state.solved.has(key)) counts.attempted += 1;
       if (hasHistory && state.solved.has(key)) counts.solved += 1;
       if (state.revisit.has(key)) counts.revisit += 1;
       if (state.saved.has(key)) counts.saved += 1;
     });
     document.querySelectorAll('[data-cf-status-tab]').forEach(button => {
       const filter = button.dataset.cfStatusTab;
-      const disabled = filter === 'unsolved' ? !state.submissionHistoryComplete : (filter === 'wrong' || filter === 'solved') ? !hasHistory : false;
+      const disabled = filter === 'unsolved' ? !state.submissionHistoryComplete : (filter === 'attempted' || filter === 'solved') ? !hasHistory : false;
       button.disabled = disabled;
       button.setAttribute('aria-pressed', String(select && select.value === filter));
       const count = button.querySelector('[data-status-count]');
@@ -752,7 +752,7 @@
       const isGym = Number(p.contestId) >= 100000;
       const url = p.contestId ? (isGym ? 'https://codeforces.com/gym/' + p.contestId + '/problem/' : 'https://codeforces.com/problemset/problem/' + p.contestId + '/') + encodeURIComponent(p.index || '') : 'https://codeforces.com/problemset';
       const progressLabel=solved?'Solved':submitted?'Attempted':state.submissionHistoryComplete?'Unsubmitted':state.badgeState==='loading'?'Checking':'Unknown';
-      const progressClass=solved?'solved':submitted?'wrong':state.submissionHistoryComplete?'unsolved':'unknown';
+      const progressClass=solved?'solved':submitted?'attempted':state.submissionHistoryComplete?'unsolved':'unknown';
       const wrongBadge=solved&&wrongCount?'<span class="cf-chip wrong">'+wrongCount+' failed before solve</span>':'';
       const revisitChip = revisit ? '<span class="cf-chip revisit">Revisit</span>' : '';
       return '<article class="cf-problem-card cf-problem-row" data-problem-key="' + esc(key) + '"><div class="cf-problem-main"><a class="cf-problem-title" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + ' ↗</a><div class="cf-problem-meta"><span class="cf-chip rating">' + ratingLabel + '</span>' + curationChip + '<span class="cf-chip">' + esc(p.contestId || 'Gym') + ' · ' + esc(p.index || '') + '</span><span class="cf-chip ' + progressClass + '">' + progressLabel + '</span>' + wrongBadge + revisitChip + tagsDisclosure + '</div></div><div class="cf-problem-right"><label class="cf-offline-select"><input type="checkbox" data-offline-select="' + esc(key) + '" aria-label="Select ' + esc(p.name) + ' for offline download"><span>Offline</span></label><button class="cf-offline-download" type="button" data-offline-download="' + esc(key) + '">↓ Download</button><button class="cf-practice-open" type="button" data-practice-key="' + esc(key) + '" aria-label="Solve ' + esc(p.name) + ' in Limitless">Solve here ↗</button><button class="cf-revisit-problem" type="button" data-revisit="' + esc(key) + '" aria-pressed="' + revisit + '">' + (revisit ? '✓ Revisit' : '↻ Revisit') + '</button><button class="cf-save-problem" type="button" data-save="' + esc(key) + '" aria-pressed="' + saved + '">' + (saved ? '★ Saved' : '☆ Save') + '</button>' + mistakeTagControls(key) + noteControls(key) + '</div></article>';
