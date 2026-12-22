@@ -147,10 +147,8 @@
     const seed = Number(config.seed) >>> 0;
     const remote = provider.requiresNetwork !== false;
     const limits = {
-      maxIterations: boundedInteger(config.maxIterations, DEFAULTS.maxIterations,
-        remote ? 10 : HARD_LIMITS.maxIterations),
-      maxDurationMs: boundedInteger(config.maxDurationMs, DEFAULTS.maxDurationMs,
-        remote ? 10000 : HARD_LIMITS.maxDurationMs),
+      maxIterations: boundedInteger(config.maxIterations, DEFAULTS.maxIterations, HARD_LIMITS.maxIterations),
+      maxDurationMs: boundedInteger(config.maxDurationMs, DEFAULTS.maxDurationMs, HARD_LIMITS.maxDurationMs),
       maxExecutionMs: boundedInteger(config.maxExecutionMs, DEFAULTS.maxExecutionMs, HARD_LIMITS.maxExecutionMs),
       maxInputChars: boundedInteger(config.maxInputChars, DEFAULTS.maxInputChars, HARD_LIMITS.maxInputChars),
       maxOutputChars: boundedInteger(config.maxOutputChars, DEFAULTS.maxOutputChars, HARD_LIMITS.maxOutputChars)
@@ -175,8 +173,11 @@
       return snapshot;
     }
 
-    if (remote && config.remoteConsent !== true) {
-      return progress("remote-consent-required", { providerLabel: provider.label || provider.id });
+    if (remote) {
+      return progress("remote-provider-not-supported", {
+        providerLabel: provider.label || provider.id,
+        reason: "Differential stress testing requires a local provider. Use network providers for individual tests only."
+      });
     }
 
     for (const [role, sourceCode] of [["reference", config.referenceSource], ["candidate", config.candidateSource]]) {
