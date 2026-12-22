@@ -17,6 +17,7 @@ assert.deepEqual(v1.annotations, []);
 assert.deepEqual(v1.fingerprints, {});
 assert.deepEqual(v1.attachments, []);
 assert.deepEqual(v1.files, [], 'older backups remain compatible without PDF files');
+assert.equal(v1.filesIncluded, false, 'legacy backups are identified as lacking PDF payloads');
 assert.equal(readBackup(state).state.books.length, 1, 'a bare state object (no version) imports too');
 
 // ---- round trip ----
@@ -29,6 +30,7 @@ assert.equal(back.annotations.length, 2);
 assert.deepEqual(back.annotations.find(a => a.id === note.id), note, 'the note comes back exactly');
 assert.deepEqual(back.fingerprints, { b1: 'fp-123' });
 assert.deepEqual(back.files, [pdf], 'the original PDF is preserved byte-for-byte in the backup');
+assert.equal(back.filesIncluded, true, 'v3 backups explicitly carry their PDF payload list');
 
 // ---- attachments are only there when passed in ----
 assert.deepEqual(built.attachments, []);
