@@ -1,38 +1,44 @@
 # Limitless downloadable learning and offline platform
 
-## Latest checkpoint — Downloads worker rollback and browser-process cold reopen — 22 December 2026
+## Latest checkpoint — cross-section offline recovery acceptance complete — 22 December 2026
 
-**Main:** `92d4efb306986c613a782c15d550829d0b4f9ef4`.
-**Production:** Cloudflare Worker `4f700b5c-798b-4b08-b927-60b088bbf3a6`, version `aef38dd8-c207-4099-afd8-f7d2fa7e0bc7`, deployed by [run #51010260452](https://github.com/guiltythreee/Limitless/actions/runs/51010260452). Main subsequently received documentation-only PR #1117; this production build remains current for the deployed code.
+**Main:** `699f6fa908e5da356db4653e6268f223e34e5608`.
+**Production:** Cloudflare Worker `927d54b7-ad8e-46db-a3d2-26c0d758eaa8`, version `4c8dde6b-60e7-40c6-a392-0127e9912615`, deployed and smoke-verified by [run #51014444007](https://github.com/guiltythreee/Limitless/actions/runs/51014444007).
 
 ### PR #1115 — central Downloads service-worker update rollback
 
 Merged as `98b76c4b93856a5411772aa64cc774ebb3ac99cd`.
 
-- The Downloads worker now uses `limitless-downloads-shell-v2` for this release. Bump the cache version when changing the shell asset set or worker behavior.
-- Install failure deletes the incomplete v2 cache and rejects installation. The previous v1 shell stays intact; activation removes old Downloads shell versions only after the replacement installs successfully.
-- Cache ownership remains narrow: only names beginning `limitless-downloads-shell-` are cleaned up, and fetch interception remains limited to same-origin GET requests for the exact `/downloads/` shell allowlist.
-- Node lifecycle/adapter contract: 4/4 passed. It simulates partial v2 cache writes followed by failure, checks v1 and the Codeforces cache survive, then checks successful activation removes only v1.
-- Chromium manager acceptance: 3/3 passed. It closes and reopens the same persistent browser profile with networking disabled, then confirms the Downloads shell and saved Codeforces package reopen.
+- The Downloads worker uses `limitless-downloads-shell-v2` for this release. Bump the cache version when changing the shell asset set or worker behavior.
+- Failed installation deletes only the incomplete v2 cache and rejects installation. The previous v1 shell remains intact; activation removes old Downloads shell versions only after the replacement installs successfully.
+- Cache cleanup is limited to names beginning `limitless-downloads-shell-`; fetch interception remains limited to same-origin GET requests for the exact `/downloads/` shell allowlist.
+- Node lifecycle/adapter contract: 4/4 passed. Chromium manager acceptance: 3/3 passed, including closing and reopening the same persistent browser profile with networking disabled and recovering the manager plus a saved Codeforces package.
 - Exact run: [#51009413762](https://github.com/guiltythreee/Limitless/actions/runs/51009413762).
 - Known-good backup: `backup/downloads-manager-worker-update-rollback-green-20261222` at `ab5e364b59d3ac700bbb00cd8319c2bcf8ec7c43`.
 
-### Production result
+### PR #1125 — Codeforces last-known-good refresh under quota failure
 
-[Deployment #51010260452](https://github.com/guiltythreee/Limitless/actions/runs/51010260452) passed. It deployed Worker `4f700b5c-798b-4b08-b927-60b088bbf3a6`, version `aef38dd8-c207-4099-afd8-f7d2fa7e0bc7`. Production Math Trainer offline acceptance passed 7/7; diagnostics showed the reward adapter initialized, no page errors, and first-use practice succeeded offline. The only failed offline requests were intentionally excluded Supabase config/client/cloud-sync/auth resources. The 358-document search index and published route/asset checks passed.
+Merged as `699f6fa908e5da356db4653e6268f223e34e5608`.
 
-### Codeforces package refresh/recovery — already covered; do not duplicate
+- Extended the existing `tooling/web-quality/audit-codeforces-practice.mjs` browser audit; no new framework or workflow.
+- After an HTTP 503 refresh failure, the test verifies the old package timestamp, statement and embedded image metadata remain intact, then opens that old statement and checks the local solution draft and custom tests are still available.
+- It separately injects a one-shot `QuotaExceededError` into the Codeforces `problems` object store during refresh, verifies the previous package remains unchanged, and invokes the actual storage-health **Retry save** action to commit the staged replacement. The fault injection restores the native `put` method and does not affect the separate custom-test store.
+- Exact-head Open Source tooling validation passed [#51012924267](https://github.com/guiltythreee/Limitless/actions/runs/51012924267); Agent PR evidence passed [#51013641985](https://github.com/guiltythreee/Limitless/actions/runs/51013641985).
+- Known-good backup: `backup/codeforces-refresh-quota-rollback-current-main-green-20261222` at `603a654d17f241950e7a1b8f57187965c842c71a`.
 
-The earlier handoff incorrectly listed this as missing. The existing browser audit already exercises the failure and recovery paths:
+### Production verification
 
-- `tooling/web-quality/audit-codeforces-practice.mjs` is run by the `browser-quality` job in `.github/workflows/open-source-tooling.yml`.
-- It simulates IndexedDB `QuotaExceededError` during `IDBObjectStore.put`, confirms the failure is surfaced, clicks the actual storage-health retry action, and verifies the complete problem package is persisted after storage recovers.
-- It deliberately returns HTTP 503 during a saved-package refresh and verifies the prior package's `savedAt` remains unchanged; it then retries successfully and verifies the new timestamp.
-- It reloads the app, opens a fresh offline tab, and verifies the saved statement, local solution draft and custom tests are available; custom-test execution and refresh are correctly disabled while offline.
-- `tooling/web-quality/audit-codeforces-storage.mjs` separately verifies blocked Virtual Contests reads preserve the prior record and pause actions, and quota failures retain the pending write until Retry save succeeds.
-- Exact current-main browser-quality run [#51010215542](https://github.com/guiltythreee/Limitless/actions/runs/51010215542) passed both audits.
+[Deployment #51014444007](https://github.com/guiltythreee/Limitless/actions/runs/51014444007) passed. It deployed Worker `927d54b7-ad8e-46db-a3d2-26c0d758eaa8`, version `4c8dde6b-60e7-40c6-a392-0127e9912615`. Production Math Trainer offline acceptance passed 7/7; diagnostics showed the reward adapter initialized, no page errors and successful first-use practice offline. Only intentionally excluded Supabase config/client/cloud-sync/auth resources failed while disconnected. Search index: 358 documents; six CP/ICPC lessons searchable.
 
-**Decision: Take existing coverage.** No additional Codeforces recovery implementation or duplicate browser test is justified. The cross-section recovery list is now covered by Math Trainer, the central Downloads manager, Lectern and Codeforces. Future offline work should be driven by a complete learner task, resource/rights closure and clear learner-state boundaries—not by adding a download action for every section.
+### Cross-section recovery status and next work
+
+- **Math Trainer:** interrupted staging, quota exhaustion, last-known-good preservation, retry and cold offline first-use practice.
+- **Central Downloads:** failed service-worker update rollback, unrelated-cache isolation and persistent-profile browser restart.
+- **Codeforces:** initial download quota recovery, failed network refresh, quota during refresh, preservation/opening of the old package, separate draft/custom-test preservation, Retry save and cold offline-tab reopen.
+- **Lectern:** disconnected export/import round-trip, attachment handling and corrupt-progress fail-closed behavior.
+- **Standalone chapter exports:** existing shared exporter and module adapters with offline-reading acceptance.
+
+**Decision:** the shared offline platform and the identified recovery acceptance gates are complete for these existing download types. Do not add another generic download engine, global storage layer or chapter-specific download implementation. Add offline capability to another section only when it supports a complete learner task and its assets, licensing, size limits and learner-state boundaries are verified.
 ---
 
 
