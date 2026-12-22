@@ -446,6 +446,86 @@ try {
   });
   if (savedAtAfterFailedRefresh !== savedAtBeforeRefresh) fail("a failed refresh replaced the previous good offline package");
 
+  const previousPackageAfterFetchFailure = await page.evaluate(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const tx = db.transaction(["problems", "customTests"], "readonly");
+    const packageRequest = tx.objectStore("problems").get("2000-A");
+    const customRequest = tx.objectStore("customTests").getAll();
+    const result = await new Promise((resolve, reject) => {
+      tx.oncomplete = () => resolve({ pack: packageRequest.result, customTests: customRequest.result });
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+    return {
+      savedAt: result.pack?.savedAt,
+      statementHtml: result.pack?.statementHtml || "",
+      embedded: result.pack?.assetSummary?.embedded,
+      customTests: result.customTests.filter(item => item.problemId === "2000-A").length,
+      draft: localStorage.getItem("limitless.codeforces.practice-draft.v1.2000-A")
+    };
+  });
+  if (previousPackageAfterFetchFailure.savedAt !== savedAtBeforeRefresh
+    || !previousPackageAfterFetchFailure.statementHtml.includes("Read two integers")
+    || previousPackageAfterFetchFailure.embedded !== 1) {
+    fail("a failed network refresh did not leave the previous complete statement package intact");
+  }
+  if (previousPackageAfterFetchFailure.customTests !== 1 || !previousPackageAfterFetchFailure.draft?.includes("int main")) {
+    fail("a failed network refresh changed the separate custom-test or local-draft data");
+  }
+  await page.locator('[data-offline-open="2000-A"]').click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-statement")?.textContent?.includes("Read two integers"), null, { timeout: 10000 });
+  await page.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
+  if (await page.locator("#cf-practice-code").inputValue() !== code) {
+    fail("the previous saved package could not be continued with its existing local draft after refresh failure");
+  }
+
+  // A quota error during replacement must preserve the old package too. The
+  // storage-health Retry save action should then commit the staged replacement.
+  const savedAtBeforeQuotaRefresh = previousPackageAfterFetchFailure.savedAt;
+  await page.evaluate(() => {
+    const prototype = IDBObjectStore.prototype;
+    const original = prototype.put;
+    prototype.put = function (...args) {
+      prototype.put = original;
+      throw new DOMException("simulated quota exhaustion during offline refresh", "QuotaExceededError");
+    };
+  });
+  await page.locator('[data-offline-refresh="2000-A"]').click();
+  await page.waitForFunction(() => document.getElementById("cf-offline-status")?.textContent?.includes("previous offline copy was kept"), null, { timeout: 15000 });
+  await page.getByRole("button", { name: "Retry save" }).waitFor({ state: "visible", timeout: 10000 });
+  const packageAfterQuotaFailure = await page.evaluate(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const tx = db.transaction("problems", "readonly");
+    const get = tx.objectStore("problems").get("2000-A");
+    const record = await new Promise((resolve, reject) => { tx.oncomplete = () => resolve(get.result); tx.onerror = () => reject(tx.error); });
+    db.close();
+    return record;
+  });
+  if (packageAfterQuotaFailure?.savedAt !== savedAtBeforeQuotaRefresh
+    || !packageAfterQuotaFailure?.statementHtml?.includes("Read two integers")) {
+    fail("a quota failure during package refresh replaced or damaged the previous offline copy");
+  }
+  await page.getByRole("button", { name: "Retry save" }).click();
+  await page.waitForFunction(async (previousSavedAt) => {
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A");
+    const record = await new Promise((resolve, reject) => { get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
+    db.close();
+    return Boolean(record?.savedAt && record.savedAt !== previousSavedAt && record.statementHtml.includes("Read two integers"));
+  }, savedAtBeforeQuotaRefresh, { timeout: 15000 });
+  await page.waitForFunction(() => !document.querySelector(".cf-storage-health"), null, { timeout: 10000 });
+  const stateAfterQuotaRetry = await page.evaluate(async () => ({
+    customTests: (await window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" })).length,
+    draft: localStorage.getItem("limitless.codeforces.practice-draft.v1.2000-A")
+  }));
+  if (stateAfterQuotaRetry.customTests !== 1 || !stateAfterQuotaRetry.draft?.includes("int main")) {
+    fail("retrying a quota-failed refresh changed the separate custom-test or local-draft data");
+  }
+
   await page.waitForTimeout(10);
   await page.locator('[data-offline-refresh="2000-A"]').click();
   await page.waitForFunction(async (previousSavedAt) => {
@@ -520,7 +600,7 @@ try {
   await page.context().setOffline(false);
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
-  console.log("PASS Codeforces practice: catalogue launch, sanitized statement, sample parsing, mocked C++17 Judge0 execution, local draft restore, standard/Gym handoff, stale-run isolation, IndexedDB download and offline reopen.");
+  console.log("PASS Codeforces practice: catalogue launch, sanitized statement, mocked C++17 Judge0 execution, draft/custom-test preservation, IndexedDB quota recovery, failed-refresh rollback, successful retry and cold offline reopen.");
 } finally {
   await browser.close();
 }
