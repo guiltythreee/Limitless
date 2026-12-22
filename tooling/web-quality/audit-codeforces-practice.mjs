@@ -28,6 +28,7 @@ await context.route(katexBase + "**", async route => {
   if (url.pathname.endsWith("/katex.min.css")) {
     return route.fulfill({
       status: 200,
+      headers: { "Access-Control-Allow-Origin": "*" },
       contentType: "text/css",
       body: "@font-face{font-family:KaTeX_Main;src:url(fonts/KaTeX_Main-Regular.woff2) format('woff2')} .katex{font-family:KaTeX_Main,sans-serif}",
     });
