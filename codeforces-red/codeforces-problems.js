@@ -28,7 +28,18 @@
     '706-B', '1352-C', '279-B', '371-C', '580-B', '455-A', '545-C', '466-C',
     '448-C', '103-B', '1528-A', '1056-D', '2005-C',
     '13-E', '61-E', '840-D', '755-F', '484-E', '580-E', '914-F', '3-D',
-    '896-E', '911-G', '1067-C'
+    '896-E', '911-G', '1067-C',
+    // Long-standing high-solve 800-rated staples that predate the rolling history window.
+    '59-A', '41-A', '677-A', '271-A', '116-A', '1030-A', '266-B', '486-A', '467-A', '344-A',
+    '200-B', '136-A', '228-A', '61-A', '705-A', '520-A', '469-A', '144-A', '996-A', '443-A', '148-A', '1328-A',
+    // Canonical older problems outside the rolling window at the next rating levels.
+    '160-A',
+    '1-A', '118-A', '69-A', '58-A', '230-A',
+    '158-B', '349-A',
+    '466-A', '313-B', '456-A',
+    '4-C',
+    '520-B',
+    '20-C'
   ]);
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
