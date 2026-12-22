@@ -347,11 +347,11 @@ try {
   const pendingRestoreCode = code.replace("a+b", "a-b") + "\n// saved before restoring a checkpoint";
   await page.locator("#cf-practice-code").fill(pendingRestoreCode);
   await page.locator('[data-draft-restore="' + namedVersion.id + '"]').click();
-  await page.waitForFunction(async (expected) => {
+  await page.waitForFunction(async ({ expected, restored }) => {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
     const versions = await window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" });
-    return draft?.sourceCode === code && versions.some(version => version.sourceCode === expected);
-  }, pendingRestoreCode, { timeout: 15000 });
+    return draft?.sourceCode === restored && versions.some(version => version.sourceCode === expected);
+  }, { expected: pendingRestoreCode, restored: code }, { timeout: 15000 });
   const conflictCheck = await page.evaluate(async () => {
     const problem = { contestId: 2000, index: "A" };
     const current = await window.LimitlessCodeforcesOffline.getDraft(problem);
