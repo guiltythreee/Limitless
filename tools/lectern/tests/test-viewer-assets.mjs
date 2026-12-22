@@ -9,6 +9,8 @@ const vendorRoot = resolve(fileURLToPath(new URL("../vendor/", import.meta.url))
 const stylesheet = await readFile(stylesheetUrl, "utf8");
 const pdfjsMain = await readFile(new URL("../vendor/pdf.min.mjs", import.meta.url), "utf8");
 const pdfjsWorker = await readFile(new URL("../vendor/pdf.worker.min.mjs", import.meta.url), "utf8");
+const pdfLibBundle = await readFile(new URL("../vendor/pdf-lib.min.js", import.meta.url), "utf8");
+const pdfLibLicense = await readFile(new URL("../vendor/pdf-lib.LICENSE.txt", import.meta.url), "utf8");
 const expectedViewerImages = [
   "images/altText_add.svg",
   "images/altText_disclaimer.svg",
@@ -39,6 +41,9 @@ function localReferences(css) {
 }
 
 test("every local resource referenced by the vendored PDF.js viewer stylesheet exists", async () => {
+  assert.ok(pdfLibBundle.length > 100_000, "the pinned pdf-lib browser bundle must be generated locally");
+  assert.match(pdfLibBundle, /PDFLib/, "the local pdf-lib bundle must expose its browser global");
+  assert.match(pdfLibLicense, /MIT License/, "the vendored pdf-lib MIT license must be present");
   const references = localReferences(stylesheet);
   assert.ok(pdfjsMain.includes('apiVersion:"4.10.38"'), "the main PDF.js bundle must remain v4.10.38");
   assert.ok(pdfjsWorker.includes('c="4.10.38"'), "the PDF.js worker must match v4.10.38");

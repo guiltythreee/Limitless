@@ -7,10 +7,12 @@ import { readPdfPages } from './pdf-read.mjs';
 import { openStore } from './store.mjs';
 import { openViewer } from './viewer.js';
 import { detectBook, detectChapterStarts, outlineText } from './detect.mjs';
-import { buildChapterRanges, downloadBlob, safePdfFileName, splitPdfToZip } from '../../shared/pdf/chapter-splitter.mjs';
+import { buildChapterRanges, downloadBlob, loadPdfLib, safePdfFileName, splitPdfToZip } from '../../shared/pdf/chapter-splitter.mjs';
+import { buildAnnotatedPdf } from './annotated-pdf.mjs';
 import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from '../../shared/pdf/chapter-metadata.mjs';
 import { buildBackup, readBackup, MAX_BACKUP_JSON_BYTES } from './backup.mjs';
 import { buildNotesExport, buildHighlightsExport } from './annotation-export.mjs';
+import { mergeAnnotations } from './annotations.mjs';
 import { readJsonState, writeJsonState, deleteBookWithState } from './tracker-storage.mjs';
 
 const STORAGE_KEY = 'limitless.bookTracker.v1';
@@ -683,6 +685,13 @@ async function showReader(target) {
       bookId: currentId, store, pdfjs: await loadPdfjs(),
       getProblems: () => problemsOf(currentId),
       getReadingPosition: () => state.reading?.[currentId],
+      onExportAnnotatedPdf: async ({ sourceBytes, annotations, pageViewports }) => {
+        if (!sourceBytes) throw new Error('The original PDF is not available in this browser.');
+        const pdfLib = await loadPdfLib();
+        const bytes = await buildAnnotatedPdf({ sourceBytes, annotations, pageViewports, pdfLib });
+        const title = entry ? (parseOutline(entry.outline).book.title || 'Lectern') : 'Lectern';
+        downloadBlob(new Blob([bytes], { type: 'application/pdf' }), safePdfFileName(title, 'Lectern') + ' - annotated.pdf');
+      },
       saveReadingPosition: position => {
         const nextState = setReadingPosition(state, currentId, position);
         if (nextState === state) return true;
@@ -801,6 +810,8 @@ async function exportData() {
 
 
 
+
+
 async function exportAnnotations(kind) {
   if (!store) {
     message = storeProblem || 'Browser storage is unavailable. Saved annotations cannot be exported yet.';
@@ -868,7 +879,7 @@ async function importData(event) {
     }
     imported = readBackup(JSON.parse(await file.text()));
     if (!imported.state.books.length) throw new Error('empty');
-    // Decode every binary payload before touching either storage system.
+    // Decode every binary payload before changing local progress or browser storage.
     files = imported.files.map(pdf => ({
       bookId: pdf.bookId,
       fingerprint: pdf.fingerprint,
@@ -890,47 +901,16 @@ async function importData(event) {
     return;
   }
 
-  if (!store) {
+  if ((imported.annotations.length || files.length || attachments.length) && !store) {
     message = storeProblem || 'Browser storage is unavailable. No part of this backup was imported; retry when storage is available.';
     render();
     return;
   }
-  if (state.books.length && !window.confirm('Importing replaces the complete Lectern library on this device, including PDFs, notes, attachments and problem progress. Continue?')) {
+  if (state.books.length && !window.confirm('Importing replaces the problem lists and ticks in this browser and restores matching PDFs, notes and attachments. Continue?')) {
     render();
     return;
   }
-
-  // Save the old localStorage value so a failed IndexedDB transaction cannot leave
-  // the problem tracker pointing at a library that was not actually restored.
-  let previousRaw;
-  try {
-    previousRaw = localStorage.getItem(STORAGE_KEY);
-  } catch {
-    message = 'Saved Lectern progress cannot be read, so the backup import is paused.';
-    render();
-    return;
-  }
-  const previousReadBlocked = storageReadBlocked;
   if (!save(imported.state, { allowUnreadableReplacement: true })) {
-    render();
-    return;
-  }
-
-  try {
-    await store.replaceLibrary({
-      files,
-      annotations: imported.annotations,
-      attachments,
-    });
-  } catch {
-    try {
-      if (previousRaw === null) localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY, previousRaw);
-      storageReadBlocked = previousReadBlocked;
-      message = 'The browser could not restore the complete backup. The previous library was preserved; no PDFs, notes or attachments were partially replaced.';
-    } catch {
-      message = 'The browser could not finish restoring the backup or restore the previous problem list. Keep this tab open and retain the backup file before continuing.';
-    }
     render();
     return;
   }
@@ -947,6 +927,51 @@ async function importData(event) {
   } catch {
     // Fingerprint hints are optional; the original PDF can still be re-imported manually.
   }
+
+  let skippedFiles = 0;
+  for (const pdf of files) {
+    try {
+      await store.putFile(pdf.bookId, {
+        fingerprint: pdf.fingerprint,
+        name: pdf.name,
+        data: pdf.data,
+      });
+    } catch {
+      skippedFiles++;
+    }
+  }
+
+  if (imported.annotations.length) {
+    try {
+      // Merge annotations by identity so a backup does not erase unrelated saved notes or highlights.
+      const have = (await Promise.all(state.books.map(book => store.listAnnotations(book.id)))).flat();
+      const incoming = new Set(imported.annotations.map(annotation => annotation.id));
+      const merged = mergeAnnotations(have.filter(annotation => incoming.has(annotation.id)), imported.annotations);
+      const existing = new Map(have.map(annotation => [annotation.id, annotation]));
+      for (const annotation of merged) {
+        if (existing.get(annotation.id) !== annotation) await store.putAnnotation(annotation);
+      }
+      let skippedAttachments = 0;
+      for (const attachment of attachments) {
+        try {
+          await store.putAttachment(attachment);
+        } catch {
+          skippedAttachments++;
+        }
+      }
+      if (skippedAttachments || skippedFiles) {
+        message = [
+          skippedFiles ? skippedFiles + ' PDF file(s)' : '',
+          skippedAttachments ? skippedAttachments + ' attached file(s)' : '',
+        ].filter(Boolean).join(' and ') + ' could not be restored. Keep the backup and retry after resolving browser storage limits.';
+      }
+    } catch {
+      message = 'Problem lists were restored, but some notes or attachments could not be restored. Keep the backup and retry after browser storage is available.';
+    }
+  } else if (skippedFiles) {
+    message = skippedFiles + ' PDF file(s) could not be restored. Keep the backup and retry after resolving browser storage limits.';
+  }
   render();
 }
+
 render();

@@ -130,6 +130,8 @@ test("script URL normalization handles relative and root-absolute src values", (
 test("production smoke verifies the vendored PDF.js stylesheet and all 16 viewer images", () => {
   assert.ok(viewerAssetsBlock, "production verifier must declare the Lectern viewer asset list");
   const expected = [
+    "/tools/lectern/vendor/pdf-lib.min.js",
+    "/tools/lectern/vendor/pdf-lib.LICENSE.txt",
     "/tools/lectern/vendor/pdf_viewer.css",
     "/tools/lectern/vendor/images/altText_add.svg",
     "/tools/lectern/vendor/images/altText_disclaimer.svg",
