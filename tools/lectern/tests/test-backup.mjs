@@ -72,7 +72,8 @@ assert.deepEqual(readBackup({ version: 2, books: state.books, done: {}, annotati
 // ---- garbage ----
 assert.equal(readBackup(null).state.books.length, 0);
 assert.equal(readBackup('nope').state.books.length, 0);
-assert.equal(readBackup({ version: 99, books: 'x' }).state.books.length, 0);
+assert.throws(() => readBackup({ version: 99, books: 'x' }), error => error.code === 'unsupported-version',
+  'unknown future backup versions are rejected rather than treated as legacy');
 
 // ---- bounded binary payload preflight ----
 const base64ForBytes = bytes => {
