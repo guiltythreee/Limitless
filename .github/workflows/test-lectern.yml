@@ -5,6 +5,7 @@ on:
     paths:
       - "tools/lectern/**"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
       - ".github/workflows/test-lectern.yml"
@@ -13,6 +14,7 @@ on:
     paths:
       - "tools/lectern/**"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
       - ".github/workflows/test-lectern.yml"
@@ -55,6 +57,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Verify Lectern backup and restore in Chromium, offline
         run: node tools/typing-next-source/scripts/audit-lectern-backup.mjs
+      - name: Verify separate Lectern annotation exports in Chromium, offline
+        run: node tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs
       - run: node tools/lectern/tests/test-viewer-math.mjs
       - run: node tools/lectern/tests/test-viewer-storage.mjs
       - run: node tools/lectern/tests/test-pdf-read.mjs
