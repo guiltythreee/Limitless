@@ -266,7 +266,19 @@ try {
   await page.locator("#cf-practice-custom-save").click();
   await page.waitForFunction(async () => (await window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" }))[0]?.label === "Ten plus twenty edited", null, { timeout: 10000 });
   await page.locator("#cf-practice-custom-run").click();
-  await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 custom tests executed"), null, { timeout: 25000 });
+  try {
+    await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 custom tests executed"), null, { timeout: 25000 });
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      runStatus: document.getElementById("cf-practice-run-status")?.textContent,
+      customStatus: document.getElementById("cf-practice-custom-status")?.textContent,
+      customRunDisabled: document.getElementById("cf-practice-custom-run")?.disabled,
+      online: navigator.onLine,
+      provider: window.LimitlessCodeforcesExecution?.selectProvider({ language: "cpp17", sourceCode: document.getElementById("cf-practice-code")?.value })?.id,
+      resultCount: document.querySelectorAll("#cf-practice-results .cf-practice-result").length
+    }));
+    fail("custom test execution did not finish: " + JSON.stringify(state) + "; " + error.message);
+  }
   if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing Judge0 execution path");
 
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
