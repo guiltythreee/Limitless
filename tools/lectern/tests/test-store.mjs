@@ -25,10 +25,6 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
   assert.equal(await store.getFile('nope'), undefined);
   assert.equal(await store.findBookByFingerprint('fp1'), 'b1');
   assert.equal(await store.findBookByFingerprint('other'), undefined);
-  await assert.rejects(
-    () => store.putFile('too-big', { fingerprint: 'fp-big', name: 'large.pdf', data: new ArrayBuffer(MAX_BACKUP_FILE_BYTES + 1) }),
-    error => error.code === 'too-large');
-  assert.equal(await store.getFile('too-big'), undefined, 'oversized PDFs are rejected before IndexedDB writes');
 }
 
 // ---- a leftover file of a book that no longer exists must not hide the real one ----
@@ -124,6 +120,23 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
   assert.equal((await store.listAnnotations('new'))[0].id, newNote.id);
   assert.equal(await store.getAttachment('old-att'), undefined);
   assert.equal(await (await store.getAttachment('new-att')).blob.text(), 'new');
+
+  // Legacy v1/v2 backups did not contain PDF bytes: retain local files for
+  // books that survive the restore, while removing files for deleted books.
+  await store.putFile('stale', { fingerprint: 'stale-fp', name: 'stale.pdf', data: bytes(7, 7) });
+  await store.replaceLibrary({
+    files: [], annotations: [newNote], attachments: [],
+    preserveExistingFiles: true, keepFileBookIds: ['new']
+  });
+  assert.ok(await store.getFile('new'), 'legacy restore preserves a matching local PDF');
+  assert.equal(await store.getFile('stale'), undefined, 'legacy restore removes PDFs for books absent from the backup');
+  await store.putAttachment({ id: 'new-att', annotationId: newNote.id, name: 'new.txt', type: 'text/plain', blob: new Blob(['new']) });
+
+  // Backup-only size limits must not restrict normal local PDF imports.
+  const largeLocalPdf = new ArrayBuffer(MAX_BACKUP_FILE_BYTES + 1);
+  await store.putFile('large-local', { fingerprint: 'large-local-fp', name: 'large-local.pdf', data: largeLocalPdf });
+  assert.equal((await store.getFile('large-local')).data.byteLength, largeLocalPdf.byteLength,
+    'ordinary local PDF storage remains unrestricted by backup size limits');
 
   await assert.rejects(() => store.replaceLibrary({
     files: [
