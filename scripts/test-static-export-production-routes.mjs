@@ -257,3 +257,14 @@ test("Bookkeys legacy-route restoration does not activate the unfinished Next.js
     assert.ok(!deployWorkflow.includes(retiredStep), `Bookkeys migration must remain disabled: ${retiredStep}`);
   }
 });
+
+test("production deploy verifies the Codeforces execution-provider asset on the exact Worker version", () => {
+  assert.match(deployWorkflow, /LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER:\s*"1"/,
+    "the post-deploy verifier must opt in to the newly published Codeforces provider asset");
+  assert.match(deployWorkflow, /LIMITLESS_WORKER_VERSION_ID:\s*\$\{\{\s*steps\.deployed-worker-version\.outputs\.version_id\s*\}\}/,
+    "the provider asset check must be pinned to the exact newly deployed Worker version");
+  assert.match(verifier, /process\.env\.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1"/,
+    "the production verifier must include the provider script when the release opts in");
+  assert.ok(verifier.includes("/codeforces-red/codeforces-execution.js"),
+    "the production verifier must check the provider script path");
+});
