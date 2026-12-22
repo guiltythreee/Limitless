@@ -257,6 +257,26 @@ try {
   assert.deepEqual(restored.hints, { "pdf-fingerprint-private": bookId });
   assert.deepEqual(restoreErrors, [], "Lectern backup import must not throw in the live UI");
   assert.deepEqual(restoreExternalRequests, [], "Lectern backup import must work without network access");
+
+  // An oversized but syntactically valid backup must be rejected before decoding
+  // or touching either storage system; the previously restored library stays intact.
+  const oversizedBackupPath = path.join(tempRoot, "lectern-oversized-backup.json");
+  const oversizedBackup = {
+    ...backup,
+    files: [{
+      ...backup.files[0],
+      dataBase64: Buffer.alloc(25 * 1024 * 1024 + 1).toString("base64"),
+    }],
+  };
+  writeFileSync(oversizedBackupPath, JSON.stringify(oversizedBackup));
+  await restorePage.locator('input[type="file"][accept="application/json"]').setInputFiles(oversizedBackupPath);
+  await restorePage.getByText(/25 MB per-file limit/).waitFor();
+  const afterRejectedImport = await readRestoredLibrary(restorePage);
+  assert.deepEqual(afterRejectedImport.state, state, "oversized import must preserve existing progress");
+  assert.equal(afterRejectedImport.fileText, pdfMarker, "oversized import must preserve the existing original PDF");
+  assert.equal(afterRejectedImport.annotations[0].text, note.text, "oversized import must preserve notes");
+  assert.equal(afterRejectedImport.attachmentText, "A note attachment that the learner chose to export.",
+    "oversized import must preserve attachments");
   await restoreContext.close();
 
   // A separate two-page PDF proves the reader resumes from the last saved page
