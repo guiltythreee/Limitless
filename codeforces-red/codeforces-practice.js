@@ -7,6 +7,11 @@
   let samples = [];
   let customTests = [];
   let running = false;
+  let activeExecutionController = null;
+  function cancelActiveExecution() {
+    if (activeExecutionController) activeExecutionController.abort();
+    activeExecutionController = null;
+  }
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
@@ -193,6 +198,7 @@
     updateExecutionAvailability();
   }
   async function loadProblem(problem) {
+    cancelActiveExecution();
     activeProblem = problem;
     samples = [];
     customTests = [];
@@ -237,6 +243,7 @@
     }
   }
   function close() {
+    cancelActiveExecution();
     $('cf-practice-workspace').hidden = true;
     activeProblem = null;
     samples = [];
@@ -252,6 +259,8 @@
     const testsToRun = testCases.slice();
     const source = $('cf-practice-code').value;
     if (!source.trim()) { setStatus('Write a C++ solution before running tests.'); return false; }
+    const controller = new AbortController();
+    activeExecutionController = controller;
     running = true;
     updateExecutionAvailability();
     $('cf-practice-submit').disabled = true;
@@ -283,7 +292,8 @@
           suiteLabel,
           testCase,
           stdin: testCase.input,
-          expectedOutput: testCase.output
+          expectedOutput: testCase.output,
+          signal: controller.signal
         });
         if (activeProblem !== problemAtStart) return false;
         if (!result || typeof result.status !== 'string') throw new Error('The selected execution provider returned an invalid result.');
@@ -312,6 +322,7 @@
     } catch (error) {
       if (activeProblem === problemAtStart) setStatus(error.message || 'Test execution failed. Check the connection and retry.');
     } finally {
+      if (activeExecutionController === controller) activeExecutionController = null;
       running = false;
       updateExecutionAvailability();
       $('cf-practice-submit').disabled = false;
@@ -400,6 +411,7 @@
       return { version: 1, problem: { contestId: Number(activeProblem.contestId), index: String(activeProblem.index), name: String(activeProblem.name || 'Codeforces problem'), rating: Number.isFinite(activeProblem.rating) ? activeProblem.rating : null, tags: Array.isArray(activeProblem.tags) ? activeProblem.tags : [], type: Number(activeProblem.contestId) >= 100000 ? 'gym' : 'standard' }, statementHtml: $('cf-practice-statement').innerHTML, samples: samples.slice(), downloadedAt: new Date().toISOString(), sourceUrl: 'https://codeforces.com/' + (Number(activeProblem.contestId) >= 100000 ? 'gym/' + activeProblem.contestId + '/problem/' : 'problemset/problem/' + activeProblem.contestId + '/') + encodeURIComponent(activeProblem.index) };
     },
     openOffline(pack) {
+      cancelActiveExecution();
       const validatePackage = window.LimitlessCodeforcesOffline?.validatePackage;
       if (typeof validatePackage === 'function') {
         const invalidReason = validatePackage(pack);
