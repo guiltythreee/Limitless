@@ -30,6 +30,7 @@ node_modules
 README.md
 docs/
 scripts/
+tools/lectern/vendor-build/
 
 # Keep the browser Supabase runtime, but do not publish setup SQL, docs, or tests.
 supabase/README.md

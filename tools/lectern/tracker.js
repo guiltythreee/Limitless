@@ -7,7 +7,8 @@ import { readPdfPages } from './pdf-read.mjs';
 import { openStore } from './store.mjs';
 import { openViewer } from './viewer.js';
 import { detectBook, detectChapterStarts, outlineText } from './detect.mjs';
-import { buildChapterRanges, downloadBlob, safePdfFileName, splitPdfToZip } from '../../shared/pdf/chapter-splitter.mjs';
+import { buildChapterRanges, downloadBlob, loadPdfLib, safePdfFileName, splitPdfToZip } from '../../shared/pdf/chapter-splitter.mjs';
+import { buildAnnotatedPdf } from './annotated-pdf.mjs';
 import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from '../../shared/pdf/chapter-metadata.mjs';
 import { buildBackup, readBackup, MAX_BACKUP_JSON_BYTES } from './backup.mjs';
 import { buildNotesExport, buildHighlightsExport } from './annotation-export.mjs';
@@ -684,6 +685,13 @@ async function showReader(target) {
       bookId: currentId, store, pdfjs: await loadPdfjs(),
       getProblems: () => problemsOf(currentId),
       getReadingPosition: () => state.reading?.[currentId],
+      onExportAnnotatedPdf: async ({ sourceBytes, annotations, pageViewports }) => {
+        if (!sourceBytes) throw new Error('The original PDF is not available in this browser.');
+        const pdfLib = await loadPdfLib();
+        const bytes = await buildAnnotatedPdf({ sourceBytes, annotations, pageViewports, pdfLib });
+        const title = entry ? (parseOutline(entry.outline).book.title || 'Lectern') : 'Lectern';
+        downloadBlob(new Blob([bytes], { type: 'application/pdf' }), safePdfFileName(title, 'Lectern') + ' - annotated.pdf');
+      },
       saveReadingPosition: position => {
         const nextState = setReadingPosition(state, currentId, position);
         if (nextState === state) return true;

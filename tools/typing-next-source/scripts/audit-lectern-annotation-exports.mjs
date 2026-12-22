@@ -98,7 +98,25 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Export notes", exact: true }).waitFor();
   await page.locator(".lc-library-tools input[type=checkbox]").check();
+  // Lectern preloads its same-origin PDF library before the module app starts.
+  // Disable networking after page readiness, then verify first-use splitting while offline.
+  const preloadedPdfLibrary = await page.evaluate(() => Boolean(window.PDFLib?.PDFDocument));
+  assert.equal(preloadedPdfLibrary, true, "Lectern must preload the local PDF library on page load before offline use.");
   await context.setOffline(true);
+  await page.waitForFunction(() => navigator.onLine === false);
+
+  const splitAcceptance = await page.evaluate(async () => {
+    const { splitPdfToZip } = await import("/shared/pdf/chapter-splitter.mjs");
+    const pdfLib = window.PDFLib;
+    const source = await pdfLib.PDFDocument.create();
+    source.addPage([300, 400]);
+    const sourceBytes = await source.save();
+    const result = await splitPdfToZip(sourceBytes, [{ p: 0, title: "Offline chapter" }], { pdfLib, bookTitle: "Offline acceptance" });
+    return { libraryReady: Boolean(pdfLib.PDFDocument), count: result.count, zipSize: result.blob.size };
+  });
+  assert.equal(splitAcceptance.libraryReady, true, "the real local pdf-lib bundle must load offline");
+  assert.equal(splitAcceptance.count, 1, "chapter splitting must work with the local library");
+  assert.ok(splitAcceptance.zipSize > 100, "chapter splitting must produce a non-empty ZIP");
   await page.waitForFunction(() => navigator.onLine === false);
 
   const [notesDownload] = await Promise.all([
