@@ -7,7 +7,7 @@
 - The central `/downloads/` page federates Codeforces and Maths Trainer structured packages. It supports only adapter-advertised removal and does not own a global package database.
 - The `/downloads/` service worker is scoped to its own shell assets; it does not cache course packages, learner data or other sections.
 - Standalone HTML downloads are available for Guesstimation, Calculus, Game Theory, Logical Reasoning question sets, selected Probability lessons, selected Linear Algebra lessons and complete Statistics chapters.
-- Metallurgy MT200 papers and model solutions are read directly inside the in-app practice workspace. The course exposes no paper or solution download controls; learners open questions, reveal matching model solutions and view the complete marking scheme without leaving the course.
+- Metallurgy MT200 papers and model solutions are read directly inside the in-app practice workspace, with optional plain-text copies available for printing or offline work. In-app question-by-question practice remains the primary experience.
 - Probability and Linear Algebra selected lessons use `shared/offline/lesson-export.ts`. Statistics chapters use the canonical Markdown reader and `shared/offline/standalone-export.js`, preserving native expandable answers.
 - Production [run #50993207696](https://github.com/guiltythreee/Limitless/actions/runs/50993207696) deployed Worker `3252adea-d5c4-4e38-8012-a4b458395398` from main `fd26615b6d64397c08cc199e7f7ff509aaea25f0`. The five-export freshness gate, production route/assets, Maths Trainer browser/progress-backup checks and 358-document search-index verification passed.
 
