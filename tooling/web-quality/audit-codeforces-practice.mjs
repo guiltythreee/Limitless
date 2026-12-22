@@ -296,6 +296,9 @@ try {
   ]);
 
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), gymProblem);
+  // Opening a different problem restores that problem’s own draft (blank in this fixture).
+  // Supply source before asserting that the run control becomes available.
+  await page.locator("#cf-practice-code").fill(code);
   await page.waitForFunction(
     () => document.getElementById("cf-practice-title")?.textContent === "Gym A+B practice audit"
       && document.getElementById("cf-practice-sample-count")?.textContent?.replace("saved ", "").includes("1 sample"),
