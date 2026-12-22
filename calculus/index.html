@@ -131,6 +131,16 @@
     .calculus-lesson-content h3 { margin: 26px 0 8px; font: 1.12rem var(--study-font-display); }
     .calculus-lesson-content p { margin: 9px 0; line-height: 1.8; }
     .calculus-lesson-content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+    /* Keep long inline equations inside the reader on narrow screens; the equation itself remains horizontally scrollable. */
+    @media (max-width: 700px) {
+      .calculus-lesson-content .katex, #calculus-depth .katex, .calculus-illustrations figcaption .katex {
+        display: inline-block;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        vertical-align: middle;
+      }
+    }
     .calculus-subsection { margin-top: 30px; }
     .calculus-subsection > h3 { margin: 0 0 10px; color: var(--study-text); font: 1.2rem var(--study-font-display); }
     .calculus-illustrations, .calculus-resources {
