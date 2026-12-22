@@ -578,12 +578,14 @@
                   fdflags, fdPtr) {
           const rawPath = self_.readString(pathPtr, pathLen);
           const path = self_.resolve(dirfd, rawPath);
-          if (String(rawPath).includes('large') || String(path).includes('large')) {
+          if (self_.restrictGuestFsWrites) {
             const base = self_.fds.get(dirfd);
             const cwdBase = self_.fds.get(dirfd === -2 ? 3 : dirfd);
             const parent = self_.fs.parentOf(path)[0];
-            const diagnostic = `DEBUG wasi path_open raw=${rawPath} dirfd=${dirfd} base=${base instanceof FileDesc ? base.path : 'none'} cwdBase=${cwdBase instanceof FileDesc ? cwdBase.path : 'none'} path=${path} parent=${Boolean(parent)} writable=${self_.isGuestWritablePath(path)} oflags=${oflags}\n`;
-            if (self_.onStdoutBytes) self_.onStdoutBytes(new TextEncoder().encode(diagnostic));
+            global.postMessage({
+              id: 'write',
+              data: `DEBUG wasi path_open raw=${rawPath} dirfd=${dirfd} base=${base instanceof FileDesc ? base.path : 'none'} cwdBase=${cwdBase instanceof FileDesc ? cwdBase.path : 'none'} path=${path} parent=${Boolean(parent)} writable=${self_.isGuestWritablePath(path)} oflags=${oflags}\n`,
+            });
           }
           let node = self_.fs.lookup(path);
           if (self_.restrictGuestFsWrites && (oflags & (OFLAGS.CREAT | OFLAGS.TRUNC)) && !self_.isGuestWritablePath(path)) return E.ACCES;
