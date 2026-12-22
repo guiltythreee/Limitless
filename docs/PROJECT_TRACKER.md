@@ -1,3 +1,33 @@
+# Current checkpoint — offline recovery: Downloads worker rollback and cold browser restart verified — 22 December 2026
+
+**Main:** `92d4efb306986c613a782c15d550829d0b4f9ef4`.
+**Production:** Cloudflare Worker `4f700b5c-798b-4b08-b927-60b088bbf3a6`, version `aef38dd8-c207-4099-afd8-f7d2fa7e0bc7`, deployed and smoke-verified by [run #51010260452](https://github.com/guiltythreee/Limitless/actions/runs/51010260452). The main branch subsequently received documentation-only PR #1117; production code and deployment remain unchanged.
+
+## Central Downloads recovery delivered
+
+- [PR #1115](https://github.com/guiltythreee/Limitless/pull/1115) is merged as `98b76c4b93856a5411772aa64cc774ebb3ac99cd`.
+- The Downloads service worker now stages this release in `limitless-downloads-shell-v2`. A failed install discards only the incomplete replacement cache; the previous shell remains available. Successful activation removes older Downloads shell versions only after the new worker installs.
+- The worker still intercepts only same-origin GET requests for its exact `/downloads/` shell paths. Cache cleanup does not touch Codeforces, Math Trainer or other section caches.
+- The exact-head Node lifecycle contract passed 4/4 cases and Chromium acceptance passed 3/3 cases in [run #51009413762](https://github.com/guiltythreee/Limitless/actions/runs/51009413762). The browser test closed and reopened the same persistent Chromium profile with networking disabled and recovered the manager plus a saved Codeforces package.
+- Known-good tested backup: `backup/downloads-manager-worker-update-rollback-green-20261222` at `ab5e364b59d3ac700bbb00cd8319c2bcf8ec7c43`.
+
+## Production verification
+
+- Deployment [run #51010260452](https://github.com/guiltythreee/Limitless/actions/runs/51010260452) passed all steps after PR #1115 merged.
+- The production Math Trainer offline browser acceptance passed 7/7 tests. Runtime diagnostics reported `rewards: object`, no page errors, and successful first-use practice offline. The only failed requests were the intentionally excluded Supabase config/client/cloud-sync/auth scripts.
+- Production search index: 358 documents; six CP/ICPC lessons searchable. Published routes, shared checklist controller and static-asset exclusions passed.
+
+## Remaining cross-section recovery work
+
+- Math Trainer: interrupted staging, quota exhaustion, previous-pack preservation, retry, cold-worker discovery and explicit removal are covered by its existing regression suite.
+- Downloads manager: interrupted worker update, last-known-good shell, unrelated-cache isolation, removal isolation and browser-process cold reopen are now covered.
+- Lectern: disconnected export/import round-trip, attachment handling and corrupt-progress fail-closed behavior are covered by PR #1098.
+- **Codeforces refresh/recovery is already covered; no duplicate test is needed.** `tooling/web-quality/audit-codeforces-practice.mjs`, run by `.github/workflows/open-source-tooling.yml`, seeds and opens real IndexedDB packages, simulates a `QuotaExceededError` during `put`, exercises the storage-health Retry save action, forces an HTTP 503 refresh failure and verifies the prior package timestamp is unchanged, retries a successful refresh, then opens the saved statement, draft and custom tests in a new offline tab. The paired `audit-codeforces-storage.mjs` covers blocked reads and retry-save recovery for Virtual Contests. Exact current-main browser-quality run [#51010215542](https://github.com/guiltythreee/Limitless/actions/runs/51010215542) passed both audits.
+- **Cross-section recovery acceptance is now covered** for Math Trainer (interrupted staging/quota/rollback/cold worker), central Downloads (failed worker update and persistent-profile cold reopen), Lectern (offline backup/restore), and Codeforces (refresh failure/quota/retry/cold offline tab). Do not add another recovery layer or package store without a newly demonstrated gap.
+- Keep the existing Codeforces IndexedDB stores, storage-health retry path and offline library UI. Future offline artifacts should be added only for a complete learner task with closed resource dependencies, rights evidence and explicit learner-state boundaries.
+
+---
+
 ## Codeforces catalogue ranking and statistics integrity — 22 December 2026
 
 **Latest verified production main:** `98b76c4b93856a5411772aa64cc774ebb3ac99cd`; Worker `aef38dd8-c207-4099-afd8-f7d2fa7e0bc7`, deployed by [run #51010260452](https://github.com/guiltythreee/Limitless/actions/runs/51010260452).
