@@ -3,9 +3,10 @@
 **Merged PR:** [#1197](https://github.com/guiltythreee/Limitless/pull/1197)  
 **Merge commit:** `5632f03ae6237cd152cabede47efdc700b3ac045`  
 **Exact tested PR head:** `c874ac0b3174477a09c3a3545ee443b6824b79b3`  
-**Scope:** dormant provider-neutral differential stress engine and structured generators; no learner UI or compiler runtime integration.
+**Scope:** dormant provider-neutral differential stress engine, structured generators and hard-resource provider contract; no learner UI or compiler runtime integration.
 
 - Merged the seeded candidate/reference stress orchestrator and bounded array, matrix, string, tree and graph generator templates. The engine uses the existing provider contract, runs both programs through the same provider, rejects network providers before sending source/input, and returns a replayable first mismatch.
+- [PR #1206](https://github.com/guiltythreee/Limitless/pull/1206) merged the hard-resource contract: a local stress provider must declare dedicated-worker isolation, termination on abort, output-cap enforcement and memory-cap enforcement. The engine now passes each reference/candidate run its time, output and memory budgets (256 MiB default memory; 512 MiB hard ceiling). The first exact-head P6 run exposed a cross-realm array assertion in the test harness; after normalizing with `Array.from`, the exact-head P6, Agent PR evidence and repository-wide browser-quality, workflow-security, OSV and integration-health checks passed.
 - **Test evidence:** documentation-only change; exact two-file diff and readback were verified. No application tests are applicable because no runtime or source behavior changed.
 - Exact-head P6 contract tests passed, including stress-engine and generator tests. Repository-wide browser-quality, workflow-security, OSV, Python verifier and integration-health checks passed on the PR head.
 - The Agent PR evidence gate failed after merge because the original PR description did not contain the required evidence section headings. The PR description has since been amended to record the required outcome, experience, ecosystem, reuse and validation evidence; this does **not** retroactively turn the failed workflow run into a pass. Treat this as a process-gate miss and ensure the gate is green before future merges.
