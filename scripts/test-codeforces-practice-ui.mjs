@@ -68,6 +68,9 @@ assert.ok(browserAudit.includes("launchPersistentContext"), "browser acceptance 
 assert.ok(browserAudit.includes("restartContext.setOffline(true)"), "browser acceptance reopens the saved draft with networking disabled after restart");
 assert.ok(browserAudit.includes("listener-registered"), "browser diagnostics confirm the editor autosave listener is actually attached");
 assert.ok(browserAudit.includes("timer-fired"), "browser diagnostics confirm the debounced autosave timer fires");
+assert.ok(browserAudit.includes("listener-enter"), "browser diagnostics trace the autosave listener execution");
+assert.ok(browserAudit.includes("timer-scheduled"), "browser diagnostics trace debounce scheduling");
+assert.equal((browserAudit.match(/window\\.__draftAuditTrace = \\[\\];/g) || []).length, 1, "browser diagnostics are not reset after listener registration");
 assert.match(offline, /const CUSTOM_TEST_STORE = 'customTests'/, "custom tests have a separate IndexedDB store");
 assert.match(offline, /createIndex\('problemId', 'problemId'/, "custom tests are indexed by their owning Codeforces problem");
 assert.match(offline, /async function saveCustomTest\(/, "custom tests can be saved independently of offline problem packages");
