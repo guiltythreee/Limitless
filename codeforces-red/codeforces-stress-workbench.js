@@ -77,13 +77,17 @@
       (entry.elapsedMs == null || (Number.isFinite(entry.elapsedMs) && entry.elapsedMs >= 0 && entry.elapsedMs <= 60000)) &&
       (entry.comparison === "exact" || entry.comparison === "tokens") &&
       entry.settings && typeof entry.settings === "object" && !Array.isArray(entry.settings))
-      .slice(-HISTORY_LIMIT).map(entry => ({
-        timestamp: entry.timestamp, status: entry.status, seed: entry.seed,
-        iterationsCompleted: entry.iterationsCompleted, maxIterations: entry.maxIterations,
-        elapsedMs: entry.elapsedMs == null ? null : entry.elapsedMs, comparison: entry.comparison,
-        provider: typeof entry.provider === "string" ? entry.provider.slice(0, 80) : "Unknown provider",
-        settings: cleanSettings(entry.settings)
-      }));
+      .slice(-HISTORY_LIMIT).map(entry => {
+        const settings = cleanSettings(entry.settings);
+        delete settings["cf-stress-reference"];
+        return {
+          timestamp: entry.timestamp, status: entry.status, seed: entry.seed,
+          iterationsCompleted: entry.iterationsCompleted, maxIterations: entry.maxIterations,
+          elapsedMs: entry.elapsedMs == null ? null : entry.elapsedMs, comparison: entry.comparison,
+          provider: typeof entry.provider === "string" ? entry.provider.slice(0, 80) : "Unknown provider",
+          settings
+        };
+      });
   }
   function readRunHistory(storage, problem) {
     const key = settingsKey(problem);
