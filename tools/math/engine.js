@@ -13,6 +13,10 @@
   'use strict';
 
   var SkillTaxonomy=root.MathSkillTaxonomy;
+  var TeachingContent=root.MathTeachingContent;
+  if (!TeachingContent && typeof module!=='undefined' && module.exports) {
+    TeachingContent=require('./teaching-content.js');
+  }
   if (!SkillTaxonomy && typeof module!=='undefined' && module.exports) {
     SkillTaxonomy=require('./skill-taxonomy.js');
   }
@@ -145,6 +149,7 @@
     if (extra) for (var k in extra) q[k] = extra[k];
     /* probabilities read best as fractions: 7/64, not 0.109375 (a decimal is still accepted) */
     if (q.tag === 'Fraction or decimal') q.answerText = answer.d === 1 ? String(answer.n) : answer.n + '/' + answer.d;
+    if (TeachingContent) q.teaching = TeachingContent.build(q);
     return q;
   }
 

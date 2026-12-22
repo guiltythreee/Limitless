@@ -84,6 +84,44 @@
       distinctQuestions:questions.size,distinctFamilies:families.size,questionFingerprints:Array.from(questions),
       questionFamilyIds:Array.from(families),correct:correct,incorrect:wrong,responses:responses};
   }
+  function mergeConfirmationEvidence(skillId,previous,attempts){
+    // Rehydrate only response-level evidence that was actually recorded. Older
+    // aggregate-only imports remain useful as historical summaries, but are not
+    // reverse-engineered into synthetic question outcomes.
+    var priorRows=previous&&Array.isArray(previous.responses)?previous.responses.map(function(row){
+      return{
+        targetSkillId:skillId,
+        primarySkillId:row.primarySkillId||null,
+        questionFingerprint:row.questionFingerprint||row.questionId||null,
+        questionFamilyId:row.questionFamilyId||null,
+        text:typeof row.q==='string'?row.q:'',
+        result:row.result,
+        independent:row.independent===true,
+        tier:row.tier||null,
+        createdAt:Number.isFinite(Number(row.ts))?Number(row.ts):0
+      };
+    }):[];
+    var currentRows=Array.isArray(attempts)?attempts:[];
+    var seen=Object.create(null),uniqueRows=[];
+    priorRows.concat(currentRows).forEach(function(row){
+      if(!row||typeof row.questionFingerprint!=='string'||!row.questionFingerprint)return;
+      // A displayed question contributes once across the entire assessment,
+      // matching the learner model's first-independent-observation policy.
+      if(seen[row.questionFingerprint])return;
+      seen[row.questionFingerprint]=true;
+      uniqueRows.push(row);
+    });
+    var merged=summarizeConfirmation(skillId,uniqueRows);
+    var round=summarizeConfirmation(skillId,currentRows);
+    var history=previous&&Array.isArray(previous.roundHistory)?previous.roundHistory.slice():[];
+    history.push({
+      status:round.status,attempts:round.attempts,
+      distinctQuestions:round.distinctQuestions,distinctFamilies:round.distinctFamilies,
+      correct:round.correct,incorrect:round.incorrect
+    });
+    merged.roundHistory=history;
+    return merged;
+  }
   function remainingCandidates(screeningAttempts,confirmationResults){
     var settled=new Set((Array.isArray(confirmationResults)?confirmationResults:[]).filter(function(row){
       return row.status==='provisional-concern'||row.status==='no-concern-observed';
@@ -92,5 +130,6 @@
   }
   return Object.freeze({VERSION:1,SCREENING_SKILLS:SCREENING_SKILLS,createScreening:createScreening,
     screeningSummary:screeningSummary,confirmationCandidates:confirmationCandidates,
-    summarizeConfirmation:summarizeConfirmation,remainingCandidates:remainingCandidates});
+    summarizeConfirmation:summarizeConfirmation,mergeConfirmationEvidence:mergeConfirmationEvidence,
+    remainingCandidates:remainingCandidates});
 });
