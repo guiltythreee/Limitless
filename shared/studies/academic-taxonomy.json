@@ -13,7 +13,14 @@
           "kind": "academic-discipline",
           "registrationId": "metallurgy",
           "description": "Thermodynamics, physical metallurgy and polymers",
-          "searchCategory": "Metallurgy"
+          "searchCategory": "Metallurgy",
+          "academicClassification": {
+            "family": "Engineering & Technology",
+            "iscedF2013": {
+              "broadFieldCode": "07",
+              "broadFieldTitle": "Engineering, manufacturing and construction"
+            }
+          }
         },
         {
           "id": "mathematics",
@@ -327,7 +334,16 @@
             }
           ],
           "description": "Explore nine academic branches, from analysis and algebra to probability and applied mathematics",
-          "searchCategory": "Mathematics"
+          "searchCategory": "Mathematics",
+          "academicClassification": {
+            "family": "Formal Sciences",
+            "iscedF2013": {
+              "broadFieldCode": "05",
+              "broadFieldTitle": "Natural sciences, mathematics and statistics",
+              "narrowFieldCode": "054",
+              "narrowFieldTitle": "Mathematics and statistics"
+            }
+          }
         },
         {
           "id": "computer-science",
@@ -507,24 +523,32 @@
             }
           ],
           "description": "Algorithms, programming languages, computer systems and software engineering",
-          "searchCategory": "Computer Science"
-        },
-        {
-          "id": "humanities",
-          "title": "Humanities",
-          "route": "humanities/",
-          "kind": "academic-discipline",
-          "registrationId": "humanities",
-          "description": "Explore history, geography, economics and society through connected ideas",
-          "searchCategory": "Humanities"
+          "searchCategory": "Computer Science",
+          "academicClassification": {
+            "family": "Computing & Information",
+            "iscedF2013": {
+              "broadFieldCode": "06",
+              "broadFieldTitle": "Information and Communication Technologies (ICTs)",
+              "narrowFieldCode": "061",
+              "narrowFieldTitle": "Information and Communication Technologies (ICTs)"
+            }
+          }
         }
       ],
       "anchor": "continue-learning"
     },
     {
       "id": "interdisciplinary-paths",
-      "title": "Interdisciplinary Paths",
+      "title": "Interdisciplinary Exploration",
       "items": [
+        {
+          "id": "interdisciplinary-exploration",
+          "title": "Explore connected ideas",
+          "route": "explore/",
+          "kind": "interdisciplinary-hub",
+          "searchCategory": "Interdisciplinary Exploration",
+          "description": "Start with a question and follow evidence-backed connections across ecology, geography, livelihoods and governance."
+        },
         {
           "id": "quant-trading",
           "title": "Quantitative Finance & Trading",
@@ -534,9 +558,22 @@
           "searchCategory": "Quantitative Finance",
           "description": "Mathematics, statistics, programming, quantitative research and financial markets",
           "breadcrumbTitle": "Quant Trading"
+        },
+        {
+          "id": "humanities",
+          "title": "Humanities",
+          "route": "humanities/",
+          "kind": "interdisciplinary-domain",
+          "registrationId": "humanities",
+          "description": "Explore history, geography, economics and society through connected ideas",
+          "searchCategory": "Humanities",
+          "visibility": "hidden",
+          "curriculumReadiness": "planned",
+          "academicClassification": null
         }
       ],
-      "anchor": "interdisciplinary-paths"
+      "anchor": "interdisciplinary-paths",
+      "description": "Follow ideas across fields through connected questions and applied learning paths."
     }
   ],
   "tools": [
