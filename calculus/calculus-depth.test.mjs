@@ -30,4 +30,21 @@ for (const [id, d] of Object.entries(DEPTH)) {
 
 const page = fs.readFileSync(new URL("./index.html", import.meta.url), "utf8");
 assert.ok(page.includes('from "./depth/index.mjs"') && page.includes("renderDepth(topicId)"), "page must render depth content");
+// Annotated figures: every figure must carry a text alternative and an explanation (docs/CURRICULUM_DESIGN_STANDARD.md 4.2).
+const { FIGURES } = await import("./figures.mjs");
+for (const topic of ["limits"]) {
+  for (const [i, fig] of FIGURES[topic].entries()) {
+    const id = `${topic} figure ${i + 1}`;
+    assert.match(fig, /<figcaption><b>[^<]{10,}<\/b>/, id + " needs a title");
+    const caption = fig.match(/<figcaption>([\s\S]*?)<\/figcaption>/)[1];
+    assert.ok(caption.length > 220, id + " needs a real explanation, not a one-line caption");
+    if (fig.includes("<svg")) {
+      assert.match(fig, /<title id="[^"]+">[^<]+<\/title><desc id="[^"]+">[^<]{40,}<\/desc>/, id + " needs a title and a text alternative");
+      assert.match(fig, /font-size="10"/, id + " needs labelled axis ticks");
+    } else {
+      assert.match(fig, /<table\b(?=[^>]*\btabindex="0")(?=[^>]*\baria-label="[^"]{20,}")[^>]*>/, id + " needs a focusable table with an accessible label");
+    }
+  }
+}
+
 console.log(`calculus depth ok: ${Object.keys(DEPTH).length} topics`);
