@@ -25,12 +25,13 @@ try {
     "--esModuleInterop",
     "--skipLibCheck",
     "--noResolve",
-    "--noEmitOnError", "false",
+    "--noCheck",
     "--rootDir", join(here, "../app/lib"),
     "--outDir", outputDir,
     "--pretty", "false",
   ], { encoding: "utf8" });
   assert.equal(result.error, undefined, "the TypeScript CLI must start successfully");
+  assert.equal(result.status, 0, `the TypeScript CLI must emit without diagnostics; stdout: ${result.stdout}; stderr: ${result.stderr}`);
   const outputPath = join(outputDir, "store.js");
   assert.ok(existsSync(outputPath), "the TypeScript CLI must emit the store as CommonJS");
   compiled = readFileSync(outputPath, "utf8");
