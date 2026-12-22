@@ -78,10 +78,11 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin === 'https://cdnjs.cloudflare.com' && url.href.startsWith(KATEX_BASE)) {
     event.respondWith((async () => {
-      const cached = await caches.match(request);
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(request);
       if (cached) return cached;
       const response = await fetch(request);
-      if (response.ok && response.type !== 'opaque') (await caches.open(CACHE)).put(request, response.clone());
+      if (response.ok && response.type !== 'opaque') await cache.put(request, response.clone());
       return response;
     })());
     return;
