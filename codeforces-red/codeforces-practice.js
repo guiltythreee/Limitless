@@ -118,6 +118,15 @@
     return Boolean(provider && (!provider.requiresNetwork || navigator.onLine));
   }
   function updateExecutionAvailability() {
+    const execution = window.LimitlessCodeforcesExecution;
+    const availability = execution?.getJudge0Availability?.();
+    const runHelp = $('cf-practice-run-help');
+    if (runHelp) {
+      if (!runHelp.dataset.defaultMessage) runHelp.dataset.defaultMessage = runHelp.textContent;
+      runHelp.textContent = availability && !availability.available
+        ? availability.reason
+        : runHelp.dataset.defaultMessage;
+    }
     const sourceReady = Boolean($('cf-practice-code')?.value?.trim());
     const sampleProvider = samples.length ? executionProviderFor(samples[0], 'Sample') : null;
     const canRunSamples = !running && sourceReady && providerCanRun(sampleProvider);
