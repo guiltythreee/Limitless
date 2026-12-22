@@ -353,6 +353,60 @@ try {
     return document.getElementById("cf-practice-draft-conflict")?.hidden && draft?.sourceCode === expected;
   }, code, { timeout: 10000 });
 
+  const interruptedCode = code.replace("cout << a+b", "cout << a-b") + "\\n// recovered after interrupted write";
+  await page.evaluate(() => {
+    const prototype = IDBObjectStore.prototype;
+    const original = prototype.put;
+    prototype.put = function (...args) {
+      if (this.name !== "drafts" || !window.__draftWriteFailure) return original.apply(this, args);
+      const mode = window.__draftWriteFailure;
+      window.__draftWriteFailure = null;
+      prototype.put = original;
+      if (mode === "abort") {
+        this.transaction.abort();
+        throw new DOMException("simulated interrupted draft transaction", "AbortError");
+      }
+      throw new DOMException("simulated draft quota exhaustion", "QuotaExceededError");
+    };
+    window.__draftWriteFailure = "abort";
+  });
+  await page.locator("#cf-practice-code").fill(interruptedCode);
+  await page.waitForFunction(() => document.getElementById("cf-practice-save-status")?.textContent?.includes("browser recovery copy"), null, { timeout: 10000 });
+  await page.waitForFunction(() => document.querySelector(".cf-storage-health")?.textContent?.includes("browser recovery copy is available"), null, { timeout: 10000 });
+  const interruptedState = await page.evaluate(async () => ({
+    current: await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }),
+    mirror: JSON.parse(localStorage.getItem("limitless.codeforces.practice-draft-meta.v1.2000-A") || "null")
+  }));
+  if (interruptedState.current?.sourceCode !== code || interruptedState.mirror?.sourceCode !== interruptedCode) fail("an interrupted draft transaction replaced the last good record or lost its browser recovery copy");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
+  await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, interruptedCode, { timeout: 15000 });
+
+  const quotaCode = interruptedCode.replace("a-b", "a+b") + "\\n// recovered after quota failure";
+  await page.evaluate(() => {
+    const prototype = IDBObjectStore.prototype;
+    const original = prototype.put;
+    prototype.put = function (...args) {
+      if (this.name !== "drafts" || !window.__draftWriteFailure) return original.apply(this, args);
+      window.__draftWriteFailure = null;
+      prototype.put = original;
+      throw new DOMException("simulated draft quota exhaustion", "QuotaExceededError");
+    };
+    window.__draftWriteFailure = "quota";
+  });
+  await page.locator("#cf-practice-code").fill(quotaCode);
+  await page.waitForFunction(() => document.getElementById("cf-practice-save-status")?.textContent?.includes("browser recovery copy"), null, { timeout: 10000 });
+  const quotaState = await page.evaluate(async () => ({
+    current: await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }),
+    mirror: JSON.parse(localStorage.getItem("limitless.codeforces.practice-draft-meta.v1.2000-A") || "null")
+  }));
+  if (quotaState.current?.sourceCode !== interruptedCode || quotaState.mirror?.sourceCode !== quotaCode) fail("a quota failure replaced the last good draft or lost its recovery copy");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
+  await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, quotaCode, { timeout: 15000 });
+
   await page.locator("#cf-practice-run").click();
   await page.waitForFunction(
     () => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"),
