@@ -436,3 +436,41 @@ Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the 
 - Do not deploy production, change secrets, apply database migrations, or make destructive data changes without explicit authorization.
 - Do not assume GitHub Copilot access or depend on Copilot services.
 - Keep the browser-local compiler evaluation isolated from production until bundle-size, GNU++17 compatibility, sandbox, offline-cache and weak-device acceptance pass. Do not provision a paid or hosted runtime without explicit approval.
+# Phase 1 — durable Codeforces drafts — 22 December 2026
+
+**Implementation branch:** `feat/codeforces-durable-drafts-20261222`  
+**Base:** `91e7029926ccbaa72ed6eebfa1e940b16d85b236`  
+**Backup:** `backup/codeforces-drafts-pre-phase1-20261222`  
+**Primary issue:** [#1191](https://github.com/guiltythreee/Limitless/issues/1191)
+
+## Corrected baseline
+
+The editor's existing per-problem draft is a localStorage string at `limitless.codeforces.practice-draft.v1.<contest>-<index>`, not an IndexedDB record. The existing `limitless-codeforces-offline` IndexedDB database is version 2 and owns `problems` and `customTests`.
+
+The implementation extends that same database to version 3 with a `drafts` object store and a `draftId` index. The old localStorage draft remains a recovery mirror and migration source. No second database, editor, custom-test store or cloud-sync key is introduced.
+
+## Implemented on the feature branch
+
+- Durable per-problem GNU++17 draft records with monotonic revisions.
+- Debounced autosave to IndexedDB; synchronous localStorage mirror retained for last-moment crash recovery and migration.
+- Previous source snapshots stored in the same `drafts` store; 25 most recent versions are retained.
+- Atomic revision compare-and-swap. A stale writer creates a separate conflict record instead of replacing the current draft.
+- Explicit conflict resolution: use the latest saved copy or promote the local copy as a new revision.
+- Restore previous versions as new current revisions.
+- BroadcastChannel updates across tabs; dirty editors create a preserved conflict rather than silently accepting a remote overwrite.
+- Existing Codeforces storage-health reporting is reused for failed reads/writes.
+- Offline problem opening uses the same durable draft API.
+
+## Validation still required
+
+- Additive v2-to-v3 migration preserves existing problem packages and custom tests.
+- Browser restart/offline reload restores the last saved source.
+- Version snapshots and restore preserve exact source text.
+- Two-tab stale-write tests preserve both copies and verify explicit resolution.
+- Simulated IndexedDB quota/transaction failure keeps the last good durable version and exposes the local recovery mirror.
+- Exact-head P6, browser-quality, Open-source tooling, Agent PR evidence and static export validation.
+- No production deployment before the complete acceptance gate.
+
+## Known independent blocker
+
+Judge0 CE's deployed browser-origin POST response still lacks `Access-Control-Allow-Origin` ([PR #1066](https://github.com/guiltythreee/Limitless/pull/1066)). Do not send further diagnostic submissions until the upstream CORS response is corrected. Remote execution must not be described as working in production. Compiler integration remains a separate final phase.
