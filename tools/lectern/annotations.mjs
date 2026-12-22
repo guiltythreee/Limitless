@@ -136,12 +136,19 @@ export function sanitizeAnnotation(raw) {
   };
 }
 
-// Same id in both lists: the newer one wins.
+// IDs are the IndexedDB primary key. A matching ID may only update the
+// same logical annotation; collisions across books or kinds must not replace
+// unrelated learner data.
 export function mergeAnnotations(existing, incoming) {
   const byId = new Map(existing.map(a => [a.id, a]));
   for (const a of incoming) {
     const have = byId.get(a.id);
-    if (!have || a.updated > have.updated) byId.set(a.id, a);
+    if (!have) {
+      byId.set(a.id, a);
+      continue;
+    }
+    const sameAnnotation = have.bookId === a.bookId && have.kind === a.kind;
+    if (sameAnnotation && a.updated > have.updated) byId.set(a.id, a);
   }
   return [...byId.values()];
 }
