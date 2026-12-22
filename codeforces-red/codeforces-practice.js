@@ -841,7 +841,13 @@
     if ('BroadcastChannel' in window) {
       try { draftChannel = new BroadcastChannel('limitless-codeforces-drafts-v1'); draftChannel.onmessage = event => void handleRemoteDraftUpdate(event.data); } catch {}
     }
-    window.addEventListener('pagehide', flushDraftSave);
+    window.addEventListener('pagehide', () => { void flushDraftSave(); });
+    window.addEventListener('beforeunload', event => {
+      if (activeProblem && (draftLastSaveStatus === 'failed' || (draftLastSaveStatus === 'pending' && !draftMirrorAvailable))) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushDraftSave(); });
     $('cf-practice-run').addEventListener('click', runSamples);
     $('cf-practice-custom-save').addEventListener('click', saveCustomTestFromForm);
