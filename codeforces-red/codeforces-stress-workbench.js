@@ -79,7 +79,7 @@
       HISTORY_STATUSES.has(entry.status) && Number.isSafeInteger(entry.seed) && entry.seed >= 0 && entry.seed <= 0xffffffff &&
       Number.isSafeInteger(entry.iterationsCompleted) && entry.iterationsCompleted >= 0 && entry.iterationsCompleted <= 1000 &&
       Number.isSafeInteger(entry.maxIterations) && entry.maxIterations >= 1 && entry.maxIterations <= 1000 &&
-      (entry.elapsedMs == null || (Number.isFinite(entry.elapsedMs) && entry.elapsedMs >= 0 && entry.elapsedMs <= 60000)) &&
+      (entry.elapsedMs == null || (Number.isFinite(entry.elapsedMs) && entry.elapsedMs >= 0 && entry.elapsedMs <= 120000)) &&
       (entry.comparison === "exact" || entry.comparison === "tokens") &&
       entry.settings && typeof entry.settings === "object" && !Array.isArray(entry.settings))
       .slice(-HISTORY_LIMIT).map(entry => {
@@ -131,8 +131,12 @@
     }
     try {
       const raw = storage.getItem(key);
-      const record = raw ? JSON.parse(raw) : null;
-      const history = cleanHistory(record?.version === 1 ? record.history : []);
+      const record = raw === null ? null : JSON.parse(raw);
+      if (record !== null && (!record || record.version !== 1 || !record.values
+        || typeof record.values !== "object" || Array.isArray(record.values))) {
+        return { status: "error" };
+      }
+      const history = cleanHistory(record ? record.history : []);
       storage.setItem(key, JSON.stringify({ version: 1, values: cleanSettings(values), history }));
       return { status: "saved" };
     } catch { return { status: "error" }; }
