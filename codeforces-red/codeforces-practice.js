@@ -2,7 +2,6 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const DRAFT_PREFIX = 'limitless.codeforces.practice-draft.v1.';
-  const LANGUAGE_ID = 54; // Judge0 CE C++ GCC; compiler_options pins GNU++17 below.
   // This runner checks published samples and learner-authored cases only; Codeforces remains the source of final verdicts.
   let activeProblem = null;
   let samples = [];
@@ -72,7 +71,7 @@
     return execution.selectProvider({
       problem: activeProblem,
       sourceCode: $('cf-practice-code')?.value || '',
-      languageId: LANGUAGE_ID,
+      language: 'cpp17',
       compilerOptions: '-std=gnu++17',
       suiteLabel,
       testCase: testCase || null
@@ -279,7 +278,7 @@
         const result = await provider.execute({
           problem: problemAtStart,
           sourceCode: source,
-          languageId: LANGUAGE_ID,
+          language: 'cpp17',
           compilerOptions: '-std=gnu++17',
           suiteLabel,
           testCase,
