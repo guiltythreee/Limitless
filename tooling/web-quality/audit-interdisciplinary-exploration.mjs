@@ -66,6 +66,10 @@ try {
   assert.equal(await page.locator("#hm-detail-title").textContent(), "Forest ecosystems", "Published graph ideas must support stable deep links");
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  mobile.on("pageerror", (error) => pageErrors.push(error.message));
+  mobile.on("requestfailed", (request) => {
+    if (request.url().startsWith(base)) failedLocalRequests.push(request.url());
+  });
   await mobile.goto(new URL("/explore/", base).toString(), { waitUntil: "domcontentloaded" });
   await mobile.locator("#hm-explorer-section").waitFor({ state: "visible" });
   await mobile.locator("#hm-detail-title").waitFor({ state: "visible" });
