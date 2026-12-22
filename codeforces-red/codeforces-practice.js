@@ -251,7 +251,7 @@
     const problemAtStart = activeProblem;
     const testsToRun = testCases.slice();
     const source = $('cf-practice-code').value;
-    if (!source.trim()) { setStatus('Write a C++ solution before running tests.'); return; }
+    if (!source.trim()) { setStatus('Write a C++ solution before running tests.'); return false; }
     running = true;
     updateExecutionAvailability();
     $('cf-practice-submit').disabled = true;
@@ -323,9 +323,10 @@
     if (!activeProblem || running) return;
     const store = window.LimitlessCodeforcesOffline;
     if (!store?.listCustomTests) { setCustomStatus('Custom test storage is unavailable.'); return; }
+    const problemAtStart = activeProblem;
     try {
-      const records = await store.listCustomTests(activeProblem);
-      const valid = records.filter(test => !store.validateCustomTest(test, activeProblem));
+      const records = await store.listCustomTests(problemAtStart);
+      const valid = records.filter(test => !store.validateCustomTest(test, problemAtStart));
       if (!valid.length) { setCustomStatus('Save a valid custom test before running this suite.'); return; }
       setCustomStatus('Running ' + valid.length + ' custom test(s)…');
       const completed = await runTestCases(valid.map((test, index) => ({
@@ -333,7 +334,8 @@
         input: test.input,
         output: test.expectedOutput,
       })), 'Custom');
-      if (completed) setCustomStatus('Custom test run finished. See the execution results above.');
+      if (activeProblem !== problemAtStart) return;
+      setCustomStatus(completed ? 'Custom test run finished. See the execution results above.' : 'Custom test execution did not complete. See the status above.');
     } catch (error) { setCustomStatus(error.message || 'Custom tests could not be loaded.'); }
   }
   async function submitToCodeforces() {
@@ -372,6 +374,7 @@
     $('cf-practice-submit').addEventListener('click', submitToCodeforces);
     window.addEventListener('online', () => { updateExecutionAvailability(); if (activeProblem) void renderCustomTests(activeProblem); });
     window.addEventListener('offline', updateExecutionAvailability);
+    window.addEventListener('limitless:execution-providers-changed', updateExecutionAvailability);
     updateExecutionAvailability();
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('cf-practice-workspace').hidden) close(); });
   }
