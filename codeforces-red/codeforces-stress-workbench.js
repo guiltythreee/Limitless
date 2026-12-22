@@ -598,14 +598,23 @@
         ? root.LimitlessCodeforcesStress.compareOutputs(test.expectedOutput, actual, test.comparisonMode || "tokens")
         : null;
       const matches = result?.status === "Accepted" && (!comparison || comparison.equal);
+      const executionDetails = [
+        result?.exitCode != null ? "Exit code: " + escapeHtml(result.exitCode) : "",
+        result?.time != null ? "Time: " + escapeHtml(result.time) + " s" : "",
+        result?.memory != null ? "Memory: " + escapeHtml(result.memory) + " KB" : ""
+      ].filter(Boolean);
+      const outputMismatch = Boolean(comparison && !comparison.equal);
       setResult("<p><strong>" + (matches ? "Replay passed" : "Replay result: " + escapeHtml(result?.status || "unknown"))
         + "</strong> · " + escapeHtml(provider.label || provider.id) + "</p>"
-        + (comparison && !comparison.equal ? "<p>Output mismatch at character " + comparison.firstDifferenceIndex + ".</p>" : "")
+        + (executionDetails.length ? "<p>" + executionDetails.join(" · ") + "</p>" : "")
+        + (outputMismatch ? "<p>First differing character: " + comparison.firstDifferenceIndex + " · Highlighted below; ∅ marks the end of a shorter output.</p>" : "")
         + (result?.compileOutput || result?.compile_output ? "<h4>Compiler diagnostics</h4><pre>" + escapeHtml(result.compileOutput || result.compile_output) + "</pre>" : "")
         + (result?.stderr ? "<h4>Standard error</h4><pre>" + escapeHtml(result.stderr) + "</pre>" : "")
         + "<h4>Saved input</h4><pre>" + escapeHtml(test.input) + "</pre>"
-        + (hasExpected ? "<h4>Reference output</h4><pre>" + escapeHtml(test.expectedOutput) + "</pre>" : "")
-        + "<h4>Received output</h4><pre>" + escapeHtml(actual) + "</pre>");
+        + (hasExpected ? "<h4>Reference output" + (outputMismatch ? " (normalized)" : "") + "</h4><pre>"
+          + (outputMismatch ? renderDifference(comparison.expected, comparison.firstDifferenceIndex) : escapeHtml(test.expectedOutput)) + "</pre>" : "")
+        + "<h4>Received output" + (outputMismatch ? " (normalized)" : "") + "</h4><pre>"
+        + (outputMismatch ? renderDifference(comparison.actual, comparison.firstDifferenceIndex) : escapeHtml(actual)) + "</pre>");
       setStatus("Single-case replay finished. Provider: " + (provider.label || provider.id)
         + (provider.requiresNetwork ? " · source and input were sent to the configured remote provider." : " · local execution."));
     } catch (error) {
