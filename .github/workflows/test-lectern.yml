@@ -6,6 +6,7 @@ on:
       - "tools/lectern/**"
       - "shared/epub/**"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-epub.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
@@ -71,6 +72,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Verify Lectern backup and restore in Chromium, offline
         run: node tools/typing-next-source/scripts/audit-lectern-backup.mjs
+      - name: Verify Lectern EPUB import, reading, annotations and mobile layout
+        run: node tools/typing-next-source/scripts/audit-lectern-epub.mjs
       - name: Verify separate Lectern annotation exports in Chromium, offline
         run: node tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs
       - name: Verify separate Lectern annotation import in Chromium, offline
