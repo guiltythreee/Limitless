@@ -32,6 +32,7 @@ async function openReader(viewport, colorScheme) {
   const response = await page.goto(target, { waitUntil: "load", timeout: 90000 });
   if (!response?.ok()) fail(`route failed for ${viewport.name}/${colorScheme}: HTTP ${response?.status() ?? "no response"}`);
 
+  await page.locator("#calculus-browse > summary").click();
   await page.waitForSelector("#calculus-topic-nav button", { timeout: 15000 });
   await page.waitForFunction(() => typeof window.renderMathInElement === "function", null, { timeout: 45000 });
   await page.waitForFunction(
