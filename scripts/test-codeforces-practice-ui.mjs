@@ -66,6 +66,8 @@ assert.ok(html.includes('id="cf-practice-draft-version-name"') && html.includes(
 assert.ok(storageHealthCore.includes('typeof input.message === "string"'), "storage-health reports can explain when a local recovery copy exists");
 assert.ok(browserAudit.includes("launchPersistentContext"), "browser acceptance simulates an actual browser-process restart");
 assert.ok(browserAudit.includes("restartContext.setOffline(true)"), "browser acceptance reopens the saved draft with networking disabled after restart");
+assert.ok(browserAudit.includes("listener-registered"), "browser diagnostics confirm the editor autosave listener is actually attached");
+assert.ok(browserAudit.includes("timer-fired"), "browser diagnostics confirm the debounced autosave timer fires");
 assert.match(offline, /const CUSTOM_TEST_STORE = 'customTests'/, "custom tests have a separate IndexedDB store");
 assert.match(offline, /createIndex\('problemId', 'problemId'/, "custom tests are indexed by their owning Codeforces problem");
 assert.match(offline, /async function saveCustomTest\(/, "custom tests can be saved independently of offline problem packages");
