@@ -38,8 +38,10 @@ export function helperSource() {
     if (i < 0 || j < 0 || j < i) throw new Error(`markers ${start} / ${end} not found`);
     return html.slice(i, j + end.length);
   }
+  const sharedEpub = readFileSync(fileURLToPath(new URL("../../../shared/epub/epub-reader.mjs", import.meta.url)), "utf8")
+    .replace(/^export /gm, "");
   return region("/*BLOCKS-START*/", "/*BLOCKS-END*/") + "\n" +
-         region("/*EPUB-START*/", "/*EPUB-END*/") + "\n" +
+         sharedEpub + "\n" +
          region("/*NAV-START*/", "/*NAV-END*/") + "\n";
 }
 
