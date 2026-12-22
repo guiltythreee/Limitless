@@ -73,7 +73,7 @@
         + " · " + escapeHtml(row.reason) + "</small></div></li>";
     }).join("");
 
-    const coverage = "Source: official Codeforces submission history only. " + (snapshot.badgeNote || (complete
+    const coverage = "Official submission history source: Codeforces only. " + (snapshot.badgeNote || (complete
       ? "Complete official submission history is available."
       : "A complete official submission history is not available."));
     const historyLabel = !complete
