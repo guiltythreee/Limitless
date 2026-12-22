@@ -148,6 +148,13 @@ self.onmessage = ({ data }) => {
       message: 'Standard input exceeds the 1 MiB input limit.' });
     return;
   }
+  if (Array.isArray(data.files) && (data.files.length === 0 || data.files.length > 32)) {
+    clearRunTimers();
+    activeRun = false;
+    self.postMessage({ type: 'done', compileStatus: 'failed', exitCode: 1,
+      message: 'Project must contain between 1 and 32 user files.' });
+    return;
+  }
   const requestedOutput = Number(data.outputLimitChars);
   const maxOutputBytes = Number.isSafeInteger(requestedOutput)
     ? Math.min(Math.max(requestedOutput, 256), 200000)
@@ -155,7 +162,7 @@ self.onmessage = ({ data }) => {
 
   const worker = runtimeWorker || spawnRuntimeWorker();
   const projectFiles = Array.isArray(data.files)
-    ? data.files.map((file) => ({ path: String(file.path || ''), content: String(file.content || '') }))
+    ? data.files.slice()
     : [{ path: "main.cpp", content: code }];
   if (!projectFiles.some((file) => file.path === "bits/stdc++.h")) {
     projectFiles.push({ path: "bits/stdc++.h", content: CPP_HEADERS, virtual: true });
