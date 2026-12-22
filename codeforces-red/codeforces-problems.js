@@ -197,13 +197,29 @@
       if (!Number.isFinite(solvedCount) || solvedCount < 0) return;
       solvedCounts.set(key, Math.max(solvedCounts.get(key) || 0, solvedCount));
     });
-    const latestContestId = problems.reduce((latest, problem) => {
+    const latestContestIds = problems.reduce((latest, problem) => {
       const id = Number(problem && problem.contestId);
-      return Number.isInteger(id) && id > 0 && id < 100000 ? Math.max(latest, id) : latest;
-    }, 0);
+      if (!Number.isInteger(id) || id <= 0) return latest;
+      if (id >= 100000) latest.gym = Math.max(latest.gym, id);
+      else latest.regular = Math.max(latest.regular, id);
+      return latest;
+    }, {regular: 0, gym: 0});
+    const latestContestId = latestContestIds.regular;
+    const latestGymContestId = latestContestIds.gym;
     const recentFloor = Math.max(1, latestContestId - RECENT_CONTEST_WINDOW);
     const historyFloor = Math.max(1, latestContestId - HISTORY_CONTEST_WINDOW);
-    const isRecent = row => Number(row.contestId) >= recentFloor && Number(row.contestId) < 100000;
+    // Gym contest IDs occupy a separate 100000+ namespace, so freshness must be
+    // measured against their own newest contest rather than mixing the two counters.
+    const recentGymFloor = latestGymContestId
+      ? Math.max(100000, latestGymContestId - RECENT_CONTEST_WINDOW)
+      : Infinity;
+    const gymHistoryFloor = latestGymContestId
+      ? Math.max(100000, latestGymContestId - HISTORY_CONTEST_WINDOW)
+      : Infinity;
+    const isRecent = row => {
+      const id = Number(row.contestId);
+      return Number.isInteger(id) && (id >= 100000 ? id >= recentGymFloor : id >= recentFloor);
+    };
     const isCore = row => CORE_PROBLEM_KEYS.has(problemKey(row));
     const buckets = new Map();
     problems.forEach((problem, index) => {
@@ -217,8 +233,10 @@
     });
     function eligibleRows(rating) {
       return (buckets.get(rating) || []).filter(row => {
+        if (isCore(row)) return true;
         const id = Number(row.contestId);
-        return isCore(row) || !Number.isFinite(id) || id >= historyFloor;
+        if (!Number.isInteger(id) || id <= 0) return false;
+        return id >= 100000 ? id >= gymHistoryFloor : id >= historyFloor;
       });
     }
     const curated = [];
@@ -290,8 +308,11 @@
     Object.defineProperty(shelf, 'replacementCount', {value:replacementCount, enumerable:false});
     Object.defineProperty(shelf, 'droppedCount', {value:removed.size, enumerable:false});
     Object.defineProperty(shelf, 'latestContestId', {value:latestContestId, enumerable:false});
+    Object.defineProperty(shelf, 'latestGymContestId', {value:latestGymContestId, enumerable:false});
     Object.defineProperty(shelf, 'historyFloor', {value:historyFloor, enumerable:false});
     Object.defineProperty(shelf, 'recentFloor', {value:recentFloor, enumerable:false});
+    Object.defineProperty(shelf, 'gymHistoryFloor', {value:gymHistoryFloor, enumerable:false});
+    Object.defineProperty(shelf, 'gymRecentFloor', {value:recentGymFloor, enumerable:false});
     return shelf;
   }
 
