@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { chapterSections, statisticsChapters } from "../../content/chapters";
 import OfflineChapterDownload from "../../components/OfflineChapterDownload";
-import OfflineChapterDownload from "../../components/OfflineChapterDownload";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
