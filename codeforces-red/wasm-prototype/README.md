@@ -36,7 +36,7 @@ The runtime is approximately 42.5 MiB; all three assets are below the static sin
 - The shared GNU++17 corpus in `../wasm-compat/fixtures.json` is first validated against native `g++ -std=gnu++17`, then against this browser runtime.
 - `bits/stdc++.h` is provided as a shim over the headers available in the WASI libc++ sysroot.
 - GNU PBDS is explicitly remote-only. Other compiler/library differences are recorded by the corpus; this is not libstdc++ parity.
-- The prototype tests compilation, stdin/stdout, compile errors, runtime traps, timeout/worker termination, memory cap, output cap, offline restart, cache corruption recovery, cache eviction and storage-quota failure.
+- The prototype tests compilation, stdin/stdout, compile errors, runtime traps, timeout/worker termination, memory cap, output cap, per-file filesystem write limits, read-only sysroot enforcement, offline restart, cache corruption recovery, cache eviction and storage-quota failure.
 
 ## Run locally
 
