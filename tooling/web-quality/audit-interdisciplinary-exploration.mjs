@@ -55,7 +55,12 @@ try {
     "Draft natural-entity records must remain hidden from the learner");
 
   await page.locator("#hm-search").fill("governance");
-  await page.waitForFunction(() => document.querySelectorAll("#hm-node-list button").length === 1);
+  await page.waitForFunction(() => document.querySelectorAll("#hm-node-list button").length === 2);
+  const governanceMatches = await page.locator("#hm-node-list button").allTextContents();
+  assert.ok(governanceMatches.some((label) => label.includes("How do forests shape human life?")),
+    "Search should retain the published question whose summary discusses governance");
+  assert.ok(governanceMatches.some((label) => label.includes("Forest access and governance")),
+    "Search should find the published governance concept");
   await page.getByRole("button", { name: /Forest access and governance/ }).click();
   assert.equal(await page.locator("#hm-detail-title").textContent(), "Forest access and governance");
   assert.equal(await page.locator("#hm-sources a").count(), 1, "The governance concept must expose its World Bank source");
