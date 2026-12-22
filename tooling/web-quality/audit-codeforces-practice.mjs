@@ -224,17 +224,31 @@ try {
   }));
   await page.goto(new URL("/codeforces-red/__offline-migration-seed__", base).toString(), { waitUntil: "domcontentloaded" });
   await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 1);
-    request.onupgradeneeded = () => request.result.createObjectStore("problems", { keyPath: "id" });
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      db.createObjectStore("problems", { keyPath: "id" });
+      const customTests = db.createObjectStore("customTests", { keyPath: "id" });
+      customTests.createIndex("problemId", "problemId", { unique: false });
+    };
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
-    const tx = db.transaction("problems", "readwrite");
+    const tx = db.transaction(["problems", "customTests"], "readwrite");
     tx.objectStore("problems").put({
       id: "1999-A",
       version: 1,
-      problem: { contestId: 1999, index: "A", name: "V1 migration fixture", rating: 800, tags: [], type: "standard" },
-      statementHtml: '<div class="problem-statement"><p>Preserved by the v2 upgrade.</p></div>',
+      problem: { contestId: 1999, index: "A", name: "V2 migration fixture", rating: 800, tags: [], type: "standard" },
+      statementHtml: '<div class="problem-statement"><p>Preserved by the v3 upgrade.</p></div>',
       samples: [],
       downloadedAt: new Date().toISOString(),
+    });
+    tx.objectStore("customTests").put({
+      id: "1999-A:migration",
+      problemId: "1999-A",
+      label: "Preserved migration test",
+      input: "3 4",
+      expectedOutput: "7",
+      comparisonMode: "tokens",
+      createdAt: new Date().toISOString(),
     });
     await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error); });
     db.close();
@@ -256,11 +270,12 @@ try {
     const hasDrafts = db.objectStoreNames.contains("drafts");
     const draftIndexPresent = hasDrafts && db.transaction("drafts", "readonly").objectStore("drafts").indexNames.contains("draftId");
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("1999-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
+    const customTest = await new Promise((resolve, reject) => { const get = db.transaction("customTests", "readonly").objectStore("customTests").get("1999-A:migration"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
-    return { hasCustomTests, indexPresent, hasDrafts, draftIndexPresent, preserved: Boolean(record?.statementHtml?.includes("Preserved by the v2 upgrade")) };
+    return { hasCustomTests, indexPresent, hasDrafts, draftIndexPresent, preserved: Boolean(record?.statementHtml?.includes("Preserved by the v3 upgrade")), customTestPreserved: customTest?.input === "3 4" && customTest?.expectedOutput === "7" };
   });
-  if (!migration.hasCustomTests || !migration.indexPresent || !migration.hasDrafts || !migration.draftIndexPresent || !migration.preserved) fail("the additive IndexedDB migration did not create custom-test and draft stores while preserving existing offline packages");
-  await page.evaluate(() => window.LimitlessCodeforcesOffline.remove("1999-A"));
+  if (!migration.hasCustomTests || !migration.indexPresent || !migration.hasDrafts || !migration.draftIndexPresent || !migration.preserved || !migration.customTestPreserved) fail("the v2-to-v3 IndexedDB migration did not create the draft store while preserving existing offline packages and custom tests");
+  await page.evaluate(async () => { await window.LimitlessCodeforcesOffline.remove("1999-A"); await window.LimitlessCodeforcesOffline.removeCustomTest("1999-A:migration"); });
 
   const problemButton = page.locator('#cf-problem-list [data-practice-key="2000-A"]');
   await problemButton.waitFor({ state: "visible", timeout: 30000 });
@@ -536,7 +551,7 @@ try {
   await page.locator('#cf-problem-list [data-offline-select="2000-A"]').check();
   await page.locator("#cf-offline-download-selected").click();
   await page.waitForFunction(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
@@ -544,7 +559,7 @@ try {
   }, null, { timeout: 15000 });
   await page.locator('[data-offline-remove="2000-A"]').click();
   await page.waitForFunction(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
@@ -560,7 +575,7 @@ try {
   if (!(await page.locator("#cf-offline-status").textContent()).includes("Download failed")) fail("a simulated IndexedDB quota failure was not surfaced");
   await page.locator(".cf-storage-health__item .cf-storage-health__button").click();
   await page.waitForFunction(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
@@ -612,7 +627,7 @@ try {
   await page.waitForFunction(() => !document.querySelector(".cf-storage-health"), null, { timeout: 10000 });
 
   await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const tx = db.transaction("problems", "readwrite");
     tx.objectStore("problems").put({
@@ -632,7 +647,7 @@ try {
   if (await corruptCard.locator("[data-offline-open]").count()) fail("the offline library offered to open a corrupt saved package");
   await corruptCard.locator('[data-offline-remove="9999-Z"]').click();
   await page.waitForFunction(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("9999-Z"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
@@ -640,7 +655,7 @@ try {
   }, null, { timeout: 10000 });
 
   const savedAtBeforeRefresh = await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const savedAt = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result?.savedAt); get.onerror = () => reject(get.error); });
     db.close();
@@ -650,7 +665,7 @@ try {
   await page.locator('[data-offline-refresh="2000-A"]').click();
   await page.waitForFunction(() => document.getElementById("cf-offline-status")?.textContent?.includes("previous offline copy was kept"), null, { timeout: 15000 });
   const savedAtAfterFailedRefresh = await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const savedAt = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result?.savedAt); get.onerror = () => reject(get.error); });
     db.close();
@@ -659,7 +674,7 @@ try {
   if (savedAtAfterFailedRefresh !== savedAtBeforeRefresh) fail("a failed refresh replaced the previous good offline package");
 
   const previousPackageAfterFetchFailure = await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const tx = db.transaction(["problems", "customTests"], "readonly");
     const packageRequest = tx.objectStore("problems").get("2000-A");
@@ -709,7 +724,7 @@ try {
   await page.waitForFunction(() => document.getElementById("cf-offline-status")?.textContent?.includes("previous offline copy was kept"), null, { timeout: 15000 });
   await page.getByRole("button", { name: "Retry save" }).waitFor({ state: "visible", timeout: 10000 });
   const packageAfterQuotaFailure = await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const tx = db.transaction("problems", "readonly");
     const get = tx.objectStore("problems").get("2000-A");
@@ -723,7 +738,7 @@ try {
   }
   await page.getByRole("button", { name: "Retry save" }).click();
   await page.waitForFunction(async (previousSavedAt) => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A");
     const record = await new Promise((resolve, reject) => { get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
@@ -742,7 +757,7 @@ try {
   await page.waitForTimeout(10);
   await page.locator('[data-offline-refresh="2000-A"]').click();
   await page.waitForFunction(async (previousSavedAt) => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const savedAt = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result?.savedAt); get.onerror = () => reject(get.error); });
     db.close();
@@ -778,7 +793,7 @@ try {
     const missing = [];
     for (const path of required) if (!(await cache.match(path))) missing.push(path);
     for (const path of requiredExternal) if (!(await cache.match(path))) missing.push(path);
-    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v6")), missing };
+    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v7")), missing };
   });
   if (!shellCacheReady.active || shellCacheReady.missing.length) fail("the service worker app shell is incomplete: " + shellCacheReady.missing.join(", "));
   await page.context().setOffline(true);
