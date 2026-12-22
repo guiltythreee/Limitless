@@ -645,8 +645,9 @@
   }
 
   function storeConfirmationResult(skillId,attempts) {
-    var result=A.summarizeConfirmation(skillId,attempts);
     var existing=assessmentState.confirmationResults.findIndex(function(row){return row.skillId===skillId;});
+    var previous=existing>=0?assessmentState.confirmationResults[existing]:null;
+    var result=A.mergeConfirmationEvidence(skillId,previous,attempts);
     if(existing>=0)assessmentState.confirmationResults[existing]=result;
     else assessmentState.confirmationResults.push(result);
   }
@@ -693,6 +694,10 @@
     var host=$('assessment-report');U.clear(host);
     var summary=A.screeningSummary(assessmentState.screeningAttempts);
     var correct=summary.filter(function(row){return row.result==='correct';}).length;
+    var incorrect=summary.filter(function(row){return row.result==='wrong';}).length;
+    var answered=correct+incorrect;
+    var skipped=summary.filter(function(row){return row.result==='skipped';}).length;
+    var unmeasured=summary.filter(function(row){return row.result==='unmeasured';}).length;
     var remaining=A.remainingCandidates(assessmentState.screeningAttempts,assessmentState.confirmationResults);
     var concerns=assessmentState.confirmationResults.filter(function(row){return row.status==='provisional-concern';});
     var unresolved=assessmentState.confirmationResults.filter(function(row){
@@ -708,15 +713,17 @@
     var outcome=U.h('div','assessment-outcome');
     var demonstratedCard=U.h('section','assessment-outcome-item');
     demonstratedCard.appendChild(U.h('h3','','What you demonstrated'));
-    demonstratedCard.appendChild(U.h('p','assessment-outcome-value',String(demonstrated)+' of '+summary.length+' sampled areas answered correctly'));
-    demonstratedCard.appendChild(U.h('p','assessment-outcome-note','Each area was sampled once. A correct answer is an encouraging observation, not proof of mastery.'));
+    demonstratedCard.appendChild(U.h('p','assessment-outcome-value',String(demonstrated)+' of '+answered+' answered areas correct'));
+    demonstratedCard.appendChild(U.h('p','assessment-outcome-note',
+      summary.length+' areas sampled · '+incorrect+' incorrect · '+skipped+' skipped · '+unmeasured+' not reached. A correct answer is an encouraging observation, not proof of mastery.'));
     outcome.appendChild(demonstratedCard);
     var checkCard=U.h('section','assessment-outcome-item');
     checkCard.appendChild(U.h('h3','','What needs another look'));
     checkCard.appendChild(U.h('p','assessment-outcome-value',needsCheck
-      ?String(needsCheck)+' area'+(needsCheck===1?'':'s')+' to revisit':'No repeated difficulty confirmed'));
+      ?String(needsCheck)+' area'+(needsCheck===1?'':'s')+' to revisit':answered===0?'No areas assessed yet':'No repeated difficulty confirmed'));
     checkCard.appendChild(U.h('p','assessment-outcome-note',needsCheck
       ?'A missed screening item is only a prompt to check again. It is not a weakness label.'
+      :answered===0?'No answers were recorded, so this check-in cannot yet identify areas to revisit.'
       :'The confirmation questions did not reproduce a consistent difficulty. Keep practising to build a fuller picture.'));
     outcome.appendChild(checkCard);
     host.appendChild(outcome);
@@ -747,8 +754,13 @@
     });
     host.appendChild(details);
     $('assessment-confirm').hidden=!remaining.length;
+    var nextSkillId=remaining[0];
+    var nextSkill=nextSkillId?window.MathSkillTaxonomy.getSkill(nextSkillId):null;
+    var priorCheck=nextSkillId?assessmentState.confirmationResults.find(function(row){return row.skillId===nextSkillId;}):null;
+    var nextLabel=nextSkill?nextSkill.label:(nextSkillId||'area');
+    var actionLabel=priorCheck?'Gather more evidence: ':'Confirm: ';
     $('assessment-confirm').textContent=remaining.length
-      ?('Check another area ('+remaining.length+' remaining)'):'No further checks pending';
+      ?actionLabel+nextLabel+(remaining.length>1?' (+'+(remaining.length-1)+' more)':''):'No further checks pending';
     $('assessment-confirm').disabled=!remaining.length;
     $('assessment-finish').textContent='Save check-in and return';
     show('screen-assessment');
