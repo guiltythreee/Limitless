@@ -45,6 +45,7 @@ function spawnRuntimeWorker() {
         message: data.data?.message || "",
         stdout: data.data?.stdout || "",
         stderr: data.data?.stderr || "",
+        memory: data.data?.memory || null,
       });
       return;
     }
