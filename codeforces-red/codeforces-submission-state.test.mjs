@@ -53,3 +53,19 @@ assert.equal(malformed.submitted.size, 0, 'malformed problem identities are igno
 assert.throws(() => summarizeCodeforcesSubmissions(null), /must be an array/);
 
 console.log('Codeforces submission-state contracts passed.');
+
+const history = summarizeCodeforcesSubmissions([
+  { ...submission(12, 60, 'A', 'TESTING'), creationTimeSeconds: 120, programmingLanguage: 'GNU C++17' },
+  { ...submission(11, 60, 'A', 'WRONG_ANSWER'), creationTimeSeconds: 110 },
+  submission(12, 60, 'A', 'OK'),
+  { ...submission(13, 60, 'B', 'OK'), creationTimeSeconds: 130 },
+  { problem: problem(60, 'C'), verdict: 'OK' },
+]);
+assert.deepEqual(history.recent.map(row => row.id), [13, 12, 11], 'recent history is ordered and deduplicated');
+assert.equal(history.recent[1].verdict, 'TESTING', 'pending is retained without being counted as a failure');
+assert.equal(history.recent[1].language, 'GNU C++17');
+assert.equal(history.recent[0].created, 130);
+const many = summarizeCodeforcesSubmissions(Array.from({ length: 1100 }, (_, i) => submission(i + 1, 70, 'A', 'OK')));
+assert.equal(many.recent.length, 1000, 'cached detail is bounded');
+assert.equal(many.recent[0].id, 1100);
+assert.equal(many.recent.at(-1).id, 101);

@@ -4,6 +4,7 @@ export function summarizeCodeforcesSubmissions(submissions) {
   const solved = new Set();
   const wrong = new Map();
   const seenIds = new Set();
+  const recent = [];
 
   for (const submission of submissions) {
     if (!submission || typeof submission !== 'object' || Array.isArray(submission)) continue;
@@ -21,6 +22,12 @@ export function summarizeCodeforcesSubmissions(submissions) {
     const contestId = problem.contestId || 'gym';
     const key = String(contestId) + '-' + index;
     submitted.add(key);
+    if (Number.isSafeInteger(id) && id > 0) {
+      const seconds = Number(submission.creationTimeSeconds);
+      recent.push({ id, key, verdict: typeof submission.verdict === "string" ? submission.verdict.slice(0, 80) : null,
+        created: Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 8640000000000 ? seconds : null,
+        language: typeof submission.programmingLanguage === "string" ? submission.programmingLanguage.slice(0, 80) : "" });
+    }
 
     if (submission.verdict === 'OK') {
       solved.add(key);
@@ -29,7 +36,8 @@ export function summarizeCodeforcesSubmissions(submissions) {
     }
   }
 
-  return { submitted, solved, wrong };
+  recent.sort((a, b) => b.id - a.id);
+  return { submitted, solved, wrong, recent: recent.slice(0, 1000) };
 }
 
 export function classifyProblemSubmissionState(key, state, historyComplete = false) {
