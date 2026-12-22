@@ -86,18 +86,24 @@ export function readBackup(raw) {
   if (body.files !== undefined && !Array.isArray(body.files)) {
     throw fail('invalid-backup', 'The PDF file list in this backup is invalid.');
   }
-  const files = (body.files || []).map(file => {
-    if (!file || !text(file.bookId) || !text(file.name) || !text(file.type) ||
-      !text(file.fingerprint) || !text(file.dataBase64) || !file.dataBase64.length ||
-      !isBase64(file.dataBase64)) {
-      throw fail('invalid-backup', 'A PDF in this backup is incomplete or corrupted.');
+  if (body.files != null && !Array.isArray(body.files)) {
+    throw fail('invalid-backup', 'The PDF file list in this backup is malformed.');
+  }
+  const files = [];
+  const seenFileBooks = new Set();
+  for (const file of (Array.isArray(body.files) ? body.files : [])) {
+    if (!file || !text(file.bookId) || !bookIds.has(file.bookId)) continue;
+    if (!text(file.name) || !text(file.type) || !text(file.fingerprint) ||
+        !text(file.dataBase64) || !file.dataBase64.length ||
+        !isBase64(file.dataBase64) || seenFileBooks.has(file.bookId)) {
+      throw fail('invalid-backup', 'A PDF record in this backup is invalid or duplicated.');
     }
-    return {
+    seenFileBooks.add(file.bookId);
+    files.push({
       bookId: file.bookId, name: file.name, type: file.type,
       fingerprint: file.fingerprint, dataBase64: file.dataBase64
-    };
-  }).filter(file => bookIds.has(file.bookId));
-
+    });
+  }
   validateBackupPayloads(files, attachments);
   return { state, annotations, fingerprints, attachments, files, filesIncluded: Array.isArray(body.files) };
 }
