@@ -140,6 +140,8 @@ async function auditAllTopics(page) {
     const topicId = await button.getAttribute("data-topic");
     if (!topicId || !title) fail(`topic control ${index + 1} has no stable ID or label`);
 
+    const browseOpen = await page.locator("#calculus-browse").evaluate((element) => element.open);
+    if (!browseOpen) await page.locator("#calculus-browse > summary").click();
     await button.click();
     await page.waitForFunction(
       (expected) => document.querySelector("#calculus-lesson-title")?.textContent?.trim() === expected,
