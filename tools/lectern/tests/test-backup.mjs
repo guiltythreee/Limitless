@@ -59,16 +59,21 @@ assert.equal(readBackup('nope').state.books.length, 0);
 assert.equal(readBackup({ version: 99, books: 'x' }).state.books.length, 0);
 
 // ---- bounded binary payload preflight ----
-const encodedLength = bytes => Math.ceil(bytes / 3) * 4;
-const exactFile = { ...pdf, dataBase64: 'A'.repeat(encodedLength(MAX_BACKUP_FILE_BYTES)) };
+const base64ForBytes = bytes => {
+  const remainder = bytes % 3;
+  const length = Math.ceil(bytes / 3) * 4;
+  const padding = remainder === 1 ? '==' : remainder === 2 ? '=' : '';
+  return 'A'.repeat(length - padding.length) + padding;
+};
+const exactFile = { ...pdf, dataBase64: base64ForBytes(MAX_BACKUP_FILE_BYTES) };
 assert.equal(validateBackupPayloads([exactFile], []), MAX_BACKUP_FILE_BYTES,
   'a PDF exactly at the per-file limit is accepted');
-assert.throws(() => validateBackupPayloads([{ ...pdf, dataBase64: 'A'.repeat(encodedLength(MAX_BACKUP_FILE_BYTES + 1)) }], []),
+assert.throws(() => validateBackupPayloads([{ ...pdf, dataBase64: base64ForBytes(MAX_BACKUP_FILE_BYTES + 1) }], []),
   error => error.code === 'too-large', 'a PDF above the per-file limit is rejected');
 assert.throws(() => validateBackupPayloads([
-  { ...pdf, dataBase64: 'A'.repeat(encodedLength(25 * 1024 * 1024)) },
+  { ...pdf, dataBase64: base64ForBytes(25 * 1024 * 1024) },
   { ...pdf, bookId: 'b2', dataBase64: 'A'.repeat(encodedLength(25 * 1024 * 1024)) },
-  { ...pdf, bookId: 'b3', dataBase64: 'A'.repeat(encodedLength(1)) }
+  { ...pdf, bookId: 'b3', dataBase64: base64ForBytes(1) }
 ], []), error => error.code === 'too-large', 'aggregate PDF bytes are capped');
 assert.throws(() => readBackup({
   version: 3, books: state.books, done: state.done,
