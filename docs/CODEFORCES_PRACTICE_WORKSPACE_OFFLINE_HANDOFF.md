@@ -2,7 +2,7 @@
 
 ## Current catalogue curation and production state — 22 December 2026
 
-**Merged:** [PR #1138](https://github.com/guiltythreee/Limitless/pull/1138). **Production:** Worker version `cee20987-783a-4140-8555-a24a066f452f`, deployed and smoke-verified by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
+**Merged:** [PR #1138](https://github.com/guiltythreee/Limitless/pull/1138). **Latest production release:** source commit `44f148b743cdc9cfc344f42071c8420351ac33e8`, Worker version `dee0e06d-67a5-4f6d-a5af-da861869cdc9`, deployed by [run #51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699). That exact-version release verified the Codeforces execution-provider asset.
 
 - The catalogue now has **187 unique pinned Core problem keys**, with a one-to-one deterministic rating fixture and no duplicate identities.
 - Ordering remains **Core → Popular → Recent → Niche**. Core entries are ordered by current live solve count, then dynamic Popular/Recent selections and progressively more niche, topic-balanced entries.
@@ -18,11 +18,11 @@
   - 3500: 2159-E, 1305-G, 1264-F, 2129-F1, 1707-E.
 - Popular quota (40), Recent quota (30), 250-per-rating cap, rolling freshness and topic-balanced Niche selection remain unchanged. Current Codeforces API ratings/tags determine each problem's actual bracket; the pins are stable identities, not hard-coded rating overrides.
 - Exact-head P6 [#51030012347](https://github.com/guiltythreee/Limitless/actions/runs/51030012347), Open Source tooling [#51030012823](https://github.com/guiltythreee/Limitless/actions/runs/51030012823) and Agent evidence [#51030051574](https://github.com/guiltythreee/Limitless/actions/runs/51030051574) all passed before merge.
-- The production release [#51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082) verified the Codeforces catalogue, practice, execution-provider, offline-library, service-worker and CSS assets. The same release verified 19 routes, including Interdisciplinary Exploration, and the full production Maths Trainer/search smoke.
+- The earlier production release [#51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082) verified the Codeforces catalogue, practice, execution-provider, offline-library, service-worker and CSS assets and 19 routes. The latest release [#51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699) explicitly verified `/codeforces-red/codeforces-execution.js` against Worker version `dee0e06d-67a5-4f6d-a5af-da861869cdc9` and verified the published Lectern viewer assets.
 
 **Editorial note:** solved count is a popularity proxy, not a substitute for expert judgement. The Core tier is a stable curated shortlist; the runtime still uses current problem ratings/tags and live solve counts.
 
-**Status:** The integrated workspace, offline problem library, package hardening, browser-storage protection, configurable Judge0 endpoint and learner-authored custom tests are merged. Relevant implementations: [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011), [#1040](https://github.com/guiltythreee/Limitless/pull/1040), [#1042](https://github.com/guiltythreee/Limitless/pull/1042), [#1049](https://github.com/guiltythreee/Limitless/pull/1049), [#1052](https://github.com/guiltythreee/Limitless/pull/1052) and the [GNU++17 reference corpus in PR #1058](https://github.com/guiltythreee/Limitless/pull/1058). The latest verified production release was built from source commit `b124b2455084522f260f1c747f23aaaa2d9d12c7`; Worker version `cee20987-783a-4140-8555-a24a066f452f`, deployed by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
+**Status:** The integrated workspace, offline problem library, package hardening, browser-storage protection, configurable Judge0 endpoint and learner-authored custom tests are merged. Relevant implementations: [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011), [#1040](https://github.com/guiltythreee/Limitless/pull/1040), [#1042](https://github.com/guiltythreee/Limitless/pull/1042), [#1049](https://github.com/guiltythreee/Limitless/pull/1049), [#1052](https://github.com/guiltythreee/Limitless/pull/1052) and the [GNU++17 reference corpus in PR #1058](https://github.com/guiltythreee/Limitless/pull/1058). The latest verified production release was built from source commit `44f148b743cdc9cfc344f42071c8420351ac33e8`; Worker version `dee0e06d-67a5-4f6d-a5af-da861869cdc9`, deployed by [run #51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699).
 
 **Current implementation:** PR #1011 provides the integrated Codeforces workspace and selected-problem offline library; PR #1040 hardens package validation, IndexedDB transaction handling, corruption recovery and refresh; PR #1042 exposes browser persistent-storage protection; PR #1049 makes the Judge0 CE base configurable; PR #1052 adds learner-authored custom tests in a separate IndexedDB store. The production editor still uses Judge0 CE for execution.
 
@@ -55,7 +55,7 @@ The practice workspace now delegates each sample/custom-test execution through `
 - A future browser-local WASM adapter can register at a higher priority and return `requiresNetwork: false`. The workspace selects a provider per test case; if the local adapter's capability check declines unsupported syntax (for example PBDS), the Judge0 adapter is selected. Runtime failures are surfaced rather than silently re-running the same source remotely.
 - The run controls remain available offline when the selected provider does not require a network connection. Provider registration/removal dispatches a workspace event so availability is recalculated.
 - The browser acceptance audit registers a deterministic mock local provider, proves supported source is routed locally without a Judge0 request, then proves unsupported source falls back to the remote adapter. This validates the routing contract, **not** the WASM compiler itself.
-- The existing production editor still uses Judge0 CE because no local WASM provider is registered in production. The isolated WASM prototype in PR #1059 remains unmerged and unintegrated pending package-license clarification and real-device persistent-storage/eviction validation. PR #1066's direct production-origin Judge0 POST acceptance still has a CORS failure; do not claim the remote fallback is verified from the live browser origin until that check passes.
+- The existing production editor still uses Judge0 CE because no local WASM provider is registered in production. The provider asset was verified against the exact deployed Worker version by [deployment run #51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699); this confirms publication and availability of the registry script, not successful execution against the external Judge0 API. The isolated WASM prototype in PR #1059 remains unmerged and unintegrated pending package-license clarification and real-device persistent-storage/eviction validation. PR #1066's direct production-origin Judge0 POST acceptance still has a CORS failure; do not claim the remote fallback is verified from the live browser origin until that check passes.
 - This provider-boundary change does not provision a new service, proxy, API key, paid infrastructure or production compiler deployment.
 
 
@@ -121,16 +121,25 @@ This closes statistics-identity misattribution for the available identity fields
 
 ### Durable Core rating-integrity gate — implementation in progress
 
-The Core seed and deterministic fixture currently contain 189 unique `contestId-index` identities after merged PR #1150. The fixture is a selector-test input, not an authority for ratings: Codeforces' live `problemset.problems` response is authoritative.
+The Core seed and deterministic fixture contain 189 unique `contestId-index` identities after merged PR #1150. The fixture is a selector-test input, not an authority for ratings: Codeforces' live `problemset.problems` response is authoritative.
 
-- Feature branch: `feat/codeforces-core-rating-integrity-gate-20261222`, based on verified main `44f148b743cdc9cfc344f42071c8420351ac33e8`.
-- Known-good pre-change checkpoint: `backup/codeforces-core-rating-gate-pre-20261222`.
-- `scripts/audit-codeforces-core-live.mjs` checks one-to-one seed/fixture identity parity, duplicate keys, live problem presence, exact fixture-vs-API ratings, and confirms the existing production selector retains each live pin in its Core tier.
-- `.github/workflows/codeforces-core-rating-integrity.yml` runs the deterministic selector test and live API audit for PRs touching the seed, fixture or audit workflow; it also runs weekly and supports manual dispatch. API retrieval failures fail closed after bounded retries.
+- The dedicated audit script checks one-to-one seed/fixture identity parity, duplicate keys, live problem presence, exact fixture-vs-API ratings, and confirms the production selector retains each pin in its Core tier.
+- The dedicated workflow runs the deterministic selector test and live API audit for PRs touching the Core seed, fixture, audit script or workflow; it also runs weekly and supports manual dispatch. API retrieval failures fail closed after bounded retries.
 - No runtime selection logic or production data changes are intended.
-- **PR:** [#1155](https://github.com/guiltythreee/Limitless/pull/1155), latest audited implementation head `cb4fbca58cbd7e8b9720c5c5024af98e5617255e`.
+- The prior feature branch's live audit passed [run #51039768533](https://github.com/guiltythreee/Limitless/actions/runs/51039768533): all 189 pins matched official ratings and remained in the production Core tier. This is prior-head evidence; exact-head validation is required on the reconciled PR.
+- Current implementation branch: `feat/codeforces-core-rating-integrity-mainline-20261222`, based on current main after PR #1153.
+
+### Durable Core rating-integrity gate — PR #1155 in progress
+
+The Core seed and deterministic fixture contain 189 unique `contestId-index` identities after merged PR #1150. The fixture is a selector-test input, not an authority for ratings: Codeforces' live `problemset.problems` response is authoritative.
+
+- Feature branch: `feat/codeforces-core-rating-integrity-gate-20261222`, based on verified production code base `44f148b743cdc9cfc344f42071c8420351ac33e8`. Main later advanced through documentation-only PR #1153; that current tracker/handoff content is reconciled in this feature branch.
+- Known-good backups: `backup/codeforces-core-rating-gate-pre-20261222`, `backup/codeforces-core-rating-gate-before-main-sync-20261222`, and `backup/codeforces-core-rating-gate-before-release-doc-sync-20261222`.
+- `scripts/audit-codeforces-core-live.mjs` checks one-to-one seed/fixture identity parity, duplicate keys, live problem presence, exact fixture-vs-API ratings, duplicate selector-output identities, and confirms the production selector retains every pin in its Core tier.
+- `.github/workflows/codeforces-core-rating-integrity.yml` runs the deterministic selector test and live API audit for relevant PRs, weekly and on manual dispatch. It syntax-checks the audit and production selector first; API retrieval failures fail closed after bounded retries.
 - **Live evidence:** the dedicated workflow passed deterministic selector contracts and the official Codeforces API audit on head `43ea1cb0b9fdb3f3e13bba833160a83cd87ccca4` in [run #51040203857](https://github.com/guiltythreee/Limitless/actions/runs/51040203857); all 189 pins matched live ratings and remained in the production Core tier.
-- **Verification status:** live rating integrity is green on the audited head; full Open Source tooling/static staging and the final-head Agent PR evidence gate must pass before merge. The PR remains open and no production code is changed.
+- **Current-head verification:** the duplicate-selector-output guard, syntax checks and reconciled documentation are later changes. The exact current head must rerun the Core workflow, Open Source tooling/static staging and Agent PR evidence gate before merge.
+- No runtime selection logic or production data changes are intended.
 
 ### Canonical Core coverage and rating-fixture correction — PRs #1129 and #1131
 
