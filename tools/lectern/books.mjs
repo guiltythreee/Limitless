@@ -134,7 +134,7 @@ export function sectionKeys(chapter, section) {
   return section.problems.map(p => itemKey(chapter.title, section.title, p));
 }
 
-// ---- Whole-app state: { books: [{ id, outline }], done: { [bookId]: { [key]: 1 } } } ----
+// ---- Whole-app state: books, problem ticks, and per-book reading positions ----
 
 export const emptyState = () => ({ books: [], done: {}, reading: {} });
 
