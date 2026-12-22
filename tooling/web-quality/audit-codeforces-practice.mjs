@@ -96,6 +96,22 @@ try {
     window.__storagePersistGranted = false;
     window.__draftAuditTrace = [];
     window.__draftAuditInsideEditorInput = false;
+    const NativeBroadcastChannel = window.BroadcastChannel;
+    if (NativeBroadcastChannel) {
+      window.BroadcastChannel = class extends NativeBroadcastChannel {
+        constructor(name) {
+          super(name);
+          const originalPostMessage = this.postMessage.bind(this);
+          this.postMessage = data => {
+            window.__draftAuditTrace.push({ op: "broadcast-post", name, data });
+            return originalPostMessage(data);
+          };
+          this.addEventListener("message", event => {
+            window.__draftAuditTrace.push({ op: "broadcast-receive", name, data: event.data });
+          });
+        }
+      };
+    }
     const originalSetTimeout = window.setTimeout.bind(window);
     const originalClearTimeout = window.clearTimeout.bind(window);
     window.setTimeout = (callback, delay, ...args) => {
@@ -1097,7 +1113,15 @@ try {
     editor.dispatchEvent(new Event("input", { bubbles: true }));
   }, remoteSavedCopy);
   await offlinePage.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, remoteSavedCopy, { timeout: 10000 });
-  await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 10000 });
+  try {
+    await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 10000 });
+  } catch (error) {
+    const traces = await Promise.all([
+      page.evaluate(() => ({ trace: window.__draftAuditTrace, status: document.getElementById("cf-practice-draft-status")?.textContent, editor: document.getElementById("cf-practice-code")?.value })),
+      offlinePage.evaluate(() => ({ trace: window.__draftAuditTrace, status: document.getElementById("cf-practice-draft-status")?.textContent, editor: document.getElementById("cf-practice-code")?.value })),
+    ]);
+    fail("Concurrent-tab conflict was not surfaced. Broadcast diagnostics: " + JSON.stringify(traces) + "; " + error.message);
+  }
   await page.evaluate(() => {
     if (window.__draftConflictOriginalSetTimeout) {
       window.setTimeout = window.__draftConflictOriginalSetTimeout;
