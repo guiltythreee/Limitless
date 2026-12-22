@@ -151,4 +151,10 @@ unregister();
 assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })?.id, "judge0-ce", "provider unregister removes its adapter");
 assert.ok(events.filter((event) => event === "limitless:execution-providers-changed").length >= 3, "provider registration and removal both dispatch change notifications");
 
+assert.ok(html.includes('katex.min.css'), 'Codeforces statement workspace loads the shared KaTeX stylesheet');
+assert.ok(html.includes('auto-render.min.js'), 'Codeforces statement workspace loads KaTeX auto-render');
+assert.ok(practice.includes("left: '$
+"), 'Codeforces triple-dollar math delimiters are recognised');
+assert.ok(practice.split("renderStatementMath($('cf-practice-statement'))").length - 1 >= 2, 'online and offline statements both invoke the math renderer');
+
 process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
