@@ -21,3 +21,14 @@ assert.equal(workspaceItemLabel(annotations[1]), 'Important passage');
 assert.equal(workspaceItemLabel(annotations[4]), 'Highlighted passage');
 
 console.log('lectern-workspace: all tests passed');
+
+assert.equal(workspaceEmptyMessage('notes', [], true),
+  'Saved annotations could not be loaded. They have not been deleted; reopen the book after browser storage is available.',
+  'a failed storage read must not be described as an empty note list');
+assert.equal(workspaceEmptyMessage('notes', []),
+  'No notes yet. Choose a page and use Add note.');
+assert.equal(workspaceEmptyMessage('highlights', []),
+  'No highlights yet. Select text and choose a colour.');
+assert.equal(workspaceEmptyMessage('notes', [{ id: 'note-1' }]), null,
+  'non-empty workspaces must not display an empty-state message');
+
