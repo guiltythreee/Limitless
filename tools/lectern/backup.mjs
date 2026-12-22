@@ -86,12 +86,13 @@ export function readBackup(raw) {
   if (body.files !== undefined && !Array.isArray(body.files)) {
     throw fail('invalid-backup', 'The PDF file list in this backup is invalid.');
   }
-  if (body.files != null && !Array.isArray(body.files)) {
+  const filesIncluded = Number(body.version) >= BACKUP_VERSION && Array.isArray(body.files);
+  if (Number(body.version) >= BACKUP_VERSION && body.files != null && !Array.isArray(body.files)) {
     throw fail('invalid-backup', 'The PDF file list in this backup is malformed.');
   }
   const files = [];
   const seenFileBooks = new Set();
-  for (const file of (Array.isArray(body.files) ? body.files : [])) {
+  for (const file of (filesIncluded ? body.files : [])) {
     if (!file || !text(file.bookId) || !bookIds.has(file.bookId)) continue;
     if (!text(file.name) || !text(file.type) || !text(file.fingerprint) ||
         !text(file.dataBase64) || !file.dataBase64.length ||
@@ -105,5 +106,5 @@ export function readBackup(raw) {
     });
   }
   validateBackupPayloads(files, attachments);
-  return { state, annotations, fingerprints, attachments, files, filesIncluded: Array.isArray(body.files) };
+  return { state, annotations, fingerprints, attachments, files, filesIncluded };
 }
