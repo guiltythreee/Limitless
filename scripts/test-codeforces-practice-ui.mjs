@@ -88,6 +88,7 @@ assert.match(practice, /normalizeSampleOutput\(result\.stdout\)/, "sample compar
 assert.match(practice, /provider\.execute\(/, "execution is delegated to the selected provider");
 assert.match(practice, /signal: controller\.signal/, "provider execution can be cancelled when the learner switches problems or closes the workspace");
 assert.match(practice, /cancelActiveExecution\(\)/, "stale provider work is aborted before a new problem is opened");
+assert.match(practice, /executionGeneration !== generationAtStart/, "stale runs cannot overwrite a reopened problem or a newer execution");
 assert.ok(practice.includes("compilerOptions: '-std=gnu++17'"), "the workspace requests GNU++17 without coupling to provider-specific language IDs");
 assert.match(practice, /navigator\.clipboard\.writeText/, "submission flow copies the local solution");
 assert.match(practice, /window\.open\(destination/, "submission flow opens the corresponding Codeforces form");
