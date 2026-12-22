@@ -171,11 +171,14 @@ export async function openStore(factory = globalThis.indexedDB) {
             get.onsuccess = () => {
               const existing = get.result;
               const sameIdentity = existing && existing.bookId === incoming.bookId && existing.kind === incoming.kind;
-              if (!existing || (sameIdentity && incoming.updated > existing.updated)) {
-                try { annotationStore.put(incoming); annotationsSaved++; }
-                catch { try { tx.abort(); } catch {} }
+              const accepted = !existing || (sameIdentity && incoming.updated > existing.updated);
+              if (accepted) {
+                try {
+                  annotationStore.put(incoming);
+                  annotationsSaved++;
+                  if (incoming.kind === 'note') eligibleNoteIds.add(incoming.id);
+                } catch { try { tx.abort(); } catch {} }
               }
-              if (incoming.kind === 'note' && (!existing || sameIdentity)) eligibleNoteIds.add(incoming.id);
               remaining--;
               if (remaining === 0) processAttachments();
             };
