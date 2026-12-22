@@ -1,12 +1,12 @@
 # Current checkpoint — catalogue, offline platform and exploration release complete — 22 December 2026
 
-**Main:** \`b124b2455084522f260f1c747f23aaaa2d9d12c7\`.
-**Production:** Cloudflare Worker version \`cee20987-783a-4140-8555-a24a066f452f\`, deployed and fully smoke-verified by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
+**Production source commit:** `b124b2455084522f260f1c747f23aaaa2d9d12c7`.
+**Production:** Cloudflare Worker version `cee20987-783a-4140-8555-a24a066f452f`, deployed and fully smoke-verified by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
 
 ## Production release acceptance
 
 - All five generated academic exports are current and deployed: Probability, Statistics, Linear Algebra, Logical Reasoning and Metallurgy.
-- Production verified 19 routes, including \`/explore/\`, \`/codeforces-red/\`, \`/downloads/\`, \`/metallurgy/mt200/\` and \`/metallurgy/mt200/practice/\`.
+- Production verified 19 routes, including `/explore/`, `/codeforces-red/`, `/downloads/`, `/metallurgy/mt200/` and `/metallurgy/mt200/practice/`.
 - Interdisciplinary Exploration verified its page shell plus seven assets: theme CSS, site theme JS, Humanities CSS/JS, shared learner-experience CSS, graph data and graph traversal module.
 - Codeforces catalogue, practice, execution-provider, offline-library, service-worker and CSS assets returned successfully.
 - MT200 production data verified 87 questions with matching model solutions across four papers: 22, 22, 22 and 21 questions.
