@@ -163,6 +163,12 @@ jobs:
       - name: Verify search index compatibility
         if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/test-search-index.mjs
+      - name: Install pinned pdf-lib for the published Lectern asset
+        if: steps.export-freshness.outputs.ready == 'true'
+        run: npm install --prefix /tmp/limitless-pdf-lib --no-save --package-lock=false --ignore-scripts --no-audit --no-fund pdf-lib@1.17.1
+      - name: Build the local pdf-lib browser asset and retain its license
+        if: steps.export-freshness.outputs.ready == 'true'
+        run: node scripts/build-pdf-lib-vendor.mjs /tmp/limitless-pdf-lib/node_modules/pdf-lib
       - name: Deploy Worker and static assets
         id: deploy-worker
         if: steps.export-freshness.outputs.ready == 'true'
