@@ -1,20 +1,41 @@
-# Current checkpoint — Codeforces workspace Phase 1: durable drafts in progress — 22 December 2026
+## Codeforces submission history — PR #1241 (merged; 22 December 2026)
 
-**Current main baseline:** `d0ec17ad15afb74327b088175d12b98e89cc6e39` (PR #1233 documentation reconciliation is merged).  
-**Implementation PR:** [#1238 — durable drafts, version history and conflict recovery](https://github.com/guiltythreee/Limitless/pull/1238), currently Draft and not yet validated. PR #1234 was closed as superseded.  
-**Implementation branch:** `feat/codeforces-durable-drafts-verified-20261222`  
-**Backup:** `backup/codeforces-durable-drafts-pr1238-pre-port-20261222`  
-**Issue:** [#1191](https://github.com/guiltythreee/Limitless/issues/1191)
+[PR #1241](https://github.com/guiltythreee/Limitless/pull/1241) merged as `bb0ea93d00107ed33762c17363948deaf859d1e9`. It adds up to five recent official verdicts, timestamps and languages per attempted problem from the latest 1,000 synced submissions, using the existing linked-account snapshot.
 
-The corrected baseline is that editor drafts were stored in per-problem localStorage keys; only offline problem packages and custom tests were in the existing `limitless-codeforces-offline` IndexedDB database (v2). The implementation extends that same database to v3 with a `drafts` store. localStorage remains a timestamped recovery mirror and legacy migration source. No second database, editor, custom-test store or cloud-sync key is introduced.
+- Reuses the existing submission-state module and catalogue; no second history store was added.
+- Detailed rows are preserved when storage permits; summary fallback remains available when detail storage fails. Older snapshots remain readable and pending verdicts remain distinct.
+- Automated submission-state and browser fixture tests passed. Live account synchronization and manual accessibility review remain unverified.
+- No production deployment was made.
 
-The branch now includes durable per-problem C++17 draft records, debounced autosave, automatic and named snapshots, restore, revision compare-and-swap, persisted conflict copies, explicit conflict resolution, cross-tab notifications, flush-before-navigation/close, and bounded history/conflict retention. The browser audit is being expanded to cover v2-to-v3 migration (including existing custom tests), legacy localStorage migration, named version restore, conflict recovery after reload, real two-tab conflict handling, interrupted/quota write recovery and close-time flush.
+## Codeforces verdict-aware learning analytics — PR #1245 (merged; 22 December 2026)
 
-**Validation status:** exact-head CI and browser acceptance are pending. Do not close #1191 or mark this phase complete until the exact PR head passes all required checks. No production deployment is authorized.
+[PR #1245](https://github.com/guiltythreee/Limitless/pull/1245) merged as `a344a053b0110335e65989b5f11d17f7c2c19f5a`.
 
-**Execution boundary:** Judge0 production-origin POST CORS remains blocked in [#1066](https://github.com/guiltythreee/Limitless/pull/1066). Remote execution is not verified in the deployed browser. Compiler implementation is delegated separately and remains Phase 6; no new compiler research or infrastructure is part of this phase.
+- Adds distinct-problem attempted/solved counts, rating-bracket and topic acceptance, recent verdict distribution and retry counts from official Codeforces history.
+- Adds optional per-problem mistake categories and self-reported assistance attribution. Missing attribution remains unknown, not independent.
+- Reuses `competition/learning-intelligence.mjs` and `shared/studies/intelligence.mjs`; no second mastery engine or storage layer.
+- Weakness labels require at least five distinct problems and failures on at least two distinct problems. Recommendations appear only after complete official history and preserve Core → Popular → Recent → Niche catalogue order.
+- Local/remote practice-test results are excluded; solve duration is not inferred from submission timestamps.
+- Automated unit and browser fixture tests passed. Live linked-account synchronization and manual accessibility review remain unverified. No production deployment was made.
 
----
+## Codeforces durable drafts — PR #1238 (ready for review; exact-head revalidation pending)
+
+[PR #1238](https://github.com/guiltythreee/Limitless/pull/1238) extends the existing offline IndexedDB database to v3 for durable per-problem C++17 drafts, versions, recovery and conflict records. localStorage remains a compatibility/recovery mirror; no second database or cloud-sync key is introduced.
+
+- The previous browser conflict test did not reliably hold the first tab's 450 ms autosave debounce; it could save the local edit before the second tab wrote. The audit now captures and cancels the pending debounce before the remote write so the test exercises a genuine stale-write race.
+- A later run showed the offline workspace was not active when the test attempted the local edit. The offline-open handler now awaits the asynchronous workspace load and surfaces a blocked-draft failure instead of silently returning. The browser test asserts that the expected problem is active and emits workspace/status diagnostics if it is not.
+- The branch has been synchronized with current main after the #1241 and #1245 merges. Exact-head P6/browser validation must pass before #1191 is considered complete. No merge or production deployment has occurred.
+
+## Codeforces differential stress workbench — PR #1246 (ready for review; hold merge until #1238 exits)
+
+[PR #1246](https://github.com/guiltythreee/Limitless/pull/1246) implements the learner-facing #1192 workbench slice on top of merged #1197 engine and #1210 persistence. Closed PR #1242 is superseded; its branch is retained as backup.
+
+- Adds a collapsed candidate/reference workbench, guided array/matrix/string/tree/graph generators, bounded seed/iteration/time/execution controls, comparison mode, progress/cancellation, first-mismatch diagnostics and saved-counterexample replay.
+- Reuses #1197's deterministic stress engine/generators, #1135's provider registry and #1210's existing custom-test store. No second engine, provider registry, database or test store.
+- Repeated stress execution is local-only. The UI requires `requiresNetwork: false` plus dedicated-worker, abort-termination, output-limit and memory-limit capabilities. Judge0 is excluded from stress loops.
+- The Chromium audit uses a deterministic test-only provider; this validates the UI and local-only boundary, not actual C++ compilation. The production run control remains disabled until the #1057 local compiler provider is integrated and validated.
+- Automatic shrinking, durable reference/generator configuration and remote stress orchestration are not included.
+- P6, Codeforces browser, static-asset and read-only production-smoke checks passed on the predecessor head. The current head must pass the Agent PR evidence gate and exact-head checks. Per the roadmap, hold merge until #1238 is validated and merged. No production deployment was made.
 
 ## Codeforces submission-state and Unsubmitted queue — 22 December 2026 (merged and validated)
 

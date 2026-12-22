@@ -11,6 +11,7 @@ import { buildChapterRanges, downloadBlob, safePdfFileName, splitPdfToZip } from
 import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from '../../shared/pdf/chapter-metadata.mjs';
 import { buildBackup, readBackup, MAX_BACKUP_JSON_BYTES } from './backup.mjs';
 import { buildNotesExport, buildHighlightsExport } from './annotation-export.mjs';
+import { mergeAnnotations } from './annotations.mjs';
 import { readJsonState, writeJsonState, deleteBookWithState } from './tracker-storage.mjs';
 
 const STORAGE_KEY = 'limitless.bookTracker.v1';
@@ -800,7 +801,6 @@ async function exportData() {
 }
 
 
-
 async function exportAnnotations(kind) {
   if (!store) {
     message = storeProblem || 'Browser storage is unavailable. Saved annotations cannot be exported yet.';
@@ -895,7 +895,11 @@ async function importData(event) {
     render();
     return;
   }
-  if (state.books.length && !window.confirm('Importing replaces the complete Lectern library on this device, including PDFs, notes, attachments and problem progress. Continue?')) {
+  const preserveExistingFiles = !imported.filesIncluded;
+  const confirmation = preserveExistingFiles
+    ? 'This older backup has no PDF payloads. Importing replaces its problem lists, ticks, notes and attachments, while keeping existing PDFs only for books retained in the backup. Continue?'
+    : 'Importing replaces the complete Lectern library on this device, including PDFs, notes, attachments and problem progress. Continue?';
+  if (state.books.length && !window.confirm(confirmation)) {
     render();
     return;
   }
@@ -921,6 +925,8 @@ async function importData(event) {
       files,
       annotations: imported.annotations,
       attachments,
+      preserveExistingFiles,
+      keepFileBookIds: preserveExistingFiles ? imported.state.books.map(book => book.id) : [],
     });
   } catch {
     try {
@@ -938,7 +944,9 @@ async function importData(event) {
   state = imported.state;
   currentId = state.books[0].id;
   mode = 'book';
-  message = '';
+  message = preserveExistingFiles
+    ? 'Older backup restored. Existing PDFs for retained books were preserved; PDFs for books removed by the backup were discarded.'
+    : '';
   notesFor = null;
   try {
     localStorage.setItem(HINTS_KEY, JSON.stringify(Object.fromEntries(

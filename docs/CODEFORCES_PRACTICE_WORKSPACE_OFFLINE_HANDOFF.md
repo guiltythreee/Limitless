@@ -440,9 +440,9 @@ Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the 
 
 # Phase 1 — durable Codeforces drafts — 22 December 2026
 
-**Implementation PR:** [#1238](https://github.com/guiltythreee/Limitless/pull/1238) (Draft; validation pending). PR #1234 was closed as superseded.  
+**Implementation PR:** [#1238](https://github.com/guiltythreee/Limitless/pull/1238) (ready for review; exact-head revalidation pending). PR #1234 was closed as superseded.  
 **Implementation branch:** `feat/codeforces-durable-drafts-verified-20261222`  
-**Base:** `d0ec17ad15afb74327b088175d12b98e89cc6e39`  
+**Base:** current main after #1241 and #1245 merges (`a344a053b0110335e65989b5f11d17f7c2c19f5a`)  
 **Backup:** `backup/codeforces-durable-drafts-pr1238-pre-port-20261222`  
 **Issue:** [#1191](https://github.com/guiltythreee/Limitless/issues/1191)
 
@@ -474,8 +474,10 @@ The implementation extends that same database to version 3 with a `drafts` objec
 - Real two-tab stale-write tests preserve both copies and exercise both conflict-resolution choices.
 - Interrupted and quota-failed writes retain the previous good IndexedDB record, expose the recovery mirror and recover on the next successful open.
 - Close/switch navigation flushes pending debounce writes; unchanged reloads do not create spurious revisions.
-- Exact-head P6, browser-quality, Open-source tooling, Agent PR evidence and static-export validation pass.
-- No production deployment before all acceptance gates pass.
+- The earlier cross-tab test could allow the first tab's 450 ms debounce to save before the remote write. The audit now explicitly cancels that pending debounce to create the intended stale-write race.
+- A later run found the offline workspace was not active when the test edited the first tab. The offline-open handler now awaits the asynchronous load and surfaces blocked-draft failures; the audit asserts the expected active problem and reports workspace/status diagnostics on failure.
+- Exact-head P6, browser-quality, Open-source tooling, Agent PR evidence and static-export validation must pass after the current-main sync.
+- No production deployment before all acceptance gates pass. The PR remains unmerged; the current-main exact-head validation is pending.
 
 **Independent blocker:** Judge0 CE's deployed browser-origin POST response still lacks `Access-Control-Allow-Origin` ([#1066](https://github.com/guiltythreee/Limitless/pull/1066)). Do not send further diagnostic submissions until the upstream CORS response is corrected. Compiler implementation is delegated separately and remains the final roadmap phase.
 

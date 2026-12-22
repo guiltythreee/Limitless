@@ -119,6 +119,12 @@ const explorationAssets = [
 const codeforcesAssets = [
   { path: "/codeforces-red/codeforces-red.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-problems.js", contentType: /(?:javascript|ecmascript)/i },
+  ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : [
+    { path: "/codeforces-red/codeforces-analytics-ui.js", contentType: /(?:javascript|ecmascript)/i },
+    { path: "/codeforces-red/codeforces-analytics.mjs", contentType: /(?:javascript|ecmascript)/i },
+    { path: "/competition/learning-intelligence.mjs", contentType: /(?:javascript|ecmascript)/i },
+    { path: "/shared/studies/intelligence.mjs", contentType: /(?:javascript|ecmascript)/i },
+  ]),
   ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_SUBMISSION_STATE === "1" ? [{ path: "/codeforces-red/codeforces-submission-state.mjs", contentType: /(?:javascript|ecmascript)/i }] : []),
   { path: "/codeforces-red/codeforces-practice.js", contentType: /(?:javascript|ecmascript)/i },
   ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? [{ path: "/codeforces-red/codeforces-execution.js", contentType: /(?:javascript|ecmascript)/i }] : []),
@@ -189,7 +195,7 @@ for (const path of routes) {
   }
   if (path === "/codeforces-red/") {
     assert.match(html, /id="cf-practice-workspace"/, "Codeforces production route must include the integrated practice workspace");
-    for (const script of ["codeforces-practice.js", ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? ["codeforces-execution.js"] : []), "codeforces-offline.js", "codeforces-problems.js"]) {
+    for (const script of ["codeforces-practice.js", ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? ["codeforces-execution.js"] : []), "codeforces-offline.js", "codeforces-problems.js", ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["codeforces-analytics-ui.js", "codeforces-analytics.mjs"])]) {
       assert.ok(html.includes(script), `Codeforces production route is missing ${script}`);
     }
   }

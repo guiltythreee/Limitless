@@ -88,7 +88,12 @@ try {
 
   await page.locator('[data-cf-status-tab="solved"]').click();
   await waitForKeys(page, ['99999-C', '99999-E']);
-  if (!(await page.locator('[data-problem-key="99999-C"]').textContent()).includes('1 failed before solve')) fail('the prior failed attempt was lost after Accepted');
+  if (!(await page.locator('[data-problem-key="99999-C"]').textContent()).includes('1 non-accepted verdict')) fail('the prior failed attempt was lost after Accepted');
+  const recent = page.locator('[data-problem-key="99999-C"] details').filter({ hasText: 'Recent submissions' });
+  await recent.locator('summary').click();
+  const recentText = await recent.textContent();
+  if (!recentText.includes('#104 · Accepted') || !recentText.includes('#103 · Wrong answer')) fail('recent official verdicts were not shown in order');
+
 
   await page.locator('[data-cf-status-tab="saved"]').click();
   await waitForKeys(page, ['99999-E']);
@@ -132,7 +137,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('Full submission history'), null, { timeout: 30000 });
   if (!(await page.locator('[data-cf-status-tab="unsolved"]').isEnabled())) fail('reconnection did not replace the partial snapshot with a complete history');
   const freshSnapshot = await page.evaluate(() => JSON.parse(localStorage.getItem('limitless.competition.codeforces-replacement-snapshot.v1') || '{}'));
-  if (freshSnapshot.version !== 2 || !Array.isArray(freshSnapshot.submittedKeys)) fail('the complete submission snapshot was not upgraded to v2');
+  if (freshSnapshot.version !== 2 || !Array.isArray(freshSnapshot.submittedKeys) || !Array.isArray(freshSnapshot.recentEntries)) fail('the complete submission snapshot was not upgraded to v2');
 
   // A failed refresh may use the last complete v2 snapshot, but it must say that it is stale.
   allowLinkedHistory = false;

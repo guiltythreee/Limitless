@@ -535,6 +535,44 @@ html[data-theme="light"] .cf-revisit-problem[aria-pressed="true"]{background:#e9
 html[data-theme="light"] .cf-chip.attempted{color:#62429c;border-color:#cdbaf5;background:#f5f0ff}
 
 
+.cf-assistance-control{display:grid;gap:5px;margin-top:10px;color:var(--comp-muted);font:10px Arial,sans-serif}
+.cf-assistance-control select{max-width:240px;padding:7px 8px;border:1px solid var(--comp-border);border-radius:7px;background:rgba(10,28,45,.65);color:var(--comp-ink);font:10px Arial,sans-serif}
+.cf-learning-analytics{margin:12px 0 14px;border:1px solid var(--comp-border);border-radius:10px;background:rgba(30,65,95,.10);overflow:hidden}
+.cf-learning-analytics>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;cursor:pointer;color:var(--comp-ink);font:700 12px Arial,sans-serif}
+.cf-learning-analytics>summary small{color:var(--comp-muted);font:10px Arial,sans-serif}
+#cf-learning-analytics-content{display:grid;gap:12px;padding:0 14px 14px}
+.cf-analytics-status{padding:9px 10px;border-radius:7px;background:rgba(70,135,185,.09)}
+.cf-analytics-status>span{color:var(--comp-ink);font:700 10px Arial,sans-serif}
+.cf-analytics-status p,.cf-analytics-method,.cf-analytics-warning,.cf-analytics-solve-time{margin:5px 0 0;color:var(--comp-muted);font:10px/1.5 Arial,sans-serif}
+.cf-analytics-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cf-analytics-kpis>div{display:grid;gap:5px;min-width:0;padding:9px;border:1px solid var(--comp-border);border-radius:8px;background:rgba(0,0,0,.08)}
+.cf-analytics-kpis span{color:var(--comp-muted);font:9px Arial,sans-serif}
+.cf-analytics-kpis strong{color:var(--comp-ink);font:700 17px Arial,sans-serif}
+.cf-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cf-analytics-grid>section,.cf-analytics-next{min-width:0;padding:10px;border:1px solid var(--comp-border);border-radius:8px;background:rgba(0,0,0,.06)}
+.cf-analytics-grid h4,.cf-analytics-next h4{margin:0 0 5px;color:var(--comp-ink);font:700 11px Arial,sans-serif}
+.cf-analytics-grid section>p,.cf-analytics-next>p{margin:4px 0 8px;color:var(--comp-muted);font:9px/1.5 Arial,sans-serif}
+.cf-analytics-list{display:grid;gap:6px;margin:7px 0 0;padding:0;list-style:none}
+.cf-analytics-list li{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid rgba(120,160,195,.15);color:var(--comp-ink);font:10px/1.4 Arial,sans-serif}
+.cf-analytics-list li:last-child{padding-bottom:0;border-bottom:0}
+.cf-analytics-list strong{flex:0 0 auto;color:var(--comp-ink);font:700 10px Arial,sans-serif}
+.cf-analytics-list small{display:block;margin-top:3px;color:var(--comp-muted);font:9px/1.4 Arial,sans-serif}
+.cf-analytics-empty,.cf-analytics-error{margin:5px 0;color:var(--comp-muted);font:10px/1.5 Arial,sans-serif}
+.cf-analytics-warning{padding:8px 10px;border:1px solid rgba(220,165,90,.35);border-radius:7px;background:rgba(220,165,90,.08);color:var(--comp-ink)}
+.cf-analytics-next ol{display:grid;gap:7px;margin:8px 0;padding-left:18px}
+.cf-analytics-recommendation>div{display:grid;gap:3px}
+.cf-analytics-recommendation a{color:var(--comp-ink);font:700 10px Arial,sans-serif;text-decoration:underline;text-underline-offset:2px}
+.cf-analytics-recommendation small{color:var(--comp-muted);font:9px/1.4 Arial,sans-serif}
+.cf-analytics-next h5{margin:10px 0 4px;color:var(--comp-ink);font:700 10px Arial,sans-serif}
+.cf-analytics-solve-time{padding-top:7px;border-top:1px solid var(--comp-border)}
+html[data-theme="light"] .cf-assistance-control select{background:#fff;color:#243c54}
+html[data-theme="light"] .cf-learning-analytics{background:#f7fafd;border-color:#c8d9e8}
+html[data-theme="light"] .cf-learning-analytics>summary,html[data-theme="light"] .cf-analytics-status>span,html[data-theme="light"] .cf-analytics-kpis strong,html[data-theme="light"] .cf-analytics-grid h4,html[data-theme="light"] .cf-analytics-next h4,html[data-theme="light"] .cf-analytics-list li,html[data-theme="light"] .cf-analytics-list strong,html[data-theme="light"] .cf-analytics-recommendation a,html[data-theme="light"] .cf-analytics-next h5{color:#1d3b58}
+html[data-theme="light"] .cf-learning-analytics>summary small,html[data-theme="light"] .cf-analytics-status p,html[data-theme="light"] .cf-analytics-method,html[data-theme="light"] .cf-analytics-warning,html[data-theme="light"] .cf-analytics-solve-time,html[data-theme="light"] .cf-analytics-grid section>p,html[data-theme="light"] .cf-analytics-next>p,html[data-theme="light"] .cf-analytics-kpis span,html[data-theme="light"] .cf-analytics-list small,html[data-theme="light"] .cf-analytics-empty,html[data-theme="light"] .cf-analytics-error,html[data-theme="light"] .cf-analytics-recommendation small{color:#536d85}
+html[data-theme="light"] .cf-analytics-status,html[data-theme="light"] .cf-analytics-kpis>div,html[data-theme="light"] .cf-analytics-grid>section,html[data-theme="light"] .cf-analytics-next{background:#fff;border-color:#d3e0eb}
+@media(max-width:720px){.cf-analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-analytics-grid{grid-template-columns:1fr}.cf-learning-analytics>summary{align-items:flex-start;flex-direction:column;gap:4px}}
+
+
 /* Durable Codeforces draft history and explicit concurrent-edit resolution. */
 .cf-practice-draft-history{margin:0 0 10px;border:1px solid var(--comp-border);border-radius:8px;padding:8px 10px;background:rgba(90,145,190,.06)}
 .cf-practice-draft-history>summary{cursor:pointer;color:var(--comp-muted);font-size:11px;font-weight:700}

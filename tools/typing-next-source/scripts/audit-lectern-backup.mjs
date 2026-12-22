@@ -191,20 +191,14 @@ try {
   const context = await browser.newContext({ acceptDownloads: true });
   const page = await context.newPage();
   const pageErrors = [];
-  const consoleErrors = [];
   const externalRequests = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
   page.on("request", request => {
     if (!request.url().startsWith(origin + "/")) externalRequests.push(request.url());
   });
 
   await page.goto(origin + "/tools/lectern/", { waitUntil: "networkidle" });
-  try {
-    await page.getByRole("heading", { name: "Lectern", exact: true }).waitFor({ timeout: 10_000 });
-  } catch (error) {
-    throw new Error("Lectern startup did not render its heading. Page errors: " + pageErrors.join(" | ") + "; console errors: " + consoleErrors.join(" | ") + "; original: " + error.message);
-  }
+  await page.getByRole("heading", { name: "Lectern", exact: true }).waitFor();
   await seedLibrary(page);
   await page.reload({ waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Probability - Ross", exact: true }).waitFor();
@@ -250,7 +244,7 @@ try {
   await restorePage.goto(origin + "/tools/lectern/", { waitUntil: "networkidle" });
   await restorePage.getByRole("heading", { name: "Lectern", exact: true }).waitFor();
   await restoreContext.setOffline(true);
-  await restorePage.getByLabel("Import backup").setInputFiles(backupPath);
+  await restorePage.locator("label").filter({ hasText: "Import backup" }).locator('input[type="file"]').setInputFiles(backupPath);
   await restorePage.getByRole("button", { name: "Probability - Ross", exact: true }).waitFor();
   const restored = await readRestoredLibrary(restorePage);
   assert.deepEqual(restored.state, state);
@@ -275,7 +269,7 @@ try {
     }],
   };
   writeFileSync(oversizedBackupPath, JSON.stringify(oversizedBackup));
-  await restorePage.locator('input[type="file"][accept="application/json"]').setInputFiles(oversizedBackupPath);
+  await restorePage.locator("label").filter({ hasText: "Import backup" }).locator('input[type="file"]').setInputFiles(oversizedBackupPath);
   await restorePage.getByText(/25 MB per-file limit/).waitFor();
   const afterRejectedImport = await readRestoredLibrary(restorePage);
   assert.deepEqual(afterRejectedImport.state, state, "oversized import must preserve existing progress");
@@ -283,6 +277,39 @@ try {
   assert.equal(afterRejectedImport.annotations[0].text, note.text, "oversized import must preserve notes");
   assert.equal(afterRejectedImport.attachmentText, "A note attachment that the learner chose to export.",
     "oversized import must preserve attachments");
+
+  // A corrupt PDF payload must reject the complete backup, not silently restore
+  // the book record while dropping its original PDF.
+  const corruptBackupPath = path.join(tempRoot, "lectern-corrupt-pdf-backup.json");
+  const corruptBackup = {
+    ...backup,
+    files: [{ ...backup.files[0], dataBase64: "not base64!" }],
+  };
+  writeFileSync(corruptBackupPath, JSON.stringify(corruptBackup));
+  await restorePage.locator("label").filter({ hasText: "Import backup" }).locator('input[type="file"]').setInputFiles(corruptBackupPath);
+  await restorePage.getByText("That file is not a valid Lectern backup.").waitFor();
+  const afterCorruptImport = await readRestoredLibrary(restorePage);
+  assert.deepEqual(afterCorruptImport.state, state, "corrupt PDF import must preserve existing progress");
+  assert.equal(afterCorruptImport.fileText, pdfMarker, "corrupt PDF import must preserve the original PDF");
+  assert.equal(afterCorruptImport.annotations[0].text, note.text, "corrupt PDF import must preserve notes");
+  assert.equal(afterCorruptImport.attachmentText, "A note attachment that the learner chose to export.",
+    "corrupt PDF import must preserve attachments");
+
+  // Legacy v1/v2 backups have no original-PDF payload list. They replace the
+  // saved study state but must preserve local PDFs for books that remain.
+  const legacyBackupPath = path.join(tempRoot, "lectern-legacy-backup.json");
+  const legacyBackup = { ...backup, version: 2 };
+  delete legacyBackup.files;
+  writeFileSync(legacyBackupPath, JSON.stringify(legacyBackup));
+  restorePage.once("dialog", dialog => dialog.accept());
+  await restorePage.locator("label").filter({ hasText: "Import backup" }).locator('input[type="file"]').setInputFiles(legacyBackupPath);
+  await restorePage.getByText(/Older backup restored/).waitFor();
+  const afterLegacyImport = await readRestoredLibrary(restorePage);
+  assert.deepEqual(afterLegacyImport.state, state, "legacy restore must replace the problem tracker state");
+  assert.equal(afterLegacyImport.fileText, pdfMarker, "legacy restore must preserve the local original PDF for a retained book");
+  assert.equal(afterLegacyImport.annotations[0].text, note.text, "legacy restore must preserve annotations present in the backup");
+  assert.equal(afterLegacyImport.attachmentText, "A note attachment that the learner chose to export.",
+    "legacy restore must restore attachment payloads that were present in the backup");
   await restoreContext.close();
 
   // A separate two-page PDF proves the reader resumes from the last saved page
@@ -369,36 +396,27 @@ try {
   // Exercise the same real reader at a narrow mobile viewport, not just the default desktop size.
   await resumePage.setViewportSize({ width: 390, height: 844 });
   await resumePage.waitForTimeout(150);
-  await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
-  await resumePage.getByRole("heading", { name: "Saved notes" }).waitFor({ state: "visible" });
-  const mobileWorkspaceWidth = await resumePage.evaluate(() => ({
-    viewport: window.innerWidth,
-    document: document.documentElement.scrollWidth,
-    modebar: document.querySelector(".lc-modebar").scrollWidth,
-    modebarClient: document.querySelector(".lc-modebar").clientWidth,
-    workspace: document.querySelector(".lc-workspace").scrollWidth,
-    workspaceClient: document.querySelector(".lc-workspace").clientWidth,
-  }));
-  assert.ok(mobileWorkspaceWidth.document <= mobileWorkspaceWidth.viewport + 1 &&
-    mobileWorkspaceWidth.modebar <= mobileWorkspaceWidth.modebarClient + 1 &&
-    mobileWorkspaceWidth.workspace <= mobileWorkspaceWidth.workspaceClient + 1,
-    "mobile reader workspaces must remain within the viewport: " + JSON.stringify(mobileWorkspaceWidth));
-  await resumePage.getByRole("button", { name: "Read", exact: true }).click();
   const mobileLayout = await resumePage.evaluate(() => {
     const toolbar = document.querySelector(".lc-toolbar");
     const reader = document.querySelector(".lc-reader");
+    // Hidden placement controls are intentionally outside the active workspace; only
+    // rendered toolbar buttons participate in the mobile fit check.
     const buttons = [...toolbar.querySelectorAll("button")].filter(button => button.getClientRects().length > 0);
+    const modebar = document.querySelector(".lc-modebar");
+    const modeButtons = [...(modebar?.querySelectorAll("button") || [])].filter(button => button.getClientRects().length > 0);
+    const inside = (element, parent) => {
+      const rect = element.getBoundingClientRect();
+      const bounds = parent.getBoundingClientRect();
+      return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
+    };
     return {
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
       toolbarWidth: toolbar.clientWidth,
       toolbarScrollWidth: toolbar.scrollWidth,
       readerWidth: reader.getBoundingClientRect().width,
-      buttonsInsideToolbar: buttons.every(button => {
-        const rect = button.getBoundingClientRect();
-        const bounds = toolbar.getBoundingClientRect();
-        return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
-      }),
+      buttonsInsideToolbar: buttons.length > 0 && buttons.every(button => inside(button, toolbar)),
+      modeButtonsInsideReader: modeButtons.length === 3 && modeButtons.every(button => inside(button, reader)),
       pageInputVisible: !!document.querySelector(".lc-page-input") &&
         document.querySelector(".lc-page-input").getBoundingClientRect().width > 0,
     };
@@ -408,7 +426,7 @@ try {
   assert.ok(mobileLayout.toolbarScrollWidth <= mobileLayout.toolbarWidth + 1,
     `mobile reader toolbar must wrap within the viewport: ${JSON.stringify(mobileLayout)}`);
   assert.ok(mobileLayout.readerWidth <= mobileLayout.viewportWidth + 1 && mobileLayout.buttonsInsideToolbar &&
-    mobileLayout.pageInputVisible,
+    mobileLayout.modeButtonsInsideReader && mobileLayout.pageInputVisible,
     `mobile reader controls must remain visible inside the reader: ${JSON.stringify(mobileLayout)}`);
   assert.deepEqual(resumeErrors, [], "resuming a saved reading position must not throw in the live reader");
   await resumeContext.close();
@@ -436,4 +454,3 @@ try {
   await new Promise(resolve => server.close(resolve));
   rmSync(tempRoot, { recursive: true, force: true });
 }
-

@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'limitless-codeforces-shell-v7';
+const CACHE = 'limitless-codeforces-shell-v8';
 const KATEX_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/';
 const KATEX_CSS = KATEX_BASE + 'katex.min.css';
 const KATEX_SCRIPTS = [KATEX_BASE + 'katex.min.js', KATEX_BASE + 'contrib/auto-render.min.js'];
@@ -13,9 +13,13 @@ const SHELL = [
   '/codeforces-red/storage-health.css',
   '/codeforces-red/codeforces-red.js',
   '/codeforces-red/codeforces-problems.js',
+  '/codeforces-red/codeforces-analytics-ui.js',
+  '/codeforces-red/codeforces-analytics.mjs',
   '/codeforces-red/codeforces-submission-state.mjs',
   '/codeforces-red/codeforces-practice.js',
   '/codeforces-red/codeforces-execution.js',
+  '/competition/learning-intelligence.mjs',
+  '/shared/studies/intelligence.mjs',
   '/codeforces-red/codeforces-offline.js',
   '/codeforces-red/codeforces-contests.js',
   '/codeforces-red/cp-learning-centre.js',

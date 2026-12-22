@@ -17,6 +17,13 @@ assert.deepEqual(v1.annotations, []);
 assert.deepEqual(v1.fingerprints, {});
 assert.deepEqual(v1.attachments, []);
 assert.deepEqual(v1.files, [], 'older backups remain compatible without PDF files');
+assert.equal(v1.filesIncluded, false, 'legacy backups are identified as lacking PDF payloads');
+assert.equal(readBackup({ version: 2, books: state.books, files: [] }).filesIncluded, false,
+  'v2 backups without the v3 file contract do not clear local PDFs');
+assert.throws(() => readBackup({ version: 3, books: state.books, done: state.done }),
+  error => error.code === 'invalid-backup', 'v3 backups must include an explicit PDF payload list');
+assert.throws(() => readBackup({ version: 3, books: state.books, done: state.done, files: null }),
+  error => error.code === 'invalid-backup', 'v3 backups cannot use null to bypass the PDF payload contract');
 assert.equal(readBackup(state).state.books.length, 1, 'a bare state object (no version) imports too');
 
 // ---- round trip ----
@@ -29,6 +36,7 @@ assert.equal(back.annotations.length, 2);
 assert.deepEqual(back.annotations.find(a => a.id === note.id), note, 'the note comes back exactly');
 assert.deepEqual(back.fingerprints, { b1: 'fp-123' });
 assert.deepEqual(back.files, [pdf], 'the original PDF is preserved byte-for-byte in the backup');
+assert.equal(back.filesIncluded, true, 'v3 backups explicitly carry their PDF payload list');
 
 // ---- attachments are only there when passed in ----
 assert.deepEqual(built.attachments, []);
@@ -38,16 +46,24 @@ assert.deepEqual(withAtt.attachments, [att]);
 
 // ---- bad data is dropped, good data kept ----
 const messy = readBackup({
-  version: 2, books: state.books, done: state.done,
+  version: 3, books: state.books, done: state.done,
   annotations: [{ ...note, kind: 'sticker' }, note, null, 'x', { id: 'n' }],
   fingerprints: { b1: 'fp', b2: 42, '': 'x' },
   attachments: [att, { id: 'a2' }, { ...att, id: 'a3', dataBase64: 5 }, { ...att, id: 'a4', annotationId: 'ghost-note' }],
-  files: [pdf, { ...pdf, bookId: 'missing-book' }, { ...pdf, dataBase64: 'not base64!' }]
+  files: [pdf, { ...pdf, bookId: 'missing-book' }]
 });
 assert.equal(messy.annotations.length, 1, 'only the valid annotation stays');
 assert.deepEqual(messy.fingerprints, { b1: 'fp' });
 assert.deepEqual(messy.attachments.map(a => a.id), ['a1'], 'attachments need a valid shape and a surviving note');
-assert.deepEqual(messy.files, [pdf], 'PDFs for unknown books or invalid base64 are discarded');
+assert.deepEqual(messy.files, [pdf], 'PDFs for unknown books are discarded');
+assert.throws(() => readBackup({
+  version: 3, books: state.books, done: state.done,
+  files: [{ ...pdf, dataBase64: 'not base64!' }]
+}), error => error.code === 'invalid-backup', 'a corrupted PDF must reject the backup rather than silently restore a book without its original file');
+assert.throws(() => readBackup({
+  version: 3, books: state.books, done: state.done,
+  files: { ...pdf }
+}), error => error.code === 'invalid-backup', 'a malformed PDF file list is rejected');
 
 // ---- annotations of books not in the backup are dropped ----
 const orphan = { ...hl, id: 'orphan', bookId: 'unknown-book' };
@@ -56,7 +72,8 @@ assert.deepEqual(readBackup({ version: 2, books: state.books, done: {}, annotati
 // ---- garbage ----
 assert.equal(readBackup(null).state.books.length, 0);
 assert.equal(readBackup('nope').state.books.length, 0);
-assert.equal(readBackup({ version: 99, books: 'x' }).state.books.length, 0);
+assert.throws(() => readBackup({ version: 99, books: 'x' }), error => error.code === 'unsupported-version',
+  'unknown future backup versions are rejected rather than treated as legacy');
 
 // ---- bounded binary payload preflight ----
 const base64ForBytes = bytes => {
@@ -82,4 +99,3 @@ assert.throws(() => readBackup({
 assert.ok(MAX_BACKUP_TOTAL_BYTES > MAX_BACKUP_FILE_BYTES);
 
 console.log('backup: all tests passed');
-

@@ -30,6 +30,12 @@ on:
       - "competition/competition-dashboard.css"
       - "codeforces-red/codeforces-red.js"
       - "codeforces-red/codeforces-problems.js"
+      - "codeforces-red/codeforces-analytics.mjs"
+      - "codeforces-red/codeforces-analytics.test.mjs"
+      - "codeforces-red/codeforces-analytics-ui.js"
+      - "scripts/test-codeforces-analytics-ui.mjs"
+      - "competition/learning-intelligence.mjs"
+      - "shared/studies/intelligence.mjs"
       - "codeforces-red/codeforces-contests.js"
       - "codeforces-red/index.html"
       - "codeforces-red/codeforces-red.css"
@@ -116,6 +122,10 @@ jobs:
       - name: Validate Codeforces workspace, Worker routes and offline asset limits
         run: |
           node --check codeforces-red/codeforces-problems.js
+          node --check codeforces-red/codeforces-analytics.mjs
+          node --check codeforces-red/codeforces-analytics-ui.js
+          node codeforces-red/codeforces-analytics.test.mjs
+          node scripts/test-codeforces-analytics-ui.mjs
           node codeforces-red/catalogue-selection.test.mjs
           node --check codeforces-red/codeforces-submission-state.mjs
           node codeforces-red/codeforces-submission-state.test.mjs

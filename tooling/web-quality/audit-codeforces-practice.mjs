@@ -369,6 +369,18 @@ try {
   await page.evaluate((source) => localStorage.setItem("limitless.codeforces.practice-draft.v1.2000-A", source), legacyDraft);
   const problemButton = page.locator('#cf-problem-list [data-practice-key="2000-A"]');
   await problemButton.waitFor({ state: "visible", timeout: 30000 });
+  if (await page.locator("#cf-learning-analytics").getAttribute("open") !== null) fail("learning analytics should be collapsed by default");
+  await page.locator("#cf-learning-analytics summary").click();
+  await page.waitForFunction(
+    () => document.getElementById("cf-learning-analytics-content")?.textContent?.includes("Solve duration is not reported"),
+    null,
+    { timeout: 15000 }
+  );
+  const analyticsText = await page.locator("#cf-learning-analytics-content").textContent();
+  if (!analyticsText.includes("Local and remote practice-test results are not included")
+    || !analyticsText.includes("Official submission history")) {
+    fail("learning analytics did not disclose its official-history source and denominator");
+  }
   await problemButton.click();
   await page.waitForFunction(
     () => document.getElementById("cf-practice-sample-count")?.textContent?.replace("saved ", "").includes("1 sample"),
@@ -1007,13 +1019,14 @@ try {
   const shellCacheReady = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
-    const cache = await caches.open("limitless-codeforces-shell-v7");
+    const cache = await caches.open("limitless-codeforces-shell-v8");
     const required = [
       "/codeforces-red/", "/codeforces-red/index.html",
       "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
       "/codeforces-red/codeforces-contests.css", "/codeforces-red/cp-learning-centre.css",
       "/codeforces-red/storage-health.css", "/codeforces-red/codeforces-red.js",
-      "/codeforces-red/codeforces-problems.js", "/codeforces-red/codeforces-submission-state.mjs", "/codeforces-red/codeforces-practice.js", "/codeforces-red/codeforces-execution.js",
+      "/codeforces-red/codeforces-problems.js", "/codeforces-red/codeforces-analytics-ui.js", "/codeforces-red/codeforces-analytics.mjs", "/codeforces-red/codeforces-submission-state.mjs", "/codeforces-red/codeforces-practice.js", "/codeforces-red/codeforces-execution.js",
+      "/competition/learning-intelligence.mjs", "/shared/studies/intelligence.mjs",
       "/codeforces-red/codeforces-offline.js", "/codeforces-red/codeforces-contests.js",
       "/codeforces-red/cp-learning-centre.js", "/codeforces-red/icpc-regional.js",
       "/codeforces-red/storage-health-core.js", "/codeforces-red/storage-health-ui.js",
@@ -1031,7 +1044,7 @@ try {
     const missing = [];
     for (const path of required) if (!(await cache.match(path))) missing.push(path);
     for (const path of requiredExternal) if (!(await cache.match(path))) missing.push(path);
-    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v7")), missing };
+    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v8")), missing };
   });
   if (!shellCacheReady.active || shellCacheReady.missing.length) fail("the service worker app shell is incomplete: " + shellCacheReady.missing.join(", "));
   await page.context().setOffline(true);
@@ -1196,7 +1209,7 @@ try {
     await restartPage.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
     await restartPage.waitForFunction(() => document.querySelector('#cf-problem-list [data-practice-key="2000-A"]'), null, { timeout: 20000 });
     await restartPage.waitForFunction(async () => { await navigator.serviceWorker?.ready; return Boolean(navigator.serviceWorker?.controller); }, null, { timeout: 20000 });
-    await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v7"), null, { timeout: 15000 });
+    await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v8"), null, { timeout: 15000 });
     await restartPage.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
     await restartPage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
     const restartDraft = code + "\n// restored after browser process restart";
