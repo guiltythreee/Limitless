@@ -117,6 +117,9 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     [122, "A", 1000], [479, "A", 1000], [131, "A", 1000], [339, "B", 1000],
     [579, "A", 1000], [43, "A", 1000], [500, "A", 1000],
     [363, "B", 1100], [368, "B", 1100],
+    [576, "E", 3300], [700, "E", 3300], [1416, "F", 3300], [1558, "F", 3300], [906, "E", 3300],
+    [715, "E", 3400], [1572, "F", 3400], [1276, "F", 3400], [794, "G", 3400], [1630, "F", 3400],
+    [1305, "G", 3500], [1264, "F", 3500], [1428, "H", 3500], [1446, "E", 3500], [1276, "E", 3500],
     // Existing high-rated pins are asserted with their current official ratings too.
     [484, "E", 2500], [840, "D", 2500], [911, "G", 2500], [580, "E", 2500],
     [755, "F", 2600], [3, "D", 2600]
@@ -174,10 +177,14 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
     assert.ok(coreCount >= 5, `rating ${rating} has at least five enduring Core standards`);
   }
-  for (let start = 2900; start <= 3200; start += 100) {
+  for (let start = 2900; start <= 3500; start += 100) {
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
     assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
       `rating bracket ${start}–${start + 99} begins with an enduring historical Core standard`);
+  }
+  for (const rating of [3300, 3400, 3500]) {
+    const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
+    assert.ok(coreCount >= 5, `rating ${rating} retains at least five historical Core standards`);
   }
   for (let start = 2000; start <= 3500; start += 100) {
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
