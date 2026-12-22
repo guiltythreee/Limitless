@@ -830,8 +830,19 @@
       if (state.loading) state.refreshOnReconnect = true;
       else loadProblemset(true);
     });
+    window.addEventListener('storage', event => {
+      if (event.key !== 'limitless.competition.linked-accounts.v1') return;
+      if (state.loading) state.refreshOnReconnect = true;
+      else loadProblemset(true);
+    });
     window.addEventListener('limitless:cloud-sync-hydrated', () => {
+      const handleChanged = !sameHandle(linkedHandle(), state.badgeHandle);
       readSaved(); readMistakeTags(); readNotes();
+      if (handleChanged) {
+        if (state.loading) state.refreshOnReconnect = true;
+        else loadProblemset(true);
+        return;
+      }
       const active = document.activeElement;
       if (active && active.classList && active.classList.contains('cf-note-text')) return; // don't steal focus mid-typing
       render();
