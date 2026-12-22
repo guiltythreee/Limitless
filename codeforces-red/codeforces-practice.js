@@ -120,23 +120,26 @@
   function updateExecutionAvailability() {
     const execution = window.LimitlessCodeforcesExecution;
     const availability = execution?.getJudge0Availability?.();
+    const sourceReady = Boolean($('cf-practice-code')?.value?.trim());
+    const sampleProvider = samples.length ? executionProviderFor(samples[0], 'Sample') : null;
+    const store = window.LimitlessCodeforcesOffline;
+    const valid = activeProblem && store?.validateCustomTest
+      ? customTests.find(test => !store.validateCustomTest(test, activeProblem))
+      : null;
+    const customProvider = valid ? executionProviderFor(valid, 'Custom') : null;
+    const selectedProvider = sampleProvider || customProvider;
     const runHelp = $('cf-practice-run-help');
     if (runHelp) {
       if (!runHelp.dataset.defaultMessage) runHelp.dataset.defaultMessage = runHelp.textContent;
-      runHelp.textContent = availability && !availability.available
-        ? availability.reason
-        : runHelp.dataset.defaultMessage;
+      runHelp.textContent = selectedProvider?.requiresNetwork === false
+        ? "Local execution selected. Your source code and test input stay on this device."
+        : !selectedProvider && availability && !availability.available
+          ? availability.reason
+          : runHelp.dataset.defaultMessage;
     }
-    const sourceReady = Boolean($('cf-practice-code')?.value?.trim());
-    const sampleProvider = samples.length ? executionProviderFor(samples[0], 'Sample') : null;
     const canRunSamples = !running && sourceReady && providerCanRun(sampleProvider);
     if ($('cf-practice-run')) $('cf-practice-run').disabled = !canRunSamples;
     if ($('cf-practice-custom-run')) {
-      const store = window.LimitlessCodeforcesOffline;
-      const valid = activeProblem && store?.validateCustomTest
-        ? customTests.find(test => !store.validateCustomTest(test, activeProblem))
-        : null;
-      const customProvider = valid ? executionProviderFor(valid, 'Custom') : null;
       $('cf-practice-custom-run').disabled = running || !sourceReady || !valid || !providerCanRun(customProvider);
     }
   }
