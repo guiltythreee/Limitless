@@ -14,6 +14,36 @@ const CPP_HEADERS = [
 let runtimeWorker = null;
 let activeRun = false;
 let programReady = false;
+let compileTimer = null;
+let executionTimer = null;
+const COMPILE_TIMEOUT_MS = 120000;
+const EXECUTION_TIMEOUT_MS = 10000;
+
+function clearRunTimers() {
+  clearTimeout(compileTimer);
+  clearTimeout(executionTimer);
+  compileTimer = null;
+  executionTimer = null;
+}
+
+function terminateTimedOutRun(stage) {
+  const worker = runtimeWorker;
+  runtimeWorker = null;
+  worker?.terminate();
+  activeRun = false;
+  const compiled = programReady;
+  programReady = false;
+  clearRunTimers();
+  self.postMessage({
+    type: 'done',
+    compileStatus: compiled ? 'success' : 'failed',
+    exitCode: 124,
+    reason: 'timeout',
+    message: stage === 'compile'
+      ? 'Local compilation exceeded the 120 second time limit.'
+      : 'Program execution exceeded the 10 second time limit.',
+  });
+}
 
 function spawnRuntimeWorker() {
   const worker = new Worker(new URL("./worker.js", import.meta.url));
@@ -32,10 +62,14 @@ function spawnRuntimeWorker() {
     }
     if (data?.id === "program-ready") {
       programReady = true;
+      clearTimeout(compileTimer);
+      compileTimer = null;
+      executionTimer = setTimeout(() => terminateTimedOutRun('execution'), EXECUTION_TIMEOUT_MS);
       self.postMessage({ type: "status", status: "ready" });
       return;
     }
     if (data?.id === "done") {
+      clearRunTimers();
       activeRun = false;
       self.postMessage({
         type: "done",
@@ -52,6 +86,7 @@ function spawnRuntimeWorker() {
     if (data?.id === "stdin-request") self.postMessage({ type: "stdin-request" });
   };
   worker.onerror = (event) => {
+    clearRunTimers();
     activeRun = false;
     self.postMessage({
       type: "done",
@@ -68,6 +103,7 @@ function spawnRuntimeWorker() {
 
 self.onmessage = ({ data }) => {
   if (data?.type === "cancel") {
+    clearRunTimers();
     runtimeWorker?.terminate();
     runtimeWorker = null;
     activeRun = false;
@@ -88,6 +124,8 @@ self.onmessage = ({ data }) => {
 
   activeRun = true;
   programReady = false;
+  clearRunTimers();
+  compileTimer = setTimeout(() => terminateTimedOutRun('compile'), COMPILE_TIMEOUT_MS);
   self.postMessage({ type: "status", status: "compiling" });
   const requestedOutput = Number(data.outputLimitChars);
   const maxOutputBytes = Number.isSafeInteger(requestedOutput)
