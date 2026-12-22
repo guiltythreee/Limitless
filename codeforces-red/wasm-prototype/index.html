@@ -314,7 +314,7 @@
         });
         assert(sourceCapResult.compileStatus === "failed"
           && sourceCapResult.message.includes("256 KiB"), "oversized source was not rejected before compilation");
-        write("pass", "PASS harness/source-input-cap\\n");
+        write("pass", "PASS harness/source-input-cap\n");
         passed += 1;
 
         const stdinCapResult = await runCase({
@@ -323,7 +323,7 @@
         }, { stdin: "x".repeat(1024 * 1024 + 1) });
         assert(stdinCapResult.compileStatus === "failed"
           && stdinCapResult.message.includes("1 MiB"), "oversized stdin was not rejected before compilation");
-        write("pass", "PASS harness/stdin-input-cap\\n");
+        write("pass", "PASS harness/stdin-input-cap\n");
         passed += 1;
 
         const multiFileResult = await runCase({
@@ -338,7 +338,7 @@
         });
         assert(multiFileResult.compileStatus === "success" && multiFileResult.exitCode === 0,
           "multi-file sources with flattening-collision names did not compile and link");
-        write("pass", "PASS harness/multi-file-object-paths\\n");
+        write("pass", "PASS harness/multi-file-object-paths\n");
         passed += 1;
 
         const projectFileCountResult = await runCase({
@@ -353,7 +353,7 @@
         assert(projectFileCountResult.compileStatus === "failed"
           && projectFileCountResult.message.includes("32 user files"),
           "project file count was not rejected by the adapter");
-        write("pass", "PASS harness/project-file-count-cap\\n");
+        write("pass", "PASS harness/project-file-count-cap\n");
         passed += 1;
 
         const conflictingPathResult = await runCase({
@@ -369,7 +369,7 @@
         assert(conflictingPathResult.compileStatus === "failed"
           && conflictingPathResult.message.includes("cannot also be a project directory"),
           "project file/directory path conflict was not rejected");
-        write("pass", "PASS harness/project-path-conflict\\n");
+        write("pass", "PASS harness/project-path-conflict\n");
         passed += 1;
 
         const positionedWriteResult = await runCase({
@@ -391,11 +391,11 @@
             "  std::puts(\"positioned-write-budget-enforced\");",
             "  return 0;",
             "}",
-          ].join("\\n"),
+          ].join("\n"),
         });
         assert(positionedWriteResult.compileStatus === "success" && positionedWriteResult.exitCode === 0,
           "ftruncate/pwrite bypassed the cumulative guest filesystem write budget");
-        write("pass", "PASS harness/positioned-write-budget\\n");
+        write("pass", "PASS harness/positioned-write-budget\n");
         passed += 1;
 
         const mkdirSemanticsResult = await runCase({
@@ -500,7 +500,7 @@
         });
         assert(runtimeTimeoutResult.reason === "timeout" && runtimeTimeoutResult.compileStatus === "success",
           "adapter did not terminate a guest that exceeded its execution watchdog");
-        write("pass", "PASS harness/execution-watchdog\\n");
+        write("pass", "PASS harness/execution-watchdog\n");
         passed += 1;
 
         $("summary").dataset.status = "complete";
