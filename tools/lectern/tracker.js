@@ -54,10 +54,20 @@ let splitBusy = false;
 // Book files live in the browser's own storage. If it is blocked, problem tracking still works.
 let store = null;
 let storeProblem = '';
+let storageNotice = '';
 openStore()
-  .then(s => { store = s; })
+  .then(async s => {
+    store = s;
+    const health = await s.getStorageHealth();
+    if (health.supported && health.persisted === false) {
+      storageNotice = 'Your browser did not grant persistent storage. Books usually remain on this device, but automatic browser cleanup may remove them. Export a Lectern backup regularly.';
+    }
+    if (health.available !== null && health.available < 100 * 1024 * 1024) {
+      storageNotice = 'Device browser storage is running low. Export a Lectern backup and free storage before adding more books.';
+    }
+  })
   .catch(() => { storeProblem = 'Reading needs browser storage, which is blocked here.'; })
-  .then(() => { if (mode === 'book') render(); });
+  .then(() => { if (mode === 'book' || storageNotice) render(); });
 
 let pdfjsPromise = null;
 function loadPdfjs() {
@@ -178,6 +188,7 @@ function render() {
           h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: importData })))),
     state.books.length ? tabs() : '',
     message ? h('p', { class: 'bt-message', role: 'status', 'aria-live': 'polite' }, message) : '',
+    storageNotice ? h('p', { class: 'bt-message', role: 'status', 'aria-live': 'polite' }, storageNotice) : '',
     notesReadFailed ? h('button', { onclick: () => { notesReadFailed = false; notesFor = null; message = ''; render(); } }, 'Retry loading notes') : '',
     mode === 'add' ? addForm() : '',
     mode === 'edit' && currentId ? outlineForm(currentId) : '',
@@ -288,8 +299,10 @@ async function submitOutline(editId, text) {
     try {
       if (!store) throw new Error('no storage');
       await store.putFile(result.id, pendingPdf);
-    } catch {
-      message = 'The book was added, but its PDF could not be kept on this device, so it cannot be read here.';
+    } catch (error) {
+      message = error?.code === 'quota-exceeded'
+        ? 'Browser storage is full. The book outline was saved, but its PDF was not. Export a backup or free device storage, then add the PDF again.'
+        : 'The book was added, but its PDF could not be kept on this device, so it cannot be read here.';
     }
   }
   pendingPdf = null;
