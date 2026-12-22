@@ -88,19 +88,32 @@ function parseCoreWasmMemories(bytes) {
 const generatedDirectory = join(packageRoot, "gen");
 const wasmFiles = readdirSync(generatedDirectory).filter((name) => name.endsWith(".wasm"));
 const pinnedAssets = readdirSync(generatedDirectory).filter((name) => /\.(wasm|tar|js)$/.test(name)).sort();
+const staticAssetLimitBytes = 25 * 1024 * 1024;
+const assetMeasurements = [];
 for (const name of pinnedAssets) {
   const path = join(generatedDirectory, name);
   const bytes = readFileSync(path);
-  const digest = createHash("sha256").update(bytes).digest("hex");
-  process.stdout.write("TOOLCHAIN_ASSET " + name + " bytes=" + statSync(path).size + " sha256=" + digest + "\n");
+  const compressed = gzipSync(bytes, { level: 9 });
+  const measurement = {
+    name,
+    bytes: statSync(path).size,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    gzipBytes: compressed.length,
+    gzipSha256: createHash("sha256").update(compressed).digest("hex"),
+    underCloudflare25MiBLimit: compressed.length <= staticAssetLimitBytes,
+  };
+  assetMeasurements.push(measurement);
+  process.stdout.write("TOOLCHAIN_ASSET " + name
+    + " bytes=" + measurement.bytes
+    + " sha256=" + measurement.sha256
+    + " gzipBytes=" + measurement.gzipBytes
+    + " gzipSha256=" + measurement.gzipSha256
+    + " underCloudflare25MiBLimit=" + measurement.underCloudflare25MiBLimit + "\\n");
 }
-const resourceTarPath = join(generatedDirectory, "llvm-resources.tar");
-const resourceTar = readFileSync(resourceTarPath);
-const compressedResourceTar = gzipSync(resourceTar, { level: 9 });
-const staticAssetLimitBytes = 25 * 1024 * 1024;
-process.stdout.write("TOOLCHAIN_ASSET_GZIP llvm-resources.tar.gz bytes=" + compressedResourceTar.length
-  + " sha256=" + createHash("sha256").update(compressedResourceTar).digest("hex")
-  + " underCloudflare25MiBLimit=" + (compressedResourceTar.length <= staticAssetLimitBytes) + "\n");
+process.stdout.write("TOOLCHAIN_ASSET_TOTAL rawBytes="
+  + assetMeasurements.reduce((sum, asset) => sum + asset.bytes, 0)
+  + " gzipBytes=" + assetMeasurements.reduce((sum, asset) => sum + asset.gzipBytes, 0)
+  + " assetCount=" + assetMeasurements.length + "\\n");
 assert.ok(wasmFiles.length > 0, "YoWASP package must contain its generated WebAssembly toolchain");
 const compilerModules = [];
 for (const name of wasmFiles) {
