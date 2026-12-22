@@ -1603,6 +1603,7 @@ The existing offline work has expanded since the original 17 December tracker en
 - Draft PR [#1271](https://github.com/guiltythreee/Limitless/pull/1271) extends the existing per-problem stress-workspace localStorage record with a bounded 20-run history.
 - Both Codeforces practice entry points show run status, seed, compared cases, comparison mode, provider and timestamp. A learner can restore generator settings and budgets, then review the current candidate/reference before rerunning.
 - History snapshots deliberately exclude candidate/reference source. Existing settings storage, editor drafts and `customTests` IndexedDB ownership remain unchanged; no new store or cloud-sync path.
-- Reuses the existing workbench and settings contract (**Borrow**). No compiler/provider integration, remote stress execution or production deployment.
-- Added tests to `scripts/test-codeforces-stress-settings.cjs`; validation is deferred until the implementation batch is complete.
+- Reuses the existing workbench/localStorage contract and stress comparison engine (**Borrow**). Normal sample/custom-test results and stress mismatches now highlight the first differing character, including Unicode characters and end-of-output differences.
+- Added coverage for the bounded history, preservation, malformed entries, failure statuses and shared Unicode difference segmentation in `scripts/test-codeforces-stress-settings.cjs`; validation is deferred until the implementation batch is complete.
+- No compiler/provider integration, remote stress execution or production deployment.
 - **Next:** complete the remaining integrated workspace implementation, then run the exact-head storage, stress-engine, accessibility, offline/reconnect and browser acceptance suite before release. Compiler integration remains Phase 6 / last.
