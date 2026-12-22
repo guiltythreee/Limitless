@@ -191,11 +191,12 @@ jobs:
           fi
           echo "version_id=$version_id" >> "$GITHUB_OUTPUT"
           echo "Production smoke tests will pin requests to Worker version $version_id."
-      - name: Verify study routes and excluded source/build assets
+      - name: Verify study routes, Codeforces provider and excluded source/build assets
         if: steps.export-freshness.outputs.ready == 'true'
         env:
           LIMITLESS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
           LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
+          LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER: "1"
         run: node scripts/verify-static-assets-production.mjs
       - name: Verify deployed Open Source tooling lab assets
         if: steps.export-freshness.outputs.ready == 'true'
