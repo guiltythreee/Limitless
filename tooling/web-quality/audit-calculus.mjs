@@ -58,6 +58,24 @@ async function assertNoHorizontalOverflow(page, label) {
           minWidth: style.minWidth,
           whiteSpace: style.whiteSpace,
           display: style.display,
+          ancestors: (() => {
+            const chain = [];
+            let parent = element.parentElement;
+            while (parent && chain.length < 5) {
+              const box = parent.getBoundingClientRect();
+              chain.push({
+                tag: parent.tagName.toLowerCase(),
+                id: parent.id || "",
+                className: typeof parent.className === "string" ? parent.className : "",
+                left: Math.round(box.left),
+                right: Math.round(box.right),
+                width: Math.round(box.width),
+                scrollWidth: parent.scrollWidth,
+              });
+              parent = parent.parentElement;
+            }
+            return chain;
+          })(),
         };
       })
       .filter((item) => item.right > viewport + 1 || item.left < -1 || item.scrollWidth > item.width + 2)
