@@ -20,6 +20,7 @@ const compatibility = JSON.parse(await readFile(resolve("codeforces-red/wasm-com
 assert.ok(compatibility.portableRequired.length >= 13, "The portable GNU++17 corpus is too small.");
 assert.ok(compatibility.portableRequired.some((item) => item.id === "large-input-sum" && item.stdinGenerator?.count >= 100000), "The generated large-input case is missing.");
 assert.ok(compatibility.harness.some((item) => item.id === "runtime-trap"), "The runtime-trap case is missing.");
+assert.ok(compatibility.harness.some((item) => item.id === "at-fdcwd-relative-open"), "The relative AT_FDCWD filesystem fixture is missing.");
 
 let totalRuntimeBytes = 0;
 let totalChunkCount = 0;
@@ -92,7 +93,7 @@ try {
     output: document.querySelector("#results")?.textContent,
     cache: window.__compilerCacheStats,
   }));
-  if (result.status !== "complete" || !result.summary?.startsWith("PASS — 23 compiler prototype checks")) {
+  if (result.status !== "complete" || !result.summary?.startsWith("PASS — 24 compiler prototype checks")) {
     throw new Error("Browser WASM corpus failed: " + JSON.stringify(result));
   }
   if (!result.cache?.controlled || !result.cache.hasCore || !result.cache.hasLinker || !result.cache.hasResources || !result.cache.complete) {
