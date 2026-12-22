@@ -61,7 +61,7 @@ assert.match(practice, /LimitlessCodeforcesOffline\?\.validatePackage/, "offline
 assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalogue action opens the selected problem");
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
 assert.match(html, /id="cf-practice-custom-tests"/, "the workspace includes a collapsed custom-test panel");
-assert.match(practice, /async function runCustomTests\(/, "saved custom tests can be executed through the existing Judge0 runner");
+assert.match(practice, /async function runCustomTests\(/, "saved custom tests can be executed through the provider interface");
 assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
 assert.match(practice, /provider\.requiresNetwork/, "execution availability follows the selected provider network requirement");
 assert.match(practice, /executionProviderFor/, "sample and custom tests select a provider through the shared interface");
@@ -70,7 +70,7 @@ assert.match(serviceWorker, /codeforces-execution\.js/, "the provider interface 
 assert.match(html, /id="cf-practice-custom-tests"/, "the workspace includes a collapsed custom-test panel");
 assert.match(practice, /async function runCustomTests\(/, "saved custom tests can be executed through the existing Judge0 runner");
 assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
-assert.match(practice, /navigator\.onLine/, "test execution is gated on internet availability");
+assert.match(practice, /!provider\.requiresNetwork \|\| navigator\.onLine/, "offline execution remains available when a local provider is selected");
 assert.match(serviceWorker, /limitless-codeforces-shell-v3/, "offline shell cache version changes when the cached practice assets change");
 assert.match(serviceWorker, /codeforces-execution\.js/, "the provider interface is included in the offline app shell");
 assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded");
