@@ -21,19 +21,18 @@ Merged as `98b76c4b93856a5411772aa64cc774ebb3ac99cd`.
 
 [Deployment #51010260452](https://github.com/guiltythreee/Limitless/actions/runs/51010260452) passed. It deployed Worker `4f700b5c-798b-4b08-b927-60b088bbf3a6`, version `aef38dd8-c207-4099-afd8-f7d2fa7e0bc7`. Production Math Trainer offline acceptance passed 7/7; diagnostics showed the reward adapter initialized, no page errors, and first-use practice succeeded offline. The only failed offline requests were intentionally excluded Supabase config/client/cloud-sync/auth resources. The 358-document search index and published route/asset checks passed.
 
-### Next acceptance gap — Codeforces package refresh
+### Codeforces package refresh/recovery — already covered; do not duplicate
 
-The next focused task is a real browser test for a Codeforces package refresh that fails during statement retrieval or IndexedDB write/quota handling. Verify that the previous saved statement remains readable, custom tests and drafts remain separate and intact, the storage-health retry path recovers, and a later successful refresh replaces only the selected package.
+The earlier handoff incorrectly listed this as missing. The existing browser audit already exercises the failure and recovery paths:
 
-Reuse `codeforces-red/codeforces-offline.js`:
-- `validatePackage` rejects incomplete replacements before writing.
-- `transactStore` waits for IndexedDB transaction completion/abort.
-- `save` uses one IndexedDB `put` transaction.
-- `refresh` reports that the previous copy was kept when the new download fails.
-- Custom tests use the separate `customTests` object store.
+- `tooling/web-quality/audit-codeforces-practice.mjs` is run by the `browser-quality` job in `.github/workflows/open-source-tooling.yml`.
+- It simulates IndexedDB `QuotaExceededError` during `IDBObjectStore.put`, confirms the failure is surfaced, clicks the actual storage-health retry action, and verifies the complete problem package is persisted after storage recovers.
+- It deliberately returns HTTP 503 during a saved-package refresh and verifies the prior package's `savedAt` remains unchanged; it then retries successfully and verifies the new timestamp.
+- It reloads the app, opens a fresh offline tab, and verifies the saved statement, local solution draft and custom tests are available; custom-test execution and refresh are correctly disabled while offline.
+- `tooling/web-quality/audit-codeforces-storage.mjs` separately verifies blocked Virtual Contests reads preserve the prior record and pause actions, and quota failures retain the pending write until Retry save succeeds.
+- Exact current-main browser-quality run [#51010215542](https://github.com/guiltythreee/Limitless/actions/runs/51010215542) passed both audits.
 
-Existing contract coverage is primarily source-level in `scripts/test-codeforces-practice-ui.mjs`; add browser failure/retry evidence to the established Codeforces practice test path rather than adding another store, worker or framework. No new external package is currently justified.
-
+**Decision: Take existing coverage.** No additional Codeforces recovery implementation or duplicate browser test is justified. The cross-section recovery list is now covered by Math Trainer, the central Downloads manager, Lectern and Codeforces. Future offline work should be driven by a complete learner task, resource/rights closure and clear learner-state boundaries—not by adding a download action for every section.
 ---
 
 
