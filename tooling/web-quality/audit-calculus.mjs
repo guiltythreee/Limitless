@@ -184,6 +184,12 @@ async function auditAllTopics(page) {
     await assertNoHorizontalOverflow(page, `mobile topic ${topicId}`);
   }
 
+  // Each topic selection closes the browse disclosure and moves focus to the lesson heading.
+  // Reopen it before testing keyboard activation so the target is visible and focusable.
+  const browse = page.locator("#calculus-browse");
+  if (!(await browse.evaluate((element) => element.open))) {
+    await browse.locator(":scope > summary").click();
+  }
   const second = buttons.nth(1);
   await second.focus();
   await page.keyboard.press("Enter");
