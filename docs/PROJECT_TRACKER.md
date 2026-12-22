@@ -1,3 +1,35 @@
+# Current checkpoint — cross-section offline recovery acceptance complete — 22 December 2026
+
+**Main:** `699f6fa908e5da356db4653e6268f223e34e5608`.
+**Production:** Worker `927d54b7-ad8e-46db-a3d2-26c0d758eaa8`, version `4c8dde6b-60e7-40c6-a392-0127e9912615`, deployed and smoke-verified by [run #51014444007](https://github.com/guiltythreee/Limitless/actions/runs/51014444007).
+
+## Final Codeforces refresh recovery acceptance
+
+- [PR #1125](https://github.com/guiltythreee/Limitless/pull/1125) merged as `699f6fa908e5da356db4653e6268f223e34e5608`.
+- Extended the existing `tooling/web-quality/audit-codeforces-practice.mjs` browser test; no new test framework, workflow or runtime dependency.
+- After simulated HTTP 503 refresh failure, the test reads the stored package, verifies its timestamp, statement and embedded image metadata remain intact, then opens the old statement and checks that the learner's local draft and custom tests remain available.
+- It separately injects a one-shot `QuotaExceededError` into the Codeforces `problems` IndexedDB store during refresh, verifies the old package is unchanged, and clicks the actual storage-health **Retry save** action. The retry commits the staged replacement without changing the separate draft/custom-test stores.
+- Exact-head Open Source tooling workflow passed [run #51012924267](https://github.com/guiltythreee/Limitless/actions/runs/51012924267); Agent PR evidence gate passed [run #51013641985](https://github.com/guiltythreee/Limitless/actions/runs/51013641985).
+- Known-good backup: `backup/codeforces-refresh-quota-rollback-current-main-green-20261222` at `603a654d17f241950e7a1b8f57187965c842c71a`.
+
+## Production verification
+
+- Deployment [run #51014444007](https://github.com/guiltythreee/Limitless/actions/runs/51014444007) passed.
+- Production Math Trainer offline acceptance passed 7/7; diagnostics reported `rewards: object`, no page errors and successful first-use practice offline. Only intentionally excluded Supabase config/client/cloud-sync/auth resources failed while disconnected.
+- Search index: 358 documents; six CP/ICPC lessons searchable. Published routes, static asset exclusions, Open Source tooling assets and shared checklist controller passed.
+
+## Cross-section recovery status
+
+- **Math Trainer:** interrupted staging, quota exhaustion, last-known-good preservation, retry and cold offline first-use practice.
+- **Central Downloads:** failed service-worker update rollback, unrelated-cache isolation and persistent-profile browser restart.
+- **Codeforces:** package download/refresh failure, quota during initial save and refresh, Retry save, preservation of old package, separate draft/custom tests and fresh offline-tab reopen.
+- **Lectern:** disconnected export/import round-trip, attachment handling and corrupt-progress fail-closed behavior.
+- **Standalone chapter exports:** existing shared exporter and module adapters with offline-reading acceptance.
+
+**Decision:** the shared offline platform and the identified recovery acceptance gates are complete for these existing download types. Do not add another generic download engine, global storage layer or chapter-specific download implementation. Add offline capability to another section only when it supports a complete learner task and its assets, licensing, size limits and learner-state boundaries are verified.
+
+---
+
 ## Codeforces live catalogue statistics integrity — 22 December 2026
 
 **Current main:** `a9d25683561e7f701246337e58d1f84c982b3acf`.
