@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "scripts/test-codeforces-yowasp-toolchain.mjs"
+      - "scripts/create-yowasp-toolchain-lock.mjs"
       - ".github/workflows/test-codeforces-yowasp-toolchain.yml"
   workflow_dispatch:
 
@@ -40,7 +41,9 @@ jobs:
           set -euo pipefail
           TOOLCHAIN_DIR="$RUNNER_TEMP/yowasp-clang-$YOWASP_CLANG_VERSION"
           mkdir -p "$TOOLCHAIN_DIR"
-          npm install --prefix "$TOOLCHAIN_DIR" --no-save --ignore-scripts --no-audit --no-fund "@yowasp/clang@$YOWASP_CLANG_VERSION"
+          npm view "@yowasp/clang@$YOWASP_CLANG_VERSION" version license dependencies optionalDependencies dist --json > "$TOOLCHAIN_DIR/metadata.json"
+          node scripts/create-yowasp-toolchain-lock.mjs "$TOOLCHAIN_DIR/metadata.json" "$TOOLCHAIN_DIR" "$YOWASP_CLANG_VERSION"
+          npm ci --prefix "$TOOLCHAIN_DIR" --ignore-scripts --no-audit --no-fund
           echo "YOWASP_CLANG_PACKAGE=$TOOLCHAIN_DIR/node_modules/@yowasp/clang" >> "$GITHUB_ENV"
       - name: Verify pinned toolchain, GNU++17 headers and guest memory ceiling
         run: node scripts/test-codeforces-yowasp-toolchain.mjs
