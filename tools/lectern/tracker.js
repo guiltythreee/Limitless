@@ -9,7 +9,7 @@ import { openViewer } from './viewer.js';
 import { detectBook, detectChapterStarts, outlineText } from './detect.mjs';
 import { buildChapterRanges, downloadBlob, safePdfFileName, splitPdfToZip } from '../../shared/pdf/chapter-splitter.mjs';
 import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from '../../shared/pdf/chapter-metadata.mjs';
-import { buildBackup, readBackup } from './backup.mjs';
+import { buildBackup, readBackup, MAX_BACKUP_JSON_BYTES } from './backup.mjs';
 import { readJsonState, writeJsonState, deleteBookWithState } from './tracker-storage.mjs';
 
 const STORAGE_KEY = 'limitless.bookTracker.v1';
@@ -751,8 +751,10 @@ async function exportData() {
         }
       }
     }
-  } catch {
-    message = 'Could not read all saved books and notes. No partial backup was downloaded; retry when browser storage is available.';
+  } catch (error) {
+    message = error.code === 'too-large'
+      ? (error.message || 'The library exceeds the safe backup size. Remove or export fewer large files, then retry.')
+      : 'Could not read all saved books and notes. No partial backup was downloaded; retry when browser storage is available.';
     render();
     return;
   }
@@ -770,8 +772,10 @@ async function exportData() {
     message = 'Backup downloaded. It contains your Lectern problem lists, ticks and notes' +
       (includeAttachments ? ' plus the selected note attachments' : '') +
       '. Original PDFs' + (files.length ? ' are included' : ' are included when stored in Lectern') + '; the backup may be large.';
-  } catch {
-    message = 'Could not create the Lectern backup file. Your saved library has not been changed; retry after checking browser storage.';
+  } catch (error) {
+    message = error.code === 'too-large'
+      ? (error.message || 'The library exceeds the safe backup size.')
+      : 'Could not create the Lectern backup file. Your saved library has not been changed; retry after checking browser storage.';
   }
   render();
 }
@@ -785,6 +789,9 @@ async function importData(event) {
   let files;
   let attachments;
   try {
+    if (file.size > MAX_BACKUP_JSON_BYTES) {
+      throw Object.assign(new Error('This backup file exceeds the safe 69 MB import limit.'), { code: 'too-large' });
+    }
     imported = readBackup(JSON.parse(await file.text()));
     if (!imported.state.books.length) throw new Error('empty');
     // Decode every binary payload before touching either storage system.
@@ -801,8 +808,10 @@ async function importData(event) {
       type: attachment.type,
       blob: fromBase64(attachment.dataBase64, attachment.type),
     }));
-  } catch {
-    message = 'That file is not a valid Lectern backup.';
+  } catch (error) {
+    message = error.code === 'too-large'
+      ? (error.message || 'This backup exceeds Lectern safe size limits.')
+      : 'That file is not a valid Lectern backup.';
     render();
     return;
   }
