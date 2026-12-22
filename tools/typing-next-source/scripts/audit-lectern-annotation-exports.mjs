@@ -65,7 +65,7 @@ try {
   await page.getByRole("heading", { name: "Lectern", exact: true }).waitFor();
   await page.evaluate(async ({ bookId, note, highlight, marker }) => {
     localStorage.setItem("limitless.bookTracker.v1", JSON.stringify({
-      books: [{ id: bookId, outline: "# Probability - Ross\\n## Chapter 1\\n### Problems\\n1-3" }],
+      books: [{ id: bookId, outline: "# Probability - Ross\n## Chapter 1\n### Problems\n1-3" }],
       done: {}, reading: {},
     }));
     const db = await new Promise((resolve, reject) => {
