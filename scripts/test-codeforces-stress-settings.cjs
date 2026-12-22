@@ -33,6 +33,11 @@ test("invalid records and storage failures are reported without overwriting a co
   assert.deepEqual(workbench.readSettings(storage, first).values, valid);
   storage.setItem(workbench.settingsKey(first), "{");
   assert.equal(workbench.readSettings(storage, first).status, "error");
+  assert.equal(workbench.appendRunHistory(storage, first, {
+    timestamp: new Date().toISOString(), status: "passed", seed: 1,
+    iterationsCompleted: 1, maxIterations: 1, comparison: "tokens", settings: {}
+  }).status, "error");
+  assert.equal(storage.getItem(workbench.settingsKey(first)), "{", "corrupt settings are not overwritten by history writes");
   assert.equal(workbench.readSettings({ getItem() { throw Error("unavailable"); } }, first).status, "error");
   assert.equal(workbench.writeSettings({ setItem() { throw Error("quota"); } }, first, valid).status, "error");
 });
