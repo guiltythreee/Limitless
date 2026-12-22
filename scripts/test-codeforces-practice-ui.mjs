@@ -53,6 +53,8 @@ assert.ok(offline.includes("slice(0, DRAFT_CONFLICT_LIMIT)"), "conflict recovery
 assert.ok(practice.includes("async function saveNamedDraftVersion("), "the editor can create named draft checkpoints");
 assert.ok(practice.includes("data-draft-conflict-open"), "persisted conflicts can be reopened after a reload");
 assert.ok(practice.includes("draftInputGeneration !== inputAtStart"), "a late IndexedDB read cannot overwrite text typed while the draft is loading");
+assert.ok(practice.includes("if (editor) editor.disabled = true;"), "the editor stays locked until the initial durable draft hydration and migration finish");
+assert.ok(practice.includes("if (!draftConflict && editor) editor.disabled = false;"), "the editor unlocks only after hydration completes without a pending conflict");
 assert.ok(practice.includes("await flushDraftSave()"), "problem switches and closing wait for pending draft writes");
 assert.ok(practice.includes("draftMirrorAvailable = typeof mirror?.sourceCode === 'string' || legacy !== ''"), "recovery availability is recalculated per problem rather than inherited from the previous problem");
 assert.ok(practice.includes("editor.disabled = Boolean(draftConflict)"), "failed navigation cannot unlock the editor while a conflict is unresolved");
