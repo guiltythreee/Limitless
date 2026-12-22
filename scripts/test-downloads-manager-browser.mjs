@@ -186,3 +186,56 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
     await context.close();
   }
 });
+
+
+test("a failing section adapter does not hide packages from a healthy adapter", async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "indexedDB", {
+      configurable: true,
+      value: {
+        open() {
+          throw new Error("simulated IndexedDB unavailable");
+        }
+      }
+    });
+
+    const mathWorker = {
+      postMessage(message, ports) {
+        if (message?.type !== "CHECK_OFFLINE_PACK" || !ports?.[0]) return;
+        queueMicrotask(() => ports[0].postMessage({
+          type: "PACK_STATUS",
+          ready: true,
+          canRemove: false,
+          id: "healthy-math-pack",
+          schemaVersion: 1,
+          assetCount: 28,
+          completedAt: 1760000000000
+        }));
+      }
+    };
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: {
+        getRegistration: async scope => scope.endsWith("/tools/math/") ? { active: mathWorker } : undefined,
+        register: async () => ({ scope: new URL("./", location.href).href, active: null }),
+        getRegistrations: async () => []
+      }
+    });
+  });
+
+  try {
+    const response = await page.goto(origin + "/downloads/", { waitUntil: "load" });
+    assert.equal(response.status(), 200);
+    await page.getByRole("heading", { name: "Math Trainer offline pack" }).waitFor();
+    assert.equal(await page.locator("#downloads-count").textContent(), "1");
+    assert.match(await page.locator("#downloads-feedback").textContent(), /Codeforces.*simulated IndexedDB unavailable/i);
+    assert.equal(await page.locator(".downloads-card").count(), 1);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});

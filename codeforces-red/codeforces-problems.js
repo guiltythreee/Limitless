@@ -12,16 +12,24 @@
   const MAX_PER_RATING = 250;
   const MIN_PER_TOPIC = 6;
   const TOPIC_BALANCE = 0.6;
+  const POPULAR_PER_RATING = 40;
+  const RECENT_PER_RATING = 30;
+  // Contest IDs rise over time. Calculate freshness windows from the latest live problemset response.
+  const RECENT_CONTEST_WINDOW = 220;
+  const HISTORY_CONTEST_WINDOW = 650;
   const PERSONAL_REPLACEMENT_RATING_MIN = 800;
   const PERSONAL_REPLACEMENT_RATING_MAX = 1000;
-  // Recency window: for these ratings the shelf prefers problems from newer contests, so it matches
-  // today's difficulty. Contest ids grow with time (about 1900 is late 2023). A rating with fewer than
-  // 250 newer problems is topped up with the newest older ones, but never from before RECENT_FLOOR_CONTEST_ID
-  // (about 1470 is January 2021). Below that floor nothing is shown, so a sparse rating may show fewer than 250.
-  const RECENT_RATING_MIN = 800;
-  const RECENT_RATING_MAX = 1200;
-  const RECENT_MIN_CONTEST_ID = 1900;
-  const RECENT_FLOOR_CONTEST_ID = 1470;
+  // Canonical Codeforces staples are pinned when present, regardless of age. Current ratings and tags
+  // still come from the live API, so these move automatically if Codeforces re-rates a problem.
+  const CORE_PROBLEM_KEYS = new Set([
+    '4-A', '71-A', '231-A', '282-A', '158-A', '50-A', '263-A', '112-A',
+    '236-A', '339-A', '281-A', '791-A', '546-A', '617-A', '734-A', '977-A',
+    '96-A', '318-A', '266-A', '110-A',
+    '706-B', '1352-C', '279-B', '371-C', '580-B', '455-A', '545-C', '466-C',
+    '448-C', '103-B', '1528-A', '1056-D', '2005-C',
+    '13-E', '61-E', '840-D', '755-F', '484-E', '580-E', '914-F', '3-D',
+    '896-E', '911-G', '1067-C'
+  ]);
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
   // Two separate jobs, kept apart on purpose:
@@ -176,46 +184,72 @@
   // `excludedKeys` = problems that must not be on the shelf (solved by the shelf handles).
   function curateProblemset(result, excludedKeys) {
     const excluded = excludedKeys instanceof Set ? excludedKeys : new Set(excludedKeys || []);
-    const problems = result.problems || [], stats = result.problemStatistics || [];
+    const problems = Array.isArray(result.problems) ? result.problems : [];
+    const stats = Array.isArray(result.problemStatistics) ? result.problemStatistics : [];
+    // Codeforces returns problem and statistics arrays separately. Join by the public
+    // composite identity instead of assuming their array positions always correspond.
+    const solvedCounts = new Map();
+    stats.forEach(stat => {
+      // Some problemset entries have no contestId; retain positional fallback for those.
+      if (!stat || stat.contestId == null || typeof stat.index !== 'string') return;
+      const key = problemKey(stat);
+      const solvedCount = Number(stat.solvedCount);
+      if (!Number.isFinite(solvedCount) || solvedCount < 0) return;
+      solvedCounts.set(key, Math.max(solvedCounts.get(key) || 0, solvedCount));
+    });
+    const latestContestIds = problems.reduce((latest, problem) => {
+      const id = Number(problem && problem.contestId);
+      if (!Number.isInteger(id) || id <= 0) return latest;
+      if (id >= 100000) latest.gym = Math.max(latest.gym, id);
+      else latest.regular = Math.max(latest.regular, id);
+      return latest;
+    }, {regular: 0, gym: 0});
+    const latestContestId = latestContestIds.regular;
+    const latestGymContestId = latestContestIds.gym;
+    const recentFloor = Math.max(1, latestContestId - RECENT_CONTEST_WINDOW);
+    const historyFloor = Math.max(1, latestContestId - HISTORY_CONTEST_WINDOW);
+    // Gym contest IDs occupy a separate 100000+ namespace, so freshness must be
+    // measured against their own newest contest rather than mixing the two counters.
+    const recentGymFloor = latestGymContestId
+      ? Math.max(100000, latestGymContestId - RECENT_CONTEST_WINDOW)
+      : Infinity;
+    const gymHistoryFloor = latestGymContestId
+      ? Math.max(100000, latestGymContestId - HISTORY_CONTEST_WINDOW)
+      : Infinity;
+    const isRecent = row => {
+      const id = Number(row.contestId);
+      return Number.isInteger(id) && (id >= 100000 ? id >= recentGymFloor : id >= recentFloor);
+    };
+    const isCore = row => CORE_PROBLEM_KEYS.has(problemKey(row));
     const buckets = new Map();
     problems.forEach((problem, index) => {
-      if (!Number.isFinite(problem.rating)) return;
-      const solvedCount = Number(stats[index] && stats[index].solvedCount) || 0;
+      if (!problem || !Number.isFinite(problem.rating)) return;
+      const keyedCount = solvedCounts.get(problemKey(problem));
+      const positionalCount = Number(stats[index] && stats[index].solvedCount);
+      const solvedCount = keyedCount ?? (Number.isFinite(positionalCount) && positionalCount >= 0 ? positionalCount : 0);
       const row = {...problem, catalogueSolvedCount: solvedCount};
       if (!buckets.has(problem.rating)) buckets.set(problem.rating, []);
       buckets.get(problem.rating).push(row);
     });
-
-    // Start with the original balanced catalogue: up to 250 problems at every rating.
-    const inRecentBand = rating => rating >= RECENT_RATING_MIN && rating <= RECENT_RATING_MAX;
-    const isRecent = row => Number(row.contestId) >= RECENT_MIN_CONTEST_ID;
-    const aboveFloor = row => Number(row.contestId) >= RECENT_FLOOR_CONTEST_ID;
-    // Eligible rows for one rating: inside the recency band, newer contests, topped up with the newest
-    // older problems (not before the floor) when there are fewer than MAX_PER_RATING of them.
     function eligibleRows(rating) {
-      const all = buckets.get(rating) || [];
-      if (!inRecentBand(rating)) return all;
-      const recent = all.filter(isRecent);
-      if (recent.length >= MAX_PER_RATING) return recent;
-      const older = all.filter(row => !isRecent(row) && aboveFloor(row))
-        .sort((a, b) => Number(b.contestId) - Number(a.contestId));
-      return recent.concat(older.slice(0, MAX_PER_RATING - recent.length));
+      return (buckets.get(rating) || []).filter(row => {
+        if (isCore(row)) return true;
+        const id = Number(row.contestId);
+        if (!Number.isInteger(id) || id <= 0) return false;
+        return id >= 100000 ? id >= gymHistoryFloor : id >= historyFloor;
+      });
     }
     const curated = [];
     [...buckets.keys()].sort((a,b)=>a-b).forEach(rating => {
-      curated.push(...selectBalanced(eligibleRows(rating), MAX_PER_RATING));
+      curated.push(...selectCuratedRating(eligibleRows(rating), MAX_PER_RATING, isRecent));
     });
 
-    // Replace solved 800–1000 entries only with unsolved problems having the exact
-    // same rating and complete tag set. If no exact match exists, omit that solved
-    // entry rather than silently changing its topic. Recency constraints still apply.
-    const popular = (a, b) =>
-      (b.catalogueSolvedCount || 0) - (a.catalogueSolvedCount || 0) ||
-      (a.name || '').localeCompare(b.name || '');
+    // The existing fixed-handle replacement rule stays exact-rating/exact-tag. Core staples
+    // are protected; replacements must also come from the rolling freshness-eligible pool.
     const pools = new Map();
     function poolFor(rating) {
       if (!pools.has(rating)) {
-        pools.set(rating, (buckets.get(rating) || []).slice().sort(popular)
+        pools.set(rating, eligibleRows(rating).slice().sort(cataloguePopularityCompare)
           .map(row => ({row, key: problemKey(row), signature: tagsSignature(row.tags)})));
       }
       return pools.get(rating);
@@ -224,9 +258,8 @@
     curated.forEach((problem, index) => {
       if (problem.rating >= PERSONAL_REPLACEMENT_RATING_MIN &&
           problem.rating <= PERSONAL_REPLACEMENT_RATING_MAX &&
-          excluded.has(problemKey(problem))) slots.push(index);
+          !isCore(problem) && excluded.has(problemKey(problem))) slots.push(index);
     });
-
     const taken = new Set(curated.map(problemKey));
     const removed = new Set();
     const replacementKeys = new Set();
@@ -237,34 +270,23 @@
       const signature = tagsSignature(original.tags);
       taken.delete(originalKey);
       const pool = poolFor(original.rating).filter(candidate =>
-        !excluded.has(candidate.key) && candidate.signature === signature);
-      // Keep the existing 800–1200 recency window: recent candidates first, then
-      // the newest eligible older candidates above the established floor.
-      let eligible = pool;
-      if (inRecentBand(original.rating)) {
-        const fresh = pool.filter(candidate => isRecent(candidate.row));
-        eligible = fresh.length ? fresh : pool.filter(candidate => aboveFloor(candidate.row))
-          .sort((a, b) => Number(b.row.contestId) - Number(a.row.contestId)).slice(0, 40);
-      }
+        !excluded.has(candidate.key) && !CORE_PROBLEM_KEYS.has(candidate.key) &&
+        candidate.signature === signature);
+      const recentPool = pool.filter(candidate => isRecent(candidate.row));
+      const eligible = recentPool.length ? recentPool : pool;
       const available = eligible.filter(candidate => !taken.has(candidate.key));
       let replacement = available[0] || null;
-      let selectedIndex = -1;
       if (!replacement) {
-        // An exact-tag replacement may already occupy another catalogue slot.
-        // Move it into the solved slot and refill its former slot with an unused,
-        // unsolved same-rating problem. If that cannot be done safely, drop the
-        // solved slot rather than duplicate or displace catalogue data.
         const selected = eligible.find(candidate => taken.has(candidate.key) && !replacementKeys.has(candidate.key));
         if (selected) {
-          selectedIndex = curated.findIndex(problem => problemKey(problem) === selected.key);
-          const fillers = poolFor(original.rating).filter(candidate =>
+          const selectedIndex = curated.findIndex(problem => problemKey(problem) === selected.key);
+          const filler = eligible.find(candidate =>
             candidate.key !== selected.key && candidate.key !== originalKey &&
-            !excluded.has(candidate.key) && !taken.has(candidate.key) &&
-            (!inRecentBand(original.rating) || isRecent(candidate.row) ||
-              (!pool.some(item => isRecent(item.row)) && aboveFloor(candidate.row))));
-          const filler = fillers[0];
+            !excluded.has(candidate.key) && !CORE_PROBLEM_KEYS.has(candidate.key) &&
+            !taken.has(candidate.key));
           if (selectedIndex >= 0 && filler) {
-            curated[selectedIndex] = filler.row;
+            const displacedTier = curated[selectedIndex].catalogueTier || 'niche';
+            curated[selectedIndex] = {...filler.row, catalogueTier: displacedTier};
             taken.delete(selected.key);
             taken.add(filler.key);
             replacement = selected;
@@ -276,36 +298,105 @@
         removed.add(index);
         return;
       }
-      curated[index] = replacement.row;
+      curated[index] = {...replacement.row, catalogueTier: original.catalogueTier || 'niche'};
       taken.add(replacement.key);
       replacementKeys.add(replacement.key);
       replacementCount += 1;
     });
-
     const shelf = curated.filter((problem, index) => !removed.has(index));
-    shelf.sort((a,b) => a.rating-b.rating ||
-      (b.catalogueSolvedCount||0)-(a.catalogueSolvedCount||0) ||
-      (a.name||'').localeCompare(b.name||''));
+    shelf.sort((a,b) => a.rating-b.rating || compareCataloguePriority(a,b));
     Object.defineProperty(shelf, 'replacementCount', {value:replacementCount, enumerable:false});
     Object.defineProperty(shelf, 'droppedCount', {value:removed.size, enumerable:false});
+    Object.defineProperty(shelf, 'latestContestId', {value:latestContestId, enumerable:false});
+    Object.defineProperty(shelf, 'latestGymContestId', {value:latestGymContestId, enumerable:false});
+    Object.defineProperty(shelf, 'historyFloor', {value:historyFloor, enumerable:false});
+    Object.defineProperty(shelf, 'recentFloor', {value:recentFloor, enumerable:false});
+    Object.defineProperty(shelf, 'gymHistoryFloor', {value:gymHistoryFloor, enumerable:false});
+    Object.defineProperty(shelf, 'gymRecentFloor', {value:recentGymFloor, enumerable:false});
     return shelf;
   }
+
+  function selectCuratedRating(rows, limit, isRecent) {
+    if (!rows.length || limit <= 0) return [];
+    const selected = new Map();
+    function addTier(candidates, tier) {
+      for (const row of candidates) {
+        if (selected.size >= limit) break;
+        const key = problemKey(row);
+        if (!selected.has(key)) selected.set(key, {...row, catalogueTier: tier});
+      }
+    }
+    addTier(rows.filter(row => CORE_PROBLEM_KEYS.has(problemKey(row))).sort(cataloguePopularityCompare), 'core');
+    const remaining = rows.filter(row => !selected.has(problemKey(row)));
+    addTier(remaining.slice().sort(cataloguePopularityCompare)
+      .slice(0, Math.min(POPULAR_PER_RATING, limit - selected.size)), 'popular');
+    const afterPopular = rows.filter(row => !selected.has(problemKey(row)));
+    const recent = afterPopular.filter(isRecent)
+      .sort((a,b) => compareContestRecency(a,b) || cataloguePopularityCompare(a,b))
+      .slice(0, Math.min(RECENT_PER_RATING, limit - selected.size));
+    addTier(recent, 'recent');
+    const remainder = rows.filter(row => !selected.has(problemKey(row)));
+    addTier(selectBalanced(remainder, limit - selected.size), 'niche');
+    return [...selected.values()].sort(compareCataloguePriority);
+  }
+
   function problemKey(problem) {
     return String(problem.contestId || 'gym') + '-' + String(problem.index || problem.name || '');
   }
   function tagsSignature(tags) {
     return JSON.stringify([...new Set((tags || []).map(tag => String(tag)))].sort());
   }
-  // Select a topic-balanced sample; within each topic, prefer the most-solved problems.
+  function compareContestRecency(a, b) {
+    const aGym = Number(a.contestId) >= 100000 ? 1 : 0;
+    const bGym = Number(b.contestId) >= 100000 ? 1 : 0;
+    return aGym - bGym ||
+      (Number(b.contestId) || 0) - (Number(a.contestId) || 0);
+  }
+  function cataloguePopularityCompare(a, b) {
+    return (Number(b.catalogueSolvedCount) || 0) - (Number(a.catalogueSolvedCount) || 0) ||
+      compareContestRecency(a, b) ||
+      (a.name || '').localeCompare(b.name || '');
+  }
+  const CATALOGUE_TIER_ORDER = {core: 0, popular: 1, recent: 2, niche: 3};
+  function compareCataloguePriority(a, b) {
+    const tier = (CATALOGUE_TIER_ORDER[a.catalogueTier] ?? 4) -
+      (CATALOGUE_TIER_ORDER[b.catalogueTier] ?? 4);
+    if (tier) return tier;
+    if (a.catalogueTier === 'recent') {
+      return compareContestRecency(a, b) || cataloguePopularityCompare(a, b);
+    }
+    return cataloguePopularityCompare(a, b);
+  }
+  function ratingBracketStart(rating) {
+    if (!Number.isFinite(rating)) return Infinity;
+    if (rating < 1200) return Math.floor(rating / 100) * 100;
+    if (rating < 2000) return 1200 + Math.floor((rating - 1200) / 200) * 200;
+    return Math.floor(rating / 100) * 100;
+  }
+  function sortProblemRows(rows, sort) {
+    return rows.slice().sort((a,b) => {
+      if (sort === 'name') return (a.name || '').localeCompare(b.name || '');
+      const aBand = ratingBracketStart(a.rating), bBand = ratingBracketStart(b.rating);
+      const bandOrder = sort === 'rating-desc' ? bBand - aBand : aBand - bBand;
+      if (bandOrder) return bandOrder;
+      const aTier = CATALOGUE_TIER_ORDER[a.catalogueTier] ?? 4;
+      const bTier = CATALOGUE_TIER_ORDER[b.catalogueTier] ?? 4;
+      if (aTier !== bTier) return aTier - bTier;
+      const ratingOrder = sort === 'rating-desc'
+        ? (Number(b.rating) || 0) - (Number(a.rating) || 0)
+        : (Number(a.rating) || 0) - (Number(b.rating) || 0);
+      return ratingOrder || compareCataloguePriority(a,b);
+    });
+  }
   function selectBalanced(rows, limit) {
-    if (rows.length <= limit) return rows.slice();
-    const popular = (a,b) => b.catalogueSolvedCount-a.catalogueSolvedCount || (a.name||'').localeCompare(b.name||'');
+    if (!rows.length || limit <= 0) return [];
+    if (rows.length <= limit) return rows.slice().sort(cataloguePopularityCompare);
     const lists = new Map();
     rows.forEach(row => categoriesFor(row.tags).forEach(cat => {
       if (!lists.has(cat)) lists.set(cat, []);
       lists.get(cat).push(row);
     }));
-    lists.forEach(list => list.sort(popular));
+    lists.forEach(list => list.sort(cataloguePopularityCompare));
     const cats = [...lists.keys()].sort((a,b) => lists.get(a).length-lists.get(b).length);
     const weight = new Map(cats.map(cat => [cat, Math.pow(lists.get(cat).length, TOPIC_BALANCE)]));
     const total = [...weight.values()].reduce((a,b) => a+b, 0);
@@ -334,8 +425,9 @@
       if(!best) break;
       takeFrom(best);
     }
-    return rows.filter(row=>picked.has(row)).sort(popular);
+    return rows.filter(row=>picked.has(row)).sort(cataloguePopularityCompare);
   }
+
   function catalogueStatus() {
     // Only warnings are shown. When everything worked, the line stays empty.
     const parts = [];
@@ -515,13 +607,7 @@
       if (mistakeFilter && !mistakeTagsFor(key).includes(mistakeFilter)) return false;
       return true;
     });
-    rows.sort((a,b) => {
-      if (sort === 'name') return (a.name||'').localeCompare(b.name||'');
-      const ar = Number.isFinite(a.rating) ? a.rating : (sort === 'rating-desc' ? -Infinity : Infinity);
-      const br = Number.isFinite(b.rating) ? b.rating : (sort === 'rating-desc' ? -Infinity : Infinity);
-      return (sort === 'rating-desc' ? br-ar : ar-br) || (a.name||'').localeCompare(b.name||'');
-    });
-    return rows;
+    return sortProblemRows(rows, sort);
   }
   function render() {
     if (!state.loaded) return;
@@ -533,13 +619,16 @@
       const key = (p.contestId || 'gym') + '-' + (p.index || ''), solved = state.solved.has(key), wrongCount=state.wrong.get(key)||0, saved = state.saved.has(key);
       const tags = (p.tags || []).map(tag => '<span class="cf-chip">' + esc(tag) + '</span>').join('');
       const ratingLabel = Number.isFinite(p.rating) ? String(p.rating) : 'Unrated';
+      const tierLabels = {core:'Core', popular:'Popular', recent:'Recent', niche:'Niche'};
+      const tierLabel = tierLabels[p.catalogueTier] || 'Curated';
+      const curationChip = '<span class="cf-chip cf-curation-tier cf-curation-' + esc(p.catalogueTier || 'niche') + '">' + tierLabel + '</span>';
       const tagsDisclosure = tags ? '<details class="cf-problem-tags"><summary>Tags</summary><div>' + tags + '</div></details>' : '';
       const isGym = Number(p.contestId) >= 100000;
       const url = p.contestId ? (isGym ? 'https://codeforces.com/gym/' + p.contestId + '/problem/' : 'https://codeforces.com/problemset/problem/' + p.contestId + '/') + encodeURIComponent(p.index || '') : 'https://codeforces.com/problemset';
       const progressLabel=solved?'Solved':wrongCount?'Wrong submissions ('+wrongCount+')':'Unsolved';
       const progressClass=solved?'solved':wrongCount?'wrong':'unsolved';
       const wrongBadge=solved&&wrongCount?'<span class="cf-chip wrong">'+wrongCount+' failed before solve</span>':'';
-      return '<article class="cf-problem-card cf-problem-row"><div class="cf-problem-main"><a class="cf-problem-title" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + ' ↗</a><div class="cf-problem-meta"><span class="cf-chip rating">' + ratingLabel + '</span><span class="cf-chip">' + esc(p.contestId || 'Gym') + ' · ' + esc(p.index || '') + '</span><span class="cf-chip ' + progressClass + '">' + progressLabel + '</span>' + wrongBadge + tagsDisclosure + '</div></div><div class="cf-problem-right"><label class="cf-offline-select"><input type="checkbox" data-offline-select="' + esc(key) + '" aria-label="Select ' + esc(p.name) + ' for offline download"><span>Offline</span></label><button class="cf-offline-download" type="button" data-offline-download="' + esc(key) + '">↓ Download</button><button class="cf-practice-open" type="button" data-practice-key="' + esc(key) + '" aria-label="Solve ' + esc(p.name) + ' in Limitless">Solve here ↗</button><button class="cf-save-problem" type="button" data-save="' + esc(key) + '" aria-pressed="' + saved + '">' + (saved ? '★ Saved' : '☆ Save') + '</button>' + mistakeTagControls(key) + noteControls(key) + '</div></article>';
+      return '<article class="cf-problem-card cf-problem-row"><div class="cf-problem-main"><a class="cf-problem-title" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + ' ↗</a><div class="cf-problem-meta"><span class="cf-chip rating">' + ratingLabel + '</span>' + curationChip + '<span class="cf-chip">' + esc(p.contestId || 'Gym') + ' · ' + esc(p.index || '') + '</span><span class="cf-chip ' + progressClass + '">' + progressLabel + '</span>' + wrongBadge + tagsDisclosure + '</div></div><div class="cf-problem-right"><label class="cf-offline-select"><input type="checkbox" data-offline-select="' + esc(key) + '" aria-label="Select ' + esc(p.name) + ' for offline download"><span>Offline</span></label><button class="cf-offline-download" type="button" data-offline-download="' + esc(key) + '">↓ Download</button><button class="cf-practice-open" type="button" data-practice-key="' + esc(key) + '" aria-label="Solve ' + esc(p.name) + ' in Limitless">Solve here ↗</button><button class="cf-save-problem" type="button" data-save="' + esc(key) + '" aria-pressed="' + saved + '">' + (saved ? '★ Saved' : '☆ Save') + '</button>' + mistakeTagControls(key) + noteControls(key) + '</div></article>';
     }).join('') || '<p class="cf-empty">No problems match these filters. Try widening the rating range or removing a tag.</p>';
     $('cf-page-label').textContent = 'Page ' + (state.page + 1) + ' of ' + pages;
     $('cf-prev-page').disabled = state.page === 0;
@@ -584,7 +673,7 @@
     $('cf-rating-preset').addEventListener('change', () => {
       const preset = $('cf-rating-preset').value;
       if (preset === 'custom') return;
-      const bounds = preset === 'any' ? ['', ''] : preset === '2000-3500' ? ['2000', '3500'] : preset.split('-');
+      const bounds = preset === 'any' ? ['', ''] : preset === '3500-plus' ? ['3500', ''] : preset.split('-');
       $('cf-rating-min').value = bounds[0];
       $('cf-rating-max').value = bounds[1];
       $('cf-include-unrated').checked = preset === 'any';
@@ -598,12 +687,12 @@
       loadProblemset(true);
     });
     $('cf-clear-filters').addEventListener('click', () => {
-      $('cf-rating-preset').value = '800-1200'; $('cf-rating-min').value = '800'; $('cf-rating-max').value = '1200'; $('cf-include-unrated').checked = false; $('cf-search').value = '';
+      $('cf-rating-preset').value = '800-899'; $('cf-rating-min').value = '800'; $('cf-rating-max').value = '899'; $('cf-include-unrated').checked = false; $('cf-search').value = '';
       $('cf-tag-filter').selectedIndex = -1; $('cf-category-filter').value = ''; $('cf-status-filter').value = 'all'; $('cf-sort').value = 'rating-asc'; $('cf-mistake-filter').value = ''; state.page = 0; render();
     });
   }
   function init() {
-    readSaved(); readMistakeTags(); readNotes(); $('cf-rating-preset').value = '800-1200'; $('cf-rating-min').value = '800'; $('cf-rating-max').value = '1200';
+    readSaved(); readMistakeTags(); readNotes(); $('cf-rating-preset').value = '800-899'; $('cf-rating-min').value = '800'; $('cf-rating-max').value = '899';
     // Supabase hydrates localStorage a moment after the page starts (and again after sign-in
     // or when the tab returns to the foreground). Re-read everything we keep in memory, so a
     // later write never saves a stale copy over the account's cloud data.

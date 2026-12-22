@@ -1,8 +1,9 @@
-// Builds codeforces-red/catalogue.json: the original topic-balanced baseline, up to 250 problems per rating.
-// Account-specific 800–1000 replacements are applied at runtime from the linked handle.
-// Run once (Node 18+):   node scripts/build-codeforces-catalogue.mjs
-// Offline test:          node scripts/build-codeforces-catalogue.mjs --input saved-problemset.json
-// Once catalogue.json is committed, the site always shows exactly this list until you run this again.
+// Builds an optional codeforces-red/catalogue.json snapshot for the virtual-contest generator.
+// The live Codeforces explorer does NOT read this file: it fetches problemset.problems on every page
+// load and explicit Sync, then applies the same selector dynamically so ratings, solve counts and
+// freshness windows stay current. This script exists for deterministic offline/virtual-contest builds.
+// Run (Node 18+):         node scripts/build-codeforces-catalogue.mjs
+// Offline fixture:       node scripts/build-codeforces-catalogue.mjs --input saved-problemset.json
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

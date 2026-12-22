@@ -2,21 +2,22 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("./codeforces-problems.js", import.meta.url), "utf8");
+const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 assert.ok(source.includes("const SHELF_HANDLES = ['lord_limitless'];"),
   "only lord_limitless removes problems from the shelf");
 assert.ok(source.includes("loadProblemset(true); // every page load syncs fresh data"),
-  "every page load must fetch fresh data, not only the Sync button");
+  "every page load fetches the live Codeforces problemset");
 assert.ok(source.includes("loadProblemset(true);"),
-  "the Sync button must force a fresh fetch of the linked handle");
+  "the Sync button forces a fresh fetch of the linked handle");
 assert.ok(source.includes("persistReplacementSnapshot(fetched.solved, fetched.wrong, handle);"),
   "badge data is saved together with the handle it belongs to");
-
 assert.ok(source.includes("limitless:cloud-sync-hydrated") && source.includes("readSaved(); readMistakeTags(); readNotes();"),
-  "in-memory notes, stars and tags must be re-read when Supabase hydrates localStorage");
+  "saved notes, stars and tags are re-read after Supabase hydration");
 assert.ok(source.includes("const NOTE_PREFIX = 'limitless.competition.codeforces-note.v1.';"),
-  "each note is its own localStorage record so the cloud adapter backs it up as its own row");
+  "notes remain owned by their per-problem localStorage records");
 assert.match(source, /state\.problems = curateProblemset\(result, new Set\(\)\);/,
-  "initial catalogue rendering must not depend on the timing of the account submission request");
+  "initial live catalogue rendering does not wait for account submission history");
+
 function slice(from, to) {
   const start = source.indexOf(from);
   const end = source.indexOf(to, start);
@@ -28,193 +29,224 @@ const code = [
   slice("  const CATEGORIES", "  function readSaved"),
   slice("  function categoriesFor", "  function esc("),
   slice("  function curateProblemset", "  async function loadProblemset")
-].join("\n") + "\nreturn curateProblemset;";
-const curateProblemset = new Function(code)();
+].join("\n") + "\nreturn {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart};";
+const {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart} = new Function(code)();
 
-const rows = [];
-const stats = [];
-const ratings = [
-  [800, ["math", "number theory"]],
-  [850, ["greedy"]],
-  [900, ["dp", "math"]],
-  [950, ["graphs", "dfs and similar"]],
-  [1000, ["binary search"]],
-  [1100, ["implementation"]],
-  [1200, ["data structures"]]
-];
-for (const [rating, tags] of ratings) {
-  for (let index = 0; index < 252; index += 1) {
-    rows.push({
-      contestId: rating * 10 + index,
-      index: "A",
-      name: "Rating " + rating + " problem " + index,
-      rating,
-      tags: tags.slice()
-    });
-    // Keep the first 250 in the curated set; the last two are available replacements.
-    stats.push({solvedCount: index < 2 ? 20000 : index < 250 ? 10000 - index : 0});
+function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implementation"]) {
+  rows.push({
+    contestId, index, name: `R${rating}-${contestId}-${index}`, rating, tags: tags.slice()
+  });
+  stats.push({contestId, index, solvedCount});
+}
+
+// A representative live-feed fixture: a current contest ID establishes rolling freshness
+// for every rating. Old but canonical staples are the deliberate exception.
+{
+  const rows = [], stats = [];
+  const ratings = [800, 850, 900, 1000, 1100, 1200, 1300, 1500, 1700, 1900, 2100, 2300, 2500];
+  for (const rating of ratings) {
+    for (let i = 0; i < 252; i += 1) {
+      const tags = [["math", "number theory"], ["greedy"], ["implementation"], ["dp"], ["graphs", "dfs and similar"]][i % 5];
+      const solved = i < 45 ? 100000 - i : i < 90 ? 50000 - i : 10000 - i;
+      add(rows, stats, rating, 2800 + i, "A" + rating, solved, tags);
+    }
   }
+  add(rows, stats, 800, 4, "A", 999999, ["math", "number theory"]); // pinned classic, older than freshness floor
+  add(rows, stats, 800, 2000, "Z", 2000000, ["implementation"]); // stale non-core, deliberately more popular
+  add(rows, stats, 800, 1002000, "OLDGYM", 3000000, ["greedy"]); // stale Gym ID in a separate namespace
+  add(rows, stats, 800, 1003050, "NEWGYM", 11000, ["greedy"]); // recent Gym practice problem
+  add(rows, stats, 3500, 3100, "A", 20, ["math"]); // latest regular contest marker
+  add(rows, stats, 3500, 1003100, "LATESTGYM", 1, ["math"]); // latest Gym contest marker
+
+  const curated = curateProblemset({problems: rows, problemStatistics: stats}, new Set());
+  assert.equal(curated.latestContestId, 3100);
+  assert.equal(curated.latestGymContestId, 1003100);
+  assert.equal(curated.recentFloor, 2880);
+  assert.equal(curated.historyFloor, 2450);
+  assert.equal(curated.gymRecentFloor, 1002880);
+  assert.equal(curated.gymHistoryFloor, 1002450);
+  assert.ok(curated.some(problem => problem.contestId === 4 && problem.index === "A"),
+    "canonical staples survive outside the rolling history window");
+  assert.ok(!curated.some(problem => problem.contestId === 2000 && problem.index === "Z"),
+    "non-core problems outside the rolling history window are excluded even when very popular");
+  assert.ok(!curated.some(problem => problem.contestId === 1002000 && problem.index === "OLDGYM"),
+    "stale Gym problems are excluded using the Gym contest-ID namespace");
+  const freshGym = curated.find(problem => problem.contestId === 1003050 && problem.index === "NEWGYM");
+  assert.ok(freshGym,
+    "recent Gym problems remain eligible under their separate rolling window");
+  assert.equal(freshGym.catalogueTier, "niche",
+    "standard contest problems keep priority over Gym problems when recent contest ties are ranked");
+  assert.equal(new Set(curated.map(problem => problem.contestId + "-" + problem.index)).size, curated.length,
+    "no problem identifier is duplicated");
+
+  for (const rating of ratings) {
+    const band = curated.filter(problem => problem.rating === rating);
+    assert.equal(band.length, 250, `rating ${rating} keeps the 250-problem cap`);
+    assert.equal(band.filter(problem => problem.catalogueTier === "popular").length, 40,
+      `rating ${rating} reserves a most-solved tier`);
+    assert.equal(band.filter(problem => problem.catalogueTier === "recent").length, 30,
+      `rating ${rating} reserves a recent-contest tier`);
+    assert.equal(band[0].catalogueTier, rating === 800 ? "core" : "popular",
+      `rating ${rating} starts with a pinned standard when present, otherwise its most-solved problems`);
+    assert.ok(band.filter(problem => problem.catalogueTier !== "core")
+      .every(problem => problem.contestId >= 2450),
+      `rating ${rating} excludes non-core problems beyond the rolling history window`);
+  }
+
+  const middleBand = sortProblemRows(curated.filter(problem => problem.rating >= 1200 && problem.rating <= 1399), "rating-asc");
+  const firstRecent = middleBand.findIndex(problem => problem.catalogueTier === "recent");
+  const firstNiche = middleBand.findIndex(problem => problem.catalogueTier === "niche");
+  const popular1300 = middleBand.findIndex(problem => problem.rating === 1300 && problem.catalogueTier === "popular");
+  const niche1200 = middleBand.findIndex(problem => problem.rating === 1200 && problem.catalogueTier === "niche");
+  assert.ok(firstRecent > 0 && firstNiche > firstRecent,
+    "within a 200-point bracket all popular problems are shown before recent and niche problems");
+  assert.ok(popular1300 >= 0 && niche1200 >= 0 && popular1300 < niche1200,
+    "the 1200–1399 bracket ranks Popular problems from both exact ratings before Niche problems");
+  assert.ok(middleBand.slice(0, 40).every(problem => problem.rating === 1200),
+    "the easier exact rating leads inside a bracket's highest-priority tier");
+  assert.equal(ratingBracketStart(800), 800);
+  assert.equal(ratingBracketStart(899), 800);
+  assert.equal(ratingBracketStart(900), 900);
+  assert.equal(ratingBracketStart(1199), 1100);
+  assert.equal(ratingBracketStart(1200), 1200);
+  assert.equal(ratingBracketStart(1399), 1200);
+  assert.equal(ratingBracketStart(1400), 1400);
+  assert.equal(ratingBracketStart(1999), 1800);
+  assert.equal(ratingBracketStart(2000), 2000);
+  assert.equal(ratingBracketStart(2099), 2000);
+  assert.equal(ratingBracketStart(2100), 2100);
+
+  const at800 = sortProblemRows(curated.filter(problem => problem.rating === 800), "rating-asc");
+  assert.equal(at800[0].contestId, 4, "Core appears before popularity and recency");
+  const popular = at800.filter(problem => problem.catalogueTier === "popular");
+  assert.ok(popular[0].catalogueSolvedCount >= popular.at(-1).catalogueSolvedCount,
+    "Popular is ordered by current Codeforces solve count");
+  const recent = at800.filter(problem => problem.catalogueTier === "recent");
+  assert.ok(recent[0].contestId > recent.at(-1).contestId,
+    "Recent is ordered newest contest first");
+  const niche = at800.filter(problem => problem.catalogueTier === "niche");
+  assert.ok(niche[0].catalogueSolvedCount >= niche.at(-1).catalogueSolvedCount,
+    "Niche progressively descends by popularity after topic balancing");
+  assert.ok(sortProblemRows(at800, "name")[0].name <= sortProblemRows(at800, "name").at(-1).name,
+    "explicit name sorting remains available");
+  assert.equal(sortProblemRows(curated, "rating-desc")[0].rating, 3500,
+    "rating-desc still orders rating brackets correctly");
+
 }
-const lowBandSolved = rows
-  .filter(problem => problem.rating === 900)
-  .slice(0, 2);
-const solvedKeys = new Set(lowBandSolved.map(problem => problem.contestId + "-" + problem.index));
-const curated = curateProblemset({problems: rows, problemStatistics: stats}, solvedKeys);
 
-assert.equal(curated.replacementCount, 2, "only the two solved 900-rated entries are replaced");
-assert.equal(curated.length, ratings.length * 250, "total catalogue size is unchanged");
-assert.equal(new Set(curated.map(problem => problem.contestId + "-" + problem.index)).size, curated.length,
-  "the catalogue has no duplicate problem IDs");
-assert.ok(curated.every(problem => !solvedKeys.has(problem.contestId + "-" + problem.index)),
-  "solved low-band entries are absent after replacement");
-
-for (const [rating] of ratings) {
-  assert.equal(curated.filter(problem => problem.rating === rating).length, 250,
-    "the number of problems at rating " + rating + " is unchanged");
+// Problem statistics are a separate Codeforces API array. A shuffled response must
+// still attach lifetime solve counts to the matching problem identity, not its index.
+{
+  const rows = [], stats = [];
+  add(rows, stats, 900, 2900, "A", 100, ["implementation"]);
+  add(rows, stats, 900, 2901, "B", 900, ["implementation"]);
+  add(rows, stats, 3500, 3100, "LATEST", 1, ["implementation"]);
+  const reorderedStats = [
+    {contestId: 2901, index: "B", solvedCount: 900},
+    {contestId: 2900, index: "A", solvedCount: 100},
+    {contestId: 3100, index: "LATEST", solvedCount: 1}
+  ];
+  const curated = curateProblemset({problems: rows, problemStatistics: reorderedStats}, new Set());
+  const band = curated.filter(problem => problem.rating === 900);
+  assert.equal(band[0].contestId, 2901,
+    "the most-solved problem stays first even when the statistics array is reordered");
+  assert.equal(band[0].catalogueSolvedCount, 900,
+    "the solve count is joined by contestId and index");
 }
-for (const problem of lowBandSolved) {
-  const replacement = curated.find(candidate =>
-    candidate.rating === problem.rating &&
-    JSON.stringify(candidate.tags.slice().sort()) === JSON.stringify(problem.tags.slice().sort()));
-  assert.ok(replacement, "a replacement exists with the exact original rating and complete tag set");
-  assert.notEqual(replacement.contestId + "-" + replacement.index,
-    problem.contestId + "-" + problem.index, "replacement is a different problem");
+
+// When the API cannot provide a composite identity for a statistics row,
+// the documented parallel-array fallback still preserves the solve count.
+{
+  const rows = [], stats = [];
+  add(rows, stats, 900, 2900, "A", 100, ["implementation"]);
+  add(rows, stats, 900, 2901, "B", 900, ["implementation"]);
+  add(rows, stats, 3500, 3100, "LATEST", 1, ["implementation"]);
+  const positionalStats = stats.map(({solvedCount}) => ({solvedCount}));
+  const curated = curateProblemset({problems: rows, problemStatistics: positionalStats}, new Set());
+  const band = curated.filter(problem => problem.rating === 900);
+  assert.equal(band[0].contestId, 2901);
+  assert.equal(band[0].catalogueSolvedCount, 900);
 }
-assert.ok(curated.some(problem => problem.rating === 800), "unsolved 800-rated problems remain");
-assert.ok(curated.some(problem => problem.rating === 850), "unsolved 850-rated problems remain");
-assert.ok(curated.some(problem => problem.rating === 950), "unsolved 950-rated problems remain");
-assert.ok(curated.some(problem => problem.rating === 1000), "unsolved 1000-rated problems remain");
-assert.equal(curated.filter(problem => problem.rating === 1100).length, 250,
-  "other ratings are not used as replacement pools");
 
-// Exact-tag replacements can be drawn from catalogue slots already selected.
-// A different-tag unsolved filler may occupy the displaced slot, but never the solved slot.
-const mixRows = [], mixStats = [];
-for (let i = 0; i < 252; i += 1) {
-  mixRows.push({contestId: 7000 + i, index: "A", name: "Mix " + i, rating: 800,
-    tags: i < 250 ? ["math"] : ["implementation"]});
-  mixStats.push({solvedCount: i < 250 ? 10000 - i : 5});
+// Sparse rating: recent candidates are retained, historical fill is allowed only within the
+// rolling history floor, and a highly solved ancient non-core candidate is not resurrected.
+{
+  const rows = [], stats = [];
+  add(rows, stats, 1400, 2000, "OLD", 900000, ["math"]);
+  for (let i = 0; i < 280; i += 1) {
+    add(rows, stats, 1400, 2500 + i, "P" + i, 5000 - i,
+      [["math"], ["greedy"], ["implementation"], ["dp"]][i % 4]);
+  }
+  for (let i = 0; i < 20; i += 1) add(rows, stats, 1400, 2880 + i, "N" + i, 100 + i, ["graphs"]);
+  add(rows, stats, 3500, 3100, "LATEST", 1, ["implementation"]);
+  const shelf = curateProblemset({problems: rows, problemStatistics: stats}, new Set());
+  const band = shelf.filter(problem => problem.rating === 1400);
+  assert.equal(band.length, 250);
+  assert.equal(band.filter(problem => problem.catalogueTier === "recent").length, 20,
+    "a sparse rating includes all recent problems instead of fabricating a full recent quota");
+  assert.ok(band.every(problem => problem.contestId >= shelf.historyFloor),
+    "historical fill never crosses the dynamic floor");
+  assert.ok(!band.some(problem => problem.contestId === 2000),
+    "a stale high-solve outlier cannot displace current practice material");
 }
-const mixSolved = new Set(mixRows.slice(0, 2).map(p => p.contestId + "-A"));
-const mixed = curateProblemset({problems: mixRows, problemStatistics: mixStats}, mixSolved);
-assert.equal(mixed.length, 250, "swaps keep the rating count when alternatives exist");
-assert.equal(mixed.replacementCount, 2, "both solved entries are swapped despite different tags");
-assert.ok(mixed.every(p => !mixSolved.has(p.contestId + "-A")), "no excluded problem remains");
 
-// Not enough alternatives: never throw, drop what cannot be replaced and report it.
-const shortRows = [], shortStats = [];
-for (let index = 0; index < 252; index += 1) {
-  shortRows.push({contestId: 8000 + index, index: "A", name: "Short " + index, rating: 800, tags: ["math"]});
-  shortStats.push({solvedCount: index < 250 ? 10000 - index : 0});
-}
-const allSolved = new Set(shortRows.map(p => p.contestId + "-A"));
-const shortCurated = curateProblemset({problems: shortRows, problemStatistics: shortStats}, allSolved);
-assert.equal(shortCurated.length, 0, "with no unsolved problems left nothing is shown, and nothing throws");
-assert.equal(shortCurated.droppedCount, 250, "dropped entries are reported");
-
-
- 
-// Exact-tag replacements: different-tag alternatives must never be substituted.
+// Account-specific removals still use exact rating and the complete tag set, while pinned core
+// problems are not removed by the fixed shelf handle.
 {
   const rows = [], stats = [];
   for (let i = 0; i < 252; i += 1) {
-    rows.push({contestId: 7000 + i, index: "A", name: "Exact " + i, rating: 800,
-      tags: i < 250 ? ["math", "number theory"] : ["implementation"]});
-    stats.push({solvedCount: i < 2 ? 20000 : i < 250 ? 10000 - i : 1});
+    add(rows, stats, 900, 2800 + i, "P" + i, i < 2 ? 200000 - i : 10000 - i, ["math", "number theory"]);
   }
-  const solved = new Set(rows.slice(0, 250).map(problem => problem.contestId + "-A"));
-  const result = curateProblemset({problems: rows, problemStatistics: stats}, solved);
-  assert.equal(result.length, 2, "entries without exact-tag alternatives are dropped safely");
-  assert.equal(result.replacementCount, 0, "different-tag candidates are not used as replacements");
-  assert.equal(result.droppedCount, 248, "all unreplaceable solved entries are reported");
-  assert.ok(result.every(problem => !solved.has(problem.contestId + "-A")));
-  assert.ok(result.every(problem => JSON.stringify(problem.tags.slice().sort()) === JSON.stringify(["implementation"])),
-    "the only unexcluded problems have different tags and remain untouched, not replacements");
+  add(rows, stats, 3500, 3100, "LATEST", 1, ["implementation"]);
+  const solved = new Set(["2800-P0", "2801-P1"]);
+  const curated = curateProblemset({problems: rows, problemStatistics: stats}, solved);
+  assert.equal(curated.replacementCount, 2, "solved non-core entries are replaced when exact-tag alternatives exist");
+  assert.ok(curated.every(problem => !solved.has(problem.contestId + "-" + problem.index)),
+    "solved non-core shelf entries are removed");
+  assert.ok(curated.every(problem => problem.rating === 900 || problem.rating === 3500),
+    "replacement never changes the problem rating");
+
+  const coreRows = [], coreStats = [];
+  add(coreRows, coreStats, 800, 4, "A", 1000, ["math"]);
+  add(coreRows, coreStats, 800, 3000, "LATEST", 1, ["implementation"]);
+  const core = curateProblemset({problems: coreRows, problemStatistics: coreStats}, new Set(["4-A"]));
+  assert.ok(core.some(problem => problem.contestId === 4 && problem.index === "A"),
+    "the fixed shelf handle cannot remove a canonical core problem");
 }
 
-// Exact-tag alternatives already selected in the catalogue are moved into the solved
-// slots, with unused same-rating fillers preserving count and uniqueness.
+// No exact-tag replacement: the entry is dropped rather than silently changing topics.
 {
   const rows = [], stats = [];
-  for (let i = 0; i < 252; i += 1) {
-    rows.push({contestId: 9100 + i, index: "A", name: "Selected " + i, rating: 800,
-      tags: i < 130 ? ["math", "number theory"] : ["math"]});
-    stats.push({solvedCount: 20000 - i});
-  }
-  const solved = new Set(rows.slice(0, 2).map(problem => problem.contestId + "-A"));
-  const result = curateProblemset({problems: rows, problemStatistics: stats}, solved);
-  assert.equal(result.length, 250);
-  assert.equal(result.replacementCount, 2);
-  assert.equal(new Set(result.map(problem => problem.contestId + "-" + problem.index)).size, 250);
-  assert.ok(result.every(problem => !solved.has(problem.contestId + "-A")));
-  assert.ok(result.filter(problem => problem.tags.includes("number theory")).length >= 2,
-    "selected exact-tag alternatives replace solved entries");
+  for (let i = 0; i < 250; i += 1) add(rows, stats, 900, 2800 + i, "M" + i, 100000 - i, ["math"]);
+  for (let i = 0; i < 2; i += 1) add(rows, stats, 900, 3050 + i, "I" + i, 1, ["implementation"]);
+  add(rows, stats, 3500, 3100, "LATEST", 1, ["implementation"]);
+  const solved = new Set(rows.filter(problem => problem.tags[0] === "math").map(problem => problem.contestId + "-" + problem.index));
+  const curated = curateProblemset({problems: rows, problemStatistics: stats}, solved);
+  assert.equal(curated.replacementCount, 0);
+  assert.ok(curated.every(problem => !solved.has(problem.contestId + "-" + problem.index)));
+  assert.ok(curated.every(problem => problem.tags[0] === "implementation"),
+    "different-tag problems remain unchanged and are never used as replacements");
 }
 
-console.log("Codeforces handle-aware catalogue: all assertions passed.");
-
-
-// Recency window: 800-1200 prefers newer contests (id >= 1900). A rating with fewer than 250 of them is
-// topped up with the newest older problems, but never from before contest 1470 (about January 2021).
+// Rating preset boundaries: 100 points to 1200, 200-point steps from 1200–2000,
+// then 100-point steps above 2000.
 {
-  const rows = [], stats = [];
-  const add = (rating, contestId, solved, n) => {
-    rows.push({ contestId, index: "A" + n, name: "R" + rating + "-" + contestId + "-" + n, rating,
-      tags: [["math"], ["greedy"], ["implementation"], ["dp"], ["graphs"]][n % 5] });
-    stats.push({ solvedCount: solved });
-  };
-  for (let i = 0; i < 300; i += 1) add(800, 1000 + i, 50000, i);   // old, very popular
-  for (let i = 0; i < 300; i += 1) add(800, 1900 + i, 100, i);     // newer, less popular
-  for (let i = 0; i < 100; i += 1) add(1200, 1900 + i, 100, i);    // only 100 newer
-  for (let i = 0; i < 400; i += 1) add(1200, 1300 + i, 50000, i);  // older 1300-1699: only ids >= 1470 may top up
-  for (let i = 0; i < 100; i += 1) add(900, 1900 + i, 100, i);     // sparse rating: 100 newer ...
-  for (let i = 0; i < 400; i += 1) add(900, 1000 + i, 50000, i);   // ... and only ancient ones (1000-1399)
-  for (let i = 0; i < 300; i += 1) add(1500, 1000 + i, 50000, i);  // outside the band: unchanged
-
-  const shelf = curateProblemset({ problems: rows, problemStatistics: stats }, new Set());
-  const at = rating => shelf.filter(p => p.rating === rating);
-
-  assert.equal(at(800).length, 250);
-  assert.ok(at(800).every(p => p.contestId >= 1900), "800 draws only from newer contests");
-
-  assert.equal(at(1200).length, 250, "1200 keeps its full count");
-  assert.equal(at(1200).filter(p => p.contestId >= 1900).length, 100, "all 100 newer problems are used");
-  assert.ok(at(1200).every(p => p.contestId >= 1470), "the top-up never goes before contest 1470");
-  assert.ok(at(1200).filter(p => p.contestId < 1900).every(p => p.contestId >= 1550),
-    "the top-up uses the newest 150 older contests (ids 1550-1699)");
-
-  assert.equal(at(900).length, 100, "a sparse rating shows only its newer problems when the older ones are too old");
-  assert.ok(at(900).every(p => p.contestId >= 1900));
-
-  assert.equal(at(1500).length, 250);
-  assert.ok(at(1500).every(p => p.contestId < 1900), "ratings above 1200 are untouched");
-  console.log("Recency window (800-1200): all assertions passed.");
+  const match = html.match(/<select id="cf-rating-preset">([\s\S]*?)<\/select>/);
+  assert.ok(match, "the Codeforces rating preset selector exists");
+  const values = [...match[1].matchAll(/<option value="([^"]+)"/g)].map(item => item[1]);
+  const expected = [
+    "800-899", "900-999", "1000-1099", "1100-1199",
+    "1200-1399", "1400-1599", "1600-1799", "1800-1999",
+    "2000-2099", "2100-2199", "2200-2299", "2300-2399", "2400-2499",
+    "2500-2599", "2600-2699", "2700-2799", "2800-2899", "2900-2999",
+    "3000-3099", "3100-3199", "3200-3299", "3300-3399", "3400-3499",
+    "3500-plus", "any", "custom"
+  ];
+  assert.deepEqual(values, expected, "preset ranges follow the requested 100/200/100 progression with no overlaps or gaps");
+  assert.ok(!source.includes("RECENT_MIN_CONTEST_ID") && !source.includes("RECENT_FLOOR_CONTEST_ID"),
+    "freshness is based on the latest API contest ID, not a frozen historical ID");
+  assert.ok(source.includes("RECENT_CONTEST_WINDOW = 220") && source.includes("HISTORY_CONTEST_WINDOW = 650"),
+    "both the recent-priority and maximum-history windows roll forward with the live feed");
 }
 
-// Swapping solved problems out must also stay recent: with no unsolved recent problem left, the
-// solved entry is dropped instead of being replaced by an old popular classic.
-{
-  const rows = [], stats = [];
-  const add = (rating, contestId, solved, n) => {
-    rows.push({ contestId, index: "A" + n, name: "S" + rating + "-" + contestId + "-" + n, rating,
-      tags: [["math"], ["greedy"], ["implementation"], ["dp"], ["graphs"]][n % 5] });
-    stats.push({ solvedCount: solved });
-  };
-  for (let i = 0; i < 100; i += 1) add(900, 1900 + i, 100, i);     // only 100 recent
-  for (let i = 0; i < 400; i += 1) add(900, 1000 + i, 50000, i);   // older and very popular
-  for (let i = 0; i < 300; i += 1) add(1000, 1900 + i, 100, i);    // plenty of recent at 1000
-  for (let i = 0; i < 300; i += 1) add(1000, 1000 + i, 50000, i);
-
-  const solved = new Set();
-  for (let i = 0; i < 20; i += 1) solved.add((1900 + i) + "-A" + i);       // 20 of the 900s
-  for (let i = 0; i < 10; i += 1) solved.add((1900 + i) + "-A" + i);       // (same ids at 1000 reuse keys; fine)
-  const shelf = curateProblemset({ problems: rows, problemStatistics: stats }, solved);
-  const at900 = shelf.filter(p => p.rating === 900), at1000 = shelf.filter(p => p.rating === 1000);
-
-  assert.ok(at900.every(p => p.contestId >= 1900), "900 never gets an old replacement");
-  assert.ok(at900.every(p => !solved.has(p.contestId + "-" + p.index)), "solved 900s are removed");
-  assert.equal(at900.length, 80, "no unsolved recent 900 left, so the 20 solved entries are dropped");
-  assert.ok(at1000.every(p => p.contestId >= 1900), "1000 swaps in recent problems only");
-  assert.equal(at1000.length, 250);
-  console.log("Swaps stay recent: all assertions passed.");
-}
+console.log("PASS Codeforces catalogue curation, rolling freshness, rating bands and exact-tag replacement contracts");
