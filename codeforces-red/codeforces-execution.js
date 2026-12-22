@@ -109,9 +109,10 @@
       throw new TypeError("An execution provider requires a stable id, canExecute(context), and execute(context).");
     }
     const normalized = Object.freeze({
-      label: provider.id,
-      priority: 50,
-      ...provider
+      ...provider,
+      label: typeof provider.label === "string" && provider.label.trim() ? provider.label : provider.id,
+      priority: Number.isFinite(provider.priority) ? provider.priority : 50,
+      requiresNetwork: Boolean(provider.requiresNetwork)
     });
     const existing = providers.findIndex((item) => item.id === normalized.id);
     if (existing >= 0) providers.splice(existing, 1, normalized);
