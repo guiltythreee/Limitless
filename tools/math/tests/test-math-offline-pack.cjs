@@ -45,7 +45,7 @@ const totalBytes = manifest.assets.reduce((sum, asset) => {
 assert.ok(totalBytes < 6 * 1024 * 1024, 'the app asset cache should remain below the browser size budget');
 
 const html = fs.readFileSync(path.join(app, 'index.html'), 'utf8');
-assert.match(html, /id=["']btn-offline-pack["']/);
+assert.doesNotMatch(html, /id=["']btn-offline-pack["']/);
 assert.match(html, /id=["']offline-pack-status["']/);
 assert.match(html, /offline\.js/);
 assert.match(html, /Offline access/i);
@@ -59,6 +59,7 @@ assert.match(offlineClient, /DOWNLOAD_OFFLINE_PACK/);
 assert.match(offlineClient, /Preparing offline app files automatically/i);
 
 const workerSource = fs.readFileSync(path.join(app, 'offline-sw.js'), 'utf8');
+assert.match(workerSource, /downloadPack\(null\)/, 'the service worker must cache app assets automatically during installation');
 assert.match(workerSource, /STAGE_PREFIX/);
 assert.match(workerSource, /PACK_PREFIX/);
 assert.match(workerSource, /\.offline-pack-complete/);
