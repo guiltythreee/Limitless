@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "tools/lectern/**"
+      - "tools/typing-next-source/scripts/audit-lectern-offline-app.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs"
@@ -66,6 +67,8 @@ jobs:
       - name: Install Chromium for Lectern backup acceptance
         working-directory: tools/typing-next-source
         run: npx playwright install --with-deps chromium
+      - name: Verify Lectern app shell and local outline creation offline
+        run: node tools/typing-next-source/scripts/audit-lectern-offline-app.mjs
       - name: Verify Lectern backup and restore in Chromium, offline
         run: node tools/typing-next-source/scripts/audit-lectern-backup.mjs
       - name: Verify separate Lectern annotation exports in Chromium, offline
@@ -74,6 +77,7 @@ jobs:
         run: node tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs
       - name: Verify annotated PDF export in Chromium
         run: node tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs
+      - run: node tools/lectern/tests/test-offline-shell.mjs
       - run: node tools/lectern/tests/test-viewer-math.mjs
       - run: node tools/lectern/tests/test-viewer-storage.mjs
       - run: node tools/lectern/tests/test-pdf-read.mjs
