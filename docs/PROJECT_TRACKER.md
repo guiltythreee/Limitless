@@ -1,4 +1,46 @@
-# Current checkpoint — Lectern annotation export and import merged; production release gated — 23 December 2026
+# Current checkpoint — Lectern annotations and five static exports deployed; production verification passed — 23 December 2026
+
+**Production release:** [Deploy run #51165572522](https://github.com/guiltythreee/Limitless/actions/runs/51165572522)  
+**Deployed Worker version:** `6a3d814a-8f0f-4324-9451-965ad913de5e`  
+**Main commit:** `bc482c1c065341adc71a4201df892acc1b748e28`
+
+## Delivered
+
+- Annotated PDF export: [PR #1243](https://github.com/guiltythreee/Limitless/pull/1243), merge commit `32ba633ab53967072765e7e907c6ec8055fd06a2`.
+- Safe additive Notes/Highlights import: [PR #1240](https://github.com/guiltythreee/Limitless/pull/1240), merge commit `326263662dcb740a4070d348914abf383e82ded8`.
+- Metallurgy static export: [PR #1252](https://github.com/guiltythreee/Limitless/pull/1252), merge commit `0716367871004ad4a0f9662b25cbfd98af73d77c`.
+- Logical Reasoning static export: [PR #1253](https://github.com/guiltythreee/Limitless/pull/1253), merge commit `31b323f7730d38298cdd22b83af756a909fad9c0`.
+- Linear Algebra static export: [PR #1254](https://github.com/guiltythreee/Limitless/pull/1254), merge commit `d1a3e8b4bfbebd66acd5002c3f397e96330665fd`.
+- Statistics static export: [PR #1255](https://github.com/guiltythreee/Limitless/pull/1255), merge commit `b57b8e7b85d884fc23042401f05975ab4aeec4b4`.
+- Probability static export: [PR #1256](https://github.com/guiltythreee/Limitless/pull/1256), merge commit `57c374618d6ff7e7156abcfaf1936868b7e3bed0`.
+- Production smoke readiness and dynamic-import contract corrections: [PR #1260](https://github.com/guiltythreee/Limitless/pull/1260) and [PR #1261](https://github.com/guiltythreee/Limitless/pull/1261).
+
+## Data integrity and release safety
+
+- The five generated exports changed only their published static module outputs and source-commit markers. No source curriculum, learner progress, IndexedDB schema, Supabase records or user-generated data was rewritten.
+- The generated module source inputs had not changed since the export source commit `32ba633ab53967072765e7e907c6ec8055fd06a2`; the intervening mainline work was Lectern and documentation/CI work. The existing deterministic build-ID contracts and clean rebuild checks passed.
+- Existing exports remain recoverable through Git history. No production freshness gate was bypassed.
+- Lectern uses the existing annotation stores, shared PDF loader and local pinned `pdf-lib@1.17.1` browser bundle with its MIT licence. No runtime CDN dependency or new hosted storage service was added.
+- Notes/Highlights import remains additive and transactional. The original PDF, reading progress, problem ticks and book lists are not overwritten.
+
+## Final production verification
+
+All jobs in [release run #51165572522](https://github.com/guiltythreee/Limitless/actions/runs/51165572522) passed:
+
+- Exact source/export freshness and static asset exclusion policy.
+- Content registry, published routes, Studies/navigation interoperability and search-index compatibility.
+- Local pdf-lib packaging and licence retention.
+- Cloudflare Worker deployment and exact deployed-version capture.
+- Five study module routes, Metallurgy MT200 routes, Codeforces execution-provider/stress/offline assets, and excluded source/build assets.
+- Open-source tooling production assets.
+- Maths Trainer production browser acceptance: **9/9 tests passed**, including export/import of retention metadata without replacing existing progress, keyboard/mobile first-use, adaptive practice, inconclusive confirmation history, offline pack reload and progressive hints.
+- Production search index: **366 documents**, including six searchable CP/ICPC lessons.
+
+The deployed Worker version was `6a3d814a-8f0f-4324-9451-965ad913de5e`. No remaining Lectern/static-export release blocker is known.
+
+---
+
+# Historical checkpoint — Lectern annotation export/import merged; pre-release state — 23 December 2026
 
 **Annotated PDF export:** [PR #1243](https://github.com/guiltythreee/Limitless/pull/1243), merge commit `32ba633ab53967072765e7e907c6ec8055fd06a2`.
 
@@ -18,9 +60,9 @@
 - Mainline Lectern Tests after both merges passed: [#51160195482](https://github.com/guiltythreee/Limitless/actions/runs/51160195482).
 - The non-production stage built and staged the local Lectern PDF library, verified all five module exports and the isolated asset tree, and completed a Wrangler dry run. It did not deploy.
 
-## Production release gate
+## Production release gate at this historical checkpoint (superseded by the current release above)
 
-**No production deployment of these two changes has occurred.** Automatic deployment [run #51160375566](https://github.com/guiltythreee/Limitless/actions/runs/51160375566) correctly stopped at the generated-export freshness gate. The five published static exports are stale relative to current source inputs:
+At the time of this checkpoint, no production deployment of these two changes had occurred. Automatic deployment [run #51160375566](https://github.com/guiltythreee/Limitless/actions/runs/51160375566) correctly stopped at the generated-export freshness gate. The five published static exports are stale relative to current source inputs:
 
 - Metallurgy — [PR #1252](https://github.com/guiltythreee/Limitless/pull/1252)
 - Logical Reasoning — [PR #1253](https://github.com/guiltythreee/Limitless/pull/1253)
