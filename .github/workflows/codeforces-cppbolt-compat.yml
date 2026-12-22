@@ -33,7 +33,7 @@ jobs:
         env:
           CPPBOLT_VERSION: "1.1.0"
         run: |
-          npm pack "cppbolt@${CPPBOLT_VERSION}" --json --pack-destination "$RUNNER_TEMP" > "$RUNNER_TEMP/cppbolt-pack.json"
+          npm pack --ignore-scripts "cppbolt@${CPPBOLT_VERSION}" --json --pack-destination "$RUNNER_TEMP" > "$RUNNER_TEMP/cppbolt-pack.json"
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const [pkg] = JSON.parse(readFileSync(process.env.RUNNER_TEMP + "/cppbolt-pack.json", "utf8"));
