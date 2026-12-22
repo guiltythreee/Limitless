@@ -205,7 +205,7 @@ try {
     }
     return urls;
   });
-  assert.ok(!cachedRuntime.some(url => /\\.(?:pdf|epub)$/i.test(new URL(url).pathname)),
+  assert.ok(!cachedRuntime.some(url => /\.(?:pdf|epub)$/i.test(new URL(url).pathname)),
     "the service-worker cache must contain application assets, never learner book files");
   const restoredFrame = page.frameLocator(".lc-epub-page iframe").first();
   await restoredFrame.locator("#epub-two").waitFor({ timeout: 20_000 });
