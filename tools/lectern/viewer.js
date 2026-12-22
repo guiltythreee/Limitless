@@ -191,11 +191,6 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
       workspace.append(el('p', 'lc-workspace-empty', emptyMessage));
       return;
     }
-    if (!items.length) {
-      workspace.append(el('p', 'lc-workspace-empty',
-        activeMode === 'notes' ? 'No notes yet. Choose a page and use Add note.' : 'No highlights yet. Select text and choose a colour.'));
-      return;
-    }
     const list = el('div', 'lc-workspace-list');
     for (const item of items) {
       const label = workspaceItemLabel(item);
