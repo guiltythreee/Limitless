@@ -10,7 +10,6 @@ import { detectBook, detectChapterStarts, outlineText } from './detect.mjs';
 import { buildChapterRanges, downloadBlob, safePdfFileName, splitPdfToZip } from '../../shared/pdf/chapter-splitter.mjs';
 import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from '../../shared/pdf/chapter-metadata.mjs';
 import { buildBackup, readBackup } from './backup.mjs';
-import { mergeAnnotations } from './annotations.mjs';
 import { readJsonState, writeJsonState, deleteBookWithState } from './tracker-storage.mjs';
 
 const STORAGE_KEY = 'limitless.bookTracker.v1';
@@ -783,25 +782,72 @@ async function importData(event) {
   if (!file) return;
 
   let imported;
+  let files;
+  let attachments;
   try {
     imported = readBackup(JSON.parse(await file.text()));
     if (!imported.state.books.length) throw new Error('empty');
+    // Decode every binary payload before touching either storage system.
+    files = imported.files.map(pdf => ({
+      bookId: pdf.bookId,
+      fingerprint: pdf.fingerprint,
+      name: pdf.name,
+      data: Uint8Array.from(atob(pdf.dataBase64), char => char.charCodeAt(0)).buffer,
+    }));
+    attachments = imported.attachments.map(attachment => ({
+      id: attachment.id,
+      annotationId: attachment.annotationId,
+      name: attachment.name,
+      type: attachment.type,
+      blob: fromBase64(attachment.dataBase64, attachment.type),
+    }));
   } catch {
     message = 'That file is not a valid Lectern backup.';
     render();
     return;
   }
 
-  if ((imported.annotations.length || imported.files.length || imported.attachments.length) && !store) {
+  if (!store) {
     message = storeProblem || 'Browser storage is unavailable. No part of this backup was imported; retry when storage is available.';
     render();
     return;
   }
-  if (state.books.length && !window.confirm('Importing replaces the problem lists and ticks in this browser with the ones in the file. Continue?')) {
+  if (state.books.length && !window.confirm('Importing replaces the complete Lectern library on this device, including PDFs, notes, attachments and problem progress. Continue?')) {
     render();
     return;
   }
+
+  // Save the old localStorage value so a failed IndexedDB transaction cannot leave
+  // the problem tracker pointing at a library that was not actually restored.
+  let previousRaw;
+  try {
+    previousRaw = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    message = 'Saved Lectern progress cannot be read, so the backup import is paused.';
+    render();
+    return;
+  }
+  const previousReadBlocked = storageReadBlocked;
   if (!save(imported.state, { allowUnreadableReplacement: true })) {
+    render();
+    return;
+  }
+
+  try {
+    await store.replaceLibrary({
+      files,
+      annotations: imported.annotations,
+      attachments,
+    });
+  } catch {
+    try {
+      if (previousRaw === null) localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, previousRaw);
+      storageReadBlocked = previousReadBlocked;
+      message = 'The browser could not restore the complete backup. The previous library was preserved; no PDFs, notes or attachments were partially replaced.';
+    } catch {
+      message = 'The browser could not finish restoring the backup or restore the previous problem list. Keep this tab open and retain the backup file before continuing.';
+    }
     render();
     return;
   }
@@ -812,52 +858,12 @@ async function importData(event) {
   message = '';
   notesFor = null;
   try {
-    localStorage.setItem(HINTS_KEY, JSON.stringify(Object.fromEntries(Object.entries(imported.fingerprints).map(([id, fp]) => [fp, id]))));
+    localStorage.setItem(HINTS_KEY, JSON.stringify(Object.fromEntries(
+      Object.entries(imported.fingerprints).map(([id, fp]) => [fp, id])
+    )));
   } catch {
     // Fingerprint hints are optional; the original PDF can still be re-imported manually.
   }
-
-  if (imported.files.length) {
-    try {
-      for (const pdf of imported.files) {
-        const data = Uint8Array.from(atob(pdf.dataBase64), char => char.charCodeAt(0)).buffer;
-        await store.putFile(pdf.bookId, { fingerprint: pdf.fingerprint, name: pdf.name, data });
-      }
-    } catch {
-      message = 'Problem lists were restored, but one or more original PDFs could not be restored. Keep the backup and retry after checking browser storage.';
-    }
-  }
-
-  if (imported.annotations.length || imported.attachments.length) {
-    try {
-      // Notes are saved under their book; they show up when that book's PDF is restored.
-      const have = (await Promise.all(state.books.map(book => store.listAnnotations(book.id)))).flat();
-      const incoming = new Set(imported.annotations.map(annotation => annotation.id));
-      const merged = mergeAnnotations(have.filter(annotation => incoming.has(annotation.id)), imported.annotations);
-      const existing = new Map(have.map(annotation => [annotation.id, annotation]));
-      for (const annotation of merged) {
-        if (existing.get(annotation.id) !== annotation) await store.putAnnotation(annotation);
-      }
-      let skipped = 0;
-      for (const attachment of imported.attachments) {
-        try {
-          await store.putAttachment({
-            id: attachment.id,
-            annotationId: attachment.annotationId,
-            name: attachment.name,
-            type: attachment.type,
-            blob: fromBase64(attachment.dataBase64, attachment.type),
-          });
-        } catch {
-          skipped++;
-        }
-      }
-      if (skipped) message = `${skipped} attached file(s) could not be restored. Keep the backup and retry after resolving browser storage limits.`;
-    } catch {
-      message = 'Problem lists were restored, but some notes or attachments could not be restored. Keep the backup and retry after browser storage is available.';
-    }
-  }
   render();
 }
-
 render();
