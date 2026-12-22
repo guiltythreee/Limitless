@@ -6,6 +6,7 @@
   const draftWriterId = window.crypto?.randomUUID?.() || ('draft-tab-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
   let draftRevision = 0;
   let draftSavedSource = '';
+  let draftSavedAt = '';
   let draftMirrorAvailable = true;
   let draftGeneration = 0;
   let draftInputGeneration = 0;
@@ -238,10 +239,11 @@
     const updatedAt = Date.parse(mirror?.updatedAt || '');
     return { legacy, mirror, sourceCode, updatedAt: Number.isFinite(updatedAt) ? updatedAt : 0 };
   }
-  function writeDraftMirror(problem, sourceCode) {
-    const now = new Date().toISOString();
+  function writeDraftMirror(problem, sourceCode, savedAt = '') {
+    const savedTime = Date.parse(draftSavedAt);
+    const updatedAt = savedAt || new Date(Math.max(Date.now(), Number.isFinite(savedTime) ? savedTime + 1 : Date.now())).toISOString();
     try {
-      localStorage.setItem(draftMetaKey(problem), JSON.stringify({ sourceCode, updatedAt: now, writerId: draftWriterId }));
+      localStorage.setItem(draftMetaKey(problem), JSON.stringify({ sourceCode, updatedAt, writerId: draftWriterId }));
       try { localStorage.setItem(draftStorageKey(problem), sourceCode); } catch { /* timestamped mirror remains complete */ }
       draftMirrorAvailable = true;
       return true;
@@ -312,6 +314,7 @@
     const inputAtStart = draftInputGeneration;
     draftRevision = 0;
     draftSavedSource = '';
+    draftSavedAt = '';
     draftLastSaveStatus = 'saved';
     hideDraftConflict();
     const store = window.LimitlessCodeforcesOffline;
@@ -324,6 +327,7 @@
       if (draftInputGeneration !== inputAtStart) {
         draftRevision = current?.revision || 0;
         draftSavedSource = current?.sourceCode || '';
+        draftSavedAt = current?.updatedAt || '';
         const liveSource = editor.value;
         writeDraftMirror(problem, liveSource);
         if (liveSource !== draftSavedSource && store?.saveDraft) {
@@ -336,6 +340,8 @@
           else if (result?.status === 'saved') {
             draftRevision = result.record.revision;
             draftSavedSource = liveSource;
+            draftSavedAt = result.record.updatedAt || '';
+            writeDraftMirror(problem, liveSource, draftSavedAt);
             draftLastSaveStatus = 'saved';
             setDraftStatus('Saved locally · revision ' + draftRevision);
           }
@@ -348,6 +354,7 @@
           editor.value = fallback.sourceCode;
           draftRevision = current.revision;
           draftSavedSource = current.sourceCode;
+          draftSavedAt = current.updatedAt || '';
           const result = await store.saveDraft(problem, {
             sourceCode: fallback.sourceCode, baseRevision: current.revision, writerId: draftWriterId,
             language: 'cpp17', recoveryCopyAvailable: true
@@ -357,6 +364,8 @@
           else if (result?.status === 'saved') {
             draftRevision = result.record.revision;
             draftSavedSource = fallback.sourceCode;
+            draftSavedAt = result.record.updatedAt || '';
+            writeDraftMirror(problem, fallback.sourceCode, draftSavedAt);
             draftLastSaveStatus = 'saved';
             setDraftStatus('Recovered the latest browser copy · revision ' + draftRevision);
           }
@@ -364,6 +373,7 @@
           editor.value = fallback.legacy;
           draftRevision = current.revision;
           draftSavedSource = current.sourceCode;
+          draftSavedAt = current.updatedAt || '';
           const result = await store.saveDraft(problem, {
             sourceCode: fallback.legacy, baseRevision: Math.max(0, current.revision - 1),
             writerId: draftWriterId, language: 'cpp17', recoveryCopyAvailable: true
@@ -374,13 +384,15 @@
             editor.value = current.sourceCode;
             draftRevision = current.revision;
             draftSavedSource = current.sourceCode;
+            draftSavedAt = current.updatedAt || '';
           }
         } else if (current) {
           editor.value = current.sourceCode;
           draftRevision = current.revision;
           draftSavedSource = current.sourceCode;
+          draftSavedAt = current.updatedAt || '';
           draftLastSaveStatus = 'saved';
-          writeDraftMirror(problem, current.sourceCode);
+          writeDraftMirror(problem, current.sourceCode, draftSavedAt);
           setDraftStatus('Saved locally · revision ' + current.revision);
         } else {
           const recoveredSource = fallback.sourceCode;
@@ -395,6 +407,8 @@
             if (result?.status === 'saved') {
               draftRevision = result.record.revision;
               draftSavedSource = recoveredSource;
+              draftSavedAt = result.record.updatedAt || '';
+              writeDraftMirror(problem, recoveredSource, draftSavedAt);
               draftLastSaveStatus = 'saved';
               setDraftStatus('Recovered previous draft · revision ' + draftRevision);
             } else if (result?.status === 'conflict') showDraftConflict(result.conflict);
@@ -420,6 +434,7 @@
       if (draftInputGeneration === inputAtStart) {
         $('cf-practice-code').value = latestFallback.sourceCode;
         draftSavedSource = latestFallback.sourceCode;
+        draftSavedAt = latestFallback.mirror?.updatedAt || '';
       }
       draftLastSaveStatus = latestFallback.sourceCode ? 'fallback' : 'failed';
       setDraftStatus(latestFallback.sourceCode
@@ -456,6 +471,8 @@
         if (result?.status !== 'saved') throw new Error('The draft save did not complete.');
         draftRevision = result.record.revision;
         draftSavedSource = sourceCode;
+        draftSavedAt = result.record.updatedAt || '';
+        writeDraftMirror(problem, sourceCode, draftSavedAt);
         draftLastSaveStatus = 'saved';
         setDraftStatus('Saved locally · revision ' + draftRevision);
         try { draftChannel?.postMessage({ problemId: key(problem), revision: draftRevision, writerId: draftWriterId }); } catch {}
@@ -478,6 +495,11 @@
       if (draftSaveTimer) { clearTimeout(draftSaveTimer); draftSaveTimer = null; }
       const inputAtStart = draftInputGeneration;
       const sourceCode = $('cf-practice-code').value;
+      if (sourceCode === draftSavedSource && draftLastSaveStatus === 'saved') {
+        writeDraftMirror(problem, sourceCode, draftSavedAt);
+        if (inputAtStart === draftInputGeneration) break;
+        continue;
+      }
       writeDraftMirror(problem, sourceCode);
       await persistDraft(problem, sourceCode, generation);
       await draftSaveChain;
@@ -498,8 +520,9 @@
         $('cf-practice-code').value = current?.sourceCode || '';
         draftRevision = current?.revision || 0;
         draftSavedSource = current?.sourceCode || '';
+        draftSavedAt = current?.updatedAt || '';
         draftLastSaveStatus = 'saved';
-        writeDraftMirror(problem, draftSavedSource);
+        writeDraftMirror(problem, draftSavedSource, draftSavedAt);
       } else {
         const result = await store.saveDraft(problem, {
           sourceCode: conflict.sourceCode, baseRevision: current?.revision || 0,
@@ -509,9 +532,10 @@
         if (result?.status === 'conflict') { showDraftConflict(result.conflict); return; }
         draftRevision = result.record.revision;
         draftSavedSource = conflict.sourceCode;
+        draftSavedAt = result.record.updatedAt || '';
         draftLastSaveStatus = 'saved';
         $('cf-practice-code').value = conflict.sourceCode;
-        writeDraftMirror(problem, conflict.sourceCode);
+        writeDraftMirror(problem, conflict.sourceCode, draftSavedAt);
       }
       await store.removeDraftConflict(problem, conflict.id, 'cpp17');
       const remaining = await store.listDraftConflicts(problem, 'cpp17');
@@ -540,10 +564,11 @@
       if (result?.status === 'conflict') { showDraftConflict(result.conflict); return; }
       draftRevision = result.record.revision;
       draftSavedSource = version.sourceCode;
+      draftSavedAt = result.record.updatedAt || '';
       draftLastSaveStatus = 'saved';
       draftInputGeneration++;
       $('cf-practice-code').value = version.sourceCode;
-      writeDraftMirror(problem, version.sourceCode);
+      writeDraftMirror(problem, version.sourceCode, draftSavedAt);
       setDraftStatus('Restored revision ' + version.revision + ' as current revision ' + draftRevision);
       await renderDraftHistory(problem);
     } catch (error) { setDraftStatus(error.message || 'Could not restore this version.'); }
@@ -586,8 +611,9 @@
         editor.value = current.sourceCode;
         draftRevision = current.revision;
         draftSavedSource = current.sourceCode;
+        draftSavedAt = current.updatedAt || '';
         draftLastSaveStatus = 'saved';
-        writeDraftMirror(problem, current.sourceCode);
+        writeDraftMirror(problem, current.sourceCode, draftSavedAt);
         setDraftStatus('Updated from another tab · revision ' + draftRevision);
         await renderDraftHistory(problem);
       } else {
