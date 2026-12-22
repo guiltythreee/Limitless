@@ -51,9 +51,9 @@ self.addEventListener('install', event => {
     }
     await cache.put(KATEX_CSS, katexCssResponse.clone());
     const katexCss = await katexCssResponse.text();
-    const katexFonts = [...katexCss.matchAll(/url\\(\\s*(['"]?)([^)'"]+)\\1\\s*\\)/g)]
+    const katexFonts = [...katexCss.matchAll(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g)]
       .map(match => new URL(match[2], KATEX_CSS).href)
-      .filter(url => url.startsWith(KATEX_BASE) && /\\.(?:woff2?|ttf|otf)(?:[?#].*)?$/i.test(url));
+      .filter(url => url.startsWith(KATEX_BASE) && /\.(?:woff2?|ttf|otf)(?:[?#].*)?$/i.test(url));
     const requiredKatexAssets = [...new Set([...KATEX_SCRIPTS, ...katexFonts])];
     await Promise.all(requiredKatexAssets.map(async url => {
       const response = await fetch(url, { cache: 'reload', mode: 'cors' });
