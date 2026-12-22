@@ -13,3 +13,11 @@ export function workspaceItemLabel(annotation) {
   if (text) return text;
   return annotation?.kind === 'note' ? 'Untitled note' : 'Highlighted passage';
 }
+
+export function workspaceMessage(mode, items, loadFailed = false) {
+  if (loadFailed) return 'Saved annotations could not be loaded. This read did not delete or overwrite them; reopen the book after browser storage is available.';
+  if (Array.isArray(items) && items.length > 0) return null;
+  return mode === 'notes'
+    ? 'No notes yet. Choose a page and use Add note.'
+    : 'No highlights yet. Select text and choose a colour.';
+}
