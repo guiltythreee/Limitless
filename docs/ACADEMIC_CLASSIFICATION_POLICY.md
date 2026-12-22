@@ -43,7 +43,7 @@ These are discipline-level placements. Review each future course independently i
 
 The canonical directory remains in `shared/studies/academic-taxonomy.json` under the stable ID `interdisciplinary-paths`; its learner-facing title is **Interdisciplinary Exploration**. Quantitative Finance & Trading remains an active interdisciplinary pathway with its existing route, registration and content owner.
 
-Humanities is a cross-disciplinary domain adapter, not a single academic discipline. Its current graph fixture contains draft concepts and draft relationships only. Its directory card is therefore unlisted until substantive, sourced material is published. Keep its route, registration and graph architecture; do not invent or expose placeholder explorations to make the hub look populated.
+Humanities is a cross-disciplinary domain adapter, not a single academic discipline. The reusable graph currently powers the first published Interdisciplinary Exploration: a question-led forest example with five published ideas, three source records and evidence-backed relationships. Other graph records remain draft and must not be surfaced until researched and reviewed. The Humanities directory card stays unlisted; learners enter through the dedicated `explore/` hub rather than a single academic subject.
 
 ## Ownership
 
