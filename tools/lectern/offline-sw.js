@@ -1,5 +1,6 @@
 'use strict';
-// Bump the version whenever the reviewed asset set or worker behavior changes.\n// Only application/runtime files belong here; learner documents stay in Lectern IndexedDB.\nconst CACHE_NAME = "limitless-lectern-app-v1";
+// Bump the version whenever the reviewed asset set or worker behavior changes.
+// Only application/runtime files belong here; learner documents stay in Lectern IndexedDB.\nconst CACHE_NAME = "limitless-lectern-app-v1";
 const CACHE_PREFIX = "limitless-lectern-app-";
 const SCOPE_URL = self.registration.scope;
 const MANIFEST_URL = new URL("offline-manifest.json", SCOPE_URL).href;
