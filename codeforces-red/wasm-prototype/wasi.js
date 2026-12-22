@@ -153,6 +153,10 @@
       this.maxGuestFsEntries = Number.isSafeInteger(options.maxGuestFsEntries) ? options.maxGuestFsEntries : 256;
       this.guestFileBytesWritten = 0;
       this.guestFsEntriesCreated = 0;
+      // Compiler invocations share one budget across clang/LLD processes in a
+      // build; the guest program keeps the default per-instance counters.
+      this.fsBudget = options.fsBudget && typeof options.fsBudget === 'object'
+        ? options.fsBudget : null;
       // stdin is either fixed bytes/text, or a function called when the program
       // reads and the buffer is empty. The function blocks until input arrives
       // and returns null at end of input - that is what makes std::cin
@@ -475,8 +479,10 @@
               if (self_.restrictGuestFsWrites) {
                 if (!self_.isGuestWritablePath(desc.path)) return E.ACCES;
                 if (end > self_.maxGuestFileSize) return E.NOSPC;
-                if (self_.guestFileBytesWritten + buf.length > self_.maxGuestFileWriteBytes) return E.NOSPC;
-                self_.guestFileBytesWritten += buf.length;
+                const bytesWritten = self_.fsBudget ? self_.fsBudget.fileBytesWritten : self_.guestFileBytesWritten;
+                if (bytesWritten + buf.length > self_.maxGuestFileWriteBytes) return E.NOSPC;
+                if (self_.fsBudget) self_.fsBudget.fileBytesWritten += buf.length;
+                else self_.guestFileBytesWritten += buf.length;
               }
               if (end > node.data.length) {
                 const next = new Uint8Array(end);
@@ -604,8 +610,10 @@
             if (!parent) { return E.NOENT; }
             if (self_.restrictGuestFsWrites) {
               if (!self_.isGuestWritablePath(path)) return E.ACCES;
-              if (self_.guestFsEntriesCreated >= self_.maxGuestFsEntries) { return E.NOSPC; }
-              self_.guestFsEntriesCreated++;
+              const entriesCreated = self_.fsBudget ? self_.fsBudget.entriesCreated : self_.guestFsEntriesCreated;
+              if (entriesCreated >= self_.maxGuestFsEntries) { return E.NOSPC; }
+              if (self_.fsBudget) self_.fsBudget.entriesCreated++;
+              else self_.guestFsEntriesCreated++;
             }
             node = self_.fs.writeFile(path, new Uint8Array(0));
           } else if ((oflags & OFLAGS.TRUNC) && node.type === 'file') {
@@ -633,8 +641,10 @@
           if (self_.restrictGuestFsWrites) {
             if (!self_.isGuestWritablePath(path)) return E.ACCES;
             const depth = path.split('/').filter((part) => part && part !== '.' && part !== '..').length;
-            if (depth > 16 || self_.guestFsEntriesCreated + depth > self_.maxGuestFsEntries) return E.NOSPC;
-            self_.guestFsEntriesCreated += depth;
+            const entriesCreated = self_.fsBudget ? self_.fsBudget.entriesCreated : self_.guestFsEntriesCreated;
+            if (depth > 16 || entriesCreated + depth > self_.maxGuestFsEntries) return E.NOSPC;
+            if (self_.fsBudget) self_.fsBudget.entriesCreated += depth;
+            else self_.guestFsEntriesCreated += depth;
           }
           self_.fs.mkdirp(path);
           return ok;
