@@ -82,7 +82,7 @@ try {
     " const urls = [];",
     " for (const name of cacheNames) { const cache = await caches.open(name); for (const request of await cache.keys()) urls.push(request.url); }",
     " return { usage: estimate?.usage ?? null, quota: estimate?.quota ?? null, persisted, serviceWorkerActive: !!registration?.active,",
-    "   cachedBookFiles: urls.filter(url => /\\.(?:pdf|epub)$/i.test(new URL(url).pathname)) };",
+    "   cachedBookFiles: urls.filter(url => /\.(?:pdf|epub)$/i.test(new URL(url).pathname)) };",
     "})().then(done).catch(error => done({ error: error.message }));"
   ].join("\n");
   const storage = await evaluateAsync(storageScript);
