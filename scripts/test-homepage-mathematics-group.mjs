@@ -20,11 +20,13 @@ assert.ok(!studiesSection.includes('href="game-theory/"'), "Game Theory must not
 assert.ok(!studiesSection.includes('href="quant-trading/"'), "Quant Trading must not appear as a standalone academic discipline");
 const interdisciplinaryStart = home.indexOf('<section class="dashboard-panel" id="interdisciplinary-paths"');
 const interdisciplinaryEnd = home.indexOf("</section>", interdisciplinaryStart);
-assert.ok(interdisciplinaryStart >= 0 && interdisciplinaryEnd > interdisciplinaryStart, "Interdisciplinary Paths directory must exist");
+assert.ok(interdisciplinaryStart >= 0 && interdisciplinaryEnd > interdisciplinaryStart, "Interdisciplinary Exploration directory must exist");
 const interdisciplinarySection = home.slice(interdisciplinaryStart, interdisciplinaryEnd);
 assert.ok(interdisciplinarySection.includes('href="quant-trading/"'), "Quant Trading must remain available in Interdisciplinary Paths");
 assert.ok(interdisciplinarySection.includes("<strong>Quantitative Finance &amp; Trading</strong>"), "Quant Trading must be labelled as a quantitative-finance pathway");
-assert.ok(studiesSection.includes('href="humanities/"') && studiesSection.includes('href="metallurgy/"'), "Unrelated disciplines must remain in place");
+assert.ok(studiesSection.includes('href="metallurgy/"'), "Metallurgy must remain in the academic-discipline directory");
+assert.ok(!studiesSection.includes('href="humanities/"'), "Humanities must not be presented as a single academic discipline");
+assert.ok(!interdisciplinarySection.includes('href="humanities/"'), "The draft-only Humanities domain must remain hidden from the homepage until its graph is publishable");
 
 const branches = [
   {
