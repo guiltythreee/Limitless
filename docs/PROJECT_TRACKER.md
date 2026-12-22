@@ -1,3 +1,38 @@
+# Latest update — Simfeo Clang/WASI prototype — 22 December 2026
+
+**Base main:** `d1c17cce897d30b5d8711076f17f82a09d7c40ea`  
+**Prototype branch:** `prototype/codeforces-wasm-simfeo-runtime-20261222`  
+**Tracking issue:** [#1057 — browser-local C++ execution provider](https://github.com/guiltythreee/Limitless/issues/1057)  
+**Existing YoWASP prototype:** [PR #1059](https://github.com/guiltythreee/Limitless/pull/1059) remains preserved as a separate draft; do not wholesale synchronize its older branch.
+
+## Candidate decision
+
+The next isolated compiler prototype now uses [simfeo/CppPlaygroundSelfHosted](https://github.com/simfeo/CppPlaygroundSelfHosted/tree/0f052b37a5735a2f250e4bf0598331125bb50b1f), pinned to commit `0f052b37a5735a2f250e4bf0598331125bb50b1f`. This supersedes cpp·forge as the preferred *prototype* candidate, not as a production-provider decision.
+
+- Clang/LLD 23.1.1, LLVM commit `6dfe1677ab8dffbc6ec13d53a1e0215d75147689`.
+- wasi-sdk 33.0, SDK commit `c10c0507deb3e5aad506f1f9f32084e49a21834b`.
+- wasi-libc submodule commit `161b3195fc2558d2b1ba3eb9ffae3b2b47407623`.
+- Three binary assets total approximately 42.5 MiB. The build step verifies their upstream Git blob SHA-1 values, generates SHA-256 manifests and stages same-origin files. The browser does not contact a third-party CDN.
+- The existing #1059 prototype page, service-worker cache/recovery harness and expanded GNU++17 compatibility corpus are reused. The YoWASP compiler payload/minimal host is not reused.
+- The vendored Simfeo JavaScript source and the LLVM, wasi-sdk, wasi-libc and allocator notices are pinned in `codeforces-red/wasm-prototype/LICENSE_INVENTORY.json`; the asset-preparation script verifies license/source hashes and release-tag/submodule resolution.
+
+## Hardening in this prototype
+
+- Dedicated classic WASI Worker behind a module-worker message adapter; cancellation terminates the inner Worker.
+- Guest WebAssembly memory maximum: 256 MiB.
+- Combined stdout/stderr hard cap: at most 200,000 bytes per run; compiler diagnostic forwarding has a separate 1 MiB cap.
+- GNU++17 mode, single-threaded WASI, and a local `bits/stdc++.h` shim. GNU PBDS remains explicitly remote-only.
+- Runtime files are generated during CI and ignored by Git. The prototype route, compatibility fixtures and browser audit are excluded from production static exports.
+- The upstream compiler module itself declares a 4 GiB maximum. This is a residual browser-device memory risk, not the guest-program budget; low-memory-device testing and a lower-cap compiler rebuild remain acceptance gates.
+
+## Acceptance and release status
+
+The isolated branch adds native GNU++17 corpus validation and a Chromium browser audit for compilation, stdin/stdout, compile errors, runtime traps, guest-memory limits, output limits, timeout/cancellation, cold offline restart, integrity recovery after corruption/eviction, and CacheStorage quota failure. CI must pass on the exact branch head before this prototype can be considered technically acceptable.
+
+**No production provider registration, learner workspace UI, execution relay, schema change, paid service, or deployment is included.** Keep this as a draft prototype until the complete corpus and offline/cache gates pass; do not merge or expose it in the production Codeforces workspace yet.
+
+---
+
 # Current checkpoint — Codeforces stress counterexample persistence — current main — 22 December 2026
 
 **Implementation branch:** `reconcile/codeforces-stress-counterexamples-mainline-safety-20261222`
