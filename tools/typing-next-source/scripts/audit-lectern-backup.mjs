@@ -346,7 +346,7 @@ try {
   const mobileLayout = await resumePage.evaluate(() => {
     const toolbar = document.querySelector(".lc-toolbar");
     const reader = document.querySelector(".lc-reader");
-    const buttons = [...toolbar.querySelectorAll("button")];
+    const buttons = [...toolbar.querySelectorAll("button")].filter(button => button.getClientRects().length > 0);
     return {
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
