@@ -1566,3 +1566,9 @@ PR #1251 remains an isolated draft; no production provider registration or deplo
 - The WASI host supports explicit writable roots and shared counters. Project file arrays are rejected above 32 entries before being copied by the adapter.
 - The adapter ignores queued messages/errors from cancelled, timed-out, or superseded runtime workers so a stale run cannot overwrite the state of a newer run.
 - Added acceptance cases for compiler multi-file path collisions, file/directory conflicts, and the project file-count cap. Full validation remains deferred.
+## Compiler prototype — complete WASI write-budget accounting — 23 December 2026
+
+- Centralized filesystem quota charging so `fd_write`, `fd_pwrite`, `fd_filestat_set_size` (truncate/extend), file creation, and directory creation all consume the same configured counters.
+- Compiler/linker processes share the cumulative per-build counters across all tool instances; guest programs use their own stricter counters.
+- Added a browser acceptance fixture that fills the guest write budget through `ftruncate` plus `pwrite`, then requires the next positioned write to fail with `ENOSPC`. This closes a syscall path that ordinary stream-write fixtures did not exercise.
+- Full acceptance execution remains deferred until the implementation pass is complete.
