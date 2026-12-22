@@ -55,18 +55,7 @@ try {
     "Draft natural-entity records must remain hidden from the learner");
 
   await page.locator("#hm-search").fill("governance");
-  await page.waitForTimeout(250);
-  const governanceSearchState = await page.evaluate(() => ({
-    value: document.querySelector("#hm-search")?.value,
-    browseOpen: document.querySelector("#hm-browse")?.open,
-    listText: document.querySelector("#hm-node-list")?.innerText,
-    buttons: Array.from(document.querySelectorAll("#hm-node-list button"), (button) => button.innerText),
-  }));
-  if (!governanceSearchState.buttons.some((label) => label.includes("Forest access and governance"))) {
-    process.stderr.write("Interdisciplinary search diagnostic: " + JSON.stringify(governanceSearchState) + "\\n");
-  }
-  assert.ok(governanceSearchState.buttons.some((label) => label.includes("Forest access and governance")),
-    "Search should find the published governance concept");
+  await page.waitForFunction(() => document.querySelector("#hm-node-list")?.textContent?.includes("Forest access and governance"));
   const governanceMatches = await page.locator("#hm-node-list button").allTextContents();
   assert.ok(governanceMatches.some((label) => label.includes("Forest access and governance")),
     "Search should find the published governance concept");
@@ -80,6 +69,9 @@ try {
   assert.equal(await page.locator("#hm-node-list button").count(), 0, "Search must not reveal draft-only ideas");
 
   const deepLink = new URL("/explore/#concept%3Aforest-ecosystem", base).toString();
+  // Force a new document load: changing only the fragment on the existing
+  // page does not exercise the app's initial deep-link selection path.
+  await page.goto("about:blank");
   await page.goto(deepLink, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.getElementById("hm-detail-title")?.textContent === "Forest ecosystems");
   assert.equal(await page.locator("#hm-detail-title").textContent(), "Forest ecosystems", "Published graph ideas must support stable deep links");
