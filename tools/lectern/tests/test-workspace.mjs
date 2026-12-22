@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { workspaceItems, workspaceItemLabel } from '../workspace.mjs';
+import { workspaceItems, workspaceItemLabel, workspaceEmptyMessage } from '../workspace.mjs';
 
 const annotations = [
   { id: 'late-note', kind: 'note', page: 4, created: 3, text: 'Later note' },
