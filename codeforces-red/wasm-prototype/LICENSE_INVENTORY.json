@@ -77,7 +77,8 @@
       "ref": "llvmorg-23.1.1",
       "license": "Apache-2.0 WITH LLVM-exception",
       "licenseFile": "licenses/LLVM-LICENSE.TXT",
-      "gitBlobSha1": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe"
+      "gitBlobSha1": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe",
+      "commit": "6dfe1677ab8dffbc6ec13d53a1e0215d75147689"
     },
     "wasiSdk": {
       "version": "33.0",
@@ -85,7 +86,8 @@
       "ref": "wasi-sdk-33",
       "license": "Apache-2.0 WITH LLVM-exception",
       "licenseFile": "licenses/WASI-APACHE2-LLVM-EXCEPTION.txt",
-      "gitBlobSha1": "f9d81955f4bcb8f96a025e2ecc46f39ec536d465"
+      "gitBlobSha1": "f9d81955f4bcb8f96a025e2ecc46f39ec536d465",
+      "commit": "c10c0507deb3e5aad506f1f9f32084e49a21834b"
     },
     "wasiLibc": {
       "repository": "WebAssembly/wasi-libc",
