@@ -1096,13 +1096,16 @@ try {
   // rather than a genuine concurrent-edit conflict.
   await page.bringToFront();
   await page.locator("#cf-practice-code").evaluate((editor, source) => {
-    // Keep this edit genuinely unsaved until the other tab's durable write is
-    // broadcast. The app intentionally debounces normal input for 450 ms.
-    window.__draftConflictOriginalSetTimeout = window.setTimeout;
-    window.setTimeout = (callback, delay, ...args) =>
-      window.__draftConflictOriginalSetTimeout(callback, delay === 450 ? 30000 : delay, ...args);
+    // Simulate a real unsaved edit, then cancel only its pending debounce so
+    // the other tab can commit before this tab attempts its own write.
+    const traceStart = window.__draftAuditTrace.length;
     editor.value = source;
     editor.dispatchEvent(new Event("input", { bubbles: true }));
+    const scheduled = window.__draftAuditTrace.slice(traceStart)
+      .filter(entry => entry.op === "timer-scheduled" && entry.delay === 450).at(-1);
+    if (!scheduled) throw new Error("The first tab did not schedule its draft debounce.");
+    window.clearTimeout(scheduled.timerId);
+    window.__draftAuditTrace.push({ op: "test-held-draft-debounce", timerId: scheduled.timerId });
   }, localUnsavedCopy);
   // Simulate the second tab's input without focusing it, so the first tab stays
   // visible with its unsaved copy while the durable write and BroadcastChannel
@@ -1122,12 +1125,6 @@ try {
     ]);
     fail("Concurrent-tab conflict was not surfaced. Broadcast diagnostics: " + JSON.stringify(traces) + "; " + error.message);
   }
-  await page.evaluate(() => {
-    if (window.__draftConflictOriginalSetTimeout) {
-      window.setTimeout = window.__draftConflictOriginalSetTimeout;
-      delete window.__draftConflictOriginalSetTimeout;
-    }
-  });
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
   await page.locator('[data-offline-open="2000-A"]').click();
