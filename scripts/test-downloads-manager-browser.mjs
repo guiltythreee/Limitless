@@ -285,9 +285,14 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await page.evaluate(() => window.__seedDownloads);
     await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
 
-    // First reload establishes a controller after the Downloads shell worker installs.
+    // Wait for installation before reloading into a controlled page.
+    await page.waitForFunction(async () => {
+      const registration = await navigator.serviceWorker.getRegistration(new URL("./", location.href).href);
+      return !!registration?.active;
+    });
     await page.reload({ waitUntil: "load" });
     await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     assert.equal(await page.evaluate(() => !!navigator.serviceWorker.controller), true);
     const shellCaches = await page.evaluate(() => caches.keys());
     assert.ok(shellCaches.includes("limitless-downloads-shell-v2"));
