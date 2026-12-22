@@ -36,7 +36,7 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   rows.push({
     contestId, index, name: `R${rating}-${contestId}-${index}`, rating, tags: tags.slice()
   });
-  stats.push({solvedCount});
+  stats.push({contestId, index, solvedCount});
 }
 
 // A representative live-feed fixture: a current contest ID establishes rolling freshness
@@ -139,6 +139,20 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     "the most-solved problem stays first even when the statistics array is reordered");
   assert.equal(band[0].catalogueSolvedCount, 900,
     "the solve count is joined by contestId and index");
+}
+
+// When the API cannot provide a composite identity for a statistics row,
+// the documented parallel-array fallback still preserves the solve count.
+{
+  const rows = [], stats = [];
+  add(rows, stats, 900, 2900, "A", 100, ["implementation"]);
+  add(rows, stats, 900, 2901, "B", 900, ["implementation"]);
+  add(rows, stats, 3500, 3100, "LATEST", 1, ["implementation"]);
+  const positionalStats = stats.map(({solvedCount}) => ({solvedCount}));
+  const curated = curateProblemset({problems: rows, problemStatistics: positionalStats}, new Set());
+  const band = curated.filter(problem => problem.rating === 900);
+  assert.equal(band[0].contestId, 2901);
+  assert.equal(band[0].catalogueSolvedCount, 900);
 }
 
 // Sparse rating: recent candidates are retained, historical fill is allowed only within the
