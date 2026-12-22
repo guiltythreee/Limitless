@@ -601,6 +601,10 @@ html[data-theme="light"] .cf-analytics-status,html[data-theme="light"] .cf-analy
 .cf-stress-result pre,.cf-stress-saved-item pre{max-height:190px;overflow:auto;margin:0;padding:8px;border:1px solid rgba(105,166,225,.2);border-radius:7px;background:rgba(0,0,0,.2);color:#d7e8f8;font:10px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .cf-stress-output-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cf-stress-result pre mark{background:#ffe08a;color:#211900;border-radius:2px;padding:0 1px;font-weight:800}
+.cf-practice-result pre mark{background:#ffe08a;color:#211900;border-radius:2px;padding:0 1px;font-weight:800}
+.cf-practice-result pre .cf-stress-diff-end{display:inline-block;margin:0 2px;padding:0 4px;border:1px dashed #ffe08a;border-radius:3px;background:rgba(255,224,138,.12);color:#ffe08a;font:700 9px/1.5 Arial,sans-serif}
+html[data-theme=light] .cf-practice-result pre mark{background:#f4c95d;color:#302000}
+html[data-theme=light] .cf-practice-result pre .cf-stress-diff-end{border-color:#9b6b00;background:#fff4cf;color:#704900}
 .cf-stress-result pre .cf-stress-diff-end{display:inline-block;margin:0 2px;padding:0 4px;border:1px dashed #ffe08a;border-radius:3px;background:rgba(255,224,138,.12);color:#ffe08a;font:700 9px/1.5 Arial,sans-serif}
 html[data-theme=light] .cf-stress-result pre mark{background:#f4c95d;color:#302000}
 html[data-theme=light] .cf-stress-result pre .cf-stress-diff-end{border-color:#9b6b00;background:#fff4cf;color:#704900}
