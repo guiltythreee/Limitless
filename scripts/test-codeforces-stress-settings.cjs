@@ -152,6 +152,11 @@ test("both Codeforces practice entry points load the workbench and offline probl
   assert.match(practice, /detail: pack\.problem/);
   assert.match(practice, /compareOutputs\?\.\(expected, actual, 'exact'\)/);
   assert.match(practice, /renderComparedOutput\(expected, firstDifferenceIndex\)/);
+  const workbenchSource = fs.readFileSync(require.resolve("../codeforces-red/codeforces-stress-workbench.js"), "utf8");
+  assert.match(workbenchSource, /renderDifference\(comparison\.expected, comparison\.firstDifferenceIndex\)/);
+  assert.match(workbenchSource, /result\?\.exitCode != null/);
+  assert.match(workbenchSource, /result\?\.time != null/);
+  assert.match(workbenchSource, /result\?\.memory != null/);
 });
 
 test("practice diagnostics expose provider exit code, time and memory when available", () => {
