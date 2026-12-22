@@ -346,6 +346,34 @@ try {
   }
   if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing Judge0 execution path");
 
+  const stressCounterexample = await page.evaluate(async () => {
+    const problem = { contestId: 2000, index: 'A' };
+    const saved = await window.LimitlessCodeforcesOffline.saveStressCounterexample(problem, {
+      status: 'mismatch', seed: 4294967295, iteration: 6, comparison: 'exact',
+      input: '', expected: '', actual: 'unexpected output',
+    });
+    const records = await window.LimitlessCodeforcesOffline.listCustomTests(problem);
+    const persisted = records.find((record) => record.id === saved.id);
+    await window.LimitlessCodeforcesOffline.removeCustomTest(saved.id);
+    let rejectedNonMismatch = false;
+    try {
+      await window.LimitlessCodeforcesOffline.saveStressCounterexample(problem, {
+        status: 'passed', seed: 1, iteration: 0, input: '1', expected: '1', actual: '1',
+      });
+    } catch { rejectedNonMismatch = true; }
+    const remaining = await window.LimitlessCodeforcesOffline.listCustomTests(problem);
+    return {
+      label: saved.label,
+      persisted: Boolean(persisted && persisted.input === '' && persisted.expectedOutput === ''),
+      rejectedNonMismatch,
+      remainingCount: remaining.length,
+    };
+  });
+  if (!stressCounterexample.persisted || !stressCounterexample.label.includes('seed 4294967295')
+    || !stressCounterexample.rejectedNonMismatch || stressCounterexample.remainingCount !== 1) {
+    fail('stress counterexample was not safely persisted/rejected through the existing custom-test store: ' + JSON.stringify(stressCounterexample));
+  }
+
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
