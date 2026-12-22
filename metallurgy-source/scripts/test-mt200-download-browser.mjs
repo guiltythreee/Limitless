@@ -25,7 +25,7 @@ const mime = {
 const server = createServer(async (request, response) => {
   try {
     let pathname = decodeURIComponent(new URL(request.url || "/", "http://127.0.0.1").pathname);
-    pathname = pathname.replace(/^\/metallurgy(?=\/|$)/, "") || "/";
+    pathname = pathname.replace(/^\\/metallurgy(?=\\/|$)/, "") || "/";
     let file = resolve(outRoot, "." + pathname);
     if (file !== outRoot && !file.startsWith(outRoot + sep)) {
       response.writeHead(403).end("Forbidden");
@@ -48,38 +48,31 @@ after(async () => {
   await new Promise((resolveClose) => server.close(resolveClose));
 });
 
-async function verifyDownload(page, selector, filename, expectedText) {
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page.locator(selector).click()
-  ]);
-  assert.equal(download.suggestedFilename(), filename);
-  const stream = await download.createReadStream();
-  assert.ok(stream, "The browser should expose the downloaded file stream.");
-  const chunks = [];
-  for await (const chunk of stream) chunks.push(chunk);
-  const text = Buffer.concat(chunks).toString("utf8");
-  assert.ok(text.includes(expectedText), filename + " did not contain its expected content.");
-}
-
-test("MT200 paper cards and practice workspace download the selected paper and complete model solutions", async () => {
-  const page = await browser.newPage({ acceptDownloads: true });
+test("MT200 papers open in the workspace and reveal model solutions without downloads", async () => {
+  const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto(origin + "/metallurgy/mt200/", { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Practice papers" }).waitFor();
+
   for (const id of ["I", "II", "III", "IV"]) {
-    const suffix = id.toLowerCase();
-    await verifyDownload(page, `a[download="MT200-Paper-${id}.txt"]`, `MT200-Paper-${id}.txt`, "Practice Paper");
-    await verifyDownload(page, `a[download="MT200-Paper-${id}-Model-Solutions.txt"]`, `MT200-Paper-${id}-Model-Solutions.txt`, "Model Solutions and Marking Scheme");
-    const paperUrl = await page.locator(`a[download="MT200-Paper-${id}.txt"]`).getAttribute("href");
-    assert.equal(paperUrl, "/metallurgy/data/mt200/papers/paper-" + suffix + ".txt");
+    await page.getByRole("heading", { name: "Practice Paper " + id, exact: true }).waitFor();
   }
-  await page.goto(origin + "/metallurgy/mt200/practice/", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "Paper II", exact: true }).click();
-  await page.locator('a[download="MT200-Paper-II.txt"]').waitFor();
-  await verifyDownload(page, 'a[download="MT200-Paper-II.txt"]', "MT200-Paper-II.txt", "Practice Paper");
-  await verifyDownload(page, 'a[download="MT200-Paper-II-Model-Solutions.txt"]', "MT200-Paper-II-Model-Solutions.txt", "Model Solutions and Marking Scheme");
-  assert.deepEqual(pageErrors, [], "The download flow should not introduce browser page errors.");
+  assert.equal(await page.locator("a[download]").count(), 0, "The course overview must not offer paper downloads.");
+
+  await page.getByRole("link", { name: "Start paper" }).first().click();
+  await page.getByRole("heading", { name: "Practice Paper I", exact: true }).waitFor();
+
+  for (const id of ["I", "II", "III", "IV"]) {
+    if (id !== "I") await page.getByRole("button", { name: "Paper " + id, exact: true }).click();
+    await page.getByRole("heading", { name: "Practice Paper " + id, exact: true }).waitFor();
+    assert.equal(await page.locator("a[download]").count(), 0, "The practice workspace must not offer paper downloads.");
+    await page.getByRole("button", { name: "Reveal model solution" }).click();
+    await page.getByRole("heading", { name: /Model solution ·/ }).waitFor();
+    await page.getByRole("button", { name: "View complete marking scheme" }).click();
+    await page.getByRole("heading", { name: "Complete marking scheme · Paper " + id }).waitFor();
+  }
+
+  assert.deepEqual(pageErrors, [], "The in-app paper and solution viewer should not introduce browser page errors.");
   await page.close();
 });
