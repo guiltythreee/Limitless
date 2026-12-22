@@ -155,7 +155,8 @@ test("production smoke verifies Lectern assets while gating unreleased PDF editi
   }
   assert.ok(verifier.includes("const requiredLecternViewerAssets") && verifier.includes("for (const asset of requiredLecternViewerAssets)"),
     "read-only production smoke must skip the not-yet-released PDF editing assets");
-    "each viewer asset must be fetched from the exact deployed Worker version");
+  assert.match(verifier, /for \(const asset of requiredLecternViewerAssets\)[\s\S]*fetchUntil\(asset\.path/,
+    "each required viewer asset must be fetched from the exact deployed Worker version");
   assert.match(verifier, /asset\.contentType[\s\S]*arrayBuffer\(\)/,
     "production smoke must validate MIME type and a non-empty response body");
 });
