@@ -139,6 +139,8 @@ const mathRouteEntry = navigation.routes.find((item) => item.route === "mathemat
 const quantRouteEntry = navigation.routes.find((item) => item.route === "quant-trading/");
 assert.deepEqual(mathRouteEntry.breadcrumbs.map((item) => item.id), ["studies-disciplines", "mathematics"]);
 assert.deepEqual(quantRouteEntry.breadcrumbs.map((item) => item.id), ["interdisciplinary-paths", "quant-trading"]);
+const explorationRouteEntry = navigation.routes.find((item) => item.route === "explore/");
+assert.deepEqual(explorationRouteEntry.breadcrumbs.map((item) => item.id), ["interdisciplinary-paths", "interdisciplinary-exploration"]);
 assert.equal(navigationById.get("studies-disciplines").anchor, "continue-learning");
 assert.equal(navigationById.get("interdisciplinary-paths").anchor, "interdisciplinary-paths");
 assert.ok(mathematics.includes("<!-- academic-breadcrumb:start -->") && mathematics.includes("<!-- academic-breadcrumb:end -->"),
@@ -189,10 +191,24 @@ assert.ok(directoryById.has("studies-disciplines"), "Academic directory is missi
 assert.ok(directoryById.has("interdisciplinary-paths"), "Interdisciplinary directory is missing");
 const academic = directoryById.get("studies-disciplines");
 const interdisciplinary = directoryById.get("interdisciplinary-paths");
-assert.deepEqual(academic.items.map((item) => item.id), ["metallurgy", "mathematics", "computer-science", "humanities"],
-  "Studies & Disciplines must contain only academic disciplines");
-assert.deepEqual(interdisciplinary.items.map((item) => item.id), ["quant-trading"],
-  "Quantitative Finance & Trading must remain a separate interdisciplinary pathway");
+assert.deepEqual(academic.items.map((item) => item.id), ["metallurgy", "mathematics", "computer-science"],
+  "Academic Disciplines must contain only classified academic disciplines");
+assert.deepEqual(interdisciplinary.items.map((item) => item.id), ["interdisciplinary-exploration", "quant-trading", "humanities"],
+  "Interdisciplinary Exploration owns cross-field pathways and domain adapters");
+const explorationHub = interdisciplinary.items.find((item) => item.id === "interdisciplinary-exploration");
+assert.equal(explorationHub.kind, "interdisciplinary-hub");
+assert.equal(explorationHub.route, "explore/");
+assert.equal(explorationHub.registrationId, undefined, "A discovery hub is not a course registration");
+const humanitiesDomain = interdisciplinary.items.find((item) => item.id === "humanities");
+assert.equal(humanitiesDomain.kind, "interdisciplinary-domain", "Humanities is an interdisciplinary domain, not an academic field");
+assert.equal(humanitiesDomain.visibility, "hidden", "Unpublished Humanities graph records must not appear as a learner-facing directory card");
+assert.equal(humanitiesDomain.academicClassification, null, "Humanities must not be forced into one academic field");
+for (const item of academic.items) {
+  assert.ok(item.academicClassification?.family, item.title + " must declare its Limitless disciplinary family");
+  assert.ok(item.academicClassification?.iscedF2013?.broadFieldCode, item.title + " must map to an ISCED-F broad field");
+}
+assert.equal(academic.items.find((item) => item.id === "mathematics").academicClassification.iscedF2013.narrowFieldCode, "054");
+assert.equal(academic.items.find((item) => item.id === "computer-science").academicClassification.iscedF2013.narrowFieldCode, "061");
 
 for (const directory of taxonomy.directories) {
   addId(directory);
@@ -260,17 +276,19 @@ assert.equal(subjects.filter((item) => item.status === "planned").length, 23, "M
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 6, "Mathematics must identify six partial curricula, including Game Theory, Combinatorics, Guesstimation and Statistics");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 0, "Statistics has partial published content; no Mathematics route should remain empty");
-assert.ok(mathematics.includes("Courses by branch"), "Mathematics explains how available courses are grouped");
+assert.ok(mathematics.includes("Courses and upcoming subjects by branch"), "Mathematics explains that the directory includes upcoming subjects");
 for (const subject of subjects) {
   const title = "<strong>" + subject.title + "</strong>";
+  assert.ok(mathematics.includes(title), subject.title + " must be visible in the learner-facing directory");
   if (subject.status === "available") {
-    assert.ok(mathematics.includes(title), subject.title + " must remain visible");
     assert.ok(mathematics.includes('href="../' + subject.route + '"'), subject.title + " must keep its existing route");
+    assert.ok(mathematics.includes('<span class="math-subject-state">Study</span>' + title), subject.title + " must retain its Study label");
   } else {
-    assert.ok(!mathematics.includes(title), subject.title + " belongs in the internal plan");
+    assert.ok(mathematics.includes('<div class="math-subject-card math-subject-planned" aria-label="' + subject.title + ', coming soon">'), subject.title + " must render as a non-clickable Coming Soon card");
+    assert.ok(mathematics.includes('<span class="math-subject-state">Coming Soon</span>' + title), subject.title + " must show the learner-facing Coming Soon label");
+    assert.ok(!mathematics.includes('href="../' + subject.id + '/"'), subject.title + " must not invent or expose a route");
   }
 }
-
 assert.equal(subjects.find((item) => item.id === "game-theory")?.route, "game-theory/",
   "Game Theory must remain under Applied Mathematics with its existing route");
 
@@ -278,12 +296,14 @@ for (const item of academic.items) {
   assert.ok(home.includes('href="' + item.route + '"'), item.title + " must remain linked from Studies & Disciplines");
 }
 const quant = interdisciplinary.items[0];
-assert.ok(home.includes('id="interdisciplinary-paths"'), "Homepage must retain the Interdisciplinary Paths section");
+assert.ok(home.includes('id="interdisciplinary-paths"'), "Homepage must retain the Interdisciplinary Exploration section");
+assert.ok(home.includes("Interdisciplinary Exploration"), "Homepage must name the cross-disciplinary hub");
+assert.ok(home.includes('href="explore/"'), "Homepage must link to the question-led exploration hub");
+assert.ok(!home.includes('href="humanities/"'), "Unpublished Humanities graph content must remain unlisted");
 assert.ok(home.includes('href="' + quant.route + '"'), "Quantitative Finance & Trading must remain linked from Interdisciplinary Paths");
 assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain linked from the Mathematics branch page");
 for (const branch of branches) {
-  const hasCourses = branch.subjects.some((subject) => subject.status === "available");
-  assert.equal(mathematics.includes('id="' + branch.id + '"'), hasCourses, branch.title + " is shown when it has courses");
+  assert.ok(mathematics.includes('id="' + branch.id + '"'), branch.title + " must remain visible, including branches with only upcoming subjects");
 }
 
 for (const [prefix, category] of [
@@ -301,4 +321,4 @@ for (const [prefix, category] of [
   assert.ok(academicSearchRules.some((rule) => rule.prefix === prefix && rule.category === category),
     "Taxonomy search category mismatch for " + prefix);
 }
-console.log("Academic taxonomy valid: 4 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 5 Computer Science branches, 11 registrations and Math Trainer classified as a tool.");
+console.log("Academic taxonomy valid: 3 classified academic disciplines, 1 interdisciplinary pathway, 1 hidden interdisciplinary domain, 9 Mathematics branches, 5 Computer Science branches, 11 registrations and Math Trainer classified as a tool.");

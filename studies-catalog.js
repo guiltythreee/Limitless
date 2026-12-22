@@ -4366,7 +4366,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "question:forests-and-people",
         "kind": "topic",
         "title": "How do forests shape human life?",
-        "description": "A question-led entry point into ecology, livelihoods, economies, governance and history.",
+        "description": "Explore how forest ecosystems connect to livelihoods, local economies and community governance.",
         "parentId": "humanities-course",
         "capabilities": [
           "theory"
@@ -4386,7 +4386,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "concept:forest-ecosystem",
         "kind": "topic",
         "title": "Forest ecosystems",
-        "description": "Forests can be studied as interacting ecological systems; detailed lessons and evidence are pending.",
+        "description": "Forests support biodiversity and store carbon. Healthy forests also help conserve soils, stabilize water flows and reduce some disaster risks.",
         "parentId": "humanities-course",
         "capabilities": [
           "theory"
@@ -4405,8 +4405,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "concept:local-livelihoods",
         "kind": "topic",
-        "title": "Local livelihoods",
-        "description": "An entry point for examining how people make a living within environmental and institutional settings.",
+        "title": "Forest-based livelihoods",
+        "description": "Communities draw food, fuel, fodder, medicine, materials and income from forests. The ways and degree of dependence vary by place and household.",
         "parentId": "humanities-course",
         "capabilities": [
           "theory"
@@ -4415,8 +4415,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "concept:timber-economy",
         "kind": "topic",
-        "title": "Timber, markets and work",
-        "description": "A candidate topic connecting forest resources with labour, markets, transport and material demand.",
+        "title": "Forest products and local economies",
+        "description": "Timber and non-timber products can support jobs and household income. Some ecosystem benefits, however, are not fully reflected in market values.",
         "parentId": "humanities-course",
         "capabilities": [
           "theory"
@@ -4425,8 +4425,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "concept:resource-governance",
         "kind": "topic",
-        "title": "Resource governance",
-        "description": "An entry point for studying ownership, access, regulation, institutions and conservation.",
+        "title": "Forest access and governance",
+        "description": "Ownership, access and management rights shape who can use forest resources and can create incentives for conservation and sustainable management.",
         "parentId": "humanities-course",
         "capabilities": [
           "theory"
@@ -4497,6 +4497,36 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "kind": "topic",
         "title": "Political Science",
         "description": "A subject entry point for studying power, institutions, governance, rights and public policy.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "source:un-desaforests",
+        "kind": "topic",
+        "title": "United Nations DESA — Forests",
+        "description": "UN overview of forest biodiversity, climate, watershed protection, disaster risk and forest-dependent livelihoods.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "source:unff-forest-ecosystem-services",
+        "kind": "topic",
+        "title": "UN Forum on Forests — Forest Ecosystem Services",
+        "description": "Background study on biodiversity, carbon storage, soil and water regulation, disaster risk, and forest products.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "source:worldbank-empower-forest-communities",
+        "kind": "topic",
+        "title": "World Bank — Empower Forest Communities",
+        "description": "Brief on forest ownership, community access, management rights, livelihoods and sustainable resource management.",
         "parentId": "humanities-course",
         "capabilities": [
           "theory"
