@@ -1553,3 +1553,9 @@ PR #1251 remains an isolated draft; no production provider registration or deplo
 - Project validation rejects file/directory prefix conflicts in addition to duplicate, absolute, traversal, backslash and NUL paths.
 - The generated `bits/stdc++.h` compatibility shim is marked virtual and excluded from the learner's 32-file / 1 MiB source budget.
 - Added browser acceptance cases for `a/b.cpp` versus `a_b.cpp` object-name collisions and file/directory conflicts. Validation remains deferred until the implementation pass is complete.
+## Compiler prototype — compiler-process filesystem containment — 23 December 2026
+
+- Clang and LLD WASI instances now receive an explicit write allow-list: `/work`, `/tmp`, and the private `/opt` shim directory. The compiler sysroot remains read-only.
+- Compiler and linker writes share one cumulative per-build budget across all tool invocations: 64 MiB per file, 128 MiB total, and 512 created filesystem entries. This closes the gap where each compiler process previously had a fresh write counter.
+- The guest program retains its stricter `/work`-only limits: 8 MiB per file, 16 MiB aggregate, 256 entries.
+- The WASI host now supports explicit writable roots and shared write-budget counters; the pinned runtime remains isolated and no host filesystem/network access is exposed.
