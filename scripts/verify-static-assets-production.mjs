@@ -183,7 +183,7 @@ for (const path of routes) {
     assert.match(html, /<title>Interdisciplinary Exploration — Limitless<\/title>/,
       "Interdisciplinary Exploration production route must render its actual hub page");
     for (const marker of ['id="hm-exploration"', 'id="hm-empty-state"', 'id="hm-search"', 'id="hm-explorer-section"', "../humanities/humanities.js"]) {
-      assert.ok(html.includes(marker), \`Interdisciplinary Exploration route is missing its graph workspace marker: \${marker}\`);
+      assert.ok(html.includes(marker), `Interdisciplinary Exploration route is missing its graph workspace marker: \${marker}`);
     }
   }
   if (path === "/codeforces-red/") {
@@ -261,10 +261,10 @@ if (process.env.LIMITLESS_READ_ONLY !== "1") {
 
 for (const asset of explorationAssets) {
   const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
-  assert.match(response.headers.get("content-type") || "", asset.contentType, \`Expected the correct content type at \${asset.path}\`);
+  assert.match(response.headers.get("content-type") || "", asset.contentType, `Expected the correct content type at \${asset.path}`);
   const bytes = await response.arrayBuffer();
-  assert.ok(bytes.byteLength > 0, \`Expected a non-empty asset at \${asset.path}\`);
-  console.log(\`Published Interdisciplinary Exploration asset verified: \${asset.path}\`);
+  assert.ok(bytes.byteLength > 0, `Expected a non-empty asset at \${asset.path}`);
+  console.log(`Published Interdisciplinary Exploration asset verified: \${asset.path}`);
 }
 
 for (const asset of codeforcesAssets) {
