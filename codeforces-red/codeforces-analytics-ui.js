@@ -73,9 +73,9 @@
         + " · " + escapeHtml(row.reason) + "</small></div></li>";
     }).join("");
 
-    const coverage = snapshot.badgeNote || (complete
+    const coverage = "Source: official Codeforces submission history only. " + (snapshot.badgeNote || (complete
       ? "Complete official submission history is available."
-      : "A complete official submission history is not available.");
+      : "A complete official submission history is not available."));
     const historyLabel = snapshot.badgeState === "stale"
       ? "Saved complete snapshot · may be out of date"
       : snapshot.badgeState === "fresh" ? "Fresh official history" : "History incomplete";
