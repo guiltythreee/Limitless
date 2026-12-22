@@ -12,6 +12,7 @@ const css = readFileSync(new URL("../codeforces-red/codeforces-problems.css", im
 const serviceWorker = readFileSync(new URL("../codeforces-red/codeforces-offline-sw.js", import.meta.url), "utf8");
 const storageUi = readFileSync(new URL("../codeforces-red/storage-health-ui.js", import.meta.url), "utf8");
 const storageHealthCore = readFileSync(new URL("../codeforces-red/storage-health-core.js", import.meta.url), "utf8");
+const browserAudit = readFileSync(new URL("../tooling/web-quality/audit-codeforces-practice.mjs", import.meta.url), "utf8");
 const productionVerifier = readFileSync(new URL("../scripts/verify-static-assets-production.mjs", import.meta.url), "utf8");
 assert.match(catalogue, /data-practice-key/, "catalogue rows expose an in-place practice action");
 assert.match(catalogue, /import\('\.\/codeforces-submission-state\.mjs'\)/, "the catalogue imports its official submission-state classifier");
@@ -58,6 +59,8 @@ assert.ok(practice.includes("sourceCode === draftSavedSource && draftLastSaveSta
 assert.ok(practice.includes("window.addEventListener('beforeunload'"), "the browser warns when neither durable storage nor a recovery copy is available");
 assert.ok(html.includes('id="cf-practice-draft-version-name"') && html.includes('id="cf-practice-draft-save-version"'), "named version controls are progressively disclosed in draft history");
 assert.ok(storageHealthCore.includes('typeof input.message === "string"'), "storage-health reports can explain when a local recovery copy exists");
+assert.ok(browserAudit.includes("launchPersistentContext"), "browser acceptance simulates an actual browser-process restart");
+assert.ok(browserAudit.includes("restartContext.setOffline(true)"), "browser acceptance reopens the saved draft with networking disabled after restart");
 assert.match(offline, /const CUSTOM_TEST_STORE = 'customTests'/, "custom tests have a separate IndexedDB store");
 assert.match(offline, /createIndex\('problemId', 'problemId'/, "custom tests are indexed by their owning Codeforces problem");
 assert.match(offline, /async function saveCustomTest\(/, "custom tests can be saved independently of offline problem packages");
