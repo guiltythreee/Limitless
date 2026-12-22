@@ -37,7 +37,7 @@ for (const stylesheet of ["/theme.css", "/theme-backgrounds.css", "/site-header.
   }
 }
 assert.ok(included.has("/tools/lectern/vendor/pdf.worker.min.mjs"));
-assert.ok(included.has("/tools/lectern/vendor/pdf-lib.min.js"));
+assert.ok(included.has("/tools/lectern/vendor/pdf-lib.min.js"));\nassert.ok(included.has("/tools/lectern/offline.js"));
 for (const match of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^"']+)["'][^>]*>/gi)) {
   const value = match[1];
   if (/^https?:/i.test(value)) continue;
