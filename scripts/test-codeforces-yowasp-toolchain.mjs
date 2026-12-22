@@ -116,6 +116,7 @@ for (const module of compilerModules) {
 }
 assert.ok(primaryCompiler.memories.every((memory) => memory.maximum !== null),
   "primary Clang/LLVM compiler module must have a declared memory maximum");
+process.stdout.write("Compiler WASM module inventory: " + compilerModules.map((module) => module.name + " [imports=" + module.imports.length + ", exports=" + module.exports.length + "]").join("; ") + "\\n");
 
 const headerNames = [
   "algorithm", "array", "bit", "bitset", "cassert", "cctype", "cfloat", "chrono", "climits", "cmath", "complex",
