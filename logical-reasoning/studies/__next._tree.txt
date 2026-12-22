@@ -1,5 +1,6 @@
-:HL["/logical-reasoning/_next/static/chunks/3czankdynfh1-.css","style"]
+:HL["/logical-reasoning/_next/static/chunks/109q2937lgw-d.css","style"]
+:HL["/logical-reasoning/_next/static/chunks/3sove8wwcqxpp.css","style"]
 :HL["/logical-reasoning/_next/static/chunks/1ytxh_9vdou7s.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"studies","h":96,"c":"$Q2"}]]
-0:{"b":"logical-reasoning-abd3411ac6050349699d","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"logical-reasoning-e0f3a0fa05e0f1f5f6ce","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
