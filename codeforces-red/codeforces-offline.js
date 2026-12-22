@@ -331,33 +331,38 @@
         let result = null;
         const request = store.get(identity.id);
         request.onsuccess = () => {
-          const current = request.result?.kind === 'current' ? request.result : null;
-          const currentRevision = current?.revision || 0;
-          if (currentRevision !== baseRevision) {
-            const conflict = {
-              id: 'conflict:' + identity.id + ':' + writerId + ':' + Date.now() + ':' + Math.random().toString(36).slice(2),
-              kind: 'conflict', draftId: identity.id, problemId: identity.problemId, language: identity.language,
-              sourceCode: draft.sourceCode, baseRevision, currentRevision, writerId, createdAt: now
+          try {
+            const current = request.result?.kind === 'current' ? request.result : null;
+            const currentRevision = current?.revision || 0;
+            if (currentRevision !== baseRevision) {
+              const conflict = {
+                id: 'conflict:' + identity.id + ':' + writerId + ':' + Date.now() + ':' + Math.random().toString(36).slice(2),
+                kind: 'conflict', draftId: identity.id, problemId: identity.problemId, language: identity.language,
+                sourceCode: draft.sourceCode, baseRevision, currentRevision, writerId, createdAt: now
+              };
+              store.put(conflict);
+              result = { status: 'conflict', current, conflict };
+              return;
+            }
+            if (current && current.sourceCode !== draft.sourceCode) {
+              store.put({
+                id: 'version:' + identity.id + ':' + current.revision,
+                kind: 'version', draftId: identity.id, problemId: identity.problemId, language: identity.language,
+                sourceCode: current.sourceCode, revision: current.revision, writerId: current.writerId || '',
+                createdAt: current.createdAt || current.updatedAt, updatedAt: current.updatedAt
+              });
+            }
+            const record = {
+              id: identity.id, kind: 'current', draftId: identity.id, problemId: identity.problemId,
+              language: identity.language, sourceCode: draft.sourceCode, revision: currentRevision + 1,
+              writerId, createdAt: current?.createdAt || now, updatedAt: now
             };
-            store.put(conflict);
-            result = { status: 'conflict', current, conflict };
-            return;
+            store.put(record);
+            result = { status: 'saved', record };
+          } catch (error) {
+            try { tx.abort(); } catch {}
+            reject(error);
           }
-          if (current && current.sourceCode !== draft.sourceCode) {
-            store.put({
-              id: 'version:' + identity.id + ':' + current.revision,
-              kind: 'version', draftId: identity.id, problemId: identity.problemId, language: identity.language,
-              sourceCode: current.sourceCode, revision: current.revision, writerId: current.writerId || '',
-              createdAt: current.createdAt || current.updatedAt, updatedAt: current.updatedAt
-            });
-          }
-          const record = {
-            id: identity.id, kind: 'current', draftId: identity.id, problemId: identity.problemId,
-            language: identity.language, sourceCode: draft.sourceCode, revision: currentRevision + 1,
-            writerId, createdAt: current?.createdAt || now, updatedAt: now
-          };
-          store.put(record);
-          result = { status: 'saved', record };
         };
         request.onerror = () => { try { tx.abort(); } catch {} };
         tx.oncomplete = () => resolve(result);
