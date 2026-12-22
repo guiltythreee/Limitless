@@ -1,3 +1,7 @@
+## Learner navigation and course outlines — 2026-12-22
+
+Course outlines link to published lessons in Probability, Linear Algebra and Logical Reasoning. Browser checks cover selecting lessons from another stage. See [the handoff](LEARNER_EXPERIENCE_HANDOFF.md) for scope and verification.
+
 **Last updated:** 2026-12-22 IST; main `d866f5533b836698db2d60510d779cc4367af814`; production Cloudflare Worker `efea733b-1b55-42d2-b16c-9ed7d11e8d75`, deployed and verified by [run #50996587525](https://github.com/guiltythreee/Limitless/actions/runs/50996587525).
 
 ## Current checkpoint — selective offline downloads deployed across academic sections — 22 December 2026

@@ -68,6 +68,7 @@ async function downloadChapter(chapterId) {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin + "/statistics/chapters/" + chapterId + "/", { waitUntil: "networkidle" });
+  await page.getByText("Study offline", { exact: true }).click();
   await page.getByRole("link", { name: /Prepare a complete offline chapter/ }).click();
   await page.getByRole("heading", { name: chapterId === "chapter-01" ? "Descriptive Statistics and Heavy Tails" : "Maximum Likelihood Estimation", exact: true }).waitFor();
   const button = page.getByRole("button", { name: "Download complete chapter" });

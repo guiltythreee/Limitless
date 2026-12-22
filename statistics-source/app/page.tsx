@@ -1,34 +1,23 @@
 import Link from "next/link";
-import { statisticsModules } from "./content";
+import { statisticsChapters } from "./content/chapters";
 
 export default function StatisticsWorkspacePage() {
-  return (
-    <main className="studies-landing">
-      <nav className="studies-landing__subnav" aria-label="Page navigation">
-        <Link href="/studies/">← Studies &amp; Disciplines</Link><span aria-hidden="true">／</span><span>Statistics</span>
+  return <main className="statistics-workspace learner-experience">
+    <nav className="statistics-breadcrumb" aria-label="Breadcrumb"><a href="/#continue-learning">← Studies</a></nav>
+    <section className="statistics-intro">
+      <h1>Statistics</h1>
+      <p>Study statistical reasoning, from describing data to estimation.</p>
+      <nav className="learner-navigation" aria-label="Start studying">
+        <Link href={`/chapters/${statisticsChapters[0].id}/theory/`}>Start with chapter 1 →</Link>
       </nav>
-      <section className="studies-landing__hero">
-        <div className="studies-landing__hero-copy">
-          <div className="studies-landing__eyebrow">Limitless · Studies</div>
-          <h1>Statistics Workspace</h1>
-          <p>Explore five chapters of statistics theory, worked problems and practice questions.</p>
-          <div className="studies-landing__hero-meta"><span>{statisticsModules.length} modules</span><span>Content registry connected</span></div>
-          <Link className="studies-landing__open" href="/studies/">Return to Statistics directory →</Link>
-        </div>
-        <div className="studies-landing__hero-mark" aria-hidden="true"><span>σ</span><small>LIMITLESS</small></div>
-      </section>
-      <section className="studies-landing__section" aria-labelledby="statistics-workspace-title">
-        <div className="studies-landing__section-head">
-          <div><div className="studies-landing__eyebrow">Workspace</div><h2 id="statistics-workspace-title">Registered modules</h2></div>
-          <span className="studies-landing__meta">{statisticsModules.length}</span>
-        </div>
-        {statisticsModules.length === 0
-          ? <div className="studies-landing__notice">The module registry is empty.</div>
-          : <div className="studies-landing__grid">{statisticsModules.slice().sort((a,b)=>a.order-b.order).map(module =>
-              <article className="studies-landing__card" key={module.id}><h3>{module.href ? <Link href={module.href}>{module.title}</Link> : module.title}</h3>{module.description && <p>{module.description}</p>}</article>
-            )}</div>}
-      </section>
-    </main>
-  );
+    </section>
+    <section aria-labelledby="statistics-chapters-title">
+      <h2 id="statistics-chapters-title">Chapters</h2>
+      <div className="learner-browse-group">
+        {statisticsChapters.map((chapter, index) =>
+          <Link key={chapter.id} href={`/chapters/${chapter.id}/`}>{index + 1}. {chapter.title}</Link>)}
+      </div>
+    </section>
+    <Link href="/studies/">Statistics overview</Link>
+  </main>;
 }
-
