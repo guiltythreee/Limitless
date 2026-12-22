@@ -23,7 +23,6 @@ const context = await browser.newContext({ viewport: { width: 1365, height: 900 
 const page = await context.newPage();
 const pageErrors = [];
 const judgeRequests = [];
-const judgeSubmissions = new Map();
 const codeforcesWriteRequests = [];
 let failNextProblemStatementFetch = false;
 let holdNextPoll = false;
@@ -130,15 +129,12 @@ try {
       return route.fulfill({ status: 204, headers: corsHeaders });
     }
     if (request.method() === "POST") {
-      const submission = JSON.parse(request.postData() || "{}");
-      judgeRequests.push(submission);
-      const token = "practice-audit-token-" + (judgeSubmissions.size + 1);
-      judgeSubmissions.set(token, submission);
+      judgeRequests.push(JSON.parse(request.postData() || "{}"));
       return route.fulfill({
         status: 201,
         contentType: "application/json",
         headers: corsHeaders,
-        body: JSON.stringify({ token }),
+        body: JSON.stringify({ token: "practice-audit-token" }),
       });
     }
     if (request.method() === "GET") {
@@ -147,8 +143,7 @@ try {
         signalHeldPoll();
         await new Promise((resolve) => { releaseHeldPoll = resolve; });
       }
-      const token = new URL(request.url()).pathname.split("/").pop();
-      const submittedInput = String(judgeSubmissions.get(token)?.stdin || "1 2").trim().split(/\s+/).map(Number);
+      const submittedInput = String(judgeRequests[judgeRequests.length - 1]?.stdin || "1 2").trim().split(/\s+/).map(Number);
       const output = submittedInput.length >= 2 && submittedInput.slice(0, 2).every(Number.isFinite)
         ? String(submittedInput[0] + submittedInput[1]) + "\n"
         : "3\n";
@@ -267,9 +262,20 @@ try {
   const savedCustomTests = await page.evaluate(() => window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" }));
   if (savedCustomTests.length !== 1 || savedCustomTests[0].input !== "10 20" || savedCustomTests[0].expectedOutput !== "30") fail("custom test was not persisted in its per-problem IndexedDB store");
   await page.locator('[data-custom-edit="' + savedCustomTests[0].id + '"]').click();
+  // editCustomTest awaits IndexedDB; wait for the original record to hydrate
+  // the form before submitting, or a fast browser can save incomplete values.
+  await page.waitForFunction((id) => {
+    return document.getElementById("cf-practice-custom-edit-id")?.value === id
+      && document.getElementById("cf-practice-custom-input")?.value === "10 20"
+      && document.getElementById("cf-practice-custom-expected")?.value === "30";
+  }, savedCustomTests[0].id, { timeout: 10000 });
   await page.locator("#cf-practice-custom-label").fill("Ten plus twenty edited");
   await page.locator("#cf-practice-custom-save").click();
-  await page.waitForFunction(async () => (await window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" }))[0]?.label === "Ten plus twenty edited", null, { timeout: 10000 });
+  await page.waitForFunction(async () => {
+    const tests = await window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" });
+    return tests.length === 1 && tests[0].label === "Ten plus twenty edited"
+      && tests[0].input === "10 20" && tests[0].expectedOutput === "30";
+  }, null, { timeout: 10000 });
   await page.locator("#cf-practice-custom-run").click();
   try {
     await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 custom tests executed"), null, { timeout: 25000 });
@@ -280,8 +286,11 @@ try {
       customRunDisabled: document.getElementById("cf-practice-custom-run")?.disabled,
       online: navigator.onLine,
       provider: window.LimitlessCodeforcesExecution?.selectProvider({ language: "cpp17", sourceCode: document.getElementById("cf-practice-code")?.value })?.id,
-      resultCount: document.querySelectorAll("#cf-practice-results .cf-practice-result").length
+      resultCount: document.querySelectorAll("#cf-practice-results .cf-practice-result").length,
+      lastResultText: document.querySelector("#cf-practice-results")?.innerText || ""
     }));
+    state.judgeRequestCount = judgeRequests.length;
+    state.judgeRequests = judgeRequests.map(({stdin, language_id}) => ({stdin, language_id}));
     fail("custom test execution did not finish: " + JSON.stringify(state) + "; " + error.message);
   }
   if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing Judge0 execution path");
