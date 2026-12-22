@@ -4,7 +4,7 @@
 */
 import assert from 'node:assert/strict';
 import { buildBackup, readBackup, validateBackupPayloads, MAX_BACKUP_FILE_BYTES, MAX_BACKUP_TOTAL_BYTES } from '../backup.mjs';
-import { createNote, createHighlight } from '../annotations.mjs';
+import { createNote, createHighlight, createEpubNote } from '../annotations.mjs';
 
 const state = { books: [{ id: 'b1', outline: '# Book\n## Chapter 1\n### Problems\n1-3' }], done: { b1: { 'Chapter 1::Problems::1': 1 } }, reading: { b1: { page: 126, fraction: 0.4 } } };
 const note = { ...createNote({ bookId: 'b1', page: 2, x: 0.2, y: 0.3, color: 'blue' }), text: 'remember', problemKey: 'Chapter 1::Problems::1' };
@@ -104,10 +104,21 @@ assert.ok(MAX_BACKUP_TOTAL_BYTES > MAX_BACKUP_FILE_BYTES);
     bookId: 'b1', name: 'Book.epub', type: 'application/epub+zip', format: 'epub',
     fingerprint: 'epub-fp', dataBase64: 'UEsDBA=='
   };
-  const roundTrip = readBackup(JSON.parse(JSON.stringify(buildBackup(state, [], {}, [], [epub]))));
+  const epubNote = createEpubNote({
+    bookId: 'b1', href: 'OEBPS/chapter-one.xhtml', spineIndex: 0,
+    cfiRange: 'epubcfi(/6/2!/4/2/1:0,/1:12)', quote: 'a reflowable passage'
+  });
+  const epubState = { ...state, books: [{ ...state.books[0], format: 'epub' }] };
+  const roundTrip = readBackup(JSON.parse(JSON.stringify(buildBackup(epubState, [epubNote], {}, [], [epub]))));
   assert.deepEqual(roundTrip.files, [epub], 'EPUB bytes and format survive backup/restore');
   assert.equal(roundTrip.filesIncluded, true);
+  assert.deepEqual(roundTrip.annotations[0].anchor, epubNote.anchor, 'CFI anchors survive the library backup');
+  assert.equal(roundTrip.state.books[0].format, 'epub');
+  assert.throws(() => readBackup({
+    version: 4, books: epubState.books, done: epubState.done,
+    files: [{ ...epub, format: 'pdf' }]
+  }), error => error.code === 'invalid-backup', 'inconsistent EPUB format metadata is rejected');
   const oldV3 = readBackup({ version: 3, books: state.books, files: [pdf] });
-  assert.deepEqual(oldV3.files, [pdf], 'existing v3 PDF backups remain importable');
+  assert.deepEqual(oldV3.files, [{ ...pdf, format: 'pdf' }], 'existing v3 PDF backups remain importable');
 }
 console.log('backup: all tests passed');

@@ -106,12 +106,14 @@ export function readBackup(raw) {
     if (!['application/pdf', 'application/epub+zip'].includes(file.type)) {
       throw fail('invalid-backup', 'A book file has an unsupported format.');
     }
+    const expectedFormat = file.type === 'application/epub+zip' ? 'epub' : 'pdf';
+    if (file.format !== undefined && file.format !== expectedFormat) {
+      throw fail('invalid-backup', 'A book file has inconsistent format metadata.');
+    }
     const record = {
-      bookId: file.bookId, name: file.name, type: file.type,
+      bookId: file.bookId, name: file.name, type: file.type, format: expectedFormat,
       fingerprint: file.fingerprint, dataBase64: file.dataBase64
     };
-    if (file.format === 'epub' || file.type === 'application/epub+zip') record.format = 'epub';
-    else if (file.format === 'pdf') record.format = 'pdf';
     files.push(record);
   }
   validateBackupPayloads(files, attachments);
