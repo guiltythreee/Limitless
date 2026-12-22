@@ -173,7 +173,8 @@
     if(q.skill==='Addition')return addition(q);
     if(q.skill==='Subtraction')return subtraction(q);
     if(q.skill==='Multiplication')return multiplication(q);
-    if(q.skill==='Division')return division(q);\n    if(q.skill==='Fractions')return fraction(q);
+    if(q.skill==='Division')return division(q);
+    if(q.skill==='Fractions')return fraction(q);
     return null;
   }
   return {VERSION:1,build:build};
