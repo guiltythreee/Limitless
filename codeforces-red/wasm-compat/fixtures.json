@@ -189,6 +189,18 @@
       "source": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){list<int> values{3,1,2};values.sort();forward_list<int> chain{4,5};string_view label=\"cpp17\";any payload=42;bitset<4> flags;flags.set(1);valarray<int> nums={1,2,3};cout<<accumulate(values.begin(),values.end(),0)<<' '<<accumulate(chain.begin(),chain.end(),0)<<' '<<label.size()<<' '<<any_cast<int>(payload)<<' '<<flags.to_ulong()<<' '<<nums.sum()<<'\\n';}\n",
       "stdin": "",
       "stdout": "6 9 5 42 2 6\n"
+    },
+    {
+      "id": "gnu-int128-and-builtins",
+      "capabilities": [
+        "GNU __int128 extension",
+        "__builtin_popcountll",
+        "__builtin_parityll",
+        "unsigned 128-bit formatting"
+      ],
+      "source": "#include <bits/stdc++.h>\nusing namespace std;\nstring decimal(unsigned __int128 value){if(value==0)return \"0\";string out;while(value){out.push_back(char('0'+value%10));value/=10;}reverse(out.begin(),out.end());return out;}\nint main(){unsigned long long x;cin>>x;unsigned __int128 square=static_cast<unsigned __int128>(x)*x;cout<<decimal(square)<<' '<<__builtin_popcountll(x)<<' '<<__builtin_parityll(x)<<'\\n';}\n",
+      "stdin": "9000000000\n",
+      "stdout": "81000000000000000000 10 0\n"
     }
   ],
   "remoteOnly": [
