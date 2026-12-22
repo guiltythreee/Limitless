@@ -197,7 +197,7 @@ try {
       await assertNoHorizontalOverflow(page, `${viewport.name}/${colorScheme} initial view`);
       await auditAccessibility(page, `${viewport.name}/${colorScheme}`);
       await captureLimitsVisual(page, viewport, colorScheme);
-      if (viewport.name === "mobile" && colorScheme === "dark") {
+      if (viewport.name === "desktop" && colorScheme === "light") {
         await auditAllTopics(page);
       }
       await page.close();
