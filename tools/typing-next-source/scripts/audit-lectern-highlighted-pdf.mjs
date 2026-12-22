@@ -56,7 +56,7 @@ try {
   await page.goto(origin + "/tools/lectern/", { waitUntil: "networkidle" });
   await page.evaluate(async ({ bookId, highlights }) => {
     localStorage.setItem("limitless.bookTracker.v1", JSON.stringify({
-      books: [{ id: bookId, outline: "# Probability - Ross\\n## Chapter 1\\n### Problems\\n1-3" }], done: {}, reading: {},
+      books: [{ id: bookId, outline: "# Probability - Ross\n## Chapter 1\n### Problems\n1-3" }], done: {}, reading: {},
     }));
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open("lectern", 1);
