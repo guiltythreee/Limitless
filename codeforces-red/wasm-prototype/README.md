@@ -32,13 +32,12 @@ The runtime is approximately 42.5 MiB; all three assets are below the static sin
 
 ## Compatibility contract
 
-- The shared GNU++17 corpus in `../wasm-compat/fixtures.json` is first validated against native `g++ -std=gnu++17`, then against this browser runtime.
-- The portable corpus explicitly exercises ordered `std::map` and hashed `std::unordered_map` operations (`operator[]`, `try_emplace`, lookup, ordered iteration, `lower_bound`, erase and reserve); both are standard C++17 requirements, not optional GNU extensions.
-- A second compatibility fixture exercises common header families through `bits/stdc++.h`: `list`, `forward_list`, `string_view`, `any`, `bitset`, and `valarray`.
-- The GNU-extension fixture covers `__int128` and common compiler builtins. This is distinct from GNU libstdc++-only PBDS, which remains unsupported by this libc++ sysroot.
-- `bits/stdc++.h` is provided as a shim over the headers available in the WASI libc++ sysroot.
-- The shim now exposes a broader common C++17 header set, including associative containers, `list`/`forward_list`, stream headers, `string_view`, `any`, `variant`, `regex`, and numeric utilities. Threading headers remain outside the single-threaded WASI target.
-- GNU PBDS is explicitly remote-only. Other compiler/library differences are recorded by the corpus; this is not libstdc++ parity.
+- The target is the complete C++17 standard-library header surface supplied by the pinned wasi-sdk libc++ sysroot, not a hand-picked competitive-programming subset. The virtual `bits/stdc++.h` shim includes the complete C++17 standard header inventory (86 headers, including the C compatibility headers).
+- Standard-library implementations are provided by the actual libc++ headers and libraries in the pinned sysroot. The shim only aggregates headers; it does not emulate or replace containers, algorithms, allocators, iterators, streams, strings, numerics, or other library facilities.
+- The shared GNU++17 corpus in `../wasm-compat/fixtures.json` is first validated against native `g++ -std=gnu++17`, then against this browser runtime. It includes ordered `std::map`, hashed `std::unordered_map`, associative-container operations, common C++17 library facilities, and an all-header inclusion fixture covering `charconv`, `filesystem`, `execution`, threading headers, deprecated C++17 headers, and the C compatibility headers.
+- The runtime remains a WASI target. Header availability does not imply that host-dependent facilities are fully operational: threads and synchronization are disabled, filesystem operations are limited to the in-memory WASI filesystem, and platform APIs absent from WASI remain unavailable. These are target-platform constraints, not missing STL container implementations.
+- GNU language extensions such as `__int128` and common compiler builtins have dedicated fixtures. GNU libstdc++-specific extensions such as PBDS are not part of the ISO C++17 standard library and are not represented as supported by libc++.
+- The compatibility corpus is a gate, not proof by declaration: native GNU++17 and browser/WASI execution must both pass before compatibility is claimed. The current expanded fixtures have not yet been run.
 - The prototype acceptance suite covers single- and multi-file GNU++17 compilation, stdin/stdout, compile errors, runtime traps, compile/execution watchdogs, cancellation, compiler/guest memory ceilings, output caps, source/project/path limits, stream and positioned filesystem writes (`write`, `pwrite`, `ftruncate`), directory-entry limits and WASI mkdir semantics, read-only sysroot enforcement, offline restart, cache corruption recovery, cache eviction and storage-quota failure.
 
 ## Run locally
