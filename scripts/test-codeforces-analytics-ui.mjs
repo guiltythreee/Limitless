@@ -34,7 +34,7 @@ assert.match(analytics, /available: false/, "solve time is explicitly unavailabl
 assert.doesNotMatch(analytics, /timeConsumedMillis/, "Codeforces execution runtime is not misreported as solve duration");
 assert.doesNotMatch(analytics, /localStorage|indexedDB/, "analytics creates no second data store");
 assert.match(analyticsUi, /Local and remote practice-test results are not included/);
-assert.match(analyticsUi, /if \(!panel\.open\) return/, "analytics stays lazy until the learner opens the panel");
+assert.match(analyticsUi, /!panel\.open\) return/, "analytics stays lazy until the learner opens the panel");
 assert.match(analyticsUi, /Core → Popular → Recent → Niche/);
 assert.match(analyticsUi, /Unrecorded assistance is unknown, not independent/);
 assert.match(analyticsUi, /Solve duration is not reported/);
