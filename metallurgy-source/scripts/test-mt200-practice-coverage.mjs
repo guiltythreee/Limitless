@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 process.env.NEXT_PUBLIC_BASE_PATH = "/metallurgy";
-const { mt200DownloadHref } = await import("../app/lib/mt200-papers.ts");
 
 const dataRoot = fileURLToPath(new URL("../public/data/mt200/", import.meta.url));
 const papers = [
@@ -38,21 +37,15 @@ assert.doesNotMatch(solutionFor(regressionFixture, "A1"), /A2 Next solution/);
 assert.match(solutionFor(regressionFixture, "A2"), /^A2 Next solution/);
 assert.equal(solutionFor(regressionFixture, "D9"), "");
 
-for (const paper of ["I", "II", "III", "IV"]) {
-  const suffix = paper.toLowerCase();
-  assert.equal(mt200DownloadHref(paper, "paper"), "/metallurgy/data/mt200/papers/paper-" + suffix + ".txt");
-  assert.equal(mt200DownloadHref(paper, "solutions"), "/metallurgy/data/mt200/solutions/paper-" + suffix + ".txt");
-}
-assert.throws(() => mt200DownloadHref("V", "paper"), /Unknown MT200 paper/);
-
 let total = 0;
 for (const paper of papers) {
   const questions = readFileSync(`${dataRoot}papers/paper-${paper.id}.md`, "utf8");
   const solutions = readFileSync(`${dataRoot}solutions/paper-${paper.id}.md`, "utf8");
   const paperText = readFileSync(`${dataRoot}papers/paper-${paper.id}.txt`, "utf8");
   const solutionText = readFileSync(`${dataRoot}solutions/paper-${paper.id}.txt`, "utf8");
-  assert.ok(paperText.length > 1000, `Paper ${paper.id.toUpperCase()} plain-text download is unexpectedly empty`);
-  assert.ok(solutionText.length > 1000, `Paper ${paper.id.toUpperCase()} solution download is unexpectedly empty`);
+  assert.ok(paperText.length > 1000, `Paper ${paper.id.toUpperCase()} source text mirror is unexpectedly empty`);
+  assert.ok(paperText.includes("Practice Paper " + paper.id.toUpperCase()), `Paper ${paper.id.toUpperCase()} title is not normalized`);
+  assert.ok(solutionText.length > 1000, `Paper ${paper.id.toUpperCase()} solution source text mirror is unexpectedly empty`);
   assert.match(paperText, /practice paper, not an\s+official examination/i);
   assert.match(solutionText, /Model Solutions and Marking Scheme/i);
   const ids = questionIds(questions);
@@ -69,22 +62,17 @@ assert.equal(total, 87, "MT200 total parsed question count changed");
 console.log(`MT200 practice parser and solution extraction passed (${total} questions across 4 papers).`);
 if (process.argv.includes("--export")) {
   const exportRoot = fileURLToPath(new URL("../out/", import.meta.url));
-  for (const paper of ["i", "ii", "iii", "iv"]) {
-    for (const kind of ["papers", "solutions"]) {
-      const file = exportRoot + "/data/mt200/" + kind + "/paper-" + paper + ".txt";
-      assert.ok(readFileSync(file, "utf8").length > 1000, "Exported MT200 file is missing or empty: " + file);
-    }
-  }
   const landing = readFileSync(exportRoot + "/mt200/index.html", "utf8");
-  for (const paper of ["I", "II", "III", "IV"]) {
-    const suffix = paper.toLowerCase();
-    assert.ok(landing.includes("/metallurgy/data/mt200/papers/paper-" + suffix + ".txt"), "Missing paper download link " + paper);
-    assert.ok(landing.includes("/metallurgy/data/mt200/solutions/paper-" + suffix + ".txt"), "Missing solution download link " + paper);
-  }
-  assert.ok(landing.includes("download=\"MT200-Paper-I.txt\""), "Paper download attribute is missing");
-  assert.ok(landing.includes("download=\"MT200-Paper-I-Model-Solutions.txt\""), "Solution download attribute is missing");
   const practice = readFileSync(exportRoot + "/mt200/practice/index.html", "utf8");
-  assert.ok(practice.includes("/metallurgy/data/mt200/papers/paper-i.txt"), "Practice paper download is missing");
-  assert.ok(practice.includes("/metallurgy/data/mt200/solutions/paper-i.txt"), "Practice solution download is missing");
-  console.log("MT200 exported paper/solution links and all eight plain-text assets passed.");
+  for (const [route, html] of [["overview", landing], ["practice", practice]]) {
+    assert.doesNotMatch(html, /<a\b[^>]*\bdownload(?:=|\s|>)/i, `MT200 ${route} exposes a download link`);
+    assert.doesNotMatch(html, /download=|Download (?:paper|solution)/i, `MT200 ${route} exposes download UI`);
+  }
+  assert.match(landing, /Practice Paper (?:I|II|III|IV)/, "Overview does not render the in-app practice papers");
+  // The practice route is a client-hydrated workspace: model solutions are loaded
+  // after the learner selects a paper, so they are not expected in initial HTML.
+  // The dedicated Chromium acceptance test verifies reveal and full-scheme actions.
+  assert.match(practice, /Work through the papers|Loading the selected paper/i,
+    "Practice route does not render its in-app workspace shell");
+  console.log("MT200 exported overview and practice workspace shell render without download controls.");
 }
