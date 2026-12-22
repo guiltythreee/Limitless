@@ -21,6 +21,11 @@ on:
         required: false
         default: false
         type: boolean
+      include_lectern_pdf_lib_assets:
+        description: "Verify the Lectern PDF editing assets after their release is deployed"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -36,6 +41,7 @@ jobs:
       LIMITLESS_READ_ONLY: "1"
       LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER: ${{ github.event_name == 'workflow_dispatch' && inputs.include_codeforces_execution_provider_asset && '1' || '0' }}
       LIMITLESS_INCLUDE_CODEFORCES_SUBMISSION_STATE: ${{ github.event_name == 'workflow_dispatch' && inputs.include_codeforces_submission_state_asset && '1' || '0' }}
+      LIMITLESS_EXPECT_LECTERN_PDF_LIB: ${{ github.event_name == 'workflow_dispatch' && inputs.include_lectern_pdf_lib_assets && '1' || '0' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
