@@ -64,6 +64,7 @@ try {
   assert.equal(await page.locator("#hm-detail-title").textContent(), "Forest access and governance");
   assert.equal(await page.locator("#hm-sources a").count(), 1, "The governance concept must expose its World Bank source");
 
+  await page.locator("#hm-browse summary").click();
   await page.locator("#hm-search").fill("mountain tree");
   await page.waitForFunction(() => document.querySelector("#hm-node-list")?.textContent?.includes("No matching ideas"));
   assert.equal(await page.locator("#hm-node-list button").count(), 0, "Search must not reveal draft-only ideas");
