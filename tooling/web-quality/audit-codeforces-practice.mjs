@@ -331,7 +331,16 @@ try {
     const versions = await window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" });
     return versions.some(version => version.label === "Known-good addition");
   }, null, { timeout: 10000 });
+  const editorSourceBeforeCheckpoint = await page.locator("#cf-practice-code").inputValue();
   const namedVersion = await page.evaluate(async () => (await window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" })).find(version => version.label === "Known-good addition"));
+  if (!namedVersion || normalizeSource(namedVersion.sourceCode) !== normalizeSource(editorSourceBeforeCheckpoint)) {
+    fail("the named checkpoint did not capture the visible editor source: " + JSON.stringify({
+      editor: editorSourceBeforeCheckpoint.slice(0, 120),
+      named: String(namedVersion?.sourceCode || "").slice(0, 120),
+      revision: namedVersion?.revision,
+      id: namedVersion?.id
+    }));
+  }
   const changedCode = code.replace("cout << a+b", "cout << a-b");
   await page.locator("#cf-practice-code").fill(changedCode);
   await page.waitForFunction(async () => {
@@ -341,7 +350,7 @@ try {
       && document.getElementById("cf-practice-save-status")?.textContent?.includes("Saved locally · revision");
   }, null, { timeout: 10000 });
   const savedVersions = await page.evaluate(() => window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" }));
-  if (!savedVersions.some(version => version.sourceCode.includes("a+b"))) fail("the previous editor source was not retained in draft history");
+  if (!savedVersions.some(version => version.sourceCode.includes("a+b"))) fail("the previous editor source was not retained in draft history: " + JSON.stringify(savedVersions.map(version => ({ label: version.label, revision: version.revision, sourceCode: String(version.sourceCode || "").slice(0, 120) }))));
   await page.locator('[data-draft-restore="' + namedVersion.id + '"]').click();
   await page.waitForFunction((expected) => document.getElementById("cf-practice-code")?.value === expected, code, { timeout: 10000 });
   const pendingRestoreCode = code.replace("a+b", "a-b") + "\n// saved before restoring a checkpoint";
