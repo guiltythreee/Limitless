@@ -98,13 +98,11 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Export notes", exact: true }).waitFor();
   await page.locator(".lc-library-tools input[type=checkbox]").check();
-  // Load the locally hosted vendor bundle while the browser can reach its own origin.
-  // Then disable networking and prove real PDF creation/splitting still works offline.
-  await page.evaluate(async () => {
-    const { loadPdfLib } = await import("/shared/pdf/chapter-splitter.mjs");
-    const pdfLib = await loadPdfLib();
-    if (!pdfLib?.PDFDocument) throw new Error("The locally hosted PDF library did not initialize.");
-  });
+  // The Lectern page preloads its same-origin PDF library before the module app starts.
+  // Disable networking after the page is ready, then prove first-use PDF creation/splitting
+  // works without a prior call to loadPdfLib().
+  const preloadedPdfLibrary = await page.evaluate(() => Boolean(window.PDFLib?.PDFDocument));
+  assert.equal(preloadedPdfLibrary, true, "Lectern must preload the local PDF library on page load before offline use.");
   await context.setOffline(true);
   await page.waitForFunction(() => navigator.onLine === false);
 
