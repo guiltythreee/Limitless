@@ -1,3 +1,15 @@
+## Codeforces differential stress workbench — PR #1242 (draft; exact-head CI pending)
+
+[PR #1242](https://github.com/guiltythreee/Limitless/pull/1242) implements the learner-facing #1192 workbench slice on latest main.
+
+- Adds a collapsed workspace panel using the existing candidate editor and a separate reference editor.
+- Provides guided array, matrix, string, tree and graph generators, deterministic seed controls, exact/token comparison, iteration and time budgets, progress/cancellation, first-mismatch diagnostics, and saved-counterexample list/replay.
+- Reuses #1197's differential engine and generator templates, #1135's provider registry, and #1210's existing per-problem custom-test IndexedDB store. No second engine, provider registry, database, or test store was introduced.
+- Repeated stress runs require a registered local provider and the engine's worker-termination/output/memory safety capabilities. Judge0 is explicitly excluded from the stress loop. The UI stays disabled until #1057 supplies a validated local provider.
+- Browser acceptance uses a deterministic test-only provider to validate the UI workflow and network-provider exclusion; this is not evidence of real compiler execution.
+- Automatic shrinking and durable persistence of reference/generator configuration are not included in this slice.
+- Exact-head CI is pending. The PR remains draft; no merge or production deployment has occurred.
+
 ## Codeforces submission-state and Unsubmitted queue — 22 December 2026 (merged and validated)
 
 [PR #1230](https://github.com/guiltythreee/Limitless/pull/1230) merged as `91e7029926ccbaa72ed6eebfa1e940b16d85b236`; [issue #1190](https://github.com/guiltythreee/Limitless/issues/1190) is closed. The implementation extends the existing Codeforces explorer and does not create a second catalogue or learner-progress store.
