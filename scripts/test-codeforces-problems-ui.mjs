@@ -18,7 +18,7 @@ assert.match(problems, /saved:\[\.\.\.state\.saved\], revisit:\[\.\.\.state\.rev
 assert.match(problems, /window\.addEventListener\('online'/, 'submission history refreshes when connectivity returns');
 assert.match(problems, /state\.badgeState = 'unavailable'/, 'signed-out and failed-history states are explicit');
 assert.match(problems, /state\.badgeNote = 'Submission history unavailable[\s\S]*No problem is marked Unsubmitted\.'/ , 'an unavailable account never turns the catalogue into a false Unsubmitted list');
-assert.match(problems, /state\.badgeState === 'loading'\?'Checking':'Unknown'/, 'missing or partial history is labelled Unknown rather than Unsubmitted');
+assert.match(problems, /state\.badgeState\s*===\s*'loading'\s*\?\s*'Checking'\s*:\s*'Unknown'/, 'missing or partial history is labelled Unknown rather than Unsubmitted');
 assert.match(problems, /data-revisit=/, 'each problem has an explicit revisit control');
 assert.match(stateModule, /submission\.verdict === 'OK'/, 'only the official Codeforces OK verdict marks a problem solved');
 assert.match(stateModule, /submitted\.add\(key\)/, 'pending submissions still count as recorded submissions');
