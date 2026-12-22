@@ -1559,3 +1559,10 @@ PR #1251 remains an isolated draft; no production provider registration or deplo
 - Compiler and linker writes share one cumulative per-build budget across all tool invocations: 64 MiB per file, 128 MiB total, and 512 created filesystem entries. This closes the gap where each compiler process previously had a fresh write counter.
 - The guest program retains its stricter `/work`-only limits: 8 MiB per file, 16 MiB aggregate, 256 entries.
 - The WASI host now supports explicit writable roots and shared write-budget counters; the pinned runtime remains isolated and no host filesystem/network access is exposed.
+## Compiler prototype — bounded compiler-process filesystem and stale-worker isolation — 23 December 2026
+
+- Clang/LLD writes are now confined to `/work`, `/tmp`, and the private `/opt` shim directory. The compiler sysroot is read-only.
+- One shared write budget spans all Clang/LLD WASI processes in a build: 64 MiB per file, 128 MiB aggregate, 512 created entries. Guest writes retain the stricter `/work`-only 8 MiB / 16 MiB / 256-entry limits.
+- The WASI host supports explicit writable roots and shared counters. Project file arrays are rejected above 32 entries before being copied by the adapter.
+- The adapter ignores queued messages/errors from cancelled, timed-out, or superseded runtime workers so a stale run cannot overwrite the state of a newer run.
+- Added acceptance cases for compiler multi-file path collisions, file/directory conflicts, and the project file-count cap. Full validation remains deferred.
