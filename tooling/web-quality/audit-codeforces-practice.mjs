@@ -260,6 +260,29 @@ try {
   const response = await page.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
   await page.waitForFunction(() => typeof window.LimitlessCodeforcesOffline?.createDraftVersion === "function"
     && typeof window.LimitlessCodeforcesPractice?.openOffline === "function", null, { timeout: 15000 });
+  await page.evaluate(() => {
+    window.__draftAuditTrace = [];
+    const store = window.LimitlessCodeforcesOffline;
+    const originalGetDraft = store.getDraft.bind(store);
+    const originalSaveDraft = store.saveDraft.bind(store);
+    store.getDraft = async (...args) => {
+      const record = await originalGetDraft(...args);
+      window.__draftAuditTrace.push({ op: "get", source: String(record?.sourceCode || "").slice(0, 80), revision: record?.revision || 0 });
+      return record;
+    };
+    store.saveDraft = async (...args) => {
+      const result = await originalSaveDraft(...args);
+      window.__draftAuditTrace.push({
+        op: "save", source: String(args[1]?.sourceCode || "").slice(0, 80),
+        baseRevision: args[1]?.baseRevision, status: result?.status,
+        revision: result?.record?.revision, currentRevision: result?.current?.revision
+      });
+      return result;
+    };
+    document.getElementById("cf-practice-code")?.addEventListener("input", event => {
+      window.__draftAuditTrace.push({ op: "input", source: String(event.target.value || "").slice(0, 80), disabled: event.target.disabled });
+    });
+  });
   await page.waitForFunction(() => {
     const library = document.querySelector("#cf-offline-library");
     const workspace = document.querySelector("#cf-practice-workspace");
@@ -331,7 +354,6 @@ try {
   }
 
   const code = "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ int a,b; cin >> a >> b; cout << a+b << '\\n'; }\n";
-  await page.locator("#cf-practice-code").fill(code);
   const normalizeSource = value => String(value || "").replace(/\r\n/g, "\n").trimEnd();
   await page.locator("#cf-practice-code").fill(code);
   await page.waitForFunction(async (expected) => {
