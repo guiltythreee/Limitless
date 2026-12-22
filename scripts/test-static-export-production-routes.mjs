@@ -1,5 +1,9 @@
 import test from "node:test";
-import assert from "node:assert/strict";
+
+  assert.match(deployWorkflow, /LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH:\s*"1"/,
+    "approved production releases verify the stress workbench assets after deployment");
+  assert.match(verifier, /process\.env\.LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH === "1"/,
+    "unpublished stress assets remain excluded from read-only production smoke until explicitly enabled");import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { homepageScriptPaths } from "./homepage-script-references.mjs";
 
