@@ -346,6 +346,53 @@ try {
   }
   if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing Judge0 execution path");
 
+  const stressCounterexample = await page.evaluate(async () => {
+    const problem = { contestId: 2000, index: 'A' };
+    const saved = await window.LimitlessCodeforcesOffline.saveStressCounterexample(problem, {
+      status: 'mismatch', seed: 4294967295, iteration: 6, comparison: 'exact',
+      input: '', expected: '', actual: 'unexpected output',
+    });
+    const records = await window.LimitlessCodeforcesOffline.listCustomTests(problem);
+    const persisted = records.find((record) => record.id === saved.id);
+    let rejectedNonMismatch = false;
+    try {
+      await window.LimitlessCodeforcesOffline.saveStressCounterexample(problem, {
+        status: 'passed', seed: 1, iteration: 0, input: '1', expected: '1', actual: '1',
+      });
+    } catch { rejectedNonMismatch = true; }
+    let rejectedOutOfRangeIteration = false;
+    try {
+      await window.LimitlessCodeforcesOffline.saveStressCounterexample(problem, {
+        status: 'mismatch', seed: 1, iteration: 1000, comparison: 'tokens',
+        input: '1', expected: '1', actual: '2',
+      });
+    } catch { rejectedOutOfRangeIteration = true; }
+    const remaining = await window.LimitlessCodeforcesOffline.listCustomTests(problem);
+    return {
+      id: saved.id,
+      label: saved.label,
+      persisted: Boolean(persisted && persisted.input === '' && persisted.expectedOutput === '' && persisted.comparisonMode === 'exact'),
+      rejectedNonMismatch,
+      rejectedOutOfRangeIteration,
+      remainingCount: remaining.length,
+    };
+  });
+  if (!stressCounterexample.persisted || !stressCounterexample.label.includes('seed 4294967295')
+    || !stressCounterexample.rejectedNonMismatch || !stressCounterexample.rejectedOutOfRangeIteration
+    || stressCounterexample.remainingCount !== 2) {
+    fail('stress counterexample was not safely persisted/rejected through the existing custom-test store: ' + JSON.stringify(stressCounterexample));
+  }
+  await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("2 saved"), null, { timeout: 10000 });
+  await page.locator("#cf-practice-custom-tests").evaluate((element) => { element.open = true; });
+  await page.locator('#cf-practice-custom-list [data-custom-edit="' + stressCounterexample.id + '"]').click();
+  await page.locator("#cf-practice-custom-save").click();
+  await page.waitForFunction(async (id) => {
+    const saved = await window.LimitlessCodeforcesOffline.getCustomTest(id);
+    return saved?.expectedOutput === '' && saved?.comparisonMode === 'exact';
+  }, stressCounterexample.id, { timeout: 10000 });
+  await page.evaluate((id) => window.LimitlessCodeforcesOffline.removeCustomTest(id), stressCounterexample.id);
+
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
@@ -415,7 +462,8 @@ try {
       canExecute: (context) => context.language === "cpp17" && !context.sourceCode.includes("__force_remote__"),
       execute: async (context) => {
         window.__localProviderCalls.push({ problemId: context.problem.id, stdin: context.stdin });
-        return { status: "Accepted", stdout: "3\n", stderr: "", compileOutput: "", time: "0.00", memory: 0 };
+        const stdout = context.stdin === "exact-mode" ? "x " : context.stdin === "10 20" ? "30\n" : "3\n";
+        return { status: "Accepted", stdout, stderr: "", compileOutput: "", time: "0.00", memory: 0 };
       }
     });
   });
@@ -429,16 +477,31 @@ try {
     provider: window.LimitlessCodeforcesExecution.getProviders().find((item) => item.id === "audit-local-provider")
   }));
   if (localProviderState.calls !== 1 || localProviderState.provider?.priority !== 10) fail("the registered local provider was not selected for a supported source");
+
+  const exactCounterexample = await page.evaluate(async () => window.LimitlessCodeforcesOffline.saveStressCounterexample(
+    { contestId: 2000, index: 'A' },
+    { status: 'mismatch', seed: 91, iteration: 0, comparison: 'exact', input: 'exact-mode', expected: 'x\n', actual: 'x ' },
+  ));
+  await page.locator('#cf-practice-custom-tests').evaluate((element) => { element.open = true; });
+  await page.locator('#cf-practice-custom-run').click();
+  await page.waitForFunction(() => {
+    const failures = [...document.querySelectorAll('#cf-practice-results .cf-practice-result.fail')];
+    return failures.some((card) => card.textContent.includes('Stress exact') && card.textContent.includes('Output mismatch'));
+  }, null, { timeout: 15000 });
+  const exactReplayCalls = await page.evaluate(() => window.__localProviderCalls.filter((call) => call.stdin === 'exact-mode').length);
+  if (exactReplayCalls !== 1) fail('the saved exact-mode counterexample was not replayed by the local provider');
+  await page.evaluate((id) => window.LimitlessCodeforcesOffline.removeCustomTest(id), exactCounterexample.id);
   if (judgeRequests.length !== 3) fail("the local provider path unexpectedly contacted Judge0");
   await page.context().setOffline(false);
   await page.waitForFunction(() => navigator.onLine === true && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
 
+  await page.evaluate(() => { window.__localProviderCalls.length = 0; });
   await page.locator("#cf-practice-code").fill(code + "\n// __force_remote__");
   await page.locator("#cf-practice-run").click();
   await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"), null, { timeout: 10000 });
   if (judgeRequests.length !== 4) fail("an unsupported local source did not fall back to the remote Judge0 provider");
   const localCallsAfterFallback = await page.evaluate(() => window.__localProviderCalls.length);
-  if (localCallsAfterFallback !== 1) fail("the local provider was invoked for a source it declared unsupported");
+  if (localCallsAfterFallback !== 0) fail("the local provider was invoked for a source it declared unsupported");
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
   // Offline library: package the loaded problem, then reopen it with network access disabled.

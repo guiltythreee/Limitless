@@ -204,6 +204,7 @@
     if (typeof test.input !== 'string' || test.input.length > 1024 * 1024) return 'Custom test input is invalid or exceeds 1 MiB.';
     if (test.expectedOutput !== null && typeof test.expectedOutput !== 'string') return 'Custom expected output is invalid.';
     if (typeof test.expectedOutput === 'string' && test.expectedOutput.length > 1024 * 1024) return 'Custom expected output exceeds 1 MiB.';
+    if (test.comparisonMode != null && test.comparisonMode !== 'exact' && test.comparisonMode !== 'tokens') return 'Custom output comparison mode is invalid.';
     if (test.label != null && (typeof test.label !== 'string' || test.label.length > 80)) return 'Custom test label is invalid.';
     return null;
   }
@@ -235,7 +236,7 @@
       if (existing && existing.problemId !== problemId) throw new Error('This custom test belongs to a different problem.');
     }
     const now = new Date().toISOString();
-    const expectedOutput = typeof test.expectedOutput === 'string' && test.expectedOutput.length ? test.expectedOutput : null;
+    const expectedOutput = typeof test.expectedOutput === 'string' ? test.expectedOutput : null;
     const record = {
       id: test.id || ('custom:' + problemId + ':' + (window.crypto?.randomUUID?.() || (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)))),
       problemId,
@@ -244,6 +245,7 @@
       label: String(test.label || '').trim().slice(0, 80),
       input: test.input,
       expectedOutput,
+      comparisonMode: test.comparisonMode === 'exact' ? 'exact' : 'tokens',
       createdAt: test.createdAt || now,
       updatedAt: now,
     };
@@ -254,6 +256,25 @@
       reportStorageRecovered('write');
       return record;
     } catch (error) { reportStorageFailure('write', error, () => saveCustomTest(problem, record)); throw error; }
+  }
+  async function saveStressCounterexample(problem, result) {
+    if (!result || result.status !== 'mismatch') {
+      throw new Error('Only a confirmed differential mismatch can be saved as a counterexample.');
+    }
+    if (!Number.isSafeInteger(result.seed) || result.seed < 0 || result.seed > 0xffffffff
+      || !Number.isSafeInteger(result.iteration) || result.iteration < 0 || result.iteration >= 1000) {
+      throw new Error('The stress counterexample seed or iteration is outside the supported bounds.');
+    }
+    if (result.comparison !== 'exact' && result.comparison !== 'tokens') {
+      throw new Error('The stress counterexample comparison mode is invalid.');
+    }
+    if (typeof result.input !== 'string' || typeof result.expected !== 'string' || typeof result.actual !== 'string'
+      || result.expected === result.actual) {
+      throw new Error('The stress counterexample must contain a distinct expected and actual output plus its exact input.');
+    }
+    const label = 'Stress ' + (result.comparison === 'exact' ? 'exact' : 'tokens')
+      + ' · seed ' + result.seed + ' · case ' + (result.iteration + 1);
+    return saveCustomTest(problem, { label, input: result.input, expectedOutput: result.expected, comparisonMode: result.comparison });
   }
   async function removeCustomTest(id) {
     try {
@@ -387,6 +408,6 @@
     });
     render();
   }
-  window.LimitlessCodeforcesOffline = { save, list, get, remove, render, download, refresh, validatePackage, listCustomTests, getCustomTest, saveCustomTest, removeCustomTest, validateCustomTest };
+  window.LimitlessCodeforcesOffline = { save, list, get, remove, render, download, refresh, validatePackage, listCustomTests, getCustomTest, saveCustomTest, saveStressCounterexample, removeCustomTest, validateCustomTest };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
