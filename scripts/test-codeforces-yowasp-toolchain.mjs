@@ -108,12 +108,12 @@ for (const name of pinnedAssets) {
     + " sha256=" + measurement.sha256
     + " gzipBytes=" + measurement.gzipBytes
     + " gzipSha256=" + measurement.gzipSha256
-    + " underCloudflare25MiBLimit=" + measurement.underCloudflare25MiBLimit + "\\n");
+    + " underCloudflare25MiBLimit=" + measurement.underCloudflare25MiBLimit + "\n");
 }
 process.stdout.write("TOOLCHAIN_ASSET_TOTAL rawBytes="
   + assetMeasurements.reduce((sum, asset) => sum + asset.bytes, 0)
   + " gzipBytes=" + assetMeasurements.reduce((sum, asset) => sum + asset.gzipBytes, 0)
-  + " assetCount=" + assetMeasurements.length + "\\n");
+  + " assetCount=" + assetMeasurements.length + "\n");
 assert.ok(wasmFiles.length > 0, "YoWASP package must contain its generated WebAssembly toolchain");
 const compilerModules = [];
 for (const name of wasmFiles) {
