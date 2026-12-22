@@ -177,6 +177,15 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
     attachments: [{ id: 'too-large-import', annotationId: 'must-not-write', name: 'large.bin', type: 'application/octet-stream', blob: { size: MAX_ATTACHMENT_BYTES + 1 } }],
   }), error => error.code === 'invalid-attachment');
   assert.equal((await store.listAnnotations('b1')).some(item => item.id === 'must-not-write'), false, 'invalid attachment preflight leaves annotations untouched');
+
+  const abortNote = { ...createNote({ bookId: 'b1', page: 7, x: 0.2, y: 0.2, color: 'green' }), id: 'abort-import-note' };
+  const uncloneableAttachment = {
+    id: 'abort-import-attachment', annotationId: abortNote.id, name: 'bad.txt', type: 'text/plain',
+    blob: new Blob(['bad']), unsupportedFunction: () => 'not cloneable',
+  };
+  await assert.rejects(() => store.importAnnotations({ annotations: [abortNote], attachments: [uncloneableAttachment] }));
+  assert.equal((await store.listAnnotations('b1')).some(item => item.id === abortNote.id), false, 'attachment write failure aborts the annotation write too');
+  assert.equal(await store.getAttachment(uncloneableAttachment.id), undefined, 'aborted import leaves no attachment');
 }
 
 console.log('store: all tests passed');
