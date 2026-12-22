@@ -95,6 +95,14 @@ assert.deepEqual(incomplete.ratingBuckets, [], "partial snapshots do not produce
 assert.deepEqual(incomplete.topicBuckets, [], "partial snapshots do not produce topic breakdowns");
 assert.deepEqual(incomplete.recommendations, [], "incomplete official history cannot label problems unattempted");
 
+const fourProblems = buildCodeforcesAnalytics({
+  ...input,
+  recent: recent.slice(0, 4),
+});
+assert.equal(fourProblems.developingConcepts.length, 0,
+  "four distinct attempted problems do not meet the five-problem weakness threshold");
+assert.equal(fourProblems.recommendations.length, 0);
+
 const oneFailure = buildCodeforcesAnalytics({
   ...input,
   recent: [
