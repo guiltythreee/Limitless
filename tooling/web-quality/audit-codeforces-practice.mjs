@@ -346,23 +346,6 @@ try {
 
   const legacyDraft = "// legacy localStorage draft\nint main(){ return 0; }\n";
   await page.evaluate((source) => localStorage.setItem("limitless.codeforces.practice-draft.v1.2000-A", source), legacyDraft);
-  await page.evaluate(() => {
-    const store = window.LimitlessCodeforcesOffline;
-    const originalGetDraft = store.getDraft.bind(store);
-    const originalSaveDraft = store.saveDraft.bind(store);
-    window.__draftAuditTrace = [];
-    store.getDraft = async (...args) => {
-      const result = await originalGetDraft(...args);
-      window.__draftAuditTrace.push({ type: "get", revision: result?.revision ?? null, source: String(result?.sourceCode || "").slice(0, 80) });
-      return result;
-    };
-    store.saveDraft = async (problem, draft) => {
-      window.__draftAuditTrace.push({ type: "save-start", baseRevision: draft.baseRevision, source: String(draft.sourceCode || "").slice(0, 80) });
-      const result = await originalSaveDraft(problem, draft);
-      window.__draftAuditTrace.push({ type: "save-end", status: result?.status, revision: result?.record?.revision ?? null, currentRevision: result?.current?.revision ?? null, source: String(result?.record?.sourceCode || "").slice(0, 80) });
-      return result;
-    };
-  });
   const problemButton = page.locator('#cf-problem-list [data-practice-key="2000-A"]');
   await problemButton.waitFor({ state: "visible", timeout: 30000 });
   await problemButton.click();
