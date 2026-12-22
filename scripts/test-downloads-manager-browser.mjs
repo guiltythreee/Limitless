@@ -1,9 +1,10 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
-import { resolve, extname, sep } from "node:path";
+import { readFile, stat, mkdtemp, rm } from "node:fs/promises";
+import { resolve, extname, sep, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 
 const require = createRequire(new URL("../tooling/web-quality/package.json", import.meta.url));
@@ -237,5 +238,78 @@ test("a failing section adapter does not hide packages from a healthy adapter", 
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
+  }
+});
+
+
+test("Downloads manager survives a browser restart and reopens its saved package with networking disabled", async () => {
+  const userDataDir = await mkdtemp(join(tmpdir(), "limitless-downloads-restart-"));
+  let context;
+  try {
+    context = await chromium.launchPersistentContext(userDataDir, {
+      headless: true,
+      viewport: { width: 390, height: 844 }
+    });
+    let page = await context.newPage();
+    await page.addInitScript(() => {
+      window.__seedDownloads = new Promise((resolve, reject) => {
+        const request = indexedDB.open("limitless-codeforces-offline", 2);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains("problems")) db.createObjectStore("problems", { keyPath: "id" });
+          if (!db.objectStoreNames.contains("customTests")) {
+            const store = db.createObjectStore("customTests", { keyPath: "id" });
+            store.createIndex("problemId", "problemId", { unique: false });
+          }
+        };
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction("problems", "readwrite");
+          tx.objectStore("problems").put({
+            id: "restart-1",
+            version: 1,
+            problem: { contestId: 456, index: "B", name: "Persistent offline problem" },
+            samples: [{ input: "2", output: "2" }],
+            statementHtml: '<div class="problem-statement"><div class="title">B. Persistent offline problem</div></div>',
+            assetSummary: { embedded: 0, unavailable: 0 },
+            savedAt: "2026-12-22T00:00:00.000Z"
+          });
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        };
+      });
+    });
+
+    await page.goto(origin + "/downloads/", { waitUntil: "load" });
+    await page.evaluate(() => window.__seedDownloads);
+    await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
+
+    // First reload establishes a controller after the Downloads shell worker installs.
+    await page.reload({ waitUntil: "load" });
+    await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
+    assert.equal(await page.evaluate(() => !!navigator.serviceWorker.controller), true);
+    const shellCaches = await page.evaluate(() => caches.keys());
+    assert.ok(shellCaches.includes("limitless-downloads-shell-v2"));
+
+    await context.close();
+    context = null;
+
+    // Reopen the same persistent browser profile, not a new isolated context.
+    context = await chromium.launchPersistentContext(userDataDir, {
+      headless: true,
+      viewport: { width: 390, height: 844 }
+    });
+    await context.setOffline(true);
+    page = await context.newPage();
+    const response = await page.goto(origin + "/downloads/", { waitUntil: "load" });
+    assert.equal(response.status(), 200);
+    await page.getByRole("heading", { name: "Downloads" }).waitFor();
+    await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
+    assert.equal(await page.locator("#downloads-count").textContent(), "1");
+    assert.deepEqual(await page.evaluate(() => caches.keys()), ["limitless-downloads-shell-v2"]);
+  } finally {
+    if (context) await context.close();
+    await rm(userDataDir, { recursive: true, force: true });
   }
 });
