@@ -78,6 +78,8 @@ for (const problem of liveProblemset.problems) {
 
 const curated = curateProblemset(liveProblemset, new Set());
 const curatedByKey = new Map(curated.map(problem => [problem.contestId + '-' + problem.index, problem]));
+assert.equal(curatedByKey.size, curated.length,
+  'The production selector must not return duplicate problem identities.');
 const errors = [];
 for (const key of seedKeys) {
   const fixtureRating = fixtureByKey.get(key);
