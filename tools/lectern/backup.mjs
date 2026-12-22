@@ -3,11 +3,11 @@
 import { sanitizeState } from './books.mjs';
 import { sanitizeAnnotation } from './annotations.mjs';
 
-export const BACKUP_VERSION = 2;
+export const BACKUP_VERSION = 3;
 
 // state: outlines and ticks; annotations: highlights, markers, notes; fingerprints: bookId -> PDF fingerprint;
-// attachments: [{ id, annotationId, name, type, dataBase64 }] (pass none to leave files out).
-export function buildBackup(state, annotations, fingerprints, attachments = []) {
+// attachments: [{ id, annotationId, name, type, dataBase64 }]; files: original PDFs as base64.
+export function buildBackup(state, annotations, fingerprints, attachments = [], files = []) {
   return {
     version: BACKUP_VERSION,
     books: state.books,
@@ -15,7 +15,8 @@ export function buildBackup(state, annotations, fingerprints, attachments = []) 
     reading: state.reading || {},
     annotations,
     fingerprints,
-    attachments
+    attachments,
+    files
   };
 }
 
@@ -43,5 +44,15 @@ export function readBackup(raw) {
     .filter(a => a && [a.id, a.annotationId, a.name, a.type, a.dataBase64].every(text) && a.id && kept.has(a.annotationId))
     .map(a => ({ id: a.id, annotationId: a.annotationId, name: a.name, type: a.type, dataBase64: a.dataBase64 }));
 
-  return { state, annotations, fingerprints, attachments };
+  const files = (Array.isArray(body.files) ? body.files : [])
+    .filter(file => file && text(file.bookId) && bookIds.has(file.bookId) &&
+      text(file.name) && text(file.type) && text(file.fingerprint) &&
+      text(file.dataBase64) && file.dataBase64.length > 0 &&
+      /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(file.dataBase64))
+    .map(file => ({
+      bookId: file.bookId, name: file.name, type: file.type,
+      fingerprint: file.fingerprint, dataBase64: file.dataBase64
+    }));
+
+  return { state, annotations, fingerprints, attachments, files };
 }
