@@ -17,6 +17,10 @@
 - The pinned `@yowasp/clang@22.0.0-git20542-10` package still has an ISC npm manifest while its README and source-root license claim Apache-2.0. A third-party consumer documents an interpretation in which ISC covers packaging/runtime wrapper code and Apache-2.0 covers LLVM payloads, but that is not an authoritative rights-holder clarification. Do not treat it as legal clearance. Production redistribution remains blocked pending authoritative clarification or legal review.
 - The package source repository is archived; no issue-based clarification path is available. Keep the license inventory and both declarations intact.
 
+## Product experience acceptance
+
+Not applicable for this documentation-only audit: no learner-facing UI, compiler runtime, or execution behavior changed.
+
 ## Validation and next gate
 
 - No compiler runtime, production route, editor change, cache, dependency, or hosted service was added in this audit.
