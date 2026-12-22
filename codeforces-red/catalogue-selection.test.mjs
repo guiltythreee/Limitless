@@ -75,6 +75,11 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     [466, "A", 1200], [313, "B", 1200], [456, "A", 1200],
     [4, "C", 1300],
     [520, "B", 1400],
+    [455, "A", 1500],
+    [371, "C", 1600],
+    [466, "C", 1700],
+    [1056, "D", 1800],
+    [13, "E", 1900],
     [20, "C", 1900]
   ];
   auditedCore.forEach(([contestId, index, rating], i) =>
