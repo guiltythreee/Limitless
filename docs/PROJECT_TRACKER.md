@@ -1536,3 +1536,14 @@ The existing offline work has expanded since the original 17 December tracker en
 - Added `cwd_shim.cpp` to the prototype service-worker shell cache. The compiler worker fetches this source to build the process-cwd startup object; without the shell entry, a fresh offline restart could fail even after the main compiler assets were cached.
 - Added per-run WASM linear-memory high-water telemetry for the Clang compiler, wasm-ld and guest program. The metrics are forwarded through the outer worker and collected by the browser harness for the deferred final benchmark. They distinguish compiler-module memory from guest-program memory; they are measurements, not a new memory ceiling.
 - Removed temporary WASI syscall tracing after identifying the libc cwd issue. The relative `AT_FDCWD` and `std::ofstream` regression fixtures remain the final verification gate. No browser tests have been run as part of this continuation; full validation remains deferred until implementation is complete.
+## Compiler prototype — bounded compiler memory and compilation resources — 23 December 2026
+
+PR #1251 remains an isolated draft; no production provider registration or deployment is included.
+
+- The `/work` cwd shim is linked before user constructors, and the shim source is included in the prototype's offline shell cache.
+- Existing guest filesystem controls remain in force: `/work`-only writes, 8 MiB per file, 16 MiB aggregate writes, 256 created entries, and read-only sysroot.
+- Compiler and linker WASM binaries are clamped to a 1 GiB linear-memory maximum before `WebAssembly.compile`; incompatible or unexpected memory layouts fail closed. Per-module high-water telemetry remains available to refine this defensive ceiling after final browser measurements.
+- Project inputs are bounded before runtime loading: 32 files, 16 C/C++ translation units, 256 KiB per file, 1 MiB total UTF-8 source, safe relative paths, and 1 MiB stdin.
+- The adapter enforces a 120-second compilation watchdog and 10-second guest-execution watchdog by terminating the inner runtime Worker.
+- Existing stdout/stderr, diagnostics, guest-memory, and filesystem ceilings remain unchanged.
+- Full browser/security/offline validation is intentionally deferred until implementation is complete, as requested. No tests were run during this implementation pass.
