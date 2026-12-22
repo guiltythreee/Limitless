@@ -69,8 +69,10 @@ while (queue.length) {
   const source = fs.readFileSync(file, 'utf8');
   const specifiers = [];
   for (const match of source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) specifiers.push(match[1]);
-  for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/g)) specifiers.push(match[1]);
-  for (const match of source.matchAll(/\bimport\s*["']([^"']+)["']/g)) specifiers.push(match[1]);
+  if (/\.mjs$/i.test(file)) {
+    for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/g)) specifiers.push(match[1]);
+    for (const match of source.matchAll(/\bimport\s*["']([^"']+)["']/g)) specifiers.push(match[1]);
+  }
   for (const specifier of specifiers) {
     if (!specifier.startsWith('.')) continue;
     const resolved = path.resolve(path.dirname(file), specifier);
