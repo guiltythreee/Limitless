@@ -1,3 +1,31 @@
+# Current checkpoint — local compiler candidate re-audit — 22 December 2026
+
+**Current main:** `4c593fa9afda6eea9db3b23bacdc95ca6a34005e`  
+**Open evaluation PR:** [#1059](https://github.com/guiltythreee/Limitless/pull/1059), draft head `6523c46d709fcb34d1407a12f3e757c94e78cc3b`.  
+**Comparison:** 20 commits ahead / 45 behind; merge base `a211df735d6f9d1c28c7467379d19019b54412c8`. Do not merge or wholesale synchronize this branch. Its changed files overlap current-main production audit scripts.
+
+## CPPBolt current-source audit
+
+- Rechecked upstream `AJTimePyro/cppbolt` at `41257b1ca152d5f78ba386adf21389610e4b1540` (21 December 2026), not only the older package snapshot. It is active, Apache-2.0, dependency-light and has a browser Worker execution API. The latest upstream merge materially expands C++17 templates, variadic ABI, exception handling and container support.
+- The current public `stdlib/` tree still lacks `<numeric>`, `<optional>`, `<variant>`, `<sstream>`, and `<unordered_set>`; current `bits/stdc++.h` does not include these APIs. The corresponding five portable-corpus gaps remain source-level findings: accumulate; gcd/lcm; unordered_set; optional/variant/visit; stringstream. GNU PBDS remains unsupported. These findings are not a substitute for exact execution against the pinned revision.
+- **Resource-contract blocker:** `compileAndRunAsync()` compiles synchronously on the caller thread; only guest execution is off-thread. The worker runner terminates the guest-execution worker on timeout/abort, but does not isolate compilation. The current output channel accumulates stdout/stderr in unbounded strings and has no byte cap. No enforceable guest-memory ceiling was found in the inspected browser runner/host. CPPBolt therefore does not satisfy Limitless PR #1206's provider contract (dedicated worker for the complete operation, abort termination, output cap and memory cap).
+- A viable isolated fork would need compilation and execution inside a dedicated worker, source/input/compiler-time bounds, output caps before accumulation and postMessage, and an enforceable guest-memory policy. It must then pass exact GNU++17/native-oracle differential fixtures. Unsupported constructs must be classified as unsupported, never as learner wrong answers.
+- **Disposition:** CPPBolt remains a promising lightweight research candidate, not a production provider. No dependency or runtime was added.
+
+## YoWASP redistribution clarification
+
+- The pinned `@yowasp/clang@22.0.0-git20542-10` package still has an ISC npm manifest while its README and source-root license claim Apache-2.0. A third-party consumer documents an interpretation in which ISC covers packaging/runtime wrapper code and Apache-2.0 covers LLVM payloads, but that is not an authoritative rights-holder clarification. Do not treat it as legal clearance. Production redistribution remains blocked pending authoritative clarification or legal review.
+- The package source repository is archived; no issue-based clarification path is available. Keep the license inventory and both declarations intact.
+
+## Validation and next gate
+
+- No compiler runtime, production route, editor change, cache, dependency, or hosted service was added in this audit.
+- Existing PR #1059 CI applies only to its exact old head and is not validation of current main. Its old storage/eviction gate is still unproven on real devices.
+- Next meaningful experiment: a disposable, non-production CPPBolt fork/spike that moves compile and run into one worker and adds enforceable output/memory/time limits, then executes the same 13 portable fixtures and remote-only GNU++17 fixtures. Do not integrate UI until the provider satisfies the merged hard-resource contract and compatibility evidence is complete.
+- The Judge0 browser-origin POST CORS blocker in [#1066](https://github.com/guiltythreee/Limitless/pull/1066) remains independent and unresolved; do not send further diagnostic submissions while it is open.
+
+---
+
 # Current checkpoint — Codeforces stress counterexample persistence — current main — 22 December 2026
 
 **Implementation branch:** `reconcile/codeforces-stress-counterexamples-mainline-safety-20261222`
