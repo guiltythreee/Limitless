@@ -41,6 +41,8 @@ on:
       - "codeforces-red/catalogue-selection.test.mjs"
       - "codeforces-red/codeforces-practice.js"
       - "codeforces-red/codeforces-execution.js"
+      - "codeforces-red/codeforces-stress.js"
+      - "codeforces-red/codeforces-stress.test.mjs"
       - "scripts/test-codeforces-practice-ui.mjs"
       - "scripts/test-codeforces-practice-worker.mjs"
       - "worker.js"
@@ -109,6 +111,8 @@ jobs:
           node codeforces-red/catalogue-selection.test.mjs
           node --check codeforces-red/codeforces-practice.js
           node --check codeforces-red/codeforces-execution.js
+          node --check codeforces-red/codeforces-stress.js
+          node codeforces-red/codeforces-stress.test.mjs
           node --check codeforces-red/codeforces-offline.js
           node --check codeforces-red/codeforces-offline-sw.js
           node --check worker.js
