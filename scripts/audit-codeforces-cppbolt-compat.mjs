@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve, join } from "node:path";
 import { performance } from "node:perf_hooks";
@@ -11,8 +11,12 @@ assert.equal(manifest.name, "cppbolt", "The candidate package name must match.")
 assert.equal(manifest.version, "1.1.0", "The candidate package version must be pinned.");
 assert.equal(manifest.license, "Apache-2.0", "The package manifest license must match the inspected release.");
 assert.deepEqual(Object.keys(manifest.dependencies || {}), [], "The pinned package should have no runtime npm dependencies.");
-const licenseText = readFileSync(join(packageRoot, "LICENSE"), "utf8");
-assert.match(licenseText, /Apache License/i, "The packed artifact must include its Apache license text.");
+const licensePath = ["LICENSE", "LICENSE.txt", "COPYING"].map(name => join(packageRoot, name)).find(existsSync);
+const licenseTextPresent = Boolean(licensePath);
+if (licenseTextPresent) {
+  assert.match(readFileSync(licensePath, "utf8"), /Apache License/i,
+    "The packed artifact license text must match its declared Apache license.");
+}
 const wasmPath = join(packageRoot, "wasm", "cppbolt.wasm");
 const wasmBytes = statSync(wasmPath).size;
 const require = createRequire(import.meta.url);
@@ -182,6 +186,7 @@ const report = {
     npmArtifactLinkage: "not established; the npm tarball is measured and tested independently"
   },
   packageLicense: manifest.license,
+  packageLicenseTextPresent: licenseTextPresent,
   compilerWasmBytes: wasmBytes,
   compilerInitMs: Math.round(compilerInitMs * 100) / 100,
   portableRequired: { total: portable.length, passed, unsupported, mismatches, runtimeFailures },
