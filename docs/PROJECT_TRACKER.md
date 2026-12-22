@@ -1529,3 +1529,10 @@ The existing offline work has expanded since the original 17 December tracker en
 - Added the shim source to the prototype service-worker shell cache so first-time and offline compiler runs have the same startup behavior.
 - The existing WASI host remains responsible for confining writes to `/work`, enforcing the 8 MiB per-file / 16 MiB aggregate caps and the 256-entry cap, and keeping the sysroot read-only.
 - Implementation is committed to the isolated draft PR. Defer the full browser/security/offline validation suite until the compiler implementation is complete, per the project owner's instruction. No provider registration, production deployment, paid service or production execution change is authorized.
+
+
+## Compiler prototype — memory telemetry and offline cwd-shim recovery — 23 December 2026
+
+- Added `cwd_shim.cpp` to the prototype service-worker shell cache. The compiler worker fetches this source to build the process-cwd startup object; without the shell entry, a fresh offline restart could fail even after the main compiler assets were cached.
+- Added per-run WASM linear-memory high-water telemetry for the Clang compiler, wasm-ld and guest program. The metrics are forwarded through the outer worker and collected by the browser harness for the deferred final benchmark. They distinguish compiler-module memory from guest-program memory; they are measurements, not a new memory ceiling.
+- Removed temporary WASI syscall tracing after identifying the libc cwd issue. The relative `AT_FDCWD` and `std::ofstream` regression fixtures remain the final verification gate. No browser tests have been run as part of this continuation; full validation remains deferred until implementation is complete.
