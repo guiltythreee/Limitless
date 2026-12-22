@@ -168,9 +168,14 @@
       return snapshot;
     }
 
+    function nextExecutionBudget() {
+      const remaining = limits.maxDurationMs - (Date.now() - startedAt);
+      return remaining > 0 ? Math.min(limits.maxExecutionMs, remaining) : 0;
+    }
+
     for (let iteration = 0; iteration < limits.maxIterations; iteration += 1) {
       if (config.signal?.aborted) return progress("cancelled");
-      if (Date.now() - startedAt >= limits.maxDurationMs) return progress("budget-exhausted", { reason: "duration" });
+      if (nextExecutionBudget() <= 0) return progress("budget-exhausted", { reason: "duration" });
 
       let input;
       try {
@@ -198,7 +203,7 @@
           role: "reference",
           iteration,
           seed
-        }, limits.maxExecutionMs, config.signal);
+        }, nextExecutionBudget(), config.signal);
       } catch (error) {
         if (isAbort(error)) return progress(config.signal?.aborted ? "cancelled" : "reference-timeout", { iteration, input });
         return progress(error?.name === "TimeoutError" ? "reference-timeout" : "reference-error", {
