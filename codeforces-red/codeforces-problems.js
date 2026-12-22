@@ -241,7 +241,7 @@
     }
     const curated = [];
     [...buckets.keys()].sort((a,b)=>a-b).forEach(rating => {
-      curated.push(...selectCuratedRating(eligibleRows(rating), MAX_PER_RATING, recentFloor));
+      curated.push(...selectCuratedRating(eligibleRows(rating), MAX_PER_RATING, isRecent));
     });
 
     // The existing fixed-handle replacement rule stays exact-rating/exact-tag. Core staples
@@ -316,7 +316,7 @@
     return shelf;
   }
 
-  function selectCuratedRating(rows, limit, recentFloor) {
+  function selectCuratedRating(rows, limit, isRecent) {
     if (!rows.length || limit <= 0) return [];
     const selected = new Map();
     function addTier(candidates, tier) {
@@ -331,10 +331,8 @@
     addTier(remaining.slice().sort(cataloguePopularityCompare)
       .slice(0, Math.min(POPULAR_PER_RATING, limit - selected.size)), 'popular');
     const afterPopular = rows.filter(row => !selected.has(problemKey(row)));
-    const recent = afterPopular.filter(row => {
-      const id = Number(row.contestId);
-      return Number.isInteger(id) && id >= recentFloor && id < 100000;
-    }).sort((a,b) => Number(b.contestId)-Number(a.contestId) || cataloguePopularityCompare(a,b))
+    const recent = afterPopular.filter(isRecent)
+      .sort((a,b) => Number(b.contestId)-Number(a.contestId) || cataloguePopularityCompare(a,b))
       .slice(0, Math.min(RECENT_PER_RATING, limit - selected.size));
     addTier(recent, 'recent');
     const remainder = rows.filter(row => !selected.has(problemKey(row)));
