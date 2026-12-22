@@ -42,7 +42,7 @@ for (const topic of ["limits"]) {
       assert.match(fig, /<title id="[^"]+">[^<]+<\/title><desc id="[^"]+">[^<]{40,}<\/desc>/, id + " needs a title and a text alternative");
       assert.match(fig, /font-size="10"/, id + " needs labelled axis ticks");
     } else {
-      assert.match(fig, /<table aria-label="[^"]{20,}"/, id + " needs an accessible table label");
+      assert.match(fig, /<table\b(?=[^>]*\btabindex="0")(?=[^>]*\baria-label="[^"]{20,}")[^>]*>/, id + " needs a focusable table with an accessible label");
     }
   }
 }
