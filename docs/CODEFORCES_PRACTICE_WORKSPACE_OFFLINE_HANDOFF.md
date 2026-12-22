@@ -1,6 +1,28 @@
 # Codeforces Practice Workspace and Offline Problem Library
 
-**Status:** The integrated workspace, offline problem library, package hardening, browser-storage protection, configurable Judge0 endpoint and learner-authored custom tests are merged. Relevant implementations: [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011), [#1040](https://github.com/guiltythreee/Limitless/pull/1040), [#1042](https://github.com/guiltythreee/Limitless/pull/1042), [#1049](https://github.com/guiltythreee/Limitless/pull/1049), [#1052](https://github.com/guiltythreee/Limitless/pull/1052) and the [GNU++17 reference corpus in PR #1058](https://github.com/guiltythreee/Limitless/pull/1058). The latest verified production release was built from main `3f0068461be92714757ad6f0656cc841860dc006`; Worker `788efd15-5fec-4d4e-8c2c-54a08903a232`, deployed by [run #50909621610](https://github.com/guiltythreee/Limitless/actions/runs/50909621610).
+## Current catalogue curation and production state — 22 December 2026
+
+**Merged:** [PR #1138](https://github.com/guiltythreee/Limitless/pull/1138). **Production:** Worker version \`cee20987-783a-4140-8555-a24a066f452f\`, deployed and smoke-verified by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
+
+- The catalogue now has **187 unique pinned Core problem keys**, with a one-to-one deterministic rating fixture and no duplicate identities.
+- Ordering remains **Core → Popular → Recent → Niche**. Core entries are ordered by current live solve count, then dynamic Popular/Recent selections and progressively more niche, topic-balanced entries.
+- Rating buckets remain 100 points below 1200, 200 points from 1200 through 1999, and 100 points from 2000 onward.
+- Core coverage is enforced in every exact 100-point rating band from 1200 through 3500: at least five standards per exact rating. The 2900 band has six; every 3000–3500 band has at least five. This provides at least ten Core entries in each 200-point 1200–1999 bracket.
+- The curated 2900–3500 standards include:
+  - 2900: 741-D, 2152-G, 2115-D, 2152-H1, 19-E, 364-D.
+  - 3000: 526-F, 739-E, 914-F, 618-F, 1446-D2.
+  - 3100: 2101-E, 2127-H, 765-F, 896-E, 438-E.
+  - 3200: 487-E, 573-E, 1037-H, 1017-G, 1810-G.
+  - 3300: 2122-G, 576-E, 700-E, 2135-E1, 1063-F.
+  - 3400: 1491-H, 843-D, 1827-E, 1630-F, 1119-F.
+  - 3500: 2159-E, 1305-G, 1264-F, 2129-F1, 1707-E.
+- Popular quota (40), Recent quota (30), 250-per-rating cap, rolling freshness and topic-balanced Niche selection remain unchanged. Current Codeforces API ratings/tags determine each problem's actual bracket; the pins are stable identities, not hard-coded rating overrides.
+- Exact-head P6 [#51030012347](https://github.com/guiltythreee/Limitless/actions/runs/51030012347), Open Source tooling [#51030012823](https://github.com/guiltythreee/Limitless/actions/runs/51030012823) and Agent evidence [#51030051574](https://github.com/guiltythreee/Limitless/actions/runs/51030051574) all passed before merge.
+- The production release [#51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082) verified the Codeforces catalogue, practice, execution-provider, offline-library, service-worker and CSS assets. The same release verified 19 routes, including Interdisciplinary Exploration, and the full production Maths Trainer/search smoke.
+
+**Editorial note:** solved count is a popularity proxy, not a substitute for expert judgement. The Core tier is a stable curated shortlist; the runtime still uses current problem ratings/tags and live solve counts.
+
+**Status:** The integrated workspace, offline problem library, package hardening, browser-storage protection, configurable Judge0 endpoint and learner-authored custom tests are merged. Relevant implementations: [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011), [#1040](https://github.com/guiltythreee/Limitless/pull/1040), [#1042](https://github.com/guiltythreee/Limitless/pull/1042), [#1049](https://github.com/guiltythreee/Limitless/pull/1049), [#1052](https://github.com/guiltythreee/Limitless/pull/1052) and the [GNU++17 reference corpus in PR #1058](https://github.com/guiltythreee/Limitless/pull/1058). The latest verified production release was built from main `b124b2455084522f260f1c747f23aaaa2d9d12c7`; Worker version `cee20987-783a-4140-8555-a24a066f452f`, deployed by [run #51032525082](https://github.com/guiltythreee/Limitless/actions/runs/51032525082).
 
 **Current implementation:** PR #1011 provides the integrated Codeforces workspace and selected-problem offline library; PR #1040 hardens package validation, IndexedDB transaction handling, corruption recovery and refresh; PR #1042 exposes browser persistent-storage protection; PR #1049 makes the Judge0 CE base configurable; PR #1052 adds learner-authored custom tests in a separate IndexedDB store. The production editor still uses Judge0 CE for execution.
 
