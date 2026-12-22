@@ -46,19 +46,23 @@ const shims = new Map();     // target -> object path
 function post(msg) { self.postMessage(msg); }
 const MAX_LOG_BYTES = 1024 * 1024;
 let logBytes = 0;
+let logTruncated = false;
+function writeBytes(value) {
+  const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
+  if (!bytes.byteLength || logBytes >= MAX_LOG_BYTES) return;
+  const remaining = MAX_LOG_BYTES - logBytes;
+  const allowed = Math.min(bytes.byteLength, remaining);
+  const text = new TextDecoder().decode(bytes.subarray(0, allowed));
+  logBytes += allowed;
+  if (text) post({ id: 'write', data: text });
+  if (allowed < bytes.byteLength && !logTruncated) {
+    logTruncated = true;
+    post({ id: 'write', data: '\n[compiler log truncated]\n' });
+  }
+}
 function write(s) {
   const text = String(s ?? '');
-  if (!text || logBytes >= MAX_LOG_BYTES) return;
-  const bytes = new TextEncoder().encode(text);
-  const remaining = MAX_LOG_BYTES - logBytes;
-  if (bytes.byteLength > remaining) {
-    const clipped = new TextDecoder().decode(bytes.subarray(0, remaining));
-    logBytes = MAX_LOG_BYTES;
-    post({ id: 'write', data: clipped + '\n[compiler log truncated]\n' });
-    return;
-  }
-  logBytes += bytes.byteLength;
-  post({ id: 'write', data: text });
+  if (text) writeBytes(new TextEncoder().encode(text));
 }
 
 class OutputLimitError extends Error {
@@ -123,8 +127,8 @@ async function run(moduleName, argv0, args, options = {}) {
     fs,
     args: [argv0, ...args],
     env: { PATH: '/bin', HOME: '/work', TMPDIR: '/tmp' },
-    stdout: write,
-    stderr: write,
+    stdoutBytes: writeBytes,
+    stderrBytes: writeBytes,
     stdin: options.stdin || '',
   });
 
@@ -317,6 +321,7 @@ function stopThreads() {
 
 async function build(payload) {
   logBytes = 0;
+  logTruncated = false;
   const { files, stdin } = payload;
   const opts = payload.options || {};
   const requestedOutput = Number(opts.maxOutputBytes);
@@ -326,13 +331,17 @@ async function build(payload) {
   const programOutput = { stdout: '', stderr: '' };
   let outputBytes = 0;
   const captureProgramOutput = (stream) => (value) => {
-    const text = String(value ?? '');
-    if (!text) return;
-    const bytes = new TextEncoder().encode(text).byteLength;
-    if (outputBytes + bytes > maxOutputBytes) throw new OutputLimitError();
-    outputBytes += bytes;
-    programOutput[stream] += text;
-    post({ id: 'program-output', data: { stream, text } });
+    const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
+    if (!bytes.byteLength) return;
+    const remaining = maxOutputBytes - outputBytes;
+    const allowed = Math.min(bytes.byteLength, Math.max(0, remaining));
+    if (allowed > 0) {
+      const text = new TextDecoder().decode(bytes.subarray(0, allowed));
+      outputBytes += allowed;
+      programOutput[stream] += text;
+      post({ id: 'program-output', data: { stream, text } });
+    }
+    if (allowed < bytes.byteLength) throw new OutputLimitError();
   };
 
   await loadSysroot();
@@ -411,9 +420,15 @@ async function build(payload) {
     memory,
     args: argv,
     env: { USER: 'you', HOME: '/work', PATH: '/bin' },
-    stdout: captureProgramOutput('stdout'),
-    stderr: captureProgramOutput('stderr'),
+    stdoutBytes: captureProgramOutput('stdout'),
+    stderrBytes: captureProgramOutput('stderr'),
     stdin: makeStdin(stdin || ''),
+    preopenPath: '/work',
+    restrictGuestFsWrites: true,
+    maxGuestFileSize: 8 * 1024 * 1024,
+    maxGuestFileWriteBytes: 16 * 1024 * 1024,
+    maxGuestFsEntries: 256,
+    env: { USER: 'you', HOME: '/work', PATH: '/bin', PWD: '/work', TMPDIR: '/work' },
   });
 
   let instance = null;
