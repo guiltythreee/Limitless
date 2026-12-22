@@ -329,12 +329,25 @@
     }
     return cataloguePopularityCompare(a, b);
   }
+  function ratingBracketStart(rating) {
+    if (!Number.isFinite(rating)) return Infinity;
+    if (rating < 1200) return Math.floor(rating / 100) * 100;
+    if (rating < 2000) return 1200 + Math.floor((rating - 1200) / 200) * 200;
+    return Math.floor(rating / 100) * 100;
+  }
   function sortProblemRows(rows, sort) {
     return rows.slice().sort((a,b) => {
       if (sort === 'name') return (a.name || '').localeCompare(b.name || '');
-      const ar = Number.isFinite(a.rating) ? a.rating : (sort === 'rating-desc' ? -Infinity : Infinity);
-      const br = Number.isFinite(b.rating) ? b.rating : (sort === 'rating-desc' ? -Infinity : Infinity);
-      return (sort === 'rating-desc' ? br-ar : ar-br) || compareCataloguePriority(a,b);
+      const aBand = ratingBracketStart(a.rating), bBand = ratingBracketStart(b.rating);
+      const bandOrder = sort === 'rating-desc' ? bBand - aBand : aBand - bBand;
+      if (bandOrder) return bandOrder;
+      const aTier = CATALOGUE_TIER_ORDER[a.catalogueTier] ?? 4;
+      const bTier = CATALOGUE_TIER_ORDER[b.catalogueTier] ?? 4;
+      if (aTier !== bTier) return aTier - bTier;
+      const ratingOrder = sort === 'rating-desc'
+        ? (Number(b.rating) || 0) - (Number(a.rating) || 0)
+        : (Number(a.rating) || 0) - (Number(b.rating) || 0);
+      return ratingOrder || compareCataloguePriority(a,b);
     });
   }
   function selectBalanced(rows, limit) {
