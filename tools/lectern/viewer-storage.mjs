@@ -6,3 +6,13 @@ export async function loadAnnotationsForViewer(store, bookId) {
     return { annotations: [], failed: true };
   }
 }
+
+// Distinguish an empty attachment list from a storage failure; callers must not imply
+// that a note has no attachments when IndexedDB could not be read.
+export async function loadAttachmentsForViewer(store, noteId) {
+  try {
+    return { attachments: await store.listAttachments(noteId), failed: false };
+  } catch {
+    return { attachments: [], failed: true };
+  }
+}
