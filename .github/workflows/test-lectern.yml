@@ -6,6 +6,7 @@ on:
       - "tools/lectern/**"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
       - ".github/workflows/test-lectern.yml"
@@ -43,6 +44,7 @@ jobs:
       - run: node tools/lectern/tests/test-lectern-rename.mjs
       - run: node tools/lectern/tests/test-annotations.mjs
       - run: node tools/lectern/tests/test-annotation-export.mjs
+      - run: node tools/lectern/tests/test-annotation-import.mjs
       - run: node tools/lectern/tests/test-workspace.mjs
       - run: node tools/lectern/tests/test-backup.mjs
       - run: npm ci
@@ -59,6 +61,8 @@ jobs:
         run: node tools/typing-next-source/scripts/audit-lectern-backup.mjs
       - name: Verify separate Lectern annotation exports in Chromium, offline
         run: node tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs
+      - name: Verify separate Lectern annotation import in Chromium, offline
+        run: node tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs
       - run: node tools/lectern/tests/test-viewer-math.mjs
       - run: node tools/lectern/tests/test-viewer-storage.mjs
       - run: node tools/lectern/tests/test-pdf-read.mjs
