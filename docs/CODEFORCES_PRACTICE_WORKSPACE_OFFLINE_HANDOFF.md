@@ -129,8 +129,8 @@ The Core seed and deterministic fixture currently contain 189 unique `contestId-
 - `.github/workflows/codeforces-core-rating-integrity.yml` runs the deterministic selector test and live API audit for PRs touching the seed, fixture or audit workflow; it also runs weekly and supports manual dispatch. API retrieval failures fail closed after bounded retries.
 - No runtime selection logic or production data changes are intended.
 - **PR:** [#1155](https://github.com/guiltythreee/Limitless/pull/1155), latest audited implementation head `cb4fbca58cbd7e8b9720c5c5024af98e5617255e`.
-- **Live evidence:** the dedicated workflow passed deterministic selector contracts and the official Codeforces API audit in [run #51039768533](https://github.com/guiltythreee/Limitless/actions/runs/51039768533); all 189 pins matched live ratings and remained in the production Core tier.
-- **Verification status:** the dedicated live-rating workflow passed. The Agent PR evidence check is being corrected to match the repository's required PR-description schema; all remaining checks must pass on the final head before merge.
+- **Live evidence:** the dedicated workflow passed deterministic selector contracts and the official Codeforces API audit on head `43ea1cb0b9fdb3f3e13bba833160a83cd87ccca4` in [run #51040203857](https://github.com/guiltythreee/Limitless/actions/runs/51040203857); all 189 pins matched live ratings and remained in the production Core tier.
+- **Verification status:** live rating integrity is green on the audited head; full Open Source tooling/static staging and the final-head Agent PR evidence gate must pass before merge. The PR remains open and no production code is changed.
 
 ### Canonical Core coverage and rating-fixture correction — PRs #1129 and #1131
 
