@@ -500,7 +500,6 @@ async function validateProjectFiles(files) {
 }
 
 async function build(payload) {
-  await validateProjectFiles(payload?.files);
   logBytes = 0;
   logTruncated = false;
   memoryTelemetry = {
@@ -508,6 +507,7 @@ async function build(payload) {
     compilerByModule: {},
     guestPeakBytes: 0,
   };
+  await validateProjectFiles(payload?.files);
   const { files, stdin } = payload;
   const opts = payload.options || {};
   const requestedOutput = Number(opts.maxOutputBytes);
