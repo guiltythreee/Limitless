@@ -50,7 +50,7 @@ try {
     } else {
       assert.equal(built.status, 0, item.id + ' harness fixture should compile');
       if (item.id === 'memory-cap') {
-        process.stdout.write('PASS harness/memory-cap (compile-only native reference)\\n');
+        process.stdout.write('PASS harness/memory-cap (compile-only native reference)\n');
         continue;
       }
       const run = spawnSync(built.bin, [], {
