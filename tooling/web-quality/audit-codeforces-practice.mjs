@@ -641,13 +641,13 @@ try {
       return { editorValue: editor?.value || "", editorDisabled: Boolean(editor?.disabled), sourceCode: draft?.sourceCode || "", revision: draft?.revision || 0 };
     });
     if (!reloadDraftState.editorDisabled
-      && normalizeSource(reloadDraftState.editorValue) === normalizeSource(code)
-      && normalizeSource(reloadDraftState.sourceCode) === normalizeSource(code)) break;
+      && normalizeSource(reloadDraftState.editorValue) === normalizeSource(quotaCode)
+      && normalizeSource(reloadDraftState.sourceCode) === normalizeSource(quotaCode)) break;
     await page.waitForTimeout(100);
   }
   if (reloadDraftState?.editorDisabled
-    || normalizeSource(reloadDraftState?.editorValue) !== normalizeSource(code)
-    || normalizeSource(reloadDraftState?.sourceCode) !== normalizeSource(code)) {
+    || normalizeSource(reloadDraftState?.editorValue) !== normalizeSource(quotaCode)
+    || normalizeSource(reloadDraftState?.sourceCode) !== normalizeSource(quotaCode)) {
     const trace = await page.evaluate(() => window.__draftAuditTrace || []);
     fail("the local solution draft was not restored after reloading the page: " + JSON.stringify({ ...reloadDraftState, trace }));
   }
