@@ -8,7 +8,7 @@
 .downloads-heading { margin:12px 0 10px; color:#f4e6c5; font:normal clamp(34px,6vw,56px) Georgia,serif; }
 .downloads-intro { max-width:720px; margin:0; color:#c6c8d5; font-size:14px; line-height:1.8; }
 .downloads-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:30px 0; }
-.downloads-stat,.downloads-card { border:1px solid rgba(130,207,236,.2); border-radius:14px; background:rgba(12,18,31,.78); box-shadow:0 12px 36px rgba(0,0,0,.16); }
+.downloads-stat,.downloads-card, .downloads-catalog-card { border:1px solid rgba(130,207,236,.2); border-radius:14px; background:rgba(12,18,31,.78); box-shadow:0 12px 36px rgba(0,0,0,.16); }
 .downloads-stat { padding:18px 20px; }
 .downloads-stat strong { display:block; color:#f4e6c5; font:normal 25px Georgia,serif; }
 .downloads-stat span { display:block; margin-top:5px; color:#aeb9ca; font-size:11px; }
@@ -44,3 +44,13 @@
 .downloads-remove:hover { background:rgba(112,43,49,.4); border-color:rgba(240,170,154,.6); }
 
 .downloads-empty a { color:#8be8ff; text-decoration:underline; text-underline-offset:3px; }
+
+.downloads-catalog { margin: 2rem 0; }
+.downloads-catalog > p, .downloads-catalog .downloads-catalog-card p { color: #c6c8d5; line-height: 1.55; }
+.downloads-catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
+.downloads-id-form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1rem 0; }
+.downloads-id-form label { width: 100%; }
+.downloads-id-form input { min-width: 0; flex: 1; padding: .6rem; border: 1px solid #507086; border-radius: 8px; color: #e4edf6; background: #0a1420; }
+
+.downloads-catalog-card { min-width: 0; padding: 20px; }
+.downloads-catalog-card h3 { margin: 0 0 7px; color: #f4e6c5; font-size: 17px; }

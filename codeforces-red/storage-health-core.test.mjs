@@ -4,6 +4,7 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("./storage-health-core.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+const contestHtml = readFileSync(new URL("./virtual-contests.html", import.meta.url), "utf8");
 const roadmap = readFileSync(new URL("./codeforces-red.js", import.meta.url), "utf8");
 const learning = readFileSync(new URL("./cp-learning-centre.js", import.meta.url), "utf8");
 const contests = readFileSync(new URL("./codeforces-contests.js", import.meta.url), "utf8");
@@ -74,7 +75,7 @@ assert.equal(values.get("cp-test-progress"), nestedCorrupt, "invalid nested stat
 
 assert.ok(html.indexOf("storage-health-core.js") < html.indexOf("./codeforces-red.js"), "storage core must load before Road to Red");
 assert.ok(html.indexOf("storage-health-ui.js") < html.indexOf("./cp-learning-centre.js"), "storage UI must load before Learning Centre");
-assert.ok(html.indexOf("storage-health-core.js") < html.indexOf("./codeforces-contests.js"), "storage core must load before Virtual Contests");
+assert.ok(contestHtml.indexOf("storage-health-core.js") >= 0 && contestHtml.indexOf("storage-health-core.js") < contestHtml.indexOf("./codeforces-contests.js"), "storage core must load before Virtual Contests");
 assert.match(contests, /contestStore\.load\(\)/, "Virtual Contests must read through the shared storage-health adapter");
 assert.match(contests, /contestStore\.save\(state\.saved\)/, "Virtual Contests must report failed writes through the shared adapter");
 assert.match(contests, /contestStore\.isReadBlocked\(\)/, "Virtual Contests must pause actions when the saved record cannot be read");
