@@ -98,12 +98,19 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Export notes", exact: true }).waitFor();
   await page.locator(".lc-library-tools input[type=checkbox]").check();
+  // Load the locally hosted vendor bundle while the browser can reach its own origin.
+  // Then disable networking and prove real PDF creation/splitting still works offline.
+  await page.evaluate(async () => {
+    const { loadPdfLib } = await import("/shared/pdf/chapter-splitter.mjs");
+    const pdfLib = await loadPdfLib();
+    if (!pdfLib?.PDFDocument) throw new Error("The locally hosted PDF library did not initialize.");
+  });
   await context.setOffline(true);
   await page.waitForFunction(() => navigator.onLine === false);
 
   const splitAcceptance = await page.evaluate(async () => {
-    const { loadPdfLib, splitPdfToZip } = await import("/shared/pdf/chapter-splitter.mjs");
-    const pdfLib = await loadPdfLib();
+    const { splitPdfToZip } = await import("/shared/pdf/chapter-splitter.mjs");
+    const pdfLib = window.PDFLib;
     const source = await pdfLib.PDFDocument.create();
     source.addPage([300, 400]);
     const sourceBytes = await source.save();
