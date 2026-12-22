@@ -5,8 +5,8 @@
 ## Pinned runtime
 
 - Upstream source: [simfeo/CppPlaygroundSelfHosted](https://github.com/simfeo/CppPlaygroundSelfHosted/tree/0f052b37a5735a2f250e4bf0598331125bb50b1f), commit `0f052b37a5735a2f250e4bf0598331125bb50b1f`.
-- Compiler/linker: Clang and LLD 23.1.1.
-- Target sysroot: wasi-sdk 33.0; wasi-libc submodule commit `161b3195fc2558d2b1ba3eb9ffae3b2b47407623`.
+- Compiler/linker: Clang and LLD 23.1.1 (LLVM commit `6dfe1677ab8dffbc6ec13d53a1e0215d75147689`).
+- Target sysroot: wasi-sdk 33.0 (SDK commit `c10c0507deb3e5aad506f1f9f32084e49a21834b`); wasi-libc submodule commit `161b3195fc2558d2b1ba3eb9ffae3b2b47407623`.
 - Language mode: explicit `-std=gnu++17`, single-threaded WASI.
 - Runtime source files are vendored and hash-checked; the 3 binary assets are fetched only during CI preparation, verified against their upstream Git blob SHA-1 values, and staged as same-origin assets. The browser makes no request to a third-party host.
 - Expected compressed runtime download: approximately **42.5 MiB**. The generated manifest records exact byte counts and SHA-256 values; CI rejects unexpected size drift.
