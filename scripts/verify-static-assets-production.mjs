@@ -154,6 +154,8 @@ const forbidden = [
   "/statistics-source/package.json",
   "/tools/typing-next-source/package.json",
   "/tools/typing-next-source/.next/BUILD_ID",
+  "/tools/lectern/vendor-build/package.json",
+  "/tools/lectern/vendor-build/package-lock.json",
   "/probability/.source-commit",
   "/logical-reasoning/.source-commit",
   "/statistics/.source-commit",
