@@ -147,20 +147,25 @@ try {
       const output = submittedInput.length >= 2 && submittedInput.slice(0, 2).every(Number.isFinite)
         ? String(submittedInput[0] + submittedInput[1]) + "\n"
         : "3\n";
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        headers: corsHeaders,
-        body: JSON.stringify({
-          token: "practice-audit-token",
-          status: { id: 3, description: "Accepted" },
-          stdout: output,
-          stderr: "",
-          compile_output: "",
-          time: "0.01",
-          memory: 1024,
-        }),
-      });
+      try {
+        return await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          headers: corsHeaders,
+          body: JSON.stringify({
+            token: "practice-audit-token",
+            status: { id: 3, description: "Accepted" },
+            stdout: output,
+            stderr: "",
+            compile_output: "",
+            time: "0.01",
+            memory: 1024,
+          }),
+        });
+      } catch (error) {
+        if (request.failure()) return;
+        throw error;
+      }
     }
     return route.fulfill({ status: 405, headers: corsHeaders, body: "Method not allowed" });
   });
