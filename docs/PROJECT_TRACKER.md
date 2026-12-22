@@ -4,6 +4,10 @@
 **Deployed Worker version:** `6a3d814a-8f0f-4324-9451-965ad913de5e`  
 **Main commit:** `bc482c1c065341adc71a4201df892acc1b748e28`
 
+## Combinatorics: five further lessons (2026-12-23)
+
+Base `446dff71`, branch `claude/combinatorics-five-lessons`. Published Stars and bars, Inclusion–exclusion, Recurrence relations, The pigeonhole principle and Generating functions (9 of 9 outlined topics), each with a figure, practice with hints and solutions, and a 3-question check. Passed locally: learner-facing boundary, reference registrations, parity, academic directories, site-nav and search-index checks; phone-width render of all five. Pending: subject-owner review of the mathematics, framework mapping, production check.
+
 ## Delivered
 
 - Annotated PDF export: [PR #1243](https://github.com/guiltythreee/Limitless/pull/1243), merge commit `32ba633ab53967072765e7e907c6ec8055fd06a2`.
