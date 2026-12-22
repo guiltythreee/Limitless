@@ -17,7 +17,7 @@ export function mt200DownloadHref(paperId: string, kind: Mt200DownloadKind): str
   const paper = MT200_PAPERS.find((item) => item.id === paperId);
   if (!paper) throw new Error("Unknown MT200 paper.");
   const markdownPath = kind === "paper" ? paper.questions : paper.solutions;
-  const textPath = markdownPath.replace(/\\.md$/i, ".txt");
+  const textPath = markdownPath.replace(/\.md$/i, ".txt");
   if (textPath === markdownPath) throw new Error("MT200 download source must have a Markdown extension.");
   return `${basePath}/data/mt200/${textPath}`;
 }
