@@ -100,18 +100,23 @@ try {
     const originalClearTimeout = window.clearTimeout.bind(window);
     window.setTimeout = (callback, delay, ...args) => {
       if (window.__draftAuditInsideEditorInput) {
-        window.__draftAuditTrace.push({ op: "timer-scheduled", delay });
-        return originalSetTimeout((...callbackArgs) => {
-          window.__draftAuditTrace.push({ op: "timer-fired", delay });
+        let timerId;
+        timerId = originalSetTimeout((...callbackArgs) => {
+          window.__draftAuditTrace.push({ op: "timer-fired", delay, timerId });
           return callback(...callbackArgs);
         }, delay, ...args);
+        window.__draftAuditTrace.push({ op: "timer-scheduled", delay, timerId });
+        return timerId;
       }
       return originalSetTimeout(callback, delay, ...args);
     };
-    window.clearTimeout = timer => {
-      if (window.__draftAuditInsideEditorInput) window.__draftAuditTrace.push({ op: "timer-cleared" });
-      return originalClearTimeout(timer);
+    window.clearTimeout = timerId => {
+      window.__draftAuditTrace.push({ op: "timer-cleared", timerId, insideInput: window.__draftAuditInsideEditorInput });
+      return originalClearTimeout(timerId);
     };
+    document.addEventListener("visibilitychange", () => {
+      window.__draftAuditTrace.push({ op: "visibilitychange", state: document.visibilityState });
+    });
     const originalAddEventListener = EventTarget.prototype.addEventListener;
     EventTarget.prototype.addEventListener = function (type, listener, options) {
       if (this?.id === "cf-practice-code" && type === "input" && typeof listener === "function") {
@@ -378,6 +383,10 @@ try {
   const code = "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ int a,b; cin >> a >> b; cout << a+b << '\\n'; }\n";
   const normalizeSource = value => String(value || "").replace(/\r\n/g, "\n").trimEnd();
   await page.locator("#cf-practice-code").fill(code);
+  await page.evaluate(() => new Promise(resolve => window.setTimeout(() => {
+    window.__draftAuditTrace.push({ op: "probe-timer-fired" });
+    resolve();
+  }, 50)));
   await page.waitForFunction(async (expected) => {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
     const normalize = value => String(value || "").replace(/\r\n/g, "\n").trimEnd();
