@@ -4,11 +4,12 @@ const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
 const target = new URL("/codeforces-red/", base).toString();
 const standardProblem = { contestId: 2000, index: "A", name: "A+B practice audit", rating: 800, tags: ["implementation"] };
 const gymProblem = { contestId: 100001, index: "A", name: "Gym A+B practice audit", rating: 800, tags: ["implementation"] };
+const mathDelimiter = String.fromCharCode(36).repeat(3);
 const statement = `<div class="problem-statement">
   <div class="header"><div class="title">A. A+B</div></div>
   <div class="statement">
     <p>Read two integers and print their sum.</p>
-    <p>Equation: $$x^2 + 1 = 0$$.</p>
+    <p>Equation: ${mathDelimiter}x^2 + 1 = 0${mathDelimiter}.</p>
     <img src="https://codeforces.com/problemset/images/audit.png" alt="Statement diagram">
     <span onclick="window.__cfPracticeXss = true">Safe text</span>
     <script>window.__cfPracticeXss = true</script>
@@ -40,7 +41,7 @@ await context.route(katexBase + "**", async route => {
       headers: { "Access-Control-Allow-Origin": "*" },
       contentType: "application/javascript",
       body: `window.renderMathInElement = function(root) {
-        const delimiter = "$$";
+        const delimiter = String.fromCharCode(36).repeat(3);
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         const nodes = [];
         while (walker.nextNode()) if (walker.currentNode.nodeValue.includes(delimiter)) nodes.push(walker.currentNode);
@@ -702,7 +703,7 @@ try {
   await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit" && document.getElementById("cf-practice-sample-count")?.textContent?.replace("saved ", "").includes("1 sample"), null, { timeout: 10000 });
   if (!(await offlinePage.locator("#cf-practice-statement").textContent()).includes("Read two integers")) fail("downloaded statement did not open offline");
   await offlinePage.locator("#cf-practice-statement .katex").waitFor({ state: "visible", timeout: 10000 });
-  if ((await offlinePage.locator("#cf-practice-statement").textContent()).includes("$$")) fail("cold offline statement reopen lost its rendered math");
+  if ((await offlinePage.locator("#cf-practice-statement").textContent()).includes(String.fromCharCode(36).repeat(3))) fail("cold offline statement reopen lost its rendered math");
   if (await offlinePage.locator("#cf-practice-code").inputValue() !== code) fail("the offline workspace did not restore its local draft");
   if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("requires an execution runtime")) fail("offline execution limitation was not communicated");
   await offlinePage.locator("#cf-practice-custom-tests summary").click();
