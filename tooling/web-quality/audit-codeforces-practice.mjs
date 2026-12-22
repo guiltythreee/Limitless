@@ -1080,6 +1080,11 @@ try {
   // rather than a genuine concurrent-edit conflict.
   await page.bringToFront();
   await page.locator("#cf-practice-code").evaluate((editor, source) => {
+    // Keep this edit genuinely unsaved until the other tab's durable write is
+    // broadcast. The app intentionally debounces normal input for 450 ms.
+    window.__draftConflictOriginalSetTimeout = window.setTimeout;
+    window.setTimeout = (callback, delay, ...args) =>
+      window.__draftConflictOriginalSetTimeout(callback, delay === 450 ? 30000 : delay, ...args);
     editor.value = source;
     editor.dispatchEvent(new Event("input", { bubbles: true }));
   }, localUnsavedCopy);
@@ -1093,6 +1098,12 @@ try {
   }, remoteSavedCopy);
   await offlinePage.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, remoteSavedCopy, { timeout: 10000 });
   await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 10000 });
+  await page.evaluate(() => {
+    if (window.__draftConflictOriginalSetTimeout) {
+      window.setTimeout = window.__draftConflictOriginalSetTimeout;
+      delete window.__draftConflictOriginalSetTimeout;
+    }
+  });
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
   await page.locator('[data-offline-open="2000-A"]').click();
