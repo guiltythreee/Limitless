@@ -106,7 +106,7 @@ assert.ok(mle.includes("boundary MLE") && mle.includes("X_{(n)}") && mle.include
 
 assert.ok(mleProblems.includes("STAT5-A01") && mleProblems.includes("STAT5-C18"));
 // The chapter-five worked-solution inventory must retain all 54 published IDs.
-const mleProblemIds = [...mleProblems.matchAll(/^### (STAT5-[ABC]\\d{2})/gm)].map((match) => match[1]);
+const mleProblemIds = [...mleProblems.matchAll(/^### (STAT5-[ABC]\d{2})/gm)].map((match) => match[1]);
 assert.equal(mleProblemIds.length, 54);
 assert.equal(new Set(mleProblemIds).size, 54);
 for (const tier of ["A", "B", "C"]) {
