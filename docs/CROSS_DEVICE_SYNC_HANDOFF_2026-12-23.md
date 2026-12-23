@@ -2,10 +2,10 @@
 
 **Updated:** 23 December 2026  
 **Repository:** `guiltythreee/Limitless`  
-**Latest observed main:** `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`  
+**Latest observed main:** `8b68af5a0250702416a765b956719ded5af64c00`  
 **Working branch:** `feature/cross-device-cas-mainline-20261223`  
 **Current review PR:** [#1281](https://github.com/guiltythreee/Limitless/pull/1281); use the PR's live head SHA when checking CI evidence.  
-**Status:** The branch is reconciled to current `main` at `8b68af5a0250702416a765b956719ded5af64c00`, with no behind commits. Latest branch head is `93d8058c15a0068b4acdb290c17930427c6c7df8`; GitHub comparison reports 152 commits ahead, 0 behind, and PR #1281 has 14 changed files. Exact code-head CAS, P6, Logical Reasoning, Probability and Open-source tooling checks passed; browser quality and the aggregate integration-health report passed. Fresh checks for the documentation-only head are queued. Production activation remains blocked by independent security review and real two-browser acceptance.
+**Status:** The branch was reconciled to current `main` at `8b68af5a0250702416a765b956719ded5af64c00`. At the pre-handoff-refresh checkpoint, branch head `7d2b8e79c4bd0ddf479d0428676624b6aeb8e55f` was **153 commits ahead, 0 behind**, with 14 PR files. Fresh CI on that checkpoint passed CAS, P6 contracts, Logical Reasoning and Probability. Open-source tooling validation has passed all completed jobs; browser-quality is still running. The PR remains draft because independent security review and real disposable two-browser/two-account acceptance remain outstanding. Use the live PR head SHA when checking subsequent CI.
 
 ## User outcome
 
@@ -50,18 +50,16 @@ A signed-in learner can use the same approved progress records on more than one 
 
 ## Validation state
 
-- Latest branch head: `93d8058c15a0068b4acdb290c17930427c6c7df8`, a two-parent merge of the sync branch and current `main` `8b68af5a0250702416a765b956719ded5af64c00`. GitHub comparison: 152 commits ahead, 0 behind; PR diff: 14 sync-related files.
-- Exact code-head validation on `bc365ec17f9746d10a7c6ea50735b250c6b3ebae` (the only later commit changes docs):
-  - Supabase Cloud Sync CAS Tests — run [51324284444](https://github.com/guiltythreee/Limitless/actions/runs/51324284444), **passed**. Node regression suite, both ordered migrations on disposable PostgreSQL 17.12, and all **33 pgTAP assertions**.
-  - P6 Learning Player Contract Types — run [51324284802](https://github.com/guiltythreee/Limitless/actions/runs/51324284802), **passed**.
-  - Logical Reasoning build — run [51324284430](https://github.com/guiltythreee/Limitless/actions/runs/51324284430), **passed**.
-  - Probability build — run [51324284487](https://github.com/guiltythreee/Limitless/actions/runs/51324284487), **passed**.
-  - Open-source tooling validation — run [51324285156](https://github.com/guiltythreee/Limitless/actions/runs/51324285156), **passed**, including workflow security, browser quality, EPUB quality, JupyterLite, upstream release drift, Python verifiers, OSV differential scan and aggregate integration-health report. Manual/heavy and scheduled-only jobs were skipped by workflow conditions.
-- The 33 pgTAP assertions include revision/function security, grants, account isolation, allowlist enforcement, hidden legacy Bookkeys/Lectern rows, CAS apply/conflict, tombstones, dynamic Codeforces-note writes, direct-DML denial, existing-row preservation, and removal of an injected differently named permissive SELECT policy.
-- Both the upgrade migration and fresh-install schema remove every pre-existing policy on `public.user_progress` before installing the single reviewed SELECT policy. The browser registry, RPC allowlist, migration SELECT policy and fresh-schema SELECT policy are checked for exact parity: 37 exact keys plus the documented dynamic Codeforces-note prefix.
-- Node regression coverage includes quota failures, sign-out/outbox persistence, local cleanup failures, cross-tab sign-out recovery, guest-import retry behavior and simulated two-device races. These use independent simulated browser/storage contexts, **not real two-browser or end-to-end Supabase acceptance**.
-- The latest mainline reconciliation includes Bookkeys source-file ZIP backup, backup/restore compatibility matrix, Lectern real-PDF corpus and Part-heading fixes, mobile EPUB chapter-export acceptance, static-asset contract updates, five published study-export refreshes and verified-release documentation. These remain outside the cloud-sync allowlist.
-- Independent SQL/security review and real two-browser interaction remain pending. No migration has been applied to the intended live Supabase project; no real-account data, production writes or production deployment have been used.
+- At the pre-handoff-refresh checkpoint, branch head was `7d2b8e79c4bd0ddf479d0428676624b6aeb8e55f`, reconciled to `main` `8b68af5a0250702416a765b956719ded5af64c00`. GitHub comparison: 153 commits ahead, 0 behind; PR diff: 14 sync-related files.
+- Exact-checkpoint Supabase Cloud Sync CAS Tests — run [51325190011](https://github.com/guiltythreee/Limitless/actions/runs/51325190011), **passed**. Node regression suite, both ordered migrations on disposable PostgreSQL 17.12, and all **33 pgTAP assertions** passed.
+- P6 Learning Player Contract Types — run [51325189877](https://github.com/guiltythreee/Limitless/actions/runs/51325189877), **passed**.
+- Logical Reasoning build — run [51325189856](https://github.com/guiltythreee/Limitless/actions/runs/51325189856), **passed**.
+- Probability build — run [51325190033](https://github.com/guiltythreee/Limitless/actions/runs/51325190033), **passed**, including Node.js 26 compatibility.
+- Open-source tooling validation — run [51325190485](https://github.com/guiltythreee/Limitless/actions/runs/51325190485): workflow security, OSV differential scan, Python verifiers, JupyterLite build, EPUB quality and upstream release-drift checks **passed**; browser-quality remained **in progress** at this checkpoint. Scheduled/manual-heavy jobs were skipped by workflow conditions.
+- The 33 pgTAP assertions cover the RPC security boundary, grants, account isolation, allowlist enforcement, legacy Bookkeys/Lectern read isolation and preservation, CAS apply/conflict, tombstones, dynamic Codeforces-note keys, direct-DML denial and removal of unknown permissive policies.
+- The Node suite exercises independent simulated browser/storage contexts, offline/online races, both conflict choices, stale tombstones, in-flight edits, account switching and quota/reload recovery. This is deterministic simulation, **not** real two-browser or end-to-end Supabase acceptance.
+- Independent security review and disposable two-browser/two-account acceptance remain release gates. No migration has been applied to a live Supabase project; no production sync activation, production write, deployment or merge has occurred.
+
 
 ## Mandatory release gates
 
