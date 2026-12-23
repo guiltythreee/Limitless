@@ -1246,7 +1246,9 @@ export default function BookkeysApp() {
         window.localStorage.removeItem("bookkeys:lib:" + entry.id);
         window.localStorage.removeItem("bookkeys:chap:lib:" + entry.id);
       } catch { /* The library item is already removed; progress remains in the game ledger. */ }
-      setLibrary((await database.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+      // The delete transaction is already committed. Do not make the UI depend
+      // on a second metadata read that can fail after the item is gone.
+      setLibrary((current) => current.filter((item) => item.id !== entry.id));
       setStatus("Removed " + entry.name + " from this browser's library. Typing progress was retained.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not remove this book.");
@@ -1261,7 +1263,9 @@ export default function BookkeysApp() {
     setBusy(true);
     try {
       await database.deleteBook(book.libraryId);
-      setLibrary((await database.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+      // The delete transaction is authoritative; avoid turning a later
+      // metadata refresh failure into a false "could not remove" result.
+      setLibrary((current) => current.filter((item) => item.id !== book.libraryId));
       delete bookCache.current[book.bookKey];
       setBook(null);
       setView("home");
