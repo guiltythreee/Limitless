@@ -9,7 +9,6 @@ on:
       - "tools/typing/**"
       - "shared/rewards.mjs"
       - "shared/pdf/**"
-      - ".github/workflows/bookkeys-next-scaffold.yml"
   push:
     branches:
       - main
@@ -23,7 +22,6 @@ on:
       - "tools/typing/**"
       - "shared/rewards.mjs"
       - "shared/pdf/**"
-      - ".github/workflows/bookkeys-next-scaffold.yml"
   workflow_dispatch:
 
 permissions:
