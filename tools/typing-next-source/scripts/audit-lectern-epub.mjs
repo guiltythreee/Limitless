@@ -575,7 +575,7 @@ try {
     const spineRefs = [...spineMatch[2].matchAll(/<itemref\b([^>]*)\/?\s*>/gi)].map(match => match[1]);
     const manifestItems = [...opfText.matchAll(/<item\b([^>]*)\/?\s*>/gi)].map(match => {
       const attrs = match[1];
-      const get = name => attrs.match(new RegExp("\\b" + name + "=[\\"']([^\\"']*)[\\"']", "i"))?.[1] || "";
+      const get = name => attrs.match(new RegExp("\\b" + name + "=([^\\s>]+)", "i"))?.[1]?.replace(/^["']|["']$/g, "") || "";
       return { id: get("id"), href: get("href"), mediaType: get("media-type"), properties: get("properties") };
     });
     const manifestById = new Map(manifestItems.map(item => [item.id, item]));
@@ -634,7 +634,7 @@ try {
 
       const packageItems = [...packageOpf.matchAll(/<item\b([^>]*)\/?\s*>/gi)].map(match => {
         const attrs = match[1];
-        const get = name => attrs.match(new RegExp("\\b" + name + "=[\\"']([^\\"']*)[\\"']", "i"))?.[1] || "";
+        const get = name => attrs.match(new RegExp("\\b" + name + "=([^\\s>]+)", "i"))?.[1]?.replace(/^["']|["']$/g, "") || "";
         return { id: get("id"), href: get("href"), mediaType: get("media-type"), properties: get("properties") };
       });
       const packageManifest = new Map(packageItems.map(item => [item.id, item]));
