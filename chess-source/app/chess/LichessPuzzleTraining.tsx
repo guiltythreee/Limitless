@@ -287,7 +287,6 @@ function LichessPuzzleSession({
     setSolutionVisible(false);
     setHintsUsed(0);
     setSolutionShown(false);
-    puzzleStartedAtRef.current = performance.now();
     puzzleStartedAtEpochRef.current = Date.now();
     setFeedback("Find the best continuation. The opponent's setup move has already been played.");
   }
@@ -305,7 +304,6 @@ function LichessPuzzleSession({
     setSolutionVisible(false);
     setHintsUsed(0);
     setSolutionShown(false);
-    puzzleStartedAtRef.current = performance.now();
     puzzleStartedAtEpochRef.current = Date.now();
     setFeedback("New session. Find the best continuation.");
   }
