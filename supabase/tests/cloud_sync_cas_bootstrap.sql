@@ -53,7 +53,15 @@ CREATE POLICY "Users can delete their own progress" ON public.user_progress
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_progress TO authenticated;
 
 CREATE SCHEMA IF NOT EXISTS extensions;
+-- The Supabase image's GraphQL DDL watchers reference its schema-version
+-- sequence. This fixture does not test GraphQL, and the watcher can fail when
+-- pgTAP is installed into the disposable database, before CAS migrations run.
+-- Disable only those two cache-notification triggers during extension setup.
+ALTER EVENT TRIGGER graphql_watch_ddl DISABLE;
+ALTER EVENT TRIGGER graphql_watch_drop DISABLE;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+ALTER EVENT TRIGGER graphql_watch_ddl ENABLE;
+ALTER EVENT TRIGGER graphql_watch_drop ENABLE;
 GRANT USAGE ON SCHEMA extensions TO PUBLIC;
 
 INSERT INTO public.user_progress (user_id, storage_key, value_text, is_deleted)
