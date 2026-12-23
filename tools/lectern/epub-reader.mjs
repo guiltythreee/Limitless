@@ -47,7 +47,7 @@ export async function inspectEpub(input, fallbackTitle = "Untitled book") {
     // sentinel object. Convert it at the Lectern boundary into a normal Error so
     // callers and tests can rely on a stable, user-safe error contract.
     if (error?.epubInvalid) {
-      throw Object.assign(new Error(epubErr(error)), { code: "epub-invalid" });
+      throw Object.assign(new Error(epubErr(error)), { code: "epub-invalid", cause: error.cause });
     }
     throw error;
   }
