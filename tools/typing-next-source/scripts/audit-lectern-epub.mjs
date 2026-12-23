@@ -231,7 +231,7 @@ try {
   ]);
   const chapterZipPath = await chapterDownload.path();
   const chapterZip = await JSZip.loadAsync(readFileSync(chapterZipPath));
-  const chapterFiles = Object.values(chapterZip.files).filter(entry => !entry.dir && /\\.epub$/i.test(entry.name));
+  const chapterFiles = Object.values(chapterZip.files).filter(entry => !entry.dir && /\.epub$/i.test(entry.name));
   assert.equal(chapterFiles.length, 2, "one standalone EPUB package is emitted for each reviewed chapter");
   const exportedChapterTitles = [];
   for (const entry of chapterFiles) {
