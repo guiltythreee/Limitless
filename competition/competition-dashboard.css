@@ -1296,3 +1296,43 @@ html[data-theme="light"] .roadmap-sequence-day{color:#227b6b}
 @media(prefers-reduced-motion:reduce){
   .next-session-track i,.syllabus-summary-action b{transition:none}
 }
+
+
+/* Shared semantic roles are applied last because this dashboard stylesheet is loaded after competition.css. */
+.competition-page {
+  --comp-panel: var(--ll-surface);
+  --comp-border: var(--ll-line);
+  --comp-muted: var(--ll-muted);
+  --comp-ink: var(--ll-ink);
+  --comp-accent: var(--ll-accent);
+  color: var(--ll-ink);
+  font-family: var(--ll-font-ui);
+}
+.competition-page::after {
+  background: color-mix(in srgb, var(--ll-bg) 84%, transparent) !important;
+}
+.competition-page :is(.safety-panel, .subject-card, .week-card, .data-section, .mock-form, .resource-card, .volume-card, .rating-panel, .settings-card, .today-panel, .recent-activity, .entry-drawer, .overview-syllabus, .mastery-guide-details, .optional-review, .roadmap-insights) {
+  border-color: var(--ll-line);
+}
+.competition-page :is(.safety-panel, .subject-card, .week-card, .data-section, .mock-form, .resource-card, .volume-card, .rating-panel, .settings-card, .today-panel, .recent-activity, .entry-drawer, .overview-syllabus, .mastery-guide-details, .optional-review, .roadmap-insights) {
+  background-color: var(--ll-surface);
+}
+.competition-page :is(input, select, textarea) {
+  color: var(--ll-ink);
+  background: var(--ll-surface-raised);
+  border-color: var(--ll-line-strong);
+  color-scheme: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+.competition-page :is(p, .metric-line span, .overview-card p, .focus-task-intro, .optional-review > summary, .roadmap-insights > summary) {
+  color: var(--ll-muted);
+}
+.competition-page :is(.campaign-meta label, .safety-controls label, .mock-form label, .problem-form label, .daily-plan-navigation label) {
+  color: var(--ll-muted);
+  font-size: .8125rem;
+}
+.competition-page :is(button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--ll-focus);
+  outline-offset: 3px;
+}
