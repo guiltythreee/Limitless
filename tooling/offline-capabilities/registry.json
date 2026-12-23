@@ -39,7 +39,12 @@
         "tools/typing-next-source/scripts/audit-lectern-offline-app.mjs",
         "tools/lectern/tests/test-tracker-storage.mjs"
       ],
-      "evidence_note": "The manifest includes locally bundled PDF.js, pdf-lib, EPUB.js and JSZip assets. Browser acceptance is the authority for actual cache closure and offline interactions."
+      "evidence_note": "The manifest includes locally bundled PDF.js, pdf-lib, EPUB.js and JSZip assets. Browser acceptance is the authority for actual cache closure and offline interactions.",
+      "asset_inventory": {
+        "declaration": "tools/lectern/offline-manifest.json",
+        "runtime_discovery": [],
+        "notes": "The service worker validates the manifest and caches each listed same-origin app/runtime asset. User PDFs, EPUBs and learner data are excluded."
+      }
     },
     {
       "id": "codeforces-practice",
@@ -68,7 +73,16 @@
         "tooling/web-quality/audit-codeforces-practice.mjs",
         "codeforces-red/storage-health-core.test.mjs"
       ],
-      "evidence_note": "The service worker defines its own versioned shell and separately caches the KaTeX renderer and referenced fonts. It is not a site-wide cache."
+      "evidence_note": "The service worker defines its own versioned shell and separately caches the KaTeX renderer and referenced fonts. It is not a site-wide cache.",
+      "asset_inventory": {
+        "declaration": "codeforces-red/codeforces-offline-sw.js#SHELL",
+        "runtime_discovery": [
+          "KaTeX stylesheet fetched during worker installation",
+          "KaTeX font URLs parsed from the fetched stylesheet",
+          "KaTeX katex.min.js and contrib/auto-render.min.js scripts"
+        ],
+        "notes": "The shell array is explicit, but the complete cache closure also depends on the live KaTeX stylesheet response. A successful install fetches and caches the referenced font files before skipWaiting."
+      }
     },
     {
       "id": "virtual-contests",
@@ -98,7 +112,16 @@
         "tools/typing-next-source/e2e/virtual-contests-storage.spec.ts",
         "tooling/web-quality/audit-codeforces-practice.mjs"
       ],
-      "evidence_note": "The Codeforces service worker caches /codeforces-red/virtual-contests.html and its runtime dependencies under its own versioned shell cache. Virtual Contests retains its own localStorage record and does not receive a new shared storage schema."
+      "evidence_note": "The Codeforces service worker caches /codeforces-red/virtual-contests.html and its runtime dependencies under its own versioned shell cache. Virtual Contests retains its own localStorage record and does not receive a new shared storage schema.",
+      "asset_inventory": {
+        "declaration": "codeforces-red/codeforces-offline-sw.js#SHELL",
+        "runtime_discovery": [
+          "KaTeX stylesheet fetched during worker installation",
+          "KaTeX font URLs parsed from the fetched stylesheet",
+          "KaTeX katex.min.js and contrib/auto-render.min.js scripts"
+        ],
+        "notes": "Shares the Codeforces app-shell worker and its runtime-discovered KaTeX closure; the Virtual Contests feature does not own a separate worker."
+      }
     },
     {
       "id": "competition-workspace",
@@ -127,7 +150,12 @@
         "tools/typing-next-source/scripts/audit-competition-offline-app.mjs",
         "competition/tests/test-offline-shell.mjs"
       ],
-      "evidence_note": "The manifest describes the app shell. Existing local campaign data remains feature-owned and is not migrated to a shared cache."
+      "evidence_note": "The manifest describes the app shell. Existing local campaign data remains feature-owned and is not migrated to a shared cache.",
+      "asset_inventory": {
+        "declaration": "competition/offline-manifest.json",
+        "runtime_discovery": [],
+        "notes": "The worker reads the manifest during installation and caches its declared assets; it does not add remote content or learner records."
+      }
     },
     {
       "id": "math-trainer",
@@ -156,7 +184,12 @@
         "tools/math/tests/test-math-offline-pack.cjs",
         "tools/typing-next-source/e2e/calculus-offline.spec.ts"
       ],
-      "evidence_note": "The app manifest is not a course-content package. Feature-specific browser tests determine which practice experiences work offline."
+      "evidence_note": "The app manifest is not a course-content package. Feature-specific browser tests determine which practice experiences work offline.",
+      "asset_inventory": {
+        "declaration": "tools/math/offline-manifest.json",
+        "runtime_discovery": [],
+        "notes": "The worker reads and validates the manifest before staging the app pack. Course/user content and learner data are outside the app-shell inventory."
+      }
     }
   ]
 }
