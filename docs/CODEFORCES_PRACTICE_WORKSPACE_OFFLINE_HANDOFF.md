@@ -1268,3 +1268,10 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 
 
 - Browser acceptance additionally holds a test-only local stress provider across problem close/reopen, then verifies the late provider completion neither changes the paused status nor appends a stress-history record. This remains a browser fixture; it does not enable production stress execution.
+
+
+## Keyboard focus return after closing — 23 December 2026
+
+- The embedded workspace captures the control that opened the session and restores focus to it after a successful close. If that opener is no longer available, it focuses the first available problem/offline-list control.
+- The standalone workspace retains its existing problem-ID-field focus restoration through its close-event listener.
+- Browser acceptance now verifies focus restoration for both embedded catalogue and standalone offline entry points. No focus trap or additional UI framework was added.
