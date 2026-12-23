@@ -230,3 +230,30 @@ test("Lichess puzzle line can finish with a mating opponent response without spe
   assert.equal(final.opponentMoveSan,"Qh4#");
   assert.equal(final.game.isCheckmate(),true);
 });
+
+import {mapLichessThemes,LICHESS_THEME_MAP_VERSION} from "./skills.ts";
+
+test("Lichess theme mapping uses stable skills and preserves non-skill context",()=>{
+  const mapped=mapLichessThemes(["fork","mateIn2","middlegame","master","futureTheme","fork"]);
+  assert.equal(mapped.version,LICHESS_THEME_MAP_VERSION);
+  assert.ok(mapped.skillIds.includes("tactical-pattern-recognition"));
+  assert.ok(mapped.skillIds.includes("mating-pattern-recognition"));
+  assert.ok(mapped.skillIds.includes("calculation"));
+  assert.deepEqual(mapped.contextTags,["master","middlegame"]);
+  assert.deepEqual(mapped.unmappedThemes,["futureTheme"]);
+  assert.equal(mapped.skillIds.filter(id=>id==="tactical-pattern-recognition").length,1);
+});
+
+test("all mapped Lichess skill IDs belong to the canonical stable skill set",()=>{
+  const {CHESS_SKILL_IDS}=awaitImportSkillsForTest();
+  const known=new Set(CHESS_SKILL_IDS);
+  for(const themes of [
+    ["fork","pin","skewer","discoveredAttack","doubleCheck","xRayAttack"],
+    ["mateIn1","mateIn5","backRankMate","smotheredMate"],
+    ["promotion","underPromotion","advancedPawn","pawnEndgame"],
+    ["defensiveMove","exposedKing","queensideAttack","zugzwang"]
+  ]){
+    for(const id of mapLichessThemes(themes).skillIds)assert.ok(known.has(id),id+" must be canonical");
+  }
+});
+
