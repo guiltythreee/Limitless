@@ -99,14 +99,14 @@ Expected: all three values are true. If any is false, the second migration has n
 ### Authenticated SELECT RLS allowlist
 
 ```sql
-select policyname, roles, cmd, qual
+select policyname, permissive, roles, cmd, qual, with_check
 from pg_policies
 where schemaname = 'public'
   and tablename = 'user_progress'
-  and policyname = 'Users can read their own progress';
+order by policyname;
 ```
 
-Expected: one SELECT policy for `authenticated`, bound to `auth.uid() = user_id`, and restricted to the same 37 exact storage keys plus the documented dynamic Codeforces-note prefix. The second migration replaces this policy on existing installations; fresh-install `schema.sql` must express the same predicate. Legacy Bookkeys, Lectern and other unregistered rows remain in the table but are not exposed through this authenticated read policy.
+Expected: exactly one policy on `public.user_progress`: `Users can read their own progress`, with command `SELECT`, role `authenticated`, and a predicate bound to `auth.uid() = user_id` plus the same 37 exact storage keys and documented dynamic Codeforces-note prefix. There must be no additional SELECT policy (especially another permissive policy) and no INSERT/UPDATE/DELETE policies. PostgreSQL combines permissive policies with OR, so an unexpected extra SELECT policy could widen visibility even when the named allowlist policy is correct. Stop and obtain review if any additional policy appears. The second migration replaces the named policy on existing installations; fresh-install `schema.sql` must express the same predicate. Legacy Bookkeys, Lectern and other unregistered rows remain in the table but are not exposed through the authenticated read policy.
 
 ### Table permissions and function owner
 
