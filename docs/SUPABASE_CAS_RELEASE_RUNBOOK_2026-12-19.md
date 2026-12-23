@@ -82,6 +82,26 @@ where n.nspname = 'public'
 
 Expected: the six-argument generation-fenced overload is SECURITY DEFINER with an empty search_path; authenticated EXECUTE is true; anon and PUBLIC EXECUTE are false. The legacy five-argument overload may remain as an inert object for dependency stability, but authenticated, anon and PUBLIC EXECUTE must all be false for it. The six-argument RPC must reject missing or stale generations and storage keys outside the server-side allowlist.
 
+Verify the retained legacy overload is inert:
+
+```sql
+select
+  has_function_privilege('authenticated',
+    'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)',
+    'EXECUTE') as legacy_authenticated_can_execute,
+  has_function_privilege('anon',
+    'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)',
+    'EXECUTE') as legacy_anon_can_execute,
+  coalesce((
+    select bool_or(acl.grantee = 0 and acl.privilege_type = 'EXECUTE')
+    from pg_proc p
+    cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) as acl
+    where p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure
+  ), false) as legacy_public_can_execute;
+```
+
+Expected: all three values are false. Stop if the legacy overload remains executable by any browser role or PUBLIC.
+
 ### Server-side storage allowlist
 
 ```sql
@@ -97,7 +117,7 @@ select
   ) > 0 as documented_dynamic_prefix_present;
 ```
 
-Expected: all three values are true. If any is false, the second migration has not been applied correctly; stop before deploying the CAS client.
+Expected: all three values are true. If any is false, the third generation-fence migration has not been applied correctly; stop before deploying the CAS client.
 
 
 ### Authenticated SELECT RLS allowlist
