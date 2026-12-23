@@ -58,3 +58,24 @@ Use the common cyan base, then choose one restrained secondary accent per discip
 
 The gallery is the design reference; the shared token and component files are the implementation contract. Existing pages are not automatically converted merely by importing the stylesheet. Migrate page structure deliberately, verify all routes and interactions, and preserve local functionality. Metallurgy is excluded until the owner explicitly approves a side-by-side redesign.
 
+
+## Typography and theme extension
+
+Use the shared type roles in `shared/studies/tokens.css` and the optional
+`study-text-reading`, `study-text-heading`, `study-text-subheading`,
+`study-text-caption` and `study-text-code` classes in `components.css`.
+Apply them within `study-ui` when migrating a surface. Keep reading text at
+least 1rem with comfortable line spacing and a measure around 72 characters.
+Keep equations and wide tables in their own scrollable regions.
+
+The global `data-theme="light"` preference and the existing
+`data-study-theme="light"` selector both select the light palette. An explicit
+study theme can override the global choice on its own element. Extend the
+shared variables for new roles and check both palettes. System font stacks
+work without a font service. If a custom font is needed, include licensed
+files in the project and retain system fallbacks.
+
+Reference material for the approach includes
+[CSS color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/color-scheme)
+and [USWDS font family tokens](https://designsystem.digital.gov/design-tokens/typesetting/font-family/).
+These are design references. The interface has no runtime dependency on them.
