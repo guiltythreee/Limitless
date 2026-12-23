@@ -147,12 +147,12 @@ const proseOutline = outlineFromChapterStarts([
   { p: -1, title: 'Invalid boundary is ignored' },
 ], '  A Prose Book  ');
 assert.equal(proseOutline,
-  '# A Prose Book\\n## Chapter 1: Introduction\\n### Reading\\n1\\n## Chapter 2: Background\\n### Reading\\n1\\n',
+  '# A Prose Book\n## Chapter 1: Introduction\n### Reading\n1\n## Chapter 2: Background\n### Reading\n1\n',
   'prose-only PDFs receive a usable reading outline from sorted, unique chapter starts');
 assert.equal(outlineFromChapterStarts([], 'No chapters'), '',
   'no guessed chapters means the caller can offer manual outline entry');
-assert.equal(outlineFromChapterStarts([{ p: 0, title: '# Unsafe\\n## Injected' }], 'Book'),
-  '# Book\\n## Unsafe ## Injected\\n### Reading\\n1\\n',
+assert.equal(outlineFromChapterStarts([{ p: 0, title: '# Unsafe\n## Injected' }], 'Book'),
+  '# Book\n## Unsafe ## Injected\n### Reading\n1\n',
   'chapter titles cannot inject extra outline sections');
 
 console.log('detect: all tests passed');
