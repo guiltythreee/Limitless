@@ -194,6 +194,12 @@ try {
 
   await pageB.reload({waitUntil:"domcontentloaded"});
   await pageB.waitForFunction(() => window.LimitlessCloudSync?.isReady(),null,{timeout:20000});
+  // This device's previous local copy predates A's explicit local choice.
+  // Hydration correctly surfaces that mismatch instead of silently replacing it.
+  await waitForConflict(pageB);
+  await pageB.getByRole("button",{name:"Use cloud version"}).focus();
+  await pageB.keyboard.press("Enter");
+  await waitForLocal(pageB,localChoiceRemote.value_text);
 
   // A stale offline tombstone must not delete B's later value.
   await contextA.setOffline(true);
