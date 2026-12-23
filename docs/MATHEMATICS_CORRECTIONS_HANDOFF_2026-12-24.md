@@ -1,0 +1,51 @@
+# Mathematics correctness remediation — 24 December 2026
+
+**Repository:** `guiltythreee/Limitless`  
+**Pull request:** [#1401 — Fix Mathematics curriculum correctness and numeric grading](https://github.com/guiltythreee/Limitless/pull/1401)  
+**Branch:** `fix/mathematics-curriculum-correctness-20261224`  
+**State:** Draft, unmerged. No production deployment.
+
+## Scope
+
+This pass repairs confirmed mathematical statements and assessment behaviour in the existing Mathematics course owners. It preserves existing lesson IDs, question IDs, routes and learner-progress formats. It does not claim that the full Mathematics curriculum has passed independent academic review.
+
+## Corrections applied
+
+| Owner | Correction |
+|---|---|
+| Linear Algebra — OLS | The inverse formula is now explicitly conditional on full column rank. Rank-deficient designs are described using rank-revealing QR/SVD or a minimum-norm pseudoinverse solution. The condition-number identity `κ₂(XᵀX) = κ₂(X)²` is stated for full-column-rank designs. |
+| Linear Algebra — covariance | Replaced the impossible “two assets observed once” sample-covariance example with three paired observations and a worked denominator-`n−1` calculation. |
+| Linear Algebra — SVD | Clarified that real symmetric matrices have singular values equal to the absolute values of their eigenvalues; the converse is not asserted. |
+| Linear Algebra — quadratic forms | Removed the false inference that a zero leading principal minor establishes semidefiniteness. Added `[[0,1],[1,0]]` as an indefinite counterexample with both quadratic-form and eigenvalue checks. |
+| Linear Algebra — dynamics/Markov chains | Qualified dominant-eigenvalue behaviour, initial-vector dependence, Jordan-block effects, and the convergence guarantee for primitive finite-state chains. |
+| Calculus — composition | Replaced a counterexample that accidentally satisfied the claimed equality with `g(x)=x`, `f(0)=0), and `f(y)=1` for `y≠0`, for which the composition limit is 1 rather than 0. |
+| Probability — numeric grading | Numeric prompts that explicitly request a number of decimal places are graded against the rounded target and its precision interval, capped by the configured tolerance. Added boundary tests and a test over all assembled numeric questions with explicit precision. |
+| Statistics — kurtosis | Replaced the overclaim that positive excess kurtosis guarantees both a sharper peak and heavier asymptotic tails. Added a bounded-support distribution with variance 1 and kurtosis 10 as a counterexample. Rewrote the associated MCQ so it tests the fourth-moment definition. |
+| Statistics — MLE | Qualified consistency, asymptotic normality and efficiency as large-sample results requiring regularity conditions; boundary, support-dependent and non-identifiable cases are called out. The chapter already contains a Uniform(0, θ) boundary example. |
+
+## Regression evidence
+
+- `scripts/test-mathematics-corrections.mjs` independently recomputes the covariance, quadratic-form signs and bounded-distribution moments, and checks the corrected lesson claims.
+- `Mathematics correctness regression` runs that focused check on relevant pull requests and mainline changes.
+- `probability-source/app/lib/questions.test.mjs` checks correctly rounded answers, boundary rejection, legacy tolerance behaviour and every assembled numeric item that explicitly requests decimal places.
+- The Probability build workflow runs the numeric-grading regression on Node 22 and Node 26.
+- The module build workflows also run their existing curriculum validation, type-check, production build and static-export checks.
+
+CI status must be read from the exact current PR head. A queued or cancelled run is not a pass.
+
+## Remaining Mathematics work
+
+1. Complete a full 16-parameter review of each published Mathematics course, not just the corrected examples.
+2. Cold-solve representative and high-risk question banks with only the lesson prerequisites available; review every numerical answer, units, assumptions and distractors.
+3. Audit all Probability numeric prompts, including the eight items without explicit decimal-place instructions, for answer precision and tolerance consistency.
+4. Expand Combinatorics beyond its four current published lessons where the declared scope requires Stars and Bars, inclusion–exclusion, recurrences, pigeonhole and generating functions.
+5. Continue the depth and illustration audit across Calculus and Linear Algebra; course presence and structural checks are not evidence of mastery.
+6. Reconcile the Statistics route/readiness record with its separate chapter archive so that a chapter collection is not mistaken for a complete learner-facing course.
+
+## Preservation and release boundary
+
+- No course IDs, question IDs, routes or learner-progress stores were intentionally changed.
+- No compiler or Competitive Programming development is included.
+- No Bookkeys, cross-device sync or unrelated course work is included.
+- No production migration, static-export publication or deployment is performed by this draft.
+- Keep PR #1401 in draft until exact-head CI and independent academic review are complete.
