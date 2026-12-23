@@ -41,6 +41,7 @@ export default function ChessPuzzle(){
   const [,setRevision]=useState(0);
   const [attempts,setAttempts]=useState(0);
   const [solved,setSolved]=useState(false);
+  const [failed,setFailed]=useState(false);
   const [hintVisible,setHintVisible]=useState(false);
   const [solutionVisible,setSolutionVisible]=useState(false);
   const [feedback,setFeedback]=useState<string>(puzzle.instruction);
@@ -50,7 +51,7 @@ export default function ChessPuzzle(){
   const isLastPuzzle=puzzleIndex===CHESS_PUZZLES.length-1;
 
   function handleMove(intent:BoardMove){
-    if(solved)return;
+    if(solved||failed)return;
     try{
       const move=applyMoveIntent(game,intent);
       setAttempts(value=>value+1);
@@ -62,7 +63,8 @@ export default function ChessPuzzle(){
         setSolved(true);
         setFeedback("Puzzle solved — "+move.san+" is checkmate.");
       }else{
-        setFeedback("That move is legal, but it does not solve the puzzle. Reset to try again.");
+        setFailed(true);
+        setFeedback("Not solved. The position is locked; reset the puzzle to try again.");
       }
       setRevision(value=>value+1);
     }catch{
@@ -73,6 +75,7 @@ export default function ChessPuzzle(){
   function clearPuzzleState(instruction:string){
     setAttempts(0);
     setSolved(false);
+    setFailed(false);
     setHintVisible(false);
     setSolutionVisible(false);
     setFeedback(instruction);
@@ -113,7 +116,7 @@ export default function ChessPuzzle(){
         <section className="board-card" aria-label="Chess puzzle board" aria-describedby="chess-board-instructions">
           <div className="board-topline">
             <span>WHITE TO MOVE</span>
-            <span className="board-turn">{solved?"CHECKMATE":projection.turnColor==="white"?"YOUR MOVE":"POSITION LOCKED"}</span>
+            <span className="board-turn">{solved?"CHECKMATE":failed?"RESET TO RETRY":projection.turnColor==="white"?"YOUR MOVE":"POSITION LOCKED"}</span>
           </div>
           <div className="board-frame">
             <div className="board-rank-labels" aria-hidden="true">
@@ -130,7 +133,7 @@ export default function ChessPuzzle(){
                 gameEndOverlay={projection.gameEndOverlay}
                 onMove={handleMove}
                 orientation="white"
-                whiteMovable={projection.turnColor==="white"&&!solved}
+                whiteMovable={projection.turnColor==="white"&&!solved&&!failed}
                 blackMovable={false}
                 enablePremoves={false}
                 enableAnimations
