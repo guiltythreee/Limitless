@@ -3,7 +3,7 @@
 
 ## Phase 5 recovery continuation — current-main integration (23 December 2026)
 
-- Current main base: `cc968982887455e665072dc3a43297b28e4d9d48`.
+- Current main base: `a2b75706a3503eb6c9161d006f4f561102d7d27b`.
 - Integrated branch head: `ac0ee6cd5d5ca8752f691cda0f9b5ad4b4dab350` (two-parent merge preserving current main plus the existing workspace branch).
 - The provider-aware offline guard preserves local execution across disconnects; remote execution is cancelled and clearly reported.
 - Custom-test and draft-history asynchronous operations now ignore stale completions after problem switches.
@@ -1219,3 +1219,11 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - Extended the Playwright audit to hold custom-test and draft-history IndexedDB reads, reopen the same problem object as a new workspace session, then release the older failures. The older session must not replace the new session's custom-test list or draft history.
 - This closes the same-object identity gap that a simple active-problem object-identity check cannot detect.
 - The new browser scenario and static contract assertion are committed but remain unrun pending the final implementation batch.
+
+
+## Current-main reconciliation — 23 December 2026
+
+- Main advanced with PR #1276 during Phase 5 acceptance work. The Phase 5 branch was reconciled with current main using a two-parent commit, preserving the complete current-main tree and all Codeforces Phase 5 changes.
+- Current main includes the Competition offline workspace manifest, service worker, app wiring, browser audit and dedicated workflow from #1276. No Competition files were overwritten.
+- Branch comparison after reconciliation: 107 ahead / 0 behind.
+- Backup: `backup/codeforces-phase5-before-main-1276-integration-20261223`.
