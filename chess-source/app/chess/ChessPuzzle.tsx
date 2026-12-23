@@ -126,7 +126,6 @@ export default function ChessPuzzle(){
     }
   }
   function saveLichessAttempt(input:LichessAttemptPayload){
-    if(input.skillIds.length===0)return;
     const attemptNumber=(attemptNumbersRef.current[input.puzzleId]??0)+1;
     attemptNumbersRef.current[input.puzzleId]=attemptNumber;
     const sessionId=ensureSessionId();
