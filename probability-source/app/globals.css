@@ -1061,3 +1061,31 @@ main :where(input, select, textarea):focus-visible {
   .probability-app *::before,
   .probability-app *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Focused chapter study: keep the four learning modes compact and close to the content. */
+.probability-lesson-panel [aria-label="Lesson sections"] {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: .25rem;
+  margin-top: 1rem !important;
+  padding: .25rem;
+  background: transparent;
+}
+.probability-lesson-panel [aria-label="Lesson sections"] button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding-inline: 1rem;
+  letter-spacing: .08em !important;
+}
+@media (max-width: 767px) {
+  .probability-lesson-panel [aria-label="Lesson sections"] {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .probability-lesson-panel [aria-label="Lesson sections"] button {
+    flex: 1 1 auto;
+  }
+}
