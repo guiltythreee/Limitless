@@ -303,3 +303,13 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 
 - The Lichess trainer now receives only Lichess-origin records from the existing local attempt ledger and displays the saved Lichess move count, previous moves attempted on the current puzzle, and historical move accuracy for that puzzle.
 - The metric is explicitly labelled as per-move accuracy, not puzzle-solving accuracy or player rating. It does not promote a small sample into a mastery claim.
+
+
+## Revision queue refinement — 24 December 2026
+
+- Preserved the immediately preceding branch head at `backup/chess-before-revision-queue-refinement-20261224` before changing the analytics contract.
+- Revision identity now includes source, puzzle-set version and puzzle ID. Identically named puzzles from different datasets or origins no longer collapse into one review item.
+- The 48-hour queue now ranks repeated incorrect attempts ahead of single misses, then orders ties by due time. Each item exposes its incorrect-attempt count and provenance.
+- This is deliberately still move-attempt evidence: the ledger does not yet record a separate explicit whole-puzzle outcome, so the queue does not claim a puzzle-solving failure rate or mastery.
+- Added a focused regression test for repeated-miss ordering and source/version isolation in the existing `events.test.mjs` suite. No new dependency, storage key, schema version or test runner.
+- Commits: analytics `a40eac4b20654efa1014c421e58ea6128dd56a85`; regression `48f6a88f6f97227b0d58d7893d17045bbc2790f9`. Exact-head workflow checks have not yet appeared; no test pass is claimed.
