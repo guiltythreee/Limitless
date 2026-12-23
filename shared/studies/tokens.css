@@ -59,3 +59,21 @@
   --study-accent-secondary: var(--ll-secondary);
   --study-focus: var(--ll-focus);
 }
+
+:root[data-study-theme="dark"] {
+  --study-bg: var(--ll-bg);
+  --study-bg-raised: var(--ll-surface-raised);
+  --study-surface: var(--ll-surface);
+  --study-surface-soft: var(--ll-surface-raised);
+  --study-surface-strong: var(--ll-surface-raised);
+  --study-text: var(--ll-ink);
+  --study-text-muted: var(--ll-muted);
+  --study-text-dim: var(--ll-subtle);
+  --study-border: var(--ll-line);
+  --study-border-strong: var(--ll-line-strong);
+  --study-accent: var(--ll-accent);
+  --study-accent-strong: var(--ll-accent);
+  --study-accent-contrast: var(--ll-accent-ink);
+  --study-accent-secondary: var(--ll-secondary);
+  --study-focus: var(--ll-focus);
+}
