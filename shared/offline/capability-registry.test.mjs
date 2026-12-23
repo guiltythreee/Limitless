@@ -12,6 +12,7 @@ function memoryAdapter(initial = null) {
   let failActivation = false;
   return {
     get active() { return active; },
+    set active(value) { active = value; },
     set failVerification(value) { failVerification = value; },
     set failActivation(value) { failActivation = value; },
     async getInstalled() { return active; },
@@ -55,11 +56,8 @@ test("registry validates descriptors and rejects duplicate registrations", () =>
 
 test("install stages, verifies and activates the requested version", async () => {
   const { manager, adapter } = setup();
-  const states = [];
-  const configured = createOfflineManager(createOfflineCapabilityRegistry(), { onStatusChange: state => states.push(state.state) });
   assert.equal(await manager.install("maths-trainer").then(value => value.state), "available");
   assert.equal(adapter.active.version, "2");
-  assert.deepEqual(states, []);
   assert.deepEqual(manager.getStatus("maths-trainer").installedVersion, "2");
 });
 
