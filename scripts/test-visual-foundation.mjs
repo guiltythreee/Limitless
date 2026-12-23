@@ -36,8 +36,11 @@ for (const theme of ["dark", "light"]) {
   atLeast(ink, surface, 4.5, theme + " primary text on surface");
   atLeast(ink, raised, 4.5, theme + " primary text on raised surface");
   atLeast(muted, surface, 4.5, theme + " secondary text on surface");
+  atLeast(muted, raised, 4.5, theme + " secondary text on raised surface");
   atLeast(subtle, surface, 4.5, theme + " subtle text on surface");
+  atLeast(subtle, raised, 4.5, theme + " subtle text on raised surface");
   atLeast(line, surface, 3, theme + " control/border cue on surface");
+  atLeast(line, raised, 3, theme + " control/border cue on raised surface");
   atLeast(accentInk, accent, 4.5, theme + " primary button label on accent");
   assert.ok(value(bg) && value(surface), theme + " background/surface tokens exist");
 }
