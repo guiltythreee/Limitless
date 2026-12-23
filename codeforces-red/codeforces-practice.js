@@ -668,12 +668,18 @@
   async function openSavedDraftConflict(conflictId) {
     if (!activeProblem) return;
     const problem = activeProblem;
-    if (!draftConflict) {
-      const saved = await flushDraftSave();
-      if (!saved || activeProblem !== problem) return;
+    const generation = draftGeneration;
+    try {
+      if (!draftConflict) {
+        const saved = await flushDraftSave();
+        if (!saved || activeProblem !== problem || generation !== draftGeneration) return;
+      }
+      const conflict = await window.LimitlessCodeforcesOffline?.getDraftConflict?.(problem, conflictId, 'cpp17');
+      if (activeProblem === problem && generation === draftGeneration && conflict) showDraftConflict(conflict);
+    } catch (error) {
+      if (activeProblem !== problem || generation !== draftGeneration) return;
+      setDraftStatus('Saved conflict copy could not be opened: ' + (error.message || 'storage unavailable'));
     }
-    const conflict = await window.LimitlessCodeforcesOffline?.getDraftConflict?.(problem, conflictId, 'cpp17');
-    if (activeProblem === problem && conflict) showDraftConflict(conflict);
   }
   async function handleRemoteDraftUpdate(message) {
     if (!activeProblem || !message || message.problemId !== key(activeProblem) || message.writerId === draftWriterId || draftConflict) return;
@@ -1017,14 +1023,16 @@
     $('cf-practice-custom-list').addEventListener('click', async event => {
       const edit = event.target.closest('[data-custom-edit]');
       if (edit) {
+        const problemAtStart = activeProblem;
         try { await editCustomTest(edit.dataset.customEdit); }
-        catch (error) { setCustomStatus(error.message || 'Could not edit this custom test.'); }
+        catch (error) { if (activeProblem === problemAtStart) setCustomStatus(error.message || 'Could not edit this custom test.'); }
         return;
       }
       const remove = event.target.closest('[data-custom-remove]');
       if (remove) {
+        const problemAtStart = activeProblem;
         try { await removeCustomTest(remove.dataset.customRemove); }
-        catch (error) { setCustomStatus(error.message || 'Could not remove this custom test.'); }
+        catch (error) { if (activeProblem === problemAtStart) setCustomStatus(error.message || 'Could not remove this custom test.'); }
       }
     });
     $('cf-practice-submit').addEventListener('click', submitToCodeforces);
