@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { parseEstimate, errorFactor, verdictFor } from "./scoring.mjs";
 import { LESSONS } from "./lessons.mjs";
@@ -23,6 +24,21 @@ assert.match(verdictFor(1.4), /Excellent/);
 assert.match(verdictFor(3), /Good/);
 assert.match(verdictFor(10), /Right order/);
 assert.match(verdictFor(11), /More than 10/);
+
+// A one-significant-digit task is scored against the estimate requested by its
+// own hints, while retaining the exact anchor product as explanatory context.
+const oneDigitTask = PRACTICE["powers-of-ten"].find((item) => item.id === "pt-1");
+assert.equal(oneDigitTask.answer, 27140, "keep the exact product from the stated anchors");
+assert.equal(oneDigitTask.scoringTarget, 20000, "score against 1,000 × 20 as the prompt instructs");
+assert.equal(errorFactor(40000, oneDigitTask.scoringTarget), 2);
+assert.match(verdictFor(errorFactor(40000, oneDigitTask.scoringTarget)), /Good/);
+const oneDigitVariant = VARIANTS["pt-1"];
+assert.equal(oneDigitVariant.answer, 42120);
+assert.equal(oneDigitVariant.scoringTarget, 40000);
+assert.equal(errorFactor(80000, oneDigitVariant.scoringTarget), 2);
+const pageSource = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+assert.ok(pageSource.includes("current.scoringTarget ?? current.answer"),
+  "the learner-facing grader must use the task-specific target when present");
 
 // Published lessons: practice + sanity of data
 const published = Object.keys(LESSONS);

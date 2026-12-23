@@ -8,7 +8,7 @@ export const PRACTICE = {
 "powers-of-ten": [
   { id: "pt-1", role: "core", unit: "passengers per day",
     q: "A train carries 1,180 passengers and 23 trains run on a route each day. Round each number to one digit, then estimate the passengers carried per day.",
-    answer: 27140,
+    answer: 27140, scoringTarget: 20000,
     hints: ["This is a product of two numbers. What does each one count?", "Round 1,180 to 1,000 and 23 to 20.", "Multiply 1,000 by 20 and write the result in scientific notation."],
     solution: "Rounded: \\(1000\\times20=2\\times10^{4}\\). Exact: \\(1180\\times23=27{,}140\\). The rounded estimate is within a factor of 1.4, so rounding cost very little." },
   { id: "pt-2", role: "core", unit: "seconds",
