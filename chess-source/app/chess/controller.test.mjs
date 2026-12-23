@@ -162,3 +162,70 @@ test("reset after completion clears current solved status without deleting evide
   assert.equal(summary.legalMoveAttempts,1);
   assert.equal(summary.puzzles[0].resets,1);
 });
+
+import {prepareLichessPuzzle,playLichessPuzzleMove} from "./lichess-puzzle-line.ts";
+
+test("Lichess puzzle lines auto-play opponent responses and advance to the next learner move",()=>{
+  const puzzle={
+    id:"line-test",
+    positionFen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    solverColor:"w",
+    solutionMoves:["e2e4","e7e5","g1f3","b8c6"]
+  };
+  const prepared=prepareLichessPuzzle(puzzle);
+  assert.equal(prepared.nextPly,0);
+  const first=playLichessPuzzleMove(prepared.game,puzzle,0,{from:"e2",to:"e4"});
+  assert.equal(first.status,"correct");
+  assert.equal(first.userMoveSan,"e4");
+  assert.equal(first.opponentMoveSan,"e5");
+  assert.equal(first.nextPly,2);
+  assert.equal(first.solved,false);
+  assert.deepEqual(first.game.history(),["e4","e5"]);
+  const second=playLichessPuzzleMove(first.game,puzzle,first.nextPly,{from:"g1",to:"f3"});
+  assert.equal(second.status,"correct");
+  assert.equal(second.opponentMoveSan,"Nc6");
+  assert.equal(second.solved,true);
+  assert.deepEqual(second.game.history(),["e4","e5","Nf3","Nc6"]);
+});
+
+test("a legal but incorrect Lichess move is rejected without mutating the prior game",()=>{
+  const puzzle={
+    id:"line-wrong",
+    positionFen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    solverColor:"w",
+    solutionMoves:["e2e4","e7e5"]
+  };
+  const prepared=prepareLichessPuzzle(puzzle);
+  const wrong=playLichessPuzzleMove(prepared.game,puzzle,0,{from:"d2",to:"d4"});
+  assert.equal(wrong.status,"incorrect");
+  assert.equal(wrong.nextPly,0);
+  assert.equal(wrong.solved,false);
+  assert.deepEqual(wrong.game.history(),["d4"]);
+  assert.deepEqual(prepared.game.history(),[]);
+});
+
+test("Lichess puzzle validation rejects wrong solver colour and illegal recorded responses",()=>{
+  const base={
+    id:"invalid-line",
+    positionFen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    solverColor:"b",
+    solutionMoves:["e2e4"]
+  };
+  assert.throws(()=>prepareLichessPuzzle(base),/solver colour/);
+  assert.throws(()=>prepareLichessPuzzle({...base,solverColor:"w",solutionMoves:["e2e4","e7e4"]}),/illegal chess move/);
+});
+
+test("Lichess puzzle line can finish with a mating opponent response without special-casing mate",()=>{
+  const puzzle={
+    id:"fools-mate-line",
+    positionFen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    solverColor:"w",
+    solutionMoves:["f2f3","e7e5","g2g4","d8h4"]
+  };
+  const prepared=prepareLichessPuzzle(puzzle);
+  const first=playLichessPuzzleMove(prepared.game,puzzle,0,{from:"f2",to:"f3"});
+  const final=playLichessPuzzleMove(first.game,puzzle,first.nextPly,{from:"g2",to:"g4"});
+  assert.equal(final.solved,true);
+  assert.equal(final.opponentMoveSan,"Qh4#");
+  assert.equal(final.game.isCheckmate(),true);
+});
