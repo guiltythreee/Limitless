@@ -9,19 +9,40 @@ const context = await browser.newContext();
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
+page.on("console", message => console.log("[page]", message.text().slice(0, 300)));
+context.on("requestfailed", request => console.log("[request failed]", request.url(), request.failure()?.errorText));
+// Never hang a CI job: unbounded page promises are covered by this watchdog.
+let step = "open workspace";
+const watchdog = setTimeout(() => {
+  console.error("Timed out during: " + step);
+  process.exit(1);
+}, 240000);
 const program = body => "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ " + body + " }\n";
 const sum = program("int n; cin>>n; long long s=0,x; while(n--){cin>>x;s+=x;} cout<<s<<'\\n';");
 const wrong = program("int n; cin>>n; long long s=0,x; while(n--){cin>>x;if(x>0)s+=x;} cout<<s<<'\\n';");
 
 try {
   await page.goto(base + "/codeforces-red/workspace.html", { waitUntil: "domcontentloaded" });
-  await page.evaluate(() => navigator.serviceWorker.ready);
+  step = "service worker install";
+  const state = await page.evaluate(() => Promise.race([
+    navigator.serviceWorker.ready.then(() => "ready"),
+    new Promise(resolve => setTimeout(async () => {
+      const list = await navigator.serviceWorker.getRegistrations();
+      resolve(JSON.stringify(list.map(r => ({ scope: r.scope, installing: r.installing?.state,
+        waiting: r.waiting?.state, active: r.active?.state }))) + " status=" +
+        document.getElementById("cf-offline-status")?.textContent);
+    }, 45000))
+  ]));
+  assert.equal(state, "ready", "The workspace service worker did not become ready: " + state);
+  console.log("PASS service worker ready");
+  step = "download";
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.LimitlessCodeforcesLocalCompiler && navigator.serviceWorker.controller);
   await page.evaluate(() => { document.getElementById("cf-practice-workspace").hidden = false; });
   await page.getByRole("button", { name: "Download compiler" }).click();
   await page.getByRole("button", { name: "Remove compiler" }).waitFor({ timeout: 120000 });
   console.log("PASS download");
+  step = "offline run";
 
   await context.setOffline(true);
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -83,5 +104,6 @@ try {
   console.log("PASS remove");
   assert.deepEqual(errors, []);
 } finally {
+  clearTimeout(watchdog);
   await browser.close();
 }

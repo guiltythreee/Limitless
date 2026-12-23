@@ -402,6 +402,7 @@ jobs:
           LIMITLESS_AUDIT_BASE_URL: http://127.0.0.1:4173
         run: node tooling/web-quality/audit-codeforces-wasm-prototype.mjs
       - name: Audit learner offline compiler download, run and stress testing
+        timeout-minutes: 6
         env:
           LIMITLESS_AUDIT_BASE_URL: http://127.0.0.1:4173
         run: node tooling/web-quality/audit-codeforces-offline-compiler.mjs
