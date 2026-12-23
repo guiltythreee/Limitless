@@ -178,9 +178,9 @@ test("production smoke verifies EPUB reader, vendor licenses and offline app-she
   for (const path of expected) {
     assert.ok(viewerAssetsBlock[1].includes(path), "production smoke is missing " + path);
   }
-  assert.match(verifier, /for \\(const asset of (?:required)?[lL]ecternViewerAssets\\)[\\s\\S]*fetchUntil\\(asset\\.path/,
+  assert.match(verifier, /for \(const asset of (?:required)?[lL]ecternViewerAssets\)[\s\S]*fetchUntil\(asset\.path/,
     "each EPUB asset must be fetched from the exact deployed Worker version");
-  assert.match(verifier, /asset\\.contentType[\\s\\S]*arrayBuffer\\(\\)/,
+  assert.match(verifier, /asset\.contentType[\s\S]*arrayBuffer\(\)/,
     "production smoke must validate EPUB asset MIME types and non-empty response bodies");
 });
 
