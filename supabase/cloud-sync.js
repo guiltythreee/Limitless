@@ -298,7 +298,40 @@
     }
 
     const rows = [...guestChanges.values()];
-    original.setItem.call(localStorage, GUEST_IMPORT_KEY, userId);
+    const previousLocal = new Map(rows.map(row => [
+      row.storage_key, original.getItem.call(localStorage, row.storage_key)
+    ]));
+    const previousPending = new Map(rows.map(row => [
+      row.storage_key, pending.has(row.storage_key)
+        ? { ...pending.get(row.storage_key) } : null
+    ]));
+    try {
+      original.setItem.call(localStorage, GUEST_IMPORT_KEY, userId);
+    } catch (error) {
+      setState("error", "The guest-import choice could not be saved. The guest snapshot remains available for retry.");
+      console.warn("Limitless guest progress import marker:", error.message || error);
+      return false;
+    }
+
+    // Apply the replacement as a local transaction: if any storage operation
+    // or outbox persistence fails, restore the pre-import account surface.
+    // The durable guest snapshot and retry marker remain untouched.
+    const rollbackLocalImport = () => {
+      suppress = true;
+      try {
+        for (const [key, value] of previousLocal) {
+          if (value === null) original.removeItem.call(localStorage, key);
+          else original.setItem.call(localStorage, key, value);
+        }
+      } finally {
+        suppress = false;
+      }
+      for (const [key, previous] of previousPending) {
+        if (previous) pending.set(key, previous);
+        else pending.delete(key);
+      }
+    };
+
     suppress = true;
     try {
       for (const row of rows) {
@@ -311,13 +344,24 @@
         });
       }
     } catch (error) {
-      setState("error", "Guest progress could not be applied locally. The saved guest snapshot remains available for retry.");
+      try { rollbackLocalImport(); }
+      catch (rollbackError) {
+        console.warn("Limitless guest progress rollback failed:", rollbackError.message || rollbackError);
+      }
+      setState("error", "Guest progress could not be applied atomically. The saved guest snapshot remains available for retry.");
       console.warn("Limitless guest progress import:", error.message || error);
       return false;
     } finally {
       suppress = false;
     }
-    if (!persistPending(userId)) return false;
+    if (!persistPending(userId)) {
+      try { rollbackLocalImport(); }
+      catch (rollbackError) {
+        console.warn("Limitless guest progress rollback failed:", rollbackError.message || rollbackError);
+      }
+      setState("error", "The guest import could not be saved to the durable outbox. The account's previous local progress was restored where storage allowed.");
+      return false;
+    }
     await flush();
 
     // Retain the recoverable guest snapshot if any cloud write failed.
