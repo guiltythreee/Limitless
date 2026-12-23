@@ -70,7 +70,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
       {view !== "question" && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 pb-3">
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-body">{view === "saved" ? "Bookmarked questions" : view === "mistakes" ? "My mistakes" : view === "history" ? "Test history" : "Questions"}</h3>
+            <h3 className="text-sm font-semibold text-body">{view === "saved" ? "Bookmarked questions" : view === "mistakes" ? "My mistakes" : view === "history" ? "Test history" : view === "topics" ? "Questions by chapter" : "Questions"}</h3>
             <p className="mt-1 text-xs text-faint">{pool.length} available · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -79,6 +79,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
               <option value="rank">Sequence {pad2(lesson.rank)}</option>
               <option value="all">All probability questions</option>
             </select>
+            <button type="button" onClick={() => { if (view === "topics") setView("all"); else { setScopeKind("all"); setView("topics"); } }} className="px-1 text-xs text-mutedgold underline-offset-4 hover:text-gold hover:underline">{view === "topics" ? "All questions" : "Browse chapters"}</button>
             <details className="group relative" data-study-review-menu="true">
             <summary className="cursor-pointer list-none rounded-lg border border-gold/20 px-3 py-2 text-sm text-dim transition hover:border-gold/40 hover:text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
               Review <span className="ml-1 text-gold">⌄</span>
