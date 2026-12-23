@@ -13,12 +13,14 @@ python tooling/document_ingestion/convert_document.py \
   --output-dir ./working/selected-source
 ```
 
-The `auto` engine selects Docling for PDF, DOCX, PPTX and XLSX. It selects MarkItDown for other supported formats. Choose `--engine docling` or `--engine markitdown` to override that selection.
+For Docling support, also install `python -m pip install -r tooling/document_ingestion/requirements-docling.txt`. The `auto` engine selects Docling for PDF, DOCX, PPTX and XLSX. It selects MarkItDown for other supported formats. Choose `--engine docling` or `--engine markitdown` to override that selection.
+
+For PDF OCR, `--ocr-mode tesseract` selects Docling's Tesseract CLI engine while retaining layout-region OCR. `--ocr-mode full-page` forces every page through Tesseract. The default `auto` leaves Docling's own OCR-engine selection unchanged; on the pinned CI environment that default selected RapidOCR and failed to load a legacy checkpoint under the installed PyTorch version. The real-corpus audit therefore selects Tesseract explicitly.
 
 The output directory receives:
 
 - `selected-source.md` — extracted Markdown.
-- `selected-source.metadata.json` — source filename, SHA-256, byte count, selected engine, output format and `review_required: true`.
+- `selected-source.metadata.json` — source filename, SHA-256, byte count, selected engine, OCR mode/engine, output format and `review_required: true`.
 
 Use `--overwrite` only when intentionally replacing an earlier extraction. The converter rejects output symlinks and refuses to overwrite the selected source itself.
 
@@ -51,3 +53,33 @@ The conversion tool does not determine whether a source may legally be reproduce
 - The Open-source Tooling Validation workflow also exercises MarkItDown on a local HTML file.
 
 The PDF smoke fixture proves basic text extraction and source provenance only. It does not validate OCR, complex layouts, mathematical equation fidelity, scanned books, tables in arbitrary PDFs or citation correctness.
+
+## Tracked real-PDF corpus audit
+
+The opted-in heavyweight tooling workflow also runs:
+
+```sh
+python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir ./docling-corpus-review
+```
+
+The audit uses three existing WO200 PDFs (45-page lecture notes, a 12-page technical guide and a scan-labelled past-paper file). It verifies non-empty Docling Markdown and exact source SHA-256 provenance. The technical guide is also processed with CodeFormulaV2 formula enrichment; the scan-labelled past paper is processed once through Docling's automatic pipeline and once through explicitly forced full-page Tesseract CLI OCR. The report records the model revision, Tesseract version, source/output hashes, output sizes and basic Markdown structure diagnostics. The output directory contains all review drafts and `docling-corpus-audit.json`.
+
+This is an extraction/provenance/OCR execution smoke, not a quality score. Full-page OCR proves that the OCR path runs; it does not prove recognition accuracy. Equations, tables, diagrams, citations, reading order and layout still require human comparison against the source pages. Outputs remain review drafts and are not copied into course content.
+
+## Explicit full-page OCR
+
+For a scan-heavy PDF, use the existing converter with Docling's Tesseract CLI backend:
+
+    python tooling/document_ingestion/convert_document.py --input ./references/scanned-source.pdf --output-dir ./working/scanned-source-ocr --engine docling --ocr-mode full-page
+
+This mode requires Tesseract CLI and English trained data on PATH. It forces OCR over each page instead of relying only on automatic text-region detection. The provenance sidecar records `ocr_mode: full-page` and `ocr_engine: tesseract-cli`. Keep the automatic and OCR drafts side by side when comparing a source; OCR output remains unapproved and can contain recognition errors.
+
+The opted-in real-corpus audit runs the scan-labelled WO200 past-paper PDF through both automatic extraction and forced full-page Tesseract OCR. It records the OCR engine version, source/output hashes, output sizes and basic Markdown structure diagnostics. This proves the OCR path runs, not that OCR or equation/layout extraction is accurate.
+
+## Formula enrichment with CodeFormulaV2
+
+For a technical PDF where mathematical formulas are embedded as page images, enable Docling's CodeFormulaV2 stage with an immutable Hugging Face model commit SHA:
+
+    python tooling/document_ingestion/convert_document.py --input ./references/technical-guide.pdf --output-dir ./working/technical-guide-formulas --engine docling --formula-enrichment --formula-model-revision <40-character-model-commit-sha>
+
+The model is `docling-project/CodeFormulaV2` (0.3B parameters, CDLA-Permissive-2.0). The converter refuses formula enrichment without a pinned 40-character lowercase commit SHA and records the repository/revision in the provenance sidecar. Formula output is a review draft, not a proof or a substitute for subject review.
