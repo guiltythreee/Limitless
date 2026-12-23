@@ -93,7 +93,7 @@ The Probability export builds and publishes this distribution at `/probability/j
 Serve the repository root locally and open:
 
 - `/tooling/labs/pyodide/index.html` — a bounded Monte Carlo simulation running in a Web Worker; the source code is fixed and the learner can change only the trial count.
-- `/tooling/labs/jsxgraph/index.html` — move the contact point along (f(x)=x^2/2), with a live tangent and slope; the existing Calculus derivatives topic links to this route.
+- `/tooling/labs/jsxgraph/index.html` — move the contact point and a second point along (f(x)=x^2/2), comparing the secant slope with the tangent derivative; the existing Calculus derivatives topic links to this route.
 
 The Pyodide runtime is loaded only after the learner selects **Run experiment**. The module worker is not created at page load, and the desktop/mobile Playwright test explicitly verifies zero Pyodide runtime requests before that action, then verifies that the experiment completes after the request. Lighthouse measured an initial Pyodide-route transfer of 5,960 bytes after this change, compared with 6,252,724 bytes before lazy loading (about 99.9% less initial transfer). The audit budgets warn below 0.90 performance or above 500,000 total transferred bytes; the current isolated-route reports passed.
 
