@@ -51,7 +51,7 @@ The source FEN is the position before the opponent's setup move. The importer ap
 
 Validation is deliberately scoped and reported: CSV shape and basic metadata are checked on every scanned row; chess.js FEN/move replay is checked for the selected candidate pool, not every record in the full source. Invalid selected candidates are quarantined in the manifest. The importer fails if a rating band cannot fill its requested quota, rather than silently producing a misleadingly balanced dataset.
 
-The learner-facing Lichess mode now uses the multi-move controller and versioned theme-to-skill map. It loads the 1,250-puzzle JSON as a separate static asset on demand, rather than adding the corpus to the initial JavaScript bundle. Attempts are written through the existing Chess-owned, device-local event ledger with source, dataset/mapping version, FEN, UCI/SAN, legal candidates, correctness, elapsed time and assistance state. The verified artifact has been reviewed; publication of the static asset into the branch and exact-head validation are still pending.
+The learner-facing Lichess mode now uses the multi-move controller and versioned theme-to-skill map. It loads the 1,250-puzzle JSON as a separate static asset on demand, rather than adding the corpus to the initial JavaScript bundle. Attempts are written through the existing Chess-owned, device-local event ledger with source, dataset/mapping version, FEN, UCI/SAN, legal candidates, correctness, elapsed time and assistance state. The verified corpus and provenance manifest are now committed under `public/data/lichess/`. The browser fetch path is therefore backed by the checked-in asset; exact-head runtime validation remains pending.
 
 ### Reproducible GitHub Actions import
 
@@ -66,3 +66,11 @@ The workflow uploads `puzzles.sample.json` and `puzzles.sample.manifest.json` as
 - `app/chess/skills.ts` owns stable Chess skill IDs and the versioned `lichess-theme-map-v1` mapping. It maps tactical and mating tags to stable skill IDs while keeping phase, length, outcome and provenance tags as context. Unknown tags are retained for review.
 - The existing `controller.test.mjs` suite includes focused tests for alternating move lines, black-to-move positions, underpromotion and the full pinned theme vocabulary. The learner-facing `LichessPuzzleTraining.tsx` component now consumes the corpus, auto-plays opponent replies, exposes reset/hint/solution/progression controls and records attempts through the existing local event ledger. Exact-head validation remains pending.
 - The mapping references Lichess's pinned theme definitions at `lichess-org/lila@d234f8e8cb8e7f8f5fe3da074eead9e01f793b82`, `translation/source/puzzleTheme.xml`.
+
+
+## Learner session usability
+
+- Difficulty filter: all ratings or one of five source rating bands. Changing the filter resets the active puzzle and session counters.
+- Hints reveal the moving piece and its origin square, not the destination.
+- Incorrect legal moves are retained in the attempt ledger and lock the current position; the learner can reset, inspect the solution or advance to the next puzzle instead of becoming stuck.
+- Context-only source tags remain general practice and do not create fabricated skill evidence.
