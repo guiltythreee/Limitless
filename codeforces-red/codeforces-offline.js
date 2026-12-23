@@ -560,6 +560,10 @@
         .then(() => status('Offline app shell is being prepared on this device. Open this page once while online before relying on offline access.'))
         .catch(() => status('Problem downloads work, but this browser could not enable offline page caching.'));
     }
+    window.addEventListener('limitless:codeforces-navigation-started', event => {
+      if (event.detail?.source !== 'offline-library') offlineOpenGeneration++;
+    });
+    window.addEventListener('limitless:codeforces-problem-closed', () => { offlineOpenGeneration++; });
     $('cf-offline-refresh')?.addEventListener('click', render);
     $('cf-offline-download')?.addEventListener('click', async () => {
       try {
@@ -579,7 +583,7 @@
           if (!pack) throw new Error('This saved problem is no longer available.');
           const invalidReason = validatePackage(pack);
           if (invalidReason) throw new Error('This saved problem cannot be opened: ' + invalidReason);
-          const opened = await window.LimitlessCodeforcesPractice.openOffline(pack);
+          const opened = await window.LimitlessCodeforcesPractice.openOffline(pack, 'offline-library');
           if (openGeneration !== offlineOpenGeneration) return;
           if (opened === false) throw new Error('Resolve the current draft conflict before opening another problem.');
         } catch (error) {
