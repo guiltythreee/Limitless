@@ -1257,3 +1257,11 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - Reuse decision: extend the existing workspaceGeneration, AbortControllers, local custom-test store and Node test harness. No additional session manager, store or provider.
 - Backup: backup/codeforces-phase5-before-stress-session-lifecycle-guards-20261223-current.
 - Runtime tests remain deferred until the implementation batch is complete.
+
+
+## Stress-workbench close/reopen generation acceptance — 23 December 2026
+
+- The current branch now invalidates the stress-workbench generation when a problem closes or opens, aborts active stress/replay controllers, and ignores late progress/results from earlier sessions.
+- Extended the existing Playwright audit with a bounded fake local provider that holds an in-flight stress execution, closes the workspace, reopens the same problem object, then releases the old provider result. The old result must not enter stress history or overwrite the paused status.
+- The fake provider exists only inside the browser audit; no production stress provider was enabled. The production stress gate still requires a validated worker-backed provider with hard output/memory limits and abort termination.
+- This scenario is committed but remains unrun pending exact-head Actions completion.
