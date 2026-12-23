@@ -3468,3 +3468,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - Exact PR-head Lectern Tests passed (run [#51289862722](https://github.com/guiltythreee/Limitless/actions/runs/51289862722)); corrected Agent PR evidence gate passed (run [#51290009075](https://github.com/guiltythreee/Limitless/actions/runs/51290009075)).
 - Post-merge Lectern Tests and freshness-gated release dispatch were queued as runs [#51290416753](https://github.com/guiltythreee/Limitless/actions/runs/51290416753) and [#51290416823](https://github.com/guiltythreee/Limitless/actions/runs/51290416823); verify before reporting final deployment status.
 - Android/iOS physical-device acceptance remains unverified.
+
+
+## Central Downloads adapter registry — 23 December 2026
+
+- Reused the existing production-verified shared Downloads manager rather than introducing a second offline lifecycle or resource downloader.
+- Added `shared/offline/downloads-adapter-registry.mjs` and routed the current Codeforces and Math Trainer inventory/removal integrations through it.
+- The registry is deliberately limited to adapter discovery, metadata aggregation, section error isolation and owner-delegated removal. Feature-owned storage, caches and service workers remain unchanged.
+- Added six registry contract tests and extended the existing `test-downloads-manager.yml` workflow to run them with the existing manager/browser acceptance suite.
+- Pending exact-head CI on the new PR; no production deployment.
