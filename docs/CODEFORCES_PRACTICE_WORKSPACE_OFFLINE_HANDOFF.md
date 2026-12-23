@@ -1,5 +1,15 @@
 # Current checkpoint — Codeforces workspace implementation reconciled — 23 December 2026
 
+
+## Phase 5 recovery continuation — current-main integration (23 December 2026)
+
+- Current main base: `cc968982887455e665072dc3a43297b28e4d9d48`.
+- Integrated branch head: `ac0ee6cd5d5ca8752f691cda0f9b5ad4b4dab350` (two-parent merge preserving current main plus the existing workspace branch).
+- The provider-aware offline guard preserves local execution across disconnects; remote execution is cancelled and clearly reported.
+- Custom-test and draft-history asynchronous operations now ignore stale completions after problem switches.
+- Backup before the recovery corrections: `backup/codeforces-phase5-before-offline-provider-guard-20261223`.
+- Tests remain unrun until the implementation batch is complete. No merge or deployment.
+
 ## Merged implementation
 
 - Durable candidate drafts: PR #1250, merge commit 820c3873afa3bfbe7bfd8192b502ac094ff8202b. Per-problem drafts, version history, recovery and conflict handling use the existing offline IndexedDB database.
