@@ -17,7 +17,7 @@ INTEGRATIONS = [
     ("reader-runtime-assets", "Local PDF and EPUB reader runtimes", ["epub-quality"]),
     ("browser-python", "JupyterLite and Pyodide browser Python", ["jupyterlite-build", "browser-quality"]),
     ("interactive-mathematics", "JSXGraph interactive calculus lab", ["browser-quality"]),
-    ("math-animation", "Manim mathematical animation", ["manual-heavy-tools"]),
+    ("math-animation", "Manim mathematical animation", ["manim-render"]),
     ("dataset-cleaning", "OpenRefine local dataset cleaning", ["python-verifiers"]),
     ("isolated-coding-agent", "OpenHands Agent Canvas", ["openhands-runtime"]),
     ("lean-formal-verification", "Lean 4 and Mathlib rank-nullity pilot", []),
