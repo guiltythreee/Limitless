@@ -91,6 +91,42 @@ class OpenHandsWorkspaceTests(unittest.TestCase):
                 with self.assertRaises(WorkspaceError):
                     prepare_workspace(repo, root / "workspaces")
 
+    def test_ssh_private_keys_and_certificate_material_are_refused(self):
+        sensitive_paths = [
+            ".ssh/id_rsa",
+            ".ssh/id_ed25519",
+            ".ssh/id_ecdsa",
+            ".ssh/id_dsa",
+            ".ssh/id_ed25519_sk",
+            "certificates/client.pem",
+            "certificates/client.p12",
+            "certificates/client.pfx",
+            "keys/deploy.key",
+        ]
+        for sensitive_path in sensitive_paths:
+            with self.subTest(path=sensitive_path), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                repo = self.create_repo(root)
+                target = repo / sensitive_path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("fixture private-key material\\n", encoding="utf-8")
+                run_git(repo, "add", sensitive_path)
+                run_git(repo, "commit", "-m", "add private-key fixture")
+                with self.assertRaises(WorkspaceError):
+                    prepare_workspace(repo, root / "workspaces")
+
+    def test_public_ssh_keys_are_not_flagged(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            repo = self.create_repo(root)
+            public_key = repo / ".ssh" / "id_ed25519.pub"
+            public_key.parent.mkdir(parents=True)
+            public_key.write_text("ssh-ed25519 AAAATEST fixture\\n", encoding="utf-8")
+            run_git(repo, "add", ".ssh/id_ed25519.pub")
+            run_git(repo, "commit", "-m", "add public key fixture")
+            project = prepare_workspace(repo, root / "workspaces")
+            self.assertTrue((project / ".ssh" / "id_ed25519.pub").is_file())
+
     def test_secret_management_documentation_is_not_flagged(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
