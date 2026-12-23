@@ -13,6 +13,16 @@
   let dbPromise;
   let offlineListRenderGeneration = 0;
   let offlineOpenGeneration = 0;
+  const packageMutationChains = new Map();
+  function serializePackageMutation(id, operation) {
+    const key = String(id || "");
+    const previous = packageMutationChains.get(key) || Promise.resolve();
+    const current = previous.catch(() => {}).then(operation);
+    packageMutationChains.set(key, current);
+    return current.finally(() => {
+      if (packageMutationChains.get(key) === current) packageMutationChains.delete(key);
+    });
+  }
   function reportStorageFailure(operation, error, retry, message) {
     window.LimitlessStorageHealth?.reportFailure({ owner: STORAGE_OWNER, key: DB_NAME, operation, error, retry, message });
   }
@@ -181,7 +191,7 @@
     return { html: doc.body.innerHTML, embeddedAssets, unavailableAssets, totalAssets: images.length };
   }
   async function retrySave(pack) {
-    const record = await save(pack);
+    const record = await serializePackageMutation(idFor(pack.problem), () => save(pack));
     status('Saved ' + pack.problem.name + ' after browser storage recovered.');
     await render();
     return record;
@@ -481,9 +491,12 @@
       reportStorageRecovered('write');
     } catch (error) { reportStorageFailure('write', error, () => removeCustomTest(id)); throw error; }
   }
-  async function remove(id) {
+  async function removeStored(id) {
     try { await transact('readwrite', store => store.delete(id)); reportStorageRecovered('write'); }
     catch (error) { reportStorageFailure('write', error, () => retryRemove(id)); throw error; }
+  }
+  function remove(id) {
+    return serializePackageMutation(id, () => removeStored(id));
   }
   function status(message) { if ($('cf-offline-status')) $('cf-offline-status').textContent = message; }
   function escape(value) { return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -515,7 +528,7 @@
       host.innerHTML = '<p class="cf-empty">Offline library unavailable: ' + escape(error.message) + '</p>';
     }
   }
-  async function download(problem) {
+  async function downloadUnlocked(problem) {
     status('Preparing ' + problem.name + ' for offline use…');
     try {
       const pack = await window.LimitlessCodeforcesPractice.preparePackage(problem);
@@ -531,7 +544,10 @@
       return false;
     }
   }
-  async function refresh(id) {
+  function download(problem) {
+    return serializePackageMutation(idFor(problem), () => downloadUnlocked(problem));
+  }
+  async function refreshUnlocked(id) {
     if (!navigator.onLine) {
       status('Connect to the internet to refresh this copy. Your existing offline problem is unchanged.');
       return false;
@@ -541,7 +557,7 @@
       if (!pack) throw new Error('This saved problem is no longer available.');
       const invalidReason = validatePackage(pack);
       if (invalidReason) throw new Error('This saved copy is damaged. Remove it and download the problem again. ' + invalidReason);
-      const refreshed = await download(pack.problem);
+      const refreshed = await downloadUnlocked(pack.problem);
       if (!refreshed) {
         status('Refresh failed; your previous offline copy was kept. Check the connection and retry.');
         return false;
@@ -553,6 +569,9 @@
       status('Refresh failed; your previous offline copy was kept. ' + (error.message || 'Could not refresh this problem.'));
       return false;
     }
+  }
+  function refresh(id) {
+    return serializePackageMutation(id, () => refreshUnlocked(id));
   }
   function init() {
     if ('serviceWorker' in navigator && window.isSecureContext) {
