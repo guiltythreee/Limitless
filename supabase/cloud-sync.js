@@ -301,7 +301,8 @@
     if (key === OWNER_KEY || key === "limitless.site.theme") return false;
     if (key.startsWith("sb-") || key.startsWith("__") || isLocalOnlyBookDataKey(key)) return false;
     return SYNC_KEYS.has(key) ||
-      key.startsWith("limitless.competition.codeforces-note.v1.");
+      key.startsWith("limitless.competition.codeforces-note.v1.") &&
+      key.length > "limitless.competition.codeforces-note.v1.".length;
   }
 
   function setState(next, detail) {
