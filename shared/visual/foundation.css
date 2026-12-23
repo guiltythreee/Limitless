@@ -76,7 +76,7 @@ html[data-theme="light"], [data-study-theme="light"] {
   }
 }
 
-[data-study-theme="dark"] {
+:root[data-study-theme="dark"], [data-study-theme="dark"] {
   color-scheme: dark;
   --ll-bg: var(--ll-dark-bg);
   --ll-surface: var(--ll-dark-surface);
