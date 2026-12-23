@@ -1,4 +1,32 @@
-# Current checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
+# Current checkpoint — Mathematics correctness first pass — 24 December 2026
+
+**Draft PR:** [#1394](https://github.com/guiltythreee/Limitless/pull/1394)  
+**Branch:** `fix/maths-curriculum-correctness-mainline-20261224`  
+**Exact head:** `c10a6e7580c205ecb8dd28296495d5122e2660fb`  
+**Base:** `main` at `1f676aaacb134576dfdda14abdde6cc5293fc222`  
+**Comparison:** 6 commits ahead, 0 behind.  
+**State:** Open, draft, unmerged. No production deployment.
+
+The first source-correction pass addresses confirmed mathematical defects in Linear Algebra, Probability, Statistics and Game Theory, plus a task-specific scoring mismatch in Guesstimation. It reuses existing lesson/question sources, validators and learner routes; it does not introduce a new curriculum architecture or grading engine.
+
+- Linear Algebra: full-column-rank condition for the OLS inverse formula; sample-covariance example size; condition-number relation; SVD/eigenvalue scope; positive-semidefinite criteria; matrix-power/Jordan-block qualifications.
+- Probability: precision-aligned tolerances across active supplemental and final question banks; validators cover both banks and the learning-player regression tests the active supplemental item.
+- Statistics: corrected kurtosis interpretation and qualified MLE asymptotic claims.
+- Game Theory: corrected Jensen inequality and strict-inequality conditions.
+- Guesstimation: the explicitly rounded estimate task now scores against its requested rounded target while retaining the exact anchor product for explanation.
+- Calculus is handled separately by existing [PR #1180](https://github.com/guiltythreee/Limitless/pull/1180); this PR deliberately does not duplicate it.
+
+**Exact-head checks passed:** Build Probability [#51419854837](https://github.com/guiltythreee/Limitless/actions/runs/51419854837), Build Linear Algebra [#51419855061](https://github.com/guiltythreee/Limitless/actions/runs/51419855061), Build Statistics [#51419854999](https://github.com/guiltythreee/Limitless/actions/runs/51419854999), Standalone Offline Export Acceptance [#51419855110](https://github.com/guiltythreee/Limitless/actions/runs/51419855110), Content Processing Engine [#51419855089](https://github.com/guiltythreee/Limitless/actions/runs/51419855089), Shared Study Engine [#51419855136](https://github.com/guiltythreee/Limitless/actions/runs/51419855136), Site Navigation [#51419855169](https://github.com/guiltythreee/Limitless/actions/runs/51419855169), Site-wide Search [#51419855122](https://github.com/guiltythreee/Limitless/actions/runs/51419855122) and P6 Learning Player Contract Types [#51419854848](https://github.com/guiltythreee/Limitless/actions/runs/51419854848).
+
+**Remaining CI:** Non-production static-export asset-tree assembly [#51419854947](https://github.com/guiltythreee/Limitless/actions/runs/51419854947) is pending after all five module export builds passed. Open-source tooling validation [#51419855794](https://github.com/guiltythreee/Limitless/actions/runs/51419855794) has an unrelated Codeforces practice-page visibility failure in `tooling/web-quality/audit-codeforces-problem-status.mjs`; other jobs are still running. No CP/compiler files are changed or being repaired under this scope. The deployment workflow [#51419855181](https://github.com/guiltythreee/Limitless/actions/runs/51419855181) skipped its deploy job; no production deployment occurred.
+
+**Remaining Mathematics work:** Logical Reasoning answer-position skew and Combinatorics transfer-practice gaps remain for a separate source review. Guesstimation's method-evidence gaps also remain beyond the scoring correction in this batch. Independent subject-matter review and cold-solving evidence are still required. Keep PR #1394 draft and unmerged.
+
+**Next action:** Complete the remaining non-production CI, then obtain an independent subject-matter review of the exact PR head before proceeding with the Logical Reasoning and Combinatorics gaps.
+
+---
+
+# Previous checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
 
 ## Mainline state
 
