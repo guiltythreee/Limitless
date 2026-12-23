@@ -36,20 +36,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function sourceFormat(metadata: BookkeysLibraryMetadata, blob: Blob): SourceFormat {
   const mimeType = blob.type.trim().toLowerCase();
+  const genericMime = !mimeType || mimeType === "application/octet-stream" || mimeType === "binary/octet-stream";
   if (metadata.fmt === "epub") {
-    if (mimeType && mimeType !== "application/epub+zip") {
+    if (!genericMime && mimeType !== "application/epub+zip") {
       throw new Error("The source file MIME type does not match its EPUB metadata.");
     }
     return "epub";
   }
   if (metadata.fmt === "text") {
-    if (mimeType && !mimeType.startsWith("text/")) {
+    if (!genericMime && !mimeType.startsWith("text/")) {
       throw new Error("The source file MIME type does not match its text metadata.");
     }
     return "text";
   }
   if (mimeType === "application/epub+zip") return "epub";
   if (mimeType.startsWith("text/")) return "text";
+  if (!genericMime && mimeType !== "application/pdf") {
+    throw new Error("The source file MIME type is not a supported Bookkeys format.");
+  }
   return "pdf";
 }
 
