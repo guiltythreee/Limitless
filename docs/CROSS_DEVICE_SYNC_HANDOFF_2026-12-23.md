@@ -225,3 +225,21 @@ These CI results validate the code and migration behavior in disposable CI infra
 - The existing standalone PostgreSQL/pgTAP migration workflow continues to test the ordered upgrade path and intermediate fail-closed state.
 
 **Status:** harness and workflow are added; execution is pending the exact-head GitHub Actions run. Do not describe browser acceptance as passed until the `browser-acceptance` job succeeds. The PR remains draft; production migrations, deployment, activation and merge remain out of scope.
+
+
+## Restore-generation fence implementation checkpoint — 24 December 2026
+
+The runtime outbox now persists the server generation and sends it as
+`p_expected_generation` to the CAS RPC. Hydration obtains the current epoch
+through `get_cloud_sync_generation`; old or mismatched outbox rows become
+explicit conflicts. The additive migration adds `cloud_sync_control`, revokes
+browser access to it, and serializes CAS against generation rotation with a
+row-level shared lock. Fresh-install schema and disposable CI migration order
+are updated. A post-restore rotation must occur while an external application
+and CAS traffic gate remains closed; see the release runbook for the exact
+operator sequence.
+
+This is an implementation checkpoint, not a release claim: exact-head Node,
+pgTAP, real-browser and broader workflows must pass, and a disposable restore
+rehearsal plus independent human review remain mandatory. PR stays draft;
+production remains untouched. Compiler and CP development remain out of scope.
