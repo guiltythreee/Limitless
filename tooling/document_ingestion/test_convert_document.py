@@ -175,6 +175,66 @@ class DocumentIngestionTests(unittest.TestCase):
             self.assertEqual(metadata["ocr_engine"], "tesseract-cli")
             self.assertEqual(metadata["ocr_mode"], "tesseract")
 
+    def test_full_page_ocr_sets_docling_full_page_mode(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / "scan.pdf"
+            source.write_bytes(b"pdf")
+            captured = {}
+
+            class FakePipelineOptions:
+                def __init__(self, **kwargs):
+                    self.kwargs = kwargs
+                    self.ocr_options = None
+
+            class FakeTesseractOptions:
+                def __init__(self, **kwargs):
+                    self.kwargs = kwargs
+
+            class FakePdfFormatOption:
+                def __init__(self, pipeline_options):
+                    self.pipeline_options = pipeline_options
+
+            class FakeDocumentConverter:
+                def __init__(self, format_options):
+                    captured["format_options"] = format_options
+
+                def convert(self, _path):
+                    return types.SimpleNamespace(
+                        document=types.SimpleNamespace(
+                            export_to_markdown=lambda: "# OCR draft"
+                        )
+                    )
+
+            modules = {
+                "docling": types.ModuleType("docling"),
+                "docling.datamodel": types.ModuleType("docling.datamodel"),
+                "docling.datamodel.base_models": types.ModuleType("docling.datamodel.base_models"),
+                "docling.datamodel.pipeline_options": types.ModuleType("docling.datamodel.pipeline_options"),
+                "docling.document_converter": types.ModuleType("docling.document_converter"),
+            }
+            modules["docling.datamodel.base_models"].InputFormat = types.SimpleNamespace(PDF="pdf")
+            options = modules["docling.datamodel.pipeline_options"]
+            options.PdfPipelineOptions = FakePipelineOptions
+            options.TesseractCliOcrOptions = FakeTesseractOptions
+            options.OcrMode = types.SimpleNamespace(FULL_PAGE="full_page")
+            modules["docling.document_converter"].DocumentConverter = FakeDocumentConverter
+            modules["docling.document_converter"].PdfFormatOption = FakePdfFormatOption
+
+            with patch.dict(sys.modules, modules):
+                _, metadata_path = convert(
+                    source, Path(root) / "converted", engine="docling",
+                    ocr_mode="full-page"
+                )
+
+            selected = captured["format_options"]["pdf"].pipeline_options
+            self.assertEqual(
+                selected.ocr_options.kwargs,
+                {"mode": "full_page", "lang": ["eng"]}
+            )
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            self.assertEqual(metadata["ocr_engine"], "tesseract-cli")
+            self.assertEqual(metadata["ocr_mode"], "full-page")
+
     def test_tesseract_ocr_rejects_non_pdf_docling_input(self):
         with tempfile.TemporaryDirectory() as root:
             source = Path(root) / "notes.txt"
