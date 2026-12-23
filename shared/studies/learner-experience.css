@@ -465,3 +465,18 @@ html:not([data-theme="light"]) .learner-experience .cs-hero {
     font-size: clamp(2.1rem, 9vw, 3rem) !important;
   }
 }
+
+
+/* Statistics uses a dedicated chapter reader; keep its entry surface compact too. */
+.statistics-workspace .statistics-intro {
+  padding: clamp(18px, 2.8vw, 30px) !important;
+  margin-block: 14px 22px;
+}
+.statistics-workspace .statistics-intro h1 {
+  font-size: clamp(2.1rem, 4.5vw, 3.6rem) !important;
+  line-height: 1.05 !important;
+}
+.statistics-workspace .statistics-intro > p {
+  margin-block: .65rem !important;
+  line-height: 1.5 !important;
+}
