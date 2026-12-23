@@ -338,7 +338,7 @@ try {
     return Array.from(new Uint8Array(record.data));
   });
   assert.deepEqual(Buffer.from(storedOriginalBytes), sourceBytes, "chapter export never rewrites the original EPUB bytes");
-  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("button", { name: "← Back to problems", exact: true }).click();
 
   const annotationSnapshotAfterExport = await page.evaluate(async () => {
     const db = await new Promise((resolve, reject) => {
