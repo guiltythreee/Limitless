@@ -119,6 +119,25 @@ class UpstreamDriftTests(unittest.TestCase):
         self.assertTrue(all(row["status"] == "unavailable" for row in report["results"]))
         self.assertEqual(report["drift_count"], 0)
 
+    def test_non_github_upstream_is_reported_for_manual_review_not_as_scan_error(self):
+        self.registry["integrations"][0]["components"].append({
+            "name": "CodeFormulaV2",
+            "version": "e" * 40,
+            "upstream": "https://huggingface.co/docling-project/CodeFormulaV2",
+            "update_monitor": "pilot_release_watch",
+            "version_sources": [{"path": "tooling/document_ingestion/model-revisions.json", "contains": "e" * 40}],
+            "monitoring_note": "Review the model card and immutable revision manually.",
+        })
+        report = build_report(
+            self.registry, "abc", "12", "pull_request", "",
+            lambda repo: {"tag_name": "v9.9.9", "html_url": "https://example.test/release"},
+        )
+        row = next(item for item in report["results"] if item["component"] == "CodeFormulaV2")
+        self.assertEqual(row["status"], "manual_review")
+        self.assertEqual(row["upstream"], "https://huggingface.co/docling-project/CodeFormulaV2")
+        self.assertEqual(report["errors"], [])
+        self.assertEqual(report["drift_count"], 3)
+
     def test_api_errors_are_preserved_as_errors(self):
         def broken(repo):
             raise RuntimeError("rate limited")
