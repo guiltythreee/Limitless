@@ -15,9 +15,9 @@ The sync layer keeps the existing module APIs local-first. When signed in, write
 ## Database setup
 Run the **complete current** `schema.sql` in Supabase Dashboard → SQL Editor. It creates:
 - `profiles`, populated by the auth-user trigger
-- `user_progress`, a per-user key/value mirror protected by Row Level Security
+- `user_progress`, a per-user key/value mirror protected by Row Level Security and revision-checked writes
 
-If you previously ran an earlier version of `schema.sql`, running the updated file again is safe: table, triggers and policies are recreated. The current schema also installs a server-side `user_progress_block_local_only_book_data` trigger so older browser clients cannot upload Bookkeys/Lectern keys even if they still include them in an upsert.
+If you previously ran an earlier version of `schema.sql`, running the updated file again is safe: table, triggers and policies are recreated, and the revision-aware CAS function is installed. The current schema also installs a server-side `user_progress_block_local_only_book_data` trigger so older browser clients cannot upload Bookkeys/Lectern keys even if they still include them in an upsert. For an existing deployment, apply the additive `20261219_user_progress_compare_and_set.sql` migration before deploying the CAS-enabled browser adapter; follow [`docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md`](../docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md).
 
 ## Authentication configuration
 1. In Authentication → URL Configuration, set the Site URL to the deployed Limitless origin.
@@ -28,14 +28,16 @@ If you previously ran an earlier version of `schema.sql`, running the updated fi
 `config.js` contains the project URL and publishable key. A publishable key is intended for browser clients; never put a service-role or secret key in this repository. Database access is controlled by Row Level Security.
 
 ## Sync behaviour and boundaries
-- The cloud is authoritative for keys already present in the signed-in account.
+- Cloud values hydrate keys when there is no competing local pending change. Cross-device writes use an atomic compare-and-set RPC with a server revision; a stale offline write never unconditionally overwrites a newer cloud value. Divergent local/cloud values are preserved as an explicit conflict until the user chooses a version.
 - Only explicitly registered keys are eligible for cloud sync. Unknown and explicitly local-only keys remain on the device. Unowned allowlisted guest records are kept in a local snapshot and imported only after the user chooses to do so.
 - A browser remembers which account last hydrated it; switching accounts clears the previous account's mirrored local keys before loading the new account.
-- Deletes are represented by tombstones so they propagate to other devices.
-- Local writes are batched and sent after a short debounce. Pending writes are also kept in a per-account local outbox and replayed after reload if the network or browser interrupts an upload.
+- Deletes are represented by revision-checked tombstones so a stale offline delete cannot erase a newer value committed by another device.
+- Local writes are batched and sent after a short debounce. Pending writes are also kept in a per-account local outbox with the server revision on which each write is based; replay after reload still passes through the same atomic compare-and-set check.
 - The adapter makes a best-effort flush when the page is backgrounded or closed; localStorage remains the immediate durable copy.
 - When an already-open page returns to the foreground, it refreshes the signed-in account's cloud snapshot (throttled to once every 15 seconds). Modules listening for `limitless:cloud-sync-hydrated` can redraw from the refreshed local mirror. This is foreground refresh, not continuous realtime subscription.
 - In-flight uploads are isolated from account switches, so one account's pending queue cannot be written into another account's outbox.
+- Browser clients have SELECT access only on `user_progress`; direct INSERT/UPDATE/DELETE are revoked. Authenticated writes use `compare_and_set_user_progress`, which validates `auth.uid()` and returns either an applied revision or the latest conflicting remote row. Missing RPC/migration errors fail closed and retain the outbox.
+- Conflict resolution is explicit: keep the local version (rebased against the latest known server revision) or use a freshly re-read cloud version. A later concurrent write can still cause another conflict; client timestamps are never used as concurrency authority.
 - The bridge intentionally excludes Supabase auth tokens, internal test keys, theme preferences, all `bookkeys:*`/`bookkeys-lsr1-*` keys and all `limitless.bookTracker.*`/`limitless.lectern.*` keys.
 - The database trigger independently rejects writes to those local-only Bookkeys/Lectern namespaces. Re-run the current `schema.sql` in Supabase Dashboard → SQL Editor to apply this server-side protection; the browser code alone cannot protect against older deployed clients.
 - The adapter mirrors only the explicit registry of approved `localStorage` keys. The entire Bookkeys namespace, Bookkeys reward fingerprints, Lectern reading state and Lectern PDF fingerprints are excluded. Bookkeys files remain in local IndexedDB; Lectern files/annotations/attachments remain in its local IndexedDB store. Neither product's book data is covered by cloud sync.
@@ -46,6 +48,7 @@ If you previously ran an earlier version of `schema.sql`, running the updated fi
 3. Open Meta Progression, Competition and Math Trainer; create disposable test records in these approved sync modules.
 4. In Supabase Table Editor, confirm only approved module rows appear in `user_progress`. Bookkeys and Lectern records must never appear there. A test insert using an old Bookkeys key must be skipped by the database trigger.
 5. Open the site in another browser/device, sign in to the same account, and confirm the records hydrate.
-6. Delete a disposable test record and verify the deletion propagates on the other device.
+6. Delete a disposable test record and verify the revision-checked tombstone propagates on the other device.
+7. For the CAS release, also complete the full offline-A/online-B stale-write, local/cloud conflict-resolution, stale-tombstone and account-isolation acceptance procedure in the release runbook. Do not treat a basic two-browser hydration check as proof of concurrency safety.
 
 The cloud adapter does not rewrite reward rules, award historical EXP, or replace the standalone Bookkeys implementation.
