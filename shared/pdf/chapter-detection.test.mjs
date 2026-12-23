@@ -96,3 +96,18 @@ test("matches appendix entries from the contents to their actual starts", () => 
     { p: 4, title: "Appendix B: Tables" },
   ]);
 });
+
+test("PDF bookmarks take precedence over conflicting printed contents and detected headings", () => {
+  const pages = [
+    page("Contents", "Chapter 1 Outdated contents title .... 1", "Chapter 2 Another outdated title .... 9"),
+    page("Preface", "Front matter"),
+    page({ text: "CHAPTER 1", y: H - 100, size: 24 }, { text: "Actual heading one", y: H - 140, size: 20 }, "body"),
+    page("ordinary body", "more body"),
+    page({ text: "CHAPTER 2", y: H - 100, size: 24 }, { text: "Actual heading two", y: H - 140, size: 20 }, "body"),
+  ];
+  const outline = [
+    { p: 2, title: "Bookmark chapter alpha" },
+    { p: 4, title: "Bookmark chapter beta" },
+  ];
+  assert.deepEqual(detectChapterStarts(pages, outline), outline);
+});
