@@ -89,6 +89,17 @@ class UpstreamDriftTests(unittest.TestCase):
         self.assertIn("github.ref == 'refs/heads/main'", image_scan)
         self.assertIn("github.ref == 'refs/heads/main'", issue_publisher)
 
+    def test_document_ingestion_release_watch_contains_only_repository_pins(self):
+        import json
+        registry = json.loads((ROOT / "tooling/integrations/registry.json").read_text(encoding="utf-8"))
+        integration = next(item for item in registry["integrations"] if item["id"] == "document-ingestion")
+        watched = {
+            component["name"]
+            for component in integration["components"]
+            if component["update_monitor"] in {"github_release_watch", "pilot_release_watch"}
+        }
+        self.assertEqual(watched, {"Docling CodeFormulaV2"})
+
     def test_formula_model_revision_is_read_from_canonical_pin_file(self):
         import json
         revision_file = ROOT / "tooling/document_ingestion/model-revisions.json"
