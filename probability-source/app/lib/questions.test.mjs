@@ -26,10 +26,10 @@ test("numeric questions without requested decimal precision retain their configu
 });
 test("every bank question that requests decimal places accepts its rounded target", () => {
   const numeric = allQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
-  const explicit = numeric.filter((item) => /\\bto\\s+\\d+\\s+decimal\\s+places?\\b/i.test(item.question));
+  const explicit = numeric.filter((item) => /\bto\s+\d+\s+decimal\s+places?\b/i.test(item.question));
   assert.ok(explicit.length > 0, "expected numeric questions with explicit decimal precision");
   for (const item of explicit) {
-    const match = item.question.match(/\\bto\\s+(\\d+)\\s+decimal\\s+places?\\b/i);
+    const match = item.question.match(/\bto\s+(\d+)\s+decimal\s+places?\b/i);
     const places = Math.min(15, Number(match[1]));
     const target = Number(item.numericAnswer.value.toFixed(places));
     assert.deepEqual(grade(item, [target]), { score: 1, status: "correct" }, item.question);
