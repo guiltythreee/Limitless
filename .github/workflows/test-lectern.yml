@@ -11,6 +11,7 @@ on:
       - "tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-epub-chapter-splitting.mjs"
       - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
@@ -64,6 +65,8 @@ jobs:
       - run: node tools/lectern/tests/test-store.mjs
       - run: node tools/lectern/tests/test-tracker-storage.mjs
       - run: node tools/lectern/tests/test-epub-reader.mjs
+      - run: node tools/lectern/tests/test-epub-splitter.mjs
+      - run: node --check shared/epub/chapter-splitter.mjs
       - run: node --check tools/lectern/mobile/appium-smoke.mjs
       - run: node --check tools/lectern/tracker.js
       - run: node --check tools/lectern/epub-reader.mjs
@@ -84,8 +87,12 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Syntax-check the PDF chapter acceptance test
         run: node --check tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs
+      - name: Syntax-check the EPUB chapter acceptance test
+        run: node --check tools/typing-next-source/scripts/audit-lectern-epub-chapter-splitting.mjs
       - name: Verify real PDF chapter detection, boundary editing and splitting
         run: node tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs
+      - name: Verify EPUB chapter detection, review and valid chapter EPUB export
+        run: node tools/typing-next-source/scripts/audit-lectern-epub-chapter-splitting.mjs
       - name: Verify Lectern app shell and local outline creation offline
         run: node tools/typing-next-source/scripts/audit-lectern-offline-app.mjs
       - name: Verify Lectern backup and restore in Chromium, offline
