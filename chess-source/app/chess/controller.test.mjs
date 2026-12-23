@@ -286,3 +286,25 @@ test("Lichess puzzle lines validate explicit underpromotion UCI",()=>{
   assert.equal(result.game.get("a8")?.type,"n");
   assert.equal(result.solved,true);
 });
+
+test("the pinned Lichess puzzle-theme vocabulary is fully mapped or classified as context",()=>{
+  const sourceTags=[
+    "advancedPawn","advantage","anastasiaMate","arabianMate","attackingF2F7","attraction",
+    "backRankMate","balestraMate","blindSwineMate","bishopEndgame","bodenMate","castling",
+    "capturingDefender","collinearMove","cornerMate","crushing","discoveredCheck",
+    "doubleBishopMate","dovetailMate","equality","kingsideAttack","clearance",
+    "defensiveMove","deflection","discoveredAttack","doubleCheck","endgame","epauletteMate",
+    "exposedKing","fork","hangingPiece","hookMate","interference","intermezzo","killBoxMate",
+    "pillsburysMate","morphysMate","swallowstailMate","triangleMate","vukovicMate",
+    "knightEndgame","long","master","masterVsMaster","mate","mateIn1","mateIn2","mateIn3",
+    "mateIn4","mateIn5","middlegame","oneMove","opening","operaMate","pawnEndgame","pin",
+    "promotion","queenEndgame","queenRookEndgame","queensideAttack","quietMove","rookEndgame",
+    "sacrifice","short","skewer","smotheredMate","superGM","trappedPiece","underPromotion",
+    "veryLong","xRayAttack","zugzwang","mix","playerGames"
+  ];
+  const result=mapLichessThemes(sourceTags);
+  assert.deepEqual(result.unmappedThemes,[]);
+  assert.ok(result.skillIds.length>0);
+  assert.ok(result.contextTags.includes("opening"));
+  assert.ok(result.contextTags.includes("superGM"));
+});
