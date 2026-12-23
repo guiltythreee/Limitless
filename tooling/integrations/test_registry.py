@@ -40,7 +40,7 @@ class IntegrationRegistryTests(unittest.TestCase):
 
     def test_adopted_integrations_wait_for_first_scheduled_health_run(self):
         adopted = [item for item in self.data["integrations"] if item["id"] != "lean-formal-verification"]
-        self.assertEqual(len(adopted), 10)
+        self.assertEqual(len(adopted), 11)
         self.assertTrue(all(item["health"]["status"] == "scheduled_pending_first_run" for item in adopted))
 
     def test_every_component_has_an_explicit_update_monitor(self):
