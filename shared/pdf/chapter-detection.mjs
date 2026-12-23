@@ -184,7 +184,7 @@ export function detectChapterStarts(pages, outline = []) {
     const medianSize = sizes.length ? (sizes.length % 2 ? sizes[middle] : (sizes[middle - 1] + sizes[middle]) / 2) : 0;
     // Chapter/part headings may occur below the top of a page. Use typography
     // to distinguish them from same-size overview prose that mentions a part.
-    const chapterSizeThreshold = medianSize > 0 && lines.length > 1 ? medianSize * 1.1 : 0;
+    const chapterSizeThreshold = medianSize > 0 ? medianSize * 1.1 : 0;
     const chapterHeadings = lines
       .map(line => ({ line, match: CHAPTER_RE.exec(clean(line.text)) }))
       .filter(item => {
