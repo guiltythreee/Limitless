@@ -898,3 +898,18 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
 .home-dashboard-page .home-footer { font-size: .75rem; letter-spacing: .06em; }
 .home-dashboard-page .competition-promo p { font-size: .9375rem; line-height: 1.55; }
 .home-dashboard-page .competition-promo > a { font-size: .8125rem; }
+
+.home-dashboard-page .home-topbar,
+.home-dashboard-page .home-sidebar {
+  background: var(--ll-surface);
+  border-color: var(--ll-line);
+  backdrop-filter: none;
+}
+.home-dashboard-page .side-link { color: var(--ll-muted); }
+.home-dashboard-page .side-link.active {
+  color: var(--ll-ink);
+  background: var(--ll-surface-raised);
+}
+.home-dashboard-page .home-topbar .brand { color: var(--ll-accent); }
+.home-dashboard-page .home-footer { color: var(--ll-muted); }
+.home-dashboard-page .home-footer span { color: var(--ll-accent); }
