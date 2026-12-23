@@ -2,18 +2,18 @@ import type { StudyLearningDomainRegistration } from "../shared/studies/contract
 
 /**
  * Chess is registered in the shared Studies layer so discovery and curriculum
- * contracts stay canonical. The public route is planned, and no learner
- * persistence, mastery, engine analysis or assessment capability is claimed.
+ * contracts stay canonical. Attempt history and conservative analytics are
+ * stored locally only; no Elo rating, mastery claim or engine analysis is made.
  */
 export const CHESS_STUDIES_REGISTRATION = {
   descriptor: {
     id: "chess",
     kind: "learning-domain",
     title: "Chess",
-    description: "A Games & Strategy learning domain. Three verified mate-in-one puzzles are available in the source workspace; a full adaptive curriculum and published route are still in preparation.",
+    description: "A Games & Strategy learning domain with three verified mate-in-one puzzles, local attempt history and conservative performance analytics. A full adaptive curriculum, rating estimates, engine analysis and published route remain in preparation.",
     route: "/chess/",
     status: "planned",
-    capabilities: ["practice"],
+    capabilities: ["practice", "attempt-history", "analytics"],
   },
   content: [
     {
@@ -21,10 +21,10 @@ export const CHESS_STUDIES_REGISTRATION = {
       disciplineId: "chess",
       kind: "course",
       title: "Chess Trainer",
-      description: "A three-position controlled puzzle session. Full curriculum coverage, saved learner progress and engine analysis are not yet available.",
+      description: "A three-position puzzle session with legal move validation, saved local attempts, candidate moves, elapsed time and hint/solution evidence. It does not estimate Elo or mastery.",
       route: "/chess/",
       symbol: "♞",
-      capabilities: ["practice"],
+      capabilities: ["practice", "attempt-history", "analytics"],
     },
     {
       id: "chess-mate-in-one-first-puzzle",
