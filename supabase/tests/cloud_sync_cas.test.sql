@@ -2,7 +2,7 @@
 -- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
 BEGIN;
 SET LOCAL search_path = public, extensions;
-SELECT plan(24);
+SELECT plan(25);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
@@ -152,6 +152,16 @@ SELECT throws_ok(
     WHERE user_id = '00000000-0000-0000-0000-000000000001' AND storage_key = 'hc3-progress-v3'$$,
   '42501', 'permission denied for table user_progress',
   'authenticated cannot bypass CAS with a direct DELETE'
+);
+
+RESET ROLE;
+
+SELECT is(
+  (SELECT value_text FROM public.user_progress
+    WHERE user_id = '00000000-0000-0000-0000-000000000003'
+      AND storage_key = 'legacy-unregistered-v1'),
+  'preserve-this-row'::text,
+  'the ordered additive migrations preserve existing unregistered rows unchanged'
 );
 
 SELECT * FROM finish();
