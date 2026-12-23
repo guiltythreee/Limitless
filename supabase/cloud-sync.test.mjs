@@ -388,6 +388,18 @@ assert.equal(initialSignedOut.storage.getItem(PROGRESS_KEY), initialGuestValue,
 assert.equal(initialSignedOut.storage.getItem("__limitless.cloud-sync.guest.v1"), null,
   "initial signed-out hydration does not unnecessarily move active guest progress out of local storage");
 
+const signedOutEditValue = JSON.stringify({ completed: ["signed-out-guest-edit"] });
+initialSignedOut.storage.setItem(PROGRESS_KEY, signedOutEditValue);
+assert.equal(initialSignedOut.storage.getItem(PROGRESS_KEY), signedOutEditValue,
+  "signed-out local writes remain available as guest progress");
+assert.ok(JSON.parse(initialSignedOut.storage.getItem(GUEST_KEY))
+  .some(row => row.storage_key === PROGRESS_KEY && row.value_text === signedOutEditValue && !row.is_deleted),
+  "signed-out writes are captured in the guest snapshot rather than mistaken for a failed account outbox");
+initialSignedOut.storage.removeItem(PROGRESS_KEY);
+assert.ok(JSON.parse(initialSignedOut.storage.getItem(GUEST_KEY))
+  .some(row => row.storage_key === PROGRESS_KEY && row.is_deleted),
+  "signed-out deletions are captured as guest tombstones and are not blocked by a null account id");
+
 // The dynamic note namespace requires a real problem-key suffix; the bare
 // prefix remains device-local and must never enter the guest/account outbox.
 const emptyDynamicNoteKey = "limitless.competition.codeforces-note.v1.";
@@ -482,6 +494,24 @@ assert.equal(partialOutbox.storage.getItem(CODEFORCES_ACCOUNT_HISTORY_KEY), loca
   "local-first edits remain available while cloud sync is paused");
 assert.equal(partialOutbox.upserts.length, 0,
   "local-first edits cannot trigger CAS writes before outbox recovery");
+
+const recoveryJournalKeyForFailedWrite = "__limitless.cloud-sync.recovery." + USER_ID;
+const originalValueBeforeFailedJournal = JSON.stringify({ completed: ["must-survive-journal-failure"] });
+const failedRecoveryJournalWrite = await boot({
+  [OUTBOX_KEY]: partialOutboxRaw,
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: originalValueBeforeFailedJournal
+}, [], { allowSyncError: true, failSetKeys: [recoveryJournalKeyForFailedWrite] });
+const rejectedLocalEdit = JSON.stringify({ completed: ["must-not-appear-without-journal"] });
+failedRecoveryJournalWrite.storage.setItem(PROGRESS_KEY, rejectedLocalEdit);
+assert.equal(failedRecoveryJournalWrite.storage.getItem(PROGRESS_KEY), originalValueBeforeFailedJournal,
+  "a paused local write is blocked when its recovery journal cannot be persisted");
+assert.equal(failedRecoveryJournalWrite.storage.getItem(recoveryJournalKeyForFailedWrite), null,
+  "a failed recovery-journal write does not leave a partial journal");
+assert.equal(failedRecoveryJournalWrite.storage.getItem(OUTBOX_KEY), partialOutboxRaw,
+  "a failed local edit cannot alter the unreadable durable outbox");
+assert.equal(failedRecoveryJournalWrite.upserts.length, 0,
+  "a rejected paused local edit cannot trigger a CAS request");
 
 // Once the user repairs the durable record, online recovery must restore every
 // row rather than first overwriting it with the earlier partial in-memory map.
