@@ -31,8 +31,10 @@ jobs:
         with:
           node-version: 22
       - name: Run shared offline capability lifecycle tests
-        run: node --test shared/offline/capability-registry.test.mjs
+        run: node --test shared/offline/capability-registry.test.mjs shared/offline/resource-package-adapter.test.mjs
       - name: Check shared offline modules
         run: |
           node --check shared/offline/capability-registry.mjs
           node --check shared/offline/capability-registry.test.mjs
+          node --check shared/offline/resource-package-adapter.mjs
+          node --check shared/offline/resource-package-adapter.test.mjs
