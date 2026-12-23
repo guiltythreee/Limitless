@@ -80,6 +80,23 @@ class IntegrationRegistryTests(unittest.TestCase):
                 self.assertTrue(source_path.is_file(), source["path"])
                 self.assertIn(source["contains"], source_path.read_text(encoding="utf-8"))
 
+    def test_reader_runtime_license_evidence_is_present_and_validated(self):
+        reader = next(item for item in self.data["integrations"] if item["id"] == "reader-runtime-assets")
+        root = Path(__file__).resolve().parents[2]
+        for component in reader["components"]:
+            with self.subTest(component=component["name"]):
+                self.assertTrue(component["license_sources"])
+                for source in component["license_sources"]:
+                    source_path = root / source["path"]
+                    self.assertTrue(source_path.is_file(), source["path"])
+                    self.assertIn(source["contains"], source_path.read_text(encoding="utf-8"))
+
+    def test_missing_reader_license_evidence_is_rejected(self):
+        broken = copy.deepcopy(self.data)
+        reader = next(item for item in broken["integrations"] if item["id"] == "reader-runtime-assets")
+        del reader["components"][0]["license_sources"]
+        self.assertTrue(any("license_sources" in error for error in validate(broken)))
+
 
 if __name__ == "__main__":
     unittest.main()
