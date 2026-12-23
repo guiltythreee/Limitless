@@ -17,8 +17,8 @@ SENSITIVE_PATH = re.compile(
     r"(^|/)(?:"
     # Common local and CI credential files.
     r"\.env(?:\..*)?|\.dev\.vars(?:\..*)?|\.npmrc|\.pypirc|\.netrc|"
-    r"\.git-credentials|(?:[^/]*[._-])?credentials(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|
-    r"(?:[^/]*[._-])?secrets?(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|
+    r"\.git-credentials|(?:[^/]*[._-])?credentials(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|"
+    r"(?:[^/]*[._-])?secrets?(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|"
     r"id_(?:rsa|ed25519)|"
     # Cloud provider, container registry and cluster credentials.
     r"application_default_credentials\.json|"
