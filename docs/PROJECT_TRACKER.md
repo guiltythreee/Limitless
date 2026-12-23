@@ -3767,3 +3767,12 @@ The detailed source ownership, reuse receipts, manual acceptance protocol and hi
 - Lichess archive import workflow [#51429369586](https://github.com/guiltythreee/Limitless/actions/runs/51429369586) is still in progress at the archive-download step. No artifact is available yet, so dataset quality, manifest and runtime integration remain unverified.
 - Next: inspect the imported 1,250-puzzle artifact and provenance; then wire the reviewed data into the existing trainer, add stable theme-to-skill mappings and exercise complete multi-move solving/automatic replies in Chromium. Keep the full source corpus out of learner bundles and preserve device-local attempt history.
 - Manual NVDA/VoiceOver acceptance, Stockfish GPL distribution approval, public route and production deployment remain separate gates. No Compiler or Competitive Programming files were changed.
+
+
+## Chess continuation — versioned Lichess theme mapping — 24 December 2026
+
+- Added `chess-source/app/chess/skills.ts` with the canonical stable Chess skill-ID set and mapping version `lichess-theme-map-v1`. Existing `mate-in-one`, `king-safety` and `queen-coordination` IDs remain unchanged.
+- Reused the official Lichess theme taxonomy as a reference, inspected at immutable `lichess-org/lila` revision `d234f8e8cb8e7f8f5fe3da074eead9e01f793b82` (`translation/source/puzzleTheme.xml`, blob `c88e66c582bac29d00cc6cc3262a1dfc328ea385`). No upstream implementation code was copied.
+- Tactical/mating tags map many-to-many to stable skills. Phase, length, outcome and provenance tags remain context; unknown tags are retained for review. Own-property checks prevent prototype-key collisions.
+- `puzzle.ts` now reuses the central skill type. Mapping tests are added to the existing `controller.test.mjs`; exact-head CI is pending, so no pass is claimed.
+- This mapping is not yet applied to an imported dataset and is not yet visible in the learner UI. Continue only after the archive artifact is available and reviewed; then connect the multi-move controller and mapping to the existing trainer.
