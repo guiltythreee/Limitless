@@ -129,6 +129,8 @@ def convert(
 
                     formula_options = CodeFormulaVlmOptions.from_preset("codeformulav2")
                     formula_options.model_spec.revision = formula_model_revision
+                    formula_options.extract_code = False
+                    formula_options.extract_formulas = True
                     pipeline_options.code_formula_options = formula_options
                 converter = DocumentConverter(
                     format_options={
