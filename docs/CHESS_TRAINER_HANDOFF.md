@@ -288,3 +288,12 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Kept the default corpus order unchanged; the pinned first-puzzle browser fixture remains stable.
 - Improved the first hint to identify the piece and source square without revealing the destination.
 - These are runtime/UI changes only. The static corpus publisher and exact-head validation are still queued; no green status is claimed for these latest commits. No public route, Stockfish integration or production deployment.
+
+
+## Published corpus and missed-puzzle progression — 24 December 2026
+
+- Publisher workflow [#51436768887](https://github.com/guiltythreee/Limitless/actions/runs/51436768887) completed successfully. It verified the immutable import artifact and committed the corpus plus manifest under `chess-source/public/data/lichess/`. The 1,250-puzzle asset is now present at the exact URL used by the learner component; checksum: `66a36b2df5d5a0ed05ab13a918275791acf9db1265b282e64f73141760f03b41`.
+- Added rating-band selection, an origin-square/piece hint, and a recovery path after an incorrect move. A failed attempt remains recorded; the learner may reset, reveal the line or advance.
+- Validation run [#51438183678](https://github.com/guiltythreee/Limitless/actions/runs/51438183678) was cancelled and did not validate the latest runtime. The dedicated workflow currently covers adapter/event/PGN/importer/corpus tests, typecheck and static build; the separate Playwright Lichess acceptance exists but is not yet wired into that workflow. No green exact-head claim.
+- Current branch is two commits behind `main` by ancestry, with GitHub reporting it mergeable. Reconcile current main before declaring the PR ready; do not treat mergeability as proof of zero-behind ancestry.
+- No production deployment, public route exposure or Stockfish integration.
