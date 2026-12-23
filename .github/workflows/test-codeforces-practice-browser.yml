@@ -74,7 +74,8 @@ jobs:
         run: |
           node tools/math/tests/serve-math-static.mjs > "$RUNNER_TEMP/limitless-static.log" 2>&1 &
           server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ln -s tools/typing-next-source/node_modules node_modules
+          trap 'kill "$server_pid" 2>/dev/null || true; rm -f node_modules' EXIT
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:4174/codeforces-red/ > /dev/null; then
               break
