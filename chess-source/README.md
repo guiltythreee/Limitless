@@ -39,30 +39,30 @@ The source is a Zstandard-compressed CSV. Record the archive's published update 
 
 ```sh
 zstd -dc lichess_db_puzzle.csv.zst | node scripts/import-lichess-puzzles.mjs \
-  --snapshot 2026-12-02 \
+  --snapshot 2026-12-01 \
   --output data/lichess/puzzles.sample.json \
   --limit-per-band 250 \
   --oversample 3
 ```
 
-The date above is the snapshot shown on the official database page when this pipeline was added; use the actual downloaded archive date for later imports. The importer scans the source once, selects a deterministic hash sample within five puzzle-rating bands, validates selected FENs and every UCI move with the existing `chess.js` authority, and writes a bounded JSON dataset plus a checksum/provenance manifest. The initial default sample is at most 1,250 puzzles, not the full multi-million-row corpus.
+The verified archive used for the first sample was last modified on 1 December 2026. The importer scans the source once, selects a deterministic hash sample within five puzzle-rating bands, validates selected FENs and every UCI move with the existing `chess.js` authority, and writes a bounded JSON dataset plus a checksum/provenance manifest. The completed scan covered 6,217,718 rows and selected 1,250 validated puzzles (250 per rating band), with no rejected metadata rows or selected candidates. The sample has unique puzzle IDs and unique positions (first four FEN fields).
 
 The source FEN is the position before the opponent's setup move. The importer applies the first UCI move and stores the resulting `positionFen`, `setupMove`, `solverColor`, and remaining solution line separately. This avoids showing the learner the wrong side to move. Source IDs, rating metadata, themes, opening tags, source game URL and dataset version are preserved.
 
 Validation is deliberately scoped and reported: CSV shape and basic metadata are checked on every scanned row; chess.js FEN/move replay is checked for the selected candidate pool, not every record in the full source. Invalid selected candidates are quarantined in the manifest. The importer fails if a rating band cannot fill its requested quota, rather than silently producing a misleadingly balanced dataset.
 
-No corpus file is committed or bundled into the learner UI by this tooling change. Runtime puzzle selection, skill-tag mapping and event-ledger integration remain the next step after the first real import has been reviewed.
+The learner-facing Lichess mode now uses the multi-move controller and versioned theme-to-skill map. It loads the 1,250-puzzle JSON as a separate static asset on demand, rather than adding the corpus to the initial JavaScript bundle. Attempts are written through the existing Chess-owned, device-local event ledger with source, dataset/mapping version, FEN, UCI/SAN, legal candidates, correctness, elapsed time and assistance state. The verified artifact has been reviewed; publication of the static asset into the branch and exact-head validation are still pending.
 
 ### Reproducible GitHub Actions import
 
 The dedicated workflow `.github/workflows/chess-lichess-puzzle-import.yml` downloads the current official archive, verifies its Zstandard integrity, records the HTTP `Last-Modified`, ETag, compressed byte count and archive SHA-256, then runs the importer as a stream. It requires a complete scan and exactly 250 chess.js-validated puzzles in each of the five rating bands.
 
-The workflow uploads `puzzles.sample.json` and `puzzles.sample.manifest.json` as a 30-day GitHub Actions artifact. It does not commit generated data, change the learner bundle, or publish the Chess route. Review the artifact and its provenance before deciding how to package the dataset for runtime use. The workflow can be manually dispatched after it is merged to the default branch; on the current development branch it also runs after changes to the importer/workflow paths.
+The workflow uploads `puzzles.sample.json` and `puzzles.sample.manifest.json` as a 30-day GitHub Actions artifact. A separate one-time publisher workflow verifies that immutable artifact's checksum, scan count, rating-band counts and CC0 declaration before placing it under `public/data/lichess/`. The learner fetches that file using the configured `/chess` base path. This does not publish the Chess route or enable production deployment. Future corpus refreshes must repeat the import, review and provenance verification rather than silently replacing the committed dataset.
 
 
 ## Multi-move runtime and theme mapping foundation
 
 - `app/chess/lichess-puzzle-line.ts` validates an alternating solver/opponent UCI line with `chess.js`, checks solver colour and current line ply, compares learner moves, applies the recorded opponent response, and stops progression after an incorrect move. It does not assume every puzzle ends in checkmate; completion is determined by exhausting the validated line.
 - `app/chess/skills.ts` owns stable Chess skill IDs and the versioned `lichess-theme-map-v1` mapping. It maps tactical and mating tags to stable skill IDs while keeping phase, length, outcome and provenance tags as context. Unknown tags are retained for review.
-- The existing `controller.test.mjs` suite includes focused tests for alternating move lines and theme mapping. These changes are foundations only: they have not yet been validated on exact PR head or connected to the learner-facing `ChessPuzzle.tsx` component.
+- The existing `controller.test.mjs` suite includes focused tests for alternating move lines, black-to-move positions, underpromotion and the full pinned theme vocabulary. The learner-facing `LichessPuzzleTraining.tsx` component now consumes the corpus, auto-plays opponent replies, exposes reset/hint/solution/progression controls and records attempts through the existing local event ledger. Exact-head validation remains pending.
 - The mapping references Lichess's pinned theme definitions at `lichess-org/lila@d234f8e8cb8e7f8f5fe3da074eead9e01f793b82`, `translation/source/puzzleTheme.xml`.
