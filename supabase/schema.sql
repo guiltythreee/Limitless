@@ -339,7 +339,7 @@ returns table (generation uuid, enabled boolean)
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_user_id uuid := auth.uid();
 begin
@@ -349,7 +349,7 @@ begin
   return query select c.generation, c.enabled
     from public.cloud_sync_control as c where c.singleton = true;
 end;
-$;
+$$;
 revoke all on function public.get_cloud_sync_generation() from public, anon;
 grant execute on function public.get_cloud_sync_generation() to authenticated;
 
