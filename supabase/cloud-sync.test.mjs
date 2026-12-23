@@ -5,6 +5,7 @@ import vm from "node:vm";
 const source = readFileSync(new URL("./cloud-sync.js", import.meta.url), "utf8");
 const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
 const migration = readFileSync(new URL("./migrations/20261219_user_progress_compare_and_set.sql", import.meta.url), "utf8");
+const allowlistMigration = readFileSync(new URL("./migrations/20261223_enforce_cloud_sync_storage_allowlist.sql", import.meta.url), "utf8");
 assert.doesNotMatch(migration, /^\s*drop\s+function\b/im, "the production migration must preserve existing function objects and dependencies");
 assert.doesNotMatch(migration, /^\s*(?:delete\s+from|truncate)\b/im, "the production migration must not delete or truncate progress rows");
 assert.doesNotMatch(schema, /^\s*drop\s+function\b/im, "the fresh-install schema must not drop existing CAS function objects");
@@ -29,15 +30,15 @@ assert.doesNotMatch(source, /\.upsert\(/,
   "the browser adapter has no unconditional upsert fallback");
 assert.match(migration, /add column if not exists revision bigint not null default 1/i,
   "the existing production table receives an additive revision migration");
-assert.match(migration, /storage key is not registered for cloud sync/i,
+assert.match(allowlistMigration, /storage key is not registered for cloud sync/i,
   "the RPC rejects keys outside the approved cloud-sync registry");
 assert.match(schema, /storage key is not registered for cloud sync/i,
   "fresh installs enforce the same server-side cloud-sync registry");
 const registeredKeys = [...source.match(/const SYNC_KEYS = new Set\(\[([\s\S]*?)\]\);/)[1].matchAll(/"([^"]+)"/g)].map(match => match[1]).sort();
-const serverKeys = [...migration.match(/p_storage_key = any \(array\[([\s\S]*?)\]::text\[\]/)[1].matchAll(/'([^']+)'/g)].map(match => match[1]).sort();
+const serverKeys = [...allowlistMigration.match(/p_storage_key = any \(array\[([\s\S]*?)\]::text\[\]/)[1].matchAll(/'([^']+)'/g)].map(match => match[1]).sort();
 assert.deepEqual(serverKeys, registeredKeys,
   "the SQL RPC allowlist exactly matches the browser's explicit sync registry");
-assert.match(migration, /p_storage_key like 'limitless\.competition\.codeforces-note\.v1\.%'/,
+assert.match(allowlistMigration, /p_storage_key like 'limitless\.competition\.codeforces-note\.v1\.%'/,
   "the SQL RPC allows only the documented dynamic Codeforces note-key prefix");
 assert.match(migration, /p_user_id uuid[\s\S]*?auth\.uid\(\)[\s\S]*?p_user_id is distinct from v_user_id/i,
   "each compare-and-set request is bound to the currently authenticated account");
