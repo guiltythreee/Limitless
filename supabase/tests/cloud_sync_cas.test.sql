@@ -63,17 +63,18 @@ SELECT ok(
   'PUBLIC cannot execute the CAS RPC'
 );
 
-SET LOCAL ROLE authenticated;
-SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
-
-SELECT is((SELECT count(*) FROM public.user_progress), 1::bigint,
-  'RLS exposes only approved cloud-sync rows for the authenticated account');
 SELECT is(
   (SELECT count(*) FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'user_progress'),
   1::bigint,
   'the upgrade removes unknown permissive policies and leaves one reviewed SELECT policy'
 );
+
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+
+SELECT is((SELECT count(*) FROM public.user_progress), 1::bigint,
+  'RLS exposes only approved cloud-sync rows for the authenticated account');
 SELECT is((SELECT count(*) FROM public.user_progress WHERE storage_key = 'limitless.lectern.private'), 0::bigint,
   'RLS hides legacy Lectern rows from cloud clients');
 SELECT is((SELECT count(*) FROM public.user_progress WHERE storage_key = 'bookkeys:private'), 0::bigint,
