@@ -2,6 +2,9 @@
 /* Structural metadata only; no lesson bodies, question payloads or learner progress. */
 globalThis.LIMITLESS_STUDIES_CATALOG = [
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "probability",
     "title": "Probability",
     "description": "A structured probability curriculum from foundations and counting through distributions, inference, stochastic processes and simulation.",
@@ -828,12 +831,12 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "field": "completed",
       "contentKind": "lesson",
       "totalContent": 63
-    },
-    "kind": "discipline",
-    "directoryId": "studies-disciplines",
-    "directoryTitle": "Studies & Disciplines"
+    }
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "statistics",
     "title": "Statistics",
     "description": "A dedicated workspace for statistical methods and data analysis.",
@@ -927,12 +930,12 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     "capabilities": [
       "theory",
       "practice"
-    ],
-    "kind": "discipline",
-    "directoryId": "studies-disciplines",
-    "directoryTitle": "Studies & Disciplines"
+    ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "logical-reasoning",
     "title": "Logical Reasoning",
     "description": "A structured logical reasoning curriculum from truth tables and deduction through puzzles, constraint reasoning and quant-interview problem solving.",
@@ -1318,12 +1321,12 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "field": "completed",
       "contentKind": "lesson",
       "totalContent": 30
-    },
-    "kind": "discipline",
-    "directoryId": "studies-disciplines",
-    "directoryTitle": "Studies & Disciplines"
+    }
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "linear-algebra",
     "title": "Linear Algebra",
     "description": "A structured linear algebra curriculum from vectors and linear systems through matrix factorisations, vector spaces, eigenvalues and the singular value decomposition, with an eye to quant finance and data science.",
@@ -1739,12 +1742,12 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "field": "completed",
       "contentKind": "lesson",
       "totalContent": 30
-    },
-    "kind": "discipline",
-    "directoryId": "studies-disciplines",
-    "directoryTitle": "Studies & Disciplines"
+    }
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "metallurgy",
     "title": "Metallurgy",
     "description": "Testing of Materials, Mechanics of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
@@ -3231,12 +3234,12 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "attempt-history",
       "analytics",
       "goals"
-    ],
-    "kind": "discipline",
-    "directoryId": "studies-disciplines",
-    "directoryTitle": "Studies & Disciplines"
+    ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "interdisciplinary-paths",
+    "directoryTitle": "Interdisciplinary Exploration",
     "id": "quant-trading",
     "title": "Quant Trading",
     "description": "A structured path through mathematical foundations, computational methods, quantitative research, financial applications and career readiness for quantitative trading.",
@@ -4072,12 +4075,12 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "discipline",
-    "directoryId": "interdisciplinary-paths",
-    "directoryTitle": "Interdisciplinary Exploration"
+    ]
   },
   {
+    "kind": "learning-domain",
+    "directoryId": "games-strategy",
+    "directoryTitle": "Games & Strategy",
     "id": "game-theory",
     "title": "Game Theory",
     "description": "A structured study of strategic interaction, equilibrium, sequential decisions, information and applications.",
@@ -4349,10 +4352,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "learning-domain",
-    "directoryId": "games-strategy",
-    "directoryTitle": "Games & Strategy"
+    ]
   },
   {
     "kind": "learning-domain",
@@ -4413,6 +4413,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "interdisciplinary-paths",
+    "directoryTitle": "Interdisciplinary Exploration",
     "id": "humanities",
     "title": "Humanities",
     "description": "An interconnected study of societies, environments, places, institutions and ideas, navigable from multiple starting points.",
@@ -4614,12 +4617,12 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "discipline",
-    "directoryId": "interdisciplinary-paths",
-    "directoryTitle": "Interdisciplinary Exploration"
+    ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "calculus",
     "title": "Calculus",
     "description": "A dedicated study space for change, accumulation and mathematical modelling.",
@@ -4859,12 +4862,12 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "discipline",
-    "directoryId": "studies-disciplines",
-    "directoryTitle": "Studies & Disciplines"
+    ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "combinatorics",
     "title": "Combinatorics",
     "description": "A dedicated study space for counting, arrangements and discrete structure.",
@@ -5040,12 +5043,12 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "discipline",
-    "directoryId": "studies-disciplines",
-    "directoryTitle": "Studies & Disciplines"
+    ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "guesstimation",
     "title": "Guesstimation",
     "description": "Fermi estimation: reasoning to a sensible answer when you cannot look it up.",
@@ -5173,12 +5176,12 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "discipline",
-    "directoryId": "studies-disciplines",
-    "directoryTitle": "Studies & Disciplines"
+    ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "computer-science",
     "title": "Computer Science",
     "description": "A curated academic directory spanning theory, algorithms, programming languages, systems and software engineering.",
@@ -5225,10 +5228,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "discipline",
-    "directoryId": "studies-disciplines",
-    "directoryTitle": "Studies & Disciplines"
+    ]
   }
 ];
 globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = {
