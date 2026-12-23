@@ -31,7 +31,7 @@ def validate_base_url(base_url: str) -> None:
     # configuration. Accept only URL-unreserved path segments so encoded
     # separators/traversal, whitespace and control characters cannot be
     # interpreted differently by the browser, server or service worker.
-    if not isinstance(base_url, str) or not re.fullmatch(r"/(?:[A-Za-z0-9._~-]+/)+", base_url):
+    if not isinstance(base_url, str) or not re.fullmatch(r"/(?:[A-Za-z0-9._~-]+/)*", base_url):
         raise ValueError("base_url must contain only normalized, URL-unreserved path segments")
     if any(part in {".", ".."} for part in base_url.split("/")):
         raise ValueError("base_url must not contain dot segments")
