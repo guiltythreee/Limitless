@@ -76,6 +76,7 @@ class OpenHandsWorkspaceTests(unittest.TestCase):
             ".netrc",
             "prod-credentials.json",
             "client-secrets.json",
+            "credentials-prod.json",
         ]
         for sensitive_path in sensitive_paths:
             with self.subTest(path=sensitive_path), tempfile.TemporaryDirectory() as temporary:
