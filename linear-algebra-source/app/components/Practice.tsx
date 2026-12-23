@@ -143,18 +143,47 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
           </section>
         )}
 
-        {view === "topics" && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {lessons.filter((l) => l.quiz.length).map((l) => {
-              const qs = allQuestions.filter((q) => q.lessonId === l.id);
-              const done = qs.filter((q) => statusOf(q.key) !== "unattempted");
-              const s = summarize(done.map((q) => latest[q.key]));
+                {view === "topics" && (
+          <div className="space-y-5" aria-label="Questions by chapter">
+            {[...new Set(lessons.map((item) => item.rank))].sort((a, b) => a - b).map((rank) => {
+              const chapters = lessons.filter((item) => item.rank === rank);
+              const chapterQuestionCount = chapters.reduce((sum, chapter) => sum + allQuestions.filter((question) => question.lessonId === chapter.id).length, 0);
               return (
-                <button key={l.id} onClick={() => { onSelectLesson(l.id, true); setScopeKind("topic"); setView("all"); }} className="card text-left transition hover:border-gold/50">
-                  <div className="flex items-start justify-between gap-3"><span className="serif text-lg leading-snug">{l.title}</span><span className="text-xs text-dim">{done.length}/{qs.length}</span></div>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded bg-track"><div className="h-full bg-gold" style={{ width: `${(done.length / qs.length) * 100}%` }} /></div>
-                  <div className="mt-2 text-[11px] text-faint">{done.length ? `Accuracy ${Math.round(s.accuracy * 100)}%` : "Not started"}</div>
-                </button>
+                <section key={rank} className="overflow-hidden rounded-xl border border-gold/15 bg-panel/50">
+                  <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 px-4 py-3">
+                    <h3 className="text-sm font-semibold text-parchment">Sequence {pad2(rank)}</h3>
+                    <span className="text-xs text-dim">{chapterQuestionCount} questions</span>
+                  </header>
+                  <ol className="divide-y divide-gold/10">
+                    {chapters.map((chapter) => {
+                      const questions = allQuestions.filter((question) => question.lessonId === chapter.id);
+                      const completedQuestions = questions.filter((question) => statusOf(question.key) !== "unattempted").length;
+                      const progress = questions.length ? Math.round((completedQuestions / questions.length) * 100) : 0;
+                      return (
+                        <li key={chapter.id}>
+                          {questions.length ? (
+                            <a href={`/?lesson=${encodeURIComponent(chapter.id)}&mode=practice&view=all&scope=topic`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-gold/5">
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-sm text-body">{chapter.title}</span>
+                                <span className="mt-1 block text-[11px] text-faint">{questions.length} questions · {completedQuestions} attempted</span>
+                              </span>
+                              <span className="w-16 shrink-0">
+                                <span className="block h-1 overflow-hidden rounded bg-track"><span className="block h-full bg-gold" style={{ width: `${progress}%` }} /></span>
+                                <span className="mt-1 block text-right text-[10px] text-dim">{progress}%</span>
+                              </span>
+                              <span aria-hidden="true" className="text-gold">→</span>
+                            </a>
+                          ) : (
+                            <div className="flex items-center justify-between gap-3 px-4 py-3 opacity-55">
+                              <span className="text-sm text-dim">{chapter.title}</span>
+                              <span className="text-[11px] text-faint">No questions yet</span>
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
               );
             })}
           </div>
@@ -274,6 +303,16 @@ function QuestionList({ pool, title, empty, onOpen, onAnalysis, initialDifficult
     return sort === "last-first" ? tb - ta : ta - tb;
   });
   const isFiltered = hide || topic !== "all" || status !== "all" || diff !== "all";
+  // Filters narrow the visible list, not the player's queue: every question in the
+  // selected chapter/scope remains reachable after opening any row.
+  const queuePool = topic === "all" ? pool : pool.filter((question) => question.lessonId === topic);
+  const practiceQueue = sort === "order" ? queuePool : [...queuePool].sort((a, b) => {
+    const ta = latest[a.key]?.ts, tb = latest[b.key]?.ts;
+    if (ta === undefined && tb === undefined) return 0;
+    if (ta === undefined) return 1;
+    if (tb === undefined) return -1;
+    return sort === "last-first" ? tb - ta : ta - tb;
+  });
 
   return (
     <section className="study-utility-panel">
@@ -299,7 +338,7 @@ function QuestionList({ pool, title, empty, onOpen, onAnalysis, initialDifficult
       </div>
 
       <div className="study-utility-toolbar mt-4 justify-between text-sm">
-        <span className="text-body">{title} · {isFiltered ? "Showing filtered Qs" : "Showing all Qs"} ({list.length}/{pool.length})</span>
+        <span className="text-body">{title} · {isFiltered ? "Filtered list" : "All questions"} ({list.length}/{pool.length})<span className="ml-2 text-faint">The player keeps the full selected chapter queue.</span></span>
         <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="pill study-utility-control" aria-label="Sort">
           <option value="order">Book order</option>
           <option value="last-first">Last attempted → first attempted</option>
@@ -314,7 +353,7 @@ function QuestionList({ pool, title, empty, onOpen, onAnalysis, initialDifficult
           const st: Status = latest[q.key]?.status ?? "unattempted";
           const n = store.attempts.filter((a) => a.q === q.key).length;
           return (
-            <button key={q.key} className="rowq study-utility-row study-utility-row--question" onClick={() => onOpen(list.map((x) => x.key), i)}>
+            <button key={q.key} className="rowq study-utility-row study-utility-row--question" onClick={() => onOpen(practiceQueue.map((x) => x.key), Math.max(0, practiceQueue.findIndex((x) => x.key === q.key)))}>
               <span className="rn"><span>{i + 1}</span><span className={`mt-1 text-base leading-none ${MARKCLS[st]}`} title={st}>{MARK[st] || " "}</span></span>
               <span className="min-w-0">
                 <span className="clamp2 block text-[15px] leading-6 text-body"><Rich text={q.item.question} /></span>
