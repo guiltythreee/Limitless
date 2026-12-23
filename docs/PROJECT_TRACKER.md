@@ -3720,7 +3720,9 @@ The workbench restores reference code and settings on this device. Actual browse
 - The notebook uses Python's standard library only. Its normal-approximation interval is explicitly labelled approximate; explanatory text distinguishes numerical exploration from proof.
 - Updated the adoption guide and JupyterLite README to reflect that JupyterLite and Manim are published within the generated Probability course export, correcting historical CI-artifact wording in the current-status sections while retaining dated historical records.
 - Backup before these edits: `backup/open-source-adoption-pr1402-pre-notebook-refinement-ea027-20261224`. Notebook commit: `cc57012c53cfa128deda641198b8ca1b6118d2c8`; adoption-guide correction: `90739b8714b364b234bd280a6637f31680915b4c`; notebook README: `1c8baf980090883dc1ed8d7a6f8dfb63947b323a`.
-- Next useful work: let the existing focused Probability/JupyterLite acceptance execute this revised notebook; avoid adding a separate test stack. Once the export is generated, inspect the generated route and proceed through the existing freshness-protected release path.
+- **Offline execution acceptance hardening:** the existing Playwright audit now requires the Pyodide runtime itself to be present in the service-worker cache, then reloads with the browser offline and executes all three notebook experiment cells. It checks the exact-probability output, the million-trial comparison and the seed-variation output; this closes the earlier gap where the audit logged but did not assert Pyodide caching and only reran the first code cell.
+- Implementation commit: `b811c767dca5c150a33aa1f5a831628e67d26053`. Backup before the change: `backup/open-source-adoption-before-offline-notebook-acceptance-20261224`.
+- **Verification:** code change committed; exact-head browser workflow is pending. Do not claim offline acceptance passed until the focused Probability build and Playwright job complete on this head. Next: inspect the generated route/artifacts from that run, then continue through the existing freshness-protected release path.
 
 
 ### Interactive Calculus model refinement — 24 December 2026
