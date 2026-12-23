@@ -2,7 +2,7 @@
 
 **Limitless Statistics Archive · Part II: Estimation and inference**
 
-Chapter 4 gave you the yardsticks for judging an estimator (bias, variance, MSE, consistency, efficiency). It did not say where good estimators come from. **Maximum likelihood** is the most important recipe: choose the parameter value under which the data you actually saw would have been most probable. It produces estimators that are consistent, asymptotically normal and asymptotically efficient, with standard errors that come for free from the curvature of the likelihood. It underlies logistic regression, GARCH, survival models and most of modern statistics.
+Chapter 4 gave you the yardsticks for judging an estimator (bias, variance, MSE, consistency, efficiency). It did not say where good estimators come from. **Maximum likelihood** is the most important recipe: choose the parameter value under which the data you actually saw would have been most probable. Under suitable identifiability, smoothness, interior-parameter and other regularity conditions, maximum-likelihood estimators are often consistent, asymptotically normal and asymptotically efficient. These are large-sample results, not unconditional guarantees: boundary parameters, parameter-dependent support and non-identifiable models can violate the usual conclusions. Under the regular model, standard errors can often be approximated from the curvature of the log-likelihood. It underlies logistic regression, GARCH, survival models and most of modern statistics.
 
 **How to read this chapter.** Sections §5.1 to §5.11 build on each other, and each ends where useful with a **Quant lens**. Every problem and every MCQ solution names the section to re-read (for example "Theory §5.3").
 
