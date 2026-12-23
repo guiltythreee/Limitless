@@ -4360,7 +4360,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     "directoryTitle": "Games & Strategy",
     "id": "chess",
     "title": "Chess",
-    "description": "A Games & Strategy learning domain. Three verified mate-in-one puzzles are available in the source workspace; a full adaptive curriculum and published route are still in preparation.",
+    "description": "A Games & Strategy learning domain with three verified mate-in-one puzzles, local attempt history and conservative performance analytics. A full adaptive curriculum, rating estimates, engine analysis and published route remain in preparation.",
     "href": "chess/",
     "status": "soon",
     "symbol": "♞",
@@ -4370,7 +4370,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Chess Trainer",
         "route": "/chess/",
         "capabilities": [
-          "practice"
+          "practice",
+          "attempt-history",
+          "analytics"
         ],
         "symbol": "♞"
       }
@@ -4380,10 +4382,12 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "chess-trainer-course",
         "kind": "course",
         "title": "Chess Trainer",
-        "description": "A three-position controlled puzzle session. Full curriculum coverage, saved learner progress and engine analysis are not yet available.",
+        "description": "A three-position puzzle session with legal move validation, saved local attempts, candidate moves, elapsed time and hint/solution evidence. It does not estimate Elo or mastery.",
         "route": "/chess/",
         "capabilities": [
-          "practice"
+          "practice",
+          "attempt-history",
+          "analytics"
         ]
       },
       {
@@ -4409,7 +4413,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       }
     ],
     "capabilities": [
-      "practice"
+      "practice",
+      "attempt-history",
+      "analytics"
     ]
   },
   {
