@@ -52,11 +52,12 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 
 ## Exact-head validation and release state
 
-- Successful Chess-specific validation checkpoint: commit `74aa2557b833bc2cd95a69b32a8b279a1f93c96c`. The adapter suite, TypeScript check, Next static export, five Chromium acceptance tests (pointer, keyboard, mobile touch, full three-puzzle progression and reset) and axe audit passed; axe reported zero violations.
-- The successful checkpoint is preserved at `backup/chess-three-puzzle-session-20261223`.
-- That green result predates the subsequent Games & Strategy taxonomy/catalogue integration. The latest PR head must pass a fresh exact-head run; do not treat the earlier green checkpoint as proof for later commits.
+- Exact-head Chess validation passed on source commit `4a7981c75edbb6fb564c73e44de4f2138d5aac3f` in [Open-source tooling run #51345865492](https://github.com/guiltythreee/Limitless/actions/runs/51345865492), job [#158628616968](https://github.com/guiltythreee/Limitless/actions/runs/51345865492/job/158628616968).
+- The job passed all 20 adapter/event-store tests, TypeScript type-check, Next static export and first-use output checks; Chromium acceptance for pointer, keyboard, mobile touch, full three-puzzle session, assistance, reset, local history persistence/reload, export and clear; axe reported zero violations in desktop/mobile × light/dark. Each axe context reported 34 passes and 2 incomplete checks. Physical Android/iOS testing and native OS file-picker acceptance are still outstanding.
+- The green source checkpoint is preserved at `backup/chess-attempt-ledger-build-green-20261223` and `backup/chess-attempt-ledger-e2e-green-20261223`.
+- Shared integration passed on the same source head: P6 contract and cloud-sync regression [#51345865073](https://github.com/guiltythreee/Limitless/actions/runs/51345865073), shared study engine [#51345865148](https://github.com/guiltythreee/Limitless/actions/runs/51345865148), content engine [#51345864988](https://github.com/guiltythreee/Limitless/actions/runs/51345864988), and site navigation [#51345864926](https://github.com/guiltythreee/Limitless/actions/runs/51345864926).
 - The broad Open-source tooling workflow also runs unrelated Codeforces/offline-compiler checks. Do not change compiler or Competitive Programming work; any failure there is separate from Chess validation.
-- The Agent PR evidence check is skipped while the PR is draft; that is not a pass.
+- The Agent PR evidence check is skipped while the PR is draft; that is not a pass. The PR remains draft pending the next Chess curriculum phase and manual accessibility/device validation.
 - Manual NVDA/VoiceOver review remains outstanding. Automated axe and keyboard browser checks do not replace it.
 - No public `/chess/` route, Cloudflare configuration or production deployment has been enabled.
 - Before publication, integrate Chess as the sixth static-export module and extend the existing build-ID, source-workspace exclusion, asset-closure, RSC deployment-ID guard, route-first Worker patterns, freshness/staging and rollback checks. Existing five-module green tests do not prove Chess coverage.
@@ -93,4 +94,13 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Starter puzzles now carry stable skill IDs and the set version `starter-v1`. Each legal move attempt snapshots FEN, legal candidates, selected move, elapsed time, correctness and assistance state.
 - The learner-facing session recap now includes first-attempt outcomes and cross-session local attempt accuracy, recent attempts, review-due count and skill-evidence status. Local history can be exported or cleared from the workspace. It explicitly states that local history is not synced and that the small sample does not estimate rating/mastery. Attempt numbering is scoped to each session.
 - Added store/analytics contract tests and expanded browser acceptance for hint/solution evidence, recap, reset and restart.
-- Latest exact branch head at handoff edit: `6a08f9d6bda5ca9036de32040a84a7da5e2151a7`. Exact-head Chess rules, event-store, TypeScript, static export, browser, accessibility and ecosystem checks must complete before this draft can be marked ready. No production publishing or route exposure is enabled.
+- Validated Chess source commit: `4a7981c75edbb6fb564c73e44de4f2138d5aac3f`; the exact-head Chess job and shared integration checks passed. The subsequent handoff/tracker edit is documentation-only. The branch remains a draft; no production publishing or route exposure is enabled.
+
+
+## Validation follow-up — 23 December 2026, 18:45 IST
+
+- The first full event-ledger build exposed a Turbopack workspace-root issue: Next could type-check the shared storage-health import but could not bundle a file outside `chess-source`.
+- Reused the exact monorepo pattern already used by Metallurgy, Probability and Logical Reasoning: `turbopack.root = path.resolve(process.cwd(), "..")`. The shared storage-health contract remains the single source; no duplicate implementation was introduced.
+- Source commit `4a7981c75edbb6fb564c73e44de4f2138d5aac3f` passed the full Chess validation job: 20/20 adapter/event-store tests, type-check, static export, Chromium acceptance and axe desktop/mobile × light/dark with zero violations.
+- The Supabase allowlist regression, Studies engine, content-registration integrity, generated catalogue and site navigation checks also passed. Chess attempt history remains local-only and excluded from cloud sync.
+- No compiler or Competitive Programming source/section files were changed. The PR remains draft; no merge, public route exposure or production deployment occurred.
