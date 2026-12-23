@@ -36,15 +36,26 @@ async function auditPage(route, viewport, theme) {
   const page = await context.newPage();
   const pageErrors = [];
   const failedLocalAssets = [];
+  const consoleErrors = [];
   const failures = [];
   const target = new URL(route.path, baseUrl);
   const screenshot = path.join(outputDir, route.id + "-" + theme + "-" + viewport.id + ".png");
   page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  page.on("requestfailed", (request) => {
+    const requestUrl = new URL(request.url());
+    if (requestUrl.origin === target.origin &&
+        ["document", "stylesheet", "script", "font", "image"].includes(request.resourceType())) {
+      failedLocalAssets.push({ status: null, type: request.resourceType(), url: request.url(), error: request.failure()?.errorText ?? "request failed" });
+    }
+  });
   page.on("response", (response) => {
     const request = response.request();
     const type = request.resourceType();
     if (response.status() >= 400 && new URL(response.url()).origin === target.origin &&
-        ["document", "stylesheet", "script", "font"].includes(type)) {
+        ["document", "stylesheet", "script", "font", "image"].includes(type)) {
       failedLocalAssets.push({ status: response.status(), type, url: response.url() });
     }
   });
@@ -148,6 +159,7 @@ async function auditPage(route, viewport, theme) {
       themePersisted: rendered?.storedTheme === theme,
       overflow: failures.some((item) => item.includes("horizontal overflow")),
       browserErrors: pageErrors,
+      consoleErrors,
       missingLocalAssets: failedLocalAssets,
       failures,
       accessibility,
