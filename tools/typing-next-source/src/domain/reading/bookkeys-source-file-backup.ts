@@ -163,7 +163,7 @@ export async function restoreBookkeysSourceFileBackup(
   if (archive.size <= 0 || archive.size > MAX_ARCHIVE_BYTES) {
     throw new Error("The Bookkeys source-file archive must be between 1 byte and 200 MB.");
   }
-  const zip = await JSZip.loadAsync(archive, { checkCRC32: true });
+  const zip = await JSZip.loadAsync(archive);
   const manifestEntry = zip.file("manifest.json");
   if (!manifestEntry) throw new Error("The Bookkeys source-file archive has no manifest.");
   let raw: unknown;
