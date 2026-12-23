@@ -38,6 +38,7 @@ Findings below distinguish directly observed source conditions from rendered def
 | Priority | Finding | Source evidence | Root cause / consequence |
 |---|---|---|---|
 | High | Text legibility partly depends on artwork overlays and shadows | `theme.css` background art, `body::after`, title/description shadows | Contrast varies by image and viewport; shadows can blur glyph edges and do not replace a stable reading surface. |
+| High | Border contrast can fall below 3:1 on raised dark surfaces | The initial shared dark line `#536d86` measured 2.70:1 against `#172a40`; corrected to `#627c95` (3.35:1). The test now checks both base and raised surfaces. | Shared border role was chosen against the base panel only, not the full surface scale. |
 | High | Legacy Studies has translucent borders and dim-text roles | `shared/studies/neon-cyberpunk.css`: `--study-neon-line`, `--study-neon-dim`; `shared/studies/tokens.css`: `--study-border` | Fine borders and secondary labels can disappear on dark glass panels, especially at small sizes. |
 | Medium | Dark colours are hard-coded independently in feature CSS | `home-dashboard.css`, `competition/competition.css`, `mathematics/mathematics.css` | Components drift in surface, muted-text and accent contrast; local fixes do not propagate. |
 | Medium | Some controls declare their own colour scheme and styling | Competition inputs and component-local form rules | Theme changes can leave native controls, placeholders, focus and field backgrounds inconsistent. |
