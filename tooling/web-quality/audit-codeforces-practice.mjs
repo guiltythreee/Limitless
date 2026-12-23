@@ -1050,6 +1050,79 @@ try {
     delete window.__originalListDraftVersions;
   });
 
+  // A delayed cross-tab read must not update a workspace after it has been closed,
+  // even when the same problem object is reopened before the old read completes.
+  await page.evaluate(() => {
+    const store = window.LimitlessCodeforcesOffline;
+    window.__originalGetDraftForStaleTab = store.getDraft.bind(store);
+    window.__staleTabReadStarted = false;
+    window.__releaseStaleTabRead = null;
+    let hold = true;
+    store.getDraft = async (...args) => {
+      if (hold) {
+        hold = false;
+        window.__staleTabReadStarted = true;
+        await new Promise(resolve => { window.__releaseStaleTabRead = resolve; });
+        return { revision: 999999, sourceCode: "// stale cross-tab read after close", updatedAt: new Date().toISOString() };
+      }
+      return window.__originalGetDraftForStaleTab(...args);
+    };
+    const channel = new BroadcastChannel("limitless-codeforces-drafts-v1");
+    channel.postMessage({ problemId: "2000-A", revision: 999999, writerId: "browser-audit-stale-tab" });
+    channel.close();
+  });
+  await page.waitForFunction(() => window.__staleTabReadStarted === true, null, { timeout: 10000 });
+  await page.locator("#cf-practice-close").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
+  await page.evaluate(problem => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit"
+    && document.getElementById("cf-practice-code")?.value.includes("cout << a+b"), null, { timeout: 15000 });
+  await page.evaluate(() => window.__releaseStaleTabRead?.());
+  await page.waitForTimeout(100);
+  const staleTabState = await page.evaluate(() => ({
+    code: document.getElementById("cf-practice-code")?.value || "",
+    status: document.getElementById("cf-practice-save-status")?.textContent || ""
+  }));
+  if (staleTabState.code.includes("stale cross-tab")
+    || staleTabState.status.includes("Updated from another tab")) {
+    fail("a delayed cross-tab read overwrote the reopened workspace after close");
+  }
+  await page.evaluate(() => {
+    const store = window.LimitlessCodeforcesOffline;
+    store.getDraft = window.__originalGetDraftForStaleTab;
+    delete window.__originalGetDraftForStaleTab;
+  });
+
+  // Clipboard completion belongs to the workspace that initiated submission.
+  // Closing and reopening the same problem must suppress the old completion status.
+  await page.evaluate(() => {
+    window.__clipboardWriteStarted = false;
+    window.__releaseClipboardWrite = null;
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          window.__clipboardWriteStarted = true;
+          await new Promise(resolve => { window.__releaseClipboardWrite = resolve; });
+        }
+      }
+    });
+    window.open = () => null;
+  });
+  await page.locator("#cf-practice-submit").click();
+  await page.waitForFunction(() => window.__clipboardWriteStarted === true, null, { timeout: 10000 });
+  await page.locator("#cf-practice-close").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
+  await page.evaluate(problem => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit"
+    && document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 15000 });
+  await page.evaluate(() => window.__releaseClipboardWrite?.());
+  await page.waitForTimeout(100);
+  const clipboardState = await page.locator("#cf-practice-run-status").textContent();
+  if (clipboardState.includes("Solution copied") || clipboardState.includes("Could not access the clipboard")) {
+    fail("a clipboard completion from the previous workspace replaced the reopened problem status");
+  }
+
   // The embedded workspace close action must remain keyboard-operable.
   await page.locator("#cf-practice-close").focus();
   await page.keyboard.press("Enter");
