@@ -50,7 +50,7 @@ The pinned Agent Canvas image is an all-in-one bundle, not a single source repos
 
 - Agent Canvas frontend/source: `OpenHands/OpenHands` v1.54.0 — MIT.
 - Agent Server/SDK: `OpenHands/software-agent-sdk` v1.69.0 — MIT.
-- Automation: `openhands-automation` 1.40.0 — MIT per the PyPI release metadata; the release has trusted-publishing provenance from `OpenHands/automation`.
+- Automation: `openhands-automation` 1.40.0 — MIT per the PyPI release metadata; its verified PyPI publishing provenance points to `OpenHands/automation` commit `4e7e281f01e700b072b158aad60b7ff606a35c0a` (sdist SHA-256 `8410ad099289d984fbe224750f52fd19a2e1c89fef7cbd03d49a295bbcecaa37`).
 - Extensions package used by the frontend: `OpenHands/extensions` v0.46.0 — MIT.
 
 This records the licences of the identified OpenHands source components, not a complete software bill of materials for the container. The Node/Debian base images, OS packages and all transitive third-party dependencies have not been exhaustively inventoried. Do not describe the entire image or all bundled bytes as MIT-only.
