@@ -3794,3 +3794,5 @@ The detailed source ownership, reuse receipts, manual acceptance protocol and hi
 - Latest code head: `700bef55bf01ee7f8c7ff953c84adb21b57d50a0`; exact-head Actions checks are not available yet, so the tests are not claimed as passed.
 - Current main remains `d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7`. The branch is still one commit behind by ancestry but contains the unrelated Bookkeys changes copied verbatim. PR #1370 remains draft and mergeable.
 - Lichess archive run [#51429369586](https://github.com/guiltythreee/Limitless/actions/runs/51429369586) remains in progress at download; no dataset artifact has been produced or reviewed.
+
+- Preserved this current implementation checkpoint at `backup/chess-lichess-multimove-skill-foundation-20261224` (head `615acfd2f33f5aa38d11eb74bea369498d6f74f5`) before the next integration stage.
