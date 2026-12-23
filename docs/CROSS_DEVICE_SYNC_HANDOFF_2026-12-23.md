@@ -227,7 +227,7 @@ These CI results validate the code and migration behavior in disposable CI infra
 **Status:** harness and workflow are added; execution is pending the exact-head GitHub Actions run. Do not describe browser acceptance as passed until the `browser-acceptance` job succeeds. The PR remains draft; production migrations, deployment, activation and merge remain out of scope.
 
 
-## Restore-generation fence implementation checkpoint — 24 December 2026
+## Restore-generation fence implementation checkpoint — 23 December 2026
 
 The runtime outbox now persists the server generation and sends it as
 `p_expected_generation` to the CAS RPC. Hydration obtains the current epoch
