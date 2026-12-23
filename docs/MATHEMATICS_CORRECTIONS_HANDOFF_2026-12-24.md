@@ -19,7 +19,8 @@ This pass repairs confirmed mathematical statements and assessment behaviour in 
 | Linear Algebra — Cholesky/QR | Added a singular covariance example with a zero Cholesky pivot and a dependent-column Gram–Schmidt breakdown example. |
 | Linear Algebra — quadratic forms | Removed the false inference that a zero leading principal minor establishes semidefiniteness. Added `[[0,1],[1,0]]` as an indefinite counterexample with both quadratic-form and eigenvalue checks. |
 | Linear Algebra — dynamics/Markov chains | Qualified dominant-eigenvalue behaviour, initial-vector dependence, Jordan-block effects, and the convergence guarantee for primitive finite-state chains. |
-| Calculus — composition | Replaced a counterexample that accidentally satisfied the claimed equality with `g(x)=x`, `f(0)=0), and `f(y)=1` for `y≠0`, for which the composition limit is 1 rather than 0. |
+| Combinatorics — recurrences/generating functions | Qualified the repeated-root solution to exclude the degenerate zero-root case, which is handled directly; clarified that coefficient extraction uses formal power series and does not require analytic convergence. Independently recomputed representative Stars and Bars, inclusion–exclusion, derangement, line-region and dice-count examples. |
+| Calculus — composition | Replaced a counterexample that accidentally satisfied the claimed equality with `g(x)=x`, `f(0)=0`, and `f(y)=1` for `y≠0`, for which the composition limit is 1 rather than 0. |
 | Calculus — differentiation/ODEs | Stated the `x>0` domain for real logarithmic differentiation of `x^x`, made the `y≠0` restriction explicit for the implicit circle slope, and added a resonant initial-value problem with substitution checks. |
 | Probability — numeric grading | Numeric prompts that explicitly request a number of decimal places are graded against the rounded target and its precision interval, capped by the configured tolerance. Added boundary tests and a test over all assembled numeric questions with explicit precision. |
 | Statistics — kurtosis | Replaced the overclaim that positive excess kurtosis guarantees both a sharper peak and heavier asymptotic tails. Added a bounded-support distribution with variance 1 and kurtosis 10 as a counterexample. Rewrote the associated MCQ so it tests the fourth-moment definition. |
@@ -27,7 +28,7 @@ This pass repairs confirmed mathematical statements and assessment behaviour in 
 
 ## Regression evidence
 
-- `scripts/test-mathematics-corrections.mjs` independently recomputes the covariance, quadratic-form signs and bounded-distribution moments, and checks the corrected lesson claims.
+- `scripts/test-mathematics-corrections.mjs` independently recomputes the covariance, rectangular SVD reconstruction, singular Cholesky product, quadratic-form signs, bounded-distribution moments, resonant ODE residuals and representative Combinatorics counts. It also checks that all nine learner-visible Combinatorics topics have a lesson, at least three quiz items and a teaching figure.
 - `Mathematics correctness regression` runs that focused check on relevant pull requests and mainline changes.
 - `probability-source/app/lib/questions.test.mjs` checks correctly rounded answers, boundary rejection, legacy tolerance behaviour and every assembled numeric item that explicitly requests decimal places.
 - The Probability build workflow runs the numeric-grading regression on Node 22 and Node 26.
@@ -45,7 +46,7 @@ The 21 December audit's Combinatorics count is stale relative to the current sou
 1. Complete a full 16-parameter review of each published Mathematics course, not just the corrected examples.
 2. Cold-solve representative and high-risk question banks with only the lesson prerequisites available; review every numerical answer, units, assumptions and distractors.
 3. The current Probability bank has 41 numeric items: 34 prompts explicitly request decimal places and seven do not. The regression checks every explicit-precision item; independently review the remaining seven for appropriate exact/tolerance grading.
-4. Review all nine current Combinatorics lessons and their problem families, including overlapping cases, repeated objects, adjacency restrictions, recurrences and generating functions; add depth only where independent assessment exposes a gap.
+4. Complete a cold-solve review of all nine Combinatorics lessons and their problem families, including overlapping cases, repeated objects, adjacency restrictions, recurrence boundary cases, generating-function coefficients and transfer tasks; add depth only where independent assessment exposes a gap.
 5. Continue the depth and illustration audit across Calculus and Linear Algebra; course presence and structural checks are not evidence of mastery.
 6. Reconcile the Statistics route/readiness record with its separate chapter archive so that a chapter collection is not mistaken for a complete learner-facing course.
 
