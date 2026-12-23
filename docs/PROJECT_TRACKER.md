@@ -1,8 +1,8 @@
 # Current checkpoint — Lectern PDF/EPUB offline reader deployed and verified — 23 December 2026
 
-**Production deployment:** [Deploy run #51277954069](https://github.com/guiltythreee/Limitless/actions/runs/51277954069)  
-**Deployed Worker version:** `e87a32d6-694b-4059-af32-5478316f71e2`  
-**Deployed main commit:** `1d3bef537c35c519f591a44a824495e3b4b4875e`
+**Production deployment:** [Deploy run #51280790454](https://github.com/guiltythreee/Limitless/actions/runs/51277954069)  
+**Deployed Worker version:** `58a9e24f-b62b-43a6-acd9-690050fd98e7`  
+**Deployed main commit:** `3a0c0bee20a067fd0d77dcd2395cb085f64a1e59`
 
 ## Lectern mainline changes
 
@@ -15,9 +15,9 @@
 
 - The freshness gate passed for all five static exports. Static asset exclusion, content registry, published routes, Studies/navigation interoperability and search-index compatibility passed.
 - The local pinned `pdf-lib@1.17.1` browser asset and licence were built and included.
-- The exact-version production smoke verified the Lectern route, PDF viewer assets, study routes, Codeforces/provider assets, excluded build/source assets and Open Source tooling assets.
+- The exact-version production smoke verified the Lectern route, PDF viewer assets, all 12 EPUB/offline reader assets, study routes, Codeforces/provider assets, excluded build/source assets and Open Source tooling assets.
 - Maths Trainer production experience and progress-backup round-trip passed; the production search index contains 366 documents, including six CP/ICPC lessons.
-- The deployed Worker version is `e87a32d6-694b-4059-af32-5478316f71e2`. The read-only production smoke in [PR #1277](https://github.com/guiltythreee/Limitless/pull/1277) passed against that exact version and verified all 12 EPUB runtime, parser, vendor licence/version and offline-shell assets; the PR preserves these checks as regression coverage.
+- The production release smoke in [run #51280790454](https://github.com/guiltythreee/Limitless/actions/runs/51280790454) passed against deployed Worker `58a9e24f-b62b-43a6-acd9-690050fd98e7` and verified all 12 EPUB runtime, parser, vendor licence/version and offline-shell assets. [PR #1277](https://github.com/guiltythreee/Limitless/pull/1277) preserves these checks as regression coverage.
 
 ## Offline and data boundary
 
