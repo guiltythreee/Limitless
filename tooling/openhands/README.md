@@ -43,3 +43,17 @@ python tooling/openhands/export_patch.py \
 Then create a normal feature branch in the original checkout, apply the patch, inspect the full diff and run the repository tests. The sandbox repository intentionally has no remote; the host remains the only place where GitHub PRs, reviews, permissions and merges are performed.
 
 The official OpenHands documentation describes Agent Canvas as a client plus backend that can run agents with shell, file and tool access. Use the container boundary and narrow mounts; never expose the Docker daemon or production credentials to the agent.
+
+## Upstream licensing and image composition
+
+The pinned Agent Canvas image is an all-in-one bundle, not a single source repository. The v1.54.0 upstream Dockerfile identifies three bundled services: Agent Server, Automation and the Agent Canvas frontend. The matching upstream version pins are:
+
+- Agent Canvas frontend/source: `OpenHands/OpenHands` v1.54.0 — MIT.
+- Agent Server/SDK: `OpenHands/software-agent-sdk` v1.69.0 — MIT.
+- Automation: `openhands-automation` 1.40.0 — MIT per the PyPI release metadata; the release has trusted-publishing provenance from `OpenHands/automation`.
+- Extensions package used by the frontend: `OpenHands/extensions` v0.46.0 — MIT.
+
+This records the licences of the identified OpenHands source components, not a complete software bill of materials for the container. The Node/Debian base images, OS packages and all transitive third-party dependencies have not been exhaustively inventoried. Do not describe the entire image or all bundled bytes as MIT-only.
+
+The container remains optional. Native Windows/Docker Desktop preflight and an actual model-backed first task still require acceptance on the owner's machine with a model access path configured locally; no API key is committed, copied from Limitless, or supplied by CI.
+
