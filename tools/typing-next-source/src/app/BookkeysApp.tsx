@@ -684,6 +684,9 @@ export default function BookkeysApp() {
         setShelves(loadedShelves);
         
       } catch {
+        // Resolve the readiness gate as unavailable so imports can still open
+        // for this session instead of awaiting a permanently rejected promise.
+        databaseReadyRef.current = Promise.resolve(null);
         if (active) setStatus("Browser storage is unavailable. You can still import a book for this session.");
       }
     })();
