@@ -8,4 +8,4 @@ Install the native Cairo, Pango, FFmpeg and TeX prerequisites (`texlive-latex-ex
 
 `manim -ql --fps 15 --format mp4 tooling/labs/manim/scenes/law_of_large_numbers.py LawOfLargeNumbers`
 
-Review the rendered equations, labels, visual density, narration/pacing and export before publication. Generated video is a build artifact and is not added to the live site automatically.
+The Probability static-export workflow renders this existing scene and publishes the MP4 plus a WebP poster at `/probability/media/`. The asset is linked from the existing Law of Large Numbers lesson; it does not create a new lesson or lab. The lesson caption identifies it as one seeded Bernoulli(0.6) simulation, not a proof of the theorem.

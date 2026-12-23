@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "60149039cfb0d26d60f8df1886419341ef903c71",
+  "audited_main_commit": "9683196f189ef3d7939584fe85a805b3b364acef",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
@@ -512,24 +512,36 @@
       ],
       "execution_modes": [
         "github_actions_artifact",
-        "static_browser_lab"
+        "static_browser_lab",
+        "published_static_course_route",
+        "browser_offline_acceptance"
       ],
       "owner_paths": [
         "tooling/labs/jupyterlite/",
-        "tooling/labs/pyodide/"
+        "tooling/labs/pyodide/",
+        "probability-source/app/content/legacy.ts",
+        "probability-source/app/content/types.ts",
+        "probability-source/app/components/Sections.tsx",
+        ".github/workflows/build-probability.yml",
+        "tools/typing-next-source/scripts/audit-jupyterlite.mjs"
       ],
       "integration_points": [
-        "JupyterLite notebook bundle is a CI artifact; Pyodide runs the fixed Monte Carlo experiment in a browser Web Worker after user action."
+        "JupyterLite publishes the existing Monte Carlo notebook under the Probability course route `/probability/jupyterlite/`, linked from the existing Law of Large Numbers lesson; it is built as part of the protected Probability static export.",
+        "The existing Pyodide fixed Monte Carlo experiment remains a separate lazy-loaded browser Web Worker lab; JupyterLite executes notebook kernels locally in the browser.",
+        "The JupyterLite service worker caches fetched application and Pyodide runtime assets after first online use; the owning Playwright acceptance executes the notebook, reloads offline and executes it again."
       ],
       "contract_tests": [
-        "JupyterLite build/check job in .github/workflows/open-source-tooling.yml",
-        "tooling/web-quality/audit-labs.mjs verifies no eager Pyodide load and successful experiment"
+        "Probability static-export workflow builds and trims the JupyterLite distribution with explicit size/file-count budgets.",
+        "tools/typing-next-source/scripts/audit-jupyterlite.mjs executes the existing notebook, verifies service-worker cache population and repeats execution after an offline reload.",
+        "tools/typing-next-source/scripts/audit-offline-lesson.mjs verifies Probability lesson resource rendering and published media reachability."
       ],
-      "security_boundary": "No server-side Python execution; Pyodide code is fixed and trial count bounded. JupyterLite is not deployed to production; no arbitrary code, Supabase credentials or private files are sent to a Worker.",
+      "security_boundary": "JupyterLite and Pyodide kernels execute in the user's browser; no server-side Python execution or hosted code-execution service is introduced. The first notebook/runtime load requires network access; the tested service worker caches fetched application/runtime assets for later offline use. Treat notebook code as untrusted browser code and do not pass server credentials, private files or learner records to a remote worker.",
       "upgrade_policy": "Pin JupyterLite packages together and pin Pyodide URL version; rebuild and check notebook bundle, browser startup, lazy-load transfer, worker errors, offline/cache behaviour and compatibility.",
-      "fallback": "Keep current fixed simulation and static fallback explanation; do not promote JupyterLite bundle to production until first-use, size, cache, offline and security reviews pass.",
+      "fallback": "Keep the existing Probability lesson explanation and fixed Pyodide Monte Carlo experiment available if the JupyterLite route fails to load; do not bypass the distribution size/file-count budget or service-worker offline acceptance.",
       "human_acceptance": [
-        "JupyterLite first-use, browser compatibility, download size, offline behaviour and accessibility must be accepted before production promotion."
+        "Review notebook instructions and outputs for mathematical correctness and clarity in the existing Law of Large Numbers lesson.",
+        "Complete manual keyboard, screen-reader, zoom, contrast and mobile acceptance of the JupyterLite course route; automated Playwright/axe checks do not certify accessibility.",
+        "Verify the exact deployed Probability export and `/probability/jupyterlite/` route after the protected Cloudflare release."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
@@ -542,7 +554,10 @@
       "dependency_locking": "JupyterLite packages are direct-pinned in requirements.txt but lack a full pip lock; Pyodide is pinned by exact CDN URL version.",
       "contract_test_paths": [
         "tooling/web-quality/audit-labs.mjs",
-        ".github/workflows/open-source-tooling.yml"
+        ".github/workflows/open-source-tooling.yml",
+        ".github/workflows/build-probability.yml",
+        "tools/typing-next-source/scripts/audit-jupyterlite.mjs",
+        "tools/typing-next-source/scripts/audit-offline-lesson.mjs"
       ]
     },
     {
@@ -571,20 +586,25 @@
         "github_actions"
       ],
       "owner_paths": [
-        "tooling/labs/jsxgraph/"
+        "tooling/labs/jsxgraph/",
+        "calculus/index.html",
+        "tooling/web-quality/audit-calculus.mjs",
       ],
       "integration_points": [
-        "Interactive tangent and derivative explorer served as a static lab route; library loaded from pinned CDN URL."
+        "Pinned JSXGraph powers the existing static tangent/derivative explorer route.",
+        "The existing Calculus derivatives topic now links to that explorer as a supplementary interactive model; resource filtering keeps it out of unrelated Calculus topics and no new course section or learner-progress store is created."
       ],
       "contract_tests": [
         "tooling/web-quality/audit-labs.mjs",
-        "scripts/verify-open-source-tooling-production.mjs"
+        "tooling/web-quality/audit-calculus.mjs verifies the JSXGraph link appears exactly in the derivatives topic and not in unrelated topics.",
+        "scripts/verify-open-source-tooling-production.mjs verifies the existing JSXGraph production asset route."
       ],
-      "security_boundary": "Static client-side component; no backend, account state or learner progress integration. CDN origin and integrity strategy should be reviewed before changing asset delivery.",
+      "security_boundary": "Static client-side component loaded from its pinned CDN URL; no backend, account state or learner progress integration. The course link opens the existing lab in a separate tab and does not change the learner's current topic.",
       "upgrade_policy": "Pin the CDN version; run desktop/mobile interaction, accessibility and production asset route checks before updating.",
       "fallback": "Preserve the explanatory function and non-interactive lesson context; avoid silently shipping an unpinned CDN latest version.",
       "human_acceptance": [
-        "Review keyboard operation, graph description, contrast, zoom and mobile usability."
+        "Review keyboard operation, graph description, contrast, zoom and mobile usability.",
+        "Review the derivatives lesson's explanation of the tangent/secant relationship alongside the interactive model."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
@@ -597,7 +617,8 @@
       "dependency_locking": "JSXGraph is pinned by exact CDN URL version; no npm bundle or transitive lockfile is used.",
       "contract_test_paths": [
         "tooling/web-quality/audit-labs.mjs",
-        "scripts/verify-open-source-tooling-production.mjs"
+        "scripts/verify-open-source-tooling-production.mjs",
+        "tooling/web-quality/audit-calculus.mjs"
       ]
     },
     {
@@ -622,23 +643,31 @@
       ],
       "execution_modes": [
         "github_actions_heavyweight",
-        "local_authoring"
+        "local_authoring",
+        "published_static_course_media"
       ],
       "owner_paths": [
-        "tooling/labs/manim/"
+        "tooling/labs/manim/",
+        "probability-source/app/content/legacy.ts",
+        "probability-source/app/content/types.ts",
+        "probability-source/app/components/Sections.tsx",
+        ".github/workflows/build-probability.yml",
+        "tools/typing-next-source/scripts/audit-offline-lesson.mjs"
       ],
       "integration_points": [
-        "Reproducible law-of-large-numbers animation source; MP4 remains an artifact and is not automatically published."
+        "The pinned Manim Community scene for the Law of Large Numbers is rendered reproducibly during the Probability static build.",
+        "The generated MP4 and WebP poster are published under `/probability/media/` and linked from the existing Law of Large Numbers lesson; the caption labels the animation as one simulation, not a proof."
       ],
       "contract_tests": [
-        "Heavyweight Manim render job in .github/workflows/open-source-tooling.yml",
-        "tooling/labs/manim/scenes/law_of_large_numbers.py"
+        "The Probability static-export workflow renders the pinned scene and checks the MP4/poster output, video duration and file-size budgets.",
+        "tools/typing-next-source/scripts/audit-offline-lesson.mjs verifies the lesson resource, MP4 and poster are reachable with the expected content types."
       ],
-      "security_boundary": "Runs in an isolated CI/local authoring environment; generated video is not trusted academic content until reviewed.",
+      "security_boundary": "Manim runs in an isolated build environment; only the generated MP4/poster enter the published Probability export. Generated media is not trusted academic content until its mathematics, labels and pacing are reviewed. The video is not claimed to be part of the offline lesson cache unless the owning offline acceptance explicitly verifies it.",
       "upgrade_policy": "Pin Manim; validate native Cairo/Pango/FFmpeg/TeX prerequisites; render exact scene and inspect output before publishing.",
       "fallback": "Keep source scene and lesson explanation; do not auto-publish a failed or unreviewed render.",
       "human_acceptance": [
-        "Review mathematical correctness, equations, labels, pacing, visual density and exported video."
+        "Review mathematical correctness, equations, labels, pacing, visual density and exported video before treating it as approved teaching material.",
+        "Check the published media on desktop and mobile and verify whether offline lesson packs intentionally include or exclude the video."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
@@ -651,7 +680,9 @@
       "dependency_locking": "Manim direct Python package is pinned; native Cairo/Pango/FFmpeg/TeX system dependencies and transitive Python packages are not fully locked.",
       "contract_test_paths": [
         "tooling/labs/manim/scenes/law_of_large_numbers.py",
-        ".github/workflows/open-source-tooling.yml"
+        ".github/workflows/open-source-tooling.yml",
+        ".github/workflows/build-probability.yml",
+        "tools/typing-next-source/scripts/audit-offline-lesson.mjs"
       ]
     },
     {
@@ -729,28 +760,57 @@
           "license_declaration": "MIT for the identified OpenHands source components: Agent Canvas v1.54.0, Agent Server/SDK v1.69.0, Automation package v1.40.0 and Extensions v0.46.0. The container base images, OS packages and full transitive dependency set are not exhaustively inventoried.",
           "update_monitor": "github_release_watch",
           "monitoring_note": "The v1.54.0 Dockerfile bundles Agent Server, Automation and the Canvas frontend. Canvas root LICENSE/package.json, software-agent-sdk v1.69.0 LICENSE, automation 1.40.0 PyPI SPDX metadata and trusted-publishing provenance, and extensions v0.46.0 LICENSE each declare MIT. This is component-level evidence, not a complete container SBOM/license inventory. The image tag is not yet pinned by digest. PyPI's 1.40.0 release page reports MIT and a verified Trusted Publishing attestation to OpenHands/automation commit 4e7e281f01e700b072b158aad60b7ff606a35c0a; the source distribution SHA-256 is 8410ad099289d984fbe224750f52fd19a2e1c89fef7cbd03d49a295bbcecaa37."
+        },
+        {
+          "name": "Anchore SBOM Action with bundled Syft",
+          "version": "0.24.3 (Syft 1.54.0)",
+          "upstream": "https://github.com/anchore/sbom-action",
+          "version_sources": [
+            {
+              "path": ".github/workflows/openhands-image-sbom.yml",
+              "contains": "anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c"
+            },
+            {
+              "path": "tooling/openhands/README.md",
+              "contains": "Syft v1.54.0"
+            }
+          ],
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "dependabot",
+          "monitoring_note": "The monthly SPDX inventory is generated for the exact pinned Agent Canvas image; review the SBOM and unresolved NOASSERTION queue before drawing image-wide licence conclusions."
         }
       ],
       "execution_modes": [
         "local_docker",
-        "github_actions_heavyweight"
+        "github_actions_heavyweight",
+        "github_actions_windows_preflight",
+        "github_actions_image_sbom"
       ],
       "owner_paths": [
-        "tooling/openhands/"
+        "tooling/openhands/",
+        ".github/workflows/openhands-windows-preflight.yml",
+        ".github/workflows/openhands-image-sbom.yml",
+        "tooling/openhands/summarize_sbom.py",
+        "tooling/openhands/test_summarize_sbom.py"
       ],
       "integration_points": [
-        "Disposable committed snapshot mounted into loopback-only Agent Canvas; patch is exported and reviewed on host before normal feature-branch application."
+        "Disposable committed snapshot mounted into loopback-only Agent Canvas; patch is exported and reviewed on host before normal feature-branch application.",
+        "Windows CI parses the PowerShell launcher and runs the existing isolated snapshot/patch-export tests; this is not a substitute for native Docker Desktop bind-mount acceptance.",
+        "A monthly Anchore/Syft workflow generates an SPDX inventory for the pinned Agent Canvas image and publishes a separate unresolved-license review queue."
       ],
       "contract_tests": [
         "tooling/openhands/test_workspace.py",
-        "tooling/openhands/smoke-runtime.sh"
+        "tooling/openhands/smoke-runtime.sh",
+        "tooling/openhands/test_workspace.py on windows-latest plus PowerShell parser validation.",
+        "tooling/openhands/test_summarize_sbom.py and the monthly .github/workflows/openhands-image-sbom.yml inventory."
       ],
-      "security_boundary": "No source history, remote, GitHub/Cloudflare/Supabase credentials, Docker socket or host home mount; dropped capabilities, no-new-privileges, loopback-only UI and narrow /projects mount. Network remains available for model APIs and package downloads.",
+      "security_boundary": "No source history, remote, GitHub/Cloudflare/Supabase credentials, Docker socket or host home mount; dropped capabilities, no-new-privileges, loopback-only UI and narrow /projects mount. Network remains available for model APIs and package downloads. The monthly SPDX inventory broadens image-package visibility and isolates packages with unresolved license declarations; it does not automatically approve those packages or modify the image. Native Windows/Docker Desktop and model-backed first-use still require owner-side validation.",
       "upgrade_policy": "Pin container tag/digest; run workspace/patch tests and real container smoke. Test native Windows/Docker Desktop preflight separately; review model/provider and image licence terms.",
       "fallback": "Use normal local development and GitHub feature branches; never make OpenHands a required build or deployment dependency.",
       "human_acceptance": [
-        "Native Windows/Docker Desktop preflight and model-backed first-use are not yet verified; review actual exported patches before application.",
-        "Do not claim the entire container image is MIT-only: Debian/Node base images, OS packages and all transitive dependency licences have not been exhaustively inventoried."
+        "Run the PowerShell launcher on the target Windows/Docker Desktop host and verify UID 10001 bind-mount write access without broad host ACL changes.",
+        "Configure a dedicated least-privilege model-provider key locally and complete one small model-backed task; inspect and export its patch on the host.",
+        "Review the generated SPDX inventory and every unresolved license declaration before redistribution; the SBOM is an inventory, not legal clearance."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
@@ -763,7 +823,10 @@
       "dependency_locking": "OpenHands container uses a version tag, not a committed immutable image digest. Digest pinning and cross-platform runtime verification remain follow-up work.",
       "contract_test_paths": [
         "tooling/openhands/test_workspace.py",
-        "tooling/openhands/smoke-runtime.sh"
+        "tooling/openhands/smoke-runtime.sh",
+        ".github/workflows/openhands-windows-preflight.yml",
+        ".github/workflows/openhands-image-sbom.yml",
+        "tooling/openhands/test_summarize_sbom.py"
       ]
     },
     {

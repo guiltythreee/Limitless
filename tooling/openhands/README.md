@@ -53,9 +53,13 @@ The pinned Agent Canvas image is an all-in-one bundle, not a single source repos
 - Automation: `openhands-automation` 1.40.0 — MIT per the PyPI release metadata; its verified PyPI publishing provenance points to `OpenHands/automation` commit `4e7e281f01e700b072b158aad60b7ff606a35c0a` (sdist SHA-256 `8410ad099289d984fbe224750f52fd19a2e1c89fef7cbd03d49a295bbcecaa37`).
 - Extensions package used by the frontend: `OpenHands/extensions` v0.46.0 — MIT.
 
-This records the licences of the identified OpenHands source components, not a complete software bill of materials for the container. The Node/Debian base images, OS packages and all transitive third-party dependencies have not been exhaustively inventoried. Do not describe the entire image or all bundled bytes as MIT-only.
+A monthly Anchore SBOM Action v0.24.3 run (Apache-2.0, bundling Syft v1.54.0) generates an SPDX JSON inventory for the pinned Agent Canvas 1.54.0 image. The workflow uploads the full SBOM and a separate review queue for packages whose declared/concluded license remains `NOASSERTION`; the artifact is retained for 90 days. This materially improves coverage of the image, including its base layers and transitive packages, but unresolved entries still require human license review. Do not describe the entire image or all bundled bytes as MIT-only.
 
 The container remains optional. Native Windows/Docker Desktop preflight and an actual model-backed first task still require acceptance on the owner's machine with a model access path configured locally; no API key is committed, copied from Limitless, or supplied by CI.
+
+## Automated versus owner-side acceptance
+
+Automated checks now cover the Linux container smoke, Windows PowerShell syntax, isolated snapshot/patch-export tests on a Windows runner, and the monthly SPDX image inventory with an unresolved-license review queue. The Windows runner does not provide the owner's Docker Desktop filesystem-sharing configuration, so it cannot validate the real bind-mount UID preflight. Before treating OpenHands as fully accepted, run the PowerShell launcher on the target Windows machine, confirm the UID 10001 write preflight succeeds without broad host ACL changes, configure a dedicated least-privilege model-provider key in the local Agent Canvas volume, and complete one small model-backed task. Review/export the resulting patch from the host checkout.
 
 ## Model-provider first use
 

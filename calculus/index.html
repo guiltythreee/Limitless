@@ -344,6 +344,14 @@
         url: "https://tutorial.math.lamar.edu/",
         detail: "Notes and practice",
         use: "Use for worked examples and additional practice."
+      },
+      {
+        id: "jsxgraph-derivative-explorer",
+        topics: ["derivatives"],
+        title: "Interactive tangent explorer — JSXGraph",
+        url: "/tooling/labs/jsxgraph/index.html",
+        detail: "Interactive model",
+        use: "Move x to compare the secant slope with the tangent slope for f(x)=x²/2. Use it alongside the limit definition of the derivative."
       }
     ];
 
@@ -461,12 +469,13 @@
       renderMath(list);
     }
 
-    function renderResources() {
+    function renderResources(topicId) {
       const root = $("calculus-resources");
       root.replaceChildren();
-      resources.forEach((resource) => {
+      resources.filter((resource) => !resource.topics || resource.topics.includes(topicId)).forEach((resource) => {
         const card = document.createElement("div");
         card.className = "calculus-resource";
+        if (resource.id) card.dataset.resourceId = resource.id;
         const detail = document.createElement("div");
         detail.className = "study-eyebrow";
         detail.textContent = resource.detail;
@@ -504,6 +513,7 @@
       $("calculus-illustrations").innerHTML = (FIGURES[topicId] || []).join("");
       renderMath($("calculus-lesson-content"));
       renderDepth(topicId);
+      renderResources(topicId);
       buildQuiz(topicId);
       topicNav.querySelectorAll("button").forEach((button) => {
         button.setAttribute("aria-pressed", String(button.dataset.topic === topicId));
@@ -539,7 +549,6 @@
       topicNav.append(section);
     }
 
-    renderResources();
     const requestedTopic = location.hash.startsWith("#topic-") ? location.hash.slice(7) : "";
     const initialTopic = publishedTopics.some((topic) => topic.id === requestedTopic)
       ? requestedTopic

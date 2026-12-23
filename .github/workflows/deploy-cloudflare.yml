@@ -4,6 +4,11 @@ on:
   pull_request:
     paths:
       - ".assetsignore"
+      - "calculus/**"
+      - "probability/**"
+      - "tooling/labs/jsxgraph/**"
+      - "tooling/labs/jupyterlite/**"
+      - "scripts/verify-open-source-tooling-production.mjs"
       - "scripts/verify-static-assets-production.mjs"
       - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/lectern/vendor-build/**"
