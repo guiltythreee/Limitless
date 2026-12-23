@@ -974,7 +974,9 @@
     if (this === localStorage) queueWrite(storageKey, null, true);
   };
   Storage.prototype.clear = function () {
-    const keys = this === localStorage ? [...snapshotLocal().keys()] : [];
+    const keys = this === localStorage
+      ? Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index)).filter(Boolean)
+      : [];
     if (this === localStorage && outboxRestoreFailedUserId === activeUserId) {
       const syncableKeys = keys.filter(key => isSyncable(key));
       for (const key of syncableKeys) {
