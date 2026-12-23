@@ -84,6 +84,16 @@ test("recognises typographic Part headings below the page top and ignores overvi
   ]);
 });
 
+
+
+test("preserves Book labels in heuristic headings", () => {
+  assert.deepEqual(detectChapterStarts([
+    page({ text: "BOOK I", y: H - 100, size: 24 }, { text: "Foundations", y: H - 140, size: 20 }, "body"),
+  ]), [
+    { p: 0, title: "Book I: Foundations" },
+  ]);
+});
+
 test("a stale or mostly unmatched contents page does not suppress heading fallback", () => {
   const pages = [
     page("Contents", "Chapter 1 Missing chapter .... 1", "Chapter 2 Also missing .... 9", "Chapter 3 Not present .... 17"),
