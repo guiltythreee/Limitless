@@ -4,7 +4,8 @@
 -- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
 BEGIN;
 SET LOCAL search_path = public, extensions;
-SELECT plan(39);
+UPDATE public.cloud_sync_control SET generation = '00000000-0000-4000-8000-000000000001', enabled = true WHERE singleton = true;
+SELECT plan(41);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
@@ -106,6 +107,21 @@ SELECT results_eq(
   , '00000000-0000-4000-8000-000000000001')$$,
   $$VALUES ('applied'::text, 3::bigint, true)$$,
   'a current tombstone is applied as the next revision'
+);
+
+SELECT results_eq(
+  $SELECT outcome FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"stale_after_restore":true}', false, 3, '00000000-0000-4000-8000-000000000002'
+  )$,
+  $VALUES ('generation-conflict'::text)$,
+  'a pre-restore generation is rejected even when its integer revision matches'
+);
+SELECT is(
+  (SELECT is_deleted FROM public.user_progress
+    WHERE user_id = '00000000-0000-0000-0000-000000000001'
+      AND storage_key = 'hc3-progress-v3'),
+  true,
+  'a generation mismatch cannot overwrite the restored row or resurrect its tombstone'
 );
 
 SELECT results_eq(
