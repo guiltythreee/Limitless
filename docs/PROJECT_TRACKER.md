@@ -3776,3 +3776,12 @@ The detailed source ownership, reuse receipts, manual acceptance protocol and hi
 - Tactical/mating tags map many-to-many to stable skills. Phase, length, outcome and provenance tags remain context; unknown tags are retained for review. Own-property checks prevent prototype-key collisions.
 - `puzzle.ts` now reuses the central skill type. Mapping tests are added to the existing `controller.test.mjs`; exact-head CI is pending, so no pass is claimed.
 - This mapping is not yet applied to an imported dataset and is not yet visible in the learner UI. Continue only after the archive artifact is available and reviewed; then connect the multi-move controller and mapping to the existing trainer.
+
+
+## Chess mainline follow-up — 24 December 2026
+
+- Current `main`: `d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7` (PR #1396, unrelated Bookkeys late IndexedDB connection cleanup).
+- Preserved the prior Chess branch state at `backup/chess-pre-mainline-merge-20261224`. Copied the two mainline Bookkeys source/test files verbatim to the Chess branch; no Chess or CP files overlapped.
+- Latest PR #1370 branch head before this tracker update: `e1d5babb5174ba79ffff76e2639f017aea2f753b`. GitHub comparison: 187 ahead / 1 behind by ancestry; the single behind commit is the Bookkeys fix whose changed file contents are present on this branch. GitHub currently reports mergeable. Do not claim zero-behind ancestry until a proper merge-base reconciliation is complete.
+- No exact-head workflow/status result is currently available for the multi-move controller or theme mapping. These remain unvalidated.
+- Lichess archive workflow [#51429369586](https://github.com/guiltythreee/Limitless/actions/runs/51429369586) is still running at the download step; no artifact is available for review.
