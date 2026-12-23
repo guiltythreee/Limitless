@@ -15,10 +15,13 @@ const violations = [
   "+ .copy { font-size: 10px; }",
   "+ .button { outline: none; }",
   "+ .animated { transition: all .2s ease; }",
+  "+ .gradient { background-image: linear-gradient(90deg, #fff, transparent); }",
+  "+ .focus { outline: 2px solid rgb(255, 255, 255); }",
+  "+ .input { caret-color: hsl(210 100% 50%); }",
   "+ .tiny { font-size: .625rem; }"
 ].join("\n");
 const found = inspectAddedCssLines(violations);
-assert.equal(found.length, 5);
+assert.equal(found.length, 8);
 assert.ok(found.some((item) => item.rule.includes("semantic colour token")));
 assert.ok(found.some((item) => item.rule.includes("12 CSS px")));
 assert.ok(found.some((item) => item.rule.includes("keyboard focus")));
