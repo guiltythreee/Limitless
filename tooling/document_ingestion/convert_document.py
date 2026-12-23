@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 Engine = Literal["auto", "docling", "markitdown"]
+OcrModeSetting = Literal["auto", "full-page"]
 
 
 def sha256_file(path: Path) -> str:
@@ -50,9 +51,17 @@ def _stage_text(destination: Path, target_name: str, content: str) -> Path:
     return temporary
 
 
-def convert(source_path: Path, output_dir: Path, engine: Engine = "auto", overwrite: bool = False) -> tuple[Path, Path]:
+def convert(
+    source_path: Path,
+    output_dir: Path,
+    engine: Engine = "auto",
+    overwrite: bool = False,
+    ocr_mode: OcrModeSetting = "auto",
+) -> tuple[Path, Path]:
     if engine not in {"auto", "docling", "markitdown"}:
         raise ValueError(f"Unsupported conversion engine: {engine}")
+    if ocr_mode not in {"auto", "full-page"}:
+        raise ValueError(f"Unsupported OCR mode: {ocr_mode}")
     if source_path.is_symlink():
         raise ValueError("Symbolic-link inputs are not accepted; choose the exact local file.")
     source = source_path.expanduser().resolve(strict=True)
@@ -64,6 +73,8 @@ def convert(source_path: Path, output_dir: Path, engine: Engine = "auto", overwr
     selected = engine
     if selected == "auto":
         selected = "docling" if source.suffix.lower() in {".pdf", ".docx", ".pptx", ".xlsx"} else "markitdown"
+    if ocr_mode == "full-page" and (selected != "docling" or source.suffix.lower() != ".pdf"):
+        raise ValueError("Full-page OCR requires a PDF input and the Docling engine.")
 
     output = destination / f"{source.stem}.md"
     metadata_path = output.with_suffix(".metadata.json")
@@ -87,7 +98,24 @@ def convert(source_path: Path, output_dir: Path, engine: Engine = "auto", overwr
 
         if selected == "docling":
             from docling.document_converter import DocumentConverter
-            markdown = DocumentConverter().convert(str(snapshot)).document.export_to_markdown()
+            if ocr_mode == "full-page":
+                from docling.datamodel.base_models import InputFormat
+                from docling.datamodel.pipeline_options import OcrMode, PdfPipelineOptions, TesseractCliOcrOptions
+                from docling.document_converter import PdfFormatOption
+
+                pipeline_options = PdfPipelineOptions(do_ocr=True, do_table_structure=True)
+                pipeline_options.ocr_options = TesseractCliOcrOptions(
+                    mode=OcrMode.FULL_PAGE,
+                    lang=["eng"],
+                )
+                converter = DocumentConverter(
+                    format_options={
+                        InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)
+                    }
+                )
+            else:
+                converter = DocumentConverter()
+            markdown = converter.convert(str(snapshot)).document.export_to_markdown()
         else:
             from markitdown import MarkItDown
             markdown = MarkItDown(enable_plugins=False).convert(str(snapshot)).text_content
@@ -102,6 +130,8 @@ def convert(source_path: Path, output_dir: Path, engine: Engine = "auto", overwr
         "source_sha256": source_sha256,
         "source_bytes": source_bytes,
         "engine": selected,
+        "ocr_mode": ocr_mode if selected == "docling" else "not-applicable",
+        "ocr_engine": "tesseract-cli" if selected == "docling" and ocr_mode == "full-page" else ("docling-auto" if selected == "docling" else None),
         "output_format": "markdown",
         "review_required": True,
     }
@@ -128,9 +158,10 @@ def main() -> int:
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--engine", choices=("auto", "docling", "markitdown"), default="auto")
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--ocr-mode", choices=("auto", "full-page"), default="auto", help="Docling PDF OCR mode; full-page requires Tesseract CLI.")
     args = parser.parse_args()
     try:
-        markdown, metadata = convert(args.input, args.output_dir, args.engine, args.overwrite)
+        markdown, metadata = convert(args.input, args.output_dir, args.engine, args.overwrite, args.ocr_mode)
     except Exception as error:
         parser.exit(2, f"Conversion failed: {error}\n")
     print(f"Markdown: {markdown}\nProvenance: {metadata}")
