@@ -140,8 +140,8 @@ test("extends the bounded contents scan when later pages are explicitly marked a
     page("Table of Contents — continued", "Chapter 3 Applications from contents .... 36"),
     page("Preface", "Front matter"),
     page({ text: "CHAPTER 1", y: H - 100, size: 24 }, { text: "Foundations", y: H - 140, size: 20 }, "body"),
-    page({ text: "CHAPTER 2", y: H - 100, size: 24 }, { text: "Methods actual heading", y: H - 140, size: 20 }, "body"),
-    page({ text: "CHAPTER 3", y: H - 100, size: 24 }, { text: "Applications actual heading", y: H - 140, size: 20 }, "body"),
+    page({ text: "CHAPTER 2", y: H - 100, size: 24 }, { text: "Methods from contents actual heading", y: H - 140, size: 20 }, "body"),
+    page({ text: "CHAPTER 3", y: H - 100, size: 24 }, { text: "Applications from contents actual heading", y: H - 140, size: 20 }, "body"),
   ];
 
   assert.deepEqual(detectChapterStarts(pages), [
