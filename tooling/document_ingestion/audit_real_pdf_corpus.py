@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -42,10 +43,18 @@ def sha256_file(path: Path) -> str:
 
 def markdown_diagnostics(markdown: str) -> dict[str, int]:
     lines = markdown.splitlines()
+    math_expressions = (
+        re.findall(r"\$\$.*?\$\$", markdown, flags=re.DOTALL)
+        + re.findall(r"\\\(.*?\\\)", markdown, flags=re.DOTALL)
+        + re.findall(r"\\\[.*?\\\]", markdown, flags=re.DOTALL)
+    )
     return {
         "heading_count": sum(1 for line in lines if line.startswith("#") and len(line.lstrip("#")) > 0),
         "table_separator_count": sum(1 for line in lines if line.strip().startswith("|") and "---" in line),
-        "math_marker_count": sum(markdown.count(marker) for marker in (r"\(", r"\)", r"\[", r"\]", "$$")),
+        "math_expression_count": len(math_expressions),
+        "math_delimiter_count": len(re.findall(r"\$\$|\\\(|\\\)|\\\[|\\\]", markdown)),
+        "formula_placeholder_count": markdown.count("<!-- formula-not-decoded -->"),
+        "image_placeholder_count": markdown.count("<!-- image -->"),
     }
 
 
@@ -129,7 +138,7 @@ def main() -> int:
                 "formula_enriched_markdown_sha256": sha256_file(formula_output),
                 "formula_model_repo": formula_metadata["formula_model_repo"],
                 "formula_model_revision": formula_metadata["formula_model_revision"],
-                "formula_enriched_math_marker_count": markdown_diagnostics(formula_markdown)["math_marker_count"],
+                "formula_enriched_math_expression_count": markdown_diagnostics(formula_markdown)["math_expression_count"],
             })
 
         if fixture["kind"] == "scan-labelled-past-paper":
