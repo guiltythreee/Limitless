@@ -256,6 +256,16 @@ class DocumentIngestionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "pinned 40-character lowercase Hugging Face model commit SHA"):
                 convert(source, Path(root) / "converted", engine="docling", formula_enrichment=True)
 
+    def test_formula_model_revision_is_rejected_when_enrichment_is_disabled(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / "notes.pdf"
+            source.write_bytes(b"pdf")
+            with self.assertRaisesRegex(ValueError, "only valid when formula enrichment is enabled"):
+                convert(
+                    source, Path(root) / "converted", engine="docling",
+                    formula_model_revision="a" * 40
+                )
+
     def test_formula_enrichment_rejects_markitdown_inputs(self):
         with tempfile.TemporaryDirectory() as root:
             source = Path(root) / "notes.txt"
