@@ -117,7 +117,7 @@ class DocumentIngestionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             source = Path(root) / "notes.txt"
             source.write_text("Source.", encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "Full-page OCR requires a PDF input"):
+            with self.assertRaisesRegex(ValueError, "Tesseract OCR requires a PDF input"):
                 convert(source, Path(root) / "converted", engine="markitdown", ocr_mode="full-page")
 
     def test_formula_enrichment_requires_pinned_model_revision(self):
