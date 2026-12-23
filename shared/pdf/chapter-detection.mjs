@@ -157,14 +157,18 @@ export function detectChapterStarts(pages, outline = []) {
 
   const contentsMatches = findContentsChapterStarts(pages);
   const found = [...contentsMatches];
-  let lastNumber = -1;
+  let lastNumber = 0;
+  let hasChapterNumber = false;
   let lastAppendixNumber = 0;
   const seenPages = new Set(contentsMatches.map(item => item.p));
   for (const item of contentsMatches) {
     const named = CHAPTER_RE.exec(clean(item.title));
     const numbered = NUMBERED_HEADING_RE.exec(clean(item.title));
     const number = named ? chapterNumber(named[1]) : numbered ? Number(numbered[1]) : NaN;
-    if (Number.isFinite(number)) lastNumber = Math.max(lastNumber, number);
+    if (Number.isFinite(number)) {
+      lastNumber = Math.max(lastNumber, number);
+      hasChapterNumber = true;
+    }
   }
 
   for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
@@ -196,7 +200,8 @@ export function detectChapterStarts(pages, outline = []) {
       const number = chapterNumber(item.match[1]);
       const rest = clean(item.match[2]);
       const looksLikeContents = /\.{3,}|\s\d{1,4}$/.test(rest);
-      if (!Number.isFinite(number) || looksLikeContents || number <= lastNumber || number > lastNumber + 3) continue;
+      if (!Number.isFinite(number) || looksLikeContents ||
+          (number <= lastNumber && !(number === 0 && !hasChapterNumber)) || number > lastNumber + 3) continue;
 
       let title = rest;
       if (!title) {
@@ -208,6 +213,7 @@ export function detectChapterStarts(pages, outline = []) {
       const token = clean(item.match[1]).toUpperCase();
       found.push({ p: pageIndex, title: title ? kind + " " + token + ": " + title : kind + " " + token });
       lastNumber = number;
+      hasChapterNumber = true;
       matched = true;
       break;
     }
