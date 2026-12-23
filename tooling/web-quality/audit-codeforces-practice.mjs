@@ -1397,6 +1397,55 @@ try {
     db.close();
     return Boolean(savedAt && savedAt !== previousSavedAt);
   }, savedAtBeforeRefresh, { timeout: 15000 });
+
+  // Removing a package while its refresh is in flight must win the final
+  // serialized mutation order; the refresh cannot resurrect a deleted copy.
+  await page.evaluate(async () => {
+    const source = await window.LimitlessCodeforcesOffline.get("2000-A");
+    window.__refreshRemoveRacePack = {
+      ...source,
+      problem: { ...source.problem, contestId: 9999, index: "Z", name: "Refresh/remove race fixture" },
+      sourceUrl: "https://codeforces.com/problemset/problem/9999/Z"
+    };
+    await window.LimitlessCodeforcesOffline.save(window.__refreshRemoveRacePack);
+    await window.LimitlessCodeforcesOffline.render();
+    const practice = window.LimitlessCodeforcesPractice;
+    window.__originalPreparePackageForRace = practice.preparePackage.bind(practice);
+    window.__racePrepareStarted = false;
+    window.__releaseRacePrepare = null;
+    practice.preparePackage = async problem => {
+      if (Number(problem.contestId) !== 9999 || String(problem.index) !== "Z") {
+        return window.__originalPreparePackageForRace(problem);
+      }
+      window.__racePrepareStarted = true;
+      await new Promise(resolve => { window.__releaseRacePrepare = resolve; });
+      return { ...window.__refreshRemoveRacePack, problem: { ...window.__refreshRemoveRacePack.problem } };
+    };
+  });
+  await page.locator('[data-offline-refresh="9999-Z"]').click();
+  await page.waitForFunction(() => window.__racePrepareStarted === true, null, { timeout: 10000 });
+  await page.locator('[data-offline-remove="9999-Z"]').click();
+  await page.evaluate(() => window.__releaseRacePrepare?.());
+  await page.waitForFunction(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const record = await new Promise((resolve, reject) => {
+      const get = db.transaction("problems", "readonly").objectStore("problems").get("9999-Z");
+      get.onsuccess = () => resolve(get.result);
+      get.onerror = () => reject(get.error);
+    });
+    db.close();
+    return !record;
+  }, null, { timeout: 15000 });
+  if (await page.locator('[data-offline-id="9999-Z"]').count()) {
+    fail("a completed refresh resurrected a problem removed while the refresh was in flight");
+  }
+  await page.evaluate(() => {
+    window.LimitlessCodeforcesPractice.preparePackage = window.__originalPreparePackageForRace;
+    delete window.__originalPreparePackageForRace;
+    delete window.__refreshRemoveRacePack;
+  });
+
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
   await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), null, { timeout: 15000 });
