@@ -337,6 +337,16 @@ jobs:
           set -euo pipefail
           python tooling/epub/create_fixture.py /tmp/limitless-synthetic.epub
           node tools/typing-next-source/scripts/validate-epub.mjs /tmp/limitless-synthetic.epub --epubcheck-jar "$(cat /tmp/epubcheck-jar-path)" --reports /tmp/limitless-epub-reports
+      - name: Download Project Gutenberg public-domain EPUB3 publication
+        run: |
+          set -euo pipefail
+          curl -fsSLo /tmp/gutenberg-moby-dick.epub https://www.gutenberg.org/cache/epub/2701/pg2701-images.epub
+          test -s /tmp/gutenberg-moby-dick.epub
+          wc -c /tmp/gutenberg-moby-dick.epub
+          sha256sum /tmp/gutenberg-moby-dick.epub
+      - name: Audit Project Gutenberg EPUB3 publication with EPUBCheck and DAISY Ace
+        run: |
+          node tools/typing-next-source/scripts/validate-epub.mjs /tmp/gutenberg-moby-dick.epub --epubcheck-jar "$(cat /tmp/epubcheck-jar-path)" --reports /tmp/limitless-gutenberg-epub-reports --report-only
       - name: Download and verify pinned EDRLab real-world EPUB fixture
         run: |
           set -euo pipefail
@@ -353,6 +363,7 @@ jobs:
           path: |
             /tmp/limitless-epub-reports
             /tmp/limitless-edrlab-epub-reports
+            /tmp/limitless-gutenberg-epub-reports
           if-no-files-found: ignore
           retention-days: 30
 
