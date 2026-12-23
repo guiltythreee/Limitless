@@ -1,9 +1,9 @@
+import { createDownloadsAdapterRegistry } from "./downloads-adapter-registry.mjs";
+
 const CODEFORCES_DB = "limitless-codeforces-offline";
 const CODEFORCES_STORE = "problems";
 const MATH_SCOPE_PATH = "/tools/math/";
 const MATH_PACK_STATUS_TIMEOUT_MS = 3500;
-
-import { createDownloadsAdapterRegistry } from "./downloads-adapter-registry.mjs";
 
 const downloadsAdapterRegistry = createDownloadsAdapterRegistry();
 
