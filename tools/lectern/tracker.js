@@ -408,6 +408,7 @@ function prepareChapterSplit() {
           bookTitle: parsed.title || title,
           pageCount: parsed.spineCount,
           firstReadableIndex: parsed.firstReadableIndex,
+          linearIndices: parsed.linearIndices,
           chapters: parsed.chapters
         };
         message = parsed.chapters.length > 1
@@ -529,7 +530,7 @@ function redetectSplitBoundaries() {
       if (isEpub) {
         const parsed = await inspectEpubSplitPlan(file.data, plan.bookTitle);
         if (currentId !== id || splitPlan?.bookId !== id) return;
-        splitPlan = { ...plan, pageCount: parsed.spineCount, firstReadableIndex: parsed.firstReadableIndex, chapters: parsed.chapters };
+        splitPlan = { ...plan, pageCount: parsed.spineCount, firstReadableIndex: parsed.firstReadableIndex, linearIndices: parsed.linearIndices, chapters: parsed.chapters };
         message = 'EPUB chapter boundaries were detected again.';
       } else {
         const parsed = await readPdfPages(file.data, await loadPdfjs());
@@ -561,7 +562,7 @@ async function downloadSplitChapters() {
   let ranges;
   try {
     ranges = isEpub
-      ? buildEpubChapterRanges(plan.chapters, plan.pageCount, plan.bookTitle, plan.firstReadableIndex ?? 0)
+      ? buildEpubChapterRanges(plan.chapters, plan.pageCount, plan.bookTitle, plan.firstReadableIndex ?? 0, plan.linearIndices ?? null)
       : buildChapterRanges(plan.chapters, plan.pageCount, plan.bookTitle);
   } catch (error) {
     message = error instanceof Error ? error.message : 'The chapter boundaries are invalid.';
@@ -583,6 +584,7 @@ async function downloadSplitChapters() {
       const result = await splitEpubToZip(file.data, plan.chapters, {
         bookTitle: plan.bookTitle,
         firstReadableIndex: plan.firstReadableIndex ?? 0,
+        linearIndices: plan.linearIndices ?? null,
         onProgress: (complete, total, range) => {
           message = 'Creating ' + range.title + ' (' + complete + '/' + total + ')…';
         }
@@ -614,7 +616,7 @@ function chapterSplitPanel() {
   let rangeError = '';
   try {
     ranges = isEpub
-      ? buildEpubChapterRanges(splitPlan.chapters, splitPlan.pageCount, splitPlan.bookTitle, splitPlan.firstReadableIndex ?? 0)
+      ? buildEpubChapterRanges(splitPlan.chapters, splitPlan.pageCount, splitPlan.bookTitle, splitPlan.firstReadableIndex ?? 0, splitPlan.linearIndices ?? null)
       : buildChapterRanges(splitPlan.chapters, splitPlan.pageCount, splitPlan.bookTitle);
   } catch (error) {
     rangeError = error instanceof Error ? error.message : 'Invalid chapter ranges.';
