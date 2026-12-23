@@ -21,6 +21,7 @@ on:
       - "tools/**"
       - "tools/math/tests/serve-math-static.mjs"
       - "docs/VISUAL_QUALITY_ASSURANCE_ROADMAP.md"
+      - "docs/PROJECT_TRACKER.md"
       - ".github/workflows/site-visual-quality.yml"
   workflow_dispatch:
 
