@@ -3510,3 +3510,11 @@ The workbench restores reference code and settings on this device. Actual browse
 - Automatic Cloudflare release dispatch [#51305142517](https://github.com/guiltythreee/Limitless/actions/runs/51305142517) ran the export-freshness guard and skipped deployment because all five generated static exports were stale. No Worker deployment occurred.
 - Merge-gate finding: PR #1312 auto-merged before its Lectern Tests workflow completed. The Lectern Tests workflow was therefore not an enforced required status check at that point. The repository rulesets API returned no rulesets; the classic branch-protection endpoint was inaccessible to the integration. No branch-protection settings were changed. Add Lectern Tests to the main branch's required status checks before relying on auto-merge for future Lectern changes.
 - Known limitation: multiple TOC headings inside one XHTML spine document remain grouped as one export unit because splitting within a document requires content/anchor rewriting.
+
+## Lectern mobile EPUB chapter export acceptance — 23 December 2026
+
+- Extended the existing optional Appium smoke harness to exercise the EPUB chapter workflow on Android Chrome and iOS Safari: local synthetic EPUB import, native TOC detection, chapter review, ZIP export, output package/navigation validation, reopening each EPUB, linked resource retention, and mobile viewport overflow.
+- The generated fixture uses a unique title and is removed from the local Lectern library before the Appium session ends. Existing library entries are not cleared or rewritten; the test compares the fixture's original bytes before cleanup.
+- The browser File API injects the synthetic fixture, so this automation does not test the operating-system file picker. Manual device acceptance still covers importing through Files and opening the generated EPUBs in a reader.
+- No new dependency, paid device cloud, production runtime change or app storage migration. Syntax validation is covered by the existing Lectern workflow.
+- Physical Android/iOS execution remains pending; do not claim real-device acceptance until a device run succeeds.
