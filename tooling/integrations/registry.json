@@ -533,7 +533,8 @@
       "contract_tests": [
         "Probability static-export workflow builds and trims the JupyterLite distribution with explicit size/file-count budgets.",
         "tools/typing-next-source/scripts/audit-jupyterlite.mjs executes the LLN notebook, verifies the seeded 1,000-trial mean matches the Manim lesson, checks sample-size and seed experiments, verifies service-worker cache population, and repeats execution after an offline reload.",
-        "tools/typing-next-source/scripts/audit-offline-lesson.mjs verifies Probability lesson resource rendering and published media reachability."
+        "tools/typing-next-source/scripts/audit-offline-lesson.mjs verifies Probability lesson resource rendering and published media reachability.",
+        "scripts/verify-open-source-tooling-production.mjs checks the published JupyterLite route and notebook marker, generated Manim media, JSXGraph course link, and exclusion of source workspaces from production."
       ],
       "security_boundary": "JupyterLite and Pyodide kernels execute in the user's browser; no server-side Python execution or hosted code-execution service is introduced. The first notebook/runtime load requires network access; the tested service worker caches fetched application/runtime assets for later offline use. Treat notebook code as untrusted browser code and do not pass server credentials, private files or learner records to a remote worker.",
       "upgrade_policy": "Pin JupyterLite packages together and pin Pyodide URL version; rebuild and check notebook bundle, browser startup, lazy-load transfer, worker errors, offline/cache behaviour and compatibility.",
@@ -557,7 +558,8 @@
         ".github/workflows/open-source-tooling.yml",
         ".github/workflows/build-probability.yml",
         "tools/typing-next-source/scripts/audit-jupyterlite.mjs",
-        "tools/typing-next-source/scripts/audit-offline-lesson.mjs"
+        "tools/typing-next-source/scripts/audit-offline-lesson.mjs",
+        "scripts/verify-open-source-tooling-production.mjs"
       ]
     },
     {
