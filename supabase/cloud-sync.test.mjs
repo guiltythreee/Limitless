@@ -234,7 +234,7 @@ async function boot(seed, remoteRows, options = {}) {
   const window = {
     localStorage: storage,
     limitlessSupabase: client,
-    confirm() { return options.confirmGuestImport === true; },
+    confirm: options.disableGuestConfirm ? undefined : function () { return options.confirmGuestImport === true; },
     addEventListener(type, callback) {
       const listeners = windowListeners.get(type) ?? [];
       listeners.push(callback);
@@ -766,6 +766,49 @@ assert.equal(signoutQuotaFailure.storage.getItem(PROGRESS_KEY), signoutValue,
 assert.equal(signoutQuotaFailure.storage.getItem("limitless.cloud-sync.owner"), USER_ID,
   "failed sign-out persistence does not clear the account ownership marker");
 
+/* A localStorage removal failure during sign-out must release the write guard and retain the durable outbox. */
+const signoutRemovalFailure = await boot({}, []);
+const signoutRemovalValue = JSON.stringify({ completed: ["account-survives-removal-failure"] });
+signoutRemovalFailure.storage.setItem(PROGRESS_KEY, signoutRemovalValue);
+signoutRemovalFailure.storage.failRemoveKeys.add(PROGRESS_KEY);
+signoutRemovalFailure.authEvent("SIGNED_OUT", null);
+assert.equal(signoutRemovalFailure.window.LimitlessCloudSync.getStatus(), "error",
+  "a failed local cleanup is surfaced after the auth session ends");
+assert.equal(signoutRemovalFailure.storage.getItem(PROGRESS_KEY), signoutRemovalValue,
+  "a failed localStorage removal does not silently discard the source record");
+assert.equal(signoutRemovalFailure.storage.getItem("limitless.cloud-sync.owner"), USER_ID,
+  "the account owner marker remains when local isolation is incomplete");
+assert.ok(signoutRemovalFailure.storage.getItem(OUTBOX_KEY),
+  "pending progress remains durably recoverable after a cleanup failure");
+signoutRemovalFailure.storage.failRemoveKeys.delete(PROGRESS_KEY);
+signoutRemovalFailure.authEvent("SIGNED_IN", { user: { id: USER_ID } });
+for (let attempt = 0; attempt < 30 && !signoutRemovalFailure.window.LimitlessCloudSync.isReady(); attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(signoutRemovalFailure.remoteRows[0]?.value_text, signoutRemovalValue,
+  "the preserved outbox replays after the same account signs in again");
+
+/* A second tab must not clear its in-memory queue when durable outbox persistence fails. */
+const crossTabSignoutFailure = await boot({}, []);
+const crossTabValue = JSON.stringify({ completed: ["cross-tab-pending-survives"] });
+crossTabSignoutFailure.storage.setItem(PROGRESS_KEY, crossTabValue);
+crossTabSignoutFailure.storage.failSetKeys.add(OUTBOX_KEY);
+crossTabSignoutFailure.storageEvent("__limitless.cloud-sync.signout-start", "other-tab-signout");
+assert.equal(crossTabSignoutFailure.window.LimitlessCloudSync.getStatus(), "error",
+  "a cross-tab sign-out reports an outbox persistence failure");
+crossTabSignoutFailure.storage.values.delete(PROGRESS_KEY);
+crossTabSignoutFailure.storageEvent(PROGRESS_KEY, null);
+crossTabSignoutFailure.storage.values.delete("limitless.cloud-sync.owner");
+crossTabSignoutFailure.storageEvent("limitless.cloud-sync.owner", null);
+crossTabSignoutFailure.storageEvent("__limitless.cloud-sync.signout-done", "other-tab-signout");
+crossTabSignoutFailure.storage.failSetKeys.delete(OUTBOX_KEY);
+crossTabSignoutFailure.authEvent("SIGNED_IN", { user: { id: USER_ID } });
+for (let attempt = 0; attempt < 30 && !crossTabSignoutFailure.window.LimitlessCloudSync.isReady(); attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(crossTabSignoutFailure.remoteRows[0]?.value_text, crossTabValue,
+  "the in-memory pending record is persisted and replayed when the account returns");
+
 /* A successful sign-out clears local account ownership; subsequent signed-out writes are guest data. */
 const successfulSignout = await boot({}, []);
 const successfulAccountValue = JSON.stringify({ completed: ["account-before-successful-signout"] });
@@ -802,6 +845,27 @@ assert.equal(await guestCleanup.window.LimitlessCloudSync.resolveGuestProgress(f
   "guest cleanup reports failure when the durable snapshot cannot be removed");
 assert.equal(guestCleanup.storage.getItem("__limitless.cloud-sync.guest.v1"), JSON.stringify(guestCleanupRows),
   "failed guest cleanup leaves the durable guest snapshot intact");
+
+/* Failed local application of a guest deletion must always release the storage-write guard. */
+const guestImportApplyFailureRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: null,
+  is_deleted: true,
+}];
+const guestImportApplyFailure = await boot({
+  [GUEST_KEY]: JSON.stringify(guestImportApplyFailureRows),
+}, [], { disableGuestConfirm: true });
+guestImportApplyFailure.storage.failRemoveKeys.add(PROGRESS_KEY);
+assert.equal(await guestImportApplyFailure.window.LimitlessCloudSync.resolveGuestProgress(true), false,
+  "a local storage failure leaves the guest import choice retryable");
+assert.ok(guestImportApplyFailure.storage.getItem(GUEST_KEY),
+  "the guest snapshot remains durable when applying it locally fails");
+guestImportApplyFailure.storage.failRemoveKeys.delete(PROGRESS_KEY);
+const writeAfterGuestFailure = JSON.stringify({ completed: ["writes-still-queued-after-guest-error"] });
+guestImportApplyFailure.storage.setItem(PROGRESS_KEY, writeAfterGuestFailure);
+const afterGuestFailureOutbox = JSON.parse(guestImportApplyFailure.storage.getItem(OUTBOX_KEY));
+assert.equal(afterGuestFailureOutbox[0]?.value_text, writeAfterGuestFailure,
+  "the storage wrapper resumes queuing writes after the failed guest import");
 
 /* A reload while signed out must not delete records left behind by failed cleanup. */
 const reloadAfterFailedSignout = await boot(signoutQuotaFailure.storage.dump(), [], {
