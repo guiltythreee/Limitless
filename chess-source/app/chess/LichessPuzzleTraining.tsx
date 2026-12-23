@@ -17,7 +17,7 @@ import {
   type LichessPuzzleLine,
 } from "./lichess-puzzle-line";
 import { mapLichessThemes, LICHESS_THEME_MAP_VERSION } from "./skills";
-import type { ChessEventStoreStatus } from "./events";
+import type { ChessAttemptEvent, ChessEventStoreStatus } from "./events";
 
 interface CorpusPuzzle {
   id: string;
@@ -53,7 +53,7 @@ export interface LichessAttemptPayload {
 }
 interface LichessPuzzleTrainingProps {
   onAttempt: (attempt: LichessAttemptPayload) => void;
-  savedAttempts: number;
+  savedAttempts: readonly ChessAttemptEvent[];
   storageStatus: ChessEventStoreStatus;
   storagePending: boolean;
 }
@@ -174,6 +174,13 @@ function LichessPuzzleSession({
   const puzzle = PUZZLES[puzzleIndex];
   const line = useMemo(() => asPuzzleLine(puzzle), [puzzle]);
   const mapping = useMemo(() => mapLichessThemes(puzzle.themes), [puzzle]);
+  const puzzleHistory = useMemo(
+    () => savedAttempts.filter((attempt) => attempt.puzzleId === puzzle.id),
+    [savedAttempts, puzzle.id],
+  );
+  const historicalMoveAccuracy = puzzleHistory.length
+    ? Math.round(puzzleHistory.filter((attempt) => attempt.correct).length / puzzleHistory.length * 100)
+    : null;
   const [game, setGame] = useState<Chess>(() => newGame(PUZZLES[0]));
   const [ply, setPly] = useState(0);
   const [attempts, setAttempts] = useState(0);
@@ -467,7 +474,9 @@ function LichessPuzzleSession({
           <section className="side-card local-history-card" aria-labelledby="lichess-history-title">
             <div className="side-card-eyebrow">LOCAL HISTORY</div>
             <h2 id="lichess-history-title">Practice record</h2>
-            <div className="attempt-row"><span>Saved attempts</span><strong>{savedAttempts}</strong></div>
+            <div className="attempt-row"><span>Saved Lichess moves</span><strong>{savedAttempts.length}</strong></div>
+            <div className="attempt-row"><span>Previous moves on this puzzle</span><strong>{puzzleHistory.length}</strong></div>
+            <div className="attempt-row"><span>Previous move accuracy</span><strong>{historicalMoveAccuracy === null ? "—" : historicalMoveAccuracy + "%"}</strong></div>
             <p className="rules-note">
               {storageStatus === "available" && !storagePending
                 ? "Saved in this browser only. Nothing is uploaded or synced."
