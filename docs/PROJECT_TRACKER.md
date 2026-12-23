@@ -3677,3 +3677,27 @@ The workbench restores reference code and settings on this device. Actual browse
 - The browser File API injects the synthetic fixture, so this automation does not test the operating-system file picker. Manual device acceptance still covers importing through Files and opening the generated EPUBs in a reader.
 - No new dependency, paid device cloud, production runtime change or app storage migration. Syntax validation is covered by the existing Lectern workflow.
 - Physical Android/iOS execution remains pending; do not claim real-device acceptance until a device run succeeds.
+
+
+## Current mainline and Chess continuation — 23 December 2026
+
+### Mainline after compiler and EPUB merges
+
+- Current `main`: `26e6fabe485d585606d055b0a0b8ac6041ae6d01`.
+- PR [#1346](https://github.com/guiltythreee/Limitless/pull/1346) merged the offline C++ compiler as `74eec3cafba2f773714950ed48c3ca53e2080296`.
+- PR [#1364](https://github.com/guiltythreee/Limitless/pull/1364) merged real EDRLab EPUB chapter-export coverage and package-root navigation-link repair as the current main commit.
+- Cloudflare workflow [#51331996487](https://github.com/guiltythreee/Limitless/actions/runs/51331996487) concluded `success`, but the `Deploy Worker and static assets` and `Capture deployed Worker version ID` steps were **skipped**. This is not a deployment. The latest previously verified production Worker remains `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3` from source `9c5c20a4d9eb5a1b705a183db2af295107570a19`, unless a later deployment is independently verified.
+- Lectern physical Android Chrome/iOS Safari and native OS file-picker acceptance remains outstanding.
+
+### Chess — current replacement PR #1370
+
+- Active draft: [PR #1370](https://github.com/guiltythreee/Limitless/pull/1370), branch `feat/chess-training-foundation-20261223`, based on current `main` `26e6fabe...`.
+- The usable slice is a three-position mate-in-one session with a controlled board, hints/solutions, move history, reset, progression and restart. `chess.js@1.4.0` is the sole rules authority; `react-shahmat@2.1.0` is presentation/input only. Attempts remain in-memory; no adaptive learner, persistence, Stockfish, PGN import or rating model is claimed.
+- Pre-audit code checkpoint preserved at `backup/chess-pre-reuse-audit-20261223` (`551251511e69ebb5a3a739e81f5a966f845909cc`).
+- Mandatory candidate research is recorded in [`docs/CHESS_REUSE_AUDIT_2026-12-23.md`](CHESS_REUSE_AUDIT_2026-12-23.md), including pinned revisions, inspected code/tests, runtime and licence decisions. The audit keeps chess.js, borrows react-shahmat as controlled UI, uses Lichess CC0 data as a future source, treats Lila as AGPL reference-only, rejects GPL dependencies for the current runtime, and holds Stockfish binary/WASM distribution for an explicit licence/deployment decision.
+- The current handoff is [`docs/CHESS_TRAINER_HANDOFF.md`](CHESS_TRAINER_HANDOFF.md). It records the owner-approved Games & Strategy taxonomy: Chess as a sibling `learning-domain`; Game Theory moved out of Mathematics → Applied Mathematics into Games & Strategy while preserving its IDs/routes/content; Quant Trading remains under Interdisciplinary Paths.
+- The Chess job in open-source tooling run [#51333258330](https://github.com/guiltythreee/Limitless/actions/runs/51333258330) was cancelled during checkout before dependency installation or test execution. Its job-only retry was also cancelled after the branch advanced for audit documentation. **No exact-head Chess tests have passed for PR #1370 yet.** Wait for a fresh run on the final branch head; verify adapter tests, type-check, static export, Chromium pointer/keyboard/touch/full-session/reset and axe desktop/mobile × light/dark. Agent PR evidence is skipped while the PR is draft.
+- The branch's `chess-source/registration.ts` is not yet wired into `shared/studies/registrations.ts` or `shared/studies/academic-taxonomy.json`. Selectively salvage the old PR #898 taxonomy/catalogue implementation against current `main`; do not transplant its 375-commit divergence, generated exports or deployment workflow files.
+- Sixth-module publisher/RSC asset-closure/version-skew integration, manual NVDA/VoiceOver review and production route smoke remain separate release gates. No public `/chess/` route or production deployment is claimed.
+- Long-term rating target remains FIDE classical 2100; Lichess 2200 is a separate proxy, never a conversion.
+
