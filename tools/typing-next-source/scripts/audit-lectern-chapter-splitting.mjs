@@ -121,11 +121,12 @@ try {
   await rows.nth(1).locator('input[type="number"]').fill("4");
   await rows.nth(1).locator('input[type="number"]').press("Tab");
 
+  // Accept both labels so this page-index regression stays valid before and after the UI wording change.
   const ranges = await panel.locator(".bt-split-ranges li").allTextContents();
   assert.equal(ranges.length, 2, "two reviewed chapter ranges should remain");
-  assert.match(ranges[0], /Pages 1–3/);
+  assert.match(ranges[0], /(?:PDF )?pages 1–3/i);
   assert.match(ranges[1], /Methods — corrected/);
-  assert.match(ranges[1], /Pages 4–4/);
+  assert.match(ranges[1], /(?:PDF )?pages 4–4/i);
 
   const [download] = await Promise.all([
     page.waitForEvent("download", { timeout: 30_000 }),
