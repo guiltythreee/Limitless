@@ -1076,6 +1076,9 @@
         setDraftStatus(draftConflict ? 'Resolve the draft conflict before switching problems.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
         return false;
       }
+      activeStatementController?.abort();
+      activeStatementController = null;
+      statementNeedsRetry = false;
       cancelActiveExecution();
       activeProblem = pack.problem;
       window.dispatchEvent(new CustomEvent("limitless:codeforces-problem-opened", { detail: pack.problem }));
