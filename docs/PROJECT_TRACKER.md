@@ -9,6 +9,7 @@
 - [PR #1354](https://github.com/guiltythreee/Limitless/pull/1354) merged as `5d70c9c6f08fe2f2efd3f13877e461a754369c9d`: corrected Part-heading detection using real PDF.js geometry and regression coverage.
 - The five generated static-export PRs are merged: [Statistics #1336](https://github.com/guiltythreee/Limitless/pull/1336), [Probability #1337](https://github.com/guiltythreee/Limitless/pull/1337), [Linear Algebra #1338](https://github.com/guiltythreee/Limitless/pull/1338), [Metallurgy #1341](https://github.com/guiltythreee/Limitless/pull/1341), and [Logical Reasoning #1350](https://github.com/guiltythreee/Limitless/pull/1350).
 - [PR #1353](https://github.com/guiltythreee/Limitless/pull/1353) merged as `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`: mobile EPUB chapter-export acceptance. Its exact-head test and Agent evidence passed; its PR-level deploy job was skipped because it is acceptance-only.
+- The merge-triggered production deployment [#51323614513](https://github.com/guiltythreee/Limitless/actions/runs/51323614513) then passed and deployed Worker `9398d7ab-c95b-4ec7-915e-47bca547e51a`. Production smoke verified the Lectern route, EPUB reader/splitter modules, offline manifest/service worker and EPUB.js/JSZip assets. This does not constitute physical Android/iOS acceptance.
 - All five `.source-commit` markers point to `5d70c9c6f08fe2f2efd3f13877e461a754369c9d`. The export PRs changed generated output and markers only; no source curriculum or learner data was rewritten.
 
 ## Real-PDF corpus and detector result
