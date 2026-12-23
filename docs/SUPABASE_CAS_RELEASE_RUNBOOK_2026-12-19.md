@@ -1,0 +1,154 @@
+# Supabase cross-device CAS release runbook
+
+**Scope:** PR #920's reconciled CAS implementation, the existing `public.user_progress` mirror and CAS-enabled browser adapter.
+
+**Release context:** The active-learner count, active-client versions and existing `user_progress` row population have not been verified. Treat the table as production data. Do not assume an empty database, no active learners or no legacy clients. Preserve every existing row and its value/tombstone state. The migration adds a revision column and RPC, but it also revokes direct browser DML privileges; that is a breaking cutover for older clients.
+
+## Minimal rollout
+
+1. Confirm the intended Supabase project and exact reviewed PR commit.
+2. Apply the migration below through Supabase Dashboard → SQL Editor.
+3. Run the read-only checks in section 2. Stop if any expected permission/security result differs.
+4. Deploy the compatible client.
+5. Run the synthetic two-browser test in section 3.
+6. Verify one synthetic progress write with the disposable test account/key and record the deployed commit.
+
+Do not apply the migration until the owner has verified the intended project, existing data/backups, active-client compatibility and an approved cutover plan. Older already-open clients that still write directly to `user_progress` will have cloud writes rejected after privilege revocation until they reload to the CAS-compatible client. Their local outbox must remain preserved; verify that behavior before rollout. If this interruption is unacceptable or active clients cannot be assessed, stop and design a staged compatibility rollout. Do not use real learner records as test fixtures. Never paste service-role keys or access tokens into chat, GitHub, screenshots or browser output.
+
+## 1. Apply migration
+
+Apply the exact contents of:
+
+`supabase/migrations/20261219_user_progress_compare_and_set.sql`
+
+Do not edit the SQL during application. Record only the project reference, migration commit, timestamp and pass/fail result. The migration adds a revision column and RPC, and revokes direct browser writes. It does not delete or rewrite existing rows.
+
+## 2. Read-only verification
+
+Run these checks after applying the migration.
+
+### Revision column
+
+```sql
+select column_name, data_type, is_nullable, column_default
+from information_schema.columns
+where table_schema = 'public'
+  and table_name = 'user_progress'
+  and column_name = 'revision';
+
+select conname, pg_get_constraintdef(oid) as definition
+from pg_constraint
+where conrelid = 'public.user_progress'::regclass
+  and conname = 'user_progress_revision_positive';
+```
+
+Expected: non-null `bigint`, default `1`, and a check requiring revision >= 1.
+
+### RPC security and grants
+
+```sql
+select
+  p.oid::regprocedure as function_signature,
+  p.prosecdef as security_definer,
+  p.proconfig as function_settings,
+  pg_get_userbyid(p.proowner) as function_owner
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public'
+  and p.proname = 'compare_and_set_user_progress';
+
+select
+  has_function_privilege('authenticated',
+    'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)',
+    'EXECUTE') as authenticated_can_execute,
+  has_function_privilege('anon',
+    'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)',
+    'EXECUTE') as anon_can_execute,
+  coalesce((
+    select bool_or(acl.grantee = 0 and acl.privilege_type = 'EXECUTE')
+    from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) as acl
+  ), false) as public_can_execute
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public'
+  and p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure;
+```
+
+Expected: exactly the five-argument function; SECURITY DEFINER true; empty search_path; authenticated EXECUTE true; anon and PUBLIC EXECUTE false.
+
+### Table permissions and function owner
+
+```sql
+select
+  has_table_privilege('authenticated', 'public.user_progress', 'SELECT') as authenticated_select,
+  has_table_privilege('authenticated', 'public.user_progress', 'INSERT') as authenticated_insert,
+  has_table_privilege('authenticated', 'public.user_progress', 'UPDATE') as authenticated_update,
+  has_table_privilege('authenticated', 'public.user_progress', 'DELETE') as authenticated_delete,
+  has_table_privilege('anon', 'public.user_progress', 'SELECT') as anon_select,
+  has_table_privilege('anon', 'public.user_progress', 'INSERT') as anon_insert,
+  has_table_privilege('anon', 'public.user_progress', 'UPDATE') as anon_update,
+  has_table_privilege('anon', 'public.user_progress', 'DELETE') as anon_delete;
+
+select
+  pg_get_userbyid(p.proowner) as function_owner,
+  owner_role.rolbypassrls as owner_bypasses_rls,
+  c.relforcerowsecurity as force_row_level_security,
+  (p.proowner = c.relowner) as owner_is_table_owner,
+  has_table_privilege(pg_get_userbyid(p.proowner), c.oid, 'SELECT') as owner_can_select,
+  has_table_privilege(pg_get_userbyid(p.proowner), c.oid, 'INSERT') as owner_can_insert,
+  has_table_privilege(pg_get_userbyid(p.proowner), c.oid, 'UPDATE') as owner_can_update
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+join pg_class c on c.oid = 'public.user_progress'::regclass
+join pg_roles owner_role on owner_role.oid = p.proowner
+where n.nspname = 'public'
+  and p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure;
+```
+
+Expected: authenticated SELECT true and all other listed table privileges false. The function owner must have SELECT/INSERT/UPDATE and bypass RLS, or own the table while forced RLS is false. Stop if not.
+
+This is not a verified no-user rollout. The revision column's default initializes existing rows at revision 1; their `value_text`, `is_deleted`, `user_id` and `storage_key` values must remain unchanged. Do not delete, rewrite or clean up any pre-existing row.
+
+## 3. Synthetic acceptance test
+
+Use two independent browser profiles signed into one disposable test account and one approved synthetic progress key. Do not use Bookkeys or Lectern keys.
+
+1. Start both profiles from the same cloud value at revision R.
+2. Take profile A offline and edit the key. Confirm its outbox retains the value with base revision R.
+3. While A remains offline, edit the same key in profile B. Confirm the RPC commits revision R+1.
+4. Reconnect A. Confirm it receives a conflict, retains its local value, and does not overwrite B's cloud value.
+5. On A, choose **Use cloud version** and verify the latest B value is adopted.
+6. Repeat with a fresh synthetic key and choose **Keep this device's version**. Verify the explicit choice writes against the latest revision.
+7. Repeat the offline/online race with A queuing a deletion and B writing a newer value. Confirm A's stale tombstone cannot delete B's value.
+8. Confirm account switching does not replay A's pending data into another account.
+9. Check the conflict panel with keyboard navigation and a narrow viewport.
+10. Remove only the synthetic test records/account through the normal test cleanup path, if one exists. Never run broad table deletes.
+
+Record the tested commit, browser versions, synthetic key, observed revisions and pass/fail outcomes. Redact account identifiers and secrets.
+
+## 4. Stop conditions
+
+Stop if:
+- the RPC signature, SECURITY DEFINER/search_path or grants are wrong;
+- browser roles retain direct table write privileges, or anon/PUBLIC can execute the RPC;
+- the function owner cannot perform the required writes under the table's RLS configuration;
+- a stale write or tombstone replaces a newer cloud value;
+- either conflict choice loses the other version or clears a newer edit;
+- the client reports success without a committed revision; or
+- an RPC/quota/account-switch failure discards the local outbox.
+
+If client deployment fails after migration, restore a compatible client. Do not re-enable unconditional browser writes as a workaround. Any database rollback must be separately reviewed; do not drop revisions or restore direct DML grants casually.
+
+## Sign-off
+
+- [ ] Migration applied to the intended Supabase project.
+- [ ] Revision column/constraint and RPC security/grants verified.
+- [ ] Function-owner privileges and RLS context verified.
+- [ ] Direct browser table writes denied.
+- [ ] CAS client deployed at the reviewed commit.
+- [ ] Synthetic two-browser stale-write and both resolution paths passed.
+- [ ] Stale tombstone and account-isolation tests passed.
+- [ ] Conflict UI keyboard and narrow-viewport checks passed.
+- [ ] One deployed progress write verified.
+
+Until these checks pass, keep PR #864 draft/unmerged and describe CAS as implemented but not production-active.
