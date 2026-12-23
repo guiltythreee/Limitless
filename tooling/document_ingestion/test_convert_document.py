@@ -144,7 +144,9 @@ class DocumentIngestionTests(unittest.TestCase):
                     )
 
             docling = types.ModuleType("docling")
+            docling.__path__ = []
             datamodel = types.ModuleType("docling.datamodel")
+            datamodel.__path__ = []
             base_models = types.ModuleType("docling.datamodel.base_models")
             base_models.InputFormat = types.SimpleNamespace(PDF="pdf")
             pipeline_options = types.ModuleType("docling.datamodel.pipeline_options")
@@ -205,9 +207,13 @@ class DocumentIngestionTests(unittest.TestCase):
                         )
                     )
 
+            docling_package = types.ModuleType("docling")
+            docling_package.__path__ = []
+            datamodel_package = types.ModuleType("docling.datamodel")
+            datamodel_package.__path__ = []
             modules = {
-                "docling": types.ModuleType("docling"),
-                "docling.datamodel": types.ModuleType("docling.datamodel"),
+                "docling": docling_package,
+                "docling.datamodel": datamodel_package,
                 "docling.datamodel.base_models": types.ModuleType("docling.datamodel.base_models"),
                 "docling.datamodel.pipeline_options": types.ModuleType("docling.datamodel.pipeline_options"),
                 "docling.document_converter": types.ModuleType("docling.document_converter"),
