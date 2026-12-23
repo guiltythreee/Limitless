@@ -234,13 +234,13 @@ test("Lichess puzzle line can finish with a mating opponent response without spe
 import {mapLichessThemes,LICHESS_THEME_MAP_VERSION,CHESS_SKILL_IDS} from "./skills.ts";
 
 test("Lichess theme mapping uses stable skills and preserves non-skill context",()=>{
-  const mapped=mapLichessThemes(["fork","mateIn2","middlegame","master","futureTheme","fork"]);
+  const mapped=mapLichessThemes(["fork","mateIn2","middlegame","master","futureTheme","constructor","toString","fork"]);
   assert.equal(mapped.version,LICHESS_THEME_MAP_VERSION);
   assert.ok(mapped.skillIds.includes("tactical-pattern-recognition"));
   assert.ok(mapped.skillIds.includes("mating-pattern-recognition"));
   assert.ok(mapped.skillIds.includes("calculation"));
   assert.deepEqual(mapped.contextTags,["master","middlegame"]);
-  assert.deepEqual(mapped.unmappedThemes,["futureTheme"]);
+  assert.deepEqual(mapped.unmappedThemes,["constructor","futureTheme","toString"]);
   assert.equal(mapped.skillIds.filter(id=>id==="tactical-pattern-recognition").length,1);
 });
 
