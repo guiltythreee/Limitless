@@ -106,6 +106,13 @@ class DocumentIngestionTests(unittest.TestCase):
                     convert(source, output_dir, overwrite=True)
             self.assertEqual(outside.read_text(encoding="utf-8"), "Do not touch.")
 
+    def test_tesseract_auto_ocr_requires_docling_pdf_input(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / "notes.txt"
+            source.write_text("Source.", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Tesseract OCR requires a PDF input"):
+                convert(source, Path(root) / "converted", engine="markitdown", ocr_mode="tesseract-auto")
+
     def test_full_page_ocr_requires_docling_pdf_input(self):
         with tempfile.TemporaryDirectory() as root:
             source = Path(root) / "notes.txt"
