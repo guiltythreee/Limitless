@@ -1286,3 +1286,13 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - Reuse: existing workspace navigation generation, practice close/flush pipeline, IndexedDB offline store and Playwright audit. No new router or state manager.
 - Backup: backup/codeforces-phase5-before-standalone-navigation-races-20261223.
 - Runtime tests remain deferred until the implementation batch is complete.
+
+
+## Offline library navigation race guards — 23 December 2026
+
+- Offline-library rendering now uses a monotonically increasing render generation. Only the newest IndexedDB list read may update the library DOM; stale successes and failures are ignored, including after the host is detached.
+- Opening a saved offline problem captures an open-request generation and the initiating button/record ID. A delayed IndexedDB read cannot open an older selection after a newer open request or after its button has been removed.
+- Removing a saved problem invalidates pending open requests before the delete begins.
+- This is UI/session protection only: the existing IndexedDB operations and durable package writes are unchanged. No new store or request framework was added.
+- Backup: `backup/codeforces-phase5-before-offline-open-render-guards-20261223`.
+- Static regression assertions added; runtime tests remain deferred.
