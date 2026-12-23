@@ -9,24 +9,24 @@ const literalColour = /#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\s*\(|\b(?:red|bl
 export function inspectAddedCssLines(diff) {
   const findings = [];
   let file = "";
-  let previousAddedLine = "";
+  let pendingException = false;
   for (const line of diff.split("\n")) {
     if (line.startsWith("+++ b/")) {
       file = line.slice(6);
-      previousAddedLine = "";
+      pendingException = false;
       continue;
     }
     if (!line.startsWith("+") || line.startsWith("+++")) continue;
     const source = line.slice(1);
     if (paletteSource(file)) continue;
-    const exception = /visual-exception:\s*\S/i.test(source) || /visual-exception:\s*\S/i.test(previousAddedLine);
+    if (/visual-exception:\s*\S/i.test(source)) pendingException = true;
     const declarationText = source.includes("{") ? source.slice(source.indexOf("{") + 1) : source;
     for (const rawDeclaration of declarationText.split(";")) {
       const declaration = rawDeclaration.replace(/\/\*.*?\*\//g, "").trim().match(/^([\w-]+)\s*:\s*(.*)$/);
       if (!declaration) continue;
       const [, property, value] = declaration;
       if (colourProperty.test(property) && literalColour.test(value) &&
-          !ignoredColourValues.test(value.trim()) && !value.includes("var(--") && !exception) {
+          !ignoredColourValues.test(value.trim()) && !value.includes("var(--") && !pendingException) {
         findings.push({ file, line: source.trim(), rule: "Use a shared semantic colour token (var(--…)); for a deliberate exception add a nearby /* visual-exception: reason */ comment." });
       }
       if (property.toLowerCase() === "font-size") {
@@ -42,7 +42,7 @@ export function inspectAddedCssLines(diff) {
         findings.push({ file, line: source.trim(), rule: "Avoid transition: all; animate only the properties that need motion." });
       }
     }
-    previousAddedLine = source;
+    if (declarationText.split(";").some((part) => /^\s*[\w-]+\s*:/.test(part))) pendingException = false;
   }
   return findings;
 }
