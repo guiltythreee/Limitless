@@ -368,6 +368,40 @@
     };
   }
 
+  // A generation mismatch invalidates the old baseline, but it must not leave
+  // the user with an unresolvable conflict. Refresh the enabled generation and
+  // the current row under the same account before offering an explicit choice.
+  async function refreshGenerationConflict(userId, storageKey, row) {
+    const beforeSession = await client.auth.getSession();
+    if (beforeSession?.error || beforeSession?.data?.session?.user?.id !== userId ||
+        activeUserId !== userId) return false;
+
+    const generationResult = await client.rpc("get_cloud_sync_generation");
+    if (generationResult?.error) throw generationResult.error;
+    const generationRow = Array.isArray(generationResult?.data)
+      ? generationResult.data[0] : generationResult?.data;
+    if (!generationRow || generationRow.enabled !== true ||
+        typeof generationRow.generation !== "string") {
+      setState("error", "Cloud sync remains paused until the restore-generation fence is enabled.");
+      return false;
+    }
+
+    const readResult = await client.from(TABLE)
+      .select("storage_key,value_text,is_deleted,revision,updated_at")
+      .eq("user_id", userId);
+    if (activeUserId !== userId) return false;
+    if (readResult?.error) throw readResult.error;
+    const afterSession = await client.auth.getSession();
+    if (afterSession?.error || afterSession?.data?.session?.user?.id !== userId ||
+        activeUserId !== userId) return false;
+    if (pending.get(storageKey) !== row) return false;
+
+    activeGeneration = generationRow.generation;
+    const latestRemote = (readResult?.data || []).find(item => item.storage_key === storageKey);
+    row.conflict = conflictSnapshot(row, latestRemote, "restore-generation-changed");
+    return true;
+  }
+
   function getConflicts() {
     return [...pending.values()]
       .filter(row => row.conflict)
@@ -478,7 +512,7 @@
       for (const [key, row] of currentBatch) {
         if (activeUserId !== userId) return;
         if (row.generation !== activeGeneration) {
-          row.conflict = conflictSnapshot(row, null, "restore-generation-changed");
+          if (!await refreshGenerationConflict(userId, key, row)) continue;
           if (!persistPending(userId)) throw new Error("Restore-generation conflict could not be saved to the local outbox.");
           continue;
         }
@@ -520,7 +554,7 @@
         if (outcome.outcome === "generation-conflict") {
           const latestPending = pending.get(key);
           if (latestPending === row) {
-            row.conflict = conflictSnapshot(row, null, "restore-generation-changed");
+            if (!await refreshGenerationConflict(userId, key, row)) continue;
             if (!persistPending(userId)) throw new Error("Restore-generation conflict could not be saved to the local outbox.");
           }
           continue;
