@@ -60,26 +60,27 @@ def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
     # Enforce resource limits before reading, rewriting, or deleting anything.
     # This prevents an oversized or unexpectedly large export from consuming
     # unbounded memory or doing expensive work before the budget check runs.
-    input_files = [path for path in root.rglob("*") if path.is_file()]
-    input_file_count = len(input_files)
+    input_file_count = 0
     input_total_bytes = 0
-    for path in input_files:
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        input_file_count += 1
+        if input_file_count > MAX_FILE_COUNT:
+            raise ValueError(
+                f"JupyterLite distribution has more than {MAX_FILE_COUNT} files"
+            )
         size = path.stat().st_size
-        input_total_bytes += size
         if size > MAX_FILE_BYTES:
             raise ValueError(
                 f"JupyterLite contains a {size}-byte file above the per-file budget: "
                 f"{path.relative_to(root)}"
             )
-    if input_file_count > MAX_FILE_COUNT:
-        raise ValueError(
-            f"JupyterLite distribution has {input_file_count} files; budget is {MAX_FILE_COUNT}"
-        )
-    if input_total_bytes > MAX_DISTRIBUTION_BYTES:
-        raise ValueError(
-            f"JupyterLite distribution is {input_total_bytes} bytes; "
-            f"budget is {MAX_DISTRIBUTION_BYTES}"
-        )
+        input_total_bytes += size
+        if input_total_bytes > MAX_DISTRIBUTION_BYTES:
+            raise ValueError(
+                f"JupyterLite distribution exceeds the {MAX_DISTRIBUTION_BYTES}-byte budget"
+            )
 
     required = [
         root / "index.html",
