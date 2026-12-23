@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "30b2fae5fe4d714e14b86f3ab118573afe545b37",
+  "audited_main_commit": "60149039cfb0d26d60f8df1886419341ef903c71",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
@@ -346,26 +346,32 @@
         "tooling/document_ingestion/"
       ],
       "integration_points": [
-        "Explicit local-file conversion into reviewable Markdown plus source hash/provenance manifest."
+        "Explicit local-file conversion into reviewable Markdown plus source hash/provenance manifest.",
+        "The local converter exposes an explicit full-page Tesseract CLI OCR mode for scanned PDFs while preserving the same immutable source snapshot, SHA-256 provenance and review-required output contract.",
+        "The same converter exposes an optional Docling CodeFormulaV2 formula-enrichment stage; it requires an immutable Hugging Face model commit SHA and records the model revision in provenance metadata."
       ],
       "contract_tests": [
         "tooling/document_ingestion/test_convert_document.py",
         "tooling/document_ingestion/test_docling_smoke.py",
-        "MarkItDown local HTML conversion step in .github/workflows/open-source-tooling.yml"
+        "MarkItDown local HTML conversion step in .github/workflows/open-source-tooling.yml",
+        "python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir <temporary-review-dir> (automatic Docling conversion on three tracked PDFs plus forced full-page Tesseract CLI OCR on the scan-labelled past-paper PDF; source hash/review metadata checked)",
+        "Real-PDF corpus audit runs CodeFormulaV2 on the tracked 12-page technical guide using a pinned 40-character model commit; report records the exact model revision and output hash."
       ],
-      "security_boundary": "No cloud upload; source files are explicit local paths; generated Markdown is untrusted extraction output. Docling model weights and model licences are separate from the Python package licence.",
+      "security_boundary": "No cloud upload; source files are explicit local paths; generated Markdown is untrusted extraction output. Docling model weights and model licences are separate from the Python package licence. Tesseract runs as a local subprocess against the selected snapshot; no source document or OCR output is uploaded by the converter.",
       "upgrade_policy": "Pin Docling and MarkItDown separately; rerun local fixture and heavyweight structured extraction; inspect OCR, tables, equations, diagrams and model-weight/licence changes.",
       "fallback": "Keep source documents unchanged and preserve manual transcription/review. Never automatically publish extracted Markdown into course sources.",
       "human_acceptance": [
-        "Real PDF/OCR, equations, tables, diagrams, citations and layout need source-by-source review before academic use."
+        "Real PDF/OCR, equations, tables, diagrams, citations and layout need source-by-source review before academic use.",
+        "Compare automatic and forced full-page OCR Markdown for the scan-labelled past-paper PDF against its original page images; verify recognition errors, equations, tables, diagrams, citations and reading order.",
+        "Compare CodeFormulaV2's extracted LaTeX against the original technical-guide equation glyphs, including subscripts, superscripts, signs, fractions and delimiters; do not treat non-empty output as mathematical verification."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_exact_head_ci",
-          "commit": "350b8e6f0802ba0a0886082826a789e4757dd632",
-          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/50314008853",
-          "note": "Exact-head PR validation passed converter unit tests and the opted-in Docling HTML/PDF file-conversion smoke, including exact-source SHA-256 provenance. Browser, EPUB, JupyterLite, workflow security, OSV differential, OpenHands runtime and Manim heavy-tool checks passed. Scheduled recurring health remains pending; complex OCR/equation/layout fidelity still requires source-specific human review."
+          "commit": "3ce2f5b9568eed8350a0f4181e38c7c7fd108d33",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/50317003366",
+          "note": "PR #795 exact-head validation passed Docling 2.159.1 structured HTML conversion and the local PDF/provenance contract, plus Manim and the standard browser/Python/security/JupyterLite/EPUB/OpenHands checks. The new tracked three-PDF corpus audit is added separately in the current PR and requires fresh exact-head heavy-job evidence; OCR/equation/table/diagram/citation/layout fidelity still requires source-by-source human review. Scheduled recurring health remains pending."
         }
       },
       "dependency_locking": "Direct Docling/MarkItDown requirements are pinned in separate files; no complete transitive Python lockfile is committed. Docling model weights are separately governed.",
@@ -422,17 +428,22 @@
         "tooling/epub/"
       ],
       "integration_points": [
-        "Validates one explicitly selected local EPUB and emits EPUBCheck JSON and Ace accessibility reports."
+        "Validates one explicitly selected local EPUB and emits EPUBCheck JSON and Ace accessibility reports.",
+        "A pinned BSD-3-Clause EDRLab rare-EPUB fixture is also run through EPUBCheck and DAISY Ace in report-only mode; reports are retained for human review, and nonzero tool exits are reported rather than treated as a fixture pass."
       ],
       "contract_tests": [
         "tooling/epub/create_fixture.py",
-        "synthetic EPUB validation job in .github/workflows/open-source-tooling.yml"
+        "synthetic EPUB validation job in .github/workflows/open-source-tooling.yml",
+        "Strict EPUBCheck + DAISY Ace validation of the synthetic EPUB fixture; report-only audit of pinned EDRLab large-tables.epub (5,801 bytes, Git blob SHA-1 a2eccdbb92d02d38b18c5ce04016ea52663f0eb0).",
+        "Report-only EPUBCheck + DAISY Ace audit of Project Gutenberg Moby-Dick EPUB 2.0.1 (eBook #2701), public domain in the USA under the Project Gutenberg License; download is CI-only and must be SHA-256 pinned after bootstrap."
       ],
       "security_boundary": "Reads only the supplied local file; does not inspect Bookkeys IndexedDB, annotations, accounts or cloud data. Ace invokes a headless browser; review its runtime flags and reports on upgrades.",
       "upgrade_policy": "Update EPUBCheck and Ace independently; retain a valid synthetic EPUB fixture and verify both reports, exit codes and the Node/Java runtime combination.",
       "fallback": "Do not block book access or mutate Bookkeys data; retain original EPUB and use manual validation if an automated validator is unavailable.",
       "human_acceptance": [
-        "Automated checks are not full accessibility certification; review reading order, screen-reader behaviour, keyboard use, headings, tables, alternatives and contrast."
+        "Automated checks are not full accessibility certification; review reading order, screen-reader behaviour, keyboard use, headings, tables, alternatives and contrast.",
+        "Review EPUBCheck and DAISY Ace reports for the EDRLab rare-EPUB fixture; report-only execution confirms report generation, not conformance or accessibility.",
+        "Inspect the Project Gutenberg Moby-Dick EPUB 2.0.1 reports; distinguish EPUB conformance errors from DAISY Ace accessibility findings. The publication is a real public-domain sample, not a certification benchmark."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
@@ -715,9 +726,9 @@
               "contains": "agent-canvas:1.54.0"
             }
           ],
-          "license_declaration": "not_recorded_in_registry",
+          "license_declaration": "MIT for the identified OpenHands source components: Agent Canvas v1.54.0, Agent Server/SDK v1.69.0, Automation package v1.40.0 and Extensions v0.46.0. The container base images, OS packages and full transitive dependency set are not exhaustively inventoried.",
           "update_monitor": "github_release_watch",
-          "monitoring_note": "The GitHub release is a proxy for the container image; confirm the matching GHCR tag and rerun the isolated container smoke before updating."
+          "monitoring_note": "The v1.54.0 Dockerfile bundles Agent Server, Automation and the Canvas frontend. Canvas root LICENSE/package.json, software-agent-sdk v1.69.0 LICENSE, automation 1.40.0 PyPI SPDX metadata and trusted-publishing provenance, and extensions v0.46.0 LICENSE each declare MIT. This is component-level evidence, not a complete container SBOM/license inventory. The image tag is not yet pinned by digest. PyPI's 1.40.0 release page reports MIT and a verified Trusted Publishing attestation to OpenHands/automation commit 4e7e281f01e700b072b158aad60b7ff606a35c0a; the source distribution SHA-256 is 8410ad099289d984fbe224750f52fd19a2e1c89fef7cbd03d49a295bbcecaa37."
         }
       ],
       "execution_modes": [
@@ -738,7 +749,8 @@
       "upgrade_policy": "Pin container tag/digest; run workspace/patch tests and real container smoke. Test native Windows/Docker Desktop preflight separately; review model/provider and image licence terms.",
       "fallback": "Use normal local development and GitHub feature branches; never make OpenHands a required build or deployment dependency.",
       "human_acceptance": [
-        "Native Windows/Docker Desktop preflight and model-backed first-use are not yet verified; review actual exported patches before application."
+        "Native Windows/Docker Desktop preflight and model-backed first-use are not yet verified; review actual exported patches before application.",
+        "Do not claim the entire container image is MIT-only: Debian/Node base images, OS packages and all transitive dependency licences have not been exhaustively inventoried."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
