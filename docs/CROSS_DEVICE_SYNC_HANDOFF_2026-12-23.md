@@ -2,7 +2,7 @@
 
 **Updated:** 23 December 2026  
 **Repository:** `guiltythreee/Limitless`  
-**Latest observed main:** `588aebb50739980587c12a0822aeeea2b4ddbe1b`  
+**Latest observed main:** `b5c4691c5cc21d3a891658b76e16a2f904559300`  
 **Working branch:** `feature/cross-device-cas-mainline-20261223`  
 **Current review PR:** [#1281](https://github.com/guiltythreee/Limitless/pull/1281); use the PR's live head SHA when checking CI evidence.  
 **Status:** The branch is reconciled to current `main` at `a3ff9121ccc8c0e536bc2a16f3145bd2d7eb9c79`, with no behind commits. Latest merge head is `f76bf8d4993aabb7151e466c09b33ef6173afe2c`; GitHub comparison reports 102 commits ahead, 0 behind, and PR #1281 has 14 changed files. Exact merge-head CAS, P6, Logical Reasoning and Probability workflows passed. Open-source tooling has successful completed subjobs, but browser-quality was cancelled and its aggregate report remained queued at last poll. Production activation remains blocked by independent security review and real two-browser acceptance.
@@ -17,7 +17,7 @@ A signed-in learner can use the same approved progress records on more than one 
 - Original PR head: `a1798a0125e917a8ecd139639632b860a19cfdf1`; original base: `8fb15124fc296b8d058f9ab735759f8117a34dc8`.
 - PR #920 is preserved as historical source material; its branch was 318 commits behind current main at the time of this reconciliation.
 - The transplant carries the CAS-related runtime, test, schema, workflow and runbook paths only. It does not merge the stale branch or replace current-main tracker/handoff content.
-- The branch was selectively reconciled through commit `d38c25118b5fd674976ef0947713c24fcc273774` against `main` `588aebb50739980587c12a0822aeeea2b4ddbe1b`. The latest GitHub compare reports 96 commits ahead and 0 behind. PR #1281's stale base reference was refreshed to current `main`; the corrected PR diff is 14 files (1,938 additions, 75 deletions). The reconciliation includes the shared Downloads adapter registry, manager, service worker, controller, tests and workflow gate, plus other reviewed mainline changes. Generated static-export files were not blindly transplanted. Re-check the live branch comparison before future reconciliation; the shared tracker and offline documentation remain review-sensitive.
+- The branch was selectively reconciled through commit `d38c25118b5fd674976ef0947713c24fcc273774` against the earlier `main` snapshot `588aebb50739980587c12a0822aeeea2b4ddbe1b`. Re-check the live branch comparison before treating that checkpoint as current. PR #1281's stale base reference was refreshed to current `main`; the corrected PR diff is 14 files (1,938 additions, 75 deletions). The reconciliation includes the shared Downloads adapter registry, manager, service worker, controller, tests and workflow gate, plus other reviewed mainline changes. Generated static-export files were not blindly transplanted. Re-check the live branch comparison before future reconciliation; the shared tracker and offline documentation remain review-sensitive.
 - Existing backup branches and PR #920 remain untouched.
 
 ## Existing architecture retained
@@ -78,3 +78,14 @@ Do not merge, deploy, apply the migration, or claim production-ready cross-devic
 ## Next action
 
 Obtain an independent review of RPC permissions/RLS and client conflict-resolution paths, then run the documented disposable two-browser offline/online conflict scenario, both resolution choices, stale tombstone and account-isolation checks. Keep production cutover separate and gated.
+
+
+## Live checkpoint — 23 December 2026
+
+- Current PR #1281 head before this documentation refresh: `f76bf8d4993aabb7151e466c09b33ef6173afe2c`.
+- Current `main` observed during this pass: `b5c4691c5cc21d3a891658b76e16a2f904559300`.
+- GitHub compare of the PR head against live `main`: 102 commits ahead / 2 behind; the PR is not currently mergeable. Do not infer that matching file content makes the branch ancestry current.
+- Exact-head Supabase Cloud Sync CAS Tests passed on `f76bf8d` (run `51317255134`); P6 contract types and Probability build passed. Logical Reasoning build passed. Open-source tooling's browser-quality job was cancelled, while workflow security, EPUB quality, JupyterLite, Python verifiers and OSV differential scan passed. The integration-health report was queued at last observation.
+- The latest two mainline commits are isolated from the sync PR's 14-file implementation diff, but branch ancestry still needs a deliberate reconciliation. Preserve the CAS code and do not force-update the branch until the complete tree/parent relationship is verified.
+- A documentation-only correction now points the CAS release runbook at active PR #1281 rather than historical PR #864. Fresh exact-head checks are required after that documentation commit.
+- Independent SQL/security review, real two-browser acceptance, and production authorization remain outstanding. No migration has been applied to the live Supabase project.
