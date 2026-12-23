@@ -293,7 +293,7 @@ test("the pinned Lichess puzzle-theme vocabulary is fully mapped or classified a
     "backRankMate","balestraMate","blindSwineMate","bishopEndgame","bodenMate","castling",
     "capturingDefender","collinearMove","cornerMate","crushing","discoveredCheck",
     "doubleBishopMate","dovetailMate","equality","kingsideAttack","clearance",
-    "defensiveMove","deflection","discoveredAttack","doubleCheck","endgame","epauletteMate",
+    "defensiveMove","deflection","discoveredAttack","doubleCheck","enPassant","endgame","epauletteMate",
     "exposedKing","fork","hangingPiece","hookMate","interference","intermezzo","killBoxMate",
     "pillsburysMate","morphysMate","swallowstailMate","triangleMate","vukovicMate",
     "knightEndgame","long","master","masterVsMaster","mate","mateIn1","mateIn2","mateIn3",
