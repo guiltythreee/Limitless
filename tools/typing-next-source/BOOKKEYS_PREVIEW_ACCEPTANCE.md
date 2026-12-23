@@ -14,12 +14,18 @@ learner data. Compiler and CP workspaces are outside this migration scope.
 
 ## Verified deployment checkpoint
 
-The current PR #1392 head
-`79f6e9bdab8d667a47ba49290ba4e882e1dbfc3d` passed the dedicated preview workflow
-[51423715940](https://github.com/guiltythreee/Limitless/actions/runs/51423715940).
-The workflow built and staged the static export under the preview base path,
-deployed the separate Worker, installed Chromium, and completed the remote
-Playwright acceptance step successfully.
+The last completed preview deployment before the current Worker-version UUID
+hardening was PR #1392 head
+`5af3e4db98b12609629604d11bb8dbe925ac469a`, which passed
+[run 51426257397](https://github.com/guiltythreee/Limitless/actions/runs/51426257397).
+That workflow built and staged the static export under the preview base path,
+deployed the separate Worker, installed Chromium, and completed remote
+Playwright acceptance successfully.
+
+The current PR head
+`adc9e08c0063a3ad8523fe582b282f9b7dca1ab3` adds stricter exact-Worker-version
+UUID validation to the production deploy gate and smoke tests. Its exact-head
+CI and a fresh preview deployment are not yet recorded as passing.
 
 The deployed preview is available at
 https://limitless-bookkeys-preview.beyondthelimits.workers.dev/tools/typing-next-preview/.
