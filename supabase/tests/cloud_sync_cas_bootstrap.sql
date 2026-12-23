@@ -60,4 +60,5 @@ GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA extensions TO PUBLIC;
 INSERT INTO public.user_progress (user_id, storage_key, value_text, is_deleted)
 VALUES
   ('00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"version":1}', false),
-  ('00000000-0000-0000-0000-000000000002', 'hc3-progress-v3', '{"version":9}', false);
+  ('00000000-0000-0000-0000-000000000002', 'hc3-progress-v3', '{"version":9}', false),
+  ('00000000-0000-0000-0000-000000000003', 'legacy-unregistered-v1', 'preserve-this-row', false);
