@@ -35,7 +35,7 @@ const DIFF_LABEL: Record<Difficulty, string> = { easy: "Easy", medium: "Medium",
 
 
 
-export default function Practice({ lessonId, initialView = "overview", initialDifficulty = "all", initialScope, standalone = false }: { lessonId: string; initialView?: Exclude<View, "question">; initialDifficulty?: Difficulty | "all"; initialScope?: ScopeKind; standalone?: boolean }) {
+export default function Practice({ lessonId, initialView = "overview", initialDifficulty = "all", initialScope, standalone = false }: { lessonId: string; onSelectLesson?: (id: string, keepSection?: boolean) => void; initialView?: Exclude<View, "question">; initialDifficulty?: Difficulty | "all"; initialScope?: ScopeKind; standalone?: boolean }) {
   const store = useStore();
   const lesson = lessons.find((l) => l.id === lessonId)!;
   const [scopeKind, setScopeKind] = useState<ScopeKind>(initialScope ?? (initialView === "overview" ? "topic" : "all"));
