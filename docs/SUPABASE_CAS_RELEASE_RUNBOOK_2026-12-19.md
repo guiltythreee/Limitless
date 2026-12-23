@@ -7,25 +7,27 @@
 ## Minimal rollout
 
 1. Confirm the intended Supabase project and exact reviewed PR commit.
-2. Apply `supabase/migrations/20261219_user_progress_compare_and_set.sql` through Supabase Dashboard → SQL Editor.
-3. Apply `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql` through the same project and session.
-4. Run the read-only checks in section 2. Stop if any expected permission/security result differs.
-5. Deploy the compatible client.
-6. Run the synthetic two-browser test in section 4.
-7. Verify one synthetic progress write with the disposable test account/key and record the deployed commit.
+2. Close the external application/API traffic gate so no client can read or write `user_progress` during the migration sequence.
+3. Apply `supabase/migrations/20261219_user_progress_compare_and_set.sql`.
+4. Apply `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql`.
+5. Immediately apply `supabase/migrations/20261223201000_cloud_sync_restore_generation.sql` before reopening any client traffic. Migration two briefly grants browser execution of the five-argument RPC; migration three revokes it and installs the six-argument generation-fenced RPC. Keep the external gate closed throughout all three migrations.
+6. Run the read-only checks in section 2. Stop if any expected permission/security result differs.
+7. Deploy the compatible client while the gate remains closed, then run the synthetic two-browser test in section 4.
+8. Verify one synthetic progress write with the disposable test account/key and record the deployed commit. Reopen traffic only after the approved cutover checks pass.
 
-**Release blocker:** Steps 2–7 below are not authorized. The restore-generation fence is implemented and its disposable PostgreSQL dump/restore rehearsal passed in exact-head CI, but the external traffic-gate procedure, the live project's backup/PITR coverage, and independent human review remain unverified. The remaining steps describe the eventual cutover sequence only; they are not instructions to proceed today.
+**Release blocker:** No production cutover is authorized. The restore-generation fence is implemented and its disposable database rewind/rotation test now passes, but backup/PITR coverage, active-client compatibility, independent security review and an approved recovery/cutover procedure remain unverified. The steps below describe the eventual cutover sequence only; they are not instructions to proceed today.
 
 Do not apply the migration until the owner has verified the intended project, existing data/backups, active-client compatibility and an approved cutover plan. Older already-open clients that still write directly to `user_progress` will have cloud writes rejected after privilege revocation until they reload to the CAS-compatible client. Their local outbox must remain preserved; verify that behavior before rollout. If this interruption is unacceptable or active clients cannot be assessed, stop and design a staged compatibility rollout. Do not use real learner records as test fixtures. Never paste service-role keys or access tokens into chat, GitHub, screenshots or browser output.
 
 ## 1. Apply migration
 
-Apply both migrations in this exact order:
+Apply all three migrations in this exact order, with the external application/API traffic gate closed for the entire sequence:
 
 1. `supabase/migrations/20261219_user_progress_compare_and_set.sql`
 2. `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql`
+3. `supabase/migrations/20261223201000_cloud_sync_restore_generation.sql`
 
-Do not edit the SQL during application. Record only the project reference, migration commits, timestamp and pass/fail result. The first migration adds a revision column and RPC and revokes direct browser writes. The second tightens the RPC and replaces the authenticated SELECT RLS policy so both writes and reads are limited to the reviewed 37-key registry plus the single documented Codeforces-note prefix. Existing unregistered rows remain physically preserved but are hidden from cloud clients; neither migration deletes or rewrites them. The first migration also explicitly enables RLS and removes every existing policy, leaving the table with no authenticated read policy until the second migration installs the allowlist. This intermediate state is intentionally fail-closed; apply the second migration immediately after the first, before deploying or resuming clients. CI verifies that the intermediate state has RLS enabled and zero policies.
+Do not edit the SQL during application. Record only the project reference, migration commits, timestamp and pass/fail result. The first migration adds the revision column and initial CAS RPC, revokes browser execution and removes all existing RLS policies. The second tightens the allowlist and installs the authenticated SELECT policy; it also grants authenticated execution of the five-argument CAS overload. The third creates the restore-generation control row and read RPC, revokes browser execution of the five-argument overload, installs the six-argument generation-fenced CAS RPC, and reasserts the single allowlisted SELECT policy. Because migration two temporarily makes the unfenced five-argument RPC executable, **do not reopen traffic or allow clients to connect between migrations two and three**. Existing unregistered rows remain physically preserved but hidden from cloud clients; no migration deletes or rewrites them. CI verifies the intentionally fail-closed state after migration one, then applies migrations two and three before running pgTAP and the restore rehearsal.
 
 ## 2. Read-only verification
 
@@ -63,10 +65,10 @@ where n.nspname = 'public'
 
 select
   has_function_privilege('authenticated',
-    'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)',
+    'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)',
     'EXECUTE') as authenticated_can_execute,
   has_function_privilege('anon',
-    'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)',
+    'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)',
     'EXECUTE') as anon_can_execute,
   coalesce((
     select bool_or(acl.grantee = 0 and acl.privilege_type = 'EXECUTE')
@@ -75,23 +77,23 @@ select
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
-  and p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure;
+  and p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)'::regprocedure;
 ```
 
-Expected: exactly the five-argument function; SECURITY DEFINER true; empty search_path; authenticated EXECUTE true; anon and PUBLIC EXECUTE false. The RPC must also reject any storage key not present in the server-side allowlist migration.
+Expected: the six-argument generation-fenced overload is SECURITY DEFINER with an empty search_path; authenticated EXECUTE is true; anon and PUBLIC EXECUTE are false. The legacy five-argument overload may remain as an inert object for dependency stability, but authenticated, anon and PUBLIC EXECUTE must all be false for it. The six-argument RPC must reject missing or stale generations and storage keys outside the server-side allowlist.
 
 ### Server-side storage allowlist
 
 ```sql
 select
   position('Storage key is not registered for cloud sync' in
-    pg_get_functiondef('public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure)
+    pg_get_functiondef('public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)'::regprocedure)
   ) > 0 as allowlist_guard_present,
   position('hc3-progress-v3' in
-    pg_get_functiondef('public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure)
+    pg_get_functiondef('public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)'::regprocedure)
   ) > 0 as approved_key_present,
   position('limitless.competition.codeforces-note.v1.%' in
-    pg_get_functiondef('public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure)
+    pg_get_functiondef('public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)'::regprocedure)
   ) > 0 as documented_dynamic_prefix_present;
 ```
 
@@ -144,7 +146,7 @@ join pg_namespace n on n.oid = p.pronamespace
 join pg_class c on c.oid = 'public.user_progress'::regclass
 join pg_roles owner_role on owner_role.oid = p.proowner
 where n.nspname = 'public'
-  and p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure;
+  and p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)'::regprocedure;
 ```
 
 Expected: authenticated SELECT true and all other listed table privileges false. The function owner must have SELECT/INSERT/UPDATE and bypass RLS, or own the table while forced RLS is false. Stop if not.
@@ -155,7 +157,7 @@ This is not a verified no-user rollout. The revision column's default initialize
 
 Feature-owned browser exports are not a backup of the Supabase cloud mirror. The existing feature backup formats intentionally exclude authentication data, cloud-sync owner/outbox internals and the server-side `public.user_progress` table. Verify the Supabase project's own database backup/PITR coverage, retention and restore procedure separately; do not treat the feature backup compatibility matrix as coverage for this table.
 
-**The restore-generation fence is implemented in the current branch, but full backup/restore compatibility is not yet established.** The ordered migration creates a singleton `public.cloud_sync_control` row; the six-argument CAS RPC compares the outbox generation under a row-level shared lock; and the client persists the generation with each outbox entry. The authenticated browser role can read the generation but cannot update or rotate the control row. The legacy five-argument RPC is retained only as an object and revoked from browser roles.
+**The restore-generation fence is implemented and validated by the current exact-head disposable workflow, but full production backup/restore compatibility is not established.** The ordered migrations create a singleton `public.cloud_sync_control` row; the six-argument CAS RPC compares the outbox generation under a row-level shared lock; and the client persists the generation with each outbox entry. The authenticated browser role can read the generation but cannot update or rotate the control row. The legacy five-argument RPC is retained only as an object and revoked from browser roles.
 
 **The generation is stored in the same database and therefore is not independently durable across a restore.** The safety property depends on the external recovery gate: block application writes and all CAS/API traffic before restoring; keep the gate closed after restore; rotate the generation using a privileged operator SQL session; verify the new generation differs from the value recorded outside the restored database and that the authenticated read RPC reports it enabled; only then reopen traffic. CAS takes `FOR SHARE` on the control row, so an in-flight CAS and a generation rotation serialize. Browser roles cannot rotate or disable the fence. If rotation or verification fails, keep traffic blocked.
 
@@ -199,7 +201,7 @@ If client deployment fails after migration, restore a compatible client. Do not 
 ## Sign-off
 
 - [ ] Both ordered migrations applied to the intended Supabase project.
-- [ ] Server-side allowlist exactly matches the 37-key browser registry plus the documented Codeforces-note prefix.
+- [ ] Server-side allowlist exactly matches the browser sync registry plus the documented dynamic Codeforces-note prefix; local-only Bookkeys/Lectern namespaces remain excluded.
 - [ ] Revision column/constraint and RPC security/grants verified.
 - [ ] Function-owner privileges and RLS context verified.
 - [ ] Direct browser table writes denied.
