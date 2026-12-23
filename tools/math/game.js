@@ -1637,6 +1637,7 @@
         data.attempts.forEach(function (x) {
           if (x && typeof x.run === 'string' && !seen[x.run + ':' + x.i]) { atts.push(x); seen[x.run + ':' + x.i] = true; }
         });
+        // These are separate localStorage keys, not one transaction: report each failed owner independently.
         var failedAreas = [];
         if (!save(KEY_RUNS, runs.slice(-MAX_RUNS))) failedAreas.push('runs');
         if (!save(KEY_ATT, atts.slice(-MAX_ATTEMPTS))) failedAreas.push('attempts');
