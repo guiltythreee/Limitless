@@ -54,6 +54,59 @@ test("the birthday conditional item accepts its four-decimal rounded answer", ()
   assert.equal(item.numericAnswer.value, 0.571429);
   assert.deepEqual(grade(item, [0.5714]), { score: 1, status: "correct" });
 });
+test("all 34 precision-labelled numeric answer keys match independent calculations", () => {
+  const choose = (n, k) => {
+    let value = 1;
+    for (let i = 1; i <= k; i++) value = value * (n - i + 1) / i;
+    return value;
+  };
+  const dieAndCoins = Array.from({ length: 6 }, (_, i) => 2 ** -(i + 1)).reduce((a, b) => a + b, 0) / 6;
+  const expected = [
+    ["Four people have birthdays", 1 - (365 * 364 * 363 * 362) / 365 ** 4],
+    ["probability bin 1 stays empty", (2 / 3) ** 5],
+    ["expected number of boxes to collect all", 5 * (1 + 1/2 + 1/3 + 1/4 + 1/5)],
+    ["use the bound P(T>m)", 10 * Math.exp(-5)],
+    ["probability that no bin is empty", 150 / 3 ** 5],
+    ["probability that exactly one bin is empty", 42 / 4 ** 3],
+    ["With 3 coupon types, find P(T>3)", 1 - 6 / 3 ** 3],
+    ["With 4 coupon types, find P(T>4)", 1 - 24 / 4 ** 4],
+    ["exactly 2 fixed points", choose(5, 2) * 2 / 120],
+    ["exactly 3 fixed points", choose(6, 3) * 2 / 720],
+    ["expected number of swaps", 1 / 2],
+    ["3 children", 4 / 7],
+    ["Find P(white)", (0.2 + 0.5 + 0.9) / 3],
+    ["second card is an ace", 3 / 51],
+    ["all the coins show heads", dieAndCoins],
+    ["Find P(two heads)", (0.2 ** 2 + 0.5 ** 2 + 0.8 ** 2) / 3],
+    ["probability Wednesday is rainy", 0.7 ** 2 + 0.3 * 0.2],
+    ["exactly one of them occurs", 3 * (1/3) * (2/3) ** 2],
+    ["probability that the biased coin was chosen", 0.9 / (0.9 + 0.5)],
+    ["probability of three heads", (0.5 ** 3 + 0.9 ** 3) / 2],
+    ["probability they are sick", 0.02 / (0.02 + 0.98 * 0.05)],
+    ["probability it came from M_3", 0.005 / (0.006 + 0.006 + 0.005)],
+    ["probability that it is the two-headed coin", 0.5 / (0.5 + 0.5 * 0.5 ** 2)],
+    ["probability the system works", 0.9 * (1 - 0.2 * 0.3)],
+    ["P(A∩ B| C)", 1 / 2],
+    ["Both tests come back positive", 0.0081 / (0.0081 + 0.0099)],
+    ["Find P(B| A)", 0.1 / (0.1 + 0.1 * 0.9)],
+    ["Find the probability it is spam", 0.2 / (0.2 + 0.6 * 0.05)],
+    ["search finds nothing", (0.6 * 0.2) / (0.6 * 0.2 + 0.4)],
+    ["reaching USD 4 before USD 0", 9 / 13],
+    ["one of whom is guilty", 0.00001 / (0.00001 + 0.99999 * 0.001)],
+    ["target USD 10", 1 / (1 + (0.55 / 0.45) ** 5)],
+    ["probability you are never ruined", 1 - 0.4 / 0.6],
+    ["one guilty. A test always matches", 0.000001 / (0.000001 + 0.999999 * 0.00001)],
+  ];
+  const numeric = allQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
+  for (const [fragment, answer] of expected) {
+    const item = numeric.find((candidate) => candidate.question.includes(fragment));
+    assert.ok(item, `missing independently solved question: ${fragment}`);
+    assert.ok(Math.abs(item.numericAnswer.value - answer) < 0.00003,
+      `${fragment}: stored ${item.numericAnswer.value}, independently calculated ${answer}`);
+  }
+  assert.equal(expected.length, 34);
+});
+
 test("every bank question that requests decimal places accepts its rounded target", () => {
   const numeric = allQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
   const explicit = numeric.filter((item) => /\bto\s+\d+\s+decimal\s+places?\b/i.test(item.question));
