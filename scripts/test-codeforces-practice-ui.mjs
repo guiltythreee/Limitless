@@ -266,6 +266,7 @@ assert.match(workspaceController, /if \(current !== savedRenderGeneration\) retu
 assert.match(workspaceController, /const opened = await practice\.openOffline\(pack\);[\s\S]*?if \(current !== generation\) return;/, "late offline opens cannot overwrite a newer navigation status");
 assert.match(workspaceController, /const closed = await practice\.close\(\);[\s\S]*?if \(closed === false\)/, "browser back closes through the draft-preserving workspace controller");
 assert.match(workspaceController, /if \(current === generation\) byId\("cf-practice-workspace"\)\.hidden = true;/, "an old offline save cannot hide a newer workspace");
+assert.match(workspaceController, /finally \{\s*if \(current === generation\) \{[\s\S]*?byId\("cf-practice-workspace"\)\.inert = false;[\s\S]*?button\.disabled = false;\s*\}\s*\}/, "an old offline save cannot unlock or re-enable controls owned by a newer workspace");
 assert.match(practice, /limitless:codeforces-navigation-started/, "online/offline problem navigation announces its start before awaiting storage");
 assert.match(offline, /event\.detail\?\.source !== 'offline-library'/, "offline-library opens do not invalidate their own read but other navigation does");
 assert.match(offline, /openOffline\(pack, 'offline-library'\)/, "offline-library open requests identify their navigation source");
