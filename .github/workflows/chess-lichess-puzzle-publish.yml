@@ -29,7 +29,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lichess-puzzles-sample-2026-12-01-c5ba705464f883fa6486610e82fa5c78281b0b84
-          path: chess-source/data/lichess
+          path: chess-source/public/data/lichess
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: 51429369586
@@ -39,9 +39,9 @@ jobs:
           node --input-type=module <<'NODE'
           import { createHash } from "node:crypto";
           import { readFile } from "node:fs/promises";
-          const data = await readFile("chess-source/data/lichess/puzzles.sample.json");
+          const data = await readFile("chess-source/public/data/lichess/puzzles.sample.json");
           const dataset = JSON.parse(data);
-          const manifest = JSON.parse(await readFile("chess-source/data/lichess/puzzles.sample.manifest.json", "utf8"));
+          const manifest = JSON.parse(await readFile("chess-source/public/data/lichess/puzzles.sample.manifest.json", "utf8"));
           const sha256 = createHash("sha256").update(data).digest("hex");
           if (dataset.licence !== "CC0-1.0" || dataset.puzzles.length !== 1250) throw new Error("Unexpected dataset licence or size.");
           if (manifest.completeScan !== true || manifest.rowsScanned !== 6217718) throw new Error("Import was not a complete source scan.");
@@ -55,7 +55,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add chess-source/data/lichess/puzzles.sample.json chess-source/data/lichess/puzzles.sample.manifest.json
+          git add chess-source/public/data/lichess/puzzles.sample.json chess-source/public/data/lichess/puzzles.sample.manifest.json
           if git diff --cached --quiet; then
             echo "Verified corpus is already present; no commit needed."
             exit 0
