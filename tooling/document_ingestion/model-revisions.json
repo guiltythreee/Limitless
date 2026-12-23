@@ -1,0 +1,9 @@
+{
+  "docling-project/CodeFormulaV2": {
+    "revision": "ecedbe111d15c2dc60bfd4a823cbe80127b58af4",
+    "license": "CDLA-Permissive-2.0",
+    "parameters": "0.3B",
+    "purpose": "PDF formula extraction through Docling's built-in formula-enrichment stage",
+    "source": "https://huggingface.co/docling-project/CodeFormulaV2"
+  }
+}
