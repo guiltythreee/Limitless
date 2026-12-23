@@ -7,6 +7,17 @@ const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
 const migration = readFileSync(new URL("./migrations/20261219_user_progress_compare_and_set.sql", import.meta.url), "utf8");
 const allowlistMigration = readFileSync(new URL("./migrations/20261223_enforce_cloud_sync_storage_allowlist.sql", import.meta.url), "utf8");
 const restoreGenerationMigration = readFileSync(new URL("./migrations/20261223201000_cloud_sync_restore_generation.sql", import.meta.url), "utf8");
+
+for (const [label, sql] of [
+  ["restore-generation migration", restoreGenerationMigration],
+  ["fresh-install schema", schema]
+]) {
+  assert.match(
+    sql,
+    /create or replace function public\\.get_cloud_sync_generation\\(\\)[\\s\\S]*?set search_path = ''\\s+as \\$\\$[\\s\\S]*?end;\\s+\\$\\$;/,
+    `${label} must define the authenticated generation reader with valid dollar-quoted PL/pgSQL`
+  );
+}
 assert.doesNotMatch(migration, /^\s*drop\s+function\b/im, "the production migration must preserve existing function objects and dependencies");
 assert.doesNotMatch(migration, /^\s*(?:delete\s+from|truncate)\b/im, "the production migration must not delete or truncate progress rows");
 assert.doesNotMatch(schema, /^\s*drop\s+function\b/im, "the fresh-install schema must not drop existing CAS function objects");
