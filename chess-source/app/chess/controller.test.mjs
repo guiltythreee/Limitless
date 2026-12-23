@@ -231,7 +231,7 @@ test("Lichess puzzle line can finish with a mating opponent response without spe
   assert.equal(final.game.isCheckmate(),true);
 });
 
-import {mapLichessThemes,LICHESS_THEME_MAP_VERSION} from "./skills.ts";
+import {mapLichessThemes,LICHESS_THEME_MAP_VERSION,CHESS_SKILL_IDS} from "./skills.ts";
 
 test("Lichess theme mapping uses stable skills and preserves non-skill context",()=>{
   const mapped=mapLichessThemes(["fork","mateIn2","middlegame","master","futureTheme","fork"]);
@@ -245,7 +245,6 @@ test("Lichess theme mapping uses stable skills and preserves non-skill context",
 });
 
 test("all mapped Lichess skill IDs belong to the canonical stable skill set",()=>{
-  const {CHESS_SKILL_IDS}=awaitImportSkillsForTest();
   const known=new Set(CHESS_SKILL_IDS);
   for(const themes of [
     ["fork","pin","skewer","discoveredAttack","doubleCheck","xRayAttack"],
