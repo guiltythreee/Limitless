@@ -81,7 +81,7 @@ jobs:
             const product = section("Product experience acceptance");
             const ecosystem = section("Ecosystem and reuse review");
             const validation = section("Validation");
-            const reuseDecision = section("Reuse Decision");
+            const reuseDecision = section("Reuse Decision") ?? section("Reuse Decision Record");
 
             if (outcome === null) failures.push("Missing 'User outcome and experience' section.");
             else if (meaningfulText(outcome).length < 80) failures.push("Explain the concrete user outcome, what is actually delivered, and the first-use path (or the enabled capability for internal-only work).");
