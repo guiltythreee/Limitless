@@ -204,12 +204,14 @@
       }).join('') : '<p class="cf-empty">No custom tests saved for this problem yet.</p>';
       updateExecutionAvailability();
     } catch (error) {
+      if (activeProblem !== problem) return;
       host.innerHTML = '<p class="cf-empty">Custom tests could not be read: ' + escapeHtml(error.message || 'Storage unavailable.') + '</p>';
       updateExecutionAvailability();
     }
   }
   async function saveCustomTestFromForm() {
     if (!activeProblem) return;
+    const problemAtStart = activeProblem;
     const store = window.LimitlessCodeforcesOffline;
     if (!store?.saveCustomTest) { setCustomStatus('Custom test storage is unavailable.'); return; }
     const id = $('cf-practice-custom-edit-id').value || undefined;
@@ -218,23 +220,27 @@
     const expected = expectedInput.value;
     const preserveEmptyExpected = expectedInput.dataset.preserveEmptyExpected === 'true';
     try {
-      await store.saveCustomTest(activeProblem, {
+      await store.saveCustomTest(problemAtStart, {
         id,
         label: $('cf-practice-custom-label').value,
         input: $('cf-practice-custom-input').value,
         expectedOutput: expected.trim() ? expected : (preserveEmptyExpected ? '' : null),
         comparisonMode: existing?.comparisonMode || 'tokens',
       });
+      if (activeProblem !== problemAtStart) return;
       resetCustomTestForm();
-      await renderCustomTests(activeProblem);
-      setCustomStatus('Saved on this device. Custom tests stay separate from the downloaded statement and editor draft.');
-    } catch (error) { setCustomStatus(error.message || 'Custom test could not be saved.'); }
+      await renderCustomTests(problemAtStart);
+      if (activeProblem === problemAtStart) setCustomStatus('Saved on this device. Custom tests stay separate from the downloaded statement and editor draft.');
+    } catch (error) { if (activeProblem === problemAtStart) setCustomStatus(error.message || 'Custom test could not be saved.'); }
   }
   async function editCustomTest(id) {
+    const problemAtStart = activeProblem;
+    if (!problemAtStart) return;
     const store = window.LimitlessCodeforcesOffline;
     const test = await store?.getCustomTest?.(id);
+    if (activeProblem !== problemAtStart) return;
     if (!test) throw new Error('This saved custom test is no longer available.');
-    const invalidReason = store.validateCustomTest(test, activeProblem);
+    const invalidReason = store.validateCustomTest(test, problemAtStart);
     if (invalidReason) throw new Error('This custom test needs repair: ' + invalidReason);
     $('cf-practice-custom-edit-id').value = test.id;
     $('cf-practice-custom-label').value = test.label || '';
@@ -249,11 +255,14 @@
     setCustomStatus('Editing saved custom test.');
   }
   async function removeCustomTest(id) {
+    const problemAtStart = activeProblem;
+    if (!problemAtStart) return;
     const store = window.LimitlessCodeforcesOffline;
     await store.removeCustomTest(id);
+    if (activeProblem !== problemAtStart) return;
     if ($('cf-practice-custom-edit-id').value === id) resetCustomTestForm();
-    await renderCustomTests(activeProblem);
-    setCustomStatus('Removed custom test. The downloaded problem and editor draft are unchanged.');
+    await renderCustomTests(problemAtStart);
+    if (activeProblem === problemAtStart) setCustomStatus('Removed custom test. The downloaded problem and editor draft are unchanged.');
   }
 
   function draftStorageKey(problem) { return DRAFT_PREFIX + key(problem); }
@@ -336,6 +345,7 @@
       const items = conflictItems.concat(versionItems);
       host.innerHTML = items.length ? items.join('') : '<p class="cf-empty">No previous versions yet. Changes are checkpointed automatically; save a named version when you reach a milestone.</p>';
     } catch (error) {
+      if (activeProblem !== problem) return;
       host.innerHTML = '<p class="cf-empty">Draft history could not be read: ' + escapeHtml(error.message || 'Storage unavailable.') + '</p>';
     }
   }
