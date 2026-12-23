@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 
 const paletteSource = (path) => path === "shared/visual/foundation.css";
 const ignoredColourValues = /^(?:transparent|currentcolor|inherit|initial|unset|revert|none)$/i;
-const colourProperty = /^(?:color|background|background-color|border(?:-[a-z-]+)?|outline(?:-color)?|box-shadow|text-shadow|fill|stroke)$/i;
+const colourProperty = /^(?:color|background(?:-color|-image)?|border(?:-[a-z-]+)?|outline(?:-color)?|box-shadow|text-shadow|text-decoration-color|text-emphasis-color|caret-color|accent-color|column-rule-color|scrollbar-color|fill|stroke)$/i;
 const literalColour = /#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\s*\(|\b(?:red|blue|green|black|white|gray|grey|orange|purple|yellow|pink)\b/i;
 
 export function inspectAddedCssLines(diff) {
