@@ -81,6 +81,14 @@ test("EPUB chapter ranges reject invalid and duplicate spine boundaries", () => 
   assert.throws(() => buildEpubChapterRanges([{ p: 3, title: "Outside" }], 3), /valid spine document/);
 });
 
+test("EPUB chapter starts must target linear spine items", () => {
+  assert.deepEqual(buildEpubChapterRanges([{ p: 3, title: "Chapter Two" }], 5, "Book", 1, [1, 3, 4]), [
+    { title: "Front matter", startIndex: 1, endIndex: 3, spineCount: 2 },
+    { title: "Chapter Two", startIndex: 3, endIndex: 5, spineCount: 2 },
+  ]);
+  assert.throws(() => buildEpubChapterRanges([{ p: 2, title: "Non-linear" }], 5, "Book", 1, [1, 3, 4]), /linear reading documents/);
+});
+
 test("EPUB filenames are safe while chapter labels remain readable", () => {
   assert.equal(safeEpubFileName("Chapter 1: A/B?"), "Chapter 1- A-B-");
   assert.equal(buildEpubChapterRanges([{ p: 0, title: "Chapter 1: A/B?" }], 1)[0].title, "Chapter 1: A/B?");
