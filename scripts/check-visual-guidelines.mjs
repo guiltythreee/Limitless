@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 
 const paletteSource = (path) => path === "shared/visual/foundation.css";
 const ignoredColourValues = /^(?:transparent|currentcolor|inherit|initial|unset|revert|none)$/i;
@@ -46,17 +47,20 @@ export function inspectAddedCssLines(diff) {
   return findings;
 }
 
-const base = process.env.BASE_SHA;
-const head = process.env.HEAD_SHA;
-if (!base || !head) {
-  console.error("BASE_SHA and HEAD_SHA are required.");
-  process.exit(2);
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const base = process.env.BASE_SHA;
+  const head = process.env.HEAD_SHA;
+  if (!base || !head) {
+    console.error("BASE_SHA and HEAD_SHA are required.");
+    process.exit(2);
+  }
+  const diff = execFileSync("git", ["diff", "--no-ext-diff", "--unified=0", base + "..." + head, "--", "*.css", "*.scss"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  const findings = inspectAddedCssLines(diff);
+  if (findings.length) {
+    console.error("Visual guidelines gate failed:");
+    for (const finding of findings) console.error("- " + finding.file + ": " + finding.line + "\n  " + finding.rule);
+    process.exit(1);
+  }
+  console.log("Visual guidelines gate passed: changed CSS uses semantic colours, readable type sizes and visible focus.");
+  
 }
-const diff = execFileSync("git", ["diff", "--no-ext-diff", "--unified=0", base + "..." + head, "--", "*.css", "*.scss"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
-const findings = inspectAddedCssLines(diff);
-if (findings.length) {
-  console.error("Visual guidelines gate failed:");
-  for (const finding of findings) console.error("- " + finding.file + ": " + finding.line + "\n  " + finding.rule);
-  process.exit(1);
-}
-console.log("Visual guidelines gate passed: changed CSS uses semantic colours, readable type sizes and visible focus.");
