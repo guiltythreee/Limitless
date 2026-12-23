@@ -83,9 +83,11 @@ jobs:
         run: |
           rls_enabled="$(docker exec limitless-cas-postgres psql -h 127.0.0.1 -X -A -t -U supabase_admin -d postgres -c "SELECT relrowsecurity FROM pg_class WHERE oid = 'public.user_progress'::regclass")"
           policy_count="$(docker exec limitless-cas-postgres psql -h 127.0.0.1 -X -A -t -U supabase_admin -d postgres -c "SELECT count(*) FROM pg_policies WHERE schemaname = 'public' AND tablename = 'user_progress'")"
+          rpc_executable="$(docker exec limitless-cas-postgres psql -h 127.0.0.1 -X -A -t -U supabase_admin -d postgres -c "SELECT has_function_privilege('authenticated', 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)', 'EXECUTE')")"
           test "$rls_enabled" = "t"
           test "$policy_count" = "0"
-          echo "RLS is enabled and no legacy policy remains before allowlist installation."
+          test "$rpc_executable" = "f"
+          echo "RLS is enabled, no legacy policy remains, and browser RPC execution stays revoked until allowlist installation."
 
       - name: Apply storage allowlist migration to disposable database
         run: |
