@@ -30,7 +30,7 @@ When a learner opens a Probability chapter, the lesson or question should be the
 
 ## Validation boundary
 
-- Branch was created from current `main` at `73a54c7740e3b679f73cddfad166a913826b5881`; at checkpoint it is five commits ahead and zero behind.
+- Branch was created from current `main` at `73a54c7740e3b679f73cddfad166a913826b5881`; it remains based on that exact mainline snapshot. Commit count is not used as a completion signal.
 - No new dependencies or storage keys.
 - Exact-head Probability build/CI and rendered browser review are pending. Do not claim visual acceptance or production deployment.
 - Because Probability is statically exported, after merge its generated export must be refreshed through the existing Probability publisher and pass the existing source-commit freshness gate before any Cloudflare deployment.
