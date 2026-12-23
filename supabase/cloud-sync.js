@@ -1108,14 +1108,18 @@
       const signedOutUserId = activeUserId;
       retryAttempt = 0;
       clearNetworkRetry();
-      if (!persistPending(signedOutUserId)) {
+      // A malformed outbox is still the durable source of truth. Never
+      // serialize the partially restored in-memory map during sign-out.
+      if (signedOutUserId && outboxRestoreFailedUserId !== signedOutUserId &&
+          !persistPending(signedOutUserId)) {
         pendingOwnerUserId = signedOutUserId;
         activeUserId = null;
         ready = false;
         setState("error", "Unsynced progress could not be saved locally; account data was left untouched.");
         return;
       }
-      pendingOwnerUserId = null;
+      pendingOwnerUserId = signedOutUserId && outboxRestoreFailedUserId === signedOutUserId
+        ? signedOutUserId : null;
       // A reload after a failed sign-out may have no active session while the
       // previous account owner marker and local records are still present.
       // Never interpret those account-owned records as disposable guest data.
