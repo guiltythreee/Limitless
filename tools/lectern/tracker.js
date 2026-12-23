@@ -622,7 +622,7 @@ function chapterSplitPanel() {
       h('div', {},
         h('h3', {}, isEpub ? 'Split into chapter EPUBs' : 'Split into chapter PDFs'),
         h('p', {}, isEpub
-          ? 'Review EPUB spine boundaries before exporting. Each output keeps the original package resources and exposes only its selected reading range.'
+          ? 'Review EPUB spine boundaries before exporting. Each output keeps the original package files to preserve links; only its selected reading range remains in the spine, so files may not be smaller.'
           : 'Review page boundaries before exporting. The original PDF remains in your local library.')),
       h('button', { onclick: () => { splitPlan = null; render(); }, disabled: splitBusy }, 'Close')),
     h('p', { class: 'bt-split-meta' }, splitPlan.pageCount + (isEpub ? ' EPUB spine documents · ' : ' PDF pages · ') + splitPlan.chapters.length + ' chapter starts'),
