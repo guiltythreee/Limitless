@@ -163,8 +163,8 @@ export default function PgnReplay(){
           <div className="side-card-eyebrow">MOVE LIST</div>
           <h2>Game notation</h2>
           <div className="pgn-move-list" aria-label="Game moves">
-            <button type="button" className={ply===0?"is-current":""} onClick={()=>setPly(0)}>Start</button>
-            {parsed.moves.map(move=><button type="button" key={move.ply} className={ply===move.ply?"is-current":""} onClick={()=>setPly(move.ply)} aria-label={"Go to move "+move.ply}>
+            <button type="button" className={ply===0?"is-current":""} aria-current={ply===0?"step":undefined} onClick={()=>setPly(0)}>Start</button>
+            {parsed.moves.map(move=><button type="button" key={move.ply} className={ply===move.ply?"is-current":""} onClick={()=>setPly(move.ply)} aria-label={"Go to move "+move.ply} aria-current={ply===move.ply?"step":undefined}>
               <span>{Math.ceil(move.ply/2)}{move.color==="w"?".":"..."}</span>{move.san}
             </button>)}
           </div>
