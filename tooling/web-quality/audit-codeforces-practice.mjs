@@ -1519,7 +1519,7 @@ try {
   const offlineMathStyle = await offlinePage.locator("#cf-practice-statement .katex").evaluate(element => getComputedStyle(element).fontFamily);
   if (!offlineMathStyle.includes("KaTeX_Main")) fail("the cold offline statement did not load the cached KaTeX stylesheet");
   if (await offlinePage.locator("#cf-practice-code").inputValue() !== code) fail("the offline workspace did not restore its local draft");
-  if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("requires an execution runtime")
+  if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("compatible local runtime")
     || !(await offlinePage.locator("#cf-practice-run-help").textContent()).includes("compatible local C++ runtime")) {
     fail("offline execution limitation was not communicated in the status and editor help");
   }
