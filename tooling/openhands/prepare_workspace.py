@@ -16,7 +16,13 @@ from pathlib import Path
 SENSITIVE_PATH = re.compile(
     r"(^|/)(?:"
     r"\.env(?:\..*)?|\.dev\.vars(?:\..*)?|\.npmrc|\.pypirc|"
-    r"\.git-credentials|(?:[^/]*[._-])?credentials(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|
+    r"\.git-credentials|(?:[^/]*[._-])?credentials(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|",
+    r"(?:[^/]*[._-])?secrets?(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|",
+    r"\.netrc|application_default_credentials\.json|",
+    r"service[-_]?account(?:[._-][^/]*)?\.json|",
+    r"\.docker/config\.json|\.kube/config|kubeconfig|",
+    r"\.azure/(?:accessTokens|azureProfile)\.json|",
+    r"[^/]*\.tfstate(?:\.backup)?|terraform\.tfvars(?:\.json)?|",
     r"(?:[^/]*[._-])?secrets?(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|
     r"id_(?:rsa|ed25519)|"
     r"[^/]*\.(?:pem|p12|pfx|key)"
