@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Chess } from "chess.js";
+import { Chess, type Square } from "chess.js";
 import {
   ChessBoard,
   Color,
@@ -194,7 +194,7 @@ function LichessPuzzleSession({
   const orientation = puzzle.solverColor === "w" ? "white" : "black";
   const firstMoveFrom = puzzle.solutionMoves[0]?.slice(0, 2) ?? null;
   const firstMovePiece = firstMoveFrom
-    ? new Chess(puzzle.positionFen).get(firstMoveFrom as `a${1|2|3|4|5|6|7|8}` | `b${1|2|3|4|5|6|7|8}` | `c${1|2|3|4|5|6|7|8}` | `d${1|2|3|4|5|6|7|8}` | `e${1|2|3|4|5|6|7|8}` | `f${1|2|3|4|5|6|7|8}` | `g${1|2|3|4|5|6|7|8}` | `h${1|2|3|4|5|6|7|8}`)
+    ? new Chess(puzzle.positionFen).get(firstMoveFrom as Square)
     : null;
   const firstMovePieceName = firstMovePiece
     ? ({ p: "pawn", r: "rook", n: "knight", b: "bishop", q: "queen", k: "king" } as const)[firstMovePiece.type]
