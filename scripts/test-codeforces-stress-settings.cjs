@@ -243,7 +243,7 @@ test("offline disconnect aborts online execution and counterexample replay", () 
   assert.match(practice, /await store\.removeCustomTest\(id\);\s*if \(activeProblem !== problemAtStart \|\| generationAtStart !== draftGeneration\) return;/);
   assert.match(practice, /if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;[\s\S]*Draft history could not be read:/);
   assert.match(practice, /activeExecutionCard\.textContent = 'Execution cancelled before this test completed\.'/);
-  assert.match(practice, /window\.addEventListener\('online', \(\) => \{ updateExecutionAvailability\(\)/);
+  assert.match(practice, /window\.addEventListener\('online', \(\) => \{\s*updateExecutionAvailability\(\);\s*if \(activeProblem\) void renderCustomTests\(activeProblem\);[\s\S]*statementNeedsRetry/);
   assert.match(workbenchSource, /root\.addEventListener\("offline", \(\) => \{/);
   assert.match(workbenchSource, /activeReplay\.abort\(\);[\s\S]*counterexample replay was cancelled/);
   assert.match(workbenchSource, /root\.addEventListener\("online", refreshAvailability\)/);
