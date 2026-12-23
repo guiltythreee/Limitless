@@ -203,8 +203,9 @@ export function isChessAttemptEvent(value: unknown): value is ChessAttemptEvent 
     && ["curated", "lichess", "imported-game"].includes(String(value.source))
     && nonEmptyString(value.fen)
     && Array.isArray(value.skillIds)
-    && value.skillIds.length > 0
     && value.skillIds.every(nonEmptyString)
+    // Context-only Lichess puzzles are valid practice, but provide no skill evidence.
+    && (value.source === "lichess" || value.skillIds.length > 0)
     && Number.isInteger(value.attemptNumber)
     && Number(value.attemptNumber) > 0
     && isUci(value.moveUci)
