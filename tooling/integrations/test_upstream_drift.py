@@ -89,6 +89,16 @@ class UpstreamDriftTests(unittest.TestCase):
         self.assertIn("github.ref == 'refs/heads/main'", image_scan)
         self.assertIn("github.ref == 'refs/heads/main'", issue_publisher)
 
+    def test_formula_model_revision_is_read_from_canonical_pin_file(self):
+        import json
+        revision_file = ROOT / "tooling/document_ingestion/model-revisions.json"
+        pins = json.loads(revision_file.read_text(encoding="utf-8"))
+        revision = pins["docling-project/CodeFormulaV2"]["revision"]
+        self.assertRegex(revision, r"^[0-9a-f]{40}$")
+        workflow = (ROOT / ".github/workflows/open-source-tooling.yml").read_text(encoding="utf-8")
+        self.assertIn("tooling/document_ingestion/model-revisions.json", workflow)
+        self.assertNotIn('revision="ecedbe111d15c2dc60bfd4a823cbe80127b58af4"', workflow)
+
     def test_github_repo_extracts_canonical_owner_and_repository(self):
         self.assertEqual(github_repo("https://github.com/OpenHands/OpenHands.git"), "OpenHands/OpenHands")
 
