@@ -844,7 +844,7 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
 .home-dashboard-page .panel-heading p {
   color: var(--ll-muted);
   font-size: 1rem;
-  line-height: 1.55;
+  line-height: 1.65;
 }
 .home-dashboard-page .dashboard-panel { border-color: var(--ll-line); border-radius: var(--ll-radius); }
 .home-dashboard-page .panel-heading h2 { font-size: clamp(1.3rem, 2vw, 1.75rem); }
