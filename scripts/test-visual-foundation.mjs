@@ -45,3 +45,23 @@ assert.match(css, /html\[data-theme="light"\]/, "global light theme must select 
 assert.match(css, /\[data-study-theme="light"\]/, "explicit Studies light theme must select the light palette");
 assert.match(css, /forced-colors: active/, "forced-colour focus treatment must remain available");
 console.log("Visual foundation contrast checks passed.");
+
+const theme = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
+const studiesTokens = readFileSync(new URL("../shared/studies/tokens.css", import.meta.url), "utf8");
+assert.match(theme, /shared\\/visual\\/foundation\\.css/, "global theme must load the shared visual foundation");
+assert.match(studiesTokens, /visual\\/foundation\\.css/, "Studies tokens must consume the shared visual foundation");
+for (const path of [
+  "home-dashboard.css",
+  "competition/competition.css",
+  "mathematics/mathematics.css",
+  "shared/studies/components.css",
+  "shared/studies/neon-cyberpunk.css"
+]) {
+  const source = readFileSync(new URL("../" + path, import.meta.url), "utf8");
+  assert.match(source, /var\\(--ll-(?:surface|ink|muted|accent|line)/, path + " must consume shared semantic visual roles");
+}
+for (const path of ["competition/offline-manifest.json", "tools/lectern/offline-manifest.json"]) {
+  const manifest = JSON.parse(readFileSync(new URL("../" + path, import.meta.url), "utf8"));
+  assert.ok(manifest.assets.includes("/shared/visual/foundation.css"), path + " must cache the shared CSS dependency offline");
+}
+console.log("Visual foundation integration checks passed.");
