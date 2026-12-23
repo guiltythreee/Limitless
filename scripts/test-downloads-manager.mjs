@@ -55,6 +55,8 @@ test("central manager federates existing stores without registering a global ser
   assert.match(worker, /await caches\.delete\(CACHE_NAME\)/);
   assert.match(worker, /shared\/offline\/downloads-manager\.mjs/);
   assert.match(worker, /shared\/offline\/downloads-adapter-registry\.mjs/);
+  const shellAssets = worker.match(/const SHELL_ASSETS = \[([\s\S]*?)\];/)?.[1] || "";
+  assert.match(shellAssets, /downloads-adapter-registry\.mjs/, "the registry module must be precached for cold-offline reopen");
   assert.match(worker, /limitless-downloads-shell-/);
   assert.doesNotMatch(worker, /caches\.keys\(\)[\s\S]*?filter\(name => !name\.startsWith/);
   assert.match(nav, /key: "downloads", label: "Downloads"/);
