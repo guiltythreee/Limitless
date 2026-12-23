@@ -1404,6 +1404,19 @@ assert.equal(staleGenerationOutbox.remoteRows[0].value_text, restoredCloudValue,
   "the prior-generation outbox cannot overwrite restored cloud data");
 assert.equal(staleGenerationOutbox.upserts.length, 0,
   "generation mismatch is detected before issuing a CAS write");
+assert.equal(
+  JSON.parse(staleGenerationOutbox.storage.getItem(OUTBOX_KEY))[0].conflict.remote_revision,
+  7,
+  "restore-generation conflict captures the restored row's current integer revision"
+);
+assert.equal(await staleGenerationOutbox.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "local"), true,
+  "the user can explicitly choose the old local value after reviewing the restore conflict");
+assert.equal(staleGenerationOutbox.remoteRows[0].value_text, staleGenerationValue,
+  "an explicit local choice writes against the rotated generation and restored revision");
+assert.equal(staleGenerationOutbox.remoteRows[0].revision, 8,
+  "the explicit post-restore choice advances from the restored revision");
+assert.equal(staleGenerationOutbox.storage.getItem(OUTBOX_KEY), null,
+  "the stale outbox is cleared only after the explicit post-restore choice commits");
 
 /* Missing RPC / unapplied migration is fail-closed: no direct upsert fallback. */
 const missingMigration = await boot({
