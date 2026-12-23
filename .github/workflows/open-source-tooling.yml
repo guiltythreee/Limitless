@@ -9,6 +9,7 @@ on:
       - "site-theme.js"
       - "hub-theme.js"
       - "shared/studies/**"
+      - "shared/browser-acceptance/**"
       - "codeforces-red/**"
       - "competition/**"
       - "probability-source/verification/math-answer-expressions.json"
@@ -37,6 +38,7 @@ on:
       - "site-theme.js"
       - "hub-theme.js"
       - "shared/studies/**"
+      - "shared/browser-acceptance/**"
       - "codeforces-red/**"
       - "competition/**"
       - "probability-source/verification/math-answer-expressions.json"
@@ -271,12 +273,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Validate the machine-readable integration registry
+      - name: Validate machine-readable infrastructure registries
         run: |
           python tooling/integrations/validate_registry.py
           python tooling/integrations/test_registry.py
           python tooling/integrations/test_health_report.py
           python tooling/integrations/test_upstream_drift.py
+          python tooling/offline-capabilities/validate_registry.py
+          python tooling/offline-capabilities/test_registry.py
       - name: Install mathematical verification packages
         run: python -m pip install -r tooling/math_verification/requirements.txt
       - name: Test symbolic and numeric answer comparison

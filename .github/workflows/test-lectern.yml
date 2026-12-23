@@ -16,6 +16,7 @@ on:
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
       - "shared/epub/**"
+      - "shared/browser-acceptance/**"
       - ".github/workflows/test-lectern.yml"
   push:
     branches: [main]
@@ -31,6 +32,7 @@ on:
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
       - "shared/epub/**"
+      - "shared/browser-acceptance/**"
       - ".github/workflows/test-lectern.yml"
   workflow_dispatch:
 
@@ -104,6 +106,7 @@ jobs:
         run: node tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs
       - name: Verify annotated PDF export in Chromium
         run: node tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs
+      - run: node --test shared/browser-acceptance/contracts.test.mjs
       - run: node tools/lectern/tests/test-offline-shell.mjs
       - run: node tools/lectern/tests/test-viewer-math.mjs
       - run: node tools/lectern/tests/test-viewer-storage.mjs

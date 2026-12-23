@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { assertSnapshotUnchanged } from "../shared/browser-acceptance/contracts.mjs";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
@@ -49,11 +50,13 @@ values.set("cp-test-progress", "{}");
 assert.equal(readIssue.retry(), true, "a repaired record can be re-read and the page reloaded");
 assert.equal(reloads, 1);
 
+const durableBeforeQuotaFailure = JSON.parse(values.get("cp-test-progress"));
 failWrite = true;
 assert.equal(store.save({ checks: { item: true } }), false);
 const writeIssue = events.at(-1).detail.find((issue) => issue.key === "cp-test-progress" && issue.operation === "write");
 assert.ok(writeIssue, "quota errors must be published");
 assert.equal(values.get("cp-test-progress"), "{}", "failed writes leave the last durable record intact");
+assertSnapshotUnchanged(durableBeforeQuotaFailure, JSON.parse(values.get("cp-test-progress")), "Codeforces progress after quota rejection");
 failWrite = false;
 assert.equal(writeIssue.retry(), true, "the latest failed write can be retried");
 assert.deepEqual(JSON.parse(values.get("cp-test-progress")), { checks: { item: true } });

@@ -40,7 +40,7 @@ class IntegrationRegistryTests(unittest.TestCase):
 
     def test_adopted_integrations_wait_for_first_scheduled_health_run(self):
         adopted = [item for item in self.data["integrations"] if item["id"] != "lean-formal-verification"]
-        self.assertEqual(len(adopted), 10)
+        self.assertEqual(len(adopted), 11)
         self.assertTrue(all(item["health"]["status"] == "scheduled_pending_first_run" for item in adopted))
 
     def test_every_component_has_an_explicit_update_monitor(self):
@@ -58,6 +58,44 @@ class IntegrationRegistryTests(unittest.TestCase):
         lean = next(item for item in self.data["integrations"] if item["id"] == "lean-formal-verification")
         self.assertEqual(lean["lifecycle_status"], "pilot_unmerged")
         self.assertEqual(lean["health"]["status"], "awaiting_expert_review")
+
+
+    def test_reader_runtime_versions_and_local_sources_are_registered(self):
+        reader = next(item for item in self.data["integrations"] if item["id"] == "reader-runtime-assets")
+        versions = {component["name"]: component["version"] for component in reader["components"]}
+        self.assertEqual(versions, {
+            "PDF.js": "4.10.38",
+            "pdf-lib": "1.17.1",
+            "epub.js": "0.3.93",
+            "JSZip": "3.10.1",
+        })
+        self.assertIn("tools/lectern/tests/test-viewer-assets.mjs", reader["contract_test_paths"])
+
+    def test_reader_runtime_version_sources_exist_and_match(self):
+        reader = next(item for item in self.data["integrations"] if item["id"] == "reader-runtime-assets")
+        root = Path(__file__).resolve().parents[2]
+        for component in reader["components"]:
+            for source in component["version_sources"]:
+                source_path = root / source["path"]
+                self.assertTrue(source_path.is_file(), source["path"])
+                self.assertIn(source["contains"], source_path.read_text(encoding="utf-8"))
+
+    def test_reader_runtime_license_evidence_is_present_and_validated(self):
+        reader = next(item for item in self.data["integrations"] if item["id"] == "reader-runtime-assets")
+        root = Path(__file__).resolve().parents[2]
+        for component in reader["components"]:
+            with self.subTest(component=component["name"]):
+                self.assertTrue(component["license_sources"])
+                for source in component["license_sources"]:
+                    source_path = root / source["path"]
+                    self.assertTrue(source_path.is_file(), source["path"])
+                    self.assertIn(source["contains"], source_path.read_text(encoding="utf-8"))
+
+    def test_missing_reader_license_evidence_is_rejected(self):
+        broken = copy.deepcopy(self.data)
+        reader = next(item for item in broken["integrations"] if item["id"] == "reader-runtime-assets")
+        del reader["components"][0]["license_sources"]
+        self.assertTrue(any("license_sources" in error for error in validate(broken)))
 
 
 if __name__ == "__main__":

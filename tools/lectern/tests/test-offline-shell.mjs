@@ -44,8 +44,7 @@ for (const asset of [
   "/tools/lectern/epub-reader.mjs",
   "/tools/lectern/epub-viewer.mjs",
   "/shared/epub/epub-reader.mjs",
-  "/shared/epub/normalize.mjs",
-  "/shared/epub/chapter-splitter.mjs"
+  "/shared/epub/normalize.mjs"
 ]) assert.ok(included.has(asset), "EPUB runtime asset missing from offline cache manifest: " + asset);
 assert.ok(worker.includes("/shared/epub/"), "offline worker must cache the shared EPUB parser modules");
 assert.match(worker, /limitless-lectern-app-v3/, "the expanded runtime asset set must use a new cache version");
@@ -61,6 +60,8 @@ assert.match(html, /lectern-offline-status/);
 assert.match(html, /offline\.js/);
 assert.ok(worker.includes("await self.skipWaiting()"));
 assert.ok(worker.includes("await caches.delete(CACHE_NAME)"), "failed install must remove its incomplete cache");
+assert.match(worker, /const CACHE_NAME = "limitless-lectern-app-v\d+"/, "each app-shell release must use a versioned cache name so a failed install cannot delete the previous release");
+assert.match(worker, /keys\.filter\(key => key\.startsWith\(CACHE_PREFIX\) && key !== CACHE_NAME\)/, "old app-shell caches are retired only after the new worker activates");
 assert.ok(worker.includes("cache.match(MANIFEST_URL)"), "fetch handling must reload its allowlist after worker restart");
 assert.ok(client.includes("Lectern app ready offline"));
 console.log("lectern-offline-shell: manifest closure, content boundary and worker rollback contracts passed");

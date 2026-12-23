@@ -841,6 +841,137 @@
         "PR #549: .github/workflows/verify-linear-algebra-lean.yml",
         "PR #549: linear-algebra-source/formal/README.md"
       ]
+    },
+    {
+      "id": "reader-runtime-assets",
+      "name": "Local PDF and EPUB reader runtimes",
+      "lifecycle_status": "active",
+      "category": "reader_runtime",
+      "components": [
+        {
+          "name": "PDF.js",
+          "version": "4.10.38",
+          "upstream": "https://github.com/mozilla/pdf.js",
+          "version_sources": [
+            {
+              "path": "tools/lectern/tests/test-viewer-assets.mjs",
+              "contains": "apiVersion:\"4.10.38\""
+            },
+            {
+              "path": "tools/lectern/tests/test-viewer-assets.mjs",
+              "contains": "c=\"4.10.38\""
+            }
+          ],
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Keep the main PDF.js bundle, worker, viewer stylesheet and referenced image assets on the same exact upstream release; rerun local asset-closure and offline viewer acceptance.",
+          "license_sources": [
+            {
+              "path": "tools/lectern/vendor/pdfjs.LICENSE.txt",
+              "contains": "Apache License"
+            }
+          ]
+        },
+        {
+          "name": "pdf-lib",
+          "version": "1.17.1",
+          "upstream": "https://github.com/Hopding/pdf-lib",
+          "version_sources": [
+            {
+              "path": "tools/lectern/vendor-build/package.json",
+              "contains": "\"pdf-lib\": \"1.17.1\""
+            }
+          ],
+          "license_declaration": "MIT",
+          "update_monitor": "dependabot",
+          "monitoring_note": "Update the vendor-build pin and generated local browser bundle together; retain the MIT notice and run annotated export plus chapter-splitting acceptance.",
+          "license_sources": [
+            {
+              "path": "scripts/build-pdf-lib-vendor.mjs",
+              "contains": "assert.match(licenseText, /MIT License/"
+            }
+          ]
+        },
+        {
+          "name": "epub.js",
+          "version": "0.3.93",
+          "upstream": "https://github.com/futurepress/epub.js",
+          "version_sources": [
+            {
+              "path": "tools/lectern/vendor/epubjs.VERSION.txt",
+              "contains": "epub.js 0.3.93"
+            }
+          ],
+          "license_declaration": "BSD-2-Clause",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Keep the local runtime and BSD-2-Clause notice aligned with Bookkeys' tested parser/runtime contract.",
+          "license_sources": [
+            {
+              "path": "tools/lectern/vendor/epubjs.LICENSE.txt",
+              "contains": "Copyright (c) 2013, FuturePress"
+            }
+          ]
+        },
+        {
+          "name": "JSZip",
+          "version": "3.10.1",
+          "upstream": "https://github.com/Stuk/jszip",
+          "version_sources": [
+            {
+              "path": "tools/lectern/vendor/jszip.min.js",
+              "contains": "JSZip v3.10.1"
+            }
+          ],
+          "license_declaration": "MIT (dual-licensed MIT/GPL-3.0; MIT selected)",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Preserve the bundled JSZip and pako notices; do not introduce a second ZIP implementation without a measured gap.",
+          "license_sources": [
+            {
+              "path": "tools/lectern/vendor/jszip.LICENSE.txt",
+              "contains": "Copyright (c) 2009-2016 Stuart Knightley"
+            }
+          ]
+        }
+      ],
+      "execution_modes": [
+        "browser_local_bundle"
+      ],
+      "owner_paths": [
+        "tools/lectern/vendor/",
+        "tools/lectern/vendor-build/package.json",
+        "tools/lectern/tests/test-viewer-assets.mjs"
+      ],
+      "integration_points": [
+        "Lectern PDF rendering uses the locally vendored PDF.js main module, matching worker and viewer assets.",
+        "PDF modification/export uses the locally built pdf-lib@1.17.1 browser bundle; original source PDFs remain unchanged.",
+        "Lectern EPUB rendering reuses Bookkeys-pinned epub.js 0.3.93 and JSZip 3.10.1 local browser bundles.",
+        "No required reader runtime is fetched from a CDN during the supported offline workflow."
+      ],
+      "contract_tests": [
+        "node --test tools/lectern/tests/test-viewer-assets.mjs",
+        "Offline Chromium acceptance for annotated-PDF export and chapter splitting.",
+        "Lectern EPUB viewer and Bookkeys parser contract tests."
+      ],
+      "security_boundary": "Runtime libraries are served from reviewed same-origin vendor assets. PDF/EPUB source files, annotations and learner records remain in their existing feature-owned storage; this integration adds no shared data store, remote sync or global service worker.",
+      "upgrade_policy": "Update exact source pins, vendor bundles, notices and this registry in one reviewed change. Require matching PDF.js main/worker versions, complete viewer asset closure, EPUB parser compatibility, offline browser acceptance and open-source licence/security review before merge.",
+      "fallback": "Keep the last-known-good local vendor assets and current reader behavior. A failed or incomplete vendor update must not remove existing assets or introduce a runtime CDN fallback.",
+      "human_acceptance": [
+        "Verify PDF rendering, annotations and separate annotated-PDF export while offline; confirm original PDFs remain unchanged.",
+        "Verify EPUB open, TOC/spine navigation and annotation anchor compatibility against Bookkeys fixtures.",
+        "Review all upstream and transitive notices before redistributing changed bundles."
+      ],
+      "health": {
+        "status": "scheduled_pending_first_run",
+        "last_evidence": {
+          "kind": "repository_contract",
+          "commit": "30b2fae5fe4d714e14b86f3ab118573afe545b37",
+          "note": "Existing vendor version assertions and local asset-closure test; recurring upstream drift monitoring is authoritative for future updates."
+        }
+      },
+      "dependency_locking": "pdf-lib is pinned in tools/lectern/vendor-build/package.json. PDF.js is pinned by matching main/worker API version assertions in the viewer asset test. epub.js is pinned by tools/lectern/vendor/epubjs.VERSION.txt. JSZip is pinned by the exact upstream bundle header and the viewer asset test. These browser vendor assets are not managed by a package-manager lockfile; version changes require an atomic vendor/notice/test/registry update.",
+      "contract_test_paths": [
+        "tools/lectern/tests/test-viewer-assets.mjs"
+      ]
     }
   ]
 }
