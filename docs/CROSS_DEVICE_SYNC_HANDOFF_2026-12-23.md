@@ -243,3 +243,14 @@ This is an implementation checkpoint, not a release claim: exact-head Node,
 pgTAP, real-browser and broader workflows must pass, and a disposable restore
 rehearsal plus independent human review remain mandatory. PR stays draft;
 production remains untouched. Compiler and CP development remain out of scope.
+
+
+## Current implementation checkpoint — 24 December 2026
+
+- PR [#1281](https://github.com/guiltythreee/Limitless/pull/1281) remains open, draft and unmerged at `3f442627a6cd4685b1f60eeb452a52aa3b206dd7`. The PR contains 17 sync-scoped files.
+- The branch comparison against `main` is **315 commits ahead and 35 behind**. Do not merge or rebase `main` into this branch as part of sync work: that would import unrelated compiler/CP development, which remains explicitly out of scope.
+- Exact-head workflow [run #51435515953](https://github.com/guiltythreee/Limitless/actions/runs/51435515953) is `in_progress`; this is not a pass until its jobs report success.
+- The fresh-install schema and ordered migrations retain the same 37 exact allowlist keys and the same four protected local-only namespaces. Bookkeys and Lectern remain excluded from cloud sync.
+- Recent focused inspection of the client outbox, conflict resolution, CAS flush path, allowlist enforcement and restore-generation migration found no concrete defect that justifies another code change. Avoid speculative edits and redundant test runs; prioritize implementation changes only when a real behavior gap is identified.
+- Current work remains sync-only. No compiler/CP files, production Supabase project, learner data, production migration, deployment, merge or activation was changed.
+- Remaining release gates are exact-head CI success, independent human security review, production backup/PITR and restore evidence, external traffic-gate verification, active-client compatibility review, and an explicitly authorized rollout. Automated disposable-database rehearsal is not production restore evidence.
