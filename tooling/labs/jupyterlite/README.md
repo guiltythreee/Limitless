@@ -22,3 +22,6 @@ The notebook simulates IID Bernoulli(0.6) observations and tracks the running sa
 The first load requires network access to fetch the notebook application and the Pyodide runtime. The generated `jupyter-lite.json` enables the service-worker cache. After the notebook and kernel have loaded once, the service worker caches fetched static and runtime assets so a later reload can work offline. The browser acceptance test runs the notebook, verifies the service-worker cache is populated, switches the browser offline, reloads, and executes the notebook again.
 
 The distribution is deliberately trimmed: source maps are not shipped. The size guard catches upstream bundle growth before it reaches production.
+
+
+The approximate 95% sampling range shown in the notebook is centred on the population mean and uses the theoretical standard error with a normal approximation. It describes the approximate distribution of sample means; it is not a confidence interval estimated from the observed sample and is not a guarantee for any single simulated path.

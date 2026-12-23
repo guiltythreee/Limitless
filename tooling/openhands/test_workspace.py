@@ -98,6 +98,8 @@ class OpenHandsWorkspaceTests(unittest.TestCase):
             ".ssh/id_ecdsa",
             ".ssh/id_dsa",
             ".ssh/id_ed25519_sk",
+            ".ssh/id_rsa_sk",
+            ".ssh/id_ecdsa_sk",
             "certificates/client.pem",
             "certificates/client.p12",
             "certificates/client.pfx",
