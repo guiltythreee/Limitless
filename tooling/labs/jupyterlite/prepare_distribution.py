@@ -50,7 +50,7 @@ def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
 
     rewritten = 0
     for path in root.rglob("*"):
-        if not path.is_file() or path.suffix.lower() not in {".js", ".css"}:
+        if not path.is_file() or path.suffix.lower() not in {".js", ".mjs", ".css"}:
             continue
         source = path.read_text(encoding="utf-8")
         cleaned = SOURCE_MAP_LINE.sub("", source)
