@@ -163,9 +163,9 @@ The required check names must be added to main branch protection/rulesets by an 
 ## 9. Validation record
 
 To be updated against the exact branch head:
-- Local syntax/test results:
-- Exact-head workflow run: pending; the first run was cancelled when the project-tracker checkpoint advanced the PR head. Revalidation is required on the next roadmap/workflow change.
-- Routes/themes/viewports exercised:
-- Accessibility findings and severity:
-- Screenshot artifact:
-- Unverified states and follow-up:
+- Local syntax/test results: not available in this environment.
+- Exact-head workflow run: pending; GitHub Actions has not assigned the browser job to a runner. The workflow trigger was narrowed to rendered product surfaces and shared styling so documentation-only changes and unrelated tooling/compiler changes do not queue the browser suite.
+- Routes/themes/viewports exercised: pending runner execution; the audit defines 8 routes × 2 themes × 3 viewports.
+- Accessibility findings and severity: pending runner execution.
+- Screenshot artifact: pending runner execution.
+- Unverified states and follow-up: full interaction coverage, 200% browser zoom (the 683 px viewport is only a reflow proxy), and approved screenshot baselines remain later phases.
