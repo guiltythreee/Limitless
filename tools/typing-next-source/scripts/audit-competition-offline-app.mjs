@@ -31,7 +31,7 @@ try {
   await page.getByText("Competition app ready offline", { exact:false }).waitFor({ timeout:30000 });
   const themeChecks = await page.evaluate(() => {
     const channels = value => {
-      const match = value.match(/rgba?\\(([^)]+)\\)/);
+      const match = value.match(/rgba?\(([^)]+)\)/);
       return match ? match[1].split(",").slice(0, 3).map(Number) : null;
     };
     const luminance = value => {
