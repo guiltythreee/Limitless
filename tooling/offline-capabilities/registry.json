@@ -96,7 +96,7 @@
       "contract_tests": [
         "codeforces-red/storage-health-core.test.mjs",
         "tools/typing-next-source/e2e/virtual-contests-storage.spec.ts",
-        "tools/typing-next-source/scripts/audit-codeforces-practice.mjs"
+        "tooling/web-quality/audit-codeforces-practice.mjs"
       ],
       "evidence_note": "The Codeforces service worker caches /codeforces-red/virtual-contests.html and its runtime dependencies under its own versioned shell cache. Virtual Contests retains its own localStorage record and does not receive a new shared storage schema."
     },
