@@ -206,7 +206,7 @@ export default function ChessPuzzle(){
       anchor.href=url;
       anchor.download="limitless-chess-attempt-history.json";
       anchor.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(()=>URL.revokeObjectURL(url),1000);
     }catch{
       setStorageStatus("read-failed");
     }
