@@ -30,8 +30,8 @@ export function inspectAddedCssLines(diff) {
         findings.push({ file, line: source.trim(), rule: "Use a shared semantic colour token (var(--…)); for a deliberate exception add a nearby /* visual-exception: reason */ comment." });
       }
       if (property.toLowerCase() === "font-size") {
-        const size = value.match(/^(\d+(?:\.\d+)?)\s*(px|pt)\b/i);
-        if (size && Number(size[1]) * (size[2].toLowerCase() === "pt" ? 4 / 3 : 1) < 12) {
+        const size = value.match(/^(\d+(?:\.\d+)?)\s*(px|pt|rem)\b/i);
+        if (size && Number(size[1]) * (size[2].toLowerCase() === "pt" ? 4 / 3 : size[2].toLowerCase() === "rem" ? 16 : 1) < 12) {
           findings.push({ file, line: source.trim(), rule: "New UI text must not be smaller than 12 CSS px. Prefer 16px for reading copy." });
         }
       }
