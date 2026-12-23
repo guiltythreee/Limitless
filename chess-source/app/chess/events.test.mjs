@@ -109,7 +109,9 @@ test("a stale tab cannot overwrite a newer history and can export its pending at
   assert.equal(conflict.status, "conflict");
   assert.equal(conflict.pending, true);
   assert.equal(JSON.parse(storage.getItem(CHESS_EVENT_STORAGE_KEY)).events.length, 1);
-  assert.equal(JSON.parse(stale.export()).events[0].id, "stale-event");
+  const exportedConflict = JSON.parse(stale.export());
+  assert.equal(exportedConflict.events[0].id, "stale-event");
+  assert.equal(JSON.parse(exportedConflict.conflictingRecord).events[0].id, "first-event");
   assert.equal(stale.retry(), false);
 });
 
@@ -139,4 +141,28 @@ test("analytics records assistance and withholds mastery until five distinct puz
   assert.equal(analytics.mastery[0].status, "insufficient-data");
   assert.equal(analytics.mastery[0].distinctQuestions, 3);
   assert.equal(analytics.revisionQueue.length, 1);
+});
+
+
+test("read failure blocks writes until a safe reload succeeds",()=>{
+  const storage=new MemoryStorage();
+  storage.failReads=true;
+  const store=createChessEventStore(storage);
+  assert.equal(store.load().status,"read-failed");
+  assert.equal(store.append(event()).status,"read-failed");
+  assert.equal(storage.values.has(CHESS_EVENT_STORAGE_KEY),false);
+  storage.failReads=false;
+  assert.equal(store.load().status,"available");
+  assert.equal(store.append(event()).status,"available");
+  assert.equal(JSON.parse(storage.getItem(CHESS_EVENT_STORAGE_KEY)).events.length,1);
+});
+
+test("malformed event rows are preserved instead of silently discarded",()=>{
+  const storage=new MemoryStorage();
+  const raw=JSON.stringify({schemaVersion:1,events:[{id:"partial"}]});
+  storage.setItem(CHESS_EVENT_STORAGE_KEY,raw);
+  const store=createChessEventStore(storage);
+  assert.equal(store.load().status,"invalid");
+  assert.equal(store.append(event()).status,"invalid");
+  assert.equal(store.export(),raw);
 });
