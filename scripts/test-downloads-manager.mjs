@@ -36,6 +36,8 @@ test("central manager federates existing stores without registering a global ser
   const page = readFileSync(new URL("../downloads/index.html", import.meta.url), "utf8");
   const nav = readFileSync(new URL("../shared/site-nav.mjs", import.meta.url), "utf8");
   const manager = readFileSync(new URL("../downloads/downloads.mjs", import.meta.url), "utf8");
+  assert.match(manager, /item\.source === "codeforces"/);
+  assert.match(manager, /item\.title \|\| "the offline item"/);
   assert.match(adapter, /limitless-codeforces-offline/);
   assert.match(adapter, /CHECK_OFFLINE_PACK/);
   assert.match(adapter, /getStorageEstimate/);
