@@ -3448,3 +3448,13 @@ The workbench restores reference code and settings on this device. Actual browse
 - The handler now uses the existing public API; generation checks and navigation behavior are unchanged. This makes the existing race test exercise the actual delayed IndexedDB-backed read.
 - Backup: `backup/codeforces-phase5-before-offline-read-test-seam-20261223`.
 - Implementation commit: `f6ac09ced8760b5b7c5aca71dbbd8e79f6092ae1`. Exact-head browser validation remains pending.
+
+
+## Codeforces Phase 5 — merged to main (23 December 2026)
+
+- PR [#1271](https://github.com/guiltythreee/Limitless/pull/1271) was squash-merged into `main`.
+- Merge commit: `199a4c1023409e7342ed885af325b9a6fb5b3c25`; merged source head: `23dd086dff5636557c0c9c8275e1bf2bd63d1997`.
+- Exact-head Codeforces Practice Browser Acceptance, P6 Learning Player Contract Types, and the pre-merge repository-wide validation passed. Post-merge push workflows also completed successfully, including Codeforces Practice Browser Acceptance, site navigation, Virtual Contests browser acceptance, dashboard security/contract tests, and open-source tooling validation.
+- The historical entries above that say tests are deferred or the PR remains draft describe intermediate checkpoints, not current status.
+- Manual screen-reader review remains an explicit follow-up. Automated keyboard and accessibility contracts passed; do not describe them as a completed screen-reader audit.
+- Production deployment was not initiated by this merge.
