@@ -150,3 +150,18 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Closed stale predecessor PR [#898](https://github.com/guiltythreee/Limitless/pull/898) as superseded by #1370. Its branch and historical work remain preserved; it was not merged.
 - PR #1370 remains draft and unmerged. Manual NVDA and VoiceOver acceptance remains a hard gate; no public Chess route or production deployment is authorized. Physical Android/iOS acceptance is still unclaimed.
 - No compiler or Competitive Programming files/workflows were changed.
+
+
+## Mainline and accessibility follow-up — 24 December 2026
+
+- Current `main` is `3623ab090db78baa21886c26107b4b594dd71a46`. Probability #1369, Statistics #1367 and Logical Reasoning #1366 static exports were merged after their exact-head source-freshness, isolated asset-tree and Agent evidence checks passed. Docling/OCR and EPUB fixture follow-up #1379 is also merged.
+- Freshness-gated release run [#51413246661](https://github.com/guiltythreee/Limitless/actions/runs/51413246661) completed, but actual Cloudflare Worker/static-asset deployment steps were skipped. The release gate found Linear Algebra and Metallurgy exports stale; no production deployment is claimed.
+- Old export PRs #1365 and #1368 must not be merged: their `.source-commit` values refer to the older `26e6fabe...` checkpoint and the mainline freshness gate rejected them. Source-workspace documentation PR #1384 is open and runs both module builds on its exact head; after merge, the main-branch publishers should generate fresh export PRs. Those export PRs must pass freshness checks before deployment.
+- Tooling PR #1376 is now dirty because merged PR #1379 changed overlapping OCR/EPUB files. It remains open and must be reconciled/reviewed before any merge.
+- Chess branch pre-reconciliation head `a188528d2d2e6ffaee38acac2e02434fc95c1f0d` is preserved at `backup/chess-pr1370-before-mainline-reconcile-20261224`.
+- Reconciled `.github/workflows/open-source-tooling.yml` by retaining current-main Docling/Tesseract and pinned EPUB fixture validation while restoring Chess source path filters, the Chess controlled-board validation job and its integration-health dependency. The project tracker is reconciled against current main without discarding the mainline Docling follow-up.
+- The added Playwright assertions are in source/test commit `80f07a18af1c2403e106604a6172b161248dfcc2`: active-descendant ownership/label, polite board live-region announcements after pointer and keyboard moves, and Tab exit from the board. Earlier exact-head runs were cancelled while concurrent branch/workflow updates were being made. No pass is claimed for this new coverage until the reconciled-head workflow completes.
+- PR #1370 remains draft and unmerged. Manual NVDA and VoiceOver acceptance remains a hard gate; automated axe and Chromium tests do not replace it. No public `/chess/` route or production deployment is authorized.
+- Stale predecessor PR #898 is closed as superseded; its branch and historical work remain preserved.
+- The browser engine audit now conditionally selects `nmrugg/stockfish.js@19.0.2` lite-single as the leading technical candidate. It is GPL-3.0; explicit owner approval of distribution/source/notice/asset policy is required before adding any package or binary. No engine package or WASM asset has been added.
+- No compiler or Competitive Programming files/workflows were changed.
