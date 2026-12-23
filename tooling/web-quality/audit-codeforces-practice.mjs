@@ -1213,6 +1213,9 @@ try {
     db.close();
     return Boolean(record?.assetSummary?.embedded === 1);
   }, null, { timeout: 15000 });
+  // IndexedDB persistence can complete before the async list render finishes.
+  // Wait for the rendered control rather than racing the UI after observing the record.
+  await page.locator('[data-offline-remove="2000-A"]').waitFor({ state: "visible", timeout: 10000 });
   await page.locator('[data-offline-remove="2000-A"]').click();
   await page.waitForFunction(async () => {
     const request = indexedDB.open("limitless-codeforces-offline", 3);
