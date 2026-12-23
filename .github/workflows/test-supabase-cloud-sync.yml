@@ -53,6 +53,7 @@ jobs:
             supabase/postgres:17.12.0.012 \
             postgres -c config_file=/etc/postgresql/postgresql.conf
           for attempt in $(seq 1 60); do
+            echo "PostgreSQL readiness check ${attempt}/60"
             if docker exec limitless-cas-postgres pg_isready -U supabase_admin -d postgres; then
               exit 0
             fi
