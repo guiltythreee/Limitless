@@ -245,8 +245,26 @@ function tidyChapters(entries, count) {
   return withRequirements(out);
 }
 
+// Keep chapter boundaries consistent with the existing PDF/Bookkeys chapter contract:
+// sort by section, discard invalid/duplicate positions, normalize labels, and add a synthetic start.
+function tidyChapters(chapters, total) {
+  var limit = Math.max(0, Math.floor(total));
+  if (!limit) return [];
+  var out = [], seen = new Set();
+  for (var chapter of chapters.slice().sort(function (a, b) { return a.p - b.p; })) {
+    if (!Number.isInteger(chapter.p) || chapter.p < 0 || chapter.p >= limit || seen.has(chapter.p)) continue;
+    seen.add(chapter.p);
+    var title = String(chapter.title || "").replace(/\\s+/g, " ").trim() || "Part " + (out.length + 1);
+    var entry = { p: chapter.p, title: title };
+    if (typeof chapter.req === "boolean") entry.req = chapter.req;
+    out.push(entry);
+  }
+  if (!seen.has(0)) out.unshift({ p: 0, title: "Beginning" });
+  return out.sort(function (a, b) { return a.p - b.p; });
+}
+
 // Chapter list over the finished sections: one entry per text-bearing spine item (part), plus any
-// table-of-contents entry that points at an anchor inside one. tidyChapters sorts, dedupes, starts at 0.
+// table-of-contents entry that points at an anchor inside one. Uses the shared chapter contract.
 export function epubChapterList(parts, total, extra) {
   var entries = [];
   parts.forEach(function (s) { if (s.count > 0) entries.push({ p: s.start, title: s.title || "" }); });
