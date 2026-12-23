@@ -30,7 +30,8 @@ test("registers the existing Codeforces and Math Trainer owners through the cent
     { id: "math-trainer", section: "Math Trainer", removable: true },
   ]);
 });
-\ntest("central manager federates existing stores without registering a global service worker", () => {
+
+test("central manager federates existing stores without registering a global service worker", () => {
   const adapter = readFileSync(new URL("../shared/offline/downloads-manager.mjs", import.meta.url), "utf8");
   const page = readFileSync(new URL("../downloads/index.html", import.meta.url), "utf8");
   const nav = readFileSync(new URL("../shared/site-nav.mjs", import.meta.url), "utf8");
