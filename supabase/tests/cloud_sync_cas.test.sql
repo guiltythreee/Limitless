@@ -304,10 +304,10 @@ SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 SELECT is((SELECT enabled FROM public.get_cloud_sync_generation()), false,
   'the authenticated generation reader reports an operator-paused sync fence');
 SELECT results_eq(
-  $SELECT outcome FROM public.compare_and_set_user_progress(
+  $sql$SELECT outcome FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', 'paused-write', false, 3, '00000000-0000-4000-8000-000000000001'
-  )$,
-  $VALUES ('generation-conflict'::text)$,
+  )sql$,
+  $expected$VALUES ('generation-conflict'::text)$expected$,
   'the disabled restore fence rejects CAS even when the supplied generation matches'
 );
 RESET ROLE;
