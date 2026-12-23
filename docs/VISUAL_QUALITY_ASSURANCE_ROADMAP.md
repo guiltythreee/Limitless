@@ -140,9 +140,9 @@ The required check names must be added to main branch protection/rulesets by an 
 
 - [x] Draft this roadmap and acceptance policy.
 - [x] Reuse the existing tooling/web-quality Playwright + axe-core installation.
-- [ ] Add a representative route/theme/viewport browser audit.
-- [ ] Add a pull-request workflow using the existing static test server.
-- [ ] Upload screenshots and machine-readable audit results for review.
+- [x] Add a representative route/theme/viewport browser audit.
+- [x] Add a pull-request workflow using the existing static test server.
+- [x] Upload screenshots and machine-readable audit results for review.
 - [ ] Validate exact-head CI and tune only evidenced failures.
 - [ ] After PR #1399 is reconciled/merged, link the canonical visual standard and make the browser gate part of its ongoing enforcement.
 
