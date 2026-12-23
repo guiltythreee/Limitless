@@ -117,3 +117,12 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Manual NVDA and VoiceOver acceptance remains outstanding. The actual board interaction, focus order, square/piece announcements, move feedback, hint/solution disclosure and reset/next-puzzle controls must be exercised with real screen readers. Do not substitute axe or keyboard automation for this review.
 - No merge, public `/chess/` route, Cloudflare publication or production deployment occurred. No compiler or Competitive Programming development files were changed.
 - Next authorized step: complete manual NVDA/VoiceOver review, then reconcile the one-commit mainline delta, rerun exact-head validation, and only then consider ready-for-review status.
+
+
+## Mainline reconciliation — 23 December 2026
+
+- The previous Chess head `1f992a2d90ba4e64441a4836d3fb1e5d7666715e` is preserved at `backup/chess-pr1370-before-main-reconcile-20261223`.
+- Current `main` commit `60149039cfb0d26d60f8df1886419341ef903c71` has been merged into the Chess feature branch by merge commit `9d831c52822ee9733aed49ab8658569887a6fb5f`. Its parents are the prior Chess head and current main. The four mainline Math-Verify changes did not overlap Chess files.
+- The candidate now has zero commits behind current main. A new exact-head workflow set is queued; earlier green evidence for `1f992a2d...` does not validate the merge commit. Confirm Chess acceptance, shared integrations, and full required checks on `9d831c...` before changing PR state.
+- PR #1370 remains draft. Manual NVDA and VoiceOver testing remains a hard acceptance gate. No public route, production deployment, or merge is authorized by this reconciliation.
+- No compiler or Competitive Programming source development was performed; the mainline Math-Verify commit was integrated solely to bring the candidate up to date with main.
