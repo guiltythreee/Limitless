@@ -207,7 +207,7 @@ class UpstreamDriftTests(unittest.TestCase):
         body = build_issue_body(report)
         self.assertIn("CodeFormulaV2", body)
         self.assertIn("huggingface.co/docling-project/CodeFormulaV2", body)
-        self.assertIn("Manual review — non-GitHub source", body)
+        self.assertIn("Upstream review: [Manual review — non-GitHub source]", body)
         self.assertIn("Review the model card", body)
 
     def test_malformed_github_upstream_is_a_scan_error_not_manual_review(self):
@@ -272,7 +272,7 @@ class UpstreamDriftTests(unittest.TestCase):
             return {"number": 45, "html_url": "https://example.test/issues/45"}
         result = publish_report(report, "owner/repo", "token", api=api)
         self.assertEqual(result["action"], "created")
-        self.assertIn("Manual review — non-GitHub source", calls[-1][2]["body"])
+        self.assertIn("Upstream review: [Manual review — non-GitHub source]", calls[-1][2]["body"])
         self.assertIn("CodeFormulaV2", calls[-1][2]["body"])
 
     def test_publish_comments_on_existing_issue_and_deduplicates_run(self):
