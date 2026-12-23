@@ -611,3 +611,7 @@ html[data-theme="light"] .baseline-panel { box-shadow:0 8px 25px rgba(92,67,27,.
   border-color: var(--ll-line);
   color-scheme: inherit;
 }
+
+/* Compact controls and helper labels remain comfortably readable. */
+.competition-page .baseline-weight small { font-size: .8125rem; line-height: 1.45; }
+.competition-page .baseline-reset { min-height: 40px; font-size: .8125rem; }
