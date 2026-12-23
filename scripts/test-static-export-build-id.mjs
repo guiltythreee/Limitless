@@ -6,6 +6,25 @@ import {
   deriveStaticExportBuildId,
 } from "./derive-static-export-build-id.mjs";
 
+test("changes to JupyterLite and Manim invalidate only the Probability export fingerprint", () => {
+  const original = (path) => `tree-${path}`;
+  for (const changedPath of ["tooling/labs/jupyterlite", "tooling/labs/manim"]) {
+    const changed = (path) => path === changedPath ? `changed-${path}` : `tree-${path}`;
+    assert.notEqual(
+      deriveStaticExportBuildId("probability", original),
+      deriveStaticExportBuildId("probability", changed),
+      `changing ${changedPath} must invalidate the Probability export`,
+    );
+    for (const moduleKey of ["logical-reasoning", "statistics", "linear-algebra", "metallurgy"]) {
+      assert.equal(
+        deriveStaticExportBuildId(moduleKey, original),
+        deriveStaticExportBuildId(moduleKey, changed),
+        `${changedPath} must not invalidate ${moduleKey}`,
+      );
+    }
+  }
+});
+
 test("Probability export fingerprints its generated JupyterLite and Manim assets", () => {
   for (const input of ["tooling/labs/jupyterlite", "tooling/labs/manim"]) {
     assert.ok(

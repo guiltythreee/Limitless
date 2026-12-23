@@ -20,6 +20,7 @@ on:
       - "scripts/generate-parity-matrix.mjs"
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
+      - "scripts/test-static-export-build-id.mjs"
       - "scripts/test-static-export-production-routes.mjs"
       - ".github/workflows/deploy-cloudflare.yml"
       # Stage the Bookkeys legacy-route restoration for the next approved static-export release.
