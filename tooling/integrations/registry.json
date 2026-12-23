@@ -349,13 +349,15 @@
       "contract_tests": [
         "tooling/document_ingestion/test_convert_document.py",
         "tooling/document_ingestion/test_docling_smoke.py",
-        "MarkItDown local HTML conversion step in .github/workflows/open-source-tooling.yml"
+        "MarkItDown local HTML conversion step in .github/workflows/open-source-tooling.yml",
+        "python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir <temporary-review-dir> (opted-in heavyweight job; real tracked PDFs, exact-source provenance, non-empty review drafts)"
       ],
       "security_boundary": "No cloud upload; source files are explicit local paths; generated Markdown is untrusted extraction output. Docling model weights and model licences are separate from the Python package licence.",
       "upgrade_policy": "Pin Docling and MarkItDown separately; rerun local fixture and heavyweight structured extraction; inspect OCR, tables, equations, diagrams and model-weight/licence changes.",
       "fallback": "Keep source documents unchanged and preserve manual transcription/review. Never automatically publish extracted Markdown into course sources.",
       "human_acceptance": [
-        "Real PDF/OCR, equations, tables, diagrams, citations and layout need source-by-source review before academic use."
+        "Real PDF/OCR, equations, tables, diagrams, citations and layout need source-by-source review before academic use.",
+        "Compare each retained Docling Markdown draft against its original tracked PDF; specifically inspect equations, tables, diagrams, citations, page order and whether OCR was actually invoked. No automatic publication."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
@@ -420,17 +422,20 @@
         "tooling/epub/"
       ],
       "integration_points": [
-        "Validates one explicitly selected local EPUB and emits EPUBCheck JSON and Ace accessibility reports."
+        "Validates one explicitly selected local EPUB and emits EPUBCheck JSON and Ace accessibility reports.",
+        "A pinned BSD-3-Clause EDRLab rare-EPUB fixture is also run through EPUBCheck and DAISY Ace in report-only mode; reports are retained for human review, and nonzero tool exits are reported rather than treated as a fixture pass."
       ],
       "contract_tests": [
         "tooling/epub/create_fixture.py",
-        "synthetic EPUB validation job in .github/workflows/open-source-tooling.yml"
+        "synthetic EPUB validation job in .github/workflows/open-source-tooling.yml",
+        "Strict EPUBCheck + DAISY Ace validation of the synthetic EPUB fixture; report-only audit of pinned EDRLab large-tables.epub (5,801 bytes, Git blob SHA-1 a2eccdbb92d02d38b18c5ce04016ea52663f0eb0)."
       ],
       "security_boundary": "Reads only the supplied local file; does not inspect Bookkeys IndexedDB, annotations, accounts or cloud data. Ace invokes a headless browser; review its runtime flags and reports on upgrades.",
       "upgrade_policy": "Update EPUBCheck and Ace independently; retain a valid synthetic EPUB fixture and verify both reports, exit codes and the Node/Java runtime combination.",
       "fallback": "Do not block book access or mutate Bookkeys data; retain original EPUB and use manual validation if an automated validator is unavailable.",
       "human_acceptance": [
-        "Automated checks are not full accessibility certification; review reading order, screen-reader behaviour, keyboard use, headings, tables, alternatives and contrast."
+        "Automated checks are not full accessibility certification; review reading order, screen-reader behaviour, keyboard use, headings, tables, alternatives and contrast.",
+        "Review EPUBCheck and DAISY Ace reports for the EDRLab rare-EPUB fixture; report-only execution confirms report generation, not conformance or accessibility."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
