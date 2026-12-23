@@ -186,3 +186,6 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 
 
 - Follow-up accessibility refinement: the PGN file input is keyboard-focusable with a visible focus outline on its associated label; no custom upload service or remote file handling is involved. Source commits: `7efdd5e6f5d17344eb98c4141149d84766cc9b6b` and `5c959659cd4f8ea0e031f375b78be6366b266031`.
+
+
+- Extended the same Chromium replay acceptance to verify the file input receives keyboard focus with a visible label outline, and that the live region announces the selected SAN move during navigation. Test commit: `8ec610cf6cf04c9d5749ebad216c452af974ae78`.
