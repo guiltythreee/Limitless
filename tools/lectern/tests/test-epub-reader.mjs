@@ -97,7 +97,7 @@ test("EPUB filenames are safe while chapter labels remain readable", () => {
 
 test("mobile Appium browser scripts use real newline separators", async () => {
   const source = await readFile(new URL("../mobile/appium-smoke.mjs", import.meta.url), "utf8");
-  const separators = [...source.matchAll(/\]\.join\(([\'"])(.*?)\\1\)/g)].map(match => match[2]);
+  const separators = [...source.matchAll(/\]\.join\(["']([^"']+)["']\)/g)].map(match => match[1]);
   assert.ok(separators.length >= 6, "expected all mobile browser script builders to be covered");
   assert.deepEqual([...new Set(separators)], ["\\n"], "Appium must send actual multiline JavaScript, not literal backslash-n sequences");
 });
