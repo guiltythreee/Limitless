@@ -259,7 +259,9 @@
       "integration_points": [
         "Parsed answer-expression comparison for symbolic equivalence and numeric tolerance; no learner-runtime or general Python execution.",
         "Batch authoring manifest validates selected discipline-owned answer pairs by stable question ID and emits a per-case JSON report; it does not auto-discover or rewrite course content.",
-        "Probability's active final bank is read-only; a discipline-owned verification sidecar records selected expressions by lesson/source ID, and the adapter derives each gold value from the current keyed option without adding metadata to learner app records."
+        "Probability's active final bank is read-only; a discipline-owned verification sidecar records selected expressions by lesson/source ID, and the adapter derives each gold value from the current keyed option without adding metadata to learner app records.",
+        "Unit-bearing answer pairs fail closed for subject review because the parser normalizes units but this adapter has no dimensional-analysis layer.",
+        "Multi-equality chains and systems fail closed because combined extraction can otherwise accept a matching scalar fragment without validating the full relation."
       ],
       "contract_tests": [
         "tooling/math_verification/test_verify_answer.py",
@@ -270,7 +272,7 @@
       ],
       "security_boundary": "Raw answer text is parsed through Math-Verify; only parser-produced SymPy objects reach symbolic/numeric comparison. Never use eval/exec or treat the verifier as a code sandbox.",
       "upgrade_policy": "Pin both packages together; run adversarial parser and answer-comparison tests. Review assumptions, tolerance and parser behaviour before any acceptance-policy change. For the 0.9.0 Math-Verify candidate, require the current Python verifier and answer-comparison tests before merge; parser changes must not weaken needs-review fallbacks.",
-      "fallback": "Human-reviewed answer keys remain authoritative; if parsing is uncertain or unsupported, return needs-review rather than accepting an answer.",
+      "fallback": "Human-reviewed answer keys remain authoritative; if parsing is uncertain or unsupported, return needs-review rather than accepting an answer. Unit-bearing answer pairs and multi-equality chains/systems are rejected for subject review until dimension-aware and relation-aware comparison contracts exist.",
       "human_acceptance": [
         "A subject reviewer must approve expected answers, domain assumptions, units and tolerance for any benchmark expansion."
       ],
@@ -278,9 +280,9 @@
         "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_exact_head_ci",
-          "commit": "d5dc50124fb1ea27fb84b44f056cf087ee177f73",
-          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/50315642152",
-          "note": "Exact-head PR validation passed the Python verifier, including 22/22 active Probability expression-to-key cases, registry validation, workflow security and the standard browser/EPUB/JupyterLite/OSV checks. Scheduled recurring health remains pending; no calibrated false-accept/false-reject benchmark exists."
+          "commit": "0dcc77205094b9d936db8ecdd96c218908e3b9a8",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/51341642984",
+          "note": "Exact-head Open-source Tooling Validation passed, including all 16 Math-Verify adversarial tests, 22/22 active Probability answer-pair cases, browser-quality, workflow-security, EPUB, JupyterLite, OSV differential scan, upstream release drift and integration-health report. Scheduled recurring health remains pending; no external course-grade calibration benchmark is claimed."
         }
       },
       "dependency_locking": "Direct Python requirements are pinned; no complete transitive Python lockfile is committed. Reproducible transitive resolution is a follow-up gap.",
