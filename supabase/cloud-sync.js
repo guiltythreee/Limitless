@@ -561,6 +561,29 @@
         }
         if (outcome.outcome === "conflict") {
           const latestPending = pending.get(key);
+          // Another tab for this same account can win the CAS with the exact
+          // localStorage value this tab observed. Treat that as an idempotent
+          // success rather than surfacing a false conflict to the user.
+          const remoteMatchesAttempt = Number.isInteger(outcome.revision) && outcome.revision >= 1 &&
+            outcome.value_text === (row.is_deleted ? null : row.value_text) &&
+            outcome.is_deleted === row.is_deleted;
+          if (remoteMatchesAttempt) {
+            revisionByKey.set(key, outcome.revision);
+            if (latestPending === row) {
+              pending.delete(key);
+            } else if (latestPending &&
+                latestPending.base_revision === row.base_revision && !latestPending.conflict) {
+              const remoteMatchesLatest = outcome.value_text ===
+                (latestPending.is_deleted ? null : latestPending.value_text) &&
+                outcome.is_deleted === latestPending.is_deleted;
+              if (remoteMatchesLatest) pending.delete(key);
+              else latestPending.base_revision = outcome.revision;
+            }
+            if (!persistPending(userId)) {
+              throw new Error("An already-committed cloud value could not be reconciled with the local outbox.");
+            }
+            continue;
+          }
           const conflictTarget = latestPending && latestPending !== row &&
             latestPending.base_revision === row.base_revision ? latestPending : row;
           conflictTarget.conflict = conflictSnapshot(conflictTarget, outcome, "remote-revision-changed");
