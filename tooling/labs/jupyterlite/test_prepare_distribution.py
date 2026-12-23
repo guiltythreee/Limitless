@@ -145,6 +145,7 @@ class PrepareDistributionTests(unittest.TestCase):
             root = Path(directory)
             self.make_distribution(root)
             (root / "large.bin").write_bytes(b"x" * 16)
+            original_config = (root / "jupyter-lite.json").read_text(encoding="utf-8")
             original_budget = prepare_distribution.MAX_DISTRIBUTION_BYTES
             try:
                 prepare_distribution.MAX_DISTRIBUTION_BYTES = 8
@@ -152,6 +153,33 @@ class PrepareDistributionTests(unittest.TestCase):
                     prepare_distribution.prepare_distribution(root, "/probability/jupyterlite/")
             finally:
                 prepare_distribution.MAX_DISTRIBUTION_BYTES = original_budget
+
+            # Budget failures must happen before config rewrites or map cleanup.
+            self.assertEqual(
+                (root / "jupyter-lite.json").read_text(encoding="utf-8"),
+                original_config,
+            )
+            self.assertTrue((root / "bundle.js.map").is_file())
+
+    def test_rejects_oversized_file_before_mutation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_distribution(root)
+            (root / "large.bin").write_bytes(b"x" * 16)
+            original_config = (root / "jupyter-lite.json").read_text(encoding="utf-8")
+            original_budget = prepare_distribution.MAX_FILE_BYTES
+            try:
+                prepare_distribution.MAX_FILE_BYTES = 8
+                with self.assertRaisesRegex(ValueError, "per-file budget"):
+                    prepare_distribution.prepare_distribution(root, "/probability/jupyterlite/")
+            finally:
+                prepare_distribution.MAX_FILE_BYTES = original_budget
+
+            self.assertEqual(
+                (root / "jupyter-lite.json").read_text(encoding="utf-8"),
+                original_config,
+            )
+            self.assertTrue((root / "bundle.js.map").is_file())
 
 
 if __name__ == "__main__":
