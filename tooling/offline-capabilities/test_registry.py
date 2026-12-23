@@ -51,5 +51,14 @@ class OfflineCapabilityRegistryTests(unittest.TestCase):
         self.assertTrue(any(".manifest does not exist" in error for error in validate(data)))
 
 
+    def test_virtual_contests_has_its_own_offline_capability_entry(self):
+        capability = next((item for item in self.data["capabilities"] if item["id"] == "virtual-contests"), None)
+        self.assertIsNotNone(capability)
+        self.assertEqual(capability["owner"], "codeforces-red")
+        self.assertEqual(capability["service_worker"], "codeforces-red/codeforces-offline-sw.js")
+        self.assertIn("tools/typing-next-source/e2e/virtual-contests-storage.spec.ts", capability["contract_tests"])
+        self.assertIn("Cross-device cloud synchronization", capability["network_required"])
+
+
 if __name__ == "__main__":
     unittest.main()
