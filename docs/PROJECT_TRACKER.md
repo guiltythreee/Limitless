@@ -17,7 +17,7 @@
 - The local pinned `pdf-lib@1.17.1` browser asset and licence were built and included.
 - The exact-version production smoke verified the Lectern route, PDF viewer assets, study routes, Codeforces/provider assets, excluded build/source assets and Open Source tooling assets.
 - Maths Trainer production experience and progress-backup round-trip passed; the production search index contains 366 documents, including six CP/ICPC lessons.
-- The deployed Worker version is `e87a32d6-694b-4059-af32-5478316f71e2`. EPUB-specific production asset GET checks are being added in [PR #1277](https://github.com/guiltythreee/Limitless/pull/1277); do not claim those additional checks passed until that PR's read-only exact-version smoke completes.
+- The deployed Worker version is `e87a32d6-694b-4059-af32-5478316f71e2`. The read-only production smoke in [PR #1277](https://github.com/guiltythreee/Limitless/pull/1277) passed against that exact version and verified all 12 EPUB runtime, parser, vendor licence/version and offline-shell assets; the PR preserves these checks as regression coverage.
 
 ## Offline and data boundary
 
