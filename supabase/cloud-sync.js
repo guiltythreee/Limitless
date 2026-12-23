@@ -987,15 +987,15 @@
           return;
         }
       }
-      const preserved = new Map();
+      // Remove ordinary keys individually instead of clear()+restore. If a
+      // storage write fails after clear(), the outbox could be lost before it
+      // is restored. Individual removals can fail partially but never erase
+      // the protected recovery records.
       for (const key of keys) {
         if (key.startsWith(PENDING_PREFIX) || key.startsWith("__limitless.cloud-sync.recovery.") ||
-            key === OWNER_KEY || key === SIGNOUT_START_KEY || key === SIGNOUT_DONE_KEY) {
-          preserved.set(key, original.getItem.call(localStorage, key));
-        }
+            key === OWNER_KEY || key === SIGNOUT_START_KEY || key === SIGNOUT_DONE_KEY) continue;
+        original.removeItem.call(localStorage, key);
       }
-      original.clear.call(this);
-      for (const [key, value] of preserved) original.setItem.call(localStorage, key, value);
       return;
     }
     original.clear.call(this);
