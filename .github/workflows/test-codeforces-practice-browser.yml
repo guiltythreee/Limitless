@@ -32,8 +32,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: codeforces-practice-browser-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: codeforces-practice-browser-${{ github.event_name }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   practice-browser:
