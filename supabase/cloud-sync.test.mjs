@@ -358,6 +358,7 @@ registrySeed[CODEFORCES_ACCOUNT_HISTORY_KEY] = archivedAccountHistory;
 Object.assign(registrySeed, {
   "limitless.cloud-sync.owner": USER_ID,
   "unrelated-app.private-state": "must-stay-local",
+  "limitless.chess.events.v1": JSON.stringify({schemaVersion:1,events:[{id:"local-chess-attempt"}]}),
   "limitless.site.theme": "light",
   "limitless.typing.v1.theme": "dark",
   "bookkeys:size": "22",
@@ -395,6 +396,10 @@ assert.deepEqual(
   "all documented keys and dynamic prefixes are accepted, and no others"
 );
 assert.equal(registry.storage.getItem("unrelated-app.private-state"), "must-stay-local");
+assert.equal(registry.storage.getItem("limitless.chess.events.v1") !== null, true,
+  "Chess attempt history remains on this device during account hydration");
+assert.equal(registryRows.some((row) => row.storage_key === "limitless.chess.events.v1"), false,
+  "Chess attempt history is not uploaded to Supabase");
 assert.equal(registry.storage.getItem("limitless.site.theme"), "light");
 assert.equal(registry.storage.getItem("limitless.typing.v1.theme"), "dark");
 assert.equal(registry.remoteRows.some((row) =>
