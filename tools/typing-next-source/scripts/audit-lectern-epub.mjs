@@ -49,6 +49,7 @@ async function makeEpub() {
     <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>
     <item id="chapter-one" href="chapter-one.xhtml" media-type="application/xhtml+xml"/>
     <item id="chapter-two" href="chapter-two.xhtml" media-type="application/xhtml+xml"/>
+    <item id="notes" href="notes.xhtml" media-type="application/xhtml+xml"/>
     <item id="styles" href="styles/book.css" media-type="text/css"/>
     <item id="image-one" href="images/one.svg" media-type="image/svg+xml"/>
     <item id="image-two" href="images/two.svg" media-type="image/svg+xml"/>
@@ -85,12 +86,17 @@ async function makeEpub() {
   zip.file("OEBPS/chapter-one.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
   <head><title>Chapter One</title><link rel="stylesheet" href="styles/book.css"/></head>
-  <body><h1>Chapter One</h1><p id="epub-one">The first chapter contains a distinctive passage for highlighting and note anchoring.</p><p>More reading text.</p><img src="images/one.svg" alt="Chapter one diagram"/></body>
+  <body><h1>Chapter One</h1><p id="epub-one">The first chapter contains a distinctive passage for highlighting and note anchoring.</p><p>More reading text.</p><p><a href="notes.xhtml#footnote">Read the linked footnote.</a></p><img src="images/one.svg" alt="Chapter one diagram"/></body>
 </html>`);
   zip.file("OEBPS/chapter-two.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
   <head><title>Chapter Two</title><link rel="stylesheet" href="styles/book.css"/></head>
   <body><h1>Chapter Two</h1><p id="epub-two">The second chapter verifies chapter navigation and reading-position persistence.</p><img src="images/two.svg" alt="Chapter two diagram"/></body>
+</html>`);
+  zip.file("OEBPS/notes.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head><title>Footnotes</title></head>
+  <body><p id="footnote">This linked footnote belongs to Chapter One.</p></body>
 </html>`);
   zip.file("OEBPS/styles/book.css", '@font-face { font-family: "LecternTest"; src: url("../fonts/test.woff2"); }');
   zip.file("OEBPS/fonts/test.woff2", Buffer.from("fixture font bytes"));
@@ -263,6 +269,7 @@ try {
     assert.equal(Boolean(chapterPackage.file(isChapterOne ? "OEBPS/images/two.svg" : "OEBPS/images/one.svg")), false, "unreferenced sibling chapter image is pruned");
     assert.equal(Boolean(chapterPackage.file(isChapterOne ? "OEBPS/chapter-two.xhtml" : "OEBPS/chapter-one.xhtml")), false, "unreferenced sibling chapter document is pruned");
     assert.equal(Boolean(chapterPackage.file("OEBPS/cover.xhtml")), false, "non-linear cover document is not copied into chapter output");
+    assert.equal(Boolean(chapterPackage.file("OEBPS/notes.xhtml")), isChapterOne, "linked auxiliary footnotes are retained only with the chapter that references them");
     const parsed = await page.evaluate(async bytes => {
       const { inspectEpub } = await import("/tools/lectern/epub-reader.mjs");
       const result = await inspectEpub(Uint8Array.from(bytes).buffer, "Exported chapter");
