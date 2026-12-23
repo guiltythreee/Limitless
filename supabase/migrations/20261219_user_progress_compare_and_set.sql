@@ -5,6 +5,26 @@
 alter table public.user_progress
   add column if not exists revision bigint not null default 1;
 
+-- The migrations are applied in order. Fail closed during the interval before
+-- the allowlist migration installs the sole authenticated SELECT policy.
+-- If RLS was disabled or permissive legacy policies drifted, do not expose rows.
+alter table public.user_progress enable row level security;
+
+do $drop_user_progress_policies$
+declare
+  existing_policy record;
+begin
+  for existing_policy in
+    select policyname
+      from pg_policies
+     where schemaname = 'public'
+       and tablename = 'user_progress'
+  loop
+    execute format('drop policy %I on public.user_progress', existing_policy.policyname);
+  end loop;
+end;
+$drop_user_progress_policies$;
+
 do $$
 begin
   if not exists (
