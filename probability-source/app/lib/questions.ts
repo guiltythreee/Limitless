@@ -23,7 +23,13 @@ export const isMulti = (item: QuizItem) => (item.answers?.length ?? 0) > 1;
 export function grade(item: QuizItem, picked: number[]): { score: number; status: Exclude<Status, "unattempted"> } {
   if (item.numericAnswer) {
     const valid = picked.length === 1 && Number.isFinite(picked[0]);
-    const correct = valid && Math.abs(picked[0] - item.numericAnswer.value) <= item.numericAnswer.tolerance;
+    // When a prompt specifies decimal places, do not accept a value outside the
+    // rounding interval for that precision, even if the bank's generic tolerance is wider.
+    const precision = item.question.match(/\bto\s+(\d+)\s+decimal\s+places?\b/i);
+    const requestedTolerance = precision ? 0.5 * 10 ** -Number(precision[1]) : Number.POSITIVE_INFINITY;
+    const tolerance = Math.min(item.numericAnswer.tolerance, requestedTolerance);
+    const roundingSlack = Number.EPSILON * Math.max(1, Math.abs(item.numericAnswer.value)) * 4;
+    const correct = valid && Math.abs(picked[0] - item.numericAnswer.value) <= tolerance + roundingSlack;
     return { score: correct ? 1 : 0, status: correct ? "correct" : "incorrect" };
   }
   const right = correctSet(item);
