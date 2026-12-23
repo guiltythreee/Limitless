@@ -254,6 +254,17 @@ export function buildCurriculumIntegrityReport({
     const catalogEntry = catalogById.get(id) ?? null;
     const categoryDocuments = registryDocuments.filter((document) => document.category === descriptor.title);
     const routeDocument = categoryDocuments.find((document) => normalizeRoute(document.url) === route);
+    const registrationRoutePlanned = descriptor.status === "planned";
+    const taxonomyRoutePlanned = taxonomyNode?.status === "planned";
+    const routeIsPlanned = registrationRoutePlanned && taxonomyRoutePlanned;
+    if (taxonomyNode && registrationRoutePlanned !== taxonomyRoutePlanned) {
+      addFinding(findings, "error", "taxonomy-registration-status-mismatch", id,
+        "The registration and canonical taxonomy disagree about whether this route is planned.", {
+          reference: id,
+          registrationStatus: descriptor.status,
+          taxonomyStatus: taxonomyNode.status,
+        });
+    }
     const contentIds = new Set(content.map((item) => item?.id).filter(Boolean));
     const pathwayContentIds = new Set(pathways.flatMap((pathway) => pathway?.contentIds ?? []));
     const unreferencedContentIds = sortStrings(content
@@ -277,20 +288,32 @@ export function buildCurriculumIntegrityReport({
         });
     }
 
-    if (!categoryDocuments.length) {
+    if (!categoryDocuments.length && !routeIsPlanned) {
       missingItems.push("indexed content for category " + descriptor.title);
       addFinding(findings, "error", "indexed-category-missing", id,
         "A registered discipline has no generated content-registry documents.", {
           reference: descriptor.title,
         });
     }
-    if (!routeDocument) {
+    if (!routeDocument && !routeIsPlanned) {
       missingItems.push("indexed route document " + route);
       addFinding(findings, "error", "registered-route-missing", id,
         "The registered route is not represented by a content-registry document in its category.", {
           reference: route,
           category: descriptor.title,
         });
+    }
+    if (routeIsPlanned) {
+      addFinding(findings, "warning", "planned-route-not-published", id,
+        "The route is intentionally reserved and is not expected in the public content registry until publication.", {
+          reference: route,
+        });
+      if (routeDocument) {
+        addFinding(findings, "error", "planned-route-already-published", id,
+          "A route marked planned is already present in the public content registry.", {
+            reference: route,
+          });
+      }
     }
     if (taxonomyNode && taxonomyNode.route
       && normalizeRoute(taxonomyNode.route) !== route) {
