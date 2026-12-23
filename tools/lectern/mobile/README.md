@@ -18,7 +18,7 @@ appium driver install xcuitest
 appium
 ~~~
 
-## Run the mobile shell smoke test
+## Run mobile acceptance
 
 Android:
 
@@ -40,14 +40,16 @@ APPIUM_DEVICE_NAME="iPhone" \
 node tools/lectern/mobile/appium-smoke.mjs
 ~~~
 
-The smoke test verifies that the real mobile browser mounts Lectern, activates the offline app shell, has no horizontal viewport overflow, exposes storage estimates/persistence state, and does not place learner PDF/EPUB files in CacheStorage. It does not upload or download books.
+The Appium run verifies the real mobile browser shell and offline storage boundary, then injects a temporary two-chapter EPUB fixture into Lectern's file input. It exercises TOC detection, chapter review, local ZIP export, package navigation/spine validation, reopening both output EPUBs, asset and linked-footnote retention, original-byte preservation, and mobile viewport overflow. The generated ZIP is inspected inside the browser rather than downloaded to the device. The temporary fixture book is deleted before the session ends. The script does not upload a learner book or alter existing library entries.
+
+The fixture is injected through the browser File API, so this automated path does not replace the manual operating-system file-picker check below.
 
 ## Manual device acceptance
 
 Run this on each supported Android/iOS browser; desktop Chromium and a narrow viewport are not substitutes for this test.
 
 1. Import a local EPUB using the device file picker. Confirm the file stays on the device and its TOC is available.
-2. Navigate between chapters, change font size, rotate the device, and confirm reading remains usable.
+2. Navigate between chapters, change font size, rotate the device, and confirm reading remains usable. Open **Split chapters into EPUBs**, review the spine ranges, export the ZIP, and open each generated EPUB in a reader.
 3. Select text, create a highlight, add a note, link it to a chapter problem, and attach a small file.
 4. Close and reopen Lectern. Confirm the reading position and annotations still point to the correct passage after reflow.
 5. Load the app shell while online, then enable airplane mode and reopen Lectern. Confirm the reader and local book still work.
