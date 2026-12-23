@@ -25,8 +25,11 @@ export function inspectAddedCssLines(diff) {
       const declaration = rawDeclaration.replace(/\/\*.*?\*\//g, "").trim().match(/^([\w-]+)\s*:\s*(.*)$/);
       if (!declaration) continue;
       const [, property, value] = declaration;
-      if (colourProperty.test(property) && literalColour.test(value) &&
-          !ignoredColourValues.test(value.trim()) && !value.includes("var(--") && !pendingException) {
+      // A semantic token does not make a mixed value safe: catch literal
+      // colours alongside tokens and inside gradients/fallback declarations.
+      const valueWithoutTokenReferences = value.replace(/var\(\s*--[\w-]+\s*\)/g, "");
+      if (colourProperty.test(property) && literalColour.test(valueWithoutTokenReferences) &&
+          !ignoredColourValues.test(value.trim()) && !pendingException) {
         findings.push({ file, line: source.trim(), rule: "Use a shared semantic colour token (var(--…)); for a deliberate exception add a nearby /* visual-exception: reason */ comment." });
       }
       if (property.toLowerCase() === "font-size") {
