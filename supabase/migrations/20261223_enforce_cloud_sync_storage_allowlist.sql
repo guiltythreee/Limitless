@@ -151,7 +151,24 @@ begin
 end;
 $$;
 
-drop policy if exists "Users can read their own progress" on public.user_progress;
+-- PostgreSQL combines permissive policies with OR. Remove every pre-existing
+-- policy on this mirror, including unknown legacy SELECT policies, before
+-- installing the single reviewed allowlist policy below.
+do $drop_user_progress_policies$
+declare
+  existing_policy record;
+begin
+  for existing_policy in
+    select policyname
+      from pg_policies
+     where schemaname = 'public'
+       and tablename = 'user_progress'
+  loop
+    execute format('drop policy %I on public.user_progress', existing_policy.policyname);
+  end loop;
+end;
+$drop_user_progress_policies$;
+
 create policy "Users can read their own progress" on public.user_progress
   for select to authenticated using (
     (select auth.uid()) = user_id
@@ -198,9 +215,6 @@ create policy "Users can read their own progress" on public.user_progress
     or storage_key like 'limitless.competition.codeforces-note.v1.%'
   )
   );
-drop policy if exists "Users can insert their own progress" on public.user_progress;
-drop policy if exists "Users can update their own progress" on public.user_progress;
-drop policy if exists "Users can delete their own progress" on public.user_progress;
 
 -- CREATE OR REPLACE preserves the existing function ACL. Reassert the intended
 -- browser execution boundary so reruns and manually-created installs agree.
