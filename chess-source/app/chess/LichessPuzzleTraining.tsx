@@ -193,6 +193,12 @@ function LichessPuzzleSession({
   const totalPuzzles = PUZZLES.length;
   const orientation = puzzle.solverColor === "w" ? "white" : "black";
   const firstMoveFrom = puzzle.solutionMoves[0]?.slice(0, 2) ?? null;
+  const firstMovePiece = firstMoveFrom
+    ? new Chess(puzzle.positionFen).get(firstMoveFrom as `a${1|2|3|4|5|6|7|8}` | `b${1|2|3|4|5|6|7|8}` | `c${1|2|3|4|5|6|7|8}` | `d${1|2|3|4|5|6|7|8}` | `e${1|2|3|4|5|6|7|8}` | `f${1|2|3|4|5|6|7|8}` | `g${1|2|3|4|5|6|7|8}` | `h${1|2|3|4|5|6|7|8}`)
+    : null;
+  const firstMovePieceName = firstMovePiece
+    ? ({ p: "pawn", r: "rook", n: "knight", b: "bishop", q: "queen", k: "king" } as const)[firstMovePiece.type]
+    : null;
 
   function persistAttempt(
     moveUci: string,
@@ -435,7 +441,7 @@ function LichessPuzzleSession({
               </button>
             </div>
             <p id="lichess-hint-panel" className="hint-panel" hidden={!hintVisible}>
-              {firstMoveFrom ? "The first move starts from " + firstMoveFrom + "." : "Review the forcing moves around the opposing king."}
+              {firstMoveFrom && firstMovePieceName ? "Move the " + firstMovePieceName + " from " + firstMoveFrom + "." : "Review the forcing moves around the opposing king."}
             </p>
             <p id="lichess-solution-panel" className="solution-panel" hidden={!solutionVisible}>
               {puzzle.solutionSan.join(" ")}
