@@ -81,6 +81,9 @@ test("the production smoke targets the actual legacy route and meaningful reader
   assert.match(productionSpec, /#openSettings/);
   assert.match(productionConfig, /LIMITLESS_WORKER_VERSION_ID/);
   assert.match(productionConfig, /BOOKKEYS_PRODUCTION_ORIGIN is required/);
+  assert.match(smoke, /Cloudflare-Workers-Version-Overrides/);
+  assert.match(productionConfig, /Cloudflare-Workers-Version-Overrides/);
+  assert.match(deploy, /LIMITLESS_WORKER_VERSION_ID: \$\{\{ steps\.deployed-worker-version\.outputs\.version_id \}\}/);
 });
 
 test("production smoke and Playwright config enforce a canonical Worker version UUID", () => {
