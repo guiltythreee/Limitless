@@ -228,7 +228,7 @@ html[data-theme="light"] .red-promo-copy h2 { color:#243c68; } html[data-theme="
     url("./assets/home-lectern-illustration.svg") right 9% center / min(56%,620px) 112% no-repeat,
     var(--home-panel);
   backdrop-filter:blur(13px);
-  box-shadow:0 10px 28px rgba(0,0,0,.12);
+  box-shadow:0 10px 28px color-mix(in srgb, var(--ll-ink) 12%, transparent);
   transition:transform .2s,border-color .2s,background .2s,box-shadow .2s;
 }
 .lectern-home-feature:hover {
@@ -291,7 +291,7 @@ html[data-theme="light"] .lectern-feature-cta { color:#5b4b2d;background:rgba(25
   border: 1px solid rgba(103,167,226,.25);
   border-radius: 15px;
   background: linear-gradient(110deg,rgba(32,86,137,.3),rgba(9,23,40,.42));
-  box-shadow: 0 12px 30px rgba(0,0,0,.12);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--ll-ink) 12%, transparent);
 }
 .learning-pulse-summary-main { min-width: 0; }
 .learning-pulse-summary-heading {
@@ -827,9 +827,9 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
 .home-dashboard-page .welcome-banner {
   min-height: 145px;
   border-color: var(--ll-line);
-  background: radial-gradient(ellipse at 88% 0%, rgba(161,118,255,.16), transparent 42%),
+  background: radial-gradient(ellipse at 88% 0%, color-mix(in srgb, var(--ll-secondary) 16%, transparent), transparent 42%),
     linear-gradient(110deg, var(--ll-surface), var(--ll-surface-raised));
-  box-shadow: 0 12px 30px rgba(0,0,0,.12);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--ll-ink) 12%, transparent);
 }
 .home-dashboard-page .welcome-copy h1 {
   color: var(--ll-ink);
