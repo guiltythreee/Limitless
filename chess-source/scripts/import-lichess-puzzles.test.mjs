@@ -56,7 +56,7 @@ test("CLI creates a deterministic, rating-stratified dataset and manifest", asyn
   const directory = await mkdtemp(join(tmpdir(), "limitless-lichess-import-"));
   try {
     const input = [
-      header,
+      "\uFEFF" + header,
       csvRow("puz001", 900),
       csvRow("puz002", 1300),
       csvRow("puz003", 1800),
