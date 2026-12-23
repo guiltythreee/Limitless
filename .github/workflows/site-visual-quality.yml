@@ -64,6 +64,7 @@ jobs:
           node tools/math/tests/serve-math-static.mjs > "$RUNNER_TEMP/visual-quality-server.log" 2>&1 &
           echo "$!" > "$RUNNER_TEMP/visual-quality-server.pid"
           for attempt in $(seq 1 30); do
+            printf "Waiting for static server (%s/30)\\n" "$attempt"
             if curl --fail --silent http://127.0.0.1:4174/ > /dev/null; then
               exit 0
             fi
