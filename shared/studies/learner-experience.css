@@ -411,6 +411,19 @@ html:not([data-theme="light"]) .learner-experience .cs-hero {
 .mathematics-page .math-subject-card { border-radius: 12px; }
 
 
+/* Display mathematics stays with the passage, but scrolls inside its own measure. */
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
+  :where(.theory, .calculus-lesson-content, .statistics-reader, .hm-detail)
+  :where(.math-display, .katex-display) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-block: .65rem;
+  padding-block: .3rem .5rem;
+  line-height: 1.5;
+}
+
 /* Compact, consistent course introductions. Keep the course identity and next action,
    but stop the decorative hero from consuming the first viewport. */
 :where(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) {
