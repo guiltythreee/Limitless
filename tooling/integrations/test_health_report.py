@@ -68,6 +68,12 @@ class IntegrationHealthReportTests(unittest.TestCase):
         self.assertIn("dependency-vulnerability-pr", row["job_results"])
         self.assertNotIn("dependency-vulnerability-scan", row["job_results"])
 
+    def test_monthly_manim_health_includes_render_job(self):
+        report = build_report({"manim-render": "success"}, "abc123", "12345", "schedule", "", "47 6 1 * *")
+        row = next(row for row in report["integrations"] if row["id"] == "math-animation")
+        self.assertEqual(row["status"], "Healthy")
+        self.assertEqual(row["job_results"], {"manim-render": "success"})
+
     def test_monthly_openhands_health_includes_container_image_scan(self):
         report = build_report({"openhands-runtime": "success", "openhands-image-vulnerability-scan": "success"}, "abc123", "12345", "schedule", "", "47 6 1 * *")
         row = next(row for row in report["integrations"] if row["id"] == "isolated-coding-agent")
