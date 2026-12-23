@@ -105,8 +105,8 @@ export default function PgnReplay(){
       <div className="pgn-import-actions">
         <button className="primary-action" type="button" disabled={!source.trim()} onClick={()=>loadPgn()}>Load game</button>
         <button type="button" onClick={()=>{setSource(SAMPLE_PGN);loadPgn(SAMPLE_PGN);}}>Load example</button>
-        <label className="pgn-file-label" htmlFor="pgn-file">Choose PGN file</label>
         <input id="pgn-file" type="file" accept=".pgn,.txt,text/plain" onChange={event=>void loadFile(event.currentTarget.files?.[0])}/>
+        <label className="pgn-file-label" htmlFor="pgn-file">Choose PGN file</label>
       </div>
       {error&&<p className="pgn-error" role="alert">{error}</p>}
       <p className="rules-note">One game per import · standard chess only · maximum 1 MB and 2,000 half-moves · processed locally in this browser.</p>
