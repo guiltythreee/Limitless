@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 from typing import Any
 
@@ -103,25 +104,6 @@ def reject_unit_bearing_answers(*answers: str) -> None:
                 "Unit-bearing answers are not auto-compared because this verifier "
                 "does not perform dimensional analysis; send this pair for subject review."
             )
-
-def compare(gold_text: str, candidate_text: str, tolerance: float | None = None) -> dict[str, Any]:
-    if tolerance is not None and (not math.isfinite(tolerance) or tolerance < 0):
-        raise ValueError("Tolerance must be finite and non-negative.")
-    reject_multi_equality_answers(gold_text, candidate_text)
-    reject_unit_bearing_answers(gold_text, candidate_text)
-    gold = parse_answer(gold_text)
-    candidate = parse_answer(candidate_text)
-    exact = bool(verify(gold, candidate))
-    close = False if exact or tolerance is None else within_absolute_tolerance(gold, candidate, tolerance)
-    return {
-        "match": exact or close,
-        "method": "math-verify" if exact else ("sympy-absolute-tolerance" if close else "no-match"),
-        "tolerance": tolerance,
-        "gold": gold_text,
-        "candidate": candidate_text,
-    }
-
-
 
 def compare(gold_text: str, candidate_text: str, tolerance: float | None = None) -> dict[str, Any]:
     if tolerance is not None and (not math.isfinite(tolerance) or tolerance < 0):
