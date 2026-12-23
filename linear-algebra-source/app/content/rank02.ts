@@ -39,6 +39,11 @@ export const rank02: Lesson[] = [
         "S² = 3²q₁q₁ᵀ + 1²q₂q₂ᵀ = 9·(1/2)[[1, 1], [1, 1]] + (1/2)[[1, −1], [−1, 1]] = [[5, 4], [4, 5]].",
         "Direct multiplication gives S² = [[4 + 1, 2 + 2], [2 + 2, 1 + 4]] = [[5, 4], [4, 5]], which agrees.",
         "S⁻¹ = (1/3)q₁q₁ᵀ + q₂q₂ᵀ = [[1/6 + 1/2, 1/6 − 1/2], [1/6 − 1/2, 1/6 + 1/2]] = [[2/3, −1/3], [−1/3, 2/3]]."
+      ] },
+      { title: "A zero leading minor does not imply semidefiniteness", problem: "Classify S = [[0, 1], [1, 0]] using its quadratic form and eigenvalues.", steps: [
+        "The first leading principal minor is 0, so Sylvester’s strict positive-definite test is inconclusive; this is not a semidefinite certificate.",
+        "For x = (1, 1), q(x) = xᵀSx = 2. For x = (1, −1), q(x) = −2. The form takes both signs, so S is indefinite.",
+        "The characteristic polynomial is λ² − 1, giving eigenvalues 1 and −1, which independently confirms indefiniteness."
       ] }
     ],
     quiz: [
