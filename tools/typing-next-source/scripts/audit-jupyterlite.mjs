@@ -95,6 +95,34 @@ async function runNotebookCell(page) {
   );
 }
 
+async function runAllNotebookCells(page) {
+  const codeCells = page.locator(".jp-CodeCell");
+  const count = await codeCells.count();
+  assert.ok(count >= 3, "the Monte Carlo lab must expose all three experiment cells");
+
+  for (let index = 0; index < count; index += 1) {
+    const cell = codeCells.nth(index);
+    await cell.locator(".jp-InputArea-editor").click();
+    await page.keyboard.press("Shift+Enter");
+    await page.waitForFunction(
+      (cellIndex) => {
+        const current = document.querySelectorAll(".jp-CodeCell")[cellIndex];
+        return Boolean(current?.querySelector(".jp-OutputArea")?.textContent?.trim());
+      },
+      index,
+      { timeout: 180_000 }
+    );
+  }
+
+  const outputs = await codeCells.evaluateAll((cells) =>
+    cells.map((cell) => cell.querySelector(".jp-OutputArea")?.innerText || "")
+  );
+  assert.match(outputs[0], /Exact probability:\s*0\.9375/);
+  assert.match(outputs[1], /1,000,000/);
+  assert.match(outputs[1], /Exact value:\s*0\.93750/);
+  assert.match(outputs[2], /seed=\s*7:/);
+}
+
 try {
   const context = await browser.newContext({ serviceWorkers: "allow" });
   const page = await context.newPage();
@@ -143,12 +171,13 @@ try {
   });
   assert.ok(cacheState.registrations.some((item) => item.scriptURL?.includes("enableCache=true")), "JupyterLite service-worker caching must be enabled");
   assert.ok(cacheState.entries > 0, "JupyterLite must populate its runtime cache after first use");
+  assert.ok(cacheState.cachedPyodide, "the Pyodide runtime must be present in the service-worker cache before offline execution");
 
   await context.setOffline(true);
   await page.reload({ waitUntil: "domcontentloaded", timeout: 180_000 });
   await page.locator(".jp-NotebookPanel").waitFor({ timeout: 180_000 });
-  await runNotebookCell(page);
   assert.equal(await page.evaluate(() => navigator.onLine), false);
+  await runAllNotebookCells(page);
   assert.deepEqual(pageErrors, [], "the notebook must not raise page errors during online or offline use");
 
   console.log(JSON.stringify({
