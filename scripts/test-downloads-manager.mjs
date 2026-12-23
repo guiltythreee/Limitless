@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { filterDownloads, formatBytes, listDownloadsAdapters } from "../shared/offline/downloads-manager.mjs";
-  assert.match(worker, /shared\\/offline\\/downloads-adapter-registry\\.mjs/);
-
 test("formats storage sizes without inventing unavailable values", () => {
   assert.equal(formatBytes(0), "0 B");
   assert.equal(formatBytes(1024), "1.0 KB");
@@ -56,6 +54,7 @@ test("central manager federates existing stores without registering a global ser
   assert.match(worker, /Bump this cache version/);
   assert.match(worker, /await caches\.delete\(CACHE_NAME\)/);
   assert.match(worker, /shared\/offline\/downloads-manager\.mjs/);
+  assert.match(worker, /shared\\/offline\\/downloads-adapter-registry\\.mjs/);
   assert.match(worker, /limitless-downloads-shell-/);
   assert.doesNotMatch(worker, /caches\.keys\(\)[\s\S]*?filter\(name => !name\.startsWith/);
   assert.match(nav, /key: "downloads", label: "Downloads"/);
