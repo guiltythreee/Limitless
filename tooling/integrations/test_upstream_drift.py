@@ -40,7 +40,7 @@ class UpstreamDriftTests(unittest.TestCase):
                             "name": "Lean 4",
                             "version": "v4.37.0 @ commit",
                             "upstream": "https://github.com/leanprover/lean4",
-                            "update_monitor": "pilot_release_watch",
+                            "update_monitor": "manual_review_watch",
                             "version_sources": [{"path": "PR #549: toolchain", "contains": "v4.37.0"}],
                             "monitoring_note": "Keep Lean and Mathlib together.",
                         },
@@ -96,9 +96,11 @@ class UpstreamDriftTests(unittest.TestCase):
         watched = {
             component["name"]
             for component in integration["components"]
-            if component["update_monitor"] in {"github_release_watch", "pilot_release_watch"}
+            if component["update_monitor"] in {"github_release_watch", "pilot_release_watch", "manual_review_watch"}
         }
         self.assertEqual(watched, {"Docling CodeFormulaV2"})
+        component = next(item for item in integration["components"] if item["name"] == "Docling CodeFormulaV2")
+        self.assertEqual(component["update_monitor"], "manual_review_watch")
 
     def test_only_immutable_model_revisions_are_in_the_model_pin_registry(self):
         import json
