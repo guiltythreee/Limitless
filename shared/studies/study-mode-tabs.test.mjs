@@ -96,6 +96,19 @@ assert.deepEqual(keyboardSelections, ["four", "one", "one", "four"], "keyboard n
 
 console.log("Shared study mode tabs: 35 assertions passed");
 
+for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
+  const practice = readFileSync(resolve(root, app, "app/components/Practice.tsx"), "utf8");
+  assert.ok(practice.includes('data-study-review-menu="true"'), `${app} groups secondary review destinations in one disclosure`);
+  assert.ok(practice.includes("Browse chapters"), `${app} keeps chapter browsing reachable without a peer navigation row`);
+  assert.ok(practice.includes('view === "topics"'), `${app} renders the chapter-organised question view`);
+  assert.ok(practice.includes('open(questions.map((item) => item.key), index, "topics")'), `${app} opens each chapter question in its complete chapter queue`);
+  assert.ok(practice.includes("practiceQueue.map((x) => x.key)"), `${app} builds practice queues independently of the filtered display list`);
+  assert.ok(!practice.includes("createStudyUtilityNav"), `${app} does not restore the six-item peer navigation`);
+  assert.ok(!practice.includes("floating-analysis"), `${app} keeps the floating Analysis control out of the focused question list`);
+  assert.ok(!practice.includes("StatsPanel"), `${app} keeps dashboard progress out of the question workspace`);
+}
+
+
 const probabilityPage = readFileSync(resolve(root, "probability-source/app/page.tsx"), "utf8");
 assert.ok(probabilityPage.includes('label: "Lesson sections"'), "Probability retains its four accessible in-chapter modes");
 assert.ok(probabilityPage.includes("items: SECTIONS.map((sec) => ({"), "Probability keeps discipline-owned lesson mode labels");
