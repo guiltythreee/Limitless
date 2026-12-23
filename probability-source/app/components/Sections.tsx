@@ -21,12 +21,12 @@ export function Theory({ lesson }: { lesson: Lesson }) {
       )}
       {lesson.resources && lesson.resources.length > 0 && (
         <section className="mt-8 space-y-4" aria-label="Supplementary learning tools">
-          <div className="eyebrow text-[9px]!">Try it</div>
+          <h3 className="eyebrow text-[9px]!">Try it</h3>
           <div className="grid gap-4 md:grid-cols-2">
             {lesson.resources.map((resource) => resource.kind === "video" ? (
               <figure key={resource.id} data-lesson-resource={resource.id} className="border border-gold/15 bg-inset/50 p-4">
                 <div className="eyebrow text-[9px]!">Visual simulation</div>
-                <h3 className="serif mt-2 text-lg text-gold">{resource.title}</h3>
+                <h4 className="serif mt-2 text-lg text-gold">{resource.title}</h4>
                 <p className="mt-2 text-sm leading-6 text-dim">{resource.description}</p>
                 <video
                   className="mt-3 w-full rounded-xl border border-gold/15 bg-black"
