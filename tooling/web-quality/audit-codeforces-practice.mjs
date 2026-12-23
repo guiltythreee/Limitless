@@ -1734,6 +1734,40 @@ try {
   const reopenedStandalone = await offlinePage.goto(standaloneOfflineUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
   if (!reopenedStandalone?.ok()) fail("standalone workspace did not reopen after browser-back acceptance");
   await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
+
+  // If the draft cannot be flushed, browser back must not strand the learner
+  // on a URL that no longer identifies the still-open problem.
+  await offlinePage.evaluate(() => {
+    const store = window.LimitlessCodeforcesOffline;
+    window.__originalSaveDraftForBack = store.saveDraft.bind(store);
+    window.__originalStorageSetItemForBack = Storage.prototype.setItem;
+    store.saveDraft = async () => { throw new DOMException("simulated quota exhaustion", "QuotaExceededError"); };
+    Object.defineProperty(Storage.prototype, "setItem", {
+      configurable: true,
+      writable: true,
+      value() { throw new DOMException("simulated quota exhaustion", "QuotaExceededError"); }
+    });
+    const editor = document.getElementById("cf-practice-code");
+    editor.value += "\n// unsaved browser-back recovery fixture";
+    editor.dispatchEvent(new Event("input", { bubbles: true }));
+    const path = location.pathname;
+    history.replaceState({}, "", path);
+    history.pushState({}, "", path + "?problem=2000A&offline=1");
+    history.back();
+  });
+  await offlinePage.waitForFunction(() => location.search.includes("problem=2000A")
+    && document.getElementById("cf-practice-workspace")?.hidden === false
+    && document.getElementById("workspace-feedback")?.textContent?.includes("Draft could not be saved"), null, { timeout: 15000 });
+  await offlinePage.evaluate(() => {
+    window.LimitlessCodeforcesOffline.saveDraft = window.__originalSaveDraftForBack;
+    Object.defineProperty(Storage.prototype, "setItem", {
+      configurable: true,
+      writable: true,
+      value: window.__originalStorageSetItemForBack
+    });
+    delete window.__originalSaveDraftForBack;
+    delete window.__originalStorageSetItemForBack;
+  });
   await offlinePage.locator("#cf-practice-close").focus();
   await offlinePage.keyboard.press("Enter");
   await offlinePage.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
