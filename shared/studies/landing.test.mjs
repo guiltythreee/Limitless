@@ -56,23 +56,6 @@ assert.ok(gameTheory.some((node) => node.type === "div" && node.children?.[0] ==
 assert.ok(gameTheory.some((node) => node.type === "Link" && node.props.href === "/game-theory/"),
   "The existing Game Theory route remains clickable");
 
-const chess = flatten(createStudiesLanding(createElement, "Link", {
-  registration: CHESS_STUDIES_REGISTRATION,
-  snapshots: [],
-  ready: true,
-}));
-assert.ok(chess.some((node) => node.type === "div" && node.children?.[0] === "Learning domain"),
-  "Chess must use the learning-domain presentation");
-assert.ok(chess.some((node) => node.type === "span" && node.children?.[0] === "Curriculum in preparation"),
-  "Planned Chess must state that its curriculum is still in preparation");
-assert.ok(!chess.some((node) => node.type === "details" && node.props.className === "studies-landing__progress-disclosure"),
-  "Planned Chess must not show misleading progress controls");
-const plannedCourse = chess.find((node) => node.type === "article" && String(node.props.className ?? "").includes("studies-landing__course"));
-assert.ok(plannedCourse, "Planned Chess course must be a non-interactive article");
-assert.equal(plannedCourse.props["aria-disabled"], true);
-assert.equal(plannedCourse.props.href, undefined, "Unpublished Chess must not create a dead course link");
-assert.ok(chess.some((node) => node.type === "span" && node.children?.[0] === "Coming soon"));
-
 console.log("Shared Studies landing composition checks passed.");
 
 import { readFileSync } from "node:fs";
@@ -87,8 +70,6 @@ assert.ok(landingCss.includes(".studies-landing a:focus-visible"), "Studies land
 assert.ok(landingCss.includes("outline-offset: 3px;"), "Studies landing focus indicator is offset from link text");
 assert.ok(landingCss.includes("@media (forced-colors: active)"), "Studies landing focus indicator supports forced-colour mode");
 assert.ok(landingCss.includes("outline-color: Highlight;"), "Studies landing uses the system highlight in forced-colour mode");
-
-import { CHESS_STUDIES_REGISTRATION } from "../../chess-source/registration.ts";
 
 const chess = flatten(createStudiesLanding(createElement, "Link", {
   registration: CHESS_STUDIES_REGISTRATION,
