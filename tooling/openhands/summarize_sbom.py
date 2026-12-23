@@ -14,8 +14,8 @@ UNKNOWN_LICENSES = {None, "", "NONE", "NOASSERTION"}
 
 
 def package_purl(package: dict[str, Any]) -> str | None:
-    for reference in package.get("externalRefs", []):
-        if reference.get("referenceType") == "purl":
+    for reference in package.get("externalRefs") or []:
+        if isinstance(reference, dict) and reference.get("referenceType") == "purl":
             return reference.get("referenceLocator")
     return None
 
