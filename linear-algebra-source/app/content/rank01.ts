@@ -35,6 +35,12 @@ export const rank01: Lesson[] = [
         "The eigenvector for 25 is v₁ = (1, 2)/√5, and u₁ = Av₁/5 = (5, 10)/(5√5) = (1, 2)/√5.",
         "So A = 5u₁v₁ᵀ = 5 · (1/5)[[1, 2], [2, 4]] = A, a single rank-one piece."
       ] },
+      { title: "A rectangular rank-deficient SVD", problem: "Find a full SVD of A = [[1, 0, 0], [0, 2, 0]], including its zero singular direction.", steps: [
+        "AᵀA = diag(1, 4, 0), so the singular values in descending order are 2, 1 and 0. The rank is 2, although A has three columns.",
+        "Choose V = [[0, 1, 0], [1, 0, 0], [0, 0, 1]], whose columns are right singular vectors for 2, 1 and 0. Then AV has columns (0, 2), (1, 0), (0, 0).",
+        "Choose U = [[1, 0], [0, 1]]. With Σ = [[2, 0, 0], [0, 1, 0]], we have UΣVᵀ = [[1, 0, 0], [0, 2, 0]] = A.",
+        "The third right singular vector (0, 0, 1) is in the null space and maps to zero; the rectangular SVD still exists."
+      ] },
       { title: "Reading norms and conditioning", problem: "For A = [[3, 0], [4, 5]] with σ₁ = 3√5 and σ₂ = √5, check the Frobenius norm, the determinant and the condition number.", steps: [
         "‖A‖_F² = 9 + 0 + 16 + 25 = 50, and σ₁² + σ₂² = 45 + 5 = 50.",
         "|det A| = |15 − 0| = 15, and σ₁σ₂ = 3√5 · √5 = 15.",
@@ -99,7 +105,7 @@ export const rank01: Lesson[] = [
     description: "Use the SVD to find principal components and to solve least squares for any matrix.",
     objective: "Compute principal components and explained variance from the SVD of centred data, and use the pseudoinverse A⁺ = VΣ⁺Uᵀ to find minimum-norm least-squares solutions.",
     body: [
-      "Principal component analysis (PCA) finds the directions in which data varies most. Start with a data matrix X (n observations by p variables) whose columns have been centred to mean zero. Its SVD X = UΣVᵀ gives everything: the columns of V are the principal directions, the scores (the data in the new coordinates) are XV = UΣ, and the variance along the j-th direction is σⱼ²/(n − 1). These are exactly the eigenvectors and eigenvalues of the covariance matrix XᵀX/(n − 1), but the SVD computes them more accurately.",
+      "Principal component analysis (PCA) finds the directions in which data varies most. Start with a data matrix X (n observations by p variables) whose columns have been centred to mean zero. Its SVD X = UΣVᵀ gives everything: the columns of V are the principal directions, the scores (the data in the new coordinates) are XV = UΣ, and the variance along the j-th direction is σⱼ²/(n − 1). These are exactly the eigenvectors and eigenvalues of the covariance matrix XᵀX/(n − 1), but computing the SVD directly avoids explicitly forming XᵀX and therefore avoids squaring the condition number; it is generally more numerically stable.",
       "The explained variance ratio of component j is σⱼ²/(σ₁² + … + σ_r²). Adding the first few ratios gives the cumulative explained variance, which guides how many components to keep. Keeping k components is exactly the best rank-k approximation of the centred data from the previous lesson. In finance, the first component of a set of correlated returns is often a market factor, and for interest rates the first few components are interpreted as level, slope and curvature of the yield curve.",
       "Practical care is needed. Always centre the data first, and standardise the variables if they are measured in different units, or large-scale variables will dominate. Principal directions are only defined up to sign, and a component is a statistical summary, not automatically a meaningful real-world factor.",
       "The pseudoinverse extends the idea of an inverse to any matrix. If A = UΣVᵀ, then A⁺ = VΣ⁺Uᵀ, where Σ⁺ is formed by inverting each nonzero singular value and transposing the shape. For a full-column-rank matrix, A⁺ = (AᵀA)⁻¹Aᵀ, the least-squares formula. In general A⁺b is the least-squares solution of Ax = b that has the smallest length among all least-squares solutions.",
