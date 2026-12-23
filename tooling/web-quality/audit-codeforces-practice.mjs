@@ -904,6 +904,11 @@ try {
       }
     });
   });
+  await page.waitForFunction(() => {
+    const editor = document.getElementById("cf-practice-code");
+    const run = document.getElementById("cf-practice-run");
+    return editor && !editor.disabled && editor.value.trim() && run && !run.disabled;
+  }, null, { timeout: 15000 });
   await page.evaluate(() => { window.__holdLocalExecution = true; window.__localExecutionStarted = false; });
   await page.locator("#cf-practice-run").click();
   await page.waitForFunction(() => window.__localExecutionStarted === true, null, { timeout: 10000 });
