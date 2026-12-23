@@ -33,12 +33,17 @@ This pass repairs confirmed mathematical statements and assessment behaviour in 
 
 CI status must be read from the exact current PR head. A queued or cancelled run is not a pass.
 
+
+## Inventory correction discovered during this pass
+
+The 21 December audit's Combinatorics count is stale relative to the current source. The current `combinatorics/lessons.mjs`, `published-topics.mjs` and `figures.mjs` each contain nine matching topics, including Stars and Bars. The current regression script checks that these three registries stay aligned. This pass did not add a duplicate Stars and Bars lesson.
+
 ## Remaining Mathematics work
 
 1. Complete a full 16-parameter review of each published Mathematics course, not just the corrected examples.
 2. Cold-solve representative and high-risk question banks with only the lesson prerequisites available; review every numerical answer, units, assumptions and distractors.
 3. Audit all Probability numeric prompts, including the eight items without explicit decimal-place instructions, for answer precision and tolerance consistency.
-4. Expand Combinatorics beyond its four current published lessons where the declared scope requires Stars and Bars, inclusion–exclusion, recurrences, pigeonhole and generating functions.
+4. Review all nine current Combinatorics lessons and their problem families, including overlapping cases, repeated objects, adjacency restrictions, recurrences and generating functions; add depth only where independent assessment exposes a gap.
 5. Continue the depth and illustration audit across Calculus and Linear Algebra; course presence and structural checks are not evidence of mastery.
 6. Reconcile the Statistics route/readiness record with its separate chapter archive so that a chapter collection is not mistaken for a complete learner-facing course.
 
