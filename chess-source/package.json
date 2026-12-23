@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:adapter": "node --experimental-strip-types --test app/chess/controller.test.mjs app/chess/events.test.mjs"
+    "test:adapter": "node --experimental-strip-types --test app/chess/controller.test.mjs app/chess/events.test.mjs app/chess/pgn.test.mjs"
   },
   "dependencies": {
     "next": "^16.5.2",
