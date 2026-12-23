@@ -18,19 +18,14 @@ const routes = [
 ];
 const viewports = [
   { id: "desktop", width: 1365, height: 900 },
+  // Half-width desktop exercises the reflow expected at 200% browser zoom.
+  // It is a viewport reflow proxy, not a claim that browser zoom itself was changed.
+  { id: "desktop-200-percent-reflow", width: 683, height: 900 },
   { id: "mobile", width: 390, height: 844 },
 ];
 const themes = ["light", "dark"];
 const results = [];
 const browser = await chromium.launch({ headless: true });
-
-function slug(value) {
-  return value.replace(/[^a-z0-9-]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
-}
-
-function fail(message) {
-  throw new Error("[Visual quality acceptance] " + message);
-}
 
 async function auditPage(route, viewport, theme) {
   const context = await browser.newContext({
@@ -41,7 +36,9 @@ async function auditPage(route, viewport, theme) {
   const page = await context.newPage();
   const pageErrors = [];
   const failedLocalAssets = [];
+  const failures = [];
   const target = new URL(route.path, baseUrl);
+  const screenshot = path.join(outputDir, route.id + "-" + theme + "-" + viewport.id + ".png");
   page.on("pageerror", (error) => pageErrors.push(error.message));
   page.on("response", (response) => {
     const request = response.request();
@@ -52,87 +49,113 @@ async function auditPage(route, viewport, theme) {
     }
   });
 
+  let rendered = null;
+  let accessibility = { violations: [], passes: 0, incomplete: [], criticalCount: 0, seriousCount: 0 };
+  let screenshotCaptured = false;
   try {
     await page.addInitScript((savedTheme) => {
       localStorage.setItem("limitless.site.theme", savedTheme);
     }, theme);
 
-    const response = await page.goto(target.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
-    if (!response?.ok()) fail(route.path + " returned HTTP " + (response?.status() ?? "no response") + " in " + theme + "/" + viewport.id);
-
-    await page.waitForLoadState("networkidle", { timeout: 12000 }).catch(() => {});
-    await page.evaluate(() => document.fonts?.ready);
-    await page.waitForTimeout(350);
-
-    const rendered = await page.evaluate(() => ({
-      theme: document.documentElement.getAttribute("data-theme"),
-      viewportWidth: window.innerWidth,
-      documentWidth: document.documentElement.scrollWidth,
-      bodyWidth: document.body?.scrollWidth ?? 0,
-      title: document.title,
-      readyState: document.readyState,
-    }));
-
-    if (rendered.theme !== theme) {
-      fail(route.path + " ignored saved " + theme + " theme; rendered data-theme=" + rendered.theme);
+    try {
+      const response = await page.goto(target.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
+      if (!response?.ok()) failures.push("HTTP " + (response?.status() ?? "no response"));
+    } catch (error) {
+      failures.push("Navigation failed: " + error.message);
     }
-    if (rendered.documentWidth > rendered.viewportWidth + 1 || rendered.bodyWidth > rendered.viewportWidth + 1) {
-      fail(route.path + " has page-wide horizontal overflow at " + viewport.id + "/" + theme +
-        " (viewport=" + rendered.viewportWidth + ", document=" + rendered.documentWidth + ", body=" + rendered.bodyWidth + ")");
-    }
-    if (pageErrors.length) fail(route.path + " raised browser errors at " + viewport.id + "/" + theme + ": " + pageErrors.join(" | "));
-    if (failedLocalAssets.length) fail(route.path + " has missing local CSS/JS/font assets: " + JSON.stringify(failedLocalAssets));
 
-    await page.addScriptTag({ content: axe.source });
-    const axeResult = await page.evaluate(async () => {
-      const result = await window.axe.run(document, {
-        runOnly: {
-          type: "tag",
-          values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
-        },
+    if (page.url() !== "about:blank") {
+      await page.waitForLoadState("networkidle", { timeout: 12000 }).catch(() => {});
+      await page.evaluate(() => document.fonts?.ready).catch(() => {});
+      await page.waitForTimeout(250);
+
+      rendered = await page.evaluate(() => ({
+        theme: document.documentElement.getAttribute("data-theme"),
+        storedTheme: (() => { try { return localStorage.getItem("limitless.site.theme"); } catch { return null; } })(),
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        bodyWidth: document.body?.scrollWidth ?? 0,
+        title: document.title,
+        readyState: document.readyState,
+      })).catch((error) => {
+        failures.push("Could not inspect rendered page: " + error.message);
+        return null;
       });
-      return {
-        violations: result.violations.map((item) => ({
-          id: item.id,
-          impact: item.impact,
-          help: item.help,
-          nodes: item.nodes.slice(0, 8).map((node) => ({
-            target: node.target,
-            summary: node.failureSummary,
-          })),
-          totalNodes: item.nodes.length,
-        })),
-        passes: result.passes.length,
-        incomplete: result.incomplete.map((item) => ({ id: item.id, nodes: item.nodes.length })),
-      };
-    });
 
-    const critical = axeResult.violations.filter((item) => item.impact === "critical");
-    const serious = axeResult.violations.filter((item) => item.impact === "serious");
-    const screenshot = path.join(outputDir, route.id + "-" + theme + "-" + viewport.id + ".png");
-    await page.screenshot({ path: screenshot, fullPage: false, animations: "disabled" });
+      if (rendered) {
+        if (rendered.theme !== theme) failures.push("Saved " + theme + " theme was not applied (data-theme=" + rendered.theme + ")");
+        if (rendered.storedTheme !== theme) failures.push("Theme preference was not persisted (stored=" + rendered.storedTheme + ")");
+        if (rendered.documentWidth > rendered.viewportWidth + 1 || rendered.bodyWidth > rendered.viewportWidth + 1) {
+          failures.push("Page-wide horizontal overflow (viewport=" + rendered.viewportWidth +
+            ", document=" + rendered.documentWidth + ", body=" + rendered.bodyWidth + ")");
+        }
+      }
 
+      if (pageErrors.length) failures.push("Uncaught browser errors: " + pageErrors.join(" | "));
+      if (failedLocalAssets.length) failures.push("Missing local CSS/JS/font assets: " + JSON.stringify(failedLocalAssets));
+
+      try {
+        await page.screenshot({ path: screenshot, fullPage: false, animations: "disabled" });
+        screenshotCaptured = true;
+      } catch (error) {
+        failures.push("Screenshot capture failed: " + error.message);
+      }
+
+      try {
+        await page.addScriptTag({ content: axe.source });
+        const axeResult = await page.evaluate(async () => {
+          const result = await window.axe.run(document, {
+            runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
+        });
+          return {
+            violations: result.violations.map((item) => ({
+              id: item.id,
+              impact: item.impact,
+              help: item.help,
+              nodes: item.nodes.slice(0, 8).map((node) => ({ target: node.target, summary: node.failureSummary })),
+              totalNodes: item.nodes.length,
+            })),
+            passes: result.passes.length,
+            incomplete: result.incomplete.map((item) => ({ id: item.id, nodes: item.nodes.length })),
+          };
+        });
+        const critical = axeResult.violations.filter((item) => item.impact === "critical");
+        const serious = axeResult.violations.filter((item) => item.impact === "serious");
+        accessibility = {
+          ...axeResult,
+          criticalCount: critical.reduce((sum, item) => sum + item.totalNodes, 0),
+          seriousCount: serious.reduce((sum, item) => sum + item.totalNodes, 0),
+        };
+      } catch (error) {
+        failures.push("axe audit failed: " + error.message);
+      }
+    } else {
+      failures.push("No document was available to inspect");
+    }
+
+    const critical = accessibility.criticalCount > 0;
+    const serious = accessibility.seriousCount > 0;
+    const status = critical ? "critical-accessibility-failure"
+      : failures.length ? "functional-or-layout-failure"
+      : serious ? "serious-findings" : "passed";
     results.push({
       route: route.path,
       viewport: viewport.id,
+      viewportSize: { width: viewport.width, height: viewport.height },
       theme,
-      title: rendered.title,
-      themeApplied: rendered.theme,
-      overflow: false,
+      title: rendered?.title ?? "",
+      themeApplied: rendered?.theme ?? null,
+      themePersisted: rendered?.storedTheme === theme,
+      overflow: failures.some((item) => item.includes("horizontal overflow")),
       browserErrors: pageErrors,
       missingLocalAssets: failedLocalAssets,
-      accessibility: {
-        violations: axeResult.violations,
-        passes: axeResult.passes,
-        incomplete: axeResult.incomplete,
-        criticalCount: critical.length,
-        seriousCount: serious.length,
-      },
-      screenshot: path.relative(process.cwd(), screenshot),
-      status: critical.length ? "critical-accessibility-failure" : serious.length ? "serious-findings" : "passed",
+      failures,
+      accessibility,
+      screenshot: screenshotCaptured ? path.relative(process.cwd(), screenshot) : null,
+      status,
     });
-    console.log("PASS " + route.path + " | " + theme + " | " + viewport.id +
-      " | axe violations: " + axeResult.violations.length + " (" + serious.length + " serious)");
+    console.log(status.toUpperCase() + " " + route.path + " | " + theme + " | " + viewport.id +
+      " | axe serious nodes: " + accessibility.seriousCount + " | failures: " + failures.length);
   } finally {
     await context.close();
   }
@@ -143,7 +166,18 @@ try {
   for (const route of routes) {
     for (const theme of themes) {
       for (const viewport of viewports) {
-        await auditPage(route, viewport, theme);
+        try {
+          await auditPage(route, viewport, theme);
+        } catch (error) {
+          results.push({
+            route: route.path, viewport: viewport.id, theme,
+            viewportSize: { width: viewport.width, height: viewport.height },
+            failures: ["Unexpected audit exception: " + error.message],
+            accessibility: { violations: [], passes: 0, incomplete: [], criticalCount: 0, seriousCount: 0 },
+            screenshot: null, status: "audit-error",
+          });
+          console.error("ERROR " + route.path + " | " + theme + " | " + viewport.id + ": " + error.message);
+        }
       }
     }
   }
@@ -156,20 +190,24 @@ try {
     viewportCount: viewports.length,
     themeCount: themes.length,
     caseCount: results.length,
-    seriousFindings: results.reduce((sum, item) => sum + item.accessibility.seriousCount, 0),
-    criticalFindings: results.reduce((sum, item) => sum + item.accessibility.criticalCount, 0),
+    failedCases: results.filter((item) => item.status !== "passed" && item.status !== "serious-findings").length,
+    seriousFindings: results.reduce((sum, item) => sum + (item.accessibility?.seriousCount ?? 0), 0),
+    criticalFindings: results.reduce((sum, item) => sum + (item.accessibility?.criticalCount ?? 0), 0),
     results,
   };
   await fs.writeFile(path.join(outputDir, "report.json"), JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify({
     routeCount: report.routeCount,
     caseCount: report.caseCount,
+    failedCases: report.failedCases,
     seriousFindings: report.seriousFindings,
     criticalFindings: report.criticalFindings,
     report: path.join(outputDir, "report.json"),
   }, null, 2));
-  if (report.criticalFindings) fail("critical accessibility violations were recorded; inspect report.json and screenshots");
-  if (strict && report.seriousFindings) fail("serious accessibility violations remain in strict mode; inspect report.json and screenshots");
+
+  if (report.failedCases) process.exitCode = 1;
+  if (report.criticalFindings) process.exitCode = 1;
+  if (strict && report.seriousFindings) process.exitCode = 1;
 } finally {
   await browser.close();
 }
