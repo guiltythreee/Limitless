@@ -164,7 +164,7 @@ The required check names must be added to main branch protection/rulesets by an 
 
 To be updated against the exact branch head:
 - Local syntax/test results:
-- Exact-head workflow run:
+- Exact-head workflow run: pending; the first run was cancelled when the project-tracker checkpoint advanced the PR head. Revalidation is required on the next roadmap/workflow change.
 - Routes/themes/viewports exercised:
 - Accessibility findings and severity:
 - Screenshot artifact:
