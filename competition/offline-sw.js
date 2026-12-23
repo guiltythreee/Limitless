@@ -1,6 +1,6 @@
 "use strict";
 const CACHE_PREFIX = "limitless-competition-app-";
-const CACHE_NAME = CACHE_PREFIX + "v2";
+const CACHE_NAME = CACHE_PREFIX + "v3";
 const MANIFEST_URL = "/competition/offline-manifest.json";
 const APP_URLS = new Set(["/competition/", "/competition", "/competition/index.html"]);
 async function readManifest() {
