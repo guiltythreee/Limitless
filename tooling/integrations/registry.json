@@ -718,9 +718,9 @@
               "contains": "agent-canvas:1.54.0"
             }
           ],
-          "license_declaration": "not_recorded_in_registry",
+          "license_declaration": "MIT for the identified OpenHands source components: Agent Canvas v1.54.0, Agent Server/SDK v1.69.0, Automation package v1.40.0 and Extensions v0.46.0. The container base images, OS packages and full transitive dependency set are not exhaustively inventoried.",
           "update_monitor": "github_release_watch",
-          "monitoring_note": "The GitHub release is a proxy for the container image; confirm the matching GHCR tag and rerun the isolated container smoke before updating."
+          "monitoring_note": "The v1.54.0 Dockerfile bundles Agent Server, Automation and the Canvas frontend. Canvas root LICENSE/package.json, software-agent-sdk v1.69.0 LICENSE, automation 1.40.0 PyPI SPDX metadata and trusted-publishing provenance, and extensions v0.46.0 LICENSE each declare MIT. This is component-level evidence, not a complete container SBOM/license inventory. The image tag is not yet pinned by digest."
         }
       ],
       "execution_modes": [
@@ -741,7 +741,8 @@
       "upgrade_policy": "Pin container tag/digest; run workspace/patch tests and real container smoke. Test native Windows/Docker Desktop preflight separately; review model/provider and image licence terms.",
       "fallback": "Use normal local development and GitHub feature branches; never make OpenHands a required build or deployment dependency.",
       "human_acceptance": [
-        "Native Windows/Docker Desktop preflight and model-backed first-use are not yet verified; review actual exported patches before application."
+        "Native Windows/Docker Desktop preflight and model-backed first-use are not yet verified; review actual exported patches before application.",
+        "Do not claim the entire container image is MIT-only: Debian/Node base images, OS packages and all transitive dependency licences have not been exhaustively inventoried."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
