@@ -633,11 +633,15 @@ function chapterSplitPanel() {
             type: 'text', maxlength: '100', value: chapter.title,
             onchange: event => updateSplitChapter(index, 'title', event.target.value)
           })),
-        h('label', {}, h('span', {}, isEpub ? 'Starts at document' : 'Starts on page'),
+        h('label', {}, h('span', {}, isEpub ? 'Starts at document' : 'Starts on PDF page'),
           h('input', {
             type: 'number', min: '1', max: String(splitPlan.pageCount), value: String(chapter.p + 1),
             onchange: event => updateSplitChapter(index, 'p', event.target.value)
-          })),
+          }),
+          !isEpub && splitPlan.pageLabels?.[chapter.p] &&
+          splitPlan.pageLabels[chapter.p] !== String(chapter.p + 1)
+            ? h('small', { class: 'bt-page-label' }, 'Printed page label: ' + splitPlan.pageLabels[chapter.p])
+            : ''),
         h('button', {
           class: 'bt-danger', onclick: () => removeSplitBoundary(index),
           disabled: splitBusy || splitPlan.chapters.length <= 1
@@ -647,7 +651,12 @@ function chapterSplitPanel() {
         h('li', {}, h('strong', {}, range.title),
           h('span', {}, isEpub
             ? 'Documents ' + (range.startIndex + 1) + '–' + range.endIndex + ' · ' + range.spineCount + ' documents'
-            : 'Pages ' + (range.startPage + 1) + '–' + (range.endPage + 1) + ' · ' + range.pageCount + ' pages')))),
+            : 'PDF pages ' + (range.startPage + 1) + '–' + (range.endPage + 1) +
+              (splitPlan.pageLabels?.[range.startPage] && splitPlan.pageLabels?.[range.endPage] &&
+                (splitPlan.pageLabels[range.startPage] !== String(range.startPage + 1) ||
+                 splitPlan.pageLabels[range.endPage] !== String(range.endPage + 1))
+                ? ' · printed pages ' + splitPlan.pageLabels[range.startPage] + '–' + splitPlan.pageLabels[range.endPage]
+                : '') + ' · ' + range.pageCount + ' pages')))),
     h('div', { class: 'bt-actions' },
       h('button', { onclick: addSplitBoundary, disabled: splitBusy }, 'Add chapter start'),
       isEpub ? '' : h('button', { onclick: () => void loadChapterMetadataFromDoi(), disabled: splitBusy }, 'Load chapters from DOI'),
