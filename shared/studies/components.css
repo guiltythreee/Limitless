@@ -50,3 +50,20 @@
 @media(max-width:900px){.study-layout{grid-template-columns:1fr}.study-sidebar{border-right:0;border-bottom:1px solid var(--study-border)}.study-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.study-container{width:min(100% - 24px,var(--study-content-width))}.study-topbar{align-items:flex-start;flex-wrap:wrap}.study-nav{margin-left:0;width:100%}.study-main{padding:20px 12px 36px}.study-grid{grid-template-columns:1fr}.study-hero{border-radius:16px}}
 @media(prefers-reduced-motion:reduce){.study-ui *,.study-ui *:before,.study-ui *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+
+/* Reading and interaction roles shared by new Studies surfaces. */
+.study-ui { font-family: var(--ll-font-ui); }
+.study-ui .study-reading {
+  max-width: var(--ll-reading-width);
+  font-family: var(--ll-font-reading);
+  font-size: clamp(1rem, .98rem + .18vw, 1.125rem);
+  line-height: var(--ll-reading-leading);
+}
+.study-ui .study-reading :where(h2, h3, h4) { line-height: 1.3; margin-block: 1.5em .55em; }
+.study-ui .study-card { border-radius: var(--ll-radius); }
+.study-ui .study-card p, .study-ui .study-panel p { font-size: 1rem; }
+.study-ui .study-button { min-height: 42px; font-size: .9375rem; }
+.study-ui .study-button-primary { background: var(--study-accent); color: var(--study-accent-contrast); }
+.study-ui .study-field { min-height: 44px; font-size: 1rem; }
