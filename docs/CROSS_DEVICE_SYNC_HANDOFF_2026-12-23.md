@@ -254,3 +254,13 @@ production remains untouched. Compiler and CP development remain out of scope.
 - Recent focused inspection of the client outbox, conflict resolution, CAS flush path, allowlist enforcement and restore-generation migration found no concrete defect that justifies another code change. Avoid speculative edits and redundant test runs; prioritize implementation changes only when a real behavior gap is identified.
 - Current work remains sync-only. No compiler/CP files, production Supabase project, learner data, production migration, deployment, merge or activation was changed.
 - Remaining release gates are exact-head CI success, independent human security review, production backup/PITR and restore evidence, external traffic-gate verification, active-client compatibility review, and an explicitly authorized rollout. Automated disposable-database rehearsal is not production restore evidence.
+
+
+## Current implementation checkpoint — 24 December 2026, head `b7e86ffa301706db93aab927e683d805cae4d118`
+
+- PR #1281 remains open, draft and unmerged; current head is `b7e86ffa301706db93aab927e683d805cae4d118`.
+- The sync adapter now reads the account snapshot with ordered keyset pagination (`storage_key > last_key`, ascending order, 500 rows per page). This avoids silently truncating hydration at the usual PostgREST response cap. The new regression seeds 1,105 remote Codeforces-note rows and asserts that a record beyond the first page is hydrated.
+- Exact-head sync workflow [run #51438620431](https://github.com/guiltythreee/Limitless/actions/runs/51438620431) has both `test` and `browser-acceptance` queued without assigned runners. The pagination regression and the current 58-assertion pgTAP suite are not yet CI-verified at this head.
+- Current branch comparison is **318 commits ahead and 36 behind** `main`. No rebase or merge was attempted: the incoming mainline contains unrelated compiler/CP development, which remains outside this sync task.
+- No PR reviews or inline review threads are recorded. The older successful run on a previous SHA is not evidence for this head.
+- Scope remains the 17 sync-only files. Bookkeys/Lectern remain device-local. No production project, learner data, production migration, deployment, merge or sync activation was touched.
