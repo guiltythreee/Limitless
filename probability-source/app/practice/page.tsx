@@ -55,7 +55,6 @@ export default function StandalonePracticePage() {
         {ready ? (
           <Practice
             lessonId={lessonId}
-            onSelectLesson={(id) => setLessonId(id)}
             initialView={view}
             initialDifficulty={difficulty}
             initialScope="all"
