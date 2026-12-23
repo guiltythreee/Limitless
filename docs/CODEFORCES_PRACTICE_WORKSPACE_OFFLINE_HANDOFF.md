@@ -1324,3 +1324,11 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - The implementation is committed in `codeforces-offline.js` at source commit `25d2776c894936bd44bbc1b56113d25a932ebfb6`; the subsequent handoff/tracker commits preserve that implementation.
 - The current-main base at integration is `1d3bef537c35c519f591a44a824495e3b4b4875e`. The implementation branch remains 0 commits behind main.
 - Runtime tests remain intentionally deferred until the implementation batch is complete. No merge or deployment.
+
+
+## Bulk offline-save UI ownership guard — 23 December 2026
+
+- Fixed a stale cleanup race in the standalone workspace's multi-problem offline-save flow. A completed older save can no longer hide, unlock or re-enable controls owned by a newer save/workspace.
+- The active bulk-save operation now owns a small in-memory UI-lock token. Navigation can invalidate its result while its own finalizer still releases its lock; a newer save's lock is left untouched.
+- Added static regression contracts in the existing Codeforces practice UI test. Runtime tests remain deferred.
+- Backup before this change: `backup/codeforces-phase5-before-bulk-save-finally-guard-20261223`.
