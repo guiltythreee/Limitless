@@ -256,4 +256,11 @@ assert.ok(standaloneWorkspace.includes('id="cf-practice-draft-history"'), "stand
 assert.ok(standaloneWorkspace.includes('id="cf-practice-draft-conflict"'), "standalone workspace exposes draft conflict recovery");
 assert.match(workspaceController, /await practice\.openOffline\(pack\)/, "offline switching waits for draft recovery");
 assert.match(workspaceController, /limitless:codeforces-problem-closed/, "navigation updates after a successful close");
+assert.match(practice, /function draftStorageFailureMessage\(error, recoveryAvailable\)/, "draft quota failures explain whether the browser recovery copy is available");
+assert.match(practice, /function customTestStorageFailureMessage\(error, operation\)/, "custom-test quota failures preserve and explain the existing draft and tests");
+assert.match(browserAudit, /Quota-failed checkpoint/, "browser acceptance covers named-checkpoint quota failure without replacing prior versions");
+assert.match(browserAudit, /Quota-failed test/, "browser acceptance covers custom-test quota failure without changing saved tests or editor drafts");
+assert.match(browserAudit, /localExecutionAcrossDisconnect/, "browser acceptance proves local execution survives a network disconnect");
+assert.match(browserAudit, /remoteDisconnectState/, "browser acceptance proves remote execution is cancelled on disconnect");
+
 
