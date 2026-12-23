@@ -100,7 +100,7 @@ export function mapLichessThemes(themes:readonly string[]){
   const context=new Set<string>();
   const unmapped=new Set<string>();
   for(const theme of themes){
-    const mapped=Object.hasOwn(THEME_SKILLS,theme)?THEME_SKILLS[theme]:undefined;
+    const mapped=Object.prototype.hasOwnProperty.call(THEME_SKILLS,theme)?THEME_SKILLS[theme]:undefined;
     if(mapped){
       for(const skill of mapped)skills.add(skill);
     }else if(CONTEXT_ONLY_THEMES.has(theme)){
