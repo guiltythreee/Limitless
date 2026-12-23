@@ -25,6 +25,7 @@ import { readBookkeysPosition, writeBookkeysPosition } from "../domain/reading/b
 import { readBookkeysChapterSettings, writeBookkeysChapterSettings } from "../domain/reading/bookkeys-chapter-storage";
 import { evenChapters, requiredSections, tidyChapters, withRequirements } from "../domain/reading/bookkeys-chapters";
 import { createBookkeysBackupV1, parseBookkeysBackup, restoreBookkeysBackup } from "../domain/reading/bookkeys-backup";
+import { createBookkeysSourceFileBackup, restoreBookkeysSourceFileBackup } from "../domain/reading/bookkeys-source-file-backup";
 import { createShelf, deleteShelf, readShelves, renameShelf } from "../domain/reading/bookkeys-shelves";
 import { bookkeysArchiveSummary } from "../domain/reading/bookkeys-achievements";
 import { filterAndSortBookkeysLibrary, type BookkeysLibrarySort } from "../domain/reading/bookkeys-library-view";
@@ -374,6 +375,7 @@ export default function BookkeysApp() {
   const fileInput = useRef<HTMLInputElement>(null);
   const openBookInput = useRef<HTMLInputElement>(null);
   const backupInput = useRef<HTMLInputElement>(null);
+  const sourceBackupInput = useRef<HTMLInputElement>(null);
   const startedAt = useRef(Date.now());
   const completedThisPage = useRef(false);
   const keyStatsRef = useRef<BookkeysKeyStats>({ ok: 0, all: 0, lastTyped: "" });
@@ -1487,6 +1489,45 @@ export default function BookkeysApp() {
     }
   }
 
+  async function exportSourceFilesBackup() {
+    const activeDatabase = database ?? await databaseReadyRef.current;
+    if (!activeDatabase) {
+      setStatus("Bookkeys browser storage is not ready. Source files were not exported.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const archive = await createBookkeysSourceFileBackup(activeDatabase);
+      downloadBlob(archive, "bookkeys-source-files-" + new Date().toISOString().slice(0, 10) + ".zip");
+      setStatus("Source-file archive exported. PDF, EPUB and text originals are included; progress, settings and custom artwork remain in their separate backup/storage owners.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not export Bookkeys source files.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function importSourceFilesBackup(file: File) {
+    const activeDatabase = database ?? await databaseReadyRef.current;
+    if (!activeDatabase) {
+      setStatus("Bookkeys browser storage is not ready. Source files were not imported.");
+      if (sourceBackupInput.current) sourceBackupInput.current.value = "";
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await restoreBookkeysSourceFileBackup(activeDatabase, file);
+      setLibrary((await activeDatabase.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+      setStatus("Source files restored · " + result.imported + " added · " +
+        result.skippedExisting + " already present · " + result.failed + " could not be restored. Existing local books were preserved.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not import this Bookkeys source-file archive.");
+    } finally {
+      setBusy(false);
+      if (sourceBackupInput.current) sourceBackupInput.current.value = "";
+    }
+  }
+
   async function importBackup(file: File) {
     try {
       const backup = parseBookkeysBackup(await file.text());
@@ -2015,6 +2056,17 @@ export default function BookkeysApp() {
           if (file) void importBackup(file);
         }}
       />
+      <input
+        ref={sourceBackupInput}
+        className="bk-hidden"
+        type="file"
+        accept=".zip,application/zip"
+        aria-label="Import Bookkeys source-file archive"
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          if (file) void importSourceFilesBackup(file);
+        }}
+      />
       {archiveOpen && (
         <div className="bk-modal-backdrop" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setArchiveOpen(false);
@@ -2449,10 +2501,12 @@ export default function BookkeysApp() {
             ) : (
               <div className="bk-settings-content">
                 <h3>Backup and restore</h3>
-                <p className="bk-settings-note">A v1 backup contains Bookkeys settings, typing progress, drafts, shelves and chapter choices. Original PDF/EPUB files and custom artwork stay in browser storage and are not included.</p>
+                <p className="bk-settings-note">The JSON backup contains settings, typing progress, drafts, shelves and chapter choices. Original PDF, EPUB and text files use a separate ZIP archive. Custom artwork remains in this browser and is not included in either export.</p>
                 <div className="bk-settings-data-actions">
-                  <button className="bk-primary" onClick={exportBackup}>Export backup</button>
-                  <button className="bk-quiet" onClick={() => backupInput.current?.click()}>Import and merge backup</button>
+                  <button className="bk-primary" onClick={exportBackup} disabled={busy}>Export backup</button>
+                  <button className="bk-quiet" onClick={() => backupInput.current?.click()} disabled={busy}>Import and merge progress</button>
+                  <button className="bk-primary" onClick={() => void exportSourceFilesBackup()} disabled={busy || !database}>Export source files (.zip)</button>
+                  <button className="bk-quiet" onClick={() => sourceBackupInput.current?.click()} disabled={busy || !database}>Import source files (.zip)</button>
                 </div>
               </div>
             )}

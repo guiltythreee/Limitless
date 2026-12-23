@@ -11,10 +11,12 @@ on:
       - "tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs"
+      - "tools/typing-next-source/src/domain/pdf/pdf-importer.test.ts"
       - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
       - "shared/epub/**"
+      - "shared/browser-acceptance/**"
       - ".github/workflows/test-lectern.yml"
   push:
     branches: [main]
@@ -22,6 +24,7 @@ on:
       - "tools/lectern/**"
       - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs"
+      - "tools/typing-next-source/src/domain/pdf/pdf-importer.test.ts"
       - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-epub.mjs"
@@ -29,6 +32,7 @@ on:
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
       - "shared/epub/**"
+      - "shared/browser-acceptance/**"
       - ".github/workflows/test-lectern.yml"
   workflow_dispatch:
 
@@ -83,6 +87,9 @@ jobs:
       - name: Install Chromium for Lectern browser acceptance
         working-directory: tools/typing-next-source
         run: npx playwright install --with-deps chromium
+      - name: Audit tracked real PDF inputs with the canonical Bookkeys/Lectern importer
+        working-directory: tools/typing-next-source
+        run: npx tsx --test src/domain/pdf/pdf-importer.test.ts
       - name: Syntax-check the PDF chapter acceptance test
         run: node --check tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs
       - name: Verify real PDF chapter detection, boundary editing and splitting
@@ -99,6 +106,7 @@ jobs:
         run: node tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs
       - name: Verify annotated PDF export in Chromium
         run: node tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs
+      - run: node --test shared/browser-acceptance/contracts.test.mjs
       - run: node tools/lectern/tests/test-offline-shell.mjs
       - run: node tools/lectern/tests/test-viewer-math.mjs
       - run: node tools/lectern/tests/test-viewer-storage.mjs

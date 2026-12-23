@@ -21,7 +21,7 @@ function chapterNumber(token) {
 }
 
 
-const CONTENTS_TITLE_RE = /^(?:table\s+of\s+)?contents(?:\s+and\s+index)?$/i;
+const CONTENTS_TITLE_RE = /^(?:table\s+of\s+)?contents(?:\s+and\s+index|\s*[-–—:]?\s*\(?(?:continued|cont\.?)\)?)?$/i;
 const TOC_LEADER_RE = /^(.*?)(?:\.{2,}|…+|·{2,})\s*([ivxlcdm]+|\d{1,4})$/i;
 const TOC_TRAILING_PAGE_RE = /^((?:(?:chapter|chap\.?|part|book)\s+\S+|appendix\s+[a-z0-9ivxlcdm]+)\s+.+?|\d{1,3}\s+.+?)\s+([ivxlcdm]+|\d{1,4})$/i;
 

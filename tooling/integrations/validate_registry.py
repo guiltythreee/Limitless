@@ -89,6 +89,23 @@ def validate(data: object) -> list[str]:
                     continue
                 if source["contains"] not in source_path.read_text(encoding="utf-8"):
                     errors.append(f"{sp} expected pin not found in {path}: {source['contains']}")
+            if identifier == "reader-runtime-assets":
+                license_sources = component.get("license_sources")
+                if not isinstance(license_sources, list) or not license_sources:
+                    errors.append(f"{cp}.license_sources must identify a checked-in notice or build-time licence check")
+                else:
+                    for license_index, license_source in enumerate(license_sources):
+                        lp = f"{cp}.license_sources[{license_index}]"
+                        if not isinstance(license_source, dict) or not {"path", "contains"} <= license_source.keys():
+                            errors.append(f"{lp} must contain path and contains")
+                            continue
+                        license_path = license_source["path"]
+                        license_file = ROOT / license_path
+                        if not license_file.is_file():
+                            errors.append(f"{lp} source file does not exist: {license_path}")
+                            continue
+                        if license_source["contains"] not in license_file.read_text(encoding="utf-8"):
+                            errors.append(f"{lp} expected licence evidence not found in {license_path}: {license_source['contains']}")
         for field in ("owner_paths", "contract_test_paths"):
             for source_path in item[field]:
                 if source_path.startswith("PR #"):
@@ -109,7 +126,7 @@ def validate(data: object) -> list[str]:
         "workflow-security", "web-quality", "math-answer-verification",
         "document-ingestion", "epub-validation", "browser-python",
         "interactive-mathematics", "math-animation", "dataset-cleaning",
-        "isolated-coding-agent", "lean-formal-verification",
+        "isolated-coding-agent", "lean-formal-verification", "reader-runtime-assets",
     }
     if seen != expected:
         errors.append(f"integration set mismatch; missing={sorted(expected-seen)}, unexpected={sorted(seen-expected)}")

@@ -4,6 +4,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { assertCacheAssetClosure } from "../../../shared/browser-acceptance/contracts.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(scriptDir, "../../..");
@@ -38,13 +39,17 @@ try {
   assert.deepEqual(errors, [], "Lectern application modules must load without browser errors.");
   await page.waitForFunction(() => document.getElementById("lectern-offline-status")?.textContent.includes("Lectern app ready offline"), null, { timeout:30000 });
   const cacheState = await page.evaluate(async () => {
-    const cache = await caches.open("limitless-lectern-app-v3");
+    const cacheNames = (await caches.keys()).filter(name => name.startsWith("limitless-lectern-app-"));
+    if (cacheNames.length !== 1) throw new Error("Expected exactly one active Lectern app cache, found " + cacheNames.length);
+    const cache = await caches.open(cacheNames[0]);
     const manifest = await (await cache.match("/tools/lectern/offline-manifest.json")).json();
-    const missing = [];
-    for (const path of manifest.assets) if (!await cache.match(path)) missing.push(path);
-    return { missing, count:manifest.assets.length };
+    const cachedPaths = [];
+    for (const path of manifest.assets) if (await cache.match(path)) cachedPaths.push(path);
+    return { cachedPaths, expectedPaths:manifest.assets, count:manifest.assets.length };
   });
-  assert.deepEqual(cacheState.missing, [], "every reviewed Lectern app asset must be cached before ready is reported");
+  await assertCacheAssetClosure({
+    async match(path) { return cacheState.cachedPaths.includes(path) ? true : null; },
+  }, cacheState.expectedPaths, "Lectern offline app cache");
   await context.setOffline(true);
   const coldPage = await context.newPage();
   coldPage.on("pageerror", error => errors.push(error.message));

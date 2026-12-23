@@ -1496,3 +1496,73 @@ test("Bookkeys production-path export renders inside the host iframe", async ({ 
   expect(failedStaticAssets, "Bookkeys JavaScript/CSS assets must load in the iframe").toEqual([]);
   expect(pageErrors, "Bookkeys must not throw uncaught browser exceptions").toEqual([]);
 });
+
+test("Bookkeys source-file ZIP backup restores original PDFs separately from progress backup", async ({ browser, page }) => {
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
+  await expect(page.locator(".bk-library")).toHaveAttribute("data-storage-ready", "true");
+  const pdf = await makeFixturePdf();
+  await page.locator("#bk-library-files").setInputFiles({
+    name: "Bookkeys Source Backup Fixture.pdf",
+    mimeType: "application/pdf",
+    buffer: pdf,
+  });
+  await expect(page.locator(".bk-book-title strong")).toHaveText("Bookkeys PDF Fixture");
+
+  await page.getByRole("button", { name: "Settings" }).click();
+  const settings = page.getByRole("dialog", { name: "Settings" });
+  await settings.getByRole("button", { name: "Data", exact: true }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    settings.getByRole("button", { name: "Export source files (.zip)" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^bookkeys-source-files-.*\.zip$/);
+  const downloadPath = await download.path();
+  expect(downloadPath).toBeTruthy();
+  const archiveBytes = await readFile(downloadPath!);
+  const archive = await JSZip.loadAsync(archiveBytes);
+  const manifest = JSON.parse(await archive.file("manifest.json")!.async("string"));
+  expect(manifest.app).toBe("bookkeys-source-files");
+  expect(manifest.books).toHaveLength(1);
+  expect(manifest.books[0].format).toBe("pdf");
+  expect(manifest.books[0].metadata.cover).toBe("");
+  expect(await archive.file(manifest.books[0].path)!.async("nodebuffer")).toEqual(pdf);
+
+  const targetContext = await browser.newContext({ extraHTTPHeaders: versionHeaders });
+  const targetPage = await targetContext.newPage();
+  await targetPage.goto(`${BOOKKEYS_BASE_PATH}/`);
+  await expect(targetPage.locator(".bk-library")).toHaveAttribute("data-storage-ready", "true");
+  await targetPage.getByRole("button", { name: "Settings" }).click();
+  const targetSettings = targetPage.getByRole("dialog", { name: "Settings" });
+  await targetSettings.getByRole("button", { name: "Data", exact: true }).click();
+  await targetPage.getByLabel("Import Bookkeys source-file archive").setInputFiles({
+    name: download.suggestedFilename(),
+    mimeType: "application/zip",
+    buffer: archiveBytes,
+  });
+  await expect(targetPage.locator(".bk-status")).toContainText("Source files restored · 1 added · 0 already present · 0 could not be restored.");
+  await targetPage.getByRole("button", { name: "Close Settings" }).click();
+  await expect(targetPage.getByRole("button", { name: /Bookkeys PDF Fixture/ })).toBeVisible();
+  const stored = await targetPage.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("bookkeys-lib", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction(["meta", "files"], "readonly");
+    const metadata = await new Promise<any[]>((resolve, reject) => {
+      const request = tx.objectStore("meta").getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const files = await new Promise<Blob[]>((resolve, reject) => {
+      const request = tx.objectStore("files").getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return { metadata, fileSizes: files.map((file) => file instanceof Blob ? file.size : -1) };
+  });
+  expect(stored.metadata).toHaveLength(1);
+  expect(stored.fileSizes).toContain(pdf.length);
+  await targetContext.close();
+});

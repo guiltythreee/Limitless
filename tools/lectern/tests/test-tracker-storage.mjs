@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { assertSnapshotUnchanged } from "../../../shared/browser-acceptance/contracts.mjs";
 import {
   readJsonState,
   writeJsonState,
@@ -130,6 +131,7 @@ const empty = () => ({ books: [], done: {} });
   assert.equal(result.reason, "indexeddb-delete-failed");
   assert.equal(result.rollbackSucceeded, true);
   assert.equal(storage.getItem(key), originalRaw);
+  assertSnapshotUnchanged(previous, JSON.parse(storage.getItem(key)), "progress after IndexedDB transaction failure");
   assert.equal(result.state, previous);
 }
 
@@ -145,6 +147,7 @@ const empty = () => ({ books: [], done: {} });
   assert.equal(result.ok, false);
   assert.equal(result.rollbackSucceeded, true, "a rejected quota write must leave the already-persisted prior value intact");
   assert.equal(called, false);
+  assertSnapshotUnchanged(previous, JSON.parse(storage.getItem(key)), "progress after quota rejection");
   assert.equal(result.state, previous);
 }
 
