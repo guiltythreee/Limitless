@@ -28,6 +28,14 @@ begin
     or new.storage_key like 'limitless.lectern.%' then
     return null;
   end if;
+  if tg_op = 'UPDATE' and (
+       old.storage_key like 'bookkeys:%'
+    or old.storage_key like 'bookkeys-lsr1-%'
+    or old.storage_key like 'limitless.bookTracker.%'
+    or old.storage_key like 'limitless.lectern.%'
+  ) then
+    return null;
+  end if;
   return new;
 end;
 $block_local_only_book_data$;
