@@ -229,6 +229,11 @@ test("handles the tracked WO200 past-paper scan as readable text or an explicit 
     }));
     return;
   }
+  console.log("PDF page structure " + JSON.stringify(result.pages.map((blocks, index) => ({
+    pdfPage: index + 1,
+    headingBlocks: blocks.filter((block) => block.t === "h").map((block) => block.text),
+    textExcerpt: blocks.map((block) => block.text).join(" ").slice(0, 900),
+  }))));
   assertValidCorpusChapterMap(result, "wo200-past-papers-scan.pdf");
 });
 
