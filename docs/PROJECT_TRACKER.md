@@ -2,9 +2,9 @@
 
 ## Cross-device synchronisation checkpoint — 23 December 2026
 
-- **Implementation:** draft [PR #1281](https://github.com/guiltythreee/Limitless/pull/1281), branch `feature/cross-device-cas-mainline-20261223`, reconciled onto current main `a38c54bf68812276415ea72af116ad4d6144e6e7`.
+- **Implementation:** draft [PR #1281](https://github.com/guiltythreee/Limitless/pull/1281), branch `feature/cross-device-cas-mainline-20261223`, reconciled onto current main `9f55cc02e47c7917cd59b90cb9e8245667d1247d` (0 commits behind).
 - **Architecture:** extends the existing Supabase `user_progress` mirror, explicit localStorage allowlist, per-account outbox, tombstones and auth/status events. Server-owned compare-and-set revisions preserve concurrent versions for explicit local/cloud resolution. Bookkeys and Lectern data remain device-local.
-- **Validation:** the prior exact-head CAS regression and relevant module workflows passed. Reconciliation changes the PR head, so all exact-head CI must pass again. Independent SQL/security review, real database grants/RLS tests and disposable two-device conflict acceptance remain incomplete.
+- **Validation:** previous exact-head CAS regression passed. The existing Supabase PostgreSQL 17.12 + pgTAP workflow now has 29 assertions for grants, RLS, CAS, tombstones, invalid inputs and legacy-row preservation; latest exact-head run is queued, not passed. Independent semantic review and disposable two-device acceptance remain incomplete.
 - **Release boundary:** neither migration has been applied; no live database permissions, production writes or two-device production data have been tested. Do not merge or activate sync until the documented release gates pass.
 - **Handoff:** [cross-device sync implementation handoff](CROSS_DEVICE_SYNC_HANDOFF_2026-12-23.md) and [CAS release runbook](SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md).
 
@@ -560,7 +560,7 @@ Course outlines link to published lessons in Probability, Linear Algebra and Log
 - [PR #1098](https://github.com/guiltythreee/Limitless/pull/1098) fixes Lectern's backup object-URL lifetime and adds a real disconnected-Chromium export/import test for problem lists, ticks, notes, fingerprints and selected note attachments. The test proves original PDF bytes and filenames are not exported, and corrupt saved progress remains fail-closed. Backup: `backup/lectern-backup-browser-acceptance-green-20261222`.
 - [PR #1099](https://github.com/guiltythreee/Limitless/pull/1099) adds a Math Trainer offline-pack quota-failure contract. A simulated Cache Storage `QuotaExceededError` must discard the incomplete stage, preserve the previous complete pack and allow a later retry. Backup: `backup/math-offline-quota-recovery-green-20261222`.
 - Both PRs are merged and production-verified in [run #50996587525](https://github.com/guiltythreee/Limitless/actions/runs/50996587525). No Bookkeys or Lectern source files were uploaded; no Supabase migration or learner-data migration occurred.
-- Cross-device CAS is now carried by draft [PR #1281](https://github.com/guiltythreee/Limitless/pull/1281), transplanted from historical PR #920 and reconciled onto current main. Exact-head CI, independent SQL/security review, database-level grants/RLS tests and disposable two-device acceptance remain required. PR #920 and its backup branches are preserved; no Supabase migration has been applied.
+- Cross-device CAS is now carried by draft [PR #1281](https://github.com/guiltythreee/Limitless/pull/1281), transplanted from historical PR #920 and reconciled onto current main `9f55cc02`. The 29-assertion pgTAP suite is awaiting its latest exact-head CI result. Independent SQL/security review and disposable two-device acceptance remain required. PR #920 and its backup branches are preserved; no Supabase migration has been applied.
 - Bookkeys recovery remains deferred while its HTML-to-Node migration is bypassed. Preserve the local-only original-book privacy boundary.
 
 ### Next engineering priorities
@@ -568,7 +568,7 @@ Course outlines link to published lessons in Probability, Linear Algebra and Log
 1. Complete the remaining cross-section recovery acceptance for interrupted downloads, quota exhaustion, retry, update rollback, removal isolation, cold reopen and fresh browser contexts; Lectern offline backup/restore and Math Trainer quota rollback are now covered.
 2. Add further offline artifacts only where they deliver a complete task with stable IDs, closed resource dependencies, licensing evidence and explicit progress boundaries.
 3. Keep the central Downloads manager limited to formats existing section adapters can safely discover/remove.
-4. Reconcile the cross-device CAS work onto current main, complete exact-head tests and independent semantic review, then require the explicit Supabase migration/security and disposable two-browser gates before any production activation.
+4. Complete exact-head CAS/pgTAP verification and independent semantic review for PR #1281, then require the explicit Supabase migration/security and disposable two-browser gates before any production activation.
 5. Keep browser-local compiler evaluation isolated from production until GNU++17 compatibility, sandbox, resource-limit, weak-device and offline-cache tests pass.
 
 ## Reuse decision
