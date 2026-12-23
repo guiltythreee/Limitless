@@ -136,13 +136,15 @@ export function safeEpubFileName(value) {
     .slice(0, 100) || "chapter";
 }
 
-export function buildEpubChapterRanges(chapters, spineCount, fallbackTitle = "Book", firstReadableIndex = 0) {
+export function buildEpubChapterRanges(chapters, spineCount, fallbackTitle = "Book", firstReadableIndex = 0, linearIndices = null) {
   if (!Number.isInteger(spineCount) || spineCount < 1) {
     throw new Error("This EPUB has no readable spine documents.");
   }
   if (!Number.isInteger(firstReadableIndex) || firstReadableIndex < 0 || firstReadableIndex >= spineCount) {
     throw new Error("This EPUB has no linear reading start.");
   }
+  const linear = Array.isArray(linearIndices) ? new Set(linearIndices) : null;
+  if (linear && !linear.has(firstReadableIndex)) throw new Error("The EPUB linear reading start is invalid.");
   const source = Array.isArray(chapters) ? chapters : [];
   const normalized = source.map((chapter, index) => ({
     p: chapter?.p,
@@ -158,7 +160,9 @@ export function buildEpubChapterRanges(chapters, spineCount, fallbackTitle = "Bo
   }
   if (!normalized.length) normalized.push({ p: firstReadableIndex, title: String(fallbackTitle || "Book").replace(/\s+/g, " ").trim().slice(0, 120) || "Book" });
   for (const chapter of normalized) {
-    if (chapter.p < firstReadableIndex) throw new Error("EPUB chapter starts must use linear reading documents.");
+    if (chapter.p < firstReadableIndex || (linear && !linear.has(chapter.p))) {
+      throw new Error("EPUB chapter starts must use linear reading documents.");
+    }
   }
   if (normalized[0].p > firstReadableIndex) normalized.unshift({ p: firstReadableIndex, title: "Front matter" });
   return normalized.map((chapter, index) => ({
@@ -176,6 +180,7 @@ export async function splitEpubToZip(input, chapters, {
   XMLSerializer = globalThis.XMLSerializer,
   onProgress = () => {},
   firstReadableIndex = 0,
+  linearIndices = null,
 } = {}) {
   if (!JSZip?.loadAsync || typeof DOMParser !== "function" || typeof XMLSerializer !== "function") {
     throw new Error("The local EPUB packaging tools are unavailable.");
@@ -198,7 +203,7 @@ export async function splitEpubToZip(input, chapters, {
   const spineRefs = directChildren(spine, "itemref");
   const items = manifestItems(manifest);
   if (!spineRefs.length || !items.length) throw new Error("The EPUB package has no readable spine items.");
-  const ranges = buildEpubChapterRanges(chapters, spineRefs.length, bookTitle, firstReadableIndex);
+  const ranges = buildEpubChapterRanges(chapters, spineRefs.length, bookTitle, firstReadableIndex, linearIndices);
   const outer = new JSZip();
 
   for (let index = 0; index < ranges.length; index++) {
