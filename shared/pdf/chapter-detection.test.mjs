@@ -134,9 +134,9 @@ test("continues reading a multi-page contents section across an intervening page
 test("extends the bounded contents scan when later pages are explicitly marked as continued", () => {
   const pages = [
     page("Contents", "Chapter 1 Foundations .... 1"),
-    ...Array.from({ length: 5 }, (_, index) => page(`Section \${index + 1} Further topics`)),
+    ...Array.from({ length: 5 }, (_, index) => page("Section " + (index + 1) + " Further topics")),
     page("Contents (continued)", "Chapter 2 Methods from contents .... 18"),
-    ...Array.from({ length: 5 }, (_, index) => page(`Section \${index + 6} Further topics`)),
+    ...Array.from({ length: 5 }, (_, index) => page("Section " + (index + 6) + " Further topics")),
     page("Table of Contents — continued", "Chapter 3 Applications from contents .... 36"),
     page("Preface", "Front matter"),
     page({ text: "CHAPTER 1", y: H - 100, size: 24 }, { text: "Foundations", y: H - 140, size: 20 }, "body"),
