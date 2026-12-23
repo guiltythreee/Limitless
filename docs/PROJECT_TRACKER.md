@@ -3736,6 +3736,11 @@ The workbench restores reference code and settings on this device. Actual browse
 
 ### Latest branch reconciliation checkpoint — 24 December 2026
 
-- Latest PR #1402 head: 0334235b28180a0ae4d342dee7850275d2ec58d4. GitHub reports the PR mergeable. The branch is 71 commits ahead and 1 behind main; the only main-only commit is #1403, which adds .github/workflows/report-live-site-status.yml and does not overlap this PR's changed paths.
-- The notebook and secant-to-tangent refinements are on the PR branch. Existing workflow runs have not yet appeared for this final API-written head, so do not treat earlier-head CI as evidence for these edits. Keep the work moving; the owning Probability build and existing browser-lab audit are the only directly relevant validations once the branch's checks are available.
-- No production release or merge was initiated.
+- PR [#1402](https://github.com/guiltythreee/Limitless/pull/1402) branch: `integrate-partial-open-source-tools-20261224-current-main`.
+- Implementation checkpoint before this tracker update: `59389b88c803583273dfeec58397233584fc82b7`; current main: `73a54c7740e3b679f73cddfad166a913826b5881`. The branch is 84 commits ahead and 1 behind; the sole mainline-only file remains `.github/workflows/report-live-site-status.yml`, outside the PR's changed paths.
+- **JupyterLite:** offline browser acceptance now inserts a new scratch cell after offline reload and requires a unique output marker from its execution. This prevents previously saved notebook outputs from falsely satisfying the offline-kernel check. The existing Pyodide cache assertion and all three lesson-cell output assertions remain.
+- **Manim:** the Law of Large Numbers scene now plots all 1,000 seeded running means rather than 13 sparse snapshots. It displays the final sample mean and explicitly labels the result as one simulation, not a proof. The existing Probability publisher still owns MP4/poster generation and media budgets.
+- **OpenHands:** existing loopback-only container exposure, dropped capabilities, credential-free committed snapshot, no-remote patch-export boundary and owner-side model-provider setup remain unchanged. The monthly SBOM still reports unresolved package licences for human review rather than assigning them automatically.
+- **Validation:** no exact-head run has yet been returned for the new offline scratch-cell and full running-mean changes. The Probability/JupyterLite browser audit and Manim render/media assertions remain unverified. No merge or deployment has occurred. The latest PR metadata reports `mergeable=false`; do not merge until GitHub recalculates mergeability and required exact-head checks pass.
+- Backup before the Manim and fresh-offline-kernel changes: `backup/open-source-adoption-before-manim-running-mean-20261224`.
+
