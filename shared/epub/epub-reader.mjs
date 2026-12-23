@@ -250,7 +250,7 @@ function epubTidyChapters(chapters, total) {
 }
 
 // Chapter list over the finished sections: one entry per text-bearing spine item (part), plus any
-// table-of-contents entry that points at an anchor inside one. Uses the shared chapter contract.
+// table-of-contents entry that points at an anchor inside one. tidyChapters sorts, dedupes, starts at 0.
 export function epubChapterList(parts, total, extra) {
   var entries = [];
   parts.forEach(function (s) { if (s.count > 0) entries.push({ p: s.start, title: s.title || "" }); });
