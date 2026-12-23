@@ -3703,7 +3703,7 @@ The workbench restores reference code and settings on this device. Actual browse
 - Current `main`: `1f676aaacb134576dfdda14abdde6cc5293fc222`.
 - Active draft: [PR #1370](https://github.com/guiltythreee/Limitless/pull/1370), branch `feat/chess-training-foundation-20261223`.
 - The branch was reconciled with current main in two-parent merge commit `2931a500ed8493c3393a5adef41801251b42dbdc`. The previous tested head `79895d1bc43623ecdd8282c1f18c387d17d2d2f2` is preserved at `backup/chess-pr1370-before-current-main-reconcile-20261224`. No intervening mainline file paths overlapped the Chess PR changes; no compiler/CP source changes were brought into the branch.
-- Latest branch head at this checkpoint: `dc0552b11f6436553feae7f6d4ef86841a6db068`.
+- Latest branch head before the replay accessibility refinement: `dc0552b11f6436553feae7f6d4ef86841a6db068`; the subsequent source/test head is `642402d1eb83cb9bd72113fade7ec56fe07f1586`.
 
 ### Delivered Chess capability
 
@@ -3715,7 +3715,7 @@ The workbench restores reference code and settings on this device. Actual browse
 ### Validation and release boundary
 
 - The exact source-change head `d6d62cdfcfe13f511cf3cf340fbf431f2cb2d6ed` triggered CI; the later documentation checkpoint `dc0552b11f6436553feae7f6d4ef86841a6db068` has a fresh set of checks queued. Do not treat earlier Chess green runs as validation of the PGN replay change until the exact latest PR head passes.
-- Manual NVDA and VoiceOver acceptance remains outstanding. The new PGN replay controls also require screen-reader review for import errors, move-list current state, move announcements, slider value and keyboard exit.
+- Manual NVDA and VoiceOver acceptance remains outstanding. The new PGN replay controls also require screen-reader review for import errors, move-list current state (`aria-current=step`), move announcements, slider value and keyboard exit.
 - PR remains draft and unmerged. No public `/chess/` route, production publication, Stockfish/WASM binary or cross-device attempt sync is enabled.
 - Stockfish distribution remains a separate approval gate due GPL-3.0 source/notice obligations; no engine package or binary was added.
 - No compiler or Competitive Programming source development was performed.
