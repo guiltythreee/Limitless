@@ -180,3 +180,50 @@ test("attempt history persists locally, exports and can be cleared",async({page}
   await localHistory.getByRole("button",{name:"Clear history"}).click();
   await expect(localHistory.locator(".attempt-row").first().locator("strong")).toHaveText("0");
 });
+
+
+test("the learner can import and navigate a local PGN replay",async({page})=>{
+  await page.goto("/chess/");
+  await page.getByRole("button",{name:"Replay a game"}).click();
+  const source=page.getByRole("textbox",{name:"Paste a PGN game"});
+  await source.fill(`[Event "Replay acceptance"]
+[White "Ada"]
+[Black "Turing"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 *
+`);
+  await page.getByRole("button",{name:"Load game"}).click();
+  await expect(page.getByRole("heading",{name:"Replay a chess game"})).toBeVisible();
+  await expect(page.getByText("Ada – Turing",{exact:true})).toBeVisible();
+  await expect(page.getByText("position 0 of 6")).toBeVisible();
+  const board=page.getByRole("group",{name:"Chess board"});
+  await expect(board.getByRole("button")).toHaveCount(64);
+  await page.getByRole("button",{name:"Next move"}).click();
+  await expect(page.getByText("position 1 of 6")).toBeVisible();
+  await expect(page.getByText("1. e4",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Go to move 4"}).click();
+  await expect(page.getByText("position 4 of 6")).toBeVisible();
+  await expect(page.getByRole("button",{name:"Go to move 4"})).toHaveClass(/is-current/);
+  await page.getByRole("button",{name:"Go to end"}).click();
+  await expect(page.getByText("position 6 of 6")).toBeVisible();
+  await expect(page.getByRole("button",{name:"Next move"})).toBeDisabled();
+  await page.getByRole("button",{name:"Import another game"}).click();
+  await expect(page.getByRole("textbox",{name:"Paste a PGN game"})).toBeVisible();
+});
+
+test("PGN replay reports malformed input and supports local file import",async({page})=>{
+  await page.goto("/chess/");
+  await page.getByRole("button",{name:"Replay a game"}).click();
+  const source=page.getByRole("textbox",{name:"Paste a PGN game"});
+  await source.fill("1. e4 e5 2. NotAMove *");
+  await page.getByRole("button",{name:"Load game"}).click();
+  await expect(page.getByRole("alert")).toContainText("could not be replayed");
+  await page.locator("#pgn-file").setInputFiles({
+    name:"local-game.pgn",
+    mimeType:"text/plain",
+    buffer:Buffer.from('[Event "File import"]\\n[White "Player A"]\\n[Black "Player B"]\\n[Result "*"]\\n\\n1. d4 d5 *')
+  });
+  await expect(page.getByText("Player A – Player B",{exact:true})).toBeVisible();
+  await expect(page.getByText("position 0 of 2")).toBeVisible();
+});
