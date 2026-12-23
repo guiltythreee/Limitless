@@ -14,10 +14,10 @@ const violations = `diff --git a/component.css b/component.css
 + .card { color: #fff; }
 + .copy { font-size: 10px; }
 + .button { outline: none; }
-+ .animated { transition: all .2s ease; }
++ .animated { transition: all .2s ease; }\n+ .tiny { font-size: .625rem; }
 `;
 const found = inspectAddedCssLines(violations);
-assert.equal(found.length, 4);
+assert.equal(found.length, 5);
 assert.ok(found.some((item) => item.rule.includes("semantic colour tokens")));
 assert.ok(found.some((item) => item.rule.includes("12 CSS px")));
 assert.ok(found.some((item) => item.rule.includes("keyboard focus")));
@@ -30,7 +30,7 @@ const exceptions = `diff --git a/component.css b/component.css
 `;
 assert.deepEqual(inspectAddedCssLines(exceptions), []);
 
-const palette = `diff --git a/shared/visual/foundation.css b/shared/visual/foundation.css
+const subjectToken = `diff --git a/studies.css b/studies.css\n+++ b/studies.css\n+ .accent { color: var(--study-neon-cyan); }\n`;\nassert.deepEqual(inspectAddedCssLines(subjectToken), []);\n\nconst palette = `diff --git a/shared/visual/foundation.css b/shared/visual/foundation.css
 +++ b/shared/visual/foundation.css
 + --ll-light-accent: #086d83;
 `;
