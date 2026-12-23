@@ -56,3 +56,10 @@ No external dependency is needed: this layer uses standard JavaScript and Node's
 - Partial staging is discarded on download/verification errors. The storage driver owns quota handling, persistence, atomic swap and restoration of the previous version.
 - This adapter does not choose a cache, create a service worker, create a shared database, sign manifests or treat remote endpoints as offline-capable. The application must supply an authenticated/trusted manifest source and a feature-specific storage driver.
 - Six tests cover package download/progress, digest failure cleanup, unsafe/duplicate paths, version/size limits, HTTP/size failures, manager integration and cancellation.
+
+
+### Download boundary hardening
+
+- Resource URLs must be absolute HTTPS URLs and cannot embed credentials.
+- Response bodies are consumed as streams where supported. The adapter stops and cancels a stream as soon as it exceeds the manifest-declared resource length or configured per-resource ceiling, instead of buffering an unbounded response before checking it.
+- Added tests for oversized streamed responses, stream cancellation and rejected URL forms. Feature-specific manifest authenticity remains the responsibility of the application that supplies `getManifest`; the digest values are only trustworthy when that manifest source is trusted.
