@@ -8,7 +8,7 @@ The Probability static-export workflow:
 
 1. Builds this pinned JupyterLite distribution into `probability-source/public/jupyterlite/`.
 2. Sets the production base URL to `/probability/jupyterlite/`.
-3. Runs `prepare_distribution.py`, which removes source maps, strips their JavaScript/CSS references, enables JupyterLite service-worker caching, and enforces a 25 MiB total-size budget and 700-file ceiling.
+3. Runs `prepare_distribution.py`, which rejects symlinks and non-normalized base paths before touching the export, removes source maps, strips their JavaScript/CSS references, enables JupyterLite service-worker caching, and enforces a 25 MiB total-size budget and 700-file ceiling.
 4. Exports the result with the existing Probability course and publishes it under `/probability/jupyterlite/`.
 
 The source workspace itself is excluded from Cloudflare static assets. Only the generated distribution under the published `probability/` export is served.
