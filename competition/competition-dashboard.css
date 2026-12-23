@@ -1336,3 +1336,7 @@ html[data-theme="light"] .roadmap-sequence-day{color:#227b6b}
   outline: 2px solid var(--ll-focus);
   outline-offset: 3px;
 }
+
+.competition-page .safety-copy p,
+.competition-page .competition-lede { font-size: 1rem; line-height: 1.65; }
+.competition-page .safety-result span { font-size: .875rem; line-height: 1.5; }
