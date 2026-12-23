@@ -1813,3 +1813,6 @@ The workbench restores reference code and settings on this device. Actual browse
 - Current branch includes close/reopen generation invalidation for stress runs, counterexample replay, and saved-counterexample reads.
 - Browser audit now holds a fake local stress execution across close/reopen of the same problem and verifies no stale result is added to history or status.
 - The fake provider is test-only; production stress execution remains gated on the validated worker-backed provider.
+
+
+- The existing Playwright audit now holds a test-only local stress provider across problem close/reopen and verifies the late completion does not update the paused status or append stress history. This fixture does not enable production stress execution.
