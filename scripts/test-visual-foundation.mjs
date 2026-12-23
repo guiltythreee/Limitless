@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const css = readFileSync(new URL("../shared/visual/foundation.css", import.meta.url), "utf8");
+const value = (name) => {
+  const match = css.match(new RegExp(name + ":\\s*(#[0-9a-fA-F]{6})"));
+  assert.ok(match, "missing explicit palette token " + name);
+  return match[1];
+};
+const linear = (hex) => hex.slice(1).match(/../g).map((part) => parseInt(part, 16) / 255)
+  .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+const luminance = (hex) => {
+  const [r, g, b] = linear(hex);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a, b) => {
+  const x = luminance(a), y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+const atLeast = (foreground, background, minimum, label) => {
+  const actual = ratio(value(foreground), value(background));
+  assert.ok(actual >= minimum, label + ": " + actual.toFixed(2) + ":1 < " + minimum + ":1");
+  console.log(label + ": " + actual.toFixed(2) + ":1");
+};
+
+for (const theme of ["dark", "light"]) {
+  const bg = "--ll-" + theme + "-bg";
+  const surface = "--ll-" + theme + "-surface";
+  const raised = "--ll-" + theme + "-surface-raised";
+  const ink = "--ll-" + theme + "-ink";
+  const muted = "--ll-" + theme + "-muted";
+  const subtle = "--ll-" + theme + "-subtle";
+  const line = "--ll-" + theme + "-line";
+  const accent = "--ll-" + theme + "-accent";
+  const accentInk = "--ll-" + theme + "-accent-ink";
+  atLeast(ink, surface, 4.5, theme + " primary text on surface");
+  atLeast(ink, raised, 4.5, theme + " primary text on raised surface");
+  atLeast(muted, surface, 4.5, theme + " secondary text on surface");
+  atLeast(subtle, surface, 4.5, theme + " subtle text on surface");
+  atLeast(line, surface, 3, theme + " control/border cue on surface");
+  atLeast(accentInk, accent, 4.5, theme + " primary button label on accent");
+  assert.ok(value(bg) && value(surface), theme + " background/surface tokens exist");
+}
+assert.match(css, /html\[data-theme="light"\]/, "global light theme must select the light palette");
+assert.match(css, /\[data-study-theme="light"\]/, "explicit Studies light theme must select the light palette");
+assert.match(css, /forced-colors: active/, "forced-colour focus treatment must remain available");
+console.log("Visual foundation contrast checks passed.");
