@@ -3724,3 +3724,6 @@ The detailed source ownership, reuse receipts, manual acceptance protocol and hi
 
 
 - Additional PGN parser coverage now checks checkmate and zero-ply insufficient-material draw classification from the final rules state. Test commit: `273dec12af430d78fa9963549b4a72b5eea91c9f`; awaiting exact-head CI.
+
+
+- Test-fixture review corrected the PGN file-import fixture to contain real line breaks; exact-head browser validation is pending. Commit: `913e205a02edda74293500b8554999834826367f`.
