@@ -23,21 +23,21 @@ The ten rank files each contain three lessons. All 30 have exactly three worked 
 
 | Lesson ID | Priority | Existing example | Depth work |
 | --- | --- | --- | --- |
-| `ols-regression` | H | A regression with R² | State the full-column-rank and intercept assumptions; work collinearity and distinguish training fit from prediction. |
-| `covariance-portfolios` | H | A minimum-variance portfolio | Use a valid multi-observation covariance example; compare unconstrained weights with a no-short-sale constraint. |
+| `ols-regression` | H | A regression with R² | Draft PR #1401 states the full-column-rank condition, gives the squared condition-number relation and qualifies rank-deficient alternatives. Still cold-solve collinearity and distinguish training fit from prediction. |
+| `covariance-portfolios` | H | A minimum-variance portfolio | Draft PR #1401 replaces the invalid one-observation covariance with a worked three-observation sample covariance. Compare unconstrained weights with a no-short-sale constraint in later practice. |
 | `absorbing-chains-pagerank` | M | Gambler's ruin with four states | Work a dangling page and a non-absorbing or periodic chain; show how assumptions change the calculation. |
-| `svd` | H | A full SVD by hand | Work a rectangular rank-deficient SVD including zero singular directions; illustrate the unit circle mapping to an ellipse. |
+| `svd` | H | A full SVD by hand | Draft PR #1401 adds a rectangular rank-deficient SVD including its zero singular direction and checks reconstruction. A unit-circle-to-ellipse illustration remains. |
 | `low-rank-approximation` | M | A rank-one approximation | Compare spectral and Frobenius error on a concrete matrix and explain a non-decaying spectrum. |
-| `pca-pseudoinverse` | H | PCA on a small data set | Separate PCA centring/scaling from minimum-norm least squares; work a rank-deficient example and verify residuals. |
+| `pca-pseudoinverse` | H | PCA on a small data set | Draft PR #1401 explains why direct SVD avoids squaring the condition number. Continue to separate PCA centring/scaling from minimum-norm least squares and verify rank-deficient residuals. |
 | `spectral-theorem` | M | Orthogonal diagonalisation | Work a repeated-eigenvalue eigenspace and show how to choose orthonormal axes. |
-| `quadratic-forms-definiteness` | H | A positive definite matrix | Plot level sets for definite, indefinite and semidefinite forms; use a zero leading minor to test invalid shortcuts. |
-| `covariance-cholesky` | H | A Cholesky factorisation and correlated variables | Work a singular covariance where ordinary Cholesky fails; show a correlated-data construction and assumptions. |
+| `quadratic-forms-definiteness` | H | A positive definite matrix | Draft PR #1401 corrects the zero-leading-minor shortcut and adds an indefinite counterexample verified by quadratic-form signs and eigenvalues. Plot level sets for definite, indefinite and semidefinite forms. |
+| `covariance-cholesky` | H | A Cholesky factorisation and correlated variables | Draft PR #1401 adds a singular covariance with a zero Cholesky pivot and a semidefinite factor. A correlated-data construction and assumptions remain for later practice. |
 | `eigenvalues-eigenvectors` | M | Eigenvalues and eigenvectors of a 2 × 2 matrix | Add a labelled eigenvector transformation and work a repeated eigenvalue with its full eigenspace. |
 | `diagonalization` | M | Diagonalising a matrix | Work a nonstandard basis similarity calculation and compare repeated diagonalizable and defective cases. |
-| `powers-markov` | H | Solving a difference equation | Contrast a convergent chain with a periodic two-state chain and a reducible chain; state convergence assumptions. |
+| `powers-markov` | H | Solving a difference equation | Draft PR #1401 states the primitive-chain convergence conditions and qualifies the subdominant-eigenvalue rate. Worked periodic two-state and reducible-chain contrasts remain. |
 | `determinants` | M | Determinant from the LU pivots | Work oriented area/volume with labelled vectors and justify the row-operation rules geometrically. |
 | `cofactors-cramer` | M | Expanding along a row | Work a triangle-area determinant and contrast cofactor expansion with elimination on a sparse matrix. |
-| `gram-schmidt-qr` | H | Gram–Schmidt on two vectors | Work a dependent-column breakdown and a near-dependent numerical example; distinguish classical and modified Gram–Schmidt. |
+| `gram-schmidt-qr` | H | Gram–Schmidt on two vectors | Draft PR #1401 adds a dependent-column breakdown and explains why no second orthonormal direction exists. A near-dependent numerical example and classical-versus-modified comparison remain. |
 | `orthogonality` | M | Coordinates from dot products | Show rotation versus reflection and the geometric meaning of orthogonal complements in a labelled diagram. |
 | `projections` | H | Projection onto a line | Draw the perpendicular residual and work a plane projection; distinguish an oblique projection from an orthogonal one. |
 | `least-squares` | H | Fitting a line | Work a rank-deficient fit and compare solutions with the same fitted vector; interpret a residual plot or outlier. |
@@ -99,7 +99,7 @@ Source: `logical-reasoning-source/app/content/rank00.ts` through `rank09.ts`, `c
 
 The earlier source pass missed the imported `calculus/depth/` modules and `calculus/figures*.mjs`. All 13 topics have a Go deeper section, with 143 additional answer-reveal prompts in total. Nine topics have separate SVG figures. Several earlier statements about missing proofs and examples were overstated.
 
-See the [re-audit](CURRICULUM_REAUDIT_2026-12-21.md#calculus) for the corrected topic-by-topic findings, remaining gaps and a concrete counterexample issue. The core quiz still contains three questions per topic.
+See the [re-audit](CURRICULUM_REAUDIT_2026-12-21.md#calculus) for the corrected topic-by-topic findings and remaining gaps. Draft PR #1401 fixes the composition counterexample, states the logarithmic/implicit differentiation domains and adds a resonant initial-value problem. The core quiz still contains three questions per topic.
 
 ## Combinatorics — nine published lessons
 
@@ -111,11 +111,11 @@ The expanded content includes worked derivations and applications: stars-and-bar
 
 | Chapter | Depth work |
 | --- | --- |
-| 1 Descriptive statistics | Add labelled histogram, box plot and empirical CDF examples using the same data. Show how an outlier changes the summaries. The text has tables and a problem map. |
-| 2 Random variables | Show a joint probability table with marginal and conditional calculations, then a dependent-but-uncorrelated example. |
+| 1 Descriptive statistics | Draft PR #1401 corrects the excess-kurtosis interpretation and adds a bounded-support counterexample. Add labelled histogram, box plot and empirical CDF examples using the same data; show how an outlier changes the summaries. |
+| 2 Random variables | A joint probability table and a dependent-but-uncorrelated example are present. Check the conditional calculations and add transfer problems that distinguish independence from zero covariance. |
 | 3 Sampling distributions | Add a reproducible sampling-distribution plot for small and large n, with assumptions and a heavy-tail counterexample. Theory discusses the CLT and simulation in text. |
 | 4 Point estimation | Plot or tabulate bias, variance and MSE across sample sizes for competing estimators, including a biased estimator that wins on MSE. |
-| 5 Maximum likelihood | Work an interior and boundary optimum and an identifiability check. The supplied archive has long problems and solutions but no chapter 5 MCQ files. Add practice covering likelihood construction and interpretation. |
+| 5 Maximum likelihood | Draft PR #1401 adds a Uniform(0, θ) boundary MLE and derives its non-normal exponential limit. An interior optimum and a separate identifiability check remain; the supplied archive has long problems and solutions but no chapter 5 MCQ files. |
 
 Source: `statistics-source/content/chapters/`, `app/content/MarkdownReader.tsx`. The five theory files contain tables but no Markdown image references. The reader currently has no figure handling. A plot described in prose needs a rendered figure or an equivalent labelled table when the visual reasoning matters. These are teaching recommendations, not evidence that every listed derivation is absent.
 
