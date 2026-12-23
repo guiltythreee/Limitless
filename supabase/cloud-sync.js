@@ -431,7 +431,10 @@
       const result = await query.eq("user_id", userId);
       if (!isCurrent()) return { data: rows, error: null, cancelled: true };
       if (result?.error) throw result.error;
-      const page = Array.isArray(result?.data) ? result.data : [];
+      if (!Array.isArray(result?.data)) {
+        throw new Error("Cloud progress returned an invalid page; no partial snapshot was applied.");
+      }
+      const page = result.data;
       rows.push(...page);
       if (page.length < pageSize) return { data: rows, error: null };
       const lastKey = page[page.length - 1]?.storage_key;
