@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { IDBFactory } from "fake-indexeddb";
-import { openBookkeysDatabase } from "./bookkeys-v1-database";
+import { openBookkeysDatabase, type IndexedDbFactory } from "./bookkeys-v1-database";
 import {
   BOOKKEYS_DATABASE,
   BOOKKEYS_DATABASE_VERSION,
@@ -30,6 +30,30 @@ test("opens the existing database name and v1 schema", async () => {
   assert.equal(db.raw.version, BOOKKEYS_DATABASE_VERSION);
   assert.deepEqual([...db.raw.objectStoreNames].sort(), ["files", "meta"]);
   db.close();
+});
+
+test("closes a database handle if a blocked open succeeds after rejection", async () => {
+  let closed = false;
+  const request = {} as IDBOpenDBRequest;
+  const database = {
+    close() { closed = true; },
+  } as IDBDatabase;
+  const factory = {
+    open() {
+      queueMicrotask(() => {
+        request.onblocked?.call(request, new Event("blocked") as IDBVersionChangeEvent);
+        Object.defineProperty(request, "result", { configurable: true, value: database });
+        request.onsuccess?.call(request, new Event("success"));
+      });
+      return request;
+    },
+  } as IndexedDbFactory;
+
+  await assert.rejects(
+    openBookkeysDatabase(factory),
+    /Bookkeys library upgrade is blocked/,
+  );
+  assert.equal(closed, true);
 });
 
 test("stores and retrieves metadata and original file bytes", async () => {
