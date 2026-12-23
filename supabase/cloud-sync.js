@@ -27,6 +27,7 @@
 
   let activeUserId = null;
   let syncingUserId = null;
+  let queuedRefreshUserId = null;
   let ready = false;
   let suppress = false;
   let timer = null;
@@ -619,7 +620,15 @@
   }
 
   async function syncUser(userId, force = false) {
-    if (!userId || syncingUserId === userId || (activeUserId === userId && ready && !force)) return;
+    if (!userId) return;
+    if (syncingUserId === userId) {
+      // A foreground/online refresh during hydration must run once more after
+      // the current read completes; dropping it can leave this tab stale.
+      if (force) queuedRefreshUserId = userId;
+      return;
+    }
+    if (activeUserId === userId && ready && !force) return;
+    if (activeUserId && activeUserId !== userId) queuedRefreshUserId = null;
     if (force && activeUserId === userId) await inFlight;
     // A direct account switch may arrive without a preceding SIGNED_OUT event.
     // Persist the old account's outbox before restorePending replaces the map.
@@ -819,6 +828,10 @@
       console.error("Limitless cloud sync failed:", error);
     } finally {
       if (syncingUserId === userId) syncingUserId = null;
+      if (queuedRefreshUserId === userId) {
+        queuedRefreshUserId = null;
+        if (activeUserId === userId) void syncUser(userId, true);
+      }
     }
   }
 
