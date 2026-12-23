@@ -785,14 +785,17 @@ signoutRemovalFailure.authEvent("SIGNED_IN", { user: { id: USER_ID } });
 for (let attempt = 0; attempt < 30 && !signoutRemovalFailure.window.LimitlessCloudSync.isReady(); attempt++) {
   await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
 }
+await signoutRemovalFailure.window.LimitlessCloudSync.flush();
 assert.equal(signoutRemovalFailure.remoteRows[0]?.value_text, signoutRemovalValue,
   "the preserved outbox replays after the same account signs in again");
 
 /* A second tab must not clear its in-memory queue when durable outbox persistence fails. */
 const crossTabSignoutFailure = await boot({}, []);
 const crossTabValue = JSON.stringify({ completed: ["cross-tab-pending-survives"] });
-crossTabSignoutFailure.storage.setItem(PROGRESS_KEY, crossTabValue);
 crossTabSignoutFailure.storage.failSetKeys.add(OUTBOX_KEY);
+crossTabSignoutFailure.storage.setItem(PROGRESS_KEY, crossTabValue);
+assert.equal(crossTabSignoutFailure.storage.getItem(OUTBOX_KEY), null,
+  "the first outbox write is deliberately rejected before the cross-tab sign-out event");
 crossTabSignoutFailure.storageEvent("__limitless.cloud-sync.signout-start", "other-tab-signout");
 assert.equal(crossTabSignoutFailure.window.LimitlessCloudSync.getStatus(), "error",
   "a cross-tab sign-out reports an outbox persistence failure");
@@ -806,6 +809,7 @@ crossTabSignoutFailure.authEvent("SIGNED_IN", { user: { id: USER_ID } });
 for (let attempt = 0; attempt < 30 && !crossTabSignoutFailure.window.LimitlessCloudSync.isReady(); attempt++) {
   await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
 }
+await crossTabSignoutFailure.window.LimitlessCloudSync.flush();
 assert.equal(crossTabSignoutFailure.remoteRows[0]?.value_text, crossTabValue,
   "the in-memory pending record is persisted and replayed when the account returns");
 
