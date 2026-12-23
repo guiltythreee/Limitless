@@ -85,6 +85,9 @@ class OpenHandsWorkspaceTests(unittest.TestCase):
             ".azure/msal_token_cache.json",
             "prod-credentials.json",
             "client-secrets.json",
+            "secrets.yaml",
+            "client-secrets.yaml",
+            "prod-secrets.yml",
             "credentials-prod.json",
         ]
         for sensitive_path in sensitive_paths:
@@ -144,10 +147,16 @@ class OpenHandsWorkspaceTests(unittest.TestCase):
             docs = repo / "docs"
             docs.mkdir()
             (docs / "secret-management.md").write_text("safe guidance\n", encoding="utf-8")
-            run_git(repo, "add", "docs/secret-management.md")
+            (docs / "secrets.md").write_text("safe documentation\\n", encoding="utf-8")
+            source = repo / "src"
+            source.mkdir()
+            (source / "secrets.ts").write_text('export const secretName = "example";\\n', encoding="utf-8")
+            run_git(repo, "add", "docs/secret-management.md", "docs/secrets.md", "src/secrets.ts")
             run_git(repo, "commit", "-m", "add safe documentation")
             project = prepare_workspace(repo, root / "workspaces")
             self.assertTrue((project / "docs" / "secret-management.md").is_file())
+            self.assertTrue((project / "docs" / "secrets.md").is_file())
+            self.assertTrue((project / "src" / "secrets.ts").is_file())
 
     def test_patch_export_contains_agent_commits_only(self):
         with tempfile.TemporaryDirectory() as temporary:
