@@ -3440,3 +3440,11 @@ The workbench restores reference code and settings on this device. Actual browse
 - The saved-package load path now evaluates provider runnability after restoring the statement and leaves the explicit offline runtime limitation in the live status region. Editor help is updated by the same availability check.
 - Backup: `backup/codeforces-phase5-before-offline-load-status-guard-20261223`.
 - Implementation commit: `0b64a4cee3f61b904a6cf9b0dec6fdcd1f3988ed`. Validation on the exact current head is pending.
+
+
+## Codeforces Phase 5 — saved offline-read race test seam (23 December 2026)
+
+- The delayed offline-read browser test now intercepts the same public `LimitlessCodeforcesOffline.get()` method used by the library click handler. The earlier test hook was ineffective because the handler called the private closure directly.
+- The handler now uses the existing public API; generation checks and navigation behavior are unchanged. This makes the existing race test exercise the actual delayed IndexedDB-backed read.
+- Backup: `backup/codeforces-phase5-before-offline-read-test-seam-20261223`.
+- Implementation commit: `f6ac09ced8760b5b7c5aca71dbbd8e79f6092ae1`. Exact-head browser validation remains pending.
