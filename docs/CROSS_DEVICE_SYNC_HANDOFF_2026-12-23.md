@@ -82,10 +82,11 @@ Obtain an independent review of RPC permissions/RLS and client conflict-resoluti
 
 ## Live checkpoint — 23 December 2026
 
-- Current PR #1281 head before this documentation refresh: `f76bf8d4993aabb7151e466c09b33ef6173afe2c`.
-- Current `main` observed during this pass: `b5c4691c5cc21d3a891658b76e16a2f904559300`.
-- GitHub compare of the PR head against live `main`: 102 commits ahead / 2 behind; the PR is not currently mergeable. Do not infer that matching file content makes the branch ancestry current.
-- Exact-head Supabase Cloud Sync CAS Tests passed on `f76bf8d` (run `51317255134`); P6 contract types and Probability build passed. Logical Reasoning build passed. Open-source tooling's browser-quality job was cancelled, while workflow security, EPUB quality, JupyterLite, Python verifiers and OSV differential scan passed. The integration-health report was queued at last observation.
-- The latest two mainline commits are isolated from the sync PR's 14-file implementation diff, but branch ancestry still needs a deliberate reconciliation. Preserve the CAS code and do not force-update the branch until the complete tree/parent relationship is verified.
-- A documentation-only correction now points the CAS release runbook at active PR #1281 rather than historical PR #864. Fresh exact-head checks are required after that documentation commit.
-- Independent SQL/security review, real two-browser acceptance, and production authorization remain outstanding. No migration has been applied to the live Supabase project.
+- Latest mainline checkpoint: `bfb6ada295279cb70842fb9c242e737b01093923`.
+- Latest PR head at the time of this checkpoint: `ff8bd4c72b93ed705f79aa54e20246e8f88ffbbc`; GitHub comparison reports 112 commits ahead and 0 behind, with the PR's diff limited to 14 sync-related files.
+- The CAS SQL suite now has 30 assertions, including a positive database-level case for the documented dynamic Codeforces problem-note prefix. The workflow's plan guard expects `1..30`. The workflow also watches changes to the storage registry, sync handoff, release runbook and database test fixtures.
+- The earlier source head `f76bf8d` passed the CAS workflow with 29 assertions. The 30-assertion exact-head run for `ff8bd4c` was repeatedly cancelled during workflow concurrency; it was queued for a fresh rerun at the last poll. Do not claim the 30-assertion run passed until the rerun completes.
+- Current-head Open-source tooling validation was also queued; prior cancelled attempts are not treated as passes.
+- The Node suite's two-device race tests use independent simulated browser/storage contexts and a shared fake remote-row store. They are not real two-browser or end-to-end Supabase acceptance.
+- Independent SQL/security review, disposable real-browser two-device acceptance, both conflict choices, stale tombstone and account-isolation checks remain release gates. No migration has been applied to the live Supabase project.
+- A subsequent documentation-only refresh triggers the dedicated CAS workflow because these handoff files are now included in its path filters.
