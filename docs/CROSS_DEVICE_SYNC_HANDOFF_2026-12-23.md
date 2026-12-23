@@ -28,7 +28,7 @@ A signed-in learner can use the same approved progress records on more than one 
 - Existing local-first module storage formats, account/session handling, per-account outbox, tombstones, guest import and sync-status events remain the owners.
 - Bookkeys and Lectern records remain device-local. The adapter must not access their IndexedDB stores or sync their localStorage namespaces.
 - No new database, sync framework, dependency, generic JSON merge engine, or hosted service is introduced.
-- The database RPC independently enforces the same 37 exact keys plus the one documented dynamic Codeforces-note prefix. Unknown and explicitly device-local keys cannot be uploaded by bypassing the browser adapter.
+- The database RPC independently enforces the same 37 exact keys plus the one documented dynamic Codeforces-note prefix. The authenticated SELECT RLS policy is narrowed to the same registry on both fresh installs and upgrades. Existing unregistered rows remain stored unchanged but are hidden from cloud clients; unknown and explicitly device-local keys cannot be uploaded by bypassing the browser adapter.
 
 ## Reuse decision
 
@@ -85,8 +85,13 @@ Obtain an independent review of RPC permissions/RLS and client conflict-resoluti
 - Latest mainline checkpoint: `bfb6ada295279cb70842fb9c242e737b01093923`.
 - Latest PR head at the time of this checkpoint: `ff8bd4c72b93ed705f79aa54e20246e8f88ffbbc`; GitHub comparison reports 112 commits ahead and 0 behind, with the PR's diff limited to 14 sync-related files.
 - The CAS SQL suite now has 32 assertions, including a positive database-level case for the documented dynamic Codeforces problem-note prefix and read-policy privacy checks for legacy device-local rows. The workflow's plan guard expects `1..32`. The workflow also watches changes to the storage registry, sync handoff, release runbook and database test fixtures.
-- The earlier source head `f76bf8d` passed the CAS workflow with 29 assertions. The 30-assertion exact-head run for `ff8bd4c` was repeatedly cancelled during workflow concurrency; it was queued for a fresh rerun at the last poll. Do not claim the 30-assertion run passed until the rerun completes.
+- The earlier source head `f76bf8d` passed the CAS workflow with 29 assertions. The 32-assertion exact-head run is pending fresh CI after the migration/read-policy and regression-test updates. Do not claim the expanded suite passed until the current head's run completes.
 - Current-head Open-source tooling validation was also queued; prior cancelled attempts are not treated as passes.
 - The Node suite's two-device race tests use independent simulated browser/storage contexts and a shared fake remote-row store. They are not real two-browser or end-to-end Supabase acceptance.
 - Independent SQL/security review, disposable real-browser two-device acceptance, both conflict choices, stale tombstone and account-isolation checks remain release gates. No migration has been applied to the live Supabase project.
 - A subsequent documentation-only refresh triggers the dedicated CAS workflow because these handoff files are now included in its path filters.
+
+
+## SELECT RLS correction — 23 December 2026
+
+The final security review found that the fresh-install schema already restricted authenticated SELECT to the sync allowlist, while the upgrade migration previously left the older broader read policy in place. The current allowlist migration now replaces that policy with the same 37-key plus dynamic Codeforces-note predicate. The disposable bootstrap fixture includes legacy Bookkeys and Lectern rows for the authenticated test user; pgTAP verifies those rows are invisible to cloud clients while separate preservation assertions confirm existing data is not deleted or rewritten. This is a read-visibility boundary, not a data-cleanup operation.
