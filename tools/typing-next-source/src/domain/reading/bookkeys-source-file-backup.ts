@@ -35,8 +35,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function sourceFormat(metadata: BookkeysLibraryMetadata, blob: Blob): SourceFormat {
-  if (metadata.fmt === "epub" || blob.type === "application/epub+zip") return "epub";
-  if (metadata.fmt === "text" || blob.type.startsWith("text/")) return "text";
+  const mimeType = blob.type.trim().toLowerCase();
+  const genericMime = !mimeType || mimeType === "application/octet-stream" || mimeType === "binary/octet-stream";
+  if (metadata.fmt === "epub") {
+    if (!genericMime && mimeType !== "application/epub+zip") {
+      throw new Error("The source file MIME type does not match its EPUB metadata.");
+    }
+    return "epub";
+  }
+  if (metadata.fmt === "text") {
+    if (!genericMime && !mimeType.startsWith("text/")) {
+      throw new Error("The source file MIME type does not match its text metadata.");
+    }
+    return "text";
+  }
+  if (mimeType === "application/epub+zip") return "epub";
+  if (mimeType.startsWith("text/")) return "text";
+  if (!genericMime && mimeType !== "application/pdf") {
+    throw new Error("The source file MIME type is not a supported Bookkeys format.");
+  }
   return "pdf";
 }
 
@@ -80,6 +97,9 @@ function manifestFrom(value: unknown): SourceFileManifestV1 {
       throw new Error("The Bookkeys source-file backup contains an invalid book entry.");
     }
     const metadata = item.metadata;
+    if (metadata.fmt !== undefined && metadata.fmt !== item.format) {
+      throw new Error("The Bookkeys source-file backup format does not match its metadata.");
+    }
     if (ids.has(metadata.id) || paths.has(item.path) ||
         item.path.split("/").some((part) => part === "..") ||
         item.size !== metadata.size || item.path !== "files/" + String(books.length).padStart(4, "0") + "." + extension(item.format)) {

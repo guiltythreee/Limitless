@@ -72,6 +72,63 @@ test("rejects malformed manifests and unexpected archive entries before restorin
   target.close();
 });
 
+test("uses legacy text metadata when a source Blob has a generic MIME type", async () => {
+  const source = await openBookkeysDatabase(new IDBFactory());
+  await source.putBook(
+    metadata("generic-text", "text"),
+    new Blob(["plain text"], { type: "application/octet-stream" }),
+  );
+  const archive = await createBookkeysSourceFileBackup(source);
+  const zip = await JSZip.loadAsync(archive);
+  const manifest = JSON.parse(await zip.file("manifest.json")!.async("string"));
+  assert.equal(manifest.books[0].format, "text");
+  assert.equal(manifest.books[0].path, "files/0000.txt");
+
+  const target = await openBookkeysDatabase(new IDBFactory());
+  const result = await restoreBookkeysSourceFileBackup(target, archive);
+  assert.deepEqual(result, { imported: 1, skippedExisting: 0, failed: 0 });
+  assert.equal((await target.getMetadata("generic-text"))?.fmt, "text");
+  const restored = await target.getFile("generic-text");
+  assert.equal(restored?.type, "text/plain");
+  assert.equal(await restored?.text(), "plain text");
+  source.close();
+  target.close();
+});
+
+test("rejects export when stored source MIME conflicts with Bookkeys metadata", async () => {
+  const db = await openBookkeysDatabase(new IDBFactory());
+  await db.putBook(metadata("mismatched-epub", "epub"), new Blob(["%PDF"], { type: "application/pdf" }));
+  await assert.rejects(
+    createBookkeysSourceFileBackup(db),
+    /MIME type does not match its EPUB metadata/,
+  );
+  db.close();
+});
+
+test("rejects a manifest whose declared format conflicts with its metadata before writing", async () => {
+  const target = await openBookkeysDatabase(new IDBFactory());
+  const zip = new JSZip();
+  zip.file("manifest.json", JSON.stringify({
+    app: "bookkeys-source-files",
+    version: 1,
+    exportedAt: 1,
+    books: [{
+      metadata: metadata("mismatched-epub", "epub"),
+      path: "files/0000.pdf",
+      size: 4,
+      mimeType: "application/pdf",
+      format: "pdf",
+    }],
+  }));
+  zip.file("files/0000.pdf", "%PDF");
+  await assert.rejects(
+    restoreBookkeysSourceFileBackup(target, await zip.generateAsync({ type: "blob" })),
+    /format does not match its metadata/,
+  );
+  assert.deepEqual(await target.listMetadata(), []);
+  target.close();
+});
+
 test("fails export rather than silently omitting a missing source file", async () => {
   const db = await openBookkeysDatabase(new IDBFactory());
   await db.putBook(metadata("missing"), new Blob(["%PDF"], { type: "application/pdf" }));
