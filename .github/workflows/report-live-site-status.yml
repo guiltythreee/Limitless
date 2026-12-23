@@ -1,0 +1,43 @@
+name: Report live site publish status
+
+# The release workflow ends green even when it skips publishing because a
+# generated export is stale. This records the truth on the commit: a green or
+# yellow "Live site" mark. It never fails a build and never deploys anything.
+on:
+  # zizmor: ignore[dangerous-triggers] -- reads run metadata only; no checkout, no artifacts, no run content executed.
+  workflow_run:
+    workflows: [Deploy Limitless to Cloudflare Workers]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  statuses: write
+
+jobs:
+  report:
+    if: github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Mark whether this commit was published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          step="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" \
+            --jq '[.jobs[].steps[] | select(.name == "Deploy Worker and static assets") | .conclusion] | first // "missing"')"
+          if [[ "$step" == "success" ]]; then
+            state=success
+            text="Published to the live site"
+          else
+            state=pending
+            text="NOT published: waiting for fresh export PRs"
+            echo "::warning::$text. Open the release run for the stale exports: $RUN_URL"
+          fi
+          gh api "repos/$GH_REPO/statuses/$HEAD_SHA" -f state="$state" -f context="Live site" \
+            -f description="$text" -f target_url="$RUN_URL" >/dev/null
