@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { readPdf, readPdfPageLabels, PdfDocumentLike, PdfJsAdapter } from "./pdf-importer";
+import { extractLines } from "./pdf-domain";
 
 function item(str: string, x: number, y: number, width: number, size = 10) {
   return { str, width, transform: [size, 0, 0, size, x, y], fontName: "F1" };
@@ -257,3 +258,47 @@ for (const fixture of [
     assertValidCorpusChapterMap(result, fixture);
   });
 }
+
+
+test("diagnoses real WO200 Part-heading text positions before detector tuning", async () => {
+  const bytes = new Uint8Array(await readFile(new URL(
+    "../../../../../metallurgy/data/wo200/resources/wo200-test1-bottom-up-guide.pdf",
+    import.meta.url,
+  )));
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+    "../../../node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+    import.meta.url,
+  ).toString();
+  const document = await pdfjs.getDocument({
+    data: bytes,
+    isEvalSupported: false,
+    useWorkerFetch: false,
+    disableAutoFetch: true,
+    stopAtErrors: false,
+  }).promise;
+  try {
+    const inspected = [];
+    for (const pageNumber of [1, 3, 6]) {
+      const page = await document.getPage(pageNumber);
+      const viewport = page.getViewport({ scale: 1 });
+      const content = await page.getTextContent();
+      const lines = extractLines(content.items as never[], viewport.width);
+      inspected.push({
+        pdfPage: pageNumber,
+        pageHeight: viewport.height,
+        partLines: lines
+          .filter((line) => /part\\s+[012]\\b/i.test(line.text))
+          .map((line) => ({
+            text: line.text,
+            y: Number(line.y.toFixed(1)),
+            topRatio: Number((line.y / viewport.height).toFixed(3)),
+            size: Number(line.size.toFixed(1)),
+          })),
+      });
+    }
+    console.log("PDF heading geometry " + JSON.stringify(inspected));
+  } finally {
+    await document.destroy();
+  }
+});
