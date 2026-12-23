@@ -145,6 +145,7 @@ test("closing and reopening the same problem invalidates stress runs and counter
     const { root, get, open, close } = browser();
     let finish;
     let signal;
+    let progress;
     root.LimitlessCodeforcesPractice.currentPackage = () => ({ problem: first });
     get("cf-practice-code").value = "candidate";
     get("cf-stress-reference").value = "reference";
@@ -157,6 +158,7 @@ test("closing and reopening the same problem invalidates stress runs and counter
     root.LimitlessCodeforcesStress = {
       runDifferentialStress(options) {
         signal = options.signal;
+        progress = options.onProgress;
         return new Promise(resolve => { finish = resolve; });
       }
     };
@@ -165,6 +167,9 @@ test("closing and reopening the same problem invalidates stress runs and counter
     assert.equal(signal.aborted, false);
     close();
     assert.equal(signal.aborted, true, "closing the problem aborts the active stress provider");
+    const closedStatus = get("cf-stress-status").textContent;
+    progress({ status: "running", iterationsCompleted: 1, maxIterations: 10, seed: 7 });
+    assert.equal(get("cf-stress-status").textContent, closedStatus, "late progress from the closed session is ignored");
     open(first);
     finish({ status: "cancelled", iterationsCompleted: 0, maxIterations: 1, elapsedMs: 0, seed: 7, comparison: "tokens" });
     await run;
