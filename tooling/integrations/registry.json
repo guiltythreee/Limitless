@@ -14,7 +14,7 @@
     ],
     "dependency_update_policy": "Dependabot creates review PRs: npm/pip package updates are monthly; GitHub Actions updates are weekly. Patch/minor updates are grouped within each project; major updates remain separate. Dependency PRs are never auto-merged.",
     "vulnerability_scanning": "OSV-Scanner v2.8.0 performs weekly full source scans, pull-request differential scans and monthly OpenHands Agent Canvas container-image scans. Full scans publish SARIF; findings do not auto-upgrade dependencies. Python requirements are checked as declared direct pins because --no-resolve is required for the current pinned torchvision version.",
-    "upstream_release_watch": "A weekly read-only GitHub latest-release check monitors manually pinned CLI, CDN, local-tool, container and Lean pilot revisions. Newer releases create or update one human-review issue; no source pin is modified automatically."
+    "upstream_release_watch": "A weekly read-only monitor compares GitHub latest releases for github_release_watch entries, reports non-GitHub manual_review_watch pins as human-review candidates, and treats pilot_release_watch entries as informational. Newer releases or manual-review candidates create or update one human-review issue; no source pin is modified automatically."
   },
   "integrations": [
     {
