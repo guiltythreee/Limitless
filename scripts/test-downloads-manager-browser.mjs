@@ -295,7 +295,7 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     assert.equal(await page.evaluate(() => !!navigator.serviceWorker.controller), true);
     const shellCaches = await page.evaluate(() => caches.keys());
-    assert.ok(shellCaches.includes("limitless-downloads-shell-v4"));
+    assert.ok(shellCaches.includes("limitless-downloads-shell-v5"));
 
     await context.close();
     context = null;
