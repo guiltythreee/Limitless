@@ -1445,67 +1445,24 @@ try {
       return { ...window.__refreshRemoveRacePack, problem: { ...window.__refreshRemoveRacePack.problem } };
     };
   });
-  await page.evaluate(() => {
-    window.__packageMutationTrace = [];
-    window.__originalPackagePut = IDBObjectStore.prototype.put;
-    window.__originalPackageDelete = IDBObjectStore.prototype.delete;
-    IDBObjectStore.prototype.put = function(value, key) {
-      if (value?.id === "9999-Z") window.__packageMutationTrace.push("put");
-      return window.__originalPackagePut.call(this, value, key);
-    };
-    IDBObjectStore.prototype.delete = function(key) {
-      if (key === "9999-Z") window.__packageMutationTrace.push("delete");
-      return window.__originalPackageDelete.call(this, key);
-    };
-    window.__offlineRemoveClickSeen = false;
-    document.addEventListener("click", event => {
-      if (event.target.closest?.('[data-offline-remove="9999-Z"]')) window.__offlineRemoveClickSeen = true;
-    }, true);
-  });
   await page.locator('[data-offline-refresh="9999-Z"]').click();
   await page.waitForFunction(() => window.__racePrepareStarted === true, null, { timeout: 10000 });
   await page.locator('[data-offline-remove="9999-Z"]').click();
   await page.evaluate(() => window.__releaseRacePrepare?.());
-  try {
-    await page.waitForFunction(async () => {
-      const request = indexedDB.open("limitless-codeforces-offline", 3);
-      const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
-      const record = await new Promise((resolve, reject) => {
-        const get = db.transaction("problems", "readonly").objectStore("problems").get("9999-Z");
-        get.onsuccess = () => resolve(get.result);
-        get.onerror = () => reject(get.error);
-      });
-      db.close();
-      return !record;
-    }, null, { timeout: 15000 });
-  } catch (error) {
-    const debug = await page.evaluate(async () => {
-      const request = indexedDB.open("limitless-codeforces-offline", 3);
-      const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
-      const record = await new Promise((resolve, reject) => {
-        const get = db.transaction("problems", "readonly").objectStore("problems").get("9999-Z");
-        get.onsuccess = () => resolve(get.result || null);
-        get.onerror = () => reject(get.error);
-      });
-      db.close();
-      return {
-        trace: window.__packageMutationTrace,
-        removeClickSeen: window.__offlineRemoveClickSeen,
-        recordPresent: Boolean(record),
-        offlineStatus: document.getElementById("cf-offline-status")?.textContent || "",
-        removeButtons: document.querySelectorAll('[data-offline-remove="9999-Z"]').length
-      };
+  await page.waitForFunction(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const record = await new Promise((resolve, reject) => {
+      const get = db.transaction("problems", "readonly").objectStore("problems").get("9999-Z");
+      get.onsuccess = () => resolve(get.result);
+      get.onerror = () => reject(get.error);
     });
-    fail("refresh/remove race did not delete the package: " + JSON.stringify(debug) + "; " + error.message);
-  }
-  await page.evaluate(() => {
-    IDBObjectStore.prototype.put = window.__originalPackagePut;
-    IDBObjectStore.prototype.delete = window.__originalPackageDelete;
-    delete window.__originalPackagePut;
-    delete window.__originalPackageDelete;
-  });
+    db.close();
+    return !record;
+  }, null, { timeout: 15000 });
+  await page.waitForFunction(() => !document.querySelector('[data-offline-id="9999-Z"]'), null, { timeout: 10000 });
   if (await page.locator('[data-offline-id="9999-Z"]').count()) {
-    fail("a completed refresh resurrected a problem removed while the refresh was in flight");
+    fail("the offline list did not remove a package after the serialized delete completed");
   }
   await page.evaluate(() => {
     window.LimitlessCodeforcesPractice.preparePackage = window.__originalPreparePackageForRace;
