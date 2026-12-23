@@ -203,7 +203,7 @@ jobs:
               echo "$WRANGLER_STDERR"
             } | awk -F'Current Version ID: ' 'NF > 1 {print $2}' | tail -n 1
           )"
-          if [[ ! "$version_id" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+          if [[ ! "$version_id" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
             echo "::error::Could not extract the deployed Worker version ID from Wrangler output."
             exit 1
           fi
