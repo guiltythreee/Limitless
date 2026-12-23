@@ -176,3 +176,10 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Manual NVDA/VoiceOver acceptance remains outstanding. The new replay controls also need screen-reader review: import error, move navigation announcements, slider value, move-list current-state announcement and keyboard exit.
 - No public route, production publication, engine binary, Stockfish/WASM, cross-device sync, compiler or CP work was added.
 - Next: fix exact-head CI findings; then harden PGN import edge cases and accessibility based on actual evidence. Keep PR #1370 draft until manual screen-reader acceptance is recorded.
+
+
+## PGN replay accessibility refinement — 24 December 2026
+
+- Added `aria-current="step"` to the active replay ply (including the initial position) so assistive technology can identify the selected move in the SAN list.
+- Extended the existing Chromium acceptance case to assert the current move's accessible state.
+- Latest source/test commit at this point: `642402d1eb83cb9bd72113fade7ec56fe07f1586`. Re-run the exact-head Chess job and inspect its output; this is a new assertion and must not inherit a prior pass.
