@@ -3,7 +3,7 @@
 ## Current checkpoint
 
 - Repository: `guiltythreee/Limitless`.
-- Current `main` and PR base: `4aec256ce7f5ccb4eaa580fc3cfe8b760348e353`. Reconciled into the Chess branch by merge commit `0f03c74cdbb76d529a3c644de7f09b12c5fbb85d`; verify the current head/behind count from PR #1370 before each new checkpoint.
+- Current `main` and PR base: `2a69070947d93694a63156b98d3fc746961654c3` (includes the merged Chess roadmap PR #1400). Reconciled into the Chess branch by merge commit `3006cabdcfc04d455a5c261b3b15c1f237298cda`; this checkpoint's code head is zero commits behind main. A documentation-only checkpoint follows that code head.
 - Active replacement branch: `feat/chess-training-foundation-20261223`.
 - Active draft PR: [#1370 — verified three-puzzle training session](https://github.com/guiltythreee/Limitless/pull/1370).
 - Pre-audit checkpoint preserved at [`backup/chess-pre-reuse-audit-20261223`](https://github.com/guiltythreee/Limitless/tree/backup/chess-pre-reuse-audit-20261223), commit `551251511e69ebb5a3a739e81f5a966f845909cc`.
@@ -208,3 +208,10 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Writes a bounded JSON sample and a manifest with snapshot date, normalized input hash, output checksum, scan/selection counts, rating-band coverage and rejected-candidate reasons. Default output cap is 250 puzzles per band (1,250 total); no full database is committed or sent to the browser.
 - Validation scope is explicit: metadata/CSV checks run for all scanned rows; chess.js FEN and move replay run for the bounded candidate pool, not every source row. The importer fails closed if it cannot fill a requested band.
 - No actual corpus archive has yet been imported; no learner-facing puzzle selection, Lichess rating interpretation or skill mapping is wired in yet. Next: exact-head importer tests, inspect results, then run the importer against a dated official archive and review the generated sample before integrating it into practice.
+
+
+## Roadmap consolidation — 24 December 2026
+
+- The canonical internal product/engineering roadmap is now merged into main via [PR #1400](https://github.com/guiltythreee/Limitless/pull/1400), merge commit `2a69070947d93694a63156b98d3fc746961654c3`.
+- The roadmap now records the Lichess importer as implemented tooling, while actual archive import, dataset review, runtime integration, skill mapping and adaptive recommendations remain incomplete.
+- Active implementation remains PR #1370. The importer changes are on its reconciled branch; exact-head CI must be read from the latest PR head after this documentation checkpoint.

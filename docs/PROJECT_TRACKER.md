@@ -3739,3 +3739,11 @@ The detailed source ownership, reuse receipts, manual acceptance protocol and hi
 - Exact-head Open-source tooling validation run for current code head `322b721980c4980372ae645f18402897ae8c16ea`: [run #51425839558](https://github.com/guiltythreee/Limitless/actions/runs/51425839558). At tracker update, its Chess validation job is queued; do not claim a pass until it completes.
 - No Stockfish engine/binary, learner-model, curriculum UI, public route, production deployment, external game-account connection, or cross-device learner sync was added. Stockfish GPL distribution approval remains a separate human gate.
 - Next action: finish exact-head importer/Chess CI; fix only concrete failures; preserve a backup after the first green compile/test checkpoint; then import a dated official Lichess archive and inspect the resulting sample before connecting it to practice.
+
+
+## Chess trainer — roadmap merge and current-main reconciliation — 24 December 2026
+
+- Canonical Chess product/engineering roadmap [PR #1400](https://github.com/guiltythreee/Limitless/pull/1400) merged as `2a69070947d93694a63156b98d3fc746961654c3`. It covers the product loop, Lichess CC0 corpus, Stockfish approval gate, adaptive learner model, curriculum and release acceptance.
+- Chess implementation PR #1370 was reconciled with that mainline commit. Code checkpoint before this tracker/handoff-only update: `3006cabdcfc04d455a5c261b3b15c1f237298cda`; it is zero commits behind main.
+- Lichess importer implementation remains tooling-only: no full source archive has been imported, no data bundle is committed, and the learner UI does not yet select Lichess puzzles.
+- Run exact-head CI on the final PR head after this documentation update; do not treat older queued/pending runs as validation.
