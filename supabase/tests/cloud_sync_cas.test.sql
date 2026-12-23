@@ -5,7 +5,7 @@
 BEGIN;
 SET LOCAL search_path = public, extensions;
 UPDATE public.cloud_sync_control SET generation = '00000000-0000-4000-8000-000000000001', enabled = true WHERE singleton = true;
-SELECT plan(49);
+SELECT plan(51);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
@@ -297,6 +297,20 @@ SELECT ok(NOT has_table_privilege('authenticated', 'public.cloud_sync_control', 
   'authenticated clients cannot rotate or disable the restore generation');
 SELECT is((SELECT count(*) FROM public.cloud_sync_control WHERE singleton = true AND enabled = true), 1::bigint,
   'the singleton restore fence is initialized and enabled for the disposable test');
+
+UPDATE public.cloud_sync_control SET enabled = false WHERE singleton = true;
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+SELECT is((SELECT enabled FROM public.get_cloud_sync_generation()), false,
+  'the authenticated generation reader reports an operator-paused sync fence');
+SELECT results_eq(
+  $SELECT outcome FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', 'paused-write', false, 3, '00000000-0000-4000-8000-000000000001'
+  )$,
+  $VALUES ('generation-conflict'::text)$,
+  'the disabled restore fence rejects CAS even when the supplied generation matches'
+);
+RESET ROLE;
 
 SELECT is(
   (SELECT value_text FROM public.user_progress
