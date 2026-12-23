@@ -71,6 +71,36 @@
       "evidence_note": "The service worker defines its own versioned shell and separately caches the KaTeX renderer and referenced fonts. It is not a site-wide cache."
     },
     {
+      "id": "virtual-contests",
+      "name": "Codeforces Virtual Contests workspace",
+      "owner": "codeforces-red",
+      "availability": "app-shell-after-successful-cache-install",
+      "manifest": null,
+      "service_worker": "codeforces-red/codeforces-offline-sw.js",
+      "local_data_owner": "Virtual Contests owns saved round snapshots, start/finish timestamps, solved-state and contest progress in its feature-specific localStorage record; authenticated Supabase hydration/cloud sync remains separately online-owned.",
+      "offline_actions": [
+        "Open the cached Virtual Contests route and application shell",
+        "Continue a previously saved contest round and its locally stored progress",
+        "Use locally cached contest workspace code and shared storage-health recovery"
+      ],
+      "network_required": [
+        "Initial authentication and Supabase account hydration",
+        "Refreshing official contest archives or remote round data not already saved locally",
+        "Cross-device cloud synchronization"
+      ],
+      "excluded_data": [
+        "Authentication/session state",
+        "Supabase responses and cloud-sync payloads",
+        "Remote contest data not already present in the local saved round"
+      ],
+      "contract_tests": [
+        "codeforces-red/storage-health-core.test.mjs",
+        "tools/typing-next-source/e2e/virtual-contests-storage.spec.ts",
+        "tools/typing-next-source/scripts/audit-codeforces-practice.mjs"
+      ],
+      "evidence_note": "The Codeforces service worker caches /codeforces-red/virtual-contests.html and its runtime dependencies under its own versioned shell cache. Virtual Contests retains its own localStorage record and does not receive a new shared storage schema."
+    },
+    {
       "id": "competition-workspace",
       "name": "Competition campaign workspace application shell",
       "owner": "competition",
