@@ -1,12 +1,15 @@
 # Current checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
 
-## Probability focused study workspace — 24 December 2026
+## Consistent study workspace — 24 December 2026
 
-- Draft implementation branch: `feat/probability-focused-study-workspace-20261224`, based on main `73a54c7740e3b679f73cddfad166a913826b5881` (five commits ahead, zero behind at checkpoint).
-- The Probability chapter experience now prioritises the question list; scope selection is integrated into one compact toolbar and bookmarks, mistakes and test history are secondary actions under Review. Removed duplicated header shortcuts and the oversized practice overview; the existing Progress destination remains.
-- Existing question/player/progress stores, routes, IDs and lesson modes are preserved. No new dependency or storage migration.
-- Handoff: [Probability focused study workspace](PROBABILITY_FOCUSED_STUDY_WORKSPACE_HANDOFF_2026-12-24.md). Exact-head CI and rendered browser acceptance are pending. Probability static export must be republished through the existing freshness-gated publisher after merge; no production deployment is claimed.
-
+- Expanded the existing Probability focused-study branch into a shared learner-experience and question-access correction for Probability, Linear Algebra and Logical Reasoning.
+- Course introductions and study landing heroes now use compact shared sizing; Statistics and the Mathematics hub receive the same shared hero treatment where they use the existing learner-experience stylesheet.
+- Topic-wise questions are now presented as ordered chapter lists grouped by sequence. Empty chapters remain visible and clearly show that no questions are available.
+- Root cause fixed in all three question workspaces: the player previously received only the filtered display list, so status/difficulty/topic filters made other questions unreachable in that practice session. The player now receives the complete selected chapter/scope queue while retaining the current starting question and sort order.
+- Deep links now carry an explicit question scope and respect each module's production base path.
+- Existing question/lesson IDs, attempts, bookmarks, mistakes, tests, progress and offline stores are preserved.
+- Branch: feat/probability-focused-study-workspace-20261224. PR #1409 is being expanded to cover this sitewide study-workspace work. Exact-head CI/build and browser acceptance are pending; no export refresh or production deployment is claimed.
+- Handoff: [Consistent study workspace](PROBABILITY_FOCUSED_STUDY_WORKSPACE_HANDOFF_2026-12-24.md).
 
 ## Mainline state
 
