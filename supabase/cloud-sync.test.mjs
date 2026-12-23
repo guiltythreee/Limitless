@@ -28,6 +28,21 @@ assert.match(schema, /create or replace function public\.block_local_only_book_d
   "the PostgreSQL trigger function uses a valid dollar-quoted body");
 assert.match(schema, /before insert or update on public\.user_progress[\s\S]*?execute function public\.block_local_only_book_data_progress/i,
   "the local-only guard is enforced by a database trigger, not just the current browser client");
+assert.ok(
+  schema.includes("if tg_op = 'UPDATE'") && schema.includes("old.storage_key like 'bookkeys:%'") &&
+  schema.includes("old.storage_key like 'bookkeys-lsr1-%'") &&
+  schema.includes("old.storage_key like 'limitless.bookTracker.%'") &&
+  schema.includes("old.storage_key like 'limitless.lectern.%'"),
+  "an existing local-only row cannot be renamed into an approved sync key"
+);
+assert.ok(
+  restoreGenerationMigration.includes("if tg_op = 'UPDATE'") &&
+  restoreGenerationMigration.includes("old.storage_key like 'bookkeys:%'") &&
+  restoreGenerationMigration.includes("old.storage_key like 'bookkeys-lsr1-%'") &&
+  restoreGenerationMigration.includes("old.storage_key like 'limitless.bookTracker.%'") &&
+  restoreGenerationMigration.includes("old.storage_key like 'limitless.lectern.%'"),
+  "the upgrade migration protects existing local-only rows from namespace promotion"
+);
 assert.doesNotMatch(source, /indexedDB|bookkeys-lib/i,
   "the generic cloud-sync adapter must never access Bookkeys or Lectern IndexedDB file stores");
 assert.match(schema, /revision bigint not null default 1/i,
