@@ -29,3 +29,26 @@ The react-shahmat package lock entry pins the exact registry tarball URL, versio
 - The event record is explicitly excluded from Supabase sync. It is not a second account/progress system and is not cross-device. Mastery remains withheld until at least five distinct puzzles have been observed; that threshold only permits assessment, not a mastery claim.
 - No Stockfish/WASM, engine analysis, LLM coaching, rating observations, or production publisher integration.
 - The source workspace is excluded from Cloudflare static assets; /chess/ is not published or linked until separate exporter/publisher/deployment integration and exact-head validation.
+
+
+## Lichess puzzle corpus import
+
+The importer uses the official [Lichess Open Database](https://database.lichess.org/#puzzles) puzzle export (CC0-1.0). It does not call the Lichess API during practice and adds no runtime dependency.
+
+The source is a Zstandard-compressed CSV. Record the archive's published update date from the Lichess database page/HTTP metadata, then stream it through the importer:
+
+```sh
+zstd -dc lichess_db_puzzle.csv.zst | node scripts/import-lichess-puzzles.mjs \
+  --snapshot 2026-12-02 \
+  --output data/lichess/puzzles.sample.json \
+  --limit-per-band 250 \
+  --oversample 3
+```
+
+The date above is the snapshot shown on the official database page when this pipeline was added; use the actual downloaded archive date for later imports. The importer scans the source once, selects a deterministic hash sample within five puzzle-rating bands, validates selected FENs and every UCI move with the existing `chess.js` authority, and writes a bounded JSON dataset plus a checksum/provenance manifest. The initial default sample is at most 1,250 puzzles, not the full multi-million-row corpus.
+
+The source FEN is the position before the opponent's setup move. The importer applies the first UCI move and stores the resulting `positionFen`, `setupMove`, `solverColor`, and remaining solution line separately. This avoids showing the learner the wrong side to move. Source IDs, rating metadata, themes, opening tags, source game URL and dataset version are preserved.
+
+Validation is deliberately scoped and reported: CSV shape and basic metadata are checked on every scanned row; chess.js FEN/move replay is checked for the selected candidate pool, not every record in the full source. Invalid selected candidates are quarantined in the manifest. The importer fails if a rating band cannot fill its requested quota, rather than silently producing a misleadingly balanced dataset.
+
+No corpus file is committed or bundled into the learner UI by this tooling change. Runtime puzzle selection, skill-tag mapping and event-ledger integration remain the next step after the first real import has been reviewed.
