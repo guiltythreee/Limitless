@@ -144,3 +144,24 @@ test("an incorrect legal move locks the puzzle until reset",async({page})=>{
   await expect(board.getByRole("button",{name:"f6, white king"})).toBeVisible();
   await expect(page.locator(".attempt-row").first().locator("strong")).toHaveText("0");
 });
+
+test("attempt history persists locally, exports and can be cleared",async({page})=>{
+  await page.goto("/chess/");
+  const board=page.getByRole("group",{name:"Chess board"});
+  await board.getByRole("button",{name:"g6, white queen"}).click();
+  await board.getByRole("button",{name:"g7, black pawn"}).click();
+  const localHistory=page.locator(".local-history-card");
+  await expect(localHistory.locator(".attempt-row").first().locator("strong")).toHaveText("1");
+
+  await page.reload();
+  await expect(localHistory.locator(".attempt-row").first().locator("strong")).toHaveText("1");
+  await expect(localHistory).toContainText("Historical accuracy");
+  const downloadPromise=page.waitForEvent("download");
+  await localHistory.getByRole("button",{name:"Export"}).click();
+  const download=await downloadPromise;
+  expect(download.suggestedFilename()).toBe("limitless-chess-attempt-history.json");
+
+  page.once("dialog",dialog=>dialog.accept());
+  await localHistory.getByRole("button",{name:"Clear history"}).click();
+  await expect(localHistory.locator(".attempt-row").first().locator("strong")).toHaveText("0");
+});
