@@ -72,7 +72,7 @@ function manifestFrom(value: unknown): SourceFileManifestV1 {
   const books: SourceFileRecord[] = [];
   for (const item of value.books) {
     if (!isRecord(item) || !validMetadata(item.metadata) ||
-        typeof item.path !== "string" || !/^files\\/[0-9]{4}\\.(pdf|epub|txt)$/.test(item.path) ||
+        typeof item.path !== "string" || !/^files\/[0-9]{4}[.](pdf|epub|txt)$/.test(item.path) ||
         typeof item.size !== "number" || !Number.isSafeInteger(item.size) ||
         item.size <= 0 || item.size > MAX_FILE_BYTES ||
         typeof item.mimeType !== "string" ||
