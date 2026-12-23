@@ -1769,3 +1769,11 @@ The workbench restores reference code and settings on this device. Actual browse
 - Extended the existing embedded/standalone accessibility contract for polite live announcements on save, execution and custom-test status, assertive draft-conflict announcements, and accessible names for close/run controls.
 - The Playwright audit exercises Enter-key close activation in both embedded and standalone offline workspaces.
 - Manual screen-reader review remains pending; no claim of screen-reader acceptance is made.
+
+
+### Codeforces Phase 5 — current-main reconciliation (23 December 2026)
+
+- Integrated main's PR #1276 Competition offline-workspace commit with a two-parent merge commit, retaining the full current-main tree and all Codeforces Phase 5 changes.
+- Verified the Competition offline app wiring and service worker remain present on the Phase 5 branch.
+- Branch comparison after reconciliation: 107 ahead / 0 behind. Tests remain deferred.
+- Backup: `backup/codeforces-phase5-before-main-1276-integration-20261223`.
