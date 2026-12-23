@@ -1,4 +1,4 @@
-import type { StudyLearningDomainRegistration } from "../shared/studies/contracts";
+import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
 /**
  * Chess is registered in the shared Studies layer so discovery and curriculum
@@ -61,4 +61,4 @@ export const CHESS_STUDIES_REGISTRATION = {
       contentIds: ["chess-mate-in-one-first-puzzle","chess-mate-in-one-protected-queen","chess-mate-in-one-queen-king-coordination"],
     },
   ],
-} satisfies StudyLearningDomainRegistration;
+} satisfies StudyDisciplineRegistration;
