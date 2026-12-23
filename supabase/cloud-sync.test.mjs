@@ -56,6 +56,12 @@ assert.match(schemaReadPolicy, /storage_key like 'limitless\.competition\.codefo
 const migrationReadPolicy = allowlistMigration.split('create policy "Users can read their own progress"')[1]
   ?.split('drop policy if exists "Users can insert their own progress"')[0];
 assert.ok(migrationReadPolicy, "upgrade migration replaces the SELECT RLS policy");
+assert.match(allowlistMigration,
+  /for existing_policy in[\\s\\S]*?from pg_policies[\\s\\S]*?execute format\\('drop policy %I on public\\.user_progress', existing_policy\\.policyname\\)/i,
+  "upgrade migration removes every existing user_progress policy before installing its single allowlist policy");
+assert.match(schema,
+  /for existing_policy in[\\s\\S]*?from pg_policies[\\s\\S]*?execute format\\('drop policy %I on public\\.user_progress', existing_policy\\.policyname\\)/i,
+  "fresh-install schema removes every existing user_progress policy before installing its single allowlist policy");
 const migrationReadKeys = [...migrationReadPolicy.match(/storage_key = any \(array\[([\s\S]*?)\]::text\[\]/i)[1].matchAll(/'([^']+)'/g)]
   .map(match => match[1]).sort();
 assert.deepEqual(migrationReadKeys, registeredKeys,
