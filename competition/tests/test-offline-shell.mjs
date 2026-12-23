@@ -44,4 +44,5 @@ assert.match(worker, /await caches\.delete\(CACHE_NAME\)/);
 assert.match(worker, /request\.mode === "navigate"/);
 assert.match(html, /<script src="offline\.js" defer><\/script>/);
 assert.ok(!manifest.assets.some(path => /\/api\/|supabase\.co|codeforces\.com|cses\.fi/.test(path)));
+assert.ok(worker.includes('const CACHE_NAME = CACHE_PREFIX + "v2";'), "new theme dependency must invalidate the previous offline shell cache");
 console.log("competition-offline-shell: manifest closure and learner-data boundary passed");
