@@ -1,6 +1,6 @@
 # Open-source tooling adoption
 
-**Status:** merged in PR [#501](https://github.com/guiltythreee/Limitless/pull/501) as `197c244a2545fe8300a12e7b264cb3441700a68d7` and deployed to the Cloudflare Worker in [run #49533383211](https://github.com/guiltythreee/Limitless/actions/runs/49533383211). Pyodide and JSXGraph are deployed static lab routes; JupyterLite/Manim remain CI artifacts; Docling/MarkItDown, OpenRefine and OpenHands are scoped local tools. Adoption does not imply academic correctness or human accessibility approval. The machine-readable inventory, authoritative version-pin sources, ownership paths, contract tests, security boundaries, upgrade policies and evidence states are maintained in [`tooling/integrations/registry.json`](../tooling/integrations/registry.json); validate it with `python tooling/integrations/validate_registry.py`.
+**Status:** merged in PR [#501](https://github.com/guiltythreee/Limitless/pull/501) as `197c244a2545fe8300a12e7b264cb3441700a68d7` and deployed to the Cloudflare Worker in [run #49533383211](https://github.com/guiltythreee/Limitless/actions/runs/49533383211). JupyterLite and Manim are published as part of the existing Probability course export; JSXGraph is linked from the Calculus derivatives topic; Pyodide remains an isolated static lab route. Docling/MarkItDown, OpenRefine and OpenHands are scoped local tools. Adoption does not imply academic correctness or human accessibility approval. The machine-readable inventory, authoritative version-pin sources, ownership paths, contract tests, security boundaries, upgrade policies and evidence states are maintained in [`tooling/integrations/registry.json`](../tooling/integrations/registry.json); validate it with `python tooling/integrations/validate_registry.py`.
 
 ## Architecture decision
 
@@ -13,9 +13,9 @@
 | 3. Mathematical verification | Math-Verify 0.8.0; SymPy 1.14.0 | Compare mathematical expressions, symbolic equivalents and numeric answers with explicit absolute tolerance | Local Python authoring/CI; never replaces expert review |
 | 4. Document ingestion | Docling 2.159.0; MarkItDown 0.1.10 | Convert locally selected PDFs, Word, PowerPoint, Excel and other documents into reviewable Markdown plus source hash | Local Python process; no upload; synthetic HTML/table extraction and real tracked-PDF Tesseract extraction run in heavyweight CI; extracted drafts remain review-required and human accuracy review is outstanding |
 | 5. EPUB quality | EPUBCheck 5.4.0; DAISY Ace 1.4.6 | EPUB conformance and accessibility reports for a selected file | Local Node/Java tools; does not scan Bookkeys storage |
-| 6. Browser Python | JupyterLite 0.8.8; jupyterlite-pyodide-kernel 0.8.8; Pyodide 314.0.8 | Browser notebook with an explicitly installed Pyodide kernel plus a fixed Monte Carlo lab | Static build artifact and local Web Worker; no server-side code execution |
+| 6. Browser Python | JupyterLite 0.8.8; jupyterlite-pyodide-kernel 0.8.8; Pyodide 314.0.8 | Browser notebook with an explicitly installed Pyodide kernel plus a fixed Monte Carlo lab | Published static Probability course route and local Web Worker; no server-side code execution |
 | 7. Interactive maths | JSXGraph 1.14.4 | Interactive function/tangent/derivative explorer | Static browser component |
-| 8. Math animation | Manim Community 0.22.1 | Reproducible mathematical video source (law of large numbers pilot) | Exact-head render passes in heavyweight CI; MP4 is an artifact, not auto-published |
+| 8. Math animation | Manim Community 0.22.1 | Reproducible mathematical video source (law of large numbers pilot) | Rendered during the Probability export; MP4 and poster are published course media after build validation |
 | 9. Dataset cleaning | OpenRefine 3.10.0 | Reviewed whitespace-normalisation recipe for local CSV/TSV copies | Local loopback only; external API is internal/unversioned, so pin and regression-test |
 | 10. Coding agent platform | OpenHands Agent Canvas 1.54.0 + repository microagent | Run an agent against a clean, isolated snapshot and export a reviewable patch | Local Docker container; no source history, remote, GitHub credentials, production secrets, Docker socket or host home mount |
 
@@ -86,18 +86,18 @@ jupyter lite build --lite-dir tooling/labs/jupyterlite --contents notebooks --ou
 jupyter lite check --lite-dir tooling/labs/jupyterlite --output-dir ./jupyterlite-build
 ```
 
-CI builds this as an artifact only, and pins the Pyodide kernel explicitly (JupyterLite Core itself does not provide a Python kernel). It is not copied into Cloudflare production assets until its download size, browser compatibility, caching, security headers, offline behaviour and first-use flow are reviewed.
+The Probability export builds and publishes this distribution at `/probability/jupyterlite/`; the course lesson links directly to the notebook. The build pins the Pyodide kernel explicitly (JupyterLite Core itself does not provide a Python kernel), strips source maps, enables service-worker caching and enforces the bundle budget. The browser acceptance executes the notebook, reloads offline and executes it again. Only the generated distribution is published; the source workspace remains excluded from Cloudflare assets.
 
 ### Pyodide and JSXGraph
 
 Serve the repository root locally and open:
 
 - `/tooling/labs/pyodide/index.html` — a bounded Monte Carlo simulation running in a Web Worker; the source code is fixed and the learner can change only the trial count.
-- `/tooling/labs/jsxgraph/index.html` — move the contact point along (f(x)=x^2/2), with a live tangent and slope.
+- `/tooling/labs/jsxgraph/index.html` — move the contact point along (f(x)=x^2/2), with a live tangent and slope; the existing Calculus derivatives topic links to this route.
 
 The Pyodide runtime is loaded only after the learner selects **Run experiment**. The module worker is not created at page load, and the desktop/mobile Playwright test explicitly verifies zero Pyodide runtime requests before that action, then verifies that the experiment completes after the request. Lighthouse measured an initial Pyodide-route transfer of 5,960 bytes after this change, compared with 6,252,724 bytes before lazy loading (about 99.9% less initial transfer). The audit budgets warn below 0.90 performance or above 500,000 total transferred bytes; the current isolated-route reports passed.
 
-These are isolated demonstration labs. They are not yet embedded in a course or wired to learner progress. Do not send Supabase credentials or arbitrary user code to a Worker.
+The Pyodide route remains a supplementary isolated demonstration, not a course progress activity. The JSXGraph route is linked from the existing Calculus derivatives topic. Neither tool writes learner progress. Do not send Supabase credentials or arbitrary user code to a Worker.
 
 ### Manim
 
@@ -108,7 +108,7 @@ python -m pip install -r tooling/labs/manim/requirements.txt
 manim -ql --fps 15 --format mp4 tooling/labs/manim/scenes/law_of_large_numbers.py LawOfLargeNumbers
 ```
 
-The opt-in heavyweight CI job installs Docling from `requirements-docling.txt`, verifies a structured HTML/table conversion, renders Manim from its pinned requirements, and preserves the MP4 as an artifact. The exact PR-head job passed on 15 December 2026. Review the mathematics, labels, pacing and export before publishing video.
+The Probability static-export workflow renders this scene from pinned Manim requirements and publishes the generated MP4 and WebP poster under `/probability/media/`; the existing Law of Large Numbers lesson links to both. Review the mathematics, labels, pacing and export before treating the video as approved teaching material.
 
 ### OpenRefine
 
