@@ -91,3 +91,14 @@ The standard is also referenced from `AGENTS.md`, so future contributors and age
 ## Completion evidence
 
 For each surface record: route, theme, viewport, component states, measured foreground/background pairs, keyboard/focus result, responsive result, functional regression result and screenshots or trace where available. Automated token tests are necessary but insufficient. Do not call a theme complete based on a build or CSS grep alone.
+
+
+## Visual policy regression fix — 24 December 2026
+
+- Reuse decision: **Borrow** the existing changed-line CSS policy and its existing Node assertion file; no new runner, dependency or parallel policy was introduced.
+- Root cause: the colour-token rule skipped an entire CSS value whenever it contained any `var(--…)` reference. A declaration could therefore combine a semantic token with a hard-coded colour (including a gradient stop) and evade the policy.
+- Corrected the check to remove plain semantic-token references before scanning the remaining value for literal colours. Literal fallback values inside `var(--token, fallback)` remain visible to the rule and are flagged.
+- Added regression cases for mixed token/gradient values and token fallbacks in `scripts/test-visual-guidelines.mjs`.
+- Commits: `476f4de16032b3857d808b356d9fe8d66a1d2ddf` (policy), `a8837114f519a9ecaf1f3616901d0d80cf1a7f43` (regressions).
+- Verification: source and test changes were fetched back from GitHub and checked for the intended changes. The GitHub Actions run lookup returned no runs for the exact test commit; the regression test has **not** been executed in this environment. Do not treat this change as validated until the existing Visual Guidelines Gate runs on the PR head.
+- Integration remains pending: the foundation branch is 14 commits behind current `main`; preserve its backup branch and reconcile by changed-file ownership rather than merging it wholesale.
