@@ -3,7 +3,7 @@
      node tools/lectern/tests/test-detect.mjs
 */
 import assert from 'node:assert/strict';
-import { detectBook, detectChapterStarts, outlineText } from '../detect.mjs';
+import { detectBook, detectChapterStarts, outlineFromChapterStarts, outlineText } from '../detect.mjs';
 import { parseOutline, summarize, expandProblems } from '../books.mjs';
 
 const H = 800;
@@ -138,5 +138,21 @@ assert.deepEqual(detectChapterStarts(proseChapters, [
   { p: 2, title: 'Part Two' },
   { p: 3, title: 'Appendix' }
 ]);
+
+
+const proseOutline = outlineFromChapterStarts([
+  { p: 12, title: 'Chapter 2: Background' },
+  { p: 0, title: 'Chapter 1: Introduction' },
+  { p: 12, title: 'Duplicate boundary is ignored' },
+  { p: -1, title: 'Invalid boundary is ignored' },
+], '  A Prose Book  ');
+assert.equal(proseOutline,
+  '# A Prose Book\\n## Chapter 1: Introduction\\n### Reading\\n1\\n## Chapter 2: Background\\n### Reading\\n1\\n',
+  'prose-only PDFs receive a usable reading outline from sorted, unique chapter starts');
+assert.equal(outlineFromChapterStarts([], 'No chapters'), '',
+  'no guessed chapters means the caller can offer manual outline entry');
+assert.equal(outlineFromChapterStarts([{ p: 0, title: '# Unsafe\\n## Injected' }], 'Book'),
+  '# Book\\n## Unsafe ## Injected\\n### Reading\\n1\\n',
+  'chapter titles cannot inject extra outline sections');
 
 console.log('detect: all tests passed');
