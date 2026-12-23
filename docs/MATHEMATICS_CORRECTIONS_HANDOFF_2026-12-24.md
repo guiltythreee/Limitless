@@ -25,6 +25,7 @@ This pass repairs confirmed mathematical statements and assessment behaviour in 
 | Probability — numeric grading | Numeric prompts that explicitly request a number of decimal places are graded against the rounded target and its precision interval, capped by the configured tolerance. Added boundary tests and a test over all assembled numeric questions with explicit precision. |
 | Statistics — kurtosis | Replaced the overclaim that positive excess kurtosis guarantees both a sharper peak and heavier asymptotic tails. Added a bounded-support distribution with variance 1 and kurtosis 10 as a counterexample. Rewrote the associated MCQ so it tests the fourth-moment definition. |
 | Statistics — MLE | Qualified consistency, asymptotic normality and efficiency as large-sample results requiring regularity conditions; added a Uniform(0, θ) boundary-MLE derivation showing its non-normal Exp(1) limiting law. |
+| Combinatorics — recurrence/generating functions | Restricted the repeated-root closed form to non-zero roots and handled the zero-root recurrence directly; clarified formal power series versus numerical convergence. Added independent counting checks for stars and bars, onto assignments, derangements, line regions and dice sums. |
 
 ## Regression evidence
 
@@ -39,7 +40,7 @@ CI status must be read from the exact current PR head. A queued or cancelled run
 
 ## Inventory correction discovered during this pass
 
-The 21 December audit's Combinatorics count is stale relative to the current source. The current `combinatorics/lessons.mjs`, `published-topics.mjs` and `figures.mjs` each contain nine matching topics, including Stars and Bars. The current regression script checks that these three registries stay aligned. This pass did not add a duplicate Stars and Bars lesson.
+The original 21 December audit count of four Combinatorics topics was stale relative to the source. This PR updates both the depth audit and re-audit to the current nine-topic inventory. The current `combinatorics/lessons.mjs`, `published-topics.mjs` and `figures.mjs` contain nine matching topics, including Stars and Bars. The regression imports the actual registries and checks that each topic has a lesson, quiz and figure. This pass did not add a duplicate Stars and Bars lesson.
 
 ## Remaining Mathematics work
 
