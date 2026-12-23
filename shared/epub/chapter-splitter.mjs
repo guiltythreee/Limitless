@@ -147,7 +147,7 @@ export function buildEpubChapterRanges(chapters, spineCount, fallbackTitle = "Bo
   const source = Array.isArray(chapters) ? chapters : [];
   const normalized = source.map((chapter, index) => ({
     p: chapter?.p,
-    title: safeEpubFileName(chapter?.title || ("Chapter " + (index + 1))),
+    title: String(chapter?.title || ("Chapter " + (index + 1))).replace(/\\s+/g, " ").trim().slice(0, 120) || ("Chapter " + (index + 1)),
   })).sort((a, b) => a.p - b.p);
   const seen = new Set();
   for (const chapter of normalized) {
