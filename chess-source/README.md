@@ -19,7 +19,7 @@ The react-shahmat package lock entry pins the exact registry tarball URL, versio
 
 ## Delivered scope
 
-- One actual mate-in-one puzzle with a controlled board, hint/solution reveal, legal-move feedback, reset and visible move history.
+- A three-position mate-in-one session with a controlled board, hint/solution reveal, legal-move feedback, per-puzzle reset, next-puzzle progression and visible move history. Each keyed solution is validated as checkmate by chess.js.
 - Adapter tests for stale-move rejection, four promotions, both sides' castling, en passant, checkmate, stalemate, undo and FEN/PGN round-trip.
 - Exact source build, type-check, Node tests and Chromium acceptance are executed by open-source-tooling.yml.
 - No Stockfish/WASM, engine analysis, LLM coaching, learner event persistence, rating observations, Studies registration, taxonomy node, homepage entry or production publisher integration.

@@ -42,6 +42,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #f1d889;outline-offset:3p
 .puzzle-feedback--success{border-color:rgba(105,216,180,.35);color:#a6eed1;background:rgba(27,104,82,.14)}
 .primary-action{width:100%;border:1px solid rgba(110,218,206,.35);border-radius:9px;padding:.78rem 1rem;background:linear-gradient(115deg,#226a76,#1b5967);color:#f5ffff;font-size:.8rem;font-weight:750;cursor:pointer;transition:filter .15s ease,transform .15s ease}
 .primary-action:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.next-puzzle-action{margin-top:.65rem}
 .secondary-actions{display:flex;gap:.65rem;margin-top:.75rem}
 .secondary-actions button{flex:1;border:1px solid rgba(149,181,207,.18);border-radius:8px;padding:.6rem;background:rgba(255,255,255,.025);color:#b5c5d5;font-size:.72rem;cursor:pointer}
 .secondary-actions button:hover{border-color:rgba(122,211,206,.45);color:#e7f7f5}

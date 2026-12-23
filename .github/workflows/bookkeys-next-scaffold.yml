@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "tools/typing-next-source/**"
+      - "!tools/typing-next-source/e2e/chess.spec.ts"
+      - "!tools/typing-next-source/playwright.chess.config.ts"
       - "tools/typing/**"
       - "shared/rewards.mjs"
       - "shared/pdf/**"
@@ -16,6 +18,8 @@ on:
       - work/bookkeys-current-main-reconciliation-20261114
     paths:
       - "tools/typing-next-source/**"
+      - "!tools/typing-next-source/e2e/chess.spec.ts"
+      - "!tools/typing-next-source/playwright.chess.config.ts"
       - "tools/typing/**"
       - "shared/rewards.mjs"
       - "shared/pdf/**"
