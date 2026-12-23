@@ -1862,3 +1862,10 @@ The workbench restores reference code and settings on this device. Actual browse
 - Added browser acceptance for browser-back close, stale saved-package open, and remove-during-refresh; static contracts cover the same boundaries. Tests remain deferred.
 - Reuse: existing workspace generation, practice close/flush controller, IndexedDB store and Playwright audit. No router, state manager or new persistence layer.
 - Backup: backup/codeforces-phase5-before-standalone-navigation-races-20261223.
+
+
+## Offline-library guard implementation follow-through — 23 December 2026
+
+- The implementation is committed in `codeforces-offline.js` at source commit `25d2776c894936bd44bbc1b56113d25a932ebfb6`; the subsequent handoff/tracker commits preserve that implementation.
+- The current-main base at integration is `1d3bef537c35c519f591a44a824495e3b4b4875e`. The implementation branch remains 0 commits behind main.
+- Runtime tests remain intentionally deferred until the implementation batch is complete. No merge or deployment.
