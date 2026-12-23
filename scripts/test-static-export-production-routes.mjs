@@ -188,8 +188,8 @@ test("production smoke verifies EPUB reader, vendor licenses and offline app-she
 
 test("read-only production smoke resolves the exact deployed Worker version from the project tracker", () => {
   assert.ok(readOnlyProductionSmokeWorkflow.includes("Resolve exact deployed Worker version from Project Tracker"));
-  assert.ok(readOnlyProductionSmokeWorkflow.includes("Deployed Worker version:(\\*\\*)?"),
-    "the tracker parser must accept the bold label used in the current checkpoint");
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -m1 'Deployed Worker version:' docs/PROJECT_TRACKER.md"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -oE"));
   assert.ok(readOnlyProductionSmokeWorkflow.includes("steps.worker-version.outputs.worker_version_id"));
   assert.ok(!readOnlyProductionSmokeWorkflow.includes("e31fea6e-f3c8-4ad8-803e-7fdec205605f"),
     "the read-only smoke must not retain a stale hard-coded Worker version");
