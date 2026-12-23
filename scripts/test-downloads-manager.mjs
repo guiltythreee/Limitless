@@ -2,8 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { filterDownloads, formatBytes } from "../shared/offline/downloads-manager.mjs";
-
+import { filterDownloads, formatBytes, listDownloadsAdapters } from "../shared/offline/downloads-manager.mjs";
 test("formats storage sizes without inventing unavailable values", () => {
   assert.equal(formatBytes(0), "0 B");
   assert.equal(formatBytes(1024), "1.0 KB");
@@ -23,11 +22,21 @@ test("filters package metadata case-insensitively and preserves all matches", ()
   assert.deepEqual(filterDownloads(items, "missing"), []);
 });
 
+
+test("registers the existing Codeforces and Math Trainer owners through the central registry", () => {
+  assert.deepEqual(listDownloadsAdapters(), [
+    { id: "codeforces", section: "Codeforces", removable: true },
+    { id: "math-trainer", section: "Math Trainer", removable: true },
+  ]);
+});
+
 test("central manager federates existing stores without registering a global service worker", () => {
   const adapter = readFileSync(new URL("../shared/offline/downloads-manager.mjs", import.meta.url), "utf8");
   const page = readFileSync(new URL("../downloads/index.html", import.meta.url), "utf8");
   const nav = readFileSync(new URL("../shared/site-nav.mjs", import.meta.url), "utf8");
   const manager = readFileSync(new URL("../downloads/downloads.mjs", import.meta.url), "utf8");
+  assert.match(manager, /item\.source === "codeforces"/);
+  assert.match(manager, /item\.title \|\| "the offline item"/);
   assert.match(adapter, /limitless-codeforces-offline/);
   assert.match(adapter, /CHECK_OFFLINE_PACK/);
   assert.match(adapter, /getStorageEstimate/);
@@ -41,10 +50,13 @@ test("central manager federates existing stores without registering a global ser
   assert.match(page, /public Codeforces statements and samples/i);
   assert.match(page, /does not bundle Limitless lessons, examples, question banks or solutions/i);
   const worker = readFileSync(new URL("../downloads/downloads-sw.js", import.meta.url), "utf8");
-  assert.match(worker, /limitless-downloads-shell-v4/);
+  assert.match(worker, /limitless-downloads-shell-v5/);
   assert.match(worker, /Bump this cache version/);
   assert.match(worker, /await caches\.delete\(CACHE_NAME\)/);
   assert.match(worker, /shared\/offline\/downloads-manager\.mjs/);
+  assert.match(worker, /shared\/offline\/downloads-adapter-registry\.mjs/);
+  const shellAssets = worker.match(/const SHELL_ASSETS = \[([\s\S]*?)\];/)?.[1] || "";
+  assert.match(shellAssets, /downloads-adapter-registry\.mjs/, "the registry module must be precached for cold-offline reopen");
   assert.match(worker, /limitless-downloads-shell-/);
   assert.doesNotMatch(worker, /caches\.keys\(\)[\s\S]*?filter\(name => !name\.startsWith/);
   assert.match(nav, /key: "downloads", label: "Downloads"/);
@@ -125,13 +137,14 @@ test("Downloads worker update rollback preserves the previous shell and unrelate
 
   failOn = null;
   await dispatch("install");
-  const replacement = await caches.open("limitless-downloads-shell-v4");
+  const replacement = await caches.open("limitless-downloads-shell-v5");
   assert.ok(await replacement.match(new URL("./downloads.mjs", scope).href));
   assert.ok(await replacement.match(new URL("../shared/offline/downloads-manager.mjs", scope).href));
+  assert.ok(await replacement.match(new URL("../shared/offline/downloads-adapter-registry.mjs", scope).href));
   assert.ok((await caches.keys()).includes(oldName), "the previous shell remains until activation");
 
   await dispatch("activate");
-  assert.deepEqual((await caches.keys()).sort(), ["limitless-codeforces-offline", "limitless-downloads-shell-v4"]);
+  assert.deepEqual((await caches.keys()).sort(), ["limitless-codeforces-offline", "limitless-downloads-shell-v5"]);
   assert.equal(await (await (await caches.open(unrelatedName)).match("https://limitless.test/codeforces-red/")).text(), "Codeforces data");
 
   let handled;

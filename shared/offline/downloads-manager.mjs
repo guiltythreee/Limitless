@@ -1,7 +1,11 @@
+import { createDownloadsAdapterRegistry } from "./downloads-adapter-registry.mjs";
+
 const CODEFORCES_DB = "limitless-codeforces-offline";
 const CODEFORCES_STORE = "problems";
 const MATH_SCOPE_PATH = "/tools/math/";
 const MATH_PACK_STATUS_TIMEOUT_MS = 3500;
+
+const downloadsAdapterRegistry = createDownloadsAdapterRegistry();
 
 export function formatBytes(bytes) {
   if (bytes == null || bytes === "") return "Size unavailable";
@@ -166,18 +170,15 @@ async function listMathTrainerPack() {
 }
 
 export async function listDownloads() {
-  const results = await Promise.allSettled([readCodeforcesPackages(), listMathTrainerPack()]);
-  const packages = [];
-  const errors = [];
-  results.forEach((result, index) => {
-    const section = index === 0 ? "Codeforces" : "Math Trainer";
-    if (result.status === "fulfilled") packages.push(...result.value);
-    else if (!/No saved Codeforces problem library was found/.test(result.reason && result.reason.message || "")) {
-      errors.push({ section, message: result.reason && result.reason.message || "Could not inspect this section." });
-    }
-  });
-  packages.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
-  return { packages, errors };
+  return downloadsAdapterRegistry.listAll();
+}
+
+export function registerDownloadsAdapter(adapter) {
+  return downloadsAdapterRegistry.register(adapter);
+}
+
+export function listDownloadsAdapters() {
+  return downloadsAdapterRegistry.list();
 }
 
 
@@ -232,11 +233,30 @@ async function removeMathTrainerPack() {
 }
 
 export async function removeDownload(item) {
-  if (!item || item.canRemove !== true) throw new Error("This section does not currently support central removal.");
-  if (item.source === "codeforces") return removeCodeforcesPackage(item.id);
-  if (item.source === "math-trainer") return removeMathTrainerPack();
-  throw new Error("This package must be removed from its owning section.");
+  return downloadsAdapterRegistry.remove(item);
 }
+
+
+// Built-in adapters reuse each feature's existing storage and service-worker APIs.
+downloadsAdapterRegistry.register({
+  id: "codeforces",
+  section: "Codeforces",
+  list: async () => {
+    try { return await readCodeforcesPackages(); }
+    catch (error) {
+      if (/No saved Codeforces problem library was found/.test(error?.message || "")) return [];
+      throw error;
+    }
+  },
+  remove: item => removeCodeforcesPackage(item.id),
+});
+
+downloadsAdapterRegistry.register({
+  id: "math-trainer",
+  section: "Math Trainer",
+  list: listMathTrainerPack,
+  remove: removeMathTrainerPack,
+});
 
 export async function getStorageEstimate() {
   if (!navigator.storage || typeof navigator.storage.estimate !== "function") {
