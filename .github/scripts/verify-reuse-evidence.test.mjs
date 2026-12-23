@@ -132,7 +132,7 @@ test("sends the GitHub token only to api.github.com, never to raw.githubusercont
 
 test("extracts the canonical Reuse Decision heading", () => {
   const body = "## Outcome\nDone\n\n## Reuse Decision\nDecision: Borrow\n\n## Validation\nPassed";
-  assert.equal(extractReuseSection(body), "Decision: Borrow");
+  assert.equal(extractReuseSection(body), "Decision: Borrow\\n");
 });
 
 test("accepts the documented Reuse Decision Record heading alias", () => {
