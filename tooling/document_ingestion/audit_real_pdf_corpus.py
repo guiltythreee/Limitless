@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -61,6 +62,9 @@ def main() -> int:
     tesseract_version = subprocess.run(
         [tesseract, "--version"], check=True, capture_output=True, text=True
     ).stdout.splitlines()[0]
+    formula_revision = os.environ.get("DOC_FORMULA_MODEL_REVISION", "")
+    if len(formula_revision) != 40 or any(ch not in "0123456789abcdef" for ch in formula_revision):
+        raise RuntimeError("DOC_FORMULA_MODEL_REVISION must be a pinned 40-character lowercase Hugging Face commit SHA.")
 
     records = []
     for fixture in FIXTURES:
@@ -99,6 +103,34 @@ def main() -> int:
             "review_status": "not-reviewed",
         }
 
+        if fixture["kind"] == "structured-technical-guide":
+            formula_output, formula_metadata_path = convert(
+                source,
+                output_dir / "formula-enriched",
+                engine="docling",
+                overwrite=True,
+                formula_enrichment=True,
+                formula_model_revision=formula_revision,
+            )
+            formula_markdown = formula_output.read_text(encoding="utf-8")
+            formula_metadata = json.loads(formula_metadata_path.read_text(encoding="utf-8"))
+            if len(formula_markdown.strip()) < fixture["minimum_markdown_characters"]:
+                raise AssertionError(f"CodeFormulaV2 extraction for {relative} produced an unexpectedly short Markdown draft.")
+            if formula_metadata.get("formula_enrichment") is not True:
+                raise AssertionError("Docling did not record formula enrichment as enabled.")
+            if formula_metadata.get("formula_model_repo") != "docling-project/CodeFormulaV2":
+                raise AssertionError("Unexpected formula model repository in conversion metadata.")
+            if formula_metadata.get("formula_model_revision") != formula_revision:
+                raise AssertionError("Formula model revision in conversion metadata does not match the pinned input.")
+            record.update({
+                "formula_enriched_markdown_file": formula_output.relative_to(output_dir).as_posix(),
+                "formula_enriched_markdown_characters": len(formula_markdown),
+                "formula_enriched_markdown_sha256": sha256_file(formula_output),
+                "formula_model_repo": formula_metadata["formula_model_repo"],
+                "formula_model_revision": formula_metadata["formula_model_revision"],
+                "formula_enriched_math_marker_count": markdown_diagnostics(formula_markdown)["math_marker_count"],
+            })
+
         if fixture["kind"] == "scan-labelled-past-paper":
             ocr_output, ocr_metadata_path = convert(
                 source,
@@ -133,10 +165,17 @@ def main() -> int:
         "tool": "Docling",
         "purpose": "Real-input extraction, forced full-page OCR and provenance audit; not an accuracy certification.",
         "ocr_engine_version": tesseract_version,
+        "formula_model": {
+            "repository": "docling-project/CodeFormulaV2",
+            "revision": formula_revision,
+            "license": "CDLA-Permissive-2.0",
+            "parameter_count": "0.3B",
+        },
         "records": records,
         "limitations": [
             "The scan-labelled past-paper fixture is converted once with Docling's automatic pipeline and once with forced full-page Tesseract OCR; compare both drafts to the original pages before judging recognition quality.",
-            "Non-empty OCR output and character-count differences do not certify character accuracy, equation fidelity or reading order.",
+            "CodeFormulaV2 produces formula-recognition drafts; model output still requires comparison against the original equation glyphs and notation. A non-empty LaTeX result is not a correctness proof.",
+            "Non-empty OCR output and character-count differences do not certify character accuracy or reading order.",
             "Non-empty extraction does not prove table, diagram, citation or layout fidelity.",
             "All Markdown remains an unapproved local review draft and is never published into course sources.",
         ],
