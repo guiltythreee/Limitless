@@ -263,3 +263,17 @@ PR [#1402](https://github.com/guiltythreee/Limitless/pull/1402) connects the pre
 - **Export freshness:** the Probability publisher's source-race check and protected Cloudflare freshness gate both include `tooling/labs/jupyterlite/` and `tooling/labs/manim/`; later notebook or scene changes require a fresh generated Probability export without invalidating the other four Next.js export fingerprints.
 
 The exact-head Probability, JupyterLite offline, Calculus resource, OpenHands Windows, SBOM, production-asset and cross-workspace checks are the acceptance gates for this follow-up. Do not describe the work as production-complete until the exact PR-head checks pass and the protected Cloudflare release plus deployed-version smoke verify the published routes. Registry ownership and version evidence are maintained in `tooling/integrations/registry.json`.
+
+
+## JupyterLite offline acceptance — 24 December 2026
+
+The existing Playwright acceptance at `tools/typing-next-source/scripts/audit-jupyterlite.mjs` now verifies the runtime needed for real notebook use rather than treating any cache entry as sufficient:
+
+- It requires a cached Pyodide runtime before switching the browser offline.
+- After an offline reload, it executes every code cell in the existing Monte Carlo notebook, not only the first cell.
+- It checks the exact-probability result, the million-trial sample-size comparison and the multiple-seed experiment output.
+- This reuses the existing Probability publisher and browser acceptance runner; no new test framework, runtime, course route or learner state was added.
+
+Implementation: `b811c767dca5c150a33aa1f5a831628e67d26053`. Tracker update: `d13ac6c6ee556a92baf253bbca3cd42f548fd251`. Backup before implementation: `backup/open-source-adoption-before-offline-notebook-acceptance-20261224`.
+
+Exact-head Probability/JupyterLite browser execution remains pending. This code-level improvement is not evidence that offline execution has passed; verify the focused workflow against the current PR head before merge or publication.
