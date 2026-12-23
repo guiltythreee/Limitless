@@ -1031,15 +1031,23 @@
     const generationAtStart = draftGeneration;
     const code = $('cf-practice-code').value;
     if (!code.trim()) { setStatus('Write a solution before opening Codeforces submission.'); return; }
+    // Copy first: opening the new tab takes focus away, and browsers can refuse
+    // clipboard writes from a page that is no longer focused.
+    let copy;
+    try { copy = navigator.clipboard.writeText(code); } catch (error) { copy = Promise.reject(error); }
     const destination = problemUrl(problemAtStart);
     window.open(destination, '_blank', 'noopener');
+    const problemCode = String(problemAtStart.contestId || '') + String(problemAtStart.index || '');
+    // __int128 does not exist in the 32-bit G++17 compiler on Codeforces.
+    const compiler = /\b__(u?int128)/.test(code) ? 'GNU G++20 (64 bit), because your code uses __int128' : 'GNU G++17 or G++20 (64 bit)';
+    const nextSteps = ' In the Codeforces tab: check the problem is ' + problemCode + ', choose ' + compiler + ', paste, and press Submit. If no tab opened, allow pop-ups and try again.';
     try {
-      await navigator.clipboard.writeText(code);
+      await copy;
       if (activeProblem !== problemAtStart || generationAtStart !== draftGeneration) return;
-      setStatus('Solution copied. Complete the submission in the Codeforces form that opened in a new tab. If it did not open, allow pop-ups and try again.');
+      setStatus('Solution copied.' + nextSteps);
     } catch {
       if (activeProblem !== problemAtStart || generationAtStart !== draftGeneration) return;
-      setStatus('Could not access the clipboard. Copy the code manually, then open Codeforces to submit.');
+      setStatus('Could not access the clipboard, so copy your code manually.' + nextSteps);
     }
   }
   function init() {
