@@ -3744,3 +3744,14 @@ The workbench restores reference code and settings on this device. Actual browse
 - **Validation:** no exact-head run has yet been returned for the new offline scratch-cell and full running-mean changes. The Probability/JupyterLite browser audit and Manim render/media assertions remain unverified. No merge or deployment has occurred. The latest PR metadata reports `mergeable=false`; do not merge until GitHub recalculates mergeability and required exact-head checks pass.
 - Backup before the Manim and fresh-offline-kernel changes: `backup/open-source-adoption-before-manim-running-mean-20261224`.
 
+
+
+### Probability lesson coherence refinement — 24 December 2026
+
+- Reworked the existing JupyterLite notebook so it now demonstrates the Law of Large Numbers directly: IID Bernoulli(0.6) observations, the running sample mean, theoretical standard error across increasing sample sizes, and seed-to-seed sampling variability.
+- The notebook's first 1,000 observations use the same Python random seed and Bernoulli process as the Manim lesson animation. The seeded running mean is 0.617 after 1,000 trials; extending the same path to 100,000 trials gives 0.59988. This creates a coherent sequence across the video and interactive notebook without introducing another course activity or runtime.
+- Updated the lesson resource title/description, JupyterLite README, canonical integration registry, adoption guide and production smoke marker.
+- Updated the existing Playwright offline acceptance to assert the shared 1,000-trial value, the 100,000-trial extension, the theoretical standard-error comparison and the multiple-seed experiment. The fresh offline-kernel scratch-cell probe remains in place; output assertions now locate experiments by content rather than fragile cell indexes.
+- The notebook and its numerical checkpoints were checked against Python's seeded Bernoulli sequence. Full browser/offline acceptance and generated export still need to run on the final PR head; this is not a production deployment.
+- Backup before this refinement: `backup/open-source-adoption-pr1402-pre-lln-notebook-refinement-28f5bc9`.
+- Implementation commits: notebook `d520d742e1fbe293c2f00efb3fc6d20edffba95f`; offline audit `ba6cab1ab0018d70ae64bbe88080e53ed1089603`; lesson resource `b0fbda98a3d44bae5e7ed9626a1f7a691f66a715`; README `270e334c6018e8ad3240dd9969a5992d6fe6e611`; registry `41269c26f36d2669699c4301551e6f5bdccb3362`; adoption guide `1916f19a1071a3b52289998bd1d05c5d09fdc42d`; production smoke marker `aa157c579570582f1115e97c4bfb21741158eadc`.
