@@ -3,11 +3,11 @@
 - Mainline base: `1f676aaacb134576dfdda14abdde6cc5293fc222`.
 - Draft PR: [#1399 — Site-wide visual development and theme parity](https://github.com/guiltythreee/Limitless/pull/1399).
 - Branch: `project/visual-development-main-20261224`.
-- Latest known branch head: `7d254333ce1917525ae4306712f126a4b1f953e0`.
+- Latest known branch head: `6d5727347e6ee677b3e82f8646b1f61bcc7d01f6`.
 - Scope: shared semantic light/dark roles, Home/Mathematics/Competition/Studies adapters, offline asset preservation, theme standards and a continuous PR compliance gate.
-- New enforcement: `.github/workflows/visual-guidelines.yml` runs on CSS/SCSS and standard changes; `scripts/check-visual-guidelines.mjs` checks added declarations for literal component colours, text below 12 CSS px, removed focus outlines and broad `transition: all`; `scripts/test-visual-guidelines.mjs` covers clean styles, violations, exceptions and subject tokens. `AGENTS.md` now requires the visual standard before UI work.
+- New enforcement: `.github/workflows/visual-guidelines.yml` runs on CSS/SCSS and standard changes; the existing `.github/workflows/test-content-engine.yml` also invokes the policy on this PR so it is checked before the new workflow lands on main. `scripts/check-visual-guidelines.mjs` checks added declarations for literal component colours, text below 12 CSS px, removed focus outlines and broad `transition: all`; `scripts/test-visual-guidelines.mjs` covers clean styles, violations, exceptions and subject tokens. `AGENTS.md` now requires the visual standard before UI work.
 - Exception model: intentional subject/brand colour exceptions require a nearby `/* visual-exception: reason */` comment. Shared foundation and domain-specific semantic CSS variables remain valid token sources.
-- Validation: latest Visual Guidelines Gate run was cancelled by subsequent branch updates before it completed; no passing exact-head result yet. Other exact-head checks are likewise not yet complete. The policy tests have been added but their latest run still needs to complete.
+- Validation: policy unit tests and both Node syntax checks passed in a local Node 22 run. Exact-head GitHub Actions are now queued: Visual Guidelines Gate run `51429671149`, Content Processing Engine run `51429671159`, Lectern run `51429671065`, Competition offline acceptance run `51429671146`. No exact-head CI pass is claimed yet.
 - Merge enforcement: the workflow reports a PR check; repository branch protection must mark it as required before it becomes a hard merge blocker. Branch protection was not changed.
 - Rendered browser review and production deployment have not been performed. No production deployment is requested.
 - Next: obtain green exact-head visual-policy and integration checks, fix any policy/parser failures, then perform representative desktop/mobile rendered review in both themes.
