@@ -896,7 +896,7 @@ export default function BookkeysApp() {
     try {
       // The picker can be used before IndexedDB finishes opening. Wait for that
       // initialization instead of silently importing a session-only copy.
-      const activeDatabase = database ?? await databaseReadyRef.current;
+      let activeDatabase = database ?? await databaseReadyRef.current;
       const bytes = await file.arrayBuffer();
       const temporaryId = window.crypto.randomUUID();
       const parsed = await parseBook(temporaryId, format, bytes, file.name.replace(/\.(pdf|epub|txt)$/i, ""));
@@ -904,6 +904,7 @@ export default function BookkeysApp() {
         (entry.fmt === "epub" ? "epub" : entry.fmt === "text" ? "text" : "pdf") === format);
       const libraryId = existing?.id ?? temporaryId;
       const savedBook = { ...parsed, libraryId };
+      let persistenceWarning: string | null = null;
       if (activeDatabase) {
         const metadata: LibraryEntry = {
           // Preserve metadata fields written by the legacy reader or future
@@ -923,11 +924,23 @@ export default function BookkeysApp() {
           ...(format !== "pdf" ? { fmt: format } : {}),
           ...(parsed.author ? { author: parsed.author } : {}),
         };
-        await activeDatabase.putBook(metadata, file);
-        setLibrary((await activeDatabase.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+        try {
+          await activeDatabase.putBook(metadata, file);
+          setLibrary((current) => [metadata, ...current.filter((entry) => entry.id !== metadata.id)]
+            .sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+        } catch (error) {
+          activeDatabase = null;
+          persistenceWarning = error instanceof Error ? error.message : "Browser storage could not save this book.";
+        }
       }
       if (!openAfterImport) {
-        setStatus(activeDatabase ? "Added " + parsed.title + " to this browser's library." : "Imported for this session.");
+        if (!activeDatabase) {
+          setStatus(persistenceWarning
+            ? "Could not add " + parsed.title + " to the browser library: " + persistenceWarning
+            : "Browser library storage is unavailable; this book was not added.");
+          return false;
+        }
+        setStatus("Added " + parsed.title + " to this browser's library.");
         return true;
       }
       const openedBook = { ...savedBook, chapters: loadChapterSettings(savedBook.bookKey, libraryId, savedBook.chapters, savedBook.sections.length) };
@@ -938,9 +951,11 @@ export default function BookkeysApp() {
       const savedProgress = readGame().book?.[savedBook.bookKey];
       setCompletedPageIndexes([...new Set([...(savedProgress?.p ?? []), ...(savedProgress?.e ?? [])])]);
       setPageIndex(savedPage);
-      setStatus(activeDatabase
-        ? "Imported and saved to this browser's library."
-        : "Imported for this session. Browser library storage is unavailable.");
+      setStatus(persistenceWarning
+        ? "Imported for this session only. Browser storage could not save this book: " + persistenceWarning
+        : activeDatabase
+          ? "Imported and saved to this browser's library."
+          : "Imported for this session. Browser library storage is unavailable.");
       return true;
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "The file could not be read.");
