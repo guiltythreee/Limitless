@@ -6,7 +6,7 @@ const source = readFileSync(new URL("./cloud-sync.js", import.meta.url), "utf8")
 const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
 const migration = readFileSync(new URL("./migrations/20261219_user_progress_compare_and_set.sql", import.meta.url), "utf8");
 const allowlistMigration = readFileSync(new URL("./migrations/20261223_enforce_cloud_sync_storage_allowlist.sql", import.meta.url), "utf8");
-const restoreGenerationMigration = readFileSync(new URL("./migrations/20261224_cloud_sync_restore_generation.sql", import.meta.url), "utf8");
+const restoreGenerationMigration = readFileSync(new URL("./migrations/20261223_z_cloud_sync_restore_generation.sql", import.meta.url), "utf8");
 assert.doesNotMatch(migration, /^\s*drop\s+function\b/im, "the production migration must preserve existing function objects and dependencies");
 assert.doesNotMatch(migration, /^\s*(?:delete\s+from|truncate)\b/im, "the production migration must not delete or truncate progress rows");
 assert.doesNotMatch(schema, /^\s*drop\s+function\b/im, "the fresh-install schema must not drop existing CAS function objects");
