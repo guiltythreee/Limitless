@@ -415,17 +415,21 @@
   // PostgREST may cap a response at the project's configured max_rows.
   // Page by storage_key so accounts with many per-problem Codeforces notes do
   // not silently hydrate only the first response window.
-  async function readAccountProgress(userId) {
+  async function readAccountProgress(userId, isCurrent = () => true) {
     const pageSize = 500;
     const rows = [];
     let afterKey = null;
     while (true) {
+      // Account changes can happen while a large account is being paged.
+      // Stop issuing requests as soon as the caller's account context is stale.
+      if (!isCurrent()) return { data: rows, error: null, cancelled: true };
       let query = client.from(TABLE)
         .select("storage_key,value_text,is_deleted,revision,updated_at")
         .order("storage_key", { ascending: true })
         .limit(pageSize);
       if (afterKey !== null) query = query.gt("storage_key", afterKey);
       const result = await query.eq("user_id", userId);
+      if (!isCurrent()) return { data: rows, error: null, cancelled: true };
       if (result?.error) throw result.error;
       const page = Array.isArray(result?.data) ? result.data : [];
       rows.push(...page);
@@ -521,7 +525,7 @@
       return false;
     }
 
-    const readResult = await readAccountProgress(userId);
+    const readResult = await readAccountProgress(userId, () => activeUserId === userId);
     if (activeUserId !== userId) return false;
     if (readResult?.error) throw readResult.error;
     const afterSession = await client.auth.getSession();
@@ -568,7 +572,7 @@
       const userId = activeUserId;
       const beforeReadSession = await client.auth.getSession();
       if (beforeReadSession?.error || beforeReadSession?.data?.session?.user?.id !== userId) return false;
-      const readResult = await readAccountProgress(userId);
+      const readResult = await readAccountProgress(userId, () => activeUserId === userId);
       if (activeUserId !== userId) return false;
       if (readResult?.error) throw readResult.error;
       const afterReadSession = await client.auth.getSession();
@@ -845,7 +849,7 @@
       // writes from both current and outdated clients.
       let readResult;
       try {
-        readResult = await readAccountProgress(userId);
+        readResult = await readAccountProgress(userId, () => activeUserId === userId);
       } catch (error) {
         remoteReadFailed = true;
         throw error;
