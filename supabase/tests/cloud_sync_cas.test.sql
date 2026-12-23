@@ -226,6 +226,14 @@ SELECT throws_ok(
 
 RESET ROLE;
 
+SELECT has_table('public', 'cloud_sync_control', 'the restore generation is stored outside per-record revision rows');
+SELECT ok(has_function_privilege('authenticated', 'public.get_cloud_sync_generation()', 'EXECUTE'),
+  'authenticated clients can read the current restore generation');
+SELECT ok(NOT has_table_privilege('authenticated', 'public.cloud_sync_control', 'UPDATE'),
+  'authenticated clients cannot rotate or disable the restore generation');
+SELECT is((SELECT count(*) FROM public.cloud_sync_control WHERE singleton = true AND enabled = true), 1::bigint,
+  'the singleton restore fence is initialized and enabled for the disposable test');
+
 SELECT is(
   (SELECT value_text FROM public.user_progress
     WHERE user_id = '00000000-0000-0000-0000-000000000003'
