@@ -24,5 +24,7 @@ The react-shahmat package lock entry pins the exact registry tarball URL, versio
 - A three-position mate-in-one session with a controlled board, hint/solution reveal, legal-move feedback, per-puzzle reset, next-puzzle progression and visible move history. Each keyed solution is validated as checkmate by chess.js.
 - Adapter tests for stale-move rejection, four promotions, both sides' castling, en passant, checkmate, stalemate, undo and FEN/PGN round-trip.
 - Exact source build, type-check, Node tests and Chromium acceptance are executed by open-source-tooling.yml.
-- No Stockfish/WASM, engine analysis, LLM coaching, learner event persistence, rating observations, Studies registration, taxonomy node, homepage entry or production publisher integration.
+- Chess-specific attempt events are stored in the versioned, device-local `limitless.chess.events.v1` record. Each legal move attempt records its FEN, UCI/SAN move, candidate legal moves, correctness, elapsed time, assistance snapshot, stable skill IDs, puzzle-set version and source. The store detects malformed/unknown versions, quota failures and stale-tab conflicts; pending records remain exportable.
+- The event record is explicitly excluded from Supabase sync. It is not a second account/progress system and is not cross-device. Mastery remains withheld until at least five distinct puzzles have been observed; that threshold only permits assessment, not a mastery claim.
+- No Stockfish/WASM, engine analysis, LLM coaching, rating observations, or production publisher integration.
 - The source workspace is excluded from Cloudflare static assets; /chess/ is not published or linked until separate exporter/publisher/deployment integration and exact-head validation.
