@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-SOURCE_MAP_LINE = re.compile(r"//[#@]\\s*sourceMappingURL=[^\\r\\n]*|/\\*[#@]\\s*sourceMappingURL=.*?\\*/", re.DOTALL)
+SOURCE_MAP_LINE = re.compile(r"//[#@]\s*sourceMappingURL=[^\r\n]*|/\*[#@]\s*sourceMappingURL=.*?\*/", re.DOTALL)
 MAX_DISTRIBUTION_BYTES = 25 * 1024 * 1024
 MAX_FILE_BYTES = 25 * 1024 * 1024
 MAX_FILE_COUNT = 700
@@ -31,7 +31,7 @@ def validate_base_url(base_url: str) -> None:
         not base_url.startswith("/")
         or not base_url.endswith("/")
         or "//" in base_url
-        or "\\\\" in base_url
+        or "\\" in base_url
         or "?" in base_url
         or "#" in base_url
         or any(part in {".", ".."} for part in base_url.split("/"))
@@ -66,7 +66,7 @@ def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
     # URL as ?enableCache=true. The worker then caches fetched static and
     # Pyodide runtime assets for repeat/offline use.
     runtime_config["enableServiceWorkerCache"] = True
-    config_path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    config_path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     map_files = list(root.rglob("*.map"))
     for map_file in map_files:
