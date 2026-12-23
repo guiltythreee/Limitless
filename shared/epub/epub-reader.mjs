@@ -240,7 +240,7 @@ function epubTidyChapters(chapters, total) {
   for (var chapter of chapters.slice().sort(function (a, b) { return a.p - b.p; })) {
     if (!Number.isInteger(chapter.p) || chapter.p < 0 || chapter.p >= limit || seen.has(chapter.p)) continue;
     seen.add(chapter.p);
-    var title = String(chapter.title || "").replace(/\\s+/g, " ").trim() || "Part " + (out.length + 1);
+    var title = String(chapter.title || "").replace(/\s+/g, " ").trim() || "Part " + (out.length + 1);
     var entry = { p: chapter.p, title: title };
     entry.req = typeof chapter.req === "boolean" ? chapter.req : epubDefaultRequirement(entry);
     out.push(entry);
