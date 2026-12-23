@@ -1851,3 +1851,14 @@ The workbench restores reference code and settings on this device. Actual browse
 - Static contracts and the existing Playwright remove-during-refresh fixture were already present and now match the implementation. Runtime tests remain deferred until the implementation batch is complete.
 - Backup before these changes: `backup/codeforces-phase5-before-offline-list-guards-20261223`.
 - Current branch head: `25d2776c894936bd44bbc1b56113d25a932ebfb6`; current `main` base: `1d3bef537c35c519f591a44a824495e3b4b4875e`; comparison: 171 ahead / 0 behind.
+
+
+### Codeforces Phase 5 — standalone navigation and offline mutation integrity (23 December 2026)
+
+- Standalone browser back now invokes the draft-preserving practice close path. Failed flushes restore the problem URL and keep the editor open.
+- Saved-offline-list rendering and offline open status are generation-guarded. Other navigation/close events invalidate a pending offline-library read; the library source-tags its own open request.
+- Per-problem offline downloads, refreshes, and removals are serialized through the existing IndexedDB adapter's in-memory mutation chain. A removal during refresh executes after refresh and leaves the item deleted.
+- Multi-problem offline saves stop starting new downloads after navigation changes and cannot hide a newer workspace during cleanup.
+- Added browser acceptance for browser-back close, stale saved-package open, and remove-during-refresh; static contracts cover the same boundaries. Tests remain deferred.
+- Reuse: existing workspace generation, practice close/flush controller, IndexedDB store and Playwright audit. No router, state manager or new persistence layer.
+- Backup: backup/codeforces-phase5-before-standalone-navigation-races-20261223.
