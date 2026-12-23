@@ -17,6 +17,10 @@ on:
       - "game-theory/**"
       - "codeforces-red/**"
       - "metallurgy-source/app/**"
+      - "probability-source/**"
+      - "statistics-source/**"
+      - "linear-algebra-source/**"
+      - "logical-reasoning-source/**"
       - "tools/lectern/**"
       - "shared/**"
       - "tooling/web-quality/**"
@@ -29,7 +33,7 @@ permissions:
 
 concurrency:
   group: site-visual-quality-${{ github.event.pull_request.number || github.ref }}
-  # The 48-case browser matrix is expensive to restart. Let an active exact-head
+  # The 72-case browser matrix is expensive to restart. Let an active exact-head
   # audit finish; GitHub will retain only the newest pending run in this group.
   cancel-in-progress: false
 
