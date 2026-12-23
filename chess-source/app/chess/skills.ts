@@ -53,6 +53,7 @@ const THEME_SKILLS:Readonly<Record<string,readonly ChessSkillId[]>>={
   discoveredCheck:["tactical-pattern-recognition","forcing-move-identification"],
   doubleCheck:["tactical-pattern-recognition","forcing-move-identification"],
   xRayAttack:["tactical-pattern-recognition","candidate-move-generation"],
+  collinearMove:["tactical-pattern-recognition","candidate-move-generation"],
   hangingPiece:["tactical-pattern-recognition","candidate-move-generation"],
   trappedPiece:["tactical-pattern-recognition","candidate-move-generation"],
   capturingDefender:["tactical-pattern-recognition","calculation"],
@@ -99,7 +100,7 @@ export function mapLichessThemes(themes:readonly string[]){
   const context=new Set<string>();
   const unmapped=new Set<string>();
   for(const theme of themes){
-    const mapped=THEME_SKILLS[theme];
+    const mapped=Object.hasOwn(THEME_SKILLS,theme)?THEME_SKILLS[theme]:undefined;
     if(mapped){
       for(const skill of mapped)skills.add(skill);
     }else if(CONTEXT_ONLY_THEMES.has(theme)){
