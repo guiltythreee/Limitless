@@ -607,6 +607,7 @@
       }
       const removeButton = event.target.closest('[data-offline-remove]');
       if (removeButton) {
+        offlineOpenGeneration++;
         const id = removeButton.dataset.offlineRemove;
         try { await remove(id); status('Removed the downloaded problem. Your editor draft is kept separately.'); await render(); }
         catch (error) { status(error.message || 'Could not remove the download.'); }
