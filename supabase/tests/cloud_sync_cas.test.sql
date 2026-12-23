@@ -1,0 +1,158 @@
+-- Database-level checks for the actual ordered CAS migrations.
+-- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
+BEGIN;
+SET LOCAL search_path = public, extensions;
+SELECT plan(24);
+
+SELECT has_column('public', 'user_progress', 'revision',
+  'the first migration adds the server revision column');
+SELECT ok(
+  (SELECT prosecdef FROM pg_proc WHERE oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure),
+  'the CAS RPC is SECURITY DEFINER'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_proc p, unnest(p.proconfig) AS setting
+    WHERE p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure
+      AND setting = 'search_path=""'
+  ),
+  'the SECURITY DEFINER RPC pins an empty search_path'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    JOIN pg_roles r ON r.oid = p.proowner
+    WHERE p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure
+      AND (r.rolsuper OR r.rolbypassrls)
+  ),
+  'the function owner can perform the protected table operations despite RLS'
+);
+SELECT ok(has_table_privilege('authenticated', 'public.user_progress', 'SELECT'),
+  'authenticated retains SELECT on the mirror');
+SELECT ok(NOT has_table_privilege('authenticated', 'public.user_progress', 'INSERT'),
+  'authenticated cannot INSERT directly');
+SELECT ok(NOT has_table_privilege('authenticated', 'public.user_progress', 'UPDATE'),
+  'authenticated cannot UPDATE directly');
+SELECT ok(NOT has_table_privilege('authenticated', 'public.user_progress', 'DELETE'),
+  'authenticated cannot DELETE directly');
+SELECT ok(has_function_privilege('authenticated',
+  'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)', 'EXECUTE'),
+  'authenticated can execute the CAS RPC');
+SELECT ok(NOT has_function_privilege('anon',
+  'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)', 'EXECUTE'),
+  'anon cannot execute the CAS RPC');
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+    WHERE p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure
+      AND acl.grantee = 0
+      AND acl.privilege_type = 'EXECUTE'
+  ),
+  'PUBLIC cannot execute the CAS RPC'
+);
+
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+
+SELECT is((SELECT count(*) FROM public.user_progress), 1::bigint,
+  'RLS exposes only the authenticated account rows');
+
+SELECT results_eq(
+  $$SELECT outcome, revision FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"version":2}', false, 1
+  )$$,
+  $$VALUES ('applied'::text, 2::bigint)$$,
+  'a write against the current revision is applied and increments the revision'
+);
+
+SELECT results_eq(
+  $$SELECT outcome, revision, value_text FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"version":3}', false, 1
+  )$$,
+  $$VALUES ('conflict'::text, 2::bigint, '{"version":2}'::text)$$,
+  'a stale write returns the current value without overwriting it'
+);
+
+SELECT results_eq(
+  $$SELECT outcome, revision, is_deleted FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', NULL, true, 2
+  )$$,
+  $$VALUES ('applied'::text, 3::bigint, true)$$,
+  'a current tombstone is applied as the next revision'
+);
+
+SELECT results_eq(
+  $$SELECT outcome, revision, is_deleted FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"resurrect":true}', false, 2
+  )$$,
+  $$VALUES ('conflict'::text, 3::bigint, true)$$,
+  'a stale write cannot resurrect a newer tombstone'
+);
+
+SELECT results_eq(
+  $$SELECT outcome, revision FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'limitless.profile-equipment.v1', '{"title":"test"}', false, NULL
+  )$$,
+  $$VALUES ('applied'::text, 1::bigint)$$,
+  'a first write inserts an approved key at revision one'
+);
+
+SELECT throws_ok(
+  $$SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000002', 'hc3-progress-v3', '{"bad":true}', false, NULL
+  )$$,
+  '42501', 'The requested account does not match the authenticated user',
+  'the RPC rejects a caller-supplied account other than auth.uid()'
+);
+
+SELECT throws_ok(
+  $$SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'unregistered.test.key', '{"bad":true}', false, NULL
+  )$$,
+  '22023', 'Storage key is not registered for cloud sync',
+  'the database rejects an unregistered storage key'
+);
+
+SELECT throws_ok(
+  $$SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'limitless.bookTracker.test', '{"private":true}', false, NULL
+  )$$,
+  '22023', 'Storage key is not registered for cloud sync',
+  'the database rejects the device-local Lectern namespace'
+);
+
+SELECT set_config('request.jwt.claim.sub', '', true);
+SELECT throws_ok(
+  $$SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"bad":true}', false, 3
+  )$$,
+  '28000', 'Authentication is required',
+  'the RPC rejects calls without an authenticated user'
+);
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
+
+SELECT throws_ok(
+  $$INSERT INTO public.user_progress (user_id, storage_key, value_text)
+    VALUES ('00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', 'direct')$$,
+  '42501', 'permission denied for table user_progress',
+  'authenticated cannot bypass CAS with a direct INSERT'
+);
+SELECT throws_ok(
+  $$UPDATE public.user_progress SET value_text = 'direct'
+    WHERE user_id = '00000000-0000-0000-0000-000000000001' AND storage_key = 'hc3-progress-v3'$$,
+  '42501', 'permission denied for table user_progress',
+  'authenticated cannot bypass CAS with a direct UPDATE'
+);
+SELECT throws_ok(
+  $$DELETE FROM public.user_progress
+    WHERE user_id = '00000000-0000-0000-0000-000000000001' AND storage_key = 'hc3-progress-v3'$$,
+  '42501', 'permission denied for table user_progress',
+  'authenticated cannot bypass CAS with a direct DELETE'
+);
+
+SELECT * FROM finish();
+ROLLBACK;

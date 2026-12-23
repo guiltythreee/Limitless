@@ -1,0 +1,71 @@
+name: Supabase Cloud Sync Database Integration
+
+on:
+  pull_request:
+    paths:
+      - "supabase/auth.js"
+      - "supabase/cloud-sync.js"
+      - "supabase/cloud-sync.test.mjs"
+      - "supabase/migrations/**"
+      - "supabase/schema.sql"
+      - "supabase/tests/**"
+      - "docs/CROSS_DEVICE_SYNC_HANDOFF_2026-12-23.md"
+      - "docs/CLOUD_SYNC_STORAGE_REGISTRY.md"
+      - ".github/workflows/test-supabase-cloud-sync-db.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/auth.js"
+      - "supabase/cloud-sync.js"
+      - "supabase/cloud-sync.test.mjs"
+      - "supabase/migrations/**"
+      - "supabase/schema.sql"
+      - "supabase/tests/**"
+      - ".github/workflows/test-supabase-cloud-sync-db.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+
+jobs:
+  database-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: limitless_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d limitless_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Run simulated-client regression suite
+        run: node supabase/cloud-sync.test.mjs
+      - name: Run schema and migration integration assertions
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql --host 127.0.0.1 --username postgres --dbname limitless_test \
+            --set ON_ERROR_STOP=1 --file supabase/tests/cloud-sync-cas.integration.sql
