@@ -3475,5 +3475,5 @@ The workbench restores reference code and settings on this device. Actual browse
 - Reused the existing production-verified shared Downloads manager rather than introducing a second offline lifecycle or resource downloader.
 - Added `shared/offline/downloads-adapter-registry.mjs` and routed the current Codeforces and Math Trainer inventory/removal integrations through it.
 - The registry is deliberately limited to adapter discovery, metadata aggregation, section error isolation and owner-delegated removal. Feature-owned storage, caches and service workers remain unchanged.
-- Added six registry contract tests and extended the existing `test-downloads-manager.yml` workflow to run them with the existing manager/browser acceptance suite.
+- Added eight registry contract tests and extended the existing `test-downloads-manager.yml` workflow to run them with the existing manager/browser acceptance suite.
 - Pending exact-head CI on the new PR; no production deployment.
