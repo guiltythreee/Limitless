@@ -17,7 +17,7 @@ Run the **complete current** `schema.sql` in Supabase Dashboard → SQL Editor. 
 - `profiles`, populated by the auth-user trigger
 - `user_progress`, a per-user key/value mirror protected by Row Level Security and revision-checked writes
 
-If you previously ran an earlier version of `schema.sql`, running the updated file again is safe: table, triggers and policies are recreated, and the revision-aware CAS function is installed. The current schema also installs a server-side `user_progress_block_local_only_book_data` trigger so older browser clients cannot upload Bookkeys/Lectern keys even if they still include them in an upsert. For an existing deployment, apply the additive `20261219_user_progress_compare_and_set.sql` migration before deploying the CAS-enabled browser adapter; follow [`docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md`](../docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md).
+If you previously ran an earlier version of `schema.sql`, running the updated file again installs the revision-aware CAS RPC and its server-side 37-key allowlist, as well as the Bookkeys/Lectern rejection trigger. For an existing deployment, apply these additive migrations in order before deploying the CAS-enabled browser adapter: `20261219_user_progress_compare_and_set.sql`, then `20261223_enforce_cloud_sync_storage_allowlist.sql`. The second migration makes the RPC enforce the same exact-key registry as the browser plus the single documented dynamic Codeforces-note prefix. Both migrations preserve existing rows. Follow [`docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md`](../docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md); do not apply either migration without confirming the target project, backups and client compatibility.
 
 ## Authentication configuration
 1. In Authentication → URL Configuration, set the Site URL to the deployed Limitless origin.
@@ -29,7 +29,7 @@ If you previously ran an earlier version of `schema.sql`, running the updated fi
 
 ## Sync behaviour and boundaries
 - Cloud values hydrate keys when there is no competing local pending change. Cross-device writes use an atomic compare-and-set RPC with a server revision; a stale offline write never unconditionally overwrites a newer cloud value. Divergent local/cloud values are preserved as an explicit conflict until the user chooses a version.
-- Only explicitly registered keys are eligible for cloud sync. Unknown and explicitly local-only keys remain on the device. Unowned allowlisted guest records are kept in a local snapshot and imported only after the user chooses to do so.
+- Only explicitly registered keys are eligible for cloud sync. The browser adapter and database RPC independently enforce the same 37 exact keys plus the documented dynamic Codeforces-note prefix. Unknown and explicitly local-only keys remain on the device. Unowned allowlisted guest records are kept in a local snapshot and imported only after the user chooses to do so.
 - A browser remembers which account last hydrated it; switching accounts clears the previous account's mirrored local keys before loading the new account.
 - Deletes are represented by revision-checked tombstones so a stale offline delete cannot erase a newer value committed by another device.
 - Local writes are batched and sent after a short debounce. Pending writes are also kept in a per-account local outbox with the server revision on which each write is based; replay after reload still passes through the same atomic compare-and-set check.
@@ -43,10 +43,10 @@ If you previously ran an earlier version of `schema.sql`, running the updated fi
 - The adapter mirrors only the explicit registry of approved `localStorage` keys. The entire Bookkeys namespace, Bookkeys reward fingerprints, Lectern reading state and Lectern PDF fingerprints are excluded. Bookkeys files remain in local IndexedDB; Lectern files/annotations/attachments remain in its local IndexedDB store. Neither product's book data is covered by cloud sync.
 
 ## Verification
-1. Run the current `schema.sql` in Supabase SQL Editor.
+1. For a fresh project, run the current `schema.sql`. For an existing project, follow the ordered additive migration procedure in the release runbook; do not re-run the fresh-install schema against live data without review.
 2. Sign in to Limitless.
 3. Open Meta Progression, Competition and Math Trainer; create disposable test records in these approved sync modules.
-4. In Supabase Table Editor, confirm only approved module rows appear in `user_progress`. Bookkeys and Lectern records must never appear there. A test insert using an old Bookkeys key must be skipped by the database trigger.
+4. In Supabase Table Editor, confirm only approved module rows appear in `user_progress`. Bookkeys and Lectern records must never appear there. Verify the RPC rejects an unregistered key and a Bookkeys/Lectern key.
 5. Open the site in another browser/device, sign in to the same account, and confirm the records hydrate.
 6. Delete a disposable test record and verify the revision-checked tombstone propagates on the other device.
 7. For the CAS release, also complete the full offline-A/online-B stale-write, local/cloud conflict-resolution, stale-tombstone and account-isolation acceptance procedure in the release runbook. Do not treat a basic two-browser hydration check as proof of concurrency safety.
