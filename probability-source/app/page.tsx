@@ -92,7 +92,10 @@ export default function Home() {
       setPracticeView(["all", "topics", "saved", "mistakes", "history"].includes(requestedView ?? "")
         ? requestedView as "all" | "topics" | "saved" | "mistakes" | "history"
         : "overview");
-      setPracticeScope(requestedView === "overview" || !requestedView ? "topic" : "all");
+      const requestedScope = params.get("scope");
+      setPracticeScope(["topic", "rank", "all"].includes(requestedScope ?? "")
+        ? requestedScope as "topic" | "rank" | "all"
+        : requestedView === "overview" || !requestedView ? "topic" : "all");
       const requestedDifficulty = params.get("difficulty");
       setPracticeDifficulty(["easy", "medium", "hard"].includes(requestedDifficulty ?? "")
         ? requestedDifficulty as Difficulty
