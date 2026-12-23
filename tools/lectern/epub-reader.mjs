@@ -105,13 +105,13 @@ export async function inspectEpubSplitPlan(input, fallbackTitle = "Untitled book
       if (index < 0 || tocTitles.has(index)) continue;
       const spineItem = spineItems[index];
       if (!spineItem || spineItem.linear === false ||
-          (Array.isArray(spineItem.properties) && spineItem.properties.includes("nav"))) continue;
+          (spineItem.properties && spineItem.properties.indexOf("nav") >= 0)) continue;
       if (item.label) tocTitles.set(index, cleanChapterLabel(item.label, ""));
     }
 
     const readable = spineItems.map((item, index) => ({ item, index }))
       .filter(({ item }) => item && item.linear !== false &&
-        !(Array.isArray(item.properties) && item.properties.includes("nav")));
+        !(item.properties && item.properties.indexOf("nav") >= 0));
     if (!readable.length) throw new Error("This EPUB has no linear reading documents.");
 
     let chapters;
