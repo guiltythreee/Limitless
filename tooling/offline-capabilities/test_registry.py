@@ -71,6 +71,13 @@ class OfflineCapabilityRegistryTests(unittest.TestCase):
         self.assertIn("tools/typing-next-source/e2e/virtual-contests-storage.spec.ts", capability["contract_tests"])
         self.assertIn("Cross-device cloud synchronization", capability["network_required"])
 
+    def test_math_trainer_evidence_uses_its_own_browser_suite(self):
+        capability = next(item for item in self.data["capabilities"] if item["id"] == "math-trainer")
+        self.assertIn("tools/math/tests/test-math-offline-pack.cjs", capability["contract_tests"])
+        self.assertIn("tools/math/tests/test-math-offline-dependency-closure.cjs", capability["contract_tests"])
+        self.assertIn("tools/typing-next-source/e2e/math-trainer.spec.ts", capability["contract_tests"])
+        self.assertNotIn("tools/typing-next-source/e2e/calculus-offline.spec.ts", capability["contract_tests"])
+
 
 if __name__ == "__main__":
     unittest.main()
