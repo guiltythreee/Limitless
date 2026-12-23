@@ -48,20 +48,28 @@ function renderPackages() {
     : state.packages.length ? "Your offline-ready features and optional public problem copies are listed below." : "No offline-ready items were found in the supported feature stores.";
 }
 
-async function renderStorage() {
+let refreshSequence = 0;
+
+async function renderStorage(sequence) {
   const estimate = await getStorageEstimate();
+  if (sequence !== refreshSequence) return;
   $("downloads-storage").textContent = estimate.supported && estimate.usage != null
     ? formatBytes(estimate.usage) + (estimate.quota != null ? " / " + formatBytes(estimate.quota) : "")
     : "Unavailable";
 }
 
 async function refresh() {
+  const sequence = ++refreshSequence;
   $("downloads-feedback").textContent = "Checking offline features…";
   const result = await listDownloads();
+  // Initial discovery and a user-triggered refresh can overlap. Only the newest
+  // inventory snapshot may update the UI; an older, slower store response must
+  // not overwrite packages discovered by the later refresh.
+  if (sequence !== refreshSequence) return;
   state.packages = result.packages;
   state.errors = result.errors;
   renderPackages();
-  await renderStorage();
+  await renderStorage(sequence);
 }
 
 $("downloads-search").addEventListener("input", renderPackages);
@@ -79,7 +87,9 @@ $("downloads-list").addEventListener("click", async event => {
   if (!item || !item.canRemove) return;
   const prompt = item.source === "math-trainer"
     ? "Remove the Math Trainer app files from this browser? Your practice progress remains separate and will be kept."
-    : "Remove this downloaded Codeforces problem package? Your local drafts and custom tests are stored separately and will be kept.";
+    : item.source === "codeforces"
+      ? "Remove this downloaded Codeforces problem package? Your local drafts and custom tests are stored separately and will be kept."
+      : "Remove " + (item.title || "this offline item") + " from this browser?";
   if (!window.confirm(prompt)) return;
   button.disabled = true;
   try {
@@ -87,7 +97,9 @@ $("downloads-list").addEventListener("click", async event => {
     await refresh();
     $("downloads-feedback").textContent = item.source === "math-trainer"
       ? "Removed the Math Trainer app files. Your local practice progress was kept."
-      : "Removed the Codeforces problem package. Your local drafts and custom tests were kept.";
+      : item.source === "codeforces"
+        ? "Removed the Codeforces problem package. Your local drafts and custom tests were kept."
+        : "Removed " + (item.title || "the offline item") + ".";
   } catch (error) {
     $("downloads-feedback").textContent = "Could not remove this package: " + (error.message || "Unknown error.");
     button.disabled = false;
