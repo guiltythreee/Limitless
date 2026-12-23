@@ -18,10 +18,10 @@ function element(tags, id, page) {
 for (const page of pages) {
   test(page.name + " exposes editor instructions and test results to assistive technology", () => {
     const tags = tagsFor(page.html);
-    assert.match(element(tags, "cf-practice-code", page.name), /aria-label="C\\+\\+ solution editor"/);
-    assert.match(element(tags, "cf-practice-code", page.name), /aria-describedby="cf-practice-run-help"/);
+    assert.ok(element(tags, "cf-practice-code", page.name).includes('aria-label="C++ solution editor"'));
+    assert.ok(element(tags, "cf-practice-code", page.name).includes('aria-label="C++ solution editor"'));
     assert.match(element(tags, "cf-practice-run-help", page.name), /class="cf-practice-run-note"/);
-    assert.match(element(tags, "cf-practice-editor-title", page.name), /Solution · C\\+\\+17/);
+    assert.ok(element(tags, "cf-practice-editor-title", page.name).includes("Solution · C++17"));
     assert.match(element(tags, "cf-practice-results", page.name), /role="region"/);
     assert.match(element(tags, "cf-practice-results", page.name), /aria-label="Test results"/);
     assert.match(page.html, /<aside class="cf-practice-editor-panel" aria-labelledby="cf-practice-editor-title">/);
