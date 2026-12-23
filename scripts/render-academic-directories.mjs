@@ -39,7 +39,7 @@ const gamesStrategy = allItems("games-strategy").filter((item) => item.visibilit
 function homeCard(item, label) {
   const meta = cards[item.id];
   if (!meta) throw new Error("Missing homepage presentation metadata: " + item.id);
-  const content = '<span class="learning-symbol">' + meta[0] + '</span><span class="learning-label">' + label + '</span><strong>' + esc(item.title) + '</strong><small>' + esc(item.description) + '</small><span class="card-open">' + esc(meta[2]) + (item.status === "planned" ? "" : " →") + '</span>';
+  const content = '<span class="learning-symbol">' + meta[0] + '</span><span class="learning-label">' + esc(label) + '</span><strong>' + esc(item.title) + '</strong><small>' + esc(item.description) + '</small><span class="card-open">' + esc(meta[2]) + (item.status === "planned" ? "" : " →") + '</span>';
   return item.status === "planned"
     ? '          <div class="learning-card ' + meta[1] + '" aria-disabled="true">' + content + '</div>'
     : '          <a class="learning-card ' + meta[1] + '" href="' + esc(item.route) + '">' + content + '</a>';
