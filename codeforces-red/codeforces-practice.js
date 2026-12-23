@@ -780,6 +780,7 @@
     updateExecutionAvailability();
   }
   async function loadProblem(problem) {
+    window.dispatchEvent(new CustomEvent("limitless:codeforces-navigation-started", { detail: { source: "online", problemId: key(problem) } }));
     const switchGeneration = ++draftSwitchGeneration;
     const editor = $('cf-practice-code');
     editor.disabled = true;
@@ -1133,8 +1134,11 @@
       if (!activeProblem || !$('cf-practice-statement').querySelector('.problem-statement')) throw new Error('Load a problem statement before downloading it.');
       return { version: 1, problem: { contestId: Number(activeProblem.contestId), index: String(activeProblem.index), name: String(activeProblem.name || 'Codeforces problem'), rating: Number.isFinite(activeProblem.rating) ? activeProblem.rating : null, tags: Array.isArray(activeProblem.tags) ? activeProblem.tags : [], type: Number(activeProblem.contestId) >= 100000 ? 'gym' : 'standard' }, statementHtml: $('cf-practice-statement').innerHTML, samples: samples.slice(), downloadedAt: new Date().toISOString(), sourceUrl: 'https://codeforces.com/' + (Number(activeProblem.contestId) >= 100000 ? 'gym/' + activeProblem.contestId + '/problem/' : 'problemset/problem/' + activeProblem.contestId + '/') + encodeURIComponent(activeProblem.index) };
     },
-    async openOffline(pack) {
+    async openOffline(pack, source = "external") {
       rememberWorkspaceReturnFocus();
+      window.dispatchEvent(new CustomEvent("limitless:codeforces-navigation-started", {
+        detail: { source, problemId: pack?.problem ? key(pack.problem) : "" }
+      }));
       const validatePackage = window.LimitlessCodeforcesOffline?.validatePackage;
       if (typeof validatePackage === 'function') {
         const invalidReason = validatePackage(pack);
