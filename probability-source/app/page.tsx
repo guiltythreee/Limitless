@@ -168,16 +168,6 @@ export default function Home() {
       chooseLesson(routeLessons.find((lesson) => !completed.includes(lesson.id))?.id ?? routeLessons[0]?.id ?? lessons[0].id);
     }
   }
-  function openPractice() {
-    const target = visibleLessons.find((lesson) => lesson.id === activeId && lesson.quiz.length > 0)
-      ?? visibleLessons.find((lesson) => lesson.quiz.length > 0 && !completed.includes(lesson.id))
-      ?? visibleLessons.find((lesson) => lesson.quiz.length > 0)
-      ?? visibleLessons[0];
-    if (target && (!opened || target.id !== activeId)) chooseLesson(target.id);
-    setTab("archive");
-    setSection("practice");
-    document.getElementById("study")?.scrollIntoView({ behavior: "smooth" });
-  }
   function simulate() {
     const generated = Array.from({ length: rollCount }, () => Math.floor(Math.random() * 6) + 1);
     setRolls(generated);
@@ -195,18 +185,7 @@ export default function Home() {
   return (
     <main className="probability-app learner-experience relative isolate min-h-screen">
       {bgStyle && <div key={bgId} className="bg-layer" style={bgStyle} aria-hidden="true" />}
-      <SiteHeader root="../" current="course">
-        <nav aria-label="Probability page navigation" className="hidden items-center gap-6  text-dim md:flex">
-            <button type="button" aria-current={tab === "archive" && section !== "practice" ? "page" : undefined} onClick={() => { setTab("archive"); setSection("theory"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "archive" && section !== "practice" ? "text-gold" : "hover:text-parchment"}>Learn</button>
-            <button type="button" aria-current={tab === "archive" && section === "practice" ? "page" : undefined} onClick={openPractice} className={tab === "archive" && section === "practice" ? "text-gold" : "hover:text-parchment"}>Practice</button>
-            <button type="button" aria-current={tab === "analysis" ? "page" : undefined} onClick={() => { setTab("analysis"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "analysis" ? "text-gold" : "hover:text-parchment"}>Progress</button>
-        </nav>
-        <nav aria-label="Probability page navigation" className="flex w-full items-center justify-around border-t border-gold/10 pt-2 md:hidden">
-          <button type="button" onClick={() => { setTab("archive"); setSection("theory"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "archive" && section !== "practice" ? "text-gold" : "hover:text-parchment"}>Learn</button>
-          <button type="button" onClick={openPractice} className={tab === "archive" && section === "practice" ? "text-gold" : "hover:text-parchment"}>Practice</button>
-          <button type="button" onClick={() => { setTab("analysis"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "analysis" ? "text-gold" : "hover:text-parchment"}>Progress</button>
-        </nav>
-      </SiteHeader>
+      <SiteHeader root="../" current="course" />
 
       <section className="probability-hero relative overflow-hidden border-b border-gold/10">
         <div className="subtle-grid absolute inset-0 opacity-50" />
