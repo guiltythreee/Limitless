@@ -107,6 +107,57 @@ jobs:
           docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
             < supabase/migrations/20261223201000_cloud_sync_restore_generation.sql
 
+      - name: Rehearse database rewind and post-restore generation rotation
+        shell: bash
+        run: |
+          set -euo pipefail
+          db=(docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres)
+          old_generation="00000000-0000-4000-8000-000000000071"
+          rotated_generation="00000000-0000-4000-8000-000000000072"
+          test_user="00000000-0000-0000-0000-000000000071"
+          "${db[@]}" <<SQL
+          UPDATE public.cloud_sync_control
+             SET generation = '$old_generation', enabled = true
+           WHERE singleton = true;
+          INSERT INTO public.user_progress (user_id, storage_key, value_text, is_deleted, revision)
+          VALUES ('$test_user', 'hc3-progress-v3', 'snapshot-value', false, 7)
+          ON CONFLICT (user_id, storage_key) DO UPDATE
+             SET value_text = EXCLUDED.value_text,
+                 is_deleted = EXCLUDED.is_deleted,
+                 revision = EXCLUDED.revision;
+          SQL
+          docker exec limitless-cas-postgres pg_dump -h 127.0.0.1 -U supabase_admin -d postgres \
+            --format=custom --data-only --table=public.user_progress --table=public.cloud_sync_control \
+            > "$RUNNER_TEMP/cloud-sync-restore-snapshot.dump"
+          "${db[@]}" <<SQL
+          UPDATE public.user_progress
+             SET value_text = 'post-snapshot-live-value', revision = 8
+           WHERE user_id = '$test_user' AND storage_key = 'hc3-progress-v3';
+          UPDATE public.cloud_sync_control
+             SET generation = '00000000-0000-4000-8000-000000000073'
+           WHERE singleton = true;
+          SQL
+          "${db[@]}" -c "TRUNCATE public.user_progress, public.cloud_sync_control"
+          docker exec -i limitless-cas-postgres pg_restore -h 127.0.0.1 -U supabase_admin -d postgres \
+            --data-only --no-owner --no-privileges < "$RUNNER_TEMP/cloud-sync-restore-snapshot.dump"
+          # Simulate the mandatory operator action while all test clients remain stopped.
+          "${db[@]}" -c "UPDATE public.cloud_sync_control SET generation = '$rotated_generation', enabled = true, rotated_at = now() WHERE singleton = true"
+          restored="$("${db[@]}" -A -t -c "SELECT value_text || '|' || revision FROM public.user_progress WHERE user_id = '$test_user' AND storage_key = 'hc3-progress-v3'")"
+          test "$restored" = "snapshot-value|7"
+          outcome="$("${db[@]}" -A -t <<SQL
+          BEGIN;
+          SET LOCAL ROLE authenticated;
+          SET LOCAL request.jwt.claim.sub = '$test_user';
+          SELECT outcome FROM public.compare_and_set_user_progress(
+            '$test_user', 'hc3-progress-v3', 'stale-pre-restore-outbox', false, 7, '$old_generation'
+          );
+          ROLLBACK;
+          SQL
+          )"
+          test "$outcome" = "generation-conflict"
+          echo "PASS: database restore rewound the row to revision 7; post-restore rotation rejected the old generation."
+          rm -f "$RUNNER_TEMP/cloud-sync-restore-snapshot.dump"
+
       - name: Verify database grants, RLS and CAS behavior with pgTAP
         run: |
           output="$(docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -q -A -t -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - < supabase/tests/cloud_sync_cas.test.sql)"
