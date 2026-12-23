@@ -142,3 +142,13 @@ The central Downloads manager lists optional public Codeforces problem copies an
 4. Keep Codeforces execution online-only until a local compiler passes GNU++17 compatibility, sandbox, resource-limit, weak-device and offline-cache acceptance.
 
 **Operating rule:** A download is complete only when the saved artifact reopens with networking disabled and supports the activity promised by its UI. Offline reading, local practice, local saving and code execution are separate capabilities.
+
+
+## Central Downloads adapter registry extension — 23 December 2026
+
+- Existing architecture reconnaissance confirmed the shared Downloads manager and Codeforces/Math Trainer integrations were already shipped. The platform handoff explicitly rejects another generic download engine or global storage layer.
+- Added `shared/offline/downloads-adapter-registry.mjs` as a narrow extension point for the existing manager. It coordinates metadata listing and owner-delegated removal only; it does not install resources or own storage/caches/service workers.
+- Refactored `shared/offline/downloads-manager.mjs` to register the existing Codeforces and Math Trainer adapters through the registry while preserving their current IndexedDB and service-worker implementations.
+- Additional features can register a stable section adapter with `list()` and optional `remove(item)`; errors remain isolated per section and packages are tagged with the adapter's stable source ID.
+- Eight pure Node tests cover adapter registration/validation, duplicate IDs, section failure isolation, expected empty stores, malformed package records and safe removal delegation. The existing Downloads workflow now runs these alongside the current manager lifecycle tests and Chromium acceptance.
+- No new download engine, resource package format, database, worker, content bundle, learner-data migration or production deployment was introduced.
