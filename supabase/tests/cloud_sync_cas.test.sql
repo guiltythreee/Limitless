@@ -5,7 +5,7 @@
 BEGIN;
 SET LOCAL search_path = public, extensions;
 UPDATE public.cloud_sync_control SET generation = '00000000-0000-4000-8000-000000000001', enabled = true WHERE singleton = true;
-SELECT plan(51);
+SELECT plan(58);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
@@ -295,6 +295,39 @@ SELECT ok(has_function_privilege('authenticated', 'public.get_cloud_sync_generat
   'authenticated clients can read the current restore generation');
 SELECT ok(NOT has_table_privilege('authenticated', 'public.cloud_sync_control', 'UPDATE'),
   'authenticated clients cannot rotate or disable the restore generation');
+
+SELECT ok(
+  (SELECT prosecdef FROM pg_proc WHERE oid = 'public.get_cloud_sync_generation()'::regprocedure),
+  'the generation reader is SECURITY DEFINER'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_proc p, unnest(p.proconfig) AS setting
+    WHERE p.oid = 'public.get_cloud_sync_generation()'::regprocedure
+      AND setting = 'search_path=""'
+  ),
+  'the generation reader pins an empty search_path'
+);
+SELECT ok(has_function_privilege('authenticated',
+  'public.get_cloud_sync_generation()', 'EXECUTE'),
+  'authenticated can execute the generation reader');
+SELECT ok(NOT has_function_privilege('anon',
+  'public.get_cloud_sync_generation()', 'EXECUTE'),
+  'anon cannot execute the generation reader');
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM pg_proc p
+    CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+    WHERE p.oid = 'public.get_cloud_sync_generation()'::regprocedure
+      AND acl.grantee = 0
+      AND acl.privilege_type = 'EXECUTE'
+  ),
+  'PUBLIC cannot execute the generation reader'
+);
+SELECT ok(NOT has_table_privilege('authenticated', 'public.cloud_sync_control', 'SELECT'),
+  'authenticated cannot bypass the generation reader to inspect the control table');
+SELECT ok(NOT has_table_privilege('anon', 'public.cloud_sync_control', 'SELECT'),
+  'anon cannot inspect the restore control table');
 SELECT is((SELECT count(*) FROM public.cloud_sync_control WHERE singleton = true AND enabled = true), 1::bigint,
   'the singleton restore fence is initialized and enabled for the disposable test');
 
