@@ -111,8 +111,20 @@ async function makeEpub() {
 
 async function fetchPinnedEdrLabFixture() {
   const url = "https://raw.githubusercontent.com/edrlab/thorium-reader-epub-tests/c1be2e7bacb98befcbd1223fd7c9d37fbecf17c8/Rare_EPUB_test_suit/large-tables.epub";
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-  assert.equal(response.status, 200, "the pinned EDRLab EPUB fixture must be downloadable");
+  let response;
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+      if (response.status === 200) break;
+      lastError = new Error("HTTP " + response.status);
+    } catch (error) {
+      lastError = error;
+    }
+    if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+  }
+  assert.equal(response?.status, 200,
+    "the pinned EDRLab EPUB fixture must be downloadable after retries: " + (lastError?.message || "unknown error"));
   const bytes = Buffer.from(await response.arrayBuffer());
   assert.equal(bytes.length, 5801, "the pinned EDRLab fixture size must remain stable");
   const gitBlobSha = createHash("sha1")
@@ -143,11 +155,11 @@ const server = createServer((request, response) => {
   else response.end(readFileSync(file));
 });
 
+const epubPath = await makeEpub();
+const edrlabEpubPath = await fetchPinnedEdrLabFixture();
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ headless: true });
-const epubPath = await makeEpub();
-const edrlabEpubPath = await fetchPinnedEdrLabFixture();
 const pageErrors = [];
 const externalRequests = [];
 
