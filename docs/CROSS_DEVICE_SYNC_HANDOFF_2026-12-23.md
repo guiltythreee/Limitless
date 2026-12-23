@@ -2,10 +2,10 @@
 
 **Updated:** 23 December 2026  
 **Repository:** `guiltythreee/Limitless`  
-**Latest main:** `b2fe35b510bab35dbf66adafe4700158dfc6abd1`  
+**Latest main:** `26e6fabe485d585606d055b0a0b8ac6041ae6d01`  
 **Working branch:** `feature/cross-device-cas-mainline-20261223`  
 **Review PR:** [#1281](https://github.com/guiltythreee/Limitless/pull/1281)  
-**Latest verified checkpoint:** `2ab200cc6700e12a6a07764ef3da19139f1f796a`, 166 commits ahead and 0 behind `main`; 14 files in the PR diff. Latest mainline documentation updates are included without changing sync implementation paths. PR #1281 remains open and draft; GitHub reported it mergeable at this checkpoint.
+**Current PR head:** `1f22807abd36eddcdd2f07ce419e1fe609d3eb68`, 173 commits ahead and 0 behind `main`; 14 files in the PR diff. PR #1281 remains open and draft; GitHub reports it mergeable. Current exact-head CI and remaining scope are recorded in the latest checkpoint at the end of this handoff.
 
 ## User outcome
 
@@ -102,3 +102,31 @@ Latest tested implementation and documentation head: `cdd7145c785f4ddc39f311d63f
 The pgTAP output explicitly reports `1..34` and all 34 assertions as `ok`, including direct-DML denial, account isolation, exact-key policy, hidden Bookkeys/Lectern legacy rows, CAS conflict/tombstone behavior, ordered migration privilege gap, and preservation of pre-existing rows.
 
 These CI results validate the code and migration behavior in disposable CI infrastructure only. They do not substitute for an independent human security review or the documented two-browser/two-account disposable Supabase acceptance. Production migrations, activation, deployment and merge remain blocked pending those gates and explicit release authorization.
+
+
+## Current checkpoint — 23 December 2026, PR head 1f22807a
+
+**Branch/main reconciliation**
+- PR head: `1f22807abd36eddcdd2f07ce419e1fe609d3eb68`.
+- Main: `26e6fabe485d585606d055b0a0b8ac6041ae6d01`.
+- Comparison: **173 commits ahead, 0 behind**; the PR remains a 14-file change.
+- PR #1281 is open, draft and mergeable. No merge, deployment, production migration, production write or sync activation has occurred.
+
+**Exact-head checks**
+- [Supabase Cloud Sync CAS run 51332180938](https://github.com/guiltythreee/Limitless/actions/runs/51332180938): **passed**. The dedicated CAS test job completed successfully.
+- [P6 Learning Player Contract Types run 51332180883](https://github.com/guiltythreee/Limitless/actions/runs/51332180883): **passed**.
+- [Build Logical Reasoning run 51332180823](https://github.com/guiltythreee/Limitless/actions/runs/51332180823): **passed**.
+- [Build Probability run 51332180918](https://github.com/guiltythreee/Limitless/actions/runs/51332180918): **passed**.
+- [Open-source tooling validation run 51332181741](https://github.com/guiltythreee/Limitless/actions/runs/51332181741): **failed** in the browser-quality job's Codeforces practice-workspace/offline-library audit. Other completed jobs in that workflow passed, including workflow security, Python verifiers, JupyterLite, EPUB quality, OSV differential scan, upstream release drift and integration-health report. This is outside the cross-device-sync implementation scope and is intentionally not being changed in this workstream.
+- Engineering Backlog automation succeeded. Conditional/manual-heavy jobs were skipped and are not counted as passed validations.
+
+**Review and acceptance gates**
+- No submitted PR reviews or inline review threads are present.
+- Independent human review of SQL permissions, RLS, grants, migration/fresh-install parity, account isolation and client conflict handling remains outstanding.
+- Disposable real two-browser/two-account acceptance remains outstanding. Existing Node tests use simulated independent browser/storage contexts and do not replace that acceptance.
+- Confirm backups and active-client compatibility before any migration. Keep the PR draft until the independent review and disposable acceptance pass.
+
+**Scope for the current workstream**
+- Continue only cross-device sync implementation, tests, security review preparation and sync documentation.
+- Do not modify compiler functionality or competitive-programming/Codeforces section functionality as part of this workstream.
+- No production migration, deployment, merge or sync activation without explicit release authorization.
