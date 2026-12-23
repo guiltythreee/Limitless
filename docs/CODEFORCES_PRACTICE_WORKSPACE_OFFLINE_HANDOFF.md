@@ -1265,3 +1265,6 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - Extended the existing Playwright audit with a bounded fake local provider that holds an in-flight stress execution, closes the workspace, reopens the same problem object, then releases the old provider result. The old result must not enter stress history or overwrite the paused status.
 - The fake provider exists only inside the browser audit; no production stress provider was enabled. The production stress gate still requires a validated worker-backed provider with hard output/memory limits and abort termination.
 - This scenario is committed but remains unrun pending exact-head Actions completion.
+
+
+- Browser acceptance additionally holds a test-only local stress provider across problem close/reopen, then verifies the late provider completion neither changes the paused status nor appends a stress-history record. This remains a browser fixture; it does not enable production stress execution.
