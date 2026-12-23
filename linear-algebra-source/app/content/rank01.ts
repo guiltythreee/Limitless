@@ -38,7 +38,7 @@ export const rank01: Lesson[] = [
       { title: "A rectangular rank-deficient SVD", problem: "Find a full SVD of A = [[1, 0, 0], [0, 2, 0]], including its zero singular direction.", steps: [
         "AᵀA = diag(1, 4, 0), so the singular values in descending order are 2, 1 and 0. The rank is 2, although A has three columns.",
         "Choose V = [[0, 1, 0], [1, 0, 0], [0, 0, 1]], whose columns are right singular vectors for 2, 1 and 0. Then AV has columns (0, 2), (1, 0), (0, 0).",
-        "Choose U = [[1, 0], [0, 1]]. With Σ = [[2, 0, 0], [0, 1, 0]], we have UΣVᵀ = [[1, 0, 0], [0, 2, 0]] = A.",
+        "The left singular vectors are u₁ = (0, 1) and u₂ = (1, 0), so U = [[0, 1], [1, 0]]. With Σ = [[2, 0, 0], [0, 1, 0]], we have UΣVᵀ = [[1, 0, 0], [0, 2, 0]] = A.",
         "The third right singular vector (0, 0, 1) is in the null space and maps to zero; the rectangular SVD still exists."
       ] },
       { title: "Reading norms and conditioning", problem: "For A = [[3, 0], [4, 5]] with σ₁ = 3√5 and σ₂ = √5, check the Frobenius norm, the determinant and the condition number.", steps: [
