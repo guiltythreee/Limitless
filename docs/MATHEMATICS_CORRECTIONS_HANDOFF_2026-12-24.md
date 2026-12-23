@@ -43,7 +43,7 @@ The 21 December audit's Combinatorics count is stale relative to the current sou
 
 1. Complete a full 16-parameter review of each published Mathematics course, not just the corrected examples.
 2. Cold-solve representative and high-risk question banks with only the lesson prerequisites available; review every numerical answer, units, assumptions and distractors.
-3. Audit all Probability numeric prompts, including the seven items without explicit decimal-place instructions, for answer precision and tolerance consistency.
+3. The current Probability bank has 41 numeric items: 34 prompts explicitly request decimal places and seven do not. The regression checks every explicit-precision item; independently review the remaining seven for appropriate exact/tolerance grading.
 4. Review all nine current Combinatorics lessons and their problem families, including overlapping cases, repeated objects, adjacency restrictions, recurrences and generating functions; add depth only where independent assessment exposes a gap.
 5. Continue the depth and illustration audit across Calculus and Linear Algebra; course presence and structural checks are not evidence of mastery.
 6. Reconcile the Statistics route/readiness record with its separate chapter archive so that a chapter collection is not mistaken for a complete learner-facing course.
