@@ -205,3 +205,22 @@ test("context-only Lichess attempts are retained without inventing skill evidenc
   assert.equal(analytics.totalAttempts,1);
   assert.deepEqual(analytics.mastery,[]);
 });
+
+
+test("revision queue prioritizes repeated misses and keeps dataset/source identities separate",()=>{
+  const base=1_700_000_000_000;
+  const events=[
+    event({id:"miss-a1",source:"lichess",puzzleId:"repeat",puzzleSetVersion:"set-a",correct:false,occurredAt:base+1}),
+    event({id:"miss-a2",source:"lichess",puzzleId:"repeat",puzzleSetVersion:"set-a",correct:false,occurredAt:base+2}),
+    event({id:"miss-b",source:"lichess",puzzleId:"single",puzzleSetVersion:"set-a",correct:false,occurredAt:base+3}),
+    event({id:"miss-other-set",source:"lichess",puzzleId:"repeat",puzzleSetVersion:"set-b",correct:false,occurredAt:base+4}),
+    event({id:"miss-other-source",source:"curated",puzzleId:"repeat",puzzleSetVersion:"set-a",correct:false,occurredAt:base+5}),
+  ];
+  const analytics=buildChessAnalytics(events,base+3*86_400_000);
+  assert.equal(analytics.revisionQueue.length,4);
+  assert.equal(analytics.revisionQueue[0].puzzleId,"repeat");
+  assert.equal(analytics.revisionQueue[0].incorrectAttempts,2);
+  assert.equal(analytics.revisionQueue[0].source,"lichess");
+  assert.equal(analytics.revisionQueue[0].puzzleSetVersion,"set-a");
+  assert.deepEqual(analytics.revisionQueue.slice(1).map(item=>item.incorrectAttempts),[1,1,1]);
+});
