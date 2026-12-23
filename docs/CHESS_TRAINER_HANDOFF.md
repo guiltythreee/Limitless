@@ -3,7 +3,7 @@
 ## Current checkpoint
 
 - Repository: `guiltythreee/Limitless`.
-- Current `main` base: `26e6fabe485d585606d055b0a0b8ac6041ae6d01`.
+- Current `main` at the latest review: `60149039cfb0d26d60f8df1886419341ef903c71`. The PR's recorded base is `26e6fabe485d585606d055b0a0b8ac6041ae6d01`; `main` is one unrelated Math-Verify hardening commit ahead. The PR remains mergeable; do not claim it is based on the latest main until that delta is reconciled.
 - Active replacement branch: `feat/chess-training-foundation-20261223`.
 - Active draft PR: [#1370 — verified three-puzzle training session](https://github.com/guiltythreee/Limitless/pull/1370).
 - Pre-audit checkpoint preserved at [`backup/chess-pre-reuse-audit-20261223`](https://github.com/guiltythreee/Limitless/tree/backup/chess-pre-reuse-audit-20261223), commit `551251511e69ebb5a3a739e81f5a966f845909cc`.
@@ -104,3 +104,16 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Source commit `4a7981c75edbb6fb564c73e44de4f2138d5aac3f` passed the full Chess validation job: 20/20 adapter/event-store tests, type-check, static export, Chromium acceptance and axe desktop/mobile × light/dark with zero violations.
 - The Supabase allowlist regression, Studies engine, content-registration integrity, generated catalogue and site navigation checks also passed. Chess attempt history remains local-only and excluded from cloud sync.
 - No compiler or Competitive Programming source/section files were changed. The PR remains draft; no merge, public route exposure or production deployment occurred.
+
+
+## Latest continuation — 23 December 2026, exact-head validation and review
+
+- PR #1370 head remains `78e8f84cff7fc1f00214b033f79f485fb54cbe26`; the PR remains open and draft.
+- Current `main` is `60149039cfb0d26d60f8df1886419341ef903c71`. It is one commit ahead of the PR base due to an unrelated Math-Verify change (`fix(math-verification): fail closed on ambiguous answer pairs`). GitHub reports the PR mergeable, but the feature branch has not been updated with that commit. No broad merge or unrelated math changes were introduced into Chess.
+- Exact-head workflow run [#51349570865](https://github.com/guiltythreee/Limitless/actions/runs/51349570865) completed: Chess controlled-board source/rules/Chromium acceptance passed, integration-health report passed, OSV differential PR scan passed, and the full check-run collection reported 40 successful, 15 skipped, zero failed and zero pending. The 15 skipped jobs include the Agent PR evidence gate (draft-only condition), deployment and unrelated conditional/scheduled/manual jobs; skipped is not a pass.
+- Chess validation job [#158641520043](https://github.com/guiltythreee/Limitless/actions/runs/51349570865/job/158641520043) passed the adapter tests, TypeScript type-check, static export, first-use export checks, Chromium acceptance and axe desktop/mobile × light/dark audit.
+- Inspected the learner-facing component and automated accessibility contracts: the board exposes 64 uniquely named squares, a labelled board group, keyboard navigation, polite atomic move feedback, and hint/solution disclosure relationships. These are code/automation findings, not a manual screen-reader result.
+- PR description now contains the required user-outcome, product-acceptance, ecosystem/reuse, reuse-decision and validation evidence sections. The Agent PR evidence workflow intentionally skips drafts and must be rerun after a future ready-for-review transition.
+- Manual NVDA and VoiceOver acceptance remains outstanding. The actual board interaction, focus order, square/piece announcements, move feedback, hint/solution disclosure and reset/next-puzzle controls must be exercised with real screen readers. Do not substitute axe or keyboard automation for this review.
+- No merge, public `/chess/` route, Cloudflare publication or production deployment occurred. No compiler or Competitive Programming development files were changed.
+- Next authorized step: complete manual NVDA/VoiceOver review, then reconcile the one-commit mainline delta, rerun exact-head validation, and only then consider ready-for-review status.
