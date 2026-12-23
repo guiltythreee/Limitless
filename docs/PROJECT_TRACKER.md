@@ -3477,3 +3477,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - Feature adapters continue to own their content, IndexedDB, Cache Storage, service-worker scope and quota policy. Existing Codeforces and Lectern implementations are reused; no global worker or second content store.
 - Adds nine Node built-in lifecycle tests and a Node 22 workflow. Exact-head test run on the original implementation passed: [run #51290507599](https://github.com/guiltythreee/Limitless/actions/runs/51290507599). Reconciled branch requires its own exact-head CI before acceptance.
 - This is a backend extension contract only; it does not claim additional learner-facing features are offline. No production route, data migration, paid service or deployment is included.
+
+
+## Optional-offline resource package adapter — 23 December 2026
+
+- Added `shared/offline/resource-package-adapter.mjs`, an adapter implementing the shared capability lifecycle over injected feature-owned storage.
+- Adds manifest validation, normalized relative paths, per-resource and package byte ceilings, sequential cancellable downloads, progress reporting, SHA-256 checks before staging and during manager verification, and cleanup of partial staging on failure.
+- Storage driver remains responsible for quota policy, durable storage, atomic activation, previous-version restoration and owned-resource removal. No global cache, database or service worker is introduced.
+- Added six adapter tests and expanded the dedicated Node 22 workflow to run both capability and resource-package suites.
+- Feature-specific Lectern and Codeforces storage drivers remain follow-up integrations; this adapter is a tested reusable contract, not a claim that those features have changed.
