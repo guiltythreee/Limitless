@@ -41,19 +41,21 @@
     <section class="panel" aria-labelledby="point-heading">
       <h2 class="panel-heading" id="point-heading">Move the point of contact</h2>
       <p class="panel-copy">Function: <strong>f(x) = x² / 2</strong></p>
-      <label for="point">Position on the curve</label>
+      <label for="point">Point P · position a</label>
       <input id="point" type="range" min="-3" max="3" step="0.1" value="1">
+      <label for="delta">Point Q · horizontal distance Δx</label>
+      <input id="delta" type="range" min="0.1" max="2" step="0.1" value="1">
       <div class="metric">
-        <span class="metric-label">Current derivative · f′(a)</span>
-        <output class="metric-value" id="readout" for="point" aria-live="polite" aria-atomic="true">a = 1.0 · f′(a) = 1.0</output>
+        <span class="metric-label">Secant slope compared with the derivative</span>
+        <output class="metric-value" id="readout" for="point delta" aria-live="polite" aria-atomic="true">a = 1.0 · Δx = 1.0 · secant slope = 1.50 · f′(a) = 1.00</output>
       </div>
-      <p class="note">For this function, f′(a) = a. Move the slider through zero to see the tangent change from a negative slope to a positive one.</p>
+      <p class="note">The red line joins P and Q (the secant). The dashed green line is the tangent at P. Move Q towards P by reducing Δx: the secant slope approaches f′(a) = a.</p>
     </section>
     <section class="panel graph-panel" aria-label="Interactive function graph">
       <div class="graph-topline">
         <div>
           <h2 class="panel-heading">Function and tangent</h2>
-          <p class="panel-copy">The red line is the tangent at the selected point.</p>
+          <p class="panel-copy">The red line is the secant through P and Q; the dashed green line is the tangent at P.</p>
         </div>
         <span class="live-chip">Live graph</span>
       </div>
