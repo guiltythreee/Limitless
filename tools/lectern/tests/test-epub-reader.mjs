@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { outlineFromEpub, inspectEpub, EPUB_MIME } from "../epub-reader.mjs";
 import { normalizeEpubText } from "../../../shared/epub/normalize.mjs";
+import { epubChapterList } from "../../../shared/epub/epub-reader.mjs";
 
 test("EPUB outline uses TOC chapters as reading checklists without inventing problem sets", () => {
   const outline = outlineFromEpub({
@@ -27,4 +28,26 @@ test("EPUB text normalization preserves unicode while folding typography", () =>
 test("invalid EPUB archives are rejected instead of becoming a full-book outline", async () => {
   const zipHeaderOnly = new Uint8Array([0x50, 0x4b, 0x03, 0x04]).buffer;
   await assert.rejects(() => inspectEpub(zipHeaderOnly), error => error.code === "epub-invalid");
+});
+
+
+test("EPUB chapter list sorts boundaries, drops invalid/duplicate positions and adds a beginning", () => {
+  assert.deepEqual(
+    epubChapterList(
+      [{ start: 2, count: 3, title: "  Chapter Two  " }],
+      5,
+      [{ p: 3, title: "Nested section" }, { p: 2, title: "Duplicate boundary" }, { p: 5, title: "Out of range" }, { p: -1, title: "Invalid" }],
+    ),
+    [
+      { p: 0, title: "Beginning" },
+      { p: 2, title: "Chapter Two" },
+      { p: 3, title: "Nested section" },
+    ],
+  );
+});
+
+test("EPUB chapter list preserves a real first chapter instead of adding a synthetic beginning", () => {
+  assert.deepEqual(epubChapterList([{ start: 0, count: 1, title: "Introduction" }], 1), [
+    { p: 0, title: "Introduction" },
+  ]);
 });
