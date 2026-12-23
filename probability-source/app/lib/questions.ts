@@ -31,7 +31,10 @@ export function grade(item: QuizItem, picked: number[]): { score: number; status
     const requestedTolerance = places === undefined ? Number.POSITIVE_INFINITY : 0.5 * 10 ** -places;
     const tolerance = Math.min(item.numericAnswer.tolerance, requestedTolerance);
     const roundingSlack = Number.EPSILON * Math.max(1, Math.abs(target)) * 4;
-    const correct = valid && Math.abs(picked[0] - target) <= tolerance + roundingSlack;
+    const distance = valid ? Math.abs(picked[0] - target) : Number.POSITIVE_INFINITY;
+    // Exact rounded targets always pass. Midpoint ties are excluded because
+    // the prompt does not specify a tie-breaking convention (half-up/even).
+    const correct = valid && (distance === 0 || distance < tolerance - roundingSlack);
     return { score: correct ? 1 : 0, status: correct ? "correct" : "incorrect" };
   }
   const right = correctSet(item);
