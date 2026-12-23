@@ -5,7 +5,7 @@
 **Current main:** `9c5c20a4d9eb5a1b705a183db2af295107570a19`  
 **Latest production deployment:** [run #51323999852](https://github.com/guiltythreee/Limitless/actions/runs/51323999852), deployed Worker version `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3`.
 
-The mainline release passed the static-export freshness gate, asset-exclusion policy, content registry and route validation, Studies/navigation interoperability, search-index compatibility, local pinned PDF library build, deployment and all post-deploy checks. The exact-version production verifier passed 19 routes, the homepage scripts, Open Source tooling assets, Maths Trainer production/backup round-trip, and the production search index.
+The mainline release passed the static-export freshness gate, asset-exclusion policy, content registry and route validation, Studies/navigation interoperability, search-index compatibility, local pinned PDF library build, deployment and all post-deploy checks (22/22 deployment-job steps completed successfully). The exact-version production verifier passed 19 routes, the homepage scripts, Open Source tooling assets, Maths Trainer production/backup round-trip, and the production search index.
 
 The production verifier added by PR #1343 also confirmed these live assets return HTTP 200 with the expected content types:
 - `/shared/epub/chapter-splitter.mjs`
