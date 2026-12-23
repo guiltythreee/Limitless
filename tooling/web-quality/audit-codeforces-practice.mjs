@@ -81,6 +81,10 @@ let holdNextPoll = false;
 let releaseHeldPoll;
 let signalHeldPoll;
 const heldPollSeen = new Promise((resolve) => { signalHeldPoll = resolve; });
+let holdNextPollForDisconnect = false;
+let releaseDisconnectPoll;
+let signalDisconnectPoll;
+const disconnectPollSeen = new Promise((resolve) => { signalDisconnectPoll = resolve; });
 
 function fail(message) {
   throw new Error("[Codeforces practice browser acceptance] " + message);
@@ -253,6 +257,11 @@ try {
       });
     }
     if (request.method() === "GET") {
+      if (holdNextPollForDisconnect) {
+        holdNextPollForDisconnect = false;
+        signalDisconnectPoll();
+        await new Promise((resolve) => { releaseDisconnectPoll = resolve; });
+      }
       if (holdNextPoll) {
         holdNextPoll = false;
         signalHeldPoll();
@@ -468,6 +477,25 @@ try {
       id: namedVersion?.id
     }));
   }
+  await page.evaluate(() => {
+    const prototype = IDBObjectStore.prototype;
+    const original = prototype.put;
+    prototype.put = function (...args) {
+      if (this.name !== "drafts") return original.apply(this, args);
+      prototype.put = original;
+      throw new DOMException("simulated checkpoint quota exhaustion", "QuotaExceededError");
+    };
+  });
+  await page.locator("#cf-practice-draft-version-name").fill("Quota-failed checkpoint");
+  await page.locator("#cf-practice-draft-save-version").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-save-status")?.textContent?.includes("Browser storage is full")
+    && document.getElementById("cf-practice-save-status")?.textContent?.includes("browser recovery copy"), null, { timeout: 10000 });
+  const versionsAfterQuotaFailure = await page.evaluate(() => window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" }));
+  if (versionsAfterQuotaFailure.some(version => version.label === "Quota-failed checkpoint")
+    || !versionsAfterQuotaFailure.some(version => version.label === "Known-good addition")) {
+    fail("a quota-failed named checkpoint replaced or removed an existing saved version");
+  }
+  await page.locator("#cf-practice-draft-version-name").fill("");
   const changedCode = code.replace("cout << a+b", "cout << a-b");
   await page.locator("#cf-practice-code").fill(changedCode);
   await page.waitForFunction(async () => {
@@ -588,6 +616,33 @@ try {
   await page.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
   const savedCustomTests = await page.evaluate(() => window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" }));
   if (savedCustomTests.length !== 1 || savedCustomTests[0].input !== "10 20" || savedCustomTests[0].expectedOutput !== "30") fail("custom test was not persisted in its per-problem IndexedDB store");
+  const draftBeforeCustomQuota = await page.evaluate(async () => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode);
+  await page.evaluate(() => {
+    const prototype = IDBObjectStore.prototype;
+    const original = prototype.put;
+    prototype.put = function (...args) {
+      if (this.name !== "customTests") return original.apply(this, args);
+      prototype.put = original;
+      throw new DOMException("simulated custom-test quota exhaustion", "QuotaExceededError");
+    };
+  });
+  await page.locator("#cf-practice-custom-label").fill("Quota-failed test");
+  await page.locator("#cf-practice-custom-input").fill("99 1");
+  await page.locator("#cf-practice-custom-expected").fill("100");
+  await page.locator("#cf-practice-custom-save").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-custom-status")?.textContent?.includes("Browser storage is full")
+    && document.getElementById("cf-practice-custom-status")?.textContent?.includes("existing saved tests are unchanged"), null, { timeout: 10000 });
+  const customStateAfterQuota = await page.evaluate(async () => ({
+    tests: await window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" }),
+    draft: (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode
+  }));
+  if (customStateAfterQuota.tests.length !== 1 || customStateAfterQuota.tests[0].id !== savedCustomTests[0].id
+    || customStateAfterQuota.draft !== draftBeforeCustomQuota) {
+    fail("a custom-test quota failure changed an existing saved test or the editor draft");
+  }
+  await page.locator("#cf-practice-custom-label").fill("");
+  await page.locator("#cf-practice-custom-input").fill("");
+  await page.locator("#cf-practice-custom-expected").fill("");
   await page.locator('[data-custom-edit="' + savedCustomTests[0].id + '"]').click();
   // editCustomTest awaits IndexedDB; wait for the original record to hydrate
   // the form before submitting, or a fast browser can save incomplete values.
@@ -838,15 +893,48 @@ try {
       label: "Browser-local test provider",
       priority: 10,
       requiresNetwork: false,
+      stressCapabilities: {
+        dedicatedWorker: true,
+        terminatesOnAbort: true,
+        enforcesOutputLimit: true,
+        enforcesMemoryLimit: true
+      },
       canExecute: (context) => context.language === "cpp17" && !context.sourceCode.includes("__force_remote__"),
       execute: async (context) => {
-        window.__localProviderCalls.push({ problemId: context.problem.id, stdin: context.stdin });
+        window.__localProviderCalls.push({ problemId: context.problem?.id || null, stdin: context.stdin });
+        if (window.__holdLocalExecution) {
+          window.__localExecutionStarted = true;
+          await new Promise(resolve => { window.__releaseLocalExecution = resolve; });
+        }
+        if (window.__holdLocalStressExecution) {
+          window.__localStressExecutionStarted = true;
+          await new Promise(resolve => { window.__releaseLocalStressExecution = resolve; });
+        }
         const stdout = context.stdin === "exact-mode" ? "x " : context.stdin === "10 20" ? "30\n" : "3\n";
         return { status: "Accepted", stdout, stderr: "", compileOutput: "", time: "0.00", memory: 0 };
       }
     });
   });
+  await page.waitForFunction(() => {
+    const editor = document.getElementById("cf-practice-code");
+    const run = document.getElementById("cf-practice-run");
+    return editor && !editor.disabled && editor.value.trim() && run && !run.disabled;
+  }, null, { timeout: 15000 });
+  await page.evaluate(() => { window.__holdLocalExecution = true; window.__localExecutionStarted = false; });
+  await page.locator("#cf-practice-run").click();
+  await page.waitForFunction(() => window.__localExecutionStarted === true, null, { timeout: 10000 });
   await page.context().setOffline(true);
+  await page.waitForFunction(() => navigator.onLine === false, null, { timeout: 10000 });
+  const localExecutionAcrossDisconnect = await page.evaluate(() => ({
+    running: document.getElementById("cf-practice-run")?.disabled,
+    status: document.getElementById("cf-practice-run-status")?.textContent || ""
+  }));
+  if (!localExecutionAcrossDisconnect.running || /cancelled/i.test(localExecutionAcrossDisconnect.status)) {
+    fail("an in-progress local execution was incorrectly cancelled by a network disconnect");
+  }
+  await page.evaluate(() => { window.__holdLocalExecution = false; window.__releaseLocalExecution?.(); });
+  await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"), null, { timeout: 10000 });
+  await page.evaluate(() => { window.__localProviderCalls.length = 0; });
   await page.waitForFunction(() => navigator.onLine === false && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
   await page.locator("#cf-practice-code").fill(code);
   await page.locator("#cf-practice-run").click();
@@ -881,6 +969,236 @@ try {
   if (judgeRequests.length !== 4) fail("an unsupported local source did not fall back to the remote Judge0 provider");
   const localCallsAfterFallback = await page.evaluate(() => window.__localProviderCalls.length);
   if (localCallsAfterFallback !== 0) fail("the local provider was invoked for a source it declared unsupported");
+
+  // A remote execution is cancelled on disconnect; it must not publish a late result.
+  holdNextPollForDisconnect = true;
+  await page.locator("#cf-practice-run").click();
+  await Promise.race([
+    disconnectPollSeen,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("remote disconnect poll was not reached")), 15000)),
+  ]);
+  await page.context().setOffline(true);
+  await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("active online execution was cancelled"), null, { timeout: 10000 });
+  const remoteDisconnectState = await page.evaluate(() => ({
+    runDisabled: document.getElementById("cf-practice-run")?.disabled === true,
+    interrupted: Boolean(document.querySelector("#cf-practice-results .cf-practice-result.interrupted")),
+    status: document.getElementById("cf-practice-run-status")?.textContent || ""
+  }));
+  if (!remoteDisconnectState.runDisabled || !remoteDisconnectState.interrupted) {
+    fail("an active remote execution did not cancel cleanly or remained incorrectly runnable while offline: " + JSON.stringify(remoteDisconnectState));
+  }
+  releaseDisconnectPoll?.();
+  await page.waitForTimeout(100);
+  const remoteAfterLateResponse = await page.evaluate(() => ({
+    interrupted: Boolean(document.querySelector("#cf-practice-results .cf-practice-result.interrupted")),
+    accepted: Boolean(document.querySelector("#cf-practice-results .cf-practice-result.pass")),
+    status: document.getElementById("cf-practice-run-status")?.textContent || ""
+  }));
+  if (!remoteAfterLateResponse.interrupted || remoteAfterLateResponse.accepted
+    || !remoteAfterLateResponse.status.includes("active online execution was cancelled")) {
+    fail("the released remote response published a late verdict after disconnect: " + JSON.stringify(remoteAfterLateResponse));
+  }
+  await page.context().setOffline(false);
+  await page.waitForFunction(() => navigator.onLine === true && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
+
+  // Closing a problem invalidates a live differential-stress session. A late
+  // provider completion must not record a run or overwrite the paused status.
+  await page.locator("#cf-practice-code").fill(code);
+  await page.locator("#cf-stress-workbench").evaluate(element => { element.open = true; });
+  await page.locator("#cf-stress-reference").fill(code);
+  await page.locator("#cf-stress-iterations").fill("1");
+  await page.waitForFunction(() => !document.getElementById("cf-stress-run")?.disabled, null, { timeout: 10000 });
+  const stressHistoryBeforeClose = await page.locator("#cf-stress-history-list").textContent();
+  await page.evaluate(() => {
+    window.__holdLocalStressExecution = true;
+    window.__localStressExecutionStarted = false;
+  });
+  await page.locator("#cf-stress-run").click();
+  try {
+    await page.waitForFunction(() => window.__localStressExecutionStarted === true, null, { timeout: 10000 });
+  } catch (error) {
+    const stressDebug = await page.evaluate(() => {
+      const editor = document.getElementById("cf-practice-code");
+      const provider = window.LimitlessCodeforcesExecution?.selectProvider?.({
+        language: "cpp17", sourceCode: editor?.value || ""
+      });
+      return {
+        status: document.getElementById("cf-stress-status")?.textContent || "",
+        providerNote: document.getElementById("cf-stress-provider-note")?.textContent || "",
+        runDisabled: document.getElementById("cf-stress-run")?.disabled,
+        candidateLength: editor?.value?.length || 0,
+        referenceLength: document.getElementById("cf-stress-reference")?.value?.length || 0,
+        generatorType: document.getElementById("cf-stress-generator-type")?.value || "",
+        iterations: document.getElementById("cf-stress-iterations")?.value || "",
+        providerId: provider?.id || null,
+        providerRequiresNetwork: provider?.requiresNetwork,
+        stressCapabilities: provider?.stressCapabilities || null
+      };
+    });
+    fail("stress provider did not start: " + JSON.stringify(stressDebug) + "; " + error.message);
+  }
+  await page.locator("#cf-practice-close").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true
+    && document.getElementById("cf-stress-status")?.textContent?.includes("Stress work paused because the problem was closed"), null, { timeout: 10000 });
+  await page.waitForFunction(() => document.getElementById("cf-stress-run")?.disabled === false, null, { timeout: 10000 });
+  await page.evaluate(problem => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
+  await page.evaluate(() => {
+    window.__holdLocalStressExecution = false;
+    window.__releaseLocalStressExecution?.();
+  });
+  await page.waitForTimeout(100);
+  const stressAfterReopen = await page.evaluate(() => ({
+    status: document.getElementById("cf-stress-status")?.textContent || "",
+    history: document.getElementById("cf-stress-history-list")?.textContent || ""
+  }));
+  if (!stressAfterReopen.status.includes("Stress work paused because the problem was closed")
+    || stressAfterReopen.history !== stressHistoryBeforeClose) {
+    fail("a late stress-provider completion published into a reopened problem session: " + JSON.stringify(stressAfterReopen));
+  }
+
+  // Reopen the exact same problem object while earlier IndexedDB reads are pending.
+  // Object identity alone is insufficient; the workspace-session generation must win.
+  await page.evaluate(() => {
+    const store = window.LimitlessCodeforcesOffline;
+    const originalCustomRead = store.listCustomTests.bind(store);
+    const originalVersionRead = store.listDraftVersions.bind(store);
+    window.__originalListCustomTests = originalCustomRead;
+    window.__originalListDraftVersions = originalVersionRead;
+    window.__releaseStaleCustomRead = null;
+    window.__releaseStaleVersionRead = null;
+    window.__staleCustomReadStarted = false;
+    window.__staleVersionReadStarted = false;
+    let holdCustom = true;
+    let holdVersions = true;
+    store.listCustomTests = async (...args) => {
+      if (holdCustom) {
+        holdCustom = false;
+        window.__staleCustomReadStarted = true;
+        await new Promise(resolve => { window.__releaseStaleCustomRead = resolve; });
+        throw new Error("stale same-problem custom-test read");
+      }
+      return originalCustomRead(...args);
+    };
+    store.listDraftVersions = async (...args) => {
+      if (holdVersions) {
+        holdVersions = false;
+        window.__staleVersionReadStarted = true;
+        await new Promise(resolve => { window.__releaseStaleVersionRead = resolve; });
+        throw new Error("stale same-problem draft-history read");
+      }
+      return originalVersionRead(...args);
+    };
+  });
+  await page.evaluate(problem => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => window.__staleCustomReadStarted && window.__staleVersionReadStarted, null, { timeout: 10000 });
+  await page.evaluate(problem => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit"
+    && document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved")
+    && document.getElementById("cf-practice-draft-history-list")?.textContent?.includes("Known-good addition"), null, { timeout: 15000 });
+  await page.evaluate(() => {
+    window.__releaseStaleCustomRead?.();
+    window.__releaseStaleVersionRead?.();
+  });
+  await page.waitForTimeout(100);
+  const sameProblemReopenState = await page.evaluate(() => ({
+    customList: document.getElementById("cf-practice-custom-list")?.textContent || "",
+    history: document.getElementById("cf-practice-draft-history-list")?.textContent || ""
+  }));
+  if (sameProblemReopenState.customList.includes("stale same-problem")
+    || sameProblemReopenState.history.includes("stale same-problem")) {
+    fail("an older IndexedDB read overwrote the newly reopened session for the same problem");
+  }
+  await page.evaluate(() => {
+    const store = window.LimitlessCodeforcesOffline;
+    store.listCustomTests = window.__originalListCustomTests;
+    store.listDraftVersions = window.__originalListDraftVersions;
+    delete window.__originalListCustomTests;
+    delete window.__originalListDraftVersions;
+  });
+
+  // A delayed cross-tab read must not update a workspace after it has been closed,
+  // even when the same problem object is reopened before the old read completes.
+  await page.evaluate(() => {
+    const store = window.LimitlessCodeforcesOffline;
+    window.__originalGetDraftForStaleTab = store.getDraft.bind(store);
+    window.__staleTabReadStarted = false;
+    window.__releaseStaleTabRead = null;
+    let hold = true;
+    store.getDraft = async (...args) => {
+      if (hold) {
+        hold = false;
+        window.__staleTabReadStarted = true;
+        await new Promise(resolve => { window.__releaseStaleTabRead = resolve; });
+        return { revision: 999999, sourceCode: "// stale cross-tab read after close", updatedAt: new Date().toISOString() };
+      }
+      return window.__originalGetDraftForStaleTab(...args);
+    };
+    const channel = new BroadcastChannel("limitless-codeforces-drafts-v1");
+    channel.postMessage({ problemId: "2000-A", revision: 999999, writerId: "browser-audit-stale-tab" });
+    channel.close();
+  });
+  await page.waitForFunction(() => window.__staleTabReadStarted === true, null, { timeout: 10000 });
+  await page.locator("#cf-practice-close").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
+  await page.evaluate(problem => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit"
+    && document.getElementById("cf-practice-code")?.value.includes("cout << a+b"), null, { timeout: 15000 });
+  await page.evaluate(() => window.__releaseStaleTabRead?.());
+  await page.waitForTimeout(100);
+  const staleTabState = await page.evaluate(() => ({
+    code: document.getElementById("cf-practice-code")?.value || "",
+    status: document.getElementById("cf-practice-save-status")?.textContent || ""
+  }));
+  if (staleTabState.code.includes("stale cross-tab")
+    || staleTabState.status.includes("Updated from another tab")) {
+    fail("a delayed cross-tab read overwrote the reopened workspace after close");
+  }
+  await page.evaluate(() => {
+    const store = window.LimitlessCodeforcesOffline;
+    store.getDraft = window.__originalGetDraftForStaleTab;
+    delete window.__originalGetDraftForStaleTab;
+  });
+
+  // Clipboard completion belongs to the workspace that initiated submission.
+  // Closing and reopening the same problem must suppress the old completion status.
+  await page.evaluate(() => {
+    window.__clipboardWriteStarted = false;
+    window.__releaseClipboardWrite = null;
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          window.__clipboardWriteStarted = true;
+          await new Promise(resolve => { window.__releaseClipboardWrite = resolve; });
+        }
+      }
+    });
+    window.open = () => null;
+  });
+  await page.locator("#cf-practice-submit").click();
+  await page.waitForFunction(() => window.__clipboardWriteStarted === true, null, { timeout: 10000 });
+  await page.locator("#cf-practice-close").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
+  await page.evaluate(problem => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit"
+    && document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 15000 });
+  await page.evaluate(() => window.__releaseClipboardWrite?.());
+  await page.waitForTimeout(100);
+  const clipboardState = await page.locator("#cf-practice-run-status").textContent();
+  if (clipboardState.includes("Solution copied") || clipboardState.includes("Could not access the clipboard")) {
+    fail("a clipboard completion from the previous workspace replaced the reopened problem status");
+  }
+
+  // The embedded workspace close action must remain keyboard-operable.
+  await page.locator("#cf-practice-close").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
+  if (!(await page.locator("#cf-practice-save-status").textContent()).includes("Saved locally")) {
+    fail("keyboard activation of the embedded close control did not preserve the draft status");
+  }
+  const embeddedCloseFocus = await page.evaluate(() => document.activeElement?.matches?.('#cf-problem-list [data-practice-key]') === true);
+  if (!embeddedCloseFocus) fail("closing the embedded workspace did not return keyboard focus to the problem catalogue");
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
   // Offline library: package the loaded problem, then reopen it with network access disabled.
@@ -1102,6 +1420,57 @@ try {
     db.close();
     return Boolean(savedAt && savedAt !== previousSavedAt);
   }, savedAtBeforeRefresh, { timeout: 15000 });
+
+  // Removing a package while its refresh is in flight must win the final
+  // serialized mutation order; the refresh cannot resurrect a deleted copy.
+  await page.evaluate(async () => {
+    const source = await window.LimitlessCodeforcesOffline.get("2000-A");
+    window.__refreshRemoveRacePack = {
+      ...source,
+      id: "9999-Z",
+      problem: { ...source.problem, contestId: 9999, index: "Z", name: "Refresh/remove race fixture" },
+      sourceUrl: "https://codeforces.com/problemset/problem/9999/Z"
+    };
+    await window.LimitlessCodeforcesOffline.save(window.__refreshRemoveRacePack);
+    await window.LimitlessCodeforcesOffline.render();
+    const practice = window.LimitlessCodeforcesPractice;
+    window.__originalPreparePackageForRace = practice.preparePackage.bind(practice);
+    window.__racePrepareStarted = false;
+    window.__releaseRacePrepare = null;
+    practice.preparePackage = async problem => {
+      if (Number(problem.contestId) !== 9999 || String(problem.index) !== "Z") {
+        return window.__originalPreparePackageForRace(problem);
+      }
+      window.__racePrepareStarted = true;
+      await new Promise(resolve => { window.__releaseRacePrepare = resolve; });
+      return { ...window.__refreshRemoveRacePack, problem: { ...window.__refreshRemoveRacePack.problem } };
+    };
+  });
+  await page.locator('[data-offline-refresh="9999-Z"]').click();
+  await page.waitForFunction(() => window.__racePrepareStarted === true, null, { timeout: 10000 });
+  await page.locator('[data-offline-remove="9999-Z"]').click();
+  await page.evaluate(() => window.__releaseRacePrepare?.());
+  await page.waitForFunction(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const record = await new Promise((resolve, reject) => {
+      const get = db.transaction("problems", "readonly").objectStore("problems").get("9999-Z");
+      get.onsuccess = () => resolve(get.result);
+      get.onerror = () => reject(get.error);
+    });
+    db.close();
+    return !record;
+  }, null, { timeout: 15000 });
+  await page.waitForFunction(() => !document.querySelector('[data-offline-id="9999-Z"]'), null, { timeout: 10000 });
+  if (await page.locator('[data-offline-id="9999-Z"]').count()) {
+    fail("the offline list did not remove a package after the serialized delete completed");
+  }
+  await page.evaluate(() => {
+    window.LimitlessCodeforcesPractice.preparePackage = window.__originalPreparePackageForRace;
+    delete window.__originalPreparePackageForRace;
+    delete window.__refreshRemoveRacePack;
+  });
+
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
   await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), null, { timeout: 15000 });
@@ -1161,7 +1530,47 @@ try {
   const offlineMathStyle = await offlinePage.locator("#cf-practice-statement .katex").evaluate(element => getComputedStyle(element).fontFamily);
   if (!offlineMathStyle.includes("KaTeX_Main")) fail("the cold offline statement did not load the cached KaTeX stylesheet");
   if (await offlinePage.locator("#cf-practice-code").inputValue() !== code) fail("the offline workspace did not restore its local draft");
-  if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("requires an execution runtime")) fail("offline execution limitation was not communicated");
+  if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("compatible local runtime")
+    || !(await offlinePage.locator("#cf-practice-run-help").textContent()).includes("compatible local C++ runtime")) {
+    fail("offline execution limitation was not communicated in the status and editor help");
+  }
+
+  // A saved-package read must not open an old copy after another navigation begins.
+  await offlinePage.evaluate(() => {
+    const offline = window.LimitlessCodeforcesOffline;
+    window.__originalOfflineGet = offline.get.bind(offline);
+    window.__offlineGetStarted = false;
+    window.__releaseOfflineGet = null;
+    offline.get = async (...args) => {
+      window.__offlineGetStarted = true;
+      await new Promise(resolve => { window.__releaseOfflineGet = resolve; });
+      const pack = await window.__originalOfflineGet(...args);
+      return pack ? { ...pack, problem: { ...pack.problem, name: "Stale offline package" } } : pack;
+    };
+  });
+  await offlinePage.locator('[data-offline-open="2000-A"]').click();
+  await offlinePage.waitForFunction(() => window.__offlineGetStarted === true, null, { timeout: 10000 });
+  await offlinePage.evaluate(() => {
+    window.__navigationStarted = false;
+    window.addEventListener("limitless:codeforces-navigation-started", () => { window.__navigationStarted = true; }, { once: true });
+    window.__currentNavigationPromise = window.LimitlessCodeforcesPractice.open({
+      contestId: 2000, index: "A", name: "Current navigation", tags: []
+    });
+  });
+  await offlinePage.waitForFunction(() => window.__navigationStarted === true, null, { timeout: 5000 });
+  await offlinePage.evaluate(() => window.__releaseOfflineGet?.());
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "Current navigation", null, { timeout: 15000 });
+  await offlinePage.waitForTimeout(100);
+  if (await offlinePage.locator("#cf-practice-title").textContent() !== "Current navigation") {
+    fail("a delayed saved-package read replaced a newer problem navigation");
+  }
+  await offlinePage.evaluate(() => {
+    window.LimitlessCodeforcesOffline.get = window.__originalOfflineGet;
+    delete window.__originalOfflineGet;
+  });
+  await offlinePage.locator('[data-offline-open="2000-A"]').click();
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 10000 });
+
   await offlinePage.locator("#cf-practice-custom-tests summary").click();
   await offlinePage.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
   if (!(await offlinePage.locator("#cf-practice-custom-run").isDisabled())) fail("custom test execution remained enabled without an internet connection");
@@ -1339,6 +1748,72 @@ try {
   } finally {
     if (restartContext) await restartContext.close();
     await rm(restartProfile, { recursive: true, force: true });
+  }
+
+  // The standalone workspace shell and close control must work offline by keyboard.
+  const standaloneOfflineUrl = new URL("/codeforces-red/workspace.html?problem=2000A&offline=1", base).toString();
+  const standaloneResponse = await offlinePage.goto(standaloneOfflineUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
+  if (!standaloneResponse?.ok()) fail("standalone workspace did not load from the offline app shell");
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
+
+  // Browser back must use the same draft-preserving close path as the close button.
+  await offlinePage.evaluate(() => {
+    const path = location.pathname;
+    history.replaceState({}, "", path);
+    history.pushState({}, "", path + "?problem=2000A&offline=1");
+    history.back();
+  });
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true
+    && document.getElementById("workspace-feedback")?.textContent?.includes("Choose another problem"), null, { timeout: 15000 });
+  if (await offlinePage.evaluate(() => document.activeElement?.id) !== "workspace-problem-id") {
+    fail("browser back did not close the standalone workspace through the draft-safe path or restore focus");
+  }
+
+  const reopenedStandalone = await offlinePage.goto(standaloneOfflineUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
+  if (!reopenedStandalone?.ok()) fail("standalone workspace did not reopen after browser-back acceptance");
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
+
+  // If the draft cannot be flushed, browser back must not strand the learner
+  // on a URL that no longer identifies the still-open problem.
+  await offlinePage.evaluate(() => {
+    const store = window.LimitlessCodeforcesOffline;
+    window.__originalSaveDraftForBack = store.saveDraft.bind(store);
+    window.__originalStorageSetItemForBack = Storage.prototype.setItem;
+    store.saveDraft = async () => { throw new DOMException("simulated quota exhaustion", "QuotaExceededError"); };
+    Object.defineProperty(Storage.prototype, "setItem", {
+      configurable: true,
+      writable: true,
+      value() { throw new DOMException("simulated quota exhaustion", "QuotaExceededError"); }
+    });
+    const editor = document.getElementById("cf-practice-code");
+    editor.value += "\n// unsaved browser-back recovery fixture";
+    editor.dispatchEvent(new Event("input", { bubbles: true }));
+    const path = location.pathname;
+    history.replaceState({}, "", path);
+    history.pushState({}, "", path + "?problem=2000A&offline=1");
+    history.back();
+  });
+  await offlinePage.waitForFunction(() => location.search.includes("problem=2000A")
+    && document.getElementById("cf-practice-workspace")?.hidden === false
+    && document.getElementById("workspace-feedback")?.textContent?.includes("Draft could not be saved"), null, { timeout: 15000 });
+  await offlinePage.evaluate(() => {
+    window.LimitlessCodeforcesOffline.saveDraft = window.__originalSaveDraftForBack;
+    Object.defineProperty(Storage.prototype, "setItem", {
+      configurable: true,
+      writable: true,
+      value: window.__originalStorageSetItemForBack
+    });
+    delete window.__originalSaveDraftForBack;
+    delete window.__originalStorageSetItemForBack;
+  });
+  await offlinePage.locator("#cf-practice-close").focus();
+  await offlinePage.keyboard.press("Enter");
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
+  if (!(await offlinePage.locator("#workspace-feedback").textContent()).includes("Choose another problem")) {
+    fail("keyboard activation of the standalone close control did not return focus to the problem picker");
+  }
+  if (await offlinePage.evaluate(() => document.activeElement?.id) !== "workspace-problem-id") {
+    fail("closing the standalone workspace did not restore focus to the problem ID field");
   }
 
   await page.context().setOffline(false);

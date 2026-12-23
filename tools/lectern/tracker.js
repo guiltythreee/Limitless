@@ -8,7 +8,7 @@ import { inspectEpub, EPUB_MIME } from './epub-reader.mjs';
 import { openEpubViewer } from './epub-viewer.mjs';
 import { openStore } from './store.mjs';
 import { openViewer } from './viewer.js';
-import { detectBook, detectChapterStarts, outlineText } from './detect.mjs';
+import { detectBook, detectChapterStarts, outlineFromChapterStarts, outlineText } from './detect.mjs';
 import { buildChapterRanges, downloadBlob, loadPdfLib, safePdfFileName, splitPdfToZip } from '../../shared/pdf/chapter-splitter.mjs';
 import { buildAnnotatedPdf } from './annotated-pdf.mjs';
 import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from '../../shared/pdf/chapter-metadata.mjs';
@@ -241,13 +241,21 @@ function addForm() {
         title = parsed.title;
         const name = title || file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim() || 'Untitled book';
         const detected = detectBook(parsed.pages, name);
-        if (!detected.stats.problems) {
-          status.textContent = 'I could not find chapters with problems in this PDF. It may be scanned pages (pictures, not text) or use a layout I do not recognise. You can type the outline instead.';
-          showText();
-          return;
+        if (detected.stats.problems) {
+          outline = outlineText(detected.book);
+          status.textContent = `Found ${detected.stats.chapters} chapters, ${detected.stats.sections} sections and ${detected.stats.problems} problems. Check the list below, fix anything that is wrong, then add the book.`;
+        } else {
+          // Use the same bookmark-first chapter detector as the split workflow.
+          // Prose-only and scanned PDFs can still be read even when they contain no exercises.
+          const chapters = detectChapterStarts(parsed.pages, parsed.outline);
+          outline = outlineFromChapterStarts(chapters, name);
+          if (!outline) {
+            status.textContent = 'No reliable PDF bookmarks or chapter headings were found. The file may be scanned or use an unfamiliar layout. You can type an outline instead.';
+            showText();
+            return;
+          }
+          status.textContent = `Found ${chapters.length} chapter starts. Review the reading outline below, then add the book.`;
         }
-        outline = outlineText(detected.book);
-        status.textContent = `Found ${detected.stats.chapters} chapters, ${detected.stats.sections} sections and ${detected.stats.problems} problems. Check the list below, fix anything that is wrong, then add the book.`;
       }
 
       const known = store ? await store.findBookByFingerprint(fingerprint, id => state.books.some(b => b.id === id)) : undefined;
