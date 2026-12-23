@@ -33,6 +33,7 @@ for (const theme of ["dark", "light"]) {
   const line = "--ll-" + theme + "-line";
   const accent = "--ll-" + theme + "-accent";
   const accentInk = "--ll-" + theme + "-accent-ink";
+  const secondary = "--ll-" + theme + "-secondary";
   atLeast(ink, surface, 4.5, theme + " primary text on surface");
   atLeast(ink, raised, 4.5, theme + " primary text on raised surface");
   atLeast(muted, surface, 4.5, theme + " secondary text on surface");
@@ -41,6 +42,10 @@ for (const theme of ["dark", "light"]) {
   atLeast(subtle, raised, 4.5, theme + " subtle text on raised surface");
   atLeast(line, surface, 3, theme + " control/border cue on surface");
   atLeast(line, raised, 3, theme + " control/border cue on raised surface");
+  atLeast(accent, surface, 4.5, theme + " accent text on surface");
+  atLeast(accent, raised, 4.5, theme + " accent text on raised surface");
+  atLeast(secondary, surface, 4.5, theme + " secondary accent text on surface");
+  atLeast(secondary, raised, 4.5, theme + " secondary accent text on raised surface");
   atLeast(accentInk, accent, 4.5, theme + " primary button label on accent");
   assert.ok(value(bg) && value(surface), theme + " background/surface tokens exist");
 }
