@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { LESSONS as COMBINATORICS_LESSONS } from "../combinatorics/lessons.mjs";
+import { COMBINATORICS_PUBLISHED_TOPICS } from "../combinatorics/published-topics.mjs";
+import { FIGURES as COMBINATORICS_FIGURES } from "../combinatorics/figures.mjs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const la00 = read("../linear-algebra-source/app/content/rank00.ts");
@@ -98,6 +101,16 @@ assert.deepEqual(figureIds, topicIds);
 assert.equal(topicIds.length, 9);
 assert.match(combinatoricsLessons, /"stars-bars": \{ html:/);
 assert.match(combinatoricsLessons, /upper limit/);
+assert.deepEqual(
+  COMBINATORICS_PUBLISHED_TOPICS.map(({ id }) => id).sort(),
+  Object.keys(COMBINATORICS_LESSONS).sort(),
+);
+for (const { id } of COMBINATORICS_PUBLISHED_TOPICS) {
+  assert.ok(COMBINATORICS_LESSONS[id].html.length > 0, `missing lesson body: ${id}`);
+  assert.ok(COMBINATORICS_LESSONS[id].quiz.length >= 3, `thin or missing quiz: ${id}`);
+  assert.ok(COMBINATORICS_FIGURES[id]?.length > 0, `missing teaching figure: ${id}`);
+}
+
 
 
 console.log("Mathematics correction checks passed.");
