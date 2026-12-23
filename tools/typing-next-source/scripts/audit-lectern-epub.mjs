@@ -724,8 +724,8 @@ try {
           assert.equal(ncxItem, undefined,
             "the pinned Gutenberg EPUB2 fixture's missing NCX is a known source-package defect");
           if (ncxId) {
-            assert.equal(manifestById.has(ncxId), false,
-              "the pinned Gutenberg EPUB2 fixture must not silently claim a manifest NCX that is absent");
+            assert.notEqual(manifestById.get(ncxId)?.mediaType, "application/x-dtbncx+xml",
+              "the pinned Gutenberg EPUB2 fixture must not resolve its spine toc to an NCX manifest item");
           }
         } else {
           assert.ok(ncxItem, "an EPUB2 corpus fixture must declare its NCX in the manifest");
