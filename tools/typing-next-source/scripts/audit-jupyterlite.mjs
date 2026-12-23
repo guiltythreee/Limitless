@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createReadStream, statSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -28,11 +29,11 @@ const mime = {
 };
 
 const configPath = path.join(exportRoot, "jupyterlite", "jupyter-lite.json");
-const config = JSON.parse(await (await import("node:fs/promises")).readFile(configPath, "utf8"));
+const config = JSON.parse(await readFile(configPath, "utf8"));
 assert.equal(config.baseUrl, "/probability/jupyterlite/");
 assert.equal(config["jupyter-config-data"]?.enableServiceWorkerCache, true);
 assert.ok(
-  (await (await import("node:fs/promises")).stat(path.join(exportRoot, "jupyterlite", "files", "01-probability-monte-carlo.ipynb"))).isFile(),
+  statSync(path.join(exportRoot, "jupyterlite", "files", "01-probability-monte-carlo.ipynb")).isFile(),
   "the existing Monte Carlo notebook must be published"
 );
 
@@ -89,6 +90,7 @@ async function runNotebookCell(page) {
   await page.keyboard.press("Shift+Enter");
   await page.waitForFunction(
     () => /Exact probability:\s*0\.9375/.test(document.body.innerText),
+    null,
     { timeout: 180_000 }
   );
 }
@@ -104,22 +106,16 @@ try {
   await page.locator(".jp-NotebookPanel").waitFor({ timeout: 180_000 });
   await page.waitForFunction(
     () => document.querySelectorAll(".jp-CodeCell").length >= 1,
+    null,
     { timeout: 180_000 }
   );
   await runNotebookCell(page);
 
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) {
-      await new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => reject(new Error("service worker did not take control")), 30_000);
-        navigator.serviceWorker.addEventListener("controllerchange", () => {
-          clearTimeout(timeout);
-          resolve();
-        }, { once: true });
-      });
-    }
-  });
+  await page.waitForFunction(
+    () => Boolean(navigator.serviceWorker?.controller),
+    null,
+    { timeout: 30_000 }
+  );
 
   const cacheState = await page.evaluate(async () => {
     const registrations = await navigator.serviceWorker.getRegistrations();
