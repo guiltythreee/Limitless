@@ -99,3 +99,17 @@ These examples are illustrative, not a requirement to turn every section into a 
 Keep architecture and implementation planning in internal documents, issues, PR descriptions, and agent context. Translate each plan into user outcomes, interaction flows, real content, and testable acceptance criteria before implementation. Do not simply paste plan text into the interface.
 
 A requested planning deliverable is legitimate in its own right; it must simply remain clearly distinguished from a shipped product experience.
+
+## Intuitive use and developer information
+
+Every feature must be understandable from the interface itself. Give controls familiar labels, show the current state and the next useful action, and provide feedback and recovery when an action fails. Check first use and returning use without requiring a developer explanation. Keep essential instructions close to the action.
+
+Keep developer plans, implementation details, registries, internal status, architecture, acceptance criteria and coverage evidence in developer materials. Do not render them as learner content. User-facing explanations should help people complete their task.
+
+## Preserve upcoming mathematics topics
+
+Keep upcoming mathematics topics in the course catalogue and topic navigation even when their lessons are empty. Clearly label them as upcoming and offer a useful way back to available lessons. Do not claim they are complete or make unavailable lessons appear ready to start. Preserve topic identifiers, links and saved progress. Simplifying the interface must not remove the planned topic structure.
+
+## Visual quality in both themes
+
+Every feature should use the shared visual system where applicable. Provide readable text, clear hierarchy, visible focus and distinguishable controls in both light and dark themes. Use consistent typography for navigation, headings, reading text and mathematical notation. Check narrow screens, zoom and long content. Extend shared tokens and components when a recurring need appears. Keep assets and styles available locally so the product works without external font services, scripts or style sheets.
