@@ -183,3 +183,6 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Added `aria-current="step"` to the active replay ply (including the initial position) so assistive technology can identify the selected move in the SAN list.
 - Extended the existing Chromium acceptance case to assert the current move's accessible state.
 - Latest source/test commit at this point: `642402d1eb83cb9bd72113fade7ec56fe07f1586`. Re-run the exact-head Chess job and inspect its output; this is a new assertion and must not inherit a prior pass.
+
+
+- Follow-up accessibility refinement: the PGN file input is keyboard-focusable with a visible focus outline on its associated label; no custom upload service or remote file handling is involved. Source commits: `7efdd5e6f5d17344eb98c4141149d84766cc9b6b` and `5c959659cd4f8ea0e031f375b78be6366b266031`.
