@@ -96,7 +96,7 @@ class PrepareDistributionTests(unittest.TestCase):
                 self.skipTest(f"directory symlinks unavailable on this runner: {error}")
 
             with self.assertRaisesRegex(ValueError, "root must not be a symlink"):
-                prepare_distribution.validate_distribution_tree(link)
+                prepare_distribution.prepare_distribution(link, "/probability/jupyterlite/")
 
     def test_rejects_symlink_in_distribution_tree(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
