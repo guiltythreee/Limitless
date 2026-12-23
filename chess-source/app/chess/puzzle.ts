@@ -1,6 +1,6 @@
 import type {BoardMove} from "react-shahmat";
-
-export type ChessSkillId = "mate-in-one" | "king-safety" | "queen-coordination";
+import type {ChessSkillId} from "./skills";
+export type {ChessSkillId} from "./skills";
 export const CHESS_PUZZLE_SET_VERSION = "starter-v1";
 
 export interface ChessPuzzleDefinition {
