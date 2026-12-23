@@ -1,28 +1,12 @@
-## Codeforces workspace integration — accessibility and Judge0 availability (23 December 2026)
-
-- The useful accessibility changes from PR #1263 and the origin-scoped Judge0 CORS guard from PR #1266 have been carried into PR #1271 so the shared practice controller and both HTML entry points remain one coherent integration.
-- The editor and custom-test controls are associated with their existing explanations; the editor panel and results region have accessible names. Markup tests cover both embedded and standalone pages.
-- The existing Judge0 adapter now refuses selection on the confirmed CORS-blocked production origin. The UI reports the exact reason, and its disclosure remains provider-aware when a local provider is selected.
-- Original branches and PRs #1263/#1266 remain preserved pending final integrated validation; do not merge the overlapping PRs independently.
-
-## Codeforces workspace recovery — online execution interruption checkpoint (23 December 2026)
-
-**Implementation branch:** feat/codeforces-stress-run-history-current-main-20261223; PR #1271.  
-**Known-good backup before this extension:** backup/codeforces-stress-history-before-phase5-recovery-20261223.
-
-- Sample/custom execution now aborts an active **network-dependent** provider request when the browser emits offline. An active local provider is allowed to continue; the in-progress remote result card is changed from a misleading “Running” state to an explicit cancellation state, and late provider completions are ignored through the existing execution-generation guard.
-- The learner receives an actionable connection-loss status and must reconnect/re-run. No cancelled execution is presented as an accepted result or official verdict.
-- Saved counterexample replay is also aborted on disconnect, while local differential stress execution remains local and is not needlessly cancelled by a network transition.
-- Reconnect refreshes provider availability in both workspace entry points through the shared practice/workbench scripts.
-- Reuse decision: Borrow. Extend the existing execution controller/generation guard, existing offline/online events, and existing stress replay controller. No new connectivity manager, provider, storage, or cache is introduced.
-- Tests were added to the existing stress-settings/workspace test suite but deliberately remain unrun until the implementation batch is complete.
-- Remaining Phase 5 acceptance still includes real-browser offline/reconnect, storage-quota failure and recovery, accessibility/keyboard review, stale problem-switch and navigation acceptance, and exact-head CI. No merge or deployment is authorized by this checkpoint.
-
 # Current checkpoint — Lectern annotations and five static exports deployed; production verification passed — 23 December 2026
 
 **Production release:** [Deploy run #51165572522](https://github.com/guiltythreee/Limitless/actions/runs/51165572522)  
 **Deployed Worker version:** `6a3d814a-8f0f-4324-9451-965ad913de5e`  
 **Main commit:** `bc482c1c065341adc71a4201df892acc1b748e28`
+
+## Combinatorics: five further lessons (2026-12-23)
+
+Base `446dff71`, branch `claude/combinatorics-five-lessons`. Published Stars and bars, Inclusion–exclusion, Recurrence relations, The pigeonhole principle and Generating functions (9 of 9 outlined topics), each with a figure, practice with hints and solutions, and a 3-question check. Passed locally: learner-facing boundary, reference registrations, parity, academic directories, site-nav and search-index checks; phone-width render of all five. Pending: subject-owner review of the mathematics, framework mapping, production check.
 
 ## Delivered
 
@@ -1616,7 +1600,124 @@ The existing offline work has expanded since the original 17 December tracker en
 - Policy and implementation evidence: `docs/ACADEMIC_CLASSIFICATION_POLICY.md` and `docs/INTERDISCIPLINARY_EXPLORATION_HANDOFF.md`.
 - Validation and production deployment remain pending until exact-head CI, independent review, direct learner-page review, merge and Cloudflare verification complete.
 
+## Codeforces workspace integration — accessibility and Judge0 availability (23 December 2026)
 
+- The useful accessibility changes from PR #1263 and the origin-scoped Judge0 CORS guard from PR #1266 have been carried into PR #1271 so the shared practice controller and both HTML entry points remain one coherent integration.
+- The editor and custom-test controls are associated with their existing explanations; the editor panel and results region have accessible names. Markup tests cover both embedded and standalone pages.
+- The existing Judge0 adapter now refuses selection on the confirmed CORS-blocked production origin. The UI reports the exact reason, and its disclosure remains provider-aware when a local provider is selected.
+- Original branches and PRs #1263/#1266 remain preserved pending final integrated validation; do not merge the overlapping PRs independently.
+
+## Codeforces workspace recovery — online execution interruption checkpoint (23 December 2026)
+
+**Implementation branch:** feat/codeforces-stress-run-history-current-main-20261223; PR #1271.  
+**Known-good backup before this extension:** backup/codeforces-stress-history-before-phase5-recovery-20261223.
+
+- Sample/custom execution now aborts an active **network-dependent** provider request when the browser emits offline. An active local provider is allowed to continue; the in-progress remote result card is changed from a misleading “Running” state to an explicit cancellation state, and late provider completions are ignored through the existing execution-generation guard.
+- The learner receives an actionable connection-loss status and must reconnect/re-run. No cancelled execution is presented as an accepted result or official verdict.
+- Saved counterexample replay is also aborted on disconnect, while local differential stress execution remains local and is not needlessly cancelled by a network transition.
+- Reconnect refreshes provider availability in both workspace entry points through the shared practice/workbench scripts.
+- Reuse decision: Borrow. Extend the existing execution controller/generation guard, existing offline/online events, and existing stress replay controller. No new connectivity manager, provider, storage, or cache is introduced.
+- Tests were added to the existing stress-settings/workspace test suite but deliberately remain unrun until the implementation batch is complete.
+- Remaining Phase 5 acceptance still includes real-browser offline/reconnect, storage-quota failure and recovery, accessibility/keyboard review, stale problem-switch and navigation acceptance, and exact-head CI. No merge or deployment is authorized by this checkpoint.
+
+# Current checkpoint — Lectern annotations and five static exports deployed; production verification passed — 23 December 2026
+
+**Production release:** [Deploy run #51165572522](https://github.com/guiltythreee/Limitless/actions/runs/51165572522)  
+**Deployed Worker version:** `6a3d814a-8f0f-4324-9451-965ad913de5e`  
+**Main commit:** `bc482c1c065341adc71a4201df892acc1b748e28`
+
+## Delivered
+
+- Annotated PDF export: [PR #1243](https://github.com/guiltythreee/Limitless/pull/1243), merge commit `32ba633ab53967072765e7e907c6ec8055fd06a2`.
+- Safe additive Notes/Highlights import: [PR #1240](https://github.com/guiltythreee/Limitless/pull/1240), merge commit `326263662dcb740a4070d348914abf383e82ded8`.
+- Metallurgy static export: [PR #1252](https://github.com/guiltythreee/Limitless/pull/1252), merge commit `0716367871004ad4a0f9662b25cbfd98af73d77c`.
+- Logical Reasoning static export: [PR #1253](https://github.com/guiltythreee/Limitless/pull/1253), merge commit `31b323f7730d38298cdd22b83af756a909fad9c0`.
+- Linear Algebra static export: [PR #1254](https://github.com/guiltythreee/Limitless/pull/1254), merge commit `d1a3e8b4bfbebd66acd5002c3f397e96330665fd`.
+- Statistics static export: [PR #1255](https://github.com/guiltythreee/Limitless/pull/1255), merge commit `b57b8e7b85d884fc23042401f05975ab4aeec4b4`.
+- Probability static export: [PR #1256](https://github.com/guiltythreee/Limitless/pull/1256), merge commit `57c374618d6ff7e7156abcfaf1936868b7e3bed0`.
+- Production smoke readiness and dynamic-import contract corrections: [PR #1260](https://github.com/guiltythreee/Limitless/pull/1260) and [PR #1261](https://github.com/guiltythreee/Limitless/pull/1261).
+
+## Data integrity and release safety
+
+- The five generated exports changed only their published static module outputs and source-commit markers. No source curriculum, learner progress, IndexedDB schema, Supabase records or user-generated data was rewritten.
+- The generated module source inputs had not changed since the export source commit `32ba633ab53967072765e7e907c6ec8055fd06a2`; the intervening mainline work was Lectern and documentation/CI work. The existing deterministic build-ID contracts and clean rebuild checks passed.
+- Existing exports remain recoverable through Git history. No production freshness gate was bypassed.
+- Lectern uses the existing annotation stores, shared PDF loader and local pinned `pdf-lib@1.17.1` browser bundle with its MIT licence. No runtime CDN dependency or new hosted storage service was added.
+- Notes/Highlights import remains additive and transactional. The original PDF, reading progress, problem ticks and book lists are not overwritten.
+
+## Final production verification
+
+All jobs in [release run #51165572522](https://github.com/guiltythreee/Limitless/actions/runs/51165572522) passed:
+
+- Exact source/export freshness and static asset exclusion policy.
+- Content registry, published routes, Studies/navigation interoperability and search-index compatibility.
+- Local pdf-lib packaging and licence retention.
+- Cloudflare Worker deployment and exact deployed-version capture.
+- Five study module routes, Metallurgy MT200 routes, Codeforces execution-provider/stress/offline assets, and excluded source/build assets.
+- Open-source tooling production assets.
+- Maths Trainer production browser acceptance: **9/9 tests passed**, including export/import of retention metadata without replacing existing progress, keyboard/mobile first-use, adaptive practice, inconclusive confirmation history, offline pack reload and progressive hints.
+- Production search index: **366 documents**, including six searchable CP/ICPC lessons.
+
+The deployed Worker version was `6a3d814a-8f0f-4324-9451-965ad913de5e`. No remaining Lectern/static-export release blocker is known.
+
+---
+
+# Historical checkpoint — Lectern annotation export/import merged; pre-release state — 23 December 2026
+
+**Annotated PDF export:** [PR #1243](https://github.com/guiltythreee/Limitless/pull/1243), merge commit `32ba633ab53967072765e7e907c6ec8055fd06a2`.
+
+**Safe Notes/Highlights import:** [PR #1240](https://github.com/guiltythreee/Limitless/pull/1240), merge commit `326263662dcb740a4070d348914abf383e82ded8`.
+
+- Lectern exports a separate annotated PDF copy. Saved highlights and notes are placed using PDF.js viewport transforms, including rotated pages and non-zero crop-box origins; the source PDF remains unchanged.
+- A pinned `pdf-lib@1.17.1` browser bundle is built locally, preloaded from the same origin and shipped with its MIT licence. There is no runtime CDN dependency.
+- Existing shared PDF chapter splitting uses the same local library. Offline Chromium acceptance covers annotated-PDF export and chapter splitting.
+- Notes and Highlights JSON imports are additive. They validate format/version, known book IDs, annotation IDs and kinds; only newer matching records replace existing ones. Note attachments are restored only for accepted notes and declared attachment IDs.
+- Annotation and attachment writes use one IndexedDB transaction. Failed imports cannot leave partially imported annotations or attachments; reading progress, problem ticks, book lists and source PDFs are not overwritten.
+- No new database schema, remote storage service or competing annotation store was introduced. Existing Lectern tracker, sanitizer, IndexedDB stores, shared PDF loader and Chromium harness remain the owners.
+
+## Exact-head validation
+
+- PR #1243 Lectern Tests: [#51156462131](https://github.com/guiltythreee/Limitless/actions/runs/51156462131); non-production static stage: [#51156461386](https://github.com/guiltythreee/Limitless/actions/runs/51156461386); Agent PR evidence: [#51157657064](https://github.com/guiltythreee/Limitless/actions/runs/51157657064).
+- PR #1240 Lectern Tests, including annotation import and offline Chromium acceptance: [#51158567518](https://github.com/guiltythreee/Limitless/actions/runs/51158567518); Bookkeys TypeScript migration: [#51158567398](https://github.com/guiltythreee/Limitless/actions/runs/51158567398); open-source tooling validation: [#51158568165](https://github.com/guiltythreee/Limitless/actions/runs/51158568165); five-module static staging and isolated asset-tree verification: [#51158567363](https://github.com/guiltythreee/Limitless/actions/runs/51158567363); Agent PR evidence: [#51160065531](https://github.com/guiltythreee/Limitless/actions/runs/51160065531).
+- Mainline Lectern Tests after both merges passed: [#51160195482](https://github.com/guiltythreee/Limitless/actions/runs/51160195482).
+- The non-production stage built and staged the local Lectern PDF library, verified all five module exports and the isolated asset tree, and completed a Wrangler dry run. It did not deploy.
+
+## Production release gate at this historical checkpoint (superseded by the current release above)
+
+At the time of this checkpoint, no production deployment of these two changes had occurred. Automatic deployment [run #51160375566](https://github.com/guiltythreee/Limitless/actions/runs/51160375566) correctly stopped at the generated-export freshness gate. The five published static exports are stale relative to current source inputs:
+
+- Metallurgy — [PR #1252](https://github.com/guiltythreee/Limitless/pull/1252)
+- Logical Reasoning — [PR #1253](https://github.com/guiltythreee/Limitless/pull/1253)
+- Linear Algebra — [PR #1254](https://github.com/guiltythreee/Limitless/pull/1254)
+- Statistics — [PR #1255](https://github.com/guiltythreee/Limitless/pull/1255)
+- Probability — [PR #1256](https://github.com/guiltythreee/Limitless/pull/1256)
+
+These generated-export PRs must be validated and merged before the normal freshness-gated release can deploy. Do not bypass the gate. After deployment, run read-only production smoke with `LIMITLESS_EXPECT_LECTERN_PDF_LIB=1` against the exact deployed Worker version.
+
+---
+
+# Current checkpoint — Lectern complete backups bounded and deployed — 22 December 2026
+
+**Merged PR:** [#1218](https://github.com/guiltythreee/Limitless/pull/1218)  
+**Merge commit:** `60dc8bd609b63016a747c3da865e0702842beff7`  
+**Production deployment:** [run #51072316308](https://github.com/guiltythreee/Limitless/actions/runs/51072316308)  
+**Deployed Worker version:** `2305e8ac-39a0-40af-a69b-9bca8a6841ec`
+
+- Lectern now supports complete library backups containing problem progress, original PDFs, notes and selected attachments.
+- Import/export bounds: 25 MiB per PDF or attachment, 50 MiB combined binary payload, and an approximately 69 MiB JSON import ceiling. Export checks stored binary sizes before base64 encoding; import checks file size before reading and validates decoded payload sizes before allocating or writing.
+- IndexedDB files, annotations and attachments are replaced in one transaction. The previous localStorage progress snapshot is restored if the transaction fails; a failed or oversized import does not partially replace the library.
+- Exact-current-head PR validation passed: Lectern unit + offline Chromium acceptance [#51071298830](https://github.com/guiltythreee/Limitless/actions/runs/51071298830), Bookkeys TypeScript migration [#51071298893](https://github.com/guiltythreee/Limitless/actions/runs/51071298893), non-production five-module static staging [#51071298850](https://github.com/guiltythreee/Limitless/actions/runs/51071298850), Agent PR evidence [#51071586597](https://github.com/guiltythreee/Limitless/actions/runs/51071586597), and backlog sync [#51071586659](https://github.com/guiltythreee/Limitless/actions/runs/51071586659).
+- The merge triggered the repository's freshness-gated Cloudflare release. Production verification passed for the root homepage, five homepage scripts, 19 routes, anonymous dashboard denial, 12 excluded paths, Downloads Manager, all MT200 datasets, seven Open Source tooling assets, Maths Trainer production browser/progress-backup acceptance, and the production search index (364 documents).
+- No new dependency, hosted storage service, compiler runtime, or separate backup architecture was introduced.
+- Compatibility follow-up [PR #1228](https://github.com/guiltythreee/Limitless/pull/1228) merged as `8f0f1026ac9db8da8f69116017c7ae38c399819e`. It preserves local PDFs during legacy v1/v2 restore for retained books, rejects corrupt v3 payloads before storage mutation, and keeps ordinary local PDF imports unrestricted by backup-only limits. Exact-head Lectern, Bookkeys, Agent evidence and non-production staging passed.
+
+---
+
+## Compiler and stress workspace checkpoint — 22 December 2026
+
+[PR #1250](https://github.com/guiltythreee/Limitless/pull/1250) contains durable candidate drafts and recovery. [PR #1247](https://github.com/guiltythreee/Limitless/pull/1247) builds on that work with the stress panel in the standalone coding workspace. Merge #1250 first and revalidate #1247 against the resulting main revision.
+
+The workbench restores reference code and settings on this device. Actual browser compilation remains a separate prototype and repeated Judge0 execution remains disabled. Exact-head checks are required before either merge.
 
 ## Codeforces differential stress run history — 23 December 2026
 
