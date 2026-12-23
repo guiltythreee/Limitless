@@ -1,4 +1,0 @@
-epub.js 0.3.93
-Source: Bookkeys-pinned local browser bundle, extracted from tools/typing/bookkeys-legacy.html.
-Package metadata: futurepress/epub.js v0.3.93, BSD-2-Clause.
-See epubjs.LICENSE.txt.

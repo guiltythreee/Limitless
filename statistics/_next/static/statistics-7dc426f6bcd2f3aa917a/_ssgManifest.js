@@ -1,1 +1,0 @@
-self.__SSG_MANIFEST=new Set(["\u002Fchapters\u002F[chapter]","\u002Fchapters\u002F[chapter]\u002F[section]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()
