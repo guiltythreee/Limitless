@@ -89,7 +89,7 @@ async function runNotebookCell(page) {
   await codeCells.first().locator(".jp-InputArea-editor").click();
   await page.keyboard.press("Shift+Enter");
   await page.waitForFunction(
-    () => /Exact probability:\s*0\.9375/.test(document.body.innerText),
+    () => /Population mean:\s*0\.600/.test(document.body.innerText),
     null,
     { timeout: 180_000 }
   );
@@ -98,7 +98,7 @@ async function runNotebookCell(page) {
 async function runAllNotebookCells(page) {
   const codeCells = page.locator(".jp-CodeCell");
   const count = await codeCells.count();
-  assert.ok(count >= 3, "the Monte Carlo lab must expose all three experiment cells");
+  assert.ok(count >= 3, "the notebook must expose setup, running-mean and seed experiments");
 
   for (let index = 0; index < count; index += 1) {
     const cell = codeCells.nth(index);
@@ -117,10 +117,20 @@ async function runAllNotebookCells(page) {
   const outputs = await codeCells.evaluateAll((cells) =>
     cells.map((cell) => cell.querySelector(".jp-OutputArea")?.innerText || "")
   );
-  assert.match(outputs[0], /Exact probability:\s*0\.9375/);
-  assert.match(outputs[1], /1,000,000/);
-  assert.match(outputs[1], /Exact value:\s*0\.93750/);
-  assert.match(outputs[2], /seed=\s*7:/);
+  assert.ok(
+    outputs.some((output) => /Population mean:\s*0\.600/.test(output)),
+    "the notebook must state the Bernoulli population mean"
+  );
+  const runningMeanOutput = outputs.find((output) =>
+    /After 1,000 trials: 0\.617/.test(output)
+  );
+  assert.ok(runningMeanOutput, "the seeded 1,000-trial path must match the lesson animation");
+  assert.match(runningMeanOutput, /100,000/);
+  assert.match(runningMeanOutput, /After 100,000 trials: 0\.59988/);
+  assert.ok(
+    outputs.some((output) => /seed=\s*7:/.test(output)),
+    "the notebook must execute its multiple-seed experiment"
+  );
 }
 
 async function runFreshOfflineKernelProbe(page) {
