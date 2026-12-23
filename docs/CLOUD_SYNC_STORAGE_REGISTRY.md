@@ -22,7 +22,7 @@ merge module payloads. The same exact-key allowlist and the single documented dy
 | `limitless.competition.codeforces-problemset.v2` | Competitive Programming | Learning progress | Bookmarked and revisit problem keys in one existing synced problemset record |
 | `limitless.competition.codeforces-mistake-tags.v1` | Competitive Programming | User-authored learning metadata | Per-problem mistake classifications |
 | `limitless.competition.codeforces-notes.v1` | Competitive Programming | User-authored content | Legacy note map retained for migration compatibility |
-| `limitless.competition.codeforces-note.v1.<problem-key>` | Competitive Programming | User-authored content | One note per problem; narrow dynamic prefix |
+| `limitless.competition.codeforces-note.v1.<problem-key>` | Competitive Programming | User-authored content | One note per problem; narrow dynamic prefix with a required non-empty problem-key suffix |
 | `limitless.competition.codeforces-shelf-snapshot.v1` | Competitive Programming | Learning progress | Cached solved-problem shelf data |
 | `limitless.competition.codeforces-replacement-snapshot.v1` | Competitive Programming | Learning progress | Cached solved/wrong badge data for the linked handle |
 | `limitless.codeforces.virtual-contests.v1` | Competitive Programming | Learning progress | Virtual contest records |
