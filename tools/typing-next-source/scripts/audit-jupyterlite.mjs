@@ -109,13 +109,16 @@ try {
     null,
     { timeout: 180_000 }
   );
-  await runNotebookCell(page);
-
   await page.waitForFunction(
     () => Boolean(navigator.serviceWorker?.controller),
     null,
     { timeout: 30_000 }
   );
+
+  // Reload after the worker takes control so the notebook and runtime fetches are cached.
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 180_000 });
+  await page.locator(".jp-NotebookPanel").waitFor({ timeout: 180_000 });
+  await runNotebookCell(page);
 
   const cacheState = await page.evaluate(async () => {
     const registrations = await navigator.serviceWorker.getRegistrations();
