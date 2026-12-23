@@ -361,7 +361,7 @@
             },
             {
               "path": "tooling/document_ingestion/audit_real_pdf_corpus.py",
-              "contains": "tesseract --version"
+              "contains": "ocr_engine_version"
             }
           ],
           "license_declaration": "Apache-2.0",
