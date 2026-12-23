@@ -30,7 +30,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,3 +42,47 @@ jobs:
           node-version: 22
       - name: Run Supabase cloud-sync revision CAS regression suite
         run: node supabase/cloud-sync.test.mjs
+
+      - name: Start disposable Supabase PostgreSQL with pgTAP
+        run: |
+          docker run --detach --name limitless-cas-postgres \
+            --env POSTGRES_USER=supabase_admin \
+            --env POSTGRES_PASSWORD=postgres \
+            --publish 5432:5432 \
+            supabase/postgres:17.12.0.012 \
+            postgres -c config_file=/etc/postgresql/postgresql.conf
+          for attempt in $(seq 1 60); do
+            if docker exec limitless-cas-postgres pg_isready -U supabase_admin -d postgres; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs limitless-cas-postgres
+          exit 1
+
+      - name: Bootstrap isolated database fixture
+        run: |
+          docker exec -i limitless-cas-postgres psql -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
+            < supabase/tests/cloud_sync_cas_bootstrap.sql
+
+      - name: Apply ordered CAS migrations to disposable database
+        run: |
+          for migration in \
+            supabase/migrations/20261219_user_progress_compare_and_set.sql \
+            supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql; do
+            docker exec -i limitless-cas-postgres psql -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - < "$migration"
+          done
+
+      - name: Verify database grants, RLS and CAS behavior with pgTAP
+        run: |
+          output="$(docker exec -i limitless-cas-postgres psql -X -q -A -t -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - < supabase/tests/cloud_sync_cas.test.sql)"
+          printf '%s\\n' "$output"
+          if printf '%s\\n' "$output" | grep -Eq '^not ok '; then
+            echo "pgTAP reported one or more failed database assertions."
+            exit 1
+          fi
+          printf '%s\\n' "$output" | grep -Eq '^1\\.\\.24
+
+      - name: Stop disposable database
+        if: always()
+        run: docker rm -f limitless-cas-postgres || true
