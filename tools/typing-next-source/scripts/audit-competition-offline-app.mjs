@@ -9,7 +9,7 @@ const mime = { ".html":"text/html", ".js":"text/javascript", ".mjs":"text/javasc
 const server = http.createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-    const relative = pathname === "/" ? "index.html" : pathname.slice(1);
+    const relative = pathname === "/" ? "index.html" : pathname.endsWith("/") ? pathname.slice(1) + "index.html" : pathname.slice(1);
     const path = resolve(repoRoot, relative);
     if (path !== repoRoot && !path.startsWith(repoRoot + sep)) throw new Error("invalid path");
     const info = await stat(path);
