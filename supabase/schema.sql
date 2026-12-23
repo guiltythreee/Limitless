@@ -323,6 +323,36 @@ grant execute on function public.compare_and_set_user_progress(uuid, text, text,
 -- schema re-application; only the six-argument fenced RPC is executable.
 revoke all on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) from public, anon, authenticated;
 
+-- Fresh-install generation control is independent of progress row revisions.
+create table if not exists public.cloud_sync_control (
+  singleton boolean primary key default true check (singleton),
+  generation uuid not null default gen_random_uuid(),
+  enabled boolean not null default true,
+  rotated_at timestamptz not null default now()
+);
+insert into public.cloud_sync_control (singleton) values (true)
+on conflict (singleton) do nothing;
+revoke all on public.cloud_sync_control from public, anon, authenticated;
+
+create or replace function public.get_cloud_sync_generation()
+returns table (generation uuid, enabled boolean)
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_user_id uuid := auth.uid();
+begin
+  if v_user_id is null then
+    raise exception 'Authentication is required' using errcode = '28000';
+  end if;
+  return query select c.generation, c.enabled
+    from public.cloud_sync_control as c where c.singleton = true;
+end;
+$;
+revoke all on function public.get_cloud_sync_generation() from public, anon;
+grant execute on function public.get_cloud_sync_generation() to authenticated;
+
 create or replace function public.compare_and_set_user_progress(
   p_user_id uuid,
   p_storage_key text,
