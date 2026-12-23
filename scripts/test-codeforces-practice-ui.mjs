@@ -266,5 +266,7 @@ assert.match(browserAudit, /remoteAfterLateResponse/, "browser acceptance reject
 assert.match(browserAudit, /keyboard activation of the embedded close control/, "browser acceptance checks keyboard operation in the embedded workspace");
 assert.match(browserAudit, /keyboard activation of the standalone close control/, "browser acceptance checks keyboard operation in the standalone offline workspace");
 assert.match(browserAudit, /sameProblemReopenState/, "browser acceptance rejects stale IndexedDB completions after reopening the same problem");
+assert.match(browserAudit, /stressAfterReopen/, "browser acceptance rejects stale stress completions after closing and reopening a problem");
+assert.match(workspaceController, /limitless:codeforces-problem-closed/, "closing a problem notifies the stress workbench to invalidate its run generation");
 
 
