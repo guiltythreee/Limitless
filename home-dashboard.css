@@ -887,7 +887,7 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
 .home-dashboard-page :is(.learning-card strong, .shortcut-card strong, .all-modules-panel .card h3) { color: var(--ll-ink); }
 .home-dashboard-page :is(.learning-card small, .shortcut-card small, .all-modules-panel .card p, .all-modules-panel .group-note, .panel-heading p) {
   color: var(--ll-muted);
-  font-size: .9375rem;
+  font-size: 1rem;
   line-height: 1.55;
 }
 .home-dashboard-page :is(.dashboard-eyebrow, .learning-label, .promo-copy > span, .all-modules-panel .status) {
