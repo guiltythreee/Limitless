@@ -197,13 +197,15 @@ class UpstreamDriftTests(unittest.TestCase):
             "update_monitor": "github_release_watch",
             "version_sources": [],
         })
-        report = build_report(
-            self.registry, "abc", "12", "pull_request", "",
-            lambda repo: self.fail("Malformed GitHub URLs must not trigger release lookups"),
-        )
+        lookups = []
+        def fetch_release(repo):
+            lookups.append(repo)
+            return {"tag_name": "v9.9.9", "html_url": "https://example.test/release"}
+        report = build_report(self.registry, "abc", "12", "pull_request", "", fetch_release)
         row = next(item for item in report["results"] if item["component"] == "Malformed GitHub source")
         self.assertEqual(row["status"], "error")
         self.assertIn("owner/repository", row["error"])
+        self.assertEqual(lookups, ["OpenRefine/OpenRefine", "leanprover/lean4"])
         self.assertEqual(len(report["errors"]), 1)
         self.assertEqual(report["drift_count"], 2)
 
