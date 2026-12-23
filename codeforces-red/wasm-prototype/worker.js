@@ -320,6 +320,10 @@ async function compile(file, opts, incDirs) {
     '--sysroot=/',
     `-resource-dir=${resourceDir}`,
     '-c',
+    // <csignal> (reached through bits/stdc++.h) is a hard #error on WASI without
+    // this. The sysroot has no emulation library, so calling signal() still
+    // fails at link time, which contest programs never need.
+    '-D_WASI_EMULATED_SIGNAL',
     // Our libc++ is built with the standardized exception opcodes, so user code
     // must use them too - browsers reject a module that mixes both.
     ...(isC ? [] : [
