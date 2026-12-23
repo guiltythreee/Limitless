@@ -6,7 +6,7 @@
 
 ## Executive decision
 
-**Reuse the infrastructure already in main; add no new site-wide framework or dependency in this audit.** Limitless spans static/vanilla pages, React/Next exports, feature-scoped workers, and local-first readers. A library should be adopted only for a demonstrated gap in a specific owner, with an exact version, licence record, bundle/deployment review, and owner-specific acceptance tests.
+**Reuse the infrastructure already in main; add no new site-wide framework or dependency in this audit.** Limitless spans static/vanilla pages, React/Next exports, feature-scoped workers, and local-first readers. The existing `tooling/integrations/registry.json` is the canonical open-source integration inventory and is validated by `python tooling/integrations/validate_registry.py`; extend that registry rather than creating a second one. A library should be adopted only for a demonstrated gap in a specific owner, with an exact version, licence record, bundle/deployment review, and owner-specific acceptance tests.
 
 This is a source/reuse audit, not a claim that every candidate has been integrated or runtime-tested in Limitless.
 
@@ -70,13 +70,15 @@ Licence labels above are upstream repository/package metadata as inspected for t
 
 ## Recommended next engineering slices
 
-1. **Cross-project asset and dependency closure:** maintain one machine-checkable inventory of locally bundled runtime assets, exact versions, licences, owning feature, and offline-manifest inclusion. Fail CI if a runtime asset is unpinned, missing its notice, or referenced from a CDN in a required offline path.
+1. **Complete the existing integration registry for shipped reader assets:** add or reconcile PDF.js, the locally pinned pdf-lib bundle, EPUB.js and JSZip with exact version sources, upstream project, licence/notice path, owning feature, runtime asset path, offline-manifest inclusion and relevant contract tests. Keep `tooling/integrations/registry.json` as the single integration inventory and validate it with its existing validator. Add a focused check only where the current validator cannot detect a real gap (for example, an offline manifest referencing a missing or unpinned vendor asset).
 2. **Shared browser acceptance contracts:** extract only genuinely common assertions (cold offline reopen, failed update preserving last-known-good cache, quota failure preserving prior durable data, stale async completion rejection) into small test helpers. Keep fixtures and product semantics with each feature owner.
 3. **Backup/restore compatibility matrix:** document format/version owners and test legacy-to-current round trips, malformed input rejection, partial-write rollback, attachment integrity, and preservation of unrelated records. Keep import transactions in the owning store.
 4. **Offline feature capability registry:** describe each feature's app-shell assets, required online services, local data owner, and tested offline interactions. Do not label a feature fully offline if its backend-dependent actions remain online-only.
 
 ## Evidence and upstream references
 
+- [Existing open-source integration registry](https://github.com/guiltythreee/Limitless/blob/main/tooling/integrations/registry.json) and [registry validator](https://github.com/guiltythreee/Limitless/blob/main/tooling/integrations/validate_registry.py)
+- [Open-source tooling adoption policy](https://github.com/guiltythreee/Limitless/blob/main/docs/OPEN_SOURCE_TOOLING_ADOPTION.md)
 - [Limitless project tracker](https://github.com/guiltythreee/Limitless/blob/main/docs/PROJECT_TRACKER.md)
 - [Offline downloads platform handoff](https://github.com/guiltythreee/Limitless/blob/main/docs/OFFLINE_DOWNLOADS_PLATFORM_HANDOFF_2026-12-22.md)
 - [Resilient experience current-main audit](https://github.com/guiltythreee/Limitless/blob/main/docs/RESILIENT_EXPERIENCE_CURRENT_MAIN_AUDIT_2026-12-17.md)
