@@ -3,25 +3,24 @@ name: Site Visual Quality Acceptance
 on:
   pull_request:
     paths:
+      # Shared styling and page shells affect rendered appearance site-wide.
       - "**/*.css"
       - "**/*.scss"
       - "**/*.html"
-      - "**/*.js"
-      - "**/*.mjs"
-      - "**/*.jsx"
-      - "**/*.ts"
-      - "**/*.tsx"
-      - "**/*.vue"
-      - "**/*.svelte"
+      # JavaScript/TypeScript checks are limited to the rendered product surfaces;
+      # unrelated compiler, corpus, and backend tooling changes should not queue this browser suite.
       - "site-theme.js"
-      - "tooling/web-quality/**"
-      - "shared/studies/**"
+      - "home-dashboard.js"
+      - "mathematics/**"
+      - "competition/**"
       - "studies-design-system/**"
+      - "game-theory/**"
+      - "codeforces-red/**"
       - "metallurgy-source/app/**"
-      - "tools/**"
+      - "tools/lectern/**"
+      - "shared/**"
+      - "tooling/web-quality/**"
       - "tools/math/tests/serve-math-static.mjs"
-      - "docs/VISUAL_QUALITY_ASSURANCE_ROADMAP.md"
-      - "docs/PROJECT_TRACKER.md"
       - ".github/workflows/site-visual-quality.yml"
   workflow_dispatch:
 
