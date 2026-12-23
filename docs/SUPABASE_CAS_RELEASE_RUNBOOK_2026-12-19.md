@@ -187,6 +187,54 @@ This is evidence for the database-level dump/restore and generation-rotation seq
 
 Until the external traffic-gate procedure is independently exercised, the live project's backup/PITR coverage is confirmed, and independent human review passes, do not claim production backup/restore compatibility or resume sync after a production restore.
 
+## 3a. Emergency sync pause and resume
+
+The singleton control row is also an operator-only emergency write gate. Use a
+privileged database session; browser roles cannot update this table. These
+commands serialize with in-flight CAS calls because each CAS holds a shared
+row lock on `cloud_sync_control`.
+
+To pause new cloud writes:
+
+```sql
+UPDATE public.cloud_sync_control
+   SET enabled = false,
+       generation = gen_random_uuid(),
+       rotated_at = now()
+ WHERE singleton = true
+RETURNING generation, enabled, rotated_at;
+```
+
+Verify exactly one row is returned and `enabled = false`. The update waits for
+any CAS transaction already holding the row lock; after it commits, subsequent
+CAS calls fail with `generation-conflict`. The authenticated generation reader
+reports the disabled state and the client retains its outbox.
+
+To resume after the incident is understood and the release owner authorizes it,
+rotate again while setting the fence enabled:
+
+```sql
+UPDATE public.cloud_sync_control
+   SET generation = gen_random_uuid(),
+       enabled = true,
+       rotated_at = now()
+ WHERE singleton = true
+RETURNING generation, enabled, rotated_at;
+```
+
+Verify exactly one row is returned and `enabled = true`. Record the new
+generation outside the database. Rotating on resume is mandatory: it prevents
+outboxes created before or during the pause from silently replaying. Those
+outboxes become explicit conflicts and require the user's local/cloud choice.
+If either update returns no row, more than one row, or an unexpected state,
+leave the external traffic gate closed and investigate.
+
+This database switch stops CAS writes; it does not block all application/API
+traffic and is **not** a substitute for the external traffic gate required
+during a database restore. Never use these commands against production without
+the approved incident/release authorization and an independently verified
+operator procedure.
+
 ## 4. Synthetic acceptance test
 
 Use two independent browser profiles signed into one disposable test account and one approved synthetic progress key. Do not use Bookkeys or Lectern keys.
