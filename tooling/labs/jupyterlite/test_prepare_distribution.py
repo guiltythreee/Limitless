@@ -1,0 +1,74 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import prepare_distribution
+
+
+class PrepareDistributionTests(unittest.TestCase):
+    def make_distribution(self, root: Path) -> None:
+        (root / "lab").mkdir(parents=True)
+        (root / "files").mkdir()
+        (root / "api" / "contents").mkdir(parents=True)
+        (root / "index.html").write_text("<!doctype html>", encoding="utf-8")
+        (root / "lab" / "index.html").write_text("<!doctype html>", encoding="utf-8")
+        (root / "service-worker.js").write_text("self.addEventListener('fetch', () => {});", encoding="utf-8")
+        (root / "jupyter-lite.json").write_text(
+            json.dumps({"baseUrl": "./", "jupyter-config-data": {}}), encoding="utf-8"
+        )
+        (root / "files" / "01-probability-monte-carlo.ipynb").write_text("{}", encoding="utf-8")
+        (root / "api" / "contents" / "all.json").write_text(
+            '{"path":"files/01-probability-monte-carlo.ipynb"}', encoding="utf-8"
+        )
+        (root / "bundle.js").write_text(
+            "const value = 1;\\n//# sourceMappingURL=bundle.js.map\\n", encoding="utf-8"
+        )
+        (root / "bundle.js.map").write_text("{}", encoding="utf-8")
+        (root / "style.css").write_text(
+            "body{color:black}/*# sourceMappingURL=style.css.map */", encoding="utf-8"
+        )
+        (root / "style.css.map").write_text("{}", encoding="utf-8")
+
+    def test_strips_maps_and_enables_service_worker_cache_at_subpath(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_distribution(root)
+
+            report = prepare_distribution.prepare_distribution(root, "/probability/jupyterlite/")
+
+            config = json.loads((root / "jupyter-lite.json").read_text(encoding="utf-8"))
+            self.assertEqual(config["baseUrl"], "/probability/jupyterlite/")
+            self.assertIs(config["jupyter-config-data"]["enableServiceWorkerCache"], True)
+            self.assertFalse(list(root.rglob("*.map")))
+            self.assertNotIn("sourceMappingURL", (root / "bundle.js").read_text(encoding="utf-8"))
+            self.assertNotIn("sourceMappingURL", (root / "style.css").read_text(encoding="utf-8"))
+            self.assertEqual(report["source_maps_removed"], 2)
+            self.assertEqual(report["source_map_references_rewritten"], 2)
+            self.assertLess(report["total_bytes"], prepare_distribution.MAX_DISTRIBUTION_BYTES)
+
+    def test_rejects_relative_base_url(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_distribution(root)
+            with self.assertRaises(ValueError):
+                prepare_distribution.prepare_distribution(root, "./jupyterlite/")
+
+    def test_rejects_distribution_over_budget(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_distribution(root)
+            (root / "large.bin").write_bytes(b"x" * 16)
+            original_budget = prepare_distribution.MAX_DISTRIBUTION_BYTES
+            try:
+                prepare_distribution.MAX_DISTRIBUTION_BYTES = 8
+                with self.assertRaisesRegex(ValueError, "budget"):
+                    prepare_distribution.prepare_distribution(root, "/probability/jupyterlite/")
+            finally:
+                prepare_distribution.MAX_DISTRIBUTION_BYTES = original_budget
+
+
+if __name__ == "__main__":
+    unittest.main()
