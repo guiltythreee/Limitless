@@ -87,3 +87,21 @@ assert.ok(landingCss.includes(".studies-landing a:focus-visible"), "Studies land
 assert.ok(landingCss.includes("outline-offset: 3px;"), "Studies landing focus indicator is offset from link text");
 assert.ok(landingCss.includes("@media (forced-colors: active)"), "Studies landing focus indicator supports forced-colour mode");
 assert.ok(landingCss.includes("outline-color: Highlight;"), "Studies landing uses the system highlight in forced-colour mode");
+
+import { CHESS_STUDIES_REGISTRATION } from "../../chess-source/registration.ts";
+
+const chess = flatten(createStudiesLanding(createElement, "Link", {
+  registration: CHESS_STUDIES_REGISTRATION,
+  snapshots: [],
+  ready: true,
+}));
+assert.ok(chess.some((node) => node.type === "div" && node.className === "studies-landing__eyebrow" && node.children[0] === "Learning domain"));
+assert.ok(chess.some((node) => node.type === "span" && node.children[0] === "Curriculum in preparation"));
+assert.equal(chess.filter((node) => node.type === "Link").length, 0,
+  "A planned Chess learning domain must not expose clickable course or pathway routes");
+assert.equal(chess.filter((node) => node.type === "article" && node.props["aria-disabled"] === true).length, 2,
+  "Planned Chess course and pathway cards must be visibly disabled, not fake links");
+assert.ok(!chess.some((node) => node.type === "details" && node.props.className === "studies-landing__progress-disclosure"),
+  "A planned Chess domain must not show a misleading empty progress summary");
+assert.ok(chess.some((node) => node.type === "div" && node.className === "studies-landing__meta" && node.children[0] === "Coming soon · curriculum in preparation"));
+console.log("Chess planned-domain Studies landing checks passed.");
