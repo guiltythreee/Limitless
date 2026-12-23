@@ -1,16 +1,33 @@
-# Current checkpoint — Lectern durability/offline changes merged; EPUB support in validation — 23 December 2026
+# Current checkpoint — Lectern PDF/EPUB offline reader deployed and verified — 23 December 2026
 
-**Last verified production release:** [Deploy run #51165572522](https://github.com/guiltythreee/Limitless/actions/runs/51165572522)  
-**Deployed Worker version:** `6a3d814a-8f0f-4324-9451-965ad913de5e`  
-**Last deployed main commit:** `bc482c1c065341adc71a4201df892acc1b748e28`  
-**Current main commit:** `cc968982887455e665072dc3a43297b28e4d9d48`
+**Production deployment:** [Deploy run #51277954069](https://github.com/guiltythreee/Limitless/actions/runs/51277954069)  
+**Deployed Worker version:** `e87a32d6-694b-4059-af32-5478316f71e2`  
+**Deployed main commit:** `1d3bef537c35c519f591a44a824495e3b4b4875e`
 
-## Lectern mainline changes after the last verified production release
+## Lectern mainline changes
 
-- PDF chapter detection and browser-storage durability: [PR #1265](https://github.com/guiltythreee/Limitless/pull/1265), merged as `9b7b6b5a8ecf0c52fba7b2aeb9bc97ca8e5f097b`. Extends the existing detector with printed-contents matching and adds best-effort persistent-storage requests, quota estimates and explicit storage-write failure handling.
-- Offline reader application shell: [PR #1274](https://github.com/guiltythreee/Limitless/pull/1274), merged as `cc968982887455e665072dc3a43297b28e4d9d48`. The Lectern-scoped worker caches reviewed application assets only; it does not cache learner PDFs, EPUBs, annotations, progress or account data.
-- EPUB reader and format-aware persistence: [PR #1275](https://github.com/guiltythreee/Limitless/pull/1275), in validation. Reuses Bookkeys' local EPUB parser/runtime, adds CFI anchors, EPUB notes/highlights/markers, version-4 backups and offline manifest closure.
-- Production boundary: the Worker version above is the last verified production release. Do not claim PRs #1265 or #1274 are deployed until a post-merge production deployment and exact-version smoke test pass. PR #1275 is not merged.
+- PDF chapter detection and browser-storage durability: [PR #1265](https://github.com/guiltythreee/Limitless/pull/1265), merged as `9b7b6b5a8ecf0c52fba7b2aeb9bc97ca8e5f097b`. Extends printed-contents matching and adds best-effort persistent-storage requests, quota estimates and explicit storage-write failure handling.
+- Offline reader application shell: [PR #1274](https://github.com/guiltythreee/Limitless/pull/1274), merged as `cc968982887455e665072dc3a43297b28e4d9d48`. The Lectern-scoped worker caches reviewed application assets only.
+- EPUB reader and format-aware persistence: [PR #1275](https://github.com/guiltythreee/Limitless/pull/1275), merged as `b34232878985bebf58596da82872581f47c15e52`. Reuses Bookkeys' parser and local EPUB.js/JSZip bundles; adds CFI reading positions, EPUB annotations, version-4 backups and offline app-shell coverage.
+- The five protected static exports were rebuilt from the EPUB merge source and merged through their generated-output PRs: [#1267 Linear Algebra](https://github.com/guiltythreee/Limitless/pull/1267), [#1268 Logical Reasoning](https://github.com/guiltythreee/Limitless/pull/1268), [#1269 Metallurgy](https://github.com/guiltythreee/Limitless/pull/1269), [#1270 Probability](https://github.com/guiltythreee/Limitless/pull/1270), and [#1272 Statistics](https://github.com/guiltythreee/Limitless/pull/1272). All five `.source-commit` markers point to `b34232878985bebf58596da82872581f47c15e52`.
+
+## Production verification
+
+- The freshness gate passed for all five static exports. Static asset exclusion, content registry, published routes, Studies/navigation interoperability and search-index compatibility passed.
+- The local pinned `pdf-lib@1.17.1` browser asset and licence were built and included.
+- The exact-version production smoke verified the Lectern route, PDF viewer assets, study routes, Codeforces/provider assets, excluded build/source assets and Open Source tooling assets.
+- Maths Trainer production experience and progress-backup round-trip passed; the production search index contains 366 documents, including six CP/ICPC lessons.
+- The deployed Worker version is `e87a32d6-694b-4059-af32-5478316f71e2`. The read-only production smoke in [PR #1277](https://github.com/guiltythreee/Limitless/pull/1277) passed against that exact version and verified all 12 EPUB runtime, parser, vendor licence/version and offline-shell assets; the PR preserves these checks as regression coverage.
+
+## Offline and data boundary
+
+- Lectern automatically caches its reviewed reader application shell after a successful online visit. The service worker is scoped to `/tools/lectern/`.
+- PDFs, EPUBs, annotations, attachments, reading progress, course content, account state and API responses are not copied into Cache Storage. User documents and progress remain in Lectern's existing local stores.
+- Authentication, Supabase sync and other network-dependent services remain online-only. This is offline application availability, not bulk content download or cloud-sync availability.
+- Existing PDF reading, annotated-PDF export, EPUB CFI annotations and version-1 through version-4 backup compatibility remain covered by the Lectern test workflow.
+- Real Android/iOS Appium execution remains unverified; the optional harness is syntax-checked only.
+
+---
 
 ## Combinatorics: five further lessons (2026-12-23)
 

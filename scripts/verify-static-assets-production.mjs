@@ -99,6 +99,18 @@ const lecternViewerAssets = [
   { path: "/tools/lectern/vendor/images/secondaryToolbarButton-documentProperties.svg", contentType: /image\/svg\+xml/i },
   { path: "/tools/lectern/vendor/images/toolbarButton-editorHighlight.svg", contentType: /image\/svg\+xml/i },
   { path: "/tools/lectern/vendor/images/toolbarButton-menuArrow.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/offline-manifest.json", contentType: /json/i },
+  { path: "/tools/lectern/offline-sw.js", contentType: /javascript|ecmascript/i },
+  { path: "/tools/lectern/offline.js", contentType: /javascript|ecmascript/i },
+  { path: "/tools/lectern/vendor/epub.min.js", contentType: /javascript|ecmascript/i },
+  { path: "/tools/lectern/vendor/epubjs.LICENSE.txt", contentType: /text|plain/i },
+  { path: "/tools/lectern/vendor/epubjs.VERSION.txt", contentType: /text|plain/i },
+  { path: "/tools/lectern/vendor/jszip.min.js", contentType: /javascript|ecmascript/i },
+  { path: "/tools/lectern/vendor/jszip.LICENSE.txt", contentType: /text|plain/i },
+  { path: "/tools/lectern/epub-reader.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/tools/lectern/epub-viewer.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/shared/epub/epub-reader.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/shared/epub/normalize.mjs", contentType: /javascript|ecmascript/i },
 ];
 const requiredLecternViewerAssets = process.env.LIMITLESS_READ_ONLY === "1" &&
   process.env.LIMITLESS_EXPECT_LECTERN_PDF_LIB !== "1"

@@ -5,6 +5,8 @@ import { homepageScriptPaths } from "./homepage-script-references.mjs";
 
 const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 const dispatchWorkflow = readFileSync(new URL("../.github/workflows/dispatch-cloudflare-deploy.yml", import.meta.url), "utf8");
+const readOnlyProductionSmokeWorkflow = readFileSync(new URL("../.github/workflows/read-only-production-smoke.yml", import.meta.url), "utf8");
+const projectTracker = readFileSync(new URL("../docs/PROJECT_TRACKER.md", import.meta.url), "utf8");
 
 const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", import.meta.url), "utf8");
 const codeforcesAnalyticsUi = readFileSync(new URL("../codeforces-red/codeforces-analytics-ui.js", import.meta.url), "utf8");
@@ -158,6 +160,43 @@ test("production smoke verifies the vendored PDF.js stylesheet and all 16 viewer
     "production smoke must validate MIME type and a non-empty response body");
 });
 
+
+test("production smoke verifies EPUB reader, vendor licenses and offline app-shell assets", () => {
+  assert.ok(viewerAssetsBlock, "production verifier must declare the Lectern viewer asset list");
+  const expected = [
+    "/tools/lectern/offline-manifest.json",
+    "/tools/lectern/offline-sw.js",
+    "/tools/lectern/offline.js",
+    "/tools/lectern/vendor/epub.min.js",
+    "/tools/lectern/vendor/epubjs.LICENSE.txt",
+    "/tools/lectern/vendor/epubjs.VERSION.txt",
+    "/tools/lectern/vendor/jszip.min.js",
+    "/tools/lectern/vendor/jszip.LICENSE.txt",
+    "/tools/lectern/epub-reader.mjs",
+    "/tools/lectern/epub-viewer.mjs",
+    "/shared/epub/epub-reader.mjs",
+    "/shared/epub/normalize.mjs",
+  ];
+  for (const path of expected) {
+    assert.ok(viewerAssetsBlock[1].includes(path), "production smoke is missing " + path);
+  }
+  assert.match(verifier, /for \(const asset of (?:required)?[lL]ecternViewerAssets\)[\s\S]*fetchUntil\(asset\.path/,
+    "each EPUB asset must be fetched from the exact deployed Worker version");
+  assert.match(verifier, /asset\.contentType[\s\S]*arrayBuffer\(\)/,
+    "production smoke must validate EPUB asset MIME types and non-empty response bodies");
+});
+
+test("read-only production smoke resolves the exact deployed Worker version from the project tracker", () => {
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("Resolve exact deployed Worker version from Project Tracker"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -m1 'Deployed Worker version:' docs/PROJECT_TRACKER.md"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -oE"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("steps.worker-version.outputs.worker_version_id"));
+  assert.ok(!readOnlyProductionSmokeWorkflow.includes("e31fea6e-f3c8-4ad8-803e-7fdec205605f"),
+    "the read-only smoke must not retain a stale hard-coded Worker version");
+  const deployedVersionLine = projectTracker.split(/\r?\n/).find(line => line.startsWith("**Deployed Worker version:** `"));
+  assert.ok(deployedVersionLine && /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(deployedVersionLine),
+    "the project tracker must record a valid deployed Worker version");
+});
 
 test("production smoke covers the MT200 practice workspace and all four published paper/solution pairs", () => {
   assert.ok(routesBlock, "production verifier must declare its route list");
