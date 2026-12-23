@@ -3468,3 +3468,14 @@ The workbench restores reference code and settings on this device. Actual browse
 - Exact PR-head Lectern Tests passed (run [#51289862722](https://github.com/guiltythreee/Limitless/actions/runs/51289862722)); corrected Agent PR evidence gate passed (run [#51290009075](https://github.com/guiltythreee/Limitless/actions/runs/51290009075)).
 - Post-merge Lectern Tests and freshness-gated release dispatch were queued as runs [#51290416753](https://github.com/guiltythreee/Limitless/actions/runs/51290416753) and [#51290416823](https://github.com/guiltythreee/Limitless/actions/runs/51290416823); verify before reporting final deployment status.
 - Android/iOS physical-device acceptance remains unverified.
+
+
+## Shared optional-offline capability platform and resource adapter — 23 December 2026
+
+- Reconciled implementation branch `feat/offline-resource-adapter-clean-20261223` is based on current main `a38c54bf68812276415ea72af116ad4d6144e6e7`.
+- Adds `shared/offline/capability-registry.mjs`: stable capability descriptors, dependency/version validation, lifecycle coordination, staged install, verification, activation, rollback, refresh, removal, cancellation and per-capability operation serialization.
+- Adds `shared/offline/resource-package-adapter.mjs`: a reusable adapter over injected feature-owned storage, with trusted versioned manifests, normalized paths, HTTPS-only resource URLs, bounded streaming downloads, cancellation, progress, exact byte-length checks and SHA-256 verification before staging and again before activation.
+- Partial stages are discarded on failure. Storage drivers retain ownership of quota policy, persistence, atomic activation, rollback and removal. No global worker, shared content database, user-data migration, new hosted service or paid dependency is introduced.
+- Adds nine lifecycle tests and eight resource-adapter tests; dedicated Node 22 workflow runs both suites and syntax checks.
+- Existing Codeforces and Lectern offline implementations remain unchanged. Their storage-driver integrations are the next feature-specific step; this PR does not claim new learner-facing offline functionality.
+- Backup before the resource adapter was preserved at `backup/shared-offline-foundation-before-resource-adapter-20261223`.
