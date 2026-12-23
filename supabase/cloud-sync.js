@@ -201,15 +201,22 @@
     const rows = [...guestChanges.values()];
     original.setItem.call(localStorage, GUEST_IMPORT_KEY, userId);
     suppress = true;
-    for (const row of rows) {
-      if (row.is_deleted) original.removeItem.call(localStorage, row.storage_key);
-      else original.setItem.call(localStorage, row.storage_key, row.value_text);
-      pending.set(row.storage_key, {
-        ...row,
-        base_revision: revisionByKey.get(row.storage_key) ?? null
-      });
+    try {
+      for (const row of rows) {
+        if (row.is_deleted) original.removeItem.call(localStorage, row.storage_key);
+        else original.setItem.call(localStorage, row.storage_key, row.value_text);
+        pending.set(row.storage_key, {
+          ...row,
+          base_revision: revisionByKey.get(row.storage_key) ?? null
+        });
+      }
+    } catch (error) {
+      setState("error", "Guest progress could not be applied locally. The saved guest snapshot remains available for retry.");
+      console.warn("Limitless guest progress import:", error.message || error);
+      return false;
+    } finally {
+      suppress = false;
     }
-    suppress = false;
     if (!persistPending(userId)) return false;
     await flush();
 
@@ -741,11 +748,19 @@
       // isolating it, then ignore the storage-removal events from that cleanup.
       retryAttempt = 0;
       clearNetworkRetry();
-      persistPending(activeUserId);
+      externalSignoutCleanup = true;
+      const previousUserId = pendingOwnerUserId || activeUserId;
+      if (previousUserId && !persistPending(previousUserId)) {
+        pendingOwnerUserId = previousUserId;
+        activeUserId = null;
+        ready = false;
+        setState("error", "Another tab signed out, but this tab could not persist its pending sync outbox. Sign in again to recover it safely.");
+        return;
+      }
+      pendingOwnerUserId = null;
       activeUserId = null;
       ready = false;
       pending.clear();
-      externalSignoutCleanup = true;
       setState("signed-out");
       return;
     }
@@ -861,16 +876,36 @@
       // Only an actual transition away from an active account isolates the
       // account-owned local surface. Its durable cloud copy/outbox remains
       // account-scoped; subsequent guest writes are captured separately.
-      suppress = true;
       const signoutToken = String(Date.now()) + ":" + String(Math.random());
-      original.setItem.call(localStorage, SIGNOUT_START_KEY, signoutToken);
-      for (const key of snapshotLocal().keys()) original.removeItem.call(localStorage, key);
-      // A completed isolation no longer has an active local account owner.
-      // Removing this marker lets a fresh signed-out tab treat later local
-      // edits as guest progress instead of mistaking them for stale account data.
-      original.removeItem.call(localStorage, OWNER_KEY);
-      original.setItem.call(localStorage, SIGNOUT_DONE_KEY, signoutToken);
-      suppress = false;
+      let cleanupError = null;
+      externalSignoutCleanup = true;
+      suppress = true;
+      try {
+        original.setItem.call(localStorage, SIGNOUT_START_KEY, signoutToken);
+        for (const key of snapshotLocal().keys()) original.removeItem.call(localStorage, key);
+        // A completed isolation no longer has an active local account owner.
+        // Removing this marker lets a fresh signed-out tab treat later local
+        // edits as guest progress instead of mistaking them for stale account data.
+        original.removeItem.call(localStorage, OWNER_KEY);
+        original.setItem.call(localStorage, SIGNOUT_DONE_KEY, signoutToken);
+      } catch (error) {
+        cleanupError = error;
+      } finally {
+        suppress = false;
+      }
+      if (cleanupError) {
+        // The Supabase session is already gone, but the local account surface
+        // may be only partly isolated. Keep the durable outbox and owner
+        // marker for recovery; never recapture these records as guest writes.
+        pendingOwnerUserId = signedOutUserId;
+        activeUserId = null;
+        ready = false;
+        setState("error", "Sign-out started, but local account isolation could not finish. Sign in again to recover the saved progress safely.");
+        console.warn("Limitless sign-out cleanup:", cleanupError.message || cleanupError);
+        return;
+      }
+      externalSignoutCleanup = false;
+      pendingOwnerUserId = null;
       activeUserId = null;
       ready = false;
       pending.clear();
