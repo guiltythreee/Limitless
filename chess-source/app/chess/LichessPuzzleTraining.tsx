@@ -76,7 +76,7 @@ function asPuzzleLine(puzzle: CorpusPuzzle): LichessPuzzleLine {
   return {
     id: puzzle.id,
     positionFen: puzzle.positionFen,
-    solverColor: puzzle.solverColor,
+    solverColor: puzzle.solverColor as "w" | "b",
     solutionMoves: puzzle.solutionMoves,
   };
 }
@@ -341,7 +341,7 @@ export default function LichessPuzzleTraining() {
           <section className="side-card puzzle-action-card">
             <div className="side-card-eyebrow">PUZZLE DETAILS</div>
             <h2>{puzzle.themes.slice(0, 3).join(" · ")}</h2>
-            <p>Source rating is the puzzle's Lichess difficulty, not an estimate of your playing rating.</p>
+            <p>Source rating is the puzzle's Lichess difficulty, not an estimate of your playing rating. Official Lichess puzzle data · CC0-1.0.</p>
             <div className="attempt-row"><span>Attempts</span><strong>{attempts}</strong></div>
             <div className="attempt-row"><span>Session solved</span><strong>{solvedCount}</strong></div>
             <div className="attempt-row"><span>Mapped skills</span><strong>{mapping.skillIds.length}</strong></div>
