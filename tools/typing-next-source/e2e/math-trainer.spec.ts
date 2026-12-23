@@ -614,3 +614,44 @@ test("Maths Trainer reveals progressive hints and a worked solution without cred
   await expect(page.locator("#teaching-tools")).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
+
+test("Maths Trainer reports partial progress imports when one storage area cannot be saved", async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    (window as any).__blockMathAttemptWrites = false;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "limitless.math.v1.attempts" && (window as any).__blockMathAttemptWrites) {
+        throw new DOMException("Storage quota exceeded", "QuotaExceededError");
+      }
+      return originalSetItem.call(this, key, value);
+    };
+  });
+  const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+  // Reject one localStorage owner while leaving the other imported progress areas writable.
+  await page.evaluate(() => { (window as any).__blockMathAttemptWrites = true; });
+  const backup = {
+    app: "limitless-math",
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    runs: [{ id: "partial-import-run", ts: 1_767_225_600_000 }],
+    attempts: [{ run: "partial-import-run", i: 1, t: "adept", r: "correct" }],
+    assessments: [],
+    assessmentDraft: null,
+    meta: null,
+  };
+  await page.locator("#file-import").setInputFiles({
+    name: "math-progress-partial.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(backup)),
+  });
+  await expect(page.locator("#io-note")).toContainText("Imported 1 new runs.");
+  await expect(page.locator("#io-note")).toContainText("Some data could not be saved: attempts.");
+  const persisted = await page.evaluate(() => ({
+    runs: JSON.parse(localStorage.getItem("limitless.math.v1.runs") || "[]"),
+    attempts: JSON.parse(localStorage.getItem("limitless.math.v1.attempts") || "[]"),
+  }));
+  expect(persisted.runs).toContainEqual(backup.runs[0]);
+  expect(persisted.attempts).toEqual([]);
+});

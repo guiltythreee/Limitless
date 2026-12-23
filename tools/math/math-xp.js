@@ -55,7 +55,7 @@
     };
   })();
 
-  function saveMeta() { S.save(KEY_META, meta); }
+  function saveMeta() { return S.save(KEY_META, meta); }
 
   // ---------- XP / progression ----------
   function rankFor(xp) {
