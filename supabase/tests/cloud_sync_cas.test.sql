@@ -1,5 +1,5 @@
 -- Database-level checks for the actual ordered CAS migrations.
--- Keep plan(34) aligned with all assertions, including read-policy privacy and migration preservation.
+-- Keep plan(35) aligned with all assertions, including dynamic-key suffix validation.
 -- This exact-head run is the final pre-review verification checkpoint.
 -- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
 BEGIN;
