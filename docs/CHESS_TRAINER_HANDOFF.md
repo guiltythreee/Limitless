@@ -68,3 +68,14 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 
 - PR #898 is a stale draft with 375-commit divergence; preserve it for selective salvage only and close it as superseded after the replacement is validated.
 - The earlier PR #894 and its successful historical code-head tests are not current-head evidence. Preserve their passing checkpoints; do not treat historical green runs as proof for PR #1370.
+
+## Latest continuation — 23 December 2026, 12:57 UTC
+
+- Canonical taxonomy/registration integration is now included in PR #1370: Games & Strategy owns Game Theory and Chess; Game Theory's stable ID/route/content remain intact; Chess is registered as a planned learning domain; navigation, search, Studies catalogue and homepage are generated from the canonical taxonomy.
+- PR description was corrected to reflect that integration and the actual validation boundary.
+- A gameplay defect was fixed: after an incorrect legal move, the mate-in-one position now locks until the learner resets it. The prior UI instructed the learner to reset but still accepted more moves, allowing the original one-move exercise to become unsolvable without a reset.
+- Added a Chromium regression covering incorrect move → locked position → reset → original position restored.
+- Pre-fix integration checkpoint preserved at branch `backup/chess-taxonomy-integration-20261223`, commit `46854c50148ced1cd095fc84cac6e940f36af802`.
+- Current PR head after the fix and regression: `fddb50a92009eaf2a33e28c2bb5c4824cfbf61e3`. The current-head Chess-specific and shared checks must complete against this exact SHA; earlier queued/cancelled runs are not evidence for it.
+- The PR remains draft. Agent PR evidence is skipped while draft. No merge or deployment is authorized by these changes.
+- Scope exclusion: no compiler or Competitive Programming section files/workflows were intentionally changed as part of this continuation.
