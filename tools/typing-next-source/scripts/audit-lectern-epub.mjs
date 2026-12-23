@@ -250,6 +250,11 @@ try {
   const exportedChapterTitles = [];
   for (const entry of chapterFiles) {
     const chapterBytes = await entry.async("uint8array");
+    const rawChapterZip = Buffer.from(chapterBytes);
+    assert.equal(rawChapterZip.readUInt32LE(0), 0x04034b50, "chapter output starts with a ZIP local-file header");
+    const firstNameLength = rawChapterZip.readUInt16LE(26);
+    assert.equal(rawChapterZip.subarray(30, 30 + firstNameLength).toString(), "mimetype", "EPUB mimetype is the first archive entry");
+    assert.equal(rawChapterZip.readUInt16LE(8), 0, "EPUB mimetype is stored without compression");
     const chapterPackage = await JSZip.loadAsync(chapterBytes);
     assert.equal(await chapterPackage.file("mimetype").async("string"), "application/epub+zip", "chapter output retains the EPUB package media type");
     assert.ok(chapterPackage.file("META-INF/container.xml"), "chapter output retains the OCF container document");
