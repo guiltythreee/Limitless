@@ -413,7 +413,8 @@
         "tooling/document_ingestion/test_docling_smoke.py",
         "MarkItDown local HTML conversion step in .github/workflows/open-source-tooling.yml",
         "Real-PDF corpus audit runs CodeFormulaV2 on the tracked 12-page technical guide using a pinned 40-character model commit; report records the exact model revision and output hash.",
-        "Real-PDF corpus audit runs Tesseract CLI in automatic image-region mode on all three tracked PDFs, forced full-page Tesseract on the scan-labelled past paper, and pinned CodeFormulaV2 formula enrichment on the technical guide; report records exact source/output hashes, Tesseract version and model commit."
+        "Real-PDF corpus audit runs Tesseract CLI in automatic image-region mode on all three tracked PDFs, forced full-page Tesseract on the scan-labelled past paper, and pinned CodeFormulaV2 formula enrichment on the technical guide; report records exact source/output hashes, Tesseract version and model commit.",
+        "Upstream release drift treats the Hugging Face CodeFormulaV2 model as a manual_review candidate, not a GitHub API scan error; the review issue links to the model card and exact pinned revision."
       ],
       "security_boundary": "No cloud upload; source files are explicit local paths; generated Markdown is untrusted extraction output. Docling model weights and model licences are separate from the Python package licence. Tesseract runs as a local subprocess against the selected snapshot; no source document or OCR output is uploaded by the converter. The CI formula model runs with CPU-only PyTorch; no CUDA toolkit or GPU runtime is installed.",
       "upgrade_policy": "Pin Docling and MarkItDown separately; rerun local fixture and heavyweight structured extraction; inspect OCR, tables, equations, diagrams and model-weight/licence changes.",
@@ -422,7 +423,8 @@
         "Real PDF/OCR, equations, tables, diagrams, citations and layout need source-by-source review before academic use.",
         "Compare automatic and forced full-page OCR Markdown for the scan-labelled past-paper PDF against its original page images; verify recognition errors, equations, tables, diagrams, citations and reading order.",
         "Compare CodeFormulaV2's extracted LaTeX against the original technical-guide equation glyphs, including subscripts, superscripts, signs, fractions and delimiters; do not treat non-empty output as mathematical verification.",
-        "Review the 45-page lecture notes and 12-page technical guide after Tesseract auto OCR; compare CodeFormulaV2 LaTeX against the original formula glyphs. Do not weaken PyTorch safe loading to accommodate the incompatible RapidOCR checkpoint."
+        "Review the 45-page lecture notes and 12-page technical guide after Tesseract auto OCR; compare CodeFormulaV2 LaTeX against the original formula glyphs. Do not weaken PyTorch safe loading to accommodate the incompatible RapidOCR checkpoint.",
+        "Review non-GitHub model weights through their own model card/revision source; do not treat a GitHub release watch as evidence that the Hugging Face weights are current."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
