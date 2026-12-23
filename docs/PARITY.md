@@ -22,11 +22,11 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 | bookmarks | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | 7/16 |
 | drafts | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | 8/16 |
 | timers | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | 7/16 |
-| attempt-history | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | 7/16 |
-| analytics | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | 7/16 |
+| attempt-history | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | ✅ | — | — | — | — | 8/16 |
+| analytics | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | ✅ | — | — | — | — | 8/16 |
 | goals | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | 7/16 |
 | mastery | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | 7/16 |
-| **All declared capabilities** | **14/15** | **2/15** | **14/15** | **14/15** | **11/15** | **5/15** | **14/15** | **14/15** | **13/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | |
+| **All declared capabilities** | **14/15** | **2/15** | **14/15** | **14/15** | **11/15** | **5/15** | **14/15** | **14/15** | **13/15** | **1/15** | **1/15** | **3/15** | **1/15** | **1/15** | **1/15** | **1/15** | |
 
 ## Undeclared capabilities requiring assessment
 
@@ -70,7 +70,7 @@ The lists below identify capabilities declared by at least one other course but 
 - **Content capabilities not declared (3; check authored content and route):** formulas, examples, subject-tools
 
 ### chess-trainer-course (Chess · Chess Trainer)
-- **Common workflow capabilities not declared (10; runtime assessment required):** assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Common workflow capabilities not declared (8; runtime assessment required):** assessment, answer-review, revision, bookmarks, drafts, timers, goals, mastery
 - **Content capabilities not declared (4; check authored content and route):** theory, formulas, examples, subject-tools
 
 ### humanities-course (Humanities · Humanities Knowledge Explorer)
