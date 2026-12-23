@@ -5,6 +5,7 @@ const feedback = message => { byId("workspace-feedback").textContent = message; 
 const input = byId("workspace-problem-id");
 let generation = 0;
 let savedRenderGeneration = 0;
+let bulkSaveOwner = 0;
 
 function asProblem(id) {
   return { ...id, name: "Codeforces " + problemId(id), tags: [] };
@@ -68,6 +69,7 @@ async function openProblem(id, updateUrl = true, preferSaved = false) {
 async function saveProblems(ids) {
   if (!navigator.onLine) { feedback("Connect to the internet to save new problems."); return; }
   const current = ++generation;
+  bulkSaveOwner = current;
   const button = byId("workspace-save");
   button.disabled = true;
   byId("workspace-open-form").inert = true;
@@ -92,8 +94,9 @@ async function saveProblems(ids) {
     feedback(saved + " of " + ids.length + " problems saved. " +
       (saved < ids.length ? "Some could not be saved. Retry those IDs individually." : "Available in Saved offline problems."));
   } finally {
-    if (current === generation) {
-      byId("cf-practice-workspace").hidden = true;
+    if (bulkSaveOwner === current) {
+      bulkSaveOwner = 0;
+      if (current === generation) byId("cf-practice-workspace").hidden = true;
       byId("cf-practice-workspace").inert = false;
       byId("workspace-open-form").inert = false;
       button.disabled = false;
