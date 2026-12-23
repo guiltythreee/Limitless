@@ -11,6 +11,7 @@ const offlineRoute = readFileSync(path.join(root, "app", "chapters", "[chapter]"
 const chapterPage = readFileSync(path.join(root, "app", "chapters", "[chapter]", "page.tsx"), "utf8");
 const standaloneHelper = readFileSync(path.resolve(root, "..", "shared", "offline", "standalone-export.js"), "utf8");
 const readerCss = readFileSync(path.join(root, "app", "statistics-reader.css"), "utf8");
+const layout = readFileSync(path.join(root, "app", "layout.tsx"), "utf8");
 
 test("every chapter exports all available Markdown sections and answer reveals", () => {
   assert.equal(statisticsChapters.length, 5);
@@ -57,4 +58,16 @@ test("chapter export reuses the shared standalone packager without shipping the 
   assert.match(standaloneHelper, /if \(skipScripts\) \{[\s\S]*?\} else \{[\s\S]*?inlineScripts/);
   assert.match(readerCss, /\.statistics-offline-controls/);
   assert.match(readerCss, /\.statistics-offline-cta/);
+});
+
+
+test("Statistics reader and offline controls use the shared theme-aware learner roles", () => {
+  assert.match(layout, /learner-experience\.css/);
+  assert.match(readerCss, /color: var\(--le-cyan\)/);
+  assert.match(readerCss, /border-left: 3px solid var\(--le-cyan\)/);
+  assert.match(readerCss, /background: var\(--le-surface\)/);
+  assert.match(readerCss, /background: var\(--le-active\)/);
+  assert.match(readerCss, /color: var\(--le-ink\)/);
+  assert.match(readerCss, /color: var\(--le-muted\)/);
+  assert.doesNotMatch(readerCss, /#46b9cd|rgba\(10, 19, 38, \.62\)|var\(--study-neon-(?:line|cyan|muted|text)/);
 });
