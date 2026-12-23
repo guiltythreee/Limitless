@@ -1,3 +1,12 @@
+## Offline status after saved-package open — 23 December 2026
+
+- Cold offline tabs may not receive an `offline` event after the workspace registers its listeners. The saved-package load path now applies the same runnability check after restoring the statement, so the offline execution limitation is visible even when the page starts offline.
+- The browser audit already checks the live status region and editor help after cold offline open. This closes the initialization-order gap without changing package contents or execution-provider behavior.
+- Backup: `backup/codeforces-phase5-before-offline-load-status-guard-20261223`.
+- Implementation commit: `0b64a4cee3f61b904a6cf9b0dec6fdcd1f3988ed`. Exact-head validation remains pending.
+
+---
+
 ## Offline provider availability guard — 23 December 2026
 
 - The first offline guidance correction was too narrow: the provider registry can still select Judge0 while offline because provider capability and current network reachability are separate checks.
