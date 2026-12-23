@@ -46,6 +46,7 @@ export interface ChessPgnGame {
   initialFen: string;
   finalFen: string;
   moveCount: number;
+  plyCount: number;
   finalStatus: "checkmate" | "stalemate" | "draw" | "unfinished";
   moves: readonly ChessPgnMove[];
   positions: readonly ChessPgnPosition[];
@@ -144,7 +145,8 @@ export function parsePgnGame(source: string): ChessPgnGame {
     result: headers.Result || "*",
     initialFen,
     finalFen: replay.fen(),
-    moveCount: moves.length,
+    moveCount: Math.ceil(moves.length / 2),
+    plyCount: moves.length,
     finalStatus,
     moves,
     positions,
