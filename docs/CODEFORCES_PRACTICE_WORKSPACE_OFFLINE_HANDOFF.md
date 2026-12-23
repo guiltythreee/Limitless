@@ -1275,3 +1275,14 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - The embedded workspace captures the control that opened the session and restores focus to it after a successful close. If that opener is no longer available, it focuses the first available problem/offline-list control.
 - The standalone workspace retains its existing problem-ID-field focus restoration through its close-event listener.
 - Browser acceptance now verifies focus restoration for both embedded catalogue and standalone offline entry points. No focus trap or additional UI framework was added.
+
+
+## Standalone workspace navigation recovery — 23 December 2026
+
+- Browser back from a standalone problem URL now calls the practice controller's normal draft-preserving close operation rather than hiding the workspace directly. A failed draft flush restores the problem URL and keeps the editor open.
+- Offline package opens and their error/status messages are generation-guarded after asynchronous completion. Saved-offline-list rendering has its own generation to reject out-of-order IndexedDB reads.
+- A multi-problem offline-save operation stops starting further downloads after navigation changes and cannot hide a newer workspace in its final cleanup.
+- Added Playwright browser-back acceptance and static contracts for stale offline opens, saved-list rendering and safe close.
+- Reuse: existing workspace navigation generation, practice close/flush pipeline, IndexedDB offline store and Playwright audit. No new router or state manager.
+- Backup: backup/codeforces-phase5-before-standalone-navigation-races-20261223.
+- Runtime tests remain deferred until the implementation batch is complete.
