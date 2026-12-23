@@ -54,7 +54,7 @@ A signed-in learner can use the same approved progress records on more than one 
 - **Current exact-head CAS regression passed:** [run #51296081893](https://github.com/guiltythreee/Limitless/actions/runs/51296081893), on PR #1281 head `52e8608618518d16d99db6320cfd4481d8ad8446`. All steps in the dedicated Node regression workflow passed.
 - The Node regression suite checks exact parity between the browser's 37-key registry and the server RPC allowlist, along with fail-closed CAS, account isolation, offline recovery, conflict handling, tombstones and outbox durability.
 - The repository-wide Open-source tooling validation and unrelated workflows are not part of the dedicated CAS pass; they must not be represented as CAS test failures or as successful full-PR verification.
-- Independent semantic verification of the SQL security boundary and actual two-device browser interaction remain pending. A new ephemeral PostgreSQL 16 integration harness now applies the fresh schema and both migrations, then checks grants, RLS, CAS success/stale conflicts, cross-account denial, allowlist/device-local rejection, direct-DML denial and legacy-row preservation; its first exact-head CI run is pending. The Node test uses a simulated Supabase client and is not a substitute for running PostgreSQL.
+- Independent semantic verification of the SQL security boundary and actual two-device browser interaction remain pending. The existing dedicated workflow starts the pinned Supabase PostgreSQL 17.12 image with pgTAP, applies both ordered migrations to a disposable fixture, and checks grants, RLS, CAS success/stale conflicts, tombstones, cross-account denial, allowlist/device-local rejection, direct-DML denial and legacy-row preservation. The pgTAP plan now contains 25 assertions; the updated exact-head run is pending. The Node test uses a simulated Supabase client and is not a substitute for running PostgreSQL.
 - No Supabase migration has been applied or verified in the intended project.
 - No real-account data, production writes, production deployment, or two-device test has been performed.
 
@@ -72,4 +72,4 @@ Do not merge, deploy, apply the migration, or claim production-ready cross-devic
 
 ## Next action
 
-Complete the disposable PostgreSQL integration run, then independently review the RPC permissions/RLS context and client conflict-resolution paths before the real two-device acceptance. Keep production cutover separate and gated.
+Complete the exact-head Supabase PostgreSQL/pgTAP run, then independently review the RPC permissions/RLS context and client conflict-resolution paths before the real two-device acceptance. Keep production cutover separate and gated.
