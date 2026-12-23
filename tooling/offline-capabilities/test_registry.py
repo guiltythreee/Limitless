@@ -32,6 +32,19 @@ class OfflineCapabilityRegistryTests(unittest.TestCase):
         data["capabilities"][0]["service_worker"] = "missing/offline-sw.js"
         self.assertTrue(any("service_worker does not exist" in error for error in validate(data)))
 
+
+    def test_malformed_contract_test_list_is_reported_without_crashing(self):
+        data = json.loads(json.dumps(self.data))
+        data["capabilities"][0]["contract_tests"] = "not-a-list"
+        errors = validate(data)
+        self.assertTrue(any("contract_tests must be a non-empty array" in error for error in errors))
+
+    def test_malformed_manifest_path_is_reported_without_crashing(self):
+        data = json.loads(json.dumps(self.data))
+        data["capabilities"][0]["manifest"] = {"path": "invalid"}
+        errors = validate(data)
+        self.assertTrue(any(".manifest must be null or a non-empty path" in error for error in errors))
+
     def test_manifest_must_be_valid_and_present(self):
         data = json.loads(json.dumps(self.data))
         data["capabilities"][0]["manifest"] = "missing/offline-manifest.json"
