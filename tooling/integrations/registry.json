@@ -336,6 +336,36 @@
           ],
           "license_declaration": "MIT",
           "update_monitor": "dependabot"
+        },
+        {
+          "name": "Docling CodeFormulaV2",
+          "version": "ecedbe111d15c2dc60bfd4a823cbe80127b58af4",
+          "upstream": "https://huggingface.co/docling-project/CodeFormulaV2",
+          "version_sources": [
+            {
+              "path": "tooling/document_ingestion/model-revisions.json",
+              "contains": "ecedbe111d15c2dc60bfd4a823cbe80127b58af4"
+            }
+          ],
+          "license_declaration": "CDLA-Permissive-2.0",
+          "update_monitor": "manual"
+        },
+        {
+          "name": "Tesseract OCR CLI",
+          "version": "5.5.0",
+          "upstream": "https://github.com/tesseract-ocr/tesseract",
+          "version_sources": [
+            {
+              "path": ".github/workflows/open-source-tooling.yml",
+              "contains": "tesseract-ocr"
+            },
+            {
+              "path": "tooling/document_ingestion/audit_real_pdf_corpus.py",
+              "contains": "tesseract --version"
+            }
+          ],
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "manual"
         }
       ],
       "execution_modes": [
@@ -354,8 +384,8 @@
         "tooling/document_ingestion/test_convert_document.py",
         "tooling/document_ingestion/test_docling_smoke.py",
         "MarkItDown local HTML conversion step in .github/workflows/open-source-tooling.yml",
-        "python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir <temporary-review-dir> (automatic Docling conversion on three tracked PDFs plus forced full-page Tesseract CLI OCR on the scan-labelled past-paper PDF; source hash/review metadata checked)",
-        "Real-PDF corpus audit runs CodeFormulaV2 on the tracked 12-page technical guide using a pinned 40-character model commit; report records the exact model revision and output hash."
+        "Real-PDF corpus audit runs CodeFormulaV2 on the tracked 12-page technical guide using a pinned 40-character model commit; report records the exact model revision and output hash.",
+        "Real-PDF corpus audit runs Tesseract CLI in automatic image-region mode on all three tracked PDFs, forced full-page Tesseract on the scan-labelled past paper, and pinned CodeFormulaV2 formula enrichment on the technical guide; report records exact source/output hashes, Tesseract version and model commit."
       ],
       "security_boundary": "No cloud upload; source files are explicit local paths; generated Markdown is untrusted extraction output. Docling model weights and model licences are separate from the Python package licence. Tesseract runs as a local subprocess against the selected snapshot; no source document or OCR output is uploaded by the converter.",
       "upgrade_policy": "Pin Docling and MarkItDown separately; rerun local fixture and heavyweight structured extraction; inspect OCR, tables, equations, diagrams and model-weight/licence changes.",
@@ -363,7 +393,8 @@
       "human_acceptance": [
         "Real PDF/OCR, equations, tables, diagrams, citations and layout need source-by-source review before academic use.",
         "Compare automatic and forced full-page OCR Markdown for the scan-labelled past-paper PDF against its original page images; verify recognition errors, equations, tables, diagrams, citations and reading order.",
-        "Compare CodeFormulaV2's extracted LaTeX against the original technical-guide equation glyphs, including subscripts, superscripts, signs, fractions and delimiters; do not treat non-empty output as mathematical verification."
+        "Compare CodeFormulaV2's extracted LaTeX against the original technical-guide equation glyphs, including subscripts, superscripts, signs, fractions and delimiters; do not treat non-empty output as mathematical verification.",
+        "Review the 45-page lecture notes and 12-page technical guide after Tesseract auto OCR; compare CodeFormulaV2 LaTeX against the original formula glyphs. Do not weaken PyTorch safe loading to accommodate the incompatible RapidOCR checkpoint."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
@@ -435,7 +466,7 @@
         "tooling/epub/create_fixture.py",
         "synthetic EPUB validation job in .github/workflows/open-source-tooling.yml",
         "Strict EPUBCheck + DAISY Ace validation of the synthetic EPUB fixture; report-only audit of pinned EDRLab large-tables.epub (5,801 bytes, Git blob SHA-1 a2eccdbb92d02d38b18c5ce04016ea52663f0eb0).",
-        "Report-only EPUBCheck + DAISY Ace audit of Project Gutenberg Moby-Dick EPUB3 (eBook #2701), public domain in the USA under the Project Gutenberg License; download is CI-only and must be SHA-256 pinned after bootstrap."
+        "Project Gutenberg Moby-Dick EPUB3 eBook #2701 is pinned to 722,877 bytes and SHA-256 cd9dfb3a89ff5c3734626bcb596a20f4ac46a15651a939a92aac419b7b4374b6; run EPUBCheck and DAISY Ace report-only."
       ],
       "security_boundary": "Reads only the supplied local file; does not inspect Bookkeys IndexedDB, annotations, accounts or cloud data. Ace invokes a headless browser; review its runtime flags and reports on upgrades.",
       "upgrade_policy": "Update EPUBCheck and Ace independently; retain a valid synthetic EPUB fixture and verify both reports, exit codes and the Node/Java runtime combination.",
@@ -443,14 +474,16 @@
       "human_acceptance": [
         "Automated checks are not full accessibility certification; review reading order, screen-reader behaviour, keyboard use, headings, tables, alternatives and contrast.",
         "Review EPUBCheck and DAISY Ace reports for the EDRLab rare-EPUB fixture; report-only execution confirms report generation, not conformance or accessibility.",
-        "Inspect the Project Gutenberg Moby-Dick EPUB3 reports; distinguish EPUB conformance errors from DAISY Ace accessibility findings. The publication is a real public-domain sample, not a certification benchmark."
+        "Inspect the Project Gutenberg Moby-Dick EPUB3 reports; distinguish EPUB conformance errors from DAISY Ace accessibility findings. The publication is a real public-domain sample, not a certification benchmark.",
+        "Moby-Dick passes EPUBCheck with zero errors/warnings but DAISY Ace reports five package-level accessibility metadata failures; do not describe the publication as fully accessible. EDRLab large-tables is an intentionally negative diagnostic fixture."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
         "last_evidence": {
-          "kind": "historical_ci",
-          "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
-          "note": "Synthetic EPUB conformance/accessibility fixture is in CI; real publisher files remain a separate validation need."
+          "kind": "component_exact_head_ci",
+          "commit": "256d4e705fb7b919aee4184b81c8933f7e235a90",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/51345776629",
+          "note": "EPUB-quality job passed: synthetic fixture strict EPUBCheck/Ace zero findings; Project Gutenberg Moby-Dick EPUB3 (722877 bytes, SHA-256 cd9dfb3a89ff5c3734626bcb596a20f4ac46a15651a939a92aac419b7b4374b6) passed EPUBCheck with zero errors/warnings and had five DAISY Ace package-level metadata failures; EDRLab negative fixture generated both reports with five EPUBCheck errors and 13 distinct Ace failing assertions. Reports uploaded as artifact 17666569239."
         }
       },
       "dependency_locking": "EPUBCheck archive is checksum-verified in CI; DAISY Ace is invoked by exact npx package version but its transitive npm tree is not committed in a lockfile.",
@@ -755,9 +788,10 @@
       "health": {
         "status": "scheduled_pending_first_run",
         "last_evidence": {
-          "kind": "historical_ci",
-          "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
-          "note": "Linux Docker smoke was recorded; native Windows and model-backed first-use remain unverified."
+          "kind": "component_exact_head_ci",
+          "commit": "256d4e705fb7b919aee4184b81c8933f7e235a90",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/51345776629",
+          "note": "OpenHands Linux isolated-container runtime smoke passed on this exact PR head. MIT licence evidence is recorded for the identified Canvas, Agent Server/SDK, Automation and Extensions components; base-image/transitive SBOM remains incomplete. Native Windows/Docker Desktop and owner-configured model-backed first-use remain unverified."
         }
       },
       "dependency_locking": "OpenHands container uses a version tag, not a committed immutable image digest. Digest pinning and cross-platform runtime verification remain follow-up work.",
