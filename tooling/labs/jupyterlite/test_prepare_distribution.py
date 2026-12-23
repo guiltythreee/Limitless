@@ -9,6 +9,9 @@ import prepare_distribution
 
 
 class PrepareDistributionTests(unittest.TestCase):
+    def test_accepts_root_base_url(self) -> None:
+        prepare_distribution.validate_base_url("/")
+
     def make_distribution(self, root: Path) -> None:
         (root / "lab").mkdir(parents=True)
         (root / "files").mkdir()
