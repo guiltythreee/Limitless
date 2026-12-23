@@ -13,6 +13,16 @@
   let dbPromise;
   let offlineListRenderGeneration = 0;
   let offlineOpenGeneration = 0;
+  const problemMutationQueues = new Map();
+  function enqueueProblemMutation(problemId, operation) {
+    const id = String(problemId);
+    const previous = problemMutationQueues.get(id) || Promise.resolve();
+    const current = previous.catch(() => {}).then(operation);
+    problemMutationQueues.set(id, current);
+    return current.finally(() => {
+      if (problemMutationQueues.get(id) === current) problemMutationQueues.delete(id);
+    });
+  }
   function reportStorageFailure(operation, error, retry, message) {
     window.LimitlessStorageHealth?.reportFailure({ owner: STORAGE_OWNER, key: DB_NAME, operation, error, retry, message });
   }
@@ -192,12 +202,17 @@
     await render();
   }
 
-  async function save(pack) {
+  async function saveNow(pack) {
     const invalidReason = validatePackage(pack);
     if (invalidReason) throw new Error('Problem package is invalid: ' + invalidReason);
     const record = { ...pack, id: idFor(pack.problem), savedAt: new Date().toISOString() };
     try { await transact('readwrite', store => store.put(record)); reportStorageRecovered('write'); return record; }
     catch (error) { reportStorageFailure('write', error, () => retrySave(pack)); throw error; }
+  }
+  async function save(pack) {
+    const invalidReason = validatePackage(pack);
+    if (invalidReason) throw new Error('Problem package is invalid: ' + invalidReason);
+    return enqueueProblemMutation(idFor(pack.problem), () => saveNow(pack));
   }
   async function get(id) {
     try {
@@ -481,9 +496,12 @@
       reportStorageRecovered('write');
     } catch (error) { reportStorageFailure('write', error, () => removeCustomTest(id)); throw error; }
   }
-  async function remove(id) {
+  async function removeNow(id) {
     try { await transact('readwrite', store => store.delete(id)); reportStorageRecovered('write'); }
     catch (error) { reportStorageFailure('write', error, () => retryRemove(id)); throw error; }
+  }
+  async function remove(id) {
+    return enqueueProblemMutation(id, () => removeNow(id));
   }
   function status(message) { if ($('cf-offline-status')) $('cf-offline-status').textContent = message; }
   function escape(value) { return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -515,14 +533,14 @@
       host.innerHTML = '<p class="cf-empty">Offline library unavailable: ' + escape(error.message) + '</p>';
     }
   }
-  async function download(problem) {
+  async function downloadNow(problem) {
     status('Preparing ' + problem.name + ' for offline use…');
     try {
       const pack = await window.LimitlessCodeforcesPractice.preparePackage(problem);
       const assets = await embedStatementAssets(pack.statementHtml);
       pack.statementHtml = assets.html;
       pack.assetSummary = { embedded: assets.embeddedAssets, unavailable: assets.unavailableAssets };
-      await save(pack);
+      await saveNow(pack);
       status('Saved ' + pack.problem.name + ' with its statement and public samples. ' + (assets.unavailableAssets ? 'Partial copy: ' + assets.unavailableAssets + ' statement image(s) could not be stored and may be missing offline. ' : assets.totalAssets ? assets.embeddedAssets + ' statement image(s) embedded. ' : 'No statement images were found. ') + 'Code execution still needs an internet-connected runtime.');
       await render();
       return true;
@@ -531,7 +549,14 @@
       return false;
     }
   }
-  async function refresh(id) {
+  async function download(problem) {
+    if (!problem || !Number.isSafeInteger(Number(problem.contestId)) || !String(problem.index || '').trim()) {
+      status('Open a valid Codeforces problem before downloading it.');
+      return false;
+    }
+    return enqueueProblemMutation(idFor(problem), () => downloadNow(problem));
+  }
+  async function refreshNow(id) {
     if (!navigator.onLine) {
       status('Connect to the internet to refresh this copy. Your existing offline problem is unchanged.');
       return false;
@@ -541,7 +566,7 @@
       if (!pack) throw new Error('This saved problem is no longer available.');
       const invalidReason = validatePackage(pack);
       if (invalidReason) throw new Error('This saved copy is damaged. Remove it and download the problem again. ' + invalidReason);
-      const refreshed = await download(pack.problem);
+      const refreshed = await downloadNow(pack.problem);
       if (!refreshed) {
         status('Refresh failed; your previous offline copy was kept. Check the connection and retry.');
         return false;
@@ -553,6 +578,9 @@
       status('Refresh failed; your previous offline copy was kept. ' + (error.message || 'Could not refresh this problem.'));
       return false;
     }
+  }
+  async function refresh(id) {
+    return enqueueProblemMutation(id, () => refreshNow(id));
   }
   function init() {
     window.addEventListener('limitless:codeforces-navigation-started', event => {
