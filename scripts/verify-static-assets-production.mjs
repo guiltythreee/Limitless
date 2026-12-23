@@ -111,6 +111,10 @@ const lecternViewerAssets = [
   { path: "/tools/lectern/epub-viewer.mjs", contentType: /javascript|ecmascript/i },
   { path: "/shared/epub/epub-reader.mjs", contentType: /javascript|ecmascript/i },
   { path: "/shared/epub/normalize.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/shared/epub/chapter-splitter.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/shared/pdf/chapter-detection.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/shared/pdf/chapter-metadata.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/shared/pdf/chapter-splitter.mjs", contentType: /javascript|ecmascript/i },
 ];
 const requiredLecternViewerAssets = process.env.LIMITLESS_READ_ONLY === "1" &&
   process.env.LIMITLESS_EXPECT_LECTERN_PDF_LIB !== "1"
