@@ -1,8 +1,8 @@
 # Supabase cross-device CAS release runbook
 
-**Scope:** PR #920's reconciled CAS implementation, the existing `public.user_progress` mirror and CAS-enabled browser adapter.
+**Scope:** PR #1281's reconciled CAS implementation (recovered from historical PR #920), the existing `public.user_progress` mirror and CAS-enabled browser adapter.
 
-**Release context:** The active-learner count, active-client versions and existing `user_progress` row population have not been verified. Treat the table as production data. Do not assume an empty database, no active learners or no legacy clients. Preserve every existing row and its value/tombstone state. The migration adds a revision column and RPC, but it also revokes direct browser DML privileges; that is a breaking cutover for older clients.
+**Release context:** The active-learner count, active-client versions and existing `user_progress` row population have not been verified. Treat the table as production data. Do not assume an empty database, no active learners or no legacy clients. Preserve every existing row and its value/tombstone state. The migrations add a revision column and RPC, revoke direct browser DML privileges, and narrow authenticated SELECT RLS to the approved sync-key registry. Older clients that still write directly to `user_progress` will be rejected after cutover. Existing unregistered legacy rows remain stored unchanged but are no longer visible through the authenticated PostgREST read policy.
 
 ## Minimal rollout
 
@@ -23,7 +23,7 @@ Apply both migrations in this exact order:
 1. `supabase/migrations/20261219_user_progress_compare_and_set.sql`
 2. `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql`
 
-Do not edit the SQL during application. Record only the project reference, migration commits, timestamp and pass/fail result. The first migration adds a revision column and RPC and revokes direct browser writes. The second tightens that RPC to the reviewed 37-key registry plus the single documented Codeforces-note prefix. Neither migration deletes or rewrites existing rows.
+Do not edit the SQL during application. Record only the project reference, migration commits, timestamp and pass/fail result. The first migration adds a revision column and RPC and revokes direct browser writes. The second tightens the RPC and replaces the authenticated SELECT RLS policy so both writes and reads are limited to the reviewed 37-key registry plus the single documented Codeforces-note prefix. Existing unregistered rows remain physically preserved but are hidden from cloud clients; neither migration deletes or rewrites them.
 
 ## 2. Read-only verification
 
@@ -95,6 +95,18 @@ select
 
 Expected: all three values are true. If any is false, the second migration has not been applied correctly; stop before deploying the CAS client.
 
+
+### Authenticated SELECT RLS allowlist
+
+```sql
+select policyname, roles, cmd, qual
+from pg_policies
+where schemaname = 'public'
+  and tablename = 'user_progress'
+  and policyname = 'Users can read their own progress';
+```
+
+Expected: one SELECT policy for `authenticated`, bound to `auth.uid() = user_id`, and restricted to the same 37 exact storage keys plus the documented dynamic Codeforces-note prefix. The second migration replaces this policy on existing installations; fresh-install `schema.sql` must express the same predicate. Legacy Bookkeys, Lectern and other unregistered rows remain in the table but are not exposed through this authenticated read policy.
 
 ### Table permissions and function owner
 
