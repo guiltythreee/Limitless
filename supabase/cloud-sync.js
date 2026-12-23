@@ -79,8 +79,8 @@
   // separate journal. This is especially important for deletes: a missing
   // localStorage key alone cannot distinguish a deliberate delete from an
   // absent value after a reload.
-  function persistPausedLocalChange(userId, row) {
-    if (!userId) return false;
+  function persistPausedLocalChanges(userId, rowsToApply) {
+    if (!userId || !Array.isArray(rowsToApply)) return false;
     const key = recoveryStorageKey(userId);
     try {
       const raw = original.getItem.call(localStorage, key);
@@ -94,17 +94,28 @@
             (!existing.is_deleted && typeof existing.value_text !== "string")) return false;
         changes.set(existing.storage_key, existing);
       }
-      changes.set(row.storage_key, {
-        storage_key: row.storage_key,
-        value_text: row.is_deleted ? null : row.value_text,
-        is_deleted: row.is_deleted
-      });
+      for (const row of rowsToApply) {
+        if (!row || typeof row.storage_key !== "string" || !isSyncable(row.storage_key) ||
+            typeof row.is_deleted !== "boolean" ||
+            (!row.is_deleted && typeof row.value_text !== "string")) return false;
+        changes.set(row.storage_key, {
+          storage_key: row.storage_key,
+          value_text: row.is_deleted ? null : row.value_text,
+          is_deleted: row.is_deleted
+        });
+      }
+      // Commit the complete batch with one storage write. In particular,
+      // clear() must never leave a prefix of tombstones if journaling fails.
       original.setItem.call(localStorage, key, JSON.stringify([...changes.values()]));
       return true;
     } catch (error) {
-      console.warn("Limitless paused local edit could not be journaled:", error.message || error);
+      console.warn("Limitless paused local edits could not be journaled:", error.message || error);
       return false;
     }
+  }
+
+  function persistPausedLocalChange(userId, row) {
+    return persistPausedLocalChanges(userId, [row]);
   }
 
   function restorePausedLocalChanges(userId) {
@@ -1016,13 +1027,12 @@
     if (this === localStorage && activeUserId &&
         outboxRestoreFailedUserId === activeUserId) {
       const syncableKeys = keys.filter(key => isSyncable(key));
-      for (const key of syncableKeys) {
-        if (!persistPausedLocalChange(activeUserId, {
-          storage_key: key, value_text: null, is_deleted: true
-        })) {
-          setState("error", "The saved cloud-sync outbox is unreadable and clear() could not journal every deletion; local storage was left unchanged.");
-          return;
-        }
+      const tombstones = syncableKeys.map(key => ({
+        storage_key: key, value_text: null, is_deleted: true
+      }));
+      if (tombstones.length && !persistPausedLocalChanges(activeUserId, tombstones)) {
+        setState("error", "The saved cloud-sync outbox is unreadable and clear() could not journal every deletion; local storage was left unchanged.");
+        return;
       }
       // Remove ordinary keys individually instead of clear()+restore. If a
       // storage write fails after clear(), the outbox could be lost before it
