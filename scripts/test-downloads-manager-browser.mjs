@@ -268,6 +268,8 @@ test("Downloads manager survives a browser restart and reopens its saved package
       viewport: { width: 390, height: 844 }
     });
     let page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
     await page.addInitScript(() => {
       window.__seedDownloads = new Promise((resolve, reject) => {
         const request = indexedDB.open("limitless-codeforces-offline", 2);
