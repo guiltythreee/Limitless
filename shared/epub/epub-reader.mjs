@@ -233,16 +233,20 @@ function epubWithRequirements(list) {
 }
 
 // Sort, deduplicate and bound TOC/spine chapter positions exactly as Bookkeys does.
-function epubTidyChapters(entries, count) {
-  var seen = {}, out = [];
-  entries.filter(function (entry) { return isFinite(entry.p) && entry.p >= 0 && entry.p < count; })
-    .map(function (entry, index) { return { p: entry.p, title: entry.title || "", i: index }; })
-    .sort(function (a, b) { return a.p - b.p || a.i - b.i; })
-    .forEach(function (entry) {
-      if (!seen[entry.p]) { seen[entry.p] = 1; out.push({ p: entry.p, title: entry.title }); }
-    });
-  if (out.length && out[0].p > 0) out.unshift({ p: 0, title: "Beginning" });
-  return epubWithRequirements(out);
+function epubTidyChapters(chapters, total) {
+  var limit = Math.max(0, Math.floor(total));
+  if (!limit) return [];
+  var out = [], seen = new Set();
+  for (var chapter of chapters.slice().sort(function (a, b) { return a.p - b.p; })) {
+    if (!Number.isInteger(chapter.p) || chapter.p < 0 || chapter.p >= limit || seen.has(chapter.p)) continue;
+    seen.add(chapter.p);
+    var title = String(chapter.title || "").replace(/\\s+/g, " ").trim() || "Part " + (out.length + 1);
+    var entry = { p: chapter.p, title: title };
+    entry.req = typeof chapter.req === "boolean" ? chapter.req : epubDefaultRequirement(entry);
+    out.push(entry);
+  }
+  if (!seen.has(0)) out.unshift({ p: 0, title: "Beginning", req: false });
+  return out.sort(function (a, b) { return a.p - b.p; });
 }
 
 // Chapter list over the finished sections: one entry per text-bearing spine item (part), plus any
