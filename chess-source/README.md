@@ -21,7 +21,8 @@ The react-shahmat package lock entry pins the exact registry tarball URL, versio
 
 ## Delivered scope
 
-- A three-position mate-in-one session with a controlled board, hint/solution reveal, legal-move feedback, per-puzzle reset, next-puzzle progression and visible move history. Each keyed solution is validated as checkmate by chess.js.
+- A three-position mate-in-one session with a controlled board, hint/solution reveal, legal-move feedback, per-puzzle reset, next-puzzle progression and visible move history.
+- A read-only PGN replay mode accepts pasted PGN or a local `.pgn`/`.txt` file, validates one standard-chess game, and navigates every half-move using the existing `chess.js` parser. Imported games remain in memory and are not added to the learner attempt ledger. Each keyed solution is validated as checkmate by chess.js.
 - Adapter tests for stale-move rejection, four promotions, both sides' castling, en passant, checkmate, stalemate, undo and FEN/PGN round-trip.
 - Exact source build, type-check, Node tests and Chromium acceptance are executed by open-source-tooling.yml.
 - Chess-specific attempt events are stored in the versioned, device-local `limitless.chess.events.v1` record. Each legal move attempt records its FEN, UCI/SAN move, candidate legal moves, correctness, elapsed time, assistance snapshot, stable skill IDs, puzzle-set version and source. The store detects malformed/unknown versions, quota failures and stale-tab conflicts; pending records remain exportable.
