@@ -38,12 +38,14 @@ const registeredKeys = [...source.match(/const SYNC_KEYS = new Set\(\[([\s\S]*?)
 const serverKeys = [...allowlistMigration.match(/p_storage_key = any \(array\[([\s\S]*?)\]::text\[\]/)[1].matchAll(/'([^']+)'/g)].map(match => match[1]).sort();
 assert.deepEqual(serverKeys, registeredKeys,
   "the SQL RPC allowlist exactly matches the browser's explicit sync registry");
-const schemaReadPolicy = schema.match(/create policy "Users can read their own progress"[\\s\\S]*?storage_key = any \\(array\\[([\\s\\S]*?)\\]::text\\[\\]/i);
-assert.ok(schemaReadPolicy, "fresh-install schema restricts SELECT RLS to registered cloud-sync keys");
-const schemaReadKeys = [...schemaReadPolicy[1].matchAll(/'([^']+)'/g)].map(match => match[1]).sort();
+const schemaReadPolicy = schema.split('create policy "Users can read their own progress"')[1]
+  ?.split('drop policy if exists "Users can insert their own progress"')[0];
+assert.ok(schemaReadPolicy, "fresh-install schema defines a dedicated SELECT RLS policy");
+const schemaReadKeys = [...schemaReadPolicy.match(/storage_key = any \(array\[([\s\S]*?)\]::text\[\]/i)[1].matchAll(/'([^']+)'/g)]
+  .map(match => match[1]).sort();
 assert.deepEqual(schemaReadKeys, registeredKeys,
   "fresh-install SELECT RLS exactly matches the browser's explicit sync registry");
-assert.match(schema, /create policy "Users can read their own progress"[\\s\\S]*?storage_key like 'limitless\\.competition\\.codeforces-note\\.v1\\.%'/i,
+assert.match(schemaReadPolicy, /storage_key like 'limitless\.competition\.codeforces-note\.v1\.%'/i,
   "fresh-install SELECT RLS includes only the documented dynamic Codeforces note prefix");
 assert.match(allowlistMigration, /p_storage_key like 'limitless\.competition\.codeforces-note\.v1\.%'/,
   "the SQL RPC allows only the documented dynamic Codeforces note-key prefix");
