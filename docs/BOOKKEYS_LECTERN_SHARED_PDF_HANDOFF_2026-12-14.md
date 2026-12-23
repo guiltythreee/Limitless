@@ -158,8 +158,9 @@ No second parser, detector or splitter was introduced. No PDF bytes, annotations
 
 ### Production deployment
 
-**Deployment run:** [#51323022874](https://github.com/guiltythreee/Limitless/actions/runs/51323022874) completed successfully.  
-**Worker version:** `e7e86874-2c1e-43ec-b2ca-072bc72924f4`.  
+**Latest deployment run:** [#51323614513](https://github.com/guiltythreee/Limitless/actions/runs/51323614513) completed successfully after PR #1353 merged.  
+**Deployed Worker version:** `9398d7ab-c95b-4ec7-915e-47bca547e51a`.  
+**Earlier detector/export deployment:** [#51323022874](https://github.com/guiltythreee/Limitless/actions/runs/51323022874), Worker `e7e86874-2c1e-43ec-b2ca-072bc72924f4`.  
 **Production origin:** https://limitless.beyondthelimits.workers.dev
 
 The freshness gate initially skipped deployments while the five generated exports were stale. After all five refreshed exports were merged, the freshness gate passed and the Worker/static assets deployed. Every production smoke step passed:
@@ -171,7 +172,7 @@ The freshness gate initially skipped deployments while the five generated export
 - Maths Trainer production experience and progress-backup round trip.
 - Production search index: 366 documents, including six searchable CP/ICPC lessons; search route and shared checklist controller reachable.
 
-PR #1353 was merged after this release as an acceptance-only change; its PR-level deploy job was skipped. The production Worker remains the version recorded above.
+PR #1353 merged as `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`. Its PR-level deployment job was skipped because the change was acceptance-only, then the merge-triggered release dispatch ran deployment #51323614513 and deployed Worker `9398d7ab-c95b-4ec7-915e-47bca547e51a`. Production smoke verified `/tools/lectern/`, the EPUB reader/splitter modules, offline manifest/service worker, JSZip and EPUB.js assets. These are server-side production asset checks, not Android/iOS Appium or operating-system file-picker acceptance; physical-device validation remains unverified.
 
 ### Remaining accuracy gate
 
