@@ -1787,3 +1787,11 @@ The workbench restores reference code and settings on this device. Actual browse
 - Reuse decision: Borrow the existing draft-generation counter, BroadcastChannel, IndexedDB adapter and Playwright audit. No parallel coordination or storage layer.
 - Tests remain unrun pending completion of the implementation batch.
 - Backup: `backup/codeforces-phase5-before-clipboard-cross-tab-stale-guards-20261223`.
+
+
+### Codeforces Phase 5 — dedicated browser CI (23 December 2026)
+
+- Added a path-filtered GitHub Actions workflow for the existing Playwright Codeforces practice audit.
+- Reuses the current Playwright package installation and static server; no new browser harness or runtime dependency was introduced.
+- The workflow runs static contracts plus the browser scenarios for storage recovery, offline/reconnect cancellation, same-problem stale reads, cold offline reopen and keyboard navigation.
+- Awaiting exact-head workflow results; no merge or deployment.
