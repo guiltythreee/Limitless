@@ -21,7 +21,8 @@ function directChildren(node, name) {
 }
 
 function descendants(node, name) {
-  return Array.from(node?.getElementsByTagNameNS?.("*", name) || []);
+  const target = String(name || "").toLowerCase();
+  return Array.from(node?.getElementsByTagName?.("*") || []).filter(child => localName(child) === target);
 }
 
 function parseXml(text, Parser, label) {
