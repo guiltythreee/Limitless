@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { LESSONS as COMBINATORICS_LESSONS } from "../combinatorics/lessons.mjs";
 import { COMBINATORICS_PUBLISHED_TOPICS } from "../combinatorics/published-topics.mjs";
 import { FIGURES as COMBINATORICS_FIGURES } from "../combinatorics/figures.mjs";
+import partialsExtension from "../calculus/lesson-extensions/partials.mjs";
+import taylorExtension from "../calculus/lesson-extensions/taylor.mjs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const la00 = read("../linear-algebra-source/app/content/rank00.ts");
@@ -69,6 +71,13 @@ assert.ok(derivatives.includes("f'(y)\\ne0") && derivatives.includes("-1<x<1") &
 assert.ok(derivatives.includes("y\\ne0") && derivatives.includes("vertical"));
 assert.ok(partials.includes("twice continuously differentiable") && partials.includes("test is inconclusive"));
 assert.ok(taylor.includes("n+1\\\\) continuous derivatives") && taylor.includes("Lagrange remainder"));
+// Cold-check learner-facing Calculus extension quiz keys against independent results.
+assert.equal(partialsExtension.quiz[0][2], 1); // d/dy(x^3 y^2) = 2x^3 y.
+assert.equal(partialsExtension.quiz[1][2], 1); // grad(xy) at (2,3) = (3,2).
+assert.equal(partialsExtension.quiz[2][2], 2); // D < 0 identifies a saddle.
+assert.equal(taylorExtension.quiz[0][2], 1); // [x^3] e^(2x) = 2^3/3! = 4/3.
+assert.equal(taylorExtension.quiz[1][2], 3); // sum x^n/n! has infinite radius.
+assert.equal(taylorExtension.quiz[2][2], 1); // limit (1-cos x)/x^2 = 1/2.
 assert.ok(odes.includes("resonant initial-value problem") && odes.includes("sin2t"));
 const resonantY = (t) => (t / 4) * Math.sin(2 * t);
 const resonantYPrime = (t) => 0.25 * Math.sin(2 * t) + (t / 2) * Math.cos(2 * t);
