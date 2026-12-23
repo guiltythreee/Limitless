@@ -401,6 +401,10 @@ jobs:
         env:
           LIMITLESS_AUDIT_BASE_URL: http://127.0.0.1:4173
         run: node tooling/web-quality/audit-codeforces-wasm-prototype.mjs
+      - name: Audit learner offline compiler download, run and stress testing
+        env:
+          LIMITLESS_AUDIT_BASE_URL: http://127.0.0.1:4173
+        run: node tooling/web-quality/audit-codeforces-offline-compiler.mjs
       - name: Verify production lab asset route contract against local export
         env:
           LIMITLESS_PRODUCTION_ORIGIN: http://127.0.0.1:4173

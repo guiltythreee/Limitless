@@ -47,7 +47,10 @@ wrangler.jsonc
 
 # Mainline release automation waits until all five validated exports match their source commits.
 
-# Isolated local compiler prototype and its compatibility corpus are CI-only.
-codeforces-red/wasm-prototype/
+# The offline C++ compiler in wasm-prototype/ is published; its lab page,
+# build script and compatibility corpus are CI-only.
+codeforces-red/wasm-prototype/index.html
+codeforces-red/wasm-prototype/wasm-prototype-sw.js
+codeforces-red/wasm-prototype/prepare-runtime-assets.mjs
 codeforces-red/wasm-compat/
 tooling/web-quality/audit-codeforces-wasm-prototype.mjs

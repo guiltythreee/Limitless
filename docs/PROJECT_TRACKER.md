@@ -4,6 +4,13 @@
 **Deployed Worker version:** `58a9e24f-b62b-43a6-acd9-690050fd98e7`  
 **Deployed main commit:** `3a0c0bee20a067fd0d77dcd2395cb085f64a1e59`
 
+## Codeforces offline compiler connected — 23 December 2026
+
+- Branch `claude/codeforces-local-compiler` (builds on PR #1251). The workspace now offers a one-time compiler download (about 42 MB), then compiles, runs and stress-tests C++17 on the device, including offline.
+- Fixed: `bits/stdc++.h` failed to compile because `<csignal>` needs `_WASI_EMULATED_SIGNAL`.
+- Verified in Chromium: 35 compiler checks, plus download, offline reload, run, compile error, crash, stress mismatch and removal.
+- Not verified: real phones or low-memory devices, Firefox and Safari. PBDS is not supported.
+
 ## Lectern mainline changes
 
 - PDF chapter detection and browser-storage durability: [PR #1265](https://github.com/guiltythreee/Limitless/pull/1265), merged as `9b7b6b5a8ecf0c52fba7b2aeb9bc97ca8e5f097b`. Extends printed-contents matching and adds best-effort persistent-storage requests, quota estimates and explicit storage-write failure handling.

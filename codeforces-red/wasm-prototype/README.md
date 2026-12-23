@@ -1,4 +1,8 @@
-# Local C++17 WASM compiler — isolated prototype
+# Local C++17 WASM compiler
+
+The learner workspace uses these files through `../codeforces-local-compiler.js`: an explicit one-time download, then on-device runs and stress tests. Deployment fetches the pinned binaries with `prepare-runtime-assets.mjs`. The "isolated prototype" notes below describe the standalone lab page, which is not published.
+
+## Original lab page
 
 **Status: prototype only.** This route is excluded from production static exports. It is not linked from the learner Codeforces workspace, does not register a production execution provider, and is not a substitute for official Codeforces judging.
 

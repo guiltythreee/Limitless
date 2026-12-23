@@ -68,7 +68,7 @@
             <details id="cf-practice-custom-tests" class="cf-practice-custom-tests">
               <summary><span>Custom tests</span><small id="cf-practice-custom-count">0 saved</small></summary>
               <div class="cf-practice-custom-body">
-                <p id="cf-practice-custom-help" class="cf-practice-custom-note">Custom tests are saved on this device. Leave expected output blank to inspect output without comparison. Running tests sends your code and inputs to Judge0 and requires internet.</p>
+                <p id="cf-practice-custom-help" class="cf-practice-custom-note">Custom tests are saved on this device. Leave expected output blank to inspect output without comparison. Without the offline compiler, running tests sends your code and inputs to Judge0 and requires internet.</p>
                 <input id="cf-practice-custom-edit-id" type="hidden">
                 <label>Test name (optional)<input id="cf-practice-custom-label" aria-describedby="cf-practice-custom-help" type="text" maxlength="80" placeholder="e.g. Large values"></label>
                 <label>Input<textarea id="cf-practice-custom-input" aria-describedby="cf-practice-custom-help" rows="4" spellcheck="false" placeholder="Enter test input"></textarea></label>
@@ -100,7 +100,7 @@ int main() {
               <button id="cf-practice-run" class="cf-practice-run" type="button">▶ Run sample tests</button>
               <button id="cf-practice-submit" class="cf-practice-submit" type="button">Submit to Codeforces ↗</button>
             </div>
-            <p id="cf-practice-run-help" class="cf-practice-run-note">Sample and custom-test execution uses the configured Judge0 CE service. Your source code and inputs are sent there for compilation and execution. Do not include secrets.</p>
+            <p id="cf-practice-run-help" class="cf-practice-run-note">Download the offline compiler to run code on this device. Without it, sample and custom tests send your source code and inputs to the Judge0 CE service. Do not include secrets.</p>
             <div id="cf-practice-run-status" class="cf-practice-run-status" role="status" aria-live="polite">Load a problem to begin.</div>
             <div id="cf-practice-results" class="cf-practice-results" role="region" aria-label="Test results"></div>
       <details id="cf-stress-workbench" class="cf-stress-workbench">
