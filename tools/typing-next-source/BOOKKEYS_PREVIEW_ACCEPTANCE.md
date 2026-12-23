@@ -39,10 +39,17 @@ Chromium, sets the preview origin and base path, and runs
 server. This exercises the same reader workflows already covered by the suite,
 including import, persistence, settings, backup/restore and responsive layout.
 
-The new post-deploy browser gate must complete successfully on the workflow run
-triggered by the commit that adds the gate before deployed-preview browser
-acceptance can be reported as passed. If it fails, inspect the Playwright trace
-and fix only Bookkeys migration/preview files.
+The post-deploy browser gate passed on the current acceptance branch head
+`0b7eb735c0b161e710f0170f9ba3eb24ce3d2f4c` in workflow
+[51421806859](https://github.com/guiltythreee/Limitless/actions/runs/51421806859).
+The workflow built and staged the export under the preview base path, deployed
+the separate Worker, installed Chromium, and completed the remote Playwright
+acceptance step successfully.
+
+The preview command excludes only the production-host iframe test because that
+test targets the production hostname and is covered separately by the migration
+workflow's production-path browser regression. The deployed preview run retains
+the other Bookkeys browser regression tests.
 
 ## Release gates
 
