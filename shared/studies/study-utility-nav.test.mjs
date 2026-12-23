@@ -83,7 +83,6 @@ for (const app of ["probability-source", "metallurgy-source"]) {
   assert.ok(layout.includes("shared/studies/study-utility-nav.css"), `${app} must load shared utility navigation styles`);
 }
 for (const appPath of [
-  "probability-source/app/components/Practice.tsx",
   "metallurgy-source/app/mt201/page.tsx",
   "metallurgy-source/app/mt202/page.tsx",
   "metallurgy-source/app/mt203/page.tsx",
@@ -91,6 +90,9 @@ for (const appPath of [
   const source = readFileSync(resolve(root, appPath), "utf8");
   assert.ok(source.includes("createStudyUtilityNav"), `${appPath} must use shared utility navigation`);
 }
+const probabilityPractice = readFileSync(resolve(root, "probability-source/app/components/Practice.tsx"), "utf8");
+assert.ok(probabilityPractice.includes('data-study-review-menu="true"'), "Probability practice keeps secondary review actions in a disclosure");
+assert.ok(!probabilityPractice.includes("createStudyUtilityNav"), "Probability practice avoids presenting secondary review destinations as peer tabs");
 
 for (const [appPath, marker] of [
   ["probability-source/app/components/TopicTree.tsx", 'aria-current={activeId === lesson.id ? "location" : undefined}'],
