@@ -1,6 +1,6 @@
 # Current checkpoint — Lectern EPUB chapter export and Downloads registry integrated — 23 December 2026
 
-**Verified main at reconciliation:** `e67e06237f320dc6895cd538bf8562298817d9d9`.
+**Verified main at reconciliation:** `23cb0ff2fcb349bb3a49ec770faec6bcdbee62b6` (the latest intervening commit updates the chapter-splitting integration handoff only).
 
 - **Central Downloads adapter registry:** PR [#1305](https://github.com/guiltythreee/Limitless/pull/1305) merged as [`f2fc01e0da3e450fcb52e7051f42007eb020f127`](https://github.com/guiltythreee/Limitless/commit/f2fc01e0da3e450fcb52e7051f42007eb020f127). It extends the existing manager; Codeforces and Math Trainer retain feature-owned storage and worker lifecycles. Exact-head browser, repository checks, open-source tooling validation and five static exports plus isolated Cloudflare staging all passed. No production deployment was part of this PR.
 - **Lectern EPUB chapter splitting:** PR [#1312](https://github.com/guiltythreee/Limitless/pull/1312) merged as [`198321e897d4844f9055738645c39da179fcc66b`](https://github.com/guiltythreee/Limitless/commit/198321e897d4844f9055738645c39da179fcc66b). Local review/export emits one EPUB per contiguous linear-spine range, filters EPUB3/NCX navigation and package resources, preserves source bytes and CFI annotations/attachments, and uses the existing local JSZip runtime.
