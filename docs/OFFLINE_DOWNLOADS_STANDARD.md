@@ -105,3 +105,14 @@ The section-owned package stores and standalone exporters remain canonical. The 
 - Bookkeys-imported books and Lectern source PDFs/reading records remain local-only and must never enter shared caches, server packages or cloud sync.
 
 See [the cross-section platform handoff](OFFLINE_DOWNLOADS_PLATFORM_HANDOFF_2026-12-22.md) for the adoption register, implementation sequence and cold-offline acceptance criteria.
+
+
+### Central Downloads adapter registry
+
+The existing central inventory may use `shared/offline/downloads-adapter-registry.mjs` as a small adapter registry over the established Downloads manager. Its scope is metadata discovery, stable source tagging, section-level error isolation and owner-delegated removal only.
+
+- Each adapter declares a stable lowercase ID, section label and `list()`; `remove(item)` is optional and must delegate to the owning feature's existing removal path.
+- Registry metadata must not include payload bytes or copy data into a global store. The feature continues to own its IndexedDB, Cache Storage, service worker, lifecycle and learner data.
+- A package may advertise removal only when the registered owner provides a removal handler and the item explicitly allows removal.
+- The Downloads shell precache must include the registry module and bump its version when the shell asset set changes. Verify cold offline reopening after the update.
+- Registering an adapter does not make a feature offline. New sections require their own complete offline task, explicit capability/online-only boundaries and feature-owned browser acceptance.
