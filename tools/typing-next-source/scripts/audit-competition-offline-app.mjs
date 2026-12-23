@@ -29,6 +29,43 @@ try {
   await page.goto(origin + "/competition/", { waitUntil:"domcontentloaded" });
   await page.getByRole("heading", { name:"Regional Qualification", exact:true }).waitFor();
   await page.getByText("Competition app ready offline", { exact:false }).waitFor({ timeout:30000 });
+  const themeChecks = await page.evaluate(() => {
+    const channels = value => {
+      const match = value.match(/rgba?\\(([^)]+)\\)/);
+      return match ? match[1].split(",").slice(0, 3).map(Number) : null;
+    };
+    const luminance = value => {
+      const values = channels(value);
+      if (!values) return 0;
+      const linear = values.map(channel => {
+        const normalized = channel / 255;
+        return normalized <= .04045 ? normalized / 12.92 : ((normalized + .055) / 1.055) ** 2.4;
+      });
+      return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+    };
+    const contrast = (foreground, background) => {
+      const a = luminance(foreground), b = luminance(background);
+      return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    };
+    return ["dark", "light"].map(theme => {
+      document.documentElement.dataset.theme = theme;
+      const panel = document.querySelector(".safety-panel");
+      const paragraph = panel?.querySelector(".safety-copy p");
+      const panelStyle = getComputedStyle(panel);
+      const textStyle = getComputedStyle(paragraph);
+      return {
+        theme,
+        textContrast: contrast(textStyle.color, panelStyle.backgroundColor),
+        borderContrast: contrast(panelStyle.borderTopColor, panelStyle.backgroundColor),
+        textSize: parseFloat(textStyle.fontSize)
+      };
+    });
+  });
+  for (const check of themeChecks) {
+    assert.ok(check.textContrast >= 4.5, check.theme + " explanatory copy must meet 4.5:1 text contrast; got " + check.textContrast.toFixed(2));
+    assert.ok(check.borderContrast >= 3, check.theme + " panel boundary must meet 3:1 non-text contrast; got " + check.borderContrast.toFixed(2));
+    assert.ok(check.textSize >= 16, check.theme + " explanatory copy must be at least 16 CSS px");
+  }
   const cached = await page.evaluate(async () => {
     const cache = await caches.open("limitless-competition-app-v3");
     const manifest = await (await cache.match("/competition/offline-manifest.json")).json();
