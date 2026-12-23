@@ -3,7 +3,7 @@
 ## Current checkpoint
 
 - Repository: `guiltythreee/Limitless`.
-- Current `main` and PR base: `60149039cfb0d26d60f8df1886419341ef903c71`. This commit is incorporated into the feature branch by merge commit `9d831c52822ee9733aed49ab8658569887a6fb5f`; the latest PR head is `cde156707dc6e81cb31cfab729342ffb37a8c2df` (docs-only commits follow the merge). The candidate is zero commits behind `main`.
+- Current `main` and PR base: `4aec256ce7f5ccb4eaa580fc3cfe8b760348e353`. Reconciled into the Chess branch by merge commit `0f03c74cdbb76d529a3c644de7f09b12c5fbb85d`; verify the current head/behind count from PR #1370 before each new checkpoint.
 - Active replacement branch: `feat/chess-training-foundation-20261223`.
 - Active draft PR: [#1370 — verified three-puzzle training session](https://github.com/guiltythreee/Limitless/pull/1370).
 - Pre-audit checkpoint preserved at [`backup/chess-pre-reuse-audit-20261223`](https://github.com/guiltythreee/Limitless/tree/backup/chess-pre-reuse-audit-20261223), commit `551251511e69ebb5a3a739e81f5a966f845909cc`.
@@ -23,7 +23,7 @@ A learner can complete a three-position mate-in-one session:
 - Adapter and event-store tests cover legal destinations, stale-move rejection, all four promotions, both sides' castling, en passant, checkmate, stalemate, undo/FEN/PGN, non-mutating reads, persistence/reload, malformed/unsupported records, failed-write retry, stale-tab conflict, export, clear and conservative analytics.
 - Chromium acceptance covers pointer, keyboard, mobile touch, the full three-puzzle sequence, assistance tracking, recap, reset and session restart.
 
-This remains a bounded three-puzzle tactical-practice foundation, not an adaptive trainer. Attempt history is device-local and does not sync across devices. No Stockfish analysis, game/PGN import, calibrated player model, rating estimator or validated 2100 progression system is implemented.
+This remains a bounded three-puzzle tactical-practice foundation plus deterministic local PGN replay, not an adaptive trainer. Attempt history is device-local and does not sync across devices. No Stockfish analysis, calibrated player model, rating estimator or validated 2100 progression system is implemented.
 
 ## Reuse and ownership decisions
 
@@ -198,3 +198,13 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 
 
 - Acceptance-fixture review caught and corrected an escaped-newline defect in the local PGN file fixture: the test now supplies real PGN line breaks rather than literal backslash-n characters. This was a test-fixture correction, not a product parser change. Commit: `913e205a02edda74293500b8554999834826367f`.
+
+
+## Lichess puzzle import pipeline — 24 December 2026
+
+- Added `chess-source/scripts/import-lichess-puzzles.mjs` and focused Node tests in `scripts/import-lichess-puzzles.test.mjs`; the existing `test:adapter` command now runs them. No dependency or lockfile change.
+- Source: official Lichess Open Database puzzle CSV (CC0-1.0), schema fields `PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags,DailyDate`. The importer accepts decompressed CSV from stdin or a local CSV file; `zstd -dc` remains an external acquisition/decompression step.
+- The import scans rows, checks required CSV shape and metadata, uses a deterministic hash-based candidate pool stratified across five rating bands, then replays selected candidate FEN/UCI lines through the existing `chess.js` authority. It stores the opponent setup move separately from the learner solution and captures the actual post-setup puzzle FEN and solver side.
+- Writes a bounded JSON sample and a manifest with snapshot date, normalized input hash, output checksum, scan/selection counts, rating-band coverage and rejected-candidate reasons. Default output cap is 250 puzzles per band (1,250 total); no full database is committed or sent to the browser.
+- Validation scope is explicit: metadata/CSV checks run for all scanned rows; chess.js FEN and move replay run for the bounded candidate pool, not every source row. The importer fails closed if it cannot fill a requested band.
+- No actual corpus archive has yet been imported; no learner-facing puzzle selection, Lichess rating interpretation or skill mapping is wired in yet. Next: exact-head importer tests, inspect results, then run the importer against a dated official archive and review the generated sample before integrating it into practice.
