@@ -59,8 +59,14 @@ begin
       'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)', 'EXECUTE')
      or has_function_privilege('anon',
       'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)', 'EXECUTE')
-     or has_function_privilege('public',
-      'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)', 'EXECUTE') then
+     or exists (
+       select 1
+         from pg_proc p
+         cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+        where p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure
+          and acl.grantee = 0
+          and acl.privilege_type = 'EXECUTE'
+     ) then
     raise exception 'CAS function execution grants are not restricted to authenticated users';
   end if;
 end;
