@@ -36,9 +36,10 @@ revoke all on function public.get_cloud_sync_generation() from public, anon;
 grant execute on function public.get_cloud_sync_generation() to authenticated;
 
 -- The RPC signature changes deliberately: old clients cannot write without
--- supplying the epoch they hydrated. Drop the old overload so PostgREST cannot
--- route a legacy five-argument call to an unfenced implementation.
-drop function if exists public.compare_and_set_user_progress(uuid, text, text, boolean, bigint);
+-- supplying the epoch they hydrated. Keep the old function object for dependency
+-- stability, but revoke every browser execution path so legacy five-argument
+-- calls fail closed instead of reaching an unfenced implementation.
+revoke all on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) from public, anon, authenticated;
 
 create or replace function public.compare_and_set_user_progress(
   p_user_id uuid,
