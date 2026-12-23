@@ -706,9 +706,10 @@ try {
       }
     });
   });
-  await page.locator("#cf-stress-workbench summary").click();
+  await page.locator("#cf-stress-workbench > summary").click();
   if (await page.locator("#cf-stress-run").isDisabled()) fail("the safety-capable test-only local provider did not enable stress execution");
   await page.locator("#cf-stress-reference").fill("int main(){ /* brute force reference */ }");
+  await page.locator("#cf-stress-workbench .cf-stress-settings > summary").first().click();
   await page.locator("#cf-stress-generator-type").selectOption("array");
   await page.locator("#cf-stress-min-size").fill("1");
   await page.locator("#cf-stress-max-size").fill("3");
@@ -748,6 +749,7 @@ try {
   if (!savedStressCase || savedStressCase.expectedOutput !== "reference-output") {
     fail("the workbench did not persist the first mismatch through the existing custom-test store");
   }
+  await page.locator("#cf-stress-workbench .cf-stress-settings > summary").nth(1).click();
   await page.locator('[data-stress-replay="' + savedStressCase.id + '"]').click();
   await page.waitForFunction(
     () => document.getElementById("cf-stress-status")?.textContent?.includes("Single-case replay finished"),
@@ -1006,6 +1008,7 @@ try {
   await page.locator("#cf-practice-code").fill(code);
   await page.locator("#cf-stress-workbench").evaluate(element => { element.open = true; });
   await page.locator("#cf-stress-reference").fill(code);
+  await page.locator("#cf-stress-workbench .cf-stress-settings > summary").first().click();
   await page.locator("#cf-stress-iterations").fill("1");
   await page.waitForFunction(() => !document.getElementById("cf-stress-run")?.disabled, null, { timeout: 10000 });
   const stressHistoryBeforeClose = await page.locator("#cf-stress-history-list").textContent();
@@ -1205,6 +1208,7 @@ try {
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
   await page.waitForFunction(() => document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 20000 });
   await page.locator("#cf-practice-code").fill(code);
+  await page.locator('#cf-problem-list [data-problem-menu="2000-A"] > summary').click();
   await page.locator('#cf-problem-list [data-offline-select="2000-A"]').check();
   await page.locator("#cf-offline-download-selected").click();
   await page.waitForFunction(async () => {

@@ -1,0 +1,36 @@
+name: Shared Storage Health Contract
+
+on:
+  pull_request:
+    paths:
+      - "shared/storage/health.ts"
+      - "shared/storage/health.test.mjs"
+      - ".github/workflows/test-storage-health.yml"
+  push:
+    branches: [main]
+    paths:
+      - "shared/storage/health.ts"
+      - "shared/storage/health.test.mjs"
+      - ".github/workflows/test-storage-health.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limitless-storage-health-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Test shared storage-health contract
+        run: node --experimental-strip-types --test shared/storage/health.test.mjs
