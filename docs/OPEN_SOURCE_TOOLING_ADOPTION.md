@@ -291,7 +291,7 @@ The existing Law of Large Numbers scene now plots all 1,000 running means from i
 
 ## OpenHands snapshot credential-path guard — 24 December 2026
 
-The existing OpenHands snapshot helper now refuses additional tracked credential-bearing paths before creating the disposable agent workspace: Google Application Default Credentials and service-account JSON, Docker registry config, Kubernetes config/kubeconfig, Azure token/profile caches, `.netrc`, Terraform state/backups and Terraform variable files. Credential/secret filenames with common environment prefixes or suffixes are covered while ordinary documentation such as `secret-management.md` remains allowed.
+The existing OpenHands snapshot helper now refuses additional tracked credential-bearing paths before creating the disposable agent workspace: Google Application Default Credentials and service-account JSON; AWS credentials, CLI/SSO caches; Google Cloud credential databases; Docker registry config; Kubernetes config and nested token caches; Azure token/profile caches; `.netrc`; Terraform state/backups and Terraform variable files. Credential/secret filename matching is limited to likely credential formats so ordinary documentation (`secret-management.md`, `secrets.md`) and source files (`secrets.ts`) remain usable.
 
 The Windows preflight's existing `test_workspace.py` now exercises these cases. This remains a conservative filename-based guard, not content-level secret detection; never commit real credentials or private data to the source checkout or agent workspace.
 
