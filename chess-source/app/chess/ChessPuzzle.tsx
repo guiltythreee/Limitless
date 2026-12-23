@@ -59,12 +59,14 @@ export default function ChessPuzzle(){
   const sessionSummary=summariseChessSession(events);
   const [storedEvents,setStoredEvents]=useState<ChessAttemptEvent[]>([]);
   const [storageStatus,setStorageStatus]=useState<ChessEventStoreStatus>("unloaded");
+  const [storagePending,setStoragePending]=useState(false);
   const eventStoreRef=useRef<ChessEventStore|null>(null);
   const sessionIdRef=useRef("");
   const puzzleStartedAtEpoch=useRef(Date.now());
   const attemptNumbersRef=useRef<Record<string,number>>({});
   const hintsUsedRef=useRef<Record<string,number>>({});
   const solutionShownRef=useRef<Record<string,boolean>>({});
+  const unsavedAttemptsRef=useRef<ChessAttemptEvent[]>([]);
   const analytics=buildChessAnalytics(storedEvents);
   useEffect(()=>{
     try{
@@ -73,6 +75,7 @@ export default function ChessPuzzle(){
       const snapshot=store.load();
       setStoredEvents(snapshot.events);
       setStorageStatus(snapshot.status);
+      setStoragePending(snapshot.pending);
     }catch{
       setStorageStatus("read-failed");
     }
@@ -91,19 +94,77 @@ export default function ChessPuzzle(){
         const loaded=eventStoreRef.current.load();
         setStoredEvents(loaded.events);
         setStorageStatus(loaded.status);
+        setStoragePending(loaded.pending);
       }
       const snapshot=eventStoreRef.current.append(event);
+      if(snapshot.status==="invalid"||snapshot.status==="unsupported"||snapshot.status==="read-failed"){
+        unsavedAttemptsRef.current=[...unsavedAttemptsRef.current,event];
+      }
       setStoredEvents(snapshot.events);
       setStorageStatus(snapshot.status);
+      setStoragePending(snapshot.pending||unsavedAttemptsRef.current.length>0);
+    }catch{
+      unsavedAttemptsRef.current=[...unsavedAttemptsRef.current,event];
+      setStorageStatus("read-failed");
+      setStoragePending(true);
+    }
+  }
+  function retryAttemptSave(){
+    const store=eventStoreRef.current;
+    if(!store)return;
+    const saved=store.retry();
+    const snapshot=store.snapshot();
+    setStoredEvents(snapshot.events);
+    setStorageStatus(snapshot.status);
+    setStoragePending(snapshot.pending||unsavedAttemptsRef.current.length>0);
+    if(saved&&unsavedAttemptsRef.current.length===0)return;
+  }
+  function clearAttemptHistory(){
+    if(!window.confirm("Clear all Chess attempt history saved in this browser? This cannot be undone."))return;
+    try{
+      if(!eventStoreRef.current){
+        eventStoreRef.current=createChessEventStore(window.localStorage);
+        eventStoreRef.current.load();
+      }
+      const snapshot=eventStoreRef.current.clear();
+      setStoredEvents(snapshot.events);
+      setStorageStatus(snapshot.status);
+      setStoragePending(snapshot.pending);
+      if(snapshot.status==="available"&&!snapshot.pending)unsavedAttemptsRef.current=[];
     }catch{
       setStorageStatus("read-failed");
+      setStoragePending(true);
     }
   }
   function exportAttemptHistory(){
     try{
       const data=eventStoreRef.current?.export()
         ??JSON.stringify({schemaVersion:1,events:storedEvents},null,2);
-      const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+      let exportData=data;
+      if(unsavedAttemptsRef.current.length){
+        try{
+          const parsed=JSON.parse(data) as {schemaVersion?:number;events?:ChessAttemptEvent[]};
+          if(parsed.schemaVersion===1&&Array.isArray(parsed.events)){
+            exportData=JSON.stringify({
+              schemaVersion:1,
+              events:[...parsed.events,...unsavedAttemptsRef.current]
+            },null,2);
+          }else{
+            exportData=JSON.stringify({
+              schemaVersion:1,
+              events:unsavedAttemptsRef.current,
+              preservedRecord:data
+            },null,2);
+          }
+        }catch{
+          exportData=JSON.stringify({
+            schemaVersion:1,
+            events:unsavedAttemptsRef.current,
+            preservedRecord:data
+          },null,2);
+        }
+      }
+      const url=URL.createObjectURL(new Blob([exportData],{type:"application/json"}));
       const anchor=document.createElement("a");
       anchor.href=url;
       anchor.download="limitless-chess-attempt-history.json";
@@ -333,8 +394,7 @@ export default function ChessPuzzle(){
             </li>)}</ol>
             <div className="attempt-row"><span>Saved attempts (all sessions)</span><strong>{analytics.totalAttempts}</strong></div>
             <div className="attempt-row"><span>Historical accuracy</span><strong>{analytics.accuracyPercent}%</strong></div>
-            <p className="rules-note">{storageStatus==="available"?"Attempt history is saved in this browser only; it is not synced or uploaded.":storageStatus==="write-failed"||storageStatus==="conflict"?"Some attempts could not be saved. Export your local history before closing this tab.":storageStatus==="invalid"||storageStatus==="unsupported"?"Saved history could not be read safely and was not overwritten. Export the preserved record for recovery.":"Attempt history is not currently available in local storage."}</p>
-            <button className="secondary-history-action" type="button" onClick={exportAttemptHistory}>Export attempt history</button>
+            <p className="rules-note">The recap is session-scoped. Local history is available in the separate Attempt history panel.</p>
           </section>}
           <section className="side-card history-card">
             <div className="side-card-eyebrow">MOVE HISTORY</div>
@@ -342,6 +402,18 @@ export default function ChessPuzzle(){
               <ol className="move-history">{history.map((san,index)=><li key={String(index)+"-"+san}>
                 <span>{Math.floor(index/2)+1}{index%2===0?".":"..."}</span><strong>{san}</strong>
               </li>)}</ol>}
+          </section>
+          <section className="side-card local-history-card" aria-labelledby="local-history-title">
+            <div className="side-card-eyebrow">LOCAL HISTORY</div>
+            <h2 id="local-history-title">Attempt history</h2>
+            <div className="attempt-row"><span>Saved attempts</span><strong>{storedEvents.length}</strong></div>
+            <div className="attempt-row"><span>Historical accuracy</span><strong>{analytics.accuracyPercent}%</strong></div>
+            <p className="rules-note">{storageStatus==="available"&&!storagePending?"Saved in this browser only. Nothing is uploaded or synced.":storageStatus==="write-failed"||storageStatus==="conflict"||storagePending?"Some attempts are pending or conflicted. Export the history before closing this tab.":storageStatus==="invalid"||storageStatus==="unsupported"?"The existing record is protected and was not overwritten. Export it for recovery.":storageStatus==="read-failed"?"Browser storage could not be read. Attempts from this session remain available for export.":"Loading local attempt history."}</p>
+            <div className="secondary-actions">
+              <button type="button" onClick={exportAttemptHistory}>Export</button>
+              <button type="button" onClick={clearAttemptHistory}>Clear history</button>
+            </div>
+            {storageStatus==="write-failed"&&<button className="secondary-history-action" type="button" onClick={retryAttemptSave}>Retry save</button>}
           </section>
           <p className="rules-note">Legal moves, check state and game history are computed by chess.js. The board displays the position and collects move input.</p>
         </aside>
