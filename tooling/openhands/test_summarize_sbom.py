@@ -38,6 +38,13 @@ class SummarizeSbomTests(unittest.TestCase):
                         {"referenceType": "purl", "referenceLocator": "pkg:pypi/lib-unknown@3.0.0"}
                     ],
                 },
+                {
+                    "name": "lib-unknown-no-purl",
+                    "versionInfo": "4.0.0",
+                    "SPDXID": "SPDXRef-lib-unknown-no-purl",
+                    "licenseDeclared": "NOASSERTION",
+                    "licenseConcluded": "NOASSERTION",
+                },
             ],
         }
         with tempfile.TemporaryDirectory() as directory:
@@ -48,13 +55,13 @@ class SummarizeSbomTests(unittest.TestCase):
 
             report = summarize_sbom(sbom, review, "ghcr.io/openhands/agent-canvas:1.54.0")
 
-            self.assertEqual(report["package_count"], 3)
+            self.assertEqual(report["package_count"], 4)
             self.assertEqual(report["packages_with_identified_license"], 2)
-            self.assertEqual(report["packages_with_unresolved_license"], 1)
+            self.assertEqual(report["packages_with_unresolved_license"], 2)
             self.assertEqual(report["license_counts"], {
                 "Apache-2.0": 1,
                 "MIT": 1,
-                "NOASSERTION": 1,
+                "NOASSERTION": 2,
             })
             saved = json.loads(review.read_text(encoding="utf-8"))
             self.assertEqual(saved["unresolved_packages"][0]["name"], "lib-unknown")
@@ -62,6 +69,7 @@ class SummarizeSbomTests(unittest.TestCase):
                 saved["unresolved_packages"][0]["purl"],
                 "pkg:pypi/lib-unknown@3.0.0",
             )
+            self.assertIsNone(saved["unresolved_packages"][1]["purl"])
 
     def test_rejects_missing_spdx_version(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
