@@ -1816,3 +1816,6 @@ The workbench restores reference code and settings on this device. Actual browse
 
 
 - The existing Playwright audit now holds a test-only local stress provider across problem close/reopen and verifies the late completion does not update the paused status or append stress history. This fixture does not enable production stress execution.
+
+
+- Embedded practice now restores keyboard focus to the opening catalogue/offline control after close, with a visible catalogue fallback if the opener was removed. Standalone workspace keeps focus on its problem-ID field. Playwright audit and static UI contract cover both.
