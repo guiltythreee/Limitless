@@ -21,7 +21,7 @@ function inlineLibrary(id) {
 const deploy = readFileSync(join(root, ".github/workflows/deploy-cloudflare.yml"), "utf8");
 const sharedEpubSource = readFileSync(join(root, "shared/epub/epub-reader.mjs"), "utf8");
 const chapterHelpersStart = sharedEpubSource.indexOf("// Bookkeys' shared chapter defaults");
-const chapterHelpersEnd = sharedEpubSource.indexOf("// table-of-contents entry that points at an anchor inside one.", chapterHelpersStart);
+const chapterHelpersEnd = sharedEpubSource.indexOf("// Chapter list over the finished sections:", chapterHelpersStart);
 const sharedEpubParser = (chapterHelpersStart >= 0 && chapterHelpersEnd > chapterHelpersStart
   ? sharedEpubSource.slice(0, chapterHelpersStart) + sharedEpubSource.slice(chapterHelpersEnd)
   : sharedEpubSource)
