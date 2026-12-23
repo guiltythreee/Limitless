@@ -1,10 +1,10 @@
 -- Database-level checks for the actual ordered CAS migrations.
--- Keep plan(29) aligned with all assertions, including migration preservation and invalid-input guards.
+-- Keep plan(32) aligned with all assertions, including read-policy privacy and migration preservation.
 -- This exact-head run is the final pre-review verification checkpoint.
 -- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
 BEGIN;
 SET LOCAL search_path = public, extensions;
-SELECT plan(30);
+SELECT plan(32);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
@@ -67,7 +67,11 @@ SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 
 SELECT is((SELECT count(*) FROM public.user_progress), 1::bigint,
-  'RLS exposes only the authenticated account rows');
+  'RLS exposes only approved cloud-sync rows for the authenticated account');
+SELECT is((SELECT count(*) FROM public.user_progress WHERE storage_key = 'limitless.lectern.private'), 0::bigint,
+  'RLS hides legacy Lectern rows from cloud clients');
+SELECT is((SELECT count(*) FROM public.user_progress WHERE storage_key = 'bookkeys:private'), 0::bigint,
+  'RLS hides legacy Bookkeys rows from cloud clients');
 
 SELECT results_eq(
   $$SELECT outcome, revision FROM public.compare_and_set_user_progress(
