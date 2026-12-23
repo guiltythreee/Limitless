@@ -109,7 +109,7 @@ def validate(data: object) -> list[str]:
         "workflow-security", "web-quality", "math-answer-verification",
         "document-ingestion", "epub-validation", "browser-python",
         "interactive-mathematics", "math-animation", "dataset-cleaning",
-        "isolated-coding-agent", "lean-formal-verification",
+        "isolated-coding-agent", "lean-formal-verification", "reader-runtime-assets",
     }
     if seen != expected:
         errors.append(f"integration set mismatch; missing={sorted(expected-seen)}, unexpected={sorted(seen-expected)}")
