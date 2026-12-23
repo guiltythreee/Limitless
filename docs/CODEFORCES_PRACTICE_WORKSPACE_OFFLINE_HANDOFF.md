@@ -1211,3 +1211,11 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - Custom-test suite loading also captures the execution generation, so a delayed list request from a previous session cannot start tests after the same problem is reopened.
 - The existing generation counters and IndexedDB stores are reused; no additional state store or request coordinator was introduced.
 - Static regression assertions were added. Browser and unit tests remain deferred until the implementation batch is complete.
+
+
+## Same-problem session-generation acceptance — 23 December 2026
+
+- Reconciled the current implementation: custom-test list/history reads, custom-test save/edit/remove, custom-test suite loading, draft restore/checkpoint actions, and cross-tab updates already carry the relevant draft or execution generation guards. No duplicate guard layer was added.
+- Extended the Playwright audit to hold custom-test and draft-history IndexedDB reads, reopen the same problem object as a new workspace session, then release the older failures. The older session must not replace the new session's custom-test list or draft history.
+- This closes the same-object identity gap that a simple active-problem object-identity check cannot detect.
+- The new browser scenario and static contract assertion are committed but remain unrun pending the final implementation batch.
