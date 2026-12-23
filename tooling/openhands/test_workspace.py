@@ -85,7 +85,7 @@ class OpenHandsWorkspaceTests(unittest.TestCase):
                 repo = self.create_repo(root)
                 target = repo / sensitive_path
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text("fixture credential material\\n", encoding="utf-8")
+                target.write_text("fixture credential material\n", encoding="utf-8")
                 run_git(repo, "add", sensitive_path)
                 run_git(repo, "commit", "-m", "add sensitive fixture")
                 with self.assertRaises(WorkspaceError):
@@ -97,7 +97,7 @@ class OpenHandsWorkspaceTests(unittest.TestCase):
             repo = self.create_repo(root)
             docs = repo / "docs"
             docs.mkdir()
-            (docs / "secret-management.md").write_text("safe guidance\\n", encoding="utf-8")
+            (docs / "secret-management.md").write_text("safe guidance\n", encoding="utf-8")
             run_git(repo, "add", "docs/secret-management.md")
             run_git(repo, "commit", "-m", "add safe documentation")
             project = prepare_workspace(repo, root / "workspaces")
