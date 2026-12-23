@@ -2,14 +2,13 @@
 
 ## Lectern EPUB corpus acceptance expansion — implementation branch, validation pending
 
-- Current base: \`26e6fabe485d585606d055b0a0b8ac6041ae6d01\`; branch: \`test/lectern-representative-epub-corpus-20261223\`.
+- Current base: `26e6fabe485d585606d055b0a0b8ac6041ae6d01`; branch: `test/lectern-representative-epub-corpus-20261223`.
 - Existing EDRLab real-EPUB UI acceptance was retained; it was not duplicated.
-- The browser audit now fetches six rights-audited, SHA-256-pinned fixtures from xberg-io/test_documents revision \`e0c684de8beb8817b16d1ba451d56bdc38b7df72\`, then runs each through the canonical shared splitter and verifies package structure, spine order, resource closure, navigation retention, identifiers and source-byte immutability.
+- The browser audit now fetches six rights-audited, SHA-256-pinned fixtures from xberg-io/test_documents revision `e0c684de8beb8817b16d1ba451d56bdc38b7df72`, then runs each through the canonical shared splitter and verifies package structure, spine order, resource closure, navigation retention, identifiers and source-byte immutability.
 - No third-party EPUB binaries are committed. The fixture bytes remain in the CI temporary directory; no production/runtime dependency or storage change is introduced.
 - Exact-head Lectern Tests and Agent PR evidence have not yet been verified. Physical Android/iOS and OS file-picker acceptance remain outstanding. Bookkeys remains deferred.
-- Handoff: \`docs/CHAPTER_SPLITTING_INTEGRATION.md\`, section “Representative EPUB corpus acceptance”.
+- Handoff: `docs/CHAPTER_SPLITTING_INTEGRATION.md`, section “Representative EPUB corpus acceptance”.
 - Next: run exact-head CI, correct any real-fixture failures, then independently inspect the final diff and update this checkpoint with verified results.
-
 
 
 ## Mainline state
@@ -1241,7 +1240,6 @@ The dated bullets below preserve state recorded before PR #501 merged. For the c
 - Acceptance update: owner deferred the representative PDF review until attachments are available. JupyterLite artifact inspection is complete: 16.37 MB compressed / 70.42 MB expanded; service worker precache is empty and caching is opt-in, so it remains CI-only and is not approved for production. Remaining human gates are desktop/mobile light/dark review plus keyboard/200% zoom/screen-reader checks on a working preview, and native Windows/Docker Desktop OpenHands preflight plus an owner-controlled model-backed first-use test. At this historical checkpoint, #501 was still Draft/manual. It subsequently merged as recorded above. The tooling adoption did not mutate Supabase data, learner progress or Bookkeys storage.
 
 
-
 ### Acceptance review update — 2026-12-15
 
 - Owner explicitly deferred representative PDF/textbook extraction review because the attachment limit was reached. Do not treat the synthetic HTML/table smoke test as PDF/OCR/equation/diagram validation.
@@ -1567,7 +1565,6 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 - Remaining #733 acceptance item: independently read back Status values for #535, #418, #414, #394 and #311. Do not mark #733 complete until those values are checked and the next scheduled run is confirmed healthy.
 
 
-
 - **Independent-review runtime:** Existing OpenHands Agent Canvas is local-only and receives no GitHub credentials; its CI job is a container smoke test, not a model-backed review. No hosted reviewer endpoint/credential is configured. Full unattended semantic verification remains blocked pending an approved runtime/credential; see issue #715 and the AI-agent research verification handoff.
 
 ## Internal Development Dashboard — issue #721 (18 December 2026)
@@ -1709,7 +1706,6 @@ The existing offline work has expanded since the original 17 December tracker en
 - Validation and production deployment remain pending until exact-head CI, independent review, direct learner-page review, merge and Cloudflare verification complete.
 
 ---
-
 
 
 ## Compiler prototype — current-main integration and filesystem diagnosis — 23 December 2026
@@ -2850,7 +2846,6 @@ The dated bullets below preserve state recorded before PR #501 merged. For the c
 - Acceptance update: owner deferred the representative PDF review until attachments are available. JupyterLite artifact inspection is complete: 16.37 MB compressed / 70.42 MB expanded; service worker precache is empty and caching is opt-in, so it remains CI-only and is not approved for production. Remaining human gates are desktop/mobile light/dark review plus keyboard/200% zoom/screen-reader checks on a working preview, and native Windows/Docker Desktop OpenHands preflight plus an owner-controlled model-backed first-use test. At this historical checkpoint, #501 was still Draft/manual. It subsequently merged as recorded above. The tooling adoption did not mutate Supabase data, learner progress or Bookkeys storage.
 
 
-
 ### Acceptance review update — 2026-12-15
 
 - Owner explicitly deferred representative PDF/textbook extraction review because the attachment limit was reached. Do not treat the synthetic HTML/table smoke test as PDF/OCR/equation/diagram validation.
@@ -3174,7 +3169,6 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 - Trusted-main run [#50123823935](https://github.com/guiltythreee/Limitless/actions/runs/50123823935) completed successfully: 16 eligible open issues + 30 eligible same-repository open PRs = 46 eligible items; 32 were already present and 14 missing cards were added. Existing card fields/statuses were preserved.
 - Project #1 therefore contained 46 eligible active work items at this reconciliation checkpoint. The script completed all pagination and insertion steps successfully.
 - Remaining #733 acceptance item: independently read back Status values for #535, #418, #414, #394 and #311. Do not mark #733 complete until those values are checked and the next scheduled run is confirmed healthy.
-
 
 
 - **Independent-review runtime:** Existing OpenHands Agent Canvas is local-only and receives no GitHub credentials; its CI job is a container smoke test, not a model-backed review. No hosted reviewer endpoint/credential is configured. Full unattended semantic verification remains blocked pending an approved runtime/credential; see issue #715 and the AI-agent research verification handoff.
@@ -3586,7 +3580,6 @@ The workbench restores reference code and settings on this device. Actual browse
 - The active bulk-save operation now owns a small in-memory UI-lock token. Navigation can invalidate its result while its own finalizer still releases its lock; a newer save's lock is left untouched.
 - Added static regression contracts in the existing Codeforces practice UI test. Runtime tests remain deferred.
 - Backup before this change: `backup/codeforces-phase5-before-bulk-save-finally-guard-20261223`.
-
 
 
 ## Codeforces Phase 5 — offline execution guidance validation correction (23 December 2026)
