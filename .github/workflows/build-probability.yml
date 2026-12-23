@@ -28,6 +28,9 @@ on:
   pull_request:
     paths:
       - "probability-source/**"
+      - "tooling/labs/jupyterlite/**"
+      - "tooling/labs/manim/**"
+      - "tools/typing-next-source/scripts/audit-jupyterlite.mjs"
       - "tools/typing-next-source/scripts/audit-probability-offline.mjs"
       - "tools/typing-next-source/scripts/audit-offline-lesson.mjs"
       - "tools/typing-next-source/package-lock.json"
