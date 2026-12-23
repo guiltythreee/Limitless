@@ -82,6 +82,8 @@ jobs:
       - name: Install Chromium for Lectern browser acceptance
         working-directory: tools/typing-next-source
         run: npx playwright install --with-deps chromium
+      - name: Syntax-check the PDF chapter acceptance test
+        run: node --check tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs
       - name: Verify real PDF chapter detection, boundary editing and splitting
         run: node tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs
       - name: Verify Lectern app shell and local outline creation offline
