@@ -13,7 +13,7 @@
     "test:offline-export": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve-hook.mjs --test app/lib/offline-export.test.mjs",
     "test:curriculum-evidence": "node scripts/test-curriculum-evidence.mjs && npm run test:loading-resilience",
     "test:loading-resilience": "node scripts/test-book-loading-resilience.mjs",
-    "test:question-grading": "node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs --test app/lib/questions.test.mjs"
+    "test:question-grading": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve-hook.mjs --test app/lib/questions.test.mjs"
   },
   "dependencies": {
     "next": "^16.5.2",
