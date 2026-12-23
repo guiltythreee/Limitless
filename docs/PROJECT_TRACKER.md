@@ -10,7 +10,7 @@
 **Implementation branch:** feat/codeforces-stress-run-history-current-main-20261223; PR #1271.  
 **Known-good backup before this extension:** backup/codeforces-stress-history-before-phase5-recovery-20261223.
 
-- Sample/custom execution now aborts the active provider request immediately when the browser emits offline. The in-progress result card is changed from a misleading “Running” state to an explicit cancellation state; late provider completions are ignored through the existing execution-generation guard.
+- Sample/custom execution now aborts an active **network-dependent** provider request when the browser emits offline. An active local provider is allowed to continue; the in-progress remote result card is changed from a misleading “Running” state to an explicit cancellation state, and late provider completions are ignored through the existing execution-generation guard.
 - The learner receives an actionable connection-loss status and must reconnect/re-run. No cancelled execution is presented as an accepted result or official verdict.
 - Saved counterexample replay is also aborted on disconnect, while local differential stress execution remains local and is not needlessly cancelled by a network transition.
 - Reconnect refreshes provider availability in both workspace entry points through the shared practice/workbench scripts.
