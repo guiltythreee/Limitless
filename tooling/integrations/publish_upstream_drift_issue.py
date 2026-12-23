@@ -19,10 +19,13 @@ def render_drift_rows(report: dict) -> str:
     lines = []
     for row in drift_rows(report):
         sources = ", ".join(source["path"] for source in row.get("version_sources", []))
+        latest = row.get("latest_release")
+        if not latest:
+            latest = "Manual review — non-GitHub source" if row.get("status") == "manual_review" else "uncomparable"
         lines.extend([
             f"### {row['integration_name']} — {row['component']}",
             f"- Current pin: `{row['current_version']}`",
-            f"- Latest upstream release: [{row.get('latest_release', 'uncomparable')}]({row.get('release_url', row['upstream'])})",
+            f"- Latest upstream release: [{latest}]({row.get('release_url', row['upstream'])})",
             f"- Version source: {sources}",
             f"- Review note: {row.get('monitoring_note', 'Check compatibility and tests before changing the pin.')}",
             "",
@@ -34,7 +37,7 @@ def build_issue_body(report: dict) -> str:
     return (
         "<!-- upstream-drift-review -->\n"
         "## Review required\n\n"
-        "The weekly upstream monitor found newer or safely uncomparable releases for manually pinned integrations. "
+        "The weekly upstream monitor found newer releases, non-GitHub pins requiring manual review, or versions that could not be compared safely. "
         "This issue creates review work only: **no version pin was changed automatically**.\n\n"
         f"- Commit: `{report.get('commit', 'unknown')}`\n"
         f"- Workflow run: [{report.get('run_id', 'unknown')}]({report.get('run_url', '')})\n"
