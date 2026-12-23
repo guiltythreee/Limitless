@@ -194,7 +194,14 @@ test("context-only Lichess attempts are retained without inventing skill evidenc
   assert.equal(isChessAttemptEvent(generalPractice),true);
   const invalidCurated=event({source:"curated",skillIds:[]});
   assert.equal(isChessAttemptEvent(invalidCurated),false);
-  const analytics=buildChessAnalytics([generalPractice],generalPractice.occurredAt);
+  const storage=new MemoryStorage();
+  const store=createChessEventStore(storage);
+  store.load();
+  const saved=store.append(generalPractice);
+  assert.equal(saved.status,"available");
+  assert.equal(saved.events.length,1);
+  assert.deepEqual(saved.events[0].skillIds,[]);
+  const analytics=buildChessAnalytics(saved.events,generalPractice.occurredAt);
   assert.equal(analytics.totalAttempts,1);
   assert.deepEqual(analytics.mastery,[]);
 });
