@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseExternalCandidateReceipts, verifyExternalReuseEvidence } from "./verify-reuse-evidence.mjs";
+import { extractReuseSection, parseExternalCandidateReceipts, verifyExternalReuseEvidence } from "./verify-reuse-evidence.mjs";
 
 const sha = "0123456789abcdef0123456789abcdef01234567";
 const identity = `example/project@${sha}`;
