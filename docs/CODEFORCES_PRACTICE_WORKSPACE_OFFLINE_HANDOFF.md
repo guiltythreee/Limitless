@@ -1227,3 +1227,13 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - Current main includes the Competition offline workspace manifest, service worker, app wiring, browser audit and dedicated workflow from #1276. No Competition files were overwritten.
 - Branch comparison after reconciliation: 107 ahead / 0 behind.
 - Backup: `backup/codeforces-phase5-before-main-1276-integration-20261223`.
+
+
+## Closed-session asynchronous completion guards — 23 December 2026
+
+- Cross-tab draft notifications now verify both the active problem and the draft generation after the IndexedDB read. A notification that began before closing the workspace cannot update the status or editor after the same problem is reopened.
+- The clipboard handoff to Codeforces captures the initiating problem and draft generation. A delayed clipboard success or failure is ignored if the learner closes or switches the workspace before it completes; opening the external submission page remains synchronous.
+- The existing Playwright audit now holds a cross-tab IndexedDB read and clipboard write, closes and reopens the same problem object, then releases the old completions and verifies the new workspace is unchanged.
+- Added static regression assertions for both guards. No additional state store, event bus, or browser dependency was introduced.
+- Backup before this change: `backup/codeforces-phase5-before-clipboard-cross-tab-stale-guards-20261223`.
+- Validation remains deferred until the implementation batch is complete.
