@@ -63,15 +63,16 @@ Findings below distinguish directly observed source conditions from rendered def
 
 - Add `shared/visual/foundation.css` as the site-wide semantic role source, with explicit dark and light palette values and system font stacks.
 - Import it from the global theme stylesheet and shared Studies tokens so the same roles are available to existing page families.
+- Apply the shared semantic roles to Home, Mathematics, Competition and Studies reading/components while retaining their existing identity and layouts.
 - Add the imported stylesheet to Lectern and Competition offline asset manifests, update their cache versions, and extend offline-shell tests so the new CSS dependency is available after an offline launch.
 - Add a deterministic contrast test for the foundation palette. This validates token pairs only; it does not replace rendered-page review.
 - Extend this document and the existing product/Studies guidance with the visual acceptance rules.
 
 ## Work sequence
 
-1. **Foundation and standards:** semantic roles, measurable palette tests, repository guidance and a durable audit. In progress.
-2. **Shared components:** map Studies primitives and shared controls to semantic roles; eliminate duplicated theme definitions only where safe.
-3. **Core surfaces:** Home/navigation, Mathematics directory, Competition workspace and shared Studies gallery.
+1. **Foundation and standards:** semantic roles, measurable palette tests, repository guidance and a durable audit. Implemented; exact-head CI pending.
+2. **Shared components:** map Studies primitives and shared controls to semantic roles; initial token and reading-role integration implemented. Remaining controls and legacy markup need rendered review.
+3. **Core surfaces:** initial shared-role adapters added to Home, Mathematics, Competition and Studies. Validate both themes in the browser, then correct any remaining hard-coded or contrast-deficient states.
 4. **Representative discipline pages:** inspect Probability, Statistics, Linear Algebra, Game Theory and Quant Trading. Metallurgy receives a separate protected side-by-side review.
 5. **Interactive tools and reading:** forms, tables, code/editor surfaces, charts, reader and long-form text.
 6. **Acceptance:** browser checks for both themes, desktop/mobile, keyboard, 200% zoom, reduced motion, forced colours and exact routes; contrast measurements on representative real surfaces.
