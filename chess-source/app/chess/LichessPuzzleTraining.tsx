@@ -17,12 +17,7 @@ import {
   type LichessPuzzleLine,
 } from "./lichess-puzzle-line";
 import { mapLichessThemes, LICHESS_THEME_MAP_VERSION } from "./skills";
-import {
-  createChessEventStore,
-  type ChessAttemptEvent,
-  type ChessEventStore,
-  type ChessEventStoreStatus,
-} from "./events";
+import type { ChessEventStoreStatus } from "./events";
 
 interface CorpusPuzzle {
   id: string;
@@ -38,6 +33,29 @@ interface LichessPuzzleDataset {
   datasetVersion: string;
   licence: string;
   puzzles: CorpusPuzzle[];
+}
+export interface LichessAttemptPayload {
+  puzzleId: string;
+  puzzleSetVersion: string;
+  fen: string;
+  skillIds: string[];
+  moveUci: string;
+  san: string;
+  candidateMoves: string[];
+  correct: boolean;
+  startedAt: number;
+  occurredAt: number;
+  elapsedMs: number;
+  hintsUsed: number;
+  solutionShown: boolean;
+  from: string;
+  to: string;
+}
+interface LichessPuzzleTrainingProps {
+  onAttempt: (attempt: LichessAttemptPayload) => void;
+  savedAttempts: number;
+  storageStatus: ChessEventStoreStatus;
+  storagePending: boolean;
 }
 
 const WHITE_PIECES: Record<PieceType, string> = {
@@ -97,12 +115,7 @@ function newGame(puzzle: CorpusPuzzle) {
   return prepareLichessPuzzle(asPuzzleLine(puzzle)).game;
 }
 
-function getSessionId() {
-  return window.crypto?.randomUUID?.()
-    ?? "lichess-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-}
-
-export default function LichessPuzzleTraining() {
+export default function LichessPuzzleTraining(props: LichessPuzzleTrainingProps) {
   const [corpus, setCorpus] = useState<LichessPuzzleDataset | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -140,10 +153,16 @@ export default function LichessPuzzleTraining() {
   if (!corpus) {
     return <section className="side-card" role="status">Loading the local Lichess puzzle pack…</section>;
   }
-  return <LichessPuzzleSession corpus={corpus} />;
+  return <LichessPuzzleSession corpus={corpus} {...props} />;
 }
 
-function LichessPuzzleSession({ corpus }: { corpus: LichessPuzzleDataset }) {
+function LichessPuzzleSession({
+  corpus,
+  onAttempt,
+  savedAttempts,
+  storageStatus,
+  storagePending,
+}: LichessPuzzleTrainingProps & { corpus: LichessPuzzleDataset }) {
   const PUZZLES: readonly CorpusPuzzle[] = corpus.puzzles;
   const [puzzleIndex, setPuzzleIndex] = useState(0);
   const puzzle = PUZZLES[puzzleIndex];
@@ -160,34 +179,9 @@ function LichessPuzzleSession({ corpus }: { corpus: LichessPuzzleDataset }) {
   const [solutionShown, setSolutionShown] = useState(false);
   const [feedback, setFeedback] = useState("Find the best continuation. The opponent's setup move has already been played.");
   const [solvedCount, setSolvedCount] = useState(0);
-  const [savedAttempts, setSavedAttempts] = useState(0);
-  const [storageStatus, setStorageStatus] = useState<ChessEventStoreStatus>("unloaded");
-  const [storagePending, setStoragePending] = useState(false);
-  const eventStoreRef = useRef<ChessEventStore | null>(null);
-  const sessionIdRef = useRef("");
-  const attemptNumbersRef = useRef<Record<string, number>>({});
   const solvedIdsRef = useRef(new Set<string>());
   const puzzleStartedAtRef = useRef(performance.now());
   const puzzleStartedAtEpochRef = useRef(Date.now());
-
-  useEffect(() => {
-    try {
-      const store = createChessEventStore(window.localStorage);
-      eventStoreRef.current = store;
-      const snapshot = store.load();
-      setSavedAttempts(snapshot.events.length);
-      setStorageStatus(snapshot.status);
-      setStoragePending(snapshot.pending);
-      for (const event of snapshot.events) {
-        attemptNumbersRef.current[event.puzzleId] = Math.max(
-          attemptNumbersRef.current[event.puzzleId] ?? 0,
-          event.attemptNumber,
-        );
-      }
-    } catch {
-      setStorageStatus("read-failed");
-    }
-  }, []);
 
   const projection = projectBoard(game);
   const moveHistory = game.history();
@@ -200,45 +194,28 @@ function LichessPuzzleSession({ corpus }: { corpus: LichessPuzzleDataset }) {
     san: string,
     candidateMoves: string[],
     correct: boolean,
+    from: string,
+    to: string,
   ) {
     if (mapping.skillIds.length === 0) return;
-    try {
-      const store = eventStoreRef.current ?? createChessEventStore(window.localStorage);
-      eventStoreRef.current = store;
-      if (store.snapshot().status === "unloaded") store.load();
-      if (!sessionIdRef.current) sessionIdRef.current = getSessionId();
-      const attemptNumber = (attemptNumbersRef.current[puzzle.id] ?? 0) + 1;
-      attemptNumbersRef.current[puzzle.id] = attemptNumber;
-      const occurredAt = Date.now();
-      const event: ChessAttemptEvent = {
-        schemaVersion: 1,
-        id: sessionIdRef.current + ":" + puzzle.id + ":" + attemptNumber,
-        sessionId: sessionIdRef.current,
-        puzzleId: puzzle.id,
-        puzzleSetVersion: corpus.datasetVersion + ":" + LICHESS_THEME_MAP_VERSION,
-        source: "lichess",
-        fen: puzzle.positionFen,
-        skillIds: [...mapping.skillIds],
-        attemptNumber,
-        moveUci,
-        san,
-        candidateMoves,
-        correct,
-        startedAt: puzzleStartedAtEpochRef.current,
-        occurredAt,
-        elapsedMs: Math.max(0, occurredAt - puzzleStartedAtEpochRef.current),
-        hintsUsed,
-        solutionShown,
-        mode: "practice",
-      };
-      const snapshot = store.append(event);
-      setSavedAttempts(snapshot.events.length);
-      setStorageStatus(snapshot.status);
-      setStoragePending(snapshot.pending);
-    } catch {
-      setStorageStatus("read-failed");
-      setStoragePending(true);
-    }
+    const occurredAt = Date.now();
+    onAttempt({
+      puzzleId: puzzle.id,
+      puzzleSetVersion: corpus.datasetVersion + ":" + LICHESS_THEME_MAP_VERSION,
+      fen: puzzle.positionFen,
+      skillIds: [...mapping.skillIds],
+      moveUci,
+      san,
+      candidateMoves,
+      correct,
+      startedAt: puzzleStartedAtEpochRef.current,
+      occurredAt,
+      elapsedMs: Math.max(0, occurredAt - puzzleStartedAtEpochRef.current),
+      hintsUsed,
+      solutionShown,
+      from,
+      to,
+    });
   }
 
   function handleMove(intent: BoardMove) {
@@ -254,6 +231,8 @@ function LichessPuzzleSession({ corpus }: { corpus: LichessPuzzleDataset }) {
         result.userMoveSan,
         candidateMoves,
         result.status === "correct",
+        intent.from,
+        intent.to,
       );
       setGame(result.game);
       setPly(result.nextPly);
@@ -328,7 +307,6 @@ function LichessPuzzleSession({ corpus }: { corpus: LichessPuzzleDataset }) {
     setSolutionVisible(false);
     setHintsUsed(0);
     setSolutionShown(false);
-    sessionIdRef.current = "";
     puzzleStartedAtRef.current = performance.now();
     puzzleStartedAtEpochRef.current = Date.now();
     setFeedback("New session. Find the best continuation.");
