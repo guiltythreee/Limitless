@@ -49,3 +49,17 @@ A component is not theme-complete until it has been checked in both themes. Revi
 - [W3C non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) — component and graphical contrast.
 - [Norton Design System foundations](https://wwnorton.github.io/design-system/docs/foundations/) — tokens, colour, typography and accessibility as shared foundations.
 - [USWDS spacing guidance](https://design.cms.gov/foundation/spacing/) — consistent spacing tokens.
+
+## Continuous enforcement
+
+The visual standard is checked on every pull request that changes CSS/SCSS:
+
+- New component colours must use an existing semantic CSS custom property (for example `var(--ll-ink)`, `var(--ll-surface)`, or an approved subject token such as `var(--study-neon-cyan)`). Palette literals belong in the shared foundation, not individual components.
+- New text declarations must not fall below 12 CSS px. Reading copy should follow the 16px standard above; smaller text is reserved for genuinely supplementary metadata.
+- Do not remove focus outlines with `outline: none` / `outline: 0`.
+- Avoid broad `transition: all`; specify the properties that actually change.
+- A deliberate brand/subject exception must have a nearby CSS comment in the form `/* visual-exception: reason */`. Exceptions are visible in review and should be rare.
+- The gate analyses added CSS lines in the pull-request diff, so it does not force an unrelated cleanup of legacy styles. New/modified declarations are held to the standard.
+- The executable policy lives in `scripts/check-visual-guidelines.mjs`, its rule tests in `scripts/test-visual-guidelines.mjs`, and the pull-request workflow in `.github/workflows/visual-guidelines.yml`.
+
+This is an automated baseline, not a claim that visual quality can be reduced to static lint. Reviewers must still check both themes, responsive states, focus, actual rendered contrast and subject identity. The check must be made a required status check in repository branch protection if merges are to be technically blocked when it fails.
