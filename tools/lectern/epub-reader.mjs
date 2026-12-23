@@ -1,4 +1,4 @@
-import { epubHash, epubRead, epubErr } from "../../shared/epub/epub-reader.mjs";
+import { epubHash, epubRead, epubErr, epubFlattenToc, epubSpineIndexFor, epubNavDir, epubHrefKey } from "../../shared/epub/epub-reader.mjs";
 import { normalizeEpubText } from "../../shared/epub/normalize.mjs";
 
 export const EPUB_MIME = "application/epub+zip";
@@ -60,4 +60,88 @@ export async function inspectEpub(input, fallbackTitle = "Untitled book") {
     type: EPUB_MIME,
     outline: outlineFromEpub(parsed, fallbackTitle),
   };
+}
+
+
+function cleanChapterLabel(value, fallback) {
+  const label = String(value || "").replace(/[\\r\\n]+/g, " ").replace(/\\s+/g, " ").trim();
+  return label.slice(0, 120) || fallback;
+}
+
+function epubSpineFallback(item, index) {
+  const href = String(item?.href || item?.url || "");
+  const name = href.split(/[?#]/, 1)[0].split("/").pop() || "";
+  return name.replace(/\\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || "Part " + (index + 1);
+}
+
+// Produce export boundaries in the EPUB's native spine coordinate system. The existing
+// shared parser remains the authority for reading-section/chapter detection; this adapter
+// maps the EPUB navigation document onto spine itemrefs without changing its parity contract.
+export async function inspectEpubSplitPlan(input, fallbackTitle = "Untitled book") {
+  const data = asArrayBuffer(input);
+  const factory = globalThis.ePub;
+  if (typeof factory !== "function") {
+    throw Object.assign(new Error("The local EPUB reader engine is unavailable."), { code: "epub-engine-unavailable" });
+  }
+  const book = factory(undefined, { replacements: "none" });
+  try {
+    await book.open(data);
+    await Promise.race([
+      Promise.resolve(book.opened),
+      new Promise((_, reject) => globalThis.setTimeout(() => reject(new Error("The EPUB took too long to open.")), 8000))
+    ]);
+    await Promise.race([
+      Promise.resolve(book.loaded?.navigation).catch(() => null),
+      new Promise(resolve => globalThis.setTimeout(resolve, 2500))
+    ]);
+
+    const spineItems = book.spine?.spineItems || [];
+    if (!spineItems.length) throw new Error("This EPUB has no spine documents.");
+    const spineUrls = spineItems.map(item => epubHrefKey(String(item?.href || item?.url || "")));
+    const navDir = epubNavDir(book);
+    const tocTitles = new Map();
+    for (const item of epubFlattenToc(book.navigation?.toc || [])) {
+      const index = epubSpineIndexFor(item.href, navDir, spineUrls);
+      if (index < 0 || tocTitles.has(index)) continue;
+      const spineItem = spineItems[index];
+      if (!spineItem || spineItem.linear === false ||
+          (Array.isArray(spineItem.properties) && spineItem.properties.includes("nav"))) continue;
+      if (item.label) tocTitles.set(index, cleanChapterLabel(item.label, ""));
+    }
+
+    const readable = spineItems.map((item, index) => ({ item, index }))
+      .filter(({ item }) => item && item.linear !== false &&
+        !(Array.isArray(item.properties) && item.properties.includes("nav")));
+    if (!readable.length) throw new Error("This EPUB has no linear reading documents.");
+
+    let chapters;
+    if (tocTitles.size) {
+      chapters = [...tocTitles.entries()]
+        .map(([p, title]) => ({ p, title }))
+        .sort((a, b) => a.p - b.p);
+      const firstReadable = readable[0].index;
+      if (chapters[0].p > firstReadable) chapters.unshift({ p: firstReadable, title: "Front matter" });
+    } else {
+      chapters = [];
+      for (const { item, index } of readable) {
+        let heading = "";
+        try {
+          const contents = await item.load(book.load.bind(book));
+          heading = contents?.querySelector?.("h1,h2,h3")?.textContent || "";
+          item.unload?.();
+        } catch { /* a missing heading does not make a spine document unsplittable */ }
+        chapters.push({
+          p: index,
+          title: cleanChapterLabel(heading, epubSpineFallback(item, index))
+        });
+      }
+    }
+    return {
+      title: cleanLine(book.packaging?.metadata?.title, fallbackTitle),
+      spineCount: spineItems.length,
+      chapters
+    };
+  } finally {
+    try { book.destroy(); } catch { /* a failed cleanup must not hide the useful error */ }
+  }
 }
