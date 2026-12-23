@@ -162,7 +162,7 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
                       return (
                         <li key={chapter.id}>
                           {questions.length ? (
-                            <a href={`/?lesson=${encodeURIComponent(chapter.id)}&mode=practice&view=all&scope=topic`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-gold/5">
+                            <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/?lesson=${encodeURIComponent(chapter.id)}&mode=practice&view=all&scope=topic`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-gold/5">
                               <span className="min-w-0 flex-1">
                                 <span className="block text-sm text-body">{chapter.title}</span>
                                 <span className="mt-1 block text-[11px] text-faint">{questions.length} questions · {completedQuestions} attempted</span>
