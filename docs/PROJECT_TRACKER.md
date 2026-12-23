@@ -3488,3 +3488,11 @@ The workbench restores reference code and settings on this device. Actual browse
 - Extended the shared PDF chapter detector to recognise lettered/numeric/Roman appendix headings and match appendix entries from printed contents pages, preserving existing bookmark precedence, zero-based page indexes and manual correction/export behaviour.
 - The first exact-head run caught an over-strict typography threshold; only the appendix threshold was reduced to 1.1× median font size. The corrected exact-head Lectern Tests passed ([#51297300281](https://github.com/guiltythreee/Limitless/actions/runs/51297300281)); Agent PR evidence passed ([#51297300138](https://github.com/guiltythreee/Limitless/actions/runs/51297300138)).
 - Scanned PDFs without extractable text still require manual boundaries. Physical-device validation and representative publisher-PDF accuracy calibration remain outstanding. No production deployment is claimed.
+
+
+## Central Downloads adapter registry — current-main reconciliation — 23 December 2026
+
+- The original [PR #1293](https://github.com/guiltythreee/Limitless/pull/1293) was closed without merging because its base was stale. Its current-main reconciliation is [PR #1300](https://github.com/guiltythreee/Limitless/pull/1300), based on main `9f55cc02e47c7917cd59b90cb9e8245667d1247d`.
+- The registry reuses the existing Downloads manager and the Codeforces/Math Trainer feature-owned stores. It does not create a new package store, download engine or feature worker.
+- The existing `/downloads/` shell worker was updated to cache `downloads-adapter-registry.mjs` and bump the shell cache from v4 to v5. Browser fixtures now explicitly refresh after their IndexedDB seed transaction completes; contract tests assert the new shell asset and cache version.
+- The first corrected browser run still failed on an invalid regex in the worker contract test. The current PR head `0a1f4b0c51ed6871a7942d6ae79ba50e686f27e8` contains the corrected regex and additional browser diagnostics, but a fresh exact-head Downloads browser run has not yet passed. PR #1300 remains draft and unmerged; no deployment or new feature offline capability is claimed.
