@@ -262,5 +262,7 @@ assert.match(browserAudit, /Quota-failed checkpoint/, "browser acceptance covers
 assert.match(browserAudit, /Quota-failed test/, "browser acceptance covers custom-test quota failure without changing saved tests or editor drafts");
 assert.match(browserAudit, /localExecutionAcrossDisconnect/, "browser acceptance proves local execution survives a network disconnect");
 assert.match(browserAudit, /remoteDisconnectState/, "browser acceptance proves remote execution is cancelled on disconnect");
+assert.match(browserAudit, /keyboard activation of the embedded close control/, "browser acceptance checks keyboard operation in the embedded workspace");
+assert.match(browserAudit, /keyboard activation of the standalone close control/, "browser acceptance checks keyboard operation in the standalone offline workspace");
 
 
