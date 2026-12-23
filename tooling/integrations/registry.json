@@ -594,11 +594,11 @@
       ],
       "integration_points": [
         "Pinned JSXGraph powers the existing static secant-to-tangent derivative explorer.",
-        "The existing Calculus derivatives topic links to that explorer as a supplementary interactive model; learners move a secant point toward the tangent point and compare the two slopes. Resource filtering keeps it out of unrelated Calculus topics and no new course section or learner-progress store is created."
+        "The existing Calculus derivatives topic links to this supplementary model; learners control the tangent point and secant distance, compare both slopes, and see the secant slope approach the derivative. The link remains scoped to derivatives; no new course section or learner-progress store is created."
       ],
       "contract_tests": [
         "tooling/web-quality/audit-labs.mjs",
-        "tooling/web-quality/audit-calculus.mjs verifies the JSXGraph link appears exactly in the derivatives topic and not in unrelated topics.",
+        "tooling/web-quality/audit-calculus.mjs verifies the secant-to-tangent course-link label appears exactly in the derivatives topic and not in unrelated topics.",
         "scripts/verify-open-source-tooling-production.mjs verifies the existing JSXGraph production asset route."
       ],
       "security_boundary": "Static client-side component loaded from its pinned CDN URL; no backend, account state or learner progress integration. The course link opens the existing lab in a separate tab and does not change the learner's current topic.",
