@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 from typing import Any
 
@@ -50,9 +51,65 @@ def within_absolute_tolerance(gold: list[Any], candidate: list[Any], tolerance: 
     return False
 
 
+# Math-Verify's default LaTeX normalization removes units before symbolic
+# comparison. This verifier has no dimensional-analysis layer, so accepting
+# unit-bearing pairs could equate (for example) 10 cm with 10 m. Fail closed
+# and leave those cases to a subject reviewer instead of silently stripping
+# the units.
+_UNIT_TOKENS = (
+    "millimeters?", "millimetres?", "centimeters?", "centimetres?",
+    "kilometers?", "kilometres?", "meters?", "metres?",
+    "micrometers?", "micrometres?", "nanometers?", "nanometres?",
+    "kilograms?", "grams?", "milligrams?", "seconds?", "minutes?",
+    "hours?", "liters?", "litres?", "milliliters?", "millilitres?",
+    "mm", "cm", "km", "kg", "mg", "mL", "ml", "m", "g", "s",
+    "sec", "min", "hr", "h", "Hz", "kHz", "MHz", "N", "kN",
+    "Pa", "kPa", "MPa", "J", "kJ", "W", "kW", "L", "mol",
+    "V", "A", "K", "Ω", "°C", "°F",
+)
+_UNIT_PATTERN = "(?:" + "|".join(sorted(_UNIT_TOKENS, key=len, reverse=True)) + ")"
+_NUMERIC_UNIT_SUFFIX = re.compile(
+    r"(?<![A-Za-z])(?:[-+]?\d+(?:[.,]\d+)?|\})\s*(?:\\[,;!]\s*)?"
+    + _UNIT_PATTERN
+    + r"(?![A-Za-z])"
+)
+_NUMERIC_LATEX_UNIT_GROUP = re.compile(
+    r"(?<![A-Za-z])(?:[-+]?\d+(?:[.,]\d+)?|\})\s*(?:\\[,;!]\s*)?"
+    r"\\(?:mathrm|text|operatorname)\s*\{[^}]*"
+    r"(?<![A-Za-z])"
+    + _UNIT_PATTERN
+    + r"(?![A-Za-z])[^}]*\}"
+)
+
+
+
+def reject_multi_equality_answers(*answers: str) -> None:
+    # The parser can extract a matching final scalar from a longer chain such
+    # as a=b=c=101. A cross-product comparison may then accept the fragment
+    # instead of validating the complete relation. Multi-equality systems and
+    # chains need a domain-aware solver/reviewer, so fail closed.
+    for answer in answers:
+        equalities = re.findall(r"(?<![<>=!])=(?!=)", answer)
+        if len(equalities) > 1:
+            raise ValueError(
+                "Multi-equality chains or systems are not auto-compared because "
+                "answer extraction can accept a matching scalar fragment; send "
+                "this pair for subject review."
+            )
+
+def reject_unit_bearing_answers(*answers: str) -> None:
+    for answer in answers:
+        if _NUMERIC_UNIT_SUFFIX.search(answer) or _NUMERIC_LATEX_UNIT_GROUP.search(answer):
+            raise ValueError(
+                "Unit-bearing answers are not auto-compared because this verifier "
+                "does not perform dimensional analysis; send this pair for subject review."
+            )
+
 def compare(gold_text: str, candidate_text: str, tolerance: float | None = None) -> dict[str, Any]:
     if tolerance is not None and (not math.isfinite(tolerance) or tolerance < 0):
         raise ValueError("Tolerance must be finite and non-negative.")
+    reject_multi_equality_answers(gold_text, candidate_text)
+    reject_unit_bearing_answers(gold_text, candidate_text)
     gold = parse_answer(gold_text)
     candidate = parse_answer(candidate_text)
     exact = bool(verify(gold, candidate))

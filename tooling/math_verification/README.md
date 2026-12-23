@@ -67,3 +67,9 @@ python tooling/math_verification/validate_probability_bank.py
 ```
 
 Only explicitly listed records are checked. Absolute tolerance is optional and must be justified per record; the initial decimal cases use a very small tolerance for floating-point representation, while exact integer/fraction cases use exact comparison. The report contains stable IDs and statuses, not answer text. This validates expression-to-key arithmetic only; it does not certify wording, assumptions, units, derivations or academic correctness.
+
+## Adversarial comparison boundary
+
+The regression suite now covers equivalent fractions/symbolic forms/finite sets/percentages, sign errors, near misses outside an explicit absolute tolerance, large-magnitude values (to ensure tolerance is not relative), multiple alternative answers, and multi-equality chains/systems. A test exposed that the combined extraction configuration can extract a matching final scalar from a longer chain and accept that fragment; multi-equality inputs now fail closed for subject review. Unit-bearing answer pairs are rejected for subject review: Math-Verify's default LaTeX normalization removes unit annotations, while this adapter has no dimensional-analysis layer. It must not silently treat values such as 10 cm and 10 m as equivalent. This is intentionally conservative; even identical unit-bearing pairs require review until a dimension-aware comparison contract exists.
+
+These are targeted regression cases, not a statistically representative estimate of false-accept or false-reject rates. A passing regression suite is not a calibrated accuracy guarantee. Domain-specific assumptions, units, rounding and expected answers still require subject review.
