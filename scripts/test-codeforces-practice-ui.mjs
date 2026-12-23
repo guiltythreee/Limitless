@@ -131,8 +131,8 @@ assert.match(catalogue, /workspace\.html\?problem=' \+ encodeURIComponent\(Strin
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
 assert.match(html, /id="cf-practice-custom-tests"/, "the workspace includes a collapsed custom-test panel");
 assert.match(practice, /async function runCustomTests\(/, "saved custom tests can be executed through the provider interface");
-assert.match(practice, /const records = await store\.listCustomTests\(problemAtStart\);[\s\S]*?if \(activeProblem !== problemAtStart\) return;/, "a problem switch during the IndexedDB read cannot run stale custom tests against the new problem");
-assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtStart\) setCustomStatus/, "a stale custom-test read error cannot overwrite the newly selected problem status");
+assert.match(practice, /const records = await store\.listCustomTests\(problemAtStart\);[\s\S]*?if \(activeProblem !== problemAtStart \|\| executionGeneration !== generationAtStart\) return;/, "a problem switch or same-problem reopen during the IndexedDB read cannot run stale custom tests");
+assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtStart && executionGeneration === generationAtStart\) setCustomStatus/, "a stale custom-test read error cannot overwrite the current workspace session status");
 assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
 assert.match(practice, /provider\.requiresNetwork/, "execution availability follows the selected provider network requirement");
 assert.match(practice, /executionProviderFor/, "sample and custom tests select a provider through the shared interface");
