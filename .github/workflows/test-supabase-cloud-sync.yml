@@ -74,13 +74,23 @@ jobs:
           docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
             < supabase/tests/cloud_sync_cas_bootstrap.sql
 
-      - name: Apply ordered CAS migrations to disposable database
+      - name: Apply revision migration to disposable database
         run: |
-          for migration in \
-            supabase/migrations/20261219_user_progress_compare_and_set.sql \
-            supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql; do
-            docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - < "$migration"
-          done
+          docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
+            < supabase/migrations/20261219_user_progress_compare_and_set.sql
+
+      - name: Verify the intermediate migration state fails closed
+        run: |
+          rls_enabled="$(docker exec limitless-cas-postgres psql -h 127.0.0.1 -X -A -t -U supabase_admin -d postgres -c "SELECT relrowsecurity FROM pg_class WHERE oid = 'public.user_progress'::regclass")"
+          policy_count="$(docker exec limitless-cas-postgres psql -h 127.0.0.1 -X -A -t -U supabase_admin -d postgres -c "SELECT count(*) FROM pg_policies WHERE schemaname = 'public' AND tablename = 'user_progress'")"
+          test "$rls_enabled" = "t"
+          test "$policy_count" = "0"
+          echo "RLS is enabled and no legacy policy remains before allowlist installation."
+
+      - name: Apply storage allowlist migration to disposable database
+        run: |
+          docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
+            < supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql
 
       - name: Verify database grants, RLS and CAS behavior with pgTAP
         run: |
