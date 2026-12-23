@@ -264,3 +264,13 @@ production remains untouched. Compiler and CP development remain out of scope.
 - Current branch comparison is **318 commits ahead and 36 behind** `main`. No rebase or merge was attempted: the incoming mainline contains unrelated compiler/CP development, which remains outside this sync task.
 - No PR reviews or inline review threads are recorded. The older successful run on a previous SHA is not evidence for this head.
 - Scope remains the 17 sync-only files. Bookkeys/Lectern remain device-local. No production project, learner data, production migration, deployment, merge or sync activation was touched.
+
+
+## Current implementation checkpoint — 24 December 2026
+
+- Current PR #1281 head: `59814b43b9a2c1162364e50a52b06548c90b9b95`; PR remains open, draft and unmerged with 17 sync-scoped files.
+- Account hydration now validates every returned page before applying any snapshot: page size cannot exceed the requested limit; keys must be non-empty, strictly increasing across page boundaries; tombstone/value shape and positive integer revision must be valid. Malformed or unordered pages fail closed.
+- Added a focused regression that corrupts the first page's key ordering and verifies that no partial remote snapshot is hydrated. Existing 1,105-record regression still covers pagination beyond the first 500-row page.
+- Exact-head sync workflow [run #51439786687](https://github.com/guiltythreee/Limitless/actions/runs/51439786687) is queued. No test result is claimed until it completes.
+- Branch comparison is 325 commits ahead and 36 behind `main`. No rebase or merge was attempted; compiler/CP changes remain outside scope.
+- No production Supabase project, production data, migration, deployment, merge or sync activation was touched.
