@@ -165,3 +165,14 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Stale predecessor PR #898 is closed as superseded; its branch and historical work remain preserved.
 - The browser engine audit now conditionally selects `nmrugg/stockfish.js@19.0.2` lite-single as the leading technical candidate. It is GPL-3.0; explicit owner approval of distribution/source/notice/asset policy is required before adding any package or binary. No engine package or WASM asset has been added.
 - No compiler or Competitive Programming files/workflows were changed.
+
+## PGN replay implementation — 24 December 2026
+
+- Preserved the prior tested checkpoint at `backup/chess-pr1370-before-current-main-reconcile-20261224`, head `79895d1bc43623ecdd8282c1f18c387d17d2d2f2`.
+- Reconciled the Chess branch with current main `1f676aaacb134576dfdda14abdde6cc5293fc222` using a two-parent merge commit `2931a500ed8493c3393a5adef41801251b42dbdc`; no paths overlapped the 14 intervening mainline changes. The mainline CP files were not touched.
+- Added `PgnReplay.tsx`: local text/file import, one-game standard-chess validation through the existing `pgn.ts`, board reconstruction for each ply, move-list navigation, previous/next/start/end controls and a move slider. It is read-only and does not persist imported PGNs or add them to the attempt ledger.
+- Added responsive replay styling and two Chromium acceptance cases for text import, file import, invalid input, board rendering and move navigation. Existing PGN parser tests remain the parser-level contract.
+- Latest source head: `d6d62cdfcfe13f511cf3cf340fbf431f2cb2d6ed`. Exact-head CI has been queued; no pass is claimed yet. Check Chess source validation and integration-health results before further changes.
+- Manual NVDA/VoiceOver acceptance remains outstanding. The new replay controls also need screen-reader review: import error, move navigation announcements, slider value, move-list current-state announcement and keyboard exit.
+- No public route, production publication, engine binary, Stockfish/WASM, cross-device sync, compiler or CP work was added.
+- Next: fix exact-head CI findings; then harden PGN import edge cases and accessibility based on actual evidence. Keep PR #1370 draft until manual screen-reader acceptance is recorded.
