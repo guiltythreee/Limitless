@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createProbabilityPlayerAdapter } from "./adapter-core.ts";
 import { probabilityPlayerAdapter } from "./adapter.ts";
+import { finalQuizBank } from "../content/probability-final-bank.ts";
 
 const question = {
   key: "lesson-a:0",
@@ -74,4 +75,18 @@ assert.throws(() => probabilityPlayerAdapter.grade(realNumeric, {
   kind: "numeric", value: Number.NaN,
 }), TypeError);
 
-console.log("Probability player adapter: 19 assertions passed");
+
+const conditionalChildren = finalQuizBank.conditional.find((item) => item.source === "conditional-b06");
+assert.ok(conditionalChildren?.numericAnswer, "the audited three-child conditional question must be numeric");
+assert.equal(conditionalChildren.numericAnswer.tolerance, 0.00005,
+  "four-decimal answers should use half a unit in the fourth decimal place");
+const conditionalQuestion = { key: "conditional-b06", item: conditionalChildren };
+assert.deepEqual(probabilityPlayerAdapter.grade(conditionalQuestion, {
+  kind: "numeric", value: 0.5714,
+}), { correct: true, score: 1, status: "correct" });
+assert.deepEqual(probabilityPlayerAdapter.grade(conditionalQuestion, {
+  kind: "numeric", value: 0.5710,
+}), { correct: false, score: 0, status: "incorrect" });
+
+console.log("Probability player adapter: numeric rounding regression passed");
+

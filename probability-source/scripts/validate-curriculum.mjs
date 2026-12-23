@@ -435,6 +435,18 @@ if (bankIds.length !== 99 || new Set(bankIds).size !== 99) {
 }
 const bankNumericCount = bankSource.split('"numericAnswer":{').length - 1;
 if (bankNumericCount !== 53) throw new Error("Expected 53 numeric-response bank questions; found " + bankNumericCount + ".");
+
+// Four-decimal numeric prompts must accept normal rounding without a ten-times
+// wider tolerance. The raw target is retained at higher precision; half a unit
+// in the fourth decimal place is the maximum rounding error.
+const fourDecimalItems = [...bankSource.matchAll(/"question":\s*"([^"\n]*Give your answer to 4 decimal places\.[^"]*)"(?:(?!\n\s*"question":)[\s\S])*?"numericAnswer":\s*\{\s*"value":\s*[-\d.]+,\s*"tolerance":\s*([0-9.]+)/g)];
+if (fourDecimalItems.length < 30) throw new Error("Expected at least 30 four-decimal numeric questions; found " + fourDecimalItems.length + ".");
+for (const [, question, tolerance] of fourDecimalItems) {
+  if (Number(tolerance) > 0.00005) throw new Error("Four-decimal question has an overly broad tolerance (" + tolerance + "): " + question);
+}
+const conditionalChildren = fourDecimalItems.find(([match, question]) => question.includes("A family has 3 children"));
+if (!conditionalChildren) throw new Error("The three-child conditional-probability numeric question must remain in the audited four-decimal set.");
+
 const bankMultiCount = bankSource.split('"answers":[').length - 1;
 if (bankMultiCount !== 11) throw new Error("Expected 11 multi-select bank questions; found " + bankMultiCount + ".");
 const bankTopics = new Map();

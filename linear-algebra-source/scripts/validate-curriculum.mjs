@@ -158,6 +158,33 @@ for (const lessonId of seenIds.keys()) {
 }
 
 
+
+const lessonText = (id) => {
+  const lesson = lessons.find((item) => item.id === id);
+  if (!lesson) fail("Missing audited mathematics lesson: " + id);
+  return JSON.stringify(lesson);
+};
+const olsText = lessonText("ols-regression");
+if (!olsText.includes("full column rank") || !olsText.includes("κ₂(XᵀX) = κ₂(X)²")) {
+  fail("OLS must state its full-column-rank condition and squared condition-number relation.");
+}
+const covarianceText = lessonText("covariance-portfolios");
+if (!covarianceText.includes("three paired observations") || covarianceText.includes("observed once")) {
+  fail("The sample covariance example must use at least two paired observations.");
+}
+const svdText = lessonText("svd");
+if (!svdText.includes("normal matrices") || !svdText.includes("90° rotation")) {
+  fail("SVD lesson must distinguish the symmetric/normal guarantee from arbitrary matrices.");
+}
+const definitenessText = lessonText("quadratic-forms-definiteness");
+if (!definitenessText.includes("does not classify the matrix as semidefinite") || !definitenessText.includes("[[0, 1], [1, 0]]")) {
+  fail("Definiteness lesson must include an indefinite zero-leading-minor counterexample.");
+}
+const powersText = lessonText("powers-markov");
+if (!powersText.includes("Jordan blocks") || !powersText.includes("initial vector")) {
+  fail("Matrix powers lesson must qualify dominant-eigenvalue conclusions.");
+}
+
 if (lessons.length === 0) fail("The curriculum must contain at least one lesson.");
 
 // Sequences with lessons must be continuous from 09 downward so no sealed gap opens in the middle.
