@@ -238,7 +238,7 @@ function parse(label) {
  * in the PDF split workflow; this outline is only a reading checklist.
  */
 export function outlineFromChapterStarts(chapters, fallbackTitle = 'Untitled book') {
-  const cleanLine = value => String(value ?? '').replace(/[\\r\\n]+/g, ' ').replace(/\\s+/g, ' ').replace(/^#+\\s*/, '').trim().slice(0, 120);
+  const cleanLine = value => String(value ?? '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').replace(/^#+\s*/, '').trim().slice(0, 120);
   const title = cleanLine(fallbackTitle) || 'Untitled book';
   const markers = (Array.isArray(chapters) ? chapters : [])
     .filter(chapter => chapter && Number.isInteger(chapter.p) && chapter.p >= 0)
@@ -256,5 +256,5 @@ export function outlineFromChapterStarts(chapters, fallbackTitle = 'Untitled boo
     const chapterTitle = cleanLine(chapter.title) || 'Chapter ' + (index + 1);
     out.push('## ' + chapterTitle, '### Reading', '1');
   });
-  return out.join('\\n') + '\\n';
+  return out.join('\n') + '\n';
 }
