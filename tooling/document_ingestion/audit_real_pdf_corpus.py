@@ -87,6 +87,8 @@ def main() -> int:
             raise AssertionError(f"Source provenance mismatch for {relative}")
         if auto_metadata.get("engine") != "docling" or auto_metadata.get("review_required") is not True:
             raise AssertionError(f"Review/provenance metadata is incomplete for {relative}")
+        if auto_metadata.get("ocr_engine") != "tesseract-cli" or auto_metadata.get("ocr_mode") != "tesseract-auto":
+            raise AssertionError(f"Tesseract automatic image-region OCR was not selected for {relative}")
 
         record = {
             "source": relative,
@@ -119,6 +121,8 @@ def main() -> int:
                 raise AssertionError(f"CodeFormulaV2 extraction for {relative} produced an unexpectedly short Markdown draft.")
             if formula_metadata.get("formula_enrichment") is not True:
                 raise AssertionError("Docling did not record formula enrichment as enabled.")
+            if formula_metadata.get("ocr_engine") != "tesseract-cli" or formula_metadata.get("ocr_mode") != "tesseract-auto":
+                raise AssertionError("Formula enrichment did not use the selected Tesseract OCR backend.")
             if formula_metadata.get("formula_model_repo") != "docling-project/CodeFormulaV2":
                 raise AssertionError("Unexpected formula model repository in conversion metadata.")
             if formula_metadata.get("formula_model_revision") != formula_revision:
