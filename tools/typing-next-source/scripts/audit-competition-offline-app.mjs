@@ -30,7 +30,7 @@ try {
   await page.getByRole("heading", { name:"Regional Qualification", exact:true }).waitFor();
   await page.getByText("Competition app ready offline", { exact:false }).waitFor({ timeout:30000 });
   const cached = await page.evaluate(async () => {
-    const cache = await caches.open("limitless-competition-app-v2");
+    const cache = await caches.open("limitless-competition-app-v3");
     const manifest = await (await cache.match("/competition/offline-manifest.json")).json();
     const missing = [];
     for (const path of manifest.assets) if (!await cache.match(path)) missing.push(path);
