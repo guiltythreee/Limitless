@@ -38,6 +38,16 @@ for (const topic of GAME_THEORY_TOPICS) {
   }
   assert.ok(topic.checkpoint.questions.length >= 8 && topic.checkpoint.questions.every((x) => x.q && x.a), topic.id + " needs an 8-question checkpoint");
 }
+
+const utilityLesson = GAME_THEORY_TOPICS.find((topic) => topic.id === "decisions-and-utility").lessons[1];
+const utilityTeaching = utilityLesson.teach.join("\\n");
+assert.ok(utilityTeaching.includes("Jensen's inequality gives u(E[W]) ≥ E[u(W)]"),
+  "concave utility must use the weak Jensen inequality");
+assert.ok(utilityTeaching.includes("strictly concave over the range of possible wealth outcomes"),
+  "strict preference must require strict concavity and a non-degenerate gamble");
+assert.ok(!utilityTeaching.includes("u(E[W]) is greater than E[u(W)]"),
+  "concavity alone must not be presented as guaranteeing strict inequality");
+
 const all = JSON.stringify(GAME_THEORY_TOPICS);
 assert.ok(!/rate limit|usage limit|quota|I could not|subagent|\.\.\./.test(all), "no process wording or unfinished text");
 assert.ok(html.includes('id="lesson-list"') && html.includes("renderLessons(t)"), "page must render lessons");

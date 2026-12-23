@@ -39,6 +39,21 @@ test("every chapter exports all available Markdown sections and answer reveals",
   assert.ok(totalBytes < 1024 * 1024, "the five chapter sources should remain a compact, self-contained content set");
 });
 
+
+test("statistics theory qualifies kurtosis shape claims and MLE asymptotics", () => {
+  const kurtosis = readFileSync(path.join(contentRoot, "chapter-01-theory.md"), "utf8");
+  assert.ok(kurtosis.includes("does **not** by itself guarantee a sharper central peak or heavier asymptotic tails"),
+    "positive excess kurtosis must not be equated with a sharper peak or universally heavier tails");
+  assert.ok(!kurtosis.includes("Positive excess kurtosis** means heavier tails and a sharper peak"),
+    "the old overclaim must not return");
+
+  const mle = readFileSync(path.join(contentRoot, "chapter-05-theory.md"), "utf8");
+  assert.ok(mle.includes("not automatic for every model"),
+    "MLE consistency and asymptotic properties must be qualified by assumptions");
+  assert.ok(mle.includes("non-normal, n-scaled limiting error"),
+    "the non-regular Uniform(0, theta) counterexample must remain explicit");
+});
+
 test("the existing MarkdownReader answer-reveal behavior remains the export source of truth", () => {
   assert.match(markdownReader, /revealAnswers = true/);
   assert.match(markdownReader, /<details key=/);

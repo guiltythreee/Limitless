@@ -28,6 +28,13 @@ for (const [id, d] of Object.entries(DEPTH)) {
   assert.ok(!/\$\{/.test(all), `${id} contains a template placeholder`);
 }
 
+
+const limitsHtml = DEPTH.limits.html;
+assert.ok(limitsHtml.includes("g(x)=x") && limitsHtml.includes("f(g(x))=1"),
+  "the composition counterexample must use a nonconstant inner function and a mismatched composition limit");
+assert.ok(!limitsHtml.includes("g(x)=0 for all"),
+  "a constant inner function does not demonstrate failure of the composition-limit conclusion");
+
 const page = fs.readFileSync(new URL("./index.html", import.meta.url), "utf8");
 assert.ok(page.includes('from "./depth/index.mjs"') && page.includes("renderDepth(topicId)"), "page must render depth content");
 console.log(`calculus depth ok: ${Object.keys(DEPTH).length} topics`);
