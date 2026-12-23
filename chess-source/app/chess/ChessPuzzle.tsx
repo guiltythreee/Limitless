@@ -110,14 +110,28 @@ export default function ChessPuzzle(){
     }
   }
   function retryAttemptSave(){
-    const store=eventStoreRef.current;
-    if(!store)return;
-    const saved=store.retry();
-    const snapshot=store.snapshot();
-    setStoredEvents(snapshot.events);
-    setStorageStatus(snapshot.status);
-    setStoragePending(snapshot.pending||unsavedAttemptsRef.current.length>0);
-    if(saved&&unsavedAttemptsRef.current.length===0)return;
+    try{
+      if(!eventStoreRef.current)eventStoreRef.current=createChessEventStore(window.localStorage);
+      const store=eventStoreRef.current;
+      let snapshot=store.snapshot();
+      if(snapshot.status==="unloaded"||snapshot.status==="read-failed")snapshot=store.load();
+      if(snapshot.status==="available"&&unsavedAttemptsRef.current.length){
+        for(const event of unsavedAttemptsRef.current){
+          snapshot=store.append(event);
+          if(snapshot.status!=="available")break;
+        }
+        if(snapshot.status==="available"&&!snapshot.pending)unsavedAttemptsRef.current=[];
+      }else if(snapshot.status==="write-failed"){
+        store.retry();
+        snapshot=store.snapshot();
+      }
+      setStoredEvents(snapshot.events);
+      setStorageStatus(snapshot.status);
+      setStoragePending(snapshot.pending||unsavedAttemptsRef.current.length>0);
+    }catch{
+      setStorageStatus("read-failed");
+      setStoragePending(true);
+    }
   }
   function clearAttemptHistory(){
     if(!window.confirm("Clear all Chess attempt history saved in this browser? This cannot be undone."))return;
