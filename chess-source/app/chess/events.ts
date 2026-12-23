@@ -364,6 +364,20 @@ export function createChessEventStore(storage: ChessEventStorage): ChessEventSto
           return "";
         }
       }
+      if (status === "conflict") {
+        let conflictingRecord: string | null = null;
+        try {
+          conflictingRecord = storage.getItem(CHESS_EVENT_STORAGE_KEY);
+        } catch {
+          // The local pending event list remains exportable even if the
+          // concurrently-written record cannot be read at export time.
+        }
+        return JSON.stringify({
+          schemaVersion: CHESS_EVENT_SCHEMA_VERSION,
+          events,
+          conflictingRecord,
+        });
+      }
       return encodeChessEvents(events);
     },
     clear() {
