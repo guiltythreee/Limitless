@@ -424,7 +424,8 @@ try {
   // acceptance book above. EDRLab's 5.8 KB fixture has front matter, three XHTML
   // reading documents, a non-linear navigation spine item and package-root-style
   // navigation hrefs that need unambiguous basename recovery during export.
-  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("button", { name: /Back to problems/ }).click();
+  await page.getByRole("button", { name: "+ Add a book", exact: true }).click();
   await page.locator(".bt-form input[type=file]").setInputFiles(edrlabEpubPath);
   try {
     await page.getByText(/Found 4 EPUB chapters/).waitFor({ timeout: 20_000 });
