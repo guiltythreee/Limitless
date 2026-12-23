@@ -1,7 +1,7 @@
 import unittest
 import tempfile
 from pathlib import Path
-from verify_answer import compare, parse_answer
+from verify_answer import compare, parse_answer, reject_unit_bearing_answers
 
 
 class MathVerificationTests(unittest.TestCase):
