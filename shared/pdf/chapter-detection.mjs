@@ -157,7 +157,7 @@ export function detectChapterStarts(pages, outline = []) {
 
   const contentsMatches = findContentsChapterStarts(pages);
   const found = [...contentsMatches];
-  let lastNumber = 0;
+  let lastNumber = -1;
   let lastAppendixNumber = 0;
   const seenPages = new Set(contentsMatches.map(item => item.p));
   for (const item of contentsMatches) {
@@ -175,13 +175,19 @@ export function detectChapterStarts(pages, outline = []) {
     if (!lines.length) continue;
 
     const topLines = lines.filter(line => Number(line.y) >= height * 0.6);
-    const appendixHeadings = topLines.map(line => ({ line, match: APPENDIX_RE.exec(clean(line.text)) })).filter(item => item.match);
-    const chapterHeadings = topLines
+    const sizes = lines.map(line => Number(line.size) || 0).filter(Number.isFinite).sort((a, b) => a - b);
+    const middle = Math.floor(sizes.length / 2);
+    const medianSize = sizes.length ? (sizes.length % 2 ? sizes[middle] : (sizes[middle - 1] + sizes[middle]) / 2) : 0;
+    // Chapter/part headings may occur below the top of a page. Use typography
+    // to distinguish them from same-size overview prose that mentions a part.
+    const chapterSizeThreshold = medianSize > 0 && lines.length > 1 ? medianSize * 1.1 : 0;
+    const chapterHeadings = lines
       .map(line => ({ line, match: CHAPTER_RE.exec(clean(line.text)) }))
-      .filter(item => item.match);
+      .filter(item => item.match && (Number(item.line.size) || 0) >= chapterSizeThreshold);
     const largestChapterHeading = chapterHeadings.length
       ? Math.max(...chapterHeadings.map(item => Number(item.line.size) || 0))
       : 0;
+    const appendixHeadings = topLines.map(line => ({ line, match: APPENDIX_RE.exec(clean(line.text)) })).filter(item => item.match);
 
     let matched = false;
     for (const item of chapterHeadings) {
@@ -194,11 +200,13 @@ export function detectChapterStarts(pages, outline = []) {
 
       let title = rest;
       if (!title) {
-        const nextLine = topLines[topLines.indexOf(line) + 1];
+        const nextLine = lines[lines.indexOf(line) + 1];
         const nextText = clean(nextLine?.text);
         if (nextText && nextText.length <= 80 && !/^\d+$/.test(nextText) && !CHAPTER_RE.test(nextText)) title = nextText;
       }
-      found.push({ p: pageIndex, title: title ? "Chapter " + number + ": " + title : "Chapter " + number });
+      const kind = /^part\b/i.test(line.text) ? "Part" : /^book\b/i.test(line.text) ? "Book" : "Chapter";
+      const token = clean(item.match[1]).toUpperCase();
+      found.push({ p: pageIndex, title: title ? kind + " " + token + ": " + title : kind + " " + token });
       lastNumber = number;
       matched = true;
       break;
@@ -207,10 +215,6 @@ export function detectChapterStarts(pages, outline = []) {
       seenPages.add(pageIndex);
       continue;
     }
-
-    const sizes = lines.map(line => Number(line.size) || 0).filter(Number.isFinite).sort((a, b) => a - b);
-    const middle = Math.floor(sizes.length / 2);
-    const medianSize = sizes.length ? (sizes.length % 2 ? sizes[middle] : (sizes[middle - 1] + sizes[middle]) / 2) : 0;
 
     for (const item of appendixHeadings) {
       const token = clean(item.match[1]).toLowerCase();
