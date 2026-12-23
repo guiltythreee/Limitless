@@ -1,19 +1,13 @@
 import assert from "node:assert/strict";
 
-const origin = process.env.BOOKKEYS_PRODUCTION_ORIGIN || "https://limitless.beyondthelimits.workers.dev";
+const origin = new URL(process.env.BOOKKEYS_PRODUCTION_ORIGIN || "https://limitless.beyondthelimits.workers.dev");
 const workerVersionId = process.env.LIMITLESS_WORKER_VERSION_ID;
-const versionHeaders = workerVersionId
-  ? { "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"` }
-  : {};
-const routes = {
-  shell: "/tools/typing/",
-  legacy: "/tools/typing/bookkeys.html",
-  app: "/tools/typing/bookkeys-app/",
-  math: "/tools/math/",
-  mathRetention: "/tools/math/retention-review.js",
-};
+assert.match(workerVersionId || "", /^[0-9a-fA-F-]{36}$/,
+  "LIMITLESS_WORKER_VERSION_ID must be a valid deployed Worker version UUID; refusing an unpinned production smoke");
+const versionHeaders = { "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"` };
+const routes = { math: "/tools/math/", mathRetention: "/tools/math/retention-review.js" };
 
-async function fetchWithRetry(url, attempts = 12) {
+async function fetchWithRetry(url, attempts = 4) {
   let lastError;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
@@ -23,42 +17,47 @@ async function fetchWithRetry(url, attempts = 12) {
     } catch (error) {
       lastError = error;
     }
-    if (attempt < attempts) await new Promise((resolve) => setTimeout(resolve, 5_000));
+    if (attempt < attempts) await new Promise(resolve => setTimeout(resolve, 1_000));
   }
   throw lastError ?? new Error(`Could not fetch ${url}`);
 }
 
-const shellResponse = await fetchWithRetry(new URL(routes.shell, origin));
+const shellUrl = new URL("/tools/typing/", origin);
+const shellResponse = await fetchWithRetry(shellUrl);
+assert.match(shellResponse.headers.get("content-type") || "", /text\/html/i);
 const shellHtml = await shellResponse.text();
-assert.match(shellHtml, /<iframe[^>]+src=["']bookkeys-app\//i,
-  "the production shell must load the React export directly, without an intermediate redirect");
+assert.match(shellHtml, /<iframe[^>]+src=["']bookkeys-legacy\.html["']/i,
+  "the production shell must embed the preserved standalone reader");
+assert.doesNotMatch(shellHtml, /<iframe[^>]+src=["']bookkeys-app\//i,
+  "the unfinished React migration must not be the production reader");
 
-const legacyResponse = await fetchWithRetry(new URL(routes.legacy, origin));
+const compatibilityUrl = new URL("/tools/typing/bookkeys.html", origin);
+const compatibilityResponse = await fetchWithRetry(compatibilityUrl);
+const compatibilityHtml = await compatibilityResponse.text();
+assert.match(compatibilityHtml, /url=\/tools\/typing\/bookkeys-legacy\.html/i,
+  "the compatibility route must redirect to the preserved reader");
+assert.match(compatibilityHtml, /location\.replace\(["']\/tools\/typing\/bookkeys-legacy\.html["']\)/,
+  "the compatibility route must provide a script fallback");
+
+const legacyUrl = new URL("/tools/typing/bookkeys-legacy.html", origin);
+const legacyResponse = await fetchWithRetry(legacyUrl);
+assert.match(legacyResponse.headers.get("content-type") || "", /text\/html/i);
 const legacyHtml = await legacyResponse.text();
-assert.match(legacyHtml, /\/tools\/typing\/bookkeys-app\//,
-  "the legacy Bookkeys URL must remain a working compatibility redirect");
+for (const id of ["app", "openLibrary", "openLoader", "openSettings", "shelfTabs", "pdfInput", "bookText"]) {
+  assert.match(legacyHtml, new RegExp(`id=["']${id}["']`), `the deployed reader must include #${id}`);
+}
+assert.match(legacyHtml, /<script\b/i, "the preserved reader must include its standalone runtime");
 
-const appUrl = new URL(routes.app, origin);
-const appResponse = await fetchWithRetry(appUrl);
-assert.match(appResponse.headers.get("content-type") || "", /text\/html/i,
-  "the application route must return HTML");
-const appHtml = await appResponse.text();
-assert.match(appHtml, /Type your way through the books you love/i,
-  "the exported application must contain its server-rendered home interface");
-assert.match(appHtml, /_next\//,
-  "the exported application must reference its static Next.js assets");
-
-const assetPaths = [...appHtml.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["']([^"']*\/_next\/[^"']+)["'][^>]*>/gi)]
-  .map((match) => match[1]);
-const uniqueAssets = [...new Set(assetPaths)];
-assert.ok(uniqueAssets.length > 0, "the application must reference at least one static asset");
-
-for (const assetPath of uniqueAssets) {
-  const assetUrl = new URL(assetPath, appUrl);
-  const response = await fetchWithRetry(assetUrl, 3);
-  const contentType = response.headers.get("content-type") || "";
-  assert.ok(!/text\/html/i.test(contentType),
-    `static asset must not fall through to an HTML page: ${assetUrl}`);
+const localAssets = new Set();
+for (const match of shellHtml.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["']([^"']+)["'][^>]*>/gi)) {
+  const asset = new URL(match[1], shellUrl);
+  if (asset.origin === origin.origin && asset.pathname !== shellUrl.pathname) localAssets.add(asset.href);
+}
+assert.ok(localAssets.size > 0, "the production shell must reference its local theme and bridge assets");
+for (const assetUrl of localAssets) {
+  const response = await fetchWithRetry(assetUrl, 2);
+  assert.ok(!/text\/html/i.test(response.headers.get("content-type") || ""),
+    `a local Bookkeys shell asset must not fall through to HTML: ${assetUrl}`);
 }
 
 const mathUrl = new URL(routes.math, origin);
@@ -78,4 +77,4 @@ const retentionSource = await retentionResponse.text();
 assert.match(retentionSource, /MathRetentionReview/,
   "the deployed retention scheduler must expose its browser API");
 
-console.log(`Production smoke passed: Bookkeys routes/assets plus Maths Trainer HTML and retention scheduler.`);
+console.log("Production smoke passed: preserved Bookkeys reader plus Maths Trainer HTML and retention scheduler.");
