@@ -54,7 +54,7 @@ function makeAdapter({ storage = makeStorage(), fetchResource, getManifest = asy
   const adapter = createResourcePackageAdapter({
     storage,
     getManifest,
-    fetchResource: fetchResource ?? (async url => ({ ok: true, arrayBuffer: async () => payloads.get(url).slice().buffer })),
+    fetchResource: fetchResource ?? (async url => ({ ok: true, body: new ReadableStream({ start(controller) { controller.enqueue(payloads.get(url)); controller.close(); } }) })),
     limits,
   });
   return { adapter, storage };
@@ -97,7 +97,7 @@ test("rejects unsafe paths, duplicate paths, wrong versions and oversized packag
 });
 
 test("rejects downloaded size mismatch and failed HTTP responses", async () => {
-  const { adapter: short } = makeAdapter({ fetchResource: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }) });
+  const { adapter: short } = makeAdapter({ fetchResource: async () => ({ ok: true, body: new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array(1)); controller.close(); } }) }) });
   await assert.rejects(() => short.install({ descriptor: { id: "course", version: "4" } }), error => error.code === "resource-size-mismatch");
   const { adapter: failed } = makeAdapter({ fetchResource: async () => ({ ok: false }) });
   await assert.rejects(() => failed.install({ descriptor: { id: "course", version: "4" } }), error => error.code === "resource-download-failed");
@@ -121,4 +121,36 @@ test("cancellation before download leaves no staging record", async () => {
   controller.abort();
   await assert.rejects(() => adapter.install({ descriptor: { id: "course", version: "4" }, signal: controller.signal }), error => error.code === "install-aborted");
   assert.equal(storage.stages.size, 0);
+});
+
+test("streaming downloads stop when the server exceeds the declared resource size", async () => {
+  let cancelled = false;
+  const { adapter } = makeAdapter({
+    fetchResource: async () => ({
+      ok: true,
+      body: new ReadableStream({
+        start(controller) {
+          controller.enqueue(new Uint8Array(32));
+          controller.enqueue(new Uint8Array(32));
+        },
+        cancel() { cancelled = true; },
+      }),
+    }),
+  });
+  await assert.rejects(
+    () => adapter.install({ descriptor: { id: "course", version: "4" } }),
+    error => error.code === "resource-size-limit"
+  );
+  assert.equal(cancelled, true);
+});
+
+test("rejects non-HTTPS resource URLs and URLs containing credentials", async () => {
+  for (const url of ["http://cdn.example.test/a", "https://user:pass@cdn.example.test/a", "/relative/path"]) {
+    const value = { version: "4", resources: [{ ...manifest().resources[0], url }] };
+    const { adapter } = makeAdapter({ getManifest: async () => value });
+    await assert.rejects(
+      () => adapter.install({ descriptor: { id: "course", version: "4" } }),
+      error => error.code === "invalid-resource-url"
+    );
+  }
 });
