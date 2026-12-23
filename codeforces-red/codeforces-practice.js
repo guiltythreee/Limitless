@@ -868,11 +868,11 @@
     const editor = $('cf-practice-code');
     editor.disabled = true;
     const flushed = await flushDraftSave();
-    if (switchGeneration !== draftSwitchGeneration) return;
+    if (switchGeneration !== draftSwitchGeneration) return false;
     if (!flushed) {
       editor.disabled = Boolean(draftConflict);
       setDraftStatus(draftConflict ? 'Resolve the draft conflict before closing this problem.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
-      return;
+      return false;
     }
     activeStatementController?.abort();
     activeStatementController = null;
