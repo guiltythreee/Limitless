@@ -150,3 +150,12 @@ The central Downloads manager lists optional public Codeforces problem copies an
 - The registry reuses the existing Downloads manager and the Codeforces/Math Trainer feature-owned stores. It does not create a new package store, download engine or feature worker.
 - The existing `/downloads/` shell worker was updated to cache `downloads-adapter-registry.mjs` and bump the shell cache from v4 to v5. Browser fixtures now explicitly refresh after their IndexedDB seed transaction completes; contract tests assert the new shell asset and cache version.
 - The first corrected browser run still failed on an invalid regex in the worker contract test. The current PR head `0a1f4b0c51ed6871a7942d6ae79ba50e686f27e8` contains the corrected regex and additional browser diagnostics, but a fresh exact-head Downloads browser run has not yet passed. PR #1300 remains draft and unmerged; no deployment or new feature offline capability is claimed.
+
+
+## Central Downloads adapter registry — current-main reconciliation — 23 December 2026
+
+- The first adapter-registry branch, PR #1300, was based on `9f55cc02e47c7917cd59b90cb9e8245667d1247d` and became dirty as main advanced. Its work is being preserved and reconciled from current main `615ae5880a82cb3f2b15d94404ef95d1bab22bf0` on a fresh branch.
+- The registry remains a narrow extension to `shared/offline/downloads-manager.mjs`: metadata discovery, section error isolation, stable source identity and owner-delegated removal only. It does not download, store or cache resources.
+- The first failed CI run (#51298553326) did not reach Chromium: the manager contract test failed to parse because an assertion regex contained an unescaped slash. The regex was corrected on PR #1300; the failure was not caused by a missing Codeforces package. The corrected current-main branch must pass a fresh exact-head Downloads workflow, including Chromium cold-offline acceptance.
+- Existing Codeforces IndexedDB and Math Trainer service-worker integrations remain the only built-in adapters. Lectern, Competition and other sections are not registered until their existing feature-owned stores can provide safe, truthful metadata and removal semantics.
+- No new download engine, global cache/database, feature worker, content bundle, learner-data migration or production deployment is introduced.
