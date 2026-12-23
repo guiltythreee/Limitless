@@ -1,0 +1,46 @@
+
+/* Shared Limitless visual roles. System fonts and CSS work without a network service. */
+:root {
+  --ll-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ll-font-code: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --ll-font-reading: var(--ll-font-ui);
+  --ll-bg: #080f1d;
+  --ll-surface: #101e30;
+  --ll-surface-raised: #172a40;
+  --ll-ink: #edf5ff;
+  --ll-muted: #b1c5da;
+  --ll-line: #30485e;
+  --ll-accent: #66e3ee;
+  --ll-accent-ink: #08232c;
+  --ll-secondary: #b59aff;
+  --ll-focus: #66e3ee;
+  --ll-reading-leading: 1.75;
+  --ll-reading-width: 72ch;
+  --ll-radius: 14px;
+}
+html[data-theme="light"], [data-study-theme="light"] {
+  --ll-bg: #f2f6fb;
+  --ll-surface: #ffffff;
+  --ll-surface-raised: #e8f0f8;
+  --ll-ink: #17283b;
+  --ll-muted: #465e76;
+  --ll-line: #c5d5e5;
+  --ll-accent: #086d83;
+  --ll-accent-ink: #ffffff;
+  --ll-secondary: #6445a5;
+  --ll-focus: #086d83;
+}
+:where(.home-dashboard-page, .study-ui, .study-neon, .competition-page, .cf-red-page) {
+  font-family: var(--ll-font-ui);
+}
+:where(.home-dashboard-page, .study-ui, .study-neon, .competition-page, .cf-red-page)
+  :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--ll-focus);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  :where(.home-dashboard-page, .study-ui, .study-neon, .competition-page, .cf-red-page)
+    :where(a, button, input, select, textarea, summary):focus-visible {
+    outline-color: Highlight;
+  }
+}
