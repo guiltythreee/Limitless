@@ -5,7 +5,7 @@
 BEGIN;
 SET LOCAL search_path = public, extensions;
 UPDATE public.cloud_sync_control SET generation = '00000000-0000-4000-8000-000000000001', enabled = true WHERE singleton = true;
-SELECT plan(47);
+SELECT plan(49);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
@@ -269,6 +269,25 @@ SELECT is(
       AND storage_key = 'limitless.lectern.private'),
   'legacy-reader-data'::text,
   'the server-side trigger prevents updates to existing local-only Lectern rows'
+);
+
+UPDATE public.user_progress
+   SET storage_key = 'limitless.global-activity-goal.v1', value_text = 'must-not-leak'
+ WHERE user_id = '00000000-0000-0000-0000-000000000001'
+   AND storage_key = 'bookkeys:private';
+SELECT is(
+  (SELECT count(*) FROM public.user_progress
+    WHERE user_id = '00000000-0000-0000-0000-000000000001'
+      AND storage_key = 'bookkeys:private'),
+  1::bigint,
+  'a local-only Bookkeys row cannot be renamed out of its protected namespace'
+);
+SELECT is(
+  (SELECT count(*) FROM public.user_progress
+    WHERE user_id = '00000000-0000-0000-0000-000000000001'
+      AND storage_key = 'limitless.global-activity-goal.v1'),
+  0::bigint,
+  'a local-only Bookkeys row cannot be promoted into an approved sync key'
 );
 
 SELECT has_table('public', 'cloud_sync_control', 'the restore generation is stored outside per-record revision rows');
