@@ -79,3 +79,11 @@ The shared detector is merged and deployed. Do not rebuild another splitter. Nex
 - Android/iOS physical-device acceptance remains unverified.
 
 - The PR #1285 merge also passed post-merge mainline Lectern Tests [#51295149112](https://github.com/guiltythreee/Limitless/actions/runs/51295149112), Bookkeys TypeScript Migration [#51295149001](https://github.com/guiltythreee/Limitless/actions/runs/51295149001), and Open-source tooling validation [#51295149696](https://github.com/guiltythreee/Limitless/actions/runs/51295149696). Current-main Cloudflare deployment [#51295313536](https://github.com/guiltythreee/Limitless/actions/runs/51295313536) passed with Worker `17429b13-e11e-4955-9ca4-487a41ceeb8a`; production smoke verified the Lectern route, PDF viewer assets, pinned pdf-lib bundle/licence, EPUB runtime and offline-shell assets.
+
+
+## Appendix detection follow-up — 23 December 2026
+
+- PR [#1294](https://github.com/guiltythreee/Limitless/pull/1294) merged as `0e7cce145469323188d2c20af2886421b4290677`.
+- The shared chapter detector now recognises sequential lettered, numeric and Roman appendix headings and matches printed-contents appendix entries to actual PDF start pages. Existing bookmark precedence, chapter/part detection, manual boundary correction and zero-based page-index output are preserved.
+- Exact-head Lectern Tests passed ([#51297300281](https://github.com/guiltythreee/Limitless/actions/runs/51297300281)); Agent PR evidence passed ([#51297300138](https://github.com/guiltythreee/Limitless/actions/runs/51297300138)).
+- Accuracy against representative publisher PDFs remains unverified; scanned PDFs without extractable text still need manual boundaries. Android/iOS physical-device validation remains outstanding. No production deployment is claimed for this merge.

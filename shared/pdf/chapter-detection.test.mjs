@@ -67,3 +67,32 @@ test("a stale or mostly unmatched contents page does not suppress heading fallba
 test("returns no guessed chapters for scanned or ordinary prose pages", () => {
   assert.deepEqual(detectChapterStarts([{ height: H, lines: [] }, page("Ordinary prose", "more prose")]), []);
 });
+
+
+test("recognises lettered appendices after numbered chapters", () => {
+  assert.deepEqual(detectChapterStarts([
+    page({ text: "CHAPTER 1 Introduction", y: H - 100, size: 24 }, "body", "body"),
+    page({ text: "CHAPTER 2 Methods", y: H - 100, size: 24 }, "body", "body"),
+    page({ text: "APPENDIX A", y: H - 100, size: 24 }, { text: "References", y: H - 140, size: 20 }, "body"),
+    page({ text: "APPENDIX B", y: H - 100, size: 24 }, { text: "Supplementary Tables", y: H - 140, size: 20 }, "body"),
+  ]), [
+    { p: 0, title: "Chapter 1: Introduction" },
+    { p: 1, title: "Chapter 2: Methods" },
+    { p: 2, title: "Appendix A: References" },
+    { p: 3, title: "Appendix B: Supplementary Tables" },
+  ]);
+});
+
+test("matches appendix entries from the contents to their actual starts", () => {
+  const pages = [
+    page("Contents", "Appendix A References .... 40", "Appendix B Tables .... 47"),
+    page("Preface", "Front matter"),
+    page({ text: "APPENDIX A", y: H - 100, size: 24 }, { text: "References", y: H - 140, size: 20 }, "body"),
+    page("body", "more body"),
+    page({ text: "APPENDIX B", y: H - 100, size: 24 }, { text: "Tables", y: H - 140, size: 20 }, "body"),
+  ];
+  assert.deepEqual(detectChapterStarts(pages), [
+    { p: 2, title: "Appendix A: References" },
+    { p: 4, title: "Appendix B: Tables" },
+  ]);
+});
