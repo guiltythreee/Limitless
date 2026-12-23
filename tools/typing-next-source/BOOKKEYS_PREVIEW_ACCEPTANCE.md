@@ -23,9 +23,8 @@ deployed the separate Worker, installed Chromium, and completed remote
 Playwright acceptance successfully.
 
 The current PR head
-`adc9e08c0063a3ad8523fe582b282f9b7dca1ab3` adds stricter exact-Worker-version
-UUID validation to the production deploy gate and smoke tests. Its exact-head
-CI and a fresh preview deployment are not yet recorded as passing.
+`6bf3722dc0a4c898de69b51c36f3338e7947c9f2` adds stricter exact-Worker-version
+UUID validation to the production deploy gate and smoke tests. The latest exact-head Bookkeys migration [run 51431982008](https://github.com/guiltythreee/Limitless/actions/runs/51431982008) and regression [run 51431981921](https://github.com/guiltythreee/Limitless/actions/runs/51431981921) are pending runner execution. The latest preview attempt [run 51431247299](https://github.com/guiltythreee/Limitless/actions/runs/51431247299) is also pending; the previous successful remote acceptance remains evidence only for the earlier head.
 
 The deployed preview is available at
 https://limitless-bookkeys-preview.beyondthelimits.workers.dev/tools/typing-next-preview/.
