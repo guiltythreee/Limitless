@@ -287,7 +287,11 @@ export function createChessEventStore(storage: ChessEventStorage): ChessEventSto
     events = parsed.events;
     pending = false;
     loaded = true;
-    reportStorageFailure({ owner: "Chess", key: CHESS_EVENT_STORAGE_KEY, operation: "read" });
+    if (status === "invalid" || status === "unsupported") {
+      reportStorageFailure({ owner: "Chess", key: CHESS_EVENT_STORAGE_KEY, operation: "read" });
+    } else {
+      reportStorageRecovered("Chess", CHESS_EVENT_STORAGE_KEY, "read");
+    }
     return snapshot();
   };
 
@@ -310,7 +314,7 @@ export function createChessEventStore(storage: ChessEventStorage): ChessEventSto
       reportStorageFailure({ owner: "Chess", key: CHESS_EVENT_STORAGE_KEY, operation: "conflict" });
       return false;
     }
-    const nextRaw = encodeChessEvents(events.slice(-MAX_CHESS_EVENTS));
+    const nextRaw = encodeChessEvents(events);
     try {
       storage.setItem(CHESS_EVENT_STORAGE_KEY, nextRaw);
       lastRaw = nextRaw;
