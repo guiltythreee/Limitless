@@ -1369,6 +1369,28 @@ assert.equal(emptyCloud[0].revision, 1, "the winning initial insert starts at re
 assert.equal(createB.window.LimitlessCloudSync.getStatus(), "conflict",
   "the losing concurrent insert becomes an explicit conflict");
 
+/* A sibling tab may win the same CAS for an identical shared localStorage value. */
+const duplicateTabCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["before-same-tab-echo"] }),
+  is_deleted: false,
+  revision: 4,
+}];
+const duplicateTab = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: duplicateTabCloud[0].value_text,
+}, duplicateTabCloud);
+const duplicateTabValue = JSON.stringify({ completed: ["shared-tab-value"] });
+duplicateTab.storage.setItem(PROGRESS_KEY, duplicateTabValue);
+// Model the other same-account tab committing first against revision four.
+duplicateTabCloud[0].value_text = duplicateTabValue;
+duplicateTabCloud[0].revision = 5;
+await duplicateTab.window.LimitlessCloudSync.flush();
+assert.equal(duplicateTab.window.LimitlessCloudSync.getStatus(), "synced",
+  "an identical value already committed by a sibling tab is treated as idempotent success");
+assert.equal(duplicateTab.storage.getItem(OUTBOX_KEY), null,
+  "the duplicate same-tab outbox is cleared only after the matching cloud value is confirmed");
+
 /* Pre-CAS outboxes have no trustworthy base revision and must never be replayed. */
 const legacyCasOutboxValue = JSON.stringify({ completed: ["legacy-offline-value"] });
 const legacyRemoteValue = JSON.stringify({ completed: ["newer-cloud-value"] });
