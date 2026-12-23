@@ -173,6 +173,76 @@ async function auditPage(route, viewport, theme) {
   }
 }
 
+const interactionResults = [];
+
+async function auditKeyboardThemeToggle() {
+  const check = { id: "home-theme-toggle-keyboard-and-persistence", failures: [], screenshots: [], status: "passed" };
+  const context = await browser.newContext({
+    viewport: { width: 1365, height: 900 },
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  try {
+    await page.addInitScript(() => localStorage.setItem("limitless.site.theme", "dark"));
+    const response = await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
+    if (!response?.ok()) throw new Error("Home route did not load (HTTP " + (response?.status() ?? "no response") + ")");
+    await page.waitForLoadState("networkidle", { timeout: 12000 }).catch(() => {});
+    const toggle = page.locator("#theme-toggle");
+    if (await toggle.count() !== 1) throw new Error("Expected exactly one homepage theme toggle");
+    if (!(await toggle.isVisible()) || !(await toggle.isEnabled())) throw new Error("Homepage theme toggle is not visible and enabled");
+
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+    let state = await toggle.evaluate((button) => ({
+      theme: document.documentElement.dataset.theme,
+      stored: localStorage.getItem("limitless.site.theme"),
+      pressed: button.getAttribute("aria-pressed"),
+      label: button.getAttribute("aria-label"),
+    }));
+    if (state.stored !== "light" || state.pressed !== "true" || !state.label?.includes("dark")) {
+      throw new Error("Enter did not apply and persist light mode with updated accessible state: " + JSON.stringify(state));
+    }
+    const lightShot = path.join(outputDir, "home-light-theme-toggle-keyboard.png");
+    await page.screenshot({ path: lightShot, fullPage: false, animations: "disabled" });
+    check.screenshots.push(path.relative(process.cwd(), lightShot));
+
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+    const reloadedLight = await page.evaluate(() => localStorage.getItem("limitless.site.theme"));
+    if (reloadedLight !== "light") throw new Error("Light preference did not survive a page reload");
+
+    const reloadedToggle = page.locator("#theme-toggle");
+    await reloadedToggle.focus();
+    await page.keyboard.press("Space");
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+    state = await reloadedToggle.evaluate((button) => ({
+      theme: document.documentElement.dataset.theme,
+      stored: localStorage.getItem("limitless.site.theme"),
+      pressed: button.getAttribute("aria-pressed"),
+      label: button.getAttribute("aria-label"),
+    }));
+    if (state.stored !== "dark" || state.pressed !== "false" || !state.label?.includes("light")) {
+      throw new Error("Space did not apply and persist dark mode with updated accessible state: " + JSON.stringify(state));
+    }
+    const darkShot = path.join(outputDir, "home-dark-theme-toggle-keyboard.png");
+    await page.screenshot({ path: darkShot, fullPage: false, animations: "disabled" });
+    check.screenshots.push(path.relative(process.cwd(), darkShot));
+
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+    check.persistence = { lightSurvivedReload: true, darkSurvivedReload: true };
+  } catch (error) {
+    check.status = "failed";
+    check.failures.push(error.message);
+  } finally {
+    await context.close();
+  }
+  interactionResults.push(check);
+  console.log(check.status.toUpperCase() + " " + check.id + " | failures: " + check.failures.length);
+}
+
 try {
   await fs.mkdir(outputDir, { recursive: true });
   for (const route of routes) {
@@ -194,6 +264,8 @@ try {
     }
   }
 
+  await auditKeyboardThemeToggle();
+
   const report = {
     generatedAt: new Date().toISOString(),
     baseUrl,
@@ -202,7 +274,8 @@ try {
     viewportCount: viewports.length,
     themeCount: themes.length,
     caseCount: results.length,
-    failedCases: results.filter((item) => item.status !== "passed" && item.status !== "serious-findings").length,
+    interactionChecks: interactionResults,
+    failedCases: results.filter((item) => item.status !== "passed" && item.status !== "serious-findings").length + interactionResults.filter((item) => item.status !== "passed").length,
     seriousFindings: results.reduce((sum, item) => sum + (item.accessibility?.seriousCount ?? 0), 0),
     criticalFindings: results.reduce((sum, item) => sum + (item.accessibility?.criticalCount ?? 0), 0),
     results,
@@ -211,6 +284,7 @@ try {
   console.log(JSON.stringify({
     routeCount: report.routeCount,
     caseCount: report.caseCount,
+    interactionChecks: interactionResults.length,
     failedCases: report.failedCases,
     seriousFindings: report.seriousFindings,
     criticalFindings: report.criticalFindings,
