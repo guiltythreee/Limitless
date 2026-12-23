@@ -3458,3 +3458,11 @@ The workbench restores reference code and settings on this device. Actual browse
 - The historical entries above that say tests are deferred or the PR remains draft describe intermediate checkpoints, not current status.
 - Manual screen-reader review remains an explicit follow-up. Automated keyboard and accessibility contracts passed; do not describe them as a completed screen-reader audit.
 - The merge freshness gate automatically dispatched the existing Cloudflare production release workflow. Deployment run [#1851](https://github.com/guiltythreee/Limitless/actions/runs/51288992648) completed successfully. Deployed Worker version: `a7589a95-1c16-4bfa-9261-a10794d3693d`. The workflow verified published Codeforces assets, study routes, production search, Maths Trainer and open-source tooling assets.
+
+## Shared optional-offline platform foundation — 23 December 2026
+
+- Implementation branch: `feat/shared-optional-offline-platform-20261223`, based on current main `60d244ea9acfee43c39fb0d31a0a2a67db74e664`.
+- Adds `shared/offline/capability-registry.mjs` and Node tests for stable capability registration, feature-owned adapter lifecycle, dependency checks, verification-before-activation, rollback, operation serialization, refresh and removal.
+- Ownership remains feature-local: adapters retain their existing Cache Storage/service-worker/IndexedDB implementations. The shared manager does not create a new content store or merge worker scopes.
+- Reuse: Codeforces offline library and worker; Lectern offline shell and local stores; shared browser-acceptance contracts proposed in PR #1280. The coordinator fills the missing cross-feature lifecycle contract.
+- Validation and PR status: implementation branch created; exact test/CI results pending. No feature adapter, production route or deployment is changed by this foundation.
