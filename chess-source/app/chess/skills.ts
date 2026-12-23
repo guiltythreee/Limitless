@@ -73,7 +73,6 @@ const THEME_SKILLS:Readonly<Record<string,readonly ChessSkillId[]>>={
   promotion:["pawn-promotion","endgame-technique"],
   underPromotion:["pawn-promotion","calculation"],
   castling:["king-safety","opening-knowledge"],
-  enPassant:["tactical-pattern-recognition","candidate-move-generation"],
   zugzwang:["calculation","endgame-technique"],
   rookEndgame:["endgame-technique"],
   bishopEndgame:["endgame-technique"],
