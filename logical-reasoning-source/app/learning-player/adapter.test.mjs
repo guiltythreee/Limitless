@@ -75,7 +75,7 @@ assert.throws(() => reasoningPlayerAdapter.grade(realNumeric, {
   kind: "numeric", value: Number.NaN,
 }), TypeError);
 
-console.log("Logical Reasoning player adapter: 19 assertions passed");
+
 
 
 // The source bank's correct answers were position-skewed. Learner-visible order is
@@ -100,3 +100,4 @@ for (const sourceQuestion of allQuestions) {
 assert.equal(singleChoiceCount, 180, "the published Logical Reasoning bank currently contains 180 single-choice questions");
 assert.deepEqual(displayedCounts, [45, 45, 45, 45],
   "learner-visible correct answers must be balanced equally across A, B, C and D");
+console.log("Logical Reasoning player adapter and balanced option-order checks passed.");

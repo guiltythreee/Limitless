@@ -123,7 +123,7 @@ for (const lesson of lessons) {
     if (new Set(q.options).size !== q.options.length) fail(label + " has duplicate options.");
     if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length) fail(label + " has an answer index outside its options.");
     if (!q.explanation || q.explanation.length < 25) fail(label + " needs a real explanation.");
-    if (/(?:option|answer)\\s+[ABCD]\\b/i.test(q.explanation)) {
+    if (/(?:option|answer)\s+[ABCD]\b/i.test(q.explanation)) {
       fail(label + " explanation refers to an option letter; explanations must remain valid after display-order balancing.");
     }
     questionTotal++;
