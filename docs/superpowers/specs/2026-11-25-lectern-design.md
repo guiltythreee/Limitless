@@ -93,3 +93,12 @@ Each stage is committed and pushed to a branch as soon as it works, before the n
 - Exact look of the reading view (use the existing gold theme from `theme.css`).
 - Note block default size and the colour palette (suggest 6 colours).
 - How a note is collapsed when it covers text (suggest: collapse to a small coloured tab).
+
+
+## Implementation status update — 23 December 2026
+
+- PDF remains the paginated format and retains PDF.js page-coordinate annotations and separate annotated-PDF export.
+- EPUB reading is implemented in [PR #1275](https://github.com/guiltythreee/Limitless/pull/1275), currently in validation. It reuses Bookkeys' local EPUB parser and pinned epub.js/JSZip bundles; navigation follows EPUB TOC/spine structure.
+- EPUB annotations use CFI range anchors so highlights and notes remain attached to text as font size and viewport dimensions change. PDF page coordinates are not reused for EPUB.
+- Lectern version-4 backups preserve stored PDF/EPUB source files, annotations and selected attachments. The service-worker cache contains application assets only, not book files or learner data.
+- Real Android/iOS device acceptance is provided through the optional Appium harness and manual checklist; it must be run on actual devices before claiming hardware validation.

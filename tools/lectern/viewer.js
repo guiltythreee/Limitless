@@ -33,7 +33,7 @@ function button(label, title, onclick) {
 }
 
 // opts: { bookId, store, pdfjs, getProblems }  (getProblems is used by the note blocks later)
-export async function openViewer(host, { bookId, store, pdfjs, getProblems, getReadingPosition, saveReadingPosition }) {
+export async function openViewer(host, { bookId, store, pdfjs, getProblems, getReadingPosition, saveReadingPosition, onExportAnnotatedPdf }) {
   const file = await store.getFile(bookId);
   if (!file) throw fail('no-file', 'This book has no PDF stored in Lectern yet.');
 
@@ -106,8 +106,28 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   const notesModeButton = button('Notes', 'Review and create saved notes', () => setMode('notes'));
   modeButtons.append(readModeButton, highlightModeButton, notesModeButton);
 
+  const exportPdfButton = button('Export annotated PDF', 'Download a separate PDF copy with saved highlights and notes', async () => {
+    if (typeof onExportAnnotatedPdf !== 'function' || exportPdfButton.disabled) return;
+    exportPdfButton.disabled = true;
+    showHint('Preparing your annotated PDF copy…', 0);
+    try {
+      const pageViewports = [];
+      for (let number = 1; number <= total; number++) {
+        const page = await doc.getPage(number);
+        const viewport = page.getViewport({ scale: 1 });
+        pageViewports.push({ width: viewport.width, height: viewport.height, transform: [...viewport.transform] });
+      }
+      await onExportAnnotatedPdf({ sourceBytes: file.data, annotations: [...annotations], pageViewports });
+      showHint('Annotated PDF downloaded. Your original PDF remains unchanged.');
+    } catch (error) {
+      showHint(error instanceof Error ? error.message : 'Could not create the annotated PDF. Your original remains unchanged.', 0);
+    } finally {
+      exportPdfButton.disabled = false;
+    }
+  });
+
   const toolbar = el('div', 'lc-toolbar',
-    pageInput, el('span', 'lc-total', `/ ${total}`),
+    pageInput, el('span', 'lc-total', `/ ${total}`), exportPdfButton,
     button('−', 'Zoom out', () => setZoom(zoom / ZOOM_STEP)),
     zoomLabel,
     button('+', 'Zoom in', () => setZoom(zoom * ZOOM_STEP)),

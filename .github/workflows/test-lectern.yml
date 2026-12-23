@@ -4,19 +4,31 @@ on:
   pull_request:
     paths:
       - "tools/lectern/**"
+      - "tools/typing-next-source/scripts/audit-lectern-offline-app.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-epub.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs"
+      - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
+      - "shared/epub/**"
       - ".github/workflows/test-lectern.yml"
   push:
     branches: [main]
     paths:
       - "tools/lectern/**"
+      - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs"
+      - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-epub.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
+      - "shared/epub/**"
       - ".github/workflows/test-lectern.yml"
   workflow_dispatch:
 
@@ -42,23 +54,52 @@ jobs:
       - run: node tools/lectern/tests/test-detect.mjs
       - run: node tools/lectern/tests/test-lectern-rename.mjs
       - run: node tools/lectern/tests/test-annotations.mjs
+      - run: node tools/lectern/tests/test-annotated-pdf.mjs
       - run: node tools/lectern/tests/test-annotation-export.mjs
+      - run: node tools/lectern/tests/test-annotation-import.mjs
       - run: node tools/lectern/tests/test-workspace.mjs
       - run: node tools/lectern/tests/test-backup.mjs
       - run: npm ci
         working-directory: tools/lectern/tests
       - run: node tools/lectern/tests/test-store.mjs
       - run: node tools/lectern/tests/test-tracker-storage.mjs
+      - run: node tools/lectern/tests/test-epub-reader.mjs
+      - run: node --check tools/lectern/mobile/appium-smoke.mjs
+      - run: node --check tools/lectern/tracker.js
+      - run: node --check tools/lectern/epub-reader.mjs
+      - run: node --check tools/lectern/epub-viewer.mjs
+      - run: node --check shared/epub/epub-reader.mjs
+      - run: node --check shared/epub/chapter-splitter.mjs
+      - run: node --check shared/epub/normalize.mjs
+      - run: node --check tools/typing-next-source/scripts/audit-lectern-backup.mjs
+      - run: node --check tools/typing-next-source/scripts/audit-lectern-epub.mjs
+      - name: Install pinned pdf-lib for local static vendoring
+        run: npm ci --prefix tools/lectern/vendor-build --ignore-scripts --no-audit --no-fund
+      - name: Build the local pdf-lib browser asset and retain its license
+        run: node scripts/build-pdf-lib-vendor.mjs tools/lectern/vendor-build/node_modules/pdf-lib
       - name: Install the repository-pinned Playwright runner
         working-directory: tools/typing-next-source
         run: npm ci --no-audit --no-fund
-      - name: Install Chromium for Lectern backup acceptance
+      - name: Install Chromium for Lectern browser acceptance
         working-directory: tools/typing-next-source
         run: npx playwright install --with-deps chromium
+      - name: Syntax-check the PDF chapter acceptance test
+        run: node --check tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs
+      - name: Verify real PDF chapter detection, boundary editing and splitting
+        run: node tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs
+      - name: Verify Lectern app shell and local outline creation offline
+        run: node tools/typing-next-source/scripts/audit-lectern-offline-app.mjs
       - name: Verify Lectern backup and restore in Chromium, offline
         run: node tools/typing-next-source/scripts/audit-lectern-backup.mjs
+      - name: Verify EPUB import, reading, CFI annotations and offline resume
+        run: node tools/typing-next-source/scripts/audit-lectern-epub.mjs
       - name: Verify separate Lectern annotation exports in Chromium, offline
         run: node tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs
+      - name: Verify separate Lectern annotation import in Chromium, offline
+        run: node tools/typing-next-source/scripts/audit-lectern-annotation-import.mjs
+      - name: Verify annotated PDF export in Chromium
+        run: node tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs
+      - run: node tools/lectern/tests/test-offline-shell.mjs
       - run: node tools/lectern/tests/test-viewer-math.mjs
       - run: node tools/lectern/tests/test-viewer-storage.mjs
       - run: node tools/lectern/tests/test-pdf-read.mjs

@@ -149,11 +149,13 @@ function uniqueId(state, title) {
   return id;
 }
 
-export function addBook(state, outline) {
+export function addBook(state, outline, format = null) {
   const { book, errors } = parseOutline(outline);
   if (errors.length) return { state, errors };
   const id = uniqueId(state, book.title);
-  return { state: { ...state, books: [...state.books, { id, outline }] }, id, errors: [] };
+  const record = { id, outline };
+  if (format === 'pdf' || format === 'epub') record.format = format;
+  return { state: { ...state, books: [...state.books, record] }, id, errors: [] };
 }
 
 export function updateOutline(state, id, outline) {
@@ -173,7 +175,16 @@ export function removeBook(state, id) {
 // The last place read is stored as a page number and a fraction down that page.
 // Fractions keep the resume point useful across screen sizes and zoom levels.
 function cleanReadingPosition(value) {
-  if (!value || typeof value !== 'object' || !Number.isInteger(value.page) || value.page < 1 || !Number.isFinite(value.fraction)) return null;
+  if (!value || typeof value !== 'object') return null;
+  if (value.format === 'epub') {
+    if (typeof value.cfi !== 'string' || !value.cfi.trim() || value.cfi.length > 4096) return null;
+    const position = { format: 'epub', cfi: value.cfi };
+    if (typeof value.href === 'string' && value.href.length <= 1024) position.href = value.href;
+    if (Number.isInteger(value.spineIndex) && value.spineIndex >= 0) position.spineIndex = value.spineIndex;
+    if (Number.isFinite(value.percentage)) position.percentage = Math.min(1, Math.max(0, value.percentage));
+    return position;
+  }
+  if (!Number.isInteger(value.page) || value.page < 1 || !Number.isFinite(value.fraction)) return null;
   return { page: value.page, fraction: Math.min(1, Math.max(0, value.fraction)) };
 }
 
@@ -182,7 +193,10 @@ export function setReadingPosition(state, bookId, position) {
   const clean = cleanReadingPosition(position);
   if (!clean) return state;
   const old = state.reading?.[bookId];
-  if (old && old.page === clean.page && old.fraction === clean.fraction) return state;
+  if (old && old.format === clean.format &&
+      (clean.format === 'epub'
+        ? old.cfi === clean.cfi && old.href === clean.href && old.percentage === clean.percentage
+        : old.page === clean.page && old.fraction === clean.fraction)) return state;
   return { ...state, reading: { ...(state.reading || {}), [bookId]: clean } };
 }
 
@@ -193,7 +207,9 @@ export function sanitizeState(raw) {
   for (const b of raw.books) {
     if (!b || typeof b.id !== 'string' || typeof b.outline !== 'string') continue;
     if (state.books.some(x => x.id === b.id)) continue;
-    state.books.push({ id: b.id, outline: b.outline });
+    const record = { id: b.id, outline: b.outline };
+    if (b.format === 'epub' || b.format === 'pdf') record.format = b.format;
+    state.books.push(record);
     const marks = raw.done && raw.done[b.id];
     if (marks && typeof marks === 'object') {
       state.done[b.id] = {};

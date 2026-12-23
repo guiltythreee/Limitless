@@ -16,6 +16,7 @@ const requiredExclusions = [
   "logical-reasoning-source/",
   "statistics-source/",
   "tools/typing-next-source/",
+  "tools/lectern/vendor-build/",
   "**/.next/",
   "**/.source-commit",
 ];
@@ -79,6 +80,8 @@ const mt200PaperAssets = [
   { id: "IV", expectedQuestions: 21, questions: "/metallurgy/data/mt200/papers/paper-iv.md", solutions: "/metallurgy/data/mt200/solutions/paper-iv.md" },
 ];
 const lecternViewerAssets = [
+  { path: "/tools/lectern/vendor/pdf-lib.min.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+  { path: "/tools/lectern/vendor/pdf-lib.LICENSE.txt", contentType: /text\/plain/i },
   { path: "/tools/lectern/vendor/pdf_viewer.css", contentType: /text\/css/i },
   { path: "/tools/lectern/vendor/images/altText_add.svg", contentType: /image\/svg\+xml/i },
   { path: "/tools/lectern/vendor/images/altText_disclaimer.svg", contentType: /image\/svg\+xml/i },
@@ -96,7 +99,23 @@ const lecternViewerAssets = [
   { path: "/tools/lectern/vendor/images/secondaryToolbarButton-documentProperties.svg", contentType: /image\/svg\+xml/i },
   { path: "/tools/lectern/vendor/images/toolbarButton-editorHighlight.svg", contentType: /image\/svg\+xml/i },
   { path: "/tools/lectern/vendor/images/toolbarButton-menuArrow.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/offline-manifest.json", contentType: /json/i },
+  { path: "/tools/lectern/offline-sw.js", contentType: /javascript|ecmascript/i },
+  { path: "/tools/lectern/offline.js", contentType: /javascript|ecmascript/i },
+  { path: "/tools/lectern/vendor/epub.min.js", contentType: /javascript|ecmascript/i },
+  { path: "/tools/lectern/vendor/epubjs.LICENSE.txt", contentType: /text|plain/i },
+  { path: "/tools/lectern/vendor/epubjs.VERSION.txt", contentType: /text|plain/i },
+  { path: "/tools/lectern/vendor/jszip.min.js", contentType: /javascript|ecmascript/i },
+  { path: "/tools/lectern/vendor/jszip.LICENSE.txt", contentType: /text|plain/i },
+  { path: "/tools/lectern/epub-reader.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/tools/lectern/epub-viewer.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/shared/epub/epub-reader.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/shared/epub/normalize.mjs", contentType: /javascript|ecmascript/i },
 ];
+const requiredLecternViewerAssets = process.env.LIMITLESS_READ_ONLY === "1" &&
+  process.env.LIMITLESS_EXPECT_LECTERN_PDF_LIB !== "1"
+  ? lecternViewerAssets.filter(asset => !asset.path.includes("/pdf-lib."))
+  : lecternViewerAssets;
 const homepageAssets = [
   { path: "/hub-theme.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
   { path: "/limitless.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
@@ -168,6 +187,8 @@ const forbidden = [
   "/statistics-source/package.json",
   "/tools/typing-next-source/package.json",
   "/tools/typing-next-source/.next/BUILD_ID",
+  "/tools/lectern/vendor-build/package.json",
+  "/tools/lectern/vendor-build/package-lock.json",
   "/probability/.source-commit",
   "/logical-reasoning/.source-commit",
   "/statistics/.source-commit",
@@ -192,10 +213,51 @@ async function fetchUntil(path, predicate, expected) {
   throw last ?? new Error(`Could not verify ${url}`);
 }
 
+async function fetchTextUntil(path, predicate, expected) {
+  const url = new URL(path, origin);
+  let last;
+  for (let attempt = 1; attempt <= 20; attempt += 1) {
+    try {
+      const response = await fetch(url, { cache: "no-store", redirect: "follow", headers: versionHeaders });
+      const body = await response.text();
+      if (predicate(response, body)) return { response, body };
+      const scriptSources = [...body.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(match => match[1]);
+      last = new Error(`${url.pathname}: expected ${expected}; received HTTP ${response.status}; observed script sources: ${scriptSources.join(", ") || "(none)"}`);
+    } catch (error) {
+      last = error;
+    }
+    if (attempt < 20) await wait(2000);
+  }
+  throw last ?? new Error(`Could not verify ${url}`);
+}
+
+const expectedCodeforcesScripts = [
+  "codeforces-practice.js",
+  ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? ["codeforces-execution.js"] : []),
+  ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH === "1" ? ["codeforces-stress.js", "codeforces-stress-generators.js", "codeforces-stress-workbench.js"] : []),
+  "codeforces-offline.js",
+  "codeforces-problems.js",
+  ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["codeforces-analytics-ui.js"]), // analytics.mjs is dynamically imported and verified as a standalone asset below.
+];
+
 for (const path of routes) {
-  const response = await fetchUntil(path, (value) => value.status === 200, "HTTP 200");
-  assert.match(response.headers.get("content-type") || "", /text\/html/i, `Expected HTML at ${path}`);
-  const html = await response.text();
+  let response;
+  let html;
+  if (path === "/codeforces-red/") {
+    const result = await fetchTextUntil(
+      path,
+      (value, body) => value.status === 200 &&
+        body.includes('id="cf-practice-workspace"') &&
+        expectedCodeforcesScripts.every(script => body.includes(script)),
+      `HTTP 200 with the Codeforces workspace and scripts: ${expectedCodeforcesScripts.join(", ")}`,
+    );
+    response = result.response;
+    html = result.body;
+  } else {
+    response = await fetchUntil(path, (value) => value.status === 200, "HTTP 200");
+    html = await response.text();
+  }
+  assert.match(response.headers.get("content-type") || "", /text\/html/i, "Expected HTML at " + path);
   const moduleKey = homepageModules.get(path);
   if (moduleKey) inspectStaticExportHomepage(moduleKey, html);
   assert.match(html, /<html\b/i, `Expected an HTML document at ${path}`);
@@ -209,7 +271,7 @@ for (const path of routes) {
   }
   if (path === "/codeforces-red/") {
     assert.match(html, /id="cf-practice-workspace"/, "Codeforces production route must include the integrated practice workspace");
-    for (const script of ["codeforces-practice.js", ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? ["codeforces-execution.js"] : []), ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH === "1" ? ["codeforces-stress.js", "codeforces-stress-generators.js", "codeforces-stress-workbench.js"] : []), "codeforces-offline.js", "codeforces-problems.js", ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["codeforces-analytics-ui.js", "codeforces-analytics.mjs"])]) {
+    for (const script of expectedCodeforcesScripts) {
       assert.ok(html.includes(script), `Codeforces production route is missing ${script}`);
     }
   }
@@ -316,7 +378,7 @@ assert.match(downloadsWorker, /SHELL_PATHS/);
   console.log("Downloads manager production route and /downloads-only worker contract verified.");
 }
 
-for (const asset of lecternViewerAssets) {
+for (const asset of requiredLecternViewerAssets) {
   const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
   assert.match(response.headers.get("content-type") || "", asset.contentType, `Expected the correct content type at ${asset.path}`);
   const bytes = await response.arrayBuffer();

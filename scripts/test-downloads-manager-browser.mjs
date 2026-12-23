@@ -44,6 +44,20 @@ after(async () => {
   await new Promise(resolveClose => server.close(resolveClose));
 });
 
+async function waitForPackageHeading(page, name, pageErrors = []) {
+  try {
+    await page.getByRole("heading", { name }).waitFor({ timeout: 30000 });
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => ({
+      feedback: document.querySelector("#downloads-feedback")?.textContent || "",
+      count: document.querySelector("#downloads-count")?.textContent || "",
+      visibleTitles: [...document.querySelectorAll(".downloads-card h3")].map(node => node.textContent),
+    }));
+    throw new Error(error.message + "; downloads diagnostics=" + JSON.stringify(diagnostics) +
+      "; page errors=" + pageErrors.join(" | "));
+  }
+}
+
 test("Downloads page aggregates packages and reopens offline with a /downloads-only worker", async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
@@ -84,11 +98,13 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
     });
 
     let mathPackReady = true;
+    let mathStatusChecks = 0;
     const mathWorker = {
       postMessage(message, ports) {
         if (!ports || !ports[0]) return;
         if (message && message.type === "CHECK_OFFLINE_PACK") {
-          queueMicrotask(() => ports[0].postMessage({
+          const delay = ++mathStatusChecks === 1 ? 250 : 0;
+          setTimeout(() => ports[0].postMessage({
             type: "PACK_STATUS",
             ready: mathPackReady,
             canRemove: true,
@@ -96,7 +112,7 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
             schemaVersion: 1,
             assetCount: 28,
             completedAt: 1760000000000
-          }));
+          }), delay);
         } else if (message && message.type === "REMOVE_OFFLINE_PACK") {
           mathPackReady = false;
           queueMicrotask(() => ports[0].postMessage({ type: "REMOVED", removedCacheCount: 1 }));
@@ -118,16 +134,19 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
     const response = await page.goto(origin + "/downloads/", { waitUntil: "load" });
     assert.equal(response.status(), 200);
     await page.evaluate(() => window.__limitlessSeedDone);
+    // The first inventory read can finish before the test seed transaction commits.
+    // Refresh only after the fixture confirms its IndexedDB transaction completed.
+    await page.getByRole("button", { name: "Refresh list" }).click();
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
-    await page.getByRole("heading", { name: "Offline demo problem" }).waitFor();
-    await page.getByRole("heading", { name: "Math Trainer offline pack" }).waitFor();
+    await waitForPackageHeading(page, "Offline demo problem", pageErrors);
+    await page.getByRole("heading", { name: "Math Trainer offline app" }).waitFor();
     assert.equal(await page.locator("#downloads-count").textContent(), "2");
-    assert.match(await page.locator("#downloads-feedback").textContent(), /saved packages/i);
+    assert.match(await page.locator("#downloads-feedback").textContent(), /offline-ready features/i);
     assert.match(await page.locator(".downloads-limitations").first().textContent(), /online runtime/i);
 
     const search = page.getByRole("searchbox", { name: "Search saved downloads" });
     await search.fill("math trainer");
-    await page.getByRole("heading", { name: "Math Trainer offline pack" }).waitFor();
+    await page.getByRole("heading", { name: "Math Trainer offline app" }).waitFor();
     assert.equal(await page.getByRole("heading", { name: "Offline demo problem" }).count(), 0);
     await search.fill("");
     await page.getByRole("button", { name: "Refresh list" }).click();
@@ -163,10 +182,10 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
     assert.equal(offlineResponse.status(), 200);
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
     await page.getByRole("heading", { name: "Offline demo problem" }).waitFor();
-    await page.getByRole("heading", { name: "Math Trainer offline pack" }).waitFor();
+    await page.getByRole("heading", { name: "Math Trainer offline app" }).waitFor();
     await page.locator('[data-download-remove="math-trainer:math-pack-test"]').click();
     await page.waitForFunction(() => document.querySelector("#downloads-count")?.textContent === "1");
-    assert.equal(await page.getByRole("heading", { name: "Math Trainer offline pack" }).count(), 0);
+    assert.equal(await page.getByRole("heading", { name: "Math Trainer offline app" }).count(), 0);
     await page.locator('[data-download-remove="codeforces:123-A"]').click();
     await page.waitForFunction(() => document.querySelector("#downloads-count")?.textContent === "0");
     const preserved = await page.evaluate(() => new Promise((resolve, reject) => {
@@ -231,7 +250,7 @@ test("a failing section adapter does not hide packages from a healthy adapter", 
   try {
     const response = await page.goto(origin + "/downloads/", { waitUntil: "load" });
     assert.equal(response.status(), 200);
-    await page.getByRole("heading", { name: "Math Trainer offline pack" }).waitFor();
+    await page.getByRole("heading", { name: "Math Trainer offline app" }).waitFor();
     assert.equal(await page.locator("#downloads-count").textContent(), "1");
     assert.match(await page.locator("#downloads-feedback").textContent(), /Codeforces.*simulated IndexedDB unavailable/i);
     assert.equal(await page.locator(".downloads-card").count(), 1);
@@ -251,6 +270,8 @@ test("Downloads manager survives a browser restart and reopens its saved package
       viewport: { width: 390, height: 844 }
     });
     let page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
     await page.addInitScript(() => {
       window.__seedDownloads = new Promise((resolve, reject) => {
         const request = indexedDB.open("limitless-codeforces-offline", 2);
@@ -283,7 +304,9 @@ test("Downloads manager survives a browser restart and reopens its saved package
 
     await page.goto(origin + "/downloads/", { waitUntil: "load" });
     await page.evaluate(() => window.__seedDownloads);
-    await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
+    // Synchronize the inventory read with the completed IndexedDB seed transaction.
+    await page.getByRole("button", { name: "Refresh list" }).click();
+    await waitForPackageHeading(page, "Persistent offline problem", pageErrors);
 
     // Wait for installation before reloading into a controlled page.
     await page.waitForFunction(async () => {
@@ -295,7 +318,7 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     assert.equal(await page.evaluate(() => !!navigator.serviceWorker.controller), true);
     const shellCaches = await page.evaluate(() => caches.keys());
-    assert.ok(shellCaches.includes("limitless-downloads-shell-v3"));
+    assert.ok(shellCaches.includes("limitless-downloads-shell-v5"));
 
     await context.close();
     context = null;
@@ -307,12 +330,13 @@ test("Downloads manager survives a browser restart and reopens its saved package
     });
     await context.setOffline(true);
     page = await context.newPage();
+    page.on("pageerror", error => pageErrors.push(error.message));
     const response = await page.goto(origin + "/downloads/", { waitUntil: "load" });
     assert.equal(response.status(), 200);
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
     await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
     assert.equal(await page.locator("#downloads-count").textContent(), "1");
-    assert.deepEqual(await page.evaluate(() => caches.keys()), ["limitless-downloads-shell-v3"]);
+    assert.deepEqual(await page.evaluate(() => caches.keys()), ["limitless-downloads-shell-v5"]);
   } finally {
     if (context) await context.close();
     await rm(userDataDir, { recursive: true, force: true });

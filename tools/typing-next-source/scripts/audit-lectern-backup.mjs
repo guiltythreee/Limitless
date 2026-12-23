@@ -215,7 +215,7 @@ try {
   await download.saveAs(backupPath);
   const backupText = readFileSync(backupPath, "utf8");
   const backup = JSON.parse(backupText);
-  assert.equal(backup.version, 3);
+  assert.equal(backup.version, 4);
   assert.deepEqual(backup.books, state.books);
   assert.deepEqual(backup.done, state.done);
   assert.equal(backup.annotations.length, 1);
@@ -228,7 +228,7 @@ try {
   assert.equal(backup.attachments.length, 1);
   assert.equal(Buffer.from(backup.attachments[0].dataBase64, "base64").toString("utf8"),
     "A note attachment that the learner chose to export.");
-  await page.getByText(/Original PDFs are included/).waitFor();
+  await page.getByText(/stored PDF\/EPUB files/).waitFor();
   assert.deepEqual(pageErrors, [], "Lectern backup export must not throw in the live UI");
   assert.deepEqual(externalRequests, [], "Lectern backup export must not require external services");
   await context.close();

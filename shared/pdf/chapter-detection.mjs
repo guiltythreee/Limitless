@@ -1,6 +1,7 @@
 const clean = value => String(value ?? "").replace(/\s+/g, " ").trim();
 
 const CHAPTER_RE = /^(?:chapter|chap\.?|part|book)\s+([0-9]+|[ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b[\s.:—-]*(.*)$/i;
+const APPENDIX_RE = /^(?:appendix|appendices)\s+([a-z]|[0-9]+|[ivxlcdm]+)\b[\s.:—-]*(.*)$/i;
 const NUMBERED_HEADING_RE = /^(\d{1,3})\s+(.{2,100})$/;
 const ROMAN_VALUES = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
 const WORD_VALUES = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -17,6 +18,116 @@ function chapterNumber(token) {
     total += current < next ? -current : current;
   }
   return total;
+}
+
+
+const CONTENTS_TITLE_RE = /^(?:table\s+of\s+)?contents(?:\s+and\s+index)?$/i;
+const TOC_LEADER_RE = /^(.*?)(?:\.{2,}|…+|·{2,})\s*([ivxlcdm]+|\d{1,4})$/i;
+const TOC_TRAILING_PAGE_RE = /^((?:(?:chapter|chap\.?|part|book)\s+\S+|appendix\s+[a-z0-9ivxlcdm]+)\s+.+?|\d{1,3}\s+.+?)\s+([ivxlcdm]+|\d{1,4})$/i;
+
+function normalizeChapterLabel(value) {
+  return clean(value)
+    .replace(/^(?:chapter|chap\.?|part|book)\s+(?:\d+|[ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b[\s.:—-]*/i, "")
+    .replace(/^appendix\s+(?:[a-z]|\d+|[ivxlcdm]+)\b[\s.:—-]*/i, "")
+    .replace(/^\d{1,3}\s+/, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function chapterTitleFromContents(label) {
+  const text = clean(label);
+  const named = CHAPTER_RE.exec(text);
+  if (named) {
+    const kind = /^chap/i.test(text) ? "Chapter" : /^part/i.test(text) ? "Part" : "Book";
+    return kind + " " + named[1].toUpperCase() + (clean(named[2]) ? ": " + clean(named[2]) : "");
+  }
+  const appendix = APPENDIX_RE.exec(text);
+  if (appendix) return "Appendix " + appendix[1].toUpperCase() + (clean(appendix[2]) ? ": " + clean(appendix[2]) : "");
+  const numbered = /^(\d{1,3})\s+(.{2,100})$/.exec(text);
+  return numbered ? "Chapter " + numbered[1] + ": " + clean(numbered[2]) : text;
+}
+
+function readContentsEntries(pages) {
+  const entries = [];
+  const contentsPages = new Set();
+  const limit = Math.min(pages.length, 35);
+  let activeUntil = -1;
+  let firstContentsPage = -1;
+
+  for (let pageIndex = 0; pageIndex < limit; pageIndex++) {
+    const lines = Array.isArray(pages[pageIndex]?.lines) ? pages[pageIndex].lines : [];
+    const texts = lines.map(line => clean(line.text)).filter(Boolean);
+    if (texts.some(text => CONTENTS_TITLE_RE.test(text))) {
+      if (firstContentsPage < 0) firstContentsPage = pageIndex;
+      activeUntil = Math.max(activeUntil, pageIndex + 5);
+    }
+    if (firstContentsPage < 0 || pageIndex > activeUntil) continue;
+
+    const before = entries.length;
+    for (const text of texts) {
+      let match = TOC_LEADER_RE.exec(text);
+      if (!match) match = TOC_TRAILING_PAGE_RE.exec(text);
+      if (!match) continue;
+      const label = clean(match[1]);
+      if (!/^(?:(?:chapter|chap\.?|part|book)\s+|appendix\s+|\d{1,3}\s+)/i.test(label)) continue;
+      const normalized = normalizeChapterLabel(label);
+      if (normalized.length < 3) continue;
+      entries.push({ label, normalized, page: pageIndex });
+    }
+    if (entries.length > before) contentsPages.add(pageIndex);
+  }
+
+  const seen = new Set();
+  return {
+    entries: entries.filter(entry => {
+      const key = entry.normalized;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }),
+    pages: contentsPages,
+  };
+}
+
+function findContentsChapterStarts(pages) {
+  const { entries, pages: contentsPages } = readContentsEntries(pages);
+  if (!entries.length) return [];
+  const matches = [];
+
+  for (const entry of entries) {
+    let foundPage = -1;
+    for (let pageIndex = 0; pageIndex < pages.length; pageIndex++) {
+      if (contentsPages.has(pageIndex) || pageIndex <= Math.max(...contentsPages)) continue;
+      const page = pages[pageIndex] || {};
+      const height = Number(page.height) || 800;
+      const topLines = (Array.isArray(page.lines) ? page.lines : [])
+        .filter(line => Number(line.y) >= height * 0.55)
+        .map(line => clean(line.text))
+        .filter(Boolean);
+      for (let index = 0; index < topLines.length; index++) {
+        const candidates = [topLines[index], [topLines[index], topLines[index + 1] || ""].join(" ")];
+        if (candidates.some(candidate => {
+          const normalized = normalizeChapterLabel(candidate);
+          return normalized === entry.normalized ||
+            (entry.normalized.length >= 12 && normalized.startsWith(entry.normalized + " "));
+        })) {
+          foundPage = pageIndex;
+          break;
+        }
+      }
+      if (foundPage >= 0) break;
+    }
+    if (foundPage >= 0) matches.push({ p: foundPage, title: chapterTitleFromContents(entry.label) });
+  }
+
+  const unique = new Map();
+  for (const item of matches.sort((a, b) => a.p - b.p)) if (!unique.has(item.p)) unique.set(item.p, item);
+  const result = [...unique.values()];
+  // Only trust the contents list when it maps to a meaningful majority of actual
+  // chapter starts. A partial or stale TOC must not hide the heading fallback.
+  const required = entries.length === 1 ? 1 : Math.max(2, Math.ceil(entries.length * 0.6));
+  return result.length >= required ? result : [];
 }
 
 /**
@@ -44,17 +155,27 @@ export function detectChapterStarts(pages, outline = []) {
     });
   }
 
-  const found = [];
+  const contentsMatches = findContentsChapterStarts(pages);
+  const found = [...contentsMatches];
   let lastNumber = 0;
-  const seenPages = new Set();
+  let lastAppendixNumber = 0;
+  const seenPages = new Set(contentsMatches.map(item => item.p));
+  for (const item of contentsMatches) {
+    const named = CHAPTER_RE.exec(clean(item.title));
+    const numbered = NUMBERED_HEADING_RE.exec(clean(item.title));
+    const number = named ? chapterNumber(named[1]) : numbered ? Number(numbered[1]) : NaN;
+    if (Number.isFinite(number)) lastNumber = Math.max(lastNumber, number);
+  }
 
   for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+    if (seenPages.has(pageIndex)) continue;
     const page = pages[pageIndex] || {};
     const lines = Array.isArray(page.lines) ? page.lines : [];
     const height = Number(page.height) || 800;
     if (!lines.length) continue;
 
     const topLines = lines.filter(line => Number(line.y) >= height * 0.6);
+    const appendixHeadings = topLines.map(line => ({ line, match: APPENDIX_RE.exec(clean(line.text)) })).filter(item => item.match);
     const chapterHeadings = topLines
       .map(line => ({ line, match: CHAPTER_RE.exec(clean(line.text)) }))
       .filter(item => item.match);
@@ -90,6 +211,21 @@ export function detectChapterStarts(pages, outline = []) {
     const sizes = lines.map(line => Number(line.size) || 0).filter(Number.isFinite).sort((a, b) => a - b);
     const middle = Math.floor(sizes.length / 2);
     const medianSize = sizes.length ? (sizes.length % 2 ? sizes[middle] : (sizes[middle - 1] + sizes[middle]) / 2) : 0;
+
+    for (const item of appendixHeadings) {
+      const token = clean(item.match[1]).toLowerCase();
+      const number = /^[a-z]$/.test(token) ? token.charCodeAt(0) - 96 : chapterNumber(token);
+      if (!Number.isFinite(number) || number <= lastAppendixNumber ||
+          (Number(item.line.size) || 0) < (medianSize || 1) * 1.1) continue;
+      const title = clean(item.match[2]) || clean(topLines[topLines.indexOf(item.line) + 1]?.text);
+      found.push({ p: pageIndex, title: "Appendix " + token.toUpperCase() + (title ? ": " + title : "") });
+      lastAppendixNumber = number;
+      seenPages.add(pageIndex);
+      matched = true;
+      break;
+    }
+    if (matched) continue;
+
     for (const line of topLines) {
       const match = NUMBERED_HEADING_RE.exec(clean(line.text));
       if (!match || !medianSize || (Number(line.size) || 0) < medianSize * 1.4) continue;

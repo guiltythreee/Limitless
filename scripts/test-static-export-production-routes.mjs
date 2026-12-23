@@ -5,8 +5,11 @@ import { homepageScriptPaths } from "./homepage-script-references.mjs";
 
 const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 const dispatchWorkflow = readFileSync(new URL("../.github/workflows/dispatch-cloudflare-deploy.yml", import.meta.url), "utf8");
+const readOnlyProductionSmokeWorkflow = readFileSync(new URL("../.github/workflows/read-only-production-smoke.yml", import.meta.url), "utf8");
+const projectTracker = readFileSync(new URL("../docs/PROJECT_TRACKER.md", import.meta.url), "utf8");
 
 const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", import.meta.url), "utf8");
+const codeforcesAnalyticsUi = readFileSync(new URL("../codeforces-red/codeforces-analytics-ui.js", import.meta.url), "utf8");
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
 const homepageAssetsBlock = verifier.match(/const homepageAssets = \[([\s\S]*?)\];/);
@@ -151,12 +154,49 @@ test("production smoke verifies the vendored PDF.js stylesheet and all 16 viewer
   for (const path of expected) {
     assert.ok(viewerAssetsBlock[1].includes(path), "production smoke is missing " + path);
   }
-  assert.match(verifier, /for \(const asset of lecternViewerAssets\)[\s\S]*fetchUntil\(asset\.path/,
+  assert.match(verifier, /for \(const asset of (?:required)?[lL]ecternViewerAssets\)[\s\S]*fetchUntil\(asset\.path/,
     "each viewer asset must be fetched from the exact deployed Worker version");
   assert.match(verifier, /asset\.contentType[\s\S]*arrayBuffer\(\)/,
     "production smoke must validate MIME type and a non-empty response body");
 });
 
+
+test("production smoke verifies EPUB reader, vendor licenses and offline app-shell assets", () => {
+  assert.ok(viewerAssetsBlock, "production verifier must declare the Lectern viewer asset list");
+  const expected = [
+    "/tools/lectern/offline-manifest.json",
+    "/tools/lectern/offline-sw.js",
+    "/tools/lectern/offline.js",
+    "/tools/lectern/vendor/epub.min.js",
+    "/tools/lectern/vendor/epubjs.LICENSE.txt",
+    "/tools/lectern/vendor/epubjs.VERSION.txt",
+    "/tools/lectern/vendor/jszip.min.js",
+    "/tools/lectern/vendor/jszip.LICENSE.txt",
+    "/tools/lectern/epub-reader.mjs",
+    "/tools/lectern/epub-viewer.mjs",
+    "/shared/epub/epub-reader.mjs",
+    "/shared/epub/normalize.mjs",
+  ];
+  for (const path of expected) {
+    assert.ok(viewerAssetsBlock[1].includes(path), "production smoke is missing " + path);
+  }
+  assert.match(verifier, /for \(const asset of (?:required)?[lL]ecternViewerAssets\)[\s\S]*fetchUntil\(asset\.path/,
+    "each EPUB asset must be fetched from the exact deployed Worker version");
+  assert.match(verifier, /asset\.contentType[\s\S]*arrayBuffer\(\)/,
+    "production smoke must validate EPUB asset MIME types and non-empty response bodies");
+});
+
+test("read-only production smoke resolves the exact deployed Worker version from the project tracker", () => {
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("Resolve exact deployed Worker version from Project Tracker"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -m1 'Deployed Worker version:' docs/PROJECT_TRACKER.md"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("grep -oE"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("steps.worker-version.outputs.worker_version_id"));
+  assert.ok(!readOnlyProductionSmokeWorkflow.includes("e31fea6e-f3c8-4ad8-803e-7fdec205605f"),
+    "the read-only smoke must not retain a stale hard-coded Worker version");
+  const deployedVersionLine = projectTracker.split(/\r?\n/).find(line => line.startsWith("**Deployed Worker version:** `"));
+  assert.ok(deployedVersionLine && /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(deployedVersionLine),
+    "the project tracker must record a valid deployed Worker version");
+});
 
 test("production smoke covers the MT200 practice workspace and all four published paper/solution pairs", () => {
   assert.ok(routesBlock, "production verifier must declare its route list");
@@ -302,4 +342,27 @@ test("production deploy verifies the Codeforces execution-provider asset on the 
     "approved production releases verify the stress workbench assets after deployment");
   assert.match(verifier, /process\.env\.LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH === "1"/,
     "unpublished stress assets remain excluded from read-only production smoke until explicitly enabled");
+});
+
+test("Codeforces production route waits for enabled scripts to propagate on the pinned Worker version", () => {
+  assert.ok(verifier.includes("async function fetchTextUntil(path, predicate, expected)"),
+    "HTML readiness needs a bounded retry helper rather than accepting the first HTTP 200");
+  assert.ok(verifier.includes('if (path === "/codeforces-red/")') &&
+    verifier.includes("const result = await fetchTextUntil("),
+    "the Codeforces route must use content-aware readiness polling");
+  assert.ok(verifier.includes("observed script sources:"),
+    "a persistent stale or incomplete HTML response must report the script references actually served");
+  assert.ok(verifier.includes("expectedCodeforcesScripts.every(script => body.includes(script))"),
+    "readiness must wait for every script enabled for this release");
+});
+
+test("Codeforces analytics module is verified as a dynamic asset, not an HTML script tag", () => {
+  assert.match(codeforcesAnalyticsUi, /import\(["']\.\/codeforces-analytics\.mjs["']\)/,
+    "the analytics UI dynamically imports its module after the page loads");
+  const expectedScripts = verifier.match(/const expectedCodeforcesScripts = \[([\s\S]*?)\];/)?.[1] ?? "";
+  assert.ok(!expectedScripts.includes("codeforces-analytics.mjs"),
+    "a dynamically imported module must not be required as a literal script tag in the HTML");
+  assert.ok(verifier.includes('{ path: "/codeforces-red/codeforces-analytics.mjs"') &&
+    verifier.includes("for (const asset of codeforcesAssets)"),
+    "the dynamically imported analytics module must still be fetched and content-type checked as a production asset");
 });

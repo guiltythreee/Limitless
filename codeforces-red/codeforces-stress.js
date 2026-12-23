@@ -74,6 +74,30 @@
     });
   }
 
+  function differenceSegments(value, index) {
+    const text = String(value == null ? "" : value);
+    if (!Number.isSafeInteger(index) || index < 0) {
+      return { before: text, character: "", after: "", atEnd: false };
+    }
+    let start = Math.min(index, text.length);
+    if (start > 0 && start < text.length) {
+      const current = text.charCodeAt(start);
+      const previous = text.charCodeAt(start - 1);
+      if (current >= 0xdc00 && current <= 0xdfff && previous >= 0xd800 && previous <= 0xdbff) start -= 1;
+    }
+    let end = start;
+    if (start < text.length) {
+      const codePoint = text.codePointAt(start);
+      end = start + (codePoint > 0xffff ? 2 : 1);
+    }
+    return {
+      before: text.slice(0, start),
+      character: text.slice(start, end),
+      after: text.slice(end),
+      atEnd: start >= text.length
+    };
+  }
+
   function createAbortError() {
     const error = new Error("Stress test cancelled.");
     error.name = "AbortError";
@@ -322,6 +346,7 @@
   root.LimitlessCodeforcesStress = Object.freeze({
     createSeededRandom,
     compareOutputs,
+    differenceSegments,
     runDifferentialStress,
     limits: DEFAULTS
   });

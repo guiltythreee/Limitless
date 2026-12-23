@@ -1,8 +1,8 @@
-# PDF chapter splitting in Bookkeys and Lectern
+# Chapter splitting in Bookkeys and Lectern
 
 ## Purpose
 
-Provide one on-device PDF chapter workflow for the two reading tools while preserving their different learning experiences. The implementation is shared; the reader, review and study workflows remain app-specific.
+Provide on-device chapter workflows for PDF and EPUB books while preserving each reader's native structure and different learning experience. PDF boundaries use physical page indices; EPUB boundaries use native spine itemrefs and navigation. The implementations stay format-specific, while reader, review and study workflows remain app-specific.
 
 The design takes inspiration from OpenBookPublishers' [chapter-splitter](https://github.com/OpenBookPublishers/chapter-splitter), which uses Crossref or Thoth DOI metadata for publisher-defined chapter ranges and titles. That GPL-3.0 Python CLI is primarily for DOI-indexed publisher-prepared PDFs, not general chapter detection. Limitless does not copy its code; its browser implementation is independent.
 
@@ -15,6 +15,8 @@ The design takes inspiration from OpenBookPublishers' [chapter-splitter](https:/
 - `chapter-metadata.mjs` owns optional Crossref/Thoth DOI lookup, chapter-author attribution and mapping publisher intervals to embedded PDF page labels. It rejects overlapping or unmappable metadata rather than guessing page offsets.
 
 Bookkeys supplies PDF.js text extraction and outline resolution through `tools/typing-next-source/src/domain/pdf/pdf-importer.ts`. Lectern calls the shared detector through `tools/lectern/detect.mjs` and retains its existing PDF reader. The two apps use the same detector and export modules but keep separate user interfaces and study workflows.
+
+`shared/epub/epub-reader.mjs` remains the canonical EPUB navigation/spine parser shared by Bookkeys and Lectern. Lectern's `tools/lectern/epub-reader.mjs` adapter maps native TOC entries to spine item indices for review. `shared/epub/chapter-splitter.mjs` packages reviewed contiguous spine ranges as separate EPUB files using the existing locally vendored JSZip 3.10.1 runtime; it does not add a parser or dependency. Each output keeps the selected spine documents plus the recursively referenced local content, stylesheets, images, fonts, media and auxiliary linked pages. Unreferenced chapter documents and assets are removed from the output package; its OPF spine and EPUB navigation expose only the selected reading range. If an unsupported dependency pattern such as XML base paths or scripted resource imports is encountered, the splitter conservatively retains the full source package rather than risk broken links.
 
 The PDF splitter uses pdf-lib 1.17.1 (MIT) for page copying and loads it on demand. PDF bytes stay in the browser. The source PDF is not sent to Limitless or the PDF library CDN.
 
@@ -38,7 +40,8 @@ When the detector finds no reliable boundaries, it returns no inferred chapters.
 - PDF import extracts page text and embedded outline destinations, then calls the shared detector.
 - Existing chapter management remains authoritative: rename, add/remove, required/optional state and saved positions are retained.
 - The reader may preserve generic legacy navigation sections if no real chapter headings are found; the user can review/edit boundaries before export.
-- PDF chapter export is limited to PDF books. EPUB continues using its native spine/navigation; TXT remains page/section based.
+- Bookkeys PDF chapter export uses reviewed physical-page ranges and produces chapter PDFs in a ZIP. Bookkeys EPUB continues to use its native spine/navigation; this EPUB export workflow is currently in Lectern.
+- TXT remains page/section based.
 - The Bookkeys IndexedDB v1 schema, stored files, metadata, reading positions, chapter settings, typing progress, rewards and backups are unchanged.
 
 ## Lectern
@@ -46,7 +49,9 @@ When the detector finds no reliable boundaries, it returns no inferred chapters.
 - Detect PDF bookmarks and page headings separately from the existing exercise/problem detector; chapter detection also works for prose chapters containing no exercise sections.
 - Preview/edit chapter titles and starts, add/remove boundaries, re-detect and export PDF chapters.
 - Existing problem detection, outline, reading progress, annotations, attachments and reader state remain separate.
-- Read the current PDF from Lectern's existing local IndexedDB store; no database upgrade is required.
+- Read the current PDF or EPUB from Lectern's existing local IndexedDB store; no database upgrade is required.
+- EPUB chapter exports use the same local JSZip bundle already used by the EPUB reader and are included in Lectern's offline asset manifest. The original EPUB bytes, annotations, CFI anchors, reading position and study outline are not rewritten.
+- The EPUB splitter maps native TOC entries to spine positions, then lets the user review, rename, move, remove or add chapter boundaries. It emits one EPUB package per contiguous spine range in a ZIP. A dependency-closure pass keeps the selected XHTML, recursively referenced local resources and linked auxiliary pages, and removes unreferenced spine documents/assets. Unsupported dependency patterns fall back to retaining the full source package to avoid broken links. Multiple TOC headings inside one XHTML spine document remain one export unit because splitting within a document requires content/anchor rewriting.
 
 ## Privacy, compatibility and acceptance
 
@@ -56,6 +61,15 @@ When the detector finds no reliable boundaries, it returns no inferred chapters.
 - Scanned/image-only PDFs require manual chapter boundaries because the shared text detector cannot reliably infer headings from images.
 - Validate exported PDFs open correctly and that every source page is assigned exactly once across the output ranges.
 - Exercise ordinary PDFs with bookmarks, without bookmarks, unusual numbering, front matter, appendices, repeated headers/footers, duplicate/invalid boundaries and low-text/scanned pages.
+
+
+## Current implementation status — 23 December 2026
+
+- Lectern EPUB chapter review/export merged in PR [#1312](https://github.com/guiltythreee/Limitless/pull/1312), merge commit `198321e897d4844f9055738645c39da179fcc66b`.
+- The first exact-head browser run reached the post-export resume step and failed because the test expected `Read` after a reading position existed. The tracker correctly showed `Continue reading`. Test-only correction [PR #1320](https://github.com/guiltythreee/Limitless/pull/1320) merged as `b5ac32055f0d0ace19ffd06717b7f76261aff0a1`; exact-head Lectern Tests passed in [run #51305419328](https://github.com/guiltythreee/Limitless/actions/runs/51305419328).
+- Agent PR evidence passed in [run #51305737226](https://github.com/guiltythreee/Limitless/actions/runs/51305737226). Post-merge Open Source tooling validation passed in [run #51305143048](https://github.com/guiltythreee/Limitless/actions/runs/51305143048).
+- Production deployment was skipped by the freshness gate in [run #51305225809](https://github.com/guiltythreee/Limitless/actions/runs/51305225809): Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy static exports were all stale relative to current source inputs. Refresh and validate those five exports before claiming production availability.
+- The automated browser acceptance uses a synthetic EPUB. Representative publisher EPUBs and physical Android/iOS acceptance have not yet been validated.
 
 ## Validation entry points
 

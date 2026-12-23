@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080d18">
-  <meta name="description" content="Manage offline learning packages saved by Limitless sections on this device.">
+  <meta name="description" content="Manage offline-ready features and optional public Codeforces problem copies saved on this device.">
   <title>Downloads — Limitless</title>
   <link rel="stylesheet" href="./downloads.css">
 </head>
@@ -25,17 +25,18 @@
     </nav>
   </header>
   <main class="downloads-main">
-    <div class="downloads-eyebrow">YOUR DEVICE · OFFLINE LIBRARY</div>
+    <div class="downloads-eyebrow">YOUR DEVICE · OFFLINE FEATURES</div>
     <h1 class="downloads-heading">Downloads</h1>
-    <p class="downloads-intro">Find the learning packages saved by supported Limitless sections on this browser. Downloads stay on this device and are separate from cloud progress. Browser-managed HTML and book files are not automatically indexed here. After the first successful online visit, this manager shell is cached for offline reopening; downloaded sections retain their own offline learning entry points.</p>
+    <p class="downloads-intro">Use supported Limitless features when your connection is unavailable. This page does not offer bulk downloads of Limitless academic course content. Feature code is cached by its own service worker; learner progress and drafts stay in their existing local stores. Offline access keeps feature interfaces and local tools available; it does not copy course material or server responses. Account sync, cloud services and hosted code execution still require internet.</p>
+    <p class="downloads-muted">Offline app caching covers the interface and feature code only. It does not bundle Limitless lessons, examples, question banks or solutions.</p>
 
     <section class="downloads-catalog" aria-labelledby="downloads-catalog-title">
-      <h2 id="downloads-catalog-title">Add offline practice</h2>
-      <p>Choose a supported section. Content stays in this browser for offline use.</p>
+      <h2 id="downloads-catalog-title">Enable offline features</h2>
+      <p>Prepare app code for local use. Public Codeforces problem copies are a separate, optional third-party feature.</p>
       <div class="downloads-catalog-grid">
         <article class="downloads-catalog-card">
           <h3>Codeforces problems</h3>
-          <p>Save statements and public samples by problem ID. Separate multiple IDs with spaces or commas, up to 20 at a time.</p>
+          <p>Optionally save public Codeforces statements and samples by problem ID. This is third-party problem content, not Limitless course material. Separate multiple IDs with spaces or commas, up to 20 at a time.</p>
           <form action="../codeforces-red/workspace.html" method="get" class="downloads-id-form">
             <label for="downloads-cf-ids">Problem IDs</label>
             <input id="downloads-cf-ids" name="save" placeholder="1900A, 1791B" required>
@@ -44,18 +45,17 @@
           <a class="downloads-button" href="../codeforces-red/index.html#codeforces-problems">Browse problems →</a>
         </article>
         <article class="downloads-catalog-card">
-          <h3>Math Trainer</h3>
-          <p>Save the practice app for offline arithmetic sessions. Progress stays in this browser.</p>
-          <button class="downloads-button" id="downloads-math-save" type="button">Save or refresh offline pack</button>
-          <p id="downloads-math-status" role="status" aria-live="polite"></p>
+          <h3>Math Trainer app</h3>
+          <p>Math Trainer automatically caches its interface and exercise engine after the first successful online visit. No manual download is required; practice progress stays in its existing local store.</p>
+          <p id="downloads-math-status" role="status" aria-live="polite">Open Math Trainer once while connected to prepare offline practice.</p>
           <a class="downloads-button" href="../tools/math/">Open Math Trainer →</a>
         </article>
       </div>
     </section>
 
     <section class="downloads-summary" aria-label="Download summary">
-      <div class="downloads-stat"><strong id="downloads-count">—</strong><span>Saved packages</span></div>
-      <div class="downloads-stat"><strong id="downloads-size">—</strong><span>Estimated package size</span></div>
+      <div class="downloads-stat"><strong id="downloads-count">—</strong><span>Offline items</span></div>
+      <div class="downloads-stat"><strong id="downloads-size">—</strong><span>Estimated saved storage</span></div>
       <div class="downloads-stat"><strong id="downloads-storage">—</strong><span>Origin storage used</span></div>
     </section>
 
@@ -64,7 +64,7 @@
         <h2 id="downloads-list-title">Saved on this device</h2>
         <div class="downloads-toolbar-actions"><input id="downloads-search" class="downloads-search" type="search" placeholder="Search downloads" aria-label="Search saved downloads"><button id="downloads-refresh" class="downloads-button" type="button">Refresh list</button></div>
       </div>
-      <p id="downloads-feedback" class="downloads-notice" role="status" aria-live="polite">Checking saved packages…</p>
+      <p id="downloads-feedback" class="downloads-notice" role="status" aria-live="polite">Checking offline features…</p>
       <div id="downloads-list" class="downloads-grid" aria-live="polite"></div>
     </section>
 
@@ -72,7 +72,7 @@
       <p><strong>Browser storage is best-effort.</strong> The browser may evict site data or the learner may clear it. Persistent storage is a request, not a guarantee.</p>
       <button id="downloads-protect" class="downloads-button" type="button">Request storage protection</button>
     </section>
-    <p class="downloads-muted">Offline limits: Codeforces statements, public samples and local drafts are available; compilation and execution still need an online runtime. Math Trainer's static app pack supports offline practice, while cloud/account features remain online-only.</p>
+    <p class="downloads-muted">Offline limits: the Codeforces workspace shell, saved public problem copies and local drafts are separate capabilities; compilation and execution still need an online runtime. Math Trainer's app code supports offline arithmetic practice. Cloud/account features remain online-only.</p>
   </main>
   <script type="module" src="./downloads.mjs"></script>
 </body>

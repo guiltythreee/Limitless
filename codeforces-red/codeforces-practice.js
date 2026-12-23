@@ -18,21 +18,48 @@
   let draftChannel = null;
   // This runner checks published samples and learner-authored cases only; Codeforces remains the source of final verdicts.
   let activeProblem = null;
+  let workspaceReturnFocus = null;
+  let activeStatementController = null;
+  let statementNeedsRetry = false;
   let samples = [];
   let customTests = [];
   let running = false;
   let activeExecutionController = null;
+  let activeExecutionCard = null;
+  let activeExecutionRequiresNetwork = false;
   let executionGeneration = 0;
   function cancelActiveExecution() {
     executionGeneration++;
     if (!activeExecutionController) return;
     activeExecutionController.abort();
     activeExecutionController = null;
+    if (activeExecutionCard?.isConnected) {
+      activeExecutionCard.className = 'cf-practice-result interrupted';
+      activeExecutionCard.textContent = 'Execution cancelled before this test completed.';
+    }
+    activeExecutionCard = null;
+    activeExecutionRequiresNetwork = false;
     running = false;
     $('cf-practice-submit').disabled = false;
   }
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function rememberWorkspaceReturnFocus() {
+    const workspace = $('cf-practice-workspace');
+    const active = document.activeElement;
+    if (active && active !== document.body && !workspace?.contains(active)) workspaceReturnFocus = active;
+  }
+  function restoreWorkspaceReturnFocus() {
+    const target = workspaceReturnFocus;
+    workspaceReturnFocus = null;
+    if (target?.isConnected && !target.closest('[hidden]')) {
+      target.focus();
+      return;
+    }
+    const fallbacks = document.querySelectorAll('#cf-problem-list [data-practice-key], #cf-offline-list [data-offline-open], #workspace-problem-id');
+    const fallback = Array.from(fallbacks).find(element => !element.closest('[hidden]'));
+    if (fallback) fallback.focus();
   }
   function problemUrl(problem) {
     const id = String(problem.contestId || '');
@@ -100,7 +127,27 @@
   function normalizeSampleOutput(value) {
     return String(value == null ? '' : value).replace(/\r\n?/g, '\n').trim().split(/\s+/).filter(Boolean).join(' ');
   }
+  function renderComparedOutput(value, index) {
+    const diff = window.LimitlessCodeforcesStress?.differenceSegments;
+    if (typeof diff !== 'function' || !Number.isSafeInteger(index) || index < 0) return escapeHtml(value);
+    const parts = diff(value, index);
+    if (parts.atEnd) return escapeHtml(parts.before) + '<mark class="cf-stress-diff-end" aria-label="end of output">∅ end of output</mark>';
+    if (!parts.character) return escapeHtml(parts.before);
+    return escapeHtml(parts.before) + '<mark>' + escapeHtml(parts.character) + '</mark>' + escapeHtml(parts.after);
+  }
   function setStatus(message) { $('cf-practice-run-status').textContent = message; }
+  function customTestStorageFailureMessage(error, operation) {
+    const name = String(error?.name || '');
+    const message = String(error?.message || '');
+    const quotaExceeded = name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED'
+      || Number(error?.code) === 22 || Number(error?.code) === 1014
+      || /quota|storage full|disk full/i.test(message);
+    if (quotaExceeded) {
+      return 'Browser storage is full. This custom test ' + (operation === 'save' ? 'was not saved' : 'could not be updated')
+        + '; your editor draft and existing saved tests are unchanged. Free browser site-storage space, then retry. Do not clear Limitless site data.';
+    }
+    return error?.message || 'Custom-test storage is unavailable. Existing saved tests and the editor draft are unchanged.';
+  }
   function setCustomStatus(message) { if ($('cf-practice-custom-status')) $('cf-practice-custom-status').textContent = message; }
   function executionProviderFor(testCase, suiteLabel, sourceCode = $('cf-practice-code')?.value || '') {
     const execution = window.LimitlessCodeforcesExecution;
@@ -118,16 +165,30 @@
     return Boolean(provider && (!provider.requiresNetwork || navigator.onLine));
   }
   function updateExecutionAvailability() {
+    const execution = window.LimitlessCodeforcesExecution;
+    const availability = execution?.getJudge0Availability?.();
     const sourceReady = Boolean($('cf-practice-code')?.value?.trim());
     const sampleProvider = samples.length ? executionProviderFor(samples[0], 'Sample') : null;
+    const store = window.LimitlessCodeforcesOffline;
+    const valid = activeProblem && store?.validateCustomTest
+      ? customTests.find(test => !store.validateCustomTest(test, activeProblem))
+      : null;
+    const customProvider = valid ? executionProviderFor(valid, 'Custom') : null;
+    const selectedProvider = sampleProvider || customProvider;
+    const runHelp = $('cf-practice-run-help');
+    if (runHelp) {
+      if (!runHelp.dataset.defaultMessage) runHelp.dataset.defaultMessage = runHelp.textContent;
+      runHelp.textContent = selectedProvider?.requiresNetwork === false
+        ? "Local execution selected. Your source code and test input stay on this device."
+        : selectedProvider?.requiresNetwork && !navigator.onLine
+          ? "Offline execution requires a compatible local C++ runtime. None is currently available; reconnect to use Judge0 CE."
+          : !selectedProvider && availability && !availability.available
+            ? availability.reason
+            : runHelp.dataset.defaultMessage;
+    }
     const canRunSamples = !running && sourceReady && providerCanRun(sampleProvider);
     if ($('cf-practice-run')) $('cf-practice-run').disabled = !canRunSamples;
     if ($('cf-practice-custom-run')) {
-      const store = window.LimitlessCodeforcesOffline;
-      const valid = activeProblem && store?.validateCustomTest
-        ? customTests.find(test => !store.validateCustomTest(test, activeProblem))
-        : null;
-      const customProvider = valid ? executionProviderFor(valid, 'Custom') : null;
       $('cf-practice-custom-run').disabled = running || !sourceReady || !valid || !providerCanRun(customProvider);
     }
   }
@@ -143,6 +204,7 @@
     if ($('cf-practice-custom-cancel')) $('cf-practice-custom-cancel').hidden = true;
   }
   async function renderCustomTests(problem = activeProblem) {
+    const generation = draftGeneration;
     const host = $('cf-practice-custom-list');
     if (!host) return;
     if (!problem) {
@@ -160,7 +222,7 @@
     }
     try {
       const records = await store.listCustomTests(problem);
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       customTests = Array.isArray(records) ? records : [];
       if ($('cf-practice-custom-count')) $('cf-practice-custom-count').textContent = customTests.length + ' saved';
       host.innerHTML = customTests.length ? customTests.map((test, index) => {
@@ -176,12 +238,15 @@
       }).join('') : '<p class="cf-empty">No custom tests saved for this problem yet.</p>';
       updateExecutionAvailability();
     } catch (error) {
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       host.innerHTML = '<p class="cf-empty">Custom tests could not be read: ' + escapeHtml(error.message || 'Storage unavailable.') + '</p>';
       updateExecutionAvailability();
     }
   }
   async function saveCustomTestFromForm() {
     if (!activeProblem) return;
+    const problemAtStart = activeProblem;
+    const generationAtStart = draftGeneration;
     const store = window.LimitlessCodeforcesOffline;
     if (!store?.saveCustomTest) { setCustomStatus('Custom test storage is unavailable.'); return; }
     const id = $('cf-practice-custom-edit-id').value || undefined;
@@ -190,23 +255,28 @@
     const expected = expectedInput.value;
     const preserveEmptyExpected = expectedInput.dataset.preserveEmptyExpected === 'true';
     try {
-      await store.saveCustomTest(activeProblem, {
+      await store.saveCustomTest(problemAtStart, {
         id,
         label: $('cf-practice-custom-label').value,
         input: $('cf-practice-custom-input').value,
         expectedOutput: expected.trim() ? expected : (preserveEmptyExpected ? '' : null),
         comparisonMode: existing?.comparisonMode || 'tokens',
       });
+      if (activeProblem !== problemAtStart || generationAtStart !== draftGeneration) return;
       resetCustomTestForm();
-      await renderCustomTests(activeProblem);
-      setCustomStatus('Saved on this device. Custom tests stay separate from the downloaded statement and editor draft.');
-    } catch (error) { setCustomStatus(error.message || 'Custom test could not be saved.'); }
+      await renderCustomTests(problemAtStart);
+      if (activeProblem === problemAtStart && generationAtStart === draftGeneration) setCustomStatus('Saved on this device. Custom tests stay separate from the downloaded statement and editor draft.');
+    } catch (error) { if (activeProblem === problemAtStart && generationAtStart === draftGeneration) setCustomStatus(customTestStorageFailureMessage(error, 'save')); }
   }
   async function editCustomTest(id) {
+    const problemAtStart = activeProblem;
+    const generationAtStart = draftGeneration;
+    if (!problemAtStart) return;
     const store = window.LimitlessCodeforcesOffline;
     const test = await store?.getCustomTest?.(id);
+    if (activeProblem !== problemAtStart || generationAtStart !== draftGeneration) return;
     if (!test) throw new Error('This saved custom test is no longer available.');
-    const invalidReason = store.validateCustomTest(test, activeProblem);
+    const invalidReason = store.validateCustomTest(test, problemAtStart);
     if (invalidReason) throw new Error('This custom test needs repair: ' + invalidReason);
     $('cf-practice-custom-edit-id').value = test.id;
     $('cf-practice-custom-label').value = test.label || '';
@@ -221,11 +291,15 @@
     setCustomStatus('Editing saved custom test.');
   }
   async function removeCustomTest(id) {
+    const problemAtStart = activeProblem;
+    const generationAtStart = draftGeneration;
+    if (!problemAtStart) return;
     const store = window.LimitlessCodeforcesOffline;
     await store.removeCustomTest(id);
+    if (activeProblem !== problemAtStart || generationAtStart !== draftGeneration) return;
     if ($('cf-practice-custom-edit-id').value === id) resetCustomTestForm();
-    await renderCustomTests(activeProblem);
-    setCustomStatus('Removed custom test. The downloaded problem and editor draft are unchanged.');
+    await renderCustomTests(problemAtStart);
+    if (activeProblem === problemAtStart && generationAtStart === draftGeneration) setCustomStatus('Removed custom test. The downloaded problem and editor draft are unchanged.');
   }
 
   function draftStorageKey(problem) { return DRAFT_PREFIX + key(problem); }
@@ -253,6 +327,21 @@
       return false;
     }
   }
+  function draftStorageFailureMessage(error, recoveryAvailable) {
+    const name = String(error?.name || '');
+    const message = String(error?.message || '');
+    const quotaExceeded = name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED'
+      || Number(error?.code) === 22 || Number(error?.code) === 1014
+      || /quota|storage full|disk full/i.test(message);
+    if (quotaExceeded) {
+      return recoveryAvailable
+        ? 'Browser storage is full. Your latest code is preserved in the browser recovery copy; the previous durable revision is unchanged. Free browser site-storage space, then edit or retry to save a durable revision. Do not clear Limitless site data while this draft is unsaved.'
+        : 'Browser storage is full and the recovery copy could not be written. Your latest code is only in this open tab; copy it before navigating away. Free browser site-storage space, then retry. Do not clear Limitless site data.';
+    }
+    return recoveryAvailable
+      ? 'The durable draft save failed, but your latest code is preserved in the browser recovery copy. The previous durable revision is unchanged; edit or retry after storage recovers.'
+      : 'Draft saving failed and no browser recovery copy is available. Your latest code is only in this open tab; copy it before navigating away.';
+  }
   function setDraftStatus(message) {
     const node = $('cf-practice-save-status');
     if (node) node.textContent = message;
@@ -277,6 +366,7 @@
     if (editor) editor.disabled = false;
   }
   async function renderDraftHistory(problem = activeProblem) {
+    const generation = draftGeneration;
     const host = $('cf-practice-draft-history-list');
     if (!host) return;
     if (!problem) { host.innerHTML = '<p class="cf-empty">Open a problem to view saved versions.</p>'; return; }
@@ -290,7 +380,7 @@
         store.listDraftVersions(problem, 'cpp17'),
         store.listDraftConflicts(problem, 'cpp17')
       ]);
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       const conflictItems = conflicts.map(conflict => {
         const date = new Date(conflict.createdAt);
         const stamp = Number.isNaN(date.getTime()) ? 'Saved conflict copy' : date.toLocaleString();
@@ -308,6 +398,7 @@
       const items = conflictItems.concat(versionItems);
       host.innerHTML = items.length ? items.join('') : '<p class="cf-empty">No previous versions yet. Changes are checkpointed automatically; save a named version when you reach a milestone.</p>';
     } catch (error) {
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       host.innerHTML = '<p class="cf-empty">Draft history could not be read: ' + escapeHtml(error.message || 'Storage unavailable.') + '</p>';
     }
   }
@@ -445,9 +536,7 @@
         draftSavedAt = latestFallback.mirror?.updatedAt || '';
       }
       draftLastSaveStatus = latestFallback.sourceCode ? 'fallback' : 'failed';
-      setDraftStatus(latestFallback.sourceCode
-        ? 'Using the browser recovery copy · durable draft storage unavailable'
-        : 'Draft storage unavailable · keep this tab open and retry before leaving');
+      setDraftStatus(draftStorageFailureMessage(error, Boolean(latestFallback.sourceCode)));
       try {
         const conflicts = await store?.listDraftConflicts?.(problem, 'cpp17') || [];
         if (activeProblem === problem && generation === draftGeneration && conflicts.length) showDraftConflict(conflicts[0]);
@@ -491,9 +580,7 @@
       } catch (error) {
         if (generation !== draftGeneration || activeProblem !== problem) return;
         draftLastSaveStatus = draftMirrorAvailable ? 'fallback' : 'failed';
-        setDraftStatus(draftMirrorAvailable
-          ? 'Latest edit is in the browser recovery copy; previous durable version is preserved.'
-          : 'Save failed. Latest edit remains only in this tab; previous durable version is preserved.');
+        setDraftStatus(draftStorageFailureMessage(error, draftMirrorAvailable));
       }
     });
     return draftSaveChain;
@@ -549,14 +636,17 @@
         writeDraftMirror(problem, conflict.sourceCode, draftSavedAt);
       }
       await store.removeDraftConflict(problem, conflict.id, 'cpp17');
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       const remaining = await store.listDraftConflicts(problem, 'cpp17');
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       if (remaining.length) showDraftConflict(remaining[0]);
       else hideDraftConflict();
       setDraftStatus('Conflict resolved · revision ' + draftRevision);
       await renderDraftHistory(problem);
     } catch (error) {
-      draftLastSaveStatus = 'failed';
-      setDraftStatus('Conflict was preserved but could not be resolved: ' + (error.message || 'storage unavailable'));
+      if (activeProblem !== problem || generation !== draftGeneration) return;
+      draftLastSaveStatus = draftMirrorAvailable ? 'fallback' : 'failed';
+      setDraftStatus('Conflict was preserved but could not be resolved. ' + draftStorageFailureMessage(error, draftMirrorAvailable));
     }
   }
   async function restoreDraftVersion(versionId) {
@@ -564,10 +654,11 @@
     const problem = activeProblem;
     const generation = draftGeneration;
     const saved = await flushDraftSave();
-    if (!saved || activeProblem !== problem || draftConflict) return;
+    if (!saved || activeProblem !== problem || generation !== draftGeneration || draftConflict) return;
     const store = window.LimitlessCodeforcesOffline;
     try {
       const version = await store.getDraftVersion(problem, versionId, 'cpp17');
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       if (!version) throw new Error('This saved version is no longer available.');
       const result = await store.saveDraft(problem, {
         sourceCode: version.sourceCode, baseRevision: draftRevision,
@@ -584,38 +675,51 @@
       writeDraftMirror(problem, version.sourceCode, draftSavedAt);
       setDraftStatus('Restored revision ' + version.revision + ' as current revision ' + draftRevision);
       await renderDraftHistory(problem);
-    } catch (error) { setDraftStatus(error.message || 'Could not restore this version.'); }
+    } catch (error) {
+      if (activeProblem !== problem || generation !== draftGeneration) return;
+      setDraftStatus('Saved version was not restored. ' + draftStorageFailureMessage(error, draftMirrorAvailable));
+    }
   }
   async function saveNamedDraftVersion() {
     if (!activeProblem || draftConflict) return;
     const problem = activeProblem;
+    const generation = draftGeneration;
     const labelInput = $('cf-practice-draft-version-name');
     const label = String(labelInput?.value || '').trim();
     if (!label) { setDraftStatus('Name this version before saving it.'); labelInput?.focus(); return; }
     const saved = await flushDraftSave();
-    if (!saved || activeProblem !== problem || draftConflict) return;
+    if (!saved || activeProblem !== problem || generation !== draftGeneration || draftConflict) return;
     const store = window.LimitlessCodeforcesOffline;
     try {
       const result = await store.createDraftVersion(problem, {
         sourceCode: $('cf-practice-code').value, label, revision: draftRevision,
         writerId: draftWriterId, language: 'cpp17', recoveryCopyAvailable: draftMirrorAvailable
       });
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       if (result?.status !== 'saved') throw new Error('The named version was not saved.');
       labelInput.value = '';
       setDraftStatus('Saved named version · ' + label);
       await renderDraftHistory(problem);
-    } catch (error) { setDraftStatus('Named version could not be saved: ' + (error.message || 'storage unavailable')); }
+    } catch (error) {
+      if (activeProblem !== problem || generation !== draftGeneration) return;
+      setDraftStatus('Named version could not be saved. ' + draftStorageFailureMessage(error, draftMirrorAvailable));
+    }
   }
   async function openSavedDraftConflict(conflictId) {
     if (!activeProblem) return;
     const problem = activeProblem;
-    if (!draftConflict) {
-      const saved = await flushDraftSave();
-      if (!saved || activeProblem !== problem) return;
+    const generation = draftGeneration;
+    try {
+      if (!draftConflict) {
+        const saved = await flushDraftSave();
+        if (!saved || activeProblem !== problem || generation !== draftGeneration) return;
+      }
+      const conflict = await window.LimitlessCodeforcesOffline?.getDraftConflict?.(problem, conflictId, 'cpp17');
+      if (activeProblem === problem && generation === draftGeneration && conflict) showDraftConflict(conflict);
+    } catch (error) {
+      if (activeProblem !== problem || generation !== draftGeneration) return;
+      setDraftStatus('Saved conflict copy could not be opened: ' + (error.message || 'storage unavailable'));
     }
-    const conflict = await window.LimitlessCodeforcesOffline?.getDraftConflict?.(problem, conflictId, 'cpp17');
-    if (activeProblem === problem && conflict) showDraftConflict(conflict);
   }
   async function handleRemoteDraftUpdate(message) {
     if (!activeProblem || !message || message.problemId !== key(activeProblem) || message.writerId === draftWriterId || draftConflict) return;
@@ -623,7 +727,8 @@
     const generation = draftGeneration;
     try {
       const current = await window.LimitlessCodeforcesOffline?.getDraft?.(problem, 'cpp17');
-      if (!current || current.revision <= draftRevision || generation !== draftGeneration) return;
+      if (activeProblem !== problem || generation !== draftGeneration
+        || !current || current.revision <= draftRevision) return;
       const editor = $('cf-practice-code');
       if (editor.value === draftSavedSource) {
         editor.value = current.sourceCode;
@@ -639,6 +744,7 @@
           sourceCode: editor.value, baseRevision: draftRevision, writerId: draftWriterId,
           language: 'cpp17', recoveryCopyAvailable: draftMirrorAvailable
         });
+        if (activeProblem !== problem || generation !== draftGeneration) return;
         if (result?.status === 'conflict') {
           draftLastSaveStatus = 'saved';
           showDraftConflict(result.conflict);
@@ -653,10 +759,9 @@
         }
       }
     } catch (error) {
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       draftLastSaveStatus = draftMirrorAvailable ? 'fallback' : 'failed';
-      setDraftStatus(draftMirrorAvailable
-        ? 'Another tab updated this draft; your local copy remains in the browser recovery copy.'
-        : 'Another tab updated this draft and the local copy could not be saved. Keep this tab open and copy your code.');
+      setDraftStatus(draftStorageFailureMessage(error, draftMirrorAvailable));
     }
   }
   function saveDraft() {
@@ -677,6 +782,7 @@
     updateExecutionAvailability();
   }
   async function loadProblem(problem) {
+    window.dispatchEvent(new CustomEvent("limitless:codeforces-navigation-started", { detail: { source: "online", problemId: key(problem) } }));
     const switchGeneration = ++draftSwitchGeneration;
     const editor = $('cf-practice-code');
     editor.disabled = true;
@@ -687,6 +793,9 @@
       setDraftStatus(draftConflict ? 'Resolve the draft conflict before switching problems.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
       return false;
     }
+    activeStatementController?.abort();
+    activeStatementController = null;
+    statementNeedsRetry = false;
     cancelActiveExecution();
     activeProblem = problem;
     window.dispatchEvent(new CustomEvent("limitless:codeforces-problem-opened", { detail: problem }));
@@ -707,15 +816,18 @@
     $('cf-practice-sample-count').textContent = 'Loading';
     $('cf-practice-results').innerHTML = '';
     setStatus('Loading problem statement from Codeforces…');
+    const statementController = new AbortController();
+    activeStatementController = statementController;
     try {
-      const response = await fetch('/api/codeforces-problem/' + encodeURIComponent(problem.contestId) + '/' + encodeURIComponent(problem.index), { headers: { Accept: 'text/html' }, cache: 'no-store' });
+      const response = await fetch('/api/codeforces-problem/' + encodeURIComponent(problem.contestId) + '/' + encodeURIComponent(problem.index), { headers: { Accept: 'text/html' }, cache: 'no-store', signal: statementController.signal });
       if (!response.ok) {
         let message = 'Unable to load the Codeforces statement (HTTP ' + response.status + ').';
         try { const error = await response.json(); if (error.error) message = error.error; } catch {}
         throw new Error(message);
       }
       const parsed = sanitizeStatement(await response.text());
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || switchGeneration !== draftSwitchGeneration) return false;
+      statementNeedsRetry = false;
       samples = parsed.samples;
       $('cf-practice-statement').innerHTML = parsed.html;
       if (problem.name === 'Codeforces ' + String(problem.contestId) + String(problem.index)) {
@@ -731,16 +843,30 @@
       $('cf-practice-sample-list').innerHTML = samples.length ? samples.map((sample, index) =>
         '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong><span>Expected output</span></div><pre>' + escapeHtml(sample.input) + '</pre><pre>' + escapeHtml(sample.output) + '</pre></article>'
       ).join('') : '<p class="cf-empty">No sample tests were published in this statement.</p>';
-      setStatus(samples.length ? 'Statement loaded · ' + samples.length + ' sample tests ready.' : 'Statement loaded · no sample tests were found.');
+      if (!navigator.onLine && !providerCanRun(executionProviderFor(samples[0], 'Sample'))) {
+        setStatus('Offline: this problem requires an execution runtime; no compatible local C++ runtime is currently available. Reconnect to use Judge0 CE.');
+      } else {
+        setStatus(samples.length ? 'Statement loaded · ' + samples.length + ' sample tests ready.' : 'Statement loaded · no sample tests were found.');
+      }
       return true;
     } catch (error) {
       // A failed older request must not overwrite the state of a newer problem selection.
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || switchGeneration !== draftSwitchGeneration) return false;
+      if (statementController.signal.aborted && !navigator.onLine) {
+        statementNeedsRetry = true;
+        $('cf-practice-statement').innerHTML = '<p class="cf-empty">Connection lost. The statement will retry when you reconnect. A saved offline copy can be opened from the workspace.</p>';
+        $('cf-practice-sample-list').innerHTML = '<p class="cf-empty">Samples will reload when the connection returns.</p>';
+        $('cf-practice-sample-count').textContent = 'Offline';
+        setStatus('Connection lost while loading the statement. Reconnect to retry, or open a saved offline copy.');
+        return false;
+      }
       $('cf-practice-statement').innerHTML = '<p class="cf-empty">' + escapeHtml(error.message || 'Problem statement unavailable.') + '</p>';
       $('cf-practice-sample-list').innerHTML = '<p class="cf-empty">Sample tests are unavailable until the statement loads.</p>';
       $('cf-practice-sample-count').textContent = 'Unavailable';
       setStatus('Problem could not be loaded. Retry by reopening it from the catalogue.');
       return false;
+    } finally {
+      if (activeStatementController === statementController) activeStatementController = null;
     }
   }
   async function close() {
@@ -748,12 +874,15 @@
     const editor = $('cf-practice-code');
     editor.disabled = true;
     const flushed = await flushDraftSave();
-    if (switchGeneration !== draftSwitchGeneration) return;
+    if (switchGeneration !== draftSwitchGeneration) return false;
     if (!flushed) {
       editor.disabled = Boolean(draftConflict);
       setDraftStatus(draftConflict ? 'Resolve the draft conflict before closing this problem.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
-      return;
+      return false;
     }
+    activeStatementController?.abort();
+    activeStatementController = null;
+    statementNeedsRetry = false;
     cancelActiveExecution();
     $('cf-practice-workspace').hidden = true;
     activeProblem = null;
@@ -763,7 +892,9 @@
     resetCustomTestForm();
     void renderCustomTests(null);
     updateExecutionAvailability();
+    restoreWorkspaceReturnFocus();
     window.dispatchEvent(new CustomEvent("limitless:codeforces-problem-closed"));
+    return true;
   }
   async function runTestCases(testCases, suiteLabel) {
     if (!activeProblem || running) return false;
@@ -792,8 +923,10 @@
           ? String(value == null ? '' : value).replace(/\r\n?/g, '\n')
           : normalizeSampleOutput(value);
         const expected = hasExpected ? normalizeOutput(testCase.output) : null;
+        activeExecutionRequiresNetwork = false;
         const provider = executionProviderFor(testCase, suiteLabel, source);
         if (!provider) throw new Error('No compatible C++17 execution provider is available for this test.');
+        activeExecutionRequiresNetwork = provider.requiresNetwork === true;
         if (provider.requiresNetwork && !navigator.onLine) {
           throw new Error('No compatible local compiler is available offline. Connect to the internet to use Judge0 CE.');
         }
@@ -801,6 +934,7 @@
         card.className = 'cf-practice-result';
         card.innerHTML = '<strong>' + escapeHtml(testLabel) + ' · Running…</strong>';
         $('cf-practice-results').appendChild(card);
+        activeExecutionCard = card;
         setStatus('Compiling and running ' + testsToRun.length + ' ' + suiteLabel.toLowerCase() + ' test(s) with ' + (provider.label || provider.id) + '…');
         const result = await provider.execute({
           problem: problemAtStart,
@@ -819,15 +953,26 @@
         const actual = normalizeOutput(result.stdout);
         const compileError = result.compileOutput || result.compile_output || '';
         const runtimeError = result.stderr || '';
+        const executionDetails = [
+          result.exitCode != null ? 'Exit code: ' + escapeHtml(result.exitCode) : '',
+          result.time != null ? 'Time: ' + escapeHtml(result.time) + ' s' : '',
+          result.memory != null ? 'Memory: ' + escapeHtml(result.memory) + ' KB' : ''
+        ].filter(Boolean);
         const matches = !hasExpected || actual === expected;
+        const outputDiff = hasExpected && !matches
+          ? window.LimitlessCodeforcesStress?.compareOutputs?.(expected, actual, 'exact') || null
+          : null;
+        const firstDifferenceIndex = outputDiff?.firstDifferenceIndex;
         const accepted = status === 'Accepted' && matches;
         if (accepted) passed++;
         card.className = 'cf-practice-result ' + (accepted ? 'pass' : 'fail');
         card.innerHTML = '<strong>' + (accepted ? '✓ ' : '✕ ') + escapeHtml(testLabel) + ' · ' + escapeHtml(status) + ' · ' + escapeHtml(provider.label || provider.id) + (status === 'Accepted' && hasExpected && !matches ? ' · Output mismatch' : '') + '</strong>' +
           (compileError ? '<pre>' + escapeHtml(compileError) + '</pre>' : '') +
           (runtimeError ? '<pre>' + escapeHtml(runtimeError) + '</pre>' : '') +
-          '<span>Expected</span><pre>' + escapeHtml(hasExpected ? expected : 'Not supplied — inspect the received output.') + '</pre>' +
-          '<span>Received</span><pre>' + escapeHtml(actual) + '</pre>';
+          (executionDetails.length ? '<small>' + executionDetails.join(' · ') + '</small>' : '') +
+          '<span>Expected</span><pre>' + (outputDiff ? renderComparedOutput(expected, firstDifferenceIndex) : escapeHtml(hasExpected ? expected : 'Not supplied — inspect the received output.')) + '</pre>' +
+          '<span>Received</span><pre>' + (outputDiff ? renderComparedOutput(actual, firstDifferenceIndex) : escapeHtml(actual)) + '</pre>' +
+          (outputDiff ? '<small>First differing character is highlighted; ∅ marks the end of a shorter output.</small>' : '');
         if (status !== 'Accepted') break;
       }
       if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return false;
@@ -844,6 +989,8 @@
     } finally {
       if (activeExecutionController === controller) {
         activeExecutionController = null;
+        activeExecutionCard = null;
+        activeExecutionRequiresNetwork = false;
         running = false;
         updateExecutionAvailability();
         $('cf-practice-submit').disabled = false;
@@ -857,11 +1004,12 @@
     const store = window.LimitlessCodeforcesOffline;
     if (!store?.listCustomTests) { setCustomStatus('Custom test storage is unavailable.'); return; }
     const problemAtStart = activeProblem;
+    const generationAtStart = executionGeneration;
     try {
       const records = await store.listCustomTests(problemAtStart);
-      // The learner may switch problems while IndexedDB is resolving. Never run
-      // one problem's saved tests against the newly selected problem.
-      if (activeProblem !== problemAtStart) return;
+      // The learner may switch or close/reopen the same problem while IndexedDB
+      // is resolving. Never run an old request against a new workspace session.
+      if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return;
       const valid = records.filter(test => !store.validateCustomTest(test, problemAtStart));
       if (!valid.length) { setCustomStatus('Save a valid custom test before running this suite.'); return; }
       setCustomStatus('Running ' + valid.length + ' custom test(s)…');
@@ -871,22 +1019,26 @@
         output: test.expectedOutput,
         comparisonMode: test.comparisonMode || 'tokens',
       })), 'Custom');
-      if (activeProblem !== problemAtStart) return;
+      if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return;
       setCustomStatus(completed ? 'Custom test run finished. See the execution results above.' : 'Custom test execution did not complete. See the status above.');
     } catch (error) {
-      if (activeProblem === problemAtStart) setCustomStatus(error.message || 'Custom tests could not be loaded.');
+      if (activeProblem === problemAtStart && executionGeneration === generationAtStart) setCustomStatus(error.message || 'Custom tests could not be loaded.');
     }
   }
   async function submitToCodeforces() {
     if (!activeProblem) return;
+    const problemAtStart = activeProblem;
+    const generationAtStart = draftGeneration;
     const code = $('cf-practice-code').value;
     if (!code.trim()) { setStatus('Write a solution before opening Codeforces submission.'); return; }
-    const destination = problemUrl(activeProblem);
+    const destination = problemUrl(problemAtStart);
     window.open(destination, '_blank', 'noopener');
     try {
       await navigator.clipboard.writeText(code);
+      if (activeProblem !== problemAtStart || generationAtStart !== draftGeneration) return;
       setStatus('Solution copied. Complete the submission in the Codeforces form that opened in a new tab. If it did not open, allow pop-ups and try again.');
     } catch {
+      if (activeProblem !== problemAtStart || generationAtStart !== draftGeneration) return;
       setStatus('Could not access the clipboard. Copy the code manually, then open Codeforces to submit.');
     }
   }
@@ -925,25 +1077,54 @@
     $('cf-practice-custom-list').addEventListener('click', async event => {
       const edit = event.target.closest('[data-custom-edit]');
       if (edit) {
+        const problemAtStart = activeProblem;
+        const generationAtStart = draftGeneration;
         try { await editCustomTest(edit.dataset.customEdit); }
-        catch (error) { setCustomStatus(error.message || 'Could not edit this custom test.'); }
+        catch (error) { if (activeProblem === problemAtStart && generationAtStart === draftGeneration) setCustomStatus(customTestStorageFailureMessage(error, 'edit')); }
         return;
       }
       const remove = event.target.closest('[data-custom-remove]');
       if (remove) {
+        const problemAtStart = activeProblem;
+        const generationAtStart = draftGeneration;
         try { await removeCustomTest(remove.dataset.customRemove); }
-        catch (error) { setCustomStatus(error.message || 'Could not remove this custom test.'); }
+        catch (error) { if (activeProblem === problemAtStart && generationAtStart === draftGeneration) setCustomStatus(customTestStorageFailureMessage(error, 'remove')); }
       }
     });
     $('cf-practice-submit').addEventListener('click', submitToCodeforces);
-    window.addEventListener('online', () => { updateExecutionAvailability(); if (activeProblem) void renderCustomTests(activeProblem); });
-    window.addEventListener('offline', updateExecutionAvailability);
+    window.addEventListener('online', () => {
+      updateExecutionAvailability();
+      if (activeProblem) void renderCustomTests(activeProblem);
+      if (activeProblem && statementNeedsRetry) {
+        const problem = activeProblem;
+        statementNeedsRetry = false;
+        void loadProblem(problem);
+      }
+    });
+    window.addEventListener('offline', () => {
+      const interrupted = Boolean(activeExecutionController && activeExecutionRequiresNetwork);
+      if (activeStatementController) {
+        statementNeedsRetry = true;
+        activeStatementController.abort();
+      }
+      if (interrupted) {
+        cancelActiveExecution();
+        setStatus('Connection lost. The active online execution was cancelled; no verdict was recorded. Reconnect and run the test again.');
+      } else if (statementNeedsRetry) {
+        setStatus('Connection lost while loading the statement. It will retry when you reconnect.');
+      } else if (activeProblem && !providerCanRun(executionProviderFor(samples[0], 'Sample'))) {
+        setStatus('Offline: this problem requires an execution runtime; no compatible local C++ runtime is currently available. Reconnect to use Judge0 CE.');
+      }
+      updateExecutionAvailability();
+    });
     window.addEventListener('limitless:execution-providers-changed', updateExecutionAvailability);
     updateExecutionAvailability();
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('cf-practice-workspace').hidden) close(); });
   }
   window.LimitlessCodeforcesPractice = {
+    close() { return close(); },
     open(problem) {
+      rememberWorkspaceReturnFocus();
       setDraftStatus('Saving the previous draft before switching…');
       return loadProblem(problem);
     },
@@ -961,7 +1142,11 @@
       if (!activeProblem || !$('cf-practice-statement').querySelector('.problem-statement')) throw new Error('Load a problem statement before downloading it.');
       return { version: 1, problem: { contestId: Number(activeProblem.contestId), index: String(activeProblem.index), name: String(activeProblem.name || 'Codeforces problem'), rating: Number.isFinite(activeProblem.rating) ? activeProblem.rating : null, tags: Array.isArray(activeProblem.tags) ? activeProblem.tags : [], type: Number(activeProblem.contestId) >= 100000 ? 'gym' : 'standard' }, statementHtml: $('cf-practice-statement').innerHTML, samples: samples.slice(), downloadedAt: new Date().toISOString(), sourceUrl: 'https://codeforces.com/' + (Number(activeProblem.contestId) >= 100000 ? 'gym/' + activeProblem.contestId + '/problem/' : 'problemset/problem/' + activeProblem.contestId + '/') + encodeURIComponent(activeProblem.index) };
     },
-    async openOffline(pack) {
+    async openOffline(pack, source = "external") {
+      rememberWorkspaceReturnFocus();
+      window.dispatchEvent(new CustomEvent("limitless:codeforces-navigation-started", {
+        detail: { source, problemId: pack?.problem ? key(pack.problem) : "" }
+      }));
       const validatePackage = window.LimitlessCodeforcesOffline?.validatePackage;
       if (typeof validatePackage === 'function') {
         const invalidReason = validatePackage(pack);
@@ -980,6 +1165,9 @@
         setDraftStatus(draftConflict ? 'Resolve the draft conflict before switching problems.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
         return false;
       }
+      activeStatementController?.abort();
+      activeStatementController = null;
+      statementNeedsRetry = false;
       cancelActiveExecution();
       activeProblem = pack.problem;
       window.dispatchEvent(new CustomEvent("limitless:codeforces-problem-opened", { detail: pack.problem }));
@@ -996,7 +1184,7 @@
       editor.disabled = false;
       setDraftStatus('Loading saved draft…');
       void loadDraft(pack.problem);
-      $('cf-practice-run-status').textContent = 'Offline problem copy loaded. ' + (pack.assetSummary ? (Number(pack.assetSummary.unavailable) ? Number(pack.assetSummary.unavailable) + ' statement image(s) were not stored and may be missing offline. ' : 'Detected statement images were stored. ') : 'Statement image coverage is unknown. ') + 'Running code still requires an execution runtime and an internet connection.';
+      $('cf-practice-run-status').textContent = 'Offline problem copy loaded. ' + (pack.assetSummary ? (Number(pack.assetSummary.unavailable) ? Number(pack.assetSummary.unavailable) + ' statement image(s) were not stored and may be missing offline. ' : 'Detected statement images were stored. ') : 'Statement image coverage is unknown. ') + 'Running code requires a compatible local runtime or an internet connection for the remote provider.';
       $('cf-practice-results').innerHTML = '';
       void renderCustomTests(pack.problem);
       updateExecutionAvailability();

@@ -10,6 +10,52 @@ function fail(code, message) {
   return Object.assign(new Error(message), { code });
 }
 
+export async function requestStorageHealth(storageManager = globalThis.navigator?.storage) {
+  if (!storageManager) {
+    return { supported: false, persisted: null, persistenceRequested: false, usage: null, quota: null, available: null };
+  }
+
+  let persisted = null;
+  let persistenceRequested = false;
+  try {
+    if (typeof storageManager.persisted === "function") persisted = await storageManager.persisted();
+  } catch { /* storage persistence is best-effort */ }
+
+  if (persisted !== true && typeof storageManager.persist === "function") {
+    persistenceRequested = true;
+    try { persisted = await storageManager.persist(); }
+    catch { /* denial or unsupported browser behavior is reported, not fatal */ }
+  }
+
+  let usage = null;
+  let quota = null;
+  try {
+    const estimate = await storageManager.estimate?.();
+    if (Number.isFinite(estimate?.usage)) usage = estimate.usage;
+    if (Number.isFinite(estimate?.quota)) quota = estimate.quota;
+  } catch { /* estimates are advisory and must not block reading */ }
+
+  return {
+    supported: [storageManager.persisted, storageManager.persist, storageManager.estimate].some(method => typeof method === "function"),
+    persisted,
+    persistenceRequested,
+    usage,
+    quota,
+    available: quota === null || usage === null ? null : Math.max(0, quota - usage),
+  };
+}
+
+export function normalizeStorageError(error) {
+  if (error?.name === "QuotaExceededError" || error?.code === 22) {
+    return Object.assign(new Error("Browser storage is full. Export a Lectern backup or free device storage, then retry."), {
+      code: "quota-exceeded",
+      cause: error,
+    });
+  }
+  return error || new Error("The browser storage transaction failed.");
+}
+
+
 function binarySize(value) {
   if (Number.isFinite(value?.size)) return value.size;
   if (Number.isFinite(value?.byteLength)) return value.byteLength;
@@ -20,7 +66,7 @@ function validateLibrarySize(files, attachments) {
   let total = 0;
   for (const file of files) {
     const size = binarySize(file?.data);
-    if (size > MAX_BACKUP_FILE_BYTES) throw fail('too-large', 'A PDF exceeds the 25 MB per-file limit.');
+    if (size > MAX_BACKUP_FILE_BYTES) throw fail('too-large', 'A book file exceeds the 25 MB per-file limit.');
     total += size;
   }
   for (const attachment of attachments) {
@@ -28,7 +74,7 @@ function validateLibrarySize(files, attachments) {
     if (size > MAX_ATTACHMENT_BYTES) throw fail('too-large', 'An attachment exceeds the 25 MB per-file limit.');
     total += size;
   }
-  if (total > MAX_BACKUP_TOTAL_BYTES) throw fail('too-large', 'The combined PDFs and attachments exceed the 50 MB library limit.');
+  if (total > MAX_BACKUP_TOTAL_BYTES) throw fail('too-large', 'The combined book files and attachments exceed the 50 MB library limit.');
 }
 
 const request = req => new Promise((resolve, reject) => {
@@ -38,11 +84,11 @@ const request = req => new Promise((resolve, reject) => {
 
 const finished = tx => new Promise((resolve, reject) => {
   tx.oncomplete = () => resolve();
-  tx.onerror = () => reject(tx.error);
-  tx.onabort = () => reject(tx.error || new Error('Storage transaction was cancelled.'));
+  tx.onerror = () => reject(normalizeStorageError(tx.error));
+  tx.onabort = () => reject(normalizeStorageError(tx.error || new Error('Storage transaction was cancelled.')));
 });
 
-export async function openStore(factory = globalThis.indexedDB) {
+export async function openStore(factory = globalThis.indexedDB, storageManager = globalThis.navigator?.storage) {
   if (!factory) throw fail('no-storage', 'This browser has no storage available for Lectern.');
 
   const db = await new Promise((resolve, reject) => {
@@ -74,9 +120,15 @@ export async function openStore(factory = globalThis.indexedDB) {
     keys.onsuccess = () => { for (const key of keys.result) attachments.delete(key); };
   };
 
+  const storageHealth = requestStorageHealth(storageManager);
+
   return {
-    async putFile(bookId, { fingerprint, name, data }) {
-      await one('files', s => s.put({ bookId, fingerprint, name, data }));
+    async getStorageHealth() { return storageHealth; },
+    async putFile(bookId, { fingerprint, name, data, type, format }) {
+      const record = { bookId, fingerprint, name, data };
+      if (typeof type === 'string' && type) record.type = type;
+      if (format === 'pdf' || format === 'epub') record.format = format;
+      await one('files', s => s.put(record));
     },
     async getFile(bookId) {
       return request(db.transaction('files').objectStore('files').get(bookId));
@@ -126,6 +178,70 @@ export async function openStore(factory = globalThis.indexedDB) {
         }
       };
       await finished(tx);
+    },
+
+    // Merge a separate annotation export in one transaction. Existing records with an
+    // ID collision across books or kinds are preserved; matching records update only
+    // when the imported timestamp is newer. Annotation and attachment writes commit
+    // together, so a quota/storage failure cannot leave a half-imported set.
+    async importAnnotations({ annotations = [], attachments = [] } = {}) {
+      for (const attachment of attachments) {
+        if (!attachment || typeof attachment.id !== 'string' || !attachment.id ||
+            typeof attachment.annotationId !== 'string' || !attachment.annotationId ||
+            !Number.isFinite(attachment.blob?.size) || attachment.blob.size > MAX_ATTACHMENT_BYTES) {
+          throw fail('invalid-attachment', 'An imported note attachment is invalid or exceeds the 25 MB limit.');
+        }
+      }
+      const tx = db.transaction(['annotations', 'attachments'], 'readwrite');
+      const done = finished(tx);
+      let annotationsSaved = 0;
+      let attachmentsSaved = 0;
+      let attachmentsSkipped = 0;
+      try {
+        const annotationStore = tx.objectStore('annotations');
+        const attachmentStore = tx.objectStore('attachments');
+        const eligibleNoteIds = new Set();
+        const processAttachments = () => {
+          for (const attachment of attachments) {
+            if (!eligibleNoteIds.has(attachment.annotationId)) { attachmentsSkipped++; continue; }
+            const get = attachmentStore.get(attachment.id);
+            get.onsuccess = () => {
+              if (!get.result) {
+                try { attachmentStore.put(attachment); attachmentsSaved++; }
+                catch { try { tx.abort(); } catch {} }
+              } else attachmentsSkipped++;
+            };
+          }
+        };
+        if (!annotations.length) {
+          processAttachments();
+        } else {
+          let remaining = annotations.length;
+          for (const incoming of annotations) {
+            const get = annotationStore.get(incoming.id);
+            get.onsuccess = () => {
+              const existing = get.result;
+              const sameIdentity = existing && existing.bookId === incoming.bookId && existing.kind === incoming.kind;
+              const accepted = !existing || (sameIdentity && incoming.updated > existing.updated);
+              if (accepted) {
+                try {
+                  annotationStore.put(incoming);
+                  annotationsSaved++;
+                  if (incoming.kind === 'note') eligibleNoteIds.add(incoming.id);
+                } catch { try { tx.abort(); } catch {} }
+              }
+              remaining--;
+              if (remaining === 0) processAttachments();
+            };
+          }
+        }
+      } catch (error) {
+        try { tx.abort(); } catch {}
+        await done.catch(() => {});
+        throw error;
+      }
+      await done;
+      return { annotationsSaved, attachmentsSaved, attachmentsSkipped };
     },
 
     // Replace the complete local library in one IndexedDB transaction. If any write

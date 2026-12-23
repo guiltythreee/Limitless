@@ -183,3 +183,15 @@
 ---
 
 EPUB reading (spec stage 6) is a separate plan, written after this one ships, because it adds a new library (epub.js) and a different position model.
+
+
+## Follow-on EPUB phase — 23 December 2026
+
+Implemented in [PR #1275](https://github.com/guiltythreee/Limitless/pull/1275), currently in validation:
+
+- Reuse Bookkeys' EPUB parser and locally pinned epub.js/JSZip vendor bundles; no Python service, runtime CDN or competing parser.
+- Import EPUB locally, derive chapter navigation from EPUB TOC with spine fallback, and keep the outline editable.
+- Use EPUB CFI range anchors for highlights/notes/markers and reading-position restoration across font/viewport reflow.
+- Extend the existing IndexedDB records and Lectern version-4 backup/restore additively; retain version-1 through version-3 import support.
+- Extend the Lectern offline application manifest with runtime assets only. Never cache or bulk-download user book files or learner content.
+- Validate parser parity with Bookkeys, CFI/annotation persistence, backup roundtrip, offline reopen, and mobile viewport; use the optional Appium harness and manual device checklist for real Android/iOS acceptance.

@@ -485,7 +485,7 @@ test("Maths Trainer preserves inconclusive confirmation history across another r
   expect(pageErrors).toEqual([]);
 });
 
-test("Math Trainer offline pack reloads and supports first-use practice without network access", async ({ browser }) => {
+test("Math Trainer offline app reloads and supports first-use practice without network access", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
   const page = await context.newPage();
   const pageErrors: string[] = [];
@@ -499,10 +499,8 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
 
-  const downloadButton = page.getByRole("button", { name: "Download offline pack" });
-  await expect(downloadButton).toBeEnabled();
-  await downloadButton.click();
-  await expect(page.locator("#offline-pack-status")).toContainText("Offline pack ready", { timeout: 30_000 });
+  await expect(page.locator("#offline-pack-status")).toContainText("Math Trainer app ready", { timeout: 30_000 });
+  await expect(page.getByRole("button", { name: /Enable offline app|Download offline pack/ })).toHaveCount(0);
 
   // Reload once online so this page is controlled by the newly activated worker.
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -581,7 +579,7 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
   })).toBe(1);
 
   await context.setOffline(false);
-  await expect(page.locator("#offline-pack-status")).toContainText("Connection restored", { timeout: 10_000 });
+  await expect(page.locator("#offline-pack-status")).toContainText("Math Trainer app ready", { timeout: 10_000 });
   expect(pageErrors).toEqual([]);
   await context.close();
 });

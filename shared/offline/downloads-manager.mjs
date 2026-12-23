@@ -1,7 +1,11 @@
+import { createDownloadsAdapterRegistry } from "./downloads-adapter-registry.mjs";
+
 const CODEFORCES_DB = "limitless-codeforces-offline";
 const CODEFORCES_STORE = "problems";
 const MATH_SCOPE_PATH = "/tools/math/";
 const MATH_PACK_STATUS_TIMEOUT_MS = 3500;
+
+const downloadsAdapterRegistry = createDownloadsAdapterRegistry();
 
 export function formatBytes(bytes) {
   if (bytes == null || bytes === "") return "Size unavailable";
@@ -148,16 +152,16 @@ async function listMathTrainerPack() {
   return [{
     id: "math-trainer:" + String(status.id || "offline-pack"),
     section: "Math Trainer",
-    kind: "Static app pack",
-    title: "Math Trainer offline pack",
+    kind: "Application assets",
+    title: "Math Trainer offline app",
     version: "Manifest v" + String(status.schemaVersion || 1),
     updatedAt: status.completedAt ? new Date(status.completedAt).toISOString() : null,
     sizeBytes: null,
     assetCount: Number(status.assetCount) || null,
-    status: "Available offline",
+    status: "App available offline",
     statusTone: "ready",
     canRemove: status.canRemove === true,
-    capabilities: ["Reload the app", "Offline mental-arithmetic practice"],
+    capabilities: ["Load the app interface", "Offline mental-arithmetic practice"],
     limitations: ["Progress stays in this browser and is not part of the static pack.", "Account sync and cloud features need an internet connection."],
     href: "/tools/math/",
     managerLabel: "Open Math Trainer",
@@ -166,18 +170,15 @@ async function listMathTrainerPack() {
 }
 
 export async function listDownloads() {
-  const results = await Promise.allSettled([readCodeforcesPackages(), listMathTrainerPack()]);
-  const packages = [];
-  const errors = [];
-  results.forEach((result, index) => {
-    const section = index === 0 ? "Codeforces" : "Math Trainer";
-    if (result.status === "fulfilled") packages.push(...result.value);
-    else if (!/No saved Codeforces problem library was found/.test(result.reason && result.reason.message || "")) {
-      errors.push({ section, message: result.reason && result.reason.message || "Could not inspect this section." });
-    }
-  });
-  packages.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
-  return { packages, errors };
+  return downloadsAdapterRegistry.listAll();
+}
+
+export function registerDownloadsAdapter(adapter) {
+  return downloadsAdapterRegistry.register(adapter);
+}
+
+export function listDownloadsAdapters() {
+  return downloadsAdapterRegistry.list();
 }
 
 
@@ -220,7 +221,7 @@ async function removeMathTrainerPack() {
       window.clearTimeout(timeout);
       channel.port1.close();
       if (data.type === "REMOVED") resolve(data);
-      else reject(new Error(data.message || "Could not remove the Math Trainer offline pack."));
+      else reject(new Error(data.message || "Could not remove Math Trainer app files."));
     };
     try { worker.postMessage({ type: "REMOVE_OFFLINE_PACK" }, [channel.port2]); }
     catch (error) {
@@ -232,11 +233,30 @@ async function removeMathTrainerPack() {
 }
 
 export async function removeDownload(item) {
-  if (!item || item.canRemove !== true) throw new Error("This section does not currently support central removal.");
-  if (item.source === "codeforces") return removeCodeforcesPackage(item.id);
-  if (item.source === "math-trainer") return removeMathTrainerPack();
-  throw new Error("This package must be removed from its owning section.");
+  return downloadsAdapterRegistry.remove(item);
 }
+
+
+// Built-in adapters reuse each feature's existing storage and service-worker APIs.
+downloadsAdapterRegistry.register({
+  id: "codeforces",
+  section: "Codeforces",
+  list: async () => {
+    try { return await readCodeforcesPackages(); }
+    catch (error) {
+      if (/No saved Codeforces problem library was found/.test(error?.message || "")) return [];
+      throw error;
+    }
+  },
+  remove: item => removeCodeforcesPackage(item.id),
+});
+
+downloadsAdapterRegistry.register({
+  id: "math-trainer",
+  section: "Math Trainer",
+  list: listMathTrainerPack,
+  remove: removeMathTrainerPack,
+});
 
 export async function getStorageEstimate() {
   if (!navigator.storage || typeof navigator.storage.estimate !== "function") {

@@ -45,7 +45,7 @@ async function fetchLatestManifest() {
     cache: 'no-store',
     headers: { [INTERNAL_HEADER]: '1' },
   });
-  if (!response.ok) throw new Error('Offline asset manifest could not be downloaded.');
+  if (!response.ok) throw new Error('Offline app asset manifest could not be fetched.');
   const manifest = await response.json();
   manifestPromise = Promise.resolve(manifest);
   return manifest;
@@ -86,15 +86,15 @@ async function loadManifest(preferNetwork = false) {
 
 function validateManifest(manifest) {
   if (!manifest || manifest.schemaVersion !== 1 || !Array.isArray(manifest.assets) || !manifest.assets.length) {
-    throw new Error('Offline asset manifest is invalid.');
+    throw new Error('Offline app manifest is invalid.');
   }
   return manifest.assets.map(asset => {
     const url = new URL(asset, SCOPE_URL);
-    if (url.origin !== self.location.origin) throw new Error('Offline pack cannot include cross-origin assets.');
-    if (url.search || url.hash) throw new Error('Offline pack assets cannot include query strings or fragments.');
+    if (url.origin !== self.location.origin) throw new Error('Offline app cache cannot include cross-origin assets.');
+    if (url.search || url.hash) throw new Error('Offline app assets cannot include query strings or fragments.');
     const scopePath = new URL(SCOPE_URL).pathname;
     if (!url.pathname.startsWith(scopePath) && !ALLOWED_SHARED_ASSETS.has(url.pathname)) {
-      throw new Error('Offline asset is outside the service-worker scope and shared dependency allowlist.');
+      throw new Error('App asset is outside the service-worker scope and shared dependency allowlist.');
     }
     const segments = url.pathname.split('/').filter(Boolean);
     const forbidden = new Set([
@@ -102,7 +102,7 @@ function validateManifest(manifest) {
       'user-content', 'attachments', 'private', 'user-data'
     ]);
     if (segments.some(segment => forbidden.has(segment)) || /\.(?:pdf|epub)$/i.test(url.pathname)) {
-      throw new Error('Offline pack rejected a private, authenticated or uploaded asset.');
+      throw new Error('Offline app cache rejected a private, authenticated or uploaded asset.');
     }
     return url.href;
   });
@@ -130,7 +130,7 @@ async function downloadPack(port) {
         cache: 'reload',
         headers: { [INTERNAL_HEADER]: '1' },
       });
-      if (!response.ok) throw new Error('Asset download failed (' + response.status + '): ' + url);
+      if (!response.ok) throw new Error('App asset fetch failed (' + response.status + '): ' + url);
       await stage.put(url, response.clone());
       send(port, { type: 'PROGRESS', completed: index + 1, total: assets.length });
     }
@@ -165,13 +165,15 @@ async function downloadPack(port) {
     }
     manifestPromise = Promise.resolve(manifest);
     send(port, { type: 'COMPLETE', ...marker });
+    return true;
   } catch (error) {
     if (stageName) await caches.delete(stageName);
     if (finalName) {
       const partial = await caches.open(finalName);
       if (!await partial.match(MARKER_URL)) await caches.delete(finalName);
     }
-    send(port, { type: 'ERROR', message: error && error.message ? error.message : 'Offline pack download failed.' });
+    send(port, { type: 'ERROR', message: error && error.message ? error.message : 'Offline app setup failed.' });
+    return false;
   }
 }
 
@@ -183,7 +185,7 @@ async function removeOfflinePack(port) {
     manifestPromise = null;
     send(port, { type: 'REMOVED', removedCacheCount: owned.length });
   } catch (error) {
-    send(port, { type: 'ERROR', message: error && error.message ? error.message : 'Could not remove the Math Trainer offline pack.' });
+    send(port, { type: 'ERROR', message: error && error.message ? error.message : 'Could not remove Math Trainer app files.' });
   }
 }
 
@@ -192,7 +194,7 @@ async function sendPackStatus(port) {
     // A cold reopen can be the first code to run after an interrupted download.
     await cleanupIncompleteCaches();
   } catch (error) {
-    send(port, { type: 'ERROR', message: error && error.message ? error.message : 'Could not recover the offline pack state.' });
+    send(port, { type: 'ERROR', message: error && error.message ? error.message : 'Could not recover offline app state.' });
     return;
   }
   const active = await findActiveCache();
@@ -204,7 +206,14 @@ async function sendPackStatus(port) {
   send(port, { type: 'PACK_STATUS', ready: true, canRemove: true, ...(await marker.json()) });
 }
 
-self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('install', event => event.waitUntil((async () => {
+  // Cache reviewed app/runtime assets automatically on first visit and worker updates.
+  const complete = await downloadPack(null);
+  if (!complete && !(await findActiveCache())) {
+    throw new Error('Math Trainer app assets could not be cached during installation.');
+  }
+  await self.skipWaiting();
+})()));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 
 self.addEventListener('message', event => {

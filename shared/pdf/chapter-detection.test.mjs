@@ -34,6 +34,99 @@ test("recognises numbered academic headings", () => {
   ]);
 });
 
+
+test("matches printed contents entries to their actual chapter starts before heading heuristics", () => {
+  const pages = [
+    page("Contents", "Part I Foundations .... 1", "Part II Methods .... 19", "Part III Applications .... 43"),
+    page("Preface", "A short introduction"),
+    page({ text: "PART I", y: H - 100, size: 25 }, { text: "Foundations", y: H - 140, size: 22 }, "body"),
+    page("ordinary body", "more body"),
+    page({ text: "PART II", y: H - 100, size: 25 }, { text: "Methods", y: H - 140, size: 22 }, "body"),
+    page("ordinary body", "more body"),
+    page({ text: "PART III", y: H - 100, size: 25 }, { text: "Applications", y: H - 140, size: 22 }, "body"),
+  ];
+  assert.deepEqual(detectChapterStarts(pages), [
+    { p: 2, title: "Part I: Foundations" },
+    { p: 4, title: "Part II: Methods" },
+    { p: 6, title: "Part III: Applications" },
+  ]);
+});
+
+test("a stale or mostly unmatched contents page does not suppress heading fallback", () => {
+  const pages = [
+    page("Contents", "Chapter 1 Missing chapter .... 1", "Chapter 2 Also missing .... 9", "Chapter 3 Not present .... 17"),
+    page({ text: "CHAPTER 1", y: H - 100, size: 24 }, { text: "Actual heading", y: H - 140, size: 20 }),
+    page({ text: "CHAPTER 2", y: H - 100, size: 24 }, { text: "Another heading", y: H - 140, size: 20 }),
+  ];
+  assert.deepEqual(detectChapterStarts(pages), [
+    { p: 1, title: "Chapter 1: Actual heading" },
+    { p: 2, title: "Chapter 2: Another heading" },
+  ]);
+});
+
 test("returns no guessed chapters for scanned or ordinary prose pages", () => {
   assert.deepEqual(detectChapterStarts([{ height: H, lines: [] }, page("Ordinary prose", "more prose")]), []);
+});
+
+
+test("recognises lettered appendices after numbered chapters", () => {
+  assert.deepEqual(detectChapterStarts([
+    page({ text: "CHAPTER 1 Introduction", y: H - 100, size: 24 }, "body", "body"),
+    page({ text: "CHAPTER 2 Methods", y: H - 100, size: 24 }, "body", "body"),
+    page({ text: "APPENDIX A", y: H - 100, size: 24 }, { text: "References", y: H - 140, size: 20 }, "body"),
+    page({ text: "APPENDIX B", y: H - 100, size: 24 }, { text: "Supplementary Tables", y: H - 140, size: 20 }, "body"),
+  ]), [
+    { p: 0, title: "Chapter 1: Introduction" },
+    { p: 1, title: "Chapter 2: Methods" },
+    { p: 2, title: "Appendix A: References" },
+    { p: 3, title: "Appendix B: Supplementary Tables" },
+  ]);
+});
+
+test("matches appendix entries from the contents to their actual starts", () => {
+  const pages = [
+    page("Contents", "Appendix A References .... 40", "Appendix B Tables .... 47"),
+    page("Preface", "Front matter"),
+    page({ text: "APPENDIX A", y: H - 100, size: 24 }, { text: "References", y: H - 140, size: 20 }, "body"),
+    page("body", "more body"),
+    page({ text: "APPENDIX B", y: H - 100, size: 24 }, { text: "Tables", y: H - 140, size: 20 }, "body"),
+  ];
+  assert.deepEqual(detectChapterStarts(pages), [
+    { p: 2, title: "Appendix A: References" },
+    { p: 4, title: "Appendix B: Tables" },
+  ]);
+});
+
+test("PDF bookmarks take precedence over conflicting printed contents and detected headings", () => {
+  const pages = [
+    page("Contents", "Chapter 1 Outdated contents title .... 1", "Chapter 2 Another outdated title .... 9"),
+    page("Preface", "Front matter"),
+    page({ text: "CHAPTER 1", y: H - 100, size: 24 }, { text: "Actual heading one", y: H - 140, size: 20 }, "body"),
+    page("ordinary body", "more body"),
+    page({ text: "CHAPTER 2", y: H - 100, size: 24 }, { text: "Actual heading two", y: H - 140, size: 20 }, "body"),
+  ];
+  const outline = [
+    { p: 2, title: "Bookmark chapter alpha" },
+    { p: 4, title: "Bookmark chapter beta" },
+  ];
+  assert.deepEqual(detectChapterStarts(pages, outline), outline);
+});
+
+
+test("continues reading a multi-page contents section across an intervening page without chapter entries", () => {
+  const pages = [
+    page("Contents", "Chapter 1 Foundations .... 1"),
+    page("Section 1.1 Basic definitions", "Section 1.2 Notation"),
+    page("Further reading", "Publisher notes"),
+    page("Contents (continued)", "Chapter 2 Methods .... 18", "Chapter 3 Applications .... 36"),
+    page("Preface", "Front matter"),
+    page({ text: "CHAPTER 1", y: H - 100, size: 24 }, { text: "Foundations", y: H - 140, size: 20 }, "body"),
+    page({ text: "CHAPTER 2", y: H - 100, size: 24 }, { text: "Methods", y: H - 140, size: 20 }, "body"),
+    page({ text: "CHAPTER 3", y: H - 100, size: 24 }, { text: "Applications", y: H - 140, size: 20 }, "body"),
+  ];
+  assert.deepEqual(detectChapterStarts(pages), [
+    { p: 5, title: "Chapter 1: Foundations" },
+    { p: 6, title: "Chapter 2: Methods" },
+    { p: 7, title: "Chapter 3: Applications" },
+  ]);
 });
