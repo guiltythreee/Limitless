@@ -95,7 +95,7 @@ Chapters 1–4 each have 165 MCQs with matching explanation letters and four opt
 
 ### Combinatorics
 
-Four published lessons have SVG diagrams and three core quiz items each. `figures.mjs` covers a counting tree, permutations, combinations and binomial paths. Check transfer from unrestricted counting to overlapping cases, repeated objects and adjacency restrictions. Distinguish “not all together” from “no two adjacent.” Treat advanced named results as scope decisions. The internal topic outline is not published teaching.
+Nine learner-facing lessons are now registered: counting, permutations, combinations, binomial theorem, stars and bars, inclusion–exclusion, recurrence relations, pigeonhole principle and generating functions. The lesson registry, published-topic list and figure registry agree on these nine IDs, and the registration filters out any topic without a lesson record. The earlier four-lesson inventory is obsolete. Each topic currently has a three-question core quiz, so breadth of teaching exceeds assessment depth. Continue with independent cold-solving and transfer review: overlapping cases, repeated objects, adjacency restrictions, lower/upper bounds in stars and bars, inclusion–exclusion intersections, recurrence initial conditions and degenerate roots, pigeonhole assumptions, and coefficient extraction in generating functions. Distinguish “not all together” from “no two adjacent.”
 
 ### Game Theory
 
