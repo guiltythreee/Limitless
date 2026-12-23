@@ -512,7 +512,7 @@
       for (const [key, row] of currentBatch) {
         if (activeUserId !== userId) return;
         if (row.generation !== activeGeneration) {
-          if (!await refreshGenerationConflict(userId, key, row)) continue;
+          if (!await refreshGenerationConflict(userId, key, row)) return;
           if (!persistPending(userId)) throw new Error("Restore-generation conflict could not be saved to the local outbox.");
           continue;
         }
@@ -554,7 +554,7 @@
         if (outcome.outcome === "generation-conflict") {
           const latestPending = pending.get(key);
           if (latestPending === row) {
-            if (!await refreshGenerationConflict(userId, key, row)) continue;
+            if (!await refreshGenerationConflict(userId, key, row)) return;
             if (!persistPending(userId)) throw new Error("Restore-generation conflict could not be saved to the local outbox.");
           }
           continue;
