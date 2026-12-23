@@ -22,12 +22,18 @@
   let customTests = [];
   let running = false;
   let activeExecutionController = null;
+  let activeExecutionCard = null;
   let executionGeneration = 0;
   function cancelActiveExecution() {
     executionGeneration++;
     if (!activeExecutionController) return;
     activeExecutionController.abort();
     activeExecutionController = null;
+    if (activeExecutionCard?.isConnected) {
+      activeExecutionCard.className = 'cf-practice-result interrupted';
+      activeExecutionCard.textContent = 'Execution cancelled before this test completed.';
+    }
+    activeExecutionCard = null;
     running = false;
     $('cf-practice-submit').disabled = false;
   }
@@ -809,6 +815,7 @@
         card.className = 'cf-practice-result';
         card.innerHTML = '<strong>' + escapeHtml(testLabel) + ' · Running…</strong>';
         $('cf-practice-results').appendChild(card);
+        activeExecutionCard = card;
         setStatus('Compiling and running ' + testsToRun.length + ' ' + suiteLabel.toLowerCase() + ' test(s) with ' + (provider.label || provider.id) + '…');
         const result = await provider.execute({
           problem: problemAtStart,
@@ -863,6 +870,7 @@
     } finally {
       if (activeExecutionController === controller) {
         activeExecutionController = null;
+        activeExecutionCard = null;
         running = false;
         updateExecutionAvailability();
         $('cf-practice-submit').disabled = false;
@@ -956,7 +964,14 @@
     });
     $('cf-practice-submit').addEventListener('click', submitToCodeforces);
     window.addEventListener('online', () => { updateExecutionAvailability(); if (activeProblem) void renderCustomTests(activeProblem); });
-    window.addEventListener('offline', updateExecutionAvailability);
+    window.addEventListener('offline', () => {
+      const interrupted = Boolean(activeExecutionController);
+      if (interrupted) {
+        cancelActiveExecution();
+        setStatus('Connection lost. The active online execution was cancelled; no verdict was recorded. Reconnect and run the test again.');
+      }
+      updateExecutionAvailability();
+    });
     window.addEventListener('limitless:execution-providers-changed', updateExecutionAvailability);
     updateExecutionAvailability();
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('cf-practice-workspace').hidden) close(); });
