@@ -92,10 +92,12 @@ async function saveProblems(ids) {
     feedback(saved + " of " + ids.length + " problems saved. " +
       (saved < ids.length ? "Some could not be saved. Retry those IDs individually." : "Available in Saved offline problems."));
   } finally {
-    if (current === generation) byId("cf-practice-workspace").hidden = true;
-    byId("cf-practice-workspace").inert = false;
-    byId("workspace-open-form").inert = false;
-    button.disabled = false;
+    if (current === generation) {
+      byId("cf-practice-workspace").hidden = true;
+      byId("cf-practice-workspace").inert = false;
+      byId("workspace-open-form").inert = false;
+      button.disabled = false;
+    }
   }
 }
 function readLocation() {
