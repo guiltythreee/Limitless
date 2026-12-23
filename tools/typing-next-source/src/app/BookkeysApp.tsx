@@ -2508,7 +2508,7 @@ export default function BookkeysApp() {
                 <h3>Backup and restore</h3>
                 <p className="bk-settings-note">The JSON backup contains settings, typing progress, drafts, shelves and chapter choices. Original PDF, EPUB and text files use a separate ZIP archive. Custom artwork remains in this browser and is not included in either export.</p>
                 <div className="bk-settings-data-actions">
-                  <button className="bk-primary" onClick={exportBackup} disabled={busy}>Export progress backup</button>
+                  <button className="bk-primary" onClick={exportBackup} disabled={busy}>Export backup</button>
                   <button className="bk-quiet" onClick={() => backupInput.current?.click()} disabled={busy}>Import and merge progress</button>
                   <button className="bk-primary" onClick={() => void exportSourceFilesBackup()} disabled={busy || !database}>Export source files (.zip)</button>
                   <button className="bk-quiet" onClick={() => sourceBackupInput.current?.click()} disabled={busy || !database}>Import source files (.zip)</button>
