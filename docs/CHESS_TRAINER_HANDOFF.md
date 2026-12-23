@@ -139,3 +139,14 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Physical Android/iOS acceptance is also not claimed. This can remain a separate release acceptance item; it must not be represented as passed.
 - Release boundary unchanged: PR remains draft/unmerged; public `/chess/` route remains unpublished; no production deployment; no cloud sync for Chess attempt history. No compiler or Competitive Programming source development was performed in this continuation.
 - Next step after a real human NVDA/VoiceOver result: record the evidence, address any findings, rerun exact-head checks after code changes, then decide whether to mark ready and run Agent PR evidence. Production publishing remains a separate gate.
+
+
+## Chess PR #1370 — screen-reader automation hardening — 24 December 2026
+
+- Preserved the pre-change PR head `58baccd2f4501f60a2968fcc5cef1ee1da90f2bd` at `backup/chess-pr1370-before-sr-contract-20261224`.
+- Extended the existing Playwright Chess acceptance suite (no new runner or dependency): keyboard navigation now asserts that `aria-activedescendant` resolves to an actual labelled square button inside the board; pointer and keyboard moves assert that the board's polite live region announces the move; keyboard acceptance also checks that Tab exits the board to the next control.
+- Source/test commit: `80f07a18af1c2403e106604a6172b161248dfcc2`.
+- Exact-head workflow [#51412241661](https://github.com/guiltythreee/Limitless/actions/runs/51412241661) was queued at this checkpoint. No pass is claimed until its Chess job and required shared checks complete.
+- Closed stale predecessor PR [#898](https://github.com/guiltythreee/Limitless/pull/898) as superseded by #1370. Its branch and historical work remain preserved; it was not merged.
+- PR #1370 remains draft and unmerged. Manual NVDA and VoiceOver acceptance remains a hard gate; no public Chess route or production deployment is authorized. Physical Android/iOS acceptance is still unclaimed.
+- No compiler or Competitive Programming files/workflows were changed.
