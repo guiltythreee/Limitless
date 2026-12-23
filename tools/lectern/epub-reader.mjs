@@ -39,7 +39,18 @@ export async function inspectEpub(input, fallbackTitle = "Untitled book") {
   if (data.byteLength < 4 || new Uint8Array(data, 0, 2)[0] !== 0x50 || new Uint8Array(data, 0, 2)[1] !== 0x4b) {
     throw Object.assign(new Error("This file is not a valid EPUB archive."), { code: "epub-invalid" });
   }
-  const parsed = await epubRead(data, normalizeEpubText, 900);
+  let parsed;
+  try {
+    parsed = await epubRead(data, normalizeEpubText, 900);
+  } catch (error) {
+    // The shared Bookkeys parser deliberately rejects invalid archives with a small
+    // sentinel object. Convert it at the Lectern boundary into a normal Error so
+    // callers and tests can rely on a stable, user-safe error contract.
+    if (error?.epubInvalid) {
+      throw Object.assign(new Error(epubErr(error)), { code: "epub-invalid" });
+    }
+    throw error;
+  }
   if (parsed?.epubInvalid) throw Object.assign(new Error(epubErr({ epubInvalid: true })), { code: "epub-invalid" });
   if (parsed?.empty) throw Object.assign(new Error(epubErr({ epubEmpty: true })), { code: "epub-empty" });
   return {
