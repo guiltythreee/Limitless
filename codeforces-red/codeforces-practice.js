@@ -18,6 +18,7 @@
   let draftChannel = null;
   // This runner checks published samples and learner-authored cases only; Codeforces remains the source of final verdicts.
   let activeProblem = null;
+  let workspaceReturnFocus = null;
   let activeStatementController = null;
   let statementNeedsRetry = false;
   let samples = [];
@@ -43,6 +44,21 @@
   }
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function rememberWorkspaceReturnFocus() {
+    const workspace = $('cf-practice-workspace');
+    const active = document.activeElement;
+    if (active && active !== document.body && !workspace?.contains(active)) workspaceReturnFocus = active;
+  }
+  function restoreWorkspaceReturnFocus() {
+    const target = workspaceReturnFocus;
+    workspaceReturnFocus = null;
+    if (target?.isConnected && !target.closest('[hidden]')) {
+      target.focus();
+      return;
+    }
+    const fallback = document.querySelector('#cf-problem-list [data-practice-key], #cf-offline-list [data-offline-open], #workspace-problem-id');
+    if (fallback && !fallback.closest('[hidden]')) fallback.focus();
   }
   function problemUrl(problem) {
     const id = String(problem.contestId || '');
@@ -868,6 +884,7 @@
     resetCustomTestForm();
     void renderCustomTests(null);
     updateExecutionAvailability();
+    restoreWorkspaceReturnFocus();
     window.dispatchEvent(new CustomEvent("limitless:codeforces-problem-closed"));
   }
   async function runTestCases(testCases, suiteLabel) {
@@ -1095,6 +1112,7 @@
   }
   window.LimitlessCodeforcesPractice = {
     open(problem) {
+      rememberWorkspaceReturnFocus();
       setDraftStatus('Saving the previous draft before switching…');
       return loadProblem(problem);
     },
@@ -1113,6 +1131,7 @@
       return { version: 1, problem: { contestId: Number(activeProblem.contestId), index: String(activeProblem.index), name: String(activeProblem.name || 'Codeforces problem'), rating: Number.isFinite(activeProblem.rating) ? activeProblem.rating : null, tags: Array.isArray(activeProblem.tags) ? activeProblem.tags : [], type: Number(activeProblem.contestId) >= 100000 ? 'gym' : 'standard' }, statementHtml: $('cf-practice-statement').innerHTML, samples: samples.slice(), downloadedAt: new Date().toISOString(), sourceUrl: 'https://codeforces.com/' + (Number(activeProblem.contestId) >= 100000 ? 'gym/' + activeProblem.contestId + '/problem/' : 'problemset/problem/' + activeProblem.contestId + '/') + encodeURIComponent(activeProblem.index) };
     },
     async openOffline(pack) {
+      rememberWorkspaceReturnFocus();
       const validatePackage = window.LimitlessCodeforcesOffline?.validatePackage;
       if (typeof validatePackage === 'function') {
         const invalidReason = validatePackage(pack);
