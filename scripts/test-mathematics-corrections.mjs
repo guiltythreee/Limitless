@@ -63,6 +63,7 @@ assert.match(la03, /periodicity or reducibility can prevent convergence/);
 
 assert.ok(calculus.includes("g(x)=x") && calculus.includes("f(g(x))=1") && calculus.includes("f(0)=0"));
 assert.ok(derivatives.includes("domain") && derivatives.includes("x>0"));
+assert.ok(derivatives.includes("f'(y)\\ne0") && derivatives.includes("-1<x<1") && derivatives.includes("every real"));
 assert.ok(derivatives.includes("y\\ne0") && derivatives.includes("vertical"));
 assert.ok(odes.includes("resonant initial-value problem") && odes.includes("sin2t"));
 const resonantY = (t) => (t / 4) * Math.sin(2 * t);
