@@ -147,6 +147,12 @@ try {
   const exportedChapterTitles = [];
   for (const entry of chapterFiles) {
     const chapterBytes = await entry.async("uint8array");
+    const chapterPackage = await JSZip.loadAsync(chapterBytes);
+    const packageText = await chapterPackage.file("OEBPS/content.opf").async("string");
+    const spineText = packageText.match(/<spine\\b[^>]*>([\\s\\S]*?)<\\/spine>/)?.[1] || "";
+    assert.equal((spineText.match(/<itemref\\b/g) || []).length, 1, "each package has one selected spine range");
+    const navText = await chapterPackage.file("OEBPS/nav.xhtml").async("string");
+    assert.equal((navText.match(/<a\\b[^>]*href=/g) || []).length, 1, "each package navigation exposes only its selected chapter");
     const parsed = await page.evaluate(async bytes => {
       const { inspectEpub } = await import("/tools/lectern/epub-reader.mjs");
       const result = await inspectEpub(Uint8Array.from(bytes).buffer, "Exported chapter");
