@@ -18,6 +18,8 @@
   let draftChannel = null;
   // This runner checks published samples and learner-authored cases only; Codeforces remains the source of final verdicts.
   let activeProblem = null;
+  let activeStatementController = null;
+  let statementNeedsRetry = false;
   let samples = [];
   let customTests = [];
   let running = false;
@@ -725,6 +727,9 @@
       setDraftStatus(draftConflict ? 'Resolve the draft conflict before switching problems.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
       return false;
     }
+    activeStatementController?.abort();
+    activeStatementController = null;
+    statementNeedsRetry = false;
     cancelActiveExecution();
     activeProblem = problem;
     window.dispatchEvent(new CustomEvent("limitless:codeforces-problem-opened", { detail: problem }));
@@ -745,15 +750,18 @@
     $('cf-practice-sample-count').textContent = 'Loading';
     $('cf-practice-results').innerHTML = '';
     setStatus('Loading problem statement from Codeforces…');
+    const statementController = new AbortController();
+    activeStatementController = statementController;
     try {
-      const response = await fetch('/api/codeforces-problem/' + encodeURIComponent(problem.contestId) + '/' + encodeURIComponent(problem.index), { headers: { Accept: 'text/html' }, cache: 'no-store' });
+      const response = await fetch('/api/codeforces-problem/' + encodeURIComponent(problem.contestId) + '/' + encodeURIComponent(problem.index), { headers: { Accept: 'text/html' }, cache: 'no-store', signal: statementController.signal });
       if (!response.ok) {
         let message = 'Unable to load the Codeforces statement (HTTP ' + response.status + ').';
         try { const error = await response.json(); if (error.error) message = error.error; } catch {}
         throw new Error(message);
       }
       const parsed = sanitizeStatement(await response.text());
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || switchGeneration !== draftSwitchGeneration) return false;
+      statementNeedsRetry = false;
       samples = parsed.samples;
       $('cf-practice-statement').innerHTML = parsed.html;
       if (problem.name === 'Codeforces ' + String(problem.contestId) + String(problem.index)) {
@@ -773,12 +781,22 @@
       return true;
     } catch (error) {
       // A failed older request must not overwrite the state of a newer problem selection.
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || switchGeneration !== draftSwitchGeneration) return false;
+      if (statementController.signal.aborted && !navigator.onLine) {
+        statementNeedsRetry = true;
+        $('cf-practice-statement').innerHTML = '<p class="cf-empty">Connection lost. The statement will retry when you reconnect. A saved offline copy can be opened from the workspace.</p>';
+        $('cf-practice-sample-list').innerHTML = '<p class="cf-empty">Samples will reload when the connection returns.</p>';
+        $('cf-practice-sample-count').textContent = 'Offline';
+        setStatus('Connection lost while loading the statement. Reconnect to retry, or open a saved offline copy.');
+        return false;
+      }
       $('cf-practice-statement').innerHTML = '<p class="cf-empty">' + escapeHtml(error.message || 'Problem statement unavailable.') + '</p>';
       $('cf-practice-sample-list').innerHTML = '<p class="cf-empty">Sample tests are unavailable until the statement loads.</p>';
       $('cf-practice-sample-count').textContent = 'Unavailable';
       setStatus('Problem could not be loaded. Retry by reopening it from the catalogue.');
       return false;
+    } finally {
+      if (activeStatementController === statementController) activeStatementController = null;
     }
   }
   async function close() {
@@ -792,6 +810,9 @@
       setDraftStatus(draftConflict ? 'Resolve the draft conflict before closing this problem.' : 'Draft could not be saved. Keep this problem open and copy your code before leaving.');
       return;
     }
+    activeStatementController?.abort();
+    activeStatementController = null;
+    statementNeedsRetry = false;
     cancelActiveExecution();
     $('cf-practice-workspace').hidden = true;
     activeProblem = null;
@@ -990,12 +1011,26 @@
       }
     });
     $('cf-practice-submit').addEventListener('click', submitToCodeforces);
-    window.addEventListener('online', () => { updateExecutionAvailability(); if (activeProblem) void renderCustomTests(activeProblem); });
+    window.addEventListener('online', () => {
+      updateExecutionAvailability();
+      if (activeProblem) void renderCustomTests(activeProblem);
+      if (activeProblem && statementNeedsRetry) {
+        const problem = activeProblem;
+        statementNeedsRetry = false;
+        void loadProblem(problem);
+      }
+    });
     window.addEventListener('offline', () => {
       const interrupted = Boolean(activeExecutionController && activeExecutionRequiresNetwork);
+      if (activeStatementController) {
+        statementNeedsRetry = true;
+        activeStatementController.abort();
+      }
       if (interrupted) {
         cancelActiveExecution();
         setStatus('Connection lost. The active online execution was cancelled; no verdict was recorded. Reconnect and run the test again.');
+      } else if (statementNeedsRetry) {
+        setStatus('Connection lost while loading the statement. It will retry when you reconnect.');
       }
       updateExecutionAvailability();
     });
