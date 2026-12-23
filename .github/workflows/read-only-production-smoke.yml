@@ -61,7 +61,7 @@ jobs:
           if [[ -n "$WORKER_VERSION_INPUT" ]]; then
             version="$WORKER_VERSION_INPUT"
           else
-            version="$(sed -nE 's/.*Deployed Worker version:[[:space:]]*`([0-9a-fA-F-]{36})`.*/\1/p' docs/PROJECT_TRACKER.md | head -n1)"
+            version="$(sed -nE 's/.*Deployed Worker version:(\*\*)?[[:space:]]*`([0-9a-fA-F-]{36})`.*/\2/p' docs/PROJECT_TRACKER.md | head -n1)"
           fi
           if [[ ! "$version" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
             echo "::error::No valid deployed Worker version is available in the Project Tracker or workflow input."
