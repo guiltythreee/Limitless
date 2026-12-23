@@ -87,18 +87,3 @@ jobs:
       - name: Stop disposable database
         if: always()
         run: docker rm -f limitless-cas-postgres || true
-
-
-      - name: Stop disposable database
-        if: always()
-        run: docker rm -f limitless-cas-postgres || true
-
-
-      - name: Stop disposable database
-        if: always()
-        run: docker rm -f limitless-cas-postgres || true
-
-
-      - name: Stop disposable database
-        if: always()
-        run: docker rm -f limitless-cas-postgres || true
