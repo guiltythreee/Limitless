@@ -226,6 +226,34 @@ class UpstreamDriftTests(unittest.TestCase):
         self.assertEqual(calls[-1][0], "POST")
         self.assertEqual(calls[-1][2]["title"], TITLE)
 
+    def test_publish_creates_issue_for_non_github_manual_review_candidate(self):
+        report = {
+            "run_id": "14",
+            "generated_at": "now",
+            "commit": "abc",
+            "run_url": "https://example.test/run",
+            "drift_count": 1,
+            "results": [{
+                "status": "manual_review",
+                "integration_name": "Document ingestion",
+                "component": "CodeFormulaV2",
+                "current_version": "e" * 40,
+                "upstream": "https://huggingface.co/docling-project/CodeFormulaV2",
+                "version_sources": [{"path": "tooling/document_ingestion/model-revisions.json"}],
+                "monitoring_note": "Review the model card and immutable revision manually.",
+            }],
+        }
+        calls = []
+        def api(method, path, payload, token, api_url):
+            calls.append((method, path, payload))
+            if method == "GET":
+                return []
+            return {"number": 45, "html_url": "https://example.test/issues/45"}
+        result = publish_report(report, "owner/repo", "token", api=api)
+        self.assertEqual(result["action"], "created")
+        self.assertIn("Manual review — non-GitHub source", calls[-1][2]["body"])
+        self.assertIn("CodeFormulaV2", calls[-1][2]["body"])
+
     def test_publish_comments_on_existing_issue_and_deduplicates_run(self):
         report = {"run_id": "2", "generated_at": "now", "commit": "abc", "run_url": "", "drift_count": 1, "results": [{"status": "drift", "integration_name": "Manual", "component": "Tool", "current_version": "1.0.0", "latest_release": "1.1.0", "release_url": "https://example.test/release", "upstream": "https://github.com/example/tool", "version_sources": [], "monitoring_note": "Review."}]}
         calls = []
