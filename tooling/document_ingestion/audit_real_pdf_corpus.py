@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Run Docling against a small, tracked real-PDF corpus and retain review drafts."""
+"""Run Docling against tracked real PDFs and retain automatic/OCR review drafts."""
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import re
+import shutil
+import subprocess
 from pathlib import Path
 
 from convert_document import convert
@@ -38,6 +39,15 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def markdown_diagnostics(markdown: str) -> dict[str, int]:
+    lines = markdown.splitlines()
+    return {
+        "heading_count": sum(1 for line in lines if line.startswith("#") and len(line.lstrip("#")) > 0),
+        "table_separator_count": sum(1 for line in lines if line.strip().startswith("|") and "---" in line),
+        "math_marker_count": sum(markdown.count(marker) for marker in (r"\(", r"\)", r"\[", r"\]", "$$")),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", required=True, type=Path)
@@ -45,47 +55,89 @@ def main() -> int:
     output_dir = args.output_dir.expanduser().resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    tesseract = shutil.which("tesseract")
+    if not tesseract:
+        raise RuntimeError("Tesseract CLI is required for the full-page OCR corpus audit.")
+    tesseract_version = subprocess.run(
+        [tesseract, "--version"], check=True, capture_output=True, text=True
+    ).stdout.splitlines()[0]
+
     records = []
     for fixture in FIXTURES:
         relative = fixture["path"]
         source = REPO_ROOT / relative
         if not source.is_file():
             raise FileNotFoundError(f"Tracked corpus fixture is missing: {relative}")
-        output, metadata_path = convert(source, output_dir, engine="docling", overwrite=True)
-        markdown = output.read_text(encoding="utf-8")
-        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+
+        auto_output, auto_metadata_path = convert(
+            source, output_dir / "auto", engine="docling", overwrite=True, ocr_mode="auto"
+        )
+        auto_markdown = auto_output.read_text(encoding="utf-8")
+        auto_metadata = json.loads(auto_metadata_path.read_text(encoding="utf-8"))
         source_hash = sha256_file(source)
-        if len(markdown.strip()) < fixture["minimum_markdown_characters"]:
+        if len(auto_markdown.strip()) < fixture["minimum_markdown_characters"]:
             raise AssertionError(
-                f"Docling extraction for {relative} produced only {len(markdown.strip())} Markdown characters."
+                f"Docling automatic extraction for {relative} produced only {len(auto_markdown.strip())} Markdown characters."
             )
-        if metadata.get("source_sha256") != source_hash:
+        if auto_metadata.get("source_sha256") != source_hash:
             raise AssertionError(f"Source provenance mismatch for {relative}")
-        if metadata.get("engine") != "docling" or metadata.get("review_required") is not True:
+        if auto_metadata.get("engine") != "docling" or auto_metadata.get("review_required") is not True:
             raise AssertionError(f"Review/provenance metadata is incomplete for {relative}")
 
-        records.append({
+        record = {
             "source": relative,
             "source_kind": fixture["kind"],
             "source_bytes": source.stat().st_size,
             "source_sha256": source_hash,
-            "markdown_file": output.name,
-            "markdown_characters": len(markdown),
-            "markdown_sha256": sha256_file(output),
-            "markdown_heading_count": len(re.findall(r"(?m)^#{1,6}\s+", markdown)),
-            "markdown_table_separator_count": len(re.findall(r"(?m)^\s*\|?\s*:?-{3,}", markdown)),
-            "review_required": metadata["review_required"],
+            "auto_markdown_file": auto_output.relative_to(output_dir).as_posix(),
+            "auto_markdown_characters": len(auto_markdown),
+            "auto_markdown_sha256": sha256_file(auto_output),
+            "auto_ocr_mode": auto_metadata.get("ocr_mode"),
+            "auto_ocr_engine": auto_metadata.get("ocr_engine"),
+            **markdown_diagnostics(auto_markdown),
+            "review_required": auto_metadata["review_required"],
             "review_status": "not-reviewed",
-        })
+        }
+
+        if fixture["kind"] == "scan-labelled-past-paper":
+            ocr_output, ocr_metadata_path = convert(
+                source,
+                output_dir / "full-page-ocr",
+                engine="docling",
+                overwrite=True,
+                ocr_mode="full-page",
+            )
+            ocr_markdown = ocr_output.read_text(encoding="utf-8")
+            ocr_metadata = json.loads(ocr_metadata_path.read_text(encoding="utf-8"))
+            if len(ocr_markdown.strip()) < fixture["minimum_markdown_characters"]:
+                raise AssertionError(
+                    f"Full-page Tesseract OCR for {relative} produced only {len(ocr_markdown.strip())} Markdown characters."
+                )
+            if ocr_metadata.get("ocr_mode") != "full-page" or ocr_metadata.get("ocr_engine") != "tesseract-cli":
+                raise AssertionError("Full-page OCR metadata does not identify the selected Tesseract CLI engine.")
+            if ocr_metadata.get("source_sha256") != source_hash or ocr_metadata.get("review_required") is not True:
+                raise AssertionError("Full-page OCR provenance/review metadata is incomplete.")
+            record.update({
+                "full_page_ocr_markdown_file": ocr_output.relative_to(output_dir).as_posix(),
+                "full_page_ocr_characters": len(ocr_markdown),
+                "full_page_ocr_sha256": sha256_file(ocr_output),
+                "full_page_ocr_engine": ocr_metadata["ocr_engine"],
+                "full_page_ocr_mode": ocr_metadata["ocr_mode"],
+                "ocr_output_delta_characters": len(ocr_markdown) - len(auto_markdown),
+            })
+
+        records.append(record)
 
     report = {
         "schema_version": 1,
         "tool": "Docling",
-        "purpose": "Real-input extraction smoke and provenance audit; not an accuracy certification.",
+        "purpose": "Real-input extraction, forced full-page OCR and provenance audit; not an accuracy certification.",
+        "ocr_engine_version": tesseract_version,
         "records": records,
         "limitations": [
-            "Non-empty extraction does not prove OCR, equation, table, diagram, citation or layout fidelity.",
-            "The scan-labelled past-paper fixture may contain a native text layer; this audit does not claim OCR was exercised.",
+            "The scan-labelled past-paper fixture is converted once with Docling's automatic pipeline and once with forced full-page Tesseract OCR; compare both drafts to the original pages before judging recognition quality.",
+            "Non-empty OCR output and character-count differences do not certify character accuracy, equation fidelity or reading order.",
+            "Non-empty extraction does not prove table, diagram, citation or layout fidelity.",
             "All Markdown remains an unapproved local review draft and is never published into course sources.",
         ],
     }
