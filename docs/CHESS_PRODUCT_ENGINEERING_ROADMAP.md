@@ -296,7 +296,7 @@ Statuses describe the implementation evidence recorded in the current Chess hand
 | 1. Reuse audit | Mandatory Take/Borrow/Reject review and pinned evidence | **Substantially complete.** Audit exists; Stockfish distribution remains a human-approval gate. |
 | 2. Limitless integration | Canonical taxonomy, registration, navigation, catalogue and shared contracts | **Implemented on Chess PR branch; not yet established as merged mainline functionality.** |
 | 3. Rules and replay | Legal state, puzzle validation, FEN/PGN import/replay and tests | **Partially implemented.** chess.js adapter and local PGN replay exist on development line; revalidate exact-head checks. Stockfish analysis is absent. |
-| 4. Training MVP | Lichess ingestion, themed training, game review and targeted practice | **Early foundation.** Three original mate-in-one exercises and local attempt events exist; deterministic Lichess CSV importer, provenance-preserving archive workflow, alternating multi-move line-controller foundation and versioned theme-to-skill mapping are implemented. The full archive scan is running; its artifact and the new controller/mapping still require exact-head validation and independent review. No imported dataset is yet bundled or wired into learner practice. Engine-backed review is absent. |
+| 4. Training MVP | Lichess ingestion, themed training, game review and targeted practice | **Partially implemented.** The official archive has been fully scanned; a 1,250-puzzle CC0 sample (250 per rating band) has been validated and its provenance reviewed. The multi-move line controller, versioned theme mapping and learner-facing Lichess practice mode are implemented; the corpus is being published as a separately fetched static asset and exact-head validation is pending. Stockfish-backed review, adaptive selection and a calibrated player model remain absent. |
 | 5. Player Insights | Evidence-linked weakness diagnosis, confidence, trends and next action | **Not implemented.** Existing conservative attempt analytics are not a full player model. |
 | 6. Retention and transfer | Spaced review, delayed tests and game-based validation | **Not implemented.** A limited 48-hour incorrect-puzzle review queue exists; no calibrated retention/transfer model. |
 | 7. Reliability and privacy | Export/delete, provenance, recovery, performance and security | **Partially implemented.** Local attempt export/clear and storage protections exist; imported-game lifecycle and full privacy/recovery remain. |
@@ -306,8 +306,8 @@ Statuses describe the implementation evidence recorded in the current Chess hand
 
 1. Finish and reconcile the existing Chess foundation; do not restart or wholesale merge stale PR #898.
 2. Close remaining PGN/rules/accessibility exact-head issues. Keep manual NVDA/VoiceOver and physical-device checks explicit.
-3. Complete the queued archive-import workflow, inspect the 1,250-puzzle sample and manifest, then add the reviewed dataset to the existing Chess runtime without bundling the full source corpus.
-4. Add themed puzzle sessions using imported data and the existing local event ledger.
+3. Complete publication of the reviewed 1,250-puzzle sample as a separately fetched static asset; keep the multi-million-row source archive out of the learner bundle.
+4. Complete exact-head tests and browser acceptance for multi-move themed practice, automatic opponent replies, reset/progression, theme mapping and the existing local event ledger.
 5. Obtain the explicit Stockfish GPL distribution decision; only then add the lite-single worker behind a provider-independent UCI interface.
 6. Add local PGN game analysis and evidence-linked critical-position review.
 7. Build stable skill mapping, evidence model and conservative recurring-weakness detectors.
