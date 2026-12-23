@@ -220,7 +220,7 @@ If client deployment fails after migration, restore a compatible client. Do not 
 
 ## Sign-off
 
-- [ ] Both ordered migrations applied to the intended Supabase project.
+- [ ] All three ordered migrations applied to the intended Supabase project with the external traffic gate closed throughout.
 - [ ] Server-side allowlist exactly matches the browser sync registry plus the documented dynamic Codeforces-note prefix; local-only Bookkeys/Lectern namespaces remain excluded.
 - [ ] Revision column/constraint and RPC security/grants verified.
 - [ ] Function-owner privileges and RLS context verified.
