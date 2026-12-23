@@ -88,4 +88,4 @@ Licence labels above are upstream repository/package metadata as inspected for t
 - [fflate repository and licence](https://github.com/101arrowz/fflate)
 - [Vitest browser/Playwright integration](https://github.com/vitest-dev/vitest/tree/main/packages/browser-playwright)
 
-**Status:** documentation-only reuse audit. No application code, dependencies, data, schemas, deployment configuration, or generated exports are changed by this document.
+**Status:** reuse audit plus shared browser-acceptance test infrastructure. The follow-up adds test helpers and CI coverage only; it introduces no application runtime dependency, learner-data migration, storage schema change, deployment configuration change, or generated export.
