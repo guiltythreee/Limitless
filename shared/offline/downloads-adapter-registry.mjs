@@ -68,7 +68,17 @@ export function createDownloadsAdapterRegistry() {
       results.forEach((result, index) => {
         const adapter = entries[index];
         if (result.status === "rejected") {
-          if (adapter.ignoreError?.(result.reason)) return;
+          if (adapter.ignoreError) {
+            try {
+              if (adapter.ignoreError(result.reason) === true) return;
+            } catch (error) {
+              errors.push({
+                section: adapter.section,
+                message: error?.message || "Could not classify this section error.",
+              });
+              return;
+            }
+          }
           errors.push({
             section: adapter.section,
             message: result.reason?.message || "Could not inspect this section.",
@@ -84,7 +94,12 @@ export function createDownloadsAdapterRegistry() {
             errors.push({ section: adapter.section, message: "Downloads adapter returned a package without a stable ID." });
             continue;
           }
-          packages.push({ ...item, section: item.section || adapter.section, source: adapter.id });
+          packages.push({
+            ...item,
+            section: item.section || adapter.section,
+            source: adapter.id,
+            canRemove: item.canRemove === true && !!adapter.remove,
+          });
         }
       });
       packages.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
