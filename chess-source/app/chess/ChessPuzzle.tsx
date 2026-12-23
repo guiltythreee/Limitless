@@ -69,8 +69,10 @@ export default function ChessPuzzle(){
   const unsavedAttemptsRef=useRef<ChessAttemptEvent[]>([]);
   const analytics=buildChessAnalytics(storedEvents);
   function rebuildAttemptNumbers(saved:readonly ChessAttemptEvent[],unsaved:readonly ChessAttemptEvent[]=unsavedAttemptsRef.current){
+    const sessionId=ensureSessionId();
     const counts:Record<string,number>={};
     for(const event of [...saved,...unsaved]){
+      if(event.sessionId!==sessionId)continue;
       counts[event.puzzleId]=Math.max(counts[event.puzzleId]??0,event.attemptNumber);
     }
     attemptNumbersRef.current=counts;
