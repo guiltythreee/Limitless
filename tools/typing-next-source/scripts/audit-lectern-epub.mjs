@@ -443,7 +443,7 @@ try {
   await page.getByRole("button", { name: "Split chapters into EPUBs", exact: true }).click();
   await page.getByRole("heading", { name: "Split into chapter EPUBs", exact: true }).waitFor();
   assert.equal(await page.locator(".bt-split-row").count(), 4,
-    "the imported publisher-style fixture must expose front matter and all three TOC chapters");
+    "the imported real EPUB fixture must expose front matter and all three TOC chapters");
   const [edrlabDownload] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Download chapter EPUBs (ZIP)", exact: true }).click()
