@@ -63,11 +63,9 @@ def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
     input_files = [path for path in root.rglob("*") if path.is_file()]
     input_file_count = len(input_files)
     input_total_bytes = 0
-    input_largest_file_bytes = 0
     for path in input_files:
         size = path.stat().st_size
         input_total_bytes += size
-        input_largest_file_bytes = max(input_largest_file_bytes, size)
         if size > MAX_FILE_BYTES:
             raise ValueError(
                 f"JupyterLite contains a {size}-byte file above the per-file budget: "
