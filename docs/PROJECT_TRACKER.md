@@ -1,5 +1,34 @@
 # Current checkpoint — Lectern PDF/EPUB offline reader deployed and verified — 23 December 2026
 
+## Lectern real-PDF corpus and release state — 23 December 2026
+
+**Current main:** `b5c4691c5cc21d3a891658b76e16a2f904559300`  
+**Corpus smoke PR:** [#1349](https://github.com/guiltythreee/Limitless/pull/1349), merged as `a3ff9121ccc8c0e536bc2a16f3145bd2d7eb9c79`.  
+**Expanded corpus diagnostics:** [#1351](https://github.com/guiltythreee/Limitless/pull/1351), merged as `cd3222209f497e564e0ade53a4e452bcfa30d5c3` from head `0fdc57788a1cb469b798329e68a0eb9325b69fee`. Exact-head Lectern Tests, Bookkeys migration, Agent evidence, five static-export builds and isolated asset-tree staging passed.
+
+### Real-PDF observations
+
+| Existing PDF | Physical pages | Importer result | Interpretation |
+| --- | ---: | --- | --- |
+| WO200 lecture notes | 45 | 12 chapter starts | Useful positive real-PDF smoke input. |
+| WO200 past-paper scan | 6 | One `Beginning` fallback | Text-extractable exam collection, no embedded outline; not a chaptered-book accuracy fixture. |
+| WO200 Test 1 bottom-up guide | 12 | Starts on pages 1, 11 and 12 | Page 1 title appears to come from overview prose. Explicit Part 1 and Part 2 heading blocks are on pages 3 and 6 but are absent from the chapter map. This is the first clear real-PDF detector-quality discrepancy. |
+| WO200 Test 1 model answers | 3 | One `Beginning` fallback | Short answer document; no meaningful chapter hierarchy established. |
+
+The bottom-up guide should drive the next detector investigation: distinguish overview prose from actual chapter starts and determine why the mid-page Part 1/Part 2 headings are missed. Keep this follow-up separate from the diagnostics-only PR #1351. Do not tune shared heuristics until a regression test demonstrates both the false positive and the missed starts. Preserve the zero-based page-index contract, manual boundary editing, user-edited chapter boundaries and all reader data.
+
+### Validation and release state
+
+- PR #1349 exact-head Lectern, Bookkeys migration, Agent evidence, tooling validation, five static-export builds and isolated asset-tree staging passed. Post-merge Lectern, Bookkeys and tooling validation also passed.
+- Mainline Cloudflare release run [#51316093224](https://github.com/guiltythreee/Limitless/actions/runs/51316093224) completed its freshness check and **skipped** Worker deployment because all five published static exports were stale relative to their source inputs. The deploy step and production smoke tests were skipped; no production release occurred.
+- PR #1351 exact-head Lectern Tests [#51316473794](https://github.com/guiltythreee/Limitless/actions/runs/51316473794), Bookkeys TypeScript Migration [#51316473701](https://github.com/guiltythreee/Limitless/actions/runs/51316473701), five static-export builds and isolated asset-tree staging [#51316473730](https://github.com/guiltythreee/Limitless/actions/runs/51316473730) passed. Agent evidence passed on the preceding PR-body revision [#51317089512](https://github.com/guiltythreee/Limitless/actions/runs/51317089512); the final body revision rerun is queued as #51317224096.
+- No production code, PDF bytes, learner data, annotations, reading positions, or storage schemas changed in either corpus PR.
+
+**Next action:** finish the final PR #1351 evidence rerun, merge the diagnostics-only test expansion if green, then create a separate shared-detector regression/fix PR for the bottom-up guide discrepancy.
+
+---
+
+
 **Production deployment:** [Deploy run #51280790454](https://github.com/guiltythreee/Limitless/actions/runs/51277954069)  
 **Deployed Worker version:** `58a9e24f-b62b-43a6-acd9-690050fd98e7`  
 **Deployed main commit:** `3a0c0bee20a067fd0d77dcd2395cb085f64a1e59`
