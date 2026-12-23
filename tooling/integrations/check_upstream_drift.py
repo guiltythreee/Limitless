@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 REGISTRY = Path(__file__).with_name("registry.json")
-WATCHED = {"github_release_watch", "pilot_release_watch"}
+WATCHED = {"github_release_watch", "pilot_release_watch", "manual_review_watch"}
 
 
 def github_repo(url: str) -> str:
