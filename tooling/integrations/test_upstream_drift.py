@@ -100,6 +100,14 @@ class UpstreamDriftTests(unittest.TestCase):
         }
         self.assertEqual(watched, {"Docling CodeFormulaV2"})
 
+    def test_only_immutable_model_revisions_are_in_the_model_pin_registry(self):
+        import json
+        registry = json.loads((ROOT / "tooling/integrations/registry.json").read_text(encoding="utf-8"))
+        components = [component for integration in registry["integrations"] if integration["id"] == "document-ingestion" for component in integration["components"]]
+        names = {component["name"] for component in components}
+        self.assertIn("Docling CodeFormulaV2", names)
+        self.assertNotIn("Tesseract OCR CLI", names)
+
     def test_formula_model_revision_is_read_from_canonical_pin_file(self):
         import json
         revision_file = ROOT / "tooling/document_ingestion/model-revisions.json"
