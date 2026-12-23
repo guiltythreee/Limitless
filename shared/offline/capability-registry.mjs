@@ -101,7 +101,9 @@ export function createOfflineManager(registry, { onStatusChange } = {}) {
   function publish(id, state, details = {}) {
     const snapshot = Object.freeze({ id, state, updatedAt: Date.now(), ...details });
     states.set(id, snapshot);
-    if (typeof onStatusChange === "function") onStatusChange(snapshot);
+    if (typeof onStatusChange === "function") {
+      try { onStatusChange(snapshot); } catch { /* Observers cannot break storage lifecycle operations. */ }
+    }
     return snapshot;
   }
 
@@ -144,10 +146,12 @@ export function createOfflineManager(registry, { onStatusChange } = {}) {
 
     async refresh(id) {
       const entry = entryFor(id);
-      const installed = await entry.adapter.getInstalled({ descriptor: entry.descriptor });
-      if (!installed) return publish(id, "not-installed");
-      const current = installed.version === entry.descriptor.version;
-      return publish(id, current ? "available" : "update-available", { installedVersion: installed.version });
+      return runExclusive(id, async () => {
+        const installed = await entry.adapter.getInstalled({ descriptor: entry.descriptor });
+        if (!installed) return publish(id, "not-installed");
+        const current = installed.version === entry.descriptor.version;
+        return publish(id, current ? "available" : "update-available", { installedVersion: installed.version });
+      });
     },
 
     async install(id, { signal, onProgress } = {}) {
