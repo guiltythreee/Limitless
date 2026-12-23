@@ -3480,3 +3480,14 @@ The workbench restores reference code and settings on this device. Actual browse
 - No physical Android/iOS acceptance is claimed.
 
 - Post-merge mainline verification for the PR #1285 merge commit: Lectern Tests [#51295149112](https://github.com/guiltythreee/Limitless/actions/runs/51295149112), Bookkeys TypeScript Migration [#51295149001](https://github.com/guiltythreee/Limitless/actions/runs/51295149001), and Open-source tooling validation [#51295149696](https://github.com/guiltythreee/Limitless/actions/runs/51295149696) passed. The subsequent Cloudflare deployment [#51295313536](https://github.com/guiltythreee/Limitless/actions/runs/51295313536) passed and captured Worker `17429b13-e11e-4955-9ca4-487a41ceeb8a`; production smoke verified the Lectern route, PDF viewer assets, local pdf-lib bundle/licence, EPUB runtime and offline-shell assets.
+
+
+## Shared optional-offline capability platform and resource adapter — 23 December 2026
+
+- Clean integration branch `feat/offline-platform-latest-main-20261223` starts from current main `9f55cc02e47c7917cd59b90cb9e8245667d1247d`.
+- Adds `shared/offline/capability-registry.mjs`: stable capability descriptors, dependency/version validation, lifecycle coordination, staged install, verification, activation, rollback, refresh, removal, cancellation and per-capability operation serialization.
+- Adds `shared/offline/resource-package-adapter.mjs`: a reusable adapter over injected feature-owned storage, with trusted versioned manifests, normalized paths, HTTPS-only resource URLs, bounded streaming downloads, cancellation, progress, exact byte-length checks and SHA-256 verification before staging and again before activation.
+- Partial stages are discarded on failure. Storage drivers retain ownership of quota policy, persistence, atomic activation, rollback and removal. No global worker, shared content database, user-data migration, new hosted service or paid dependency is introduced.
+- Adds nine lifecycle tests and eight resource-adapter tests; dedicated Node 22 workflow runs both suites and syntax checks.
+- Existing Codeforces and Lectern offline implementations remain unchanged. Their storage-driver integrations are the next feature-specific step; this PR does not claim new learner-facing offline functionality.
+- Backup before the resource adapter was preserved at `backup/shared-offline-foundation-before-resource-adapter-20261223`.
