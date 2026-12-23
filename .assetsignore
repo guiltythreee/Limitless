@@ -18,6 +18,7 @@ metallurgy-source/
 linear-algebra-source/
 logical-reasoning-source/
 statistics-source/
+chess-source/
 tools/typing-next-source/
 
 # Build caches and source-commit markers are not public site assets.
