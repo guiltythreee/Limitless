@@ -226,7 +226,7 @@ test("PGN replay reports malformed input and supports local file import",async({
   const source=page.getByRole("textbox",{name:"Paste a PGN game"});
   await source.fill("1. e4 e5 2. NotAMove *");
   await page.getByRole("button",{name:"Load game"}).click();
-  await expect(page.getByRole("alert")).toContainText("could not be replayed");
+  await expect(page.locator(".pgn-error")).toContainText("could not be replayed");
   await page.locator("#pgn-file").setInputFiles({
     name:"local-game.pgn",
     mimeType:"text/plain",
