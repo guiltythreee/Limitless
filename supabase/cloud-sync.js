@@ -412,7 +412,7 @@
 
   function queueWrite(key, value, deleted) {
     if (suppress || externalSignoutCleanup || !isSyncable(key)) return;
-    if (outboxRestoreFailedUserId === activeUserId) {
+    if (activeUserId && outboxRestoreFailedUserId === activeUserId) {
       // Keep the durable main outbox untouched and journal every newer local
       // edit separately so values and tombstones survive reloads.
       if (!persistPausedLocalChange(activeUserId, {
@@ -958,13 +958,49 @@
   }
 
   Storage.prototype.setItem = function (key, value) {
+    const storageKey = String(key);
+    const storageValue = String(value);
+    if (this === localStorage && activeUserId &&
+        outboxRestoreFailedUserId === activeUserId && isSyncable(storageKey)) {
+      const recoveryKey = recoveryStorageKey(activeUserId);
+      let previousJournal;
+      try {
+        previousJournal = original.getItem.call(localStorage, recoveryKey);
+      } catch (error) {
+        setState("error", "The recovery journal could not be checked; the local edit was blocked to protect progress.");
+        return;
+      }
+      if (!persistPausedLocalChange(activeUserId, {
+        storage_key: storageKey, value_text: storageValue, is_deleted: false
+      })) {
+        setState("error", "The saved cloud-sync outbox is unreadable and this edit could not be journaled; the local value was left unchanged.");
+        return;
+      }
+      try {
+        original.setItem.call(this, storageKey, storageValue);
+      } catch (error) {
+        // Roll back the journal entry if the local write itself failed.
+        // If rollback also fails, retaining the journal is safer than losing
+        // the user's intended value.
+        try {
+          if (previousJournal === null) original.removeItem.call(localStorage, recoveryKey);
+          else original.setItem.call(localStorage, recoveryKey, previousJournal);
+        } catch (rollbackError) {
+          console.warn("Limitless recovery journal rollback failed:", rollbackError.message || rollbackError);
+        }
+        throw error;
+      }
+      setState("error", "The saved cloud-sync outbox is unreadable; local edits are journaled and cloud sync remains paused.");
+      return;
+    }
     original.setItem.call(this, key, value);
-    if (this === localStorage) queueWrite(String(key), String(value), false);
+    if (this === localStorage) queueWrite(storageKey, storageValue, false);
   };
   Storage.prototype.removeItem = function (key) {
     const storageKey = String(key);
-    if (this === localStorage && outboxRestoreFailedUserId === activeUserId &&
-        isSyncable(storageKey) && !persistPausedLocalChange(activeUserId, {
+    if (this === localStorage && activeUserId &&
+        outboxRestoreFailedUserId === activeUserId && isSyncable(storageKey) &&
+        !persistPausedLocalChange(activeUserId, {
           storage_key: storageKey, value_text: null, is_deleted: true
         })) {
       setState("error", "The saved cloud-sync outbox is unreadable and this deletion could not be journaled; the local value was retained.");
@@ -977,7 +1013,8 @@
     const keys = this === localStorage
       ? Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index)).filter(Boolean)
       : [];
-    if (this === localStorage && outboxRestoreFailedUserId === activeUserId) {
+    if (this === localStorage && activeUserId &&
+        outboxRestoreFailedUserId === activeUserId) {
       const syncableKeys = keys.filter(key => isSyncable(key));
       for (const key of syncableKeys) {
         if (!persistPausedLocalChange(activeUserId, {
