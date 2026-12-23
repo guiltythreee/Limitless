@@ -7,7 +7,7 @@ import { allQuestions, correctSet, grade, isMulti, questionByKey, type Q, type S
 import { clearDraft, latestByQuestion, recordAttempt, recordTest, saveDraft, toggleBookmark, useStore, type Attempt, type TestRecord, classifyMistake, markMistakeReviewed } from "../lib/store";
 import { MISTAKE_CATEGORIES, buildRevisionList, mistakeCategoryLabel, type MistakeCategory } from "../../../shared/studies/mistakes";
 import { analyzeProbabilityLearning } from "../lib/learning-intelligence";
-import { fmtTime, summarize } from "../lib/stats";
+import { fmtTime } from "../lib/stats";
 import {
   clearPlayerAnswer,
   createLearningPlayerSession,
@@ -35,7 +35,7 @@ const DIFF_LABEL: Record<Difficulty, string> = { easy: "Easy", medium: "Medium",
 
 
 
-export default function Practice({ lessonId, onSelectLesson, initialView = "overview", initialDifficulty = "all", initialScope, standalone = false }: { lessonId: string; onSelectLesson: (id: string, keepSection?: boolean) => void; initialView?: Exclude<View, "question">; initialDifficulty?: Difficulty | "all"; initialScope?: ScopeKind; standalone?: boolean }) {
+export default function Practice({ lessonId, initialView = "overview", initialDifficulty = "all", initialScope, standalone = false }: { lessonId: string; onSelectLesson: (id: string, keepSection?: boolean) => void; initialView?: Exclude<View, "question">; initialDifficulty?: Difficulty | "all"; initialScope?: ScopeKind; standalone?: boolean }) {
   const store = useStore();
   const lesson = lessons.find((l) => l.id === lessonId)!;
   const [scopeKind, setScopeKind] = useState<ScopeKind>(initialScope ?? (initialView === "overview" ? "topic" : "all"));
@@ -65,32 +65,21 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
     setBack(from);
     setView("question");
   }
-  function practiceAll() {
-    const keys = pool.map((q) => q.key);
-    const firstNew = keys.findIndex((k) => statusOf(k) === "unattempted");
-    open(keys, Math.max(0, firstNew), "all");
-  }
-
-  const nav = view === "question" ? back : view;
-
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
-        <select value={scopeKind} onChange={(e) => { setScopeKind(e.target.value as ScopeKind); setView("overview"); }} className="pill" aria-label="What to practise">
-          <option value="topic">This topic: {lesson.title}</option>
-          <option value="rank">All topics of Sequence {pad2(lesson.rank)} (all at once)</option>
-          <option value="all">Every question in the archive (all at once)</option>
-        </select>
-        <span className="text-xs text-faint">{pool.length} questions · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</span>
-      </div>
-
       {view !== "question" && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 pb-3">
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-body">Questions</h3>
             <p className="mt-1 text-xs text-faint">{pool.length} available · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</p>
           </div>
-          <details className="group relative">
+          <div className="flex flex-wrap items-center gap-2">
+            <select value={scopeKind} onChange={(e) => { setScopeKind(e.target.value as ScopeKind); setView("all"); }} className="pill max-w-full text-sm" aria-label="Question set">
+              <option value="topic">This topic: {lesson.title}</option>
+              <option value="rank">Sequence {pad2(lesson.rank)}</option>
+              <option value="all">All probability questions</option>
+            </select>
+            <details className="group relative">
             <summary className="cursor-pointer list-none rounded-lg border border-gold/20 px-3 py-2 text-sm text-dim transition hover:border-gold/40 hover:text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
               Review <span className="ml-1 text-gold">⌄</span>
             </summary>
@@ -99,7 +88,8 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
               <button type="button" onClick={() => { if (standalone) setScopeKind("all"); setView("mistakes"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">My mistakes</button>
               <button type="button" onClick={() => { if (standalone) setScopeKind("all"); setView("history"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Test history <span className="float-right text-faint">{store.tests.length}</span></button>
             </div>
-          </details>
+            </details>
+          </div>
         </div>
       )}
 
@@ -120,23 +110,6 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
               ))}
             </div>
           </section>
-        )}
-
-        {view === "topics" && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {lessons.filter((l) => l.quiz.length).map((l) => {
-              const qs = allQuestions.filter((q) => q.lessonId === l.id);
-              const done = qs.filter((q) => statusOf(q.key) !== "unattempted");
-              const s = summarize(done.map((q) => latest[q.key]));
-              return (
-                <button key={l.id} onClick={() => { onSelectLesson(l.id, true); setScopeKind("topic"); setView("all"); }} className="card text-left transition hover:border-gold/50">
-                  <div className="flex items-start justify-between gap-3"><span className="serif text-lg leading-snug">{l.title}</span><span className="text-xs text-dim">{done.length}/{qs.length}</span></div>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded bg-track"><div className="h-full bg-gold" style={{ width: `${(done.length / qs.length) * 100}%` }} /></div>
-                  <div className="mt-2 text-[11px] text-faint">{done.length ? `Accuracy ${Math.round(s.accuracy * 100)}%` : "Not started"}</div>
-                </button>
-              );
-            })}
-          </div>
         )}
 
         {view === "question" && queue.length > 0 && (
