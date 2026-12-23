@@ -28,7 +28,7 @@ for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) covariance[i][j] /= obse
 assert.deepEqual(covariance, [[1, 1], [1, 1]]);
 
 assert.match(la01, /a 90° rotation has singular values 1 and 1 but complex eigenvalues/);
-assert.match(la02, /A zero leading minor makes Sylvester’s positive-definite test inconclusive/);
+assert.match(la02, /A zero leading principal minor makes Sylvester’s positive-definite test inconclusive/);
 assert.match(la02, /A zero leading minor does not imply semidefiniteness/);
 const S = [[0, 1], [1, 0]];
 const q = ([x, y]) => x * (S[0][0] * x + S[0][1] * y) + y * (S[1][0] * x + S[1][1] * y);
