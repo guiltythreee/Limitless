@@ -98,7 +98,8 @@ create policy "Users can read their own progress" on public.user_progress
       'mm-theme-v1',
       'limitless.study.mistake-classifications.v1'
     ]::text[])
-    or storage_key like 'limitless.competition.codeforces-note.v1.%'
+    or (storage_key like 'limitless.competition.codeforces-note.v1.%'
+        and char_length(storage_key) > char_length('limitless.competition.codeforces-note.v1.'))
   )
   );
 
@@ -244,7 +245,8 @@ begin
       'mm-theme-v1',
       'limitless.study.mistake-classifications.v1'
     ]::text[])
-    or p_storage_key like 'limitless.competition.codeforces-note.v1.%'
+    or (p_storage_key like 'limitless.competition.codeforces-note.v1.%'
+        and char_length(p_storage_key) > char_length('limitless.competition.codeforces-note.v1.'))
   ) then
     raise exception 'Storage key is not registered for cloud sync'
       using errcode = '22023';
