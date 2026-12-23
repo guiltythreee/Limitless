@@ -1426,6 +1426,7 @@ try {
     const source = await window.LimitlessCodeforcesOffline.get("2000-A");
     window.__refreshRemoveRacePack = {
       ...source,
+      id: "9999-Z",
       problem: { ...source.problem, contestId: 9999, index: "Z", name: "Refresh/remove race fixture" },
       sourceUrl: "https://codeforces.com/problemset/problem/9999/Z"
     };
