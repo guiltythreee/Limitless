@@ -120,7 +120,7 @@ def convert(
                 if ocr_mode in {"tesseract-auto", "full-page"}:
                     from docling.datamodel.pipeline_options import OcrMode, TesseractCliOcrOptions
 
-                    tesseract_mode = OcrMode.AUTO if ocr_mode == "tesseract-auto" else OcrMode.FULL_PAGE
+                    tesseract_mode = OcrMode.DEFAULT if ocr_mode == "tesseract-auto" else OcrMode.FULL_PAGE
                     pipeline_options.ocr_options = TesseractCliOcrOptions(
                         mode=tesseract_mode,
                         lang=["eng"],
