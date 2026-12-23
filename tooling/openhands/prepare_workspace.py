@@ -27,8 +27,7 @@ SENSITIVE_PATH = re.compile(
     r"id_(?:rsa|ed25519|ecdsa|dsa)(?:_sk)?|"
     r"[^/]*\.tfstate(?:\.backup)?|terraform\.tfvars(?:\.json)?|"
     r"[^/]*\.(?:pem|p12|pfx|key)"
-    r")$"
-    ,
+    r")$",
     re.IGNORECASE,
 )
 
