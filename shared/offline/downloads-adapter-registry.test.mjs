@@ -68,3 +68,34 @@ test("delegates removal only to the owning adapter and only when the item allows
   await assert.rejects(() => registry.remove({ id: "lectern:book-1", source: "lectern", canRemove: false }), /does not currently support/);
   await assert.rejects(() => registry.remove({ id: "unknown:1", source: "unknown", canRemove: true }), /owning section/);
 });
+
+test("keeps section isolation when an expected-error classifier itself throws", async () => {
+  const registry = createDownloadsAdapterRegistry();
+  registry.register({
+    id: "broken",
+    section: "Broken section",
+    list: async () => { throw new Error("IndexedDB blocked"); },
+    ignoreError: () => { throw new Error("classifier failed"); },
+  });
+  registry.register({
+    id: "codeforces",
+    section: "Codeforces",
+    list: async () => [{ id: "codeforces:1", title: "A", canRemove: true }],
+  });
+  const result = await registry.listAll();
+  assert.deepEqual(result.errors, [{ section: "Broken section", message: "classifier failed" }]);
+  assert.equal(result.packages.length, 1);
+  assert.equal(result.packages[0].canRemove, false, "removal is unavailable without an owning remove handler");
+});
+
+test("does not advertise removal when the owner has no remove handler", async () => {
+  const registry = createDownloadsAdapterRegistry();
+  registry.register({
+    id: "lectern",
+    section: "Lectern",
+    list: async () => [{ id: "lectern:book-1", canRemove: true }],
+  });
+  const result = await registry.listAll();
+  assert.equal(result.packages[0].canRemove, false);
+  await assert.rejects(() => registry.remove(result.packages[0]), /does not currently support/);
+});
