@@ -3506,3 +3506,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - Acceptance covers EPUB3 navigation and EPUB2 NCX filtering, a non-linear cover, chapter-specific image plus shared CSS/font dependencies, reopening each generated EPUB with the local parser, and byte-for-byte source EPUB plus CFI annotation/attachment preservation. Pure range/filename and offline-shell asset closure tests were added.
 - Exact-head CI is pending; no pass, merge or production deployment is claimed yet.
 - Known limitation: multiple TOC headings inside one XHTML spine document remain grouped as one export unit because splitting within a document requires content/anchor rewriting.
+
+## Lectern EPUB chapter export acceptance follow-up — 23 December 2026
+
+- EPUB chapter review/export merged in PR [#1312](https://github.com/guiltythreee/Limitless/pull/1312), merge commit `198321e897d4844f9055738645c39da179fcc66b`. It reuses the shared EPUB navigation/spine parser and local JSZip runtime, with dependency-closure packaging and offline app-shell support.
+- Exact-head Lectern run [#51304941191](https://github.com/guiltythreee/Limitless/actions/runs/51304941191) passed the PDF chapter acceptance and offline app-shell/backup checks, then failed in the EPUB acceptance at `audit-lectern-epub.mjs:334`. EPUB import, chapter export, generated package validation, navigation filtering, asset preservation and original source/annotation preservation had already passed.
+- Root cause: after the first reader session, the existing UI correctly changes its action label from `Read` to `Continue reading`. The post-export acceptance step still searched for the initial label. This is an acceptance-script selector defect, not an EPUB export failure.
+- Follow-up branch `fix/lectern-epub-acceptance-resume-label-20261223` changes the second action to accept either label. Exact-head validation is pending; no overall Lectern pass is claimed yet.
+- Automatic Cloudflare release dispatch [#51305142517](https://github.com/guiltythreee/Limitless/actions/runs/51305142517) ran the export-freshness guard and skipped deployment because all five generated static exports were stale. No Worker deployment occurred.
+- Known product limitation remains: multiple TOC entries inside one XHTML spine document are grouped as one export unit; splitting inside an XHTML document would require content/anchor rewriting.
