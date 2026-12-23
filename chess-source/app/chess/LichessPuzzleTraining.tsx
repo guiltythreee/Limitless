@@ -10,7 +10,6 @@ import {
   type ChessBoardStyle,
   type Piece,
 } from "react-shahmat";
-import corpus from "../../data/lichess/puzzles.sample.json";
 import { projectBoard } from "./adapter";
 import {
   prepareLichessPuzzle,
@@ -25,8 +24,21 @@ import {
   type ChessEventStoreStatus,
 } from "./events";
 
-type CorpusPuzzle = (typeof corpus.puzzles)[number];
-const PUZZLES: readonly CorpusPuzzle[] = corpus.puzzles;
+interface CorpusPuzzle {
+  id: string;
+  positionFen: string;
+  solverColor: "w" | "b";
+  solutionMoves: string[];
+  solutionSan: string[];
+  rating: number;
+  ratingBand: string;
+  themes: string[];
+}
+interface LichessPuzzleDataset {
+  datasetVersion: string;
+  licence: string;
+  puzzles: CorpusPuzzle[];
+}
 
 const WHITE_PIECES: Record<PieceType, string> = {
   [PieceType.Pawn]: "♙",
@@ -91,6 +103,48 @@ function getSessionId() {
 }
 
 export default function LichessPuzzleTraining() {
+  const [corpus, setCorpus] = useState<LichessPuzzleDataset | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    fetch(`${basePath}/data/lichess/puzzles.sample.json`, { cache: "force-cache" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Could not load the Lichess puzzle corpus.");
+        const dataset = await response.json() as LichessPuzzleDataset;
+        if (dataset.licence !== "CC0-1.0" || !Array.isArray(dataset.puzzles) || dataset.puzzles.length === 0) {
+          throw new Error("The Lichess puzzle corpus has an unsupported format.");
+        }
+        if (active) setCorpus(dataset);
+      })
+      .catch(() => {
+        if (active) setLoadError(true);
+      });
+    return () => { active = false; };
+  }, [retry]);
+
+  if (loadError) {
+    return (
+      <section className="side-card" role="alert">
+        <h2>Lichess puzzles unavailable</h2>
+        <p>The offline puzzle asset could not be loaded. Check the connection or retry.</p>
+        <button className="primary-action" type="button" onClick={() => {
+          setLoadError(false);
+          setRetry((value) => value + 1);
+        }}>Retry loading</button>
+      </section>
+    );
+  }
+  if (!corpus) {
+    return <section className="side-card" role="status">Loading the local Lichess puzzle pack…</section>;
+  }
+  return <LichessPuzzleSession corpus={corpus} />;
+}
+
+function LichessPuzzleSession({ corpus }: { corpus: LichessPuzzleDataset }) {
+  const PUZZLES: readonly CorpusPuzzle[] = corpus.puzzles;
   const [puzzleIndex, setPuzzleIndex] = useState(0);
   const puzzle = PUZZLES[puzzleIndex];
   const line = useMemo(() => asPuzzleLine(puzzle), [puzzle]);
