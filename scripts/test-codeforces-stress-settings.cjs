@@ -280,9 +280,20 @@ test("late draft operation failures cannot overwrite a newly selected problem st
   const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
   assert.match(practice, /if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;\s*draftLastSaveStatus = draftMirrorAvailable/);
   assert.match(practice, /if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;\s*setDraftStatus\('Saved version was not restored\.'/);
-  assert.match(practice, /if \(activeProblem !== problem\) return;\s*setDraftStatus\('Named version could not be saved:/);
+  assert.match(practice, /if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;\s*setDraftStatus\('Named version could not be saved:/);
   assert.match(practice, /if \(activeProblem === problem && generation === draftGeneration && conflict\) showDraftConflict/);
   assert.match(practice, /setDraftStatus\('Saved conflict copy could not be opened:/);
-  assert.match(practice, /if \(activeProblem === problemAtStart\) setCustomStatus\(customTestStorageFailureMessage\(error, 'edit'\)\)/);
-  assert.match(practice, /if \(activeProblem === problemAtStart\) setCustomStatus\(customTestStorageFailureMessage\(error, 'remove'\)\)/);
+  assert.match(practice, /if \(activeProblem === problemAtStart && generationAtStart === draftGeneration\) setCustomStatus\(customTestStorageFailureMessage\(error, 'edit'\)\)/);
+  assert.match(practice, /if \(activeProblem === problemAtStart && generationAtStart === draftGeneration\) setCustomStatus\(customTestStorageFailureMessage\(error, 'remove'\)\)/);
+});
+
+test("same-problem close and reopen invalidates every older asynchronous workspace operation", () => {
+  const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
+  assert.match(practice, /async function renderDraftHistory\(problem = activeProblem\) \{\s*const generation = draftGeneration/);
+  assert.match(practice, /async function renderCustomTests\(problem = activeProblem\) \{\s*const generation = draftGeneration/);
+  assert.match(practice, /async function restoreDraftVersion\(versionId\)[\s\S]*?if \(!saved \|\| activeProblem !== problem \|\| generation !== draftGeneration \|\| draftConflict\) return;[\s\S]*?const version = await store\.getDraftVersion\(problem, versionId, 'cpp17'\);\s*if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;/);
+  assert.match(practice, /async function saveNamedDraftVersion\(\)[\s\S]*?const generation = draftGeneration;[\s\S]*?if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;/);
+  assert.match(practice, /async function handleRemoteDraftUpdate\(message\)[\s\S]*?const result = await window\.LimitlessCodeforcesOffline\.saveDraft\(problem,[\s\S]*?if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;/);
+  assert.match(practice, /async function runCustomTests\(\)[\s\S]*?const generationAtStart = executionGeneration;[\s\S]*?if \(activeProblem !== problemAtStart \|\| executionGeneration !== generationAtStart\) return;/);
+  assert.match(practice, /async function saveCustomTestFromForm\(\)[\s\S]*?const generationAtStart = draftGeneration;[\s\S]*?if \(activeProblem !== problemAtStart \|\| generationAtStart !== draftGeneration\) return;/);
 });
