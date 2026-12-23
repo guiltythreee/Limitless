@@ -1,3 +1,16 @@
+## Codeforces workspace recovery — online execution interruption checkpoint (23 December 2026)
+
+**Implementation branch:** feat/codeforces-stress-run-history-current-main-20261223; PR #1271.  
+**Known-good backup before this extension:** backup/codeforces-stress-history-before-phase5-recovery-20261223.
+
+- Sample/custom execution now aborts the active provider request immediately when the browser emits offline. The in-progress result card is changed from a misleading “Running” state to an explicit cancellation state; late provider completions are ignored through the existing execution-generation guard.
+- The learner receives an actionable connection-loss status and must reconnect/re-run. No cancelled execution is presented as an accepted result or official verdict.
+- Saved counterexample replay is also aborted on disconnect, while local differential stress execution remains local and is not needlessly cancelled by a network transition.
+- Reconnect refreshes provider availability in both workspace entry points through the shared practice/workbench scripts.
+- Reuse decision: Borrow. Extend the existing execution controller/generation guard, existing offline/online events, and existing stress replay controller. No new connectivity manager, provider, storage, or cache is introduced.
+- Tests were added to the existing stress-settings/workspace test suite but deliberately remain unrun until the implementation batch is complete.
+- Remaining Phase 5 acceptance still includes real-browser offline/reconnect, storage-quota failure and recovery, accessibility/keyboard review, stale problem-switch and navigation acceptance, and exact-head CI. No merge or deployment is authorized by this checkpoint.
+
 # Current checkpoint — Lectern annotations and five static exports deployed; production verification passed — 23 December 2026
 
 **Production release:** [Deploy run #51165572522](https://github.com/guiltythreee/Limitless/actions/runs/51165572522)  
