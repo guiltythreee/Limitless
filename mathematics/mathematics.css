@@ -89,7 +89,7 @@ html[data-theme="light"] .math-cross-disciplinary-symbol{background:#e0f5ed;colo
 
 /* Mathematics directory uses the shared semantic palette while retaining its violet identity. */
 .mathematics-page .mathematics-hero {
-  background: radial-gradient(ellipse at 85% 0%, rgba(165,128,255,.17), transparent 45%),
+  background: radial-gradient(ellipse at 85% 0%, color-mix(in srgb, var(--ll-secondary) 17%, transparent), transparent 45%),
     linear-gradient(110deg, var(--ll-surface), var(--ll-surface-raised));
   border-color: var(--ll-line);
 }
