@@ -159,6 +159,31 @@ test("production smoke verifies the vendored PDF.js stylesheet and all 16 viewer
 });
 
 
+test("production smoke verifies EPUB reader, vendor licenses and offline app-shell assets", () => {
+  assert.ok(viewerAssetsBlock, "production verifier must declare the Lectern viewer asset list");
+  const expected = [
+    "/tools/lectern/offline-manifest.json",
+    "/tools/lectern/offline-sw.js",
+    "/tools/lectern/offline.js",
+    "/tools/lectern/vendor/epub.min.js",
+    "/tools/lectern/vendor/epubjs.LICENSE.txt",
+    "/tools/lectern/vendor/epubjs.VERSION.txt",
+    "/tools/lectern/vendor/jszip.min.js",
+    "/tools/lectern/vendor/jszip.LICENSE.txt",
+    "/tools/lectern/epub-reader.mjs",
+    "/tools/lectern/epub-viewer.mjs",
+    "/shared/epub/epub-reader.mjs",
+    "/shared/epub/normalize.mjs",
+  ];
+  for (const path of expected) {
+    assert.ok(viewerAssetsBlock[1].includes(path), "production smoke is missing " + path);
+  }
+  assert.match(verifier, /for \\(const asset of (?:required)?[lL]ecternViewerAssets\\)[\\s\\S]*fetchUntil\\(asset\\.path/,
+    "each EPUB asset must be fetched from the exact deployed Worker version");
+  assert.match(verifier, /asset\\.contentType[\\s\\S]*arrayBuffer\\(\\)/,
+    "production smoke must validate EPUB asset MIME types and non-empty response bodies");
+});
+
 test("production smoke covers the MT200 practice workspace and all four published paper/solution pairs", () => {
   assert.ok(routesBlock, "production verifier must declare its route list");
   assert.ok(routesBlock[1].includes('"/metallurgy/mt200/practice/"'), "production smoke is missing the MT200 practice route");
