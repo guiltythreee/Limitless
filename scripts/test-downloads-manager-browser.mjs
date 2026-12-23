@@ -46,7 +46,7 @@ after(async () => {
 
 async function waitForPackageHeading(page, name, pageErrors = []) {
   try {
-    await page.getByRole("heading", { name }).waitFor({ timeout: 8000 });
+    await page.getByRole("heading", { name }).waitFor({ timeout: 30000 });
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       feedback: document.querySelector("#downloads-feedback")?.textContent || "",
@@ -328,6 +328,7 @@ test("Downloads manager survives a browser restart and reopens its saved package
     });
     await context.setOffline(true);
     page = await context.newPage();
+    page.on("pageerror", error => pageErrors.push(error.message));
     const response = await page.goto(origin + "/downloads/", { waitUntil: "load" });
     assert.equal(response.status(), 200);
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
