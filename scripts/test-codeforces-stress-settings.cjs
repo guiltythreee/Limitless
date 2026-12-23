@@ -261,3 +261,20 @@ test("run history excludes reference source and rejects malformed entries", () =
   assert.equal(history.length, 1);
   assert.equal(history[0].settings["cf-stress-reference"], undefined);
 });
+
+test("draft quota failures explain recovery without risking the saved site data", () => {
+  const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
+  assert.match(practice, /function draftStorageFailureMessage\(error, recoveryAvailable\)/);
+  assert.match(practice, /QuotaExceededError/);
+  assert.match(practice, /latest code is preserved in the browser recovery copy/);
+  assert.match(practice, /Do not clear Limitless site data/);
+  assert.match(practice, /copy it before navigating away/);
+  assert.match(practice, /draftStorageFailureMessage\(error, draftMirrorAvailable\)/);
+});
+
+test("late draft operation failures cannot overwrite a newly selected problem status", () => {
+  const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
+  assert.match(practice, /if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;\s*draftLastSaveStatus = draftMirrorAvailable/);
+  assert.match(practice, /if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;\s*setDraftStatus\(error\.message \|\| 'Could not restore this version\.'/);
+  assert.match(practice, /if \(activeProblem !== problem\) return;\s*setDraftStatus\('Named version could not be saved:/);
+});
