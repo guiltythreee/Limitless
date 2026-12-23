@@ -7,8 +7,7 @@ import { allQuestions, correctSet, grade, isMulti, questionByKey, type Q, type S
 import { clearDraft, latestByQuestion, recordAttempt, recordTest, saveDraft, toggleBookmark, useStore, type Attempt, type TestRecord, classifyMistake, markMistakeReviewed } from "../lib/store";
 import { MISTAKE_CATEGORIES, buildRevisionList, mistakeCategoryLabel, type MistakeCategory } from "../../../shared/studies/mistakes";
 import { analyzeAlgebraLearning } from "../lib/learning-intelligence";
-import { fmtTime, summarize } from "../lib/stats";
-import { StatsPanel } from "./Dashboard";
+import { fmtTime } from "../lib/stats";
 import {
   clearPlayerAnswer,
   createLearningPlayerSession,
@@ -22,7 +21,6 @@ import { algebraPlayerAdapter } from "../learning-player/adapter";
 import type { AlgebraPlayerAnswer } from "../learning-player/adapter-core";
 import { createLearningPlayerShell } from "../../../shared/learning-player/PlayerShell";
 import { handleNextQuestionKey } from "../../../shared/learning-player/keyboard";
-import { createStudyUtilityNav } from "../../../shared/studies/StudyUtilityNav";
 
 const LearningPlayerShell = (props: Parameters<typeof createLearningPlayerShell>[1]) =>
   createLearningPlayerShell(createElement, props);
@@ -35,20 +33,11 @@ const MARKCLS: Record<Status, string> = { correct: "text-emerald-500", incorrect
 const lessonTitle = (id: string) => lessons.find((l) => l.id === id)?.title ?? id;
 const DIFF_LABEL: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
-const NAV: { id: View; label: string; icon: string }[] = [
-  { id: "overview", label: "Overview", icon: "▦" },
-  { id: "all", label: "All Questions", icon: "↺" },
-  { id: "topics", label: "Topic-wise", icon: "☰" },
-  { id: "saved", label: "Bookmarked Qs", icon: "★" },
-  { id: "mistakes", label: "My Mistakes", icon: "⚠" },
-  { id: "history", label: "Test History", icon: "◷" },
-];
-
-export default function Practice({ lessonId, onSelectLesson, initialView = "overview", initialDifficulty = "all", initialScope, standalone = false }: { lessonId: string; onSelectLesson: (id: string, keepSection?: boolean) => void; initialView?: Exclude<View, "question">; initialDifficulty?: Difficulty | "all"; initialScope?: ScopeKind; standalone?: boolean }) {
+export default function Practice({ lessonId, initialView = "overview", initialDifficulty = "all", initialScope, standalone = false }: { lessonId: string; onSelectLesson?: (id: string, keepSection?: boolean) => void; initialView?: Exclude<View, "question">; initialDifficulty?: Difficulty | "all"; initialScope?: ScopeKind; standalone?: boolean }) {
   const store = useStore();
   const lesson = lessons.find((l) => l.id === lessonId)!;
   const [scopeKind, setScopeKind] = useState<ScopeKind>(initialScope ?? (initialView === "overview" ? "topic" : "all"));
-  const [view, setView] = useState<View>(initialView);
+  const [view, setView] = useState<View>(initialView === "overview" ? "all" : initialView);
   const [back, setBack] = useState<View>("all");
   const [session, setSession] = useState<LearningPlayerSession<Q, AlgebraPlayerAnswer>>(
     () => createLearningPlayerSession<Q, AlgebraPlayerAnswer>([]),
@@ -72,60 +61,37 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
     setBack(from);
     setView("question");
   }
-  function practiceAll() {
-    const keys = pool.map((q) => q.key);
-    const firstNew = keys.findIndex((k) => statusOf(k) === "unattempted");
-    open(keys, Math.max(0, firstNew), "overview");
-  }
-
-  const nav = view === "question" ? back : view;
-
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
-        <select value={scopeKind} onChange={(e) => { setScopeKind(e.target.value as ScopeKind); setView("overview"); }} className="pill" aria-label="What to practise">
-          <option value="topic">This topic: {lesson.title}</option>
-          <option value="rank">All topics of Sequence {pad2(lesson.rank)} (all at once)</option>
-          <option value="all">Every question in the archive (all at once)</option>
-        </select>
-        <span className="text-xs text-faint">{pool.length} questions · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</span>
-      </div>
-
       {view !== "question" && (
-        <div className="subnav mt-4 border-b border-gold/10 pb-3">
-          {createStudyUtilityNav(createElement, {
-            className: "algebra-utility-nav",
-            items: NAV.map((item) => ({
-              id: item.id,
-              label: item.label,
-              count: item.id === "saved" ? store.bookmarks.length : undefined,
-              active: nav === item.id,
-            })),
-            onSelect: (id) => {
-              const nextView = id as View;
-              if (standalone && ["all", "topics", "saved", "mistakes", "history"].includes(nextView)) {
-                setScopeKind("all");
-              }
-              setView(nextView);
-            },
-          })}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 pb-3">
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-body">{view === "saved" ? "Bookmarked questions" : view === "mistakes" ? "My mistakes" : view === "history" ? "Test history" : view === "topics" ? "Questions by chapter" : "Questions"}</h3>
+            <p className="mt-1 text-xs text-faint">{pool.length} available · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <select value={scopeKind} onChange={(e) => { setScopeKind(e.target.value as ScopeKind); setView("all"); }} className="pill max-w-full text-sm" aria-label="Question set">
+              <option value="topic">This topic: {lesson.title}</option>
+              <option value="rank">Sequence {pad2(lesson.rank)}</option>
+              <option value="all">All of linear algebra</option>
+            </select>
+            <button type="button" onClick={() => { if (view === "topics") setView("all"); else { setScopeKind("all"); setView("topics"); } }} className="px-1 text-xs text-mutedgold underline-offset-4 hover:text-gold hover:underline">{view === "topics" ? "All questions" : "Browse chapters"}</button>
+            <details className="group relative" data-study-review-menu="true">
+              <summary className="cursor-pointer list-none rounded-lg border border-gold/20 px-3 py-2 text-sm text-dim transition hover:border-gold/40 hover:text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+                Review <span className="ml-1 text-gold">⌄</span>
+              </summary>
+              <div className="absolute right-0 z-20 mt-2 grid min-w-48 gap-1 rounded-xl border border-gold/20 bg-ink p-2 shadow-2xl">
+                <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("saved"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Bookmarked questions <span className="float-right text-faint">{store.bookmarks.length}</span></button>
+                <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("mistakes"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">My mistakes</button>
+                <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("history"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Test history <span className="float-right text-faint">{store.tests.length}</span></button>
+              </div>
+            </details>
+          </div>
         </div>
       )}
 
       <div className="mt-5">
-        {view === "overview" && (
-          <div className="space-y-5">
-            <div className="grid gap-4">
-              <button onClick={practiceAll} disabled={pool.length === 0} className="card flex items-center justify-between text-left transition hover:border-gold/50">
-                <span><span className="serif text-xl">Practice {scopeKind === "topic" ? "Topic" : "All"} →</span><span className="mt-1 block text-xs text-dim">One question at a time, jumping to your first unattempted one</span></span><span className="text-2xl text-emerald-500">☰</span>
-              </button>
-
-            </div>
-            <StatsPanel scope={scopeKind === "topic" ? { kind: "lesson", id: lessonId } : scopeKind === "rank" ? { kind: "rank", rank: lesson.rank } : { kind: "all" }} poolSize={pool.length} />
-          </div>
-        )}
-
-        {view === "all" && <QuestionList pool={pool} title={scopeLabel} initialDifficulty={initialDifficulty} onOpen={(k, i) => open(k, i, "all")} onAnalysis={() => setView("overview")} />}
+        {view === "all" && <QuestionList pool={pool} title={scopeLabel} initialDifficulty={initialDifficulty} onOpen={(k, i) => open(k, i, "all")} />}
         {view === "saved" && <QuestionList pool={pool.filter((q) => store.bookmarks.includes(q.key))} title="Bookmarked questions" empty="Nothing saved yet. Tap ☆ on a question to keep it here." onOpen={(k, i) => open(k, i, "saved")} onAnalysis={() => setView("overview")} />}
         {view === "mistakes" && <><MistakeRevisionPanel attempts={store.attempts} /><QuestionList pool={pool.filter((q) => ["incorrect", "partial"].includes(statusOf(q.key)))} title="My mistakes (latest attempt not fully correct)" empty="No mistakes right now. Keep going." onOpen={(k, i) => open(k, i, "mistakes")} onAnalysis={() => setView("overview")} /></>}
 
@@ -305,7 +271,7 @@ function MistakeRevisionPanel({ attempts }: { attempts: Attempt[] }) {
 }
 
 // ---------- list with filters ----------
-function QuestionList({ pool, title, empty, onOpen, onAnalysis, initialDifficulty = "all" }: { pool: Q[]; title: string; empty?: string; onOpen: (keys: string[], i: number) => void; onAnalysis: () => void; initialDifficulty?: Difficulty | "all" }) {
+function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }: { pool: Q[]; title: string; empty?: string; onOpen: (keys: string[], i: number) => void; initialDifficulty?: Difficulty | "all" }) {
   const store = useStore();
   const latest = useMemo(() => latestByQuestion(store.attempts), [store.attempts]);
   const [hide, setHide] = useState(false);
@@ -392,8 +358,7 @@ function QuestionList({ pool, title, empty, onOpen, onAnalysis, initialDifficult
           );
         })}
       </div>
-      <div className="floating-analysis"><button onClick={onAnalysis}>▮▯ Analysis</button></div>
-      </div>
+            </div>
     </section>
   );
 }
