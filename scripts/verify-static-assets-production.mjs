@@ -132,6 +132,7 @@ const standaloneCourseAssets = [
 ];
 const explorationAssets = [
   { path: "/theme.css", contentType: /text\/css/i },
+  { path: "/shared/visual/foundation.css", contentType: /text\/css/i },
   { path: "/site-theme.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/humanities/humanities.css", contentType: /text\/css/i },
   { path: "/shared/studies/learner-experience.css", contentType: /text\/css/i },
