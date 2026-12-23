@@ -366,3 +366,16 @@ html[data-theme="light"] footer span { color: var(--gold); }
 @media (max-width: 600px) {
   html[data-theme="light"] .hero-content { padding: 24px 18px; }
 }
+
+
+/* Shared landing-page copy and controls follow the minimum readable type scale. */
+.description, .section-description, .group-note, .card p {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.button {
+  min-height: 44px;
+  font-size: .875rem;
+  letter-spacing: .08em;
+}
+.status { font-size: .75rem; letter-spacing: .06em; }
