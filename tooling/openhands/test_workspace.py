@@ -60,6 +60,33 @@ class OpenHandsWorkspaceTests(unittest.TestCase):
             with self.assertRaises(WorkspaceError):
                 prepare_workspace(repo, root / "workspaces")
 
+    def test_cloud_credentials_and_infrastructure_state_paths_are_refused(self):
+        sensitive_paths = [
+            "application_default_credentials.json",
+            "service-account.json",
+            "service_account_key.json",
+            ".docker/config.json",
+            ".kube/config",
+            "kubeconfig",
+            ".azure/accessTokens.json",
+            "terraform.tfstate",
+            "terraform.tfstate.backup",
+            "infra/terraform.tfvars",
+            "infra/terraform.tfvars.json",
+            ".netrc",
+        ]
+        for sensitive_path in sensitive_paths:
+            with self.subTest(path=sensitive_path), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                repo = self.create_repo(root)
+                target = repo / sensitive_path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("fixture credential material\\n", encoding="utf-8")
+                run_git(repo, "add", sensitive_path)
+                run_git(repo, "commit", "-m", "add sensitive fixture")
+                with self.assertRaises(WorkspaceError):
+                    prepare_workspace(repo, root / "workspaces")
+
     def test_patch_export_contains_agent_commits_only(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
