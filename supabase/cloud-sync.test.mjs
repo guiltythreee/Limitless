@@ -249,6 +249,7 @@ async function boot(seed, remoteRows, options = {}) {
           return {
             async eq(column, value) {
               assert.equal(column, "user_id");
+              options.onSelect?.();
               if (selectFailures > 0) {
                 selectFailures--;
                 return { data: null, error: { message: "simulated offline read", status: options.selectErrorStatus ?? 503 } };
@@ -346,6 +347,34 @@ const remoteRows = [{
   is_deleted: false,
 }];
 
+// A forced foreground refresh received during initial hydration is coalesced
+// and executed once the current hydration read completes.
+let releaseInitialHydration;
+const initialHydrationGate = new Promise((resolve) => { releaseInitialHydration = resolve; });
+let hydrationReadCount = 0;
+const refreshDuringHydration = await boot({}, remoteRows.map((row) => ({ ...row })), {
+  deferSelect: initialHydrationGate,
+  onSelect: () => { hydrationReadCount++; },
+  allowSyncError: true,
+});
+for (let attempt = 0; attempt < 20 && hydrationReadCount === 0; attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(hydrationReadCount, 1, "initial account hydration has started its remote read");
+await refreshDuringHydration.window.LimitlessCloudSync.refresh();
+releaseInitialHydration();
+for (let attempt = 0; attempt < 40 && hydrationReadCount < 2; attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(hydrationReadCount, 2,
+  "a forced refresh during hydration triggers one follow-up remote read");
+for (let attempt = 0; attempt < 20 && !refreshDuringHydration.window.LimitlessCloudSync.isReady(); attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(refreshDuringHydration.window.LimitlessCloudSync.isReady(), true,
+  "the coalesced refresh leaves the account ready");
+
+// 
 // An initial signed-out session must leave unowned local-first progress
 // available after reload. Only an actual account sign-out may clear that surface.
 const initialGuestValue = JSON.stringify({ completed: ["guest-progress-before-reload"] });
