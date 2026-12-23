@@ -14,7 +14,7 @@ for (const [label, sql] of [
 ]) {
   assert.match(
     sql,
-    /create or replace function public\\.get_cloud_sync_generation\\(\\)[\\s\\S]*?set search_path = ''\\s+as \\$\\$[\\s\\S]*?end;\\s+\\$\\$;/,
+    /create or replace function public\.get_cloud_sync_generation\(\)[\s\S]*?set search_path = ''\s+as \$\$[\s\S]*?end;\s+\$\$;/,
     `${label} must define the authenticated generation reader with valid dollar-quoted PL/pgSQL`
   );
 }
