@@ -29,6 +29,31 @@ test("numeric questions without requested decimal precision retain their configu
   const question = { ...fourDecimalQuestion, question: "Give your answer.", numericAnswer: { value: 10, tolerance: 0.1 } };
   assert.deepEqual(grade(question, [10.05]), { score: 1, status: "correct" });
 });
+
+test("the seven numeric items without explicit precision retain their exact independently checked answers", () => {
+  const expected = [
+    ["divisible by none of 2, 3, 5", 26],
+    ["divisible by 3, 5 or 7", 543],
+    ["no bin is empty", 150],
+    ["coprime to 60", 16],
+    ["expected number of further boxes", 9],
+    ["D_6", 265],
+    ["exactly 3 fixed points", 315],
+  ];
+  for (const [fragment, answer] of expected) {
+    const item = allQuestions.map(({ item }) => item).find((candidate) => candidate.numericAnswer && candidate.question.includes(fragment));
+    assert.ok(item, `missing numeric question: ${fragment}`);
+    assert.equal(item.numericAnswer.value, answer, fragment);
+    assert.deepEqual(grade(item, [answer]), { score: 1, status: "correct" }, fragment);
+  }
+});
+
+test("the birthday conditional item accepts its four-decimal rounded answer", () => {
+  const item = allQuestions.map(({ item }) => item).find((candidate) => candidate.question.includes("3 children") && candidate.numericAnswer);
+  assert.ok(item);
+  assert.equal(item.numericAnswer.value, 0.571429);
+  assert.deepEqual(grade(item, [0.5714]), { score: 1, status: "correct" });
+});
 test("every bank question that requests decimal places accepts its rounded target", () => {
   const numeric = allQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
   const explicit = numeric.filter((item) => /\bto\s+\d+\s+decimal\s+places?\b/i.test(item.question));
