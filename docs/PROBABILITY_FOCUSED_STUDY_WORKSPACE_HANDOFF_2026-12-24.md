@@ -1,41 +1,48 @@
-# Probability focused study workspace — 24 December 2026
+# Consistent study workspace — 24 December 2026
 
 ## User outcome
 
-When a learner opens a Probability chapter, the lesson or question should be the visual focus. Secondary review tools remain available without competing with the main study activity.
+Across the academic study sections, learners should reach the actual chapter, lesson or question quickly. The introduction should orient without occupying the first screen. Topic-wise practice should be organised by chapter, and opening any question must retain access to the complete selected chapter queue.
 
 ## Reuse decision
 
-- **Decision: Borrow.** Keep the existing Probability page, chapter/section state, question bank, question list, learning-player session, bookmark/mistake stores and Progress view.
-- Reuse evidence: `probability-source/app/page.tsx`, `probability-source/app/components/Practice.tsx`, `probability-source/app/components/Analysis.tsx`, `probability-source/app/components/Dashboard.tsx`, `shared/studies/StudyModeTabs.ts` and `shared/studies/StudyUtilityNav.ts` were inspected on current main.
-- No new package, state store, route, question engine, progress contract or hosted service.
-- The shared utility navigation was intentionally removed from the Probability practice view because six equally weighted destinations were duplicating the main activity hierarchy. Existing review destinations remain reachable through a compact disclosure.
+- **Decision: Borrow.** Extend the existing discipline-owned Probability, Linear Algebra and Logical Reasoning lesson/question stores, their existing Practice components, deep-link state, and shared shared/studies/learner-experience.css.
+- Preserve each discipline's question schema, IDs, player adapter, progress/bookmark/mistake/test stores and offline contracts. No parallel question registry, state store, route architecture, package or hosted service.
+- Shared styling is applied through the already imported learner-experience stylesheet; no new styling framework or dependency.
 
-## Implemented on this branch
+## Implemented
 
-- Practice now opens directly to the current question list rather than a large overview dashboard.
-- Removed the peer navigation row for Overview, All Questions, Topic-wise, Bookmarked Questions, My Mistakes and Test History.
-- Question scope (this topic, current sequence, or all Probability questions) is integrated into the compact Questions toolbar.
-- Bookmarks, mistakes and test history remain accessible under a secondary Review disclosure.
-- Removed the duplicate floating Analysis action; Progress remains available from the existing Progress destination.
-- Removed the repeated Learn / Practice / Progress shortcuts from the Probability header. The chapter's Learn / Examples / Practice / Test modes remain the canonical in-chapter navigation.
-- Reduced the chapter mode tabs' height and width while retaining responsive wrapping, focus styling and all four modes.
-- Legacy `overview` and `topics` initial view values are normalised to the question list. Existing deep-link query parameters and saved learner data are not migrated or deleted.
+- Reduced the vertical footprint and headline scale of the Probability, Linear Algebra and Logical Reasoning course introductions. Applied consistent compact sizing to shared study landing heroes, Statistics and Mathematics hub hero surfaces through the shared learner-experience stylesheet.
+- Restored a chapter-organised topic-wise question view in Probability, Linear Algebra and Logical Reasoning. It groups chapters by sequence, shows question/attempt counts and compact progress, and keeps chapters with no questions visible but non-interactive instead of silently omitting them.
+- Chapter rows link directly to the owning discipline's selected chapter practice view, respecting each module's production base path.
+- Fixed the practice queue defect across all three question workspaces: the visible question list can be narrowed by attempted status, difficulty or topic, but opening a question now constructs the player queue from the complete selected chapter/scope (or the explicitly selected topic), not the already filtered display list. Sorting remains respected.
+- Added scope=topic|rank|all deep-link parsing so chapter rows open the intended question set.
+- Existing question IDs, lesson IDs, answer records, attempts, bookmarks, mistake classifications, tests, progress stores and offline data remain unchanged.
+
+## Root cause
+
+QuestionList rendered a filtered list, then passed only that list's keys to the player. That made display filters silently remove questions from the practice session itself. The player queue is now built independently from the selected scope and explicit topic selector; display filters no longer restrict which questions can be reached once a session starts.
+
+The previous topic-wise view was a two-column card grid built from lessons.filter(lesson => lesson.quiz.length). It did not present a chapter hierarchy and omitted chapters without a local quiz. The replacement is an ordered chapter list grouped by sequence, with empty chapters visible and accurately marked.
 
 ## Files changed
 
-- `probability-source/app/components/Practice.tsx`
-- `probability-source/app/page.tsx`
-- `probability-source/app/globals.css`
+- probability-source/app/components/Practice.tsx
+- probability-source/app/page.tsx
+- linear-algebra-source/app/components/Practice.tsx
+- linear-algebra-source/app/page.tsx
+- logical-reasoning-source/app/components/Practice.tsx
+- logical-reasoning-source/app/page.tsx
+- shared/studies/learner-experience.css
+- Existing tracker and this handoff.
 
 ## Validation boundary
 
-- Branch was created from current `main` at `73a54c7740e3b679f73cddfad166a913826b5881`; it remains based on that exact mainline snapshot. Commit count is not used as a completion signal.
-- No new dependencies or storage keys.
-- Exact-head Probability build/CI and rendered browser review are pending. Do not claim visual acceptance or production deployment.
-- Because Probability is statically exported, after merge its generated export must be refreshed through the existing Probability publisher and pass the existing source-commit freshness gate before any Cloudflare deployment.
-- No production deployment requested or performed.
+- Branch: feat/probability-focused-study-workspace-20261224.
+- Exact-head build/CI and rendered desktop/mobile review have not yet been confirmed. Do not claim visual acceptance, successful builds or production deployment until the current PR head has corresponding evidence.
+- No production static exports were regenerated and no Cloudflare deployment was requested or performed. After merge, regenerate each affected module's static export using its existing publisher and pass the existing source-commit freshness gate before deployment.
+- No new dependency, storage key or data migration.
 
 ## Next action
 
-Open a draft PR, inspect exact-head Probability checks, then review the actual chapter reading and practice flow at desktop and narrow widths. Preserve the four lesson modes, question attempt history, bookmarks, mistake classifications and test records.
+Run the affected Probability, Linear Algebra and Logical Reasoning builds and existing focused app tests on the exact PR head; then review the first-use course landing, chapter list, filtered-question-to-player path and narrow-screen layout.
