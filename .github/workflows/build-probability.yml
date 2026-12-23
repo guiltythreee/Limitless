@@ -116,6 +116,9 @@ jobs:
       - name: Test offline lesson export and grading parity
         working-directory: probability-source
         run: npm run test:offline-export
+      - name: Test numeric-answer precision grading
+        working-directory: probability-source
+        run: npm run test:question-grading
 
       - name: Type-check
         working-directory: probability-source
@@ -324,6 +327,7 @@ jobs:
           npm run test:header
           npm run validate:curriculum
           npm run test:curriculum-evidence
+          npm run test:question-grading
 
       - name: Type-check
         working-directory: probability-source
