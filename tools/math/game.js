@@ -1657,6 +1657,7 @@
           }
         }
         if (data.meta && !mergeMeta(data.meta, null)) failedAreas.push('XP and learning metadata');
+        // A queued retry is not proof of a durable save, so keep partial completion explicit.
         $('io-note').textContent = 'Imported ' + added + ' new runs.' +
           (failedAreas.length
             ? ' Some data could not be saved: ' + failedAreas.join(', ') + '. Storage may retry these writes; check the storage warning before leaving this page.'
