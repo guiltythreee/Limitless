@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "9683196f189ef3d7939584fe85a805b3b364acef",
+  "audited_main_commit": "d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
@@ -588,7 +588,7 @@
       "owner_paths": [
         "tooling/labs/jsxgraph/",
         "calculus/index.html",
-        "tooling/web-quality/audit-calculus.mjs",
+        "tooling/web-quality/audit-calculus.mjs"
       ],
       "integration_points": [
         "Pinned JSXGraph powers the existing static tangent/derivative explorer route.",
