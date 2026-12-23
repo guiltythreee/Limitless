@@ -43,7 +43,7 @@ export default function ChessPuzzle(){
   const [solved,setSolved]=useState(false);
   const [hintVisible,setHintVisible]=useState(false);
   const [solutionVisible,setSolutionVisible]=useState(false);
-  const [feedback,setFeedback]=useState(puzzle.instruction);
+  const [feedback,setFeedback]=useState<string>(puzzle.instruction);
   const projection=projectBoard(game);
   const history=game.history();
   const solvedCount=puzzleIndex+(solved?1:0);
