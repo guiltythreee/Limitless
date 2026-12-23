@@ -196,7 +196,6 @@ function LichessPuzzleSession({
     from: string,
     to: string,
   ) {
-    if (mapping.skillIds.length === 0) return;
     const occurredAt = Date.now();
     onAttempt({
       puzzleId: puzzle.id,
@@ -372,7 +371,7 @@ function LichessPuzzleSession({
             <p>Source rating is the puzzle's Lichess difficulty, not an estimate of your playing rating. Official Lichess puzzle data · CC0-1.0.</p>
             <div className="attempt-row"><span>Attempts</span><strong>{attempts}</strong></div>
             <div className="attempt-row"><span>Session solved</span><strong>{solvedCount}</strong></div>
-            <div className="attempt-row"><span>Mapped skills</span><strong>{mapping.skillIds.length}</strong></div>
+            <div className="attempt-row"><span>Skill evidence</span><strong>{mapping.skillIds.length || "General"}</strong></div>
             <div className="puzzle-feedback" role="status" aria-live="polite" aria-atomic="true">{feedback}</div>
             <button className="primary-action" type="button" onClick={resetPuzzle}>Reset puzzle</button>
             {solved && (
@@ -431,6 +430,12 @@ function LichessPuzzleSession({
                     ? "Browser storage could not be read. This session remains playable."
                     : "Loading local attempt history."}
             </p>
+            {mapping.skillIds.length === 0 && mapping.contextTags.length > 0 && (
+              <p className="rules-note">
+                General practice: {mapping.contextTags.join(", ")} describe context rather than a specific skill.
+                These attempts are saved but excluded from skill-specific progress.
+              </p>
+            )}
             {mapping.unmappedThemes.length > 0 && (
               <p className="rules-note">Tags awaiting skill review: {mapping.unmappedThemes.join(", ")}</p>
             )}
