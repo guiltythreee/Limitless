@@ -1,3 +1,10 @@
+## Current checkpoint — 24 December 2026
+
+**Current main:** `fb3454ccd9b2c87b3cb7bfd3a7a4afa921f56a0a`.
+**Production reader:** current main routes the Bookkeys shell to the preserved standalone `bookkeys-legacy.html`; the compatibility URL redirects there. The React/TypeScript reader remains isolated.
+**Acceptance work:** PR #1380 is being reconciled against current main. Its production smoke must verify the preserved reader and meaningful browser interactions against the exact deployed Worker version.
+**Release boundary:** no production deployment, reader cutover, storage-contract change, book-file change, or learner-data migration is included. The post-deploy smoke runs only after a separately approved release.
+
 # Bookkeys migration status
 
 ## Repository audit: migration tracks
