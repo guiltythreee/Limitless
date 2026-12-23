@@ -39,17 +39,54 @@ create table if not exists public.user_progress (
 alter table public.user_progress enable row level security;
 drop policy if exists "Users can read their own progress" on public.user_progress;
 create policy "Users can read their own progress" on public.user_progress
-  for select to authenticated using ((select auth.uid()) = user_id);
+  for select to authenticated using (
+    (select auth.uid()) = user_id
+    and (
+    storage_key = any (array[
+      'limitless.profile-equipment.v1',
+      'limitless-lsr1-project-registry-v1',
+      'limitless.global-level-notifications.v1',
+      'limitless.global-activity-goal.v1',
+      'limitless.competition.regional-qualification.v1',
+      'limitless.competition.linked-accounts.v1',
+      'limitless.competition.codeforces-learning.v1',
+      'limitless.competition.codeforces-learning-accounts.v1',
+      'limitless-competitive-programming-lsr1-v1',
+      'limitless.competition.codeforces-problemset.v2',
+      'limitless.competition.codeforces-mistake-tags.v1',
+      'limitless.competition.codeforces-notes.v1',
+      'limitless.competition.codeforces-shelf-snapshot.v1',
+      'limitless.competition.codeforces-replacement-snapshot.v1',
+      'limitless.codeforces.virtual-contests.v1',
+      'limitless.math.v1.runs',
+      'limitless.math.v1.attempts',
+      'limitless.math.v1.prefs',
+      'limitless.math.v1.meta',
+      'limitless.math.v1.profile',
+      'limitless-math-lsr1-v1',
+      'hc3-progress-v1',
+      'hc3-progress-v2',
+      'hc3-progress-v3',
+      'limitless.reward.probability-activated-at.v1',
+      'limitless.quant.career-track.v1',
+      'mm-mt200-v1',
+      'mm-mt200-practice-v1',
+      'mm-mt201-v1',
+      'mm-mt202-v1',
+      'mm-mt203-v1',
+      'mm-degree-planner-v1',
+      'mm-mt201-drafts-v1',
+      'mm-mt202-drafts-v1',
+      'mm-mt203-drafts-v1',
+      'mm-theme-v1',
+      'limitless.study.mistake-classifications.v1'
+    ]::text[])
+    or storage_key like 'limitless.competition.codeforces-note.v1.%'
+  )
+  );
 drop policy if exists "Users can insert their own progress" on public.user_progress;
-create policy "Users can insert their own progress" on public.user_progress
-  for insert to authenticated with check ((select auth.uid()) = user_id);
 drop policy if exists "Users can update their own progress" on public.user_progress;
-create policy "Users can update their own progress" on public.user_progress
-  for update to authenticated using ((select auth.uid()) = user_id)
-  with check ((select auth.uid()) = user_id);
 drop policy if exists "Users can delete their own progress" on public.user_progress;
-create policy "Users can delete their own progress" on public.user_progress
-  for delete to authenticated using ((select auth.uid()) = user_id);
 
 -- Server-side privacy boundary: reject Bookkeys and Lectern data even from
 -- older clients that still include these keys in a cloud-sync upsert. Returning
