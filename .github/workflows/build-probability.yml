@@ -18,6 +18,7 @@ on:
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
       - "scripts/test-static-export-build-id.mjs"
+      - "scripts/test-probability-export-inputs.mjs"
       - "supabase/**"
       - "shared/**"
       - "meta/**"
@@ -38,6 +39,7 @@ on:
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
       - "scripts/test-static-export-build-id.mjs"
+      - "scripts/test-probability-export-inputs.mjs"
       - "supabase/**"
       - "shared/**"
       - "meta/**"
@@ -178,6 +180,8 @@ jobs:
 
       - name: Test static-export build-ID contract
         run: node --test scripts/test-static-export-build-id.mjs
+      - name: Guard Probability JupyterLite and Manim export inputs
+        run: node --test scripts/test-probability-export-inputs.mjs
       - name: Derive deterministic Probability build ID
         run: node scripts/derive-static-export-build-id.mjs probability
 
