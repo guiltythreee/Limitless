@@ -26,10 +26,12 @@ export function grade(item: QuizItem, picked: number[]): { score: number; status
     // When a prompt specifies decimal places, do not accept a value outside the
     // rounding interval for that precision, even if the bank's generic tolerance is wider.
     const precision = item.question.match(/\bto\s+(\d+)\s+decimal\s+places?\b/i);
-    const requestedTolerance = precision ? 0.5 * 10 ** -Number(precision[1]) : Number.POSITIVE_INFINITY;
+    const places = precision ? Math.min(15, Number(precision[1])) : undefined;
+    const target = places === undefined ? item.numericAnswer.value : Number(item.numericAnswer.value.toFixed(places));
+    const requestedTolerance = places === undefined ? Number.POSITIVE_INFINITY : 0.5 * 10 ** -places;
     const tolerance = Math.min(item.numericAnswer.tolerance, requestedTolerance);
-    const roundingSlack = Number.EPSILON * Math.max(1, Math.abs(item.numericAnswer.value)) * 4;
-    const correct = valid && Math.abs(picked[0] - item.numericAnswer.value) <= tolerance + roundingSlack;
+    const roundingSlack = Number.EPSILON * Math.max(1, Math.abs(target)) * 4;
+    const correct = valid && Math.abs(picked[0] - target) <= tolerance + roundingSlack;
     return { score: correct ? 1 : 0, status: correct ? "correct" : "incorrect" };
   }
   const right = correctSet(item);
