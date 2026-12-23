@@ -90,6 +90,18 @@ class OpenHandsWorkspaceTests(unittest.TestCase):
                 with self.assertRaises(WorkspaceError):
                     prepare_workspace(repo, root / "workspaces")
 
+    def test_secret_management_documentation_is_not_flagged(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            repo = self.create_repo(root)
+            docs = repo / "docs"
+            docs.mkdir()
+            (docs / "secret-management.md").write_text("safe guidance\\n", encoding="utf-8")
+            run_git(repo, "add", "docs/secret-management.md")
+            run_git(repo, "commit", "-m", "add safe documentation")
+            project = prepare_workspace(repo, root / "workspaces")
+            self.assertTrue((project / "docs" / "secret-management.md").is_file())
+
     def test_patch_export_contains_agent_commits_only(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
