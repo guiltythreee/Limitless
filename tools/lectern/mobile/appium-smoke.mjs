@@ -124,7 +124,7 @@ try {
     " while (Date.now() < deadline) { if (!exists()) return { removed: true }; await new Promise(resolve => setTimeout(resolve, 200)); }",
     " throw new Error('The temporary mobile EPUB fixture remained in the local library.');",
     "})().then(done).catch(error => done({ error: error.message }));"
-  ].join('\\n');
+  ].join("\n");
 
   const fixtureScript = [
     "const done = arguments[arguments.length - 1];",
@@ -151,7 +151,7 @@ try {
     " input.dispatchEvent(new Event('change', { bubbles: true }));",
     " return { bytes: bytes.length };",
     "})().then(done).catch(error => done({ error: error.message }));"
-  ].join("\\n");
+  ].join("\n");
   const fixtureResult = await evaluateAsync(fixtureScript);
   if (fixtureResult?.error) throw new Error("Could not create the on-device EPUB fixture: " + fixtureResult.error);
 
@@ -196,7 +196,7 @@ try {
     " };",
     " done({ ready: true });",
     "} catch (error) { done({ error: error.message }); }"
-  ].join("\\n"));
+  ].join("\n"));
   await clickXpath("//section[contains(@class,'bt-split-panel')]//button[normalize-space(.)='Download chapter EPUBs (ZIP)']");
   await waitFor("chapter EPUB ZIP generation", async () => await evaluate("return window.__lecternLastDownload ? 'ready' : null;"), 30_000);
 
@@ -241,7 +241,7 @@ try {
     " if (testBook.outline !== " + JSON.stringify(outline) + ") throw new Error('The original reading outline changed during export.');",
     " return { count: results.length, files: results, originalBytesPreserved: true };",
     "})().then(done).catch(error => done({ error: error.message }));"
-  ].join("\\n"));
+  ].join("\n"));
   if (exported?.error) throw new Error("Mobile EPUB chapter export validation failed: " + exported.error);
 
   const cleanupResult = await evaluateAsync(cleanupScript);
