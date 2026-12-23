@@ -97,7 +97,7 @@ The expanded acceptance adds six checksum-pinned fixtures selected from xberg-io
 | Fixture | Rights recorded by corpus | Additional coverage |
 | --- | --- | --- |
 | IDPF Children's Literature | Public domain in the USA, stated in its package document | EPUB3 navigation document included in the spine; image-only cover |
-| Project Gutenberg #1661, The Adventures of Sherlock Holmes | Public domain in the USA | EPUB2 spine-linked NCX and a long multi-chapter work |
+| Project Gutenberg #1661, The Adventures of Sherlock Holmes | Public domain in the USA | EPUB2 NCX navigation, including manifest discovery when the spine omits its optional `toc` attribute, and a long multi-chapter work |
 | W3C `nav-spine_in-spine` | W3C Software and Document License | Minimal navigation-document-in-spine conformance case |
 | W3C `pkg-spine-order-svg` | W3C Software and Document License | SVG spine items and exact spine-order preservation |
 | W3C `ocf-url_link-leaking-relative` | W3C Software and Document License | Relative-resource paths across package directories |
