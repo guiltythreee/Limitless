@@ -147,9 +147,6 @@ test("closing and reopening the same problem invalidates stress runs and counter
     let signal;
     let progress;
     root.LimitlessCodeforcesPractice.currentPackage = () => ({ problem: first });
-    get("cf-practice-code").value = "candidate";
-    get("cf-stress-reference").value = "reference";
-    get("cf-stress-seed").value = "7";
     root.LimitlessCodeforcesExecution = { selectProvider: () => ({
       id: "local-test", label: "Local test provider", requiresNetwork: false,
       stressCapabilities: { dedicatedWorker: true, terminatesOnAbort: true, enforcesOutputLimit: true, enforcesMemoryLimit: true }
@@ -163,8 +160,11 @@ test("closing and reopening the same problem invalidates stress runs and counter
       }
     };
     open(first);
+    get("cf-practice-code").value = "candidate";
+    get("cf-stress-reference").value = "reference";
+    get("cf-stress-seed").value = "7";
     const run = root.LimitlessCodeforcesStressWorkbench.run();
-    assert.equal(signal.aborted, false);
+    assert.equal(signal?.aborted, false, "the local stress fixture must reach its execution provider before close");
     close();
     assert.equal(signal.aborted, true, "closing the problem aborts the active stress provider");
     const closedStatus = get("cf-stress-status").textContent;
@@ -237,11 +237,11 @@ test("offline disconnect aborts online execution and counterexample replay", () 
   assert.match(practice, /activeExecutionController && activeExecutionRequiresNetwork/);
   assert.match(practice, /activeExecutionRequiresNetwork = provider\.requiresNetwork === true/);
   assert.match(practice, /cancelActiveExecution\(\);[\s\S]*Connection lost\. The active online execution was cancelled/);
-  assert.match(practice, /catch \(error\) \{\s*if \(activeProblem !== problem\) return;[\s\S]*Custom tests could not be read/);
-  assert.match(practice, /if \(activeProblem !== problemAtStart\) return;\s*resetCustomTestForm\(\)/);
-  assert.match(practice, /if \(activeProblem !== problemAtStart\) return;\s*if \(!test\)/);
-  assert.match(practice, /await store\.removeCustomTest\(id\);\s*if \(activeProblem !== problemAtStart\) return;/);
-  assert.match(practice, /if \(activeProblem !== problem\) return;[\s\S]*Draft history could not be read:/);
+  assert.match(practice, /catch \(error\) \{\s*if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;[\s\S]*Custom tests could not be read/);
+  assert.match(practice, /if \(activeProblem !== problemAtStart \|\| generationAtStart !== draftGeneration\) return;\s*resetCustomTestForm\(\)/);
+  assert.match(practice, /if \(activeProblem !== problemAtStart \|\| generationAtStart !== draftGeneration\) return;\s*if \(!test\)/);
+  assert.match(practice, /await store\.removeCustomTest\(id\);\s*if \(activeProblem !== problemAtStart \|\| generationAtStart !== draftGeneration\) return;/);
+  assert.match(practice, /if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;[\s\S]*Draft history could not be read:/);
   assert.match(practice, /activeExecutionCard\.textContent = 'Execution cancelled before this test completed\.'/);
   assert.match(practice, /window\.addEventListener\('online', \(\) => \{ updateExecutionAvailability\(\)/);
   assert.match(workbenchSource, /root\.addEventListener\("offline", \(\) => \{/);
