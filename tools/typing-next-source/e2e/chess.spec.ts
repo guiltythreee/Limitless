@@ -186,6 +186,10 @@ test("the learner can import and navigate a local PGN replay",async({page})=>{
   await page.goto("/chess/");
   await page.getByRole("button",{name:"Replay a game"}).click();
   const source=page.getByRole("textbox",{name:"Paste a PGN game"});
+  await page.getByRole("button",{name:"Load example"}).focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#pgn-file")).toBeFocused();
+  await expect(page.locator(".pgn-file-label")).toHaveCSS("outline-style","solid");
   await source.fill(`[Event "Replay acceptance"]
 [White "Ada"]
 [Black "Turing"]
@@ -202,8 +206,11 @@ test("the learner can import and navigate a local PGN replay",async({page})=>{
   await page.getByRole("button",{name:"Next move"}).click();
   await expect(page.getByText("position 1 of 6")).toBeVisible();
   await expect(page.getByText("1. e4",{exact:true})).toBeVisible();
+  await expect(page.locator(".pgn-announcement")).toHaveAttribute("aria-live","polite");
+  await expect(page.locator(".pgn-announcement")).toContainText("Current move: e4");
   await page.getByRole("button",{name:"Go to move 4"}).click();
   await expect(page.getByText("position 4 of 6")).toBeVisible();
+  await expect(page.locator(".pgn-announcement")).toContainText("Current move: Nc6");
   await expect(page.getByRole("button",{name:"Go to move 4"})).toHaveClass(/is-current/);
   await expect(page.getByRole("button",{name:"Go to move 4"})).toHaveAttribute("aria-current","step");
   await page.getByRole("button",{name:"Go to end"}).click();
