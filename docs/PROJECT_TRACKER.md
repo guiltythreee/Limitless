@@ -3764,3 +3764,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - Extended the existing Calculus browser audit to assert that the course link carries the secant-to-tangent label while remaining exclusive to the derivatives topic.
 - Updated the canonical interactive-mathematics registry entry and adoption guide. No new route, course topic, package or learner-progress record was introduced.
 - Key commits: course resource label `7a2d24c7cf2a3c699af75b6879bd105f61d2d9a7`; lab copy `8f72b4c90981e37703367d18d896aca107e72f01`; course audit `f721d8501826b4720ce1ccba12e5bec1483a7f04`; registry `5efb086329e20e91c8257af099229e755ba31d00`; adoption guide `cd686c15ec481d33232ec943b44c2639fe5a2317`.
+
+
+### OpenHands snapshot credential-guard hardening — 24 December 2026
+
+- Extended the existing filename-based snapshot guard to cover SSH private-key names (id_rsa, id_ed25519, id_ecdsa, id_dsa, security-key private keys) and certificate/key containers (.pem, .p12, .pfx, .key), alongside the existing cloud, Docker, Kubernetes, Azure and Terraform credential paths.
+- Added focused Windows-runner fixtures for every private-key/container case and a positive fixture proving a public id_ed25519.pub key remains allowed. Existing secret-management documentation remains allowed.
+- Checked the regex against the new positive/negative fixtures locally. The guard remains filename-based, not content scanning; it is intentionally conservative and does not claim to detect secrets embedded in ordinary source files.
+- Backup before the fixture changes: backup/open-source-adoption-pr1402-pre-ssh-guard-tests-c29cb66.
+- Test update: 8269fde5597387931a0e22400b5772283fcbe9ac. The existing Windows preflight workflow owns execution; no separate test workflow was added.
