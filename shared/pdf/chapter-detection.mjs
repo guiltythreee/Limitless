@@ -187,7 +187,19 @@ export function detectChapterStarts(pages, outline = []) {
     const chapterSizeThreshold = medianSize > 0 && lines.length > 1 ? medianSize * 1.1 : 0;
     const chapterHeadings = lines
       .map(line => ({ line, match: CHAPTER_RE.exec(clean(line.text)) }))
-      .filter(item => item.match && (Number(item.line.size) || 0) >= chapterSizeThreshold);
+      .filter(item => {
+        if (!item.match) return false;
+        const size = Number(item.line.size) || 0;
+        const hasTypography = size >= chapterSizeThreshold;
+        const inTopRegion = Number(item.line.y) >= height * 0.6;
+        const isPartOrBook = /^(part|book)\b/i.test(clean(item.line.text));
+        const rest = clean(item.match[2]);
+        const hasHeadingDelimiter = /^[-–—:]/.test(rest);
+        // Part/book overview prose often starts with the same label as a real
+        // heading. Require a heading-like delimiter or distinct typography.
+        if (isPartOrBook && !hasTypography && !hasHeadingDelimiter && rest) return false;
+        return inTopRegion || hasTypography;
+      });
     const largestChapterHeading = chapterHeadings.length
       ? Math.max(...chapterHeadings.map(item => Number(item.line.size) || 0))
       : 0;
