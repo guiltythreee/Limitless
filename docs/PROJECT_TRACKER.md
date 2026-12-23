@@ -1729,3 +1729,11 @@ The workbench restores reference code and settings on this device. Actual browse
 - Added coverage for the bounded history, preservation, malformed/future records, failure statuses, shared Unicode difference segmentation and diagnostic metadata in `scripts/test-codeforces-stress-settings.cjs`; validation is deferred until the implementation batch is complete.
 - No compiler/provider integration, remote stress execution or production deployment.
 - **Next:** complete the remaining integrated workspace implementation, then run the exact-head storage, stress-engine, accessibility, offline/reconnect and browser acceptance suite before release. Compiler integration remains Phase 6 / last.
+
+
+### Codeforces Phase 5 — storage recovery follow-up (23 December 2026)
+
+- Draft persistence continues to use the existing IndexedDB `drafts` store plus the timestamped localStorage recovery mirror; no parallel storage system was introduced.
+- Quota-specific failure messages now distinguish a preserved recovery copy from code that exists only in the active tab. They warn against clearing Limitless site data while a draft is unsaved.
+- Late async failures from draft conflict resolution, revision restore, named checkpoints, and cross-tab reconciliation are generation/problem guarded.
+- Added deferred assertions in `scripts/test-codeforces-stress-settings.cjs`. Tests remain unrun until the implementation batch is complete.
