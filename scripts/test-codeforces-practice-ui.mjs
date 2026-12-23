@@ -44,6 +44,11 @@ assert.ok(!ratingValues.some(value => ["800-1200", "1200-1600", "1600-2000", "20
 assert.match(offline, /LimitlessStorageHealth\?\.reportFailure/, "IndexedDB failures are reported through the existing CP storage-health banner");
 assert.match(offline, /const DB_VERSION = 3/, "offline database adds durable drafts through an additive v3 schema migration");
 assert.match(offline, /const DRAFT_STORE = 'drafts'/, "drafts reuse the existing Codeforces offline database");
+assert.match(offline, /let offlineListRenderGeneration = 0/, "offline library list rendering has a monotonic generation");
+assert.match(offline, /generation !== offlineListRenderGeneration \|\| !host\.isConnected/, "a stale IndexedDB list completion cannot replace a newer or detached library view");
+assert.match(offline, /let offlineOpenGeneration = 0/, "offline problem opening has a monotonic request generation");
+assert.match(offline, /openGeneration !== offlineOpenGeneration \|\| !open\.isConnected/, "a delayed saved-problem read cannot open a stale catalogue item");
+assert.match(offline, /offlineOpenGeneration\+\+;\s*const id = removeButton\.dataset\.offlineRemove/, "removing a saved problem invalidates pending open requests");
 assert.ok(offline.includes("createIndex('draftId', 'draftId'"), "draft versions and conflicts are indexed by their owning draft");
 assert.ok(offline.includes("async function saveDraft("), "drafts are persisted through the existing IndexedDB adapter");
 assert.ok(offline.includes("currentRevision !== baseRevision"), "draft writes use compare-and-swap revision checks");
