@@ -156,6 +156,28 @@ class UpstreamDriftTests(unittest.TestCase):
         self.assertIn("Lean and Mathlib", body)
         self.assertIn("OpenRefine", body)
 
+    def test_non_github_manual_review_candidate_is_published_in_issue_body(self):
+        report = {
+            "run_id": "13",
+            "generated_at": "now",
+            "commit": "abc",
+            "run_url": "https://example.test/run",
+            "drift_count": 1,
+            "results": [{
+                "status": "manual_review",
+                "integration_name": "Document ingestion",
+                "component": "CodeFormulaV2",
+                "current_version": "e" * 40,
+                "upstream": "https://huggingface.co/docling-project/CodeFormulaV2",
+                "version_sources": [{"path": "tooling/document_ingestion/model-revisions.json"}],
+                "monitoring_note": "Review the model card and immutable revision manually.",
+            }],
+        }
+        body = build_issue_body(report)
+        self.assertIn("CodeFormulaV2", body)
+        self.assertIn("huggingface.co/docling-project/CodeFormulaV2", body)
+        self.assertIn("Review the model card", body)
+
     def test_comment_has_run_deduplication_marker(self):
         report = {"run_id": "123", "generated_at": "2026-12-17T00:00:00Z", "commit": "abc", "run_url": "https://example.test/run", "drift_count": 1, "results": [{"status": "drift", "integration_name": "Manual", "component": "Tool", "current_version": "1.0.0", "latest_release": "1.1.0", "release_url": "https://example.test/release", "upstream": "https://github.com/example/tool", "version_sources": [], "monitoring_note": "Review."}]}
         self.assertIn("<!-- upstream-drift-run: 123 -->", build_comment_body(report))
