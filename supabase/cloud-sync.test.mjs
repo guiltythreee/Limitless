@@ -463,7 +463,7 @@ const signoutDuringRecovery = await boot({
 signoutDuringRecovery.authEvent("SIGNED_OUT", null);
 assert.equal(signoutDuringRecovery.storage.getItem(OUTBOX_KEY), partialOutboxRaw,
   "auth sign-out preserves the byte-for-byte unreadable outbox");
-assert.equal(signoutDuringRecovery.storage.getItem(recoveryJournalKey), null,
+assert.equal(signoutDuringRecovery.storage.getItem("__limitless.cloud-sync.recovery." + USER_ID), null,
   "sign-out does not fabricate a recovery journal when no newer local edit occurred");
 assert.equal(signoutDuringRecovery.upserts.length, 0,
   "auth sign-out cannot upload a partially restored outbox");
