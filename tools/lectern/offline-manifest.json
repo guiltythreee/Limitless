@@ -59,6 +59,7 @@
     "/tools/lectern/epub-reader.mjs",
     "/tools/lectern/epub-viewer.mjs",
     "/shared/epub/epub-reader.mjs",
-    "/shared/epub/normalize.mjs"
+    "/shared/epub/normalize.mjs",
+    "/shared/epub/chapter-splitter.mjs"
   ]
 }

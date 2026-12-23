@@ -3,6 +3,7 @@ import test from "node:test";
 import { outlineFromEpub, inspectEpub, EPUB_MIME } from "../epub-reader.mjs";
 import { normalizeEpubText } from "../../../shared/epub/normalize.mjs";
 import { epubChapterList } from "../../../shared/epub/epub-reader.mjs";
+import { buildEpubChapterRanges, safeEpubFileName } from "../../../shared/epub/chapter-splitter.mjs";
 
 test("EPUB outline uses TOC chapters as reading checklists without inventing problem sets", () => {
   const outline = outlineFromEpub({
@@ -50,4 +51,45 @@ test("EPUB chapter list preserves a real first chapter instead of adding a synth
   assert.deepEqual(epubChapterList([{ start: 0, count: 1, title: "Introduction" }], 1), [
     { p: 0, title: "Introduction", req: false },
   ]);
+});
+
+
+test("EPUB chapter ranges cover the spine in order and preserve front matter", () => {
+  assert.deepEqual(buildEpubChapterRanges([
+    { p: 2, title: "Chapter Two" },
+    { p: 5, title: "Chapter Three" },
+  ], 8, "Book"), [
+    { title: "Front matter", startIndex: 0, endIndex: 2, spineCount: 2 },
+    { title: "Chapter Two", startIndex: 2, endIndex: 5, spineCount: 3 },
+    { title: "Chapter Three", startIndex: 5, endIndex: 8, spineCount: 3 },
+  ]);
+});
+
+test("EPUB front matter begins at the first linear spine document", () => {
+  assert.deepEqual(buildEpubChapterRanges([
+    { p: 3, title: "Chapter Two" }
+  ], 5, "Book", 1), [
+    { title: "Front matter", startIndex: 1, endIndex: 3, spineCount: 2 },
+    { title: "Chapter Two", startIndex: 3, endIndex: 5, spineCount: 2 },
+  ]);
+  assert.throws(() => buildEpubChapterRanges([{ p: 0, title: "Cover" }], 5, "Book", 1), /linear reading documents/);
+});
+
+test("EPUB chapter ranges reject invalid and duplicate spine boundaries", () => {
+  assert.throws(() => buildEpubChapterRanges([{ p: -1, title: "Invalid" }], 3), /valid spine document/);
+  assert.throws(() => buildEpubChapterRanges([{ p: 1, title: "One" }, { p: 1, title: "Duplicate" }], 3), /same spine document/);
+  assert.throws(() => buildEpubChapterRanges([{ p: 3, title: "Outside" }], 3), /valid spine document/);
+});
+
+test("EPUB chapter starts must target linear spine items", () => {
+  assert.deepEqual(buildEpubChapterRanges([{ p: 3, title: "Chapter Two" }], 5, "Book", 1, [1, 3, 4]), [
+    { title: "Front matter", startIndex: 1, endIndex: 3, spineCount: 2 },
+    { title: "Chapter Two", startIndex: 3, endIndex: 5, spineCount: 2 },
+  ]);
+  assert.throws(() => buildEpubChapterRanges([{ p: 2, title: "Non-linear" }], 5, "Book", 1, [1, 3, 4]), /linear reading documents/);
+});
+
+test("EPUB filenames are safe while chapter labels remain readable", () => {
+  assert.equal(safeEpubFileName("Chapter 1: A/B?"), "Chapter 1- A-B-");
+  assert.equal(buildEpubChapterRanges([{ p: 0, title: "Chapter 1: A/B?" }], 1)[0].title, "Chapter 1: A/B?");
 });

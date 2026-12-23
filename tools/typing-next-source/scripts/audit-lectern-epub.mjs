@@ -46,10 +46,18 @@ async function makeEpub() {
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>
     <item id="chapter-one" href="chapter-one.xhtml" media-type="application/xhtml+xml"/>
     <item id="chapter-two" href="chapter-two.xhtml" media-type="application/xhtml+xml"/>
+    <item id="notes" href="notes.xhtml" media-type="application/xhtml+xml"/>
+    <item id="styles" href="styles/book.css" media-type="text/css"/>
+    <item id="image-one" href="images/one.svg" media-type="image/svg+xml"/>
+    <item id="image-two" href="images/two.svg" media-type="image/svg+xml"/>
+    <item id="font" href="fonts/test.woff2" media-type="font/woff2"/>
+    <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
   </manifest>
-  <spine>
+  <spine toc="ncx">
+    <itemref idref="cover" linear="no"/>
     <itemref idref="chapter-one"/>
     <itemref idref="chapter-two"/>
   </spine>
@@ -62,16 +70,38 @@ async function makeEpub() {
     <li><a href="chapter-two.xhtml">Chapter Two</a></li>
   </ol></nav></body>
 </html>`);
+  zip.file("OEBPS/cover.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head><title>Cover</title></head>
+  <body><h1>Cover</h1><p>Non-linear cover matter.</p></body>
+</html>`);
+  zip.file("OEBPS/toc.ncx", `<?xml version="1.0" encoding="UTF-8"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+  <docTitle><text>Lectern Test EPUB</text></docTitle>
+  <navMap>
+    <navPoint id="one" playOrder="1"><navLabel><text>Chapter One</text></navLabel><content src="chapter-one.xhtml"/></navPoint>
+    <navPoint id="two" playOrder="2"><navLabel><text>Chapter Two</text></navLabel><content src="chapter-two.xhtml"/></navPoint>
+  </navMap>
+</ncx>`);
   zip.file("OEBPS/chapter-one.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
-  <head><title>Chapter One</title></head>
-  <body><h1>Chapter One</h1><p id="epub-one">The first chapter contains a distinctive passage for highlighting and note anchoring.</p><p>More reading text.</p></body>
+  <head><title>Chapter One</title><link rel="stylesheet" href="styles/book.css"/></head>
+  <body><h1>Chapter One</h1><p id="epub-one">The first chapter contains a distinctive passage for highlighting and note anchoring.</p><p>More reading text.</p><p><a href="notes.xhtml#footnote">Read the linked footnote.</a></p><img src="images/one.svg" alt="Chapter one diagram"/></body>
 </html>`);
   zip.file("OEBPS/chapter-two.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
-  <head><title>Chapter Two</title></head>
-  <body><h1>Chapter Two</h1><p id="epub-two">The second chapter verifies chapter navigation and reading-position persistence.</p></body>
+  <head><title>Chapter Two</title><link rel="stylesheet" href="styles/book.css"/></head>
+  <body><h1>Chapter Two</h1><p id="epub-two">The second chapter verifies chapter navigation and reading-position persistence.</p><img src="images/two.svg" alt="Chapter two diagram"/></body>
 </html>`);
+  zip.file("OEBPS/notes.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head><title>Footnotes</title></head>
+  <body><p id="footnote">This linked footnote belongs to Chapter One.</p></body>
+</html>`);
+  zip.file("OEBPS/styles/book.css", '@font-face { font-family: "LecternTest"; src: url("../fonts/test.woff2"); }');
+  zip.file("OEBPS/fonts/test.woff2", Buffer.from("fixture font bytes"));
+  zip.file("OEBPS/images/one.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>');
+  zip.file("OEBPS/images/two.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8"/></svg>');
   const bytes = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
   const file = path.join(tempRoot, "lectern-test.epub");
   writeFileSync(file, bytes);
@@ -129,6 +159,7 @@ try {
   assert.match(outline, /### Reading/);
   await page.getByRole("button", { name: "Add book", exact: true }).click();
   await page.getByRole("heading", { name: "Lectern Test EPUB", exact: true }).waitFor();
+
   await page.getByRole("button", { name: "Read", exact: true }).click();
 
   async function frameContaining(selector) {
@@ -179,6 +210,127 @@ try {
   await page.getByRole("button", { name: "Save note", exact: true }).click();
   await page.getByText("My EPUB note survives a reload.").waitFor();
 
+  await page.getByRole("button", { name: /Back to problems/ }).click();
+
+  const annotationSnapshotBeforeExport = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("lectern", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction(["annotations", "attachments"], "readonly");
+    const read = request => new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const [annotations, attachments] = await Promise.all([
+      read(tx.objectStore("annotations").getAll()),
+      read(tx.objectStore("attachments").getAll())
+    ]);
+    db.close();
+    return {
+      annotations,
+      attachments: attachments.map(item => ({ id: item.id, annotationId: item.annotationId, name: item.name, type: item.type, size: item.blob?.size }))
+    };
+  });
+  // Export real chapter EPUB packages through the Lectern UI and reopen each output
+  // with the same local epub.js parser used for ordinary book imports.
+  const sourceBytes = readFileSync(epubPath);
+  await page.getByRole("button", { name: "Split chapters into EPUBs", exact: true }).click();
+  await page.getByRole("heading", { name: "Split into chapter EPUBs", exact: true }).waitFor();
+  assert.equal(await page.locator(".bt-split-row").count(), 2, "the native EPUB navigation exposes two chapter starts");
+  const [chapterDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download chapter EPUBs (ZIP)", exact: true }).click()
+  ]);
+  const chapterZipPath = await chapterDownload.path();
+  const chapterZip = await JSZip.loadAsync(readFileSync(chapterZipPath));
+  const chapterFiles = Object.values(chapterZip.files).filter(entry => !entry.dir && /\.epub$/i.test(entry.name));
+  assert.equal(chapterFiles.length, 2, "one standalone EPUB package is emitted for each reviewed chapter");
+  const exportedChapterTitles = [];
+  const exportedChapterIdentifiers = [];
+  for (const entry of chapterFiles) {
+    const chapterBytes = await entry.async("uint8array");
+    const rawChapterZip = Buffer.from(chapterBytes);
+    assert.equal(rawChapterZip.readUInt32LE(0), 0x04034b50, "chapter output starts with a ZIP local-file header");
+    const firstNameLength = rawChapterZip.readUInt16LE(26);
+    assert.equal(rawChapterZip.subarray(30, 30 + firstNameLength).toString(), "mimetype", "EPUB mimetype is the first archive entry");
+    assert.equal(rawChapterZip.readUInt16LE(8), 0, "EPUB mimetype is stored without compression");
+    const chapterPackage = await JSZip.loadAsync(chapterBytes);
+    assert.equal(await chapterPackage.file("mimetype").async("string"), "application/epub+zip", "chapter output retains the EPUB package media type");
+    assert.ok(chapterPackage.file("META-INF/container.xml"), "chapter output retains the OCF container document");
+    const packageText = await chapterPackage.file("OEBPS/content.opf").async("string");
+    const spineText = packageText.match(/<spine\b[^>]*>([\s\S]*?)<\/spine>/)?.[1] || "";
+    assert.equal((spineText.match(/<itemref\b/g) || []).length, 1, "each package has one selected spine range");
+    const isChapterOne = entry.name.includes("Chapter One");
+    const expectedTitle = isChapterOne ? "Chapter One" : "Chapter Two";
+    assert.match(packageText, new RegExp("<dc:title[^>]*>[^<]*" + expectedTitle + "</dc:title>"), "each output receives chapter-specific EPUB metadata");
+    const identifierMatch = packageText.match(/<dc:identifier\b[^>]*>([^<]+)<\/dc:identifier>/);
+    assert.ok(identifierMatch, "each chapter EPUB has a package identifier");
+    exportedChapterIdentifiers.push(identifierMatch[1]);
+    assert.match(spineText, new RegExp('idref="chapter-' + (isChapterOne ? "one" : "two") + '"'));
+    assert.doesNotMatch(packageText, isChapterOne ? /chapter-two\.xhtml|images\/two\.svg/ : /chapter-one\.xhtml|images\/one\.svg/, "unselected chapter resources are removed from the OPF manifest");
+    const navText = await chapterPackage.file("OEBPS/nav.xhtml").async("string");
+    assert.equal((navText.match(/<a\b[^>]*href=/g) || []).length, 1, "each package navigation exposes only its selected chapter");
+    const ncxText = await chapterPackage.file("OEBPS/toc.ncx").async("string");
+    assert.equal((ncxText.match(/<navPoint\b/g) || []).length, 1, "legacy NCX navigation exposes only its selected chapter");
+    assert.ok(chapterPackage.file("OEBPS/styles/book.css"), "referenced chapter stylesheet is retained");
+    assert.ok(chapterPackage.file("OEBPS/fonts/test.woff2"), "font referenced by chapter CSS is retained");
+    assert.ok(chapterPackage.file(isChapterOne ? "OEBPS/images/one.svg" : "OEBPS/images/two.svg"), "chapter-specific image is retained");
+    assert.equal(Boolean(chapterPackage.file(isChapterOne ? "OEBPS/images/two.svg" : "OEBPS/images/one.svg")), false, "unreferenced sibling chapter image is pruned");
+    assert.equal(Boolean(chapterPackage.file(isChapterOne ? "OEBPS/chapter-two.xhtml" : "OEBPS/chapter-one.xhtml")), false, "unreferenced sibling chapter document is pruned");
+    assert.equal(Boolean(chapterPackage.file("OEBPS/cover.xhtml")), false, "non-linear cover document is not copied into chapter output");
+    assert.equal(Boolean(chapterPackage.file("OEBPS/notes.xhtml")), isChapterOne, "linked auxiliary footnotes are retained only with the chapter that references them");
+    const parsed = await page.evaluate(async bytes => {
+      const { inspectEpub } = await import("/tools/lectern/epub-reader.mjs");
+      const result = await inspectEpub(Uint8Array.from(bytes).buffer, "Exported chapter");
+      return { chapters: result.chapters.map(chapter => chapter.title), sectionCount: result.sections.length };
+    }, Array.from(chapterBytes));
+    assert.equal(parsed.chapters.length, 1, "each output EPUB exposes exactly one chapter in its spine");
+    assert.ok(parsed.sectionCount > 0, "each output EPUB retains readable chapter content");
+    exportedChapterTitles.push(parsed.chapters[0]);
+  }
+  assert.deepEqual(exportedChapterTitles.sort(), ["Chapter One", "Chapter Two"]);
+  assert.equal(new Set(exportedChapterIdentifiers).size, 2, "chapter EPUBs receive distinct identifiers so reader progress does not collide");
+  const storedOriginalBytes = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("lectern", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const record = await new Promise((resolve, reject) => {
+      const request = db.transaction("files", "readonly").objectStore("files").getAll();
+      request.onsuccess = () => resolve(request.result[0]);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return Array.from(new Uint8Array(record.data));
+  });
+  assert.deepEqual(Buffer.from(storedOriginalBytes), sourceBytes, "chapter export never rewrites the original EPUB bytes");
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+
+  const annotationSnapshotAfterExport = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("lectern", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction(["annotations", "attachments"], "readonly");
+    const read = request => new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const [annotations, attachments] = await Promise.all([
+      read(tx.objectStore("annotations").getAll()),
+      read(tx.objectStore("attachments").getAll())
+    ]);
+    db.close();
+    return {
+      annotations,
+      attachments: attachments.map(item => ({ id: item.id, annotationId: item.annotationId, name: item.name, type: item.type, size: item.blob?.size }))
+    };
+  });
+  assert.deepEqual(annotationSnapshotAfterExport, annotationSnapshotBeforeExport, "chapter export must preserve existing CFI annotations and attachments");
   await page.getByRole("button", { name: "Read", exact: true }).click();
   await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
   const chapterTwoFrame = await frameContaining("#epub-two");
@@ -240,7 +392,7 @@ try {
   assert.deepEqual(pageErrors, [], "EPUB reading and annotation flows must not throw");
   assert.deepEqual(externalRequests, [], "EPUB import, reading and annotations must use local assets only");
   await context.close();
-  process.stdout.write("Lectern EPUB acceptance passed: import, TOC navigation, CFI highlights/notes, attachment, reflow, resume and mobile viewport.\n");
+  process.stdout.write("Lectern EPUB acceptance passed: import, chapter export/reopen, EPUB3/NCX navigation isolation, source and annotation preservation, CFI highlights/notes, attachment, reflow, resume and mobile viewport.\n");
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
