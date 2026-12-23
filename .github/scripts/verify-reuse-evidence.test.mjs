@@ -128,3 +128,18 @@ test("sends the GitHub token only to api.github.com, never to raw.githubusercont
   assert.equal(rawRequests.length, 4);
   assert.ok(rawRequests.every((request) => !request.headers.Authorization));
 });
+
+ 
+test("extracts the canonical Reuse Decision heading", () => {
+  const body = "## Outcome\nDone\n\n## Reuse Decision\nDecision: Borrow\n\n## Validation\nPassed";
+  assert.equal(extractReuseSection(body), "Decision: Borrow\n");
+});
+
+test("accepts the documented Reuse Decision Record heading alias", () => {
+  const body = "## Outcome\nDone\n\n## Reuse decision record\nDecision: Borrow\nEvidence: Existing parser\n\n## Validation\nPassed";
+  assert.equal(extractReuseSection(body), "Decision: Borrow\nEvidence: Existing parser\n");
+});
+
+test("does not match a longer unrelated reuse heading", () => {
+  assert.equal(extractReuseSection("## Reuse Decision Summary\nNot the evidence section"), null);
+});
