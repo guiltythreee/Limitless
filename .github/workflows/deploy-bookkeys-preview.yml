@@ -70,4 +70,6 @@ jobs:
         env:
           BOOKKEYS_PRODUCTION_ORIGIN: https://limitless-bookkeys-preview.beyondthelimits.workers.dev
           BOOKKEYS_BASE_PATH: /tools/typing-next-preview
-        run: npx playwright test --config playwright.config.ts
+        # The legacy-host iframe test belongs to the production deployment gate,
+        # not this isolated React preview Worker.
+        run: npx playwright test --config playwright.config.ts --grep-invert "Bookkeys production-path export"
