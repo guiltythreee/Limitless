@@ -99,3 +99,15 @@ test("does not advertise removal when the owner has no remove handler", async ()
   assert.equal(result.packages[0].canRemove, false);
   await assert.rejects(() => registry.remove(result.packages[0]), /does not currently support/);
 });
+
+test("normalizes section and source identity from the registered adapter", async () => {
+  const registry = createDownloadsAdapterRegistry();
+  registry.register({
+    id: "lectern",
+    section: "Lectern",
+    list: async () => [{ id: "lectern:book-1", section: "Spoofed section", source: "codeforces", canRemove: false }],
+  });
+  const result = await registry.listAll();
+  assert.equal(result.packages[0].section, "Lectern");
+  assert.equal(result.packages[0].source, "lectern");
+});
