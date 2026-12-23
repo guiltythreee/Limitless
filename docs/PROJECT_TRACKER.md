@@ -3496,3 +3496,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - The registry reuses the existing Downloads manager and the Codeforces/Math Trainer feature-owned stores. It does not create a new package store, download engine or feature worker.
 - The existing `/downloads/` shell worker was updated to cache `downloads-adapter-registry.mjs` and bump the shell cache from v4 to v5. Browser fixtures now explicitly refresh after their IndexedDB seed transaction completes; contract tests assert the new shell asset and cache version.
 - The first corrected browser run still failed on an invalid regex in the worker contract test. The current PR head `0a1f4b0c51ed6871a7942d6ae79ba50e686f27e8` contains the corrected regex and additional browser diagnostics, but a fresh exact-head Downloads browser run has not yet passed. PR #1300 remains draft and unmerged; no deployment or new feature offline capability is claimed.
+
+
+## Central Downloads adapter registry — current-main PR #1303 — 23 December 2026
+
+- Reconciled the registry implementation from the stale PR #1300 branch onto current main `615ae5880a82cb3f2b15d94404ef95d1bab22bf0` and opened [PR #1303](https://github.com/guiltythreee/Limitless/pull/1303).
+- The change extracts adapter metadata discovery and owner-delegated removal from the existing `shared/offline/downloads-manager.mjs` into `shared/offline/downloads-adapter-registry.mjs`. Existing Codeforces IndexedDB and Math Trainer service-worker storage owners are unchanged.
+- Eight new registry contract tests run with the existing manager tests and Chromium browser acceptance in `.github/workflows/test-downloads-manager.yml`. The Downloads shell cache is bumped to v5 and precaches the registry module for cold-offline reopening.
+- CI diagnosis corrected: run [#51298553326](https://github.com/guiltythreee/Limitless/actions/runs/51298553326) failed at Node test parsing because of an invalid regex; Chromium was skipped. It did not prove a seeded Codeforces package-discovery defect. The regex was corrected in the reconciled branch.
+- PR #1303 is draft and requires exact-head Node + Chromium acceptance. No merge or production deployment is claimed. PR #1300 is superseded and its branch is preserved.
