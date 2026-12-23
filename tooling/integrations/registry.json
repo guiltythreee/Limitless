@@ -190,7 +190,7 @@
         "Pyodide and JSXGraph static lab routes; desktop/mobile axe checks; Lighthouse CI budgets and browser interaction tests."
       ],
       "contract_tests": [
-        "tooling/web-quality/audit-labs.mjs",
+        "tooling/web-quality/audit-labs.mjs verifies keyboard operation of both controls and convergence of the secant slope to the derivative.",
         "scripts/verify-open-source-tooling-production.mjs",
         "npm ci --prefix tooling/web-quality"
       ],
@@ -562,7 +562,7 @@
     },
     {
       "id": "interactive-mathematics",
-      "name": "JSXGraph interactive calculus lab",
+      "name": "JSXGraph interactive secant-to-tangent calculus lab",
       "lifecycle_status": "active",
       "category": "static_browser_lab",
       "components": [
@@ -591,8 +591,8 @@
         "tooling/web-quality/audit-calculus.mjs"
       ],
       "integration_points": [
-        "Pinned JSXGraph powers the existing static tangent/derivative explorer route.",
-        "The existing Calculus derivatives topic now links to that explorer as a supplementary interactive model; resource filtering keeps it out of unrelated Calculus topics and no new course section or learner-progress store is created."
+        "Pinned JSXGraph powers the existing static secant-to-tangent derivative explorer.",
+        "The existing Calculus derivatives topic links to that explorer as a supplementary interactive model; learners move a secant point toward the tangent point and compare the two slopes. Resource filtering keeps it out of unrelated Calculus topics and no new course section or learner-progress store is created."
       ],
       "contract_tests": [
         "tooling/web-quality/audit-labs.mjs",
