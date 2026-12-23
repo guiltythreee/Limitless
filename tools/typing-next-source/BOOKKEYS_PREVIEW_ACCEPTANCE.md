@@ -22,9 +22,8 @@ That workflow built and staged the static export under the preview base path,
 deployed the separate Worker, installed Chromium, and completed remote
 Playwright acceptance successfully.
 
-The current PR head
-`0273388c7e7f3f8b0bb40aede9c7f9e7419cd744` adds stricter exact-Worker-version
-UUID validation to the production deploy gate and smoke tests. The latest exact-head Bookkeys migration [run 51431982008](https://github.com/guiltythreee/Limitless/actions/runs/51431982008) and regression [run 51431981921](https://github.com/guiltythreee/Limitless/actions/runs/51431981921) are pending runner execution. The latest preview attempt [run 51431247299](https://github.com/guiltythreee/Limitless/actions/runs/51431247299) is also pending; the previous successful remote acceptance remains evidence only for the earlier head.
+The mainline synchronization merge commit
+`0273388c7e7f3f8b0bb40aede9c7f9e7419cd744` brings in the latest Bookkeys persistence and source-backup hardening alongside the exact-Worker-version UUID validation already on the PR branch. Subsequent documentation-only commits have refreshed this acceptance record. The latest exact-head Bookkeys migration [run 51431982008](https://github.com/guiltythreee/Limitless/actions/runs/51431982008) and regression [run 51431981921](https://github.com/guiltythreee/Limitless/actions/runs/51431981921) are pending runner execution. The latest preview attempt [run 51431247299](https://github.com/guiltythreee/Limitless/actions/runs/51431247299) is also pending; the previous successful remote acceptance remains evidence only for the earlier head.
 
 The deployed preview is available at
 https://limitless-bookkeys-preview.beyondthelimits.workers.dev/tools/typing-next-preview/.
