@@ -256,3 +256,33 @@ test("all mapped Lichess skill IDs belong to the canonical stable skill set",()=
   }
 });
 
+
+test("Lichess puzzle lines support Black as solver after the setup move",()=>{
+  const puzzle={
+    id:"black-solver",
+    positionFen:"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+    solverColor:"b",
+    solutionMoves:["e7e5","g1f3"]
+  };
+  const prepared=prepareLichessPuzzle(puzzle);
+  const result=playLichessPuzzleMove(prepared.game,puzzle,0,{from:"e7",to:"e5"});
+  assert.equal(result.status,"correct");
+  assert.equal(result.opponentMoveSan,"Nf3");
+  assert.equal(result.solved,true);
+  assert.equal(result.game.turn(),"b");
+});
+
+test("Lichess puzzle lines validate explicit underpromotion UCI",()=>{
+  const puzzle={
+    id:"underpromotion",
+    positionFen:"7k/P7/8/8/8/8/8/7K w - - 0 1",
+    solverColor:"w",
+    solutionMoves:["a7a8n"]
+  };
+  const prepared=prepareLichessPuzzle(puzzle);
+  const result=playLichessPuzzleMove(prepared.game,puzzle,0,{from:"a7",to:"a8",promotion:"knight"});
+  assert.equal(result.status,"correct");
+  assert.equal(result.userMoveUci,"a7a8n");
+  assert.equal(result.game.get("a8")?.type,"n");
+  assert.equal(result.solved,true);
+});
