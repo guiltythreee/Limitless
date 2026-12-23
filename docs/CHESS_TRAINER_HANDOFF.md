@@ -36,35 +36,27 @@ This is a bounded tactical-practice foundation, not an adaptive trainer. Attempt
 ## Canonical Limitless integration decision
 
 Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 December 2026:
-- Extend the **existing** canonical taxonomy with a non-academic **Games & Strategy** directory.
-- Chess is a sibling `learning-domain` node there, not an academic discipline, learning tool or child of Game Theory.
-- Move Game Theory from Mathematics → Applied Mathematics into Games & Strategy, preserving its `game-theory` ID, route, registration, content IDs and readiness.
-- Keep Quantitative Finance & Trading under Interdisciplinary Paths.
-- Keep `shared/studies/registrations.ts` as the one registration aggregation. Do not create another registry.
-- Update taxonomy flattening, navigation/search/readiness, generated Studies catalogue, homepage directory renderer, root catalogue consumer and tests together. Regenerate derived outputs only with their owning scripts.
-- Do not add a placeholder Chess card or publish `/chess/` before the usable training workflow and integration checks are complete.
-
-Current `main` does not yet contain that taxonomy integration: `shared/studies/academic-taxonomy.json` still has only Studies & Disciplines and Interdisciplinary Paths, and Game Theory remains under Mathematics → Applied Mathematics. The branch has `chess-source/registration.ts`, but it is not yet imported into `shared/studies/registrations.ts`. The prior PR #898 contains historical implementation evidence worth selectively recovering; inspect its exact diff against current `main` and port only the required source changes. Never transplant generated exports or deployment workflow code wholesale.
+- The active replacement branch now adds a separate **Games & Strategy** learning directory to the existing canonical taxonomy.
+- Chess is a sibling `learning-domain` node there, not an academic discipline, tool, or child of Game Theory.
+- Game Theory is moved from Mathematics → Applied Mathematics into Games & Strategy. Its stable `game-theory` ID, route, registration, content IDs and readiness are preserved.
+- Quantitative Finance & Trading remains under Interdisciplinary Paths.
+- `shared/studies/registrations.ts` remains the one registration aggregation; Chess is now imported there.
+- The branch updates taxonomy flattening consumers, generated navigation/search, Studies catalogue, homepage directory renderer, Tools grouping and regression tests. Generated projections are produced only by their owning scripts.
+- A non-clickable Coming Soon Chess card is now permitted because the three-puzzle practice workflow and Chess-specific browser/accessibility checks exist. It has no `href`; the public `/chess/` route remains planned.
+- `chess-source/app` remains in the pending-app allowlist and is excluded from `.assetsignore` and static-export staging. The source workspace is not published.
+- Current `main` remains unchanged until PR #1370 merges. No production route or deployment is enabled.
 
 ## Exact-head validation and release state
 
-- The first open-source tooling run for the initial PR #1370 head `551251511e69ebb5a3a739e81f5a966f845909cc` was cancelled before dependency installation. The Chess job's checkout step was cancelled; adapter tests, type-check, Next static export, Chromium and axe did not run in that attempt.
-- A job-only retry was also cancelled during checkout when the branch advanced for the reuse-audit documentation. A cancelled job is **not** a pass. Wait for and verify a fresh run on the final PR head before making a merge decision.
+- Successful Chess-specific validation checkpoint: commit `74aa2557b833bc2cd95a69b32a8b279a1f93c96c`. The adapter suite, TypeScript check, Next static export, five Chromium acceptance tests (pointer, keyboard, mobile touch, full three-puzzle progression and reset) and axe audit passed; axe reported zero violations.
+- The successful checkpoint is preserved at `backup/chess-three-puzzle-session-20261223`.
+- That green result predates the subsequent Games & Strategy taxonomy/catalogue integration. The latest PR head must pass a fresh exact-head run; do not treat the earlier green checkpoint as proof for later commits.
+- The broad Open-source tooling workflow also runs unrelated Codeforces/offline-compiler checks. Leave the offline compiler work unchanged; any failure there is separate from Chess validation.
 - The Agent PR evidence check is skipped while the PR is draft; that is not a pass.
 - Manual NVDA/VoiceOver review remains outstanding. Automated axe and keyboard browser checks do not replace it.
-- No public `/chess/` route, static publisher integration, Cloudflare configuration or production deployment has been changed by this branch.
+- No public `/chess/` route, Cloudflare configuration or production deployment has been enabled.
 - Before publication, integrate Chess as the sixth static-export module and extend the existing build-ID, source-workspace exclusion, asset-closure, RSC deployment-ID guard, route-first Worker patterns, freshness/staging and rollback checks. Existing five-module green tests do not prove Chess coverage.
-- Do not modify overlapping publisher/Worker release infrastructure until the current owners and latest mainline PRs are rechecked. Production deployment remains a separate validated gate.
-
-## Remaining work — ordered
-
-1. Obtain fresh exact-head PR #1370 checks: locked dependency install/SRI, adapter suite, TypeScript, static export, route/asset checks, Chromium pointer/keyboard/touch/full-session/reset and axe desktop/mobile × light/dark. Fix any actual failure and rerun on the new exact head.
-2. Selectively recover the previously validated Games & Strategy taxonomy/Studies catalogue implementation from PR #898 onto current `main`. Keep the approved placement above; add regression tests proving existing academic/interdisciplinary placements and IDs remain stable.
-3. Wire the Chess registration through the one canonical registration list and generated Studies/catalogue/search/homepage projections. Do not hand-edit generated files or claim generic progress/mastery capabilities that do not exist.
-4. Reconcile sixth-module static-export publishing and RSC asset-closure/version-skew protections with the current deployment owners. Stage and test forward/rollback paths before publication.
-5. Complete manual NVDA/VoiceOver review of board instructions, square names, keyboard movement, feedback announcements and hint/solution disclosure.
-6. Only after these gates, enable the public route and verify production routes/assets on the exact deployed Worker. No production deployment is authorised by this handoff.
-7. Later phases: consented PGN/public game import, Stockfish UCI analysis, chess-owned versioned learner events, evidence-linked diagnostics, targeted practice, spaced repetition and retention/transfer measurement. These remain separate work, not implied by the three-puzzle MVP.
+- Production deployment remains a separate validated gate.
 
 ## Rating target
 
