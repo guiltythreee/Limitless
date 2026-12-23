@@ -205,6 +205,7 @@ test("the learner can import and navigate a local PGN replay",async({page})=>{
   await page.getByRole("button",{name:"Go to move 4"}).click();
   await expect(page.getByText("position 4 of 6")).toBeVisible();
   await expect(page.getByRole("button",{name:"Go to move 4"})).toHaveClass(/is-current/);
+  await expect(page.getByRole("button",{name:"Go to move 4"})).toHaveAttribute("aria-current","step");
   await page.getByRole("button",{name:"Go to end"}).click();
   await expect(page.getByText("position 6 of 6")).toBeVisible();
   await expect(page.getByRole("button",{name:"Next move"})).toBeDisabled();
