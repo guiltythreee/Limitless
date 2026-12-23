@@ -264,5 +264,6 @@ assert.match(browserAudit, /localExecutionAcrossDisconnect/, "browser acceptance
 assert.match(browserAudit, /remoteDisconnectState/, "browser acceptance proves remote execution is cancelled on disconnect");
 assert.match(browserAudit, /keyboard activation of the embedded close control/, "browser acceptance checks keyboard operation in the embedded workspace");
 assert.match(browserAudit, /keyboard activation of the standalone close control/, "browser acceptance checks keyboard operation in the standalone offline workspace");
+assert.match(browserAudit, /sameProblemReopenState/, "browser acceptance rejects stale IndexedDB completions after reopening the same problem");
 
 
