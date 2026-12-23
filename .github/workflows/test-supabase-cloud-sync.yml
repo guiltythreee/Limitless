@@ -198,7 +198,14 @@ jobs:
       - name: Install Chromium and system dependencies
         run: node tooling/web-quality/node_modules/playwright/cli.js install --with-deps chromium
       - name: Start isolated local Supabase stack
-        run: supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,postgres-meta,supavisor
+        shell: bash
+        run: |
+          # The CLI prints generated local credentials in its startup summary.
+          # Keep that output out of Actions logs; status exports are masked below.
+          if ! supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,postgres-meta,supavisor > "$RUNNER_TEMP/supabase-start.log" 2>&1; then
+            echo "Supabase startup failed; generated local credentials were withheld from the Actions log."
+            exit 1
+          fi
       - name: Export local-only Supabase credentials
         shell: bash
         run: |
