@@ -160,6 +160,7 @@ export function createOfflineManager(registry, { onStatusChange } = {}) {
         let previous = null;
         let candidate = null;
         try {
+          if (signal?.aborted) throw fail("install-aborted", "Offline installation was cancelled");
           await assertDependencies(entry);
           previous = await entry.adapter.getInstalled({ descriptor: entry.descriptor });
           publish(id, "downloading", { installedVersion: previous?.version ?? null });
@@ -173,6 +174,7 @@ export function createOfflineManager(registry, { onStatusChange } = {}) {
             },
           });
           if (!candidate) throw fail("empty-install", "Offline adapter returned no staged installation");
+          if (signal?.aborted) throw fail("install-aborted", "Offline installation was cancelled");
           publish(id, "verifying", { installedVersion: previous?.version ?? null });
           const verified = await entry.adapter.verify({ descriptor: entry.descriptor, candidate });
           if (verified !== true) throw fail("verification-failed", "Offline installation verification failed");
