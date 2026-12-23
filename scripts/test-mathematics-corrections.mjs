@@ -6,6 +6,7 @@ const la00 = read("../linear-algebra-source/app/content/rank00.ts");
 const la01 = read("../linear-algebra-source/app/content/rank01.ts");
 const la02 = read("../linear-algebra-source/app/content/rank02.ts");
 const la03 = read("../linear-algebra-source/app/content/rank03.ts");
+const la04 = read("../linear-algebra-source/app/content/rank04.ts");
 const calculus = read("../calculus/depth/limits.mjs");
 const kurtosis = read("../statistics-source/content/chapters/chapter-01-theory.md");
 const mle = read("../statistics-source/content/chapters/chapter-05-theory.md");
@@ -28,6 +29,21 @@ for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) covariance[i][j] /= obse
 assert.deepEqual(covariance, [[1, 1], [1, 1]]);
 
 assert.match(la01, /a 90° rotation has singular values 1 and 1 but complex eigenvalues/);
+assert.match(la01, /U = \[\[0, 1\], \[1, 0\]\]/);
+assert.match(la01, /avoids squaring the condition number/);
+const A = [[1, 0, 0], [0, 2, 0]];
+const U = [[0, 1], [1, 0]];
+const Sigma = [[2, 0, 0], [0, 1, 0]];
+const Vt = [[0, 1, 0], [1, 0, 0], [0, 0, 1]];
+const US = U.map((row) => Sigma[0].map((_, j) => row.reduce((sum, value, k) => sum + value * Sigma[k][j], 0)));
+const reconstructed = US.map((row) => Vt[0].map((_, j) => row.reduce((sum, value, k) => sum + value * Vt[k][j], 0)));
+assert.deepEqual(reconstructed, A);
+assert.match(la02, /A singular covariance and a zero Cholesky pivot/);
+const L = [[1, 0], [1, 0]];
+assert.deepEqual(L.map((row) => L.map((other) => row.reduce((sum, value, k) => sum + value * other[k], 0))), [[1, 1], [1, 1]]);
+assert.match(la04, /When Gram–Schmidt breaks down/);
+assert.equal(1 * 2 + 2 * 4 - (2 * Math.sqrt(5)) * (Math.sqrt(5)), 0);
+
 assert.match(la02, /A zero leading principal minor makes Sylvester’s positive-definite test inconclusive/);
 assert.match(la02, /A zero leading minor does not imply semidefiniteness/);
 const S = [[0, 1], [1, 0]];
