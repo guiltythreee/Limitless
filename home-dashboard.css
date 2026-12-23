@@ -877,3 +877,24 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
 .home-dashboard-page .learning-pulse-quickview-scope { font-size: .75rem; line-height: 1.5; }
 .home-dashboard-page .learning-pulse-details > summary { font-size: .875rem; }
 .home-dashboard-page .learning-pulse-details > summary span:last-child { font-size: .75rem; }
+
+/* Flatten legacy translucent dashboard panels onto dependable theme surfaces. */
+.home-dashboard-page :is(.dashboard-panel, .shortcut-card, .learning-card, .all-modules-panel .card) {
+  background: var(--ll-surface);
+  border-color: var(--ll-line);
+  backdrop-filter: none;
+}
+.home-dashboard-page :is(.learning-card strong, .shortcut-card strong, .all-modules-panel .card h3) { color: var(--ll-ink); }
+.home-dashboard-page :is(.learning-card small, .shortcut-card small, .all-modules-panel .card p, .all-modules-panel .group-note, .panel-heading p) {
+  color: var(--ll-muted);
+  font-size: .9375rem;
+  line-height: 1.55;
+}
+.home-dashboard-page :is(.dashboard-eyebrow, .learning-label, .promo-copy > span, .all-modules-panel .status) {
+  font-size: .75rem;
+  letter-spacing: .06em;
+}
+.home-dashboard-page .card-open { font-size: .8125rem; }
+.home-dashboard-page .home-footer { font-size: .75rem; letter-spacing: .06em; }
+.home-dashboard-page .competition-promo p { font-size: .9375rem; line-height: 1.55; }
+.home-dashboard-page .competition-promo > a { font-size: .8125rem; }
