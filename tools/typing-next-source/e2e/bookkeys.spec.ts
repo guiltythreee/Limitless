@@ -1506,7 +1506,7 @@ test("Bookkeys source-file ZIP backup restores original PDFs separately from pro
     mimeType: "application/pdf",
     buffer: pdf,
   });
-  await expect(page.getByRole("button", { name: /Bookkeys PDF Fixture/ })).toBeVisible();
+  await expect(page.locator(".bk-book-title strong")).toHaveText("Bookkeys PDF Fixture");
 
   await page.getByRole("button", { name: "Settings" }).click();
   const settings = page.getByRole("dialog", { name: "Settings" });
