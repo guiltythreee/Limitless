@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { readPdf, readPdfPageLabels, PdfDocumentLike, PdfJsAdapter } from "./pdf-importer";
 
 function item(str: string, x: number, y: number, width: number, size = 10) {
@@ -181,3 +182,51 @@ test("normalizes parser failures into an invalid-PDF error", async () => {
     (error: { pdfInvalid?: boolean; message?: string }) =>
       error.pdfInvalid === true && /not a valid PDF/.test(error.message ?? ""));
 });
+
+function assertValidCorpusChapterMap(result: Awaited<ReturnType<typeof readPdf>>, fixture: string) {
+  assert.ok(result.pages.length > 1, fixture + " should contain multiple physical PDF pages");
+  assert.ok(result.pages.some((page) => page.some((block) => block.text.trim())),
+    fixture + " should expose readable text when import succeeds");
+  let previous = -1;
+  for (const chapter of result.chapters) {
+    assert.ok(Number.isInteger(chapter.p) && chapter.p >= 0 && chapter.p < result.pages.length,
+      fixture + " chapter page must be a valid zero-based physical page index");
+    assert.ok(chapter.p > previous, fixture + " chapter starts must be unique and strictly increasing");
+    assert.ok(chapter.title.trim(), fixture + " chapter titles must not be empty");
+    previous = chapter.p;
+  }
+  console.log("PDF corpus audit " + JSON.stringify({
+    fixture,
+    physicalPages: result.pages.length,
+    readableTextPages: result.pages.filter((page) => page.some((block) => block.text.trim())).length,
+    chapterStarts: result.chapters.map(({ p, title }) => ({ pdfPage: p + 1, title })),
+  }));
+}
+
+test("imports the tracked WO200 lecture-notes PDF without invalid chapter page markers", async () => {
+  const bytes = new Uint8Array(await readFile(new URL(
+    "../../../../../metallurgy/data/wo200/resources/wo200-notes-parts-0-6.pdf",
+    import.meta.url,
+  )));
+  const result = await readPdf(bytes);
+  assertValidCorpusChapterMap(result, "wo200-notes-parts-0-6.pdf");
+});
+
+test("handles the tracked WO200 past-paper scan as readable text or an explicit image-only PDF", async () => {
+  const bytes = new Uint8Array(await readFile(new URL(
+    "../../../../../metallurgy/data/wo200/resources/wo200-past-papers-scan.pdf",
+    import.meta.url,
+  )));
+  try {
+    const result = await readPdf(bytes);
+    assertValidCorpusChapterMap(result, "wo200-past-papers-scan.pdf");
+  } catch (error) {
+    assert.equal((error as { pdfEmpty?: boolean }).pdfEmpty, true,
+      "the scan may be image-only, but parser corruption must not be misclassified as an empty scan");
+    console.log("PDF corpus audit " + JSON.stringify({
+      fixture: "wo200-past-papers-scan.pdf",
+      outcome: "explicit-image-only",
+    }));
+  }
+});
+
