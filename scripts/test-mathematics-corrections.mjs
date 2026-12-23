@@ -101,6 +101,26 @@ assert.deepEqual(figureIds, topicIds);
 assert.equal(topicIds.length, 9);
 assert.match(combinatoricsLessons, /"stars-bars": \{ html:/);
 assert.match(combinatoricsLessons, /upper limit/);
+assert.match(combinatoricsLessons, /repeated non-zero root/);
+assert.match(combinatoricsLessons, /repeated zero root means/);
+assert.match(combinatoricsLessons, /formal power series/);
+
+// Independently recompute representative Combinatorics results.
+const choose = (n, k) => {
+  let value = 1;
+  for (let i = 1; i <= k; i++) value = value * (n - i + 1) / i;
+  return Math.round(value);
+};
+assert.equal(choose(13, 3), 286); // 10 identical sweets, 4 labelled children.
+assert.equal(choose(9, 2), 36); // Positive solutions of x + y + z = 10.
+assert.equal(choose(12, 2) - 3 * choose(6, 2), 21); // Each variable at most 5.
+assert.equal(3 ** 5 - 3 * 2 ** 5 + 3, 150); // Onto assignments of 5 tasks to 3 workers.
+assert.equal(24 - 24 + 12 - 4 + 1, 9); // Derangements of four objects.
+assert.equal(1 + (5 * 6) / 2, 16); // Regions cut by 5 lines in general position.
+let diceNines = 0;
+for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) for (let d = 1; d <= 6; d++) if (a + b + d === 9) diceNines++;
+assert.equal(diceNines, 25);
+
 assert.deepEqual(
   COMBINATORICS_PUBLISHED_TOPICS.map(({ id }) => id).sort(),
   Object.keys(COMBINATORICS_LESSONS).sort(),
