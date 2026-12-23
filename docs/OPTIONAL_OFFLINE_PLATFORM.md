@@ -44,3 +44,15 @@ This first foundation does not replace existing service workers, merge their cac
 **Decision: Borrow existing feature-owned offline implementations and shared browser-acceptance contracts; Build only the missing coordinator/registry.** Codeforces already owns problem packages, drafts and a scoped worker in `codeforces-red/codeforces-offline.js` and `codeforces-red/codeforces-offline-sw.js`. Lectern owns reader assets and local book/annotation stores through its scoped offline shell and existing IndexedDB modules. PR #1280 separately proposes shared browser-acceptance contracts for cache closure, last-known-good cache preservation, durable snapshots and latest-operation-wins behaviour; this PR does not depend on or duplicate those browser-specific assertions. None of those implementations is a cross-feature registration/install lifecycle. The new coordinator deliberately delegates resource and storage details to feature adapters rather than replacing those implementations.
 
 No external dependency is needed: this layer uses standard JavaScript and Node's existing test runner. No new datastore, dependency, service worker, hosted service, or production route is introduced.
+
+## Verified resource-package adapter
+
+`shared/offline/resource-package-adapter.mjs` is the first reusable adapter over feature-owned storage. It implements the capability adapter contract while delegating all persistence and atomic activation to an injected storage driver.
+
+- The feature supplies a trusted, versioned manifest with relative resource paths, URLs, exact byte lengths and SHA-256 digests.
+- Downloads are sequential, cancellable and report aggregate progress. Default limits are 64 MiB per resource and 256 MiB per package; features may lower or raise them explicitly.
+- The adapter rejects unsafe/duplicate paths, version mismatches, failed HTTP responses, byte-count mismatches and digest mismatches.
+- Each resource is hashed before being staged and re-read/re-hashed during the manager's verification phase. Only then can the storage driver atomically activate the candidate.
+- Partial staging is discarded on download/verification errors. The storage driver owns quota handling, persistence, atomic swap and restoration of the previous version.
+- This adapter does not choose a cache, create a service worker, create a shared database, sign manifests or treat remote endpoints as offline-capable. The application must supply an authenticated/trusted manifest source and a feature-specific storage driver.
+- Six tests cover package download/progress, digest failure cleanup, unsafe/duplicate paths, version/size limits, HTTP/size failures, manager integration and cancellation.
