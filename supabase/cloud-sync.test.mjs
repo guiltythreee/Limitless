@@ -128,10 +128,13 @@ const GUEST_KEY = "__limitless.cloud-sync.guest.v1";
 
 function makeStorage(seed = {}) {
   class StorageMock {
-    constructor(values) { this.values = new Map(Object.entries(values)); this.failSetKeys = new Set(); this.failRemoveKeys = new Set(); }
+    constructor(values) { this.values = new Map(Object.entries(values)); this.failGetKeys = new Set(); this.failSetKeys = new Set(); this.failRemoveKeys = new Set(); }
     get length() { return this.values.size; }
     key(index) { return [...this.values.keys()][index] ?? null; }
-    getItem(key) { return this.values.has(String(key)) ? this.values.get(String(key)) : null; }
+    getItem(key) {
+      if (this.failGetKeys.has(String(key))) throw new Error("simulated localStorage read failure");
+      return this.values.has(String(key)) ? this.values.get(String(key)) : null;
+    }
     setItem(key, value) {
       if (this.failSetKeys.has(String(key))) throw new Error("simulated localStorage quota failure");
       this.values.set(String(key), String(value));
@@ -148,6 +151,7 @@ function makeStorage(seed = {}) {
 
 async function boot(seed, remoteRows, options = {}) {
   const { StorageMock, storage } = makeStorage(seed);
+  for (const key of options.failGetKeys ?? []) storage.failGetKeys.add(key);
   for (const key of options.failSetKeys ?? []) storage.failSetKeys.add(key);
   for (const key of options.failRemoveKeys ?? []) storage.failRemoveKeys.add(key);
   const events = [];
@@ -1154,6 +1158,43 @@ assert.equal(await guestCleanup.window.LimitlessCloudSync.resolveGuestProgress(f
   "guest cleanup reports failure when the durable snapshot cannot be removed");
 assert.equal(guestCleanup.storage.getItem("__limitless.cloud-sync.guest.v1"), JSON.stringify(guestCleanupRows),
   "failed guest cleanup leaves the durable guest snapshot intact");
+
+/* Snapshot reads must fail closed before the guest-import marker is committed. */
+const guestImportSnapshotReadFailure = await boot({
+  [GUEST_KEY]: JSON.stringify([{
+    storage_key: PROGRESS_KEY,
+    value_text: JSON.stringify({ completed: ["guest-snapshot"] }),
+    is_deleted: false,
+  }]),
+  [PROGRESS_KEY]: JSON.stringify({ completed: ["account-before-import"] }),
+}, [], { disableGuestConfirm: true });
+guestImportSnapshotReadFailure.storage.failGetKeys.add(PROGRESS_KEY);
+assert.equal(await guestImportSnapshotReadFailure.window.LimitlessCloudSync.resolveGuestProgress(true), false,
+  "a failed account snapshot read aborts guest import safely");
+assert.equal(guestImportSnapshotReadFailure.storage.getItem("__limitless.cloud-sync.guest-import-user"), null,
+  "the import marker is not committed when the account snapshot cannot be read");
+assert.ok(guestImportSnapshotReadFailure.storage.getItem(GUEST_KEY),
+  "the guest snapshot remains durable after a snapshot-read failure");
+guestImportSnapshotReadFailure.storage.failGetKeys.delete(PROGRESS_KEY);
+
+/* A failed outbox write rolls back the local guest replacement. */
+const guestImportOutboxFailure = await boot({
+  [GUEST_KEY]: JSON.stringify([{
+    storage_key: PROGRESS_KEY,
+    value_text: JSON.stringify({ completed: ["guest-replacement"] }),
+    is_deleted: false,
+  }]),
+  [PROGRESS_KEY]: JSON.stringify({ completed: ["account-before-import"] }),
+}, [], { disableGuestConfirm: true });
+guestImportOutboxFailure.storage.failSetKeys.add(OUTBOX_KEY);
+assert.equal(await guestImportOutboxFailure.window.LimitlessCloudSync.resolveGuestProgress(true), false,
+  "a failed outbox write aborts guest import");
+assert.equal(guestImportOutboxFailure.storage.getItem(PROGRESS_KEY),
+  JSON.stringify({ completed: ["account-before-import"] }),
+  "the account's previous local progress is restored after outbox persistence fails");
+assert.ok(guestImportOutboxFailure.storage.getItem(GUEST_KEY),
+  "the guest snapshot remains durable after outbox persistence fails");
+guestImportOutboxFailure.storage.failSetKeys.delete(OUTBOX_KEY);
 
 /* Failed local application of a guest deletion must always release the storage-write guard. */
 const guestImportApplyFailureRows = [{
