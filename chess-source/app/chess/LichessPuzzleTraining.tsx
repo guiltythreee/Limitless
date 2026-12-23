@@ -180,7 +180,6 @@ function LichessPuzzleSession({
   const [feedback, setFeedback] = useState("Find the best continuation. The opponent's setup move has already been played.");
   const [solvedCount, setSolvedCount] = useState(0);
   const solvedIdsRef = useRef(new Set<string>());
-  const puzzleStartedAtRef = useRef(performance.now());
   const puzzleStartedAtEpochRef = useRef(Date.now());
 
   const projection = projectBoard(game);
@@ -270,7 +269,6 @@ function LichessPuzzleSession({
     setSolutionShown(false);
     solvedIdsRef.current.delete(puzzle.id);
     setSolvedCount(solvedIdsRef.current.size);
-    puzzleStartedAtRef.current = performance.now();
     puzzleStartedAtEpochRef.current = Date.now();
     setFeedback("Puzzle reset. Find the best continuation.");
   }
