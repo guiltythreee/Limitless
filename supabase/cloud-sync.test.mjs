@@ -452,6 +452,13 @@ assert.equal(partialOutbox.upserts.length, 0,
   "no CAS writes are attempted from a partially restored outbox");
 assert.equal(partialOutbox.window.LimitlessCloudSync.isReady(), false,
   "a partially valid outbox cannot enable account hydration");
+partialOutbox.storage.removeItem(PROGRESS_KEY);
+const recoveryJournalKey = "__limitless.cloud-sync.recovery." + USER_ID;
+const deletionJournal = JSON.parse(partialOutbox.storage.getItem(recoveryJournalKey));
+assert.equal(deletionJournal.find(row => row.storage_key === PROGRESS_KEY)?.is_deleted, true,
+  "a local deletion during outbox recovery is durably journaled as a tombstone");
+assert.equal(partialOutbox.storage.getItem(PROGRESS_KEY), null,
+  "the local deletion takes effect after its tombstone is safely journaled");
 const localEditDuringOutboxRecovery = JSON.stringify({ completed: ["edited-while-sync-paused"] });
 partialOutbox.storage.setItem(CODEFORCES_ACCOUNT_HISTORY_KEY, localEditDuringOutboxRecovery);
 assert.equal(partialOutbox.storage.getItem(OUTBOX_KEY), partialOutboxRaw,
@@ -482,16 +489,35 @@ const repairedOutboxRaw = JSON.stringify([
 partialOutbox.storage.setItem(OUTBOX_KEY, repairedOutboxRaw);
 partialOutbox.fireWindowEvent("online");
 for (let attempt = 0; attempt < 40 &&
-    (!partialOutbox.window.LimitlessCloudSync.isReady() || partialOutbox.remoteRows.length < 3); attempt++) {
+    (!partialOutbox.window.LimitlessCloudSync.isReady() || partialOutbox.remoteRows.length < 2); attempt++) {
   await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
 }
 assert.equal(partialOutbox.window.LimitlessCloudSync.isReady(), true,
   "a repaired outbox can recover through the normal online hydration path");
 assert.deepEqual(
   partialOutbox.remoteRows.map(row => row.storage_key).sort(),
-  [PROGRESS_KEY, QUANT_CAREER_PROGRESS_KEY, CODEFORCES_ACCOUNT_HISTORY_KEY].sort(),
-  "online recovery replays every repaired outbox row and the intervening local edit"
+  [QUANT_CAREER_PROGRESS_KEY, CODEFORCES_ACCOUNT_HISTORY_KEY].sort(),
+  "online recovery replays the surviving repaired rows and the intervening local edit"
 );
+assert.equal(partialOutbox.window.LimitlessCloudSync.getConflicts()
+  .find(row => row.storage_key === PROGRESS_KEY)?.local_is_deleted, true,
+  "the recovered deletion is retained as an explicit conflict rather than resurrecting cloud progress");
+assert.equal(partialOutbox.storage.getItem(recoveryJournalKey), null,
+  "the recovery journal is removed only after its tombstone is durably transferred to the main outbox");
+
+// clear() must journal every syncable deletion and preserve the unreadable
+// account outbox itself while recovery is paused.
+const clearDuringRecovery = await boot({
+  [OUTBOX_KEY]: partialOutboxRaw,
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: offlineLocalValue
+}, [], { allowSyncError: true });
+clearDuringRecovery.storage.clear();
+assert.equal(clearDuringRecovery.storage.getItem(OUTBOX_KEY), partialOutboxRaw,
+  "clear() cannot erase the unreadable durable outbox");
+assert.equal(JSON.parse(clearDuringRecovery.storage.getItem(recoveryJournalKey))
+  .find(row => row.storage_key === PROGRESS_KEY)?.is_deleted, true,
+  "clear() durably journals syncable tombstones before clearing local progress");
 
 // First session: a local write is persisted immediately, but its cloud upsert fails.
 const first = await boot({}, remoteRows, { failures: 1 });
