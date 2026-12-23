@@ -3696,27 +3696,28 @@ The workbench restores reference code and settings on this device. Actual browse
 - Draft-only quality spot-check (not source-PDF verification): the lecture-note draft has readable headings/tables but flattened/garbled mathematical notation in its summary and no paired math expressions; the audit now separately counts 136 undecoded-formula placeholders and 70 image placeholders; the scanned past-paper draft contains visibly corrupted OCR text in portions; the technical guide is substantially more coherent, but its six formula markers still require equation-by-equation verification. No extracted document is approved for publication. Original-PDF side-by-side review remains outstanding.
 
 
-## Current mainline and Chess continuation — 24 December 2026
+## Chess continuation — 24 December 2026
 
-### Mainline merges and release state
+### Current baseline
 
-- Current `main`: `3623ab090db78baa21886c26107b4b594dd71a46`.
-- Merged the fresh static exports that passed their exact-head checks: Probability PR [#1369](https://github.com/guiltythreee/Limitless/pull/1369) (`75e07add87d96738f6e9a90cd4ebfca356a14b63`), Statistics PR [#1367](https://github.com/guiltythreee/Limitless/pull/1367) (`9f278a619f143149ff344b4128724b5c0f54b3a5`), and Logical Reasoning PR [#1366](https://github.com/guiltythreee/Limitless/pull/1366) (`168d21bc071ff40398fa61ba3acc5aa796f8549d`). Their source-freshness, isolated asset-tree and Agent PR evidence checks passed before merge.
-- Docling/OCR and pinned EPUB fixture follow-up PR [#1379](https://github.com/guiltythreee/Limitless/pull/1379) is merged as current main `3623ab090db78baa21886c26107b4b594dd71a46`.
-- Freshness-gated release run [#51413246661](https://github.com/guiltythreee/Limitless/actions/runs/51413246661) completed successfully at the workflow level, but the actual Worker/static-asset deployment steps were skipped. The release gate reported the Linear Algebra and Metallurgy exports stale; Probability, Statistics and Logical Reasoning matched. No production deployment is claimed.
-- Old Linear Algebra/Metallurgy export PRs [#1365](https://github.com/guiltythreee/Limitless/pull/1365) and [#1368](https://github.com/guiltythreee/Limitless/pull/1368) are not merge candidates: their `.source-commit` files point to the older `26e6fabe...` source checkpoint, and the release freshness gate rejected their build IDs. Do not merge them as-is.
-- Documentation PR [#1384](https://github.com/guiltythreee/Limitless/pull/1384) updates the two source-workspace READMEs, removes a machine-specific Metallurgy source path, and documents the protected export-publisher process. Its exact-head Linear Algebra and Metallurgy checks are running. If merged, the main-branch build workflows will generate fresh export PRs; those PRs must pass freshness checks before deployment.
-- Tooling PR [#1376](https://github.com/guiltythreee/Limitless/pull/1376) remains open but is dirty after #1379 changed overlapping OCR/EPUB files. Do not merge until it is reconciled and its remaining scope is reviewed.
+- Current `main`: `1f676aaacb134576dfdda14abdde6cc5293fc222`.
+- Active draft: [PR #1370](https://github.com/guiltythreee/Limitless/pull/1370), branch `feat/chess-training-foundation-20261223`.
+- The branch was reconciled with current main in two-parent merge commit `2931a500ed8493c3393a5adef41801251b42dbdc`. The previous tested head `79895d1bc43623ecdd8282c1f18c387d17d2d2f2` is preserved at `backup/chess-pr1370-before-current-main-reconcile-20261224`. No intervening mainline file paths overlapped the Chess PR changes; no compiler/CP source changes were brought into the branch.
+- Latest branch head at this checkpoint: `dc0552b11f6436553feae7f6d4ef86841a6db068`.
 
-### Chess PR #1370
+### Delivered Chess capability
 
-- Active draft: [PR #1370](https://github.com/guiltythreee/Limitless/pull/1370), branch `feat/chess-training-foundation-20261223`. It remains unmerged and unpublished.
-- Mainline advanced after the three export merges and #1379. The only overlapping merge paths identified between current main and the Chess branch were `.github/workflows/open-source-tooling.yml` and `docs/PROJECT_TRACKER.md`. The workflow conflict is resolved by retaining current-main Docling/Tesseract/EPUB validation and restoring the Chess path filters, Chess source-validation job and integration-health dependency. The tracker is being reconciled with current main while retaining the current Chess checkpoint.
-- Pre-reconciliation branch head `a188528d2d2e6ffaee38acac2e02434fc95c1f0d` is preserved at `backup/chess-pr1370-before-mainline-reconcile-20261224`.
-- Screen-reader automation hardening is in source/test commit `80f07a18af1c2403e106604a6172b161248dfcc2`: it checks that `aria-activedescendant` resolves to a labelled square button, that pointer/keyboard moves update the board's polite live region, and that Tab exits the board to the next control. The earlier exact-head run was cancelled during concurrent workflow updates; no pass is claimed for this added test coverage until it completes on the reconciled branch.
-- Manual NVDA and VoiceOver acceptance remains a hard gate. Automated axe and Chromium tests do not replace real screen-reader review. No public `/chess/` route or production deployment is authorized.
-- Stale predecessor PR [#898](https://github.com/guiltythreee/Limitless/pull/898) was closed as superseded; its branch and historical work remain preserved.
-- Stockfish browser-build research is recorded on issue [#858](https://github.com/guiltythreee/Limitless/issues/858). `nmrugg/stockfish.js@19.0.2` lite-single is the leading technical candidate, but its GPL-3.0 distribution obligations require explicit owner approval. No package or engine binary has been added.
-- No compiler or Competitive Programming files/workflows were changed.
+- Three-position mate-in-one practice remains available with legal move revalidation, hint/solution disclosure, attempt tracking, local event history, recap and reset/next/restart.
+- Added a read-only PGN replay mode. Learners can paste one standard-chess PGN or select a local `.pgn`/`.txt` file, then navigate each half-move using the board, SAN move list, previous/next/start/end controls or range slider.
+- Replay reuses the existing bounded `chess.js` parser (`1 MB`, `2,000` half-moves); no second rules engine or dependency was added. Imported games stay in memory and are not written to the puzzle attempt ledger or uploaded.
+- Added two Chromium acceptance cases covering text import, file import, malformed PGN handling, board rendering and move navigation. Existing parser tests cover FEN starts, promotion, castling, en passant, invalid/multiple/unsupported PGNs and defensive position reads.
 
-The full Chess implementation, reuse evidence, manual acceptance protocol and historical checkpoints remain in `docs/CHESS_TRAINER_HANDOFF.md`.
+### Validation and release boundary
+
+- The exact source-change head `d6d62cdfcfe13f511cf3cf340fbf431f2cb2d6ed` triggered CI; the later documentation checkpoint `dc0552b11f6436553feae7f6d4ef86841a6db068` has a fresh set of checks queued. Do not treat earlier Chess green runs as validation of the PGN replay change until the exact latest PR head passes.
+- Manual NVDA and VoiceOver acceptance remains outstanding. The new PGN replay controls also require screen-reader review for import errors, move-list current state, move announcements, slider value and keyboard exit.
+- PR remains draft and unmerged. No public `/chess/` route, production publication, Stockfish/WASM binary or cross-device attempt sync is enabled.
+- Stockfish distribution remains a separate approval gate due GPL-3.0 source/notice obligations; no engine package or binary was added.
+- No compiler or Competitive Programming source development was performed.
+
+The detailed source ownership, reuse receipts, manual acceptance protocol and historical checkpoints remain in `docs/CHESS_TRAINER_HANDOFF.md`.
