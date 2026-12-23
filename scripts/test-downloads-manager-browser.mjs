@@ -98,11 +98,13 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
     });
 
     let mathPackReady = true;
+    let mathStatusChecks = 0;
     const mathWorker = {
       postMessage(message, ports) {
         if (!ports || !ports[0]) return;
         if (message && message.type === "CHECK_OFFLINE_PACK") {
-          queueMicrotask(() => ports[0].postMessage({
+          const delay = ++mathStatusChecks === 1 ? 250 : 0;
+          setTimeout(() => ports[0].postMessage({
             type: "PACK_STATUS",
             ready: mathPackReady,
             canRemove: true,
@@ -110,7 +112,7 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
             schemaVersion: 1,
             assetCount: 28,
             completedAt: 1760000000000
-          }));
+          }), delay);
         } else if (message && message.type === "REMOVE_OFFLINE_PACK") {
           mathPackReady = false;
           queueMicrotask(() => ports[0].postMessage({ type: "REMOVED", removedCacheCount: 1 }));
