@@ -281,3 +281,10 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Dedicated Chess validation workflow [#51434299726](https://github.com/guiltythreee/Limitless/actions/runs/51434299726) is queued; prior runs were cancelled by newer branch commits. **No exact-head pass is claimed for the new runtime, corpus test or enPassant mapping.**
 - Current main is `d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7`. PR #1370 remains draft and mergeable; the branch is one commit behind by ancestry, with the Bookkeys source/test changes copied verbatim. The latest PR head before this handoff update is `3d2784e92807932966fa04750c9388f9a075092b`.
 - Stockfish distribution/licensing, manual NVDA/VoiceOver review, physical Android/iOS acceptance, public `/chess/` route and production deployment remain separate gates. No Compiler or Competitive Programming work was changed.
+
+## Training usability continuation — 24 December 2026
+
+- Added a learner-facing difficulty filter for the five balanced Lichess rating bands (under 1200, 1200–1599, 1600–1999, 2000–2399, 2400+), plus an all-ratings view. Changing bands resets the active puzzle and session counters so attempts from different selections are not mixed.
+- Kept the default corpus order unchanged; the pinned first-puzzle browser fixture remains stable.
+- Improved the first hint to identify the piece and source square without revealing the destination.
+- These are runtime/UI changes only. The static corpus publisher and exact-head validation are still queued; no green status is claimed for these latest commits. No public route, Stockfish integration or production deployment.
