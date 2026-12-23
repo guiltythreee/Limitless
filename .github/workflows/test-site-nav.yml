@@ -25,7 +25,7 @@ jobs:
       - name: Every page's global links match shared/site-nav.mjs
         run: node scripts/sync-site-nav.mjs --check
       - name: Shared Downloads adapter contract tests
-        run: node --test scripts/test-downloads-manager.mjs
+        run: node --test scripts/test-downloads-manager.mjs shared/offline/downloads-adapter-registry.test.mjs
       - name: Synthetic static asset closure and bidirectional version-skew tests
         run: node --test scripts/test-static-export-asset-closure.mjs
       - name: Production route smoke contract
