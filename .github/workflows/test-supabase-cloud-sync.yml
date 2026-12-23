@@ -140,10 +140,13 @@ jobs:
           "${db[@]}" -c "TRUNCATE public.user_progress, public.cloud_sync_control"
           docker exec -i limitless-cas-postgres pg_restore -h 127.0.0.1 -U supabase_admin -d postgres \
             --data-only --disable-triggers --no-owner --no-privileges < "$RUNNER_TEMP/cloud-sync-restore-snapshot.dump"
+          # The dump restore rewinds both the row and its in-database generation.
+          restored="$("${db[@]}" -A -t -c "SELECT value_text || '|' || revision FROM public.user_progress WHERE user_id = '$test_user' AND storage_key = 'hc3-progress-v3'")"
+          restored_generation="$("${db[@]}" -A -t -c "SELECT generation FROM public.cloud_sync_control WHERE singleton = true")"
+          test "$restored" = "snapshot-value|7"
+          test "$restored_generation" = "$old_generation"
           # Simulate the mandatory operator action while all test clients remain stopped.
           "${db[@]}" -c "UPDATE public.cloud_sync_control SET generation = '$rotated_generation', enabled = true, rotated_at = now() WHERE singleton = true"
-          restored="$("${db[@]}" -A -t -c "SELECT value_text || '|' || revision FROM public.user_progress WHERE user_id = '$test_user' AND storage_key = 'hc3-progress-v3'")"
-          test "$restored" = "snapshot-value|7"
           outcome="$("${db[@]}" -A -t <<SQL
           BEGIN;
           SET LOCAL ROLE authenticated;
