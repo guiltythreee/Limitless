@@ -1,9 +1,11 @@
 # Academic taxonomy and Mathematics curriculum — handoff
 
-**Last updated:** 2026-12-15 (IST; cross-section audit merged and five exports deployed).
+**Last updated:** 2026-12-23 (IST; Games & Strategy branch taxonomy checkpoint).
 **Repository:** `guiltythreee/Limitless`  
 **Main baseline observed:** `59d14e9636589b3607b3c12935b0f5f5f382b718`  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+
+> **Current taxonomy checkpoint — 23 December 2026 (branch work, not yet in main):** the owner-approved Games & Strategy directory now contains Game Theory and Chess as learning domains. Game Theory has moved out of Mathematics → Applied Mathematics with its existing ID, route, registration, topics and progress identity preserved. Chess is a planned sibling node; its source workspace has a three-puzzle mate-in-one session, but `/chess/` remains unpublished. Quant Trading remains under Interdisciplinary Paths. The Mathematics snapshot now has seven route-backed subjects: Probability and Logical Reasoning are published; Calculus, Linear Algebra, Combinatorics, Guesstimation and Statistics are partial; no route-backed Mathematics subject is wholly empty. There are 23 planned Mathematics subjects. The historical sections below describe earlier taxonomy states and must not override this checkpoint.
 
 ## Canonical implementation and merged milestones
 
