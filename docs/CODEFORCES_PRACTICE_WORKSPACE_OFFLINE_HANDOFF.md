@@ -1189,3 +1189,14 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - Late failures from conflict resolution, version restore, named checkpoint creation, and cross-tab draft reconciliation are ignored after the learner changes problems. They can no longer replace the newly selected problem's status.
 - Existing behavior remains: switching/closing flushes the current draft; if a recovery mirror exists, the learner may continue with that recoverable copy while durable saving is unavailable. If no recovery copy exists, navigation remains blocked.
 - Targeted static contract assertions were added to `scripts/test-codeforces-stress-settings.cjs`. They have not been run yet, in accordance with the instruction to defer validation until the implementation batch is complete.
+
+
+## Phase 5 browser acceptance expansion — 23 December 2026
+
+- Extended the existing Playwright browser audit rather than creating another runner or harness.
+- Added a real in-flight local-provider disconnect scenario: local execution must finish after the browser loses network connectivity.
+- Added an in-flight remote Judge0 disconnect scenario: the active request must be aborted, the result card marked interrupted, and no late result published after the route is released.
+- Added quota-failure browser scenarios for named draft checkpoints and custom-test saves. They verify the prior durable version, existing custom tests, and editor draft remain unchanged, and the UI explains the recovery state.
+- Existing browser audit coverage already exercises draft quota exhaustion, interrupted IndexedDB transactions, offline reload/restart, stale sample results after problem switching, concurrent-tab conflicts, and offline custom-test creation.
+- The browser audit and static UI contract were extended only; they have not been executed yet. Exact-head desktop/mobile and keyboard/screen-reader acceptance remains pending.
+- Backup before these browser-audit changes: `backup/codeforces-phase5-before-browser-recovery-acceptance-20261223`.
