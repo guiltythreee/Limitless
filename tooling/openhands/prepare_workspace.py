@@ -23,7 +23,7 @@ SENSITIVE_PATH = re.compile(
     r"application_default_credentials\.json|service[-_]?account(?:[._-][^/]*)?\.json|"
     r"\.aws/(?:credentials|config|sso/cache/[^/]+\.json|cli/cache/[^/]+\.json)|"
     r"\.config/gcloud/(?:credentials\.db|access_tokens\.db|legacy_credentials/[^/]+/adc\.json)|"
-    r"\\.docker/config\\.json|\\.kube/config|\\.kube/cache/.*|kubeconfig|"
+    r"\.docker/config\.json|\.kube/config|\.kube/cache/.*|kubeconfig|"
     r"\.azure/(?:accessTokens|azureProfile|msal_token_cache)\.json|"
     # SSH private keys and infrastructure state can embed provider secrets.
     r"id_(?:rsa|ed25519|ecdsa|dsa)(?:_sk)?|"
