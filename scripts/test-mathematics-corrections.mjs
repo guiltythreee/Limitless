@@ -87,7 +87,7 @@ assert.ok(Math.abs(variance - 1) < 1e-12);
 assert.ok(Math.abs(fourthMoment / variance ** 2 - 10) < 1e-12);
 assert.match(kurtosisQuiz, /standardised fourth central moment exceeds 3/);
 assert.match(mle, /Under suitable identifiability, smoothness, interior-parameter and other regularity conditions/);
-assert.ok(mle.includes("boundary MLE") && mle.includes("X_{(n)}") && mle.includes("Exp(1)"));
+assert.ok(mle.includes("boundary MLE") && mle.includes("X_{(n)}") && mle.includes("operatorname{Exp}(1)"));
 
 // The learner-visible topic list, lesson registry and figure registry must agree.
 const topicIds = [...combinatoricsTopics.matchAll(/\{\s*id:\s*"([^"]+)"/g)].map((match) => match[1]).sort();
