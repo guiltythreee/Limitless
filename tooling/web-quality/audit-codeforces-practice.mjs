@@ -1631,6 +1631,23 @@ try {
   const standaloneResponse = await offlinePage.goto(standaloneOfflineUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
   if (!standaloneResponse?.ok()) fail("standalone workspace did not load from the offline app shell");
   await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
+
+  // Browser back must use the same draft-preserving close path as the close button.
+  await offlinePage.evaluate(() => {
+    const path = location.pathname;
+    history.replaceState({}, "", path);
+    history.pushState({}, "", path + "?problem=2000A&offline=1");
+    history.back();
+  });
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true
+    && document.getElementById("workspace-feedback")?.textContent?.includes("Choose another problem"), null, { timeout: 15000 });
+  if (await offlinePage.evaluate(() => document.activeElement?.id) !== "workspace-problem-id") {
+    fail("browser back did not close the standalone workspace through the draft-safe path or restore focus");
+  }
+
+  const reopenedStandalone = await offlinePage.goto(standaloneOfflineUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
+  if (!reopenedStandalone?.ok()) fail("standalone workspace did not reopen after browser-back acceptance");
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
   await offlinePage.locator("#cf-practice-close").focus();
   await offlinePage.keyboard.press("Enter");
   await offlinePage.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
