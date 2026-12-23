@@ -1196,6 +1196,29 @@ assert.ok(guestImportOutboxFailure.storage.getItem(GUEST_KEY),
   "the guest snapshot remains durable after outbox persistence fails");
 guestImportOutboxFailure.storage.failSetKeys.delete(OUTBOX_KEY);
 
+/* A user switch while the guest CAS is in flight must not clear the guest snapshot. */
+let releaseGuestImportWrite;
+const guestImportWriteGate = new Promise((resolve) => { releaseGuestImportWrite = resolve; });
+const switchedGuest = await boot({
+  [GUEST_KEY]: JSON.stringify([{
+    storage_key: PROGRESS_KEY,
+    value_text: JSON.stringify({ completed: ["guest-before-account-switch"] }),
+    is_deleted: false,
+  }]),
+}, [], {
+  deferFirstUpsert: guestImportWriteGate,
+  remoteRowsByUser: { "user-2": [] },
+  disableGuestConfirm: true,
+});
+const guestImportInFlight = switchedGuest.window.LimitlessCloudSync.resolveGuestProgress(true);
+await switchedGuest.upsertStarted;
+switchedGuest.authEvent("SIGNED_IN", { user: { id: "user-2" } });
+releaseGuestImportWrite();
+assert.equal(await guestImportInFlight, false,
+  "an interrupted guest import does not report completion for the replacement account");
+assert.ok(switchedGuest.storage.getItem(GUEST_KEY),
+  "the guest snapshot remains available when the target account changes during upload");
+
 /* Failed local application of a guest deletion must always release the storage-write guard. */
 const guestImportApplyFailureRows = [{
   storage_key: PROGRESS_KEY,
