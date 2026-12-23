@@ -132,6 +132,12 @@ export const rank02: Lesson[] = [
         "At (1, 0): xᵀSx = 2 and xᵀx = 1, so R = 2.",
         "At (1, 1): xᵀSx = 2 + 2 + 2 = 6 and xᵀx = 2, so R = 3, the largest eigenvalue.",
         "At (1, −1): xᵀSx = 2 − 2 + 2 = 2 and xᵀx = 2, so R = 1, the smallest eigenvalue. The value at (1, 0) lies between them, as it must."
+      ] },
+      { title: "A singular covariance and a zero Cholesky pivot", problem: "Try to factor Σ = [[1, 1], [1, 1]] as LLᵀ and explain why it is not positive definite.", steps: [
+        "The first pivot gives l₁₁ = 1 and l₂₁ = 1. The second diagonal term is l₂₂ = √(1 − l₂₁²) = 0.",
+        "The semidefinite factor L = [[1, 0], [1, 0]] satisfies LLᵀ = Σ, but its diagonal is not strictly positive. Thus it is not a positive-definite Cholesky factor.",
+        "The eigenvalues of Σ are 2 and 0, so Σ is positive semidefinite but singular. A zero-variance portfolio exists, and Σ cannot be inverted for the usual unconstrained minimum-variance formula.",
+        "For singular covariance data, use an eigenvalue/SVD-based method or a justified regularisation; do not silently treat the zero pivot as positive."
       ] }
     ],
     quiz: [
