@@ -5,7 +5,7 @@
 **Latest observed main:** `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`  
 **Working branch:** `feature/cross-device-cas-mainline-20261223`  
 **Current review PR:** [#1281](https://github.com/guiltythreee/Limitless/pull/1281); use the PR's live head SHA when checking CI evidence.  
-**Status:** The latest observed implementation head is `01f5c9582f0b166d36362bd4feb970ba5e7f4f40`; the branch is 149 commits ahead and 6 behind current `main`, with a focused 14-file PR diff. The six mainline-only commits include Lectern mobile EPUB acceptance/corpus audit work and generated exports; none overlaps the sync paths. Logical Reasoning and Probability passed on this head; the new CAS and P6 checks were pending and tooling validation queued at last poll. A further RLS policy-surface audit is covered below. Production activation remains blocked by independent security review and real two-browser acceptance.
+**Status:** The branch is reconciled to current `main` at `8b68af5a0250702416a765b956719ded5af64c00`, with no behind commits. Latest branch head is `93d8058c15a0068b4acdb290c17930427c6c7df8`; GitHub comparison reports 152 commits ahead, 0 behind, and PR #1281 has 14 changed files. Exact code-head CAS, P6, Logical Reasoning, Probability and Open-source tooling checks passed; browser quality and the aggregate integration-health report passed. Fresh checks for the documentation-only head are queued. Production activation remains blocked by independent security review and real two-browser acceptance.
 
 ## User outcome
 
@@ -50,33 +50,18 @@ A signed-in learner can use the same approved progress records on more than one 
 
 ## Validation state
 
-- Latest branch head: `cc439236ed411f7d2b9669e49f4decab8c7dae3f`, a two-parent merge of the sync branch and current `main` `5d70c9c6f08fe2f2efd3f13877e461a754369c9d`. GitHub comparison: 136 commits ahead, 0 behind; PR diff: 14 sync-related files.
-- Exact PR-head validation on `cc439236`:
-  - Supabase Cloud Sync CAS Tests — run [51321971972](https://github.com/guiltythreee/Limitless/actions/runs/51321971972), **passed**. Node regression suite, both ordered migrations on disposable PostgreSQL 17.12, and all **32 pgTAP assertions**.
-  - P6 Learning Player Contract Types — run [51321971872](https://github.com/guiltythreee/Limitless/actions/runs/51321971872), **passed**.
-  - Logical Reasoning build — run [51321972248](https://github.com/guiltythreee/Limitless/actions/runs/51321972248), **passed**.
-  - Probability build — run [51321123328](https://github.com/guiltythreee/Limitless/actions/runs/51321123328), passed on preceding code/test head `2d50980f`; the subsequent merge adds only PDF chapter-detection files. Mainline Probability build also passed on `5d70c9c` (run [51321427414](https://github.com/guiltythreee/Limitless/actions/runs/51321427414)).
-  - Open-source tooling validation — run [51321973234](https://github.com/guiltythreee/Limitless/actions/runs/51321973234), **passed**, including workflow security, browser quality, EPUB quality, JupyterLite, upstream release drift, Python verifiers, OSV differential scan and aggregate integration-health report. Manual/heavy and scheduled-only jobs were skipped by workflow conditions.
-- Mainline commit `5d70c9c` was independently validated: Lectern Tests [51321427356](https://github.com/guiltythreee/Limitless/actions/runs/51321427356), Bookkeys TypeScript Migration [51321427368](https://github.com/guiltythreee/Limitless/actions/runs/51321427368), Bookkeys Regression [51321427432](https://github.com/guiltythreee/Limitless/actions/runs/51321427432), Metallurgy Regression [51321427401](https://github.com/guiltythreee/Limitless/actions/runs/51321427401), Logical Reasoning [51321427411](https://github.com/guiltythreee/Limitless/actions/runs/51321427411) and Probability [51321427414](https://github.com/guiltythreee/Limitless/actions/runs/51321427414) passed. The PDF Part-heading fix and its real-corpus tests were brought over from this validated mainline commit.
-- The server RPC allowlist, upgrade-migration SELECT RLS policy and fresh-install SELECT RLS policy are checked against the same 37 exact browser keys plus the documented dynamic Codeforces-note prefix. Legacy Bookkeys/Lectern rows remain physically preserved but are hidden from authenticated cloud reads.
-- Node regression coverage includes fail-closed CAS, account isolation, offline recovery, conflict handling, tombstones, quota failures, sign-out/outbox persistence, cross-tab sign-out recovery and guest-import retry. Its two-device race tests use independent simulated browser/storage contexts and a shared fake remote-row store. This is deterministic concurrency coverage, **not a real two-browser or end-to-end Supabase acceptance test**.
-- The pgTAP suite contains 32 assertions covering revision/function security, grants, account isolation, allowlist enforcement, legacy-row read privacy, CAS apply/conflict, tombstones, dynamic Codeforces-note writes, direct-DML denial and preservation of existing rows.
-- Independent semantic SQL/security review and real two-browser interaction remain pending. No migration has been applied to the intended live Supabase project; no real-account data, production writes or production deployment have been used.
-
-## Latest policy-surface hardening — 23 December 2026
-
-A second-pass security audit found that PostgreSQL combines permissive RLS policies with OR. The allowlist migration previously replaced the expected SELECT policy by name but did not remove a differently named permissive policy that could widen reads. The release runbook now also calls out this risk.
-
-The upgrade migration and fresh-install `supabase/schema.sql` now enumerate and drop **every** policy on `public.user_progress` before creating the single reviewed authenticated SELECT policy. This removes unknown legacy SELECT and write policies instead of assuming their names. The table remains protected by RLS; the new policy still binds reads to `auth.uid()`, the 37 exact registry keys and the documented Codeforces-note prefix.
-
-Regression coverage was strengthened:
-- The disposable bootstrap adds a deliberately broad, differently named `Legacy broad progress read` policy.
-- The ordered migration must remove that policy and the three old write policies.
-- pgTAP now asserts exactly one policy remains on `public.user_progress`; the plan is **33 assertions**.
-- Static Node checks verify that both upgrade migration and fresh-install schema enumerate `pg_policies` and drop each discovered policy.
-- The workflow plan guard now expects `1..33`.
-
-This closes the policy-name assumption in the disposable migration path. It does **not** replace the required independent review of the production project's current policies, active clients or data, and it does not authorize production migration or activation.
+- Latest branch head: `93d8058c15a0068b4acdb290c17930427c6c7df8`, a two-parent merge of the sync branch and current `main` `8b68af5a0250702416a765b956719ded5af64c00`. GitHub comparison: 152 commits ahead, 0 behind; PR diff: 14 sync-related files.
+- Exact code-head validation on `bc365ec17f9746d10a7c6ea50735b250c6b3ebae` (the only later commit changes docs):
+  - Supabase Cloud Sync CAS Tests — run [51324284444](https://github.com/guiltythreee/Limitless/actions/runs/51324284444), **passed**. Node regression suite, both ordered migrations on disposable PostgreSQL 17.12, and all **33 pgTAP assertions**.
+  - P6 Learning Player Contract Types — run [51324284802](https://github.com/guiltythreee/Limitless/actions/runs/51324284802), **passed**.
+  - Logical Reasoning build — run [51324284430](https://github.com/guiltythreee/Limitless/actions/runs/51324284430), **passed**.
+  - Probability build — run [51324284487](https://github.com/guiltythreee/Limitless/actions/runs/51324284487), **passed**.
+  - Open-source tooling validation — run [51324285156](https://github.com/guiltythreee/Limitless/actions/runs/51324285156), **passed**, including workflow security, browser quality, EPUB quality, JupyterLite, upstream release drift, Python verifiers, OSV differential scan and aggregate integration-health report. Manual/heavy and scheduled-only jobs were skipped by workflow conditions.
+- The 33 pgTAP assertions include revision/function security, grants, account isolation, allowlist enforcement, hidden legacy Bookkeys/Lectern rows, CAS apply/conflict, tombstones, dynamic Codeforces-note writes, direct-DML denial, existing-row preservation, and removal of an injected differently named permissive SELECT policy.
+- Both the upgrade migration and fresh-install schema remove every pre-existing policy on `public.user_progress` before installing the single reviewed SELECT policy. The browser registry, RPC allowlist, migration SELECT policy and fresh-schema SELECT policy are checked for exact parity: 37 exact keys plus the documented dynamic Codeforces-note prefix.
+- Node regression coverage includes quota failures, sign-out/outbox persistence, local cleanup failures, cross-tab sign-out recovery, guest-import retry behavior and simulated two-device races. These use independent simulated browser/storage contexts, **not real two-browser or end-to-end Supabase acceptance**.
+- The latest mainline reconciliation includes Bookkeys source-file ZIP backup, backup/restore compatibility matrix, Lectern real-PDF corpus and Part-heading fixes, mobile EPUB chapter-export acceptance, static-asset contract updates, five published study-export refreshes and verified-release documentation. These remain outside the cloud-sync allowlist.
+- Independent SQL/security review and real two-browser interaction remain pending. No migration has been applied to the intended live Supabase project; no real-account data, production writes or production deployment have been used.
 
 ## Mandatory release gates
 
