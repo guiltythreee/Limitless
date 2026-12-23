@@ -164,6 +164,14 @@ Lichess should supply a substantial, versioned practice corpus; it should not be
 9. Build filters/indexes for themes, rating bands and popularity without treating source puzzle rating as learner rating.
 10. Update datasets through an explicit reviewable import process. Do not make a live API call on every puzzle selection.
 
+### Importer implementation checkpoint (24 December 2026)
+
+- `chess-source/scripts/import-lichess-puzzles.mjs` reads the official compressed CSV after streaming decompression, checks CSV/metadata across scanned rows, deterministically samples five rating bands, and validates selected FEN/UCI lines with the existing `chess.js` authority.
+- The source FEN is before the opponent's setup move; the importer applies that first move and stores the post-setup FEN and solver side separately from the remaining solution line.
+- The output is a bounded JSON sample plus a manifest containing snapshot date, normalized input hash, output checksum, scan counts, band coverage and rejected-candidate reasons. The default maximum is 1,250 puzzles.
+- The current importer tests are included in the existing Chess adapter test command. Exact-head CI must pass before the first real archive import.
+- This is ingestion tooling, not yet a shipped puzzle catalogue: no archive has been imported, no dataset is committed/bundled, and runtime selection/skill mapping remain outstanding.
+
 ### Learner experience
 
 - Start with a manageable mixed diagnostic set, then progressively personalise.
