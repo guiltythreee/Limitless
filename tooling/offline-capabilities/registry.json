@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "registry_name": "Limitless Offline Application Capability Registry",
+  "purpose": "Read-only engineering inventory of verified offline application-shell capabilities and their feature-owned data boundaries. It does not define a shared cache, content-download package, or runtime policy.",
+  "policy": {
+    "scope": "Application availability only. A listed manifest describes app-shell assets, not permission to bulk-download academic content or learner data.",
+    "ownership": "Each capability retains its own service worker, cache namespace, storage schema, and data owner.",
+    "network": "Offline availability never implies offline authentication, account refresh, cloud sync, API requests, or remote content retrieval.",
+    "evidence": "Manifest and test paths are repository-relative. A registry entry is descriptive until its owning browser acceptance tests pass on the same commit.",
+    "privacy": "Never cache authentication state, Supabase responses, cloud-sync payloads, private learner records, or account credentials."
+  },
+  "capabilities": [
+    {
+      "id": "lectern-reader",
+      "name": "Lectern PDF and EPUB reader application shell",
+      "owner": "tools/lectern",
+      "availability": "app-shell-after-successful-cache-install",
+      "manifest": "tools/lectern/offline-manifest.json",
+      "service_worker": "tools/lectern/offline-sw.js",
+      "local_data_owner": "Lectern IndexedDB/localStorage stores own books, reading position, notes, highlights, annotations and local backups. Source PDFs/EPUBs remain user-owned local files.",
+      "offline_actions": [
+        "Open already-local PDF and EPUB files",
+        "Read cached reader application code",
+        "Use supported local annotations, notes and reading-position features",
+        "Export supported local backups"
+      ],
+      "network_required": [
+        "Sign-in and account refresh",
+        "Cloud backup/sync",
+        "Downloading remote books or remote content"
+      ],
+      "excluded_data": [
+        "Authentication/session state",
+        "Supabase responses and cloud-sync payloads",
+        "User books and generated academic-content bundles are not app-shell cache assets"
+      ],
+      "contract_tests": [
+        "tools/lectern/tests/test-offline-shell.mjs",
+        "tools/typing-next-source/scripts/audit-lectern-offline-app.mjs",
+        "tools/lectern/tests/test-tracker-storage.mjs"
+      ],
+      "evidence_note": "The manifest includes locally bundled PDF.js, pdf-lib, EPUB.js and JSZip assets. Browser acceptance is the authority for actual cache closure and offline interactions."
+    },
+    {
+      "id": "codeforces-practice",
+      "name": "Codeforces practice and offline problem workspace shell",
+      "owner": "codeforces-red",
+      "availability": "app-shell-after-successful-cache-install",
+      "manifest": null,
+      "service_worker": "codeforces-red/codeforces-offline-sw.js",
+      "local_data_owner": "Codeforces offline IndexedDB owns explicitly saved problem copies, custom tests and drafts; storage-health adapters report persistence failures.",
+      "offline_actions": [
+        "Open cached Codeforces workspace routes",
+        "Use previously saved problem copies",
+        "Access locally stored drafts and custom tests where supported"
+      ],
+      "network_required": [
+        "Codeforces API refresh and new problem/contest data",
+        "Account sign-in and cloud sync",
+        "Remote submission or other Codeforces server actions"
+      ],
+      "excluded_data": [
+        "Authentication/session state",
+        "API responses beyond explicitly saved local problem copies",
+        "Cloud-sync payloads"
+      ],
+      "contract_tests": [
+        "tooling/web-quality/audit-codeforces-practice.mjs",
+        "codeforces-red/storage-health-core.test.mjs"
+      ],
+      "evidence_note": "The service worker defines its own versioned shell and separately caches the KaTeX renderer and referenced fonts. It is not a site-wide cache."
+    },
+    {
+      "id": "competition-workspace",
+      "name": "Competition campaign workspace application shell",
+      "owner": "competition",
+      "availability": "app-shell-after-successful-cache-install",
+      "manifest": "competition/offline-manifest.json",
+      "service_worker": "competition/offline-sw.js",
+      "local_data_owner": "Competition workspace owns its local campaign progress and backup state; Codeforces account/API state remains online-owned.",
+      "offline_actions": [
+        "Open cached competition workspace shell",
+        "Continue supported local campaign progress",
+        "Use locally available campaign state"
+      ],
+      "network_required": [
+        "Account refresh and authentication",
+        "Codeforces API refresh",
+        "Supabase cloud sync"
+      ],
+      "excluded_data": [
+        "Authentication/session state",
+        "Supabase and API responses",
+        "Remote campaign content not already available locally"
+      ],
+      "contract_tests": [
+        "tools/typing-next-source/scripts/audit-competition-offline-app.mjs",
+        "competition/tests/test-offline-shell.mjs"
+      ],
+      "evidence_note": "The manifest describes the app shell. Existing local campaign data remains feature-owned and is not migrated to a shared cache."
+    },
+    {
+      "id": "math-trainer",
+      "name": "Math Trainer application shell",
+      "owner": "tools/math",
+      "availability": "automatic-app-shell-cache-after-first-online-visit",
+      "manifest": "tools/math/offline-manifest.json",
+      "service_worker": "tools/math/offline-sw.js",
+      "local_data_owner": "Math Trainer storage modules own local practice state and progress; this registry does not redefine their schemas.",
+      "offline_actions": [
+        "Open the cached Math Trainer application",
+        "Use supported locally available practice functionality",
+        "Retain local progress in the browser"
+      ],
+      "network_required": [
+        "Account authentication and cloud sync",
+        "Remote content/API refresh"
+      ],
+      "excluded_data": [
+        "Authentication/session state",
+        "Cloud-sync payloads",
+        "Bulk lesson or course-content downloads"
+      ],
+      "contract_tests": [
+        "tools/math/tests/test-math-offline-dependency-closure.cjs",
+        "tools/math/tests/test-math-offline-pack.cjs",
+        "tools/typing-next-source/e2e/calculus-offline.spec.ts"
+      ],
+      "evidence_note": "The app manifest is not a course-content package. Feature-specific browser tests determine which practice experiences work offline."
+    }
+  ]
+}
