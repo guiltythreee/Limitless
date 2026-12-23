@@ -39,6 +39,12 @@ ALTER TABLE public.user_progress ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Users can read their own progress" ON public.user_progress;
 CREATE POLICY "Users can read their own progress" ON public.user_progress
   FOR SELECT TO authenticated USING ((SELECT auth.uid()) = user_id);
+-- Simulate a differently named legacy permissive policy. The upgrade
+-- migration must remove this OR-combined escape hatch, not merely replace its
+-- expected policy name.
+DROP POLICY IF EXISTS "Legacy broad progress read" ON public.user_progress;
+CREATE POLICY "Legacy broad progress read" ON public.user_progress
+  FOR SELECT TO authenticated USING (true);
 DROP POLICY IF EXISTS "Users can insert their own progress" ON public.user_progress;
 CREATE POLICY "Users can insert their own progress" ON public.user_progress
   FOR INSERT TO authenticated WITH CHECK ((SELECT auth.uid()) = user_id);
