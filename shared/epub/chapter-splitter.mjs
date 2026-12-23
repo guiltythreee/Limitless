@@ -156,7 +156,7 @@ export function buildEpubChapterRanges(chapters, spineCount, fallbackTitle = "Bo
     if (seen.has(chapter.p)) throw new Error("Two EPUB chapters cannot start at the same spine document.");
     seen.add(chapter.p);
   }
-  if (!normalized.length) normalized.push({ p: firstReadableIndex, title: safeEpubFileName(fallbackTitle) });
+  if (!normalized.length) normalized.push({ p: firstReadableIndex, title: String(fallbackTitle || "Book").replace(/\s+/g, " ").trim().slice(0, 120) || "Book" });
   for (const chapter of normalized) {
     if (chapter.p < firstReadableIndex) throw new Error("EPUB chapter starts must use linear reading documents.");
   }
