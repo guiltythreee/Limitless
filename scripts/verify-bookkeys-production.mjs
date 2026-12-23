@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 
 const origin = new URL(process.env.BOOKKEYS_PRODUCTION_ORIGIN || "https://limitless.beyondthelimits.workers.dev");
 const workerVersionId = process.env.LIMITLESS_WORKER_VERSION_ID;
-assert.match(workerVersionId || "", /^[0-9a-fA-F-]{36}$/,
+const workerVersionIdPattern = /^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$/;
+assert.match(workerVersionId || "", workerVersionIdPattern,
   "LIMITLESS_WORKER_VERSION_ID must be a valid deployed Worker version UUID; refusing an unpinned production smoke");
 const versionHeaders = { "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"` };
 const routes = { math: "/tools/math/", mathRetention: "/tools/math/retention-review.js" };
@@ -63,10 +64,10 @@ for (const assetUrl of localAssets) {
 const mathUrl = new URL(routes.math, origin);
 const mathResponse = await fetchWithRetry(mathUrl);
 assert.match(mathResponse.headers.get("content-type") || "", /text\/html/i,
-  "the Maths Trainer production route must return HTML");
+  "the deployed Maths Trainer route must return HTML");
 const mathHtml = await mathResponse.text();
 assert.match(mathHtml, /<title>Math Trainer — Limitless<\/title>/,
-  "the Maths Trainer route must serve the application shell");
+  "the deployed Maths Trainer route must serve the application shell");
 assert.match(mathHtml, /retention-review\.js/,
   "the deployed Maths Trainer shell must load its retention scheduler");
 
@@ -75,6 +76,6 @@ assert.match(retentionResponse.headers.get("content-type") || "", /javascript/i,
   "the retention scheduler route must return JavaScript");
 const retentionSource = await retentionResponse.text();
 assert.match(retentionSource, /MathRetentionReview/,
-  "the deployed retention scheduler must expose its browser API");
+  "the retention scheduler must expose its browser API");
 
 console.log("Production smoke passed: preserved Bookkeys reader plus Maths Trainer HTML and retention scheduler.");
