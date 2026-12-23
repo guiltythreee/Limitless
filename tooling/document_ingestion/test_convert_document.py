@@ -48,6 +48,8 @@ class DocumentIngestionTests(unittest.TestCase):
             self.assertEqual(metadata["source_bytes"], source.stat().st_size)
             self.assertEqual(metadata["engine"], "markitdown")
             self.assertTrue(metadata["review_required"])
+            self.assertEqual(metadata["ocr_mode"], "not-applicable")
+            self.assertIsNone(metadata["ocr_engine"])
 
     def test_source_change_during_conversion_writes_no_outputs(self):
         with tempfile.TemporaryDirectory() as root:
@@ -103,6 +105,20 @@ class DocumentIngestionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Symbolic-link outputs"):
                     convert(source, output_dir, overwrite=True)
             self.assertEqual(outside.read_text(encoding="utf-8"), "Do not touch.")
+
+    def test_full_page_ocr_requires_docling_pdf_input(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / "notes.txt"
+            source.write_text("Source.", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Full-page OCR requires a PDF input"):
+                convert(source, Path(root) / "converted", engine="markitdown", ocr_mode="full-page")
+
+    def test_invalid_ocr_mode_is_rejected_before_conversion(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / "notes.txt"
+            source.write_text("Source.", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Unsupported OCR mode"):
+                convert(source, Path(root) / "converted", ocr_mode="forced")
 
     def test_invalid_engine_is_rejected_before_conversion(self):
         with tempfile.TemporaryDirectory() as root:
