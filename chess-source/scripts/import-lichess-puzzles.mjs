@@ -248,7 +248,7 @@ export async function importPuzzleCsv({ input, output, manifest, snapshot, limit
     inputHash.update(line);
     inputHash.update("\n");
     if (!headers) {
-      headers = parseCsvLine(line).map((value) => value.trim());
+      headers = parseCsvLine(line).map((value, index) => index === 0 ? value.replace(/^\\uFEFF/, "").trim() : value.trim());
       const missing = REQUIRED_COLUMNS.filter((column) => !headers.includes(column));
       if (missing.length) throw new Error(`CSV is missing required columns: ${missing.join(", ")}`);
       continue;
