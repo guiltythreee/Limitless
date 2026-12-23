@@ -975,6 +975,63 @@ try {
   await page.context().setOffline(false);
   await page.waitForFunction(() => navigator.onLine === true && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
 
+  // Reopen the exact same problem object while earlier IndexedDB reads are pending.
+  // Object identity alone is insufficient; the workspace-session generation must win.
+  await page.evaluate(() => {
+    const store = window.LimitlessCodeforcesOffline;
+    const originalCustomRead = store.listCustomTests.bind(store);
+    const originalVersionRead = store.listDraftVersions.bind(store);
+    window.__releaseStaleCustomRead = null;
+    window.__releaseStaleVersionRead = null;
+    window.__staleCustomReadStarted = false;
+    window.__staleVersionReadStarted = false;
+    let holdCustom = true;
+    let holdVersions = true;
+    store.listCustomTests = async (...args) => {
+      if (holdCustom) {
+        holdCustom = false;
+        window.__staleCustomReadStarted = true;
+        await new Promise(resolve => { window.__releaseStaleCustomRead = resolve; });
+        throw new Error("stale same-problem custom-test read");
+      }
+      return originalCustomRead(...args);
+    };
+    store.listDraftVersions = async (...args) => {
+      if (holdVersions) {
+        holdVersions = false;
+        window.__staleVersionReadStarted = true;
+        await new Promise(resolve => { window.__releaseStaleVersionRead = resolve; });
+        throw new Error("stale same-problem draft-history read");
+      }
+      return originalVersionRead(...args);
+    };
+  });
+  await page.evaluate(problem => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => window.__staleCustomReadStarted && window.__staleVersionReadStarted, null, { timeout: 10000 });
+  await page.evaluate(problem => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit"
+    && document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved")
+    && document.getElementById("cf-practice-draft-history-list")?.textContent?.includes("Known-good addition"), null, { timeout: 15000 });
+  await page.evaluate(() => {
+    window.__releaseStaleCustomRead?.();
+    window.__releaseStaleVersionRead?.();
+  });
+  await page.waitForTimeout(100);
+  const sameProblemReopenState = await page.evaluate(() => ({
+    customList: document.getElementById("cf-practice-custom-list")?.textContent || "",
+    history: document.getElementById("cf-practice-draft-history-list")?.textContent || ""
+  }));
+  if (sameProblemReopenState.customList.includes("stale same-problem")
+    || sameProblemReopenState.history.includes("stale same-problem")) {
+    fail("an older IndexedDB read overwrote the newly reopened session for the same problem");
+  }
+  const offlineStore = window.LimitlessCodeforcesOffline;
+  await page.evaluate(() => {
+    const store = window.LimitlessCodeforcesOffline;
+    store.listCustomTests = store.listCustomTests.bind(store);
+    store.listDraftVersions = store.listDraftVersions.bind(store);
+  });
+
   // The embedded workspace close action must remain keyboard-operable.
   await page.locator("#cf-practice-close").focus();
   await page.keyboard.press("Enter");
