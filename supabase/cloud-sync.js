@@ -71,6 +71,84 @@
     return PENDING_PREFIX + userId;
   }
 
+  function recoveryStorageKey(userId) {
+    return "__limitless.cloud-sync.recovery." + userId;
+  }
+
+  // While an account's main outbox is unreadable, keep newer local edits in a
+  // separate journal. This is especially important for deletes: a missing
+  // localStorage key alone cannot distinguish a deliberate delete from an
+  // absent value after a reload.
+  function persistPausedLocalChange(userId, row) {
+    if (!userId) return false;
+    const key = recoveryStorageKey(userId);
+    try {
+      const raw = original.getItem.call(localStorage, key);
+      const rows = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(rows)) return false;
+      const changes = new Map();
+      for (const existing of rows) {
+        if (!existing || typeof existing.storage_key !== "string" ||
+            !isSyncable(existing.storage_key) ||
+            typeof existing.is_deleted !== "boolean" ||
+            (!existing.is_deleted && typeof existing.value_text !== "string")) return false;
+        changes.set(existing.storage_key, existing);
+      }
+      changes.set(row.storage_key, {
+        storage_key: row.storage_key,
+        value_text: row.is_deleted ? null : row.value_text,
+        is_deleted: row.is_deleted
+      });
+      original.setItem.call(localStorage, key, JSON.stringify([...changes.values()]));
+      return true;
+    } catch (error) {
+      console.warn("Limitless paused local edit could not be journaled:", error.message || error);
+      return false;
+    }
+  }
+
+  function restorePausedLocalChanges(userId) {
+    const key = recoveryStorageKey(userId);
+    try {
+      const raw = original.getItem.call(localStorage, key);
+      if (!raw) return true;
+      const rows = JSON.parse(raw);
+      if (!Array.isArray(rows)) return false;
+      for (const row of rows) {
+        if (!row || typeof row.storage_key !== "string" || !isSyncable(row.storage_key) ||
+            typeof row.is_deleted !== "boolean" ||
+            (!row.is_deleted && typeof row.value_text !== "string")) return false;
+        const previous = pending.get(row.storage_key);
+        const restored = {
+          storage_key: row.storage_key,
+          value_text: row.is_deleted ? null : row.value_text,
+          is_deleted: row.is_deleted,
+          recoveryConflict: true
+        };
+        if (previous && Object.prototype.hasOwnProperty.call(previous, "base_revision")) {
+          restored.base_revision = previous.base_revision;
+        }
+        if (previous?.generation) restored.generation = previous.generation;
+        else if (activeGeneration) restored.generation = activeGeneration;
+        pending.set(row.storage_key, restored);
+      }
+      return true;
+    } catch (error) {
+      console.warn("Limitless paused local edits could not be restored:", error.message || error);
+      return false;
+    }
+  }
+
+  function clearPausedLocalChanges(userId) {
+    try {
+      original.removeItem.call(localStorage, recoveryStorageKey(userId));
+      return true;
+    } catch (error) {
+      console.warn("Limitless paused local edit journal could not be cleared:", error.message || error);
+      return false;
+    }
+  }
+
   // Keep a per-account outbox in localStorage. If the network is unavailable
   // or the browser closes before a compare-and-set request finishes, the next session can
   // replay these exact local writes after hydrating that same account.
@@ -335,10 +413,15 @@
   function queueWrite(key, value, deleted) {
     if (suppress || externalSignoutCleanup || !isSyncable(key)) return;
     if (outboxRestoreFailedUserId === activeUserId) {
-      // Keep local-first writes in their normal storage surface while the
-      // durable outbox is unreadable. Rewriting it from an incomplete map
-      // would destroy records that must be recovered by the user.
-      setState("error", "The saved cloud-sync outbox is unreadable; local progress is retained and cloud sync remains paused.");
+      // Keep the durable main outbox untouched and journal every newer local
+      // edit separately so values and tombstones survive reloads.
+      if (!persistPausedLocalChange(activeUserId, {
+        storage_key: key, value_text: deleted ? null : value, is_deleted: !!deleted
+      })) {
+        setState("error", "The saved cloud-sync outbox is unreadable and a newer local edit could not be journaled; cloud sync remains paused.");
+        return;
+      }
+      setState("error", "The saved cloud-sync outbox is unreadable; local edits are journaled and cloud sync remains paused.");
       return;
     }
     const previous = pending.get(key);
@@ -673,6 +756,10 @@
       if (!outboxRestored) {
         throw new Error("The saved cloud-sync outbox is malformed and was preserved unchanged; sync is paused to protect pending progress.");
       }
+      if (!restorePausedLocalChanges(userId)) {
+        outboxRestoreFailedUserId = userId;
+        throw new Error("The paused local-edit recovery journal is malformed and was preserved unchanged; sync remains paused.");
+      }
       // Rewrite the old outbox through the new allowlist, removing any
       // Bookkeys/Lectern entries left by an earlier adapter version.
       if (!persistPending(userId)) throw new Error("Pending cloud-sync records could not be safely updated locally.");
@@ -754,7 +841,10 @@
       // newest remote revision and overwriting another device's progress.
       for (const [key, row] of pending) {
         const remoteRow = remote.get(key);
-        if (row.generation !== activeGeneration) {
+        if (row.recoveryConflict) {
+          row.conflict = conflictSnapshot(row, remoteRow, "local-value-changed-while-outbox-unreadable");
+          delete row.recoveryConflict;
+        } else if (row.generation !== activeGeneration) {
           row.conflict = conflictSnapshot(row, remoteRow, "restore-generation-changed");
         } else if (!Object.prototype.hasOwnProperty.call(row, "base_revision")) {
           row.conflict = conflictSnapshot(row, remoteRow, "outbox-missing-trustworthy-base-revision");
@@ -787,6 +877,9 @@
         }
       }
       if (!persistPending(userId)) throw new Error("Revision-aware outbox could not be persisted locally.");
+      if (!clearPausedLocalChanges(userId)) {
+        throw new Error("Recovered local edits are safely in the outbox, but their recovery journal could not be cleared.");
+      }
       suppress = true;
       for (const [key, row] of remote) {
         if (!isSyncable(key)) continue;
@@ -869,11 +962,40 @@
     if (this === localStorage) queueWrite(String(key), String(value), false);
   };
   Storage.prototype.removeItem = function (key) {
+    const storageKey = String(key);
+    if (this === localStorage && outboxRestoreFailedUserId === activeUserId &&
+        isSyncable(storageKey) && !persistPausedLocalChange(activeUserId, {
+          storage_key: storageKey, value_text: null, is_deleted: true
+        })) {
+      setState("error", "The saved cloud-sync outbox is unreadable and this deletion could not be journaled; the local value was retained.");
+      return;
+    }
     original.removeItem.call(this, key);
-    if (this === localStorage) queueWrite(String(key), null, true);
+    if (this === localStorage) queueWrite(storageKey, null, true);
   };
   Storage.prototype.clear = function () {
     const keys = this === localStorage ? [...snapshotLocal().keys()] : [];
+    if (this === localStorage && outboxRestoreFailedUserId === activeUserId) {
+      const syncableKeys = keys.filter(key => isSyncable(key));
+      for (const key of syncableKeys) {
+        if (!persistPausedLocalChange(activeUserId, {
+          storage_key: key, value_text: null, is_deleted: true
+        })) {
+          setState("error", "The saved cloud-sync outbox is unreadable and clear() could not journal every deletion; local storage was left unchanged.");
+          return;
+        }
+      }
+      const preserved = new Map();
+      for (const key of keys) {
+        if (key.startsWith(PENDING_PREFIX) || key.startsWith("__limitless.cloud-sync.recovery.") ||
+            key === OWNER_KEY || key === SIGNOUT_START_KEY || key === SIGNOUT_DONE_KEY) {
+          preserved.set(key, original.getItem.call(localStorage, key));
+        }
+      }
+      original.clear.call(this);
+      for (const [key, value] of preserved) original.setItem.call(localStorage, key, value);
+      return;
+    }
     original.clear.call(this);
     if (this === localStorage) for (const key of keys) queueWrite(key, null, true);
   };
