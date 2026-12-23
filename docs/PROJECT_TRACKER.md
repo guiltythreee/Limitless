@@ -3499,10 +3499,12 @@ The workbench restores reference code and settings on this device. Actual browse
 
 ## Lectern EPUB chapter splitting — 23 December 2026
 
-- PR [#1312](https://github.com/guiltythreee/Limitless/pull/1312) is open with squash auto-merge enabled; current exact head: `17435d2de9be04e8f9bd48f06e298161cce4c568`. It is based on current main after PR #1296 merged.
+- PR [#1312](https://github.com/guiltythreee/Limitless/pull/1312) merged as `198321e897d4844f9055738645c39da179fcc66b`.
 - Adds local EPUB chapter review/export in Lectern. Native TOC entries map to linear spine positions; users can rename, move, add/remove boundaries and export one EPUB package per contiguous spine range.
 - Reuses the existing shared EPUB parser and locally vendored JSZip runtime. A dependency-closure pass keeps selected XHTML and recursively referenced local content, stylesheets, images, fonts, media and auxiliary linked pages; unreferenced chapter documents/assets are removed. Unsupported XML base paths or scripted resource imports fall back to retaining the full source package.
-- The splitter is included in the Lectern offline manifest and the app-shell cache is bumped to v3.
-- Acceptance covers EPUB3 navigation and EPUB2 NCX filtering, a non-linear cover, chapter-specific image plus shared CSS/font dependencies, reopening each generated EPUB with the local parser, and byte-for-byte source EPUB plus CFI annotation/attachment preservation. Pure range/filename and offline-shell asset closure tests were added.
-- Exact-head CI is pending; no pass, merge or production deployment is claimed yet.
-- Known limitation: multiple TOC headings inside one XHTML spine document remain grouped as one export unit because splitting within a document requires content/anchor rewriting.
+- Each output receives a chapter-specific title and unique package identifier. The splitter is included in Lectern's offline manifest and the app-shell cache is bumped to v3; user EPUB/PDF files remain outside Cache Storage.
+- The exact-head Lectern run for #1312 passed the unit and PDF acceptance checks, then failed at the final EPUB browser step because the test expected `Read` after a reading position had already been saved. The reader correctly exposed `Continue reading`.
+- Test-only correction [PR #1320](https://github.com/guiltythreee/Limitless/pull/1320) merged as `b5ac32055f0d0ace19ffd06717b7f76261aff0a1`. Exact-head Lectern Tests passed in [run #51305419328](https://github.com/guiltythreee/Limitless/actions/runs/51305419328); Agent PR evidence passed in [run #51305737226](https://github.com/guiltythreee/Limitless/actions/runs/51305737226). The post-merge EPUB quality check passed in [run #51305143048](https://github.com/guiltythreee/Limitless/actions/runs/51305143048).
+- Broader post-merge browser-quality, workflow-security, OSV and related validation remained in progress/queued at this checkpoint.
+- Production deployment did **not** occur. Automatic release [run #51305225809](https://github.com/guiltythreee/Limitless/actions/runs/51305225809) completed its freshness gate and skipped deployment because all five generated static exports were stale relative to the merged shared-code changes. Refresh and validate those exports before the next production release.
+- Known limitations: multiple TOC headings inside one XHTML spine document remain one export unit; the automated acceptance uses a synthetic EPUB, not a representative publisher EPUB corpus; physical Android/iOS acceptance remains unverified.
