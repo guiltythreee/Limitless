@@ -3,7 +3,7 @@
 ## Current checkpoint
 
 - Repository: `guiltythreee/Limitless`.
-- Current `main` at the latest review: `60149039cfb0d26d60f8df1886419341ef903c71`. The PR's recorded base is `26e6fabe485d585606d055b0a0b8ac6041ae6d01`; `main` is one unrelated Math-Verify hardening commit ahead. The PR remains mergeable; do not claim it is based on the latest main until that delta is reconciled.
+- Current `main` and PR base: `60149039cfb0d26d60f8df1886419341ef903c71`. This commit is incorporated into the feature branch by merge commit `9d831c52822ee9733aed49ab8658569887a6fb5f`; the latest PR head is `cde156707dc6e81cb31cfab729342ffb37a8c2df` (docs-only commits follow the merge). The candidate is zero commits behind `main`.
 - Active replacement branch: `feat/chess-training-foundation-20261223`.
 - Active draft PR: [#1370 — verified three-puzzle training session](https://github.com/guiltythreee/Limitless/pull/1370).
 - Pre-audit checkpoint preserved at [`backup/chess-pre-reuse-audit-20261223`](https://github.com/guiltythreee/Limitless/tree/backup/chess-pre-reuse-audit-20261223), commit `551251511e69ebb5a3a739e81f5a966f845909cc`.
@@ -126,3 +126,16 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - The candidate now has zero commits behind current main. A new exact-head workflow set is queued; earlier green evidence for `1f992a2d...` does not validate the merge commit. Confirm Chess acceptance, shared integrations, and full required checks on `9d831c...` before changing PR state.
 - PR #1370 remains draft. Manual NVDA and VoiceOver testing remains a hard acceptance gate. No public route, production deployment, or merge is authorized by this reconciliation.
 - No compiler or Competitive Programming source development was performed; the mainline Math-Verify commit was integrated solely to bring the candidate up to date with main.
+
+
+## Latest continuation — 23 December 2026, post-reconciliation exact-head validation
+
+- Current PR #1370 head: `cde156707dc6e81cb31cfab729342ffb37a8c2df`; base `main` at `60149039cfb0d26d60f8df1886419341ef903c71`. GitHub reports open, draft, mergeable and unmerged.
+- The exact-head workflow set has completed. The Chess controlled-board job passed all 7 Chromium acceptance tests, TypeScript, adapter/dependency checks, static export and first-use verification. Axe reported zero violations in desktop/mobile × light/dark, with two incomplete checks in each configuration.
+- Open-source tooling validation run [#51359101091](https://github.com/guiltythreee/Limitless/actions/runs/51359101091) completed successfully. Lighthouse CI ran both configured lab routes, passed its assertions and uploaded [artifact #17673278041](https://github.com/guiltythreee/Limitless/actions/runs/51359101091/artifacts/17673278041). Python verifiers, workflow security, OSV differential scan, EPUB quality, JupyterLite build, upstream drift report and Chess acceptance also passed.
+- Exact-head shared checks passed for navigation, downloads, search, Bookkeys, study engine, content processing, Mathematics modules, offline export, dashboard, homepage, P6, Metallurgy and static-export staging. Deployment workflow passed validation but skipped deployment; no production deployment occurred.
+- Agent PR evidence remains skipped because the PR is draft. This is not a pass. Do not mark ready merely to trigger the gate while human accessibility acceptance is incomplete.
+- Manual NVDA and VoiceOver acceptance remains a hard blocker. The human tester must exercise board entry and exit, initial focus, all 64 square names, piece/square announcements, keyboard navigation and move selection, polite move-result announcements, illegal/stale move handling, hint and solution disclosure, move history, reset, next puzzle, restart, and local attempt-history controls. Record screen reader, OS/browser versions, pass/fail per item, and any reproduction steps. Test both keyboard-only and screen-reader navigation. Do not infer success from axe or Playwright.
+- Physical Android/iOS acceptance is also not claimed. This can remain a separate release acceptance item; it must not be represented as passed.
+- Release boundary unchanged: PR remains draft/unmerged; public `/chess/` route remains unpublished; no production deployment; no cloud sync for Chess attempt history. No compiler or Competitive Programming source development was performed in this continuation.
+- Next step after a real human NVDA/VoiceOver result: record the evidence, address any findings, rerun exact-head checks after code changes, then decide whether to mark ready and run Agent PR evidence. Production publishing remains a separate gate.
