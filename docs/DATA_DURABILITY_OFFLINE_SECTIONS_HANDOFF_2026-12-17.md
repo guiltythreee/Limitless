@@ -14,6 +14,7 @@ This 17 December audit remains a historical record; its statement that no browse
 - [PR #1275](https://github.com/guiltythreee/Limitless/pull/1275) is in validation for EPUB reading, CFI annotations, version-4 backups and offline EPUB runtime closure.
 - Persistent storage is still best-effort; manual site-data clearing, profile loss and device failure remain outside browser protection.
 - The Supabase/local-only privacy boundaries in this historical audit remain unchanged.
+- Cross-device CAS has been transplanted onto current main in draft [PR #1281](https://github.com/guiltythreee/Limitless/pull/1281). It extends the existing Supabase/localStorage mirror; it does not add IndexedDB sync or change the Bookkeys/Lectern local-only boundary. Fresh exact-head CI, independent review, migration/security verification and disposable two-device acceptance remain outstanding. See [the cross-device sync handoff](CROSS_DEVICE_SYNC_HANDOFF_2026-12-23.md); do not activate the client CAS path or apply the migration until the release gates pass.
 
 ## User outcome
 
