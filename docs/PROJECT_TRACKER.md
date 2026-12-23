@@ -1,14 +1,17 @@
-# Current checkpoint — Site-wide visual development started — 24 December 2026
+# Current checkpoint — Visual development foundation and ongoing compliance gate — 24 December 2026
 
 - Mainline base: `1f676aaacb134576dfdda14abdde6cc5293fc222`.
 - Draft PR: [#1399 — Site-wide visual development and theme parity](https://github.com/guiltythreee/Limitless/pull/1399).
 - Branch: `project/visual-development-main-20261224`.
-- Scope: shared semantic light/dark palette, Studies token integration, source audits, visual standards, contrast checks and offline asset-cache preservation.
-- Reuse: inspected #1386, #1375 and #1377; their stale branches were not merged wholesale. Useful architecture and guidance were adapted onto current main.
-- First implementation: `shared/visual/foundation.css`, global `theme.css` import, shared Studies token mapping, contrast test integrated into the Content Processing Engine workflow, and Lectern/Competition offline manifest/cache updates.
-- Validation: exact-head CI is pending. Rendered visual acceptance and production deployment have not been performed. No production deployment is requested.
-- Next action: resolve exact-head CI, fix any failures, then inspect representative light and dark pages at desktop/mobile widths before extending component migrations.
- 
+- Latest known branch head: `7d254333ce1917525ae4306712f126a4b1f953e0`.
+- Scope: shared semantic light/dark roles, Home/Mathematics/Competition/Studies adapters, offline asset preservation, theme standards and a continuous PR compliance gate.
+- New enforcement: `.github/workflows/visual-guidelines.yml` runs on CSS/SCSS and standard changes; `scripts/check-visual-guidelines.mjs` checks added declarations for literal component colours, text below 12 CSS px, removed focus outlines and broad `transition: all`; `scripts/test-visual-guidelines.mjs` covers clean styles, violations, exceptions and subject tokens. `AGENTS.md` now requires the visual standard before UI work.
+- Exception model: intentional subject/brand colour exceptions require a nearby `/* visual-exception: reason */` comment. Shared foundation and domain-specific semantic CSS variables remain valid token sources.
+- Validation: latest Visual Guidelines Gate run was cancelled by subsequent branch updates before it completed; no passing exact-head result yet. Other exact-head checks are likewise not yet complete. The policy tests have been added but their latest run still needs to complete.
+- Merge enforcement: the workflow reports a PR check; repository branch protection must mark it as required before it becomes a hard merge blocker. Branch protection was not changed.
+- Rendered browser review and production deployment have not been performed. No production deployment is requested.
+- Next: obtain green exact-head visual-policy and integration checks, fix any policy/parser failures, then perform representative desktop/mobile rendered review in both themes.
+
 # Current checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
 
 ## Mainline state
