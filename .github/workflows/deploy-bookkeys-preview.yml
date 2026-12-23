@@ -65,6 +65,16 @@ jobs:
         working-directory: tools/typing-next-source
         run: npx playwright install --with-deps chromium
 
+      - name: Verify deployed Bookkeys preview route and browser interactions
+        working-directory: tools/typing-next-source
+        env:
+          BOOKKEYS_PREVIEW_ORIGIN: https://limitless-bookkeys-preview.beyondthelimits.workers.dev
+        run: npx playwright test --config playwright.bookkeys-preview.config.ts
+
+      - name: Install Chromium for deployed preview acceptance
+        working-directory: tools/typing-next-source
+        run: npx playwright install --with-deps chromium
+
       - name: Verify deployed Bookkeys preview in Chromium
         working-directory: tools/typing-next-source
         env:
