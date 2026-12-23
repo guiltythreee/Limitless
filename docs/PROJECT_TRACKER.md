@@ -3677,3 +3677,16 @@ The workbench restores reference code and settings on this device. Actual browse
 - The browser File API injects the synthetic fixture, so this automation does not test the operating-system file picker. Manual device acceptance still covers importing through Files and opening the generated EPUBs in a reader.
 - No new dependency, paid device cloud, production runtime change or app storage migration. Syntax validation is covered by the existing Lectern workflow.
 - Physical Android/iOS execution remains pending; do not claim real-device acceptance until a device run succeeds.
+
+
+## Docling real-corpus validation follow-up — 23 December 2026
+
+- PR #1374 was closed by the repository owner without merging. Its branch and CI evidence were retained; no production deployment occurred.
+- Follow-up branch: `fix/docling-tesseract-real-corpus-20261223`, based directly on current main `60149039cfb0d26d60f8df1886419341ef903c71`. Current branch head at checkpoint: `e512d31cdeb6404ad0f1ad215c2f28ef160b5146`.
+- Reused the closed PR's existing Docling converter extension, real WO200 corpus audit, EPUBCheck/Ace wrapper, EDRLab fixture, Project Gutenberg fixture and OpenHands licence evidence; no competing converter, OCR service, runner or datastore was introduced.
+- Confirmed Docling 2.159.1's default OCR selection uses RapidOCR when its dependencies are installed; the pinned CI environment then fails loading its legacy checkpoint with PyTorch's `weights_only=True`. The follow-up explicitly selects Docling's supported `TesseractCliOcrOptions` for layout-region OCR and retains full-page Tesseract for the scan-labelled paper.
+- CodeFormulaV2 model revision is pinned to the commit actually resolved in the previous CI run: `ecedbe111d15c2dc60bfd4a823cbe80127b58af4`.
+- Project Gutenberg Moby-Dick EPUB3 fixture is pinned to 722,877 bytes and SHA-256 `cd9dfb3a89ff5c3734626bcb596a20f4ac46a15651a939a92aac419b7b4374b6`. Earlier run: EPUBCheck passed; DAISY Ace produced accessibility findings for human review.
+- Added a converter unit test asserting that the Tesseract layout engine is selected explicitly. Real-PDF extraction, formula enrichment, full-page OCR and EPUB validation still require fresh exact-head CI.
+- Exclusions remain: no learner-facing content publication, no Bookkeys migration, no compiler/CP development, no additional tool adoption and no production deployment.
+- Next action: create a focused replacement PR for this branch, inspect exact-head workflow results, then update this checkpoint with actual outcomes. Human inspection of OCR drafts and EPUB accessibility reports remains required.
