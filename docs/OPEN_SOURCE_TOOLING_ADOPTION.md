@@ -194,7 +194,7 @@ The follow-up hardening work was merged in PR [#517](https://github.com/guiltyth
 
 ## Scheduled integration health evidence
 
-The existing workflow runs lightweight checks weekly at 06:17 UTC each Monday and heavyweight Docling/Manim/OpenHands checks monthly at 06:47 UTC on the first day of each month. Manual dispatch and the owner-authored PR heavy-tools opt-in remain available.
+The existing workflow runs lightweight checks weekly at 06:17 UTC each Monday. Manim rendering and OpenHands runtime/image checks run monthly at 06:47 UTC on the first day of each month. The tracked real-PDF Docling corpus audit is owner-triggered only (manual dispatch or an owner-authored PR opt-in); it is not part of scheduled runs. This keeps the source-PDF review under explicit owner control while allowing the other heavyweight integrations to receive recurring checks.
 
 Every workflow run publishes an `integration-health-<run-id>` artifact containing:
 - `integration-health.json` — machine-readable per-integration status, mapped job results, exact commit, run ID, event and generation timestamp.
@@ -206,7 +206,7 @@ Statuses are deliberately conservative:
 - **Degraded:** at least one mapped check failed or was cancelled.
 - **Not run:** no mapped check passed, or a human-only acceptance gate remains outstanding.
 
-The report maps each integration to the existing functional checks rather than treating package installation as proof. The reader-runtime-assets group is included through the existing `node --test tools/lectern/tests/test-viewer-assets.mjs` contract in `epub-quality`; the health report is tested against the registry so no registered integration can silently disappear from reporting. Document ingestion requires both the lightweight MarkItDown smoke and the monthly Docling smoke; the browser-Python group requires both JupyterLite build and browser interaction evidence. Lean remains **Not run** until independent subject-expert review; CI cannot clear that gate. The registry's `scheduled_pending_first_run` status means the cadence is configured but no scheduled report has yet been produced. Historical adoption/deployment evidence is never promoted to current health.
+The report maps each integration to the existing functional checks rather than treating package installation as proof. The reader-runtime-assets group is included through the existing `node --test tools/lectern/tests/test-viewer-assets.mjs` contract in `epub-quality`; the health report is tested against the registry so no registered integration can silently disappear from reporting. Document ingestion requires both the lightweight MarkItDown smoke and the owner-triggered Docling smoke to be fully healthy; scheduled reports correctly leave it at Needs attention when the real-PDF audit is not authorised. The browser-Python group requires both JupyterLite build and browser interaction evidence. Manim and OpenHands have independent monthly jobs, so their health no longer depends on running the PDF corpus audit. Lean remains **Not run** until independent subject-expert review; CI cannot clear that gate. The registry's `scheduled_pending_first_run` status means the cadence is configured but no scheduled report has yet been produced. Historical adoption/deployment evidence is never promoted to current health.
 
 ## Dependency vulnerability monitoring — 17 December 2026
 
