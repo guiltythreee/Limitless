@@ -38,12 +38,12 @@ def summarize_sbom(sbom_path: Path, review_path: Path, image: str) -> dict[str, 
         raise ValueError("SBOM does not declare a valid SPDX version")
     if not isinstance(packages, list) or not packages:
         raise ValueError("SBOM contains no package inventory")
+    if not all(isinstance(package, dict) for package in packages):
+        raise ValueError("SBOM package inventory contains an invalid record")
 
     license_counts: Counter[str] = Counter()
     unresolved: list[dict[str, Any]] = []
     for package in packages:
-        if not isinstance(package, dict):
-            continue
         license_value = effective_license(package)
         license_counts[license_value] += 1
         if license_value == "NOASSERTION":
