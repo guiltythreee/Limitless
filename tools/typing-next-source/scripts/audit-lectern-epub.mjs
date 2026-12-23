@@ -460,9 +460,13 @@ try {
     const navText = await packageZip.file(navPath).async("string");
     const toc = navText.match(/<nav\b(?=[^>]*(?:epub:)?type=["']toc["'])[^>]*>([\s\S]*?)<\/nav>/i)?.[1] || "";
     const tocLinks = [...toc.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)];
-    assert.equal(tocLinks.length, 1, "each exported EPUB navigation must retain only its selected chapter link");
-    const targetPath = path.posix.normalize(path.posix.join(path.posix.dirname(navPath), decodeURIComponent(tocLinks[0][1].split(/[?#]/, 1)[0])));
-    assert.ok(packageZip.file(targetPath), "the repaired EPUB navigation href must resolve inside the exported package");
+    const isFrontMatter = /front matter/i.test(entry.name);
+    assert.equal(tocLinks.length, isFrontMatter ? 0 : 1,
+      "chapter EPUB navigation must retain only its selected TOC link; front matter has no source TOC entry");
+    if (tocLinks.length) {
+      const targetPath = path.posix.normalize(path.posix.join(path.posix.dirname(navPath), decodeURIComponent(tocLinks[0][1].split(/[?#]/, 1)[0])));
+      assert.ok(packageZip.file(targetPath), "the repaired EPUB navigation href must resolve inside the exported package");
+    }
   }
   assert.equal(edrlabIds.size, 4, "separate chapter EPUBs must receive unique package identifiers");
 
