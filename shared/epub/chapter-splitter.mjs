@@ -211,7 +211,7 @@ function packageDependencyRoots(zip, opfPath, items, packageXml, spine, selected
   return roots;
 }
 
-function pruneUnneededPackageFiles(zip, opfPath, manifest, items, requiredPaths) {
+function pruneUnneededPackageFiles(zip, opfPath, items, requiredPaths) {
   for (const item of items) {
     const href = item.getAttribute("href");
     if (!href || isExternalReference(href)) continue;
@@ -368,6 +368,16 @@ export async function splitEpubToZip(input, chapters, {
       if (position < range.startIndex || position >= range.endIndex) packageRefs[position].remove();
     }
     await pruneNavigation(zip, opfPath, packageItems, packageSpine, selectedPaths, DOMParser, XMLSerializer);
+    let requiredPaths = null;
+    try {
+      const roots = packageDependencyRoots(zip, opfPath, packageItems, packageXml, packageSpine, selectedPaths);
+      requiredPaths = await collectPackageDependencies(zip, opfPath, packageItems, roots, DOMParser);
+    } catch {
+      // Unsupported or malformed package metadata falls back to retaining the full
+      // source archive rather than risking broken chapter links or media.
+      requiredPaths = null;
+    }
+    if (requiredPaths) pruneUnneededPackageFiles(zip, opfPath, packageItems, requiredPaths);
     zip.file(opfPath, new XMLSerializer().serializeToString(packageXml));
     // EPUB requires the mimetype entry to be the first, uncompressed ZIP entry.
     zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
