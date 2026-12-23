@@ -3712,3 +3712,14 @@ The workbench restores reference code and settings on this device. Actual browse
 - New exact-head PR workflows are queued for `9d831c52822ee9733aed49ab8658569887a6fb5f`; do not reuse the previous head's green checks as validation for this merge commit. Wait for the new Chess job, shared integration, and full required checks.
 - PR #1370 remains draft. Manual NVDA and VoiceOver acceptance is still outstanding; axe and Chromium keyboard tests are not substitutes. No merge or production deployment has occurred.
 - This checkpoint supersedes earlier tracker statements that the Chess branch had not incorporated the one-commit mainline delta.
+
+
+## Chess PR #1370 — screen-reader automation hardening — 24 December 2026
+
+- Preserved the pre-change PR head `58baccd2f4501f60a2968fcc5cef1ee1da90f2bd` at `backup/chess-pr1370-before-sr-contract-20261224`.
+- Extended the existing Playwright Chess acceptance suite (no new runner or dependency): keyboard navigation now asserts that `aria-activedescendant` resolves to an actual labelled square button inside the board; pointer and keyboard moves assert that the board's polite live region announces the move; keyboard acceptance also checks that Tab exits the board to the next control.
+- Source/test commit: `80f07a18af1c2403e106604a6172b161248dfcc2`.
+- Exact-head workflow [#51412241661](https://github.com/guiltythreee/Limitless/actions/runs/51412241661) was queued at this checkpoint. No pass is claimed until its Chess job and required shared checks complete.
+- Closed stale predecessor PR [#898](https://github.com/guiltythreee/Limitless/pull/898) as superseded by #1370. Its branch and historical work remain preserved; it was not merged.
+- PR #1370 remains draft and unmerged. Manual NVDA and VoiceOver acceptance remains a hard gate; no public Chess route or production deployment is authorized. Physical Android/iOS acceptance is still unclaimed.
+- No compiler or Competitive Programming files/workflows were changed.
