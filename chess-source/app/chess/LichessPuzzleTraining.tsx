@@ -477,6 +477,7 @@ function LichessPuzzleSession({
             <div className="attempt-row"><span>Saved Lichess moves</span><strong>{savedAttempts.length}</strong></div>
             <div className="attempt-row"><span>Previous moves on this puzzle</span><strong>{puzzleHistory.length}</strong></div>
             <div className="attempt-row"><span>Previous move accuracy</span><strong>{historicalMoveAccuracy === null ? "—" : historicalMoveAccuracy + "%"}</strong></div>
+            <p className="rules-note">Historical accuracy is calculated per attempted move on this puzzle; it is not a puzzle-solving rating.</p>
             <p className="rules-note">
               {storageStatus === "available" && !storagePending
                 ? "Saved in this browser only. Nothing is uploaded or synced."
