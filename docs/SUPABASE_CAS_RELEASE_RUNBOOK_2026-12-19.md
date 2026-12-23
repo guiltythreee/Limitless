@@ -172,4 +172,4 @@ If client deployment fails after migration, restore a compatible client. Do not 
 - [ ] Conflict UI keyboard and narrow-viewport checks passed.
 - [ ] One deployed progress write verified.
 
-Until these checks pass, keep PR #864 draft/unmerged and describe CAS as implemented but not production-active.
+Until these checks pass, keep PR #1281 draft/unmerged and describe CAS as implemented but not production-active.
