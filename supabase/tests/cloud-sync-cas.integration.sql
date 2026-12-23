@@ -9,6 +9,11 @@ create table auth.users (
   id uuid primary key,
   raw_user_meta_data jsonb not null default '{}'::jsonb
 );
+-- The production schema declares user_progress.user_id as an auth.users FK.
+-- Seed both isolated identities before creating user_progress or its legacy row.
+insert into auth.users (id) values
+  ('11111111-1111-4111-8111-111111111111'),
+  ('22222222-2222-4222-8222-222222222222');
 create function auth.uid()
 returns uuid
 language sql
