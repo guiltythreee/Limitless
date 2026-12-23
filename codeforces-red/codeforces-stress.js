@@ -183,7 +183,7 @@
     const comparison = config.comparison || DEFAULTS.comparison;
     normalizeOutput("", comparison);
     const random = createSeededRandom(seed);
-    const startedAt = Date.now();
+    let startedAt = Date.now();
     let completed = 0;
 
     function progress(status, extra = {}) {
@@ -238,6 +238,24 @@
         }
         if (!supported) return progress("unsupported-provider", { role, providerLabel: provider.label || provider.id });
       }
+    }
+
+    // A local compiler needs seconds to build each program. Do that once, before
+    // the per-run and total time budgets start.
+    if (typeof provider.prepare === "function") {
+      for (const [role, sourceCode] of [["reference", config.referenceSource], ["candidate", config.candidateSource]]) {
+        let built;
+        try {
+          built = await provider.prepare({ sourceCode, language: "cpp17", compilerOptions: "-std=gnu++17", signal: config.signal });
+        } catch (error) {
+          if (isAbort(error)) return progress("cancelled");
+          return progress(`${role}-error`, { error: String(error?.message || error) });
+        }
+        if (!successful(built)) {
+          return progress(`${role}-failed`, { failure: failureKind(built), result: built });
+        }
+      }
+      startedAt = Date.now();
     }
 
     function nextExecutionBudget() {

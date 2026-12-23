@@ -1,5 +1,8 @@
 'use strict';
-const CACHE = 'limitless-codeforces-shell-v9';
+const CACHE = 'limitless-codeforces-shell-v10';
+// Filled only when the learner downloads the offline compiler.
+const COMPILER_CACHE = 'limitless-codeforces-compiler-v1';
+const COMPILER_PREFIX = '/codeforces-red/wasm-prototype/';
 const KATEX_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/';
 const KATEX_CSS = KATEX_BASE + 'katex.min.css';
 const KATEX_SCRIPTS = [KATEX_BASE + 'katex.min.js', KATEX_BASE + 'contrib/auto-render.min.js'];
@@ -26,6 +29,7 @@ const SHELL = [
   '/codeforces-red/codeforces-submission-state.mjs',
   '/codeforces-red/codeforces-practice.js',
   '/codeforces-red/codeforces-execution.js',
+  '/codeforces-red/codeforces-local-compiler.js',
   '/codeforces-red/codeforces-stress-workbench.js',
   '/codeforces-red/codeforces-stress-generators.js',
   '/codeforces-red/codeforces-stress.js',
@@ -104,6 +108,15 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith(COMPILER_PREFIX)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(COMPILER_CACHE);
+      // The download itself asks for no-store and must reach the network.
+      const cached = request.cache === 'no-store' ? null : await cache.match(url.pathname);
+      return cached || fetch(request);
+    })());
+    return;
+  }
   const pages = {
     '/codeforces-red/': '/codeforces-red/index.html',
     '/codeforces-red/index.html': '/codeforces-red/index.html',

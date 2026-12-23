@@ -542,6 +542,11 @@ async function validateProjectFiles(files, stdin, args) {
   if (argsBytes > 64 * 1024) throw new Error('Program arguments exceed the 64 KiB input limit.');
 }
 
+// Linked programs by exact source and options, so repeated runs (stress tests
+// alternate between two programs) compile once.
+const programCache = new Map();
+const PROGRAM_CACHE_LIMIT = 4;
+
 async function build(payload) {
   logBytes = 0;
   logTruncated = false;
@@ -598,15 +603,21 @@ async function build(payload) {
       + 'ticked, so std::thread will throw at run time\x1b[0m\n\n');
   }
 
-  const incDirs = includeDirs(files);
-  const objs = [];
-  for (const src of sources) objs.push(await compile(src, opts, incDirs));
+  const cacheKey = JSON.stringify([files, opts.std, opts.opt, opts.flags, opts.maxMemoryBytes]);
+  let program = opts.debug ? null : programCache.get(cacheKey);
+  if (!program) {
+    const incDirs = includeDirs(files);
+    const objs = [];
+    for (const src of sources) objs.push(await compile(src, opts, incDirs));
 
-  const wasm = '/work/a.out.wasm';
-  await link(objs, wasm, opts);
+    const wasm = '/work/a.out.wasm';
+    await link(objs, wasm, opts);
 
-  const linked = fs.readFile(wasm);
-  if (!linked) throw new Error('link produced no output');
+    const bytes = fs.readFile(wasm);
+    if (!bytes) throw new Error('link produced no output');
+    program = { linked: bytes.slice(), module: null };
+  }
+  const linked = program.linked;
 
   // In debug mode the linked module is rewritten to call __dbg_line at every
   // user source line; `binary` stays the original so DWARF lookups line up.
@@ -638,7 +649,16 @@ async function build(payload) {
     });
     post({ id: 'dbg-session', data: { sab: session.sab, layout: session.layout, points: rewrite.points } });
   }
-  const module = await WebAssembly.compile(runnable);
+  const module = program.module || await WebAssembly.compile(runnable);
+  if (!opts.debug) {
+    program.module = module;
+    programCache.delete(cacheKey);
+    programCache.set(cacheKey, program);
+    if (programCache.size > PROGRAM_CACHE_LIMIT) programCache.delete(programCache.keys().next().value);
+  }
+  if (payload.compileOnly) {
+    return { code: 0, compiledOnly: true, stdout: '', stderr: '', reason: null, memory: memoryTelemetry };
+  }
 
   const argv = ['a.out', ...splitArgs(payload.args)];
   log(`running${argv.length > 1 ? ' ' + argv.slice(1).join(' ') : ''}\n\n`);

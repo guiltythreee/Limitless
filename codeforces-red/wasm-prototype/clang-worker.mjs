@@ -159,7 +159,7 @@ function spawnRuntimeWorker() {
       activeRun = false;
       self.postMessage({
         type: "done",
-        compileStatus: data.data?.compileFailed || !programReady ? "failed" : "success",
+        compileStatus: data.data?.compileFailed || (!programReady && !data.data?.compiledOnly) ? "failed" : "success",
         exitCode: Number.isInteger(data.data?.code) ? data.data.code : 1,
         reason: data.data?.reason || null,
         message: data.data?.message || "",
@@ -253,6 +253,7 @@ self.onmessage = ({ data }) => {
   worker.postMessage({
     id: "run",
     data: {
+      compileOnly: data.compileOnly === true,
       files: projectFiles,
       stdin,
       args: "",
