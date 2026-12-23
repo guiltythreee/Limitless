@@ -721,7 +721,7 @@
           ],
           "license_declaration": "MIT for the identified OpenHands source components: Agent Canvas v1.54.0, Agent Server/SDK v1.69.0, Automation package v1.40.0 and Extensions v0.46.0. The container base images, OS packages and full transitive dependency set are not exhaustively inventoried.",
           "update_monitor": "github_release_watch",
-          "monitoring_note": "The v1.54.0 Dockerfile bundles Agent Server, Automation and the Canvas frontend. Canvas root LICENSE/package.json, software-agent-sdk v1.69.0 LICENSE, automation 1.40.0 PyPI SPDX metadata and trusted-publishing provenance, and extensions v0.46.0 LICENSE each declare MIT. This is component-level evidence, not a complete container SBOM/license inventory. The image tag is not yet pinned by digest."
+          "monitoring_note": "The v1.54.0 Dockerfile bundles Agent Server, Automation and the Canvas frontend. Canvas root LICENSE/package.json, software-agent-sdk v1.69.0 LICENSE, automation 1.40.0 PyPI SPDX metadata and trusted-publishing provenance, and extensions v0.46.0 LICENSE each declare MIT. This is component-level evidence, not a complete container SBOM/license inventory. The image tag is not yet pinned by digest. PyPI's 1.40.0 release page reports MIT and a verified Trusted Publishing attestation to OpenHands/automation commit 4e7e281f01e700b072b158aad60b7ff606a35c0a; the source distribution SHA-256 is 8410ad099289d984fbe224750f52fd19a2e1c89fef7cbd03d49a295bbcecaa37."
         }
       ],
       "execution_modes": [
