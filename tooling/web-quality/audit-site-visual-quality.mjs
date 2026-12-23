@@ -184,7 +184,9 @@ async function auditKeyboardThemeToggle() {
   });
   const page = await context.newPage();
   try {
-    await page.addInitScript(() => localStorage.setItem("limitless.site.theme", "dark"));
+    await page.addInitScript(() => {
+      if (!localStorage.getItem("limitless.site.theme")) localStorage.setItem("limitless.site.theme", "dark");
+    });
     const response = await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
     if (!response?.ok()) throw new Error("Home route did not load (HTTP " + (response?.status() ?? "no response") + ")");
     await page.waitForLoadState("networkidle", { timeout: 12000 }).catch(() => {});
