@@ -350,8 +350,8 @@ test("draft quota failures explain recovery without risking the saved site data"
 test("late draft operation failures cannot overwrite a newly selected problem status", () => {
   const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
   assert.match(practice, /if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;\s*draftLastSaveStatus = draftMirrorAvailable/);
-  assert.match(practice, /if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;\s*setDraftStatus\('Saved version was not restored\.'/);
-  assert.match(practice, /if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;\s*setDraftStatus\('Named version could not be saved:/);
+  assert.match(practice, /if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;\s*setDraftStatus\('Saved version was not restored\. '/);
+  assert.match(practice, /if \(activeProblem !== problem \|\| generation !== draftGeneration\) return;\s*setDraftStatus\('Named version could not be saved\. '/);
   assert.match(practice, /if \(activeProblem === problem && generation === draftGeneration && conflict\) showDraftConflict/);
   assert.match(practice, /setDraftStatus\('Saved conflict copy could not be opened:/);
   assert.match(practice, /if \(activeProblem === problemAtStart && generationAtStart === draftGeneration\) setCustomStatus\(customTestStorageFailureMessage\(error, 'edit'\)\)/);
