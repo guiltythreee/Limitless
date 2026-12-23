@@ -337,11 +337,22 @@ jobs:
           set -euo pipefail
           python tooling/epub/create_fixture.py /tmp/limitless-synthetic.epub
           node tools/typing-next-source/scripts/validate-epub.mjs /tmp/limitless-synthetic.epub --epubcheck-jar "$(cat /tmp/epubcheck-jar-path)" --reports /tmp/limitless-epub-reports
+      - name: Download and verify pinned EDRLab real-world EPUB fixture
+        run: |
+          set -euo pipefail
+          curl -fsSLo /tmp/edrlab-large-tables.epub https://raw.githubusercontent.com/edrlab/thorium-reader-epub-tests/c1be2e7bacb98befcbd1223fd7c9d37fbecf17c8/Rare_EPUB_test_suit/large-tables.epub
+          test "$(wc -c < /tmp/edrlab-large-tables.epub)" -eq 5801
+          test "$(git hash-object /tmp/edrlab-large-tables.epub)" = "a2eccdbb92d02d38b18c5ce04016ea52663f0eb0"
+      - name: Audit EDRLab rare EPUB with EPUBCheck and DAISY Ace
+        run: |
+          node tools/typing-next-source/scripts/validate-epub.mjs /tmp/edrlab-large-tables.epub --epubcheck-jar "$(cat /tmp/epubcheck-jar-path)" --reports /tmp/limitless-edrlab-epub-reports --report-only
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: epub-validation-reports-${{ github.sha }}
-          path: /tmp/limitless-epub-reports
+          path: |
+            /tmp/limitless-epub-reports
+            /tmp/limitless-edrlab-epub-reports
           if-no-files-found: ignore
           retention-days: 30
 
@@ -481,6 +492,15 @@ jobs:
         run: |
           python -m pip install -r tooling/document_ingestion/requirements-docling.txt
           python tooling/document_ingestion/test_docling_smoke.py
+      - name: Audit Docling against tracked real PDF corpus
+        run: python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir /tmp/limitless-docling-corpus
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: docling-real-pdf-corpus-${{ github.sha }}
+          path: /tmp/limitless-docling-corpus
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Install Manim native dependencies
         run: |
           sudo apt-get update
