@@ -74,6 +74,8 @@ class OpenHandsWorkspaceTests(unittest.TestCase):
             "infra/terraform.tfvars",
             "infra/terraform.tfvars.json",
             ".netrc",
+            "prod-credentials.json",
+            "client-secrets.json",
         ]
         for sensitive_path in sensitive_paths:
             with self.subTest(path=sensitive_path), tempfile.TemporaryDirectory() as temporary:
