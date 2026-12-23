@@ -19,7 +19,7 @@ export const rank00: Lesson[] = [
     formulas: [
       { label: "OLS", text: "β̂ = (XᵀX)⁻¹Xᵀy,   ŷ = Hy with H = X(XᵀX)⁻¹Xᵀ,   tr H = p" },
       { label: "R²", text: "R² = 1 − SSR/SST, with SSR = ‖y − ŷ‖² and SST = ‖y − ȳ1‖²" },
-      { label: "Variance inflation", text: "VIF = 1/(1 − ρ²) for two predictors with correlation ρ;   κ(XᵀX) = λ_max/λ_min" },
+      { label: "Variance inflation and conditioning", text: "VIF = 1/(1 − ρ²);   κ₂(XᵀX) = κ₂(X)² for full-column-rank X" },
       { label: "Ridge", text: "β̂_ridge = (XᵀX + λI)⁻¹Xᵀy, always defined for λ > 0" },
       { label: "Ridge in the SVD", text: "each component is multiplied by σᵢ²/(σᵢ² + λ)" }
     ],
@@ -42,7 +42,7 @@ export const rank00: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "The OLS coefficient vector is…", options: ["(XXᵀ)⁻¹Xᵀy", "(XᵀX)Xᵀy, with no inverse", "X⁻¹y, by inverting X directly", "(XᵀX)⁻¹Xᵀy"], answer: 3, difficulty: "easy", explanation: "The normal equations XᵀXβ̂ = Xᵀy give β̂ = (XᵀX)⁻¹Xᵀy when X has independent columns." },
+      { question: "For a full-column-rank design matrix X, the OLS coefficient vector is…", options: ["(XXᵀ)⁻¹Xᵀy", "(XᵀX)Xᵀy, with no inverse", "X⁻¹y, by inverting X directly", "(XᵀX)⁻¹Xᵀy"], answer: 3, difficulty: "easy", explanation: "Full column rank makes XᵀX invertible, so the normal equations give β̂ = (XᵀX)⁻¹Xᵀy." },
       { question: "R² is computed as…", options: ["SSR/SST", "1 − SSR/SST", "SSR − SST", "1 + SSR/SST"], answer: 1, difficulty: "easy", explanation: "R² compares the residual variation SSR with the total variation SST, so it is 1 when the fit is perfect." },
       { question: "In an OLS fit with an intercept, the residuals sum to…", options: ["1", "n", "0", "SSR"], answer: 2, difficulty: "medium", explanation: "The residual vector is perpendicular to the all-ones intercept column, which means its entries sum to zero." },
       { question: "The hat matrix H = X(XᵀX)⁻¹Xᵀ has trace equal to…", options: ["the number of observations n", "the number of fitted parameters p", "the coefficient of determination R²", "always 1, because H is a projection"], answer: 1, difficulty: "medium", explanation: "H is a projection onto a p-dimensional space, and the trace of a projection is its rank p." },
@@ -81,7 +81,7 @@ export const rank00: Lesson[] = [
         "The first component explains 1.6/2 = 80% of the total variance."
       ] },
       { title: "Shrinking a singular covariance matrix", problem: "Three paired observations of two centred asset returns are (−1, −1), (0, 0), and (1, 1). Using the sample covariance denominator n − 1, obtain S = [[1, 1], [1, 1]], then shrink it with α = 0.2 toward the identity.", steps: [
-        "S has eigenvalues 2 and 0, so it is singular and cannot be inverted.",
+        "Each sample mean is 0. For either variance, (1² + 0² + 1²)/(3 − 1) = 1; for the covariance, ((−1)(−1) + 0·0 + 1·1)/(3 − 1) = 1. Thus S = [[1, 1], [1, 1]]. Its eigenvalues are 2 and 0, so it is singular and cannot be inverted.",
         "Σ_shrunk = 0.8S + 0.2I = [[1, 0.8], [0.8, 1]].",
         "Its eigenvalues are 0.8·2 + 0.2 = 1.8 and 0.8·0 + 0.2 = 0.2. Both are positive, so the matrix is positive definite, and its condition number is 1.8/0.2 = 9."
       ] }
