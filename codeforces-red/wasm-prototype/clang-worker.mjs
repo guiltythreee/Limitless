@@ -92,7 +92,12 @@ const CPP_HEADERS = [
   "cuchar",
   "cwchar",
   "cwctype"
-].map((header) => `#include <${header}>\n`).join("");
+].map((header) => `#include <${header}>\n`).join("") +
+  // libstdc++ helpers that G++ solutions commonly rely on.
+  "namespace std {\n" +
+  "template <class T> constexpr int __lg(T n) { return 63 - __builtin_clzll(static_cast<unsigned long long>(n)); }\n" +
+  "template <class T> constexpr T __gcd(T a, T b) { while (b) { T t = a % b; a = b; b = t; } return a; }\n" +
+  "}\n";
 
 let runtimeWorker = null;
 let activeRun = false;

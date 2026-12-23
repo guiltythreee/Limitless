@@ -13,6 +13,17 @@ page.on("console", message => console.log("[page]", message.text().slice(0, 300)
 context.on("requestfailed", request => console.log("[request failed]", request.url(), request.failure()?.errorText));
 // Never hang a CI job: unbounded page promises are covered by this watchdog.
 let step = "open workspace";
+// Same hermetic KaTeX stand-in as the practice audit, so the service worker
+// install does not depend on a third-party CDN during this check.
+await context.route("https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/**", route => {
+  const path = new URL(route.request().url()).pathname;
+  const css = path.endsWith(".css");
+  return route.fulfill({
+    status: 200, headers: { "Access-Control-Allow-Origin": "*" },
+    contentType: css ? "text/css" : path.endsWith(".js") ? "application/javascript" : "font/woff2",
+    body: css ? "@font-face{font-family:KaTeX_Main;src:url(fonts/KaTeX_Main-Regular.woff2)}" : ""
+  });
+});
 const watchdog = setTimeout(() => {
   console.error("Timed out during: " + step);
   process.exit(1);
@@ -66,6 +77,8 @@ try {
       crash: await run("#include <cstdlib>\nint main(){ std::abort(); }"),
       same: await stress(sum),
       differs: await stress(wrong),
+      gnu: await run("#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n#ifdef ONLINE_JUDGE\ncout<<__gcd(12,18)<<' '<<__lg(10);\n#endif\n}\n"),
+      deep: await run("int d(int n){volatile int x[8];x[0]=n;return n?d(n-1)+x[0]:0;}\nint main(){volatile int n=2000000;return d(n)==1;}\n"),
       after: await run(sum, "1\n5\n")
     };
   }, { sum, wrong });
@@ -77,6 +90,9 @@ try {
   assert.equal(results.same.iterationsCompleted, 40);
   assert.equal(results.differs.status, "mismatch", JSON.stringify(results.differs));
   assert.equal(results.after.stdout, "5\n");
+  assert.equal(results.gnu.stdout, "6 3", results.gnu.compileOutput);
+  assert.equal(results.deep.status, "Runtime Error");
+  assert.match(results.deep.stderr, /Recursion went deeper/);
   console.log("PASS offline run, compile error, crash");
   console.log("PASS offline stress: 40 matching cases in " + results.same.elapsedMs + " ms; wrong solution caught at case " + (results.differs.iteration + 1));
 

@@ -3627,3 +3627,10 @@ The workbench restores reference code and settings on this device. Actual browse
 - Automatic Cloudflare release dispatch [#51305142517](https://github.com/guiltythreee/Limitless/actions/runs/51305142517) ran the export-freshness guard and skipped deployment because all five generated static exports were stale. No Worker deployment occurred.
 - Merge-gate finding: PR #1312 auto-merged before its Lectern Tests workflow completed. The Lectern Tests workflow was therefore not an enforced required status check at that point. The repository rulesets API returned no rulesets; the classic branch-protection endpoint was inaccessible to the integration. No branch-protection settings were changed. Add Lectern Tests to the main branch's required status checks before relying on auto-merge for future Lectern changes.
 - Known limitation: multiple TOC headings inside one XHTML spine document remain grouped as one export unit because splitting within a document requires content/anchor rewriting.
+
+## Offline compiler G++ parity and submission — 23 December 2026 (PR #1346)
+
+- Added to the offline compiler: `__gcd`, `__lg`, `ONLINE_JUDGE`, a 64 MiB trapping-on-overflow stack, and clear messages for GCC-only libraries and deep recursion.
+- Still different from Codeforces G++: PBDS, rope, `bits/extc++.h` and `bitset::_Find_first` do not compile; recursion depth is capped by the browser call stack.
+- Submission copies the code, then opens the Codeforces form; the learner picks the compiler and presses Submit. Problem preselection on the live Codeforces form is unverified.
+- The offline-compiler audit now stubs KaTeX. The earlier CI failure (service worker never ready) was not reproduced locally; a CDN fetch failing during install is the suspected cause.

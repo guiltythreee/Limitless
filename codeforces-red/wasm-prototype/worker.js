@@ -328,6 +328,8 @@ async function compile(file, opts, incDirs) {
     // must use them too - browsers reject a module that mixes both.
     ...(isC ? [] : [
       `-std=${opts.std}`,
+      // Codeforces defines this; templates use it to skip local freopen calls.
+      '-DONLINE_JUDGE',
       '-fwasm-exceptions', '-mllvm', '-wasm-use-legacy-eh=false',
       '-nostdinc++', '-isystem', opts.threads ? '/include/c++/v1-threads' : '/include/c++/v1',
     ]),
@@ -421,7 +423,10 @@ async function link(objs, out, opts) {
     '--export=__dbg_local',
     '-lc', '-lc++', '-lc++abi', '-lunwind', '-lm',
     builtins,
-    '-z', 'stack-size=1048576',
+    // Codeforces gives programs a very large stack. Put it first so that an
+    // overflow traps instead of silently overwriting globals.
+    '--stack-first',
+    '-z', `stack-size=${opts.threads ? 1048576 : Math.min(64 * 1024 * 1024, maxMemoryBytes / 4)}`,
     // With threads every instance must attach to one shared memory, so the
     // module imports it; --export-memory is only implicit without --import-memory.
     ...(opts.threads

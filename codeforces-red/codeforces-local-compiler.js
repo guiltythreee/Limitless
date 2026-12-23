@@ -126,15 +126,28 @@
           else if (data.reason === "timeout") status = "Time Limit Exceeded";
           else if (data.reason === "output-limit") status = "Output Limit Exceeded";
           else if (data.exitCode !== 0) status = "Runtime Error";
+          const plainLog = log.replace(/\u001b\[[0-9;]*m/g, "");
+          let compileOutput = "";
+          let stderr = data.stderr || "";
+          if (status === "Compilation Error") {
+            compileOutput = (plainLog + (data.message || "")).trim();
+            if (/ext\/|extc\+\+|_Find_(first|next)|__gnu_(pbds|cxx)/.test(compileOutput)) {
+              compileOutput += "\n\nThis uses a GCC-only library (PBDS, rope, _Find_first and similar). The offline compiler cannot build it, but Codeforces G++ can.";
+            }
+          } else if (status === "Runtime Error") {
+            const trap = plainLog.match(/Runtime trap: [^\n]*/)?.[0];
+            if (trap) stderr = (stderr + "\n" + trap).trim();
+            if (trap && /call stack/i.test(trap)) {
+              stderr += "\nRecursion went deeper than this browser allows. Codeforces allows much deeper recursion, so this is not proof your solution is wrong. Test with a smaller input or use an explicit stack.";
+            }
+          }
           finish(resolve, {
             ok: status === "Accepted",
             status,
             exitCode: data.exitCode,
             stdout: data.stdout || "",
-            stderr: data.stderr || "",
-            compileOutput: status === "Compilation Error"
-              ? (log.replace(/\u001b\[[0-9;]*m/g, "") + (data.message || "")).trim()
-              : "",
+            stderr,
+            compileOutput,
             time: startedAt ? Number(((Date.now() - startedAt) / 1000).toFixed(3)) : undefined
           });
         }
@@ -206,7 +219,13 @@
       try {
         if (installed) await remove();
         else {
-          await root.navigator.serviceWorker.ready;
+          let timer;
+          await Promise.race([
+            root.navigator.serviceWorker.ready,
+            new Promise((_, reject) => {
+              timer = root.setTimeout(() => reject(new Error("Offline support did not finish setting up. Check your connection and reload the page.")), 60000);
+            })
+          ]).finally(() => root.clearTimeout(timer));
           await download((done, total) => {
             text.textContent = "Downloading compiler… " + Math.floor((done / total) * 100) + "%";
           });
