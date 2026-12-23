@@ -280,9 +280,9 @@
         "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_exact_head_ci",
-          "commit": "d5dc50124fb1ea27fb84b44f056cf087ee177f73",
-          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/50315642152",
-          "note": "Exact-head PR validation passed the Python verifier, including 22/22 active Probability expression-to-key cases, registry validation, workflow security and the standard browser/EPUB/JupyterLite/OSV checks. Scheduled recurring health remains pending; no calibrated false-accept/false-reject benchmark exists."
+          "commit": "0dcc77205094b9d936db8ecdd96c218908e3b9a8",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/51341642984",
+          "note": "Exact-head Open-source Tooling Validation passed, including all 16 Math-Verify adversarial tests, 22/22 active Probability answer-pair cases, browser-quality, workflow-security, EPUB, JupyterLite, OSV differential scan, upstream release drift and integration-health report. Scheduled recurring health remains pending; no external course-grade calibration benchmark is claimed."
         }
       },
       "dependency_locking": "Direct Python requirements are pinned; no complete transitive Python lockfile is committed. Reproducible transitive resolution is a follow-up gap.",
