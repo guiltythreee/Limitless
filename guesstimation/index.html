@@ -455,8 +455,12 @@ IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
         function doCheck() {
           const guess = parseEstimate(input.value);
           if (guess === null) { verdict.textContent = "Enter a positive number, such as 1.7e9 or 1,700,000,000."; return; }
-          const f = errorFactor(guess, current.answer);
-          verdict.textContent = verdictFor(f) + " You were off by a factor of " + fmt(f) + ". Reference value: " + fmt(current.answer) + " " + item.unit + ".";
+          const target = current.scoringTarget ?? current.answer;
+          const f = errorFactor(guess, target);
+          const reference = current.scoringTarget
+            ? " Rounded task target: " + fmt(target) + "; exact anchor product: " + fmt(current.answer) + " " + item.unit + "."
+            : " Reference value: " + fmt(current.answer) + " " + item.unit + ".";
+          verdict.textContent = verdictFor(f) + " You were off by a factor of " + fmt(f) + "." + reference;
         }
         check.addEventListener("click", doCheck);
         input.addEventListener("keydown", (e) => { if (e.key === "Enter") doCheck(); });
