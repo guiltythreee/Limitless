@@ -283,6 +283,6 @@ test("late draft operation failures cannot overwrite a newly selected problem st
   assert.match(practice, /if \(activeProblem !== problem\) return;\s*setDraftStatus\('Named version could not be saved:/);
   assert.match(practice, /if \(activeProblem === problem && generation === draftGeneration && conflict\) showDraftConflict/);
   assert.match(practice, /setDraftStatus\('Saved conflict copy could not be opened:/);
-  assert.match(practice, /if \(activeProblem === problemAtStart\) setCustomStatus\(error\.message \|\| 'Could not edit this custom test\.'/);
-  assert.match(practice, /if \(activeProblem === problemAtStart\) setCustomStatus\(error\.message \|\| 'Could not remove this custom test\.'/);
+  assert.match(practice, /if \(activeProblem === problemAtStart\) setCustomStatus\(customTestStorageFailureMessage\(error, 'edit'\)\)/);
+  assert.match(practice, /if \(activeProblem === problemAtStart\) setCustomStatus\(customTestStorageFailureMessage\(error, 'remove'\)\)/);
 });
