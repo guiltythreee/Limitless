@@ -320,6 +320,7 @@ export async function importPuzzleCsv({ input, output, manifest, snapshot, limit
     normalizedInputSha256: inputHash.digest("hex"),
     outputSha256,
     completeScan: maxRows === null,
+    validationScope: "CSV and metadata checked for every scanned row; chess.js FEN/UCI replay checked only for selected candidate records",
     maxRows,
     rowsScanned,
     eligibleRows,
