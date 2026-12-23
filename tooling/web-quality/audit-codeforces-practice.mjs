@@ -706,9 +706,10 @@ try {
       }
     });
   });
-  await page.locator("#cf-stress-workbench summary").click();
+  await page.locator("#cf-stress-workbench > summary").click();
   if (await page.locator("#cf-stress-run").isDisabled()) fail("the safety-capable test-only local provider did not enable stress execution");
   await page.locator("#cf-stress-reference").fill("int main(){ /* brute force reference */ }");
+  await page.locator("#cf-stress-workbench .cf-stress-settings > summary").first().click();
   await page.locator("#cf-stress-generator-type").selectOption("array");
   await page.locator("#cf-stress-min-size").fill("1");
   await page.locator("#cf-stress-max-size").fill("3");
@@ -1006,6 +1007,7 @@ try {
   await page.locator("#cf-practice-code").fill(code);
   await page.locator("#cf-stress-workbench").evaluate(element => { element.open = true; });
   await page.locator("#cf-stress-reference").fill(code);
+  await page.locator("#cf-stress-workbench .cf-stress-settings > summary").first().click();
   await page.locator("#cf-stress-iterations").fill("1");
   await page.waitForFunction(() => !document.getElementById("cf-stress-run")?.disabled, null, { timeout: 10000 });
   const stressHistoryBeforeClose = await page.locator("#cf-stress-history-list").textContent();
