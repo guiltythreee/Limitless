@@ -16,6 +16,27 @@ insert into public.cloud_sync_control (singleton) values (true)
 on conflict (singleton) do nothing;
 revoke all on public.cloud_sync_control from public, anon, authenticated;
 
+-- Match the fresh-install privacy boundary: even privileged non-CAS writes
+-- must not introduce or rewrite Bookkeys/Lectern records in the cloud mirror.
+-- Returning NULL skips only the protected row in a multi-row statement.
+create or replace function public.block_local_only_book_data_progress()
+returns trigger language plpgsql set search_path = '' as $
+begin
+  if new.storage_key like 'bookkeys:%'
+    or new.storage_key like 'bookkeys-lsr1-%'
+    or new.storage_key like 'limitless.bookTracker.%'
+    or new.storage_key like 'limitless.lectern.%' then
+    return null;
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists user_progress_block_local_only_book_data on public.user_progress;
+create trigger user_progress_block_local_only_book_data
+  before insert or update on public.user_progress
+  for each row execute function public.block_local_only_book_data_progress();
+
+
 create or replace function public.get_cloud_sync_generation()
 returns table (generation uuid, enabled boolean)
 language plpgsql
