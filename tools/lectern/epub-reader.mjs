@@ -139,6 +139,7 @@ export async function inspectEpubSplitPlan(input, fallbackTitle = "Untitled book
     return {
       title: cleanLine(book.packaging?.metadata?.title, fallbackTitle),
       spineCount: spineItems.length,
+      firstReadableIndex: readable[0].index,
       chapters
     };
   } finally {
