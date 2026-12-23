@@ -57,6 +57,10 @@ This records the licences of the identified OpenHands source components, not a c
 
 The container remains optional. Native Windows/Docker Desktop preflight and an actual model-backed first task still require acceptance on the owner's machine with a model access path configured locally; no API key is committed, copied from Limitless, or supplied by CI.
 
+## Automated versus owner-side acceptance
+
+Automated checks now cover the Linux container smoke, Windows PowerShell syntax, and the isolated snapshot/patch-export tests on a Windows runner. The Windows runner does not provide the owner's Docker Desktop filesystem-sharing configuration, so it cannot validate the real bind-mount UID preflight. Before treating OpenHands as fully accepted, run the PowerShell launcher on the target Windows machine, confirm the UID 10001 write preflight succeeds without broad host ACL changes, configure a dedicated least-privilege model-provider key in the local Agent Canvas volume, and complete one small model-backed task. Review/export the resulting patch from the host checkout.
+
 ## Model-provider first use
 
 Open `http://localhost:8000/canvas` after the local launcher starts, then configure a dedicated model provider in Agent Canvas settings. The provider credential is stored in the named Docker volume `limitless-openhands-state`, not in the Limitless checkout or the isolated project snapshot. Use a separate key with least privilege and usage limits; do not configure GitHub, Cloudflare, Supabase, production database or other account credentials. CI deliberately does not configure a model provider or run a paid agent task.
