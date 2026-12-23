@@ -75,3 +75,21 @@ html[data-theme="light"], [data-study-theme="light"] {
     outline-color: Highlight;
   }
 }
+
+[data-study-theme="dark"] {
+  color-scheme: dark;
+  --ll-bg: var(--ll-dark-bg);
+  --ll-surface: var(--ll-dark-surface);
+  --ll-surface-raised: var(--ll-dark-surface-raised);
+  --ll-ink: var(--ll-dark-ink);
+  --ll-muted: var(--ll-dark-muted);
+  --ll-subtle: var(--ll-dark-subtle);
+  --ll-line: var(--ll-dark-line);
+  --ll-line-strong: var(--ll-dark-line-strong);
+  --ll-accent: var(--ll-dark-accent);
+  --ll-accent-ink: var(--ll-dark-accent-ink);
+  --ll-secondary: var(--ll-dark-secondary);
+  --ll-focus: var(--ll-dark-accent);
+  --ll-control-bg: #0d1a2b;
+  --ll-control-border: var(--ll-dark-line-strong);
+}
