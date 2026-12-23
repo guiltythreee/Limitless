@@ -3751,7 +3751,7 @@ The detailed source ownership, reuse receipts, manual acceptance protocol and hi
 ## Chess trainer — Lichess archive import workflow — 24 December 2026
 
 - Active implementation: [PR #1370](https://github.com/guiltythreee/Limitless/pull/1370), branch `feat/chess-training-foundation-20261223`. Latest documented implementation commits add the Lichess import workflow and update the Chess handoff/README; re-read PR head before any merge decision.
-- Official Lichess Open Database currently documents 6,217,718 rated/tagged puzzles, CC0 terms and a 2026-12-02 archive snapshot. Source schema matches the importer.
+- The completed official Lichess archive scan covered 6,217,718 rows; the downloaded puzzle archive's HTTP Last-Modified snapshot is 2026-12-01 (CC0-1.0). Source schema matches the importer.
 - Added `.github/workflows/chess-lichess-puzzle-import.yml`: integrity-check the compressed archive, capture HTTP provenance, full-scan the CSV, validate a deterministic 250-per-band sample with chess.js, and upload JSON plus manifest as a 30-day artifact. Generated data is not auto-committed or bundled.
 - Chess source CI run [#51426638613](https://github.com/guiltythreee/Limitless/actions/runs/51426638613) passed on head `9f61d4290349d716b05f663d79185b774253d070`: 32/32 Node tests (including importer), typecheck, static build, Chromium acceptance and axe audit passed. The later import workflow run [#51429369586](https://github.com/guiltythreee/Limitless/actions/runs/51429369586) is queued; no archive import or artifact is claimed until it completes.
 - Reconciled Chess branch with current `main` at `9683196f189ef3d7939584fe85a805b3b364acef` via two-parent merge commit `822d3e13a48e90a3aeabbcd52ab222a09a64350a`; both Bookkeys-only changed files are included. Compare reports 166 commits ahead / 0 behind. Exact-head CI remains pending.
@@ -3796,3 +3796,18 @@ The detailed source ownership, reuse receipts, manual acceptance protocol and hi
 - Lichess archive run [#51429369586](https://github.com/guiltythreee/Limitless/actions/runs/51429369586) remains in progress at download; no dataset artifact has been produced or reviewed.
 
 - Preserved this current implementation checkpoint at `backup/chess-lichess-multimove-skill-foundation-20261224` (head `615acfd2f33f5aa38d11eb74bea369498d6f74f5`) before the next integration stage.
+
+
+## Chess — verified Lichess corpus and learner runtime integration — 24 December 2026
+
+- Current PR #1370 remains open/draft. Current main is `d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7`; the branch retains the one-commit ancestry difference for the Bookkeys-only mainline change, whose two source/test files are present verbatim. GitHub reports mergeable.
+- Backup branch `backup/chess-pre-lichess-runtime-validation-20261224` preserves the pre-runtime-integration branch head.
+- Lichess import workflow [#51429369586](https://github.com/guiltythreee/Limitless/actions/runs/51429369586) completed successfully. It integrity-checked the 311,006,374-byte archive, scanned 6,217,718 rows, and selected 1,250 chess.js-validated puzzles (250 per rating band); no metadata or selected-candidate rejections occurred.
+- Reviewed artifact ID `17705105808`. Dataset SHA-256: `66a36b2df5d5a0ed05ab13a918275791acf9db1265b282e64f73141760f03b41`. Archive SHA-256: `5ca83388981ff2f480ebc2e18f532bef820ec89312ec0583cd5c19a9d52ef12a`. The sample has unique IDs and unique positions (first four FEN fields).
+- Fixed the corpus-discovered `enPassant` mapping gap. Every distinct tag in the 1,250-puzzle sample is now classified as a stable skill mapping or explicit context; unknown tags remain visible for review.
+- Added `LichessPuzzleTraining.tsx` and exposed it through the Chess activity switch. The corpus is loaded lazily from a separate static JSON asset rather than bundled into the initial JS. The runtime uses the alternating multi-move controller, automatically plays opponent replies, handles both solver colours, and supports reset, hint, solution disclosure and progression.
+- Lichess attempts reuse the existing Chess event-ledger owner and schema. No second event store or cloud sync path was added.
+- Added `scripts/lichess-corpus.test.mjs` for checksums, full-scan provenance, 250-per-band balance, source setup moves, every UCI/SAN continuation, unique positions and complete theme mapping. It is not yet included in `test:adapter` because the static asset has not yet landed in the branch.
+- Publisher workflow [#51434353721](https://github.com/guiltythreee/Limitless/actions/runs/51434353721) is queued to verify and commit the reviewed artifact under `chess-source/public/data/lichess/`. Dedicated validation workflow [#51434299726](https://github.com/guiltythreee/Limitless/actions/runs/51434299726) is queued; earlier runs were cancelled as the branch advanced. **Do not claim exact-head CI success yet.**
+- Next gate: land the static corpus asset, add the corpus test to `test:adapter`, run the dedicated Chess tests/typecheck/static build and browser acceptance on the exact latest head, then update the PR description. Keep the PR draft until required accessibility and release gates are satisfied.
+- Manual NVDA/VoiceOver and physical-device review remain outstanding. Stockfish GPL distribution/source approval remains separate. No public `/chess/` route or production deployment is enabled. No Compiler or Competitive Programming files were changed.
