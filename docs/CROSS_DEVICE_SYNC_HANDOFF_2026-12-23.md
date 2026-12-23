@@ -192,3 +192,14 @@ These CI results validate the code and migration behavior in disposable CI infra
 - Continue only cross-device sync implementation, tests, security-review preparation and sync documentation.
 - Compiler and competitive-programming section development remain outside this workstream and untouched. The dynamic namespace rule is a shared sync security boundary only.
 - Production remains untouched.
+
+
+## Revalidated checkpoint — 23 December 2026, PR #1281 head e7a4306
+
+- Branch `feature/cross-device-cas-mainline-20261223`: `e7a43061e790531d17df0d9c72d71bfad1ac551f`.
+- Main: `26e6fabe485d585606d055b0a0b8ac6041ae6d01`; comparison remains **188 ahead, 0 behind**; PR #1281 remains open/draft/unmerged with 15 changed files.
+- Exact-head workflows all passed: CAS `51337614874` (Node regression, disposable PostgreSQL 17.12, ordered migrations, intermediate fail-closed verification, 35/35 pgTAP assertions and cleanup); open-source tooling `51337615534`; dashboard security/contracts `51337614813`; Logical Reasoning `51337614824`; Probability `51337614871`; P6 contracts `51337615014`.
+- The PR description was consolidated to remove contradictory historical checkpoint claims and now records the exact current head, green checks, scope, reuse decision and remaining release gates.
+- Browser acceptance remains outstanding. The Node two-context suite is simulated storage/remote-row coverage, not real browser acceptance. Reuse decision: extend the existing cloud-sync adapter and tests; borrow the repository's Playwright 1.66.0 dependency and the official Supabase CLI local stack; no second browser framework or competing sync architecture. A standalone local Auth/PostgREST/two-browser harness has not yet been implemented or passed.
+- Remaining gates: real disposable two-browser/two-account acceptance (offline/concurrent edits, both conflict choices, stale tombstone, account isolation, keyboard and narrow viewport); independent human security review; backup/restore and active-client compatibility.
+- No production Supabase project, learner data, production migration, deployment, merge or activation was touched. Compiler and competitive-programming section development/content remain out of scope and unchanged.
