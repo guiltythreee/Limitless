@@ -104,6 +104,10 @@ assert.match(combinatoricsLessons, /upper limit/);
 assert.match(combinatoricsLessons, /repeated non-zero root/);
 assert.match(combinatoricsLessons, /repeated zero root means/);
 assert.match(combinatoricsLessons, /formal power series/);
+assert.match(combinatoricsLessons, /coefficient extraction is algebraic/);
+const zeroRootSequence = [2, 3];
+for (let n = 2; n < 6; n++) zeroRootSequence[n] = 0 * zeroRootSequence[n - 1] + 0 * zeroRootSequence[n - 2];
+assert.deepEqual(zeroRootSequence, [2, 3, 0, 0, 0, 0]);
 
 // Independently recompute representative Combinatorics results.
 const choose = (n, k) => {
