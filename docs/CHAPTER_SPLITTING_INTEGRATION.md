@@ -105,6 +105,8 @@ The expanded acceptance adds six checksum-pinned fixtures selected from xberg-io
 
 Each fixture is passed through the canonical `shared/epub/chapter-splitter.mjs` in Chromium. Acceptance checks the EPUB/OCF container, first uncompressed `mimetype` entry, selected spine order, manifest-to-archive resource closure, retained EPUB3 navigation and EPUB2 NCX where declared, distinct chapter identifiers, and source-byte immutability. The existing EDRLab UI acceptance remains the end-to-end import/review/export/reopen/annotation/offline test.
 
+A generated in-memory regression additionally places a nested TOC entry under Chapter One, adds `xml:base` to that selected document, and adds an unreferenced sentinel resource. The splitter must prune the nested TOC to each selected range, retain the complete source package for the `xml:base`-uncertain chapter, and still prune the sentinel from the supported sibling chapter. This covers conservative fallback without committing another fixture binary.
+
 **Reuse decision:** Borrow the xberg corpus's provenance, content-addressed object URLs, and per-document SHA-256 pins; no parser, runtime dependency, storage layer, or competing test framework is introduced. The existing Lectern Playwright audit and shared splitter remain the owners. The EDRLab fixture remains independently pinned to its upstream Git blob.
 
 **Validation state for this change:** exact-head Lectern Tests and Agent PR evidence are pending. This corpus expansion does not establish physical Android Chrome/iOS Safari or native file-picker acceptance. Bookkeys remains deferred; no production deployment is part of this acceptance-only change.
