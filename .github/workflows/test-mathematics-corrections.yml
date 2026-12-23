@@ -12,6 +12,9 @@ on:
       - "statistics-source/content/chapters/chapter-01-theory.md"
       - "statistics-source/content/chapters/chapter-01-mcq-easy.md"
       - "statistics-source/content/chapters/chapter-05-theory.md"
+      - "combinatorics/lessons.mjs"
+      - "combinatorics/published-topics.mjs"
+      - "combinatorics/figures.mjs"
       - "scripts/test-mathematics-corrections.mjs"
       - ".github/workflows/test-mathematics-corrections.yml"
   push:
