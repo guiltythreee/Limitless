@@ -180,7 +180,7 @@
       if (!runHelp.dataset.defaultMessage) runHelp.dataset.defaultMessage = runHelp.textContent;
       runHelp.textContent = selectedProvider?.requiresNetwork === false
         ? "Local execution selected. Your source code and test input stay on this device."
-        : !selectedProvider && !navigator.onLine
+        : selectedProvider?.requiresNetwork && !navigator.onLine
           ? "Offline execution requires a compatible local C++ runtime. None is currently available; reconnect to use Judge0 CE."
           : !selectedProvider && availability && !availability.available
             ? availability.reason
@@ -1108,7 +1108,7 @@
         setStatus('Connection lost. The active online execution was cancelled; no verdict was recorded. Reconnect and run the test again.');
       } else if (statementNeedsRetry) {
         setStatus('Connection lost while loading the statement. It will retry when you reconnect.');
-      } else if (activeProblem && !executionProviderFor(samples[0], 'Sample')) {
+      } else if (activeProblem && !providerCanRun(executionProviderFor(samples[0], 'Sample'))) {
         setStatus('Offline: this problem requires an execution runtime; no compatible local C++ runtime is currently available. Reconnect to use Judge0 CE.');
       }
       updateExecutionAvailability();
