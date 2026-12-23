@@ -66,4 +66,4 @@ for (const path of ["competition/offline-manifest.json", "tools/lectern/offline-
 }
 console.log("Visual foundation integration checks passed.");
 
-assert.match(css, /:root\\[data-study-theme="dark"\\]/, "explicit Studies dark mode must override the global theme on the root");
+assert.match(css, /:root\[data-study-theme="dark"\]/, "explicit Studies dark mode must override the global theme on the root");
