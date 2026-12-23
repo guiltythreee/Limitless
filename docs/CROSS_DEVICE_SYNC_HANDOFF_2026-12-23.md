@@ -4,7 +4,8 @@
 **Repository:** `guiltythreee/Limitless`  
 **Current-main base:** `a38c54bf68812276415ea72af116ad4d6144e6e7`  
 **Working branch:** `feature/cross-device-cas-mainline-20261223`  
-**Status:** CAS implementation reconciled onto current main for continued review; production activation remains blocked by explicit database and two-device gates.
+**Current review PR:** [#1281](https://github.com/guiltythreee/Limitless/pull/1281), head `52e8608618518d16d99db6320cfd4481d8ad8446`  
+**Status:** CAS implementation is reconciled onto current main and its dedicated exact-head regression suite passes. Production activation remains blocked by independent database/security and two-device acceptance gates.
 
 ## User outcome
 
@@ -15,8 +16,8 @@ A signed-in learner can use the same approved progress records on more than one 
 - Source: PR [#920](https://github.com/guiltythreee/Limitless/pull/920), which carries the earlier CAS implementation from PR #864.
 - Original PR head: `a1798a0125e917a8ecd139639632b860a19cfdf1`; original base: `8fb15124fc296b8d058f9ab735759f8117a34dc8`.
 - PR #920 is preserved as historical source material; its branch was 318 commits behind current main at the time of this reconciliation.
-- Current main advanced 318 commits from the old merge base. The compare showed only `docs/PROJECT_TRACKER.md` and `docs/DATA_DURABILITY_OFFLINE_SECTIONS_HANDOFF_2026-12-17.md` among the changed paths relevant to this work. The sync runtime, schema, tests, and UI paths were unchanged in that interval.
 - The transplant carries the CAS-related runtime, test, schema, workflow and runbook paths only. It does not merge the stale branch or replace current-main tracker/handoff content.
+- The current PR head compares as 35 commits ahead of current main with no commits behind; the merge base is the exact current-main commit above.
 - Existing backup branches and PR #920 remain untouched.
 
 ## Existing architecture retained
@@ -45,27 +46,30 @@ A signed-in learner can use the same approved progress records on more than one 
 - Conflict UI offers “Keep this device's version” and “Use cloud version” without displaying stored payload contents.
 - Tests cover offline/online races, simultaneous first inserts, in-flight same-key writes, stale tombstones, account switches, legacy outboxes, missing RPC, quota failures and explicit resolution.
 - A dedicated GitHub Actions workflow runs `node supabase/cloud-sync.test.mjs`.
-- A second additive migration, `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql`, tightens the CAS RPC to the approved registry. The runbook now requires applying the revision migration first, then the allowlist migration.
+- A second additive migration, `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql`, tightens the CAS RPC to the approved registry. The runbook requires applying the revision migration first, then the allowlist migration.
 
 ## Validation state
 
 - Historical source-branch CI on `a1798a0125e917a8ecd139639632b860a19cfdf1` passed the Supabase CAS regression workflow [#50624797321](https://github.com/guiltythreee/Limitless/actions/runs/50624797321), along with the other checks recorded in PR #920. These results do **not** validate this current-main transplant.
-- Fresh exact-head CAS regression passed in [run #51289610537](https://github.com/guiltythreee/Limitless/actions/runs/51289610537) after fixing a test assertion that had inspected the earlier migration rather than the new allowlist migration. The pass is on the current PR head at that run; later code changes would require rerunning.
-- The exact 37-key browser/server allowlist parity is checked by the Node regression suite. The branch has since been reconciled with current main in merge commit `5f519f999298f0ae607f9480c854689dbfa41fea`; clean exact-head CI is rerunning. Independent semantic verification of the SQL security boundary, database-level pgTAP/grant checks and actual two-device browser interaction remain pending.
+- **Current exact-head CAS regression passed:** [run #51296081893](https://github.com/guiltythreee/Limitless/actions/runs/51296081893), on PR #1281 head `52e8608618518d16d99db6320cfd4481d8ad8446`. All steps in the dedicated Node regression workflow passed.
+- The Node regression suite checks exact parity between the browser's 37-key registry and the server RPC allowlist, along with fail-closed CAS, account isolation, offline recovery, conflict handling, tombstones and outbox durability.
+- The repository-wide Open-source tooling validation and unrelated workflows are not part of the dedicated CAS pass; they must not be represented as CAS test failures or as successful full-PR verification.
+- Independent semantic verification of the SQL security boundary, database-level pgTAP/grant checks and actual two-device browser interaction remain pending. The Node test uses a simulated Supabase client and is not a substitute for running PostgreSQL.
 - No Supabase migration has been applied or verified in the intended project.
 - No real-account data, production writes, production deployment, or two-device test has been performed.
 
 ## Mandatory release gates
 
-1. Fresh exact-head CI, including the dedicated CAS regression suite.
+1. Fresh exact-head CI, including the dedicated CAS regression suite, after any later source change.
 2. Independent review of the actual client, migration, fresh-install schema, permissions, RLS context and tests.
-3. Confirm the intended Supabase project, current data/backups and active-client compatibility before applying the migration. The migration revokes direct browser DML, so already-open older clients may need to reload before cloud writes work again.
-4. Apply both additive migrations in order only with explicit release authorization; run the read-only SQL checks in `docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md`.
-5. Run the disposable two-browser offline-A/online-B conflict scenario, both resolution choices, stale tombstone and account-isolation checks.
-6. Verify a synthetic write against the deployed reviewed commit.
+3. Add database-level pgTAP tests for authenticated/anonymous grants, cross-account denial, allowlist denial, CAS success/conflict and revision increments; execute them against a disposable Supabase/PostgreSQL test project.
+4. Confirm the intended Supabase project, current data/backups and active-client compatibility before applying the migration. The migration revokes direct browser DML, so already-open older clients may need to reload before cloud writes work again.
+5. Apply both additive migrations in order only with explicit release authorization; run the read-only SQL checks in `docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md`.
+6. Run the disposable two-browser offline-A/online-B conflict scenario, both resolution choices, stale tombstone and account-isolation checks.
+7. Verify a synthetic write against the deployed reviewed commit.
 
 Do not merge, deploy, apply the migration, or claim production-ready cross-device sync until the applicable gates pass. Preserve all existing database rows and local outboxes. Never use real learner data as a test fixture.
 
 ## Next action
 
-Complete the remaining exact-head CI, independently review the migration/RPC and conflict-resolution paths, then add database-level pgTAP tests for grants/RLS and CAS behavior before any production cutover.
+Add executable database-level pgTAP coverage and a disposable-database workflow, then complete independent review of the RPC permissions/RLS context and client conflict-resolution paths. Keep production cutover separate and gated.
