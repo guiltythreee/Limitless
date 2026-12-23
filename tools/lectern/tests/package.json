@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Test-only dependencies for Lectern. Nothing here ships to the website.",
   "scripts": {
-    "test": "node test-store.mjs && node test-tracker-storage.mjs && node test-epub-reader.mjs"
+    "test": "node test-store.mjs && node test-tracker-storage.mjs && node test-epub-reader.mjs && node test-epub-splitter.mjs"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.9"
