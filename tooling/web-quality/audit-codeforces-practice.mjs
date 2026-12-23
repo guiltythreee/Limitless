@@ -1174,6 +1174,8 @@ try {
   if (!(await page.locator("#cf-practice-save-status").textContent()).includes("Saved locally")) {
     fail("keyboard activation of the embedded close control did not preserve the draft status");
   }
+  const embeddedCloseFocus = await page.evaluate(() => document.activeElement?.matches?.('#cf-problem-list [data-practice-key]') === true);
+  if (!embeddedCloseFocus) fail("closing the embedded workspace did not return keyboard focus to the problem catalogue");
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
   // Offline library: package the loaded problem, then reopen it with network access disabled.
@@ -1634,6 +1636,9 @@ try {
   await offlinePage.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
   if (!(await offlinePage.locator("#workspace-feedback").textContent()).includes("Choose another problem")) {
     fail("keyboard activation of the standalone close control did not return focus to the problem picker");
+  }
+  if (await offlinePage.evaluate(() => document.activeElement?.id) !== "workspace-problem-id") {
+    fail("closing the standalone workspace did not restore focus to the problem ID field");
   }
 
   await page.context().setOffline(false);
