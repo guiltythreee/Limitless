@@ -226,14 +226,14 @@ function epubDefaultRequirement(chapter) {
   return chapter.p === 0 && chapter.title === "Beginning" ? false : epubSectionRequired(chapter.title);
 }
 
-function withRequirements(list) {
+function epubWithRequirements(list) {
   return list.map(function (chapter) {
     return { p: chapter.p, title: chapter.title || "", req: typeof chapter.req === "boolean" ? chapter.req : epubDefaultRequirement(chapter) };
   });
 }
 
 // Sort, deduplicate and bound TOC/spine chapter positions exactly as Bookkeys does.
-function tidyChapters(entries, count) {
+function epubTidyChapters(entries, count) {
   var seen = {}, out = [];
   entries.filter(function (entry) { return isFinite(entry.p) && entry.p >= 0 && entry.p < count; })
     .map(function (entry, index) { return { p: entry.p, title: entry.title || "", i: index }; })
@@ -242,7 +242,7 @@ function tidyChapters(entries, count) {
       if (!seen[entry.p]) { seen[entry.p] = 1; out.push({ p: entry.p, title: entry.title }); }
     });
   if (out.length && out[0].p > 0) out.unshift({ p: 0, title: "Beginning" });
-  return withRequirements(out);
+  return epubWithRequirements(out);
 }
 
 // Keep chapter boundaries consistent with the existing PDF/Bookkeys chapter contract:
@@ -268,7 +268,7 @@ function tidyChapters(chapters, total) {
 export function epubChapterList(parts, total, extra) {
   var entries = [];
   parts.forEach(function (s) { if (s.count > 0) entries.push({ p: s.start, title: s.title || "" }); });
-  return tidyChapters(entries.concat(extra || []), total);
+  return epubTidyChapters(entries.concat(extra || []), total);
 }
 
 // The directory the table of contents itself lives in ("" at the root, or e.g. "OEBPS/nav").
