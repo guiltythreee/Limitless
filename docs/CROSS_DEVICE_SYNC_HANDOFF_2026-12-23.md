@@ -51,7 +51,7 @@ A signed-in learner can use the same approved progress records on more than one 
 
 - Historical source-branch CI on `a1798a0125e917a8ecd139639632b860a19cfdf1` passed the Supabase CAS regression workflow [#50624797321](https://github.com/guiltythreee/Limitless/actions/runs/50624797321), along with the other checks recorded in PR #920. These results do **not** validate this current-main transplant.
 - Fresh exact-head CAS regression passed in [run #51289610537](https://github.com/guiltythreee/Limitless/actions/runs/51289610537) after fixing a test assertion that had inspected the earlier migration rather than the new allowlist migration. The pass is on the current PR head at that run; later code changes would require rerunning.
-- The exact 37-key browser/server allowlist parity is now checked by the Node regression suite. Independent semantic verification of the SQL security boundary and actual browser interaction is still pending. Main subsequently advanced by one unrelated Codeforces commit `199a4c1023409e7342ed885af325b9a6fb5b3c25`; the branch is one commit behind and must be reconciled before merge.
+- The exact 37-key browser/server allowlist parity is checked by the Node regression suite. The branch has since been reconciled with current main in merge commit `5f519f999298f0ae607f9480c854689dbfa41fea`; clean exact-head CI is rerunning. Independent semantic verification of the SQL security boundary, database-level pgTAP/grant checks and actual two-device browser interaction remain pending.
 - No Supabase migration has been applied or verified in the intended project.
 - No real-account data, production writes, production deployment, or two-device test has been performed.
 
