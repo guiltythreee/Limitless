@@ -900,7 +900,7 @@ try {
       },
       canExecute: (context) => context.language === "cpp17" && !context.sourceCode.includes("__force_remote__"),
       execute: async (context) => {
-        window.__localProviderCalls.push({ problemId: context.problem.id, stdin: context.stdin });
+        window.__localProviderCalls.push({ problemId: context.problem?.id || null, stdin: context.stdin });
         if (window.__holdLocalExecution) {
           window.__localExecutionStarted = true;
           await new Promise(resolve => { window.__releaseLocalExecution = resolve; });
