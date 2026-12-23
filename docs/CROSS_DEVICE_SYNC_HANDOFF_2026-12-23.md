@@ -47,6 +47,7 @@ A signed-in learner can use the same approved progress records on more than one 
 - Tests cover offline/online races, simultaneous first inserts, in-flight same-key writes, stale tombstones, account switches, legacy outboxes, missing RPC, quota failures and explicit resolution.
 - A dedicated GitHub Actions workflow runs `node supabase/cloud-sync.test.mjs`.
 - A second additive migration, `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql`, tightens the CAS RPC to the approved registry. The runbook requires applying the revision migration first, then the allowlist migration.
+- The first revision migration also enables RLS and removes every existing `user_progress` policy before the allowlist migration runs. The intermediate state intentionally has no read policy, so it fails closed; CI checks this exact between-migrations state before applying the second migration.
 
 ## Validation state
 
