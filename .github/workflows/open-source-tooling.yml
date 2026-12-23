@@ -487,7 +487,6 @@ jobs:
   manual-heavy-tools:
     if: >-
       ${{ github.event_name == 'workflow_dispatch' ||
-        (github.event_name == 'schedule' && github.event.schedule == '47 6 1 * *') ||
         (github.event_name == 'pull_request' &&
          github.event.pull_request.user.login == github.repository_owner &&
          github.event.pull_request.head.repo.full_name == github.repository &&
@@ -528,6 +527,24 @@ jobs:
           path: /tmp/limitless-docling-corpus
           if-no-files-found: ignore
           retention-days: 14
+
+  manim-render:
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'schedule' && github.event.schedule == '47 6 1 * *') ||
+        (github.event_name == 'pull_request' &&
+         github.event.pull_request.user.login == github.repository_owner &&
+         github.event.pull_request.head.repo.full_name == github.repository &&
+         contains(github.event.pull_request.body, '<!-- limitless-run-heavy-tools: true -->')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
       - name: Install Manim native dependencies
         run: |
           sudo apt-get update
@@ -571,6 +588,7 @@ jobs:
       - browser-quality
       - jupyterlite-build
       - manual-heavy-tools
+      - manim-render
       - openhands-runtime
       - dependency-vulnerability-scan
       - dependency-vulnerability-pr
