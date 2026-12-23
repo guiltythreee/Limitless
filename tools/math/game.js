@@ -341,7 +341,7 @@
     if (m && m.tierBonus && typeof m.tierBonus === 'object') {
       E.TIERS.forEach(function (t) { if (m.tierBonus[t.id] === true) meta.tierBonus[t.id] = true; });
     }
-    MathXP.saveMeta();
+    return MathXP.saveMeta();
   }
 
   function importProfile(file) {
@@ -1637,22 +1637,31 @@
         data.attempts.forEach(function (x) {
           if (x && typeof x.run === 'string' && !seen[x.run + ':' + x.i]) { atts.push(x); seen[x.run + ':' + x.i] = true; }
         });
-        save(KEY_RUNS, runs.slice(-MAX_RUNS)); save(KEY_ATT, atts.slice(-MAX_ATTEMPTS));
+        // These are separate localStorage keys, not one transaction: report each failed owner independently.
+        var failedAreas = [];
+        if (!save(KEY_RUNS, runs.slice(-MAX_RUNS))) failedAreas.push('runs');
+        if (!save(KEY_ATT, atts.slice(-MAX_ATTEMPTS))) failedAreas.push('attempts');
         if (Array.isArray(data.assessments)) {
           var assessments=load(KEYS.assessments,[]),assessmentIds={};
           assessments.forEach(function(row){if(row&&typeof row.id==='string')assessmentIds[row.id]=true;});
           data.assessments.forEach(function(row){if(row&&typeof row.id==='string'&&!assessmentIds[row.id]&&Array.isArray(row.screeningAttempts)){assessments.push(row);assessmentIds[row.id]=true;}});
-          save(KEYS.assessments,assessments.slice(-50));
+          if (!save(KEYS.assessments,assessments.slice(-50))) failedAreas.push('assessment history');
         }
         if (data.assessmentDraft && typeof data.assessmentDraft.id==='string' &&
             Array.isArray(data.assessmentDraft.screeningAttempts) && Array.isArray(data.assessmentDraft.confirmationResults)) {
           var currentDraft=S.load(KEYS.assessmentDraft,null);
           var importedAt=Number(data.assessmentDraft.updatedAt||data.assessmentDraft.createdAt||0);
           var currentAt=Number(currentDraft&&(currentDraft.updatedAt||currentDraft.createdAt)||0);
-          if(!currentDraft||importedAt>currentAt) S.save(KEYS.assessmentDraft,data.assessmentDraft);
+          if((!currentDraft||importedAt>currentAt) && !S.save(KEYS.assessmentDraft,data.assessmentDraft)) {
+            failedAreas.push('assessment draft');
+          }
         }
-        if (data.meta) mergeMeta(data.meta, null);
-        $('io-note').textContent = 'Imported ' + added + ' new runs.';
+        if (data.meta && !mergeMeta(data.meta, null)) failedAreas.push('XP and learning metadata');
+        // A queued retry is not proof of a durable save, so keep partial completion explicit.
+        $('io-note').textContent = 'Imported ' + added + ' new runs.' +
+          (failedAreas.length
+            ? ' Some data could not be saved: ' + failedAreas.join(', ') + '. Storage may retry these writes; check the storage warning before leaving this page.'
+            : '');
         renderMenu();
       } catch (e) {
         $('io-note').textContent = 'That file could not be read as Limitless progress.';
