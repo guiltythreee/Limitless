@@ -39,15 +39,15 @@ test("EPUB chapter list sorts boundaries, drops invalid/duplicate positions and 
       [{ p: 3, title: "Nested section" }, { p: 2, title: "Duplicate boundary" }, { p: 5, title: "Out of range" }, { p: -1, title: "Invalid" }],
     ),
     [
-      { p: 0, title: "Beginning" },
-      { p: 2, title: "Chapter Two" },
-      { p: 3, title: "Nested section" },
+      { p: 0, title: "Beginning", req: false },
+      { p: 2, title: "Chapter Two", req: true },
+      { p: 3, title: "Nested section", req: true },
     ],
   );
 });
 
 test("EPUB chapter list preserves a real first chapter instead of adding a synthetic beginning", () => {
   assert.deepEqual(epubChapterList([{ start: 0, count: 1, title: "Introduction" }], 1), [
-    { p: 0, title: "Introduction" },
+    { p: 0, title: "Introduction", req: false },
   ]);
 });
