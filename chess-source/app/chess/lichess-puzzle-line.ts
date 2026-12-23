@@ -1,6 +1,6 @@
 import {Chess} from "chess.js";
 import type {BoardMove} from "react-shahmat";
-import {applyMoveIntent} from "./adapter";
+import {applyMoveIntent} from "./adapter.ts";
 
 export interface LichessPuzzleLine {
   readonly id:string;
@@ -66,9 +66,11 @@ export function playLichessPuzzleMove(
   if(!Number.isInteger(ply)||ply<0||ply>=puzzle.solutionMoves.length||ply%2!==0){
     throw new Error("Puzzle is not waiting for a learner move.");
   }
-  if(game.turn()!==puzzle.solverColor)throw new Error("Puzzle solver turn is inconsistent.");
   if(game.history().length!==ply)throw new Error("Puzzle position does not match the expected solution-line ply.");
-  const nextGame=new Chess(game.fen());
+  if(game.turn()!==puzzle.solverColor)throw new Error("Puzzle solver turn is inconsistent.");
+  // Replay from the start: a FEN copy would drop the history that the ply check relies on.
+  const nextGame=new Chess(puzzle.positionFen);
+  for(const {from,to,promotion} of game.history({verbose:true}))nextGame.move({from,to,promotion});
   const userMove=applyMoveIntent(nextGame,intent);
   const userMoveUci=toUci(userMove);
   const expected=puzzle.solutionMoves[ply];
