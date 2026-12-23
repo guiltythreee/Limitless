@@ -1,7 +1,6 @@
 // Browser-local EPUB chapter packaging. The source archive is never modified.
 // Each output keeps the original package resources and links, but its OPF spine and
 // navigation expose only the reviewed contiguous spine range for that chapter.
-const OPF_NS = "http://www.idpf.org/2007/opf";
 const EPUB_NS = "http://www.idpf.org/2007/ops";
 const CONTAINER_PATH = "META-INF/container.xml";
 
@@ -47,10 +46,6 @@ function normalizeArchivePath(baseFile, href) {
     } else base.push(segment);
   }
   return base.join("/");
-}
-
-function xmlText(node) {
-  return String(node?.textContent || "").trim();
 }
 
 function manifestItems(manifest) {
@@ -106,9 +101,9 @@ async function pruneNavigation(zip, opfPath, items, spine, selectedPaths, Parser
       for (const nav of navs) {
         const list = descendants(nav, "ol")[0];
         if (list) {
-          const before = list.querySelectorAll("li").length;
+          const before = new Serializer().serializeToString(nav);
           pruneNavList(list, navPath, selectedPaths);
-          changed ||= list.querySelectorAll("li").length !== before;
+          changed ||= new Serializer().serializeToString(nav) !== before;
         }
       }
       if (changed) zip.file(navPath, new Serializer().serializeToString(document));
