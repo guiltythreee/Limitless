@@ -19,7 +19,7 @@ for (const page of pages) {
   test(page.name + " exposes editor instructions and test results to assistive technology", () => {
     const tags = tagsFor(page.html);
     assert.ok(element(tags, "cf-practice-code", page.name).includes('aria-label="C++ solution editor"'));
-    assert.ok(element(tags, "cf-practice-code", page.name).includes('aria-label="C++ solution editor"'));
+    assert.ok(element(tags, "cf-practice-code", page.name).includes('aria-describedby="cf-practice-run-help"'));
     assert.match(element(tags, "cf-practice-run-help", page.name), /class="cf-practice-run-note"/);
     assert.ok(element(tags, "cf-practice-editor-title", page.name).includes("Solution · C++17"));
     assert.match(element(tags, "cf-practice-results", page.name), /role="region"/);
