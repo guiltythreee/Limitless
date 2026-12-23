@@ -2,7 +2,7 @@
 -- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
 BEGIN;
 SET LOCAL search_path = public, extensions;
-SELECT plan(26);
+SELECT plan(28);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
@@ -129,6 +129,21 @@ SELECT throws_ok(
   )$$,
   '22023', 'Storage key is not registered for cloud sync',
   'the database rejects the device-local Lectern namespace'
+);
+
+SELECT throws_ok(
+  $SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"bad":true}', false, 0
+  )$,
+  '22023', 'Invalid expected revision',
+  'the RPC rejects zero or negative expected revisions'
+);
+SELECT throws_ok(
+  $SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', 'not-null-for-delete', true, 3
+  )$,
+  '22023', 'Invalid progress value/tombstone state',
+  'the RPC rejects malformed tombstone payloads'
 );
 
 SELECT set_config('request.jwt.claim.sub', '', true);
