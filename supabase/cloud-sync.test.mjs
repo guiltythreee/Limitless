@@ -1377,6 +1377,34 @@ assert.equal(legacyCasOutbox.storage.getItem(PROGRESS_KEY), JSON.stringify({ com
 assert.equal(legacyCasOutbox.storage.getItem(OUTBOX_KEY), null,
   "cloud resolution clears only the resolved local outbox record");
 
+/* A restored database may reuse an integer revision; its rotated generation must still fence an old outbox. */
+const priorGeneration = "00000000-0000-4000-8000-000000000009";
+const rotatedGeneration = "00000000-0000-4000-8000-000000000010";
+const staleGenerationValue = JSON.stringify({ completed: ["pre-restore-offline-value"] });
+const restoredCloudValue = JSON.stringify({ completed: ["restored-database-value"] });
+const staleGenerationOutbox = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: staleGenerationValue,
+  [OUTBOX_KEY]: JSON.stringify([{
+    storage_key: PROGRESS_KEY,
+    value_text: staleGenerationValue,
+    is_deleted: false,
+    base_revision: 7,
+    generation: priorGeneration,
+  }]),
+}, [{
+  storage_key: PROGRESS_KEY,
+  value_text: restoredCloudValue,
+  is_deleted: false,
+  revision: 7,
+}], { generation: rotatedGeneration });
+assert.equal(staleGenerationOutbox.window.LimitlessCloudSync.getStatus(), "conflict",
+  "a prior-generation outbox is rejected even when the restored integer revision matches");
+assert.equal(staleGenerationOutbox.remoteRows[0].value_text, restoredCloudValue,
+  "the prior-generation outbox cannot overwrite restored cloud data");
+assert.equal(staleGenerationOutbox.upserts.length, 0,
+  "generation mismatch is detected before issuing a CAS write");
+
 /* Missing RPC / unapplied migration is fail-closed: no direct upsert fallback. */
 const missingMigration = await boot({
   "limitless.cloud-sync.owner": USER_ID,
