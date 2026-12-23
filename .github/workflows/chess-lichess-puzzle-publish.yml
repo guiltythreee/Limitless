@@ -61,4 +61,13 @@ jobs:
             exit 0
           fi
           git commit -m "data(chess): add verified Lichess puzzle sample"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          for attempt in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            sleep $((attempt * 2))
+          done
+          echo "::error::Could not publish the verified corpus after three branch-head reconciliations."
+          exit 1
