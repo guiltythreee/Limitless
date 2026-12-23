@@ -14,7 +14,7 @@
 6. Run the synthetic two-browser test in section 4.
 7. Verify one synthetic progress write with the disposable test account/key and record the deployed commit.
 
-**Release blocker:** Steps 2–7 below are not authorized on the current implementation. The restore-generation gap in section 3 must first be closed by a reviewed recovery fence/protocol and its disposable restore test must pass. The remaining steps describe the eventual cutover sequence only; they are not instructions to proceed today.
+**Release blocker:** Steps 2–7 below are not authorized. The restore-generation fence is implemented and its disposable PostgreSQL dump/restore rehearsal passed in exact-head CI, but the external traffic-gate procedure, the live project's backup/PITR coverage, and independent human review remain unverified. The remaining steps describe the eventual cutover sequence only; they are not instructions to proceed today.
 
 Do not apply the migration until the owner has verified the intended project, existing data/backups, active-client compatibility and an approved cutover plan. Older already-open clients that still write directly to `user_progress` will have cloud writes rejected after privilege revocation until they reload to the CAS-compatible client. Their local outbox must remain preserved; verify that behavior before rollout. If this interruption is unacceptable or active clients cannot be assessed, stop and design a staged compatibility rollout. Do not use real learner records as test fixtures. Never paste service-role keys or access tokens into chat, GitHub, screenshots or browser output.
 
@@ -207,6 +207,10 @@ If client deployment fails after migration, restore a compatible client. Do not 
 - [ ] Synthetic two-browser stale-write and both resolution paths passed.
 - [ ] Stale tombstone and account-isolation tests passed.
 - [ ] Conflict UI keyboard and narrow-viewport checks passed.
+- [ ] Disposable PostgreSQL dump/restore rehearsal and post-restore generation rotation passed on the reviewed head.
+- [ ] External application/API traffic gate has been independently exercised and verified to remain closed through restore, rotation and validation.
+- [ ] Supabase-managed backup/PITR coverage, retention and restore procedure have been confirmed for the intended project.
+- [ ] Active legacy-client population and coordinated CAS-compatible client cutover have been assessed.
 - [ ] One deployed progress write verified.
 
 Until these checks pass, keep PR #1281 draft/unmerged and describe CAS as implemented but not production-active.
