@@ -435,7 +435,7 @@
         "tooling/epub/create_fixture.py",
         "synthetic EPUB validation job in .github/workflows/open-source-tooling.yml",
         "Strict EPUBCheck + DAISY Ace validation of the synthetic EPUB fixture; report-only audit of pinned EDRLab large-tables.epub (5,801 bytes, Git blob SHA-1 a2eccdbb92d02d38b18c5ce04016ea52663f0eb0).",
-        "Report-only EPUBCheck + DAISY Ace audit of Project Gutenberg Moby-Dick EPUB3 (eBook #2701), public domain in the USA under the Project Gutenberg License; download is CI-only and must be SHA-256 pinned after bootstrap."
+        "Report-only EPUBCheck + DAISY Ace audit of Project Gutenberg Moby-Dick EPUB 2.0.1 (eBook #2701), public domain in the USA under the Project Gutenberg License; download is CI-only and must be SHA-256 pinned after bootstrap."
       ],
       "security_boundary": "Reads only the supplied local file; does not inspect Bookkeys IndexedDB, annotations, accounts or cloud data. Ace invokes a headless browser; review its runtime flags and reports on upgrades.",
       "upgrade_policy": "Update EPUBCheck and Ace independently; retain a valid synthetic EPUB fixture and verify both reports, exit codes and the Node/Java runtime combination.",
@@ -443,7 +443,7 @@
       "human_acceptance": [
         "Automated checks are not full accessibility certification; review reading order, screen-reader behaviour, keyboard use, headings, tables, alternatives and contrast.",
         "Review EPUBCheck and DAISY Ace reports for the EDRLab rare-EPUB fixture; report-only execution confirms report generation, not conformance or accessibility.",
-        "Inspect the Project Gutenberg Moby-Dick EPUB3 reports; distinguish EPUB conformance errors from DAISY Ace accessibility findings. The publication is a real public-domain sample, not a certification benchmark."
+        "Inspect the Project Gutenberg Moby-Dick EPUB 2.0.1 reports; distinguish EPUB conformance errors from DAISY Ace accessibility findings. The publication is a real public-domain sample, not a certification benchmark."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
