@@ -106,4 +106,23 @@ const cleaned = sanitizeState({
 assert.deepEqual(cleaned.books, [{ id: 'a', outline: '# A\n## C\n1' }]);
 assert.deepEqual(cleaned.done, { a: { 'C::Problems::1': 1 } });
 
+
+{
+  const epub = addBook(emptyState(), '# Reflowable\n## Chapter One\n### Reading\n1', 'epub');
+  assert.equal(epub.state.books[0].format, 'epub', 'EPUB format survives as additive book metadata');
+  const position = setReadingPosition(epub.state, epub.id, {
+    format: 'epub', cfi: 'epubcfi(/6/4[chapter01]!/4/2/2)', href: 'chapter01.xhtml', spineIndex: 0, percentage: 0.42
+  });
+  assert.deepEqual(position.reading[epub.id], {
+    format: 'epub', cfi: 'epubcfi(/6/4[chapter01]!/4/2/2)', href: 'chapter01.xhtml', spineIndex: 0, percentage: 0.42
+  }, 'EPUB CFI resume position is stored without pretending it is a PDF page');
+  const sanitized = sanitizeState(JSON.parse(JSON.stringify(position)));
+  assert.deepEqual(sanitized.reading[epub.id], position.reading[epub.id]);
+  assert.equal(sanitized.books[0].format, 'epub');
+  assert.equal(setReadingPosition(position, epub.id, position.reading[epub.id]), position,
+    'saving the same CFI position does not rewrite state');
+  assert.equal(setReadingPosition(position, epub.id, { format: 'epub', cfi: '', href: 'bad' }), position,
+    'invalid EPUB locations are ignored');
+}
+
 console.log('book-tracker: all tests passed');

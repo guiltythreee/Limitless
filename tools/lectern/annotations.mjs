@@ -57,6 +57,45 @@ export function createMarker({ bookId, page, x, y, label }) {
   return { ...base('marker', { bookId, page, color: 'orange' }), x, y, label: label || '' };
 }
 
+function cleanEpubAnchor(raw) {
+  if (!raw || typeof raw !== 'object' || raw.type !== 'epub-cfi') return null;
+  const anchor = { type: 'epub-cfi' };
+  if (typeof raw.cfi === 'string' && raw.cfi.length > 0 && raw.cfi.length <= 4096) anchor.cfi = raw.cfi;
+  if (typeof raw.cfiRange === 'string' && raw.cfiRange.length > 0 && raw.cfiRange.length <= 4096) anchor.cfiRange = raw.cfiRange;
+  if (!anchor.cfi && !anchor.cfiRange) return null;
+  if (typeof raw.href === 'string' && raw.href.length <= 1024) anchor.href = raw.href;
+  if (Number.isInteger(raw.spineIndex) && raw.spineIndex >= 0) anchor.spineIndex = raw.spineIndex;
+  if (typeof raw.quote === 'string') anchor.quote = raw.quote.slice(0, 1000);
+  return anchor;
+}
+
+export function createEpubHighlight({ bookId, cfiRange, href, spineIndex = 0, text = '', color: c }) {
+  const page = Math.max(1, Number.isInteger(spineIndex) ? spineIndex + 1 : 1);
+  return {
+    ...base('highlight', { bookId, page, color: c }),
+    anchor: cleanEpubAnchor({ type: 'epub-cfi', cfiRange, href, spineIndex, quote: text }),
+    text: text || ''
+  };
+}
+
+export function createEpubNote({ bookId, cfiRange, href, spineIndex = 0, quote = '', color: c = 'yellow' }) {
+  const page = Math.max(1, Number.isInteger(spineIndex) ? spineIndex + 1 : 1);
+  return {
+    ...base('note', { bookId, page, color: c }),
+    x: 0, y: 0, w: NOTE_W, h: NOTE_H,
+    anchor: cleanEpubAnchor({ type: 'epub-cfi', cfiRange, href, spineIndex, quote })
+  };
+}
+
+export function createEpubMarker({ bookId, cfi, href, spineIndex = 0, label = '' }) {
+  const page = Math.max(1, Number.isInteger(spineIndex) ? spineIndex + 1 : 1);
+  return {
+    ...base('marker', { bookId, page, color: 'orange' }),
+    anchor: cleanEpubAnchor({ type: 'epub-cfi', cfi, href, spineIndex }),
+    label: label || ''
+  };
+}
+
 export function createNote({ bookId, page, x, y, color: c }) {
   return { ...base('note', { bookId, page, color: c }), x, y, w: NOTE_W, h: NOTE_H };
 }
@@ -120,8 +159,10 @@ export function sanitizeAnnotation(raw) {
   if (!KINDS.includes(raw.kind)) return null;
   if (!Number.isInteger(raw.page) || raw.page < 1) return null;
   const now = Date.now();
+  const anchor = cleanEpubAnchor(raw.anchor);
   return {
     id: raw.id, bookId: raw.bookId, kind: raw.kind, page: raw.page, color: color(raw.color),
+    ...(anchor ? { anchor } : {}),
     x: num(raw.x), y: num(raw.y), w: num(raw.w), h: num(raw.h),
     rects: Array.isArray(raw.rects)
       ? raw.rects.filter(r => r && [r.x, r.y, r.w, r.h].every(Number.isFinite)).map(r => ({ x: r.x, y: r.y, w: r.w, h: r.h }))

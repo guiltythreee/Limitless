@@ -27,6 +27,7 @@ function buildExport(kind, books, annotations, attachments = [], exportedAt = nu
       w: item.w,
       h: item.h,
       rects: Array.isArray(item.rects) ? item.rects.map(rect => ({ ...rect })) : [],
+      ...(item.anchor ? { anchor: { ...item.anchor } } : {}),
       text: item.text || '',
       label: item.label || '',
       problemKey: item.problemKey || null,

@@ -53,6 +53,12 @@
     "/tools/lectern/vendor/images/secondaryToolbarButton-documentProperties.svg",
     "/tools/lectern/vendor/images/toolbarButton-editorHighlight.svg",
     "/tools/lectern/vendor/images/toolbarButton-menuArrow.svg",
-    "/tools/lectern/offline.js"
+    "/tools/lectern/offline.js",
+    "/tools/lectern/vendor/jszip.min.js",
+    "/tools/lectern/vendor/epub.min.js",
+    "/tools/lectern/epub-reader.mjs",
+    "/tools/lectern/epub-viewer.mjs",
+    "/shared/epub/epub-reader.mjs",
+    "/shared/epub/normalize.mjs"
   ]
 }

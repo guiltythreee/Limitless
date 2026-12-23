@@ -10,7 +10,10 @@
 - Bookkeys and Lectern state remain local. Legacy cloud-only rows must not overwrite device-local state during hydration.
 - Do not delete, rewrite, backfill, or clean up existing Supabase rows as part of this work. No destructive SQL or migration is authorized.
 - The production application of the older-client Supabase write guard has not been verified. Do not claim it is active until verified through an authorized deployment path.
-- Users must retain their original Bookkeys files in case browser storage is cleared or evicted. Lectern backups contain outlines, ticks, annotations, fingerprints and optional annotation attachments, not the original PDF.
+- Bookkeys source files remain device-local; its legacy JSON backup does not include EPUB/PDF blobs. Keep the original Bookkeys files or an independent copy if the browser profile/device is at risk.
+- Lectern backup scope is different: PR #1218 added stored original PDFs and selected note attachments to complete library backups. PR #1275 (in validation) extends the version-4 format to EPUB source bytes and CFI-anchored annotations. The earlier statement that Lectern backups omit the original PDF is superseded.
+- Lectern storage hardening in PR #1265 requests persistent browser storage where supported, estimates quota and surfaces write failures; persistence remains best-effort and does not protect against user-cleared site data or device loss.
+- Lectern's scoped offline shell in PR #1274 caches application assets only. Learner PDFs/EPUBs, notes and progress remain in their existing local stores and are not placed in CacheStorage.
 - CP Learning Centre and Road to Red checklist keys remain local-only; the Competition backup includes them.
 
 ## Completed durability work

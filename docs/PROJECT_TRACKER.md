@@ -1,8 +1,16 @@
-# Current checkpoint — Lectern annotations and five static exports deployed; production verification passed — 23 December 2026
+# Current checkpoint — Lectern durability/offline changes merged; EPUB support in validation — 23 December 2026
 
-**Production release:** [Deploy run #51165572522](https://github.com/guiltythreee/Limitless/actions/runs/51165572522)  
+**Last verified production release:** [Deploy run #51165572522](https://github.com/guiltythreee/Limitless/actions/runs/51165572522)  
 **Deployed Worker version:** `6a3d814a-8f0f-4324-9451-965ad913de5e`  
-**Main commit:** `bc482c1c065341adc71a4201df892acc1b748e28`
+**Last deployed main commit:** `bc482c1c065341adc71a4201df892acc1b748e28`  
+**Current main commit:** `cc968982887455e665072dc3a43297b28e4d9d48`
+
+## Lectern mainline changes after the last verified production release
+
+- PDF chapter detection and browser-storage durability: [PR #1265](https://github.com/guiltythreee/Limitless/pull/1265), merged as `9b7b6b5a8ecf0c52fba7b2aeb9bc97ca8e5f097b`. Extends the existing detector with printed-contents matching and adds best-effort persistent-storage requests, quota estimates and explicit storage-write failure handling.
+- Offline reader application shell: [PR #1274](https://github.com/guiltythreee/Limitless/pull/1274), merged as `cc968982887455e665072dc3a43297b28e4d9d48`. The Lectern-scoped worker caches reviewed application assets only; it does not cache learner PDFs, EPUBs, annotations, progress or account data.
+- EPUB reader and format-aware persistence: [PR #1275](https://github.com/guiltythreee/Limitless/pull/1275), in validation. Reuses Bookkeys' local EPUB parser/runtime, adds CFI anchors, EPUB notes/highlights/markers, version-4 backups and offline manifest closure.
+- Production boundary: the Worker version above is the last verified production release. Do not claim PRs #1265 or #1274 are deployed until a post-merge production deployment and exact-version smoke test pass. PR #1275 is not merged.
 
 ## Combinatorics: five further lessons (2026-12-23)
 
@@ -40,7 +48,7 @@ All jobs in [release run #51165572522](https://github.com/guiltythreee/Limitless
 - Maths Trainer production browser acceptance: **9/9 tests passed**, including export/import of retention metadata without replacing existing progress, keyboard/mobile first-use, adaptive practice, inconclusive confirmation history, offline pack reload and progressive hints.
 - Production search index: **366 documents**, including six searchable CP/ICPC lessons.
 
-The deployed Worker version was `6a3d814a-8f0f-4324-9451-965ad913de5e`. No remaining Lectern/static-export release blocker is known.
+The deployed Worker version was `6a3d814a-8f0f-4324-9451-965ad913de5e`. Static exports have no known release blocker. Lectern PRs #1265 and #1274 are merged after this deployed source commit; they still require a post-merge production deployment and exact-version smoke test.
 
 ---
 
