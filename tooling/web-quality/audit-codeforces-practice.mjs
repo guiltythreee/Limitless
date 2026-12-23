@@ -1013,7 +1013,29 @@ try {
     window.__localStressExecutionStarted = false;
   });
   await page.locator("#cf-stress-run").click();
-  await page.waitForFunction(() => window.__localStressExecutionStarted === true, null, { timeout: 10000 });
+  try {
+    await page.waitForFunction(() => window.__localStressExecutionStarted === true, null, { timeout: 10000 });
+  } catch (error) {
+    const stressDebug = await page.evaluate(() => {
+      const editor = document.getElementById("cf-practice-code");
+      const provider = window.LimitlessCodeforcesExecution?.selectProvider?.({
+        language: "cpp17", sourceCode: editor?.value || ""
+      });
+      return {
+        status: document.getElementById("cf-stress-status")?.textContent || "",
+        providerNote: document.getElementById("cf-stress-provider-note")?.textContent || "",
+        runDisabled: document.getElementById("cf-stress-run")?.disabled,
+        candidateLength: editor?.value?.length || 0,
+        referenceLength: document.getElementById("cf-stress-reference")?.value?.length || 0,
+        generatorType: document.getElementById("cf-stress-generator-type")?.value || "",
+        iterations: document.getElementById("cf-stress-iterations")?.value || "",
+        providerId: provider?.id || null,
+        providerRequiresNetwork: provider?.requiresNetwork,
+        stressCapabilities: provider?.stressCapabilities || null
+      };
+    });
+    fail("stress provider did not start: " + JSON.stringify(stressDebug) + "; " + error.message);
+  }
   await page.locator("#cf-practice-close").click();
   await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true
     && document.getElementById("cf-stress-status")?.textContent?.includes("Stress work paused because the problem was closed"), null, { timeout: 10000 });
