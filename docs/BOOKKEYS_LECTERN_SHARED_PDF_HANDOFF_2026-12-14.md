@@ -57,3 +57,13 @@ No Bookkeys IndexedDB/localStorage schema, book IDs, reading positions, chapter 
 ## Resume point
 
 The shared detector is merged and deployed. Do not rebuild another splitter. Next useful work is fixture-based accuracy validation and then the separate Learning Pulse visual acceptance / Competitive Programming branch audit from `docs/PROJECT_TRACKER.md`.
+
+## Prose-only PDF import — 23 December 2026
+
+- PR [#1283](https://github.com/guiltythreee/Limitless/pull/1283) merged into `main` as `79459001d2fc8cf0fecabd2a5d67a70816a89f42`.
+- Lectern's existing PDF import now preserves the problem-oriented outline path when problems are detected. When no exercise/problem structure is found, it adapts the shared bookmark-first/contents/heading chapter detector output into the existing one-item-per-chapter reading checklist.
+- Invalid, negative and duplicate page boundaries are filtered by the shared detector; titles are normalized before outline insertion. If no reliable chapter starts exist, the manual-outline fallback remains.
+- Reuse decision: Borrow `shared/pdf/chapter-detection.mjs` and the existing `parseOutline`/reading-progress contract. No second parser, splitter, dependency, store, schema migration, remote processing or PDF-byte rewrite.
+- Exact PR-head Lectern Tests run [#51289862722](https://github.com/guiltythreee/Limitless/actions/runs/51289862722) passed. The repository Agent PR evidence gate's corrected run [#51290009075](https://github.com/guiltythreee/Limitless/actions/runs/51290009075) passed. The first evidence run failed on two PR-body documentation-shape requirements; those were corrected before the passing run.
+- Post-merge Lectern Tests run [#51290416753](https://github.com/guiltythreee/Limitless/actions/runs/51290416753) and freshness-gated Cloudflare release dispatch [#51290416823](https://github.com/guiltythreee/Limitless/actions/runs/51290416823) were queued at the time of this update. Do not claim a post-merge run or deployment until their final states are checked.
+- Physical Android/iOS acceptance remains unverified. The change does not claim native-device validation.
