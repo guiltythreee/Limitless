@@ -19,7 +19,7 @@ const violations = [
 ].join("\n");
 const found = inspectAddedCssLines(violations);
 assert.equal(found.length, 5);
-assert.ok(found.some((item) => item.rule.includes("semantic colour tokens")));
+assert.ok(found.some((item) => item.rule.includes("semantic colour token")));
 assert.ok(found.some((item) => item.rule.includes("12 CSS px")));
 assert.ok(found.some((item) => item.rule.includes("keyboard focus")));
 assert.ok(found.some((item) => item.rule.includes("transition: all")));
