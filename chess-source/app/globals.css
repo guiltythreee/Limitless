@@ -77,7 +77,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #f1d889;outline-offset:3p
 .pgn-import-actions>button:not(.primary-action),.pgn-file-label{border:1px solid rgba(149,181,207,.2);border-radius:8px;padding:.68rem .8rem;background:rgba(255,255,255,.035);color:#c1d0de;font-size:.72rem;cursor:pointer}
 .pgn-file-label{display:inline-flex;align-items:center}
 #pgn-file{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
-#pgn-file:focus-visible+.unused{outline:2px solid #f1d889}
+#pgn-file:focus-visible+.pgn-file-label{outline:2px solid #f1d889;outline-offset:3px}
 .pgn-error{margin:.8rem 0 0;color:#ffb4b4;font-size:.78rem}
 .pgn-review-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:1rem;align-items:start}
 .pgn-board-card{min-width:0}
