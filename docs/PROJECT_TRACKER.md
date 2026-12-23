@@ -3785,3 +3785,12 @@ The detailed source ownership, reuse receipts, manual acceptance protocol and hi
 - Latest PR #1370 branch head before this tracker update: `e1d5babb5174ba79ffff76e2639f017aea2f753b`. GitHub comparison: 187 ahead / 1 behind by ancestry; the single behind commit is the Bookkeys fix whose changed file contents are present on this branch. GitHub currently reports mergeable. Do not claim zero-behind ancestry until a proper merge-base reconciliation is complete.
 - No exact-head workflow/status result is currently available for the multi-move controller or theme mapping. These remain unvalidated.
 - Lichess archive workflow [#51429369586](https://github.com/guiltythreee/Limitless/actions/runs/51429369586) is still running at the download step; no artifact is available for review.
+
+
+## Chess Lichess line and theme test expansion — 24 December 2026
+
+- Expanded `controller.test.mjs` to cover Black-to-move puzzles, underpromotion, multi-turn alternating lines, automatic opponent responses, incorrect-move lock, invalid solver colour and invalid source replies.
+- Expanded `skills.ts` mapping tests to cover the complete tag vocabulary from pinned Lichess `puzzleTheme.xml` revision `d234f8e8cb8e7f8f5fe3da074eead9e01f793b82`. Phase, length, evaluation and provenance tags remain context, not skill evidence; unknown tags remain visible for review.
+- Latest code head: `700bef55bf01ee7f8c7ff953c84adb21b57d50a0`; exact-head Actions checks are not available yet, so the tests are not claimed as passed.
+- Current main remains `d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7`. The branch is still one commit behind by ancestry but contains the unrelated Bookkeys changes copied verbatim. PR #1370 remains draft and mergeable.
+- Lichess archive run [#51429369586](https://github.com/guiltythreee/Limitless/actions/runs/51429369586) remains in progress at download; no dataset artifact has been produced or reviewed.
