@@ -109,9 +109,6 @@ async function auditPage(route, viewport, theme) {
 
     const critical = axeResult.violations.filter((item) => item.impact === "critical");
     const serious = axeResult.violations.filter((item) => item.impact === "serious");
-    if (critical.length) fail(route.path + " has critical accessibility violations: " + critical.map((item) => item.id).join(", "));
-    if (strict && serious.length) fail(route.path + " has serious accessibility violations in strict mode: " + serious.map((item) => item.id).join(", "));
-
     const screenshot = path.join(outputDir, route.id + "-" + theme + "-" + viewport.id + ".png");
     await page.screenshot({ path: screenshot, fullPage: false, animations: "disabled" });
 
@@ -132,7 +129,7 @@ async function auditPage(route, viewport, theme) {
         seriousCount: serious.length,
       },
       screenshot: path.relative(process.cwd(), screenshot),
-      status: "passed-with-findings",
+      status: critical.length ? "critical-accessibility-failure" : serious.length ? "serious-findings" : "passed",
     });
     console.log("PASS " + route.path + " | " + theme + " | " + viewport.id +
       " | axe violations: " + axeResult.violations.length + " (" + serious.length + " serious)");
@@ -171,6 +168,8 @@ try {
     criticalFindings: report.criticalFindings,
     report: path.join(outputDir, "report.json"),
   }, null, 2));
+  if (report.criticalFindings) fail("critical accessibility violations were recorded; inspect report.json and screenshots");
+  if (strict && report.seriousFindings) fail("serious accessibility violations remain in strict mode; inspect report.json and screenshots");
 } finally {
   await browser.close();
 }
