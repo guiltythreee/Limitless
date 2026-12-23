@@ -65,6 +65,7 @@ function browser() {
     constructor() { this.value = ""; this.checked = false; this.hidden = false; this.listeners = {}; }
     addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
     emit(type) { for (const fn of this.listeners[type] || []) fn({ target: this }); }
+    querySelectorAll() { return []; }
     setAttribute() {}
     insertAdjacentElement(position, el) { this.adjacent = el; }
   }
@@ -84,7 +85,11 @@ function browser() {
   };
   const source = fs.readFileSync(require.resolve("../codeforces-red/codeforces-stress-workbench.js"), "utf8");
   vm.runInNewContext(source, { window: root, AbortController, Uint32Array, Math });
-  return { root, get, open: problem => listeners["limitless:codeforces-problem-opened"]({ detail: problem }) };
+  return {
+    root, get,
+    open: problem => listeners["limitless:codeforces-problem-opened"]({ detail: problem }),
+    close: () => listeners["limitless:codeforces-problem-closed"]()
+  };
 }
 
 test("switching problems restores each reference, seed and generator settings", () => {
@@ -104,6 +109,67 @@ test("switching problems restores each reference, seed and generator settings", 
   assert.equal(get("cf-stress-seed").value, "1234");
   assert.equal(get("cf-stress-generator-type").value, "matrix");
   assert.match(get("cf-stress-reference").adjacent.textContent, /Restored/);
+});
+
+test("closing and reopening the same problem invalidates stress runs and counterexample reads", async () => {
+  {
+    const { root, get, open, close } = browser();
+    let problem = first;
+    root.LimitlessCodeforcesPractice.currentPackage = () => ({ problem });
+    const panel = get("cf-stress-workbench");
+    panel.open = true;
+    let releaseRead;
+    let readCount = 0;
+    root.LimitlessCodeforcesOffline = {
+      listCustomTests() {
+        readCount++;
+        if (readCount === 1) return new Promise(resolve => { releaseRead = resolve; });
+        return Promise.resolve([]);
+      }
+    };
+    open(first);
+    assert.equal(readCount, 1, "opening the workbench starts the saved-counterexample read");
+    close();
+    open(first);
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(readCount, 2, "reopening the same problem refreshes its saved counterexamples");
+    releaseRead([{ id: "stale", label: "Stress stale prior session", input: "1", expectedOutput: "2" }]);
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.doesNotMatch(get("cf-stress-saved-list").innerHTML, /stale prior session/,
+      "an earlier same-problem read cannot overwrite the reopened session");
+  }
+
+  {
+    const { root, get, open, close } = browser();
+    let finish;
+    let signal;
+    root.LimitlessCodeforcesPractice.currentPackage = () => ({ problem: first });
+    get("cf-practice-code").value = "candidate";
+    get("cf-stress-reference").value = "reference";
+    get("cf-stress-seed").value = "7";
+    root.LimitlessCodeforcesExecution = { selectProvider: () => ({
+      id: "local-test", label: "Local test provider", requiresNetwork: false,
+      stressCapabilities: { dedicatedWorker: true, terminatesOnAbort: true, enforcesOutputLimit: true, enforcesMemoryLimit: true }
+    }) };
+    root.LimitlessCodeforcesStressGenerators = { createInputGenerator: () => () => "1" };
+    root.LimitlessCodeforcesStress = {
+      runDifferentialStress(options) {
+        signal = options.signal;
+        return new Promise(resolve => { finish = resolve; });
+      }
+    };
+    open(first);
+    const run = root.LimitlessCodeforcesStressWorkbench.run();
+    assert.equal(signal.aborted, false);
+    close();
+    assert.equal(signal.aborted, true, "closing the problem aborts the active stress provider");
+    open(first);
+    finish({ status: "cancelled", iterationsCompleted: 0, maxIterations: 1, elapsedMs: 0, seed: 7, comparison: "tokens" });
+    await run;
+    assert.equal(get("cf-stress-run").disabled, false, "the old run's completion releases its own busy state");
+  }
 });
 
 test("switching problems cancels a run and ignores its late result", async () => {
