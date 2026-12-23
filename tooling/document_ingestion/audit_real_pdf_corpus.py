@@ -74,7 +74,7 @@ def main() -> int:
             raise FileNotFoundError(f"Tracked corpus fixture is missing: {relative}")
 
         auto_output, auto_metadata_path = convert(
-            source, output_dir / "auto", engine="docling", overwrite=True, ocr_mode="auto"
+            source, output_dir / "auto", engine="docling", overwrite=True, ocr_mode="tesseract-auto"
         )
         auto_markdown = auto_output.read_text(encoding="utf-8")
         auto_metadata = json.loads(auto_metadata_path.read_text(encoding="utf-8"))
@@ -109,6 +109,7 @@ def main() -> int:
                 output_dir / "formula-enriched",
                 engine="docling",
                 overwrite=True,
+                ocr_mode="tesseract-auto",
                 formula_enrichment=True,
                 formula_model_revision=formula_revision,
             )
