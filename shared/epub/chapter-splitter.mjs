@@ -1,0 +1,236 @@
+// Browser-local EPUB chapter packaging. The source archive is never modified.
+// Each output keeps the original package resources and links, but its OPF spine and
+// navigation expose only the reviewed contiguous spine range for that chapter.
+const OPF_NS = "http://www.idpf.org/2007/opf";
+const EPUB_NS = "http://www.idpf.org/2007/ops";
+const CONTAINER_PATH = "META-INF/container.xml";
+
+function bytesOf(input) {
+  if (input instanceof Uint8Array) return input;
+  if (input instanceof ArrayBuffer) return new Uint8Array(input);
+  if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+  throw new TypeError("EPUB data must be an ArrayBuffer or typed array.");
+}
+
+function localName(node) {
+  return String(node?.localName || node?.nodeName || "").split(":").pop().toLowerCase();
+}
+
+function directChildren(node, name) {
+  return Array.from(node?.children || []).filter(child => localName(child) === name);
+}
+
+function descendants(node, name) {
+  return Array.from(node?.getElementsByTagNameNS?.("*", name) || []);
+}
+
+function parseXml(text, Parser, label) {
+  const document = new Parser().parseFromString(text, "application/xml");
+  if (!document?.documentElement || descendants(document, "parsererror").length) {
+    throw new Error("The EPUB " + label + " is not valid XML.");
+  }
+  return document;
+}
+
+function normalizeArchivePath(baseFile, href) {
+  const raw = String(href || "").split("#", 1)[0].split("?", 1)[0];
+  if (!raw) return "";
+  let decoded = raw;
+  try { decoded = decodeURIComponent(raw); } catch { /* preserve literal archive path */ }
+  const base = decoded.startsWith("/") ? [] : String(baseFile || "").split("/").slice(0, -1).filter(Boolean);
+  for (const segment of decoded.replace(/^\/+/, "").split("/")) {
+    if (!segment || segment === ".") continue;
+    if (segment === "..") {
+      if (!base.length) throw new Error("The EPUB contains a package path outside its archive.");
+      base.pop();
+    } else base.push(segment);
+  }
+  return base.join("/");
+}
+
+function xmlText(node) {
+  return String(node?.textContent || "").trim();
+}
+
+function manifestItems(manifest) {
+  return descendants(manifest, "item");
+}
+
+function pruneNavList(list, navPath, selectedPaths) {
+  let retained = 0;
+  for (const li of directChildren(list, "li")) {
+    const nestedLists = directChildren(li, "ol");
+    for (const anchor of Array.from(li.querySelectorAll?.("a[href]") || [])) {
+      const owningList = anchor.closest?.("ol");
+      if (owningList && owningList !== list) continue;
+      const target = normalizeArchivePath(navPath, anchor.getAttribute("href"));
+      if (!selectedPaths.has(target)) anchor.remove();
+      else retained++;
+    }
+    let nestedRetained = 0;
+    for (const nested of nestedLists) nestedRetained += pruneNavList(nested, navPath, selectedPaths);
+    const hasAnchor = Array.from(li.querySelectorAll?.("a[href]") || []).some(anchor =>
+      selectedPaths.has(normalizeArchivePath(navPath, anchor.getAttribute("href"))));
+    if (!hasAnchor && nestedRetained === 0) li.remove();
+  }
+  return retained;
+}
+
+function pruneNcxPoints(navPoint, ncxPath, selectedPaths) {
+  let retained = false;
+  const content = directChildren(navPoint, "content")[0];
+  if (content) {
+    const target = normalizeArchivePath(ncxPath, content.getAttribute("src"));
+    retained = selectedPaths.has(target);
+  }
+  for (const child of directChildren(navPoint, "navpoint")) {
+    if (pruneNcxPoints(child, ncxPath, selectedPaths)) retained = true;
+  }
+  if (!retained) navPoint.remove();
+  return retained;
+}
+
+async function pruneNavigation(zip, opfPath, items, spine, selectedPaths, Parser, Serializer) {
+  const navItem = items.find(item => String(item.getAttribute("properties") || "").split(/\s+/).includes("nav"));
+  if (navItem) {
+    const navPath = normalizeArchivePath(opfPath, navItem.getAttribute("href"));
+    const entry = zip.file(navPath);
+    if (entry) {
+      const document = parseXml(await entry.async("string"), Parser, "navigation document");
+      const navs = descendants(document, "nav").filter(nav => {
+        const type = nav.getAttributeNS?.(EPUB_NS, "type") || nav.getAttribute("epub:type") || "";
+        return String(type).split(/\s+/).includes("toc");
+      });
+      let changed = false;
+      for (const nav of navs) {
+        const list = descendants(nav, "ol")[0];
+        if (list) {
+          const before = list.querySelectorAll("li").length;
+          pruneNavList(list, navPath, selectedPaths);
+          changed ||= list.querySelectorAll("li").length !== before;
+        }
+      }
+      if (changed) zip.file(navPath, new Serializer().serializeToString(document));
+    }
+  }
+
+  const ncxId = spine.getAttribute("toc");
+  const ncxItem = items.find(item => item.getAttribute("id") === ncxId) ||
+    items.find(item => String(item.getAttribute("media-type") || "").toLowerCase() === "application/x-dtbncx+xml");
+  if (!ncxItem) return;
+  const ncxPath = normalizeArchivePath(opfPath, ncxItem.getAttribute("href"));
+  const entry = zip.file(ncxPath);
+  if (!entry) return;
+  const document = parseXml(await entry.async("string"), Parser, "NCX navigation document");
+  const navMap = descendants(document, "navmap")[0];
+  if (!navMap) return;
+  const before = descendants(navMap, "navpoint").length;
+  for (const point of directChildren(navMap, "navpoint")) pruneNcxPoints(point, ncxPath, selectedPaths);
+  if (descendants(navMap, "navpoint").length !== before) {
+    zip.file(ncxPath, new Serializer().serializeToString(document));
+  }
+}
+
+export function safeEpubFileName(value) {
+  return String(value || "chapter")
+    .normalize("NFC")
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-")
+    .replace(/\s+/g, " ")
+    .replace(/[. ]+$/g, "")
+    .slice(0, 100) || "chapter";
+}
+
+export function buildEpubChapterRanges(chapters, spineCount, fallbackTitle = "Book") {
+  if (!Number.isInteger(spineCount) || spineCount < 1) {
+    throw new Error("This EPUB has no readable spine documents.");
+  }
+  const source = Array.isArray(chapters) ? chapters : [];
+  const normalized = source.map((chapter, index) => ({
+    p: chapter?.p,
+    title: safeEpubFileName(chapter?.title || ("Chapter " + (index + 1))),
+  })).sort((a, b) => a.p - b.p);
+  const seen = new Set();
+  for (const chapter of normalized) {
+    if (!Number.isInteger(chapter.p) || chapter.p < 0 || chapter.p >= spineCount) {
+      throw new Error("Every EPUB chapter must start at a valid spine document.");
+    }
+    if (seen.has(chapter.p)) throw new Error("Two EPUB chapters cannot start at the same spine document.");
+    seen.add(chapter.p);
+  }
+  if (!normalized.length) normalized.push({ p: 0, title: safeEpubFileName(fallbackTitle) });
+  if (normalized[0].p > 0) normalized.unshift({ p: 0, title: "Front matter" });
+  return normalized.map((chapter, index) => ({
+    title: chapter.title,
+    startIndex: chapter.p,
+    endIndex: normalized[index + 1]?.p ?? spineCount,
+    spineCount: (normalized[index + 1]?.p ?? spineCount) - chapter.p,
+  }));
+}
+
+export async function splitEpubToZip(input, chapters, {
+  bookTitle = "Book",
+  JSZip = globalThis.JSZip,
+  DOMParser = globalThis.DOMParser,
+  XMLSerializer = globalThis.XMLSerializer,
+  onProgress = () => {},
+} = {}) {
+  if (!JSZip?.loadAsync || typeof DOMParser !== "function" || typeof XMLSerializer !== "function") {
+    throw new Error("The local EPUB packaging tools are unavailable.");
+  }
+  const sourceBytes = bytesOf(input);
+  const source = await JSZip.loadAsync(sourceBytes);
+  const mimetype = source.file("mimetype");
+  const container = source.file(CONTAINER_PATH);
+  if (!mimetype || (await mimetype.async("string")).trim() !== "application/epub+zip" || !container) {
+    throw new Error("This file is not a valid EPUB package.");
+  }
+  const containerXml = parseXml(await container.async("string"), DOMParser, "container file");
+  const rootfile = descendants(containerXml, "rootfile")[0];
+  const opfPath = String(rootfile?.getAttribute("full-path") || "");
+  if (!opfPath || !source.file(opfPath)) throw new Error("The EPUB package document is missing.");
+  const opfXml = parseXml(await source.file(opfPath).async("string"), DOMParser, "package document");
+  const spine = descendants(opfXml, "spine")[0];
+  const manifest = descendants(opfXml, "manifest")[0];
+  if (!spine || !manifest) throw new Error("The EPUB package has no manifest or spine.");
+  const spineRefs = directChildren(spine, "itemref");
+  const items = manifestItems(manifest);
+  if (!spineRefs.length || !items.length) throw new Error("The EPUB package has no readable spine items.");
+  const ranges = buildEpubChapterRanges(chapters, spineRefs.length, bookTitle);
+  const outer = new JSZip();
+
+  for (let index = 0; index < ranges.length; index++) {
+    const range = ranges[index];
+    const zip = await JSZip.loadAsync(sourceBytes);
+    const packageEntry = zip.file(opfPath);
+    const packageXml = parseXml(await packageEntry.async("string"), DOMParser, "package document");
+    const packageSpine = descendants(packageXml, "spine")[0];
+    const packageManifest = descendants(packageXml, "manifest")[0];
+    const packageRefs = directChildren(packageSpine, "itemref");
+    const packageItems = manifestItems(packageManifest);
+    if (packageRefs.length !== spineRefs.length) throw new Error("The EPUB spine changed while it was being split.");
+
+    const selectedPaths = new Set();
+    const selectedIds = new Set();
+    for (let position = range.startIndex; position < range.endIndex; position++) {
+      const idref = packageRefs[position].getAttribute("idref");
+      const item = packageItems.find(candidate => candidate.getAttribute("id") === idref);
+      if (!item) throw new Error("The EPUB spine refers to a missing manifest item.");
+      selectedIds.add(idref);
+      selectedPaths.add(normalizeArchivePath(opfPath, item.getAttribute("href")));
+    }
+    for (let position = packageRefs.length - 1; position >= 0; position--) {
+      if (position < range.startIndex || position >= range.endIndex) packageRefs[position].remove();
+    }
+    await pruneNavigation(zip, opfPath, packageItems, packageSpine, selectedPaths, DOMParser, XMLSerializer);
+    zip.file(opfPath, new XMLSerializer().serializeToString(packageXml));
+    // EPUB requires the mimetype entry to be the first, uncompressed ZIP entry.
+    zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
+    const chapterBytes = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
+    const filename = String(index + 1).padStart(2, "0") + "-" + safeEpubFileName(range.title) + ".epub";
+    outer.file(filename, chapterBytes, { binary: true, compression: "DEFLATE" });
+    onProgress(index + 1, ranges.length, range);
+  }
+
+  const blob = await outer.generateAsync({ type: "blob", mimeType: "application/zip", compression: "DEFLATE" });
+  return { blob, count: ranges.length, ranges };
+}
