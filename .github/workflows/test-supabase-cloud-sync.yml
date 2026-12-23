@@ -54,7 +54,7 @@ jobs:
             postgres -c config_file=/etc/postgresql/postgresql.conf
           for _ in $(seq 1 60); do
             echo "Checking PostgreSQL readiness (up to 60 attempts)"
-            if docker exec limitless-cas-postgres pg_isready -U supabase_admin -d postgres; then
+            if docker exec limitless-cas-postgres pg_isready -h 127.0.0.1 -U supabase_admin -d postgres; then
               exit 0
             fi
             sleep 2
@@ -64,7 +64,7 @@ jobs:
 
       - name: Bootstrap isolated database fixture
         run: |
-          docker exec -i limitless-cas-postgres psql -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
+          docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
             < supabase/tests/cloud_sync_cas_bootstrap.sql
 
       - name: Apply ordered CAS migrations to disposable database
@@ -72,12 +72,12 @@ jobs:
           for migration in \
             supabase/migrations/20261219_user_progress_compare_and_set.sql \
             supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql; do
-            docker exec -i limitless-cas-postgres psql -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - < "$migration"
+            docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - < "$migration"
           done
 
       - name: Verify database grants, RLS and CAS behavior with pgTAP
         run: |
-          output="$(docker exec -i limitless-cas-postgres psql -X -q -A -t -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - < supabase/tests/cloud_sync_cas.test.sql)"
+          output="$(docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -q -A -t -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - < supabase/tests/cloud_sync_cas.test.sql)"
           printf '%s\n' "$output"
           if printf '%s\n' "$output" | grep -Eq '^not ok '; then
             echo "pgTAP reported one or more failed database assertions."
