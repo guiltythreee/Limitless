@@ -3721,3 +3721,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - Updated the adoption guide and JupyterLite README to reflect that JupyterLite and Manim are published within the generated Probability course export, correcting historical CI-artifact wording in the current-status sections while retaining dated historical records.
 - Backup before these edits: `backup/open-source-adoption-pr1402-pre-notebook-refinement-ea027-20261224`. Notebook commit: `cc57012c53cfa128deda641198b8ca1b6118d2c8`; adoption-guide correction: `90739b8714b364b234bd280a6637f31680915b4c`; notebook README: `1c8baf980090883dc1ed8d7a6f8dfb63947b323a`.
 - Next useful work: let the existing focused Probability/JupyterLite acceptance execute this revised notebook; avoid adding a separate test stack. Once the export is generated, inspect the generated route and proceed through the existing freshness-protected release path.
+
+
+### Interactive Calculus model refinement — 24 December 2026
+
+- Extended the existing JSXGraph explorer from a moving tangent alone to a secant-to-tangent limit demonstration. Learners control the point of tangency a and the horizontal separation Δx, while the explorer displays both lines and compares the secant slope a + Δx/2 with the derivative f′(a)=a for f(x)=x²/2.
+- Both controls support keyboard operation; the graph description and live numerical readout update with the selected values. The existing Calculus derivatives topic remains the only course entry point.
+- Extended the existing tooling/web-quality/audit-labs.mjs browser check to verify both controls, the curve/secant/tangent render, and convergence at Δx=0.1. This is targeted coverage for the new interaction, not a new test framework.
+- Updated the canonical integration registry and adoption guide. No learner progress, new lesson, navigation destination, or dependency was added.
+- Backup before these edits: backup/open-source-adoption-pr1402-notebook-expanded-fc4fb9-20261224. Key implementation commits: c8eb37610aef87ef9b784fbc77b78676ad8fa88d (secant/tangent model), 7b75df374588e5d95179bb9309e4ab0048635a3d (accessible controls), 7e75581d6737a1d6d08572c167afbf0d23455b39 (focused browser acceptance).
