@@ -2,4 +2,4 @@
 :HL["/linear-algebra/_next/static/chunks/35bta2r7h2bcm.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"studies","h":96,"c":"$Q2"}]]
-0:{"b":"linear-algebra-c02b32959dc4fa9256ec","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"linear-algebra-9c58fc4a98528d73d32f","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
