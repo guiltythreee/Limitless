@@ -350,23 +350,6 @@
           "license_declaration": "CDLA-Permissive-2.0",
           "update_monitor": "pilot_release_watch",
           "monitoring_note": "Hugging Face model weights are not GitHub releases; the drift report records manual_review and links to this model card. Re-pin only after reviewing the model card, license and immutable commit."
-        },
-        {
-          "name": "Tesseract OCR CLI",
-          "version": "5.5.0",
-          "upstream": "https://github.com/tesseract-ocr/tesseract",
-          "version_sources": [
-            {
-              "path": ".github/workflows/open-source-tooling.yml",
-              "contains": "tesseract-ocr"
-            },
-            {
-              "path": "tooling/document_ingestion/audit_real_pdf_corpus.py",
-              "contains": "ocr_engine_version"
-            }
-          ],
-          "license_declaration": "Apache-2.0",
-          "update_monitor": "github_release_watch"
         }
       ],
       "execution_modes": [
