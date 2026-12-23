@@ -1,3 +1,13 @@
+## Offline execution availability correction — 23 December 2026
+
+- The integrated browser acceptance run reached the cold-offline workspace and found that the execution limitation was not clearly communicated. The run buttons were disabled, but the status and editor help still showed the generic online Judge0 description.
+- The workspace now explicitly reports that offline execution requires a compatible local C++ runtime, and that none is currently available; reconnecting restores the Judge0 CE route. The message is surfaced in the live status region and the editor's associated help text.
+- The browser acceptance assertion now checks both locations. Existing provider selection and execution boundaries are unchanged; this is a user-facing availability correction, not a new runtime implementation.
+- Backup before this correction: `backup/codeforces-phase5-before-offline-runtime-message-20261223`.
+- Implementation commit: `f8360420c15be0a226280229d235184d3340beef`; acceptance assertion commit: `88b841537e225448dbcae4b54b27be5ec74ff09c`. Exact-head CI is pending.
+
+---
+
 ## Refresh/remove race correction — 23 December 2026
 
 - The exact-head browser audit exposed a real race: a refresh that had already started could still commit a replacement after the learner requested removal.
