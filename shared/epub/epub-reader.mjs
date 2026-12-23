@@ -178,6 +178,73 @@ export function epubPackSections(blocks, target) {
   return { sections: sections, secOf: secOf };
 }
 
+// Bookkeys' shared chapter defaults, kept here because the EPUB parser also runs outside Bookkeys.
+// These helpers mirror its chapter-heading rules without depending on Bookkeys' PDF workspace globals.
+function epubNormalizeChapterTitle(value) {
+  return String(value || "").normalize("NFC")
+    .replace(/[‘’‛]/g, "'").replace(/[“”‟]/g, '"').replace(/[–—−]/g, "-").replace(/…/g, "...")
+    .replace(/\u00ad/g, "")
+    .replace(/ﬀ/g, "ff").replace(/ﬁ/g, "fi").replace(/ﬂ/g, "fl")
+    .replace(/ﬃ/g, "ffi").replace(/ﬄ/g, "ffl")
+    .replace(/[\u00a0\u2000-\u200b\u202f\u2009]/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+
+var EPUB_SECTION_OPTIONAL = [
+  "cover", "title page", "half title", "frontispiece", "copyright", "publication",
+  "contents", "table of contents", "list of illustrations", "list of figures", "list of plates",
+  "list of maps", "list of tables", "epigraph", "dedication", "foreword", "preface",
+  "acknowledgements", "acknowledgments", "introduction", "prologue", "epilogue", "afterword",
+  "appendix", "appendices", "glossary", "bibliography", "references", "sources", "endnotes",
+  "notes", "footnotes", "index", "author's note", "authors note", "about the author",
+  "about the authors", "about the editors", "about the contributors", "also by", "colophon",
+  "errata", "abbreviations", "chronology", "timeline", "cast of characters", "dramatis personae",
+  "translator's note", "translator's preface", "editor's note", "editor's preface",
+  "publisher's note", "a note on the text", "a note on the translation", "how to use this book"
+];
+
+function epubSectionBody(title) {
+  var t = epubNormalizeChapterTitle(title).toLowerCase();
+  var m = t.match(/^(?:(?:chapter|part|book|volume|vol|section|act|scene|canto|letter)\\s+)?(?:[0-9]{1,4}|[ivxlcdm]{1,7})(?=\\s|$|[.):,\\-])[\\s.):,\\-]*/);
+  return m ? t.slice(m[0].length) : t;
+}
+
+function epubSectionRequired(title) {
+  var t = epubNormalizeChapterTitle(title).toLowerCase(), body, forms, i, word;
+  if (!t) return true;
+  if (/^[0-9]{1,4}$/.test(t) || /^[ivxlcdm]{1,7}$/.test(t)) return true;
+  body = epubSectionBody(t) || t;
+  forms = [body, body.replace(/^(?:the|a|an)\\s+/, "")];
+  for (i = 0; i < EPUB_SECTION_OPTIONAL.length; i++) {
+    word = EPUB_SECTION_OPTIONAL[i];
+    if (forms.some(function (form) { return form === word || form.indexOf(word + " ") === 0 || form.indexOf(word + ":") === 0 || form.indexOf(word + ",") === 0; })) return false;
+  }
+  return true;
+}
+
+function epubDefaultRequirement(chapter) {
+  return chapter.p === 0 && chapter.title === "Beginning" ? false : epubSectionRequired(chapter.title);
+}
+
+function withRequirements(list) {
+  return list.map(function (chapter) {
+    return { p: chapter.p, title: chapter.title || "", req: typeof chapter.req === "boolean" ? chapter.req : epubDefaultRequirement(chapter) };
+  });
+}
+
+// Sort, deduplicate and bound TOC/spine chapter positions exactly as Bookkeys does.
+function tidyChapters(entries, count) {
+  var seen = {}, out = [];
+  entries.filter(function (entry) { return isFinite(entry.p) && entry.p >= 0 && entry.p < count; })
+    .map(function (entry, index) { return { p: entry.p, title: entry.title || "", i: index }; })
+    .sort(function (a, b) { return a.p - b.p || a.i - b.i; })
+    .forEach(function (entry) {
+      if (!seen[entry.p]) { seen[entry.p] = 1; out.push({ p: entry.p, title: entry.title }); }
+    });
+  if (out.length && out[0].p > 0) out.unshift({ p: 0, title: "Beginning" });
+  return withRequirements(out);
+}
+
 // Chapter list over the finished sections: one entry per text-bearing spine item (part), plus any
 // table-of-contents entry that points at an anchor inside one. tidyChapters sorts, dedupes, starts at 0.
 export function epubChapterList(parts, total, extra) {
