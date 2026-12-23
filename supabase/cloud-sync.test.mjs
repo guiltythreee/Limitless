@@ -47,6 +47,15 @@ assert.deepEqual(schemaReadKeys, registeredKeys,
   "fresh-install SELECT RLS exactly matches the browser's explicit sync registry");
 assert.match(schemaReadPolicy, /storage_key like 'limitless\.competition\.codeforces-note\.v1\.%'/i,
   "fresh-install SELECT RLS includes only the documented dynamic Codeforces note prefix");
+const migrationReadPolicy = allowlistMigration.split('create policy "Users can read their own progress"')[1]
+  ?.split('drop policy if exists "Users can insert their own progress"')[0];
+assert.ok(migrationReadPolicy, "upgrade migration replaces the SELECT RLS policy");
+const migrationReadKeys = [...migrationReadPolicy.match(/storage_key = any \\(array\\[([\\s\\S]*?)\\]::text\\[\\]/i)[1].matchAll(/'([^']+)'/g)]
+  .map(match => match[1]).sort();
+assert.deepEqual(migrationReadKeys, registeredKeys,
+  "upgrade SELECT RLS exactly matches the browser's explicit sync registry");
+assert.match(migrationReadPolicy, /storage_key like 'limitless\\.competition\\.codeforces-note\\.v1\\.%'/i,
+  "upgrade SELECT RLS includes only the documented dynamic Codeforces note prefix");
 assert.match(allowlistMigration, /p_storage_key like 'limitless\.competition\.codeforces-note\.v1\.%'/,
   "the SQL RPC allows only the documented dynamic Codeforces note-key prefix");
 assert.match(migration, /p_user_id uuid[\s\S]*?auth\.uid\(\)[\s\S]*?p_user_id is distinct from v_user_id/i,
