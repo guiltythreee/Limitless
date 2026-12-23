@@ -120,7 +120,7 @@ try {
     await page.getByText(/Found 2 EPUB chapters/).waitFor({ timeout: 20_000 });
   } catch (error) {
     const status = await page.locator(".bt-hint").textContent().catch(() => "no import status");
-    throw new Error("EPUB chapter detection did not complete. Import status: " + status + "; browser errors: " + pageErrors.join(" | ") + "; " + error.message);
+    throw new Error("EPUB chapter detection did not complete. Import status: " + status + "; browser errors: " + pageErrors.join(" | ") + "; parser cause: " + (error.cause?.message || String(error.cause || "not exposed")) + "; " + error.message);
   }
   const outline = await page.locator("textarea.bt-outline").inputValue();
   assert.match(outline, /Chapter One/);
