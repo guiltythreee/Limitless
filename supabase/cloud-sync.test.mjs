@@ -452,6 +452,21 @@ assert.equal(partialOutbox.upserts.length, 0,
   "no CAS writes are attempted from a partially restored outbox");
 assert.equal(partialOutbox.window.LimitlessCloudSync.isReady(), false,
   "a partially valid outbox cannot enable account hydration");
+
+// The normal Supabase auth sign-out callback must not serialize a
+// partially restored map over the original durable outbox.
+const signoutDuringRecovery = await boot({
+  [OUTBOX_KEY]: partialOutboxRaw,
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: offlineLocalValue
+}, [], { allowSyncError: true });
+signoutDuringRecovery.authEvent("SIGNED_OUT", null);
+assert.equal(signoutDuringRecovery.storage.getItem(OUTBOX_KEY), partialOutboxRaw,
+  "auth sign-out preserves the byte-for-byte unreadable outbox");
+assert.equal(signoutDuringRecovery.storage.getItem(recoveryJournalKey), null,
+  "sign-out does not fabricate a recovery journal when no newer local edit occurred");
+assert.equal(signoutDuringRecovery.upserts.length, 0,
+  "auth sign-out cannot upload a partially restored outbox");
 partialOutbox.storage.removeItem(PROGRESS_KEY);
 const recoveryJournalKey = "__limitless.cloud-sync.recovery." + USER_ID;
 const deletionJournal = JSON.parse(partialOutbox.storage.getItem(recoveryJournalKey));
