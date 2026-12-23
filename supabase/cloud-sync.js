@@ -485,13 +485,22 @@
         throw new Error("Cloud progress returned an invalid page; no partial snapshot was applied.");
       }
       const page = result.data;
+      if (page.length > pageSize) {
+        throw new Error("Cloud progress returned an oversized page; no partial snapshot was applied.");
+      }
+      let previousKey = afterKey;
+      for (const row of page) {
+        if (!row || typeof row.storage_key !== "string" || row.storage_key <= (previousKey ?? "") ||
+            typeof row.is_deleted !== "boolean" ||
+            (row.is_deleted ? row.value_text !== null : typeof row.value_text !== "string") ||
+            !Number.isInteger(row.revision) || row.revision < 1) {
+          throw new Error("Cloud progress returned an invalid or unordered row; no partial snapshot was applied.");
+        }
+        previousKey = row.storage_key;
+      }
       rows.push(...page);
       if (page.length < pageSize) return { data: rows, error: null };
-      const lastKey = page[page.length - 1]?.storage_key;
-      if (typeof lastKey !== "string" || (afterKey !== null && lastKey <= afterKey)) {
-        throw new Error("Cloud progress pagination did not advance; no partial snapshot was applied.");
-      }
-      afterKey = lastKey;
+      afterKey = previousKey;
     }
   }
 
