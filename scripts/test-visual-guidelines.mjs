@@ -47,4 +47,16 @@ const palette = [
   "+ --ll-light-accent: #086d83;"
 ].join("\n");
 assert.deepEqual(inspectAddedCssLines(palette), []);
+
+const mixedTokenAndLiteral = [
+  "+++ b/component.css",
+  "+ .mixed { background: var(--ll-surface) linear-gradient(90deg, #fff, transparent); }"
+].join("\n");
+assert.equal(inspectAddedCssLines(mixedTokenAndLiteral).length, 1);
+
+const tokenFallbackLiteral = [
+  "+++ b/component.css",
+  "+ .fallback { color: var(--ll-ink, #fff); }"
+].join("\n");
+assert.equal(inspectAddedCssLines(tokenFallbackLiteral).length, 1);
 console.log("Visual guidelines gate tests passed.");
