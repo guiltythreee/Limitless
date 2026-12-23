@@ -54,7 +54,5 @@ jobs:
       - name: Record the remaining owner-side acceptance boundary
         shell: pwsh
         run: |
-          @"
-          Windows PowerShell parsing and isolated snapshot/patch tests passed on windows-latest.
-          This hosted runner does not replace native Docker Desktop bind-mount acceptance or a local first model-backed task.
-          "@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "Windows PowerShell parsing and isolated snapshot/patch tests passed on windows-latest." | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "This hosted runner does not replace native Docker Desktop bind-mount acceptance or a local first model-backed task." | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
