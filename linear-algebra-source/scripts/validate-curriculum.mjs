@@ -169,7 +169,7 @@ if (!olsText.includes("full column rank") || !olsText.includes("κ₂(XᵀX) = �
   fail("OLS must state its full-column-rank condition and squared condition-number relation.");
 }
 const covarianceText = lessonText("covariance-portfolios");
-if (!covarianceText.includes("three paired observations") || covarianceText.includes("observed once")) {
+if (!covarianceText.toLowerCase().includes("three paired observations") || covarianceText.toLowerCase().includes("observed once")) {
   fail("The sample covariance example must use at least two paired observations.");
 }
 const svdText = lessonText("svd");

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createProbabilityPlayerAdapter } from "./adapter-core.ts";
 import { probabilityPlayerAdapter } from "./adapter.ts";
 import { finalQuizBank } from "../content/probability-final-bank.ts";
+import { probabilityPackBank } from "../content/probability-pack-bank.ts";
 
 const question = {
   key: "lesson-a:0",
@@ -76,10 +77,10 @@ assert.throws(() => probabilityPlayerAdapter.grade(realNumeric, {
 }), TypeError);
 
 
-const conditionalChildren = finalQuizBank.conditional.find((item) => item.source === "conditional-b06");
-assert.ok(conditionalChildren?.numericAnswer, "the audited three-child conditional question must be numeric");
+const conditionalChildren = probabilityPackBank.conditional.find((item) => item.source === "conditional-b06");
+assert.ok(conditionalChildren?.numericAnswer, "the active three-child conditional question must be numeric");
 assert.equal(conditionalChildren.numericAnswer.tolerance, 0.00005,
-  "four-decimal answers should use half a unit in the fourth decimal place");
+  "the active supplemental bank must use half a unit in the fourth decimal place");
 const conditionalQuestion = { key: "conditional-b06", item: conditionalChildren };
 assert.deepEqual(probabilityPlayerAdapter.grade(conditionalQuestion, {
   kind: "numeric", value: 0.5714,
@@ -87,6 +88,9 @@ assert.deepEqual(probabilityPlayerAdapter.grade(conditionalQuestion, {
 assert.deepEqual(probabilityPlayerAdapter.grade(conditionalQuestion, {
   kind: "numeric", value: 0.5710,
 }), { correct: false, score: 0, status: "incorrect" });
+const finalConditional = finalQuizBank.conditional.find((item) => item.source === "conditional-b06");
+assert.equal(finalConditional.numericAnswer.tolerance, 0.00005,
+  "the final bank copy must retain the same precision-aligned tolerance");
 
 console.log("Probability player adapter: numeric rounding regression passed");
 

@@ -444,6 +444,12 @@ if (fourDecimalItems.length < 30) throw new Error("Expected at least 30 four-dec
 for (const [, question, tolerance] of fourDecimalItems) {
   if (Number(tolerance) > 0.00005) throw new Error("Four-decimal question has an overly broad tolerance (" + tolerance + "): " + question);
 }
+const finalBankSource = read("app/content/probability-final-bank.ts");
+const finalFourDecimalItems = [...finalBankSource.matchAll(/"question":\s*"([^"\n]*Give your answer to 4 decimal places\.[^"]*)"(?:(?!\n\s*"question":)[\s\S])*?"numericAnswer":\s*\{\s*"value":\s*[-\d.]+,\s*"tolerance":\s*([0-9.]+)/g)];
+if (finalFourDecimalItems.length < 30) throw new Error("Expected at least 30 four-decimal questions in the final bank; found " + finalFourDecimalItems.length + ".");
+for (const [, question, tolerance] of finalFourDecimalItems) {
+  if (Number(tolerance) > 0.00005) throw new Error("Final-bank four-decimal question has an overly broad tolerance (" + tolerance + "): " + question);
+}
 const conditionalChildren = fourDecimalItems.find(([match, question]) => question.includes("A family has 3 children"));
 if (!conditionalChildren) throw new Error("The three-child conditional-probability numeric question must remain in the audited four-decimal set.");
 
