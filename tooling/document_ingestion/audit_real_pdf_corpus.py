@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run Docling against tracked real PDFs and retain automatic/OCR review drafts."""
+"""Run Docling against tracked real PDFs and retain Tesseract layout/full-page OCR review drafts."""
 from __future__ import annotations
 
 import argparse
@@ -73,19 +73,19 @@ def main() -> int:
         if not source.is_file():
             raise FileNotFoundError(f"Tracked corpus fixture is missing: {relative}")
 
-        auto_output, auto_metadata_path = convert(
-            source, output_dir / "auto", engine="docling", overwrite=True, ocr_mode="tesseract"
+        layout_output, layout_metadata_path = convert(
+            source, output_dir / "tesseract-layout", engine="docling", overwrite=True, ocr_mode="tesseract"
         )
-        auto_markdown = auto_output.read_text(encoding="utf-8")
-        auto_metadata = json.loads(auto_metadata_path.read_text(encoding="utf-8"))
+        layout_markdown = layout_output.read_text(encoding="utf-8")
+        layout_metadata = json.loads(layout_metadata_path.read_text(encoding="utf-8"))
         source_hash = sha256_file(source)
-        if len(auto_markdown.strip()) < fixture["minimum_markdown_characters"]:
+        if len(layout_markdown.strip()) < fixture["minimum_markdown_characters"]:
             raise AssertionError(
-                f"Docling automatic extraction for {relative} produced only {len(auto_markdown.strip())} Markdown characters."
+                f"Docling Tesseract layout OCR for {relative} produced only {len(layout_markdown.strip())} Markdown characters."
             )
-        if auto_metadata.get("source_sha256") != source_hash:
+        if layout_metadata.get("source_sha256") != source_hash:
             raise AssertionError(f"Source provenance mismatch for {relative}")
-        if auto_metadata.get("engine") != "docling" or auto_metadata.get("review_required") is not True:
+        if layout_metadata.get("engine") != "docling" or layout_metadata.get("review_required") is not True:
             raise AssertionError(f"Review/provenance metadata is incomplete for {relative}")
 
         record = {
@@ -93,13 +93,13 @@ def main() -> int:
             "source_kind": fixture["kind"],
             "source_bytes": source.stat().st_size,
             "source_sha256": source_hash,
-            "auto_markdown_file": auto_output.relative_to(output_dir).as_posix(),
-            "auto_markdown_characters": len(auto_markdown),
-            "auto_markdown_sha256": sha256_file(auto_output),
-            "auto_ocr_mode": auto_metadata.get("ocr_mode"),
-            "auto_ocr_engine": auto_metadata.get("ocr_engine"),
-            **markdown_diagnostics(auto_markdown),
-            "review_required": auto_metadata["review_required"],
+            "layout_markdown_file": layout_output.relative_to(output_dir).as_posix(),
+            "layout_markdown_characters": len(layout_markdown),
+            "layout_markdown_sha256": sha256_file(layout_output),
+            "layout_ocr_mode": layout_metadata.get("ocr_mode"),
+            "layout_ocr_engine": layout_metadata.get("ocr_engine"),
+            **markdown_diagnostics(layout_markdown),
+            "review_required": layout_metadata["review_required"],
             "review_status": "not-reviewed",
         }
 
@@ -156,7 +156,7 @@ def main() -> int:
                 "full_page_ocr_sha256": sha256_file(ocr_output),
                 "full_page_ocr_engine": ocr_metadata["ocr_engine"],
                 "full_page_ocr_mode": ocr_metadata["ocr_mode"],
-                "ocr_output_delta_characters": len(ocr_markdown) - len(auto_markdown),
+                "ocr_output_delta_characters": len(ocr_markdown) - len(layout_markdown),
             })
 
         records.append(record)
