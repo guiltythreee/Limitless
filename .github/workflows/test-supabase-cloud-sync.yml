@@ -139,7 +139,7 @@ jobs:
           SQL
           "${db[@]}" -c "TRUNCATE public.user_progress, public.cloud_sync_control"
           docker exec -i limitless-cas-postgres pg_restore -h 127.0.0.1 -U supabase_admin -d postgres \
-            --data-only --no-owner --no-privileges < "$RUNNER_TEMP/cloud-sync-restore-snapshot.dump"
+            --data-only --disable-triggers --no-owner --no-privileges < "$RUNNER_TEMP/cloud-sync-restore-snapshot.dump"
           # Simulate the mandatory operator action while all test clients remain stopped.
           "${db[@]}" -c "UPDATE public.cloud_sync_control SET generation = '$rotated_generation', enabled = true, rotated_at = now() WHERE singleton = true"
           restored="$("${db[@]}" -A -t -c "SELECT value_text || '|' || revision FROM public.user_progress WHERE user_id = '$test_user' AND storage_key = 'hc3-progress-v3'")"
