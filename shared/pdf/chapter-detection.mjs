@@ -76,7 +76,6 @@ function readContentsEntries(pages) {
       entries.push({ label, normalized, page: pageIndex });
     }
     if (entries.length > before) contentsPages.add(pageIndex);
-    else if (pageIndex > firstContentsPage + 1 && pageIndex > activeUntil - 4) break;
   }
 
   const seen = new Set();
