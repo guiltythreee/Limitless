@@ -195,3 +195,6 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 
 - Added parser regression cases for a checkmate-ending PGN and a zero-ply insufficient-material draw. These verify that replay metadata is derived from the final `chess.js` rules state, not inferred only from the PGN result tag.
 - Test commit: `273dec12af430d78fa9963549b4a72b5eea91c9f`. Exact-head CI is required before treating the new cases as passed.
+
+
+- Acceptance-fixture review caught and corrected an escaped-newline defect in the local PGN file fixture: the test now supplies real PGN line breaks rather than literal backslash-n characters. This was a test-fixture correction, not a product parser change. Commit: `913e205a02edda74293500b8554999834826367f`.
