@@ -1734,6 +1734,6 @@ The workbench restores reference code and settings on this device. Actual browse
 ### Codeforces Phase 5 — storage recovery follow-up (23 December 2026)
 
 - Draft persistence continues to use the existing IndexedDB `drafts` store plus the timestamped localStorage recovery mirror; no parallel storage system was introduced.
-- Quota-specific failure messages now distinguish a preserved recovery copy from code that exists only in the active tab. They warn against clearing Limitless site data while a draft is unsaved.
+- Quota-specific failure messages cover editor drafts, named checkpoints, conflict recovery and custom-test saves. They distinguish a preserved recovery copy from code that exists only in the active tab, state that existing tests/durable revisions remain unchanged, and warn against clearing Limitless site data while a draft is unsaved.
 - Late async failures from draft conflict resolution, revision restore, named checkpoints, and cross-tab reconciliation are generation/problem guarded.
 - Added deferred assertions in `scripts/test-codeforces-stress-settings.cjs`. Tests remain unrun until the implementation batch is complete.
