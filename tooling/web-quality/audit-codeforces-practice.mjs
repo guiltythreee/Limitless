@@ -977,6 +977,16 @@ try {
     fail("an active remote execution did not cancel cleanly on disconnect: " + JSON.stringify(remoteDisconnectState));
   }
   releaseDisconnectPoll?.();
+  await page.waitForTimeout(100);
+  const remoteAfterLateResponse = await page.evaluate(() => ({
+    interrupted: Boolean(document.querySelector("#cf-practice-results .cf-practice-result.interrupted")),
+    accepted: Boolean(document.querySelector("#cf-practice-results .cf-practice-result.pass")),
+    status: document.getElementById("cf-practice-run-status")?.textContent || ""
+  }));
+  if (!remoteAfterLateResponse.interrupted || remoteAfterLateResponse.accepted
+    || !remoteAfterLateResponse.status.includes("active online execution was cancelled")) {
+    fail("the released remote response published a late verdict after disconnect: " + JSON.stringify(remoteAfterLateResponse));
+  }
   await page.context().setOffline(false);
   await page.waitForFunction(() => navigator.onLine === true && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
 
