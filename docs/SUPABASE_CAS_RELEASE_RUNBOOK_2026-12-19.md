@@ -217,3 +217,42 @@ If client deployment fails after migration, restore a compatible client. Do not 
 - [ ] One deployed progress write verified.
 
 Until these checks pass, keep PR #1281 draft/unmerged and describe CAS as implemented but not production-active.
+
+## Restore-generation fence (added 24 December 2026)
+
+The CAS protocol now carries a server-issued restore generation in every durable
+client outbox row and every CAS RPC call. The database stores the active generation
+in the singleton `public.cloud_sync_control` table, separate from per-record
+integer revisions. The RPC takes a shared lock on this row and returns
+`generation-conflict` without writing if the supplied generation is missing,
+disabled, or stale. The authenticated read RPC is
+`public.get_cloud_sync_generation()`; browser roles cannot update the control
+table or rotate the generation.
+
+**Restore procedure — mandatory external traffic gate:** before any database
+restore, block application writes and CAS/API traffic outside the database and
+keep that gate closed throughout restore and verification. A generation stored
+inside the restored database is itself restored and is not a safe signal. After
+the restore, while the external gate remains closed, rotate the generation using
+a privileged SQL session:
+
+```sql
+UPDATE public.cloud_sync_control
+   SET generation = gen_random_uuid(),
+       enabled = true,
+       rotated_at = now()
+ WHERE singleton = true
+RETURNING generation, enabled, rotated_at;
+```
+
+Verify exactly one row is returned, `enabled = true`, and the new generation is
+different from the pre-restore value recorded outside the restored database.
+Only then reopen the external application/API traffic gate. Old offline outboxes
+carry the previous generation and become explicit conflicts; they cannot be
+silently replayed even if their integer revision matches a restored row. If the
+rotation or verification cannot be completed, keep traffic blocked. Never
+manually rewrite client outboxes or adopt a generation from the restored backup.
+
+The migration and client changes have not been applied to any production
+project. This procedure still requires disposable restore-rehearsal evidence
+and independent human review before production authorization.
