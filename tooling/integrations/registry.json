@@ -366,6 +366,19 @@
           ],
           "license_declaration": "Apache-2.0",
           "update_monitor": "github_release_watch"
+        },
+        {
+          "name": "PyTorch CPU",
+          "version": "2.16.0+cpu",
+          "upstream": "https://github.com/pytorch/pytorch",
+          "version_sources": [
+            {
+              "path": ".github/workflows/open-source-tooling.yml",
+              "contains": "torch==2.16.0+cpu"
+            }
+          ],
+          "license_declaration": "BSD-3-Clause",
+          "update_monitor": "github_release_watch"
         }
       ],
       "execution_modes": [
@@ -378,7 +391,8 @@
       "integration_points": [
         "Explicit local-file conversion into reviewable Markdown plus source hash/provenance manifest.",
         "The local converter exposes an explicit full-page Tesseract CLI OCR mode for scanned PDFs while preserving the same immutable source snapshot, SHA-256 provenance and review-required output contract.",
-        "The same converter exposes an optional Docling CodeFormulaV2 formula-enrichment stage; it requires an immutable Hugging Face model commit SHA and records the model revision in provenance metadata."
+        "The same converter exposes an optional Docling CodeFormulaV2 formula-enrichment stage; it requires an immutable Hugging Face model commit SHA and records the model revision in provenance metadata.",
+        "The heavyweight formula-extraction audit preinstalls the pinned CPU-only PyTorch wheel so Docling does not pull multi-gigabyte CUDA runtime dependencies on CPU CI runners."
       ],
       "contract_tests": [
         "tooling/document_ingestion/test_convert_document.py",
@@ -387,7 +401,7 @@
         "Real-PDF corpus audit runs CodeFormulaV2 on the tracked 12-page technical guide using a pinned 40-character model commit; report records the exact model revision and output hash.",
         "Real-PDF corpus audit runs Tesseract CLI in automatic image-region mode on all three tracked PDFs, forced full-page Tesseract on the scan-labelled past paper, and pinned CodeFormulaV2 formula enrichment on the technical guide; report records exact source/output hashes, Tesseract version and model commit."
       ],
-      "security_boundary": "No cloud upload; source files are explicit local paths; generated Markdown is untrusted extraction output. Docling model weights and model licences are separate from the Python package licence. Tesseract runs as a local subprocess against the selected snapshot; no source document or OCR output is uploaded by the converter.",
+      "security_boundary": "No cloud upload; source files are explicit local paths; generated Markdown is untrusted extraction output. Docling model weights and model licences are separate from the Python package licence. Tesseract runs as a local subprocess against the selected snapshot; no source document or OCR output is uploaded by the converter. The CI formula model runs with CPU-only PyTorch; no CUDA toolkit or GPU runtime is installed.",
       "upgrade_policy": "Pin Docling and MarkItDown separately; rerun local fixture and heavyweight structured extraction; inspect OCR, tables, equations, diagrams and model-weight/licence changes.",
       "fallback": "Keep source documents unchanged and preserve manual transcription/review. Never automatically publish extracted Markdown into course sources.",
       "human_acceptance": [
