@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "60149039cfb0d26d60f8df1886419341ef903c71",
+  "audited_main_commit": "3623ab090db78baa21886c26107b4b594dd71a46",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
@@ -14,7 +14,7 @@
     ],
     "dependency_update_policy": "Dependabot creates review PRs: npm/pip package updates are monthly; GitHub Actions updates are weekly. Patch/minor updates are grouped within each project; major updates remain separate. Dependency PRs are never auto-merged.",
     "vulnerability_scanning": "OSV-Scanner v2.8.0 performs weekly full source scans, pull-request differential scans and monthly OpenHands Agent Canvas container-image scans. Full scans publish SARIF; findings do not auto-upgrade dependencies. Python requirements are checked as declared direct pins because --no-resolve is required for the current pinned torchvision version.",
-    "upstream_release_watch": "A weekly read-only GitHub latest-release check monitors manually pinned CLI, CDN, local-tool, container and Lean pilot revisions. Newer releases create or update one human-review issue; no source pin is modified automatically."
+    "upstream_release_watch": "A weekly read-only monitor compares GitHub latest releases for github_release_watch entries, reports non-GitHub manual_review_watch pins as human-review candidates, and treats pilot_release_watch entries as informational. Newer releases or manual-review candidates create or update one human-review issue; no source pin is modified automatically."
   },
   "integrations": [
     {
@@ -336,6 +336,20 @@
           ],
           "license_declaration": "MIT",
           "update_monitor": "dependabot"
+        },
+        {
+          "name": "Docling CodeFormulaV2",
+          "version": "ecedbe111d15c2dc60bfd4a823cbe80127b58af4",
+          "upstream": "https://huggingface.co/docling-project/CodeFormulaV2",
+          "version_sources": [
+            {
+              "path": "tooling/document_ingestion/model-revisions.json",
+              "contains": "ecedbe111d15c2dc60bfd4a823cbe80127b58af4"
+            }
+          ],
+          "license_declaration": "CDLA-Permissive-2.0",
+          "update_monitor": "manual_review_watch",
+          "monitoring_note": "Hugging Face model weights are not GitHub releases; the drift report records manual_review and links to this model card. Re-pin only after reviewing the model card, license and immutable commit."
         }
       ],
       "execution_modes": [
