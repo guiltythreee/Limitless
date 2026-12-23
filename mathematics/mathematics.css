@@ -112,7 +112,7 @@ html[data-theme="light"] .math-cross-disciplinary-symbol{background:#e0f5ed;colo
 .mathematics-page .mathematics-breadcrumb,
 .mathematics-page .mathematics-branch-count,
 .mathematics-page .math-branch-index,
-.mathematics-page .mathematics-footer { font-size: .75rem; line-height: 1.5; }
+.mathematics-page .mathematics-footer { font-size: .8125rem; line-height: 1.5; }
 .mathematics-page .mathematics-breadcrumb { font-size: .8125rem; }
 
 /* Subject cards use a stable raised surface; state remains encoded by their existing accents. */
