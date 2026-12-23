@@ -18,7 +18,9 @@ on:
       - "docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md"
       - ".github/workflows/test-supabase-cloud-sync.yml"
   push:
-    branches: [main, "feature/**"]
+    # Feature branches are validated by pull_request; running both events
+    # in one concurrency group cancels the same-head run before it can finish.
+    branches: [main]
     paths:
       - "supabase/auth.js"
       - "supabase/cloud-sync.js"
