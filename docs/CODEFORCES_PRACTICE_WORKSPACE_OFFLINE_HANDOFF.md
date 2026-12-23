@@ -1,27 +1,43 @@
-## Phase 5 — offline/reconnect and execution recovery (23 December 2026)
+# Current checkpoint — Codeforces workspace implementation reconciled — 23 December 2026
 
-PR #1271 now extends the existing workspace execution lifecycle:
+## Merged implementation
 
-- A browser offline event aborts an active **network-dependent** sample/custom execution only. Local providers continue running across disconnects. The in-progress remote card is marked cancelled and the learner is told to reconnect and rerun; the existing execution-generation token prevents a late provider response from rendering stale output.
-- An active saved-counterexample replay is aborted on disconnect. The local-only differential stress loop is not coupled to network connectivity.
-- online refreshes provider availability. Existing local/offline problem packages, IndexedDB drafts/custom tests, localStorage settings/history, and service-worker cache ownership are unchanged.
-- Reuse: existing activeExecutionController, executionGeneration, replay AbortController, provider registry and browser connectivity events. No new state store or connectivity abstraction.
+- Durable candidate drafts: PR #1250, merge commit 820c3873afa3bfbe7bfd8192b502ac094ff8202b. Per-problem drafts, version history, recovery and conflict handling use the existing offline IndexedDB database.
+- Differential stress workbench: PR #1247, merge commit 43779bc23165ff65b6beb799e8576e7ee3d21de5. Candidate/reference controls, guided generators, bounded deterministic settings, mismatch display and custom-test counterexample replay are integrated into the existing workspace.
+- Official submission history: PR #1241, merge commit bb0ea93d00107ed33762c17363948deaf859d1e9.
+- Verdict-aware analytics: PR #1245, merge commit a344a053b0110335e65989b5f11d17f7c2c19f5a.
+- #1191 is closed as completed. #1192 remains open pending a validated local execution provider and end-to-end stress acceptance. #1194 remains open for integrated workspace acceptance.
 
-The next acceptance pass must cover browser throttling/offline/reconnect, storage quota and IndexedDB recovery, stale async results after problem switches/navigation, keyboard/screen-reader operation, and both embedded/standalone workspace entry points. Tests have not been run yet by instruction; validate the final integrated head once implementation is complete.
+## Stress-workbench persistence and execution boundary
 
-# Current checkpoint — learner-facing differential stress workbench — 22 December 2026
+- The workbench persists reference code, generator parameters, seed, iteration/time limits and comparison mode in versioned per-problem localStorage keys. Settings survive reloads in the same browser profile; they are not cross-device synchronized.
+- Confirmed counterexamples use the existing saveStressCounterexample API and per-problem customTests IndexedDB store. Automatic shrinking remains outstanding.
+- Stress execution remains disabled unless a provider is local and declares dedicated-worker isolation, abort termination, hard output enforcement and hard memory enforcement. These claims must be backed by provider tests.
+- Judge0 is a one-off remote execution provider only; it is never used for repeated stress loops.
 
-**PR:** [#1242](https://github.com/guiltythreee/Limitless/pull/1246) — draft; current-main exact-head CI pending  
-**Issue:** [#1192](https://github.com/guiltythreee/Limitless/issues/1192)
+## Compiler status — Phase 6, last
 
-- The workbench UI is implemented inside the existing Codeforces practice workspace. The existing editor is the candidate; a separate field holds the reference/brute-force source.
-- Guided generators cover integer arrays, matrices, strings, trees and graphs. The learner can set the seed, iteration cap, total-duration cap, per-execution cap and exact/token comparison mode.
-- The UI displays the first mismatch, failing input, reference/candidate outputs, seed, provider and available execution diagnostics. Confirmed mismatches are saved via the existing `saveStressCounterexample` API and appear in a per-problem saved list with one-case replay.
-- Reuse audit: #1197 engine and generators; #1135 provider registry; #1210 persistence and custom-test store. No new DB, compiler, execution provider, hosted service or remote stress endpoint was added.
-- Safety: repeated stress runs only dispatch to `requiresNetwork: false` providers with dedicated-worker isolation, abort termination, output-limit enforcement and memory-limit enforcement. The engine independently checks the same capabilities. Judge0 remains available only through the existing single-test path; replay labels the provider and discloses remote transmission.
-- The production stress button remains disabled until the #1057 local compiler provider is integrated and validated. The Chromium workflow uses a deterministic test-only provider; it validates the UI and local-only dispatch boundary, not actual C++ compilation.
-- Not included: automatic counterexample shrinking; persistent reference/generator configuration across reloads. First mismatches are preserved exactly.
-- The predecessor branch passed P6, Codeforces browser, static-asset and read-only production-smoke checks. The current-main PR is rerunning exact-head checks; the Agent PR evidence gate is skipped while the PR remains draft. No production deployment occurred. Do not mark #1192 complete until exact-head CI passes and the local provider dependency is resolved.
+PR #1251 remains an isolated draft prototype, not a production provider. Its pinned Clang/WASI asset set is 43,830,819 bytes (41.80 MiB): clang.wasm.gz 18,587,745 bytes, wasm-ld.wasm.gz 10,853,545 bytes, and sysroot.tar.gz 14,389,529 bytes. The compiler/linker WASM cap is 1 GiB. Full GNU++17/sysroot compatibility, practical low-memory-device behavior, licensing/redistribution and final browser/offline acceptance are unresolved. The exact-head browser audit #51167525229 failed on the first portable fixture: bits/stdc++.h reaches the WASI signal.h hard error through csignal unless _WASI_EMULATED_SIGNAL is defined and -lwasi-emulated-signal is linked; std::thread is unavailable because WASI threads are disabled. Native GNU++17 reference fixtures passed in that run, but browser C++ compilation did not. Do not register or merge the prototype based on its header inventory or source guards alone.
+
+## Phase 5 — offline/reconnect and browser recovery
+
+PR #1271 extends the existing workspace lifecycle:
+
+- Offline during online sample/custom execution aborts the active provider request. The running result card is marked cancelled; the existing execution-generation guard ignores late provider responses. The learner is told to reconnect and rerun. A cancelled execution is not represented as Accepted or as an official verdict.
+- Offline during saved counterexample replay aborts that replay. Local-only differential stress runs remain independent of network state.
+- Reconnect refreshes provider availability in the existing practice/workbench controllers.
+- Existing local problem packages, IndexedDB drafts/custom tests, localStorage settings/history and service-worker cache ownership are unchanged. No new connectivity manager, storage, cache or provider was introduced.
+- Reuse decision: Borrow the existing execution controller/generation guard, replay AbortController, provider registry and online/offline events.
+
+## Accessibility and Judge0 availability integration
+
+- The accessibility changes originally proposed in PR #1263 are carried into #1271: editor instructions and custom-test explanations are programmatically associated, the editor panel has a heading, and the results container is a named region. Both embedded and standalone pages are covered by a contract test.
+- The confirmed production-origin Judge0 POST CORS failure from PR #1066 is guarded in the existing provider adapter on https://limitless.beyondthelimits.workers.dev. PR #1266's availability explanation is carried into #1271; no source or input is sent to Judge0 on that origin. The disclosure changes when a local provider is selected.
+- Original branches for #1263 and #1266 remain preserved. Their overlapping changes should not be merged independently after the integrated #1271 changes are validated.
+
+## Remaining integrated acceptance
+
+The final Phase 5 pass must cover desktop/mobile first-use and returning-user journeys, keyboard/screen-reader review, offline/reconnect behavior, quota/interrupted-write recovery, cancellation and stale results after problem switches/navigation, and both embedded/standalone entry points. Tests are deliberately unrun until this implementation batch is complete. No merge or deployment is authorized by this checkpoint.
 
 ---
 
