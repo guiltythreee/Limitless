@@ -292,6 +292,21 @@
       return false;
     }
   }
+  function draftStorageFailureMessage(error, recoveryAvailable) {
+    const name = String(error?.name || '');
+    const message = String(error?.message || '');
+    const quotaExceeded = name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED'
+      || Number(error?.code) === 22 || Number(error?.code) === 1014
+      || /quota|storage full|disk full/i.test(message);
+    if (quotaExceeded) {
+      return recoveryAvailable
+        ? 'Browser storage is full. Your latest code is preserved in the browser recovery copy; the previous durable revision is unchanged. Free browser site-storage space, then edit or retry to save a durable revision. Do not clear Limitless site data while this draft is unsaved.'
+        : 'Browser storage is full and the recovery copy could not be written. Your latest code is only in this open tab; copy it before navigating away. Free browser site-storage space, then retry. Do not clear Limitless site data.';
+    }
+    return recoveryAvailable
+      ? 'The durable draft save failed, but your latest code is preserved in the browser recovery copy. The previous durable revision is unchanged; edit or retry after storage recovers.'
+      : 'Draft saving failed and no browser recovery copy is available. Your latest code is only in this open tab; copy it before navigating away.';
+  }
   function setDraftStatus(message) {
     const node = $('cf-practice-save-status');
     if (node) node.textContent = message;
@@ -485,9 +500,7 @@
         draftSavedAt = latestFallback.mirror?.updatedAt || '';
       }
       draftLastSaveStatus = latestFallback.sourceCode ? 'fallback' : 'failed';
-      setDraftStatus(latestFallback.sourceCode
-        ? 'Using the browser recovery copy · durable draft storage unavailable'
-        : 'Draft storage unavailable · keep this tab open and retry before leaving');
+      setDraftStatus(draftStorageFailureMessage(error, Boolean(latestFallback.sourceCode)));
       try {
         const conflicts = await store?.listDraftConflicts?.(problem, 'cpp17') || [];
         if (activeProblem === problem && generation === draftGeneration && conflicts.length) showDraftConflict(conflicts[0]);
@@ -531,9 +544,7 @@
       } catch (error) {
         if (generation !== draftGeneration || activeProblem !== problem) return;
         draftLastSaveStatus = draftMirrorAvailable ? 'fallback' : 'failed';
-        setDraftStatus(draftMirrorAvailable
-          ? 'Latest edit is in the browser recovery copy; previous durable version is preserved.'
-          : 'Save failed. Latest edit remains only in this tab; previous durable version is preserved.');
+        setDraftStatus(draftStorageFailureMessage(error, draftMirrorAvailable));
       }
     });
     return draftSaveChain;
@@ -595,7 +606,8 @@
       setDraftStatus('Conflict resolved · revision ' + draftRevision);
       await renderDraftHistory(problem);
     } catch (error) {
-      draftLastSaveStatus = 'failed';
+      if (activeProblem !== problem || generation !== draftGeneration) return;
+      draftLastSaveStatus = draftMirrorAvailable ? 'fallback' : 'failed';
       setDraftStatus('Conflict was preserved but could not be resolved: ' + (error.message || 'storage unavailable'));
     }
   }
@@ -624,7 +636,10 @@
       writeDraftMirror(problem, version.sourceCode, draftSavedAt);
       setDraftStatus('Restored revision ' + version.revision + ' as current revision ' + draftRevision);
       await renderDraftHistory(problem);
-    } catch (error) { setDraftStatus(error.message || 'Could not restore this version.'); }
+    } catch (error) {
+      if (activeProblem !== problem || generation !== draftGeneration) return;
+      setDraftStatus(error.message || 'Could not restore this version.');
+    }
   }
   async function saveNamedDraftVersion() {
     if (!activeProblem || draftConflict) return;
@@ -645,7 +660,10 @@
       labelInput.value = '';
       setDraftStatus('Saved named version · ' + label);
       await renderDraftHistory(problem);
-    } catch (error) { setDraftStatus('Named version could not be saved: ' + (error.message || 'storage unavailable')); }
+    } catch (error) {
+      if (activeProblem !== problem) return;
+      setDraftStatus('Named version could not be saved: ' + (error.message || 'storage unavailable'));
+    }
   }
   async function openSavedDraftConflict(conflictId) {
     if (!activeProblem) return;
@@ -693,10 +711,9 @@
         }
       }
     } catch (error) {
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       draftLastSaveStatus = draftMirrorAvailable ? 'fallback' : 'failed';
-      setDraftStatus(draftMirrorAvailable
-        ? 'Another tab updated this draft; your local copy remains in the browser recovery copy.'
-        : 'Another tab updated this draft and the local copy could not be saved. Keep this tab open and copy your code.');
+      setDraftStatus(draftStorageFailureMessage(error, draftMirrorAvailable));
     }
   }
   function saveDraft() {
