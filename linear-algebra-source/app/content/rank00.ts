@@ -17,7 +17,7 @@ export const rank00: Lesson[] = [
       "In practice software solves regression with QR or the SVD rather than forming (XᵀX)⁻¹. Keep two cautions in mind: R² never decreases when you add columns, so it cannot by itself justify a bigger model; and the choice of λ is a trade-off between bias and variance, usually made by cross-validation."
     ],
     formulas: [
-      { label: "OLS", text: "β̂ = (XᵀX)⁻¹Xᵀy,   ŷ = Hy with H = X(XᵀX)⁻¹Xᵀ,   tr H = p" },
+      { label: "OLS (full column rank)", text: "β̂ = (XᵀX)⁻¹Xᵀy;   H = X(XᵀX)⁻¹Xᵀ;   tr H = p" },
       { label: "R²", text: "R² = 1 − SSR/SST, with SSR = ‖y − ŷ‖² and SST = ‖y − ȳ1‖²" },
       { label: "Variance inflation and conditioning", text: "VIF = 1/(1 − ρ²);   κ₂(XᵀX) = κ₂(X)² for full-column-rank X" },
       { label: "Ridge", text: "β̂_ridge = (XᵀX + λI)⁻¹Xᵀy, always defined for λ > 0" },
