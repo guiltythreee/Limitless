@@ -1,11 +1,11 @@
 ## Current checkpoint — 24 December 2026
 
-**Current main base:** `fb3454ccd9b2c87b3b7bfd3a7a4afa921f56a0a`.
-**Acceptance branch head:** `0b7eb735c0b161e710f0170f9ba3eb24ce3d2f4c` (PR #1392).
-**Production reader:** the production shell continues to embed the preserved standalone `bookkeys-legacy.html`; the compatibility URL redirects there. The React/TypeScript reader remains isolated from production.
-**Bookkeys exact-head validation:** migration workflow [51421818008](https://github.com/guiltythreee/Limitless/actions/runs/51421818008), Bookkeys regression workflow [51421817868](https://github.com/guiltythreee/Limitless/actions/runs/51421817868), and isolated preview deployment plus deployed Chromium acceptance [51421806859](https://github.com/guiltythreee/Limitless/actions/runs/51421806859) all passed on the exact branch head above.
+**Current main base:** `fb3454ccd9b2c87b3cb7bfd3a7a4afa921f56a0a`.
+**Current PR #1392 head:** `79f6e9bdab8d667a47ba49290ba4e882e1dbfc3d`.
+**Production reader:** the production shell embeds the preserved standalone `bookkeys-legacy.html`; the compatibility URL redirects there. The React/TypeScript reader remains isolated from production.
+**Bookkeys exact-head validation:** migration workflow [51423726097](https://github.com/guiltythreee/Limitless/actions/runs/51423726097) and Bookkeys regression workflow [51423725699](https://github.com/guiltythreee/Limitless/actions/runs/51423725699) both passed on the current PR head. The isolated preview deployment and remote Chromium acceptance also passed on this head in [51423715940](https://github.com/guiltythreee/Limitless/actions/runs/51423715940).
 **Preview URL:** https://limitless-bookkeys-preview.beyondthelimits.workers.dev/tools/typing-next-preview/.
-**Repository-wide caveat:** open-source tooling validation [51421818832](https://github.com/guiltythreee/Limitless/actions/runs/51421818832) has an unrelated Codeforces problem-status Playwright timeout on a hidden Revisit control. It is outside Bookkeys; compiler and CP workspace files were not changed to address it.
+**Repository-wide caveat:** open-source tooling validation [51423726486](https://github.com/guiltythreee/Limitless/actions/runs/51423726486) has an unrelated Codeforces problem-status Playwright timeout on the hidden Revisit control for fixture `99999-D`. It is outside Bookkeys; compiler and CP workspace files were not changed to address it.
 **Release boundary:** PR #1392 remains draft and unmerged. No production deployment, reader cutover, storage-contract change, book-file change, or learner-data migration is included. The exact-version production smoke is a post-deploy gate for a separately approved release.
 
 # Bookkeys migration status
