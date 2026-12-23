@@ -28,6 +28,7 @@ on:
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
       - "shared/epub/**"
+      - "shared/browser-acceptance/**"
       - ".github/workflows/test-lectern.yml"
   workflow_dispatch:
 
