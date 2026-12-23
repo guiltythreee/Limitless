@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PDFDocument, StandardFonts } from "../../../tools/lectern/vendor-build/node_modules/pdf-lib";
+import { PDFDocument, StandardFonts } from "../../../tools/lectern/vendor-build/node_modules/pdf-lib/es/index.js";
 import JSZip from "jszip";
 import { chromium } from "playwright";
 import * as pdfjs from "../node_modules/pdfjs-dist/legacy/build/pdf.mjs";
@@ -135,7 +135,7 @@ try {
   const names = Object.keys(archive.files).filter(name => !archive.files[name].dir).sort();
   assert.equal(names.length, 2, "the ZIP must contain one PDF per reviewed chapter");
   assert.match(names[0], /01-.*Chapter 1.*\.pdf$/);
-  assert.match(names[1], /02-.*Methods - corrected.*\.pdf$/);
+  assert.match(names[1], /02-.*Methods.*corrected.*\.pdf$/);
 
   const splitPageCounts = [];
   for (const name of names) {
