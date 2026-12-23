@@ -21,8 +21,10 @@ SENSITIVE_PATH = re.compile(
     r"(?:[^/]*[._-])?secrets?(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|"
     # Cloud provider, container registry and cluster credentials.
     r"application_default_credentials\.json|service[-_]?account(?:[._-][^/]*)?\.json|"
-    r"\.docker/config\.json|\.kube/config|kubeconfig|"
-    r"\.azure/(?:accessTokens|azureProfile)\.json|"
+    r"\.aws/(?:credentials|config|sso/cache/[^/]+\.json|cli/cache/[^/]+\.json)|"
+    r"\.config/gcloud/(?:credentials\.db|access_tokens\.db|legacy_credentials/[^/]+/adc\.json)|"
+    r"\.docker/config\.json|\.kube/config|\.kube/cache/[^/]+|kubeconfig|"
+    r"\.azure/(?:accessTokens|azureProfile|msal_token_cache)\.json|"
     # SSH private keys and infrastructure state can embed provider secrets.
     r"id_(?:rsa|ed25519|ecdsa|dsa)(?:_sk)?|"
     r"[^/]*\.tfstate(?:\.backup)?|terraform\.tfvars(?:\.json)?|"
