@@ -12,12 +12,17 @@ const fourDecimalQuestion = {
 
 test("numeric grading accepts the correctly rounded four-decimal answer", () => {
   assert.deepEqual(grade(fourDecimalQuestion, [0.5714]), { score: 1, status: "correct" });
-  assert.deepEqual(grade(fourDecimalQuestion, [0.57135]), { score: 1, status: "correct" });
+  assert.deepEqual(grade(fourDecimalQuestion, [0.57136]), { score: 1, status: "correct" });
 });
 
 test("numeric grading rejects answers outside the requested rounding interval", () => {
   assert.deepEqual(grade(fourDecimalQuestion, [0.5710]), { score: 0, status: "incorrect" });
   assert.deepEqual(grade(fourDecimalQuestion, [0.5715]), { score: 0, status: "incorrect" });
+});
+
+test("numeric grading rejects ambiguous decimal rounding midpoints", () => {
+  assert.deepEqual(grade(fourDecimalQuestion, [0.57135]), { score: 0, status: "incorrect" });
+  assert.deepEqual(grade(fourDecimalQuestion, [0.57145]), { score: 0, status: "incorrect" });
 });
 
 test("numeric questions without requested decimal precision retain their configured tolerance", () => {
