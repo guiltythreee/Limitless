@@ -111,7 +111,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          db=(docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres)
+          db=(docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -q -v ON_ERROR_STOP=1 -U supabase_admin -d postgres)
           old_generation="00000000-0000-4000-8000-000000000071"
           rotated_generation="00000000-0000-4000-8000-000000000072"
           test_user="00000000-0000-0000-0000-000000000071"
