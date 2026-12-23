@@ -1,0 +1,60 @@
+name: OpenHands Windows preflight
+
+on:
+  pull_request:
+    paths:
+      - "tooling/openhands/**"
+      - ".github/workflows/openhands-windows-preflight.yml"
+  schedule:
+    - cron: "23 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openhands-windows-preflight-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-preflight:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Parse the native PowerShell launcher
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path "tooling/openhands/start-openhands.ps1"),
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List
+            exit 1
+          }
+          Write-Host "OpenHands PowerShell launcher syntax passed."
+
+      - name: Test snapshot isolation and patch export on Windows
+        shell: pwsh
+        run: python tooling/openhands/test_workspace.py
+
+      - name: Record the remaining owner-side acceptance boundary
+        shell: pwsh
+        run: |
+          @"
+          Windows PowerShell parsing and isolated snapshot/patch tests passed on windows-latest.
+          This hosted runner does not replace native Docker Desktop bind-mount acceptance or a local first model-backed task.
+          "@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
