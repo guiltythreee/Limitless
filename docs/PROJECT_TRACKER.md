@@ -1827,3 +1827,8 @@ The workbench restores reference code and settings on this device. Actual browse
 
 
 - Embedded practice now restores keyboard focus to the opening catalogue/offline control after close, with a visible catalogue fallback if the opener was removed. Standalone workspace keeps focus on its problem-ID field. Playwright audit and static UI contract cover both.
+
+
+- Offline library list rendering is generation-guarded so a delayed IndexedDB response cannot replace a newer render. Saved-problem opening is similarly guarded by request generation, button connection and saved ID; removing a saved problem invalidates pending opens.
+- Static UI regression assertions cover the offline render/open guards. No storage schema or package persistence semantics changed.
+- Backup: `backup/codeforces-phase5-before-offline-open-render-guards-20261223`.
