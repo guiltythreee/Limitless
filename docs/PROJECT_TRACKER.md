@@ -1,3 +1,14 @@
+# Current checkpoint — Site-wide visual development started — 24 December 2026
+
+- Mainline base: `1f676aaacb134576dfdda14abdde6cc5293fc222`.
+- Draft PR: [#1399 — Site-wide visual development and theme parity](https://github.com/guiltythreee/Limitless/pull/1399).
+- Branch: `project/visual-development-main-20261224`.
+- Scope: shared semantic light/dark palette, Studies token integration, source audits, visual standards, contrast checks and offline asset-cache preservation.
+- Reuse: inspected #1386, #1375 and #1377; their stale branches were not merged wholesale. Useful architecture and guidance were adapted onto current main.
+- First implementation: `shared/visual/foundation.css`, global `theme.css` import, shared Studies token mapping, contrast test integrated into the Content Processing Engine workflow, and Lectern/Competition offline manifest/cache updates.
+- Validation: exact-head CI is pending. Rendered visual acceptance and production deployment have not been performed. No production deployment is requested.
+- Next action: resolve exact-head CI, fix any failures, then inspect representative light and dark pages at desktop/mobile widths before extending component migrations.
+ 
 # Current checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
 
 ## Mainline state
