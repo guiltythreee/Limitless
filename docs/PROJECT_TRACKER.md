@@ -1795,3 +1795,14 @@ The workbench restores reference code and settings on this device. Actual browse
 - Reuses the current Playwright package installation and static server; no new browser harness or runtime dependency was introduced.
 - The workflow runs static contracts plus the browser scenarios for storage recovery, offline/reconnect cancellation, same-problem stale reads, cold offline reopen and keyboard navigation.
 - Awaiting exact-head workflow results; no merge or deployment.
+
+
+### Codeforces Phase 5 — stress-workbench session lifecycle (23 December 2026)
+
+- Problem close now invalidates the stress workbench generation and aborts active differential stress/replay work.
+- Reopening the same problem object starts a fresh generation without discarding in-memory reference/settings. Pending counterexample reads are rejected after the close/reopen.
+- Stress progress callbacks are generation-guarded; final cleanup is scoped to the controller instance that owns the run.
+- Added Node regression scenarios for a delayed same-problem counterexample read and an active stress run across close/reopen.
+- Reuse: existing workspaceGeneration, AbortControllers, IndexedDB custom-test store and scripts/test-codeforces-stress-settings.cjs.
+- Tests remain unrun until the implementation batch is complete.
+- Backup: backup/codeforces-phase5-before-stress-session-lifecycle-guards-20261223-current.
