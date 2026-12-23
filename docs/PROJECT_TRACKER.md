@@ -1762,3 +1762,10 @@ The workbench restores reference code and settings on this device. Actual browse
 - Existing workspace-session generation guards were confirmed in draft/custom-test hydration and actions; no duplicate implementation was added.
 - The Playwright audit now delays custom-test and draft-history IndexedDB reads, reopens the same problem in a new session, and verifies late failures cannot overwrite the new session.
 - Added a static assertion in the existing Codeforces practice UI contract test. Validation remains deferred until the implementation batch is complete.
+
+
+### Codeforces Phase 5 — accessibility acceptance expansion (23 December 2026)
+
+- Extended the existing embedded/standalone accessibility contract for polite live announcements on save, execution and custom-test status, assertive draft-conflict announcements, and accessible names for close/run controls.
+- The Playwright audit exercises Enter-key close activation in both embedded and standalone offline workspaces.
+- Manual screen-reader review remains pending; no claim of screen-reader acceptance is made.
