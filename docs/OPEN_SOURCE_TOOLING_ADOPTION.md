@@ -249,3 +249,16 @@ Cloudflare deployment [#50093685852](https://github.com/guiltythreee/Limitless/a
 ### Real EPUB fixture coverage
 
 The CI fixture downloaded from Project Gutenberg (Moby-Dick, eBook #2701) is identified by EPUBCheck as EPUB 2.0.1, despite the `images.epub` filename; it is not an EPUB 3 fixture. Its EPUBCheck report is clean, while DAISY Ace reports missing accessibility metadata. The EDRLab large-tables fixture is EPUB 3.0 and remains a diagnostic negative fixture with known EPUBCheck and Ace findings. The generated Limitless synthetic EPUB 3.4 is the strict passing baseline. Do not describe the Gutenberg sample as EPUB3 or treat an EPUBCheck pass as an accessibility pass.
+
+
+## Course-workflow adoption follow-up — 24 December 2026
+
+PR [#1402](https://github.com/guiltythreee/Limitless/pull/1402) connects the previously isolated tools to their existing course and engineering workflows. This section supersedes the earlier CI-only statements for JupyterLite and Manim above; the historical 15 December status remains accurate for that earlier release.
+
+- **JupyterLite + Pyodide:** the existing Monte Carlo notebook is published under the existing Probability course route `/probability/jupyterlite/` and linked from the Law of Large Numbers lesson. The build removes source maps and their references, enforces a 25 MiB / 700-file distribution ceiling, configures service-worker runtime caching, and includes a browser acceptance that executes the notebook, reloads offline, and executes it again. The kernel runs in the browser; this is not server-side Python execution.
+- **Manim:** the existing Law of Large Numbers scene is rendered during the Probability static export. The MP4 and WebP poster are published under `/probability/media/` and linked from that same lesson. The caption identifies the output as a simulation, not a proof. Human mathematical/visual review remains required.
+- **JSXGraph:** the existing tangent/derivative explorer is linked only from the Calculus derivatives topic. A browser audit verifies the link is absent from unrelated topics.
+- **OpenHands:** Windows CI parses the PowerShell launcher and exercises the existing isolated snapshot/patch-export tests. The monthly Anchore SBOM Action (bundling Syft) inventories the pinned Agent Canvas image and uploads a separate unresolved-license review queue. These checks do not replace native Windows/Docker Desktop bind-mount acceptance or an owner-configured model-backed first task.
+- **Publication boundary:** JupyterLite and Manim source workspaces remain excluded from deployed static assets; only their generated Probability course assets are published. No new course, navigation section, learner-progress store, hosted execution service, or compiler/CP work is introduced.
+
+The exact-head Probability, JupyterLite offline, Calculus resource, OpenHands Windows, SBOM, production-asset and cross-workspace checks are the acceptance gates for this follow-up. Do not describe the work as production-complete until the exact PR-head checks pass and the protected Cloudflare release plus deployed-version smoke verify the published routes. Registry ownership and version evidence are maintained in `tooling/integrations/registry.json`.
