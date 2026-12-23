@@ -248,7 +248,7 @@ html:is([data-study-theme="dark"], :not([data-theme="light"]):not([data-study-th
   padding: .45rem .8rem;
   border: 1px solid var(--study-neon-line);
   border-radius: .45rem;
-  background: rgba(10, 19, 38, .72);
+  background: var(--study-neon-panel);
   color: var(--study-neon-text);
   font-size: .75rem;
   font-weight: 600;
