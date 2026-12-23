@@ -119,6 +119,25 @@ class UpstreamDriftTests(unittest.TestCase):
         self.assertTrue(all(row["status"] == "unavailable" for row in report["results"]))
         self.assertEqual(report["drift_count"], 0)
 
+    def test_non_github_upstream_is_reported_for_manual_review_not_as_scan_error(self):
+        self.registry["integrations"][0]["components"].append({
+            "name": "CodeFormulaV2",
+            "version": "e" * 40,
+            "upstream": "https://huggingface.co/docling-project/CodeFormulaV2",
+            "update_monitor": "pilot_release_watch",
+            "version_sources": [{"path": "tooling/document_ingestion/model-revisions.json", "contains": "e" * 40}],
+            "monitoring_note": "Review the model card and immutable revision manually.",
+        })
+        report = build_report(
+            self.registry, "abc", "12", "pull_request", "",
+            lambda repo: {"tag_name": "v9.9.9", "html_url": "https://example.test/release"},
+        )
+        row = next(item for item in report["results"] if item["component"] == "CodeFormulaV2")
+        self.assertEqual(row["status"], "manual_review")
+        self.assertEqual(row["upstream"], "https://huggingface.co/docling-project/CodeFormulaV2")
+        self.assertEqual(report["errors"], [])
+        self.assertEqual(report["drift_count"], 3)
+
     def test_api_errors_are_preserved_as_errors(self):
         def broken(repo):
             raise RuntimeError("rate limited")
@@ -136,6 +155,28 @@ class UpstreamDriftTests(unittest.TestCase):
         self.assertIn("no version pin was changed automatically", body)
         self.assertIn("Lean and Mathlib", body)
         self.assertIn("OpenRefine", body)
+
+    def test_non_github_manual_review_candidate_is_published_in_issue_body(self):
+        report = {
+            "run_id": "13",
+            "generated_at": "now",
+            "commit": "abc",
+            "run_url": "https://example.test/run",
+            "drift_count": 1,
+            "results": [{
+                "status": "manual_review",
+                "integration_name": "Document ingestion",
+                "component": "CodeFormulaV2",
+                "current_version": "e" * 40,
+                "upstream": "https://huggingface.co/docling-project/CodeFormulaV2",
+                "version_sources": [{"path": "tooling/document_ingestion/model-revisions.json"}],
+                "monitoring_note": "Review the model card and immutable revision manually.",
+            }],
+        }
+        body = build_issue_body(report)
+        self.assertIn("CodeFormulaV2", body)
+        self.assertIn("huggingface.co/docling-project/CodeFormulaV2", body)
+        self.assertIn("Review the model card", body)
 
     def test_comment_has_run_deduplication_marker(self):
         report = {"run_id": "123", "generated_at": "2026-12-17T00:00:00Z", "commit": "abc", "run_url": "https://example.test/run", "drift_count": 1, "results": [{"status": "drift", "integration_name": "Manual", "component": "Tool", "current_version": "1.0.0", "latest_release": "1.1.0", "release_url": "https://example.test/release", "upstream": "https://github.com/example/tool", "version_sources": [], "monitoring_note": "Review."}]}
