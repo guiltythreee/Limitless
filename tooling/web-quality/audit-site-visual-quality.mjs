@@ -103,7 +103,7 @@ async function auditPage(route, viewport, theme) {
       }
 
       if (pageErrors.length) failures.push("Uncaught browser errors: " + pageErrors.join(" | "));
-      if (failedLocalAssets.length) failures.push("Missing local CSS/JS/font assets: " + JSON.stringify(failedLocalAssets));
+      if (failedLocalAssets.length) failures.push("Failed local CSS/JS/font/image requests: " + JSON.stringify(failedLocalAssets));
 
       try {
         await page.screenshot({ path: screenshot, fullPage: false, animations: "disabled" });
