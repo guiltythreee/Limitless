@@ -5,6 +5,8 @@
 **Acceptance work:** PR #1392 is the current-main replacement against current main. Its production smoke must verify the preserved reader and meaningful browser interactions against the exact deployed Worker version.
 **Release boundary:** no production deployment, reader cutover, storage-contract change, book-file change, or learner-data migration is included. The post-deploy smoke runs only after a separately approved release.
 
+**Isolated preview enablement:** the current acceptance branch is now explicitly included in `.github/workflows/deploy-bookkeys-preview.yml`. Its separate Worker configuration is `limitless-bookkeys-preview` with `workers_dev: true`; it does not route production traffic. Preview workflow run [51420409144](https://github.com/guiltythreee/Limitless/actions/runs/51420409144) was queued at this checkpoint. A queued run is not a successful deployment; verify build/deploy completion and browser behavior before claiming preview acceptance.
+
 # Bookkeys migration status
 
 ## Repository audit: migration tracks
