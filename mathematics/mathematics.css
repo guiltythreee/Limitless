@@ -106,3 +106,11 @@ html[data-theme="light"] .math-cross-disciplinary-symbol{background:#e0f5ed;colo
 .mathematics-page .math-subject-planned { border-style: dashed; }
 .mathematics-page .math-subject-state { font-size: .75rem; letter-spacing: .03em; }
 .mathematics-page .mathematics-global a { font-size: .8125rem; }
+
+/* Supporting labels remain readable at compact directory density. */
+.mathematics-page .mathematics-meta,
+.mathematics-page .mathematics-breadcrumb,
+.mathematics-page .mathematics-branch-count,
+.mathematics-page .math-branch-index,
+.mathematics-page .mathematics-footer { font-size: .75rem; line-height: 1.5; }
+.mathematics-page .mathematics-breadcrumb { font-size: .8125rem; }
