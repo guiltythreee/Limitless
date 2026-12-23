@@ -19,7 +19,12 @@ function inlineLibrary(id) {
   return end < 0 ? "" : legacy.slice(from, end).trim();
 }
 const deploy = readFileSync(join(root, ".github/workflows/deploy-cloudflare.yml"), "utf8");
-const sharedEpubParser = readFileSync(join(root, "shared/epub/epub-reader.mjs"), "utf8")
+const sharedEpubSource = readFileSync(join(root, "shared/epub/epub-reader.mjs"), "utf8");
+const chapterHelpersStart = sharedEpubSource.indexOf("// Bookkeys' shared chapter defaults");
+const chapterHelpersEnd = sharedEpubSource.indexOf("// table-of-contents entry that points at an anchor inside one.", chapterHelpersStart);
+const sharedEpubParser = (chapterHelpersStart >= 0 && chapterHelpersEnd > chapterHelpersStart
+  ? sharedEpubSource.slice(0, chapterHelpersStart) + sharedEpubSource.slice(chapterHelpersEnd)
+  : sharedEpubSource)
   .replace(/^export /gm, "")
   .replace(/^  if \(typeof ePub !== "function"\) return Promise\.reject\(\{ epubInvalid: true \}\);\n/gm, "")
   .replace(/\bepubTidyChapters\b/g, "tidyChapters")
