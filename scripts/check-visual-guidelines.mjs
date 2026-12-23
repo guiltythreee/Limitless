@@ -21,7 +21,7 @@ export function inspectAddedCssLines(diff) {
     const exception = /visual-exception:\s*\S/i.test(source) || /visual-exception:\s*\S/i.test(previousAddedLine);
     const declarationText = source.includes("{") ? source.slice(source.indexOf("{") + 1) : source;
     for (const rawDeclaration of declarationText.split(";")) {
-      const declaration = rawDeclaration.replace(/\\/\\*.*?\\*\\//g, "").trim().match(/^([\\w-]+)\\s*:\\s*(.*)$/);
+      const declaration = rawDeclaration.replace(/\/\*.*?\*\//g, "").trim().match(/^([\w-]+)\s*:\s*(.*)$/);
       if (!declaration) continue;
       const [, property, value] = declaration;
       if (colourProperty.test(property) && literalColour.test(value) &&
@@ -29,15 +29,15 @@ export function inspectAddedCssLines(diff) {
         findings.push({ file, line: source.trim(), rule: "Use shared semantic colour tokens (var(--ll-…)); for a deliberate exception add a nearby /* visual-exception: reason */ comment." });
       }
       if (property.toLowerCase() === "font-size") {
-        const size = value.match(/^(\\d+(?:\\.\\d+)?)\\s*(px|pt)\\b/i);
+        const size = value.match(/^(\d+(?:\.\d+)?)\s*(px|pt)\b/i);
         if (size && Number(size[1]) * (size[2].toLowerCase() === "pt" ? 4 / 3 : 1) < 12) {
           findings.push({ file, line: source.trim(), rule: "New UI text must not be smaller than 12 CSS px. Prefer 16px for reading copy." });
         }
       }
-      if (property.toLowerCase() === "outline" && /^(?:none|0)(?:\\s|$)/i.test(value)) {
+      if (property.toLowerCase() === "outline" && /^(?:none|0)(?:\s|$)/i.test(value)) {
         findings.push({ file, line: source.trim(), rule: "Do not remove keyboard focus outlines; define a visible :focus-visible treatment." });
       }
-      if (property.toLowerCase() === "transition" && /^all\\b/i.test(value)) {
+      if (property.toLowerCase() === "transition" && /^all\b/i.test(value)) {
         findings.push({ file, line: source.trim(), rule: "Avoid transition: all; animate only the properties that need motion." });
       }
     }
