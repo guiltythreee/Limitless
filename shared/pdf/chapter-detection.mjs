@@ -217,7 +217,7 @@ export function detectChapterStarts(pages, outline = []) {
       const token = clean(item.match[1]).toLowerCase();
       const number = /^[a-z]$/.test(token) ? token.charCodeAt(0) - 96 : chapterNumber(token);
       if (!Number.isFinite(number) || number <= lastAppendixNumber ||
-          (Number(item.line.size) || 0) < (medianSize || 1) * 1.4) continue;
+          (Number(item.line.size) || 0) < (medianSize || 1) * 1.1) continue;
       const title = clean(item.match[2]) || clean(topLines[topLines.indexOf(item.line) + 1]?.text);
       found.push({ p: pageIndex, title: "Appendix " + token.toUpperCase() + (title ? ": " + title : "") });
       lastAppendixNumber = number;
