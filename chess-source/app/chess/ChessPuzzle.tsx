@@ -399,7 +399,7 @@ export default function ChessPuzzle(){
         <button type="button" className={viewMode==="replay"?"is-active":""} aria-pressed={viewMode==="replay"} onClick={()=>setViewMode("replay")}>Replay a game</button>
         <button type="button" className={viewMode==="lichess"?"is-active":""} aria-pressed={viewMode==="lichess"} onClick={()=>setViewMode("lichess")}>Lichess puzzles</button>
       </nav>
-      {viewMode==="replay"?<PgnReplay/>:viewMode==="lichess"?<LichessPuzzleTraining onAttempt={saveLichessAttempt} savedAttempts={storedEvents.length} storageStatus={storageStatus} storagePending={storagePending}/>:<>
+      {viewMode==="replay"?<PgnReplay/>:viewMode==="lichess"?<LichessPuzzleTraining onAttempt={saveLichessAttempt} savedAttempts={storedEvents.filter((event)=>event.source==="lichess")} storageStatus={storageStatus} storagePending={storagePending}/>:<>
       <section className="puzzle-heading" aria-labelledby="puzzle-title">
         <div className="puzzle-eyebrow">PUZZLE {String(puzzleIndex+1).padStart(3,"0")} <span>·</span> {puzzle.theme.toUpperCase()}</div>
         <h1 id="puzzle-title">{puzzle.title}</h1>
