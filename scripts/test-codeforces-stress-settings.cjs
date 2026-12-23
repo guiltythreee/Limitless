@@ -270,6 +270,10 @@ test("draft quota failures explain recovery without risking the saved site data"
   assert.match(practice, /Do not clear Limitless site data/);
   assert.match(practice, /copy it before navigating away/);
   assert.match(practice, /draftStorageFailureMessage\(error, draftMirrorAvailable\)/);
+  assert.match(practice, /function customTestStorageFailureMessage\(error, operation\)/);
+  assert.match(practice, /custom test .*was not saved/);
+  assert.match(practice, /customTestStorageFailureMessage\(error, 'save'\)/);
+  assert.match(practice, /customTestStorageFailureMessage\(error, 'remove'\)/);
 });
 
 test("late draft operation failures cannot overwrite a newly selected problem status", () => {
