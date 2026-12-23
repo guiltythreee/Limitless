@@ -2,7 +2,7 @@
 -- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
 BEGIN;
 SET LOCAL search_path = public, extensions;
-SELECT plan(28);
+SELECT plan(29);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
