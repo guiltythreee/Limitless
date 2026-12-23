@@ -1447,6 +1447,42 @@ try {
   if (!offlineMathStyle.includes("KaTeX_Main")) fail("the cold offline statement did not load the cached KaTeX stylesheet");
   if (await offlinePage.locator("#cf-practice-code").inputValue() !== code) fail("the offline workspace did not restore its local draft");
   if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("requires an execution runtime")) fail("offline execution limitation was not communicated");
+
+  // A saved-package read must not open an old copy after another navigation begins.
+  await offlinePage.evaluate(() => {
+    const offline = window.LimitlessCodeforcesOffline;
+    window.__originalOfflineGet = offline.get.bind(offline);
+    window.__offlineGetStarted = false;
+    window.__releaseOfflineGet = null;
+    offline.get = async (...args) => {
+      window.__offlineGetStarted = true;
+      await new Promise(resolve => { window.__releaseOfflineGet = resolve; });
+      const pack = await window.__originalOfflineGet(...args);
+      return pack ? { ...pack, problem: { ...pack.problem, name: "Stale offline package" } } : pack;
+    };
+  });
+  await offlinePage.locator('[data-offline-open="2000-A"]').click();
+  await offlinePage.waitForFunction(() => window.__offlineGetStarted === true, null, { timeout: 10000 });
+  await offlinePage.evaluate(() => {
+    window.__navigationStarted = new Promise(resolve => window.addEventListener("limitless:codeforces-navigation-started", resolve, { once: true }));
+    window.__currentNavigationPromise = window.LimitlessCodeforcesPractice.open({
+      contestId: 2000, index: "A", name: "Current navigation", tags: []
+    });
+  });
+  await offlinePage.waitForFunction(() => window.__navigationStarted instanceof Promise, null, { timeout: 5000 });
+  await offlinePage.evaluate(() => window.__releaseOfflineGet?.());
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "Current navigation", null, { timeout: 15000 });
+  await offlinePage.waitForTimeout(100);
+  if (await offlinePage.locator("#cf-practice-title").textContent() !== "Current navigation") {
+    fail("a delayed saved-package read replaced a newer problem navigation");
+  }
+  await offlinePage.evaluate(() => {
+    window.LimitlessCodeforcesOffline.get = window.__originalOfflineGet;
+    delete window.__originalOfflineGet;
+  });
+  await offlinePage.locator('[data-offline-open="2000-A"]').click();
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 10000 });
+
   await offlinePage.locator("#cf-practice-custom-tests summary").click();
   await offlinePage.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
   if (!(await offlinePage.locator("#cf-practice-custom-run").isDisabled())) fail("custom test execution remained enabled without an internet connection");
