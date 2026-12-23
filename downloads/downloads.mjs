@@ -48,20 +48,28 @@ function renderPackages() {
     : state.packages.length ? "Your offline-ready features and optional public problem copies are listed below." : "No offline-ready items were found in the supported feature stores.";
 }
 
-async function renderStorage() {
+let refreshSequence = 0;
+
+async function renderStorage(sequence) {
   const estimate = await getStorageEstimate();
+  if (sequence !== refreshSequence) return;
   $("downloads-storage").textContent = estimate.supported && estimate.usage != null
     ? formatBytes(estimate.usage) + (estimate.quota != null ? " / " + formatBytes(estimate.quota) : "")
     : "Unavailable";
 }
 
 async function refresh() {
+  const sequence = ++refreshSequence;
   $("downloads-feedback").textContent = "Checking offline features…";
   const result = await listDownloads();
+  // Initial discovery and a user-triggered refresh can overlap. Only the newest
+  // inventory snapshot may update the UI; an older, slower store response must
+  // not overwrite packages discovered by the later refresh.
+  if (sequence !== refreshSequence) return;
   state.packages = result.packages;
   state.errors = result.errors;
   renderPackages();
-  await renderStorage();
+  await renderStorage(sequence);
 }
 
 $("downloads-search").addEventListener("input", renderPackages);
