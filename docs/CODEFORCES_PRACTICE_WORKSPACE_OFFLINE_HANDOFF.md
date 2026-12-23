@@ -1245,3 +1245,15 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - It reuses the repository's existing Playwright dependency installation and static HTTP server, then executes the existing browser audit against the local app shell. No new browser test harness or app server implementation was added.
 - The workflow runs static Codeforces contracts and the full browser acceptance, including IndexedDB quota/interrupted writes, custom-test/checkpoint recovery, local/remote disconnect behavior, stale same-problem reads, cold offline restart, and keyboard navigation in both entry points.
 - The workflow has not completed yet; exact-head Actions status is being checked.
+
+
+## Stress-workbench session lifecycle — 23 December 2026
+
+- The stress workbench now treats every problem-open event as a new workspace session, including reopening the same problem ID. It preserves the in-memory reference/settings when the same problem is reopened, but invalidates pending reads and cancels any prior stress/replay operation.
+- The problem-closed event increments the workbench generation and aborts active stress/replay controllers. A provider's late progress/result callback is ignored.
+- Saved-counterexample reads capture the workspace generation as well as the problem ID, so a delayed IndexedDB read from a closed session cannot overwrite the reopened same-problem list.
+- Stress-run cleanup is tied to the controller instance that started the run. A late finally from an earlier run cannot clear a newer run's busy state.
+- Added deterministic Node regression coverage for closing/reopening the same problem during a pending counterexample read and during an active stress run.
+- Reuse decision: extend the existing workspaceGeneration, AbortControllers, local custom-test store and Node test harness. No additional session manager, store or provider.
+- Backup: backup/codeforces-phase5-before-stress-session-lifecycle-guards-20261223-current.
+- Runtime tests remain deferred until the implementation batch is complete.
