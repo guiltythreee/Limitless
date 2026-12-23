@@ -22,6 +22,7 @@ const deploy = readFileSync(join(root, ".github/workflows/deploy-cloudflare.yml"
 const smoke = readFileSync(join(root, "scripts/verify-bookkeys-production.mjs"), "utf8");
 const productionSpec = readFileSync(join(root, "tools/typing-next-source/e2e/bookkeys-legacy-production.spec.ts"), "utf8");
 const productionConfig = readFileSync(join(root, "tools/typing-next-source/playwright.bookkeys-production.config.ts"), "utf8");
+const workerVersionIdPatternSource = String.raw`/^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$/`;
 const sharedEpubSource = readFileSync(join(root, "shared/epub/epub-reader.mjs"), "utf8");
 const chapterHelpersStart = sharedEpubSource.indexOf("// Bookkeys' shared chapter defaults");
 const chapterHelpersEnd = sharedEpubSource.indexOf("// Chapter list over the finished sections:", chapterHelpersStart);
@@ -79,4 +80,19 @@ test("the production smoke targets the actual legacy route and meaningful reader
   assert.match(productionSpec, /#openSettings/);
   assert.match(productionConfig, /LIMITLESS_WORKER_VERSION_ID/);
   assert.match(productionConfig, /BOOKKEYS_PRODUCTION_ORIGIN is required/);
+});
+
+test("production smoke and Playwright config enforce a canonical Worker version UUID", () => {
+  assert.ok(smoke.includes(workerVersionIdPatternSource));
+  assert.ok(productionConfig.includes(workerVersionIdPatternSource));
+  const uuid = /^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$/;
+  assert.match("123e4567-e89b-12d3-a456-426614174000", uuid);
+  for (const invalid of [
+    "------------------------------------",
+    "123e4567e89b12d3a4564266141740000000",
+    "123e4567-e89b-12d3-a456-42661417400g",
+    "123e4567-e89b-12d3-a456-42661417400",
+  ]) {
+    assert.doesNotMatch(invalid, uuid);
+  }
 });
