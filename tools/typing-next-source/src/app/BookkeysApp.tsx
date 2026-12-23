@@ -665,23 +665,39 @@ export default function BookkeysApp() {
         databaseReadyRef.current = opening;
         opened = await opening;
         const entries = await opened.listMetadata();
-        const [gothic, garden] = await Promise.all([
+        if (!active) { opened.close(); return; }
+
+        // The library is the core database capability. Optional artwork and
+        // shelf preferences must not prevent it from becoming usable when a
+        // secondary read or localStorage access fails.
+        setDatabase(opened);
+        setLibrary(entries.sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+
+        const [gothicResult, gardenResult] = await Promise.allSettled([
           opened.getArtwork("art:gothic"),
           opened.getArtwork("art:garden"),
         ]);
         if (!active) { opened.close(); return; }
+        const gothic = gothicResult.status === "fulfilled" ? gothicResult.value : undefined;
+        const garden = gardenResult.status === "fulfilled" ? gardenResult.value : undefined;
         setArtwork({
           ...(safeArtworkDataUrl(gothic) ? { gothic } : {}),
           ...(safeArtworkDataUrl(garden) ? { garden } : {}),
         });
-        setDatabase(opened);
-        setLibrary(entries.sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
-        const loadedShelves = readShelves(window.localStorage.getItem("bookkeys:shelves"));
-        const known = new Set(loadedShelves.map((shelf) => shelf.id));
-        for (const entry of entries) {
-          if (entry.shelf && !known.has(entry.shelf)) loadedShelves.push({ id: entry.shelf, name: entry.shelf });
+
+        try {
+          const loadedShelves = readShelves(window.localStorage.getItem("bookkeys:shelves"));
+          const known = new Set(loadedShelves.map((shelf) => shelf.id));
+          for (const entry of entries) {
+            if (entry.shelf && !known.has(entry.shelf)) loadedShelves.push({ id: entry.shelf, name: entry.shelf });
+          }
+          setShelves(loadedShelves);
+        } catch {
+          setStatus("Library loaded, but saved shelf preferences are unavailable in this browser.");
         }
-        setShelves(loadedShelves);
+        if (gothicResult.status === "rejected" || gardenResult.status === "rejected") {
+          setArtworkStatus("Library loaded, but saved custom artwork could not be read.");
+        }
         
       } catch {
         // Resolve the readiness gate as unavailable so imports can still open
