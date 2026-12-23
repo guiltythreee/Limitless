@@ -1,3 +1,4 @@
+@import url("../shared/visual/foundation.css");
 :root { --comp-panel: rgba(10,9,17,.82); --comp-border: rgba(232,203,139,.22); --comp-muted: #cdbd91; --comp-ink: #f4e8c8; --comp-accent: #e8cb8b; }
 .competition-page { min-height:100vh; color:var(--comp-ink); }
 .competition-nav { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:15px max(5vw,20px); background:rgba(7,6,12,.86); border-bottom:1px solid var(--comp-border); backdrop-filter:blur(16px); }
@@ -583,3 +584,31 @@ html[data-theme="light"] .baseline-panel { box-shadow:0 8px 25px rgba(92,67,27,.
 .baseline-weight small { color:var(--comp-muted); font-size:11px; }
 .baseline-reset { margin-top:12px; padding:6px 12px; border:1px solid var(--comp-border); background:transparent; color:var(--comp-accent); font:12px Arial,sans-serif; cursor:pointer; }
 @media (max-width:900px) { .baseline-weight { grid-template-columns:1fr 64px 36px; } }
+
+
+/* Competition workspace visual roles */
+.competition-page {
+  --comp-panel: var(--ll-surface);
+  --comp-border: var(--ll-line);
+  --comp-muted: var(--ll-muted);
+  --comp-ink: var(--ll-ink);
+  --comp-accent: var(--ll-accent);
+  font-family: var(--ll-font-ui);
+}
+html[data-theme="light"] .competition-page {
+  --comp-panel: var(--ll-surface);
+  --comp-border: var(--ll-line);
+  --comp-muted: var(--ll-muted);
+  --comp-ink: var(--ll-ink);
+  --comp-accent: var(--ll-accent);
+}
+.competition-page .competition-nav { background: var(--ll-surface); border-color: var(--ll-line); }
+.competition-page .competition-brand { color: var(--ll-accent); }
+.competition-page .competition-lede { font-size: 1rem; line-height: 1.65; }
+.competition-page :is(.overview-card, .safety-panel, .subject-card, .week-card, .mock-history, .data-section, .mock-form) {
+  border-color: var(--ll-line);
+  border-radius: var(--ll-radius);
+  background: var(--ll-surface);
+}
+.competition-page :is(button, input, select, textarea) { font-family: var(--ll-font-ui); }
+.competition-page :is(input, select, textarea) { color: var(--ll-ink); background: var(--ll-surface-raised); border-color: var(--ll-line); }
