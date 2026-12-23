@@ -51,6 +51,7 @@ const THEME_SKILLS:Readonly<Record<string,readonly ChessSkillId[]>>={
   pin:["tactical-pattern-recognition","forcing-move-identification"],
   skewer:["tactical-pattern-recognition","forcing-move-identification"],
   discoveredAttack:["tactical-pattern-recognition","forcing-move-identification"],
+  enPassant:["tactical-pattern-recognition","candidate-move-generation"],
   discoveredCheck:["tactical-pattern-recognition","forcing-move-identification"],
   doubleCheck:["tactical-pattern-recognition","forcing-move-identification"],
   xRayAttack:["tactical-pattern-recognition","candidate-move-generation"],
