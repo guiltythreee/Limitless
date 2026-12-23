@@ -15,18 +15,20 @@ from pathlib import Path
 
 SENSITIVE_PATH = re.compile(
     r"(^|/)(?:"
-    r"\.env(?:\..*)?|\.dev\.vars(?:\..*)?|\.npmrc|\.pypirc|"
-    r"\.git-credentials|(?:[^/]*[._-])?credentials(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|",
-    r"(?:[^/]*[._-])?secrets?(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|",
-    r"\.netrc|application_default_credentials\.json|",
-    r"service[-_]?account(?:[._-][^/]*)?\.json|",
-    r"\.docker/config\.json|\.kube/config|kubeconfig|",
-    r"\.azure/(?:accessTokens|azureProfile)\.json|",
-    r"[^/]*\.tfstate(?:\.backup)?|terraform\.tfvars(?:\.json)?|",
-    r"(?:[^/]*[._-])?secrets?(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|
-    r"id_(?:rsa|ed25519)|"
+    # Common local and CI credential files.
+    r"\.env(?:\..*)?|\.dev\.vars(?:\..*)?|\.npmrc|\.pypirc|\.netrc|"
+    r"\.git-credentials|(?:[^/]*[._-])?credentials(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|"
+    r"(?:[^/]*[._-])?secrets?(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|"
+    # Cloud provider, container registry and cluster credentials.
+    r"application_default_credentials\.json|service[-_]?account(?:[._-][^/]*)?\.json|"
+    r"\.docker/config\.json|\.kube/config|kubeconfig|"
+    r"\.azure/(?:accessTokens|azureProfile)\.json|"
+    # SSH private keys and infrastructure state can embed provider secrets.
+    r"id_(?:rsa|ed25519|ecdsa|dsa)(?:_sk)?|"
+    r"[^/]*\.tfstate(?:\.backup)?|terraform\.tfvars(?:\.json)?|"
     r"[^/]*\.(?:pem|p12|pfx|key)"
-    r")$",
+    r")$"
+    ,
     re.IGNORECASE,
 )
 
