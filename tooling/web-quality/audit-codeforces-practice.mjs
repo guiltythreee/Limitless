@@ -981,6 +981,8 @@ try {
     const store = window.LimitlessCodeforcesOffline;
     const originalCustomRead = store.listCustomTests.bind(store);
     const originalVersionRead = store.listDraftVersions.bind(store);
+    window.__originalListCustomTests = originalCustomRead;
+    window.__originalListDraftVersions = originalVersionRead;
     window.__releaseStaleCustomRead = null;
     window.__releaseStaleVersionRead = null;
     window.__staleCustomReadStarted = false;
@@ -1025,11 +1027,12 @@ try {
     || sameProblemReopenState.history.includes("stale same-problem")) {
     fail("an older IndexedDB read overwrote the newly reopened session for the same problem");
   }
-  const offlineStore = window.LimitlessCodeforcesOffline;
   await page.evaluate(() => {
     const store = window.LimitlessCodeforcesOffline;
-    store.listCustomTests = store.listCustomTests.bind(store);
-    store.listDraftVersions = store.listDraftVersions.bind(store);
+    store.listCustomTests = window.__originalListCustomTests;
+    store.listDraftVersions = window.__originalListDraftVersions;
+    delete window.__originalListCustomTests;
+    delete window.__originalListDraftVersions;
   });
 
   // The embedded workspace close action must remain keyboard-operable.
