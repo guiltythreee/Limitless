@@ -412,6 +412,32 @@
     }));
   }
 
+  // PostgREST may cap a response at the project's configured max_rows.
+  // Page by storage_key so accounts with many per-problem Codeforces notes do
+  // not silently hydrate only the first response window.
+  async function readAccountProgress(userId) {
+    const pageSize = 500;
+    const rows = [];
+    let afterKey = null;
+    while (true) {
+      let query = client.from(TABLE)
+        .select("storage_key,value_text,is_deleted,revision,updated_at")
+        .order("storage_key", { ascending: true })
+        .limit(pageSize);
+      if (afterKey !== null) query = query.gt("storage_key", afterKey);
+      const result = await query.eq("user_id", userId);
+      if (result?.error) throw result.error;
+      const page = Array.isArray(result?.data) ? result.data : [];
+      rows.push(...page);
+      if (page.length < pageSize) return { data: rows, error: null };
+      const lastKey = page[page.length - 1]?.storage_key;
+      if (typeof lastKey !== "string" || (afterKey !== null && lastKey <= afterKey)) {
+        throw new Error("Cloud progress pagination did not advance; no partial snapshot was applied.");
+      }
+      afterKey = lastKey;
+    }
+  }
+
   function snapshotLocal() {
     const result = new Map();
     for (let i = 0; i < localStorage.length; i++) {
@@ -495,9 +521,7 @@
       return false;
     }
 
-    const readResult = await client.from(TABLE)
-      .select("storage_key,value_text,is_deleted,revision,updated_at")
-      .eq("user_id", userId);
+    const readResult = await readAccountProgress(userId);
     if (activeUserId !== userId) return false;
     if (readResult?.error) throw readResult.error;
     const afterSession = await client.auth.getSession();
@@ -544,9 +568,7 @@
       const userId = activeUserId;
       const beforeReadSession = await client.auth.getSession();
       if (beforeReadSession?.error || beforeReadSession?.data?.session?.user?.id !== userId) return false;
-      const readResult = await client.from(TABLE)
-        .select("storage_key,value_text,is_deleted,revision,updated_at")
-        .eq("user_id", userId);
+      const readResult = await readAccountProgress(userId);
       if (activeUserId !== userId) return false;
       if (readResult?.error) throw readResult.error;
       const afterReadSession = await client.auth.getSession();
@@ -823,10 +845,7 @@
       // writes from both current and outdated clients.
       let readResult;
       try {
-        readResult = await client
-          .from(TABLE)
-          .select("storage_key,value_text,is_deleted,revision,updated_at")
-          .eq("user_id", userId);
+        readResult = await readAccountProgress(userId);
       } catch (error) {
         remoteReadFailed = true;
         throw error;
