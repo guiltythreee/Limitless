@@ -245,6 +245,8 @@ try {
   for (const entry of chapterFiles) {
     const chapterBytes = await entry.async("uint8array");
     const chapterPackage = await JSZip.loadAsync(chapterBytes);
+    assert.equal(await chapterPackage.file("mimetype").async("string"), "application/epub+zip", "chapter output retains the EPUB package media type");
+    assert.ok(chapterPackage.file("META-INF/container.xml"), "chapter output retains the OCF container document");
     const packageText = await chapterPackage.file("OEBPS/content.opf").async("string");
     const spineText = packageText.match(/<spine\b[^>]*>([\s\S]*?)<\/spine>/)?.[1] || "";
     assert.equal((spineText.match(/<itemref\b/g) || []).length, 1, "each package has one selected spine range");
