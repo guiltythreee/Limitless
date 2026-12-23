@@ -1,7 +1,7 @@
 ## Current checkpoint — 24 December 2026
 
 **Current main base:** `fb3454ccd9b2c87b3cb7bfd3a7a4afa921f56a0a`.
-**Current PR #1392 head:** `6bf3722dc0a4c898de69b51c36f3338e7947c9f2`.
+**Current PR #1392 head:** `0273388c7e7f3f8b0bb40aede9c7f9e7419cd744` (merge commit bringing in `main` at `d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7`).
 **Production reader:** the production shell embeds the preserved standalone `bookkeys-legacy.html`; the compatibility URL redirects there. The React/TypeScript reader remains isolated from production.
 **Latest completed validation before this hardening change:** Bookkeys migration [51426263245](https://github.com/guiltythreee/Limitless/actions/runs/51426263245), Bookkeys regression [51426263174](https://github.com/guiltythreee/Limitless/actions/runs/51426263174), and isolated preview deployment [51426257397](https://github.com/guiltythreee/Limitless/actions/runs/51426257397) passed on preceding head `5af3e4db98b12609629604d11bb8dbe925ac469a`. Exact-head CI for the Worker-version UUID hardening and the follow-up pin-propagation regression is pending: Bookkeys migration [51431982008](https://github.com/guiltythreee/Limitless/actions/runs/51431982008) and Bookkeys regression [51431981921](https://github.com/guiltythreee/Limitless/actions/runs/51431981921) are pending runner execution. The latest isolated preview deployment [51431247299](https://github.com/guiltythreee/Limitless/actions/runs/51431247299) is also pending; its last successful deployed-preview evidence remains [51426257397](https://github.com/guiltythreee/Limitless/actions/runs/51426257397) on the earlier head.
 **Preview URL:** https://limitless-bookkeys-preview.beyondthelimits.workers.dev/tools/typing-next-preview/.
