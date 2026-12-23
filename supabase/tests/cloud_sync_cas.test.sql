@@ -4,7 +4,7 @@
 -- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
 BEGIN;
 SET LOCAL search_path = public, extensions;
-SELECT plan(35);
+SELECT plan(39);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
@@ -19,14 +19,14 @@ SELECT ok(
   'the revision column rejects non-positive values'
 );
 SELECT ok(
-  (SELECT prosecdef FROM pg_proc WHERE oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure),
+  (SELECT prosecdef FROM pg_proc WHERE oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)'::regprocedure),
   'the CAS RPC is SECURITY DEFINER'
 );
 SELECT ok(
   EXISTS (
     SELECT 1
     FROM pg_proc p, unnest(p.proconfig) AS setting
-    WHERE p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure
+    WHERE p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)'::regprocedure
       AND setting = 'search_path=""'
   ),
   'the SECURITY DEFINER RPC pins an empty search_path'
@@ -36,7 +36,7 @@ SELECT ok(
     SELECT 1
     FROM pg_proc p
     JOIN pg_roles r ON r.oid = p.proowner
-    WHERE p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure
+    WHERE p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)'::regprocedure
       AND (r.rolsuper OR r.rolbypassrls)
   ),
   'the function owner can perform the protected table operations despite RLS'
@@ -50,17 +50,17 @@ SELECT ok(NOT has_table_privilege('authenticated', 'public.user_progress', 'UPDA
 SELECT ok(NOT has_table_privilege('authenticated', 'public.user_progress', 'DELETE'),
   'authenticated cannot DELETE directly');
 SELECT ok(has_function_privilege('authenticated',
-  'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)', 'EXECUTE'),
+  'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)', 'EXECUTE'),
   'authenticated can execute the CAS RPC');
 SELECT ok(NOT has_function_privilege('anon',
-  'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)', 'EXECUTE'),
+  'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)', 'EXECUTE'),
   'anon cannot execute the CAS RPC');
 SELECT ok(
   NOT EXISTS (
     SELECT 1
     FROM pg_proc p
     CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
-    WHERE p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure
+    WHERE p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint,uuid)'::regprocedure
       AND acl.grantee = 0
       AND acl.privilege_type = 'EXECUTE'
   ),
@@ -87,7 +87,7 @@ SELECT is((SELECT count(*) FROM public.user_progress WHERE storage_key = 'bookke
 SELECT results_eq(
   $$SELECT outcome, revision FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"version":2}', false, 1
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   $$VALUES ('applied'::text, 2::bigint)$$,
   'a write against the current revision is applied and increments the revision'
 );
@@ -95,7 +95,7 @@ SELECT results_eq(
 SELECT results_eq(
   $$SELECT outcome, revision, value_text FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"version":3}', false, 1
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   $$VALUES ('conflict'::text, 2::bigint, '{"version":2}'::text)$$,
   'a stale write returns the current value without overwriting it'
 );
@@ -103,7 +103,7 @@ SELECT results_eq(
 SELECT results_eq(
   $$SELECT outcome, revision, is_deleted FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', NULL, true, 2
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   $$VALUES ('applied'::text, 3::bigint, true)$$,
   'a current tombstone is applied as the next revision'
 );
@@ -111,7 +111,7 @@ SELECT results_eq(
 SELECT results_eq(
   $$SELECT outcome, revision, is_deleted FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"resurrect":true}', false, 2
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   $$VALUES ('conflict'::text, 3::bigint, true)$$,
   'a stale write cannot resurrect a newer tombstone'
 );
@@ -119,7 +119,7 @@ SELECT results_eq(
 SELECT results_eq(
   $$SELECT outcome, revision FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'limitless.profile-equipment.v1', '{"title":"test"}', false, NULL
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   $$VALUES ('applied'::text, 1::bigint)$$,
   'a first write inserts an approved key at revision one'
 );
@@ -127,7 +127,7 @@ SELECT results_eq(
 SELECT results_eq(
   $$SELECT outcome, revision FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'limitless.competition.codeforces-note.v1.123A', 'synthetic note', false, NULL
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   $$VALUES ('applied'::text, 1::bigint)$$,
   'the documented dynamic Codeforces problem-note prefix accepts a problem key'
 );
@@ -135,7 +135,7 @@ SELECT results_eq(
 SELECT throws_ok(
   $$SELECT * FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'limitless.competition.codeforces-note.v1.', 'empty-suffix', false, NULL
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   '22023', 'Storage key is not registered for cloud sync',
   'the dynamic Codeforces note prefix requires a non-empty problem key'
 );
@@ -143,7 +143,7 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$SELECT * FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000002', 'hc3-progress-v3', '{"bad":true}', false, NULL
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   '42501', 'The requested account does not match the authenticated user',
   'the RPC rejects a caller-supplied account other than auth.uid()'
 );
@@ -151,7 +151,7 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$SELECT * FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'unregistered.test.key', '{"bad":true}', false, NULL
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   '22023', 'Storage key is not registered for cloud sync',
   'the database rejects an unregistered storage key'
 );
@@ -159,7 +159,7 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$SELECT * FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'limitless.bookTracker.test', '{"private":true}', false, NULL
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   '22023', 'Storage key is not registered for cloud sync',
   'the database rejects the device-local Lectern namespace'
 );
@@ -167,14 +167,14 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$SELECT * FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"bad":true}', false, 0
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   '22023', 'Invalid expected revision',
   'the RPC rejects zero or negative expected revisions'
 );
 SELECT throws_ok(
   $$SELECT * FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', 'not-null-for-delete', true, 3
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   '22023', 'Invalid progress value/tombstone state',
   'the RPC rejects malformed tombstone payloads'
 );
@@ -183,7 +183,7 @@ SELECT set_config('request.jwt.claim.sub', '', true);
 SELECT throws_ok(
   $$SELECT * FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"bad":true}', false, 3
-  )$$,
+  , '00000000-0000-4000-8000-000000000001')$$,
   '28000', 'Authentication is required',
   'the RPC rejects calls without an authenticated user'
 );
@@ -225,6 +225,14 @@ SELECT is(
   1::bigint,
   'existing rows receive the initial revision without being rewritten'
 );
+
+SELECT has_table('public', 'cloud_sync_control', 'the restore generation is stored outside per-record revision rows');
+SELECT ok(has_function_privilege('authenticated', 'public.get_cloud_sync_generation()', 'EXECUTE'),
+  'authenticated clients can read the current restore generation');
+SELECT ok(NOT has_table_privilege('authenticated', 'public.cloud_sync_control', 'UPDATE'),
+  'authenticated clients cannot rotate or disable the restore generation');
+SELECT is((SELECT count(*) FROM public.cloud_sync_control WHERE singleton = true AND enabled = true), 1::bigint,
+  'the singleton restore fence is initialized and enabled for the disposable test');
 
 SELECT * FROM finish();
 ROLLBACK;
