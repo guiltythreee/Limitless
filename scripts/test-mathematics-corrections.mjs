@@ -12,6 +12,8 @@ const la03 = read("../linear-algebra-source/app/content/rank03.ts");
 const la04 = read("../linear-algebra-source/app/content/rank04.ts");
 const calculus = read("../calculus/depth/limits.mjs");
 const derivatives = read("../calculus/depth/derivatives.mjs");
+const partials = read("../calculus/lesson-extensions/partials.mjs");
+const taylor = read("../calculus/lesson-extensions/taylor.mjs");
 const odes = read("../calculus/depth/odes.mjs");
 const kurtosis = read("../statistics-source/content/chapters/chapter-01-theory.md");
 const mle = read("../statistics-source/content/chapters/chapter-05-theory.md");
@@ -65,6 +67,8 @@ assert.ok(calculus.includes("g(x)=x") && calculus.includes("f(g(x))=1") && calcu
 assert.ok(derivatives.includes("domain") && derivatives.includes("x>0"));
 assert.ok(derivatives.includes("f'(y)\\ne0") && derivatives.includes("-1<x<1") && derivatives.includes("every real"));
 assert.ok(derivatives.includes("y\\ne0") && derivatives.includes("vertical"));
+assert.ok(partials.includes("twice continuously differentiable") && partials.includes("test is inconclusive"));
+assert.ok(taylor.includes("n+1\\\\) continuous derivatives") && taylor.includes("Lagrange remainder"));
 assert.ok(odes.includes("resonant initial-value problem") && odes.includes("sin2t"));
 const resonantY = (t) => (t / 4) * Math.sin(2 * t);
 const resonantYPrime = (t) => 0.25 * Math.sin(2 * t) + (t / 2) * Math.cos(2 * t);
