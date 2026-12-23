@@ -133,9 +133,9 @@ SELECT results_eq(
 );
 
 SELECT throws_ok(
-  $SELECT * FROM public.compare_and_set_user_progress(
+  $$SELECT * FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'limitless.competition.codeforces-note.v1.', 'empty-suffix', false, NULL
-  )$,
+  )$$,
   '22023', 'Storage key is not registered for cloud sync',
   'the dynamic Codeforces note prefix requires a non-empty problem key'
 );
