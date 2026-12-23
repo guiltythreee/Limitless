@@ -27,7 +27,7 @@ fi
 echo "Isolated workspace: $project"
 echo "The container receives only this committed snapshot, not your original checkout or .git history."
 echo "The sandbox has no Git remote and receives no GitHub, Cloudflare or Supabase credentials."
-echo "Do not add credentials or private datasets through the Agent Canvas UI."
+echo "Do not add Limitless, GitHub, Cloudflare, Supabase or other production credentials or private datasets. Configure only a dedicated model-provider key in Agent Canvas settings; it is stored in the named OpenHands volume."
 
 docker pull "$image"
 docker run --rm -it \
