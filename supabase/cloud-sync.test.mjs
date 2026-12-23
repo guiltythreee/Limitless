@@ -452,6 +452,14 @@ assert.equal(partialOutbox.upserts.length, 0,
   "no CAS writes are attempted from a partially restored outbox");
 assert.equal(partialOutbox.window.LimitlessCloudSync.isReady(), false,
   "a partially valid outbox cannot enable account hydration");
+const localEditDuringOutboxRecovery = JSON.stringify({ completed: ["edited-while-sync-paused"] });
+partialOutbox.storage.setItem(CODEFORCES_ACCOUNT_HISTORY_KEY, localEditDuringOutboxRecovery);
+assert.equal(partialOutbox.storage.getItem(OUTBOX_KEY), partialOutboxRaw,
+  "local-first edits while recovery is paused cannot overwrite the unreadable durable outbox");
+assert.equal(partialOutbox.storage.getItem(CODEFORCES_ACCOUNT_HISTORY_KEY), localEditDuringOutboxRecovery,
+  "local-first edits remain available while cloud sync is paused");
+assert.equal(partialOutbox.upserts.length, 0,
+  "local-first edits cannot trigger CAS writes before outbox recovery");
 
 // Once the user repairs the durable record, online recovery must restore every
 // row rather than first overwriting it with the earlier partial in-memory map.
@@ -474,15 +482,15 @@ const repairedOutboxRaw = JSON.stringify([
 partialOutbox.storage.setItem(OUTBOX_KEY, repairedOutboxRaw);
 partialOutbox.fireWindowEvent("online");
 for (let attempt = 0; attempt < 40 &&
-    (!partialOutbox.window.LimitlessCloudSync.isReady() || partialOutbox.remoteRows.length < 2); attempt++) {
+    (!partialOutbox.window.LimitlessCloudSync.isReady() || partialOutbox.remoteRows.length < 3); attempt++) {
   await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
 }
 assert.equal(partialOutbox.window.LimitlessCloudSync.isReady(), true,
   "a repaired outbox can recover through the normal online hydration path");
 assert.deepEqual(
   partialOutbox.remoteRows.map(row => row.storage_key).sort(),
-  [PROGRESS_KEY, QUANT_CAREER_PROGRESS_KEY].sort(),
-  "online recovery replays every repaired outbox row without dropping the valid suffix"
+  [PROGRESS_KEY, QUANT_CAREER_PROGRESS_KEY, CODEFORCES_ACCOUNT_HISTORY_KEY].sort(),
+  "online recovery replays every repaired outbox row and the intervening local edit"
 );
 
 // First session: a local write is persisted immediately, but its cloud upsert fails.
