@@ -163,7 +163,13 @@ function LichessPuzzleSession({
   storageStatus,
   storagePending,
 }: LichessPuzzleTrainingProps & { corpus: LichessPuzzleDataset }) {
-  const PUZZLES: readonly CorpusPuzzle[] = corpus.puzzles;
+  const [selectedBand, setSelectedBand] = useState("all");
+  const PUZZLES: readonly CorpusPuzzle[] = useMemo(
+    () => selectedBand === "all"
+      ? corpus.puzzles
+      : corpus.puzzles.filter((item) => item.ratingBand === selectedBand),
+    [corpus.puzzles, selectedBand],
+  );
   const [puzzleIndex, setPuzzleIndex] = useState(0);
   const puzzle = PUZZLES[puzzleIndex];
   const line = useMemo(() => asPuzzleLine(puzzle), [puzzle]);
@@ -318,6 +324,41 @@ function LichessPuzzleSession({
           Puzzle rating {puzzle.rating} · {puzzle.ratingBand} ·
           {" "}{puzzle.solverColor === "w" ? "White" : "Black"} to move
         </p>
+        <label className="puzzle-difficulty-control">
+          Difficulty
+          <select
+            value={selectedBand}
+            onChange={(event) => {
+              const nextBand = event.target.value;
+              const nextPuzzles = nextBand === "all"
+                ? corpus.puzzles
+                : corpus.puzzles.filter((item) => item.ratingBand === nextBand);
+              if (nextPuzzles.length === 0) return;
+              setSelectedBand(nextBand);
+              setPuzzleIndex(0);
+              setGame(newGame(nextPuzzles[0]));
+              setPly(0);
+              setAttempts(0);
+              setSolved(false);
+              setFailed(false);
+              setHintVisible(false);
+              setSolutionVisible(false);
+              setHintsUsed(0);
+              setSolutionShown(false);
+              solvedIdsRef.current.clear();
+              setSolvedCount(0);
+              puzzleStartedAtEpochRef.current = Date.now();
+              setFeedback("Difficulty changed. Find the best continuation.");
+            }}
+          >
+            <option value="all">All ratings</option>
+            <option value="under-1200">Under 1200</option>
+            <option value="1200-1599">1200–1599</option>
+            <option value="1600-1999">1600–1999</option>
+            <option value="2000-2399">2000–2399</option>
+            <option value="2400-plus">2400+</option>
+          </select>
+        </label>
       </section>
 
       <div className="chess-workspace">
