@@ -327,12 +327,19 @@
   }
 
   function openWorkspaceSettings(problem) {
-    if (!settingsKey(problem) || settingsKey(problem) === settingsKey(workspaceProblem)) return;
+    if (!settingsKey(problem)) return;
+    const sameProblem = settingsKey(problem) === settingsKey(workspaceProblem);
+    // Every open event begins a new workspace session, even when the same
+    // catalogue object is reopened after the learner closes the previous one.
     workspaceGeneration++;
     if (controller) controller.abort();
     if (activeReplay) activeReplay.abort();
-    lastProblemId = "";
     workspaceProblem = problem;
+    if (sameProblem) {
+      if ($("cf-stress-workbench")?.open) void renderCounterexamples(problem);
+      return;
+    }
+    lastProblemId = "";
     lastMismatch = null;
     $("cf-stress-save-counterexample").hidden = true;
     setResult("");
@@ -347,6 +354,15 @@
       : result.status === "empty" ? "Reference and settings are saved locally as you edit."
       : "Saved settings could not be read. Browser recovery may be unavailable.");
     if ($("cf-stress-workbench")?.open) void renderCounterexamples(problem);
+  }
+  function closeWorkspace() {
+    workspaceGeneration++;
+    if (controller) controller.abort();
+    if (activeReplay) activeReplay.abort();
+    lastMismatch = null;
+    $("cf-stress-save-counterexample").hidden = true;
+    setResult("");
+    setStatus("Stress work paused because the problem was closed. Reopen it to continue.");
   }
 
   function renderRunHistory(problem = workspaceProblem) {
@@ -469,7 +485,8 @@
       return;
     }
     const runSettings = collectSettings();
-    controller = new AbortController();
+    const runController = new AbortController();
+    controller = runController;
     const generation = workspaceGeneration;
     lastMismatch = null;
     $("cf-stress-save-counterexample").hidden = true;
@@ -487,8 +504,9 @@
         maxDurationMs: Number($("cf-stress-duration").value),
         maxExecutionMs: Number($("cf-stress-execution").value),
         comparison: $("cf-stress-comparison").value,
-        signal: controller.signal,
+        signal: runController.signal,
         onProgress(progress) {
+          if (generation !== workspaceGeneration) return;
           if (progress.status === "running") {
             setStatus("Running locally · " + progress.iterationsCompleted + "/" + progress.maxIterations
               + " comparisons · seed " + progress.seed);
@@ -507,9 +525,11 @@
       setResult("<p>" + escapeHtml(error.message || "Stress execution failed.") + "</p>");
       setStatus("Stress execution failed. Previous saved counterexamples are unchanged.");
     } finally {
-      controller = null;
-      setBusy(false);
-      refreshAvailability();
+      if (controller === runController) {
+        controller = null;
+        setBusy(false);
+        refreshAvailability();
+      }
     }
   }
 
@@ -522,6 +542,7 @@
       return;
     }
     const problemId = String(problem.contestId) + "-" + String(problem.index).toUpperCase();
+    const generation = workspaceGeneration;
     if (lastProblemId !== problemId) {
       lastProblemId = problemId;
       lastMismatch = null;
@@ -534,7 +555,7 @@
     }
     try {
       const tests = await store.listCustomTests(problem);
-      if (lastProblemId !== problemId) return;
+      if (generation !== workspaceGeneration || lastProblemId !== problemId) return;
       const stressTests = tests.filter(test => String(test.label || "").startsWith("Stress "));
       host.innerHTML = stressTests.length ? stressTests.map(test =>
         "<article class=\"cf-stress-saved-item\"><div><strong>" + escapeHtml(test.label) + "</strong><small>"
@@ -543,7 +564,7 @@
         + "\">Replay saved case</button></article>"
       ).join("") : "<p class=\"cf-empty\">No stress counterexamples saved for this problem yet.</p>";
     } catch (error) {
-      if (lastProblemId !== problemId) return;
+      if (generation !== workspaceGeneration || lastProblemId !== problemId) return;
       host.innerHTML = "<p class=\"cf-empty\">Saved counterexamples could not be read: " + escapeHtml(error.message || "Storage unavailable.") + "</p>";
     }
   }
@@ -640,6 +661,7 @@
       }
     }
     root.addEventListener("limitless:codeforces-problem-opened", event => openWorkspaceSettings(event.detail));
+    root.addEventListener("limitless:codeforces-problem-closed", closeWorkspace);
     const initialProblem = currentProblem();
     if (initialProblem) openWorkspaceSettings(initialProblem);
     $("cf-stress-generator-type").addEventListener("change", updateGeneratorFields);
