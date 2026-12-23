@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseExternalCandidateReceipts, verifyExternalReuseEvidence } from "./verify-reuse-evidence.mjs";
+import { extractReuseSection, parseExternalCandidateReceipts, verifyExternalReuseEvidence } from "./verify-reuse-evidence.mjs";
 
 const sha = "0123456789abcdef0123456789abcdef01234567";
 const identity = `example/project@${sha}`;
@@ -127,4 +127,19 @@ test("sends the GitHub token only to api.github.com, never to raw.githubusercont
   const rawRequests = mock.requests.filter((request) => request.url.startsWith("https://raw.githubusercontent.com/"));
   assert.equal(rawRequests.length, 4);
   assert.ok(rawRequests.every((request) => !request.headers.Authorization));
+});
+
+
+test("extracts the canonical Reuse Decision heading", () => {
+  const body = "## Outcome\\nDone\\n\\n## Reuse Decision\\nDecision: Borrow\\n\\n## Validation\\nPassed";
+  assert.equal(extractReuseSection(body), "Decision: Borrow");
+});
+
+test("accepts the documented Reuse Decision Record heading alias", () => {
+  const body = "## Outcome\\nDone\\n\\n## Reuse decision record\\nDecision: Borrow\\nEvidence: Existing parser\\n\\n## Validation\\nPassed";
+  assert.equal(extractReuseSection(body), "Decision: Borrow\\nEvidence: Existing parser");
+});
+
+test("does not match a longer unrelated reuse heading", () => {
+  assert.equal(extractReuseSection("## Reuse Decision Summary\\nNot the evidence section"), null);
 });
