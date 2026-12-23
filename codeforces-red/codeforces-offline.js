@@ -11,18 +11,6 @@
   const $ = id => document.getElementById(id);
   const STORAGE_OWNER = 'Codeforces offline library and drafts';
   let dbPromise;
-  let offlineListRenderGeneration = 0;
-  let offlineOpenGeneration = 0;
-  const packageMutationChains = new Map();
-  function serializePackageMutation(id, operation) {
-    const key = String(id || "");
-    const previous = packageMutationChains.get(key) || Promise.resolve();
-    const current = previous.catch(() => {}).then(operation);
-    packageMutationChains.set(key, current);
-    return current.finally(() => {
-      if (packageMutationChains.get(key) === current) packageMutationChains.delete(key);
-    });
-  }
   function reportStorageFailure(operation, error, retry, message) {
     window.LimitlessStorageHealth?.reportFailure({ owner: STORAGE_OWNER, key: DB_NAME, operation, error, retry, message });
   }
@@ -191,7 +179,7 @@
     return { html: doc.body.innerHTML, embeddedAssets, unavailableAssets, totalAssets: images.length };
   }
   async function retrySave(pack) {
-    const record = await serializePackageMutation(idFor(pack.problem), () => save(pack));
+    const record = await save(pack);
     status('Saved ' + pack.problem.name + ' after browser storage recovered.');
     await render();
     return record;
@@ -491,22 +479,17 @@
       reportStorageRecovered('write');
     } catch (error) { reportStorageFailure('write', error, () => removeCustomTest(id)); throw error; }
   }
-  async function removeStored(id) {
+  async function remove(id) {
     try { await transact('readwrite', store => store.delete(id)); reportStorageRecovered('write'); }
     catch (error) { reportStorageFailure('write', error, () => retryRemove(id)); throw error; }
-  }
-  function remove(id) {
-    return serializePackageMutation(id, () => removeStored(id));
   }
   function status(message) { if ($('cf-offline-status')) $('cf-offline-status').textContent = message; }
   function escape(value) { return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   async function render() {
     const host = $('cf-offline-list');
     if (!host) return;
-    const generation = ++offlineListRenderGeneration;
     try {
       const records = await list();
-      if (generation !== offlineListRenderGeneration || !host.isConnected) return;
       host.innerHTML = records.length ? records.map(pack => {
         const id = escape(pack?.id || 'unknown');
         const invalidReason = validatePackage(pack);
@@ -523,12 +506,9 @@
         const refreshDisabled = navigator.onLine ? '' : ' disabled title="Connect to the internet to refresh this copy"';
         return '<article class="cf-offline-item" role="listitem" data-offline-id="' + id + '"><div><strong>' + escape(pack.problem.name) + '</strong><span>Codeforces ' + id + ' · ' + pack.samples.length + ' public sample(s)</span>' + imageState + '<small>' + escape(savedLabel) + '</small></div><div><button type="button" data-offline-open="' + id + '">Open offline</button><button type="button" data-offline-refresh="' + id + '"' + refreshDisabled + '>Refresh copy</button><button type="button" data-offline-remove="' + id + '">Remove</button></div></article>';
       }).join('') : '<p class="cf-empty">No problems downloaded yet. Open a problem and choose Download for offline.</p>';
-    } catch (error) {
-      if (generation !== offlineListRenderGeneration || !host.isConnected) return;
-      host.innerHTML = '<p class="cf-empty">Offline library unavailable: ' + escape(error.message) + '</p>';
-    }
+    } catch (error) { host.innerHTML = '<p class="cf-empty">Offline library unavailable: ' + escape(error.message) + '</p>'; }
   }
-  async function downloadUnlocked(problem) {
+  async function download(problem) {
     status('Preparing ' + problem.name + ' for offline use…');
     try {
       const pack = await window.LimitlessCodeforcesPractice.preparePackage(problem);
@@ -544,10 +524,7 @@
       return false;
     }
   }
-  function download(problem) {
-    return serializePackageMutation(idFor(problem), () => downloadUnlocked(problem));
-  }
-  async function refreshUnlocked(id) {
+  async function refresh(id) {
     if (!navigator.onLine) {
       status('Connect to the internet to refresh this copy. Your existing offline problem is unchanged.');
       return false;
@@ -557,7 +534,7 @@
       if (!pack) throw new Error('This saved problem is no longer available.');
       const invalidReason = validatePackage(pack);
       if (invalidReason) throw new Error('This saved copy is damaged. Remove it and download the problem again. ' + invalidReason);
-      const refreshed = await downloadUnlocked(pack.problem);
+      const refreshed = await download(pack.problem);
       if (!refreshed) {
         status('Refresh failed; your previous offline copy was kept. Check the connection and retry.');
         return false;
@@ -570,19 +547,12 @@
       return false;
     }
   }
-  function refresh(id) {
-    return serializePackageMutation(id, () => refreshUnlocked(id));
-  }
   function init() {
     if ('serviceWorker' in navigator && window.isSecureContext) {
       navigator.serviceWorker.register('./codeforces-offline-sw.js', { scope: './' })
         .then(() => status('Offline app shell is being prepared on this device. Open this page once while online before relying on offline access.'))
         .catch(() => status('Problem downloads work, but this browser could not enable offline page caching.'));
     }
-    window.addEventListener('limitless:codeforces-navigation-started', event => {
-      if (event.detail?.source !== 'offline-library') offlineOpenGeneration++;
-    });
-    window.addEventListener('limitless:codeforces-problem-closed', () => { offlineOpenGeneration++; });
     $('cf-offline-refresh')?.addEventListener('click', render);
     $('cf-offline-download')?.addEventListener('click', async () => {
       try {
@@ -593,21 +563,14 @@
     document.addEventListener('click', async event => {
       const open = event.target.closest('[data-offline-open]');
       if (open) {
-        const openGeneration = ++offlineOpenGeneration;
-        const requestedId = open.dataset.offlineOpen;
         try {
-          const pack = await get(requestedId);
-          if (openGeneration !== offlineOpenGeneration || !open.isConnected
-            || open.dataset.offlineOpen !== requestedId) return;
+          const pack = await get(open.dataset.offlineOpen);
           if (!pack) throw new Error('This saved problem is no longer available.');
           const invalidReason = validatePackage(pack);
           if (invalidReason) throw new Error('This saved problem cannot be opened: ' + invalidReason);
-          const opened = await window.LimitlessCodeforcesPractice.openOffline(pack, 'offline-library');
-          if (openGeneration !== offlineOpenGeneration) return;
+          const opened = await window.LimitlessCodeforcesPractice.openOffline(pack);
           if (opened === false) throw new Error('Resolve the current draft conflict before opening another problem.');
-        } catch (error) {
-          if (openGeneration === offlineOpenGeneration && open.isConnected) status(error.message || 'Could not open saved problem.');
-        }
+        } catch (error) { status(error.message || 'Could not open saved problem.'); }
       }
       const protectButton = event.target.closest('#cf-offline-protect-storage');
       if (protectButton) {
@@ -630,7 +593,6 @@
       }
       const removeButton = event.target.closest('[data-offline-remove]');
       if (removeButton) {
-        offlineOpenGeneration++;
         const id = removeButton.dataset.offlineRemove;
         try { await remove(id); status('Removed the downloaded problem. Your editor draft is kept separately.'); await render(); }
         catch (error) { status(error.message || 'Could not remove the download.'); }
