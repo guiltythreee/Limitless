@@ -218,7 +218,7 @@ If client deployment fails after migration, restore a compatible client. Do not 
 
 Until these checks pass, keep PR #1281 draft/unmerged and describe CAS as implemented but not production-active.
 
-## Restore-generation fence (added 24 December 2026)
+## Restore-generation fence (added 23 December 2026)
 
 The CAS protocol now carries a server-issued restore generation in every durable
 client outbox row and every CAS RPC call. The database stores the active generation
