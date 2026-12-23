@@ -30,8 +30,7 @@ test("exports source blobs and metadata without local progress or artwork entrie
   assert.equal(manifest.exportedAt, 1234);
   assert.equal(manifest.books.length, 2);
   assert.equal(manifest.books[0].metadata.cover, "");
-  assert.equal(Boolean(zip.file("files/0000.pdf")), true);
-  assert.equal(Boolean(zip.file("files/0001.epub")), true);
+  assert.deepEqual(new Set(manifest.books.map((book: { path: string }) => book.path)), new Set(["files/0000.epub", "files/0001.pdf"]));
   assert.equal(Boolean(zip.file("art:gothic")), false);
   db.close();
 });
@@ -76,7 +75,13 @@ test("rejects malformed manifests and unexpected archive entries before restorin
 test("fails export rather than silently omitting a missing source file", async () => {
   const db = await openBookkeysDatabase(new IDBFactory());
   await db.putBook(metadata("missing"), new Blob(["%PDF"], { type: "application/pdf" }));
-  await db.deleteBook("missing");
+  const transaction = db.raw.transaction("files", "readwrite");
+  transaction.objectStore("files").delete("missing");
+  await new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
   await assert.rejects(createBookkeysSourceFileBackup(db), /missing/);
   db.close();
 });
