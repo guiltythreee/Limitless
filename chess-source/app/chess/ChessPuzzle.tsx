@@ -5,6 +5,7 @@ import {ChessBoard,Color,PieceType,type BoardMove,type ChessBoardStyle,type Piec
 import {applyMoveIntent,projectBoard} from "./adapter";
 import {CHESS_PUZZLES,CHESS_PUZZLE_SET_VERSION} from "./puzzle";
 import {buildChessAnalytics,createChessEventStore,summariseChessSession,type ChessAttemptEvent,type ChessEventStore,type ChessEventStoreStatus,type ChessTrainingEvent} from "./events";
+import PgnReplay from "./PgnReplay";
 
 const WHITE_PIECES:Record<PieceType,string>={
   [PieceType.Pawn]:"♙",[PieceType.Rook]:"♖",[PieceType.Knight]:"♘",
@@ -34,6 +35,7 @@ const BOARD_STYLE:ChessBoardStyle={
 };
 
 export default function ChessPuzzle(){
+  const [viewMode,setViewMode]=useState<"train"|"replay">("train");
   const [puzzleIndex,setPuzzleIndex]=useState(0);
   const puzzle=CHESS_PUZZLES[puzzleIndex];
   const gameRef=useRef<Chess|null>(null);
@@ -359,6 +361,11 @@ export default function ChessPuzzle(){
         <a className="chess-brand" href="/">LIMITLESS <span>CHESS</span></a>
         <div className="chess-header-meta"><span className="chess-live-dot" aria-hidden="true"/><span>TACTICAL TRAINING</span></div>
       </header>
+      <nav className="chess-mode-switch" aria-label="Chess activities">
+        <button type="button" className={viewMode==="train"?"is-active":""} aria-pressed={viewMode==="train"} onClick={()=>setViewMode("train")}>Puzzle training</button>
+        <button type="button" className={viewMode==="replay"?"is-active":""} aria-pressed={viewMode==="replay"} onClick={()=>setViewMode("replay")}>Replay a game</button>
+      </nav>
+      {viewMode==="replay"?<PgnReplay/>:<>
       <section className="puzzle-heading" aria-labelledby="puzzle-title">
         <div className="puzzle-eyebrow">PUZZLE {String(puzzleIndex+1).padStart(3,"0")} <span>·</span> {puzzle.theme.toUpperCase()}</div>
         <h1 id="puzzle-title">{puzzle.title}</h1>
@@ -479,6 +486,7 @@ export default function ChessPuzzle(){
           <p className="rules-note">Legal moves, check state and game history are computed by chess.js. The board displays the position and collects move input.</p>
         </aside>
       </div>
+      </>}
     </div>
   </main>;
 }
