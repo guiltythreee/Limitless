@@ -152,8 +152,8 @@ const legacy: LegacyLesson[] = [
       {
         id: "lln-monte-carlo-notebook",
         kind: "interactive",
-        title: "Run the Monte Carlo notebook",
-        description: "Estimate the probability of at least one head in four fair coin tosses. The notebook runs locally in your browser; its service worker caches the notebook and fetched runtime assets after first use.",
+        title: "Explore the law of large numbers",
+        description: "Simulate IID Bernoulli(0.6) trials, track the running sample mean, compare theoretical standard errors across sample sizes, and change random seeds to see sampling variability. Runs locally in your browser; after its first online load, the service worker caches the notebook and runtime for offline use.",
         href: "/probability/jupyterlite/lab/index.html?path=files/01-probability-monte-carlo.ipynb",
         actionLabel: "Open notebook"
       }
