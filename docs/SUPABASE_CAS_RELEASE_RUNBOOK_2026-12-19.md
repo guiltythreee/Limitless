@@ -78,6 +78,24 @@ where n.nspname = 'public'
 
 Expected: exactly the five-argument function; SECURITY DEFINER true; empty search_path; authenticated EXECUTE true; anon and PUBLIC EXECUTE false. The RPC must also reject any storage key not present in the server-side allowlist migration.
 
+### Server-side storage allowlist
+
+```sql
+select
+  position('Storage key is not registered for cloud sync' in
+    pg_get_functiondef('public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure)
+  ) > 0 as allowlist_guard_present,
+  position('hc3-progress-v3' in
+    pg_get_functiondef('public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure)
+  ) > 0 as approved_key_present,
+  position('limitless.competition.codeforces-note.v1.%' in
+    pg_get_functiondef('public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure)
+  ) > 0 as documented_dynamic_prefix_present;
+```
+
+Expected: all three values are true. If any is false, the second migration has not been applied correctly; stop before deploying the CAS client.
+
+
 ### Table permissions and function owner
 
 ```sql
