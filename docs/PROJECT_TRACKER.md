@@ -3741,7 +3741,7 @@ The workbench restores reference code and settings on this device. Actual browse
 - **JupyterLite:** offline browser acceptance now inserts a new scratch cell after offline reload and requires a unique output marker from its execution. This prevents previously saved notebook outputs from falsely satisfying the offline-kernel check. The existing Pyodide cache assertion and all three lesson-cell output assertions remain.
 - **Manim:** the Law of Large Numbers scene now plots all 1,000 seeded running means rather than 13 sparse snapshots. It displays the final sample mean and explicitly labels the result as one simulation, not a proof. The existing Probability publisher still owns MP4/poster generation and media budgets.
 - **OpenHands:** existing loopback-only container exposure, dropped capabilities, credential-free committed snapshot, no-remote patch-export boundary and owner-side model-provider setup remain unchanged. The monthly SBOM still reports unresolved package licences for human review rather than assigning them automatically.
-- **Validation:** no exact-head run has yet been returned for the new offline scratch-cell and full running-mean changes. The Probability/JupyterLite browser audit and Manim render/media assertions remain unverified. No merge or deployment has occurred. The latest PR metadata reports `mergeable=false`; do not merge until GitHub recalculates mergeability and required exact-head checks pass.
+- **Validation:** the updated Probability/JupyterLite browser audit, generated export and Manim render/media assertions must complete on the latest PR head. Do not reuse earlier-head results as evidence. No merge or deployment has occurred.
 - Backup before the Manim and fresh-offline-kernel changes: `backup/open-source-adoption-before-manim-running-mean-20261224`.
 
 
@@ -3755,3 +3755,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - The notebook and its numerical checkpoints were checked against Python's seeded Bernoulli sequence. Full browser/offline acceptance and generated export still need to run on the final PR head; this is not a production deployment.
 - Backup before this refinement: `backup/open-source-adoption-pr1402-pre-lln-notebook-refinement-28f5bc9`.
 - Implementation commits: notebook `d520d742e1fbe293c2f00efb3fc6d20edffba95f`; offline audit `ba6cab1ab0018d70ae64bbe88080e53ed1089603`; lesson resource `b0fbda98a3d44bae5e7ed9626a1f7a691f66a715`; README `270e334c6018e8ad3240dd9969a5992d6fe6e611`; registry `41269c26f36d2669699c4301551e6f5bdccb3362`; adoption guide `1916f19a1071a3b52289998bd1d05c5d09fdc42d`; production smoke marker `aa157c579570582f1115e97c4bfb21741158eadc`.
+
+
+### Calculus course-link refinement — 24 December 2026
+
+- Updated the existing Calculus derivatives resource title to identify the secant-to-tangent limit, and its description now explains both controls: move P along the curve and adjust Δx.
+- Reworked the JSXGraph page heading, lede, panel headings and metadata description so the learning objective is explicit before interaction. The graph and numerical readout already show the secant and tangent separately.
+- Extended the existing Calculus browser audit to assert that the course link carries the secant-to-tangent label while remaining exclusive to the derivatives topic.
+- Updated the canonical interactive-mathematics registry entry and adoption guide. No new route, course topic, package or learner-progress record was introduced.
+- Key commits: course resource label `7a2d24c7cf2a3c699af75b6879bd105f61d2d9a7`; lab copy `8f72b4c90981e37703367d18d896aca107e72f01`; course audit `f721d8501826b4720ce1ccba12e5bec1483a7f04`; registry `5efb086329e20e91c8257af099229e755ba31d00`; adoption guide `cd686c15ec481d33232ec943b44c2639fe5a2317`.
