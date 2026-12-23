@@ -49,6 +49,33 @@ function normalizeArchivePath(baseFile, href) {
   return base.join("/");
 }
 
+function resolveSelectedArchiveReference(baseFile, href, selectedPaths) {
+  const raw = String(href || "");
+  let target;
+  try { target = normalizeArchivePath(baseFile, raw); }
+  catch { return null; }
+  if (selectedPaths.has(target)) return { path: target, href: raw };
+
+  // Some real-world EPUB navigation documents contain package-root-relative paths
+  // even though EPUB hrefs are relative to the navigation document. Match only an
+  // unambiguous archive basename, then repair the href in the exported package.
+  const tail = target.split("/").pop();
+  const matches = [...selectedPaths].filter(candidate => candidate.split("/").pop() === tail);
+  if (matches.length !== 1) return null;
+
+  const suffixAt = raw.search(/[?#]/);
+  const suffix = suffixAt < 0 ? "" : raw.slice(suffixAt);
+  const from = String(baseFile || "").split("/").slice(0, -1).filter(Boolean);
+  const to = matches[0].split("/").filter(Boolean);
+  let common = 0;
+  while (common < from.length && common < to.length && from[common] === to[common]) common++;
+  const relative = [
+    ...Array(from.length - common).fill(".."),
+    ...to.slice(common),
+  ].join("/");
+  return { path: matches[0], href: relative + suffix };
+}
+
 function manifestItems(manifest) {
   return descendants(manifest, "item");
 }
@@ -60,14 +87,18 @@ function pruneNavList(list, navPath, selectedPaths) {
     for (const anchor of Array.from(li.querySelectorAll?.("a[href]") || [])) {
       const owningList = anchor.closest?.("ol");
       if (owningList && owningList !== list) continue;
-      const target = normalizeArchivePath(navPath, anchor.getAttribute("href"));
-      if (!selectedPaths.has(target)) anchor.remove();
-      else retained++;
+      const originalHref = anchor.getAttribute("href");
+      const match = resolveSelectedArchiveReference(navPath, originalHref, selectedPaths);
+      if (!match) anchor.remove();
+      else {
+        if (match.href !== originalHref) anchor.setAttribute("href", match.href);
+        retained++;
+      }
     }
     let nestedRetained = 0;
     for (const nested of nestedLists) nestedRetained += pruneNavList(nested, navPath, selectedPaths);
     const hasAnchor = Array.from(li.querySelectorAll?.("a[href]") || []).some(anchor =>
-      selectedPaths.has(normalizeArchivePath(navPath, anchor.getAttribute("href"))));
+      Boolean(resolveSelectedArchiveReference(navPath, anchor.getAttribute("href"), selectedPaths)));
     if (!hasAnchor && nestedRetained === 0) li.remove();
   }
   return retained;
@@ -77,8 +108,10 @@ function pruneNcxPoints(navPoint, ncxPath, selectedPaths) {
   let retained = false;
   const content = directChildren(navPoint, "content")[0];
   if (content) {
-    const target = normalizeArchivePath(ncxPath, content.getAttribute("src"));
-    retained = selectedPaths.has(target);
+    const originalHref = content.getAttribute("src");
+    const match = resolveSelectedArchiveReference(ncxPath, originalHref, selectedPaths);
+    retained = Boolean(match);
+    if (match && match.href !== originalHref) content.setAttribute("src", match.href);
   }
   for (const child of directChildren(navPoint, "navpoint")) {
     if (pruneNcxPoints(child, ncxPath, selectedPaths)) retained = true;
