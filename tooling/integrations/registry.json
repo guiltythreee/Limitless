@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "30b2fae5fe4d714e14b86f3ab118573afe545b37",
+  "audited_main_commit": "26e6fabe485d585606d055b0a0b8ac6041ae6d01",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
@@ -363,9 +363,9 @@
         "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_exact_head_ci",
-          "commit": "350b8e6f0802ba0a0886082826a789e4757dd632",
-          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/50314008853",
-          "note": "Exact-head PR validation passed converter unit tests and the opted-in Docling HTML/PDF file-conversion smoke, including exact-source SHA-256 provenance. Browser, EPUB, JupyterLite, workflow security, OSV differential, OpenHands runtime and Manim heavy-tool checks passed. Scheduled recurring health remains pending; complex OCR/equation/layout fidelity still requires source-specific human review."
+          "commit": "3ce2f5b9568eed8350a0f4181e38c7c7fd108d33",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/50317003366",
+          "note": "PR #795 exact-head validation passed Docling 2.159.1 structured HTML conversion and the local PDF/provenance contract, plus Manim and the standard browser/Python/security/JupyterLite/EPUB/OpenHands checks. The new tracked three-PDF corpus audit is added separately in the current PR and requires fresh exact-head heavy-job evidence; OCR/equation/table/diagram/citation/layout fidelity still requires source-by-source human review. Scheduled recurring health remains pending."
         }
       },
       "dependency_locking": "Direct Docling/MarkItDown requirements are pinned in separate files; no complete transitive Python lockfile is committed. Docling model weights are separately governed.",
