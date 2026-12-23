@@ -46,10 +46,13 @@ async function makeEpub() {
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>
     <item id="chapter-one" href="chapter-one.xhtml" media-type="application/xhtml+xml"/>
     <item id="chapter-two" href="chapter-two.xhtml" media-type="application/xhtml+xml"/>
+    <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
   </manifest>
-  <spine>
+  <spine toc="ncx">
+    <itemref idref="cover" linear="no"/>
     <itemref idref="chapter-one"/>
     <itemref idref="chapter-two"/>
   </spine>
@@ -62,6 +65,19 @@ async function makeEpub() {
     <li><a href="chapter-two.xhtml">Chapter Two</a></li>
   </ol></nav></body>
 </html>`);
+  zip.file("OEBPS/cover.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head><title>Cover</title></head>
+  <body><h1>Cover</h1><p>Non-linear cover matter.</p></body>
+</html>`);
+  zip.file("OEBPS/toc.ncx", `<?xml version="1.0" encoding="UTF-8"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+  <docTitle><text>Lectern Test EPUB</text></docTitle>
+  <navMap>
+    <navPoint id="one" playOrder="1"><navLabel><text>Chapter One</text></navLabel><content src="chapter-one.xhtml"/></navPoint>
+    <navPoint id="two" playOrder="2"><navLabel><text>Chapter Two</text></navLabel><content src="chapter-two.xhtml"/></navPoint>
+  </navMap>
+</ncx>`);
   zip.file("OEBPS/chapter-one.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
   <head><title>Chapter One</title></head>
@@ -153,6 +169,8 @@ try {
     assert.equal((spineText.match(/<itemref\b/g) || []).length, 1, "each package has one selected spine range");
     const navText = await chapterPackage.file("OEBPS/nav.xhtml").async("string");
     assert.equal((navText.match(/<a\b[^>]*href=/g) || []).length, 1, "each package navigation exposes only its selected chapter");
+    const ncxText = await chapterPackage.file("OEBPS/toc.ncx").async("string");
+    assert.equal((ncxText.match(/<navPoint\b/g) || []).length, 1, "legacy NCX navigation exposes only its selected chapter");
     const parsed = await page.evaluate(async bytes => {
       const { inspectEpub } = await import("/tools/lectern/epub-reader.mjs");
       const result = await inspectEpub(Uint8Array.from(bytes).buffer, "Exported chapter");
