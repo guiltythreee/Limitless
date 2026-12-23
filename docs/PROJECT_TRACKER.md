@@ -3468,3 +3468,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - Exact PR-head Lectern Tests passed (run [#51289862722](https://github.com/guiltythreee/Limitless/actions/runs/51289862722)); corrected Agent PR evidence gate passed (run [#51290009075](https://github.com/guiltythreee/Limitless/actions/runs/51290009075)).
 - Post-merge Lectern Tests and freshness-gated release dispatch were queued as runs [#51290416753](https://github.com/guiltythreee/Limitless/actions/runs/51290416753) and [#51290416823](https://github.com/guiltythreee/Limitless/actions/runs/51290416823); verify before reporting final deployment status.
 - Android/iOS physical-device acceptance remains unverified.
+
+
+## Shared optional-offline platform foundation (23 December 2026)
+
+- Reconciled implementation branch `feat/shared-optional-offline-platform-reconciled-20261223` from current main `cb7e8199d2ad4abdadc5834d143a467243aa1340`; the earlier PR #1284 branch had become conflicted as main advanced and is retained unchanged for audit history.
+- Adds `shared/offline/capability-registry.mjs`: stable capability descriptors, dependency/version validation, adapter lifecycle coordination, staged install, verification, activation, rollback, refresh, removal, cancellation and per-capability operation serialization.
+- Feature adapters continue to own their content, IndexedDB, Cache Storage, service-worker scope and quota policy. Existing Codeforces and Lectern implementations are reused; no global worker or second content store.
+- Adds nine Node built-in lifecycle tests and a Node 22 workflow. Exact-head test run on the original implementation passed: [run #51290507599](https://github.com/guiltythreee/Limitless/actions/runs/51290507599). Reconciled branch requires its own exact-head CI before acceptance.
+- This is a backend extension contract only; it does not claim additional learner-facing features are offline. No production route, data migration, paid service or deployment is included.
