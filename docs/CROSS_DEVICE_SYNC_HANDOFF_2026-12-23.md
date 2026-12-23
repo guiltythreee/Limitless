@@ -4,7 +4,7 @@
 **Repository:** `guiltythreee/Limitless`  
 **Current-main base:** `9f55cc02e47c7917cd59b90cb9e8245667d1247d`  
 **Working branch:** `feature/cross-device-cas-mainline-20261223`  
-**Current review PR:** [#1281](https://github.com/guiltythreee/Limitless/pull/1281), head `b1a6e277a26b51cb4595bc14f6e6b552e4e0cdcd`  
+**Current review PR:** [#1281](https://github.com/guiltythreee/Limitless/pull/1281), head `0ec6d74249813e24857718b5753ac5a9b179513f`  
 **Status:** CAS implementation is reconciled onto current main and its dedicated exact-head regression suite passes. Production activation remains blocked by independent database/security and two-device acceptance gates.
 
 ## User outcome
