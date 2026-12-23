@@ -399,6 +399,32 @@ assert.equal(emptyDynamicNote.remoteRows.length, 0,
 assert.equal(emptyDynamicNote.upserts.length, 0,
   "the bare dynamic-note prefix never enters the CAS outbox");
 
+// Malformed durable outboxes must block hydration without being overwritten.
+const malformedOutboxRaw = "{not-valid-json";
+const malformedOutbox = await boot({
+  [OUTBOX_KEY]: malformedOutboxRaw,
+  "limitless.cloud-sync.owner": USER_ID
+}, [], { allowSyncError: true });
+assert.equal(malformedOutbox.storage.getItem(OUTBOX_KEY), malformedOutboxRaw,
+  "malformed outbox bytes remain untouched for recovery");
+assert.equal(malformedOutbox.window.LimitlessCloudSync.isReady(), false,
+  "account hydration remains blocked when its outbox cannot be parsed");
+
+// Structurally invalid syncable rows receive the same fail-closed treatment.
+const invalidOutboxRaw = JSON.stringify([{
+  storage_key: PROGRESS_KEY,
+  value_text: 42,
+  is_deleted: false
+}]);
+const invalidOutbox = await boot({
+  [OUTBOX_KEY]: invalidOutboxRaw,
+  "limitless.cloud-sync.owner": USER_ID
+}, [], { allowSyncError: true });
+assert.equal(invalidOutbox.storage.getItem(OUTBOX_KEY), invalidOutboxRaw,
+  "invalid syncable records are preserved rather than silently dropped");
+assert.equal(invalidOutbox.window.LimitlessCloudSync.isReady(), false,
+  "account hydration remains blocked when a syncable outbox row is invalid");
+
 // First session: a local write is persisted immediately, but its cloud upsert fails.
 const first = await boot({}, remoteRows, { failures: 1 });
 first.storage.setItem(PROGRESS_KEY, offlineLocalValue);
