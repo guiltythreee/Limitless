@@ -21,7 +21,7 @@ function inlineLibrary(id) {
 const deploy = readFileSync(join(root, ".github/workflows/deploy-cloudflare.yml"), "utf8");
 const sharedEpubParser = readFileSync(join(root, "shared/epub/epub-reader.mjs"), "utf8")
   .replace(/^export /gm, "")
-  .replace(/^  if \(typeof ePub !== "function"\) return Promise\.reject\(\{ epubInvalid: true \}\);\n/m, "")
+  .replace(/^  if \(typeof ePub !== "function"\) return Promise\.reject\(\{ epubInvalid: true \}\);\n/gm, "")
   .split("\n").slice(4).join("\n").trim();
 const inlineEpubParser = (() => {
   const start = legacy.indexOf("/*EPUB-START*/");
