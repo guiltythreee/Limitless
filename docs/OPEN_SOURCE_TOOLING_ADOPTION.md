@@ -11,7 +11,7 @@
 | 1. Workflow quality | actionlint 1.7.12; zizmor 1.33.1 | Lint Actions YAML and audit workflow security | GitHub Actions; zizmor findings are retained as SARIF |
 | 2. Web quality | axe-core 4.14.1; Lighthouse CI 0.16.1 | Desktop/mobile accessibility smoke checks and performance budgets for isolated pilots | Playwright in CI; Lighthouse warnings are initially advisory |
 | 3. Mathematical verification | Math-Verify 0.8.0; SymPy 1.14.0 | Compare mathematical expressions, symbolic equivalents and numeric answers with explicit absolute tolerance | Local Python authoring/CI; never replaces expert review |
-| 4. Document ingestion | Docling 2.159.0; MarkItDown 0.1.10 | Convert locally selected PDFs, Word, PowerPoint, Excel and other documents into reviewable Markdown plus source hash | Local Python process; no upload; synthetic HTML/table extraction passes in heavyweight CI; real PDF/OCR review remains |
+| 4. Document ingestion | Docling 2.159.0; MarkItDown 0.1.10 | Convert locally selected PDFs, Word, PowerPoint, Excel and other documents into reviewable Markdown plus source hash | Local Python process; no upload; synthetic HTML/table extraction and real tracked-PDF Tesseract extraction run in heavyweight CI; extracted drafts remain review-required and human accuracy review is outstanding |
 | 5. EPUB quality | EPUBCheck 5.4.0; DAISY Ace 1.4.6 | EPUB conformance and accessibility reports for a selected file | Local Node/Java tools; does not scan Bookkeys storage |
 | 6. Browser Python | JupyterLite 0.8.8; jupyterlite-pyodide-kernel 0.8.8; Pyodide 314.0.8 | Browser notebook with an explicitly installed Pyodide kernel plus a fixed Monte Carlo lab | Static build artifact and local Web Worker; no server-side code execution |
 | 7. Interactive maths | JSXGraph 1.14.4 | Interactive function/tangent/derivative explorer | Static browser component |
@@ -62,6 +62,8 @@ python tooling/document_ingestion/convert_document.py --input ./slides.pptx --ou
 ```
 
 A Markdown file and JSON provenance manifest (original filename, byte count, SHA-256, engine) are emitted. Existing files are not overwritten unless `--overwrite` is explicit. OCR, layout, equations, tables, diagrams and citations still need source-by-source review. Only approved Markdown is copied into the appropriate existing course source folder and then passed through the existing Content Engine.
+
+For the real tracked-PDF CI audit, Docling is configured explicitly with `TesseractCliOcrOptions` for layout-region OCR; the scan-labelled past paper also receives a separate forced full-page Tesseract pass. This avoids the pinned CI environment's failing RapidOCR legacy-checkpoint path without changing Docling's default for ordinary local conversions. The audit emits source hashes, extraction hashes and review-required drafts only. A successful conversion or non-empty Markdown does not certify OCR accuracy, mathematical notation, tables, layout or reading order; compare each draft with its source before any authoring use.
 
 MarkItDown is installed with local document-format extras only; cloud/Azure and plugin extras are intentionally excluded. Docling model weights and their associated model licences are separate from the Python package licence and must be reviewed before redistribution.
 
@@ -242,3 +244,8 @@ See [Dependency security and upstream drift](DEPENDENCY_SECURITY_AND_UPSTREAM_DR
 ## Production verification — 17 December 2026
 
 Cloudflare deployment [#50093685852](https://github.com/guiltythreee/Limitless/actions/runs/50093685852) completed successfully on main after all five export-only refreshes were merged. The run passed the published-export freshness gate, Bookkeys production build, content registry and route validation, Studies/navigation interoperability, search-index compatibility, Worker/static-asset deployment, Bookkeys route/static-asset smoke, open-source tooling lab asset smoke, production Bookkeys iframe browser test and production search-index publication. This confirms the deployment gate was resolved by regenerating the affected static exports; no export freshness bypass was used. Human visual/accessibility review of the browser labs remains outstanding.
+
+
+### Real EPUB fixture coverage
+
+The CI fixture downloaded from Project Gutenberg (Moby-Dick, eBook #2701) is identified by EPUBCheck as EPUB 2.0.1, despite the `images.epub` filename; it is not an EPUB 3 fixture. Its EPUBCheck report is clean, while DAISY Ace reports missing accessibility metadata. The EDRLab large-tables fixture is EPUB 3.0 and remains a diagnostic negative fixture with known EPUBCheck and Ace findings. The generated Limitless synthetic EPUB 3.4 is the strict passing baseline. Do not describe the Gutenberg sample as EPUB3 or treat an EPUBCheck pass as an accessibility pass.

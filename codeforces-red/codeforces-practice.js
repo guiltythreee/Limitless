@@ -841,7 +841,7 @@
       updateExecutionAvailability();
       $('cf-practice-sample-count').textContent = samples.length + ' sample' + (samples.length === 1 ? '' : 's');
       $('cf-practice-sample-list').innerHTML = samples.length ? samples.map((sample, index) =>
-        '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong><span>Expected output</span></div><pre>' + escapeHtml(sample.input) + '</pre><pre>' + escapeHtml(sample.output) + '</pre></article>'
+        '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong></div><div class="cf-sample-pair"><div><span>Input</span><pre>' + escapeHtml(sample.input) + '</pre></div><div><span>Expected output</span><pre>' + escapeHtml(sample.output) + '</pre></div></div></article>'
       ).join('') : '<p class="cf-empty">No sample tests were published in this statement.</p>';
       if (!navigator.onLine && !providerCanRun(executionProviderFor(samples[0], 'Sample'))) {
         setStatus('Offline: this problem requires an execution runtime; no compatible local C++ runtime is currently available. Reconnect to use Judge0 CE.');
