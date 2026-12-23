@@ -9,16 +9,40 @@ import re
 from pathlib import Path
 from typing import Any
 
-SOURCE_MAP_LINE = re.compile(r"//[#@]\s*sourceMappingURL=[^\r\n]*|/\*[#@]\s*sourceMappingURL=.*?\*/", re.DOTALL)
+SOURCE_MAP_LINE = re.compile(r"//[#@]\\s*sourceMappingURL=[^\\r\\n]*|/\\*[#@]\\s*sourceMappingURL=.*?\\*/", re.DOTALL)
 MAX_DISTRIBUTION_BYTES = 25 * 1024 * 1024
 MAX_FILE_BYTES = 25 * 1024 * 1024
 MAX_FILE_COUNT = 700
 
 
+def validate_distribution_tree(root: Path) -> None:
+    """Reject symlinks so build-output scans and rewrites cannot escape the export."""
+    if not root.is_dir():
+        raise NotADirectoryError(f"JupyterLite distribution directory does not exist: {root}")
+    symlinks = [path.relative_to(root) for path in root.rglob("*") if path.is_symlink()]
+    if symlinks:
+        rendered = ", ".join(str(path) for path in symlinks[:10])
+        suffix = " (and more)" if len(symlinks) > 10 else ""
+        raise ValueError(f"JupyterLite distribution must not contain symlinks: {rendered}{suffix}")
+
+
+def validate_base_url(base_url: str) -> None:
+    if (
+        not base_url.startswith("/")
+        or not base_url.endswith("/")
+        or "//" in base_url
+        or "\\\\" in base_url
+        or "?" in base_url
+        or "#" in base_url
+        or any(part in {".", ".."} for part in base_url.split("/"))
+    ):
+        raise ValueError("base_url must be a normalized, absolute, slash-terminated path without traversal")
+
+
 def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
     root = root.resolve()
-    if not base_url.startswith("/") or not base_url.endswith("/"):
-        raise ValueError("base_url must be an absolute, slash-terminated path")
+    validate_base_url(base_url)
+    validate_distribution_tree(root)
 
     required = [
         root / "index.html",
@@ -42,7 +66,7 @@ def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
     # URL as ?enableCache=true. The worker then caches fetched static and
     # Pyodide runtime assets for repeat/offline use.
     runtime_config["enableServiceWorkerCache"] = True
-    config_path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    config_path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
 
     map_files = list(root.rglob("*.map"))
     for map_file in map_files:
