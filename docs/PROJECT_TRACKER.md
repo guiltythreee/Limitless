@@ -3496,3 +3496,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - The registry reuses the existing Downloads manager and the Codeforces/Math Trainer feature-owned stores. It does not create a new package store, download engine or feature worker.
 - The existing `/downloads/` shell worker was updated to cache `downloads-adapter-registry.mjs` and bump the shell cache from v4 to v5. Browser fixtures now explicitly refresh after their IndexedDB seed transaction completes; contract tests assert the new shell asset and cache version.
 - The first corrected browser run still failed on an invalid regex in the worker contract test. The current PR head `0a1f4b0c51ed6871a7942d6ae79ba50e686f27e8` contains the corrected regex and additional browser diagnostics, but a fresh exact-head Downloads browser run has not yet passed. PR #1300 remains draft and unmerged; no deployment or new feature offline capability is claimed.
+
+## Lectern EPUB chapter splitting — 23 December 2026
+
+- PR [#1312](https://github.com/guiltythreee/Limitless/pull/1312) is open with squash auto-merge enabled; exact head at this checkpoint: `9bdfb76e5b1366b1baf6a035add40862b9b998e6`. It is based on current main after PR #1296 merged.
+- Adds local EPUB chapter review/export in Lectern. Native TOC entries map to spine positions; users can rename, move, add/remove boundaries and export one EPUB package per contiguous spine range.
+- Reuses the existing shared EPUB parser and locally vendored JSZip runtime. The EPUB splitter is included in the Lectern offline manifest and the app-shell cache is bumped to v3.
+- Acceptance now covers UI export, one selected OPF spine range and one navigation entry per output, reopening each generated EPUB with the local parser, and byte-for-byte preservation of the stored source EPUB. Pure range/filename tests and offline-shell asset closure checks were added.
+- Exact-head CI is queued; no pass, merge or production deployment is claimed yet.
+- Known limitations: original package files are retained to preserve relative links, so per-chapter outputs may not be smaller; multiple TOC headings inside one XHTML spine document remain grouped as one export unit. Physical content pruning requires a dependency-closure implementation for linked content and assets.
