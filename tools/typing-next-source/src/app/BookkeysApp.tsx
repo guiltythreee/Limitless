@@ -1227,8 +1227,11 @@ export default function BookkeysApp() {
     try {
       const file = await database.getFile(entry.id);
       if (!file) throw new Error("The original file is missing from this browser's library.");
-      await database.putBook({ ...entry, shelf: shelfId }, file);
-      setLibrary((await database.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+      const movedEntry = { ...entry, shelf: shelfId };
+      await database.putBook(movedEntry, file);
+      // The write has committed; reflect it directly rather than relying on
+      // a follow-up read that could fail and leave the UI showing stale shelf data.
+      setLibrary((current) => current.map((item) => item.id === entry.id ? movedEntry : item));
       setStatus("Moved " + entry.name + " to " + (shelves.find((shelf) => shelf.id === shelfId)?.name ?? "the selected shelf") + ".");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not move this book.");
@@ -1295,9 +1298,12 @@ export default function BookkeysApp() {
         return { entry, file };
       }));
       for (const { entry, file } of entriesWithFiles) {
-        await database.putBook({ ...entry, shelf: "main" }, file);
+        const movedEntry = { ...entry, shelf: "main" };
+        await database.putBook(movedEntry, file);
+        // Keep the visible library aligned with each committed write. If a
+        // later item fails, already-moved books still appear in their new shelf.
+        setLibrary((current) => current.map((item) => item.id === entry.id ? movedEntry : item));
       }
-      setLibrary(await database.listMetadata());
       persistShelves(deleteShelf(shelves, selectedShelf));
       setSelectedShelf("main");
       setStatus("Shelf deleted. Its books were moved to Library.");
