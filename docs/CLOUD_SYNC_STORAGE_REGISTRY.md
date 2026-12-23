@@ -3,7 +3,7 @@
 This registry is the source-of-truth inventory for keys accepted by
 `supabase/cloud-sync.js`. Unknown localStorage keys are local-only. The sync
 adapter stores each accepted key as one opaque string; it does not parse or
-merge module payloads.
+merge module payloads. The same exact-key allowlist and the single documented dynamic Codeforces-note prefix are enforced again inside the authenticated database RPC; the browser allowlist is not treated as a security boundary.
 
 ## Registered keys
 
@@ -73,7 +73,7 @@ this includes book-identifying metadata, page/chapter fingerprints, drafts,
 positions, annotations, shelves, settings and reward records. The Lectern
 Book Tracker and its PDF fingerprints are also local-only.
 
-Earlier adapter versions could sync Bookkeys and Lectern localStorage keys. The current adapter now excludes the entire Bookkeys and Lectern namespaces from uploads, outbox replay, guest import-to-cloud and remote hydration. Existing legacy rows in `user_progress` are deliberately left untouched; they are insignificant and no cleanup is needed. The updated `supabase/schema.sql` also installs a `BEFORE INSERT OR UPDATE` trigger that skips these namespaces even when an older browser client attempts to write them. Reapply the schema in the Supabase SQL Editor only when applying the server-side safeguard; this is a write-prevention guard, not a data-cleanup operation.
+Earlier adapter versions could sync Bookkeys and Lectern localStorage keys. The current adapter now excludes the entire Bookkeys and Lectern namespaces from uploads, outbox replay, guest import-to-cloud and remote hydration. Existing legacy rows in `user_progress` are deliberately left untouched and preserved. This release does not inspect, classify, delete or rewrite those rows; any future cleanup requires a separate reviewed data-retention decision. The updated `supabase/schema.sql` also installs a `BEFORE INSERT OR UPDATE` trigger that skips these namespaces even when an older browser client attempts to write them. Reapply the schema in the Supabase SQL Editor only when applying the server-side safeguard; this is a write-prevention guard, not a data-cleanup operation.
 
 This PR activates the shared Supabase runtime on every Metallurgy route
 by loading the Supabase client, configuration, client wrapper, cloud-sync

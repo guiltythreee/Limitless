@@ -1,0 +1,90 @@
+name: Supabase Cloud Sync CAS Tests
+
+on:
+  pull_request:
+    paths:
+      - "supabase/auth.js"
+      - "supabase/cloud-sync.js"
+      - "supabase/cloud-sync.test.mjs"
+      - "supabase/migrations/**"
+      - "supabase/schema.sql"
+      - "supabase/tests/**"
+      - ".github/workflows/test-supabase-cloud-sync.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/auth.js"
+      - "supabase/cloud-sync.js"
+      - "supabase/cloud-sync.test.mjs"
+      - "supabase/migrations/**"
+      - "supabase/schema.sql"
+      - ".github/workflows/test-supabase-cloud-sync.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Run Supabase cloud-sync revision CAS regression suite
+        run: node supabase/cloud-sync.test.mjs
+
+      - name: Start disposable Supabase PostgreSQL with pgTAP
+        run: |
+          docker run --detach --name limitless-cas-postgres \
+            --env POSTGRES_USER=supabase_admin \
+            --env POSTGRES_PASSWORD=postgres \
+            --publish 5432:5432 \
+            supabase/postgres:17.12.0.012 \
+            postgres -c config_file=/etc/postgresql/postgresql.conf
+          for _ in $(seq 1 60); do
+            echo "Checking PostgreSQL readiness (up to 60 attempts)"
+            if docker exec limitless-cas-postgres pg_isready -h 127.0.0.1 -U supabase_admin -d postgres; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs limitless-cas-postgres
+          exit 1
+
+      - name: Bootstrap isolated database fixture
+        run: |
+          docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
+            < supabase/tests/cloud_sync_cas_bootstrap.sql
+
+      - name: Apply ordered CAS migrations to disposable database
+        run: |
+          for migration in \
+            supabase/migrations/20261219_user_progress_compare_and_set.sql \
+            supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql; do
+            docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - < "$migration"
+          done
+
+      - name: Verify database grants, RLS and CAS behavior with pgTAP
+        run: |
+          output="$(docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -q -A -t -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - < supabase/tests/cloud_sync_cas.test.sql)"
+          printf '%s\n' "$output"
+          if printf '%s\n' "$output" | grep -Eq '^not ok '; then
+            echo "pgTAP reported one or more failed database assertions."
+            exit 1
+          fi
+          printf '%s\n' "$output" | grep -Fx '1..29'
+
+      - name: Stop disposable database
+        if: always()
+        run: docker rm -f limitless-cas-postgres || true

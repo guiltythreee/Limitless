@@ -4,6 +4,12 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("./cloud-sync.js", import.meta.url), "utf8");
 const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("./migrations/20261219_user_progress_compare_and_set.sql", import.meta.url), "utf8");
+const allowlistMigration = readFileSync(new URL("./migrations/20261223_enforce_cloud_sync_storage_allowlist.sql", import.meta.url), "utf8");
+assert.doesNotMatch(migration, /^\s*drop\s+function\b/im, "the production migration must preserve existing function objects and dependencies");
+assert.doesNotMatch(migration, /^\s*(?:delete\s+from|truncate)\b/im, "the production migration must not delete or truncate progress rows");
+assert.doesNotMatch(schema, /^\s*drop\s+function\b/im, "the fresh-install schema must not drop existing CAS function objects");
+assert.doesNotMatch(schema, /^\s*(?:delete\s+from|truncate)\b/im, "the schema must not delete or truncate progress rows");
 assert.match(schema, /create or replace function public\.block_local_only_book_data_progress[\s\S]*?new\.storage_key like 'bookkeys:%'[\s\S]*?new\.storage_key like 'bookkeys-lsr1-%'[\s\S]*?new\.storage_key like 'limitless\.bookTracker\.%'[\s\S]*?new\.storage_key like 'limitless\.lectern\.%'[\s\S]*?return null/i,
   "the database rejects Bookkeys/Lectern writes from outdated clients");
 assert.match(schema, /create or replace function public\.block_local_only_book_data_progress\(\)\s+returns trigger[^\n]*as \$\$\s+begin[\s\S]*?end;\s+\$\$;/i,
@@ -12,6 +18,37 @@ assert.match(schema, /before insert or update on public\.user_progress[\s\S]*?ex
   "the local-only guard is enforced by a database trigger, not just the current browser client");
 assert.doesNotMatch(source, /indexedDB|bookkeys-lib/i,
   "the generic cloud-sync adapter must never access Bookkeys or Lectern IndexedDB file stores");
+assert.match(schema, /revision bigint not null default 1/i,
+  "existing cloud rows receive a monotonic server revision");
+assert.match(schema, /create or replace function public\.compare_and_set_user_progress[\s\S]*?p_expected_revision bigint[\s\S]*?revision = up\.revision \+ 1[\s\S]*?up\.revision = p_expected_revision/i,
+  "the server accepts writes only against the exact expected revision");
+assert.match(schema, /revoke all on table public.user_progress from public, anon, authenticated/i,
+  "browser clients cannot bypass the compare-and-set RPC with direct table writes");
+assert.match(source, /client\.rpc\("compare_and_set_user_progress"/,
+  "the browser adapter uses only the server compare-and-set path");
+assert.doesNotMatch(source, /\.upsert\(/,
+  "the browser adapter has no unconditional upsert fallback");
+assert.match(migration, /add column if not exists revision bigint not null default 1/i,
+  "the existing production table receives an additive revision migration");
+assert.match(allowlistMigration, /storage key is not registered for cloud sync/i,
+  "the RPC rejects keys outside the approved cloud-sync registry");
+assert.match(schema, /storage key is not registered for cloud sync/i,
+  "fresh installs enforce the same server-side cloud-sync registry");
+const registeredKeys = [...source.match(/const SYNC_KEYS = new Set\(\[([\s\S]*?)\]\);/)[1].matchAll(/"([^"]+)"/g)].map(match => match[1]).sort();
+const serverKeys = [...allowlistMigration.match(/p_storage_key = any \(array\[([\s\S]*?)\]::text\[\]/)[1].matchAll(/'([^']+)'/g)].map(match => match[1]).sort();
+assert.deepEqual(serverKeys, registeredKeys,
+  "the SQL RPC allowlist exactly matches the browser's explicit sync registry");
+assert.match(allowlistMigration, /p_storage_key like 'limitless\.competition\.codeforces-note\.v1\.%'/,
+  "the SQL RPC allows only the documented dynamic Codeforces note-key prefix");
+assert.match(migration, /p_user_id uuid[\s\S]*?auth\.uid\(\)[\s\S]*?p_user_id is distinct from v_user_id/i,
+  "each compare-and-set request is bound to the currently authenticated account");
+assert.match(source, /p_user_id: userId/,
+  "the browser sends the account identity captured for the queued write");
+assert.match(migration, /security definer[\s\S]*?auth\.uid\(\)[\s\S]*?revision = up\.revision \+ 1[\s\S]*?up\.revision = p_expected_revision/i,
+  "the migration enforces an authenticated atomic revision compare-and-set");
+assert.match(migration, /revoke all on table public.user_progress from public, anon, authenticated/i,
+  "the migration removes direct browser write privileges");
+
 const USER_ID = "user-1";
 const PROGRESS_KEY = "hc3-progress-v3";
 const CODEFORCES_ACCOUNT_HISTORY_KEY = "limitless.competition.codeforces-learning-accounts.v1";
@@ -47,21 +84,87 @@ async function boot(seed, remoteRows, options = {}) {
   const windowListeners = new Map();
   const upserts = [];
   const deletes = [];
+  for (const rows of new Set([remoteRows, ...Object.values(options.remoteRowsByUser ?? {})])) {
+    for (const row of rows) if (!Number.isInteger(row.revision)) row.revision = 1;
+  }
   let failures = options.failures ?? 0;
   let rejectedUpserts = options.rejectedUpserts ?? 0;
   let selectFailures = options.selectFailures ?? 0;
   let authListener = null;
+  let currentUserId = options.signedOut ? null : (options.userId ?? USER_ID);
   let resolveUpsertStarted;
   const upsertStarted = new Promise((resolve) => { resolveUpsertStarted = resolve; });
   const client = {
     auth: {
-      onAuthStateChange(callback) { authListener = callback; },
+      onAuthStateChange(callback) { authListener = (event, session) => { currentUserId = session?.user?.id ?? null; callback(event, session); }; },
       async getSession() {
         return {
-          data: { session: options.signedOut ? null : { user: { id: options.userId ?? USER_ID } } },
+          data: { session: currentUserId ? { user: { id: currentUserId } } : null },
           error: null,
         };
       },
+    },
+    async rpc(functionName, args) {
+      assert.equal(functionName, "compare_and_set_user_progress");
+      if (options.rpcUnavailable) return { data: null, error: { message: "function compare_and_set_user_progress does not exist", status: 404 } };
+      const userId = currentUserId ?? options.userId ?? USER_ID;
+      if (args.p_user_id !== userId) {
+        return { data: null, error: { message: "requested user does not match authenticated user", status: 403 } };
+      }
+      const row = {
+        storage_key: args.p_storage_key,
+        value_text: args.p_value_text,
+        is_deleted: args.p_is_deleted,
+        user_id: userId,
+        base_revision: args.p_expected_revision,
+      };
+      upserts.push(row);
+      resolveUpsertStarted([row]);
+      if (options.deferFirstUpsert && upserts.length === 1) await options.deferFirstUpsert;
+      if (rejectedUpserts > 0) {
+        rejectedUpserts--;
+        throw Object.assign(new Error("simulated network rejection"), { status: 0 });
+      }
+      if (failures > 0) {
+        failures--;
+        return { data: null, error: { message: "simulated offline state", status: 503 } };
+      }
+      const targetRows = options.remoteRowsByUser?.[userId] ?? remoteRows;
+      const index = targetRows.findIndex((existing) => existing.storage_key === args.p_storage_key);
+      const current = index >= 0 ? targetRows[index] : null;
+      let saved;
+      if (!current && args.p_expected_revision === null) {
+        saved = {
+          storage_key: args.p_storage_key, value_text: args.p_value_text,
+          is_deleted: args.p_is_deleted, revision: 1,
+        };
+        targetRows.push(saved);
+      } else if (current && current.revision === args.p_expected_revision) {
+        saved = {
+          storage_key: args.p_storage_key, value_text: args.p_value_text,
+          is_deleted: args.p_is_deleted, revision: current.revision + 1,
+        };
+        targetRows[index] = saved;
+      } else {
+        saved = current;
+        return {
+          data: [{
+            outcome: "conflict", revision: current?.revision ?? null,
+            value_text: current?.value_text ?? null,
+            is_deleted: current?.is_deleted ?? null,
+            updated_at: current?.updated_at ?? null,
+          }],
+          error: null,
+        };
+      }
+      return {
+        data: [{
+          outcome: "applied", revision: saved.revision,
+          value_text: saved.value_text, is_deleted: saved.is_deleted,
+          updated_at: saved.updated_at ?? null,
+        }],
+        error: null,
+      };
     },
     from(table) {
       assert.equal(table, "user_progress");
@@ -74,7 +177,12 @@ async function boot(seed, remoteRows, options = {}) {
                 selectFailures--;
                 return { data: null, error: { message: "simulated offline read", status: options.selectErrorStatus ?? 503 } };
               }
-              return { data: options.remoteRowsByUser?.[value] ?? remoteRows, error: null };
+              if (options.deferSelect) await options.deferSelect;
+              if (options.deferResolutionRead?.active) {
+                options.onResolutionRead?.();
+                await options.deferResolutionRead.promise;
+              }
+              return { data: (options.remoteRowsByUser?.[value] ?? remoteRows).map((row) => ({ ...row })), error: null };
             },
           };
         },
@@ -101,28 +209,7 @@ async function boot(seed, remoteRows, options = {}) {
           };
           return query;
         },
-        async upsert(rows, upsertOptions) {
-          assert.equal(upsertOptions.onConflict, "user_id,storage_key");
-          upserts.push(rows.map((row) => ({ ...row })));
-          resolveUpsertStarted(rows);
-          if (options.deferFirstUpsert && upserts.length === 1) await options.deferFirstUpsert;
-          if (rejectedUpserts > 0) {
-            rejectedUpserts--;
-            throw Object.assign(new Error("simulated network rejection"), { status: 0 });
-          }
-          if (failures > 0) {
-            failures--;
-            return { error: { message: "simulated offline state", status: 503 } };
-          }
-          for (const row of rows) {
-            const targetRows = options.remoteRowsByUser?.[row.user_id] ?? remoteRows;
-            const index = targetRows.findIndex((existing) => existing.storage_key === row.storage_key);
-            const saved = { storage_key: row.storage_key, value_text: row.value_text, is_deleted: row.is_deleted };
-            if (index >= 0) targetRows[index] = saved;
-            else targetRows.push(saved);
-          }
-          return { error: null };
-        },
+
       };
     },
   };
@@ -766,10 +853,24 @@ const tombstoneHydration = await boot({
   "limitless.cloud-sync.owner": USER_ID,
   [PROGRESS_KEY]: JSON.stringify({ completed: ["stale-local-copy"] }),
 }, deletedRemoteRows);
-assert.equal(tombstoneHydration.storage.getItem(PROGRESS_KEY), null,
-  "a cloud tombstone removes a stale local progress record");
+assert.equal(tombstoneHydration.storage.getItem(PROGRESS_KEY), JSON.stringify({ completed: ["stale-local-copy"] }),
+  "a same-account local value without a durable outbox is preserved against a cloud tombstone");
+const tombstoneConflict = tombstoneHydration.window.LimitlessCloudSync.getConflicts()
+  .find(conflict => conflict.storage_key === PROGRESS_KEY);
+assert.equal(tombstoneConflict?.local_is_deleted, false,
+  "the local value remains available as one side of the tombstone conflict");
+assert.equal(tombstoneConflict?.remote_is_deleted, true,
+  "the cloud tombstone is preserved as the other side of the conflict");
 assert.equal(tombstoneHydration.upserts.flat().length, 0,
-  "hydrating a tombstone does not echo it back as a new local write");
+  "hydrating a tombstone conflict does not echo it back as a new local write");
+
+const cleanTombstoneHydration = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+}, deletedRemoteRows);
+assert.equal(cleanTombstoneHydration.storage.getItem(PROGRESS_KEY), null,
+  "a cloud tombstone removes the local key when there is no competing local value");
+assert.equal(cleanTombstoneHydration.window.LimitlessCloudSync.getConflicts().length, 0,
+  "a tombstone without local divergence does not create a false conflict");
 
 const tombstoneWriteRows = [{
   storage_key: PROGRESS_KEY,
@@ -802,4 +903,362 @@ assert.equal(legacyHydration.storage.getItem("hc3-progress-v1"), legacyV1,
 assert.equal(legacyHydration.storage.getItem("hc3-progress-v2"), legacyV2,
   "legacy v2 migration data hydrates without adapter-side transformation");
 
-console.log("Supabase cloud-sync: offline recovery, account isolation, explicit registry, guest-choice flows, account round-trips, tombstones, legacy migration and quota-failure guards passed.");
+
+/* A local edit made during hydration has no safe revision baseline. */
+let releaseHydrationRead;
+const hydrationReadGate = new Promise((resolve) => { releaseHydrationRead = resolve; });
+const hydrationCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["hydration-cloud-value"] }),
+  is_deleted: false,
+  revision: 6,
+}];
+const hydrationRace = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: hydrationCloud[0].value_text,
+}, hydrationCloud, { deferSelect: hydrationReadGate, allowSyncError: true });
+assert.equal(hydrationRace.window.LimitlessCloudSync.isReady(), false,
+  "the first adapter is still hydrating when the local edit occurs");
+const hydrationLocalValue = JSON.stringify({ completed: ["hydration-local-edit"] });
+hydrationRace.storage.setItem(PROGRESS_KEY, hydrationLocalValue);
+const hydrationOutbox = JSON.parse(hydrationRace.storage.getItem(OUTBOX_KEY));
+assert.equal(Object.prototype.hasOwnProperty.call(hydrationOutbox[0], "base_revision"), false,
+  "the adapter does not persist a guessed revision for an edit made during hydration");
+const hydrationReload = await boot(hydrationRace.storage.dump(), hydrationCloud);
+assert.equal(hydrationReload.window.LimitlessCloudSync.getStatus(), "conflict",
+  "a reload cannot silently rebase a hydration-time edit onto the latest remote revision");
+assert.equal(hydrationReload.storage.getItem(PROGRESS_KEY), hydrationLocalValue,
+  "the local hydration-time edit remains available for explicit resolution");
+assert.equal(hydrationReload.window.LimitlessCloudSync.getConflicts()[0].remote_value_text, hydrationCloud[0].value_text,
+  "the corresponding cloud snapshot is preserved in conflict metadata");
+releaseHydrationRead();
+
+/* Outbox quota failure pauses upload; a reload recovers a local/cloud mismatch. */
+const quotaCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["quota-cloud-before"] }),
+  is_deleted: false,
+  revision: 1,
+}];
+const quotaLocalValue = JSON.stringify({ completed: ["quota-local-unsynced"] });
+const quotaWrite = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: quotaCloud[0].value_text,
+}, quotaCloud, { failSetKeys: [OUTBOX_KEY] });
+quotaWrite.storage.setItem(PROGRESS_KEY, quotaLocalValue);
+await quotaWrite.window.LimitlessCloudSync.flush();
+assert.equal(quotaCloud[0].value_text, JSON.stringify({ completed: ["quota-cloud-before"] }),
+  "a write is not uploaded unless its durable outbox can be saved");
+assert.equal(quotaWrite.upserts.length, 0,
+  "the adapter pauses network writes when outbox persistence fails");
+assert.equal(quotaWrite.storage.getItem(PROGRESS_KEY), quotaLocalValue,
+  "the local value remains saved while outbox storage is unavailable");
+const quotaReload = await boot(quotaWrite.storage.dump(), quotaCloud);
+assert.equal(quotaReload.window.LimitlessCloudSync.getStatus(), "conflict",
+  "a reload detects a same-account local value that differs from cloud without an outbox");
+assert.equal(quotaReload.storage.getItem(PROGRESS_KEY), quotaLocalValue,
+  "reload recovery preserves the local value instead of silently hydrating over it");
+assert.equal(quotaReload.window.LimitlessCloudSync.getConflicts()[0].remote_value_text, quotaCloud[0].value_text,
+  "the recovered conflict retains the remote version");
+assert.equal(await quotaReload.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "local"), true,
+  "the user can explicitly recover the local version after quota is available");
+assert.equal(quotaCloud[0].value_text, quotaLocalValue,
+  "explicit recovery commits against the current remote revision");
+
+/* Two-device offline-vs-online race: stale outbox replay must never overwrite B. */
+const deviceCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["shared-before-offline"] }),
+  is_deleted: false,
+  revision: 1,
+}];
+const deviceAValue = JSON.stringify({ completed: ["device-a-offline"] });
+const deviceBValue = JSON.stringify({ completed: ["device-b-online"] });
+const deviceA = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: deviceCloud[0].value_text,
+}, deviceCloud, { failures: 1 });
+deviceA.storage.setItem(PROGRESS_KEY, deviceAValue);
+await deviceA.window.LimitlessCloudSync.flush();
+assert.ok(deviceA.storage.getItem(OUTBOX_KEY), "device A retains its offline write durably");
+const deviceB = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: deviceCloud[0].value_text,
+}, deviceCloud);
+deviceB.storage.setItem(PROGRESS_KEY, deviceBValue);
+await deviceB.window.LimitlessCloudSync.flush();
+assert.equal(deviceCloud[0].value_text, deviceBValue, "device B commits against revision 1");
+assert.equal(deviceCloud[0].revision, 2, "the successful write advances the server revision");
+deviceA.fireWindowEvent("online");
+await deviceA.window.LimitlessCloudSync.flush();
+assert.equal(deviceCloud[0].value_text, deviceBValue,
+  "device A's stale replay cannot overwrite device B's newer cloud value");
+assert.equal(deviceA.storage.getItem(PROGRESS_KEY), deviceAValue,
+  "device A's local version remains available after a conflict");
+assert.equal(deviceA.window.LimitlessCloudSync.getStatus(), "conflict",
+  "the adapter surfaces a cross-device conflict instead of reporting success");
+assert.equal(deviceA.window.LimitlessCloudSync.getConflicts()[0].remote_value_text, deviceBValue,
+  "the conflict retains the remote version alongside the local outbox version");
+assert.ok(JSON.parse(deviceA.storage.getItem(OUTBOX_KEY))[0].conflict,
+  "the conflict metadata is durable across reloads");
+deviceA.storage.failSetKeys.add(PROGRESS_KEY);
+await assert.rejects(deviceA.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "cloud"),
+  "a local storage failure must not silently discard the unresolved conflict");
+assert.equal(deviceA.window.LimitlessCloudSync.getConflicts().length, 1,
+  "failed cloud-choice persistence leaves the conflict available");
+deviceA.storage.failSetKeys.delete(PROGRESS_KEY);
+deviceA.storage.failSetKeys.add(OUTBOX_KEY);
+assert.equal(await deviceA.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "local"), false,
+  "a failed outbox update must reject the local resolution");
+assert.equal(deviceA.window.LimitlessCloudSync.getConflicts().length, 1,
+  "failed local-choice persistence restores the in-memory conflict");
+deviceA.storage.failSetKeys.delete(OUTBOX_KEY);
+assert.equal(await deviceA.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "local"), true,
+  "the user can explicitly choose the local version");
+assert.equal(deviceCloud[0].value_text, deviceAValue,
+  "explicit local resolution retries against the current remote revision");
+assert.equal(deviceCloud[0].revision, 3, "explicit conflict resolution advances the revision");
+assert.equal(deviceA.storage.getItem(OUTBOX_KEY), null,
+  "the outbox clears only after the explicit replacement commits");
+
+/* A newer same-tab write during an accepted CAS inherits the committed revision. */
+let releaseAcceptedWrite;
+const acceptedWriteGate = new Promise((resolve) => { releaseAcceptedWrite = resolve; });
+const inFlightCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["inflight-before"] }),
+  is_deleted: false,
+  revision: 1,
+}];
+const inFlightA = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: inFlightCloud[0].value_text,
+}, inFlightCloud, { deferFirstUpsert: acceptedWriteGate });
+const firstLocalValue = JSON.stringify({ completed: ["first-local-write"] });
+const secondLocalValue = JSON.stringify({ completed: ["second-local-write"] });
+inFlightA.storage.setItem(PROGRESS_KEY, firstLocalValue);
+const firstLocalRequest = inFlightA.window.LimitlessCloudSync.flush();
+await inFlightA.upsertStarted;
+inFlightA.storage.setItem(PROGRESS_KEY, secondLocalValue);
+releaseAcceptedWrite();
+await firstLocalRequest;
+assert.equal(inFlightCloud[0].value_text, firstLocalValue,
+  "the first in-flight write commits its original payload");
+assert.equal(JSON.parse(inFlightA.storage.getItem(OUTBOX_KEY))[0].base_revision, 2,
+  "the newer queued write advances to the revision committed by its predecessor");
+assert.equal(inFlightA.window.LimitlessCloudSync.getStatus(), "syncing",
+  "the adapter does not report synced while a newer same-key write remains queued");
+await inFlightA.window.LimitlessCloudSync.flush();
+assert.equal(inFlightCloud[0].value_text, secondLocalValue,
+  "the newer same-tab write commits against the predecessor's new revision");
+assert.equal(inFlightCloud[0].revision, 3, "both causally ordered writes advance revisions");
+assert.equal(inFlightA.storage.getItem(OUTBOX_KEY), null,
+  "the outbox clears after both ordered writes commit");
+
+/* If the in-flight CAS loses, its conflict attaches to the newest local value. */
+let releaseLosingWrite;
+const losingWriteGate = new Promise((resolve) => { releaseLosingWrite = resolve; });
+const losingCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["losing-before"] }),
+  is_deleted: false,
+  revision: 5,
+}];
+const losingA = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: losingCloud[0].value_text,
+}, losingCloud, { deferFirstUpsert: losingWriteGate });
+const losingFirstValue = JSON.stringify({ completed: ["losing-first-local"] });
+const losingLatestValue = JSON.stringify({ completed: ["losing-latest-local"] });
+losingA.storage.setItem(PROGRESS_KEY, losingFirstValue);
+const losingRequest = losingA.window.LimitlessCloudSync.flush();
+await losingA.upsertStarted;
+losingA.storage.setItem(PROGRESS_KEY, losingLatestValue);
+const winningB = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: losingCloud[0].value_text,
+}, losingCloud);
+const winningValue = JSON.stringify({ completed: ["winning-device-b"] });
+winningB.storage.setItem(PROGRESS_KEY, winningValue);
+await winningB.window.LimitlessCloudSync.flush();
+releaseLosingWrite();
+await losingRequest;
+assert.equal(losingCloud[0].value_text, winningValue,
+  "the newer remote write wins the compare-and-set race");
+assert.equal(losingA.window.LimitlessCloudSync.getConflicts()[0].local_value_text, losingLatestValue,
+  "the conflict retains the latest local value, not the superseded in-flight payload");
+assert.equal(losingA.storage.getItem(PROGRESS_KEY), losingLatestValue,
+  "the latest local value remains active for explicit resolution");
+
+/* Simultaneous same-key requests are serialized by the server revision check. */
+let releaseConcurrentWrite;
+const concurrentGate = new Promise((resolve) => { releaseConcurrentWrite = resolve; });
+const concurrentCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["concurrent-before"] }),
+  is_deleted: false,
+  revision: 10,
+}];
+const concurrentA = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: concurrentCloud[0].value_text,
+}, concurrentCloud, { deferFirstUpsert: concurrentGate });
+const concurrentB = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: concurrentCloud[0].value_text,
+}, concurrentCloud);
+const concurrentAValue = JSON.stringify({ completed: ["concurrent-device-a"] });
+const concurrentBValue = JSON.stringify({ completed: ["concurrent-device-b"] });
+concurrentA.storage.setItem(PROGRESS_KEY, concurrentAValue);
+const concurrentARequest = concurrentA.window.LimitlessCloudSync.flush();
+await concurrentA.upsertStarted;
+concurrentB.storage.setItem(PROGRESS_KEY, concurrentBValue);
+await concurrentB.window.LimitlessCloudSync.flush();
+releaseConcurrentWrite();
+await concurrentARequest;
+assert.equal(concurrentCloud[0].value_text, concurrentBValue,
+  "the request that reaches the server with a stale revision cannot replace the winner");
+assert.equal(concurrentCloud[0].revision, 11,
+  "only one of the two competing updates advances the row revision");
+assert.equal(concurrentA.window.LimitlessCloudSync.getStatus(), "conflict",
+  "the losing in-flight write is retained as a conflict");
+
+/* A stale cloud-choice click cannot discard a newer same-tab edit. */
+let releaseCloudChoiceRead;
+let notifyCloudChoiceRead;
+const cloudChoiceGate = new Promise((resolve) => { releaseCloudChoiceRead = resolve; });
+const cloudChoiceStarted = new Promise((resolve) => { notifyCloudChoiceRead = resolve; });
+const cloudChoiceOptions = {
+  failures: 1,
+  deferResolutionRead: { active: false, promise: cloudChoiceGate },
+  onResolutionRead: () => notifyCloudChoiceRead(),
+};
+const cloudChoiceCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["cloud-choice-before"] }),
+  is_deleted: false,
+  revision: 2,
+}];
+const cloudChoiceA = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: cloudChoiceCloud[0].value_text,
+}, cloudChoiceCloud, cloudChoiceOptions);
+const cloudChoiceLocal = JSON.stringify({ completed: ["cloud-choice-local-conflict"] });
+cloudChoiceA.storage.setItem(PROGRESS_KEY, cloudChoiceLocal);
+await cloudChoiceA.window.LimitlessCloudSync.flush();
+const cloudChoiceB = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: cloudChoiceCloud[0].value_text,
+}, cloudChoiceCloud);
+const cloudChoiceRemote = JSON.stringify({ completed: ["cloud-choice-newer-remote"] });
+cloudChoiceB.storage.setItem(PROGRESS_KEY, cloudChoiceRemote);
+await cloudChoiceB.window.LimitlessCloudSync.flush();
+cloudChoiceA.fireWindowEvent("online");
+await cloudChoiceA.window.LimitlessCloudSync.flush();
+assert.equal(cloudChoiceA.window.LimitlessCloudSync.getStatus(), "conflict",
+  "the offline device first enters conflict state");
+cloudChoiceOptions.deferResolutionRead.active = true;
+const staleCloudChoice = cloudChoiceA.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "cloud");
+await cloudChoiceStarted;
+const latestLocalAfterClick = JSON.stringify({ completed: ["new-local-edit-during-resolution"] });
+cloudChoiceA.storage.setItem(PROGRESS_KEY, latestLocalAfterClick);
+releaseCloudChoiceRead();
+assert.equal(await staleCloudChoice, false,
+  "a cloud-choice request is cancelled when the local pending row changes during its read");
+assert.equal(cloudChoiceA.storage.getItem(PROGRESS_KEY), latestLocalAfterClick,
+  "the newer local edit is not replaced by a stale cloud-choice action");
+assert.equal(cloudChoiceA.window.LimitlessCloudSync.getConflicts()[0].local_value_text, latestLocalAfterClick,
+  "the updated local value remains attached to the conflict");
+
+/* A stale tombstone cannot delete a newer record created by another device. */
+const tombstoneCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["before-delete"] }),
+  is_deleted: false,
+  revision: 4,
+}];
+const tombstoneA = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: tombstoneCloud[0].value_text,
+}, tombstoneCloud, { failures: 1 });
+tombstoneA.storage.removeItem(PROGRESS_KEY);
+await tombstoneA.window.LimitlessCloudSync.flush();
+const tombstoneB = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: tombstoneCloud[0].value_text,
+}, tombstoneCloud);
+const tombstoneBValue = JSON.stringify({ completed: ["newer-device-b"] });
+tombstoneB.storage.setItem(PROGRESS_KEY, tombstoneBValue);
+await tombstoneB.window.LimitlessCloudSync.flush();
+tombstoneA.fireWindowEvent("online");
+await tombstoneA.window.LimitlessCloudSync.flush();
+assert.equal(tombstoneCloud[0].is_deleted, false,
+  "a stale offline delete cannot tombstone a newer remote update");
+assert.equal(tombstoneCloud[0].value_text, tombstoneBValue,
+  "the newer remote payload survives the stale delete");
+assert.equal(tombstoneA.window.LimitlessCloudSync.getConflicts()[0].local_is_deleted, true,
+  "the user's local delete remains available as an explicit conflict choice");
+
+/* Concurrent first writes to an absent key: only one null-revision insert wins. */
+const emptyCloud = [];
+const createA = await boot({ "limitless.cloud-sync.owner": USER_ID }, emptyCloud);
+const createB = await boot({ "limitless.cloud-sync.owner": USER_ID }, emptyCloud);
+const createAValue = JSON.stringify({ owner: "first-device" });
+const createBValue = JSON.stringify({ owner: "second-device" });
+createA.storage.setItem(PROGRESS_KEY, createAValue);
+createB.storage.setItem(PROGRESS_KEY, createBValue);
+await createA.window.LimitlessCloudSync.flush();
+await createB.window.LimitlessCloudSync.flush();
+assert.equal(emptyCloud.length, 1, "concurrent first writes create only one row");
+assert.equal(emptyCloud[0].revision, 1, "the winning initial insert starts at revision 1");
+assert.equal(createB.window.LimitlessCloudSync.getStatus(), "conflict",
+  "the losing concurrent insert becomes an explicit conflict");
+
+/* Pre-CAS outboxes have no trustworthy base revision and must never be replayed. */
+const legacyCasOutboxValue = JSON.stringify({ completed: ["legacy-offline-value"] });
+const legacyRemoteValue = JSON.stringify({ completed: ["newer-cloud-value"] });
+const legacyCasOutbox = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: legacyCasOutboxValue,
+  [OUTBOX_KEY]: JSON.stringify([{
+    storage_key: PROGRESS_KEY,
+    value_text: legacyCasOutboxValue,
+    is_deleted: false,
+  }]),
+}, [{
+  storage_key: PROGRESS_KEY,
+  value_text: legacyRemoteValue,
+  is_deleted: false,
+  revision: 7,
+}]);
+assert.equal(legacyCasOutbox.window.LimitlessCloudSync.getStatus(), "conflict",
+  "legacy outboxes fail closed instead of guessing their base revision");
+assert.equal(legacyCasOutbox.remoteRows[0].value_text, legacyRemoteValue,
+  "a legacy outbox cannot overwrite the remote value");
+assert.equal(legacyCasOutbox.storage.getItem(PROGRESS_KEY), legacyCasOutboxValue,
+  "the legacy local value is retained for explicit recovery");
+assert.equal(legacyCasOutbox.upserts.length, 0,
+  "no CAS call is attempted for an outbox with an unknown base revision");
+legacyCasOutbox.remoteRows[0].value_text = JSON.stringify({ completed: ["latest-cloud-value"] });
+legacyCasOutbox.remoteRows[0].revision = 8;
+assert.equal(await legacyCasOutbox.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "cloud"), true,
+  "the user can explicitly discard the legacy local version in favor of cloud");
+assert.equal(legacyCasOutbox.storage.getItem(PROGRESS_KEY), JSON.stringify({ completed: ["latest-cloud-value"] }),
+  "cloud resolution restores the current remote value locally");
+assert.equal(legacyCasOutbox.storage.getItem(OUTBOX_KEY), null,
+  "cloud resolution clears only the resolved local outbox record");
+
+/* Missing RPC / unapplied migration is fail-closed: no direct upsert fallback. */
+const missingMigration = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+}, [], { rpcUnavailable: true });
+missingMigration.storage.setItem(PROGRESS_KEY, offlineLocalValue);
+await missingMigration.window.LimitlessCloudSync.flush();
+assert.ok(missingMigration.storage.getItem(OUTBOX_KEY),
+  "a missing server migration leaves the local outbox intact");
+assert.equal(missingMigration.remoteRows.length, 0,
+  "the client does not fall back to an unconditional table write");
+assert.equal(missingMigration.window.LimitlessCloudSync.getStatus(), "error",
+  "the unavailable compare-and-set RPC is visible as a sync error");
+
+console.log("Supabase cloud-sync: revision CAS, offline recovery, account isolation, explicit conflict resolution, tombstones, legacy outbox rejection and quota-failure guards passed.");
