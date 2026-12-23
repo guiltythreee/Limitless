@@ -53,6 +53,7 @@ const SHELL = [
 ];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    try {
     const cache = await caches.open(CACHE);
     await Promise.all(SHELL.map(async path => {
       const response = await fetch(path, { cache: 'reload' });
@@ -83,6 +84,15 @@ self.addEventListener('install', event => {
       await cache.put(url, response);
     }));
     await self.skipWaiting();
+    } catch (error) {
+      const detail = String(error?.message || error);
+      console.error('Codeforces offline shell installation failed:', detail);
+      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of clients) {
+        client.postMessage({ type: 'limitless-codeforces-offline-install-error', message: detail });
+      }
+      throw error;
+    }
   })());
 });
 self.addEventListener('activate', event => {
