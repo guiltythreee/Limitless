@@ -17,10 +17,13 @@ A learner can complete a three-position mate-in-one session:
 - Controlled board; legal destinations are projected from `chess.js`, and every move intent is revalidated against the current rules state.
 - Attempts, hint/solution disclosure, move history, reset, next-puzzle progression and session restart.
 - Progression occurs only after the keyed move matches and `chess.js` confirms checkmate.
-- Adapter tests cover legal destinations, stale-move rejection, all four promotions, both sides' castling, en passant, checkmate, stalemate, undo and FEN/PGN round-trip.
-- Chromium acceptance covers pointer, keyboard, mobile touch, the full three-puzzle sequence and reset.
+- Chess-owned versioned attempt events are stored under `limitless.chess.events.v1` in browser localStorage. Each legal move attempt records the FEN, selected UCI/SAN move, all legal candidate moves from that position, correctness, elapsed time, stable skill IDs, puzzle-set version/source, attempt number and whether hints/solution were used.
+- The store is read-before-write and protects malformed/unknown-version records, quota failures and stale-tab conflicts. Pending attempts remain exportable; the learner can export or clear local history. The key is explicitly excluded from Supabase cloud sync.
+- Session recap reports attempts, first-try results, assistance and elapsed time. Cross-session analytics reports accuracy and a 48-hour revision queue for latest incorrect attempts. Skill evidence remains `insufficient-data` until five distinct puzzles; crossing that threshold requests assessment and does not claim mastery.
+- Adapter and event-store tests cover legal destinations, stale-move rejection, all four promotions, both sides' castling, en passant, checkmate, stalemate, undo/FEN/PGN, non-mutating reads, persistence/reload, malformed/unsupported records, failed-write retry, stale-tab conflict, export, clear and conservative analytics.
+- Chromium acceptance covers pointer, keyboard, mobile touch, the full three-puzzle sequence, assistance tracking, recap, reset and session restart.
 
-This is a bounded tactical-practice foundation, not an adaptive trainer. Attempts are in-memory and disappear on reload. No player model, mastery estimate, spaced repetition, game import, PGN review, Stockfish analysis or rating estimator is implemented.
+This remains a bounded three-puzzle tactical-practice foundation, not an adaptive trainer. Attempt history is device-local and does not sync across devices. No Stockfish analysis, game/PGN import, calibrated player model, rating estimator or validated 2100 progression system is implemented.
 
 ## Reuse and ownership decisions
 
@@ -45,13 +48,14 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - A non-clickable Coming Soon Chess card is now permitted because the three-puzzle practice workflow and Chess-specific browser/accessibility checks exist. It has no `href`; the public `/chess/` route remains planned.
 - `chess-source/app` remains in the pending-app allowlist and is excluded from `.assetsignore` and static-export staging. The source workspace is not published.
 - Current `main` remains unchanged until PR #1370 merges. No production route or deployment is enabled.
+- The current event store is a chess-domain-owned local event ledger, not a replacement for the shared Studies progress contract or a second account system. Cross-device sync is intentionally not enabled; do not add the key to Supabase `SYNC_KEYS` without an explicit privacy/retention and sync-contract review.
 
 ## Exact-head validation and release state
 
 - Successful Chess-specific validation checkpoint: commit `74aa2557b833bc2cd95a69b32a8b279a1f93c96c`. The adapter suite, TypeScript check, Next static export, five Chromium acceptance tests (pointer, keyboard, mobile touch, full three-puzzle progression and reset) and axe audit passed; axe reported zero violations.
 - The successful checkpoint is preserved at `backup/chess-three-puzzle-session-20261223`.
 - That green result predates the subsequent Games & Strategy taxonomy/catalogue integration. The latest PR head must pass a fresh exact-head run; do not treat the earlier green checkpoint as proof for later commits.
-- The broad Open-source tooling workflow also runs unrelated Codeforces/offline-compiler checks. Leave the offline compiler work unchanged; any failure there is separate from Chess validation.
+- The broad Open-source tooling workflow also runs unrelated Codeforces/offline-compiler checks. Do not change compiler or Competitive Programming work; any failure there is separate from Chess validation.
 - The Agent PR evidence check is skipped while the PR is draft; that is not a pass.
 - Manual NVDA/VoiceOver review remains outstanding. Automated axe and keyboard browser checks do not replace it.
 - No public `/chess/` route, Cloudflare configuration or production deployment has been enabled.
@@ -79,3 +83,14 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Current PR head after the fix and regression: `fddb50a92009eaf2a33e28c2bb5c4824cfbf61e3`. The current-head Chess-specific and shared checks must complete against this exact SHA; earlier queued/cancelled runs are not evidence for it.
 - The PR remains draft. Agent PR evidence is skipped while draft. No merge or deployment is authorized by these changes.
 - Scope exclusion: no compiler or Competitive Programming section files/workflows were intentionally changed as part of this continuation.
+
+
+## Latest continuation — 23 December 2026, 18:40 IST
+
+- Preserved the last green pre-event checkpoint at `backup/chess-three-puzzle-green-20261223` (commit `fc2acfa34afb1ff2fb6e48b2cd3e919004dd7947`).
+- Added chess-specific attempt event schema, local event store, conservative analytics and revision queue. This is deliberately separate from the generic Studies Activity schema because chess attempts include FEN, UCI/SAN moves and candidate-move sets.
+- The event store uses `limitless.chess.events.v1`, schema version 1, localStorage read-before-write checks, stale-tab conflict protection, pending-write retry, preserved malformed/unsupported payloads, JSON export and explicit clear. The key is excluded from Supabase sync.
+- Starter puzzles now carry stable skill IDs and the set version `starter-v1`. Each legal move attempt snapshots FEN, legal candidates, selected move, elapsed time, correctness and assistance state.
+- The learner-facing session recap now includes first-attempt outcomes and cross-session local attempt accuracy. It explicitly states that local history is not synced and that the small sample does not estimate rating/mastery.
+- Added store/analytics contract tests and expanded browser acceptance for hint/solution evidence, recap, reset and restart.
+- Latest exact branch head at handoff edit: `6a08f9d6bda5ca9036de32040a84a7da5e2151a7`. Exact-head Chess rules, event-store, TypeScript, static export, browser, accessibility and ecosystem checks must complete before this draft can be marked ready. No production publishing or route exposure is enabled.
