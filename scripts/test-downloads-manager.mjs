@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { filterDownloads, formatBytes } from "../shared/offline/downloads-manager.mjs";
+import { filterDownloads, formatBytes, listDownloadsAdapters } from "../shared/offline/downloads-manager.mjs";
 
 test("formats storage sizes without inventing unavailable values", () => {
   assert.equal(formatBytes(0), "0 B");
@@ -23,7 +23,14 @@ test("filters package metadata case-insensitively and preserves all matches", ()
   assert.deepEqual(filterDownloads(items, "missing"), []);
 });
 
-test("central manager federates existing stores without registering a global service worker", () => {
+
+test("registers the existing Codeforces and Math Trainer owners through the central registry", () => {
+  assert.deepEqual(listDownloadsAdapters(), [
+    { id: "codeforces", section: "Codeforces", removable: true },
+    { id: "math-trainer", section: "Math Trainer", removable: true },
+  ]);
+});
+\ntest("central manager federates existing stores without registering a global service worker", () => {
   const adapter = readFileSync(new URL("../shared/offline/downloads-manager.mjs", import.meta.url), "utf8");
   const page = readFileSync(new URL("../downloads/index.html", import.meta.url), "utf8");
   const nav = readFileSync(new URL("../shared/site-nav.mjs", import.meta.url), "utf8");
