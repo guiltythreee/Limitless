@@ -1737,3 +1737,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - Quota-specific failure messages cover editor drafts, named checkpoints, conflict recovery and custom-test saves. They distinguish a preserved recovery copy from code that exists only in the active tab, state that existing tests/durable revisions remain unchanged, and warn against clearing Limitless site data while a draft is unsaved.
 - Late async failures from draft conflict resolution, revision restore, named checkpoints, and cross-tab reconciliation are generation/problem guarded.
 - Added deferred assertions in `scripts/test-codeforces-stress-settings.cjs`. Tests remain unrun until the implementation batch is complete.
+
+
+### Codeforces Phase 5 — browser recovery acceptance expansion (23 December 2026)
+
+- Extended the existing Playwright practice audit for in-flight local execution surviving disconnects and remote execution cancellation on disconnect.
+- Added browser-level quota-failure coverage for named checkpoints and custom-test writes, checking that existing durable versions, custom tests and editor drafts remain unchanged.
+- Existing audit coverage already includes interrupted IndexedDB draft transactions, draft quota recovery, cold offline reload/restart, stale execution after problem switching and cross-tab conflict recovery.
+- No new test runner or storage architecture. Browser and static contract checks remain unrun pending completion of the implementation batch.
+- Backup: `backup/codeforces-phase5-before-browser-recovery-acceptance-20261223`.
