@@ -27,12 +27,13 @@ A signed-in learner can use the same approved progress records on more than one 
 - Existing local-first module storage formats, account/session handling, per-account outbox, tombstones, guest import and sync-status events remain the owners.
 - Bookkeys and Lectern records remain device-local. The adapter must not access their IndexedDB stores or sync their localStorage namespaces.
 - No new database, sync framework, dependency, generic JSON merge engine, or hosted service is introduced.
+- The database RPC independently enforces the same 37 exact keys plus the one documented dynamic Codeforces-note prefix. Unknown keys and local-only Math/CP keys cannot be uploaded by bypassing the browser adapter.
 
 ## Reuse decision
 
 **Decision: Borrow.** Recover and extend the existing Limitless Supabase adapter and its already-developed CAS work. The browser now sends writes only through `compare_and_set_user_progress`; there is no unconditional upsert fallback. Server revisions, not device clocks, decide whether a write is current.
 
-External research screened local-first JavaScript options including RxDB, SignalDB, PouchDB and other sync approaches. No external library was selected or imported: the current app already has a module-owned localStorage contract, Supabase/Postgres backend, account isolation and outbox. Replacing these with another database/replication framework would introduce a competing storage model and migration without addressing a gap left by the recovered CAS implementation. External candidates remain unadopted; no claim of pinned-source/license verification is made for them.
+**Evidence:** current Limitless paths `supabase/cloud-sync.js`, `supabase/cloud-sync.test.mjs`, `docs/CLOUD_SYNC_STORAGE_REGISTRY.md` and the recovered CAS source establish a working local-first mirror, outbox, account isolation and server revision path. Supabase's current RLS guidance supports the grant-plus-policy model and explicitly recommends pgTAP allow/deny tests; its function guidance recommends empty `search_path` on SECURITY DEFINER functions. The official documentation is linked here: [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Database functions](https://supabase.com/docs/guides/database/functions), [pgTAP](https://supabase.com/docs/guides/database/extensions/pgtap). External sync libraries were not inspected at pinned revisions with manifests, implementation, tests and license text; they remain **unverified and not adopted**, not rejected on a technical or licensing finding.
 
 ## Implementation included
 
@@ -44,12 +45,13 @@ External research screened local-first JavaScript options including RxDB, Signal
 - Conflict UI offers “Keep this device's version” and “Use cloud version” without displaying stored payload contents.
 - Tests cover offline/online races, simultaneous first inserts, in-flight same-key writes, stale tombstones, account switches, legacy outboxes, missing RPC, quota failures and explicit resolution.
 - A dedicated GitHub Actions workflow runs `node supabase/cloud-sync.test.mjs`.
+- A second additive migration, `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql`, tightens the CAS RPC to the approved registry. The runbook now requires applying the revision migration first, then the allowlist migration.
 
 ## Validation state
 
 - Historical source-branch CI on `a1798a0125e917a8ecd139639632b860a19cfdf1` passed the Supabase CAS regression workflow [#50624797321](https://github.com/guiltythreee/Limitless/actions/runs/50624797321), along with the other checks recorded in PR #920. These results do **not** validate this current-main transplant.
-- Fresh exact-head CI for this branch is required and pending.
-- Independent semantic verification of the SQL security boundary and actual browser interaction is pending.
+- Fresh exact-head CAS regression passed in [run #51289610537](https://github.com/guiltythreee/Limitless/actions/runs/51289610537) after fixing a test assertion that had inspected the earlier migration rather than the new allowlist migration. The pass is on the current PR head at that run; later code changes would require rerunning.
+- The exact 37-key browser/server allowlist parity is now checked by the Node regression suite. Independent semantic verification of the SQL security boundary and actual browser interaction is still pending.
 - No Supabase migration has been applied or verified in the intended project.
 - No real-account data, production writes, production deployment, or two-device test has been performed.
 
@@ -58,7 +60,7 @@ External research screened local-first JavaScript options including RxDB, Signal
 1. Fresh exact-head CI, including the dedicated CAS regression suite.
 2. Independent review of the actual client, migration, fresh-install schema, permissions, RLS context and tests.
 3. Confirm the intended Supabase project, current data/backups and active-client compatibility before applying the migration. The migration revokes direct browser DML, so already-open older clients may need to reload before cloud writes work again.
-4. Apply the additive migration only with explicit release authorization; run the read-only SQL checks in `docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md`.
+4. Apply both additive migrations in order only with explicit release authorization; run the read-only SQL checks in `docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md`.
 5. Run the disposable two-browser offline-A/online-B conflict scenario, both resolution choices, stale tombstone and account-isolation checks.
 6. Verify a synthetic write against the deployed reviewed commit.
 
@@ -66,4 +68,4 @@ Do not merge, deploy, apply the migration, or claim production-ready cross-devic
 
 ## Next action
 
-Run the fresh exact-head CI on the current-main branch, then perform an independent review of the migration/RPC and the conflict-resolution paths before considering any production cutover.
+Complete the remaining exact-head CI, independently review the migration/RPC and conflict-resolution paths, then add database-level pgTAP tests for grants/RLS and CAS behavior before any production cutover.
