@@ -162,17 +162,41 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
                       return (
                         <li key={chapter.id}>
                           {questions.length ? (
-                            <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/?lesson=${encodeURIComponent(chapter.id)}&mode=practice&view=all&scope=topic`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-gold/5">
-                              <span className="min-w-0 flex-1">
-                                <span className="block text-sm text-body">{chapter.title}</span>
-                                <span className="mt-1 block text-[11px] text-faint">{questions.length} questions · {completedQuestions} attempted</span>
-                              </span>
-                              <span className="w-16 shrink-0">
-                                <span className="block h-1 overflow-hidden rounded bg-track"><span className="block h-full bg-gold" style={{ width: `${progress}%` }} /></span>
-                                <span className="mt-1 block text-right text-[10px] text-dim">{progress}%</span>
-                              </span>
-                              <span aria-hidden="true" className="text-gold">→</span>
-                            </a>
+                            <details className="group">
+                              <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 transition hover:bg-gold/5">
+                                <span className="min-w-0 flex-1">
+                                  <span className="block text-sm text-body">{chapter.title}</span>
+                                  <span className="mt-1 block text-[11px] text-faint">{questions.length} questions · {completedQuestions} attempted</span>
+                                </span>
+                                <span className="w-16 shrink-0">
+                                  <span className="block h-1 overflow-hidden rounded bg-track"><span className="block h-full bg-gold" style={{ width: `${progress}%` }} /></span>
+                                  <span className="mt-1 block text-right text-[10px] text-dim">{progress}%</span>
+                                </span>
+                                <span aria-hidden="true" className="text-gold transition-transform group-open:rotate-90">›</span>
+                              </summary>
+                              <ol className="border-t border-gold/10 bg-ink/20">
+                                {questions.map((question, index) => {
+                                  const questionStatus = statusOf(question.key);
+                                  const attempts = store.attempts.filter((attempt) => attempt.q === question.key).length;
+                                  return (
+                                    <li key={question.key}>
+                                      <button type="button" onClick={() => open(questions.map((item) => item.key), index, "topics")} className="flex w-full items-start gap-3 border-b border-gold/5 px-4 py-3 text-left transition last:border-0 hover:bg-gold/5">
+                                        <span className="mt-0.5 w-7 shrink-0 text-right text-xs tabular-nums text-faint">{index + 1}</span>
+                                        <span className="min-w-0 flex-1">
+                                          <span className="block text-sm leading-6 text-body"><Rich text={question.item.question} /></span>
+                                          <span className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-faint">
+                                            <span>{DIFF_LABEL[question.difficulty]}</span>
+                                            {attempts > 0 && <span>{attempts} attempts</span>}
+                                            {store.bookmarks.includes(question.key) && <span className="text-gold">★ saved</span>}
+                                          </span>
+                                        </span>
+                                        <span className={`mt-1 text-sm ${MARKCLS[questionStatus]}`} aria-label={questionStatus}>{MARK[questionStatus] || "·"}</span>
+                                      </button>
+                                    </li>
+                                  );
+                                })}
+                              </ol>
+                            </details>
                           ) : (
                             <div className="flex items-center justify-between gap-3 px-4 py-3 opacity-55">
                               <span className="text-sm text-dim">{chapter.title}</span>
