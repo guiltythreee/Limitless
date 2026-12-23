@@ -33,7 +33,7 @@ Each adapter implements:
 - `rollback({ descriptor, previous, candidate, error })` — restore the previous active installation after a failed activation.
 - `remove({ descriptor })` — remove only resources owned by this capability.
 
-The shared manager serializes operations per capability and exposes `not-installed`, `downloading`, `verifying`, `activating`, `available`, `update-available`, `removing` and `error` states. It never deletes an existing version before the replacement is verified.
+The shared manager serializes install, refresh and removal operations per capability, passes cancellation signals to adapters, and exposes `not-installed`, `downloading`, `verifying`, `activating`, `available`, `update-available`, `removing` and `error` states. It never deletes an existing version before the replacement is verified.
 
 ## Explicit non-goals
 
@@ -41,6 +41,6 @@ This first foundation does not replace existing service workers, merge their cac
 
 ## Reuse decision
 
-**Decision: Borrow existing feature-owned offline implementations and shared browser-acceptance contracts; Build only the missing coordinator/registry.** Codeforces already owns problem packages, drafts and a scoped worker in `codeforces-red/codeforces-offline.js` and `codeforces-red/codeforces-offline-sw.js`. Lectern owns reader assets and local book/annotation stores through its scoped offline shell and existing IndexedDB modules. Shared browser-acceptance tests already exercise cache closure, last-known-good cache preservation, durable snapshots and latest-operation-wins behavior (introduced on the shared-infrastructure branch in PR #1280). None of those implementations is a cross-feature registration/install lifecycle. The new coordinator deliberately delegates resource and storage details to feature adapters rather than replacing those implementations.
+**Decision: Borrow existing feature-owned offline implementations and shared browser-acceptance contracts; Build only the missing coordinator/registry.** Codeforces already owns problem packages, drafts and a scoped worker in `codeforces-red/codeforces-offline.js` and `codeforces-red/codeforces-offline-sw.js`. Lectern owns reader assets and local book/annotation stores through its scoped offline shell and existing IndexedDB modules. PR #1280 separately proposes shared browser-acceptance contracts for cache closure, last-known-good cache preservation, durable snapshots and latest-operation-wins behaviour; this PR does not depend on or duplicate those browser-specific assertions. None of those implementations is a cross-feature registration/install lifecycle. The new coordinator deliberately delegates resource and storage details to feature adapters rather than replacing those implementations.
 
 No external dependency is needed: this layer uses standard JavaScript and Node's existing test runner. No new datastore, dependency, service worker, hosted service, or production route is introduced.
