@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { outlineFromEpub, inspectEpub, EPUB_MIME } from "../epub-reader.mjs";
 import { normalizeEpubText } from "../../../shared/epub/normalize.mjs";
@@ -92,4 +93,11 @@ test("EPUB chapter starts must target linear spine items", () => {
 test("EPUB filenames are safe while chapter labels remain readable", () => {
   assert.equal(safeEpubFileName("Chapter 1: A/B?"), "Chapter 1- A-B-");
   assert.equal(buildEpubChapterRanges([{ p: 0, title: "Chapter 1: A/B?" }], 1)[0].title, "Chapter 1: A/B?");
+});
+
+test("mobile Appium browser scripts use real newline separators", async () => {
+  const source = await readFile(new URL("../mobile/appium-smoke.mjs", import.meta.url), "utf8");
+  const separators = [...source.matchAll(/\]\.join\(["']([^"']+)["']\)/g)].map(match => match[1]);
+  assert.ok(separators.length >= 6, "expected all mobile browser script builders to be covered");
+  assert.deepEqual([...new Set(separators)], ["\\n"], "Appium must send actual multiline JavaScript, not literal backslash-n sequences");
 });
