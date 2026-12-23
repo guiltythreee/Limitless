@@ -345,20 +345,23 @@
       ],
       "integration_points": [
         "Explicit local-file conversion into reviewable Markdown plus source hash/provenance manifest.",
-        "The local converter exposes an explicit full-page Tesseract CLI OCR mode for scanned PDFs while preserving the same immutable source snapshot, SHA-256 provenance and review-required output contract."
+        "The local converter exposes an explicit full-page Tesseract CLI OCR mode for scanned PDFs while preserving the same immutable source snapshot, SHA-256 provenance and review-required output contract.",
+        "The same converter exposes an optional Docling CodeFormulaV2 formula-enrichment stage; it requires an immutable Hugging Face model commit SHA and records the model revision in provenance metadata."
       ],
       "contract_tests": [
         "tooling/document_ingestion/test_convert_document.py",
         "tooling/document_ingestion/test_docling_smoke.py",
         "MarkItDown local HTML conversion step in .github/workflows/open-source-tooling.yml",
-        "python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir <temporary-review-dir> (automatic Docling conversion on three tracked PDFs plus forced full-page Tesseract CLI OCR on the scan-labelled past-paper PDF; source hash/review metadata checked)"
+        "python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir <temporary-review-dir> (automatic Docling conversion on three tracked PDFs plus forced full-page Tesseract CLI OCR on the scan-labelled past-paper PDF; source hash/review metadata checked)",
+        "Real-PDF corpus audit runs CodeFormulaV2 on the tracked 12-page technical guide using a pinned 40-character model commit; report records the exact model revision and output hash."
       ],
       "security_boundary": "No cloud upload; source files are explicit local paths; generated Markdown is untrusted extraction output. Docling model weights and model licences are separate from the Python package licence. Tesseract runs as a local subprocess against the selected snapshot; no source document or OCR output is uploaded by the converter.",
       "upgrade_policy": "Pin Docling and MarkItDown separately; rerun local fixture and heavyweight structured extraction; inspect OCR, tables, equations, diagrams and model-weight/licence changes.",
       "fallback": "Keep source documents unchanged and preserve manual transcription/review. Never automatically publish extracted Markdown into course sources.",
       "human_acceptance": [
         "Real PDF/OCR, equations, tables, diagrams, citations and layout need source-by-source review before academic use.",
-        "Compare automatic and forced full-page OCR Markdown for the scan-labelled past-paper PDF against its original page images; verify recognition errors, equations, tables, diagrams, citations and reading order."
+        "Compare automatic and forced full-page OCR Markdown for the scan-labelled past-paper PDF against its original page images; verify recognition errors, equations, tables, diagrams, citations and reading order.",
+        "Compare CodeFormulaV2's extracted LaTeX against the original technical-guide equation glyphs, including subscripts, superscripts, signs, fractions and delimiters; do not treat non-empty output as mathematical verification."
       ],
       "health": {
         "status": "scheduled_pending_first_run",
