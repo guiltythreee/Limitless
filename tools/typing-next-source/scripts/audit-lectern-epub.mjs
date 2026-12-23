@@ -109,6 +109,22 @@ async function makeEpub() {
   return file;
 }
 
+async function makeEpub2() {
+  const zip = await JSZip.loadAsync(readFileSync(epubPath));
+  const originalOpf = await zip.file("OEBPS/content.opf").async("string");
+  const epub2Opf = originalOpf
+    .replace('version="3.0" unique-identifier="book-id" xml:lang="en"', 'version="2.0" unique-identifier="book-id"')
+    .replace(/\s*<item id="nav" href="nav\.xhtml" media-type="application\/xhtml\+xml" properties="nav"\/>/, "")
+    .replace(/\s*<dcterms:modified>[^<]*<\/dcterms:modified>/, "");
+  assert.notEqual(epub2Opf, originalOpf, "the generated EPUB2 fixture must convert the package version and remove EPUB3 navigation");
+  zip.file("OEBPS/content.opf", epub2Opf);
+  zip.remove("OEBPS/nav.xhtml");
+  const bytes = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+  const file = path.join(tempRoot, "lectern-test-epub2-ncx.epub");
+  writeFileSync(file, bytes);
+  return file;
+}
+
 async function fetchPinnedEdrLabFixture() {
   const url = "https://raw.githubusercontent.com/edrlab/thorium-reader-epub-tests/c1be2e7bacb98befcbd1223fd7c9d37fbecf17c8/Rare_EPUB_test_suit/large-tables.epub";
   let response;
@@ -229,6 +245,13 @@ const epubPath = await makeEpub();
 const edrlabEpubPath = await fetchPinnedEdrLabFixture();
 const pinnedCorpusFixtures = [];
 for (const fixture of corpusEpubFixtures) pinnedCorpusFixtures.push(await fetchPinnedCorpusFixture(fixture));
+pinnedCorpusFixtures.push({
+  key: "synthetic-epub2-ncx",
+  name: "synthetic-epub2-ncx",
+  file: await makeEpub2(),
+  source: "local generated EPUB 2.0 NCX navigation regression fixture",
+  expectNcx: true,
+});
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ headless: true });
@@ -668,6 +691,13 @@ try {
       if (ncxItem) {
         const ncxPath = path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), ncxItem.href));
         assert.ok(packageZip.file(ncxPath), fixture.key + " output must retain its EPUB2 NCX when declared");
+        if (fixture.expectNcx) {
+          const ncxText = await packageZip.file(ncxPath).async("string");
+          const selectedHref = index === 0 ? "chapter-one.xhtml" : "chapter-two.xhtml";
+          const excludedHref = index === 0 ? "chapter-two.xhtml" : "chapter-one.xhtml";
+          assert.ok(ncxText.includes(selectedHref), fixture.key + " NCX must retain the selected chapter target");
+          assert.ok(!ncxText.includes(excludedHref), fixture.key + " NCX must prune the unselected chapter target");
+        }
       }
     }
     if (packages.length > 1) {
@@ -681,14 +711,30 @@ try {
       assert.ok(spineRefs.some(attrs => attrs.match(/\bidref=["']([^"']+)["']/i)?.[1] === nav.id),
         fixture.key + " must exercise a navigation document included in the spine");
     }
+    const packageVersion = opfText.match(/<package\b[^>]*\bversion=["']([^"']+)["']/i)?.[1] || "";
     if (fixture.key === "gutenberg-sherlock-holmes") {
-      const ncxItem = manifestItems.find(item => item.mediaType === "application/x-dtbncx+xml");
-      assert.ok(ncxItem, "the EPUB2 corpus fixture must declare its NCX in the manifest");
-      const ncxId = spineAttributes.match(/\btoc=["']([^"']+)["']/i)?.[1];
-      if (ncxId) {
-        assert.equal(manifestById.get(ncxId)?.id, ncxItem.id,
-          "an explicit EPUB2 spine toc reference must resolve to the declared NCX");
+      assert.match(packageVersion, /^(?:2|3)\./,
+        "the Project Gutenberg corpus fixture must declare a supported EPUB package version");
+      if (packageVersion.startsWith("2.")) {
+        const ncxItem = manifestItems.find(item => item.mediaType === "application/x-dtbncx+xml");
+        assert.ok(ncxItem, "an EPUB2 Project Gutenberg fixture must declare its NCX in the manifest");
+        const ncxId = spineAttributes.match(/\btoc=["']([^"']+)["']/i)?.[1];
+        if (ncxId) {
+          assert.equal(manifestById.get(ncxId)?.id, ncxItem.id,
+            "an explicit EPUB2 spine toc reference must resolve to the declared NCX");
+        }
+      } else {
+        assert.ok(manifestItems.some(item => String(item.properties).split(/\s+/).includes("nav")),
+          "an EPUB3 Project Gutenberg fixture must declare its navigation document");
       }
+    }
+    if (fixture.expectNcx) {
+      assert.equal(packageVersion, "2.0", "the NCX regression fixture must be a genuine EPUB2 package");
+      const ncxItem = manifestItems.find(item => item.mediaType === "application/x-dtbncx+xml");
+      assert.ok(ncxItem, "the EPUB2 regression fixture must declare its NCX in the manifest");
+      const ncxId = spineAttributes.match(/\btoc=["']([^"']+)["']/i)?.[1];
+      assert.equal(manifestById.get(ncxId)?.id, ncxItem.id,
+        "the EPUB2 spine toc reference must resolve to its declared NCX");
     }
     if (fixture.key === "w3c-spine-order-svg") {
       const svgIds = new Set(manifestItems.filter(item => item.mediaType === "image/svg+xml").map(item => item.id));
