@@ -42,6 +42,88 @@ function directoryOf(path) {
   return index < 0 ? '' : path.slice(0, index);
 }
 
+
+function readTocEntries(source, Parser, isNcx) {
+  if (!source) return [];
+  const doc = parseXml(source, Parser, isNcx ? 'NCX navigation' : 'EPUB navigation');
+  const entries = [];
+  if (isNcx) {
+    const map = doc.getElementsByTagNameNS('*', 'navMap')[0];
+    const walk = parent => {
+      for (const point of Array.from(parent.children)) {
+        if (point.localName.toLowerCase() !== 'navpoint') continue;
+        const content = Array.from(point.children).find(child => child.localName.toLowerCase() === 'content');
+        const labelNode = Array.from(point.children).find(child => child.localName.toLowerCase() === 'navlabel');
+        const textNode = labelNode && Array.from(labelNode.children).find(child => child.localName.toLowerCase() === 'text');
+        const href = content?.getAttribute('src') || '';
+        const label = String(textNode?.textContent || '').replace(/\s+/g, ' ').trim();
+        if (href) entries.push({ href, label });
+        walk(point);
+      }
+    };
+    if (map) walk(map);
+  } else {
+    const navs = Array.from(doc.getElementsByTagNameNS('*', 'nav'));
+    const toc = navs.find(nav => /(^|\s)toc($|\s)/.test(nav.getAttributeNS('http://www.idpf.org/2007/ops', 'type') || '')) ||
+      navs.find(nav => nav.getAttribute('role') === 'doc-toc') || navs[0];
+    if (toc) {
+      for (const anchor of Array.from(toc.getElementsByTagNameNS('*', 'a'))) {
+        const href = anchor.getAttribute('href') || '';
+        const label = String(anchor.textContent || '').replace(/\s+/g, ' ').trim();
+        if (href) entries.push({ href, label });
+      }
+    }
+  }
+  return entries;
+}
+
+export async function inspectEpubSpine(sourceBytes, options = {}) {
+  const JSZip = options.JSZip || globalThis.JSZip;
+  const Parser = options.DOMParser || globalThis.DOMParser;
+  if (typeof JSZip !== 'function' || typeof Parser !== 'function') {
+    throw new Error('The local EPUB inspection tools are unavailable.');
+  }
+  const zip = await JSZip.loadAsync(sourceBytes);
+  const container = zip.file('META-INF/container.xml');
+  if (!container) throw new Error('The EPUB container document is missing.');
+  const containerDoc = parseXml(await container.async('string'), Parser, 'container');
+  const packagePath = containerDoc.getElementsByTagNameNS('*', 'rootfile')[0]?.getAttribute('full-path');
+  if (!packagePath) throw new Error('The EPUB package path is missing.');
+  const info = await packageInfo(zip, packagePath, Parser);
+  const navSource = info.navPath && zip.file(info.navPath) ? await zip.file(info.navPath).async('string') : '';
+  const ncxSource = info.ncxPath && zip.file(info.ncxPath) ? await zip.file(info.ncxPath).async('string') : '';
+  const toc = readTocEntries(navSource || ncxSource, Parser, !navSource);
+  const chapters = [];
+  const seen = new Set();
+  const warnings = [];
+  const navDir = directoryOf(info.navPath || info.ncxPath);
+  for (const entry of toc) {
+    const target = pathForHref(navDir, entry.href);
+    const index = info.paths.indexOf(target);
+    if (index < 0) continue;
+    if (seen.has(index)) {
+      warnings.push('Several contents entries point inside the same EPUB document. Those entries cannot be exported as separate EPUB files without rewriting the source document.');
+      continue;
+    }
+    seen.add(index);
+    chapters.push({ p: index, title: cleanTitle(entry.label, 'Chapter ' + (chapters.length + 1)) });
+  }
+  chapters.sort((a, b) => a.p - b.p);
+  if (!chapters.length) {
+    chapters.push({ p: 0, title: cleanTitle(info.title, 'Whole book') });
+    warnings.push('No usable EPUB contents entries were found. Add chapter starts manually; the first spine document is the only detected boundary.');
+  } else if (chapters[0].p > 0) {
+    chapters.unshift({ p: 0, title: 'Front matter' });
+  }
+  return {
+    title: info.title || options.bookTitle || 'Untitled book',
+    spineCount: info.itemrefs.length,
+    spineItems: info.paths.slice(),
+    chapters,
+    warnings: Array.from(new Set(warnings)),
+  };
+}
+
 function filterTocList(list, allowedPaths, navDir) {
   for (const item of Array.from(list.children)) {
     if (item.localName.toLowerCase() !== 'li') continue;
@@ -106,7 +188,8 @@ async function packageInfo(zip, packagePath, Parser) {
   const nav = Array.from(manifest.values()).find(item => item.properties.split(/\s+/).includes('nav'));
   const ncxId = spine.getAttribute('toc');
   const ncx = manifest.get(ncxId) || Array.from(manifest.values()).find(item => item.mediaType === 'application/x-dtbncx+xml');
-  return { doc, spine, itemrefs, paths, navPath: nav?.href || '', ncxPath: ncx?.href || '' };
+  const titleNode = doc.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', 'title')[0] || doc.getElementsByTagNameNS('*', 'title')[0];
+  return { doc, spine, itemrefs, paths, manifest, dir, title: titleNode?.textContent?.trim() || '', navPath: nav?.href || '', ncxPath: ncx?.href || '' };
 }
 
 /** Create a ZIP of standalone EPUBs. Boundaries are 0-based spine item indices. */
