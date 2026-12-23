@@ -1,6 +1,7 @@
 name: Publish verified Lichess puzzle sample
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feat/chess-training-foundation-20261223
@@ -12,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: chess-lichess-puzzle-publish-v2-${{ github.ref }}
+  group: chess-lichess-puzzle-publish-v3-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
