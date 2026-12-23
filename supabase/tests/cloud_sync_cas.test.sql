@@ -132,16 +132,16 @@ SELECT throws_ok(
 );
 
 SELECT throws_ok(
-  $SELECT * FROM public.compare_and_set_user_progress(
+  $$SELECT * FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"bad":true}', false, 0
-  )$,
+  )$$,
   '22023', 'Invalid expected revision',
   'the RPC rejects zero or negative expected revisions'
 );
 SELECT throws_ok(
-  $SELECT * FROM public.compare_and_set_user_progress(
+  $$SELECT * FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', 'not-null-for-delete', true, 3
-  )$,
+  )$$,
   '22023', 'Invalid progress value/tombstone state',
   'the RPC rejects malformed tombstone payloads'
 );
