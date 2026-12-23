@@ -206,12 +206,10 @@ export async function splitEpubToZip(input, chapters, {
     if (packageRefs.length !== spineRefs.length) throw new Error("The EPUB spine changed while it was being split.");
 
     const selectedPaths = new Set();
-    const selectedIds = new Set();
     for (let position = range.startIndex; position < range.endIndex; position++) {
       const idref = packageRefs[position].getAttribute("idref");
       const item = packageItems.find(candidate => candidate.getAttribute("id") === idref);
       if (!item) throw new Error("The EPUB spine refers to a missing manifest item.");
-      selectedIds.add(idref);
       selectedPaths.add(normalizeArchivePath(opfPath, item.getAttribute("href")));
     }
     for (let position = packageRefs.length - 1; position >= 0; position--) {
