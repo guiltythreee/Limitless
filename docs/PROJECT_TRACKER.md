@@ -1,30 +1,64 @@
-# Current checkpoint — Lectern PDF/EPUB offline reader deployed and verified — 23 December 2026
+# Current checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
 
-## Lectern real-PDF corpus and release state — 23 December 2026
+## Mainline state
 
-**Current main:** `b5c4691c5cc21d3a891658b76e16a2f904559300`  
-**Corpus smoke PR:** [#1349](https://github.com/guiltythreee/Limitless/pull/1349), merged as `a3ff9121ccc8c0e536bc2a16f3145bd2d7eb9c79`.  
-**Expanded corpus diagnostics:** [#1351](https://github.com/guiltythreee/Limitless/pull/1351), merged as `cd3222209f497e564e0ade53a4e452bcfa30d5c3` from head `0fdc57788a1cb469b798329e68a0eb9325b69fee`. Exact-head Lectern Tests, Bookkeys migration, Agent evidence, five static-export builds and isolated asset-tree staging passed.
+**Current main:** `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`.
 
-### Real-PDF observations
+- [PR #1349](https://github.com/guiltythreee/Limitless/pull/1349) merged as `a3ff9121ccc8c0e536bc2a16f3145bd2d7eb9c79`: real WO200 lecture-notes and past-paper PDF importer coverage.
+- [PR #1351](https://github.com/guiltythreee/Limitless/pull/1351) merged as `cd3222209f497e564e0ade53a4e452bcfa30d5c3`: expanded real-PDF corpus diagnostics.
+- [PR #1354](https://github.com/guiltythreee/Limitless/pull/1354) merged as `5d70c9c6f08fe2f2efd3f13877e461a754369c9d`: corrected Part-heading detection using real PDF.js geometry and regression coverage.
+- The five generated static-export PRs are merged: [Statistics #1336](https://github.com/guiltythreee/Limitless/pull/1336), [Probability #1337](https://github.com/guiltythreee/Limitless/pull/1337), [Linear Algebra #1338](https://github.com/guiltythreee/Limitless/pull/1338), [Metallurgy #1341](https://github.com/guiltythreee/Limitless/pull/1341), and [Logical Reasoning #1350](https://github.com/guiltythreee/Limitless/pull/1350).
+- [PR #1353](https://github.com/guiltythreee/Limitless/pull/1353) merged as `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`: mobile EPUB chapter-export acceptance. Its exact-head test and Agent evidence passed; its PR-level deploy job was skipped because it is acceptance-only.
+- All five `.source-commit` markers point to `5d70c9c6f08fe2f2efd3f13877e461a754369c9d`. The export PRs changed generated output and markers only; no source curriculum or learner data was rewritten.
 
-| Existing PDF | Physical pages | Importer result | Interpretation |
-| --- | ---: | --- | --- |
-| WO200 lecture notes | 45 | 12 chapter starts | Useful positive real-PDF smoke input. |
-| WO200 past-paper scan | 6 | One `Beginning` fallback | Text-extractable exam collection, no embedded outline; not a chaptered-book accuracy fixture. |
-| WO200 Test 1 bottom-up guide | 12 | Starts on pages 1, 11 and 12 | Page 1 title appears to come from overview prose. Explicit Part 1 and Part 2 heading blocks are on pages 3 and 6 but are absent from the chapter map. This is the first clear real-PDF detector-quality discrepancy. |
-| WO200 Test 1 model answers | 3 | One `Beginning` fallback | Short answer document; no meaningful chapter hierarchy established. |
+## Real-PDF corpus and detector result
 
-The bottom-up guide should drive the next detector investigation: distinguish overview prose from actual chapter starts and determine why the mid-page Part 1/Part 2 headings are missed. Keep this follow-up separate from the diagnostics-only PR #1351. Do not tune shared heuristics until a regression test demonstrates both the false positive and the missed starts. Preserve the zero-based page-index contract, manual boundary editing, user-edited chapter boundaries and all reader data.
+| Fixture | Pages | Final importer result |
+| --- | ---: | --- |
+| WO200 lecture notes | 45 | 12 chapter starts. |
+| WO200 past-paper scan | 6 | Generic `Beginning` fallback; text-extractable exam collection with no embedded outline, not a chaptered-book accuracy fixture. |
+| WO200 Test 1 bottom-up guide | 12 | Five starts on physical pages 1, 3, 6, 11 and 12. |
+| WO200 Test 1 model answers | 3 | Generic `Beginning` fallback; no meaningful chapter hierarchy established. |
 
-### Validation and release state
+### Confirmed root cause and fix
 
-- PR #1349 exact-head Lectern, Bookkeys migration, Agent evidence, tooling validation, five static-export builds and isolated asset-tree staging passed. Post-merge Lectern, Bookkeys and tooling validation also passed.
-- Mainline Cloudflare release run [#51316093224](https://github.com/guiltythreee/Limitless/actions/runs/51316093224) completed its freshness check and **skipped** Worker deployment because all five published static exports were stale relative to their source inputs. The deploy step and production smoke tests were skipped; no production release occurred.
-- PR #1351 exact-head Lectern Tests [#51316473794](https://github.com/guiltythreee/Limitless/actions/runs/51316473794), Bookkeys TypeScript Migration [#51316473701](https://github.com/guiltythreee/Limitless/actions/runs/51316473701), five static-export builds and isolated asset-tree staging [#51316473730](https://github.com/guiltythreee/Limitless/actions/runs/51316473730) passed. Agent evidence passed on the preceding PR-body revision [#51317089512](https://github.com/guiltythreee/Limitless/actions/runs/51317089512); the final body revision rerun is queued as #51317224096.
-- No production code, PDF bytes, learner data, annotations, reading positions, or storage schemas changed in either corpus PR.
+PDF.js geometry showed:
+- Page 1: actual Part 0 heading at 57.2% page height, 16 pt; overview prose mentioning Parts 0/1/2 at 82.5–84.4%, 9 pt.
+- Page 3: actual Part 1 heading at 83.7%, 16 pt.
+- Page 6: actual Part 2 heading at 34.5%, 16 pt.
 
-**Next action:** finish the final PR #1351 evidence rerun, merge the diagnostics-only test expansion if green, then create a separate shared-detector regression/fix PR for the bottom-up guide discrepancy.
+The previous detector searched only the upper 40% of a page and had no minimum typography threshold for chapter candidates. It accepted the 9 pt Part 1 overview line first, advancing the sequence counter and suppressing the real Part 1 on page 3; it also missed Part 0 and Part 2 outside the top region.
+
+PR #1354 now scans chapter/part candidates across page lines with a 1.1× median-font threshold, rejects same-size Part/Book overview prose unless it has heading-like form, permits an initial Part 0, and preserves Part/Book/Chapter labels. Appendix and numbered-subheading scans retain their prior top-region behavior. The real importer asserts zero-based starts `[0, 2, 5, 10, 11]` and the titles Part 0 through Part 4.
+
+The existing architecture is unchanged: `pdf-importer.ts` owns PDF.js extraction and outline adaptation; `pdf-domain.ts` owns line geometry normalization; `shared/pdf/chapter-detection.mjs` owns detection; `shared/pdf/chapter-splitter.mjs` owns reviewed page ranges and export. No second parser, detector or splitter was introduced.
+
+## Validation
+
+- PR #1354 exact-head Lectern Tests [#51320238686](https://github.com/guiltythreee/Limitless/actions/runs/51320238686) passed, including 13 shared detector tests, the legacy `test-detect.mjs` regression, the real importer chapter-map assertion, chapter acceptance, splitting, EPUB and offline coverage.
+- Bookkeys TypeScript Migration, Bookkeys regression, Metallurgy regression, shared study engine, Node.js 26 compatibility, all five static-export builds, isolated asset-tree staging [#51320238791](https://github.com/guiltythreee/Limitless/actions/runs/51320238791), and Agent PR evidence [#51321169503](https://github.com/guiltythreee/Limitless/actions/runs/51321169503) passed.
+- Mainline Lectern Tests [#51321427356](https://github.com/guiltythreee/Limitless/actions/runs/51321427356) and Bookkeys TypeScript Migration [#51321427368](https://github.com/guiltythreee/Limitless/actions/runs/51321427368) passed after the detector merge.
+- The five refreshed export PRs each passed their module builds, content-engine checks, worker/UI contracts, Agent evidence and isolated Cloudflare asset-tree validation before merge.
+- Mobile EPUB chapter-export acceptance PR #1353 passed its exact-head test, worker/UI contracts and Agent evidence.
+
+## Production deployment and smoke verification
+
+**Deployment:** [run #51323022874](https://github.com/guiltythreee/Limitless/actions/runs/51323022874) completed successfully.  
+**Worker version:** `e7e86874-2c1e-43ec-b2ca-072bc72924f4`.  
+**Production origin:** https://limitless.beyondthelimits.workers.dev
+
+The freshness gate passed after all five exports were merged. Worker/static assets deployed successfully, and every production smoke step passed:
+
+- Root homepage, five homepage scripts, 19 published routes, anonymous dashboard denial and 14 excluded paths.
+- Downloads-manager production route and worker contract.
+- MT200 Papers I–IV: 22, 22, 22 and 21 questions respectively, each with matching model solutions.
+- Existing Open Source tooling smoke: seven routes/assets verified; no new labs were added.
+- Maths Trainer production experience and progress-backup round trip.
+- Production search index: 366 documents, including six searchable CP/ICPC lessons; production search route and shared checklist controller reachable.
+
+No production deployment was attempted before validation. No PDF bytes, learner data, annotations, reading positions or storage schemas were changed by the detector fix or export refresh. Physical Android/iOS acceptance remains unverified.
+
+**Next action:** extend chapter-detection accuracy coverage to representative publisher PDFs (front matter, appendices, unusual numbering, repeated headers/footers, scanned/low-text pages and inconsistent typography). Do not rebuild the splitter or change storage contracts.
 
 ---
 
