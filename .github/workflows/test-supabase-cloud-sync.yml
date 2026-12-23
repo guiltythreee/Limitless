@@ -19,7 +19,6 @@ on:
       - "supabase/auth.js"
       - "supabase/cloud-sync.js"
       - "supabase/cloud-sync.test.mjs"
-      - "supabase/cloud-sync.test.mjs"
       - "supabase/migrations/**"
       - "supabase/schema.sql"
       - "supabase/tests/**"
