@@ -159,3 +159,36 @@ These CI results validate the code and migration behavior in disposable CI infra
 - Continue only cross-device sync implementation, tests, security-review preparation and sync documentation.
 - Compiler and competitive-programming section development are outside this workstream and remain untouched.
 - No production migration, deployment, merge or sync activation without explicit release authorization.
+
+
+## Current checkpoint — 23 December 2026, PR head 9b11fd77
+
+**Branch/main reconciliation**
+- PR head: `9b11fd776150aad8782715a714efcb62352237af`.
+- Main: `26e6fabe485d585606d055b0a0b8ac6041ae6d01`.
+- Comparison: **186 commits ahead, 0 behind**; the PR remains a 14-file change.
+- PR #1281 remains open and draft. No merge, production deployment, live migration, production write or sync activation has occurred.
+
+**Latest shared sync-boundary hardening**
+- The dynamic `limitless.competition.codeforces-note.v1.` namespace now requires a non-empty suffix in the browser adapter, CAS RPC allowlist and authenticated SELECT policy; fresh-install schema and upgrade migration are aligned.
+- The browser adapter regression and pgTAP assertion cover the empty-suffix rejection. The pgTAP plan is now 35 assertions.
+- The first corrected exact-head CAS attempt, run [51336190766](https://github.com/guiltythreee/Limitless/actions/runs/51336190766), passed the Node suite, disposable PostgreSQL startup, fixture, ordered migrations and intermediate fail-closed check, but its new pgTAP assertion had a malformed dollar-quote delimiter. No pgTAP assertions ran on that attempt.
+- Corrected the SQL delimiter in commit [9b11fd7](https://github.com/guiltythreee/Limitless/commit/9b11fd776150aad8782715a714efcb62352237af).
+
+**Exact-head validation**
+- Supabase Cloud Sync CAS [run 51336862366](https://github.com/guiltythreee/Limitless/actions/runs/51336862366): **passed** on `9b11fd7`. Node regression suite passed; disposable PostgreSQL 17.12 fixture bootstrapped; both migrations applied; intermediate fail-closed permissions checked; all **35/35 pgTAP assertions passed**; disposable database stopped successfully.
+- Open-source tooling [run 51336863053](https://github.com/guiltythreee/Limitless/actions/runs/51336863053): queued at checkpoint time.
+- P6 contracts [run 51336862716](https://github.com/guiltythreee/Limitless/actions/runs/51336862716): queued at checkpoint time.
+- Probability build [run 51336862396](https://github.com/guiltythreee/Limitless/actions/runs/51336862396) and Logical Reasoning build [run 51336862360](https://github.com/guiltythreee/Limitless/actions/runs/51336862360): in progress at checkpoint time.
+- Conditional/manual-heavy jobs are not counted as passed validations.
+
+**Remaining acceptance gates**
+- Existing Node tests simulate independent storage/browser contexts against a fake remote-row store. They are not real browser acceptance against Supabase Auth/PostgREST/RPC.
+- The release runbook's disposable two-profile flow remains outstanding: offline edit vs remote edit, both conflict choices, stale tombstone, account isolation, keyboard and narrow-viewport checks.
+- Independent security review of client conflict handling, SQL permissions/RLS/grants, migration/fresh-install parity, backup/restore compatibility and active-client compatibility remains outstanding.
+- Do not apply migrations to a live Supabase project or deploy/activate the client. PR stays draft until the review and disposable browser gates pass and release authorization is explicit.
+
+**Scope**
+- Continue only cross-device sync implementation, tests, security-review preparation and sync documentation.
+- Compiler and competitive-programming section development remain outside this workstream and untouched. The dynamic namespace rule is a shared sync security boundary only.
+- Production remains untouched.
