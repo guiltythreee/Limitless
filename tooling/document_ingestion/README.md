@@ -13,12 +13,12 @@ python tooling/document_ingestion/convert_document.py \
   --output-dir ./working/selected-source
 ```
 
-The `auto` engine selects Docling for PDF, DOCX, PPTX and XLSX. It selects MarkItDown for other supported formats. Choose `--engine docling` or `--engine markitdown` to override that selection.
+For Docling support, also install `python -m pip install -r tooling/document_ingestion/requirements-docling.txt`. The `auto` engine selects Docling for PDF, DOCX, PPTX and XLSX. It selects MarkItDown for other supported formats. Choose `--engine docling` or `--engine markitdown` to override that selection.
 
 The output directory receives:
 
 - `selected-source.md` — extracted Markdown.
-- `selected-source.metadata.json` — source filename, SHA-256, byte count, selected engine, output format and `review_required: true`.
+- `selected-source.metadata.json` — source filename, SHA-256, byte count, selected engine, OCR mode/engine, output format and `review_required: true`.
 
 Use `--overwrite` only when intentionally replacing an earlier extraction. The converter rejects output symlinks and refuses to overwrite the selected source itself.
 
@@ -60,9 +60,9 @@ The opted-in heavyweight tooling workflow also runs:
 python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir ./docling-corpus-review
 ```
 
-The audit uses three existing WO200 PDFs (45-page lecture notes, a 12-page technical guide and a scan-labelled past-paper file). It verifies that Docling produces a non-empty Markdown draft and that the exact source SHA-256 and `review_required` metadata are preserved. The output directory contains each Markdown draft plus `docling-corpus-audit.json`.
+The audit uses three existing WO200 PDFs (45-page lecture notes, a 12-page technical guide and a scan-labelled past-paper file). It verifies non-empty Docling Markdown, exact source SHA-256 provenance and `review_required: true`. The scan-labelled past paper is processed once through Docling's automatic pipeline and once through explicitly forced full-page Tesseract CLI OCR. The report records the Tesseract version, source/output hashes, output sizes and basic Markdown structure diagnostics. The output directory contains both drafts and `docling-corpus-audit.json`.
 
-This is an extraction/provenance smoke, not a quality score. The scan-labelled PDF may have a native text layer, so the run does not prove OCR. Equations, tables, diagrams, citations, reading order and layout still require human comparison against the source pages. Outputs remain review drafts and are not copied into course content.
+This is an extraction/provenance/OCR execution smoke, not a quality score. Full-page OCR proves that the OCR path runs; it does not prove recognition accuracy. Equations, tables, diagrams, citations, reading order and layout still require human comparison against the source pages. Outputs remain review drafts and are not copied into course content.
 
 ## Explicit full-page OCR
 
