@@ -65,11 +65,20 @@
           <h1>Welcome back.</h1>
           <p>Keep building your future. One skill at a time.</p>
           <div class="welcome-actions">
-            <a class="primary-link" href="#continue-learning">Continue learning <span>→</span></a>
+            <a class="primary-link" href="#learning-intelligence">Find your next step <span>→</span></a>
             <a class="subtle-link" href="meta/">View progression</a>
           </div>
         </div>
         <div class="welcome-emblem" aria-hidden="true">∞</div>
+      </section>
+
+      <section class="dashboard-panel learning-intelligence-panel" id="learning-intelligence" aria-label="Learning Pulse progress overview">
+        <div class="panel-heading">
+          <div><span class="panel-icon">✧</span><h2>Learning Pulse</h2><p>A quick snapshot of your progress. Open the breakdown only when you need it.</p></div>
+        </div>
+        <div id="learning-intelligence-content" aria-live="polite">
+          <p class="learning-intel-empty">Loading your existing learning history…</p>
+        </div>
       </section>
 
       <details class="learner-home-tools learner-disclosure">
@@ -129,15 +138,7 @@
         </div>
       </section>
 
-      <section class="dashboard-panel learning-intelligence-panel" id="learning-intelligence" aria-label="Learning Pulse progress overview">
-        <div class="panel-heading">
-          <div><span class="panel-icon">✧</span><h2>Learning Pulse</h2><p>A quick snapshot of your progress. Open the breakdown only when you need it.</p></div>
-        </div>
-        <div id="learning-intelligence-content" aria-live="polite">
-          <p class="learning-intel-empty">Loading your existing learning history…</p>
-        </div>
-      </section>
-
+      <details class="home-more-workspaces"><summary>More workspaces</summary><div class="home-more-workspaces-body">
       <a class="competition-promo" href="competition/" aria-label="Open Regional Qualification competition dashboard">
         <div class="promo-icon">♜</div>
         <div class="promo-copy"><span>SEPARATE COMPETITION WORKSPACE</span><h2>Regional Qualification</h2><p>Track Codeforces, CSES, mathematics, mock tests and your 16-week preparation roadmap.</p></div>
@@ -147,6 +148,7 @@
         <div class="red-promo-icon">♛</div>
         <div class="red-promo-copy"><span>LONG-TERM RATING GOAL</span><h2>Road to Codeforces Red</h2><p>A dedicated seven-milestone climb from Pupil to Grandmaster, with live rating progress from your linked Codeforces account.</p></div>
       </a>
+      </div></details>
 
     </main>
   </div>
