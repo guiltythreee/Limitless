@@ -1,4 +1,4 @@
-import type { Example, Lesson, QuizItem } from "./types";
+import type { Example, Lesson, LessonResource, QuizItem } from "./types";
 
 // Lessons written for the first release, kept word for word. Each is placed
 // under the rank that the specification assigns to its topic, and will be
@@ -7,7 +7,7 @@ type LegacyLesson = {
   id: string; unit: string; title: string; level: string; minutes: number;
   description: string; objective: string; body: string[]; formula: string;
   question: string; options: string[]; answer: number; explanation: string;
-  examples?: Example[]; additionalQuestions?: QuizItem[];
+  examples?: Example[]; additionalQuestions?: QuizItem[]; resources?: LessonResource[];
 };
 
 const legacy: LegacyLesson[] = [
@@ -139,6 +139,25 @@ const legacy: LegacyLesson[] = [
     id: "limit-theorems", unit: "08", title: "Law of Large Numbers", level: "Scholar", minutes: 22,
     description: "Understand why empirical averages stabilize.",
     objective: "Explain the difference between a long-run average and a single outcome.",
+    resources: [
+      {
+        id: "lln-simulation-video",
+        kind: "video",
+        title: "Watch the running-average simulation",
+        description: "A seeded sequence of 1,000 IID Bernoulli(0.6) trials. The sample mean fluctuates but settles near the population mean.",
+        src: "/probability/media/law-of-large-numbers.mp4",
+        poster: "/probability/media/law-of-large-numbers-poster.webp",
+        caption: "One simulated path ends at a sample mean of 0.617. This illustrates the law; it is not a proof, and individual outcomes remain 0 or 1."
+      },
+      {
+        id: "lln-monte-carlo-notebook",
+        kind: "interactive",
+        title: "Run the Monte Carlo notebook",
+        description: "Estimate the probability of at least one head in four fair coin tosses. The notebook runs locally in your browser; its service worker caches the notebook and fetched runtime assets after first use.",
+        href: "/probability/jupyterlite/lab/index.html?path=files/01-probability-monte-carlo.ipynb",
+        actionLabel: "Open notebook"
+      }
+    ],
     body: [
       "The law of large numbers says, under suitable assumptions, sample averages converge toward the population expectation as the number of observations grows.",
       "It does not say outcomes become less random, nor that short sequences must balance out. A fair coin can produce long runs of heads.",
@@ -221,4 +240,5 @@ export const legacyLessons: Lesson[] = legacy.map((l) => ({
   formulas: [{ label: "The governing relation", text: l.formula }],
   examples: l.examples ?? [],
   quiz: [{ question: l.question, options: l.options, answer: l.answer, explanation: l.explanation }, ...(l.additionalQuestions ?? [])],
+  resources: l.resources ?? [],
 }));
