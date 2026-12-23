@@ -3,6 +3,7 @@ name: Virtual Contests Browser Acceptance
 on:
   pull_request:
     paths:
+      - "shared/browser-acceptance/**"
       - "codeforces-red/codeforces-contests.js"
       - "codeforces-red/storage-health-core.js"
       - "codeforces-red/storage-health-ui.js"
@@ -21,6 +22,7 @@ on:
       - ".github/workflows/test-virtual-contests-browser.yml"
   push:
     branches:
+      - "shared/browser-acceptance/**"
       - main
     paths:
       - "codeforces-red/codeforces-contests.js"
