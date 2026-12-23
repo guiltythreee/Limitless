@@ -209,6 +209,10 @@ export function detectChapterStarts(pages, outline = []) {
       continue;
     }
 
+    const sizes = lines.map(line => Number(line.size) || 0).filter(Number.isFinite).sort((a, b) => a - b);
+    const middle = Math.floor(sizes.length / 2);
+    const medianSize = sizes.length ? (sizes.length % 2 ? sizes[middle] : (sizes[middle - 1] + sizes[middle]) / 2) : 0;
+
     for (const item of appendixHeadings) {
       const token = clean(item.match[1]).toLowerCase();
       const number = /^[a-z]$/.test(token) ? token.charCodeAt(0) - 96 : chapterNumber(token);
@@ -223,9 +227,6 @@ export function detectChapterStarts(pages, outline = []) {
     }
     if (matched) continue;
 
-    const sizes = lines.map(line => Number(line.size) || 0).filter(Number.isFinite).sort((a, b) => a - b);
-    const middle = Math.floor(sizes.length / 2);
-    const medianSize = sizes.length ? (sizes.length % 2 ? sizes[middle] : (sizes[middle - 1] + sizes[middle]) / 2) : 0;
     for (const line of topLines) {
       const match = NUMBERED_HEADING_RE.exec(clean(line.text));
       if (!match || !medianSize || (Number(line.size) || 0) < medianSize * 1.4) continue;
