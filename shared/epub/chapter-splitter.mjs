@@ -120,7 +120,7 @@ function xmlReferences(document) {
           const value = candidate.trim().split(/\s+/, 1)[0];
           if (value && !isExternalReference(value)) refs.push(value);
         }
-      } else if (["href", "src", "poster", "data", "uri"].includes(name)) {
+      } else if (["href", "xlink:href", "src", "poster", "data", "uri"].includes(name)) {
         const value = String(attribute.value || "").trim();
         if (value && !isExternalReference(value)) refs.push(value);
       }
