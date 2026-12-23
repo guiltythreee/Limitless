@@ -83,13 +83,22 @@ function boot(seed, options = {}) {
     dispatchEvent(event) { events.push(event.type); return true; },
   };
   const questionByKey = Object.fromEntries(questions.map((question) => [question.key, question]));
+  const displayQuestionByKey = Object.fromEntries(questions.map((question) => [
+    question.key,
+    question.key === "lesson-a:0" ? { ...question, displayToSource: [2, 0, 3, 1] } : question,
+  ]));
+  const toSourceOptionIndices = (question, picked) => question?.displayToSource
+    ? picked.map((index) => question.displayToSource[index] ?? index)
+    : [...picked];
   const fakeQuestions = {
     allQuestions: questions,
     questionByKey,
-    grade: (_item, picked) => ({
+    displayQuestionByKey,
+    toSourceOptionIndices,
+    grade: options.grade ?? ((_item, picked) => ({
       score: picked.length ? 1 : 0,
       status: picked.length ? "correct" : "unattempted",
-    }),
+    })),
   };
   const module = { exports: {} };
   const require = (name) => {
@@ -140,6 +149,32 @@ function boot(seed, options = {}) {
     setCloudReady(value) { fakeWindow.setCloudReady(value); },
     get writes() { return storage.writeCount(); }
   };
+}
+
+{
+  const initial = {
+    completed: [], tests: [], attempts: [], rewardLedger: [],
+    bookmarks: [], drafts: {}, goal: 10, goalByDay: {},
+  };
+  const { api, storage } = boot({
+    "lr-progress-v1": JSON.stringify(initial),
+  }, {
+    grade: (_item, picked) => ({
+      score: picked.length === 1 && picked[0] === 2 ? 1 : 0,
+      status: picked.length === 1 && picked[0] === 2 ? "correct" : "incorrect",
+    }),
+  });
+  api.saveDraft("lesson-a:0", { ms: 120, picked: [0, 3] });
+  let persisted = JSON.parse(storage.getItem("lr-progress-v1"));
+  assert.deepEqual(persisted.drafts["lesson-a:0"].picked, [2, 1],
+    "drafts must persist canonical source-order indexes, not display-order indexes");
+  api.recordAttempt("lesson-a:0", [0], 250, false);
+  persisted = JSON.parse(storage.getItem("lr-progress-v1"));
+  assert.deepEqual(persisted.attempts.at(-1).picked, [2],
+    "submitted attempts must persist canonical source-order indexes");
+  assert.equal(persisted.attempts.at(-1).status, "correct",
+    "the store must grade the mapped source answer rather than the displayed index");
+  assert.equal(persisted.attempts.at(-1).score, 1);
 }
 
 const extension = { owner: "another-module", nested: { schema: 4, flags: ["keep", "all"] } };
