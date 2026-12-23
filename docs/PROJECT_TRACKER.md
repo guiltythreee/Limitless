@@ -1,5 +1,17 @@
 # Current checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
 
+## Lectern EPUB corpus acceptance expansion — implementation branch, validation pending
+
+- Current base: \`26e6fabe485d585606d055b0a0b8ac6041ae6d01\`; branch: \`test/lectern-representative-epub-corpus-20261223\`.
+- Existing EDRLab real-EPUB UI acceptance was retained; it was not duplicated.
+- The browser audit now fetches six rights-audited, SHA-256-pinned fixtures from xberg-io/test_documents revision \`e0c684de8beb8817b16d1ba451d56bdc38b7df72\`, then runs each through the canonical shared splitter and verifies package structure, spine order, resource closure, navigation retention, identifiers and source-byte immutability.
+- No third-party EPUB binaries are committed. The fixture bytes remain in the CI temporary directory; no production/runtime dependency or storage change is introduced.
+- Exact-head Lectern Tests and Agent PR evidence have not yet been verified. Physical Android/iOS and OS file-picker acceptance remain outstanding. Bookkeys remains deferred.
+- Handoff: \`docs/CHAPTER_SPLITTING_INTEGRATION.md\`, section “Representative EPUB corpus acceptance”.
+- Next: run exact-head CI, correct any real-fixture failures, then independently inspect the final diff and update this checkpoint with verified results.
+
+
+
 ## Mainline state
 
 **Initial detector/export release source:** `fcf97f3cee3c0af0f0f3c7804bff2b3ff0d25cab` (deployment run [#51323022874](https://github.com/guiltythreee/Limitless/actions/runs/51323022874), Worker `e7e86874-2c1e-43ec-b2ca-072bc72924f4`). PR #1353 then merged as `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`; its merge-triggered deployment [#51323614513](https://github.com/guiltythreee/Limitless/actions/runs/51323614513) deployed Worker `9398d7ab-c95b-4ec7-915e-47bca547e51a`. The subsequent mainline deployment [#51323999852](https://github.com/guiltythreee/Limitless/actions/runs/51323999852), from source `9c5c20a4d9eb5a1b705a183db2af295107570a19`, deployed Worker `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3` and verified the EPUB/PDF chapter modules plus Downloads registry in production. Documentation-only PRs #1355, #1358 and #1359 then merged as `8b68af5a0250702416a765b956719ded5af64c00`, `627647b4f52758fabc742f2a018eb3fc98feb151` and `fa0369f1f03dd148e7100270e796115cb11e7cb9`; they did not change the runtime. **Latest verified production Worker:** `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3`.
