@@ -13,8 +13,10 @@ Across the academic study sections, learners should reach the actual chapter, le
 ## Implemented
 
 - Reduced the vertical footprint and headline scale of the Probability, Linear Algebra and Logical Reasoning course introductions. Applied consistent compact sizing to shared study landing heroes, the Statistics entry surface and Mathematics hub hero. Calculus now loads the same shared stylesheet, including its existing compact study-hero rules.
+- Unified all three question workspaces on one compact toolbar: Browse chapters is a low-emphasis action; bookmarks, mistakes and test history live under Review; the old six-item peer navigation, Practice overview dashboard and floating Analysis action are removed. Progress remains in its existing study section. Logical Reasoning retains its compact offline question-set action and accessible control labels.
+- Narrowed lesson reading to a 72ch measure with a 1.8 line-height, and constrained display equations to their own horizontally scrollable reading region through the shared learner-experience stylesheet.
 - Restored a chapter-organised topic-wise question view in Probability, Linear Algebra and Logical Reasoning. It groups chapters by sequence, shows question/attempt counts and compact progress, and expands each chapter into an ordered list of its actual questions. Chapters with no questions remain visible but non-interactive instead of silently omitted.
-- Each question row opens the player at that question with the entire chapter queue available; the chapter list and question rows remain in the same practice flow.
+- Each question row opens the player at that question with the entire chapter queue available; the chapter list and question rows remain in the same practice flow. A compact Browse chapters action exposes this hierarchy without restoring a peer tab.
 - Fixed the practice queue defect across all three question workspaces: the visible question list can be narrowed by attempted status, difficulty or topic, but opening a question now constructs the player queue from the complete selected chapter/scope (or the explicitly selected topic), not the already filtered display list. Sorting remains respected.
 - Added scope=topic|rank|all deep-link parsing so chapter rows open the intended question set.
 - Existing question IDs, lesson IDs, answer records, attempts, bookmarks, mistake classifications, tests, progress stores and offline data remain unchanged.
@@ -27,22 +29,26 @@ The previous topic-wise view was a two-column card grid built from lessons.filte
 
 ## Files changed
 
-- probability-source/app/components/Practice.tsx
-- probability-source/app/page.tsx
-- linear-algebra-source/app/components/Practice.tsx
-- linear-algebra-source/app/page.tsx
-- logical-reasoning-source/app/components/Practice.tsx
-- logical-reasoning-source/app/page.tsx
+- probability-source/app/components/Practice.tsx, app/page.tsx, app/practice/page.tsx, app/globals.css
+- linear-algebra-source/app/components/Practice.tsx, app/page.tsx, app/globals.css
+- logical-reasoning-source/app/components/Practice.tsx, app/page.tsx, app/globals.css
 - shared/studies/learner-experience.css
-- Existing tracker and this handoff.
+- shared/studies/study-mode-tabs.test.mjs
+- calculus/index.html (loads the shared learner-experience stylesheet)
+- docs/PROJECT_TRACKER.md and this handoff.
 
 ## Validation boundary
 
-- Branch: feat/probability-focused-study-workspace-20261224.
-- Exact-head build/CI and rendered desktop/mobile review have not yet been confirmed. Do not claim visual acceptance, successful builds or production deployment until the current PR head has corresponding evidence.
-- No production static exports were regenerated and no Cloudflare deployment was requested or performed. After merge, regenerate each affected module's static export using its existing publisher and pass the existing source-commit freshness gate before deployment.
+- Code head validated: `d53dbcc066308d11f04e5bf5df79796b14c2bec3` on branch `feat/probability-focused-study-workspace-20261224`.
+- Passed exact-head module builds: Probability #51459448489, Linear Algebra #51459448456 and Logical Reasoning #51459448540. Their publication jobs were skipped.
+- Passed focused contracts: P6 shared player types #51459448420; shared study engine #51459448373; site navigation #51459448477; standalone offline export acceptance #51459448558; site-wide search #51459448411; Bookkeys regression #51459448427; Content Processing Engine #51459448512; Statistics build #51459448435; Metallurgy regression #51459448444.
+- Passed five-module non-production static-export prototype #51459448551: all five exports built, root registry/search index and static asset closure validated, synthetic version-skew checks passed, and Wrangler dry-run bundle succeeded. Staging artifact only; no deployment.
+- The Open-source tooling browser-quality job #51459449136 was still running at handoff. No study-workspace failure was reported by the completed checks.
+- Rendered desktop/mobile visual acceptance remains pending; do not claim it has passed.
+- Backup of the validated code head: `backup/pr1409-unified-practice-validated-20261224`.
+- No production static exports were published and no Cloudflare deployment was requested or performed. After merge, use the existing publishers and source-commit freshness gate before any deployment.
 - No new dependency, storage key or data migration.
 
 ## Next action
 
-Run the affected Probability, Linear Algebra and Logical Reasoning builds and existing focused app tests on the exact PR head; then review the first-use course landing, chapter list, filtered-question-to-player path and narrow-screen layout.
+Complete rendered desktop/mobile review of the compact introductions, reading measure, expanded chapter question lists, Review disclosure and filtered-list-to-full-queue path. Keep the PR draft and do not deploy.
