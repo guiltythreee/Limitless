@@ -1,5 +1,7 @@
 # Limitless agent instructions
 
+For curriculum quality reviews, consult the [Curriculum Quality Audit and Correction Project](docs/CURRICULUM_QUALITY_AUDIT_PROJECT.md). Its findings are provisional until each discipline completes the evidence review. The backlog does not authorize content changes on its own.
+
 **These instructions are mandatory for every AI agent and every substantial contribution.** Read this file before acting, then read:
 - [ChatGPT session instructions](CHATGPT.md) when using ChatGPT or ChatGPT Work; this explains context loading and the persistent ChatGPT workflow.
 - [Product Experience Standard](docs/PRODUCT_EXPERIENCE_STANDARD.md)
