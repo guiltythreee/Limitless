@@ -68,8 +68,6 @@ assert.ok(historyPanel.includes("study-utility-row--history"), "Metallurgy histo
 const bookmarkPanel = readFileSync(resolve(root, "metallurgy-source/app/courses/BookmarksPanel.tsx"), "utf8");
 assert.ok(bookmarkPanel.includes("study-utility-row--item"), "Metallurgy bookmarks use the shared item row");
 assert.ok(utilityCss.includes("border-bottom: 1px solid var(--panel-line"), "question-list rows use the shared divider treatment");
-const probabilityPractice = readFileSync(resolve(root, "probability-source/app/components/Practice.tsx"), "utf8");
-assert.ok(probabilityPractice.includes("study-utility-row--question"), "Probability question lists opt into shared row spacing");
 assert.ok(utilityCss.includes("@media (forced-colors: active)"), "utility navigation and panel focus support forced-colour mode");
 assert.ok(utilityCss.includes("outline-color: Highlight;"), "utility focus uses the system highlight in forced-colour mode");
 assert.ok(utilityCss.indexOf("@media (forced-colors: active)") > utilityCss.indexOf(".study-utility-panel :is(button, input, select, textarea):focus-visible"), "forced-colour focus overrides the panel default focus rule");
@@ -91,6 +89,7 @@ for (const appPath of [
   assert.ok(source.includes("createStudyUtilityNav"), `${appPath} must use shared utility navigation`);
 }
 const probabilityPractice = readFileSync(resolve(root, "probability-source/app/components/Practice.tsx"), "utf8");
+assert.ok(probabilityPractice.includes("study-utility-row--question"), "Probability question lists opt into shared row spacing");
 assert.ok(probabilityPractice.includes('data-study-review-menu="true"'), "Probability practice keeps secondary review actions in a disclosure");
 assert.ok(!probabilityPractice.includes("createStudyUtilityNav"), "Probability practice avoids presenting secondary review destinations as peer tabs");
 
