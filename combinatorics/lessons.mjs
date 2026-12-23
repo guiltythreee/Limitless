@@ -210,6 +210,33 @@ quiz: [
 [r`How many solutions does \(x_1+x_2+x_3=12\) have in positive integers?`,["66","91","55","220"],2,r`Give each variable 1 first, leaving 9 to share among 3: \(\binom{11}{2}=55\).`],
 [r`You choose 8 muffins from 3 kinds and take at least one of each kind. How many different boxes are possible?`,["21","45","28","36"],0,r`Take one of each kind, leaving 5 muffins to share among 3 kinds: \(\binom{5+3-1}{2}=\binom{7}{2}=21\).`]]},
 
+"stars-bars": { html: r`
+<h3>1. Identical objects, distinct boxes</h3>
+<p><b>Stars and bars</b> counts ways to distribute identical objects among distinct recipients. The objects are identical, so only the number each recipient receives matters; the recipients (boxes) remain labelled.</p>
+<h3>2. Allowing empty boxes</h3>
+<p>Suppose \(x_1+\cdots+x_k=n\), where every \(x_i\ge0\) is an integer. Draw \(n\) stars in a row and insert \(k-1\) bars to split them into \(k\) groups. Empty groups are allowed, so bars may be adjacent or at either end. There are \(n+k-1\) positions in total, and choosing the bar positions gives</p>
+\\[\\boxed{\\binom{n+k-1}{k-1}}\\]
+<h3>Illustration 1: sharing sweets</h3>
+<p>Ten identical sweets are shared among four children, and a child may receive none. The number of solutions to \(x_1+x_2+x_3+x_4=10\) is \(\\binom{13}{3}=286\).</p>
+<h3>3. Every box must be nonempty</h3>
+<p>If every recipient must get at least one, first give one object to each box. The remaining \(n-k\) stars are distributed freely:</p>
+\\[\\boxed{\\binom{n-1}{k-1}}\\]
+<p>This requires \(n\\ge k\). If \(n<k\), there are no solutions.</p>
+<h3>Illustration 2: positive shares</h3>
+<p>Ten sweets among four children, with each child receiving at least one: give one to each child, then distribute the remaining six. The count is \(\\binom{9}{3}=84\).</p>
+<h3>4. Lower bounds</h3>
+<p>For constraints \(x_i\\ge a_i\), write \(y_i=x_i-a_i\\ge0\). Then distribute \(n-\\sum a_i\) remaining objects. The count is \(\\binom{n-\\sum a_i+k-1}{k-1}\), provided the remaining total is nonnegative.</p>
+<h3>5. Upper bounds need more than one stars-and-bars count</h3>
+<p>For constraints such as \(x_i\\le m\), count all nonnegative solutions first, then subtract solutions violating each upper bound. If violations overlap, add their intersections back by inclusion–exclusion. Do not simply subtract each bad case without correcting for double-counting.</p>
+<h3>Illustration 3: an upper bound on every share</h3>
+<p>Count \(x_1+x_2+x_3=10\) with \(0\\le x_i\\le4\). There are \(\\binom{12}{2}=66\) unrestricted solutions. For each choice of a variable at least 5, subtract \(\\binom{7}{2}=21\), giving \(66-3(21)\). Add back the three pairwise intersections, each consisting of one solution (5, 5, 0) in some order. The triple intersection is impossible. The answer is \(66-63+3=6\).</p>
+<h3>Common mistakes</h3>
+<p>The formula assumes identical objects and distinct boxes. It counts nonnegative integer solutions, not arrangements of distinct objects. For upper bounds, use inclusion–exclusion when forbidden cases overlap.</p>`,
+quiz: [
+[r`Eight identical balls are distributed among three distinct boxes. Empty boxes are allowed. How many distributions are there?`,[r`\\(\\binom{10}{2}=45\\)`,r`\\(\\binom{8}{2}=28\\)`,r`\\(3^8=6561\\)`,r`\\(\\binom{10}{3}=120\\)`],0,r`The nonnegative solutions of \(x_1+x_2+x_3=8\) are \(\\binom{8+3-1}{3-1}=\\binom{10}{2}=45\).`],
+[r`Eight identical balls are distributed among three distinct boxes, with every box nonempty. How many distributions are there?`,[r`\\(\\binom{10}{2}\\)`,r`\\(\\binom{7}{2}=21\\)`,r`\\(3^8\\)`,r`\\(8!/(3!5!)\\)`],1,r`Give one ball to each box. The five remaining balls are distributed freely: \(\\binom{5+3-1}{2}=\\binom{7}{2}=21\).`],
+[r`How many nonnegative integer solutions satisfy \(x_1+x_2+x_3=10\) and \(x_i\\le4\) for every i?`,["6","9","12","66"],0,r`Start with \(\\binom{12}{2}=66\). Subtract 3 violations, each with \(\\binom{7}{2}=21\), and add back the 3 pairwise intersections: \(66-3(21)+3=6\).`]
+]},
 inclusion: { html: r`
 <p><b>In this lesson</b> you will learn to count the elements of a union of overlapping sets without counting anything twice, and to count the objects that have <i>none</i> of several unwanted properties.</p>
 <h3>1. Counting a union without counting twice</h3>
