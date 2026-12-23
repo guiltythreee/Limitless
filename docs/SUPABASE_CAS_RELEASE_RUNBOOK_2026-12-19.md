@@ -181,7 +181,7 @@ Feature-owned browser exports are not a backup of the Supabase cloud mirror. The
 
 **The generation is stored in the same database and therefore is not independently durable across a restore.** The safety property depends on the external recovery gate: block application writes and all CAS/API traffic before restoring; keep the gate closed after restore; rotate the generation using a privileged operator SQL session; verify the new generation differs from the value recorded outside the restored database and that the authenticated read RPC reports it enabled; only then reopen traffic. CAS takes `FOR SHARE` on the control row, so an in-flight CAS and a generation rotation serialize. Browser roles cannot rotate or disable the fence. If rotation or verification fails, keep traffic blocked.
 
-The exact-head CI run [#51417713564](https://github.com/guiltythreee/Limitless/actions/runs/51417713564) passed on commit `b3ee7df46e429bbd0b6dcbead94ffbccd7b8dd73`. Its disposable PostgreSQL restore rehearsal used a data-only dump of both `public.user_progress` and `public.cloud_sync_control`, changed the live fixture, truncated and restored those tables, verified that the snapshot revision and old database generation had both been rewound, rotated the generation through a privileged SQL session, and confirmed that an old-generation CAS returned `generation-conflict` at the same integer revision. The same exact-head run passed all 49 pgTAP assertions and the real two-browser/two-account local Supabase acceptance test.
+The exact-head CI run [#51418741315](https://github.com/guiltythreee/Limitless/actions/runs/51418741315) passed on commit `4e66e80738903adc368d7e9ebfae461b31fe8648`. Its disposable PostgreSQL restore rehearsal used a data-only dump of both `public.user_progress` and `public.cloud_sync_control`, changed the live fixture, truncated and restored those tables, verified that the snapshot revision and old database generation had both been rewound, rotated the generation through a privileged SQL session, and confirmed that an old-generation CAS returned `generation-conflict` at the same integer revision. The same exact-head run passed all 49 pgTAP assertions and the real two-browser/two-account local Supabase acceptance test.
 
 This is evidence for the database-level dump/restore and generation-rotation sequence in a disposable PostgreSQL environment. It does **not** exercise an external traffic gate, Supabase-managed PITR, the live project's backup configuration/retention, or the production restore operator procedure. Those remain unverified. The client fetches the current row revision before presenting the restore conflict, allowing the user to choose the cloud version or a local replacement against the new generation.
 
@@ -274,7 +274,7 @@ manually rewrite client outboxes or adopt a generation from the restored backup.
 
 The migration and client changes have not been applied to any production
 project. The exact-head disposable PostgreSQL dump/restore rehearsal passed in
-CI run [#51417713564](https://github.com/guiltythreee/Limitless/actions/runs/51417713564) on commit `b3ee7df46e429bbd0b6dcbead94ffbccd7b8dd73`.
+CI run [#51418741315](https://github.com/guiltythreee/Limitless/actions/runs/51418741315) on commit `4e66e80738903adc368d7e9ebfae461b31fe8648`.
 External traffic-gate operation, Supabase-managed PITR/backup coverage and the
 live restore procedure remain unverified; independent human review is also
 required before production authorization.
