@@ -5,7 +5,7 @@ function lessonContentId(topicId: string, title: string): string {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return `${topicId}:lesson:${slug || "untitled"}`;
 }
-import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
+import type { StudyLearningDomainRegistration } from "../shared/studies/contracts";
 
 /**
  * Game Theory remains the owner of its existing content and learning metadata.
@@ -60,4 +60,4 @@ export const GAME_THEORY_STUDIES_REGISTRATION = {
     sequenceLabel: GAME_THEORY_TOPICS.length + " topics",
     contentIds: GAME_THEORY_TOPICS.map((topic) => topic.id),
   }],
-} satisfies StudyDisciplineRegistration;
+} satisfies StudyLearningDomainRegistration;
