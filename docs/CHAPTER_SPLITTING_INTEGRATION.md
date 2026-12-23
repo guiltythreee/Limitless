@@ -62,6 +62,15 @@ When the detector finds no reliable boundaries, it returns no inferred chapters.
 - Validate exported PDFs open correctly and that every source page is assigned exactly once across the output ranges.
 - Exercise ordinary PDFs with bookmarks, without bookmarks, unusual numbering, front matter, appendices, repeated headers/footers, duplicate/invalid boundaries and low-text/scanned pages.
 
+
+## Current implementation status — 23 December 2026
+
+- Lectern EPUB chapter review/export merged in PR [#1312](https://github.com/guiltythreee/Limitless/pull/1312), merge commit `198321e897d4844f9055738645c39da179fcc66b`.
+- The first exact-head browser run reached the post-export resume step and failed because the test expected `Read` after a reading position existed. The tracker correctly showed `Continue reading`. Test-only correction [PR #1320](https://github.com/guiltythreee/Limitless/pull/1320) merged as `b5ac32055f0d0ace19ffd06717b7f76261aff0a1`; exact-head Lectern Tests passed in [run #51305419328](https://github.com/guiltythreee/Limitless/actions/runs/51305419328).
+- Agent PR evidence passed in [run #51305737226](https://github.com/guiltythreee/Limitless/actions/runs/51305737226). Post-merge Open Source tooling validation passed in [run #51305143048](https://github.com/guiltythreee/Limitless/actions/runs/51305143048).
+- Production deployment was skipped by the freshness gate in [run #51305225809](https://github.com/guiltythreee/Limitless/actions/runs/51305225809): Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy static exports were all stale relative to current source inputs. Refresh and validate those five exports before claiming production availability.
+- The automated browser acceptance uses a synthetic EPUB. Representative publisher EPUBs and physical Android/iOS acceptance have not yet been validated.
+
 ## Validation entry points
 
 - `node --test shared/pdf/chapter-detection.test.mjs`
