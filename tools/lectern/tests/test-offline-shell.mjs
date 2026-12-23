@@ -27,7 +27,7 @@ for (const source of manifest.assets.filter(path => /\.(?:mjs|js)$/.test(path) &
     assert.ok(included.has(target), "local runtime import missing from offline manifest: " + source + " -> " + target);
   }
 }
-for (const stylesheet of ["/theme.css", "/theme-backgrounds.css", "/site-header.css", "/tools/lectern/lectern.css", "/tools/lectern/vendor/pdf_viewer.css"]) {
+for (const stylesheet of ["/theme.css", "/shared/visual/foundation.css", "/theme-backgrounds.css", "/site-header.css", "/tools/lectern/lectern.css", "/tools/lectern/vendor/pdf_viewer.css"]) {
   const content = await readFile(resolve(root, stylesheet.slice(1)), "utf8");
   for (const match of content.matchAll(/url\(\s*["']?([^)"']+)["']?\s*\)/g)) {
     const value = match[1].trim();
@@ -36,6 +36,7 @@ for (const stylesheet of ["/theme.css", "/theme-backgrounds.css", "/site-header.
     assert.ok(included.has(target), "local stylesheet resource missing from offline manifest: " + target);
   }
 }
+assert.ok(included.has("/shared/visual/foundation.css"), "global theme import must be cached for offline rendering");
 assert.ok(included.has("/tools/lectern/vendor/pdf.worker.min.mjs"));
 assert.ok(included.has("/tools/lectern/vendor/pdf-lib.min.js"));
 for (const asset of [
@@ -47,7 +48,7 @@ for (const asset of [
   "/shared/epub/normalize.mjs"
 ]) assert.ok(included.has(asset), "EPUB runtime asset missing from offline cache manifest: " + asset);
 assert.ok(worker.includes("/shared/epub/"), "offline worker must cache the shared EPUB parser modules");
-assert.match(worker, /limitless-lectern-app-v3/, "the expanded runtime asset set must use a new cache version");
+assert.match(worker, /limitless-lectern-app-v4/, "the expanded runtime asset set must use a new cache version");
 assert.match(client, /limitless-lectern-app-v3/, "offline client and worker cache versions must match");
 assert.ok(included.has("/tools/lectern/offline.js"));
 for (const match of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^"']+)["'][^>]*>/gi)) {
