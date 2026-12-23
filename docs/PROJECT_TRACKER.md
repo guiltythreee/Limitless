@@ -3499,9 +3499,10 @@ The workbench restores reference code and settings on this device. Actual browse
 
 ## Lectern EPUB chapter splitting — 23 December 2026
 
-- PR [#1312](https://github.com/guiltythreee/Limitless/pull/1312) is open with squash auto-merge enabled; exact head at this checkpoint: `9bdfb76e5b1366b1baf6a035add40862b9b998e6`. It is based on current main after PR #1296 merged.
-- Adds local EPUB chapter review/export in Lectern. Native TOC entries map to spine positions; users can rename, move, add/remove boundaries and export one EPUB package per contiguous spine range.
-- Reuses the existing shared EPUB parser and locally vendored JSZip runtime. The EPUB splitter is included in the Lectern offline manifest and the app-shell cache is bumped to v3.
-- Acceptance now covers UI export, one selected OPF spine range and one navigation entry per output, reopening each generated EPUB with the local parser, and byte-for-byte preservation of the stored source EPUB. Pure range/filename tests and offline-shell asset closure checks were added.
-- Exact-head CI is queued; no pass, merge or production deployment is claimed yet.
-- Known limitations: original package files are retained to preserve relative links, so per-chapter outputs may not be smaller; multiple TOC headings inside one XHTML spine document remain grouped as one export unit. Physical content pruning requires a dependency-closure implementation for linked content and assets.
+- PR [#1312](https://github.com/guiltythreee/Limitless/pull/1312) is open with squash auto-merge enabled; current exact head: `17435d2de9be04e8f9bd48f06e298161cce4c568`. It is based on current main after PR #1296 merged.
+- Adds local EPUB chapter review/export in Lectern. Native TOC entries map to linear spine positions; users can rename, move, add/remove boundaries and export one EPUB package per contiguous spine range.
+- Reuses the existing shared EPUB parser and locally vendored JSZip runtime. A dependency-closure pass keeps selected XHTML and recursively referenced local content, stylesheets, images, fonts, media and auxiliary linked pages; unreferenced chapter documents/assets are removed. Unsupported XML base paths or scripted resource imports fall back to retaining the full source package.
+- The splitter is included in the Lectern offline manifest and the app-shell cache is bumped to v3.
+- Acceptance covers EPUB3 navigation and EPUB2 NCX filtering, a non-linear cover, chapter-specific image plus shared CSS/font dependencies, reopening each generated EPUB with the local parser, and byte-for-byte source EPUB plus CFI annotation/attachment preservation. Pure range/filename and offline-shell asset closure tests were added.
+- Exact-head CI is pending; no pass, merge or production deployment is claimed yet.
+- Known limitation: multiple TOC headings inside one XHTML spine document remain grouped as one export unit because splitting within a document requires content/anchor rewriting.
