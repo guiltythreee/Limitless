@@ -3702,3 +3702,13 @@ The workbench restores reference code and settings on this device. Actual browse
 - The route remains planned and unpublished. Sixth-module publisher/RSC asset-closure/version-skew integration, manual NVDA/VoiceOver review and production route smoke remain separate release gates. No public `/chess/` route or production deployment is claimed.
 - Long-term rating target remains FIDE classical 2100; Lichess 2200 is a separate proxy, never a conversion.
 
+
+
+## Chess PR #1370 — mainline reconciliation checkpoint — 23 December 2026
+
+- Current `main` is `60149039cfb0d26d60f8df1886419341ef903c71`. It was reconciled into the Chess branch with a two-parent merge commit: `9d831c52822ee9733aed49ab8658569887a6fb5f` (parents: prior Chess head `1f992a2d90ba4e64441a4836d3fb1e5d7666715e` and current main).
+- Before moving the branch, preserved the exact prior head at `backup/chess-pr1370-before-main-reconcile-20261223`.
+- The merge contains the four non-overlapping Math-Verify/mainline file updates. The resulting branch compares against current main with `behind_by=0`; all 62 Chess PR paths remain in the PR diff. No compiler or Competitive Programming files were authored or modified for this reconciliation.
+- New exact-head PR workflows are queued for `9d831c52822ee9733aed49ab8658569887a6fb5f`; do not reuse the previous head's green checks as validation for this merge commit. Wait for the new Chess job, shared integration, and full required checks.
+- PR #1370 remains draft. Manual NVDA and VoiceOver acceptance is still outstanding; axe and Chromium keyboard tests are not substitutes. No merge or production deployment has occurred.
+- This checkpoint supersedes earlier tracker statements that the Chess branch had not incorporated the one-commit mainline delta.
