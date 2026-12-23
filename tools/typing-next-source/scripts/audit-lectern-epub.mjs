@@ -168,7 +168,8 @@ const corpusEpubFixtures = [
     name: "gutenberg-sherlock-holmes",
     sha256: "4e380df6664160703b706b3b690f1a63b1242c2c5085c30ee79727f0177230b0",
     size: 311604,
-    source: "Project Gutenberg 1661, The Adventures of Sherlock Holmes (public domain in the USA)",
+    source: "Project Gutenberg 1661, The Adventures of Sherlock Holmes (public domain in the USA; pinned EPUB2 package omits the NCX manifest item)",
+    expectMissingNcx: true,
   },
   {
     key: "w3c-nav-spine-in-spine",
@@ -718,11 +719,20 @@ try {
         "the Project Gutenberg corpus fixture must declare a supported EPUB package version");
       if (packageVersion.startsWith("2.")) {
         const ncxItem = manifestItems.find(item => item.mediaType === "application/x-dtbncx+xml");
-        assert.ok(ncxItem, "an EPUB2 Project Gutenberg fixture must declare its NCX in the manifest");
         const ncxId = spineAttributes.match(/\btoc=["']([^"']+)["']/i)?.[1];
-        if (ncxId) {
-          assert.equal(manifestById.get(ncxId)?.id, ncxItem.id,
-            "an explicit EPUB2 spine toc reference must resolve to the declared NCX");
+        if (fixture.expectMissingNcx) {
+          assert.equal(ncxItem, undefined,
+            "the pinned Gutenberg EPUB2 fixture's missing NCX is a known source-package defect");
+          if (ncxId) {
+            assert.equal(manifestById.has(ncxId), false,
+              "the pinned Gutenberg EPUB2 fixture must not silently claim a manifest NCX that is absent");
+          }
+        } else {
+          assert.ok(ncxItem, "an EPUB2 corpus fixture must declare its NCX in the manifest");
+          if (ncxId) {
+            assert.equal(manifestById.get(ncxId)?.id, ncxItem.id,
+              "an explicit EPUB2 spine toc reference must resolve to the declared NCX");
+          }
         }
       } else {
         assert.ok(manifestItems.some(item => String(item.properties).split(/\s+/).includes("nav")),
