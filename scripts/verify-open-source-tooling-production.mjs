@@ -32,6 +32,31 @@ const checks = [
     markers: ["JXG.JSXGraph.initBoard", "functiongraph", "#readout"],
   },
   {
+    path: "/calculus/index.html",
+    type: /text\/html/i,
+    markers: ["jsxgraph-derivative-explorer", "/tooling/labs/jsxgraph/index.html"],
+  },
+  {
+    path: "/probability/jupyterlite/jupyter-lite.json",
+    type: /application\/json/i,
+    markers: ["/probability/jupyterlite/", "enableServiceWorkerCache"],
+  },
+  {
+    path: "/probability/jupyterlite/lab/index.html",
+    type: /text\/html/i,
+    markers: [],
+  },
+  {
+    path: "/probability/jupyterlite/files/01-probability-monte-carlo.ipynb",
+    type: /json|octet-stream/i,
+    markers: ["Monte Carlo probability lab"],
+  },
+  {
+    path: "/probability/jupyterlite/service-worker.js",
+    type: /javascript/i,
+    markers: ["enableCache", "CACHE"],
+  },
+  {
     path: "/tooling/labs/lab.css",
     type: /text\/css/i,
     markers: [".site-global-nav", ".workspace", "@media (max-width: 760px)", ':root[data-theme="dark"]', "--canvas: #101828"],
@@ -69,4 +94,19 @@ for (const check of checks) {
   }
   console.log(`Production lab asset verified: ${url.pathname}`);
 }
-console.log(`Open-source tooling production smoke passed: ${checks.length} routes/assets.`);
+
+const mediaChecks = [
+  { path: "/probability/media/law-of-large-numbers.mp4", type: /video\/mp4/i, minimumBytes: 1000 },
+  { path: "/probability/media/law-of-large-numbers-poster.webp", type: /image\/webp/i, minimumBytes: 1000 },
+];
+for (const check of mediaChecks) {
+  const url = new URL(check.path, origin);
+  const response = await fetchWithRetry(url);
+  assert.match(response.headers.get("content-type") || "", check.type,
+    `Unexpected content type for ${url}`);
+  const bytes = await response.arrayBuffer();
+  assert.ok(bytes.byteLength >= check.minimumBytes,
+    `Published media asset is unexpectedly small: ${url}`);
+  console.log(`Production media asset verified: ${url.pathname} (${bytes.byteLength} bytes)`);
+}
+console.log(`Open-source tooling production smoke passed: ${checks.length + mediaChecks.length} routes/assets.`);
