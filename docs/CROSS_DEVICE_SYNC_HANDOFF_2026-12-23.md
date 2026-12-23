@@ -87,3 +87,18 @@ The branch now closes that gap:
 - The existing final-state pgTAP assertion still verifies that authenticated users regain EXECUTE after migration two.
 
 This is an additional hardening change after the previously recorded passing CAS run. The prior 34/34 result does **not** validate these latest commits; a fresh exact-head CAS run is required. The open-source tooling workflow also needs a complete non-cancelled run on the latest head. Independent reviewer sign-off and disposable real-browser/two-account acceptance remain outstanding.
+
+## Hardened exact-head CI — 23 December 2026
+
+Latest tested implementation and documentation head: `cdd7145c785f4ddc39f311d63f5daaa144245708`.
+
+- [Supabase Cloud Sync CAS run 51328533986](https://github.com/guiltythreee/Limitless/actions/runs/51328533986): **passed**. Node regression suite passed; disposable Supabase PostgreSQL 17.12 started; both ordered migrations applied; intermediate state verified RLS enabled, zero policies and no authenticated EXECUTE privilege; final state passed all **34/34 pgTAP assertions**.
+- [Open-source tooling run 51328534525](https://github.com/guiltythreee/Limitless/actions/runs/51328534525): **passed on attempt 2**, including browser-quality, workflow-security, JupyterLite, EPUB, Python verifiers, OSV differential scan, upstream release drift and integration-health-report.
+- [Build Probability run 51328533735](https://github.com/guiltythreee/Limitless/actions/runs/51328533735): passed, including Node.js 26 compatibility.
+- [Build Logical Reasoning run 51328533844](https://github.com/guiltythreee/Limitless/actions/runs/51328533844): passed.
+- [P6 Learning Player Contract Types run 51328533751](https://github.com/guiltythreee/Limitless/actions/runs/51328533751): passed, including generated catalogue and shared-contract checks.
+- The exact-head check suite has no failed checks. Conditional manual-heavy and publishing jobs were skipped as expected; skipped jobs are not represented as completed validations.
+
+The pgTAP output explicitly reports `1..34` and all 34 assertions as `ok`, including direct-DML denial, account isolation, exact-key policy, hidden Bookkeys/Lectern legacy rows, CAS conflict/tombstone behavior, ordered migration privilege gap, and preservation of pre-existing rows.
+
+These CI results validate the code and migration behavior in disposable CI infrastructure only. They do not substitute for an independent human security review or the documented two-browser/two-account disposable Supabase acceptance. Production migrations, activation, deployment and merge remain blocked pending those gates and explicit release authorization.
