@@ -39,9 +39,11 @@ on:
 permissions:
   contents: read
 
+# Keep each immutable head's full acceptance run alive. A newer PR commit must
+# not cancel the browser job while it is exercising a disposable Supabase stack.
 concurrency:
-  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   test:
