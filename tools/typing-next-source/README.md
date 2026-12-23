@@ -1,13 +1,15 @@
-# Bookkeys production application source
+# Bookkeys React/TypeScript migration workspace
 
-This Next.js/React/TypeScript workspace is the **canonical editable source for the production Bookkeys application**.
+This Next.js/React/TypeScript workspace contains the **isolated Bookkeys migration implementation**. It is not currently the production reader.
 
-## Production routes and build
+## Current production route and migration boundary
 
-- The production shell is `tools/typing/index.html`. It loads the built Bookkeys application in an iframe at `/tools/typing/bookkeys-app/`.
-- `.github/workflows/deploy-cloudflare.yml` builds this workspace with `NEXT_PUBLIC_BOOKKEYS_BASE_PATH=/tools/typing/bookkeys-app`, stages `out/` at `tools/typing/bookkeys-app/`, deploys the Cloudflare Worker/static assets, and verifies the Bookkeys route and host iframe with Playwright.
-- `.github/workflows/deploy-bookkeys-preview.yml` publishes a separate isolated preview at `/tools/typing-next-preview/`. That preview is not the production source of truth.
-- Treat `tools/typing/bookkeys-app/` as generated output. Edit this source workspace and use the production workflow to generate/stage it; do not hand-edit generated output.
+- Current `main` serves the preserved standalone reader: `tools/typing/index.html` embeds `bookkeys-legacy.html` in the `Bookkeys — Typing Trainer` iframe.
+- The compatibility URL `/tools/typing/bookkeys.html` redirects to `/tools/typing/bookkeys-legacy.html`.
+- The React/TypeScript workspace is kept separate from the production route. Its isolated preview is served at `/tools/typing-next-preview/` by the dedicated preview workflow.
+- The current Cloudflare production workflow does **not** build or stage this React workspace as the live Bookkeys reader. Its Bookkeys post-deploy check verifies the preserved legacy reader against the exact deployed Worker version.
+- Treat any generated preview output as build artifacts. Edit this source workspace; do not hand-edit generated output or point the production iframe at it.
+- Do not cut over the production route, change storage contracts, or deploy a new reader without explicit release approval and completed acceptance.
 
 ## Shared PDF chapter workflow
 
@@ -28,10 +30,11 @@ The Bookkeys importer retains its existing generic approximately 20-page navigat
 - Do not clear, migrate, rewrite or seed user storage in tests or deployment.
 - Keep PDFs browser-local. Only an optional DOI identifier is sent to Crossref/Thoth; the source PDF is not uploaded for chapter detection or splitting.
 - Do not replace EPUB navigation or TXT section semantics with PDF page heuristics.
+- The source-file ZIP archive is a separate, explicit feature from the existing v1 JSON progress/settings backup; preserve that distinction.
 
 ## Verification
 
-The production workflow builds and stages this application, then verifies the deployed routes, static assets, host iframe and production search index.
+The isolated migration workflow validates the TypeScript/domain implementation, legacy preservation, persistence, static build and Chromium browser regressions. The production deployment workflow currently verifies the preserved legacy route; it is not evidence that the React migration has been cut over.
 
 Related regression coverage:
 
@@ -42,7 +45,7 @@ Related regression coverage:
 - Lectern PDF reader: `node tools/lectern/tests/test-pdf-read.mjs`
 - Full Bookkeys migration/preservation/browser workflow: `.github/workflows/bookkeys-next-scaffold.yml`
 - Lectern regression workflow: `.github/workflows/test-lectern.yml`
-- Production build/deploy/iframe verification: `.github/workflows/deploy-cloudflare.yml`
+- Production legacy-reader acceptance: `.github/workflows/deploy-cloudflare.yml` and `scripts/verify-bookkeys-production.mjs`
 
 ## Historical migration record
 
