@@ -337,14 +337,14 @@ jobs:
           set -euo pipefail
           python tooling/epub/create_fixture.py /tmp/limitless-synthetic.epub
           node tools/typing-next-source/scripts/validate-epub.mjs /tmp/limitless-synthetic.epub --epubcheck-jar "$(cat /tmp/epubcheck-jar-path)" --reports /tmp/limitless-epub-reports
-      - name: Download Project Gutenberg public-domain EPUB3 publication
+      - name: Download Project Gutenberg public-domain EPUB publication
         run: |
           set -euo pipefail
           curl -fLsS --retry 3 --retry-delay 2 -o /tmp/gutenberg-moby-dick.epub https://www.gutenberg.org/cache/epub/2701/pg2701-images.epub
           test -s /tmp/gutenberg-moby-dick.epub
           test "$(wc -c < /tmp/gutenberg-moby-dick.epub)" -eq 722877
           echo "cd9dfb3a89ff5c3734626bcb596a20f4ac46a15651a939a92aac419b7b4374b6  /tmp/gutenberg-moby-dick.epub" | sha256sum -c -
-      - name: Audit Project Gutenberg EPUB3 publication with EPUBCheck and DAISY Ace
+      - name: Audit Project Gutenberg EPUB publication with EPUBCheck and DAISY Ace
         run: |
           node tools/typing-next-source/scripts/validate-epub.mjs /tmp/gutenberg-moby-dick.epub --epubcheck-jar "$(cat /tmp/epubcheck-jar-path)" --reports /tmp/limitless-gutenberg-epub-reports --report-only
       - name: Download and verify pinned EDRLab real-world EPUB fixture
