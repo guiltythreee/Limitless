@@ -17,8 +17,19 @@ MAX_FILE_COUNT = 700
 
 def validate_distribution_tree(root: Path) -> None:
     """Reject symlinks so build-output scans and rewrites cannot escape the export."""
-    if root.is_symlink():
-        raise ValueError("JupyterLite distribution root must not be a symlink")
+    # Inspect every lexical path component before resolve(). Checking only the
+    # final directory misses a symlinked parent, which can redirect all later
+    # scans and rewrites outside the caller's intended workspace.
+    absolute_root = root if root.is_absolute() else Path.cwd() / root
+    candidate = Path(absolute_root.anchor)
+    for part in absolute_root.parts[1:]:
+        if part in {"", "."}:
+            continue
+        candidate /= part
+        if candidate.is_symlink():
+            if candidate == absolute_root:
+                raise ValueError("JupyterLite distribution root must not be a symlink")
+            raise ValueError(f"JupyterLite distribution path must not traverse a symlink: {candidate}")
     if not root.is_dir():
         raise NotADirectoryError(f"JupyterLite distribution directory does not exist: {root}")
     symlinks = [path.relative_to(root) for path in root.rglob("*") if path.is_symlink()]
