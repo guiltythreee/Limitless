@@ -1,3 +1,3 @@
 :HL["/linear-algebra/_next/static/chunks/08oba5lfka13b.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"linear-algebra-a8e56c0fcc38c056d95b","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"linear-algebra-fc4f837549d0d429af6e","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
