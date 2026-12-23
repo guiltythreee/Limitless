@@ -87,3 +87,35 @@ The shared detector is merged and deployed. Do not rebuild another splitter. Nex
 - The shared chapter detector now recognises sequential lettered, numeric and Roman appendix headings and matches printed-contents appendix entries to actual PDF start pages. Existing bookmark precedence, chapter/part detection, manual boundary correction and zero-based page-index output are preserved.
 - Exact-head Lectern Tests passed ([#51297300281](https://github.com/guiltythreee/Limitless/actions/runs/51297300281)); Agent PR evidence passed ([#51297300138](https://github.com/guiltythreee/Limitless/actions/runs/51297300138)).
 - Accuracy against representative publisher PDFs remains unverified; scanned PDFs without extractable text still need manual boundaries. Android/iOS physical-device validation remains outstanding. No production deployment is claimed for this merge.
+
+
+## Real-PDF corpus audit — 23 December 2026
+
+**Current main:** `a3ff9121ccc8c0e536bc2a16f3145bd2d7eb9c79`.
+
+- [PR #1349](https://github.com/guiltythreee/Limitless/pull/1349) merged as `a3ff9121ccc8c0e536bc2a16f3145bd2d7eb9c79`. It adds real-input coverage to the existing `pdf-importer.test.ts` and the Lectern workflow; no production importer or detector code changed.
+- [PR #1351](https://github.com/guiltythreee/Limitless/pull/1351) adds two already-tracked WO200 PDFs to the same importer test. Current head: `0fdc57788a1cb469b798329e68a0eb9325b69fee`. Exact-head Lectern Tests and Bookkeys migration passed; static-export staging passed. Final Agent PR evidence rerun after the latest body update is queued (#51317224096).
+
+### Corpus findings
+
+| Fixture | Pages | Observed chapter map |
+| --- | ---: | --- |
+| `wo200-notes-parts-0-6.pdf` | 45 | 12 starts, including Parts 0 through 6 and subparts. |
+| `wo200-past-papers-scan.pdf` | 6 | One generic `Beginning` fallback. The document is a collection of exam papers, not a chaptered book; its pages contain extractable exam text and it has no embedded PDF outline. |
+| `wo200-test1-bottom-up-guide.pdf` | 12 | Starts on pages 1, 11 and 12. Page 1 receives a title derived from overview prose; explicit Part 1 and Part 2 heading blocks on pages 3 and 6 are missing from the chapter map. |
+| `wo200-test1-model-answers.pdf` | 3 | One generic `Beginning` fallback; no chapter hierarchy established. |
+
+The bottom-up guide is the strongest new accuracy fixture. It exposes both a likely false positive (page 1 overview prose interpreted as a chapter start) and missed real section starts (Part 1 on page 3 and Part 2 on page 6). The exact geometric cause has not yet been confirmed. The shared detector currently restricts its numbered chapter/part heading scan to lines in the upper 40% of each page; the missed headings occur after preceding explanatory text, so this position filter is a concrete candidate, not yet a proven sole cause.
+
+### Next detector investigation
+
+Create a separate regression/fix PR after #1351 is merged. The tests should prove:
+1. Overview prose that mentions Parts 1 and 2 does not create a chapter boundary on page 1.
+2. The actual Part 1 and Part 2 heading blocks are detected on pages 3 and 6, even though they occur below the page's top region.
+3. Existing contents matching, bookmark precedence, appendix detection, zero-based indices, chapter order and manual boundary editing remain unchanged.
+
+Do not broaden heading detection indiscriminately: ordinary numbered problem statements and body text must not become chapters. Keep the current architecture: `pdf-importer.ts` owns PDF.js extraction/outline adaptation; `shared/pdf/chapter-detection.mjs` owns shared detection; `shared/pdf/chapter-splitter.mjs` owns reviewed ranges and export. No second parser, detector or splitter.
+
+### Deployment state
+
+Mainline release run [#51316093224](https://github.com/guiltythreee/Limitless/actions/runs/51316093224) passed its freshness-check job but skipped Worker deployment because all five generated static exports were stale relative to their source inputs. Deploy and production smoke steps were skipped. No production deployment is claimed for PR #1349 or #1351.
