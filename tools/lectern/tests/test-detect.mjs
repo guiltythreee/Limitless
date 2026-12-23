@@ -149,6 +149,9 @@ const proseOutline = outlineFromChapterStarts([
 assert.equal(proseOutline,
   '# A Prose Book\n## Chapter 1: Introduction\n### Reading\n1\n## Chapter 2: Background\n### Reading\n1\n',
   'prose-only PDFs receive a usable reading outline from sorted, unique chapter starts');
+const parsedProseOutline = parseOutline(proseOutline);
+assert.deepEqual(parsedProseOutline.errors, [], 'detected reading outlines satisfy the existing tracker parser');
+assert.equal(summarize(parsedProseOutline.book).total, 2, 'each detected chapter is represented as one reading item');
 assert.equal(outlineFromChapterStarts([], 'No chapters'), '',
   'no guessed chapters means the caller can offer manual outline entry');
 assert.equal(outlineFromChapterStarts([{ p: 0, title: '# Unsafe\n## Injected' }], 'Book'),
