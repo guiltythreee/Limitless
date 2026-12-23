@@ -62,6 +62,14 @@ When the detector finds no reliable boundaries, it returns no inferred chapters.
 - Validate exported PDFs open correctly and that every source page is assigned exactly once across the output ranges.
 - Exercise ordinary PDFs with bookmarks, without bookmarks, unusual numbering, front matter, appendices, repeated headers/footers, duplicate/invalid boundaries and low-text/scanned pages.
 
+## Current implementation status — 23 December 2026
+
+- Lectern EPUB chapter review/export merged in PR [#1312](https://github.com/guiltythreee/Limitless/pull/1312), merge commit `198321e897d4844f9055738645c39da179fcc66b`.
+- The first exact-head browser run reached the post-export resume step and failed because the test expected `Read` after a reading position existed. The tracker correctly showed `Continue reading`. Test-only correction [PR #1320](https://github.com/guiltythreee/Limitless/pull/1320) merged as `b5ac32055f0d0ace19ffd06717b7f76261aff0a1`; exact-head Lectern Tests passed in [run #51305419328](https://github.com/guiltythreee/Limitless/actions/runs/51305419328).
+- The post-merge EPUB quality check passed in [run #51305143048](https://github.com/guiltythreee/Limitless/actions/runs/51305143048). Broader browser-quality, workflow-security and OSV checks were still pending at the recorded checkpoint.
+- Production deployment was skipped by the freshness gate in [run #51305225809](https://github.com/guiltythreee/Limitless/actions/runs/51305225809): all five generated static exports were stale relative to the merged shared code. Refresh the five exports and pass the normal release checks before claiming production availability.
+- The browser acceptance uses a synthetic EPUB. Representative publisher EPUBs and physical Android/iOS acceptance have not yet been validated.
+
 ## Validation entry points
 
 - `node --test shared/pdf/chapter-detection.test.mjs`
