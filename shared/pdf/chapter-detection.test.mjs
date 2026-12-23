@@ -52,6 +52,38 @@ test("matches printed contents entries to their actual chapter starts before hea
   ]);
 });
 
+
+
+test("recognises typographic Part headings below the page top and ignores overview prose", () => {
+  const pages = [
+    page(
+      { text: "Part 0 is the toolkit: every idea both problems need", y: H - 100, size: 12 },
+      { text: "Part 1 solves the inverted T-beam; Part 2 solves the cantilever", y: H - 120, size: 12 },
+      { text: "Part 0 - The toolkit", y: H * 0.572, size: 20 },
+      { text: "body text", y: H * 0.45, size: 12 },
+    ),
+    page("body", "more body"),
+    page({ text: "Part 1 - The inverted T-beam (bending stress)", y: H * 0.837, size: 20 }, "body", "body"),
+    page("body", "more body"),
+    page("body", "more body"),
+    page({ text: "Part 2 - The cantilever: shear stress along AB", y: H * 0.345, size: 20 }, "body", "body"),
+    page("body", "more body"),
+    page("body", "more body"),
+    page("body", "more body"),
+    page("body", "more body"),
+    page({ text: "Part 3 - Self-test", y: H - 100, size: 20 }, "body", "body"),
+    page({ text: "Part 4 - One-page formula sheet", y: H - 100, size: 20 }, "body", "body"),
+  ];
+
+  assert.deepEqual(detectChapterStarts(pages), [
+    { p: 0, title: "Part 0: The toolkit" },
+    { p: 2, title: "Part 1: The inverted T-beam (bending stress)" },
+    { p: 5, title: "Part 2: The cantilever: shear stress along AB" },
+    { p: 10, title: "Part 3: Self-test" },
+    { p: 11, title: "Part 4: One-page formula sheet" },
+  ]);
+});
+
 test("a stale or mostly unmatched contents page does not suppress heading fallback", () => {
   const pages = [
     page("Contents", "Chapter 1 Missing chapter .... 1", "Chapter 2 Also missing .... 9", "Chapter 3 Not present .... 17"),
