@@ -1498,12 +1498,7 @@ export default function BookkeysApp() {
     setBusy(true);
     try {
       const archive = await createBookkeysSourceFileBackup(activeDatabase);
-      const url = URL.createObjectURL(archive);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = "bookkeys-source-files-" + new Date().toISOString().slice(0, 10) + ".zip";
-      anchor.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(archive, "bookkeys-source-files-" + new Date().toISOString().slice(0, 10) + ".zip");
       setStatus("Source-file archive exported. PDF, EPUB and text originals are included; progress, settings and custom artwork remain in their separate backup/storage owners.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not export Bookkeys source files.");
