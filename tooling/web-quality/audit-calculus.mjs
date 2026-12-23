@@ -1,0 +1,152 @@
+import { chromium } from "playwright";
+import axe from "axe-core";
+
+const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
+const target = new URL("/calculus/", base).toString();
+const viewports = [
+  { name: "desktop", width: 1365, height: 900 },
+  { name: "mobile", width: 390, height: 844 },
+];
+const themes = ["light", "dark"];
+const browser = await chromium.launch({ headless: true });
+
+function fail(message) {
+  throw new Error("[Calculus browser acceptance] " + message);
+}
+
+async function openReader(viewport, colorScheme) {
+  const page = await browser.newPage({
+    viewport: { width: viewport.width, height: viewport.height },
+    colorScheme,
+  });
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.addInitScript((theme) => {
+    window.localStorage.setItem("limitless.site.theme", theme);
+  }, colorScheme);
+
+  const response = await page.goto(target, { waitUntil: "load", timeout: 90000 });
+  if (!response?.ok()) fail(`route failed for ${viewport.name}/${colorScheme}: HTTP ${response?.status() ?? "no response"}`);
+
+  await page.waitForSelector("#calculus-topic-nav button", { state: "attached", timeout: 15000 });
+  await page.waitForFunction(() => typeof window.renderMathInElement === "function", null, { timeout: 45000 });
+  await page.waitForFunction(
+    () => document.querySelector("#calculus-lesson-content .katex") !== null,
+    null,
+    { timeout: 30000 },
+  );
+
+  if (pageErrors.length) fail(`uncaught page errors on ${viewport.name}/${colorScheme}: ${pageErrors.join("; ")}`);
+  return page;
+}
+
+async function assertNoHorizontalOverflow(page, label) {
+  const metrics = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+  }));
+  if (metrics.document > metrics.viewport + 1 || metrics.body > metrics.viewport + 1) {
+    fail(`horizontal overflow on ${label}: viewport=${metrics.viewport}, document=${metrics.document}, body=${metrics.body}`);
+  }
+}
+
+async function auditAccessibility(page, label) {
+  await page.addScriptTag({ content: axe.source });
+  const violations = await page.evaluate(async () => {
+    const result = await axe.run(document, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+    });
+    return result.violations.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      description: violation.help,
+      nodes: violation.nodes.slice(0, 3).map((node) => node.target.join(", ")),
+    }));
+  });
+  if (violations.length) fail(`WCAG 2.1 A/AA violations on ${label}: ${JSON.stringify(violations)}`);
+}
+
+async function auditAllTopics(page) {
+  const buttons = page.locator("#calculus-topic-nav button");
+  const count = await buttons.count();
+  if (count !== 13) fail(`expected 13 published topic controls, found ${count}`);
+
+  for (let index = 0; index < count; index += 1) {
+    const button = buttons.nth(index);
+    const title = (await button.textContent())?.trim() || "";
+    const topicId = await button.getAttribute("data-topic");
+    if (!topicId || !title) fail(`topic control ${index + 1} has no stable ID or label`);
+
+    await page.locator("#calculus-browse > summary").click();
+    await button.click();
+    await page.waitForFunction(
+      (expected) => document.querySelector("#calculus-lesson-title")?.textContent?.trim() === expected,
+      title,
+      { timeout: 10000 },
+    );
+
+    const state = await page.evaluate(() => ({
+      lessonText: document.querySelector("#calculus-lesson-content")?.textContent?.trim() || "",
+      lessonMath: document.querySelectorAll("#calculus-lesson-content .katex").length,
+      depthHidden: document.querySelector("#calculus-depth-section")?.hidden ?? true,
+      depthText: document.querySelector("#calculus-depth")?.textContent?.trim() || "",
+      depthMath: document.querySelectorAll("#calculus-depth .katex").length,
+      practiceCount: document.querySelectorAll("#calculus-practice > li").length,
+      quizCount: document.querySelectorAll("#calculus-quiz .calculus-quiz-card").length,
+      selectedCount: [...document.querySelectorAll("#calculus-topic-nav button[aria-pressed='true']")].length,
+      hash: location.hash,
+    }));
+
+    if (state.lessonText.length < 80 || state.lessonMath < 1) fail(`${topicId} core lesson did not render substantive text and KaTeX`);
+    if (state.depthHidden || state.depthText.length < 80 || state.depthMath < 1) fail(`${topicId} optional depth section did not render substantive text and KaTeX`);
+    if (state.practiceCount < 10) fail(`${topicId} exposes only ${state.practiceCount} practice problems`);
+    if (state.quizCount < 1) fail(`${topicId} has no working understanding check`);
+    if (state.selectedCount !== 1 || state.hash !== `#topic-${topicId}`) fail(`${topicId} selection state or deep-link hash is inconsistent`);
+
+    const firstAnswer = page.locator("#calculus-practice li details").first();
+    await firstAnswer.locator("summary").click();
+    const answerState = await firstAnswer.evaluate((details) => ({
+      open: details.open,
+      text: details.querySelector("div")?.textContent?.trim() || "",
+    }));
+    if (!answerState.open || answerState.text.length < 10) fail(`${topicId} first practice answer did not disclose useful content`);
+
+    const firstChoice = page.locator("#calculus-quiz .calculus-answer").first();
+    await firstChoice.click();
+    const feedback = page.locator("#calculus-quiz .calculus-feedback").first();
+    if (!(await feedback.textContent())?.trim()) fail(`${topicId} quiz did not return feedback`);
+    if (await feedback.getAttribute("aria-live") !== "polite") fail(`${topicId} quiz feedback is not announced politely to assistive technology`);
+
+    await assertNoHorizontalOverflow(page, `mobile topic ${topicId}`);
+  }
+
+  await page.locator("#calculus-browse > summary").click();
+  const second = buttons.nth(1);
+  await second.focus();
+  await page.keyboard.press("Enter");
+  if (await second.getAttribute("aria-pressed") !== "true") fail("topic navigation does not activate with the keyboard");
+  await page.locator("#calculus-next").click();
+  if (await page.locator("#calculus-position").textContent() !== "Lesson 3 of 13") fail("next lesson position is incorrect");
+  await page.locator("#calculus-previous").click();
+  if (await page.locator("#calculus-position").textContent() !== "Lesson 2 of 13") fail("previous lesson position is incorrect");
+}
+
+try {
+  for (const viewport of viewports) {
+    for (const colorScheme of themes) {
+      const page = await openReader(viewport, colorScheme);
+      const heading = await page.locator("main h1").textContent();
+      if (heading?.trim() !== "Calculus") fail(`unexpected page heading on ${viewport.name}/${colorScheme}`);
+      await assertNoHorizontalOverflow(page, `${viewport.name}/${colorScheme} initial view`);
+      await auditAccessibility(page, `${viewport.name}/${colorScheme}`);
+      if (viewport.name === "mobile" && colorScheme === "dark") {
+        await auditAllTopics(page);
+      }
+      await page.close();
+      console.log(`PASS Calculus ${viewport.name}/${colorScheme}: route, math rendering, responsive width and WCAG 2.1 A/AA checks`);
+    }
+  }
+} finally {
+  await browser.close();
+}

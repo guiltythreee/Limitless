@@ -1,0 +1,334 @@
+
+
+name: Build Probability
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "probability-source/**"
+      - "tools/typing-next-source/scripts/audit-probability-offline.mjs"
+      - "tools/typing-next-source/scripts/audit-offline-lesson.mjs"
+      - "tools/typing-next-source/package-lock.json"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
+      - "scripts/test-static-export-build-id.mjs"
+      - "supabase/**"
+      - "shared/**"
+      - "meta/**"
+      - "tools.js"
+      - ".github/workflows/build-probability.yml"
+      - ".github/scripts/merge-static-export-assets.cjs"
+      - ".github/scripts/test-static-export-publisher.cjs"
+  pull_request:
+    paths:
+      - "probability-source/**"
+      - "tools/typing-next-source/scripts/audit-probability-offline.mjs"
+      - "tools/typing-next-source/scripts/audit-offline-lesson.mjs"
+      - "tools/typing-next-source/package-lock.json"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
+      - "scripts/test-static-export-build-id.mjs"
+      - "supabase/**"
+      - "shared/**"
+      - "meta/**"
+      - "tools.js"
+      - ".github/workflows/build-probability.yml"
+      - ".github/scripts/merge-static-export-assets.cjs"
+      - ".github/scripts/test-static-export-publisher.cjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: probability-source/package-lock.json
+      - name: Verify static-export asset-retention contract
+        run: node --test .github/scripts/test-static-export-publisher.cjs
+
+      - name: Materialize Book 02 Markdown source
+        shell: bash
+        run: |
+          archive="probability-source/book-02-markdown-source.zip"
+          target="probability-source/public/probability-books/book-02"
+          if [ -f "$archive" ]; then
+            rm -rf /tmp/limitless-book-02
+            mkdir -p /tmp/limitless-book-02 "$target"
+            unzip -q -o "$archive" -d /tmp/limitless-book-02
+            source="/tmp/limitless-book-02/book2-markdown"
+            test -f "$source/book.json"
+            test -d "$source/chapters"
+            test -d "$source/solutions"
+            chapters=$(find "$source/chapters" -maxdepth 1 -type f -name 'chapter-*.md' | wc -l)
+            solutions=$(find "$source/solutions" -maxdepth 1 -type f -name 'chapter-*-solutions.md' | wc -l)
+            test "$chapters" -eq 13
+            test "$solutions" -eq 13
+            rsync -a "$source/" "$target/"
+            echo "Book 02 source loaded: $chapters chapters and $solutions solution files."
+          else
+            echo "::notice::Book 02 source archive is not present yet; the Book 02 reader will show its missing-content state."
+          fi
+
+      - name: Install dependencies
+        working-directory: probability-source
+        run: npm ci
+
+      - name: Test LSR-1 shared reward standard
+        working-directory: probability-source
+        run: npm run test:rewards
+
+      - name: Test the shared site header (links, current page, theme toggle)
+        working-directory: probability-source
+        run: npm run test:header
+
+      - name: Test Meta dashboard and dedicated project ledger
+        run: node meta/test-meta.mjs
+
+      - name: Validate curriculum routes and question quality
+        working-directory: probability-source
+        run: npm run validate:curriculum
+
+      - name: Test curriculum evidence validator
+        working-directory: probability-source
+        run: npm run test:curriculum-evidence
+      - name: Test offline lesson export and grading parity
+        working-directory: probability-source
+        run: npm run test:offline-export
+
+      - name: Type-check
+        working-directory: probability-source
+        run: npx tsc --noEmit
+
+      - name: Test static-export build-ID contract
+        run: node --test scripts/test-static-export-build-id.mjs
+      - name: Derive deterministic Probability build ID
+        run: node scripts/derive-static-export-build-id.mjs probability
+
+      - name: Build static website
+        working-directory: probability-source
+        run: npm run build
+
+      - name: Verify static export
+        run: |
+          test -f probability-source/out/index.html
+          test -d probability-source/out/_next
+          test -f probability-source/.next/BUILD_ID
+          test "$(cat probability-source/.next/BUILD_ID)" = "$LIMITLESS_BUILD_ID"
+          test -d "probability-source/out/_next/static/$LIMITLESS_BUILD_ID"
+          test -f shared/rewards.mjs
+          test -f meta/index.html
+          test -f meta/meta.js
+          if [ -f probability-source/book-02-markdown-source.zip ]; then
+            test -f probability-source/out/probability-books/book-02/book.json
+            test "$(find probability-source/out/probability-books/book-02/chapters -maxdepth 1 -type f -name 'chapter-*.md' | wc -l)" -eq 13
+            test "$(find probability-source/out/probability-books/book-02/solutions -maxdepth 1 -type f -name 'chapter-*-solutions.md' | wc -l)" -eq 13
+          fi
+          echo "Probability export and shared Meta assets verified."
+      - name: Verify static-export homepage quality
+        run: node scripts/verify-static-export-pages.mjs probability-source/out --module probability
+      - name: Install pinned Playwright acceptance runner
+        working-directory: tools/typing-next-source
+        run: npm ci
+      - name: Install Chromium for offline lesson acceptance
+        working-directory: tools/typing-next-source
+        run: npx playwright install --with-deps chromium
+      - name: Verify a downloaded Probability lesson works offline
+        run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs ./tools/typing-next-source/scripts/audit-probability-offline.mjs
+      - name: Upload validated Probability export
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: probability-export-${{ github.sha }}
+          path: probability-source/out/
+          if-no-files-found: error
+          retention-days: 1
+
+
+  publish:
+    name: Publish Probability export
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out trusted main without persisting credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download validated Probability export
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: probability-export-${{ github.sha }}
+          path: ${{ runner.temp }}/probability-export
+
+      - name: Publish Probability export through a pull request
+        env:
+          GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "::error::Configure LIMITLESS_AUTOMERGE_TOKEN as documented in docs/PR_AUTOMATION.md; the export PR cannot trigger its validation workflow without it."
+            exit 1
+          fi
+
+          branch="automation/probability-export"
+          export_dir="$RUNNER_TEMP/probability-export"
+          test -d "$export_dir"
+          printf "%s\n" "$GITHUB_SHA" > "$export_dir/.source-commit"
+
+          git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml .github/scripts/merge-static-export-assets.cjs .github/scripts/test-static-export-publisher.cjs scripts/derive-static-export-build-id.mjs; then
+            echo "::error::Probability inputs changed while this export was building. The newer main-branch build must publish instead."
+            exit 1
+          fi
+
+          git checkout -B "$branch" origin/main
+          node .github/scripts/merge-static-export-assets.cjs --previous "probability" --incoming "$export_dir" --target "probability"
+          git add probability/
+
+          if git diff --cached --quiet; then
+            echo "The published Probability export is already current."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build(probability): refresh published static export"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" push --force origin "HEAD:refs/heads/$branch"
+
+          body_file="$RUNNER_TEMP/probability-export-pr.md"
+          cat > "$body_file" <<'EOF'
+          ## User outcome and experience
+
+          Publishes the validated Probability static export to the production asset tree so learners receive the current Probability section.
+
+          **First-use path:** Open Probability section from Limitless after this export PR is merged and Cloudflare deploys it.
+
+          The existing Probability route tree, static assets and Book 02 generated output (when available) are preserved as the module build produces them.
+
+          ## Product experience acceptance
+
+          - [x] The source workflow verifies the generated static export and required route/assets.
+          - [x] This PR changes generated deployment output only; curriculum source and learner data remain unchanged.
+          - [x] The export is based on the exact source commit recorded in `.source-commit`.
+
+          ## Ecosystem and reuse review
+
+          - [x] Reuses the existing Probability application source, Next.js build, validation and static output directory.
+          - [x] Reuses the protected-main export-PR pattern already implemented by the Linear Algebra and Metallurgy publishers.
+          - [x] Preserves the existing Cloudflare deployment owner and module-specific rendering; no alternate build system or datastore is added.
+
+          ## Reuse Decision
+
+          **Scope:** Publish the tested Probability static export without attempting a direct push to protected main.
+
+          **Evidence:** `probability-source/` owns the source application and `probability-source/out/` is its validated export. `probability/` is the deployed static asset directory. The existing Linear Algebra and Metallurgy workflows stage output to a dedicated automation branch, stamp the source SHA, reject stale builds and submit a narrow export PR.
+
+          **Architecture reuse:** The Probability source module and renderer remain the owners of the learner experience and build contract. This adapts the existing protected-main publisher boundary; the automation workflow owns only generated-output transport and source freshness, not curriculum or learner state.
+
+          **Decision: Borrow.** Reuse the module build and existing protected-main publication pattern; no competing release architecture is introduced.
+
+          ## Validation
+
+          - [x] The module source workflow's validation, type-check/build and static-export verification passed before publication.
+          - [x] The publisher checks that source inputs have not changed since the export build.
+          - [x] The generated output is committed to a separate automation branch, never directly to main.
+          - [ ] Cloudflare deployment and production route verification complete after this PR is merged.
+
+          Validation evidence is linked to the source build run below. The post-merge Cloudflare run is the final publication check.
+          EOF
+          printf '\nSource build run: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body_file"
+
+          find_existing_export_pr() {
+            gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+              -f state=open \
+              -f head="$GITHUB_REPOSITORY_OWNER:$branch" \
+              -f base=main \
+              -F per_page=1 \
+              --jq '.[0].number // empty'
+          }
+          existing_pr="$(find_existing_export_pr)"
+          if [[ -n "$existing_pr" ]]; then
+            gh pr edit "$existing_pr" --title "build(probability): refresh published static export" --body-file "$body_file"
+            echo "Updated existing Probability export PR #$existing_pr."
+          elif gh pr create --base main --head "$branch" --title "build(probability): refresh published static export" --body-file "$body_file"; then
+            echo "Created Probability export PR."
+          else
+            # A PR can be created after the first lookup but before gh pr create
+            # completes. Re-query GitHub's REST endpoint and update that PR instead
+            # of failing the successful export build as a duplicate-PR error.
+            existing_pr="$(find_existing_export_pr)"
+            if [[ -n "$existing_pr" ]]; then
+              gh pr edit "$existing_pr" --title "build(probability): refresh published static export" --body-file "$body_file"
+              echo "Recovered existing Probability export PR #$existing_pr after a create race."
+            else
+              echo "::error::Generated export branch was pushed, but PR creation failed and no matching open PR exists. Inspect the GitHub CLI error and token permissions; open the branch into main manually if required."
+              exit 1
+            fi
+          fi
+
+  node-26-compatibility:
+    name: Node.js 26 compatibility (non-publishing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: probability-source/package-lock.json
+
+      - name: Install locked dependencies
+        working-directory: probability-source
+        run: npm ci
+
+      - name: Run Probability regression and curriculum checks
+        working-directory: probability-source
+        run: |
+          npm run test:rewards
+          npm run test:header
+          npm run validate:curriculum
+          npm run test:curriculum-evidence
+
+      - name: Type-check
+        working-directory: probability-source
+        run: npx tsc --noEmit
+
+      - name: Build static website on Node.js 26
+        working-directory: probability-source
+        run: npm run build

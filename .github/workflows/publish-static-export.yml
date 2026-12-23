@@ -1,0 +1,200 @@
+name: Publish validated static export
+
+on:
+  workflow_call:
+    inputs:
+      module_key:
+        description: Lowercase module key; also the generated asset directory name.
+        required: true
+        type: string
+      module_label:
+        description: Human-readable module name for the generated export PR.
+        required: true
+        type: string
+      artifact_name:
+        description: Exact artifact name uploaded by the caller's build job.
+        required: true
+        type: string
+      export_target:
+        description: Existing generated asset directory at the repository root.
+        required: true
+        type: string
+      source_pathspecs_json:
+        description: JSON array of source paths that must remain unchanged during the build.
+        required: true
+        type: string
+      source_workflow:
+        description: Workflow file that owns module-specific tests and the build.
+        required: true
+        type: string
+      source_description:
+        description: Concise summary of the caller's validation and export checks.
+        required: true
+        type: string
+      first_use_path:
+        description: Learner-facing route entry point after publication.
+        required: true
+        type: string
+    secrets:
+      LIMITLESS_AUTOMERGE_TOKEN:
+        description: Token used to push the generated branch and open/update its PR.
+        required: true
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out trusted main without persisting credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download the validated module export
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: ${{ runner.temp }}/${{ inputs.module_key }}-export
+
+      - name: Publish the generated export through a protected-main PR
+        env:
+          GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
+          MODULE_KEY: ${{ inputs.module_key }}
+          MODULE_LABEL: ${{ inputs.module_label }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+          EXPORT_TARGET: ${{ inputs.export_target }}
+          SOURCE_PATHS_JSON: ${{ inputs.source_pathspecs_json }}
+          SOURCE_WORKFLOW: ${{ inputs.source_workflow }}
+          SOURCE_DESCRIPTION: ${{ inputs.source_description }}
+          FIRST_USE_PATH: ${{ inputs.first_use_path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          case "${MODULE_KEY}:${EXPORT_TARGET}" in
+            probability:probability|logical-reasoning:logical-reasoning|statistics:statistics|linear-algebra:linear-algebra|metallurgy:metallurgy) ;;
+            *)
+              echo "::error::Unsupported module/export target pair: ${MODULE_KEY}:${EXPORT_TARGET}"
+              exit 1
+              ;;
+          esac
+
+          if [[ "${ARTIFACT_NAME}" != "${MODULE_KEY}-export-${GITHUB_SHA}" ]]; then
+            echo "::error::Artifact name must be the module export artifact for this exact source commit."
+            exit 1
+          fi
+
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "::error::Configure LIMITLESS_AUTOMERGE_TOKEN as documented in docs/PR_AUTOMATION.md; the export PR cannot trigger its validation workflow without it."
+            exit 1
+          fi
+
+          jq -e 'type == "array" and length > 0 and all(.[]; type == "string" and length > 0)' <<< "$SOURCE_PATHS_JSON" >/dev/null
+          mapfile -t source_pathspecs < <(jq -r '.[]' <<< "$SOURCE_PATHS_JSON")
+          if (( ${#source_pathspecs[@]} == 0 )); then
+            echo "::error::At least one source freshness path is required."
+            exit 1
+          fi
+
+          branch="automation/${MODULE_KEY}-export"
+          export_dir="$RUNNER_TEMP/${MODULE_KEY}-export"
+          test -d "$export_dir"
+          printf "%s\n" "$GITHUB_SHA" > "$export_dir/.source-commit"
+
+          git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- "${source_pathspecs[@]}"; then
+            echo "::error::${MODULE_LABEL} inputs changed while this export was building. The newer main-branch build must publish instead."
+            git diff --name-status "$GITHUB_SHA" origin/main -- "${source_pathspecs[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          git checkout -B "$branch" origin/main
+          node .github/scripts/merge-static-export-assets.cjs --previous "$EXPORT_TARGET" --incoming "$export_dir" --target "$EXPORT_TARGET"
+          git add "$EXPORT_TARGET/"
+
+          if git diff --cached --quiet; then
+            echo "The published ${MODULE_LABEL} export is already current."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build(${MODULE_KEY}): refresh published static export"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" push --force origin "HEAD:refs/heads/$branch"
+
+          body_file="$RUNNER_TEMP/${MODULE_KEY}-export-pr.md"
+          cat > "$body_file" <<EOF
+          ## User outcome and experience
+
+          Publishes the validated ${MODULE_LABEL} static export to the production asset tree so learners receive the current ${MODULE_LABEL} section.
+
+          **First-use path:** ${FIRST_USE_PATH}
+
+          The source application, curriculum and learner-data contracts remain owned by the module workspace. This PR publishes only the generated route tree and its static assets.
+
+          ## Product experience acceptance
+
+          - [x] The source workflow verifies the generated static export and required routes/assets.
+          - [x] This PR changes generated deployment output only; module source and learner data remain unchanged.
+          - [x] The export is based on the exact source commit recorded in .source-commit.
+
+          ## Ecosystem and reuse review
+
+          - [x] Reuses the existing ${MODULE_LABEL} source application, Next.js build, module-specific validation and static output directory.
+          - [x] Reuses the shared protected-main publisher workflow and the existing generated-export PR boundary.
+          - [x] Preserves the root Limitless Cloudflare Worker as the production asset owner; no new datastore or deployment target is introduced.
+
+          ## Reuse Decision
+
+          **Scope:** Publish the validated ${MODULE_LABEL} static export without pushing generated files directly to protected main.
+
+          **Evidence:** ${SOURCE_WORKFLOW} runs ${SOURCE_DESCRIPTION} The source workspace owns ${MODULE_KEY}-source/ and produces its validated out/ directory; ${EXPORT_TARGET}/ is the deployed route tree. The reusable publisher downloads the exact caller artifact, stamps the source SHA, checks the declared source paths against current main, and opens a narrow generated-output PR. No external build framework is warranted because the existing module build and GitHub Actions artifact/PR mechanisms already provide the required contract.
+
+          **Architecture reuse:** The ${MODULE_LABEL} source workspace remains the owner of its application, tests, renderer, build and route contract. The root repository and Cloudflare Worker remain the owners of the assembled public asset tree and production boundary. This reusable workflow owns only validated artifact transport, source freshness and protected-main PR creation; it does not combine module ownership or learner state.
+
+          **Decision: Borrow.** Reuse the existing module build and protected-main publication boundary; no competing architecture is introduced.
+
+          ## Validation
+
+          - [x] Module-specific tests, type-check/build and static-export checks passed in the caller workflow before publication.
+          - [x] The publisher verifies source freshness and commits only the generated export directory.
+          - [x] The generated output is submitted through a dedicated PR, never pushed directly to main.
+          - [ ] Cloudflare deployment and production route verification complete after this PR is merged.
+
+          Validation evidence: the source build and export checks ran in workflow ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. The post-merge Cloudflare deployment remains the final publication check.
+          EOF
+
+          find_existing_export_pr() {
+            gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+              -f state=open \
+              -f head="$GITHUB_REPOSITORY_OWNER:$branch" \
+              -f base=main \
+              -F per_page=1 \
+              --jq '.[0].number // empty'
+          }
+          existing_pr="$(find_existing_export_pr)"
+          if [[ -n "$existing_pr" ]]; then
+            gh pr edit "$existing_pr" --title "build(${MODULE_KEY}): refresh published static export" --body-file "$body_file"
+            echo "Updated existing ${MODULE_LABEL} export PR #$existing_pr."
+          elif gh pr create --base main --head "$GITHUB_REPOSITORY_OWNER:$branch" --title "build(${MODULE_KEY}): refresh published static export" --body-file "$body_file"; then
+            echo "Created ${MODULE_LABEL} export PR."
+          else
+            # A PR can be created after the first lookup but before gh pr create
+            # completes. Re-query GitHub's REST endpoint and update that PR instead
+            # of failing the successful export build as a duplicate-PR error.
+            existing_pr="$(find_existing_export_pr)"
+            if [[ -n "$existing_pr" ]]; then
+              gh pr edit "$existing_pr" --title "build(${MODULE_KEY}): refresh published static export" --body-file "$body_file"
+              echo "Recovered existing ${MODULE_LABEL} export PR #$existing_pr after a create race."
+            else
+              echo "::error::Generated export branch was pushed, but PR creation failed and no matching open PR exists. Inspect the GitHub CLI error and token permissions; open the branch into main manually if required."
+              exit 1
+            fi
+          fi

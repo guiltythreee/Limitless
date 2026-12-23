@@ -1,0 +1,86 @@
+{
+  "title": "Foundations & System Concepts",
+  "subtitle": "Chapter 1 · 15 questions",
+  "aim": "Learn the vocabulary of thermodynamics precisely. Every later law is stated in these terms, and most exam traps are about using them loosely.",
+  "sections": [
+    {
+      "heading": "System, surroundings and boundary",
+      "body": "Thermodynamics always starts by drawing a line. The **system** is the part of the universe you are studying (a ladle of steel, a gas in a cylinder, a reacting mixture). Everything else is the **surroundings**. The line between them is the **boundary**, real or imaginary, fixed or movable.\n\nSystems are classified by what can cross the boundary:\n\n| System | Energy (heat, work) | Matter | Example |\n|---|---|---|---|\n| **Open** | yes | yes | molten metal in a ladle being poured |\n| **Closed** | yes | **no** | gas sealed in a piston-cylinder |\n| **Isolated** | no | no | ideal insulated, sealed flask |\n\nA boundary that blocks heat is **adiabatic**; one that allows heat is **diathermic**.\n\n:::warning Exam trap\nA closed system exchanges energy but **not** matter. 'Closed' does not mean 'isolated'.\n:::"
+    },
+    {
+      "heading": "Homogeneous, heterogeneous, phases and components",
+      "body": "A **phase** is a region of uniform composition and properties, separated from others by a definite boundary (solid, liquid and gas in contact are three phases; two solid grains of different structure are two phases).\n\n- **Homogeneous system:** one phase.\n- **Heterogeneous system:** two or more phases.\n- **Component:** an independent chemical constituent needed to describe the composition of every phase.\n\nA *complex system* in this course means one with several phases and several components, where composition as well as T and P must be tracked (a slag–metal–gas system in a furnace is the standard example)."
+    },
+    {
+      "heading": "Properties: intensive and extensive",
+      "body": "A **property** is any measurable characteristic of the system (P, V, T, U, ...). Test it by cutting the system in half.\n\n- **Extensive:** depends on the amount, so each half has *half* the value. Examples: V, mass, n, U, H, S, G.\n- **Intensive:** independent of the amount, so each half has the *same* value. Examples: T, P, density, concentration.\n\n**Useful rule:** extensive divided by extensive is intensive. Molar volume $V/n$ and density $m/V$ are intensive, even though $V$, $n$ and $m$ are extensive."
+    },
+    {
+      "heading": "State and path functions",
+      "body": "The **state** of a system is its full set of property values. A **state function** depends only on the state, not on how the system got there. So its change depends only on the initial and final states:\n\n$$ \\Delta X = X_{final} - X_{initial} $$\n\nand around any closed cycle $\\oint dX = 0$.\n\n| State functions | Path functions |\n|---|---|\n| P, V, T, n, U, H, S, G | heat $q$, work $w$ |\n\nCompare with a hill walk: *altitude* gained between two points is a state function; *distance walked* depends on the route.\n\nHeat and work are **not stored** in a system. They are two ways of **transferring** energy across the boundary: heat by a temperature difference, work by a force acting through a distance. A system contains internal energy, never 'heat' or 'work'.\n\n:::note\nAbsolute $U$ cannot be measured (it includes all nuclear, electronic and bond energy). Only $\\Delta U$ is ever measured or needed.\n:::"
+    },
+    {
+      "heading": "Equilibrium",
+      "body": "A system is in **thermodynamic equilibrium** when its properties no longer change with time and there is no net flow of energy or matter. It needs three conditions together:\n\n1. **Thermal:** uniform temperature.\n2. **Mechanical:** uniform pressure, no unbalanced forces.\n3. **Chemical:** no net reaction or transfer of matter between phases.\n\nEquilibrium is **dynamic**. In a sealed vessel of $\\mathrm{N_2}$, $\\mathrm{H_2}$ and $\\mathrm{NH_3}$ at constant T, forward and reverse reactions continue at equal, non-zero rates. The composition stops changing because the rates match, not because nothing is happening. At equilibrium, $\\Delta_r G = 0$ for the actual mixture, while $\\Delta_r G^\\circ$ stays a fixed number for the reaction."
+    },
+    {
+      "heading": "Processes and the continuum assumption",
+      "body": "A **process** is a change of state. Named processes hold one quantity fixed:\n\n| Process | Held constant |\n|---|---|\n| Isothermal | T |\n| Isobaric | P |\n| Isochoric (isometric) | V |\n| Adiabatic | no heat exchanged ($q=0$) |\n| Cyclic | returns to start ($\\Delta$ of any state function = 0) |\n\nA **reversible** process is infinitely slow and passes through a continuous series of equilibrium states, so it can be reversed by an infinitesimal change. Every real process is **irreversible**; reversibility is the limit used to find the maximum work and to define entropy.\n\n**Continuum assumption.** Classical thermodynamics ignores individual atoms and treats matter as a continuous medium, so that P, T and density have a definite value at every point. This works because even a tiny volume contains an enormous number of atoms, so the properties are stable averages."
+    },
+    {
+      "heading": "Standard states",
+      "body": "Thermodynamic tables need a common reference. The **standard state** of a pure solid or liquid is the **pure substance in its most stable form at the pressure of 1 bar** (older books use 1 atm) **and the temperature of interest**. Standard enthalpy and Gibbs energy of formation of an element in this state are taken as zero at all temperatures (for enthalpy), which is the base for every tabulated value. The superscript $^\\circ$ means standard state."
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Closed-system energy balance",
+      "expr": "\\Delta U = q - w",
+      "note": "w = work done BY the system (this course's sign convention)",
+      "vars": [
+        "\\Delta U — change in internal energy",
+        "q — heat absorbed by the system",
+        "w — work done by the system"
+      ]
+    },
+    {
+      "name": "Intensive from extensive",
+      "expr": "V_m = \\frac{V}{n}, \\quad \\rho = \\frac{m}{V}",
+      "note": "ratio of two extensive properties is intensive"
+    },
+    {
+      "name": "State-function test",
+      "expr": "\\oint dX = 0",
+      "note": "true for U, H, S, G; not for q or w"
+    }
+  ],
+  "memorise": [
+    "Open: energy + matter cross. Closed: energy only. Isolated: neither.",
+    "Extensive: V, n, m, U, H, S, G. Intensive: T, P, density, concentration, molar quantities.",
+    "State functions: P, V, T, U, H, S, G. Path functions: q and w.",
+    "Heat and work exist only in transit; a system has U, not 'heat content' or 'work content'.",
+    "Equilibrium = thermal + mechanical + chemical, and it is dynamic.",
+    "Absolute U cannot be measured; only $\\Delta U$."
+  ],
+  "examples": [
+    {
+      "title": "Sorting properties",
+      "problem": "A student lists: $T$, $V$, $n$, $\\rho$, $U$, $P$, $V_m$. Classify each.",
+      "steps": [
+        "Cut the system in half and see whether the value halves.",
+        "**Extensive:** $V$, $n$, $U$ (each halves).",
+        "**Intensive:** $T$, $P$, $\\rho$ (unchanged).",
+        "$V_m = V/n$ is extensive ÷ extensive, so **intensive**."
+      ]
+    },
+    {
+      "title": "Classify the system",
+      "problem": "The reaction $\\mathrm{AB + C \\rightarrow A + BC}$ is carried out in a sealed, well-stirred, insulated vessel. Which type of system is it?",
+      "steps": [
+        "Nothing crosses the boundary: no matter and (insulated) no heat.",
+        "Matter inside is rearranging, but the boundary is not crossed.",
+        "It is an **isolated** system. A reaction happening inside does not make the system open."
+      ]
+    }
+  ]
+}

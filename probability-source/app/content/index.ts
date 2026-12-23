@@ -1,0 +1,113 @@
+import type { Example, Lesson } from "./types";
+import { pad2 } from "./types";
+import { rank09 } from "./rank09";
+import { rank09Extra } from "./rank09-extra";
+import { legacyLessons } from "./legacy";
+import { mcqByLesson } from "./rank09-mcq";
+import { mcqSources } from "./rank09-meta";
+import { theoryAdditions, geometricProbability, borelCantelli } from "./chapter1-theory";
+import { problemsA } from "./chapter1-problems-a";
+import { problemsB } from "./chapter1-problems-b";
+import { problemsC } from "./chapter1-problems-c";
+import { pathwayLessons } from "./pathway-lessons";
+import { advancedPathwayLessons } from "./pathway-lessons-advanced";
+import { quantExtensionLessons } from "./pathway-lessons-quant";
+import { probabilityPackLessons } from "./probability-pack";
+import { probabilityPackAdditions } from "./probability-pack-additions";
+import { probabilityPackBank } from "./probability-pack-bank";
+import { chapterPackAdditions } from "./probability-chapters-01-05-additions";
+import { finalQuizBank } from "./probability-final-bank";
+
+export { pathways } from "./pathways";
+export { coverageAreas } from "./coverage";
+
+export * from "./types";
+export * from "./backgrounds";
+
+// Explicit teaching order for sequences whose source files are assembled from multiple chapters.
+const rank09Order = [
+  "sample-space", "events-operations", "set-theory", "mutually-exclusive", "exhaustive-partitions",
+  "counting", "combinations", "multinomials",
+  "axioms", "properties", "equally-likely", "probability-counting", "geometric-probability",
+  "de-morgan", "continuity",
+];
+const rank02Order = [
+  "limit-theorems", "limit-theorems-deep",
+  "concentration-inequalities", "chernoff-hoeffding", "heavy-tails-extremes", "borel-cantelli",
+  "likelihood-estimation", "confidence-hypothesis-tests",
+];
+const rank08Order = ["advanced-counting", "occupancy-coupon", "random-permutations"];
+const rank07Order = ["conditional", "conditional-independence", "total-probability"];
+const rank06Order = ["bayes", "bayesian-inference"];
+const rank05Order = ["random-variables", "distributions", "discrete-distributions", "negative-binomial"];
+const rank04Order = ["expectation-variance", "continuous-rv", "normal-distribution", "gamma-beta-distributions"];
+const rank03Order = [
+  "joint-distributions", "conditional-expectation", "joint-transformations", "multivariate-normal",
+  "sums-convolution", "generating-functions", "order-statistics", "copulas-dependence",
+];
+const rank01Order = [
+  "markov", "markov-chain-analysis", "random-walks", "brownian-motion", "branching-processes",
+  "poisson-processes", "reliability-hazards",
+];
+const rank00Order = ["measure-theoretic-foundations", "martingales", "change-of-measure", "renewal-queueing", "monte-carlo", "mcmc", "bayesian-computation"];
+const position = (l: Lesson) => {
+  const order = l.rank === 9 ? rank09Order : l.rank === 8 ? rank08Order : l.rank === 7 ? rank07Order : l.rank === 6 ? rank06Order : l.rank === 5 ? rank05Order : l.rank === 4 ? rank04Order : l.rank === 3 ? rank03Order : l.rank === 2 ? rank02Order : l.rank === 1 ? rank01Order : l.rank === 0 ? rank00Order : null;
+  if (!order) return 0;
+  const i = order.indexOf(l.id);
+  return i === -1 ? order.length : i;
+};
+
+// Chapter 1 problem set (54 problems), keyed by lesson id.
+const problems: Record<string, Example[]> = {};
+for (const part of [problemsA, problemsB, problemsC]) {
+  for (const [id, list] of Object.entries(part)) problems[id] = [...(problems[id] ?? []), ...list];
+}
+
+// Adds the textbook theory, the worked problems and the practice questions to each rank 09 lesson.
+const enrich = (l: Lesson): Lesson => {
+  const base: Lesson = l.rank === 9 ? (() => {
+    const add = theoryAdditions[l.id];
+    return {
+      ...l,
+      body: [...l.body, ...(add?.body ?? [])],
+      formulas: [...l.formulas, ...(add?.formulas ?? [])],
+      examples: [...l.examples, ...(add?.examples ?? []), ...(problems[l.id] ?? [])],
+      quiz: [
+        ...l.quiz.map((q) => ({ ...q, difficulty: q.difficulty ?? ("easy" as const) })),
+        ...(mcqByLesson[l.id] ?? []).map((q, i) => {
+          const source = mcqSources[l.id]?.[i];
+          return { ...q, source, difficulty: source?.startsWith("M") ? ("medium" as const) : ("easy" as const) };
+        }),
+      ],
+    };
+  })() : l;
+  const packParts = [probabilityPackAdditions[base.id], chapterPackAdditions[base.id]].filter(Boolean);
+  const bank = probabilityPackBank[base.id] ?? [];
+  if (packParts.length === 0 && bank.length === 0) return base;
+  return {
+    ...base,
+    body: [...base.body, ...packParts.flatMap((part) => part?.body ?? [])],
+    formulas: [...base.formulas, ...packParts.flatMap((part) => part?.formulas ?? [])],
+    examples: [...base.examples, ...packParts.flatMap((part) => part?.examples ?? [])],
+    quiz: [...base.quiz, ...packParts.flatMap((part) => part?.quiz ?? []), ...bank],
+  };
+};
+
+// The reviewed quant-prep bank (MCQ-QS) replaces every earlier quiz source for the lessons it covers.
+const withFinalQuiz = (l: Lesson): Lesson => (finalQuizBank[l.id] ? { ...l, quiz: finalQuizBank[l.id] } : l);
+
+// Lessons are listed from rank 09 down to rank 00, in teaching order.
+export const lessons: Lesson[] = [...rank09, ...rank09Extra, geometricProbability, borelCantelli, ...legacyLessons, ...pathwayLessons, ...advancedPathwayLessons, ...quantExtensionLessons, ...probabilityPackLessons]
+  .map(enrich)
+  .map(withFinalQuiz)
+  .sort((a, b) => b.rank - a.rank || position(a) - position(b));
+
+// Chapter number shown in the interface, e.g. "09.1" is the first lesson of rank 09.
+export const unitOf: Record<string, string> = {};
+{
+  const seen: Record<number, number> = {};
+  for (const l of lessons) {
+    seen[l.rank] = (seen[l.rank] ?? 0) + 1;
+    unitOf[l.id] = `${pad2(l.rank)}.${seen[l.rank]}`;
+  }
+}

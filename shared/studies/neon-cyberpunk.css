@@ -1,0 +1,265 @@
+@import url("./learner-experience.css");
+
+/* Limitless Studies visual system — Neon Nocturne / cyberpunk academic.
+   Shared by every discipline. Keep subject identity in its content, not in a different UI system. */
+:root {
+  --study-neon-cyan: #59f2ff;
+  --study-neon-magenta: #ff55d9;
+  --study-neon-violet: #a78bfa;
+  --study-neon-green: #78ffc4;
+  --study-neon-bg: #070b16;
+  --study-neon-panel: rgba(10, 19, 38, .88);
+  --study-neon-panel-soft: rgba(13, 27, 50, .72);
+  --study-neon-line: rgba(89, 242, 255, .23);
+  --study-neon-text: #e9f5ff;
+  --study-neon-muted: #a6bbd2;
+  --study-neon-dim: #7188a5;
+  --study-neon-glow: 0 0 24px rgba(89, 242, 255, .12), 0 18px 55px rgba(0, 0, 0, .28);
+}
+
+/* Dark mode is the signature look. Existing light mode remains a readable alternative. */
+html:not([data-theme="light"]) body.study-neon {
+  --ink: #070b16;
+  --panel: #0c1628;
+  --gold: var(--study-neon-cyan);
+  --mutedgold: #8acbd8;
+  --paper: var(--study-neon-text);
+  --dim: var(--study-neon-muted);
+  --soft: #c7d9ed;
+  --body: #d5e7f7;
+  --faint: var(--study-neon-dim);
+  --inset: #080f1e;
+  --track: #050914;
+  --chip: #10233b;
+  --ongold: #06101b;
+  --goldhi: #b5fbff;
+  --bar: #21b9d1;
+  --ok: var(--study-neon-green);
+  --bad: #ff789f;
+  --line: var(--study-neon-line);
+  --page-bg:
+    radial-gradient(ellipse at 12% 0%, rgba(30, 214, 237, .13), transparent 35%),
+    radial-gradient(ellipse at 90% 13%, rgba(221, 58, 198, .12), transparent 31%),
+    linear-gradient(180deg, #070b16 0%, #0a1020 54%, #070b16 100%);
+  --panel-bg: linear-gradient(135deg, rgba(13, 29, 52, .94), rgba(8, 16, 32, .96));
+  --panel-line: rgba(89, 242, 255, .2);
+  --panel-shadow: var(--study-neon-glow), inset 0 1px rgba(255,255,255,.035);
+  --grid: rgba(89, 242, 255, .055);
+  --selection: rgba(89, 242, 255, .28);
+  --veil: linear-gradient(180deg, rgba(7,11,22,.42), rgba(7,11,22,.78));
+  --studies-accent: var(--study-neon-cyan);
+  --studies-line: var(--study-neon-line);
+  --studies-surface: var(--panel-bg);
+  color-scheme: dark;
+}
+
+html:not([data-theme="light"]) body.study-neon {
+  background-color: var(--study-neon-bg);
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(30,214,237,.10), transparent 34%),
+    radial-gradient(ellipse at 92% 12%, rgba(221,58,198,.09), transparent 30%),
+    linear-gradient(180deg, #070b16 0%, #0a1020 58%, #070b16 100%);
+  background-attachment: fixed;
+  color: var(--study-neon-text);
+}
+
+html:not([data-theme="light"]) body.study-neon :where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--study-neon-cyan);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px rgba(89,242,255,.13);
+}
+
+html:not([data-theme="light"]) body.study-neon :where(.panel, .studies-landing__hero, .studies-landing__section,
+  .studies-landing__card, .course-card, .quant-hero, .quant-stage-card, .quant-topic-detail,
+  .hero, .stage-card, .stage-view, .topic-view, .card, .resource) {
+  border-color: var(--study-neon-line);
+  box-shadow: var(--study-neon-glow);
+  backdrop-filter: blur(14px);
+}
+
+html:not([data-theme="light"]) body.study-neon :where(.studies-landing__hero, .quant-hero, .hero) {
+  background:
+    radial-gradient(ellipse at 88% 12%, rgba(255,85,217,.12), transparent 38%),
+    radial-gradient(ellipse at 12% 100%, rgba(89,242,255,.13), transparent 45%),
+    linear-gradient(115deg, rgba(10,28,52,.98), rgba(8,15,31,.94));
+}
+
+html:not([data-theme="light"]) body.study-neon :where(.studies-landing__section, .studies-landing__card,
+  .course-card, .quant-stage-card, .quant-topic-detail, .stage-card, .stage-view, .topic-view, .card, .resource) {
+  background: linear-gradient(145deg, rgba(13,29,52,.92), rgba(8,16,32,.94));
+}
+
+html:not([data-theme="light"]) body.study-neon :where(.studies-landing__eyebrow, .studies-landing__hero-meta,
+  .quant-eyebrow, .quant-section-kicker, .kicker, .side-label, .group-label) {
+  color: var(--study-neon-cyan);
+  text-shadow: 0 0 16px rgba(89,242,255,.25);
+}
+
+html:not([data-theme="light"]) body.study-neon :where(h1, h2, h3, .studies-landing__hero h1, .quant-hero h1) {
+  text-shadow: 0 0 22px rgba(89,242,255,.14);
+}
+
+html:not([data-theme="light"]) body.study-neon :where(.studies-landing__card:hover, .course-card.is-live:hover,
+  .quant-stage-card:hover, .stage-card:hover, .stage-topic:hover, .topic-link:hover) {
+  border-color: rgba(89,242,255,.68);
+  box-shadow: 0 0 0 1px rgba(89,242,255,.12), 0 0 28px rgba(89,242,255,.14), var(--study-neon-glow);
+}
+
+html:not([data-theme="light"]) body.study-neon :where(.btn-gold, .button-primary, .quant-primary, .controls button:last-child) {
+  color: #06121d;
+  border-color: rgba(89,242,255,.7);
+  background: linear-gradient(110deg, #59f2ff, #8b9dff 58%, #ff75dc);
+  box-shadow: 0 0 20px rgba(89,242,255,.2);
+}
+
+html:not([data-theme="light"]) body.study-neon :where(.navbar, .site-header-shared, .top, .quant-topbar) {
+  border-color: var(--study-neon-line);
+  background: rgba(5, 11, 23, .88);
+  backdrop-filter: blur(18px);
+}
+
+html:not([data-theme="light"]) body.study-neon :where(.brand, .brand b, .quant-brand span) {
+  color: var(--study-neon-cyan);
+  text-shadow: 0 0 16px rgba(89,242,255,.28);
+}
+
+html:not([data-theme="light"]) body.study-neon :where(.nav-links a:hover, .section-nav a:hover, .quant-global-nav a:hover,
+  .quant-global-nav a[aria-current], .crumb a:hover, .resource a, .topic-link[aria-current="true"]) {
+  color: var(--study-neon-magenta);
+}
+
+html:not([data-theme="light"]) body.study-neon :where(.quant-page) {
+  --q-bg: #070b16;
+  --q-panel: rgba(10,19,38,.9);
+  --q-panel-2: rgba(13,27,50,.78);
+  --q-line: rgba(89,242,255,.22);
+  --q-text: #e9f5ff;
+  --q-muted: #a6bbd2;
+  --q-dim: #7188a5;
+  --q-accent: #59f2ff;
+  --q-gold: #ff70dc;
+  --q-shadow: var(--study-neon-glow);
+}
+
+html:not([data-theme="light"]) body.study-neon.gt {
+  --l: rgba(89,242,255,.22);
+  --p: rgba(10,19,38,.92);
+  --s: rgba(13,27,50,.82);
+  --t: #e9f5ff;
+  --m: #a6bbd2;
+  --d: #7188a5;
+  --g: #59f2ff;
+  --a: #ff70dc;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(30,214,237,.13), transparent 35%),
+    radial-gradient(ellipse at 90% 12%, rgba(221,58,198,.11), transparent 31%),
+    #070b16;
+}
+html:not([data-theme="light"]) body.study-neon.gt .hero {
+  background:
+    radial-gradient(ellipse at 90% 15%, rgba(255,85,217,.13), transparent 45%),
+    linear-gradient(120deg, #0d1d35, #080f20);
+  box-shadow: var(--study-neon-glow);
+}
+html:not([data-theme="light"]) body.study-neon.gt .top,
+html:not([data-theme="light"]) body.study-neon.gt aside { background: rgba(5,11,23,.9); }
+html:not([data-theme="light"]) body.study-neon.gt .stage-card,
+html:not([data-theme="light"]) body.study-neon.gt .stage-view,
+html:not([data-theme="light"]) body.study-neon.gt .topic-view,
+html:not([data-theme="light"]) body.study-neon.gt .card,
+html:not([data-theme="light"]) body.study-neon.gt .resource {
+  background: linear-gradient(145deg, rgba(13,29,52,.94), rgba(8,16,32,.96));
+  box-shadow: var(--study-neon-glow);
+}
+html:not([data-theme="light"]) body.study-neon.gt .stage-card:hover,
+html:not([data-theme="light"]) body.study-neon.gt .stage-topic:hover,
+html:not([data-theme="light"]) body.study-neon.gt .topic-link:hover {
+  border-color: rgba(89,242,255,.68);
+  box-shadow: 0 0 24px rgba(89,242,255,.13);
+}
+html:not([data-theme="light"]) body.study-neon.gt .controls button:last-child {
+  color: #06121d; background: linear-gradient(110deg,#59f2ff,#8b9dff 58%,#ff75dc);
+}
+
+html:not([data-theme="light"]) body.study-neon.quant-page {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(30,214,237,.12), transparent 35%),
+    radial-gradient(ellipse at 90% 12%, rgba(221,58,198,.10), transparent 31%),
+    #070b16;
+}
+
+html:not([data-theme="light"]) body.study-neon-hub {
+  --home-panel: rgba(8,18,36,.82);
+  --home-panel-strong: rgba(9,23,45,.96);
+  --home-border: rgba(89,242,255,.24);
+  --home-ink: #e9f5ff;
+  --home-muted: #a6bbd2;
+  --home-blue: #59f2ff;
+}
+html:not([data-theme="light"]) body.study-neon-hub .learning-card {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(89,242,255,.24);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(255,85,217,.10), transparent 48%),
+    linear-gradient(145deg, rgba(13,29,52,.94), rgba(8,16,32,.96));
+  box-shadow: 0 12px 38px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.035);
+}
+html:not([data-theme="light"]) body.study-neon-hub .learning-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 15%, rgba(89,242,255,.055) 50%, transparent 85%);
+  opacity: .8;
+}
+html:not([data-theme="light"]) body.study-neon-hub .learning-card:hover {
+  border-color: rgba(89,242,255,.72);
+  box-shadow: 0 0 0 1px rgba(89,242,255,.12), 0 0 30px rgba(89,242,255,.15);
+  transform: translateY(-4px);
+}
+html:not([data-theme="light"]) body.study-neon-hub .learning-symbol,
+html:not([data-theme="light"]) body.study-neon-hub .learning-label,
+html:not([data-theme="light"]) body.study-neon-hub .card-open {
+  color: var(--study-neon-cyan);
+  text-shadow: 0 0 14px rgba(89,242,255,.22);
+}
+html:not([data-theme="light"]) body.study-neon-hub .learning-card:nth-child(3n+2) .learning-symbol { color: var(--study-neon-magenta); }
+html:not([data-theme="light"]) body.study-neon-hub .learning-card:nth-child(3n) .learning-symbol { color: var(--study-neon-violet); }
+
+@media (prefers-reduced-motion: reduce) {
+  body.study-neon *, body.study-neon *::before, body.study-neon *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* Study progress is available on demand rather than occupying the landing page. */
+.studies-landing__progress-disclosure { margin-top: 1rem; }
+.studies-landing__progress-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.25rem;
+  padding: .45rem .8rem;
+  border: 1px solid var(--study-neon-line);
+  border-radius: .45rem;
+  background: rgba(10, 19, 38, .72);
+  color: var(--study-neon-text);
+  font-size: .75rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.studies-landing__progress-toggle::-webkit-details-marker { display: none; }
+.studies-landing__progress-toggle::marker { content: ""; }
+.studies-landing__progress-toggle > span { color: var(--study-neon-cyan); }
+.studies-landing__progress-toggle:hover { border-color: rgba(89,242,255,.7); }
+.studies-landing__progress-toggle:focus-visible { outline: 2px solid var(--study-neon-cyan); outline-offset: 3px; }
+.studies-landing__progress-disclosure[open] .studies-landing__progress { margin-top: .75rem; }
+
+.study-progress-disclosure > summary { list-style: none; }
+.study-progress-disclosure > summary::-webkit-details-marker { display: none; }

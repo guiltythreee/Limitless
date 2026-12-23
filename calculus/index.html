@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Study calculus through published learning materials on change, accumulation and mathematical modelling.">
+  <title>Calculus — Limitless Studies</title>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../shared/studies/components.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var theme = "dark";
+      try {
+        theme = localStorage.getItem("limitless.site.theme") === "light" ? "light" : "dark";
+      } catch (_) {}
+      root.setAttribute("data-theme", theme);
+      root.setAttribute("data-study-theme", theme);
+      document.addEventListener("limitless:themechange", function (event) {
+        var next = event.detail && event.detail.theme === "light" ? "light" : "dark";
+        root.setAttribute("data-study-theme", next);
+      });
+    })();
+  </script>
+  <script src="../site-theme.js" defer></script>
+  <style>
+    .calculus-page {
+      --study-accent: #a99bff;
+      --study-accent-strong: #8f7cf2;
+      --study-accent-secondary: #59e7f5;
+      --study-accent-tertiary: #d77be9;
+    }
+    .calculus-page .study-brand { color: var(--study-text); }
+  .calculus-topbar-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 110px;
+    }
+    .calculus-topbar-title small {
+      color: var(--study-text-muted);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+    }
+    .calculus-topbar-title strong {
+      color: var(--study-text);
+      font: 1rem var(--study-font-display);
+    }
+    .calculus-sidebar-heading {
+      margin: 22px 0 10px;
+      color: var(--study-text-muted);
+      font-size: .68rem;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .calculus-crumb {
+      margin-bottom: 18px;
+      color: var(--study-text-muted);
+      font-size: .78rem;
+    }
+    .calculus-crumb a {
+      color: var(--study-text-muted);
+      text-decoration: none;
+    }
+    .calculus-empty {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      padding: clamp(28px, 6vw, 56px);
+      text-align: center;
+    }
+    .calculus-empty-mark {
+      color: var(--study-accent);
+      font: 3.4rem var(--study-font-display);
+      line-height: 1;
+    }
+    .calculus-empty h3 {
+      margin: 0;
+      color: var(--study-text);
+      font: 1.5rem var(--study-font-display);
+    }
+    .calculus-empty p {
+      max-width: 480px;
+      margin: 0 0 8px;
+      color: var(--study-text-muted);
+      line-height: 1.7;
+    }
+    .calculus-topic-nav { gap: 7px; margin-top: 10px; }
+    .calculus-topic-link {
+      display: block;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--study-border);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--study-text-muted);
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+    }
+    .calculus-topic-link[aria-pressed="true"] {
+      color: var(--study-text);
+      border-color: var(--study-accent);
+      background: rgba(169,155,255,.1);
+    }
+    .calculus-learning { display: block; padding: clamp(18px,3vw,32px); }
+    .offline-download-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 18px; }
+    .offline-download-row [data-offline-export-status] { color:var(--study-text-muted); font-size:.78rem; line-height:1.5; }
+    .offline-download-row [data-offline-export-button]:disabled { cursor:not-allowed; opacity:.55; }
+    .calculus-lesson-header h3 {
+      margin: 8px 0;
+      color: var(--study-text);
+      font: 1.5rem var(--study-font-display);
+    }
+    .calculus-lesson-header p, .calculus-objective p { color: var(--study-text-muted); line-height: 1.7; }
+    .calculus-objective {
+      margin: 18px 0 24px;
+      padding: 14px 16px;
+      border-left: 3px solid var(--study-accent);
+      background: rgba(169,155,255,.07);
+      border-radius: 10px;
+    }
+    .calculus-objective p { margin: 5px 0 0; }
+    .calculus-lesson-content { color: var(--study-text); line-height: 1.8; }
+    .calculus-lesson-content h3 { margin: 26px 0 8px; font: 1.12rem var(--study-font-display); }
+    .calculus-lesson-content p { margin: 9px 0; line-height: 1.8; }
+    .calculus-lesson-content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+    .calculus-subsection { margin-top: 30px; }
+    .calculus-subsection > h3 { margin: 0 0 10px; color: var(--study-text); font: 1.2rem var(--study-font-display); }
+    .calculus-illustrations, .calculus-resources {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .calculus-illustrations figure {
+      margin: 0 !important;
+      max-width: none !important;
+      padding: 14px;
+      border: 1px solid var(--study-border);
+      border-radius: 14px;
+      background: rgba(255,255,255,.025);
+    }
+    .calculus-illustrations svg { display: block; width: 100%; color: var(--study-text-muted); }
+    .calculus-illustrations figcaption { margin-top: 8px; color: var(--study-text-muted); font-size: .84rem; line-height: 1.5; }
+    .calculus-practice { padding-left: 22px; }
+    .calculus-practice li { margin: 14px 0; line-height: 1.7; }
+    .calculus-practice details { margin-top: 6px; border-left: 3px solid var(--study-line); padding-left: 12px; }
+    .calculus-practice summary { cursor: pointer; font-weight: 600; }
+    .calculus-quiz-card {
+      margin: 14px 0;
+      padding: 14px;
+      border: 1px solid var(--study-border);
+      border-radius: 14px;
+    }
+    .calculus-quiz-question { margin: 0 0 10px; font-weight: 650; color: var(--study-text); }
+    .calculus-answers { display: grid; gap: 8px; }
+    .calculus-answer {
+      padding: 9px 12px;
+      border: 1px solid var(--study-border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--study-text);
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+    }
+    .calculus-answer:hover { border-color: var(--study-accent); }
+    .calculus-answer:disabled { cursor: default; opacity: .75; }
+    .calculus-answer[data-correct="true"] { border-color: #3aa76d; background: rgba(58,167,109,.1); }
+    .calculus-feedback { min-height: 1.4em; margin: 10px 0 0; color: var(--study-text-muted); line-height: 1.6; }
+    .calculus-resource { padding: 14px; border: 1px solid var(--study-border); border-radius: 14px; }
+    .calculus-resource a { color: var(--study-text); font-weight: 650; }
+    .calculus-resource p { margin: 7px 0 0; color: var(--study-text-muted); line-height: 1.6; }
+    @media (max-width: 700px) {
+      .calculus-learning { padding: 16px; }
+      .calculus-illustrations, .calculus-resources { grid-template-columns: 1fr; }
+    }
+    [data-study-theme="light"] .calculus-page .study-eyebrow,
+    [data-study-theme="light"] .calculus-page .study-kicker {
+      color: var(--study-text-muted);
+    }
+    [data-study-theme="light"] .calculus-page .calculus-footer {
+      background: var(--study-bg-raised);
+      border-top-color: var(--study-border);
+      color: var(--study-text-muted);
+    }
+    .calculus-footer {
+      margin-top: 34px;
+      padding-top: 16px;
+      border-top: 1px solid var(--study-border);
+      color: var(--study-text-muted);
+      font-size: .75rem;
+    }
+    @media (max-width: 700px) {
+      .calculus-topbar-title { margin-right: auto; }
+      .calculus-page .study-nav { gap: 3px; }
+      .calculus-page .study-nav a { padding: 7px 8px; font-size: .8rem; }
+    }
+  </style>
+</head>
+<body class="study-ui calculus-page">
+  <header class="study-topbar">
+    <a class="study-brand" href="../" aria-label="Limitless home">∞ LIMITLESS</a>
+    <div class="calculus-topbar-title">
+      <small>STUDIES &amp; DISCIPLINES</small>
+      <strong>Calculus</strong>
+    </div>
+    <nav class="study-nav" aria-label="Global navigation">
+      <!-- site-nav:start -->
+      <a href="../">Home</a>
+      <a href="../#continue-learning" aria-current="page">Study</a>
+      <a href="../downloads/">Downloads</a>
+      <a href="../tools/typing/">Bookkeys</a>
+      <a href="../tools/lectern/">Lectern</a>
+      <a href="../competition/">Competition</a>
+      <a href="../codeforces-red/">Competitive Programming</a>
+      <a href="../meta/">Progression</a>
+      <!-- site-nav:end -->
+    </nav>
+    <details class="learner-global-menu">
+      <summary>Site menu</summary>
+      <nav aria-label="Site menu">
+        <a href="../">Home</a>
+        <a href="../#continue-learning" aria-current="page">Study</a>
+        <a href="../downloads/">Downloads</a>
+        <a href="../tools/typing/">Bookkeys</a>
+        <a href="../tools/lectern/">Lectern</a>
+        <a href="../competition/">Competition</a>
+        <a href="../codeforces-red/">Competitive Programming</a>
+        <a href="../meta/">Progression</a>
+      </nav>
+    </details>
+    <button class="study-button" id="theme-toggle" type="button" aria-label="Toggle theme">◐</button>
+  </header>
+
+  <div class="study-layout">
+    <aside class="study-sidebar" aria-label="Calculus navigation">
+      <a class="study-button" href="../#continue-learning">← All studies</a>
+      <details class="learner-disclosure" id="calculus-browse">
+        <summary>Browse lessons</summary>
+        <nav id="calculus-topic-nav" class="learner-disclosure__body" aria-label="Calculus lessons"></nav>
+      </details>
+    </aside>
+
+    <main class="study-main">
+      <div class="calculus-crumb">
+        <a href="../">Limitless</a> / <a href="../#continue-learning">Studies &amp; Disciplines</a> / Calculus
+      </div>
+
+      <section class="study-hero" aria-labelledby="calculus-title">
+        <div class="study-eyebrow">Mathematics</div>
+        <h1 id="calculus-title">Calculus</h1>
+        <p>Work through 13 lessons covering limits, derivatives, integration, series, multivariable and vector calculus, and differential equations.</p>
+      </section>
+
+      <div class="offline-download-row" data-offline-export-controls>
+        <button class="study-button" type="button"
+          data-offline-export-button
+          data-offline-export-filename="Limitless-Calculus-Offline.html"
+          data-offline-export-title="Calculus"
+          data-offline-export-status-id="calculus-offline-status"
+          data-offline-export-allowed-prefixes="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/"
+          data-offline-export-max-bytes="20971520"
+          data-offline-export-skip-legacy-fonts="true"
+          data-offline-export-notice="All 13 published lessons, diagrams, worked examples, depth sections and quizzes are included. External reading links require internet. This file is a standalone content copy and does not sync progress.">
+          Download offline copy
+        </button>
+        <span id="calculus-offline-status" data-offline-export-status role="status" aria-live="polite"></span>
+      </div>
+
+      <section class="study-section" aria-label="Calculus lesson">
+        <nav class="learner-navigation" aria-label="Lesson navigation">
+          <button type="button" id="calculus-previous">← Previous</button>
+          <span class="learner-navigation__position" id="calculus-position"></span>
+          <button type="button" id="calculus-next">Next lesson →</button>
+        </nav>
+        <div class="study-panel calculus-learning">
+          <article class="calculus-lesson" aria-labelledby="calculus-lesson-title">
+            <header class="calculus-lesson-header">
+              <div class="study-eyebrow">Lesson</div>
+              <h2 id="calculus-lesson-title"></h2>
+              <p id="calculus-lesson-summary"></p>
+            </header>
+            <div id="calculus-lesson-content" class="calculus-lesson-content"></div>
+            <section class="calculus-subsection" id="calculus-depth-section" aria-labelledby="calculus-depth-title" hidden>
+              <h3 id="calculus-depth-title">Go deeper</h3>
+              <div id="calculus-depth" class="calculus-lesson-content"></div>
+              <h3 id="calculus-practice-title">Practice problems</h3>
+              <p class="calculus-practice-note">Try each problem on paper first, then open the answer.</p>
+              <ol id="calculus-practice" class="calculus-practice"></ol>
+            </section>
+            <section class="calculus-subsection" aria-labelledby="calculus-illustrations-title">
+              <h3 id="calculus-illustrations-title">Visual examples</h3>
+              <div id="calculus-illustrations" class="calculus-illustrations"></div>
+            </section>
+            <section class="calculus-subsection" aria-labelledby="calculus-quiz-title">
+              <h3 id="calculus-quiz-title">Check your understanding</h3>
+              <div id="calculus-quiz"></div>
+            </section>
+            <details class="learner-disclosure calculus-subsection">
+              <summary id="calculus-resources-title">Further study</summary>
+              <div id="calculus-resources" class="calculus-resources learner-disclosure__body"></div>
+            </details>
+            <nav class="learner-navigation" aria-label="Continue through calculus">
+              <button type="button" id="calculus-previous-bottom">← Previous</button>
+              <span class="learner-navigation__position" id="calculus-position-bottom"></span>
+              <button type="button" id="calculus-next-bottom">Next lesson →</button>
+            </nav>
+          </article>
+        </div>
+      </section>
+
+      <footer class="calculus-footer">Limitless · Calculus</footer>
+    </main>
+  </div>
+
+
+  <script type="module">
+    import { LESSONS, PUBLISHED_CALCULUS_TOPICS } from "./lessons.mjs";
+    import { FIGURES } from "./figures.mjs";
+    import { DEPTH } from "./depth/index.mjs";
+    import { CALCULUS_LESSON_GROUPS } from "./lesson-navigation.mjs";
+    import { buildLessonGroups, lessonPosition } from "../shared/studies/learner-flow.mjs";
+
+    const $ = (id) => document.getElementById(id);
+    const publishedTopics = PUBLISHED_CALCULUS_TOPICS;
+    const topicNav = $("calculus-topic-nav");
+    const resources = [
+      {
+        title: "MIT OpenCourseWare — Single Variable Calculus",
+        url: "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/",
+        detail: "Free university course",
+        use: "Use the relevant lectures before attempting the problem sets."
+      },
+      {
+        title: "Paul’s Online Math Notes",
+        url: "https://tutorial.math.lamar.edu/",
+        detail: "Notes and practice",
+        use: "Use for worked examples and additional practice."
+      }
+    ];
+
+    function renderMath(root) {
+      if (typeof window.renderMathInElement === "function") {
+        window.renderMathInElement(root, {
+          delimiters: [
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ]
+        });
+      }
+    }
+
+    function accessibleOptionText(value) {
+      return String(value)
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\\frac\s*{([^{}]+)}\s*{([^{}]+)}/g, "$1 over $2")
+        .replace(/\\sqrt\s*{([^{}]+)}/g, "square root of $1")
+        .replace(/\\sin\b/g, "sine")
+        .replace(/\\cos\b/g, "cosine")
+        .replace(/\\tan\b/g, "tangent")
+        .replace(/\\ln\b/g, "natural logarithm")
+        .replace(/\\log\b/g, "logarithm")
+        .replace(/\\pi\b/g, "pi")
+        .replace(/\\infty\b/g, "infinity")
+        .replace(/\\cdot\b|\\times\b/g, " times ")
+        .replace(/\\sum\b/g, "sum")
+        .replace(/\\int\b/g, "integral")
+        .replace(/\\lim\b/g, "limit")
+        .replace(/\\to\b/g, " to ")
+        .replace(/\\pm\b/g, " plus or minus ")
+        .replace(/\\leq?\b/g, " less than or equal to ")
+        .replace(/\\geq?\b/g, " greater than or equal to ")
+        .replace(/\\neq\b|\\ne\b/g, " not equal to ")
+        .replace(/\\left|\\right/g, "")
+        .replace(/\\[()[\]]/g, " ")
+        .replace(/\\[,;!]/g, " ")
+        .replace(/[{}]/g, " ")
+        .replace(/\^/g, " to the power of ")
+        .replace(/_/g, " subscript ")
+        .replace(/\s+/g, " ")
+        .trim() || "mathematical expression";
+    }
+
+    function buildQuiz(topicId) {
+      const root = $("calculus-quiz");
+      root.replaceChildren();
+      LESSONS[topicId].quiz.forEach(([question, options, correctIndex, explanation], index) => {
+        const card = document.createElement("div");
+        card.className = "calculus-quiz-card";
+        const heading = document.createElement("p");
+        heading.className = "calculus-quiz-question";
+        heading.innerHTML = (index + 1) + ". " + question;
+
+        const choices = document.createElement("div");
+        choices.className = "calculus-answers";
+        choices.setAttribute("role", "group");
+        choices.setAttribute("aria-label", "Answer choices for question " + (index + 1));
+
+        const feedback = document.createElement("p");
+        feedback.className = "calculus-feedback";
+        feedback.setAttribute("aria-live", "polite");
+        const answerButtons = [];
+
+        options.forEach((option, optionIndex) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "calculus-answer";
+          button.innerHTML = option;
+          button.setAttribute("aria-label", "Option " + (optionIndex + 1) + ": " + accessibleOptionText(option));
+          button.addEventListener("click", () => {
+            if (optionIndex === correctIndex) {
+              feedback.innerHTML = "Correct. " + explanation;
+              button.dataset.correct = "true";
+              answerButtons.forEach((answer) => { answer.disabled = true; });
+              renderMath(feedback);
+            } else {
+              feedback.textContent = "Not quite. Try again.";
+            }
+          });
+          answerButtons.push(button);
+          choices.append(button);
+        });
+
+        card.append(heading, choices, feedback);
+        root.append(card);
+      });
+      renderMath(root);
+    }
+
+    function renderDepth(topicId) {
+      const depth = DEPTH[topicId];
+      const section = $("calculus-depth-section");
+      section.hidden = !depth;
+      $("calculus-depth").innerHTML = depth ? depth.html : "";
+      const list = $("calculus-practice");
+      list.replaceChildren();
+      if (!depth) return;
+      depth.practice.forEach(([question, answer]) => {
+        const item = document.createElement("li");
+        const prompt = document.createElement("div");
+        prompt.innerHTML = question;
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "Show answer";
+        const body = document.createElement("div");
+        body.innerHTML = answer;
+        details.append(summary, body);
+        details.addEventListener("toggle", () => renderMath(body));
+        item.append(prompt, details);
+        list.append(item);
+      });
+      renderMath($("calculus-depth"));
+      renderMath(list);
+    }
+
+    function renderResources() {
+      const root = $("calculus-resources");
+      root.replaceChildren();
+      resources.forEach((resource) => {
+        const card = document.createElement("div");
+        card.className = "calculus-resource";
+        const detail = document.createElement("div");
+        detail.className = "study-eyebrow";
+        detail.textContent = resource.detail;
+        const link = document.createElement("a");
+        link.href = resource.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = resource.title;
+        const usage = document.createElement("p");
+        usage.textContent = resource.use;
+        card.append(detail, link, usage);
+        root.append(card);
+      });
+    }
+
+    function updateNavigation(topicId) {
+      const { index, previous, next } = lessonPosition(publishedTopics, topicId);
+      for (const suffix of ["", "-bottom"]) {
+        const prev = $("calculus-previous" + suffix);
+        const forward = $("calculus-next" + suffix);
+        prev.disabled = !previous;
+        forward.disabled = !next;
+        prev.onclick = () => previous && showTopic(previous.id, true);
+        forward.onclick = () => next && showTopic(next.id, true);
+        $("calculus-position" + suffix).textContent = "Lesson " + (index + 1) + " of " + publishedTopics.length;
+      }
+    }
+
+    function showTopic(topicId, moveFocus = false) {
+      const topic = publishedTopics.find((candidate) => candidate.id === topicId);
+      if (!topic) return;
+      $("calculus-lesson-title").textContent = topic.title;
+      $("calculus-lesson-summary").textContent = topic.summary;
+      $("calculus-lesson-content").innerHTML = LESSONS[topicId].html;
+      $("calculus-illustrations").innerHTML = (FIGURES[topicId] || []).join("");
+      renderMath($("calculus-lesson-content"));
+      renderDepth(topicId);
+      buildQuiz(topicId);
+      topicNav.querySelectorAll("button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.topic === topicId));
+      });
+      updateNavigation(topicId);
+      $("calculus-browse").open = false;
+      history.replaceState(null, "", "#topic-" + topicId);
+      if (moveFocus) {
+        const title = $("calculus-lesson-title");
+        title.tabIndex = -1;
+        title.focus();
+      }
+    }
+
+    // Clear existing buttons when the standalone copy reinitializes.
+    topicNav.replaceChildren();
+
+    for (const group of buildLessonGroups(publishedTopics, CALCULUS_LESSON_GROUPS)) {
+      const section = document.createElement("section");
+      section.className = "learner-browse-group";
+      const heading = document.createElement("h3");
+      heading.textContent = group.title;
+      section.append(heading);
+      for (const topic of group.lessons) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = topic.title;
+        button.dataset.topic = topic.id;
+        button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", () => showTopic(topic.id, true));
+        section.append(button);
+      }
+      topicNav.append(section);
+    }
+
+    renderResources();
+    const requestedTopic = location.hash.startsWith("#topic-") ? location.hash.slice(7) : "";
+    const initialTopic = publishedTopics.some((topic) => topic.id === requestedTopic)
+      ? requestedTopic
+      : (publishedTopics[0] && publishedTopics[0].id);
+
+    if (initialTopic) {
+      showTopic(initialTopic);
+    } else {
+      $("calculus-lesson-title").textContent = "No published lessons yet.";
+    }
+  </script>
+
+  <script src="../hub-theme.js" defer></script>
+  <script src="../shared/offline/standalone-export.js" defer data-offline-export-helper></script>
+      <template data-offline-export-third-party-notices>
+        <details class="offline-export-third-party-notices">
+          <summary>Third-party notices and licences</summary>
+          <section>
+            <h3>KaTeX 0.16.9 — MIT License</h3>
+            <p>Source: https://github.com/KaTeX/KaTeX/tree/v0.16.9</p>
+            <pre>The MIT License (MIT)
+
+Copyright (c) 2013-2020 Khan Academy and other contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+          </section>
+          <section>
+            <h3>KaTeX fonts and adapted SVG glyphs — SIL Open Font License 1.1</h3>
+            <p>Font copyright: Copyright (c) 2009-2010 Design Science, Inc. (https://www.mathjax.org); Copyright (c) 2014-2018 Khan Academy (https://www.khanacademy.org).</p>
+            <p>Reserved Font Names: KaTeX_AMS, KaTeX_Caligraphic, KaTeX_Fraktur, KaTeX_Main, KaTeX_Math, KaTeX_SansSerif, KaTeX_Script, KaTeX_Size1, KaTeX_Size2, KaTeX_Size3, KaTeX_Size4, KaTeX_Typewriter.</p>
+            <p>Adapted SVG glyphs also acknowledge Design Science, Inc. (2009-2010) and Khan Academy (2014-2017).</p>
+            <p>Official licence text: https://openfontlicense.org/open-font-license-official-text/</p>
+            <pre>SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects, to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework in which fonts may be shared and improved in partnership with others.
+The OFL allows the licensed fonts to be used, studied, modified and redistributed freely as long as they are not sold by themselves. The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software provided that any reserved names are not used by derivative works. The fonts and derivatives, however, cannot be released under any other type of license.
+The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright Holder(s) under this license and clearly marked as such. This may include source files, build scripts and documentation.
+"Reserved Font Name" refers to any names specified as such after the copyright statement(s).
+"Original Version" refers to the collection of Font Software components as distributed by the Copyright Holder(s).
+"Modified Version" refers to any derivative made by adding to, deleting, or substituting — in part or in whole — any of the components of the Original Version, by changing formats or by porting the Font Software to a new environment.
+"Author" refers to any designer, engineer, programmer, technical writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to use, study, copy, merge, embed, modify, redistribute, and sell modified and unmodified copies of the Font Software, subject to the following conditions:
+1. Neither the Font Software nor any of its individual components, in Original or Modified Versions, may be sold by itself.
+2. Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold with any software, provided that each copy contains the above copyright notice and this license. These can be included either as stand-alone text files, human-readable headers or in the appropriate machine-readable metadata fields within text or binary files as long as those fields can be easily viewed by the user.
+3. No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written permission is granted by the corresponding Copyright Holder. This restriction only applies to the primary font name as presented to the users.
+4. The name(s) of the Copyright Holder(s) or the Author(s) of the Font Software shall not be used to promote, endorse or advertise any Modified Version, except to acknowledge the contribution(s) of the Copyright Holder(s) and the Author(s) or with their explicit written permission.
+5. The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license. The requirement for fonts to remain under this license does not apply to any document created using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
+          </section>
+        </details>
+      </template>
+
+</body>
+</html>
+

@@ -1,0 +1,248 @@
+name: Deploy Limitless to Cloudflare Workers
+
+on:
+  pull_request:
+    paths:
+      - ".assetsignore"
+      - "scripts/verify-static-assets-production.mjs"
+      - "scripts/build-pdf-lib-vendor.mjs"
+      - "tools/lectern/vendor-build/**"
+      - "tools/lectern/**"
+      - "shared/pdf/**"
+      - "scripts/verify-static-export-stage.mjs"
+      - "guesstimation/**"
+      - ".github/workflows/dispatch-cloudflare-deploy.yml"
+      - "scripts/generate-parity-matrix.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
+      - "scripts/test-static-export-production-routes.mjs"
+      - ".github/workflows/deploy-cloudflare.yml"
+      # Stage the Bookkeys legacy-route restoration for the next approved static-export release.
+      - "tools/typing/index.html"
+      - "tools/typing/bookkeys.html"
+      - "tools/typing/tests/production-entry.test.mjs"
+  # The deploy owner runs only through workflow_dispatch on main. A separate trusted
+  # mainline dispatcher requests routine releases after each merge.
+  workflow_dispatch:
+    inputs:
+      automatic:
+        description: "Set only by the trusted mainline release dispatcher"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # Pull-request policy validation must not occupy or cancel the production release queue.
+  group: ${{ github.event_name == 'pull_request' && format('limitless-cloudflare-validation-pr-{0}', github.event.pull_request.number) || 'limitless-cloudflare-production' }}
+  cancel-in-progress: false
+
+jobs:
+  validate-static-asset-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Test static-export homepage guard
+        run: node --test scripts/test-static-export-pages.mjs
+      - name: Test production route and concurrency contracts
+        run: node --test scripts/test-static-export-production-routes.mjs
+      - name: Verify source workspaces and build metadata are excluded
+        run: node scripts/verify-static-assets-production.mjs --check-config
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up Node.js for export build-contract verification
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: ""
+          package-manager-cache: false
+      - name: Check all published static exports are fresh
+        id: export-freshness
+        env:
+          AUTO_RELEASE: ${{ inputs.automatic && 'true' || 'false' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          missing=()
+          stale=()
+          check_export() {
+            local name="$1"
+            local marker="$2"
+            local module_dir="$3"
+            local module_key="$4"
+            shift 4
+            local source_sha
+            source_sha="$(cat "$marker" 2>/dev/null || true)"
+
+            if [[ -z "$source_sha" ]]; then
+              echo "::notice::$name export has not been bootstrapped yet ($marker is missing)."
+              missing+=("$name ($marker)")
+              return 0
+            fi
+
+            if ! git cat-file -e "${source_sha}^{commit}" 2>/dev/null; then
+              echo "::error::$name export source commit $source_sha is not available in this checkout."
+              exit 1
+            fi
+
+            if ! git diff --quiet "$source_sha" HEAD -- "$@"; then
+              if [[ "$AUTO_RELEASE" == "true" ]]; then
+                echo "::notice::$name export is stale relative to current source inputs; automatic deployment will wait for its generated-export PR."
+                stale+=("$name")
+                return 0
+              fi
+              echo "::error::$name export is stale relative to current source inputs. Merge a fresh generated-export PR before deploying."
+              exit 1
+            fi
+
+            local expected_build_id
+            expected_build_id="$(node scripts/derive-static-export-build-id.mjs "$module_key" --print-only)"
+            if [[ ! -f "$module_dir/index.html" || ! -d "$module_dir/_next/static/$expected_build_id" ]]; then
+              echo "::error::$name export does not contain the deterministic build ID expected from current source inputs ($expected_build_id). Publish a fresh generated-export PR before deploying."
+              exit 1
+            fi
+
+            echo "$name export matches its source inputs ($source_sha) and build ID ($expected_build_id)."
+          }
+
+          check_export "Probability" "probability/.source-commit" probability probability probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml scripts/derive-static-export-build-id.mjs
+          check_export "Logical Reasoning" "logical-reasoning/.source-commit" logical-reasoning logical-reasoning logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml scripts/derive-static-export-build-id.mjs
+          check_export "Statistics" "statistics/.source-commit" statistics statistics statistics-source/ shared/ .github/workflows/build-statistics.yml .github/workflows/publish-static-export.yml .github/scripts/test-static-export-publisher.cjs scripts/derive-static-export-build-id.mjs
+          check_export "Linear Algebra" "linear-algebra/.source-commit" linear-algebra linear-algebra linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml scripts/derive-static-export-build-id.mjs
+          check_export "Metallurgy" "metallurgy/.source-commit" metallurgy metallurgy metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml scripts/derive-static-export-build-id.mjs
+
+          if (("${#missing[@]}" > 0)); then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Deployment skipped: generated exports not bootstrapped"
+              echo "Cloudflare deployment will remain disabled until every protected-main export PR has been merged."
+              printf -- '- %s\n' "${missing[@]}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if (("${#stale[@]}" > 0)); then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Automatic deployment skipped: generated exports are stale"
+              echo "Production deployment will run after fresh export PRs are merged."
+              printf -- '- %s\n' "${stale[@]}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "All five generated static exports match the current source inputs."
+      - name: Validate static asset exclusion policy
+        if: steps.export-freshness.outputs.ready == 'true'
+        run: node scripts/verify-static-assets-production.mjs --check-config
+      - name: Build content registry and search index
+        if: steps.export-freshness.outputs.ready == 'true'
+        run: node scripts/content-engine.mjs build
+      - name: Validate content registry and published routes
+        if: steps.export-freshness.outputs.ready == 'true'
+        run: node scripts/content-engine.mjs validate
+      - name: Validate Studies and navigation interoperability
+        if: steps.export-freshness.outputs.ready == 'true'
+        run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
+      - name: Verify search index compatibility
+        if: steps.export-freshness.outputs.ready == 'true'
+        run: node scripts/test-search-index.mjs
+      - name: Install pinned pdf-lib for the published Lectern asset
+        if: steps.export-freshness.outputs.ready == 'true'
+        run: npm ci --prefix tools/lectern/vendor-build --ignore-scripts --no-audit --no-fund
+      - name: Build the local pdf-lib browser asset and retain its license
+        if: steps.export-freshness.outputs.ready == 'true'
+        run: node scripts/build-pdf-lib-vendor.mjs tools/lectern/vendor-build/node_modules/pdf-lib
+      - name: Fetch and verify the pinned offline C++ compiler assets
+        if: steps.export-freshness.outputs.ready == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node codeforces-red/wasm-prototype/prepare-runtime-assets.mjs
+      - name: Deploy Worker and static assets
+        id: deploy-worker
+        if: steps.export-freshness.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+          wranglerVersion: "4"
+      - name: Capture deployed Worker version ID
+        id: deployed-worker-version
+        if: steps.export-freshness.outputs.ready == 'true'
+        env:
+          WRANGLER_OUTPUT: ${{ steps.deploy-worker.outputs.command-output }}
+          WRANGLER_STDERR: ${{ steps.deploy-worker.outputs.command-stderr }}
+        run: |
+          version_id="$(
+            {
+              echo "$WRANGLER_OUTPUT"
+              echo "$WRANGLER_STDERR"
+            } | awk -F'Current Version ID: ' 'NF > 1 {print $2}' | tail -n 1
+          )"
+          if [[ ! "$version_id" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+            echo "::error::Could not extract the deployed Worker version ID from Wrangler output."
+            exit 1
+          fi
+          echo "version_id=$version_id" >> "$GITHUB_OUTPUT"
+          echo "Production smoke tests will pin requests to Worker version $version_id."
+      - name: Verify study routes, Codeforces provider and excluded source/build assets
+        if: steps.export-freshness.outputs.ready == 'true'
+        env:
+          LIMITLESS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
+          LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER: "1"
+          LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH: "1"
+        run: node scripts/verify-static-assets-production.mjs
+      - name: Verify deployed Open Source tooling lab assets
+        if: steps.export-freshness.outputs.ready == 'true'
+        env:
+          LIMITLESS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
+        run: node scripts/verify-open-source-tooling-production.mjs
+
+      - name: Install Maths Trainer browser-test dependencies
+        if: steps.export-freshness.outputs.ready == 'true'
+        working-directory: tools/typing-next-source
+        run: npm ci --no-audit --no-fund
+      # Keep browser tooling for Maths Trainer only; Bookkeys stays on its last published assets until its migration is recovered.
+      - name: Install Chromium for Maths Trainer browser verification
+        if: steps.export-freshness.outputs.ready == 'true'
+        working-directory: tools/typing-next-source
+        run: npx playwright install chromium
+      - name: Verify Maths Trainer production experience and progress backup round-trip
+        if: steps.export-freshness.outputs.ready == 'true'
+        working-directory: tools/typing-next-source
+        env:
+          MATH_TRAINER_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
+        run: npx playwright test --config playwright.math.config.ts
+      - name: Verify production search index is published
+        if: steps.export-freshness.outputs.ready == 'true'
+        env:
+          LIMITLESS_PRODUCTION_URL: https://limitless.beyondthelimits.workers.dev
+          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
+        run: node scripts/test-production-search.mjs
+
+# Retry deployment after refreshing the Cloudflare API token.
+# Manual production deployments can also be started with workflow_dispatch.

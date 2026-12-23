@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="description" content="Private overview of Limitless course content, integrations, infrastructure and engineering activity.">
+  <title>Limitless Development Overview</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/hub-theme.css">
+  <link rel="stylesheet" href="/internal/dev-dashboard/dashboard.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("limitless.site.theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/supabase/config.js"></script>
+  <script src="/supabase/client.js"></script>
+  <script src="/supabase/auth.js" defer></script>
+  <script src="/internal/dev-dashboard/dashboard.js" defer></script>
+</head>
+<body class="dev-dashboard-page">
+  <header class="dev-topbar">
+    <a class="dev-brand" href="/" aria-label="Limitless home"><span>∞</span> LIMITLESS</a>
+    <div class="dev-topbar-actions"><a href="/" class="dev-back-link">Back to Limitless</a><button id="refresh-dashboard" class="dev-refresh" type="button" disabled>Refresh</button></div>
+  </header>
+  <main class="dev-main">
+    <section class="dev-heading">
+      <div><p class="dev-eyebrow">PRIVATE PRODUCT OPERATIONS · READ ONLY</p><h1>Limitless development overview</h1><p class="dev-subtitle">Course-content progress, integration health and production delivery first. Engineering activity remains available below.</p></div>
+      <div class="dev-freshness"><span id="dashboard-status" role="status" aria-live="polite">Checking your session…</span><small id="last-updated">No data loaded</small></div>
+    </section>
+    <section id="access-panel" class="dev-panel dev-access-panel" aria-live="polite"><h2>Verifying access</h2><p>Your Limitless sign-in is checked by the server before any project data is returned.</p></section>
+    <section id="dashboard-content" hidden>
+      <section class="dev-metrics dev-product-metrics" aria-label="Product progress summary">
+        <article class="dev-metric"><span>Registered disciplines</span><strong id="metric-courses">—</strong><small>Canonical Studies registry</small></article>
+        <article class="dev-metric"><span>Lesson denominators</span><strong id="metric-lessons">—</strong><small>Disciplines with a shared lesson completion contract</small></article>
+        <article class="dev-metric"><span>Planned subjects</span><strong id="metric-planned">—</strong><small>Taxonomy entries not yet registered as courses</small></article>
+        <article class="dev-metric"><span>Healthy integrations</span><strong id="metric-integrations">—</strong><small>Latest main-branch integration run</small></article>
+      </section>
+      <section class="dev-panel">
+        <div class="dev-section-heading"><div><p class="dev-eyebrow">CURRICULUM EXPLORER</p><h2>All disciplines, branches and topics</h2></div><span class="dev-source-tag">Canonical academic taxonomy</span></div>
+        <p id="course-progress-note" class="dev-muted">Expand any discipline, branch, subject or registered course to inspect its structure. Readiness labels describe source metadata, not mastery.</p>
+        <div class="dev-tree-controls" role="group" aria-label="Curriculum tree controls">
+          <button id="expand-curriculum" class="dev-tree-control" type="button">Expand all</button>
+          <button id="collapse-curriculum" class="dev-tree-control" type="button">Collapse all</button>
+          <span>Every available node remains independently expandable.</span>
+        </div>
+        <div id="course-list" class="dev-curriculum-tree"><p class="dev-muted">Loading curriculum structure…</p></div>
+        <div class="dev-subsection-heading"><h3>Other learning tracks</h3></div>
+        <div id="learning-track-list" class="dev-course-grid"><p class="dev-muted">Loading learning tracks…</p></div>
+      </section>
+      <section class="dev-panel">
+        <div class="dev-section-heading"><div><p class="dev-eyebrow">INTEGRATIONS</p><h2>Integration health</h2></div><span class="dev-source-tag">Latest workflow evidence</span></div>
+        <p id="integration-run-meta" class="dev-muted">Loading integration health…</p>
+        <div id="integration-list" class="dev-integration-grid"><p class="dev-muted">Loading integrations…</p></div>
+      </section>
+      <section class="dev-panel">
+        <div class="dev-section-heading"><div><p class="dev-eyebrow">PRODUCTION</p><h2>Platform systems</h2></div><span class="dev-source-tag">Latest deployment smoke evidence</span></div>
+        <p class="dev-muted">These statuses describe the latest production deployment checks, not continuous uptime monitoring.</p>
+        <div id="platform-system-list" class="dev-platform-grid"><p class="dev-muted">Loading production checks…</p></div>
+      </section>
+      <div class="dev-section-heading dev-engineering-heading"><div><p class="dev-eyebrow">ENGINEERING</p><h2>Delivery and development activity</h2></div></div>
+      <section class="dev-metrics dev-engineering-metrics" aria-label="Engineering activity summary">
+        <article class="dev-metric"><span>Open pull requests</span><strong id="metric-prs">—</strong><small id="metric-prs-note">GitHub source</small></article>
+        <article class="dev-metric"><span>Open issues</span><strong id="metric-issues">—</strong><small>GitHub source</small></article>
+        <article class="dev-metric"><span>Needs attention</span><strong id="metric-review">—</strong><small>Derived from exact-head checks</small></article>
+        <article class="dev-metric"><span>Latest production deploy</span><strong id="metric-deploy">—</strong><small id="metric-deploy-note">GitHub Actions evidence</small></article>
+      </section>
+      <section class="dev-panel"><div class="dev-section-heading"><div><p class="dev-eyebrow">OWNER QUEUE</p><h2>Needs attention</h2></div><span class="dev-source-tag">Derived · read only</span></div><p class="dev-muted">Concrete blockers, failing or pending checks, and explicit manual gates.</p><div id="review-queue" class="dev-list"><p class="dev-muted">Loading…</p></div></section>
+      <div class="dev-columns">
+        <section class="dev-panel"><div class="dev-section-heading"><div><p class="dev-eyebrow">GITHUB</p><h2>Open pull requests</h2></div><a href="https://github.com/guiltythreee/Limitless/pulls" target="_blank" rel="noopener noreferrer">View all ↗</a></div><div id="pull-request-list" class="dev-list"><p class="dev-muted">Loading…</p></div></section>
+        <section class="dev-panel"><div class="dev-section-heading"><div><p class="dev-eyebrow">GITHUB</p><h2>Open issues</h2></div><a href="https://github.com/guiltythreee/Limitless/issues" target="_blank" rel="noopener noreferrer">View all ↗</a></div><div id="issue-list" class="dev-list"><p class="dev-muted">Loading…</p></div></section>
+      </div>
+      <div class="dev-columns">
+        <section class="dev-panel"><div class="dev-section-heading"><div><p class="dev-eyebrow">CLOUDFLARE</p><h2>Production deployment</h2></div><a href="https://github.com/guiltythreee/Limitless/actions/workflows/deploy-cloudflare.yml" target="_blank" rel="noopener noreferrer">Deployment history ↗</a></div><div id="deployment-card"><p class="dev-muted">Loading…</p></div></section>
+        <section class="dev-panel"><div class="dev-section-heading"><div><p class="dev-eyebrow">GITHUB</p><h2>Recent merges</h2></div><a href="https://github.com/guiltythreee/Limitless/pulls?q=is%3Apr+is%3Amerged" target="_blank" rel="noopener noreferrer">View history ↗</a></div><div id="merge-list" class="dev-list"><p class="dev-muted">Loading…</p></div></section>
+      </div>
+      <section id="source-warnings" class="dev-warning" hidden></section>
+      <footer class="dev-footer">Read-only view. Course inventory comes from the canonical Studies registry and academic taxonomy; integration health comes from the latest main-branch workflow jobs. These signals do not certify academic completeness or learner mastery, and no learner progress or Bookkeys files are accessed.</footer>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "lectern-tests",
+  "private": true,
+  "type": "module",
+  "description": "Test-only dependencies for Lectern. Nothing here ships to the website.",
+  "scripts": {
+    "test": "node test-store.mjs && node test-tracker-storage.mjs && node test-epub-reader.mjs"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9"
+  }
+}

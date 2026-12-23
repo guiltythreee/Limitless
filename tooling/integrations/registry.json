@@ -1,0 +1,991 @@
+{
+  "schema_version": 1,
+  "registry_name": "Limitless Open-source Integration Registry",
+  "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
+  "audited_main_commit": "60149039cfb0d26d60f8df1886419341ef903c71",
+  "registry_policy": {
+    "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
+    "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
+    "health_semantics": "scheduled_pending_first_run means the recurring workflow is configured but no scheduled run has yet produced a report; the dated per-run health artifact is authoritative. not_scheduled means no recurring check exists. Historical CI/deployment evidence is never current continuous health.",
+    "license_semantics": "license_declaration is the upstream declaration recorded by the adoption review, not a substitute for reviewing the complete license text, model weights, or transitive notices before redistribution.",
+    "status_semantics": [
+      "active",
+      "pilot_unmerged"
+    ],
+    "dependency_update_policy": "Dependabot creates review PRs: npm/pip package updates are monthly; GitHub Actions updates are weekly. Patch/minor updates are grouped within each project; major updates remain separate. Dependency PRs are never auto-merged.",
+    "vulnerability_scanning": "OSV-Scanner v2.8.0 performs weekly full source scans, pull-request differential scans and monthly OpenHands Agent Canvas container-image scans. Full scans publish SARIF; findings do not auto-upgrade dependencies. Python requirements are checked as declared direct pins because --no-resolve is required for the current pinned torchvision version.",
+    "upstream_release_watch": "A weekly read-only GitHub latest-release check monitors manually pinned CLI, CDN, local-tool, container and Lean pilot revisions. Newer releases create or update one human-review issue; no source pin is modified automatically."
+  },
+  "integrations": [
+    {
+      "id": "workflow-security",
+      "name": "Workflow quality and security",
+      "lifecycle_status": "active",
+      "category": "ci_security",
+      "components": [
+        {
+          "name": "actionlint",
+          "version": "1.7.12",
+          "upstream": "https://github.com/rhysd/actionlint",
+          "version_sources": [
+            {
+              "path": ".github/workflows/open-source-tooling.yml",
+              "contains": "v1.7.12"
+            }
+          ],
+          "license_declaration": "MIT",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the downloaded CLI version and SHA-256 together; rerun actionlint and zizmor."
+        },
+        {
+          "name": "zizmor",
+          "version": "1.33.1",
+          "upstream": "https://github.com/zizmorcore/zizmor",
+          "version_sources": [
+            {
+              "path": ".github/workflows/open-source-tooling.yml",
+              "contains": "v1.33.1"
+            }
+          ],
+          "license_declaration": "MIT",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the downloaded CLI version and SHA-256 together; rerun actionlint and zizmor."
+        },
+        {
+          "name": "OSV-Scanner reusable GitHub Action",
+          "version": "2.8.0",
+          "upstream": "https://github.com/google/osv-scanner-action",
+          "version_sources": [
+            {
+              "path": ".github/workflows/open-source-tooling.yml",
+              "contains": "@a2b667c3c1f146327c5e3ec33cc24173895ae77e"
+            }
+          ],
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "dependabot"
+        }
+      ],
+      "execution_modes": [
+        "github_actions"
+      ],
+      "owner_paths": [
+        ".github/workflows/open-source-tooling.yml"
+      ],
+      "integration_points": [
+        "Repository GitHub Actions workflow lint and security audit; SARIF artifact output.",
+        "OSV.dev vulnerability matching over npm lockfiles (full resolved trees) and pinned Python requirements (declared direct packages only via --no-resolve); findings are reported to GitHub Code Scanning without automated remediation."
+      ],
+      "contract_tests": [
+        "actionlint -color .github/workflows/*.yml",
+        "zizmor SARIF generation and repository-wide finding gate",
+        "OSV-Scanner reusable workflow completes and uploads SARIF for the repository dependency inventory.",
+        "tooling/integrations/test_health_report.py"
+      ],
+      "security_boundary": "Read-only checkout with persist-credentials=false; actions pinned by full commit SHA; actionlint/zizmor release archives are pinned by version and SHA-256. OSV findings are reported to GitHub Security; scanning failures fail the dedicated job, but known findings are non-blocking review signals and no dependency is auto-updated. OSV uses --no-resolve; Python transitive coverage requires a committed lockfile.",
+      "upgrade_policy": "Update action version and full pinned commit SHA together; run actionlint/zizmor and confirm a successful OSV scan plus SARIF upload. Review scanner permission changes and vulnerability findings separately.",
+      "fallback": "Keep workflow files valid and deployment guards intact; if the scanner release is unavailable or scanning fails, fail the dedicated dependency-vulnerability-scan job rather than silently skip the audit.",
+      "human_acceptance": [
+        "Review new or suppressed zizmor findings and any changed workflow trust boundary."
+      ],
+      "health": {
+        "status": "scheduled_pending_first_run",
+        "last_evidence": {
+          "kind": "adoption_release",
+          "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/49533383211",
+          "note": "Historical adoption deployment evidence; recurring checks are now configured and dated per-run health artifacts are authoritative."
+        }
+      },
+      "dependency_locking": "Actions are pinned by full commit SHA in the workflow; actionlint/zizmor release archives are pinned by version and SHA-256. No package-manager transitive lockfile is used. OSV-Scanner reusable workflow is pinned to full commit SHA a2b667c3c1f146327c5e3ec33cc24173895ae77e (v2.8.0).",
+      "contract_test_paths": [
+        ".github/workflows/open-source-tooling.yml",
+        "tooling/integrations/test_health_report.py"
+      ]
+    },
+    {
+      "id": "web-quality",
+      "name": "Browser accessibility and performance quality",
+      "lifecycle_status": "active",
+      "category": "ci_quality",
+      "components": [
+        {
+          "name": "axe-core",
+          "version": "4.14.1",
+          "upstream": "https://github.com/dequelabs/axe-core",
+          "version_sources": [
+            {
+              "path": "tooling/web-quality/package.json",
+              "contains": "4.14.1"
+            },
+            {
+              "path": "tooling/web-quality/package-lock.json",
+              "contains": "4.14.1"
+            }
+          ],
+          "license_declaration": "MPL-2.0",
+          "update_monitor": "dependabot"
+        },
+        {
+          "name": "Lighthouse CI",
+          "version": "0.17.0",
+          "upstream": "https://github.com/GoogleChrome/lighthouse-ci",
+          "version_sources": [
+            {
+              "path": "tooling/web-quality/package.json",
+              "contains": "0.17.0"
+            },
+            {
+              "path": "tooling/web-quality/package-lock.json",
+              "contains": "0.17.0"
+            }
+          ],
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "dependabot"
+        },
+        {
+          "name": "Lighthouse",
+          "version": "13.7.0",
+          "upstream": "https://github.com/GoogleChrome/lighthouse",
+          "version_sources": [
+            {
+              "path": "tooling/web-quality/package.json",
+              "contains": "13.7.0"
+            },
+            {
+              "path": "tooling/web-quality/package-lock.json",
+              "contains": "13.7.0"
+            }
+          ],
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "dependabot"
+        },
+        {
+          "name": "Playwright",
+          "version": "1.66.0",
+          "upstream": "https://github.com/microsoft/playwright",
+          "version_sources": [
+            {
+              "path": "tooling/web-quality/package.json",
+              "contains": "1.66.0"
+            },
+            {
+              "path": "tooling/web-quality/package-lock.json",
+              "contains": "1.66.0"
+            }
+          ],
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "dependabot"
+        }
+      ],
+      "execution_modes": [
+        "github_actions",
+        "local_preview"
+      ],
+      "owner_paths": [
+        "tooling/web-quality/",
+        "scripts/verify-open-source-tooling-production.mjs",
+        ".github/workflows/open-source-tooling.yml"
+      ],
+      "integration_points": [
+        "Pyodide and JSXGraph static lab routes; desktop/mobile axe checks; Lighthouse CI budgets and browser interaction tests."
+      ],
+      "contract_tests": [
+        "tooling/web-quality/audit-labs.mjs",
+        "scripts/verify-open-source-tooling-production.mjs",
+        "npm ci --prefix tooling/web-quality"
+      ],
+      "security_boundary": "Runs against local static exports/previews; reports are not accessibility certification. Browser tooling is isolated under tooling/web-quality with a committed npm lockfile.",
+      "upgrade_policy": "Regenerate package-lock.json with package.json; run npm ci, browser interaction/axe checks and Lighthouse. Review Lighthouse overrides and license changes separately. For the 0.17.0 Lighthouse CI candidate, require current browser-quality CI (axe-core interactions and Lighthouse route checks) before merge.",
+      "fallback": "Retain browser-native functionality and existing lab routes; do not remove checks because a newer browser runner is incompatible. Keep Lighthouse thresholds advisory until baselines are intentionally changed.",
+      "human_acceptance": [
+        "Manual keyboard, screen-reader, contrast, zoom and real-device review remains required for the labs."
+      ],
+      "health": {
+        "status": "scheduled_pending_first_run",
+        "last_evidence": {
+          "kind": "historical_ci",
+          "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/49533383211",
+          "note": "Historical adoption validation; exact current-main browser checks are event-driven."
+        }
+      },
+      "dependency_locking": "Committed npm lockfile v3 captures the full resolved dependency tree (282 package entries at the adoption audit); package.json carries direct pins and the Lighthouse override.",
+      "contract_test_paths": [
+        "tooling/web-quality/audit-labs.mjs",
+        "scripts/verify-open-source-tooling-production.mjs"
+      ]
+    },
+    {
+      "id": "math-answer-verification",
+      "name": "Mathematical answer comparison",
+      "lifecycle_status": "active",
+      "category": "authoring_verification",
+      "components": [
+        {
+          "name": "Math-Verify",
+          "version": "0.9.0",
+          "upstream": "https://github.com/huggingface/Math-Verify",
+          "version_sources": [
+            {
+              "path": "tooling/math_verification/requirements.txt",
+              "contains": "math-verify[antlr4_13_2]==0.9.0"
+            }
+          ],
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "dependabot"
+        },
+        {
+          "name": "SymPy",
+          "version": "1.14.0",
+          "upstream": "https://github.com/sympy/sympy",
+          "version_sources": [
+            {
+              "path": "tooling/math_verification/requirements.txt",
+              "contains": "sympy==1.14.0"
+            }
+          ],
+          "license_declaration": "BSD-3-Clause",
+          "update_monitor": "dependabot"
+        }
+      ],
+      "execution_modes": [
+        "local_authoring",
+        "github_actions"
+      ],
+      "owner_paths": [
+        "tooling/math_verification/",
+        "probability-source/verification/"
+      ],
+      "integration_points": [
+        "Parsed answer-expression comparison for symbolic equivalence and numeric tolerance; no learner-runtime or general Python execution.",
+        "Batch authoring manifest validates selected discipline-owned answer pairs by stable question ID and emits a per-case JSON report; it does not auto-discover or rewrite course content.",
+        "Probability's active final bank is read-only; a discipline-owned verification sidecar records selected expressions by lesson/source ID, and the adapter derives each gold value from the current keyed option without adding metadata to learner app records.",
+        "Unit-bearing answer pairs fail closed for subject review because the parser normalizes units but this adapter has no dimensional-analysis layer.",
+        "Multi-equality chains and systems fail closed because combined extraction can otherwise accept a matching scalar fragment without validating the full relation."
+      ],
+      "contract_tests": [
+        "tooling/math_verification/test_verify_answer.py",
+        "tooling/math_verification/test_validate_manifest.py",
+        "tooling/math_verification/validate_manifest.py --manifest tooling/math_verification/fixtures/authoring-regression-cases.json",
+        "tooling/math_verification/test_validate_probability_bank.py",
+        "tooling/math_verification/validate_probability_bank.py"
+      ],
+      "security_boundary": "Raw answer text is parsed through Math-Verify; only parser-produced SymPy objects reach symbolic/numeric comparison. Never use eval/exec or treat the verifier as a code sandbox.",
+      "upgrade_policy": "Pin both packages together; run adversarial parser and answer-comparison tests. Review assumptions, tolerance and parser behaviour before any acceptance-policy change. For the 0.9.0 Math-Verify candidate, require the current Python verifier and answer-comparison tests before merge; parser changes must not weaken needs-review fallbacks.",
+      "fallback": "Human-reviewed answer keys remain authoritative; if parsing is uncertain or unsupported, return needs-review rather than accepting an answer. Unit-bearing answer pairs and multi-equality chains/systems are rejected for subject review until dimension-aware and relation-aware comparison contracts exist.",
+      "human_acceptance": [
+        "A subject reviewer must approve expected answers, domain assumptions, units and tolerance for any benchmark expansion."
+      ],
+      "health": {
+        "status": "scheduled_pending_first_run",
+        "last_evidence": {
+          "kind": "historical_exact_head_ci",
+          "commit": "0dcc77205094b9d936db8ecdd96c218908e3b9a8",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/51341642984",
+          "note": "Exact-head Open-source Tooling Validation passed, including all 16 Math-Verify adversarial tests, 22/22 active Probability answer-pair cases, browser-quality, workflow-security, EPUB, JupyterLite, OSV differential scan, upstream release drift and integration-health report. Scheduled recurring health remains pending; no external course-grade calibration benchmark is claimed."
+        }
+      },
+      "dependency_locking": "Direct Python requirements are pinned; no complete transitive Python lockfile is committed. Reproducible transitive resolution is a follow-up gap.",
+      "contract_test_paths": [
+        "tooling/math_verification/test_verify_answer.py",
+        "tooling/math_verification/test_validate_manifest.py",
+        "tooling/math_verification/validate_manifest.py",
+        "tooling/math_verification/fixtures/authoring-regression-cases.json",
+        "tooling/math_verification/test_validate_probability_bank.py",
+        "tooling/math_verification/validate_probability_bank.py",
+        "probability-source/app/content/probability-final-bank.ts",
+        "probability-source/verification/math-answer-expressions.json"
+      ]
+    },
+    {
+      "id": "document-ingestion",
+      "name": "Local document extraction",
+      "lifecycle_status": "active",
+      "category": "local_authoring",
+      "components": [
+        {
+          "name": "Docling",
+          "version": "2.159.1",
+          "upstream": "https://github.com/docling-project/docling",
+          "version_sources": [
+            {
+              "path": "tooling/document_ingestion/requirements.txt",
+              "contains": "docling==2.159.1"
+            },
+            {
+              "path": "tooling/document_ingestion/requirements-docling.txt",
+              "contains": "docling==2.159.1"
+            }
+          ],
+          "license_declaration": "MIT",
+          "update_monitor": "dependabot"
+        },
+        {
+          "name": "MarkItDown",
+          "version": "0.1.10",
+          "upstream": "https://github.com/microsoft/markitdown",
+          "version_sources": [
+            {
+              "path": "tooling/document_ingestion/requirements.txt",
+              "contains": "markitdown[docx,pdf,pptx,xlsx]==0.1.10"
+            },
+            {
+              "path": "tooling/document_ingestion/requirements-markitdown.txt",
+              "contains": "markitdown==0.1.10"
+            }
+          ],
+          "license_declaration": "MIT",
+          "update_monitor": "dependabot"
+        }
+      ],
+      "execution_modes": [
+        "local_authoring",
+        "github_actions_heavyweight"
+      ],
+      "owner_paths": [
+        "tooling/document_ingestion/"
+      ],
+      "integration_points": [
+        "Explicit local-file conversion into reviewable Markdown plus source hash/provenance manifest.",
+        "The local converter exposes an explicit full-page Tesseract CLI OCR mode for scanned PDFs while preserving the same immutable source snapshot, SHA-256 provenance and review-required output contract.",
+        "The same converter exposes an optional Docling CodeFormulaV2 formula-enrichment stage; it requires an immutable Hugging Face model commit SHA and records the model revision in provenance metadata."
+      ],
+      "contract_tests": [
+        "tooling/document_ingestion/test_convert_document.py",
+        "tooling/document_ingestion/test_docling_smoke.py",
+        "MarkItDown local HTML conversion step in .github/workflows/open-source-tooling.yml",
+        "python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir <temporary-review-dir> (automatic Docling conversion on three tracked PDFs plus forced full-page Tesseract CLI OCR on the scan-labelled past-paper PDF; source hash/review metadata checked)",
+        "Real-PDF corpus audit runs CodeFormulaV2 on the tracked 12-page technical guide using a pinned 40-character model commit; report records the exact model revision and output hash."
+      ],
+      "security_boundary": "No cloud upload; source files are explicit local paths; generated Markdown is untrusted extraction output. Docling model weights and model licences are separate from the Python package licence. Tesseract runs as a local subprocess against the selected snapshot; no source document or OCR output is uploaded by the converter.",
+      "upgrade_policy": "Pin Docling and MarkItDown separately; rerun local fixture and heavyweight structured extraction; inspect OCR, tables, equations, diagrams and model-weight/licence changes.",
+      "fallback": "Keep source documents unchanged and preserve manual transcription/review. Never automatically publish extracted Markdown into course sources.",
+      "human_acceptance": [
+        "Real PDF/OCR, equations, tables, diagrams, citations and layout need source-by-source review before academic use.",
+        "Compare automatic and forced full-page OCR Markdown for the scan-labelled past-paper PDF against its original page images; verify recognition errors, equations, tables, diagrams, citations and reading order.",
+        "Compare CodeFormulaV2's extracted LaTeX against the original technical-guide equation glyphs, including subscripts, superscripts, signs, fractions and delimiters; do not treat non-empty output as mathematical verification."
+      ],
+      "health": {
+        "status": "scheduled_pending_first_run",
+        "last_evidence": {
+          "kind": "historical_exact_head_ci",
+          "commit": "3ce2f5b9568eed8350a0f4181e38c7c7fd108d33",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/50317003366",
+          "note": "PR #795 exact-head validation passed Docling 2.159.1 structured HTML conversion and the local PDF/provenance contract, plus Manim and the standard browser/Python/security/JupyterLite/EPUB/OpenHands checks. The new tracked three-PDF corpus audit is added separately in the current PR and requires fresh exact-head heavy-job evidence; OCR/equation/table/diagram/citation/layout fidelity still requires source-by-source human review. Scheduled recurring health remains pending."
+        }
+      },
+      "dependency_locking": "Direct Docling/MarkItDown requirements are pinned in separate files; no complete transitive Python lockfile is committed. Docling model weights are separately governed.",
+      "contract_test_paths": [
+        "tooling/document_ingestion/test_convert_document.py",
+        "tooling/document_ingestion/test_docling_smoke.py"
+      ]
+    },
+    {
+      "id": "epub-validation",
+      "name": "EPUB conformance and accessibility validation",
+      "lifecycle_status": "active",
+      "category": "local_quality",
+      "components": [
+        {
+          "name": "EPUBCheck",
+          "version": "5.4.0",
+          "upstream": "https://github.com/w3c/epubcheck",
+          "version_sources": [
+            {
+              "path": "tools/typing-next-source/scripts/validate-epub.mjs",
+              "contains": "5.4.0"
+            },
+            {
+              "path": ".github/workflows/open-source-tooling.yml",
+              "contains": "v5.4.0"
+            }
+          ],
+          "license_declaration": "BSD-3-Clause",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the CLI download and validator pin together; rerun EPUB conformance fixtures."
+        },
+        {
+          "name": "DAISY Ace",
+          "version": "1.4.6",
+          "upstream": "https://github.com/daisy/ace",
+          "version_sources": [
+            {
+              "path": "tools/typing-next-source/scripts/validate-epub.mjs",
+              "contains": "@daisy/ace@1.4.6"
+            }
+          ],
+          "license_declaration": "MIT",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the package pin in the EPUB validation script; rerun EPUBCheck/Ace fixtures."
+        }
+      ],
+      "execution_modes": [
+        "local_authoring",
+        "github_actions"
+      ],
+      "owner_paths": [
+        "tools/typing-next-source/scripts/validate-epub.mjs",
+        "tooling/epub/"
+      ],
+      "integration_points": [
+        "Validates one explicitly selected local EPUB and emits EPUBCheck JSON and Ace accessibility reports.",
+        "A pinned BSD-3-Clause EDRLab rare-EPUB fixture is also run through EPUBCheck and DAISY Ace in report-only mode; reports are retained for human review, and nonzero tool exits are reported rather than treated as a fixture pass."
+      ],
+      "contract_tests": [
+        "tooling/epub/create_fixture.py",
+        "synthetic EPUB validation job in .github/workflows/open-source-tooling.yml",
+        "Strict EPUBCheck + DAISY Ace validation of the synthetic EPUB fixture; report-only audit of pinned EDRLab large-tables.epub (5,801 bytes, Git blob SHA-1 a2eccdbb92d02d38b18c5ce04016ea52663f0eb0).",
+        "Report-only EPUBCheck + DAISY Ace audit of Project Gutenberg Moby-Dick EPUB 2.0.1 (eBook #2701), public domain in the USA under the Project Gutenberg License; download is CI-only and must be SHA-256 pinned after bootstrap."
+      ],
+      "security_boundary": "Reads only the supplied local file; does not inspect Bookkeys IndexedDB, annotations, accounts or cloud data. Ace invokes a headless browser; review its runtime flags and reports on upgrades.",
+      "upgrade_policy": "Update EPUBCheck and Ace independently; retain a valid synthetic EPUB fixture and verify both reports, exit codes and the Node/Java runtime combination.",
+      "fallback": "Do not block book access or mutate Bookkeys data; retain original EPUB and use manual validation if an automated validator is unavailable.",
+      "human_acceptance": [
+        "Automated checks are not full accessibility certification; review reading order, screen-reader behaviour, keyboard use, headings, tables, alternatives and contrast.",
+        "Review EPUBCheck and DAISY Ace reports for the EDRLab rare-EPUB fixture; report-only execution confirms report generation, not conformance or accessibility.",
+        "Inspect the Project Gutenberg Moby-Dick EPUB 2.0.1 reports; distinguish EPUB conformance errors from DAISY Ace accessibility findings. The publication is a real public-domain sample, not a certification benchmark."
+      ],
+      "health": {
+        "status": "scheduled_pending_first_run",
+        "last_evidence": {
+          "kind": "historical_ci",
+          "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
+          "note": "Synthetic EPUB conformance/accessibility fixture is in CI; real publisher files remain a separate validation need."
+        }
+      },
+      "dependency_locking": "EPUBCheck archive is checksum-verified in CI; DAISY Ace is invoked by exact npx package version but its transitive npm tree is not committed in a lockfile.",
+      "contract_test_paths": [
+        "tooling/epub/create_fixture.py",
+        "tools/typing-next-source/scripts/validate-epub.mjs"
+      ]
+    },
+    {
+      "id": "browser-python",
+      "name": "JupyterLite and Pyodide browser Python",
+      "lifecycle_status": "active",
+      "category": "browser_lab",
+      "components": [
+        {
+          "name": "JupyterLite",
+          "version": "0.8.8",
+          "upstream": "https://github.com/jupyterlite/jupyterlite",
+          "version_sources": [
+            {
+              "path": "tooling/labs/jupyterlite/requirements.txt",
+              "contains": "jupyterlite==0.8.8"
+            },
+            {
+              "path": "tooling/labs/jupyterlite/requirements.txt",
+              "contains": "jupyterlite-core==0.8.8"
+            }
+          ],
+          "license_declaration": "BSD-3-Clause",
+          "update_monitor": "dependabot"
+        },
+        {
+          "name": "jupyterlite-pyodide-kernel",
+          "version": "0.8.8",
+          "upstream": "https://github.com/jupyterlite/pyodide-kernel",
+          "version_sources": [
+            {
+              "path": "tooling/labs/jupyterlite/requirements.txt",
+              "contains": "jupyterlite-pyodide-kernel==0.8.8"
+            }
+          ],
+          "license_declaration": "BSD-3-Clause",
+          "update_monitor": "dependabot"
+        },
+        {
+          "name": "Pyodide",
+          "version": "v314.0.8",
+          "upstream": "https://github.com/pyodide/pyodide",
+          "version_sources": [
+            {
+              "path": "tooling/labs/pyodide/python-worker.js",
+              "contains": "v314.0.8"
+            }
+          ],
+          "license_declaration": "MPL-2.0",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the browser CDN pin only after browser interaction, cache and offline validation."
+        }
+      ],
+      "execution_modes": [
+        "github_actions_artifact",
+        "static_browser_lab"
+      ],
+      "owner_paths": [
+        "tooling/labs/jupyterlite/",
+        "tooling/labs/pyodide/"
+      ],
+      "integration_points": [
+        "JupyterLite notebook bundle is a CI artifact; Pyodide runs the fixed Monte Carlo experiment in a browser Web Worker after user action."
+      ],
+      "contract_tests": [
+        "JupyterLite build/check job in .github/workflows/open-source-tooling.yml",
+        "tooling/web-quality/audit-labs.mjs verifies no eager Pyodide load and successful experiment"
+      ],
+      "security_boundary": "No server-side Python execution; Pyodide code is fixed and trial count bounded. JupyterLite is not deployed to production; no arbitrary code, Supabase credentials or private files are sent to a Worker.",
+      "upgrade_policy": "Pin JupyterLite packages together and pin Pyodide URL version; rebuild and check notebook bundle, browser startup, lazy-load transfer, worker errors, offline/cache behaviour and compatibility.",
+      "fallback": "Keep current fixed simulation and static fallback explanation; do not promote JupyterLite bundle to production until first-use, size, cache, offline and security reviews pass.",
+      "human_acceptance": [
+        "JupyterLite first-use, browser compatibility, download size, offline behaviour and accessibility must be accepted before production promotion."
+      ],
+      "health": {
+        "status": "scheduled_pending_first_run",
+        "last_evidence": {
+          "kind": "historical_ci",
+          "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
+          "note": "JupyterLite build artifact and Pyodide browser lab were validated in adoption CI; recurring checks are absent."
+        }
+      },
+      "dependency_locking": "JupyterLite packages are direct-pinned in requirements.txt but lack a full pip lock; Pyodide is pinned by exact CDN URL version.",
+      "contract_test_paths": [
+        "tooling/web-quality/audit-labs.mjs",
+        ".github/workflows/open-source-tooling.yml"
+      ]
+    },
+    {
+      "id": "interactive-mathematics",
+      "name": "JSXGraph interactive calculus lab",
+      "lifecycle_status": "active",
+      "category": "static_browser_lab",
+      "components": [
+        {
+          "name": "JSXGraph",
+          "version": "1.14.4",
+          "upstream": "https://github.com/jsxgraph/jsxgraph",
+          "version_sources": [
+            {
+              "path": "tooling/labs/jsxgraph/index.html",
+              "contains": "jsxgraph@1.14.4"
+            }
+          ],
+          "license_declaration": "MIT OR LGPL-3.0-or-later",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the browser CDN pin only after interaction and accessibility checks."
+        }
+      ],
+      "execution_modes": [
+        "static_browser_lab",
+        "github_actions"
+      ],
+      "owner_paths": [
+        "tooling/labs/jsxgraph/"
+      ],
+      "integration_points": [
+        "Interactive tangent and derivative explorer served as a static lab route; library loaded from pinned CDN URL."
+      ],
+      "contract_tests": [
+        "tooling/web-quality/audit-labs.mjs",
+        "scripts/verify-open-source-tooling-production.mjs"
+      ],
+      "security_boundary": "Static client-side component; no backend, account state or learner progress integration. CDN origin and integrity strategy should be reviewed before changing asset delivery.",
+      "upgrade_policy": "Pin the CDN version; run desktop/mobile interaction, accessibility and production asset route checks before updating.",
+      "fallback": "Preserve the explanatory function and non-interactive lesson context; avoid silently shipping an unpinned CDN latest version.",
+      "human_acceptance": [
+        "Review keyboard operation, graph description, contrast, zoom and mobile usability."
+      ],
+      "health": {
+        "status": "scheduled_pending_first_run",
+        "last_evidence": {
+          "kind": "historical_ci",
+          "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
+          "note": "Historical lab interaction and route checks; no scheduled run."
+        }
+      },
+      "dependency_locking": "JSXGraph is pinned by exact CDN URL version; no npm bundle or transitive lockfile is used.",
+      "contract_test_paths": [
+        "tooling/web-quality/audit-labs.mjs",
+        "scripts/verify-open-source-tooling-production.mjs"
+      ]
+    },
+    {
+      "id": "math-animation",
+      "name": "Manim mathematical animation",
+      "lifecycle_status": "active",
+      "category": "authoring_artifact",
+      "components": [
+        {
+          "name": "Manim Community",
+          "version": "0.22.1",
+          "upstream": "https://github.com/ManimCommunity/manim",
+          "version_sources": [
+            {
+              "path": "tooling/labs/manim/requirements.txt",
+              "contains": "manim==0.22.1"
+            }
+          ],
+          "license_declaration": "MIT",
+          "update_monitor": "dependabot"
+        }
+      ],
+      "execution_modes": [
+        "github_actions_heavyweight",
+        "local_authoring"
+      ],
+      "owner_paths": [
+        "tooling/labs/manim/"
+      ],
+      "integration_points": [
+        "Reproducible law-of-large-numbers animation source; MP4 remains an artifact and is not automatically published."
+      ],
+      "contract_tests": [
+        "Heavyweight Manim render job in .github/workflows/open-source-tooling.yml",
+        "tooling/labs/manim/scenes/law_of_large_numbers.py"
+      ],
+      "security_boundary": "Runs in an isolated CI/local authoring environment; generated video is not trusted academic content until reviewed.",
+      "upgrade_policy": "Pin Manim; validate native Cairo/Pango/FFmpeg/TeX prerequisites; render exact scene and inspect output before publishing.",
+      "fallback": "Keep source scene and lesson explanation; do not auto-publish a failed or unreviewed render.",
+      "human_acceptance": [
+        "Review mathematical correctness, equations, labels, pacing, visual density and exported video."
+      ],
+      "health": {
+        "status": "scheduled_pending_first_run",
+        "last_evidence": {
+          "kind": "historical_ci",
+          "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
+          "note": "Exact-head render passed in the original heavyweight adoption run; recurring render checks are not configured."
+        }
+      },
+      "dependency_locking": "Manim direct Python package is pinned; native Cairo/Pango/FFmpeg/TeX system dependencies and transitive Python packages are not fully locked.",
+      "contract_test_paths": [
+        "tooling/labs/manim/scenes/law_of_large_numbers.py",
+        ".github/workflows/open-source-tooling.yml"
+      ]
+    },
+    {
+      "id": "dataset-cleaning",
+      "name": "OpenRefine local dataset cleaning",
+      "lifecycle_status": "active",
+      "category": "local_data_tool",
+      "components": [
+        {
+          "name": "OpenRefine",
+          "version": "3.10.0",
+          "upstream": "https://github.com/OpenRefine/OpenRefine",
+          "version_sources": [
+            {
+              "path": "tooling/README.md",
+              "contains": "OpenRefine 3.10.0"
+            }
+          ],
+          "license_declaration": "BSD-3-Clause",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the documented local version only after loopback API and recipe compatibility checks."
+        }
+      ],
+      "execution_modes": [
+        "local_authoring"
+      ],
+      "owner_paths": [
+        "tooling/openrefine/"
+      ],
+      "integration_points": [
+        "Reviewed title-whitespace recipe applied to a user-selected local CSV/TSV project through the OpenRefine loopback API."
+      ],
+      "contract_tests": [
+        "tooling/openrefine/test_operations.py"
+      ],
+      "security_boundary": "Wrapper permits only HTTP loopback, rejects credentials and remote redirects; recipe preserves original values on error and does not delete rows. OpenRefine's API is internal/unversioned.",
+      "upgrade_policy": "Pin the local OpenRefine distribution and run loopback/redirect/recipe tests; inspect API changes before any version update.",
+      "fallback": "Keep original source dataset unchanged and apply changes only to a copy; manual CSV processing remains possible.",
+      "human_acceptance": [
+        "Review recipe preview and output on a disposable copy before using any canonical dataset."
+      ],
+      "health": {
+        "status": "scheduled_pending_first_run",
+        "last_evidence": {
+          "kind": "historical_ci",
+          "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
+          "note": "Recipe contract tests cover local-only boundary; OpenRefine runtime compatibility must be rechecked on upgrades."
+        }
+      },
+      "dependency_locking": "OpenRefine runtime is a separately installed local distribution pinned by documented version; its API is internal/unversioned and not covered by a package lock.",
+      "contract_test_paths": [
+        "tooling/openrefine/test_operations.py"
+      ]
+    },
+    {
+      "id": "isolated-coding-agent",
+      "name": "OpenHands Agent Canvas",
+      "lifecycle_status": "active",
+      "category": "local_container_tool",
+      "components": [
+        {
+          "name": "OpenHands Agent Canvas",
+          "version": "1.54.0",
+          "upstream": "https://github.com/OpenHands/OpenHands",
+          "version_sources": [
+            {
+              "path": "tooling/openhands/start-openhands.sh",
+              "contains": "agent-canvas:1.54.0"
+            },
+            {
+              "path": "tooling/openhands/README.md",
+              "contains": "agent-canvas:1.54.0"
+            }
+          ],
+          "license_declaration": "MIT for the identified OpenHands source components: Agent Canvas v1.54.0, Agent Server/SDK v1.69.0, Automation package v1.40.0 and Extensions v0.46.0. The container base images, OS packages and full transitive dependency set are not exhaustively inventoried.",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "The v1.54.0 Dockerfile bundles Agent Server, Automation and the Canvas frontend. Canvas root LICENSE/package.json, software-agent-sdk v1.69.0 LICENSE, automation 1.40.0 PyPI SPDX metadata and trusted-publishing provenance, and extensions v0.46.0 LICENSE each declare MIT. This is component-level evidence, not a complete container SBOM/license inventory. The image tag is not yet pinned by digest. PyPI's 1.40.0 release page reports MIT and a verified Trusted Publishing attestation to OpenHands/automation commit 4e7e281f01e700b072b158aad60b7ff606a35c0a; the source distribution SHA-256 is 8410ad099289d984fbe224750f52fd19a2e1c89fef7cbd03d49a295bbcecaa37."
+        }
+      ],
+      "execution_modes": [
+        "local_docker",
+        "github_actions_heavyweight"
+      ],
+      "owner_paths": [
+        "tooling/openhands/"
+      ],
+      "integration_points": [
+        "Disposable committed snapshot mounted into loopback-only Agent Canvas; patch is exported and reviewed on host before normal feature-branch application."
+      ],
+      "contract_tests": [
+        "tooling/openhands/test_workspace.py",
+        "tooling/openhands/smoke-runtime.sh"
+      ],
+      "security_boundary": "No source history, remote, GitHub/Cloudflare/Supabase credentials, Docker socket or host home mount; dropped capabilities, no-new-privileges, loopback-only UI and narrow /projects mount. Network remains available for model APIs and package downloads.",
+      "upgrade_policy": "Pin container tag/digest; run workspace/patch tests and real container smoke. Test native Windows/Docker Desktop preflight separately; review model/provider and image licence terms.",
+      "fallback": "Use normal local development and GitHub feature branches; never make OpenHands a required build or deployment dependency.",
+      "human_acceptance": [
+        "Native Windows/Docker Desktop preflight and model-backed first-use are not yet verified; review actual exported patches before application.",
+        "Do not claim the entire container image is MIT-only: Debian/Node base images, OS packages and all transitive dependency licences have not been exhaustively inventoried."
+      ],
+      "health": {
+        "status": "scheduled_pending_first_run",
+        "last_evidence": {
+          "kind": "historical_ci",
+          "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
+          "note": "Linux Docker smoke was recorded; native Windows and model-backed first-use remain unverified."
+        }
+      },
+      "dependency_locking": "OpenHands container uses a version tag, not a committed immutable image digest. Digest pinning and cross-platform runtime verification remain follow-up work.",
+      "contract_test_paths": [
+        "tooling/openhands/test_workspace.py",
+        "tooling/openhands/smoke-runtime.sh"
+      ]
+    },
+    {
+      "id": "lean-formal-verification",
+      "name": "Lean 4 and Mathlib rank-nullity pilot",
+      "lifecycle_status": "pilot_unmerged",
+      "category": "formal_verification",
+      "components": [
+        {
+          "name": "Lean 4",
+          "version": "4.37.0",
+          "upstream": "https://github.com/leanprover/lean4",
+          "version_sources": [
+            {
+              "path": "PR #549: linear-algebra-source/formal/lean-toolchain",
+              "contains": "leanprover/lean4:v4.37.0"
+            }
+          ],
+          "license_declaration": "reviewed_in_PR_549",
+          "update_monitor": "pilot_release_watch",
+          "monitoring_note": "Pilot only: update Lean, Mathlib and lean-action as a compatible unit; independent expert review remains mandatory."
+        },
+        {
+          "name": "Mathlib",
+          "version": "v4.37.0 @ b19a33db3379b26e9dd8e640ee93c4f0548fca0a",
+          "upstream": "https://github.com/leanprover-community/mathlib4",
+          "version_sources": [
+            {
+              "path": "PR #549: linear-algebra-source/formal/lakefile.lean",
+              "contains": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+            },
+            {
+              "path": "PR #549: linear-algebra-source/formal/lake-manifest.json",
+              "contains": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+            }
+          ],
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "pilot_release_watch",
+          "monitoring_note": "Pilot only: update Mathlib and the Lean toolchain as a compatible unit; independent expert review remains mandatory."
+        },
+        {
+          "name": "leanprover/lean-action",
+          "version": "v1.7.1 @ ba3fdfe5c4476c925da13bf11a005ddb47e47aee",
+          "upstream": "https://github.com/leanprover/lean-action",
+          "version_sources": [
+            {
+              "path": "PR #549: .github/workflows/verify-linear-algebra-lean.yml",
+              "contains": "ba3fdfe5c4476c925da13bf11a005ddb47e47aee"
+            }
+          ],
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "pilot_release_watch",
+          "monitoring_note": "Pilot only: update the action pin with the Lean/Mathlib toolchain; independent expert review remains mandatory."
+        }
+      ],
+      "execution_modes": [
+        "github_actions_pr",
+        "local_author_review"
+      ],
+      "owner_paths": [
+        "PR #549: linear-algebra-source/formal/",
+        "PR #549: .github/workflows/verify-linear-algebra-lean.yml"
+      ],
+      "integration_points": [
+        "Optional author/reviewer proof mapped to existing Linear Algebra lesson rank-nullity; no learner-runtime dependency."
+      ],
+      "contract_tests": [
+        "PR #549 pinned Lean build and Mathlib cache",
+        "PR #549 axiom audit with explicit allowlist",
+        "PR #549 negative fixtures for sorry and unapproved axioms"
+      ],
+      "security_boundary": "Formal project is isolated from learner runtime. Axiom audit allows only propext, Classical.choice and Quot.sound; no unfinished proofs or unapproved axioms. Formal validity does not establish pedagogy or student mastery.",
+      "upgrade_policy": "Treat Lean toolchain and Mathlib revision as a compatibility unit; update both with manifest regeneration and exact-head build/audit. Review Lean action and axiom-audit transitive pin changes separately.",
+      "fallback": "Keep Lean optional; the existing course and lesson IDs remain usable without the formal project. Do not promote the pilot to a required learner dependency.",
+      "human_acceptance": [
+        "PR #549 remains open; independent subject-expert review of theorem statement, assumptions and lesson mapping is required."
+      ],
+      "health": {
+        "status": "awaiting_expert_review",
+        "last_evidence": {
+          "kind": "historical_exact_head_ci",
+          "commit": "1ad4b16ab82e00e0ab863d2cb5adacaf3737d812",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/50018759780",
+          "note": "Build, axiom audit and both negative fixtures passed on the PR head; expert review remains pending."
+        }
+      },
+      "dependency_locking": "Lean toolchain is exact-pinned; lake-manifest.json records exact commit SHAs for Mathlib and transitive Lake packages. Lean and Mathlib are upgraded as one compatibility unit.",
+      "contract_test_paths": [
+        "PR #549: .github/workflows/verify-linear-algebra-lean.yml",
+        "PR #549: linear-algebra-source/formal/README.md"
+      ]
+    },
+    {
+      "id": "reader-runtime-assets",
+      "name": "Local PDF and EPUB reader runtimes",
+      "lifecycle_status": "active",
+      "category": "reader_runtime",
+      "components": [
+        {
+          "name": "PDF.js",
+          "version": "4.10.38",
+          "upstream": "https://github.com/mozilla/pdf.js",
+          "version_sources": [
+            {
+              "path": "tools/lectern/tests/test-viewer-assets.mjs",
+              "contains": "apiVersion:\"4.10.38\""
+            },
+            {
+              "path": "tools/lectern/tests/test-viewer-assets.mjs",
+              "contains": "c=\"4.10.38\""
+            }
+          ],
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Keep the main PDF.js bundle, worker, viewer stylesheet and referenced image assets on the same exact upstream release; rerun local asset-closure and offline viewer acceptance.",
+          "license_sources": [
+            {
+              "path": "tools/lectern/vendor/pdfjs.LICENSE.txt",
+              "contains": "Apache License"
+            }
+          ]
+        },
+        {
+          "name": "pdf-lib",
+          "version": "1.17.1",
+          "upstream": "https://github.com/Hopding/pdf-lib",
+          "version_sources": [
+            {
+              "path": "tools/lectern/vendor-build/package.json",
+              "contains": "\"pdf-lib\": \"1.17.1\""
+            }
+          ],
+          "license_declaration": "MIT",
+          "update_monitor": "dependabot",
+          "monitoring_note": "Update the vendor-build pin and generated local browser bundle together; retain the MIT notice and run annotated export plus chapter-splitting acceptance.",
+          "license_sources": [
+            {
+              "path": "scripts/build-pdf-lib-vendor.mjs",
+              "contains": "assert.match(licenseText, /MIT License/"
+            }
+          ]
+        },
+        {
+          "name": "epub.js",
+          "version": "0.3.93",
+          "upstream": "https://github.com/futurepress/epub.js",
+          "version_sources": [
+            {
+              "path": "tools/lectern/vendor/epubjs.VERSION.txt",
+              "contains": "epub.js 0.3.93"
+            }
+          ],
+          "license_declaration": "BSD-2-Clause",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Keep the local runtime and BSD-2-Clause notice aligned with Bookkeys' tested parser/runtime contract.",
+          "license_sources": [
+            {
+              "path": "tools/lectern/vendor/epubjs.LICENSE.txt",
+              "contains": "Copyright (c) 2013, FuturePress"
+            }
+          ]
+        },
+        {
+          "name": "JSZip",
+          "version": "3.10.1",
+          "upstream": "https://github.com/Stuk/jszip",
+          "version_sources": [
+            {
+              "path": "tools/lectern/vendor/jszip.min.js",
+              "contains": "JSZip v3.10.1"
+            }
+          ],
+          "license_declaration": "MIT (dual-licensed MIT/GPL-3.0; MIT selected)",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Preserve the bundled JSZip and pako notices; do not introduce a second ZIP implementation without a measured gap.",
+          "license_sources": [
+            {
+              "path": "tools/lectern/vendor/jszip.LICENSE.txt",
+              "contains": "Copyright (c) 2009-2016 Stuart Knightley"
+            }
+          ]
+        }
+      ],
+      "execution_modes": [
+        "browser_local_bundle"
+      ],
+      "owner_paths": [
+        "tools/lectern/vendor/",
+        "tools/lectern/vendor-build/package.json",
+        "tools/lectern/tests/test-viewer-assets.mjs"
+      ],
+      "integration_points": [
+        "Lectern PDF rendering uses the locally vendored PDF.js main module, matching worker and viewer assets.",
+        "PDF modification/export uses the locally built pdf-lib@1.17.1 browser bundle; original source PDFs remain unchanged.",
+        "Lectern EPUB rendering reuses Bookkeys-pinned epub.js 0.3.93 and JSZip 3.10.1 local browser bundles.",
+        "No required reader runtime is fetched from a CDN during the supported offline workflow."
+      ],
+      "contract_tests": [
+        "node --test tools/lectern/tests/test-viewer-assets.mjs",
+        "Offline Chromium acceptance for annotated-PDF export and chapter splitting.",
+        "Lectern EPUB viewer and Bookkeys parser contract tests."
+      ],
+      "security_boundary": "Runtime libraries are served from reviewed same-origin vendor assets. PDF/EPUB source files, annotations and learner records remain in their existing feature-owned storage; this integration adds no shared data store, remote sync or global service worker.",
+      "upgrade_policy": "Update exact source pins, vendor bundles, notices and this registry in one reviewed change. Require matching PDF.js main/worker versions, complete viewer asset closure, EPUB parser compatibility, offline browser acceptance and open-source licence/security review before merge.",
+      "fallback": "Keep the last-known-good local vendor assets and current reader behavior. A failed or incomplete vendor update must not remove existing assets or introduce a runtime CDN fallback.",
+      "human_acceptance": [
+        "Verify PDF rendering, annotations and separate annotated-PDF export while offline; confirm original PDFs remain unchanged.",
+        "Verify EPUB open, TOC/spine navigation and annotation anchor compatibility against Bookkeys fixtures.",
+        "Review all upstream and transitive notices before redistributing changed bundles."
+      ],
+      "health": {
+        "status": "scheduled_pending_first_run",
+        "last_evidence": {
+          "kind": "repository_contract",
+          "commit": "30b2fae5fe4d714e14b86f3ab118573afe545b37",
+          "note": "Existing vendor version assertions and local asset-closure test; recurring upstream drift monitoring is authoritative for future updates."
+        }
+      },
+      "dependency_locking": "pdf-lib is pinned in tools/lectern/vendor-build/package.json. PDF.js is pinned by matching main/worker API version assertions in the viewer asset test. epub.js is pinned by tools/lectern/vendor/epubjs.VERSION.txt. JSZip is pinned by the exact upstream bundle header and the viewer asset test. These browser vendor assets are not managed by a package-manager lockfile; version changes require an atomic vendor/notice/test/registry update.",
+      "contract_test_paths": [
+        "tools/lectern/tests/test-viewer-assets.mjs"
+      ]
+    }
+  ]
+}

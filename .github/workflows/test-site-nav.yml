@@ -1,0 +1,46 @@
+name: Site navigation contract
+on:
+  push:
+    paths: ["shared/site-nav.mjs", "scripts/sync-site-nav.mjs", "index.html", "downloads/**", "shared/offline/**", "scripts/test-downloads-manager.mjs", "mathematics/**", "scripts/test-homepage-mathematics-group.mjs", "competition/index.html", "competition/competition-backup.mjs", "competition/competition-backup.test.mjs", "competition/competition.js", "meta/index.html", "codeforces-red/index.html", "tools/**/index.html", "quant-trading/index.html", "quant-trading/**", "game-theory/**", "calculus/**", "combinatorics/**", "guesstimation/**", "metallurgy-source/app/**", "probability-source/app/**", "studies-catalog.js", "shared/studies/contracts.ts", "shared/studies/registrations.ts", "shared/studies/academic-taxonomy.json", "shared/studies/academic-taxonomy.mjs", "shared/studies/academic-navigation.json", "scripts/render-academic-navigation.mjs", "scripts/test-academic-taxonomy.mjs", "scripts/generate-parity-matrix.mjs", "docs/PARITY.md", "scripts/static-export-asset-closure.mjs", "scripts/test-static-export-asset-closure.mjs", "scripts/compare-static-export-releases.mjs", "scripts/verify-static-export-stage.mjs", "scripts/verify-static-assets-production.mjs", "scripts/test-static-export-production-routes.mjs", "scripts/static-export-asset-closure-allowlist.json", ".github/workflows/test-site-nav.yml", "scripts/verify-static-export-pages.mjs", "scripts/test-static-export-pages.mjs"]
+  pull_request:
+    paths: ["shared/site-nav.mjs", "scripts/sync-site-nav.mjs", "index.html", "downloads/**", "shared/offline/**", "scripts/test-downloads-manager.mjs", "mathematics/**", "scripts/test-homepage-mathematics-group.mjs", "shared/studies/academic-taxonomy.json", "scripts/test-academic-taxonomy.mjs", "competition/index.html", "competition/competition-backup.mjs", "competition/competition-backup.test.mjs", "competition/competition.js", "meta/index.html", "codeforces-red/index.html", "tools/**/index.html", "game-theory/**", "calculus/**", "combinatorics/**", "guesstimation/**", "metallurgy-source/app/**", "probability-source/app/**", "studies-catalog.js", "shared/studies/contracts.ts", "shared/studies/registrations.ts", "scripts/generate-parity-matrix.mjs", "docs/PARITY.md", "scripts/static-export-asset-closure.mjs", "scripts/test-static-export-asset-closure.mjs", "scripts/compare-static-export-releases.mjs", "scripts/verify-static-export-stage.mjs", "scripts/verify-static-assets-production.mjs", "scripts/test-static-export-production-routes.mjs", "scripts/static-export-asset-closure-allowlist.json", ".github/workflows/test-site-nav.yml", "scripts/verify-static-export-pages.mjs", "scripts/test-static-export-pages.mjs"]
+concurrency:
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+
+permissions:
+  contents: read
+
+jobs:
+  site-nav:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Every page's global links match shared/site-nav.mjs
+        run: node scripts/sync-site-nav.mjs --check
+      - name: Shared Downloads adapter contract tests
+        run: node --test scripts/test-downloads-manager.mjs
+      - name: Synthetic static asset closure and bidirectional version-skew tests
+        run: node --test scripts/test-static-export-asset-closure.mjs
+      - name: Production route smoke contract
+        run: node --test scripts/test-static-export-production-routes.mjs
+      - name: Feature-parity matrix (docs/PARITY.md) is up to date
+        run: node scripts/generate-parity-matrix.mjs --check
+      - name: Mathematics category contains the intended disciplines
+        run: node scripts/test-homepage-mathematics-group.mjs
+      - name: Academic taxonomy matches routes, registrations, directories and search
+        run: |
+          node scripts/render-academic-navigation.mjs --check
+          node scripts/test-academic-taxonomy.mjs
+      - name: Homepage and Mathematics directories are generated from the taxonomy
+        run: node scripts/render-academic-directories.mjs --check
+      - name: Static export homepage quality contracts
+        run: node --test scripts/test-static-export-pages.mjs
+      - name: Competition backup and local CP progress round-trip
+        run: node competition/competition-backup.test.mjs

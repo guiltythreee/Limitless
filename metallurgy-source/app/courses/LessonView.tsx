@@ -1,0 +1,96 @@
+"use client";
+
+import Tex from "../lib/tex";
+import { mdInline, mdToHtml } from "../lib/md";
+import type { Example, Formula, Lesson } from "./types";
+
+/**
+ * One lesson reader for every course: aim, theory sections, formula cards, worked examples, and the
+ * "memorise" list. Empty parts are simply not shown, so a lesson with only examples (or only
+ * formulas) renders cleanly. Markup and classes are the ones MT202/MT203 already used.
+ */
+export default function LessonView({ lesson }: { lesson: Lesson }) {
+  return (
+    <article className="panel prose">
+      <p className="aim">{lesson.aim}</p>
+      {lesson.sections.map((s) => (
+        <section key={s.heading}>
+          <h3>{s.heading}</h3>
+          <div dangerouslySetInnerHTML={{ __html: mdToHtml(s.body) }} />
+        </section>
+      ))}
+
+      {lesson.formulas.length > 0 && (
+        <>
+          <h3>Formula cards</h3>
+          <FormulaCards formulas={lesson.formulas} />
+        </>
+      )}
+
+      {lesson.examples.length > 0 && (
+        <>
+          <h3>Worked examples</h3>
+          <ExampleCards examples={lesson.examples} />
+        </>
+      )}
+
+      {lesson.memorise.length > 0 && (
+        <div className="memorise">
+          <h4>Memorise cold</h4>
+          <ul>
+            {lesson.memorise.map((m, i) => (
+              <li key={i}>{m}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </article>
+  );
+}
+
+/** Formula cards, as shown inside a lesson and on the course-wide formula sheet. */
+export function FormulaCards({ formulas }: { formulas: readonly Formula[] }) {
+  return (
+    <div className="formula-sheet">
+      {formulas.map((f) => (
+        <div className="fcard" key={f.name}>
+          <div className="fname">{f.name}</div>
+          <div className="fexpr"><Tex t={f.expr} display /></div>
+          {f.vars && f.vars.length > 0 && (
+            <dl className="fvars">
+              {f.vars.map((v) => {
+                const [sym, def] = v.split("—").map((s) => s.trim());
+                return (
+                  <div key={v}>
+                    <dt><Tex t={sym} /></dt>
+                    <dd dangerouslySetInnerHTML={{ __html: mdInline(def) }} />
+                  </div>
+                );
+              })}
+            </dl>
+          )}
+          {f.note && <div className="fnote" dangerouslySetInnerHTML={{ __html: mdInline(f.note) }} />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Worked examples: a problem and its steps. */
+export function ExampleCards({ examples }: { examples: readonly Example[] }) {
+  return (
+    <div className="example-list">
+      {examples.map((e, i) => (
+        <div className="ecard" key={`${e.title}-${i}`}>
+          <div className="fname">{e.title}</div>
+          <div dangerouslySetInnerHTML={{ __html: mdToHtml(e.problem) }} />
+          <ol className="esteps">
+            {e.steps.map((step, n) => (
+              <li key={n} dangerouslySetInnerHTML={{ __html: mdInline(step) }} />
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,66 @@
+{
+  "title": "Zeroth Law & Temperature",
+  "subtitle": "Chapter 2 · 8 questions",
+  "aim": "Understand why 'temperature' is a well-defined property at all. The Zeroth Law is the logical foundation under every thermometer.",
+  "sections": [
+    {
+      "heading": "Thermal equilibrium",
+      "body": "Bring two bodies into contact through a diathermic (heat-conducting) wall. If properties change, heat flows. When they stop changing, the two bodies are in **thermal equilibrium**. This is a statement about heat flow only; it is weaker than full thermodynamic equilibrium."
+    },
+    {
+      "heading": "The Zeroth Law",
+      "body": ":::theorem Zeroth Law of thermodynamics\nIf body A is in thermal equilibrium with body C, and body B is also in thermal equilibrium with C, then A and B are in thermal equilibrium with each other.\n:::\n\nIn maths terms: thermal equilibrium is **transitive**. That is what lets you sort all bodies into classes of equal 'hotness', and label each class with a number.\n\n**What it justifies:** the existence of **temperature** as a property, and the use of a **thermometer**. The thermometer is the body C. If it gives the same reading when touched to A and to B, you know A and B are in equilibrium without ever bringing them together.\n\nIt was named 'zeroth' because it was recognised as more basic than the First and Second Laws after they were already numbered."
+    },
+    {
+      "heading": "What equal temperature means",
+      "body": "Two bodies in thermal equilibrium have **the same temperature**. The converse is also used: bodies at the same temperature do not exchange heat.\n\n**Temperature is not heat.** Temperature is an intensive property that decides the *direction* of heat flow; heat is energy in transit. A bath of molten steel and a spark can be at the same temperature and hold vastly different amounts of energy.\n\n:::warning Exam trap\n'Heat flows spontaneously from cold to hot' is false. Heat flows spontaneously from high T to low T. Making it go the other way needs work (a refrigerator). That statement belongs to the **Second** Law, not the Zeroth.\n:::\n\nFor **thermodynamic** equilibrium you need more than equal T: you also need equal pressure (mechanical) and no net chemical change (chemical)."
+    },
+    {
+      "heading": "Temperature scales",
+      "body": "A thermometer needs a **thermometric property** that changes steadily with temperature: length of a mercury column, resistance of platinum, voltage of a thermocouple, pressure of a gas at constant volume.\n\n**Kelvin (absolute) scale.** Defined by fixing the **triple point of water** at exactly $273.16\\ \\mathrm{K}$. The Celsius scale is a shifted copy:\n\n$$ T/\\mathrm{K} = t/^\\circ\\mathrm{C} + 273.15 $$\n\nA temperature difference of $1\\ \\mathrm{K}$ equals $1\\ ^\\circ\\mathrm{C}$.\n\n**Constant-volume gas thermometer.** In the limit of low pressure all gases behave ideally, and\n\n$$ T = 273.16\\ \\mathrm{K} \\times \\lim_{P_{tp}\\to 0}\\frac{P}{P_{tp}} $$\n\nThis is why gas thermometers give a scale independent of which gas is used.\n\n**Practical scale (ITS-90).** In practice, thermometers are calibrated at fixed points, e.g. the freezing points of metals: Zn 692.68 K, Al 933.47 K, Ag 1234.93 K, Au 1337.33 K. Metallurgists use thermocouples and optical pyrometers between these points.\n\nAll thermodynamic equations use **kelvin**. A formula like $e^{-Q/RT}$ with $T$ in °C is a classic error."
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Zeroth Law",
+      "expr": "T_A = T_C \\ \\text{and}\\ T_B = T_C \\Rightarrow T_A = T_B",
+      "note": "transitivity of thermal equilibrium"
+    },
+    {
+      "name": "Kelvin and Celsius",
+      "expr": "T/\\mathrm{K} = t/^\\circ\\mathrm{C} + 273.15",
+      "note": "use kelvin in every thermodynamic formula"
+    },
+    {
+      "name": "Gas thermometer",
+      "expr": "T = 273.16\\,\\mathrm{K}\\lim \\frac{P}{P_{tp}}",
+      "note": "constant volume, low-pressure limit; $P_{tp}$ is the pressure at the water triple point"
+    }
+  ],
+  "memorise": [
+    "Zeroth Law: A~C and B~C ⇒ A~B. It justifies temperature and thermometers.",
+    "Thermal equilibrium ⇒ equal temperature. Thermodynamic equilibrium also needs equal P and chemical balance.",
+    "Spontaneous heat flow is hot → cold (that is the Second Law's territory).",
+    "Water triple point = 273.16 K; $T/\\mathrm{K}=t/^\\circ\\mathrm{C}+273.15$.",
+    "Temperature ≠ heat: temperature decides direction of flow; heat is energy in transit."
+  ],
+  "examples": [
+    {
+      "title": "Using the Zeroth Law",
+      "problem": "Body X is in thermal equilibrium with body Z. Body Y is also in thermal equilibrium with Z. If $T_Y = 350\\ \\mathrm{K}$, find $T_X$.",
+      "steps": [
+        "X ~ Z and Y ~ Z, so by the Zeroth Law X ~ Y.",
+        "Bodies in thermal equilibrium have equal temperature.",
+        "$T_X = T_Y = 350\\ \\mathrm{K}$."
+      ]
+    },
+    {
+      "title": "Temperature conversion",
+      "problem": "Pure Al melts at $660.3\\ ^\\circ\\mathrm{C}$. Express this in kelvin and check against the fixed point quoted above.",
+      "steps": [
+        "$T = 660.3 + 273.15 = 933.45\\ \\mathrm{K}$.",
+        "This agrees with the Al freezing point of $933.47\\ \\mathrm{K}$ (rounding of the °C value)."
+      ]
+    }
+  ]
+}

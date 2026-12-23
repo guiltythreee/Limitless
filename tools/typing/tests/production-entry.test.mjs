@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const shell = readFileSync(join(root, "tools/typing/index.html"), "utf8");
+const route = readFileSync(join(root, "tools/typing/bookkeys.html"), "utf8");
+const legacy = readFileSync(join(root, "tools/typing/bookkeys-legacy.html"), "utf8");
+const sharedJszip = readFileSync(join(root, "tools/lectern/vendor/jszip.min.js"), "utf8").trim();
+const sharedEpubjs = readFileSync(join(root, "tools/lectern/vendor/epub.min.js"), "utf8").trim();
+function inlineLibrary(id) {
+  const open = '<script id="' + id + '">';
+  const start = legacy.indexOf(open);
+  if (start < 0) return "";
+  const from = start + open.length;
+  const end = legacy.indexOf("</script>", from);
+  return end < 0 ? "" : legacy.slice(from, end).trim();
+}
+const deploy = readFileSync(join(root, ".github/workflows/deploy-cloudflare.yml"), "utf8");
+const sharedEpubSource = readFileSync(join(root, "shared/epub/epub-reader.mjs"), "utf8");
+const chapterHelpersStart = sharedEpubSource.indexOf("// Bookkeys' shared chapter defaults");
+const chapterHelpersEnd = sharedEpubSource.indexOf("// Chapter list over the finished sections:", chapterHelpersStart);
+const sharedEpubParser = (chapterHelpersStart >= 0 && chapterHelpersEnd > chapterHelpersStart
+  ? sharedEpubSource.slice(0, chapterHelpersStart) + sharedEpubSource.slice(chapterHelpersEnd)
+  : sharedEpubSource)
+  .replace(/^export /gm, "")
+  .replace(/^  if \(typeof ePub !== "function"\) return Promise\.reject\(\{ epubInvalid: true \}\);\n/gm, "")
+  .replace(/\bepubTidyChapters\b/g, "tidyChapters")
+  .split("\n").slice(4).join("\n").trim();
+const inlineEpubParser = (() => {
+  const start = legacy.indexOf("/*EPUB-START*/");
+  const end = legacy.indexOf("/*EPUB-END*/", start);
+  return start < 0 || end < 0 ? "" : legacy.slice(start + "/*EPUB-START*/".length, end).trim().split("\n").slice(4).join("\n").trim();
+})();
+
+test("Bookkeys' preserved inline libraries stay byte-identical to Lectern's shared EPUB engine", () => {
+  assert.equal(inlineLibrary("jszip-lib"), sharedJszip, "Bookkeys and Lectern use the same JSZip bytes");
+  assert.equal(inlineLibrary("epubjs-lib"), sharedEpubjs, "Bookkeys and Lectern use the same epub.js bytes");
+});
+
+test("Bookkeys' inline EPUB parser matches the shared parser used by Lectern", () => {
+  assert.equal(inlineEpubParser, sharedEpubParser, "Bookkeys and Lectern share one tested EPUB parser implementation");
+});
+
+test("production shell opens the preserved standalone Bookkeys implementation", () => {
+  assert.match(shell, /<iframe[^>]+src=["']bookkeys-legacy\.html["']/i);
+  assert.doesNotMatch(shell, /<iframe[^>]+src=["']bookkeys-app\//i);
+  assert.match(legacy, /<title>Bookkeys<\/title>/i);
+});
+
+test("the legacy Bookkeys URL redirects to the preserved standalone implementation", () => {
+  assert.match(route, /url=\/tools\/typing\/bookkeys-legacy\.html/i);
+  assert.match(route, /location\.replace\(["']\/tools\/typing\/bookkeys-legacy\.html["']\)/);
+});
+
+test("production deployment holds the unfinished React migration while retaining Maths Trainer verification", () => {
+  for (const retiredStep of [
+    "Install Bookkeys dependencies",
+    "Build production Bookkeys app",
+    "Stage production Bookkeys app",
+    "Verify deployed Bookkeys routes and static assets",
+    "Verify Bookkeys renders inside the production iframe",
+  ]) {
+    assert.ok(!deploy.includes(retiredStep), `Bookkeys migration step must remain disabled: ${retiredStep}`);
+  }
+  assert.match(deploy, /Install Maths Trainer browser-test dependencies/);
+  assert.match(deploy, /Verify Maths Trainer production experience/);
+});

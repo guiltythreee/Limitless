@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+const read=(path)=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+assert.ok(existsSync(new URL("../studies-design-system/index.html",import.meta.url)));
+const page=read("studies-design-system/index.html"),tokens=read("shared/studies/tokens.css"),components=read("shared/studies/components.css"),css=read("studies-design-system/design-system.css"),js=read("studies-design-system/design-system.js");
+for(const id of ["principles","tokens","components","patterns","implementation"])assert.match(page,new RegExp('id="'+id+'"'));
+for(const token of ["--study-bg","--study-surface","--study-text","--study-accent","--study-radius-md","--study-space-4"])assert.match(tokens,new RegExp(token));
+for(const component of ["study-topbar","study-sidebar","study-hero","study-card","study-button","study-tabs","study-field","study-table","study-callout","study-progress"])assert.match(components,new RegExp("\\."+component));
+assert.match(tokens,/data-study-theme="light"/);assert.match(components,/prefers-reduced-motion/);assert.match(components,/focus-visible/);assert.match(css,/@media\(max-width:600px\)/);assert.match(js,/addEventListener\("click"/);
+assert.doesNotMatch(read("index.html"), />Explore the design system/, "Developer design references stay off the learner home page");
+assert.match(read("docs/STUDIES_VISUAL_SYSTEM.md"),/studies-design-system\//);
+assert.doesNotMatch(read("metallurgy-source/app/layout.tsx"),/neon-cyberpunk\.css/);
+console.log("Studies design system: tokens, reusable components, live gallery, theme toggle, responsive and accessibility contracts passed.");
