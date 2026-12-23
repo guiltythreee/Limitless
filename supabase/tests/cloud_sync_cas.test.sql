@@ -2,10 +2,16 @@
 -- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
 BEGIN;
 SET LOCAL search_path = public, extensions;
-SELECT plan(25);
+SELECT plan(26);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.user_progress'::regclass
+      AND conname = 'user_progress_revision_positive'),
+  'the revision column rejects non-positive values'
+);
 SELECT ok(
   (SELECT prosecdef FROM pg_proc WHERE oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure),
   'the CAS RPC is SECURITY DEFINER'
@@ -162,6 +168,14 @@ SELECT is(
       AND storage_key = 'legacy-unregistered-v1'),
   'preserve-this-row'::text,
   'the ordered additive migrations preserve existing unregistered rows unchanged'
+);
+
+SELECT is(
+  (SELECT revision FROM public.user_progress
+    WHERE user_id = '00000000-0000-0000-0000-000000000003'
+      AND storage_key = 'legacy-unregistered-v1'),
+  1::bigint,
+  'existing rows receive the initial revision without being rewritten'
 );
 
 SELECT * FROM finish();
