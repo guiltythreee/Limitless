@@ -40,8 +40,7 @@ When the detector finds no reliable boundaries, it returns no inferred chapters.
 - PDF import extracts page text and embedded outline destinations, then calls the shared detector.
 - Existing chapter management remains authoritative: rename, add/remove, required/optional state and saved positions are retained.
 - The reader may preserve generic legacy navigation sections if no real chapter headings are found; the user can review/edit boundaries before export.
-- PDF books use reviewed physical-page ranges and produce chapter PDFs in a ZIP.
-- EPUB books use their native navigation and spine. Lectern maps TOC entries to spine positions, lets the user review/rename/move/remove/add boundaries, then produces one EPUB package per contiguous spine range in a ZIP. Each output retains the original resources and auxiliary package files but exposes only its selected range in the spine and navigation; archive size is not reduced. Multiple TOC headings within one XHTML spine document remain one export unit because splitting inside a document would require rewriting its content and anchors.
+- Bookkeys PDF chapter export uses reviewed physical-page ranges and produces chapter PDFs in a ZIP. Bookkeys EPUB continues to use its native spine/navigation; this EPUB export workflow is currently in Lectern.
 - TXT remains page/section based.
 - The Bookkeys IndexedDB v1 schema, stored files, metadata, reading positions, chapter settings, typing progress, rewards and backups are unchanged.
 
@@ -52,6 +51,7 @@ When the detector finds no reliable boundaries, it returns no inferred chapters.
 - Existing problem detection, outline, reading progress, annotations, attachments and reader state remain separate.
 - Read the current PDF or EPUB from Lectern's existing local IndexedDB store; no database upgrade is required.
 - EPUB chapter exports use the same local JSZip bundle already used by the EPUB reader and are included in Lectern's offline asset manifest. The original EPUB bytes, annotations, CFI anchors, reading position and study outline are not rewritten.
+- The EPUB splitter maps native TOC entries to spine positions, then lets the user review, rename, move, remove or add chapter boundaries. It emits one EPUB package per contiguous spine range in a ZIP. Each output retains original package resources and auxiliary content files to preserve relative links, while its OPF spine and navigation expose only the selected range; archive size is not reduced. Multiple TOC headings inside one XHTML spine document remain one export unit because splitting within a document requires content/anchor rewriting.
 
 ## Privacy, compatibility and acceptance
 
