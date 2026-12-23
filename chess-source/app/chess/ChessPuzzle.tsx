@@ -105,10 +105,9 @@ export default function ChessPuzzle(){
     try{
       const store=ensureEventStore();
       const snapshot=store.append(event);
-      if(["invalid","unsupported","read-failed","conflict","limit-reached"].includes(snapshot.status)){
-        if(!unsavedAttemptsRef.current.some((item)=>item.id===event.id)){
-          unsavedAttemptsRef.current=[...unsavedAttemptsRef.current,event];
-        }
+      if(!snapshot.events.some((item)=>item.id===event.id)
+        &&!unsavedAttemptsRef.current.some((item)=>item.id===event.id)){
+        unsavedAttemptsRef.current=[...unsavedAttemptsRef.current,event];
       }
       setStoredEvents(snapshot.events);
       setStorageStatus(snapshot.status);
@@ -138,8 +137,14 @@ export default function ChessPuzzle(){
         for(let index=0;index<unsavedAttemptsRef.current.length;index++){
           const event=unsavedAttemptsRef.current[index];
           snapshot=store.append(event);
-          if(["invalid","unsupported","read-failed","conflict","limit-reached"].includes(snapshot.status)){
+          const accepted=snapshot.events.some((item)=>item.id===event.id);
+          if(!accepted){
             remaining.push(...unsavedAttemptsRef.current.slice(index));
+            break;
+          }
+          if(snapshot.status==="conflict"||snapshot.status==="invalid"||snapshot.status==="unsupported"
+            ||snapshot.status==="read-failed"||snapshot.status==="limit-reached"){
+            remaining.push(...unsavedAttemptsRef.current.slice(index+1));
             break;
           }
         }
