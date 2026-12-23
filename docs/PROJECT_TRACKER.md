@@ -1841,3 +1841,13 @@ The workbench restores reference code and settings on this device. Actual browse
 - Per-problem downloads, refreshes and removals are serialized. A remove queued during refresh runs after refresh and leaves the package deleted; retry writes use the same per-problem queue.
 - Added Playwright scenarios for stale offline opens and remove-during-refresh, plus static contracts. Tests remain deferred.
 - Reuse: existing IndexedDB adapter and workspace navigation event; queue is in-memory and per-problem.
+
+
+## Offline-library navigation and mutation guards — 23 December 2026
+
+- Implemented the previously documented offline-library guards in `codeforces-offline.js`: list renders reject stale/detached IndexedDB completions; saved-problem opens are invalidated by newer requests, removal, online navigation and workspace close; library-origin opens are source-tagged so they do not invalidate themselves.
+- Downloads, refreshes, storage-retry saves and removals now share a per-problem promise chain. A removal queued while refresh is fetching a replacement executes after that refresh and leaves the package deleted instead of allowing a late save to resurrect it.
+- Reused the existing IndexedDB package adapter and workspace navigation events. No schema change, second store, or new dependency.
+- Static contracts and the existing Playwright remove-during-refresh fixture were already present and now match the implementation. Runtime tests remain deferred until the implementation batch is complete.
+- Backup before these changes: `backup/codeforces-phase5-before-offline-list-guards-20261223`.
+- Current branch head: `25d2776c894936bd44bbc1b56113d25a932ebfb6`; current `main` base: `1d3bef537c35c519f591a44a824495e3b4b4875e`; comparison: 171 ahead / 0 behind.
