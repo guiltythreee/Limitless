@@ -1,7 +1,11 @@
 import type {BoardMove} from "react-shahmat";
 
+export type ChessSkillId = "mate-in-one" | "king-safety" | "queen-coordination";
+export const CHESS_PUZZLE_SET_VERSION = "starter-v1";
+
 export interface ChessPuzzleDefinition {
   readonly id:string;
+  readonly skillIds:readonly ChessSkillId[];
   readonly title:string;
   readonly fen:string;
   readonly instruction:string;
@@ -22,6 +26,7 @@ export interface ChessPuzzleDefinition {
 export const CHESS_PUZZLES=[
   {
     id:"king-protection-mate-in-one",
+    skillIds:["mate-in-one","king-safety"],
     title:"Mate in one",
     fen:"7k/6pp/5KQ1/8/8/8/8/8 w - - 0 1",
     instruction:"White to move. Find the checkmate in one move.",
@@ -35,6 +40,7 @@ export const CHESS_PUZZLES=[
   },
   {
     id:"protected-queen-mate-in-one",
+    skillIds:["mate-in-one","queen-coordination"],
     title:"Mate in one: protected queen",
     fen:"k7/2K5/1Q6/8/8/8/8/8 w - - 0 1",
     instruction:"White to move. Use the king's protection to deliver mate.",
@@ -48,6 +54,7 @@ export const CHESS_PUZZLES=[
   },
   {
     id:"queen-king-coordination-mate-in-one",
+    skillIds:["mate-in-one","king-safety","queen-coordination"],
     title:"Mate in one: queen and king coordination",
     fen:"7k/8/5K2/6Q1/8/8/8/8 w - - 0 1",
     instruction:"White to move. Coordinate the queen with the king to finish the attack.",
