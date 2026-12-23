@@ -19,6 +19,8 @@ on:
     paths:
       - "downloads/**"
       - "shared/offline/downloads-manager.mjs"
+      - "shared/offline/downloads-adapter-registry.mjs"
+      - "shared/offline/downloads-adapter-registry.test.mjs"
       - "shared/site-nav.mjs"
       - "scripts/sync-site-nav.mjs"
       - "scripts/test-downloads-manager.mjs"
