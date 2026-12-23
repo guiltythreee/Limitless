@@ -11,6 +11,8 @@ on:
       - "calculus/depth/limits.mjs"
       - "calculus/depth/derivatives.mjs"
       - "calculus/depth/odes.mjs"
+      - "calculus/lesson-extensions/partials.mjs"
+      - "calculus/lesson-extensions/taylor.mjs"
       - "statistics-source/content/chapters/chapter-01-theory.md"
       - "statistics-source/content/chapters/chapter-01-mcq-easy.md"
       - "statistics-source/content/chapters/chapter-05-theory.md"
