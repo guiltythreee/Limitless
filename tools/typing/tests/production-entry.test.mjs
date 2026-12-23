@@ -64,6 +64,8 @@ test("production deployment verifies the preserved reader without cutting over t
     assert.ok(!deploy.includes(retiredStep), `React migration step must remain disabled: ${retiredStep}`);
   }
   assert.match(deploy, /Verify deployed Bookkeys legacy reader/);
+  assert.match(deploy, /tools\/typing\/bookkeys-legacy\.html/,
+    "changes to the preserved reader must trigger production deployment validation");
   assert.match(deploy, /\[0-9a-fA-F\]\{8\}-\[0-9a-fA-F\]\{4\}-\[0-9a-fA-F\]\{4\}-\[0-9a-fA-F\]\{4\}-\[0-9a-fA-F\]\{12\}/);
   assert.match(deploy, /node \.\.\/\.\.\/scripts\/verify-bookkeys-production\.mjs/);
   assert.match(deploy, /playwright test --config playwright\.bookkeys-production\.config\.ts/);
