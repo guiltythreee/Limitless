@@ -1,5 +1,6 @@
 -- Database-level checks for the actual ordered CAS migrations.
 -- Keep plan(29) aligned with all assertions, including migration preservation and invalid-input guards.
+-- This exact-head run is the final pre-review verification checkpoint.
 -- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
 BEGIN;
 SET LOCAL search_path = public, extensions;
