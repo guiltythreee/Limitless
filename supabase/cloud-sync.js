@@ -335,6 +335,7 @@
     }
     if (previous && Object.prototype.hasOwnProperty.call(previous, "base_revision")) {
       row.base_revision = previous.base_revision;
+      if (previous.generation) row.generation = previous.generation;
     } else if (previous) {
       // An older outbox with no baseline remains untrusted even if the user
       // edits the same key while hydration is in flight.
