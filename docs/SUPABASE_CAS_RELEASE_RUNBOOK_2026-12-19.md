@@ -7,21 +7,23 @@
 ## Minimal rollout
 
 1. Confirm the intended Supabase project and exact reviewed PR commit.
-2. Apply the migration below through Supabase Dashboard → SQL Editor.
-3. Run the read-only checks in section 2. Stop if any expected permission/security result differs.
-4. Deploy the compatible client.
-5. Run the synthetic two-browser test in section 3.
-6. Verify one synthetic progress write with the disposable test account/key and record the deployed commit.
+2. Apply `supabase/migrations/20261219_user_progress_compare_and_set.sql` through Supabase Dashboard → SQL Editor.
+3. Apply `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql` through the same project and session.
+4. Run the read-only checks in section 2. Stop if any expected permission/security result differs.
+5. Deploy the compatible client.
+6. Run the synthetic two-browser test in section 3.
+7. Verify one synthetic progress write with the disposable test account/key and record the deployed commit.
 
 Do not apply the migration until the owner has verified the intended project, existing data/backups, active-client compatibility and an approved cutover plan. Older already-open clients that still write directly to `user_progress` will have cloud writes rejected after privilege revocation until they reload to the CAS-compatible client. Their local outbox must remain preserved; verify that behavior before rollout. If this interruption is unacceptable or active clients cannot be assessed, stop and design a staged compatibility rollout. Do not use real learner records as test fixtures. Never paste service-role keys or access tokens into chat, GitHub, screenshots or browser output.
 
 ## 1. Apply migration
 
-Apply the exact contents of:
+Apply both migrations in this exact order:
 
-`supabase/migrations/20261219_user_progress_compare_and_set.sql`
+1. `supabase/migrations/20261219_user_progress_compare_and_set.sql`
+2. `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql`
 
-Do not edit the SQL during application. Record only the project reference, migration commit, timestamp and pass/fail result. The migration adds a revision column and RPC, and revokes direct browser writes. It does not delete or rewrite existing rows.
+Do not edit the SQL during application. Record only the project reference, migration commits, timestamp and pass/fail result. The first migration adds a revision column and RPC and revokes direct browser writes. The second tightens that RPC to the reviewed 37-key registry plus the single documented Codeforces-note prefix. Neither migration deletes or rewrites existing rows.
 
 ## 2. Read-only verification
 
@@ -74,7 +76,7 @@ where n.nspname = 'public'
   and p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure;
 ```
 
-Expected: exactly the five-argument function; SECURITY DEFINER true; empty search_path; authenticated EXECUTE true; anon and PUBLIC EXECUTE false.
+Expected: exactly the five-argument function; SECURITY DEFINER true; empty search_path; authenticated EXECUTE true; anon and PUBLIC EXECUTE false. The RPC must also reject any storage key not present in the server-side allowlist migration.
 
 ### Table permissions and function owner
 
@@ -141,7 +143,8 @@ If client deployment fails after migration, restore a compatible client. Do not 
 
 ## Sign-off
 
-- [ ] Migration applied to the intended Supabase project.
+- [ ] Both ordered migrations applied to the intended Supabase project.
+- [ ] Server-side allowlist exactly matches the 37-key browser registry plus the documented Codeforces-note prefix.
 - [ ] Revision column/constraint and RPC security/grants verified.
 - [ ] Function-owner privileges and RLS context verified.
 - [ ] Direct browser table writes denied.
