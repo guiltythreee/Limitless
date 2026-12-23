@@ -36,6 +36,7 @@
   let revisionByKey = new Map();
   let activeGeneration = null;
   let pendingOwnerUserId = null;
+  let outboxRestoreFailedUserId = null;
   let guestChanges = new Map();
   let externalSignoutCleanup =
     localStorage.getItem(SIGNOUT_START_KEY) !== localStorage.getItem(SIGNOUT_DONE_KEY);
@@ -639,7 +640,11 @@
     // A direct account switch may arrive without a preceding SIGNED_OUT event.
     // Persist the old account's outbox before restorePending replaces the map.
     const previousPendingOwner = pendingOwnerUserId || activeUserId;
-    if (previousPendingOwner && !persistPending(previousPendingOwner)) {
+    // A failed outbox parse means the durable bytes are authoritative. Do not
+    // serialize the (necessarily incomplete) in-memory map on a retry or
+    // account switch; only a successful re-parse may release this guard.
+    if (previousPendingOwner && outboxRestoreFailedUserId !== previousPendingOwner &&
+        !persistPending(previousPendingOwner)) {
       setState("error", "Unsynced progress could not be saved locally; account data was left untouched.");
       return;
     }
@@ -653,6 +658,7 @@
     syncingUserId = userId;
     ready = false;
     const outboxRestored = restorePending(userId);
+    outboxRestoreFailedUserId = outboxRestored ? null : userId;
     setState("syncing");
     let remoteReadFailed = false;
 
