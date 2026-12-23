@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { grade } from "./questions.ts";
+import { allQuestions, grade } from "./questions.ts";
 
 const fourDecimalQuestion = {
   question: "Give your answer to 4 decimal places.",
@@ -23,4 +23,17 @@ test("numeric grading rejects answers outside the requested rounding interval", 
 test("numeric questions without requested decimal precision retain their configured tolerance", () => {
   const question = { ...fourDecimalQuestion, question: "Give your answer.", numericAnswer: { value: 10, tolerance: 0.1 } };
   assert.deepEqual(grade(question, [10.05]), { score: 1, status: "correct" });
+});
+test("every bank question that requests decimal places accepts its rounded target", () => {
+  const numeric = allQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
+  const explicit = numeric.filter((item) => /\\bto\\s+\\d+\\s+decimal\\s+places?\\b/i.test(item.question));
+  assert.ok(explicit.length > 0, "expected numeric questions with explicit decimal precision");
+  for (const item of explicit) {
+    const match = item.question.match(/\\bto\\s+(\\d+)\\s+decimal\\s+places?\\b/i);
+    const places = Math.min(15, Number(match[1]));
+    const target = Number(item.numericAnswer.value.toFixed(places));
+    assert.deepEqual(grade(item, [target]), { score: 1, status: "correct" }, item.question);
+    const outside = target + 0.6 * 10 ** -places;
+    assert.deepEqual(grade(item, [outside]), { score: 0, status: "incorrect" }, item.question);
+  }
 });
