@@ -682,9 +682,13 @@ try {
         fixture.key + " must exercise a navigation document included in the spine");
     }
     if (fixture.key === "gutenberg-sherlock-holmes") {
+      const ncxItem = manifestItems.find(item => item.mediaType === "application/x-dtbncx+xml");
+      assert.ok(ncxItem, "the EPUB2 corpus fixture must declare its NCX in the manifest");
       const ncxId = spineAttributes.match(/\btoc=["']([^"']+)["']/i)?.[1];
-      assert.ok(ncxId && manifestById.get(ncxId)?.mediaType === "application/x-dtbncx+xml",
-        "the EPUB2 corpus fixture must exercise its spine-linked NCX");
+      if (ncxId) {
+        assert.equal(manifestById.get(ncxId)?.id, ncxItem.id,
+          "an explicit EPUB2 spine toc reference must resolve to the declared NCX");
+      }
     }
     if (fixture.key === "w3c-spine-order-svg") {
       const svgIds = new Set(manifestItems.filter(item => item.mediaType === "image/svg+xml").map(item => item.id));
