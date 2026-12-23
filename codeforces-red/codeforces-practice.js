@@ -119,6 +119,18 @@
     return escapeHtml(parts.before) + '<mark>' + escapeHtml(parts.character) + '</mark>' + escapeHtml(parts.after);
   }
   function setStatus(message) { $('cf-practice-run-status').textContent = message; }
+  function customTestStorageFailureMessage(error, operation) {
+    const name = String(error?.name || '');
+    const message = String(error?.message || '');
+    const quotaExceeded = name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED'
+      || Number(error?.code) === 22 || Number(error?.code) === 1014
+      || /quota|storage full|disk full/i.test(message);
+    if (quotaExceeded) {
+      return 'Browser storage is full. This custom test ' + (operation === 'save' ? 'was not saved' : 'could not be updated')
+        + '; your editor draft and existing saved tests are unchanged. Free browser site-storage space, then retry. Do not clear Limitless site data.';
+    }
+    return error?.message || 'Custom-test storage is unavailable. Existing saved tests and the editor draft are unchanged.';
+  }
   function setCustomStatus(message) { if ($('cf-practice-custom-status')) $('cf-practice-custom-status').textContent = message; }
   function executionProviderFor(testCase, suiteLabel, sourceCode = $('cf-practice-code')?.value || '') {
     const execution = window.LimitlessCodeforcesExecution;
@@ -233,7 +245,7 @@
       resetCustomTestForm();
       await renderCustomTests(problemAtStart);
       if (activeProblem === problemAtStart) setCustomStatus('Saved on this device. Custom tests stay separate from the downloaded statement and editor draft.');
-    } catch (error) { if (activeProblem === problemAtStart) setCustomStatus(error.message || 'Custom test could not be saved.'); }
+    } catch (error) { if (activeProblem === problemAtStart) setCustomStatus(customTestStorageFailureMessage(error, 'save')); }
   }
   async function editCustomTest(id) {
     const problemAtStart = activeProblem;
@@ -608,7 +620,7 @@
     } catch (error) {
       if (activeProblem !== problem || generation !== draftGeneration) return;
       draftLastSaveStatus = draftMirrorAvailable ? 'fallback' : 'failed';
-      setDraftStatus('Conflict was preserved but could not be resolved: ' + (error.message || 'storage unavailable'));
+      setDraftStatus('Conflict was preserved but could not be resolved. ' + draftStorageFailureMessage(error, draftMirrorAvailable));
     }
   }
   async function restoreDraftVersion(versionId) {
@@ -638,7 +650,7 @@
       await renderDraftHistory(problem);
     } catch (error) {
       if (activeProblem !== problem || generation !== draftGeneration) return;
-      setDraftStatus(error.message || 'Could not restore this version.');
+      setDraftStatus('Saved version was not restored. ' + draftStorageFailureMessage(error, draftMirrorAvailable));
     }
   }
   async function saveNamedDraftVersion() {
@@ -662,7 +674,7 @@
       await renderDraftHistory(problem);
     } catch (error) {
       if (activeProblem !== problem) return;
-      setDraftStatus('Named version could not be saved: ' + (error.message || 'storage unavailable'));
+      setDraftStatus('Named version could not be saved. ' + draftStorageFailureMessage(error, draftMirrorAvailable));
     }
   }
   async function openSavedDraftConflict(conflictId) {
@@ -1025,14 +1037,14 @@
       if (edit) {
         const problemAtStart = activeProblem;
         try { await editCustomTest(edit.dataset.customEdit); }
-        catch (error) { if (activeProblem === problemAtStart) setCustomStatus(error.message || 'Could not edit this custom test.'); }
+        catch (error) { if (activeProblem === problemAtStart) setCustomStatus(customTestStorageFailureMessage(error, 'edit')); }
         return;
       }
       const remove = event.target.closest('[data-custom-remove]');
       if (remove) {
         const problemAtStart = activeProblem;
         try { await removeCustomTest(remove.dataset.customRemove); }
-        catch (error) { if (activeProblem === problemAtStart) setCustomStatus(error.message || 'Could not remove this custom test.'); }
+        catch (error) { if (activeProblem === problemAtStart) setCustomStatus(customTestStorageFailureMessage(error, 'remove')); }
       }
     });
     $('cf-practice-submit').addEventListener('click', submitToCodeforces);
