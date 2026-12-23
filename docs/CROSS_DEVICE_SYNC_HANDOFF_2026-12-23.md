@@ -2,9 +2,9 @@
 
 **Updated:** 23 December 2026  
 **Repository:** `guiltythreee/Limitless`  
-**Current-main base:** `a38c54bf68812276415ea72af116ad4d6144e6e7`  
+**Current-main base:** `9f55cc02e47c7917cd59b90cb9e8245667d1247d`  
 **Working branch:** `feature/cross-device-cas-mainline-20261223`  
-**Current review PR:** [#1281](https://github.com/guiltythreee/Limitless/pull/1281), head `52e8608618518d16d99db6320cfd4481d8ad8446`  
+**Current review PR:** [#1281](https://github.com/guiltythreee/Limitless/pull/1281), head `1f599b092f5fda9ce46d422cde132d8dee319369`  
 **Status:** CAS implementation is reconciled onto current main and its dedicated exact-head regression suite passes. Production activation remains blocked by independent database/security and two-device acceptance gates.
 
 ## User outcome
@@ -17,7 +17,7 @@ A signed-in learner can use the same approved progress records on more than one 
 - Original PR head: `a1798a0125e917a8ecd139639632b860a19cfdf1`; original base: `8fb15124fc296b8d058f9ab735759f8117a34dc8`.
 - PR #920 is preserved as historical source material; its branch was 318 commits behind current main at the time of this reconciliation.
 - The transplant carries the CAS-related runtime, test, schema, workflow and runbook paths only. It does not merge the stale branch or replace current-main tracker/handoff content.
-- The current PR head compares as 35 commits ahead of current main with no commits behind; the merge base is the exact current-main commit above.
+- The branch was reconciled again after main advanced with documentation-only commit `9f55cc02e47c7917cd59b90cb9e8245667d1247d` (PR #1291). Merge commit `018d6178a9e4db2c7afb1452e786f4f09cd3f4e7` has the latest main commit as its first parent and the prior sync branch as its second parent. The current compare reports 51 commits ahead and 0 behind.
 - Existing backup branches and PR #920 remain untouched.
 
 ## Existing architecture retained
@@ -51,8 +51,8 @@ A signed-in learner can use the same approved progress records on more than one 
 ## Validation state
 
 - Historical source-branch CI on `a1798a0125e917a8ecd139639632b860a19cfdf1` passed the Supabase CAS regression workflow [#50624797321](https://github.com/guiltythreee/Limitless/actions/runs/50624797321), along with the other checks recorded in PR #920. These results do **not** validate this current-main transplant.
-- **Current exact-head CAS regression passed:** [run #51296081893](https://github.com/guiltythreee/Limitless/actions/runs/51296081893), on PR #1281 head `52e8608618518d16d99db6320cfd4481d8ad8446`. All steps in the dedicated Node regression workflow passed.
-- The Node regression suite checks exact parity between the browser's 37-key registry and the server RPC allowlist, along with fail-closed CAS, account isolation, offline recovery, conflict handling, tombstones and outbox durability.
+- **Previous exact-head CAS regression passed:** [run #51296081893](https://github.com/guiltythreee/Limitless/actions/runs/51296081893), on PR #1281 head `52e8608618518d16d99db6320cfd4481d8ad8446`. After adding the 25th pgTAP assertion and refreshing mainline documentation, the current exact-head CAS + pgTAP workflow is queued as [run #51297832383](https://github.com/guiltythreee/Limitless/actions/runs/51297832383); it has not passed yet.
+- The Node regression suite checks exact parity between the browser's 37-key registry and the server RPC allowlist, along with fail-closed CAS, account isolation, offline recovery, conflict handling, tombstones and outbox durability. The pgTAP suite now contains 25 assertions, including preservation of a pre-existing unregistered row across the ordered migrations.
 - The repository-wide Open-source tooling validation and unrelated workflows are not part of the dedicated CAS pass; they must not be represented as CAS test failures or as successful full-PR verification.
 - Independent semantic verification of the SQL security boundary and actual two-device browser interaction remain pending. The existing dedicated workflow starts the pinned Supabase PostgreSQL 17.12 image with pgTAP, applies both ordered migrations to a disposable fixture, and checks grants, RLS, CAS success/stale conflicts, tombstones, cross-account denial, allowlist/device-local rejection, direct-DML denial and legacy-row preservation. The pgTAP plan now contains 25 assertions; the updated exact-head run is pending. The Node test uses a simulated Supabase client and is not a substitute for running PostgreSQL.
 - No Supabase migration has been applied or verified in the intended project.
