@@ -58,7 +58,7 @@ const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "out", "_next", "met
 // Next.js apps whose pages must use <SiteHeader> (checked strictly below).
 const NEXT_APPS = ["metallurgy-source/app", "probability-source/app"];
 // Next.js apps not migrated yet. They are listed so a new app can't be forgotten.
-const PENDING_APPS = ["tools/typing-next-source/src/app", "logical-reasoning-source/app", "linear-algebra-source/app", "statistics-source/app"];
+const PENDING_APPS = ["tools/typing-next-source/src/app", "logical-reasoning-source/app", "linear-algebra-source/app", "statistics-source/app", "chess-source/app"];
 
 // Standalone authoring/demo tools are deliberately outside the learner-facing site nav.
 // Each exemption is exact-path scoped and must be removed when the page becomes a published route.
