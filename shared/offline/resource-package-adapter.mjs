@@ -22,6 +22,11 @@ function validateManifest(manifest, limits) {
     if (paths.has(path)) throw offlineError("duplicate-resource-path", "Duplicate offline resource path: " + path);
     paths.add(path);
     if (typeof url !== "string" || !url.trim()) throw offlineError("invalid-resource-url", "Offline resource URL is required");
+    let parsedUrl;
+    try { parsedUrl = new URL(url); } catch { throw offlineError("invalid-resource-url", "Offline resource URLs must be absolute HTTPS URLs"); }
+    if (parsedUrl.protocol !== "https:" || parsedUrl.username || parsedUrl.password) {
+      throw offlineError("invalid-resource-url", "Offline resource URLs must use HTTPS and must not embed credentials");
+    }
     if (!/^[a-f0-9]{64}$/i.test(sha256 ?? "")) throw offlineError("invalid-resource-digest", "Offline resource requires a SHA-256 digest");
     if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > limits.maxResourceBytes) {
       throw offlineError("resource-size-limit", "Offline resource has an invalid or excessive declared size");
@@ -33,6 +38,46 @@ function validateManifest(manifest, limits) {
     return Object.freeze({ path, url, sha256: sha256.toLowerCase(), bytes });
   });
   return Object.freeze({ ...manifest, resources: Object.freeze(resources), declaredBytes });
+}
+
+
+async function readResponseBytes(response, maxBytes, signal) {
+  if (response.body?.getReader) {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        if (signal?.aborted) throw offlineError("install-aborted", "Offline package installation was cancelled");
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+        total += chunk.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel("resource exceeds configured size limit");
+          throw offlineError("resource-size-limit", "Downloaded resource exceeds the configured size limit");
+        }
+        chunks.push(chunk);
+      }
+    } catch (error) {
+      try { await reader.cancel(error); } catch { /* Stream may already be closed. */ }
+      throw error;
+    } finally {
+      reader.releaseLock?.();
+    }
+    const output = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      output.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return output;
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.byteLength > maxBytes) {
+    throw offlineError("resource-size-limit", "Downloaded resource exceeds the configured size limit");
+  }
+  return bytes;
 }
 
 async function sha256(bytes, cryptoProvider) {
@@ -92,12 +137,9 @@ export function createResourcePackageAdapter({
           if (signal?.aborted) throw offlineError("install-aborted", "Offline package installation was cancelled");
           const response = await fetchResource(resource.url, { signal });
           if (!response?.ok) throw offlineError("resource-download-failed", "Could not download offline resource: " + resource.path);
-          const bytes = new Uint8Array(await response.arrayBuffer());
+          const bytes = await readResponseBytes(response, Math.min(resource.bytes, effectiveLimits.maxResourceBytes), signal);
           if (bytes.byteLength !== resource.bytes) {
             throw offlineError("resource-size-mismatch", "Downloaded resource size does not match its manifest: " + resource.path);
-          }
-          if (bytes.byteLength > effectiveLimits.maxResourceBytes) {
-            throw offlineError("resource-size-limit", "Downloaded resource exceeds the configured size limit");
           }
           const actualDigest = await sha256(bytes, cryptoProvider);
           if (actualDigest !== resource.sha256) {
