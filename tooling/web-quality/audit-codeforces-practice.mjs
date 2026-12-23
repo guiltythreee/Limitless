@@ -979,12 +979,12 @@ try {
   await page.context().setOffline(true);
   await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("active online execution was cancelled"), null, { timeout: 10000 });
   const remoteDisconnectState = await page.evaluate(() => ({
-    runEnabled: document.getElementById("cf-practice-run")?.disabled === false,
+    runDisabled: document.getElementById("cf-practice-run")?.disabled === true,
     interrupted: Boolean(document.querySelector("#cf-practice-results .cf-practice-result.interrupted")),
     status: document.getElementById("cf-practice-run-status")?.textContent || ""
   }));
-  if (!remoteDisconnectState.runEnabled || !remoteDisconnectState.interrupted) {
-    fail("an active remote execution did not cancel cleanly on disconnect: " + JSON.stringify(remoteDisconnectState));
+  if (!remoteDisconnectState.runDisabled || !remoteDisconnectState.interrupted) {
+    fail("an active remote execution did not cancel cleanly or remained incorrectly runnable while offline: " + JSON.stringify(remoteDisconnectState));
   }
   releaseDisconnectPoll?.();
   await page.waitForTimeout(100);
