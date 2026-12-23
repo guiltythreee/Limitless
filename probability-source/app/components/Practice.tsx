@@ -79,7 +79,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
               <option value="rank">Sequence {pad2(lesson.rank)}</option>
               <option value="all">All probability questions</option>
             </select>
-            <details className="group relative">
+            <details className="group relative" data-study-review-menu="true">
             <summary className="cursor-pointer list-none rounded-lg border border-gold/20 px-3 py-2 text-sm text-dim transition hover:border-gold/40 hover:text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
               Review <span className="ml-1 text-gold">⌄</span>
             </summary>
