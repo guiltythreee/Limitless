@@ -20,7 +20,7 @@ $projectsRoot = Split-Path -Parent $project
 Write-Host "Isolated workspace: $project"
 Write-Host "The container receives only this committed snapshot, not your original checkout or .git history."
 Write-Host "The sandbox has no Git remote and receives no GitHub, Cloudflare or Supabase credentials."
-Write-Host "Do not add credentials or private datasets through the Agent Canvas UI."
+Write-Host "Do not add Limitless, GitHub, Cloudflare, Supabase or other production credentials or private datasets. Configure only a dedicated model-provider key in Agent Canvas settings; it is stored in the named OpenHands volume."
 
 docker pull $Image
 if ($LASTEXITCODE -ne 0) { throw "Could not pull $Image." }
