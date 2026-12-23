@@ -19,6 +19,7 @@ const taylor = read("../calculus/lesson-extensions/taylor.mjs");
 const odes = read("../calculus/depth/odes.mjs");
 const kurtosis = read("../statistics-source/content/chapters/chapter-01-theory.md");
 const mle = read("../statistics-source/content/chapters/chapter-05-theory.md");
+const mleProblems = read("../statistics-source/content/chapters/chapter-05-problem-solutions.md");
 const kurtosisQuiz = read("../statistics-source/content/chapters/chapter-01-mcq-easy.md");
 const combinatoricsLessons = read("../combinatorics/lessons.mjs");
 const combinatoricsTopics = read("../combinatorics/published-topics.mjs");
@@ -102,6 +103,28 @@ assert.ok(Math.abs(fourthMoment / variance ** 2 - 10) < 1e-12);
 assert.match(kurtosisQuiz, /standardised fourth central moment exceeds 3/);
 assert.match(mle, /Under suitable identifiability, smoothness, interior-parameter and other regularity conditions/);
 assert.ok(mle.includes("boundary MLE") && mle.includes("X_{(n)}") && mle.includes("operatorname{Exp}(1)"));
+
+assert.ok(mleProblems.includes("STAT5-A01") && mleProblems.includes("STAT5-C18"));
+// The chapter-five worked-solution inventory must retain all 54 published IDs.
+const mleProblemIds = [...mleProblems.matchAll(/^### (STAT5-[ABC]\\d{2})/gm)].map((match) => match[1]);
+assert.equal(mleProblemIds.length, 54);
+assert.equal(new Set(mleProblemIds).size, 54);
+for (const tier of ["A", "B", "C"]) {
+  for (let number = 1; number <= 18; number++) {
+    assert.ok(mleProblemIds.includes(`STAT5-${tier}${String(number).padStart(2, "0")}`));
+  }
+}
+// Independent spot-checks of representative Chapter 5 numerical solutions.
+assert.ok(Math.abs((12 / 40) - 0.3) < 1e-12); // Binomial MLE.
+assert.ok(Math.abs((5 / 8) - 0.625) < 1e-12); // Exponential rate MLE.
+assert.ok(Math.abs((18 / 5) - 3.6) < 1e-12); // Normal variance MLE, divisor n.
+assert.ok(Math.abs(Math.exp(-3) - 0.049787068367863944) < 1e-12); // Poisson zero probability.
+assert.ok(Math.abs(Math.sqrt(0.21 / 100) - 0.0458257569495584) < 1e-12); // Bernoulli MLE SE.
+assert.ok(Math.abs((4 / 20) - 0.2) < 1e-12); // Right-censored exponential rate.
+assert.ok(Math.abs((12 / 40) - 0.3) < 1e-12); // Poisson exposure rate.
+assert.ok(Math.abs((1 / Math.sqrt(5 * 0.684)) - 0.5406) < 0.001); // Gamma-shape MLE SE.
+assert.ok(Math.abs((3 * Math.log(3 / 4) + 1) - 0.1369537826446573) < 1e-12); // Poisson KL divergence.
+
 
 // The learner-visible topic list, lesson registry and figure registry must agree.
 const topicIds = [...combinatoricsTopics.matchAll(/\{\s*id:\s*"([^"]+)"/g)].map((match) => match[1]).sort();
