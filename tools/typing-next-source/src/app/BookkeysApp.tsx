@@ -872,7 +872,8 @@ export default function BookkeysApp() {
       await importFile(selected[0], openSingle);
       return;
     }
-    if (!database) {
+    const activeDatabase = database ?? await databaseReadyRef.current;
+    if (!activeDatabase) {
       setStatus("Browser library storage is unavailable. Import one book at a time for this session.");
       await importFile(selected[0]);
       return;
