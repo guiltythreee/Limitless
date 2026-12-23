@@ -211,6 +211,32 @@ function packageDependencyRoots(zip, opfPath, items, packageXml, spine, selected
   return roots;
 }
 
+function createChapterIdentifier() {
+  const cryptoApi = globalThis.crypto;
+  if (typeof cryptoApi?.randomUUID === "function") return "urn:uuid:" + cryptoApi.randomUUID();
+  if (typeof cryptoApi?.getRandomValues === "function") {
+    const bytes = cryptoApi.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = [...bytes].map(value => value.toString(16).padStart(2, "0")).join("");
+    return "urn:uuid:" + hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" +
+      hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+  }
+  return "https://limitless.invalid/epub-chapter/" + Date.now() + "-" + Math.random().toString(36).slice(2);
+}
+
+function updateChapterMetadata(packageXml, bookTitle, range) {
+  const packageRoot = packageXml.documentElement;
+  const metadata = descendants(packageXml, "metadata")[0];
+  if (!metadata) return;
+  const identifierId = packageRoot?.getAttribute("unique-identifier");
+  const identifiers = descendants(metadata, "identifier");
+  const identifier = identifiers.find(node => node.getAttribute("id") === identifierId) || identifiers[0];
+  if (identifier) identifier.textContent = createChapterIdentifier();
+  const title = descendants(metadata, "title")[0];
+  if (title) title.textContent = String(bookTitle || "Book") + " — " + range.title;
+}
+
 function pruneUnneededPackageFiles(zip, opfPath, items, requiredPaths) {
   for (const item of items) {
     const href = item.getAttribute("href");
@@ -378,6 +404,7 @@ export async function splitEpubToZip(input, chapters, {
       requiredPaths = null;
     }
     if (requiredPaths) pruneUnneededPackageFiles(zip, opfPath, packageItems, requiredPaths);
+    updateChapterMetadata(packageXml, bookTitle, range);
     zip.file(opfPath, new XMLSerializer().serializeToString(packageXml));
     // EPUB requires the mimetype entry to be the first, uncompressed ZIP entry.
     zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
