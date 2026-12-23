@@ -2,11 +2,14 @@
 
 ## Lectern offline reader update — 23 December 2026
 
-- [PR #1274](https://github.com/guiltythreee/Limitless/pull/1274) is merged. Lectern now has a feature-scoped service worker and reviewed application-shell manifest.
-- The worker caches only reader code, styles, fonts, local libraries and other reviewed application assets. It does not cache course content, PDFs, EPUBs, learner annotations, progress, account state or API responses.
-- [PR #1275](https://github.com/guiltythreee/Limitless/pull/1275) is in validation and adds the EPUB.js/JSZip runtime plus the shared EPUB parser to that application-only manifest. Its acceptance test reopens a locally stored EPUB with networking disabled and asserts no PDF/EPUB file is present in CacheStorage.
-- The existing site-wide Downloads manager remains separate. This Lectern shell is app-functionality availability, not a content-download package and not cloud sync.
-- Production deployment of the merged Lectern shell still requires a post-merge Worker deployment and exact-version smoke verification.
+- [PR #1274](https://github.com/guiltythreee/Limitless/pull/1274) is merged. Lectern has a feature-scoped service worker and reviewed application-shell manifest.
+- [PR #1275](https://github.com/guiltythreee/Limitless/pull/1275) is merged as `b34232878985bebf58596da82872581f47c15e52`. Lectern now imports and reads EPUBs alongside PDFs, with TOC/spine chapter detection, CFI positions, CFI-anchored highlights/notes/markers and version-4 backups.
+- Production deployment: [run #51277954069](https://github.com/guiltythreee/Limitless/actions/runs/51277954069), Worker version `e87a32d6-694b-4059-af32-5478316f71e2`, deployed from main commit `1d3bef537c35c519f591a44a824495e3b4b4875e`.
+- The production smoke passed the freshness gate for all five generated exports, verified the Lectern route and existing PDF viewer assets, and passed the broader route, asset-exclusion, Maths Trainer and search-index checks.
+- [PR #1277](https://github.com/guiltythreee/Limitless/pull/1277) adds direct production GET checks for the EPUB runtime, parser modules, vendor licences and offline manifest/worker. Its read-only smoke must use the exact Worker version recorded in `docs/PROJECT_TRACKER.md`.
+- The worker caches only reader code, styles, fonts, local libraries and other reviewed application assets. It does not cache course content, PDFs, EPUBs, learner annotations, attachments, progress, account state or API responses.
+- Existing site-wide Downloads manager remains separate. Lectern's offline shell is app-functionality availability, not a content-download package and not cloud sync.
+- Authentication, Supabase sync and other network-dependent services remain online-only. The optional Appium harness is syntax-checked; real Android/iOS device execution is not claimed.
 
 ## Product-scope correction — offline feature availability
 
