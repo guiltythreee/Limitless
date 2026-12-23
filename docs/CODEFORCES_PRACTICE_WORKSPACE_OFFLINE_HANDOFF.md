@@ -1,3 +1,14 @@
+## Phase 5 — offline/reconnect and execution recovery (23 December 2026)
+
+PR #1271 now extends the existing workspace execution lifecycle:
+
+- A browser offline event aborts an active online sample/custom execution. The in-progress card is marked cancelled and the learner is told to reconnect and rerun; the existing execution-generation token prevents a late provider response from rendering stale output.
+- An active saved-counterexample replay is aborted on disconnect. The local-only differential stress loop is not coupled to network connectivity.
+- online refreshes provider availability. Existing local/offline problem packages, IndexedDB drafts/custom tests, localStorage settings/history, and service-worker cache ownership are unchanged.
+- Reuse: existing activeExecutionController, executionGeneration, replay AbortController, provider registry and browser connectivity events. No new state store or connectivity abstraction.
+
+The next acceptance pass must cover browser throttling/offline/reconnect, storage quota and IndexedDB recovery, stale async results after problem switches/navigation, keyboard/screen-reader operation, and both embedded/standalone workspace entry points. Tests have not been run yet by instruction; validate the final integrated head once implementation is complete.
+
 # Current checkpoint — learner-facing differential stress workbench — 22 December 2026
 
 **PR:** [#1242](https://github.com/guiltythreee/Limitless/pull/1246) — draft; current-main exact-head CI pending  
