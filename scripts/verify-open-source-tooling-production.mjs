@@ -109,4 +109,38 @@ for (const check of mediaChecks) {
     `Published media asset is unexpectedly small: ${url}`);
   console.log(`Production media asset verified: ${url.pathname} (${bytes.byteLength} bytes)`);
 }
-console.log(`Open-source tooling production smoke passed: ${checks.length + mediaChecks.length} routes/assets.`);
+const sourceOnlyPaths = [
+  "/tooling/labs/jupyterlite/requirements.txt",
+  "/tooling/labs/jupyterlite/notebooks/01-probability-monte-carlo.ipynb",
+  "/tooling/labs/manim/requirements.txt",
+  "/tooling/labs/manim/scenes/law_of_large_numbers.py",
+];
+
+async function assertSourceNotPublished(path, attempts = 8) {
+  const url = new URL(path, origin);
+  let lastStatus = "no response";
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      const response = await fetch(url, {
+        cache: "no-store",
+        redirect: "manual",
+        headers: versionHeaders,
+      });
+      if (response.status === 403 || response.status === 404) {
+        console.log(`Source workspace correctly excluded: ${url.pathname} (HTTP ${response.status})`);
+        return;
+      }
+      lastStatus = `HTTP ${response.status}`;
+    } catch (error) {
+      lastStatus = error instanceof Error ? error.message : String(error);
+    }
+    if (attempt < attempts) await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  assert.fail(`Source workspace must not be publicly served: ${url.pathname}; last response ${lastStatus}`);
+}
+
+for (const path of sourceOnlyPaths) {
+  await assertSourceNotPublished(path);
+}
+
+console.log(`Open-source tooling production smoke passed: ${checks.length + mediaChecks.length + sourceOnlyPaths.length} routes/assets.`);
