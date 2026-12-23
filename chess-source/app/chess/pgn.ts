@@ -41,7 +41,7 @@ export interface ChessPgnPosition {
 }
 
 export interface ChessPgnGame {
-  headers: Readonly<Record<string, string>>;
+  headers: Readonly<Record<string, string | null>>;
   result: string;
   initialFen: string;
   finalFen: string;
