@@ -47,6 +47,7 @@ function updateCareerProgressUI() {
     if (status === "local-only") syncCopy = "Account sync is unavailable; this record is saved only in this browser.";
     else if (status === "signed-out") syncCopy = "Saved as guest data on this browser. Limitless will ask before importing it when you sign in.";
     else if (status === "synced") syncCopy = "Account sync is active.";
+    else if (status === "conflict") syncCopy = "Progress changed on another device. Choose a version in the conflict panel before editing this readiness record.";
     else if (status === "checking" || status === "syncing") syncCopy = "Checking account progress; readiness controls are temporarily locked."
     else if (status === "error") syncCopy = "Cloud sync reported an error. Readiness controls are locked to protect account data.";
     else syncCopy = "Checking account sync status.";

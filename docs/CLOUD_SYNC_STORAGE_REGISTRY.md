@@ -3,7 +3,7 @@
 This registry is the source-of-truth inventory for keys accepted by
 `supabase/cloud-sync.js`. Unknown localStorage keys are local-only. The sync
 adapter stores each accepted key as one opaque string; it does not parse or
-merge module payloads.
+merge module payloads. The same exact-key allowlist and the single documented dynamic Codeforces-note prefix are enforced again inside the authenticated database RPC; the browser allowlist is not treated as a security boundary.
 
 ## Registered keys
 

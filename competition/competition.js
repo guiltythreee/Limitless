@@ -1799,7 +1799,7 @@
       var note = $('storage-note');
       if (!note) return;
       var sync = event.detail || {};
-      var labels = { synced:'Cloud sync complete', syncing:'Syncing progress to your account', error:'Cloud sync error · local progress remains saved; export a backup', 'signed-out':'Local progress only · sign in to sync across devices' };
+      var labels = { synced:'Cloud sync complete', syncing:'Syncing progress to your account', conflict:'Progress changed on another device · resolve the conflict in the sync panel', error:'Cloud sync error · local progress remains saved; export a backup', 'signed-out':'Local progress only · sign in to sync across devices' };
       note.textContent = note.textContent.split(' · Cloud sync:')[0] + ' · Cloud sync: ' + (labels[sync.state] || sync.message || sync.state || 'status unavailable');
     }
     window.addEventListener('limitless:cloud-sync-status', updateCloudSyncStatus);
