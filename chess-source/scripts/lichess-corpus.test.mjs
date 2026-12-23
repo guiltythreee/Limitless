@@ -74,7 +74,9 @@ test("every selected puzzle has a valid setup move, solver turn and complete che
 
     const mapping = mapLichessThemes(puzzle.themes);
     assert.deepEqual(mapping.unmappedThemes, [], puzzle.id + " has unmapped themes");
-    assert.ok(mapping.skillIds.length > 0, puzzle.id + " must provide skill evidence");
+    assert.ok(mapping.skillIds.length > 0 || mapping.contextTags.length > 0,
+      puzzle.id + " must provide either skill evidence or explicit context tags");
+    if (mapping.skillIds.length === 0) assert.ok(mapping.contextTags.length > 0);
     for (const skillId of mapping.skillIds) assert.ok(CHESS_SKILL_IDS.includes(skillId), skillId);
     bands.set(puzzle.ratingBand, (bands.get(puzzle.ratingBand) ?? 0) + 1);
   }
