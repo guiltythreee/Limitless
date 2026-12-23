@@ -4,9 +4,8 @@ on:
   pull_request:
     paths:
       - ".github/workflows/openhands-image-sbom.yml"
-      - "tooling/openhands/README.md"
-      - "tooling/openhands/summarize_sbom.py"
-      - "tooling/openhands/test_summarize_sbom.py"
+      - "tooling/openhands/**"
+      - "tooling/integrations/registry.json"
   schedule:
     - cron: "47 6 1 * *"
   workflow_dispatch:
