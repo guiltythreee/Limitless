@@ -102,6 +102,11 @@ jobs:
           docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
             < supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql
 
+      - name: Apply restore-generation fence migration to disposable database
+        run: |
+          docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
+            < supabase/migrations/20261224_cloud_sync_restore_generation.sql
+
       - name: Verify database grants, RLS and CAS behavior with pgTAP
         run: |
           output="$(docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -q -A -t -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - < supabase/tests/cloud_sync_cas.test.sql)"
