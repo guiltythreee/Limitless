@@ -1,3 +1,10 @@
+## Codeforces workspace integration — accessibility and Judge0 availability (23 December 2026)
+
+- The useful accessibility changes from PR #1263 and the origin-scoped Judge0 CORS guard from PR #1266 have been carried into PR #1271 so the shared practice controller and both HTML entry points remain one coherent integration.
+- The editor and custom-test controls are associated with their existing explanations; the editor panel and results region have accessible names. Markup tests cover both embedded and standalone pages.
+- The existing Judge0 adapter now refuses selection on the confirmed CORS-blocked production origin. The UI reports the exact reason, and its disclosure remains provider-aware when a local provider is selected.
+- Original branches and PRs #1263/#1266 remain preserved pending final integrated validation; do not merge the overlapping PRs independently.
+
 ## Codeforces workspace recovery — online execution interruption checkpoint (23 December 2026)
 
 **Implementation branch:** feat/codeforces-stress-run-history-current-main-20261223; PR #1271.  
