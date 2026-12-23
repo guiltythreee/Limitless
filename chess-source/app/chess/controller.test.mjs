@@ -202,6 +202,7 @@ test("a legal but incorrect Lichess move is rejected without mutating the prior 
   assert.equal(wrong.solved,false);
   assert.deepEqual(wrong.game.history(),["d4"]);
   assert.deepEqual(prepared.game.history(),[]);
+  assert.throws(()=>playLichessPuzzleMove(wrong.game,puzzle,wrong.nextPly,{from:"e2",to:"e4"}),/expected solution-line ply/);
 });
 
 test("Lichess puzzle validation rejects wrong solver colour and illegal recorded responses",()=>{
