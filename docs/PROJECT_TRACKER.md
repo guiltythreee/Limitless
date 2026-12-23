@@ -3432,3 +3432,11 @@ The workbench restores reference code and settings on this device. Actual browse
 - The existing provider registry, Judge0 adapter, IndexedDB stores and offline content boundary are unchanged. No compiler or new execution provider was added.
 - Backup: `backup/codeforces-phase5-before-offline-provider-capability-guard-20261223`.
 - Exact implementation commit: `b7472c2cfc9186097d369d2763d18fc872b3edd7`; module handoff records the full correction. Prior exact-head run passed 17/17 Node stress/workspace regression tests and the accessibility/provider contracts, but failed the browser assertion for this missing offline guidance. Validation on the corrected head remains pending.
+
+
+## Codeforces Phase 5 — cold-offline status initialization (23 December 2026)
+
+- The browser acceptance opens a new tab after the context is already offline. Such a page may not receive a later `offline` event after its listeners register.
+- The saved-package load path now evaluates provider runnability after restoring the statement and leaves the explicit offline runtime limitation in the live status region. Editor help is updated by the same availability check.
+- Backup: `backup/codeforces-phase5-before-offline-load-status-guard-20261223`.
+- Implementation commit: `0b64a4cee3f61b904a6cf9b0dec6fdcd1f3988ed`. Validation on the exact current head is pending.
