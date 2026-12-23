@@ -111,3 +111,22 @@ test("PDF bookmarks take precedence over conflicting printed contents and detect
   ];
   assert.deepEqual(detectChapterStarts(pages, outline), outline);
 });
+
+
+test("continues reading a multi-page contents section across an intervening page without chapter entries", () => {
+  const pages = [
+    page("Contents", "Chapter 1 Foundations .... 1"),
+    page("Section 1.1 Basic definitions", "Section 1.2 Notation"),
+    page("Further reading", "Publisher notes"),
+    page("Contents (continued)", "Chapter 2 Methods .... 18", "Chapter 3 Applications .... 36"),
+    page("Preface", "Front matter"),
+    page({ text: "CHAPTER 1", y: H - 100, size: 24 }, { text: "Foundations", y: H - 140, size: 20 }, "body"),
+    page({ text: "CHAPTER 2", y: H - 100, size: 24 }, { text: "Methods", y: H - 140, size: 20 }, "body"),
+    page({ text: "CHAPTER 3", y: H - 100, size: 24 }, { text: "Applications", y: H - 140, size: 20 }, "body"),
+  ];
+  assert.deepEqual(detectChapterStarts(pages), [
+    { p: 5, title: "Chapter 1: Foundations" },
+    { p: 6, title: "Chapter 2: Methods" },
+    { p: 7, title: "Chapter 3: Applications" },
+  ]);
+});
