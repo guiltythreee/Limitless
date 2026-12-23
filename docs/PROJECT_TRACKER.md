@@ -1,3 +1,37 @@
+# Current checkpoint — Visual quality assurance baseline drafted and browser gate opened — 24 December 2026
+
+## Visual quality assurance
+
+- **Draft PR:** [#1404 — Continuous visual quality assurance](https://github.com/guiltythreee/Limitless/pull/1404).
+- **Branch:** `project/visual-quality-assurance-20261224`.
+- **Base:** `main` at `9683196f189ef3d7939584fe85a805b3b364acef`.
+- **Head:** `a966932838e49b2660b8eed4ff5504362c654acc` at this checkpoint.
+- **Related foundation:** [#1399 — Site-wide visual development and theme parity](https://github.com/guiltythreee/Limitless/pull/1399); it remains a separate draft and needs current-main reconciliation before integration.
+- **Reuse decision:** Borrow existing Playwright, axe-core, Lighthouse CI and the whole-repository static server. No new dependencies or hosted services.
+
+### Implemented
+
+- `docs/VISUAL_QUALITY_ASSURANCE_ROADMAP.md` defines the continuous quality system: shared visual foundations, rendered browser acceptance, accessibility/contrast, readability, responsive interaction, screenshot regression, component governance, performance, production smoke checks, exceptions and staged enforcement.
+- `tooling/web-quality/audit-site-visual-quality.mjs` checks eight representative routes in light/dark themes and desktop/mobile viewports (32 combinations).
+- The browser audit checks route responses, saved-theme application, uncaught page errors, missing local CSS/JS/fonts, page-wide horizontal overflow and axe accessibility findings.
+- It captures viewport screenshots and a machine-readable report for CI artifact review. Serious findings are reported for initial baseline triage; critical findings fail. Strict serious-finding failure is deferred until the baseline is measured and remediated.
+- `.github/workflows/site-visual-quality.yml` reuses the existing Playwright/axe dependency set and whole-site static server; no production deployment is involved.
+
+### Validation boundary
+
+- The exact-head Site Visual Quality Acceptance run is queued at the time of this checkpoint; no passing browser result is claimed.
+- The earlier run for head `23b706c994432854c5bdd856dade344c94e81c61` was cancelled after the audit script was improved to preserve screenshot/report evidence when accessibility checks fail. It does not validate the current head.
+- Local browser execution is unavailable in this environment; GitHub Actions is the first runtime validation.
+- Branch protection currently requires `Agent PR evidence` only. The new visual check is not yet a hard merge blocker; changing required checks needs authorized repository administration.
+- No compiler/Competitive Programming implementation was changed. A broad existing Open Source tooling workflow was triggered by the `tooling/**` path filter and contains unrelated checks; this work itself is limited to visual QA.
+- No production deployment, learner-data mutation, storage change or subject reskin was performed.
+
+### Next action
+
+Validate the exact current PR head, inspect the generated screenshots and axe report, then expand acceptance to keyboard/focus, 200% zoom, reduced motion, real long-form content and approved screenshot baselines. Integrate with #1399 only after both branches are reconciled with current main.
+
+---
+
 # Current checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
 
 ## Mainline state
