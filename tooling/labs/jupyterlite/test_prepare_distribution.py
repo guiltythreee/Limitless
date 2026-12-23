@@ -28,7 +28,7 @@ class PrepareDistributionTests(unittest.TestCase):
         )
         (root / "bundle.js.map").write_text("{}", encoding="utf-8")
         (root / "bundle.mjs").write_text(
-            "export const value = 2;\\n//# sourceMappingURL=bundle.mjs.map\\n", encoding="utf-8"
+            "export const value = 2;\n//# sourceMappingURL=bundle.mjs.map\n", encoding="utf-8"
         )
         (root / "bundle.mjs.map").write_text("{}", encoding="utf-8")
         (root / "style.css").write_text(
