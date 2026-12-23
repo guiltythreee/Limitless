@@ -348,7 +348,7 @@
             }
           ],
           "license_declaration": "CDLA-Permissive-2.0",
-          "update_monitor": "pilot_release_watch",
+          "update_monitor": "manual_review_watch",
           "monitoring_note": "Hugging Face model weights are not GitHub releases; the drift report records manual_review and links to this model card. Re-pin only after reviewing the model card, license and immutable commit."
         }
       ],
