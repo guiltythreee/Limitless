@@ -276,6 +276,7 @@ assert.match(offline, /function remove\(id\)[\s\S]*?serializePackageMutation\(id
 assert.match(browserAudit, /Refresh\/remove race fixture/, "browser acceptance verifies a removed problem is not resurrected by a late refresh");
 assert.match(browserAudit, /Stale offline package/, "browser acceptance rejects an offline package read completed after a newer navigation");
 assert.match(practice, /close\(\) \{ return close\(\); \}/, "standalone navigation can request the draft-safe close operation");
+assert.match(practice, /async function close\(\)[\s\S]*?if \(switchGeneration !== draftSwitchGeneration\) return false;[\s\S]*?if \(!flushed\)[\s\S]*?return false;/, "history navigation receives a false result when a close cannot safely complete");
 assert.match(practice, /function rememberWorkspaceReturnFocus\(\)/, "practice captures the opener for keyboard focus restoration");
 assert.match(practice, /function restoreWorkspaceReturnFocus\(\)/, "practice restores focus after closing the workspace");
 assert.match(practice, /Array\.from\(fallbacks\)\.find\(element => !element\.closest\('\[hidden\]'\)\)/, "focus restoration skips catalogue targets hidden by the current view");
