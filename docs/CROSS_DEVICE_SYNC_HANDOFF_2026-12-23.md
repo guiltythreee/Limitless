@@ -203,3 +203,25 @@ These CI results validate the code and migration behavior in disposable CI infra
 - Browser acceptance remains outstanding. The Node two-context suite is simulated storage/remote-row coverage, not real browser acceptance. Reuse decision: extend the existing cloud-sync adapter and tests; borrow the repository's Playwright 1.66.0 dependency and the official Supabase CLI local stack; no second browser framework or competing sync architecture. A standalone local Auth/PostgREST/two-browser harness has not yet been implemented or passed.
 - Remaining gates: real disposable two-browser/two-account acceptance (offline/concurrent edits, both conflict choices, stale tombstone, account isolation, keyboard and narrow viewport); independent human security review; backup/restore and active-client compatibility.
 - No production Supabase project, learner data, production migration, deployment, merge or activation was touched. Compiler and competitive-programming section development/content remain out of scope and unchanged.
+
+
+## Disposable browser acceptance harness — 23 December 2026
+
+**Reuse decision: Borrow.** The harness reuses the existing Playwright 1.66.0 dependency in `tooling/web-quality/package.json` and its lockfile, plus the static-server pattern in `scripts/test-downloads-manager-browser.mjs`. It uses the official Supabase CLI local stack rather than a hosted test project. No new test framework, sync framework, datastore or paid service is introduced.
+
+**External tooling receipt**
+- Artifact: `supabase/setup-cli` tag `v3.0.1`, pinned commit `45a513f8c64c0bc8e0e3dfe572b5c95be85f6359`.
+- Compatibility: `action.yml` exposes a fixed CLI `version` input; README documents CLI `2.84.2` and local `supabase start` / `supabase status -o env`.
+- Behavior: `src/main.ts` resolves a fixed npm CLI version and installs it on the runner; it does not link a hosted project or deploy migrations.
+- Corroboration: the pinned repository's `.github/workflows/e2e.yml` runs the action, initializes a project and starts the local stack.
+- Rights: the pinned revision's `LICENSE` is MIT.
+- Official Supabase documentation confirms that the CLI runs a local stack and exports local API/database URLs and keys. This workflow uses only those local values; it has no hosted project reference, access token or production URL.
+
+**Harness scope**
+- `supabase/config.toml` defines a local-only Auth/PostgREST/Postgres stack and disables automatic migration replay because the existing upgrade migrations intentionally expect a pre-existing table. The browser job applies the reviewed fresh-install `supabase/schema.sql` to the disposable local database.
+- `scripts/test-supabase-cloud-sync-browser.mjs` launches two independent Chromium browser contexts and creates two disposable local Auth users through the local-only admin endpoint. Both contexts first sign into account A; device A then switches to account B.
+- The test covers first-write hydration, offline A versus online B revision conflict, keyboard activation of both conflict choices, stale offline tombstone protection, a 390px viewport, sign-out account cleanup and PostgREST RLS/account isolation. It checks server rows and revisions, not only UI state.
+- Test users are deleted through the local Auth admin endpoint in a `finally` cleanup path. No hosted credentials or real learner records are used.
+- The existing standalone PostgreSQL/pgTAP migration workflow continues to test the ordered upgrade path and intermediate fail-closed state.
+
+**Status:** harness and workflow are added; execution is pending the exact-head GitHub Actions run. Do not describe browser acceptance as passed until the `browser-acceptance` job succeeds. The PR remains draft; production migrations, deployment, activation and merge remain out of scope.
