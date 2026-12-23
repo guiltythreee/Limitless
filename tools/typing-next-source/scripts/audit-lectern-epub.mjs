@@ -146,6 +146,79 @@ try {
   await page.getByRole("button", { name: "Add book", exact: true }).click();
   await page.getByRole("heading", { name: "Lectern Test EPUB", exact: true }).waitFor();
 
+  await page.getByRole("button", { name: "Read", exact: true }).click();
+
+  async function frameContaining(selector) {
+    const deadline = Date.now() + 20_000;
+    while (Date.now() < deadline) {
+      for (const candidate of page.frames()) {
+        try {
+          if (await candidate.locator(selector).count()) return candidate;
+        } catch { /* a frame can detach while epub.js changes sections */ }
+      }
+      await page.waitForTimeout(200);
+    }
+    throw new Error("Timed out waiting for EPUB frame selector: " + selector);
+  }
+  const frame = await frameContaining("#epub-one");
+  await frame.locator("#epub-one").waitFor({ timeout: 20_000 });
+  await frame.getByText(/distinctive passage for highlighting/).waitFor();
+
+  await frame.locator("#epub-one").evaluate(element => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    element.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  });
+  await page.getByRole("button", { name: "Highlight yellow", exact: true }).waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Highlight yellow", exact: true }).click();
+  await page.getByText("Highlight saved.").waitFor();
+
+  await frame.locator("#epub-one").evaluate(element => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    element.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  });
+  await page.getByRole("button", { name: "Add note", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  await page.locator(".lc-epub-note-body").fill("My EPUB note survives a reload.");
+  const problem = page.locator(".lc-epub-problem-link");
+  await problem.selectOption({ index: 1 });
+  const attachment = path.join(tempRoot, "note-attachment.txt");
+  writeFileSync(attachment, "EPUB note attachment.");
+  await page.locator(".lc-epub-attachment-input").setInputFiles(attachment);
+  await page.getByText("Attachment saved with this note.").waitFor();
+  await page.getByRole("button", { name: "Save note", exact: true }).click();
+  await page.getByText("My EPUB note survives a reload.").waitFor();
+
+  await page.getByRole("button", { name: /Back to problems/ }).click();
+
+  const annotationSnapshotBeforeExport = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("lectern", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction(["annotations", "attachments"], "readonly");
+    const read = request => new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const [annotations, attachments] = await Promise.all([
+      read(tx.objectStore("annotations").getAll()),
+      read(tx.objectStore("attachments").getAll())
+    ]);
+    db.close();
+    return {
+      annotations,
+      attachments: attachments.map(item => ({ id: item.id, annotationId: item.annotationId, name: item.name, type: item.type, size: item.blob?.size }))
+    };
+  });
   // Export real chapter EPUB packages through the Lectern UI and reopen each output
   // with the same local epub.js parser used for ordinary book imports.
   const sourceBytes = readFileSync(epubPath);
@@ -197,56 +270,29 @@ try {
   });
   assert.deepEqual(Buffer.from(storedOriginalBytes), sourceBytes, "chapter export never rewrites the original EPUB bytes");
   await page.getByRole("button", { name: "Close", exact: true }).click();
-  await page.getByRole("button", { name: "Read", exact: true }).click();
 
-  async function frameContaining(selector) {
-    const deadline = Date.now() + 20_000;
-    while (Date.now() < deadline) {
-      for (const candidate of page.frames()) {
-        try {
-          if (await candidate.locator(selector).count()) return candidate;
-        } catch { /* a frame can detach while epub.js changes sections */ }
-      }
-      await page.waitForTimeout(200);
-    }
-    throw new Error("Timed out waiting for EPUB frame selector: " + selector);
-  }
-  const frame = await frameContaining("#epub-one");
-  await frame.locator("#epub-one").waitFor({ timeout: 20_000 });
-  await frame.getByText(/distinctive passage for highlighting/).waitFor();
-
-  await frame.locator("#epub-one").evaluate(element => {
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    element.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  const annotationSnapshotAfterExport = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("lectern", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction(["annotations", "attachments"], "readonly");
+    const read = request => new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const [annotations, attachments] = await Promise.all([
+      read(tx.objectStore("annotations").getAll()),
+      read(tx.objectStore("attachments").getAll())
+    ]);
+    db.close();
+    return {
+      annotations,
+      attachments: attachments.map(item => ({ id: item.id, annotationId: item.annotationId, name: item.name, type: item.type, size: item.blob?.size }))
+    };
   });
-  await page.getByRole("button", { name: "Highlight yellow", exact: true }).waitFor({ timeout: 10_000 });
-  await page.getByRole("button", { name: "Highlight yellow", exact: true }).click();
-  await page.getByText("Highlight saved.").waitFor();
-
-  await frame.locator("#epub-one").evaluate(element => {
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    element.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
-  });
-  await page.getByRole("button", { name: "Add note", exact: true }).waitFor();
-  await page.getByRole("button", { name: "Add note", exact: true }).click();
-  await page.locator(".lc-epub-note-body").fill("My EPUB note survives a reload.");
-  const problem = page.locator(".lc-epub-problem-link");
-  await problem.selectOption({ index: 1 });
-  const attachment = path.join(tempRoot, "note-attachment.txt");
-  writeFileSync(attachment, "EPUB note attachment.");
-  await page.locator(".lc-epub-attachment-input").setInputFiles(attachment);
-  await page.getByText("Attachment saved with this note.").waitFor();
-  await page.getByRole("button", { name: "Save note", exact: true }).click();
-  await page.getByText("My EPUB note survives a reload.").waitFor();
-
+  assert.deepEqual(annotationSnapshotAfterExport, annotationSnapshotBeforeExport, "chapter export must preserve existing CFI annotations and attachments");
   await page.getByRole("button", { name: "Read", exact: true }).click();
   await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
   const chapterTwoFrame = await frameContaining("#epub-two");
