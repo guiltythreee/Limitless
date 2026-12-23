@@ -15,9 +15,17 @@ from pathlib import Path
 
 SENSITIVE_PATH = re.compile(
     r"(^|/)(?:"
-    r"\.env(?:\..*)?|\.dev\.vars(?:\..*)?|\.npmrc|\.pypirc|"
+    # Common local and CI credential files.
+    r"\.env(?:\..*)?|\.dev\.vars(?:\..*)?|\.npmrc|\.pypirc|\.netrc|"
     r"\.git-credentials|credentials(?:\..*)?|secrets?(?:\..*)?|"
     r"id_(?:rsa|ed25519)|"
+    # Cloud provider, container registry and cluster credentials.
+    r"application_default_credentials\.json|"
+    r"service[-_]?account(?:[._-][^/]*)?\.json|"
+    r"\.docker/config\.json|\.kube/config|kubeconfig|"
+    r"\.azure/(?:accessTokens|azureProfile)\.json|"
+    # Infrastructure state and variable files can embed provider secrets.
+    r"[^/]*\.tfstate(?:\.backup)?|terraform\.tfvars(?:\.json)?|"
     r"[^/]*\.(?:pem|p12|pfx|key)"
     r")$",
     re.IGNORECASE,
