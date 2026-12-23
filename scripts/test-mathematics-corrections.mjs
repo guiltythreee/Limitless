@@ -47,8 +47,8 @@ assert.match(kurtosis, /does \*\*not\*\* by itself guarantee both a sharper cent
 const values = [[0, 0.9], [Math.sqrt(10), 0.05], [-Math.sqrt(10), 0.05]];
 const variance = values.reduce((sum, [x, p]) => sum + p * x * x, 0);
 const fourthMoment = values.reduce((sum, [x, p]) => sum + p * x ** 4, 0);
-assert.equal(variance, 1);
-assert.equal(fourthMoment / variance ** 2, 10);
+assert.ok(Math.abs(variance - 1) < 1e-12);
+assert.ok(Math.abs(fourthMoment / variance ** 2 - 10) < 1e-12);
 assert.match(kurtosisQuiz, /standardised fourth central moment exceeds 3/);
 assert.match(mle, /Under suitable identifiability, smoothness, interior-parameter and other regularity conditions/);
 
