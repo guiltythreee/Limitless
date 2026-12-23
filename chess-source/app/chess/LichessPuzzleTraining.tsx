@@ -248,7 +248,7 @@ function LichessPuzzleSession({
       setPly(result.nextPly);
       if (result.status === "incorrect") {
         setFailed(true);
-        setFeedback("Not the keyed continuation. The position is locked; reset to try again.");
+        setFeedback("Not the keyed continuation. The position is locked. Review the line or move on to the next puzzle.");
       } else if (result.solved) {
         setSolved(true);
         if (!solvedIdsRef.current.has(puzzle.id)) {
@@ -285,7 +285,7 @@ function LichessPuzzleSession({
   }
 
   function nextPuzzle() {
-    if (!solved) return;
+    if (!solved && !failed) return;
     const nextIndex = (puzzleIndex + 1) % totalPuzzles;
     const next = PUZZLES[nextIndex];
     setPuzzleIndex(nextIndex);
@@ -421,7 +421,7 @@ function LichessPuzzleSession({
             <div className="attempt-row"><span>Skill evidence</span><strong>{mapping.skillIds.length || "General"}</strong></div>
             <div className="puzzle-feedback" role="status" aria-live="polite" aria-atomic="true">{feedback}</div>
             <button className="primary-action" type="button" onClick={resetPuzzle}>Reset puzzle</button>
-            {solved && (
+            {(solved || failed) && (
               <button className="primary-action next-puzzle-action" type="button" onClick={nextPuzzle}>
                 {puzzleIndex === totalPuzzles - 1 ? "Continue from first puzzle" : "Next puzzle"}
               </button>
