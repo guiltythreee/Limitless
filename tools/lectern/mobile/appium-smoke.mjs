@@ -34,6 +34,7 @@ if (process.env.APPIUM_PLATFORM_VERSION) capabilities["appium:platformVersion"] 
 if (platform === "android") capabilities["appium:chromedriverAutodownload"] = true;
 
 let sessionId;
+let cleanupScript;
 try {
   await request("/status");
   const sessionPayload = await request("/session", "POST", { capabilities: { alwaysMatch: capabilities, firstMatch: [{}] } });
@@ -101,6 +102,30 @@ try {
     throw new Error("Timed out waiting for " + description + ". Last value: " + JSON.stringify(lastValue));
   };
 
+  const mobileFixtureTitle = 'Lectern Mobile EPUB ' + Date.now().toString(36);
+  cleanupScript = [
+    "const done = arguments[arguments.length - 1];",
+    "(async () => {",
+    " const title = " + JSON.stringify(mobileFixtureTitle) + ";",
+    " const state = JSON.parse(localStorage.getItem('limitless.bookTracker.v1') || '{}');",
+    " const exists = () => JSON.parse(localStorage.getItem('limitless.bookTracker.v1') || '{}').books?.some(book => String(book.outline || '').startsWith('# ' + title));",
+    " if (!exists()) return { removed: true, alreadyAbsent: true };",
+    " window.confirm = () => true;",
+    " const currentTitle = document.querySelector('.bt-book h2')?.textContent || '';",
+    " if (currentTitle !== title) { const tab = Array.from(document.querySelectorAll('.bt-tabs button')).find(button => button.textContent.trim() === title); tab?.click(); }",
+    " await new Promise(resolve => setTimeout(resolve, 250));",
+    " const edit = Array.from(document.querySelectorAll('.bt-book button')).find(button => button.textContent.trim() === 'Edit outline');",
+    " if (edit) edit.click();",
+    " await new Promise(resolve => setTimeout(resolve, 250));",
+    " const remove = Array.from(document.querySelectorAll('.bt-form button')).find(button => button.textContent.trim() === 'Delete book');",
+    " if (!remove) throw new Error('Could not open the test book deletion action.');",
+    " remove.click();",
+    " const deadline = Date.now() + 15000;",
+    " while (Date.now() < deadline) { if (!exists()) return { removed: true }; await new Promise(resolve => setTimeout(resolve, 200)); }",
+    " throw new Error('The temporary mobile EPUB fixture remained in the local library.');",
+    "})().then(done).catch(error => done({ error: error.message }));"
+  ].join('\\n');
+
   const fixtureScript = [
     "const done = arguments[arguments.length - 1];",
     "(async () => {",
@@ -118,6 +143,7 @@ try {
     " zip.file('OEBPS/images/two.svg', '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect x=\"1\" y=\"1\" width=\"8\" height=\"8\"/></svg>');",
     " const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });",
     " window.__lecternMobileOriginalBytes = Array.from(bytes);",
+    " window.__lecternMobileFixtureTitle = " + JSON.stringify(mobileFixtureTitle) + ";",
     " const file = new File([bytes], 'lectern-mobile-fixture.epub', { type: 'application/epub+zip' });",
     " const input = document.querySelector('.bt-form input[type=file]');",
     " if (!input) throw new Error('Lectern EPUB file input is not mounted.');",
@@ -145,7 +171,7 @@ try {
   await clickXpath("//button[normalize-space(.)='Add book']");
   await waitFor("imported EPUB book view", async () => {
     const title = await evaluate("return document.querySelector('.bt-book h2')?.textContent || '';");
-    return title === "Lectern Mobile EPUB" ? title : null;
+    return title === mobileFixtureTitle ? title : null;
   });
   await clickXpath("//button[normalize-space(.)='Split chapters into EPUBs']");
   await waitFor("EPUB chapter review panel", async () => {
@@ -206,17 +232,24 @@ try {
     " const db = await new Promise((resolve, reject) => { const request = indexedDB.open('lectern', 1); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });",
     " const records = await new Promise((resolve, reject) => { const request = db.transaction('files', 'readonly').objectStore('files').getAll(); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });",
     " db.close();",
-    " const saved = records[0]?.data instanceof ArrayBuffer ? Array.from(new Uint8Array(records[0].data)) : Array.from(records[0]?.data || []);",
-    " if (JSON.stringify(saved) !== JSON.stringify(window.__lecternMobileOriginalBytes)) throw new Error('Original EPUB bytes changed during chapter export.');",
     " const state = JSON.parse(localStorage.getItem('limitless.bookTracker.v1') || '{}');",
-    " if (state.books?.[0]?.outline !== " + JSON.stringify(outline) + ") throw new Error('The original reading outline changed during export.');",
+    " const testBook = state.books?.find(book => String(book.outline || '').startsWith('# ' + window.__lecternMobileFixtureTitle));",
+    " if (!testBook) throw new Error('The temporary EPUB book is missing from the saved library.');",
+    " const savedRecord = records.find(record => record.id === testBook.id);",
+    " const saved = savedRecord?.data instanceof ArrayBuffer ? Array.from(new Uint8Array(savedRecord.data)) : Array.from(savedRecord?.data || []);",
+    " if (JSON.stringify(saved) !== JSON.stringify(window.__lecternMobileOriginalBytes)) throw new Error('Original EPUB bytes changed during chapter export.');",
+    " if (testBook.outline !== " + JSON.stringify(outline) + ") throw new Error('The original reading outline changed during export.');",
     " return { count: results.length, files: results, originalBytesPreserved: true };",
     "})().then(done).catch(error => done({ error: error.message }));"
   ].join("\\n"));
   if (exported?.error) throw new Error("Mobile EPUB chapter export validation failed: " + exported.error);
 
+  const cleanupResult = await evaluateAsync(cleanupScript);
+  if (cleanupResult?.error || !cleanupResult?.removed) throw new Error('Could not remove the temporary mobile EPUB fixture: ' + (cleanupResult?.error || 'unknown cleanup result'));
+  cleanupScript = null;
   const mobileResult = {
     chapterExports: exported.count,
+    syntheticBookRemoved: true,
     outputs: exported.files,
     originalEpubPreserved: exported.originalBytesPreserved,
     mobileViewportWidth: mobileWidth.width,
@@ -238,5 +271,8 @@ try {
     note: "This smoke test validates the mobile browser shell and storage boundary. Complete the manual EPUB/PDF workflow in README.md on the same device."
   }, null, 2) + "\n");
 } finally {
+  if (sessionId && cleanupScript) {
+    await request("/session/" + sessionId + "/execute/async", "POST", { script: cleanupScript, args: [] }).catch(() => {});
+  }
   if (sessionId) await request("/session/" + sessionId, "DELETE").catch(() => {});
 }
