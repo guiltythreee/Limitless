@@ -828,7 +828,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "field": "completed",
       "contentKind": "lesson",
       "totalContent": 63
-    }
+    },
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines"
   },
   {
     "id": "statistics",
@@ -924,7 +927,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     "capabilities": [
       "theory",
       "practice"
-    ]
+    ],
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines"
   },
   {
     "id": "logical-reasoning",
@@ -1312,7 +1318,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "field": "completed",
       "contentKind": "lesson",
       "totalContent": 30
-    }
+    },
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines"
   },
   {
     "id": "linear-algebra",
@@ -1730,7 +1739,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "field": "completed",
       "contentKind": "lesson",
       "totalContent": 30
-    }
+    },
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines"
   },
   {
     "id": "metallurgy",
@@ -3219,7 +3231,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "attempt-history",
       "analytics",
       "goals"
-    ]
+    ],
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines"
   },
   {
     "id": "quant-trading",
@@ -4057,7 +4072,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ]
+    ],
+    "kind": "discipline",
+    "directoryId": "interdisciplinary-paths",
+    "directoryTitle": "Interdisciplinary Exploration"
   },
   {
     "id": "game-theory",
@@ -4331,6 +4349,67 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
+    ],
+    "kind": "learning-domain",
+    "directoryId": "games-strategy",
+    "directoryTitle": "Games & Strategy"
+  },
+  {
+    "kind": "learning-domain",
+    "directoryId": "games-strategy",
+    "directoryTitle": "Games & Strategy",
+    "id": "chess",
+    "title": "Chess",
+    "description": "A Games & Strategy learning domain. Three verified mate-in-one puzzles are available in the source workspace; a full adaptive curriculum and published route are still in preparation.",
+    "href": "chess/",
+    "status": "soon",
+    "symbol": "♞",
+    "courses": [
+      {
+        "id": "chess-trainer-course",
+        "title": "Chess Trainer",
+        "route": "/chess/",
+        "capabilities": [
+          "practice"
+        ],
+        "symbol": "♞"
+      }
+    ],
+    "content": [
+      {
+        "id": "chess-trainer-course",
+        "kind": "course",
+        "title": "Chess Trainer",
+        "description": "A three-position controlled puzzle session. Full curriculum coverage, saved learner progress and engine analysis are not yet available.",
+        "route": "/chess/",
+        "capabilities": [
+          "practice"
+        ]
+      },
+      {
+        "id": "chess-mate-in-one-first-puzzle",
+        "kind": "practice-set",
+        "title": "Mate in one: king protection",
+        "description": "A verified mate-in-one exercise with legal move validation and feedback.",
+        "parentId": "chess-trainer-course"
+      },
+      {
+        "id": "chess-mate-in-one-protected-queen",
+        "kind": "practice-set",
+        "title": "Mate in one: protected queen",
+        "description": "A second verified mate-in-one exercise focused on a protected checking square.",
+        "parentId": "chess-trainer-course"
+      },
+      {
+        "id": "chess-mate-in-one-queen-king-coordination",
+        "kind": "practice-set",
+        "title": "Mate in one: queen and king coordination",
+        "description": "A third verified mate-in-one exercise focused on coordinated attack and king protection.",
+        "parentId": "chess-trainer-course"
+      }
+    ],
+    "capabilities": [
+      "practice"
     ]
   },
   {
@@ -4535,7 +4614,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ]
+    ],
+    "kind": "discipline",
+    "directoryId": "interdisciplinary-paths",
+    "directoryTitle": "Interdisciplinary Exploration"
   },
   {
     "id": "calculus",
@@ -4777,7 +4859,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ]
+    ],
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines"
   },
   {
     "id": "combinatorics",
@@ -4955,7 +5040,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ]
+    ],
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines"
   },
   {
     "id": "guesstimation",
@@ -5085,7 +5173,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ]
+    ],
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines"
   },
   {
     "id": "computer-science",
@@ -5134,7 +5225,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ]
+    ],
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines"
   }
 ];
 globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = {
