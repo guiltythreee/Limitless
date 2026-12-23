@@ -67,6 +67,7 @@ export function playLichessPuzzleMove(
     throw new Error("Puzzle is not waiting for a learner move.");
   }
   if(game.turn()!==puzzle.solverColor)throw new Error("Puzzle solver turn is inconsistent.");
+  if(game.history().length!==ply)throw new Error("Puzzle position does not match the expected solution-line ply.");
   const nextGame=new Chess(game.fen());
   const userMove=applyMoveIntent(nextGame,intent);
   const userMoveUci=toUci(userMove);
