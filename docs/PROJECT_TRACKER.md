@@ -3423,3 +3423,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - Added static regression contracts in the existing Codeforces practice UI test. Runtime tests remain deferred.
 - Backup before this change: `backup/codeforces-phase5-before-bulk-save-finally-guard-20261223`.
 
+
+
+## Codeforces Phase 5 — offline execution guidance validation correction (23 December 2026)
+
+- The integrated browser audit reached the cold-offline workspace and caught a missing execution-availability message. The network-only Judge0 provider remains selectable by capability while offline, so the UI must separately check `providerCanRun()` before deciding what can execute.
+- The live status now explicitly states that offline execution requires a compatible local C++ runtime and that none is available; the editor help gives the same explanation and the Judge0 reconnect path.
+- The existing provider registry, Judge0 adapter, IndexedDB stores and offline content boundary are unchanged. No compiler or new execution provider was added.
+- Backup: `backup/codeforces-phase5-before-offline-provider-capability-guard-20261223`.
+- Exact implementation commit: `b7472c2cfc9186097d369d2763d18fc872b3edd7`; module handoff records the full correction. Prior exact-head run passed 17/17 Node stress/workspace regression tests and the accessibility/provider contracts, but failed the browser assertion for this missing offline guidance. Validation on the corrected head remains pending.
