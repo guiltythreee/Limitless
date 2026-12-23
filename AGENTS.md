@@ -13,6 +13,8 @@ The repository owner does not have a GitHub Copilot subscription or access to Co
 
 Before changing study interfaces or learner-facing copy, apply the [Learner experience rulebook](docs/LEARNER_EXPERIENCE_RULEBOOK.md). Keep planning and coverage evidence in developer materials. Review the rendered first-use and returning-learner paths.
 
+**Finding a rule:** [docs/GUIDELINES.md](docs/GUIDELINES.md) maps every standard by task and lists which rules are machine-checked.
+
 ## Non-negotiable priority order
 
 ### Priority 0 — Deliver the experience, not a description of it
