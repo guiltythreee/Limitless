@@ -16,7 +16,8 @@ from pathlib import Path
 SENSITIVE_PATH = re.compile(
     r"(^|/)(?:"
     r"\.env(?:\..*)?|\.dev\.vars(?:\..*)?|\.npmrc|\.pypirc|"
-    r"\.git-credentials|credentials(?:\..*)?|secrets?(?:\..*)?|"
+    r"\.git-credentials|(?:[^/]*[._-])?credentials(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|
+    r"(?:[^/]*[._-])?secrets?(?:[._][^/]*)?(?:-(?:prod|production|dev|staging|backup|local|test|[0-9]+)[^/]*)?|
     r"id_(?:rsa|ed25519)|"
     r"[^/]*\.(?:pem|p12|pfx|key)"
     r")$",
