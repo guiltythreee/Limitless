@@ -64,7 +64,6 @@ BEGIN
   FOR trigger_name IN
     SELECT evtname
       FROM pg_event_trigger
-     WHERE evtname IN ('graphql_watch_ddl', 'graphql_watch_drop')
   LOOP
     EXECUTE format('ALTER EVENT TRIGGER %I DISABLE', trigger_name);
   END LOOP;
@@ -78,7 +77,6 @@ BEGIN
   FOR trigger_name IN
     SELECT evtname
       FROM pg_event_trigger
-     WHERE evtname IN ('graphql_watch_ddl', 'graphql_watch_drop')
   LOOP
     EXECUTE format('ALTER EVENT TRIGGER %I ENABLE', trigger_name);
   END LOOP;
