@@ -114,3 +114,12 @@ html[data-theme="light"] .math-cross-disciplinary-symbol{background:#e0f5ed;colo
 .mathematics-page .math-branch-index,
 .mathematics-page .mathematics-footer { font-size: .75rem; line-height: 1.5; }
 .mathematics-page .mathematics-breadcrumb { font-size: .8125rem; }
+
+/* Subject cards use a stable raised surface; state remains encoded by their existing accents. */
+.mathematics-page .math-subject-card {
+  background: var(--ll-surface-raised);
+  border-color: var(--ll-line);
+}
+.mathematics-page .math-subject-card:hover { background: var(--ll-surface); }
+.mathematics-page .math-subject-card strong { color: var(--ll-ink); }
+.mathematics-page .math-subject-card small { color: var(--ll-muted); }
