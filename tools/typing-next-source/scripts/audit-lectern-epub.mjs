@@ -248,11 +248,13 @@ try {
     const packageText = await chapterPackage.file("OEBPS/content.opf").async("string");
     const spineText = packageText.match(/<spine\b[^>]*>([\s\S]*?)<\/spine>/)?.[1] || "";
     assert.equal((spineText.match(/<itemref\b/g) || []).length, 1, "each package has one selected spine range");
+    const isChapterOne = entry.name.includes("Chapter One");
+    assert.match(spineText, new RegExp('idref="chapter-' + (isChapterOne ? "one" : "two") + '"'));
+    assert.doesNotMatch(packageText, isChapterOne ? /chapter-two\.xhtml|images\/two\.svg/ : /chapter-one\.xhtml|images\/one\.svg/, "unselected chapter resources are removed from the OPF manifest");
     const navText = await chapterPackage.file("OEBPS/nav.xhtml").async("string");
     assert.equal((navText.match(/<a\b[^>]*href=/g) || []).length, 1, "each package navigation exposes only its selected chapter");
     const ncxText = await chapterPackage.file("OEBPS/toc.ncx").async("string");
     assert.equal((ncxText.match(/<navPoint\b/g) || []).length, 1, "legacy NCX navigation exposes only its selected chapter");
-    const isChapterOne = entry.name.includes("Chapter One");
     assert.ok(chapterPackage.file("OEBPS/styles/book.css"), "referenced chapter stylesheet is retained");
     assert.ok(chapterPackage.file("OEBPS/fonts/test.woff2"), "font referenced by chapter CSS is retained");
     assert.ok(chapterPackage.file(isChapterOne ? "OEBPS/images/one.svg" : "OEBPS/images/two.svg"), "chapter-specific image is retained");
