@@ -24,9 +24,12 @@ class DocumentIngestionTests(unittest.TestCase):
         return types.SimpleNamespace(MarkItDown=FakeMarkItDown)
 
     def test_markdown_diagnostics_count_equations_not_delimiter_tokens(self):
+        dollar = chr(36) * 2
         diagnostics = markdown_diagnostics(
-            "$x = 1$\n$y = 2$\n\\(z = 3\\)\n"
-            "<!-- formula-not-decoded -->\n<!-- image -->"
+            dollar + "x = 1" + dollar + "\n"
+            + dollar + "y = 2" + dollar + "\n"
+            + "\\(z = 3\\)\n"
+            + "<!-- formula-not-decoded -->\n<!-- image -->"
         )
         self.assertEqual(diagnostics["math_expression_count"], 3)
         self.assertEqual(diagnostics["math_delimiter_count"], 6)
