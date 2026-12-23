@@ -3480,3 +3480,11 @@ The workbench restores reference code and settings on this device. Actual browse
 - No physical Android/iOS acceptance is claimed.
 
 - Post-merge mainline verification for the PR #1285 merge commit: Lectern Tests [#51295149112](https://github.com/guiltythreee/Limitless/actions/runs/51295149112), Bookkeys TypeScript Migration [#51295149001](https://github.com/guiltythreee/Limitless/actions/runs/51295149001), and Open-source tooling validation [#51295149696](https://github.com/guiltythreee/Limitless/actions/runs/51295149696) passed. The subsequent Cloudflare deployment [#51295313536](https://github.com/guiltythreee/Limitless/actions/runs/51295313536) passed and captured Worker `17429b13-e11e-4955-9ca4-487a41ceeb8a`; production smoke verified the Lectern route, PDF viewer assets, local pdf-lib bundle/licence, EPUB runtime and offline-shell assets.
+
+## Central Downloads adapter registry — 23 December 2026
+
+- Reused the existing production-verified shared Downloads manager rather than introducing a second offline lifecycle or resource downloader.
+- Added `shared/offline/downloads-adapter-registry.mjs` and routed the current Codeforces and Math Trainer inventory/removal integrations through it.
+- The registry is deliberately limited to adapter discovery, metadata aggregation, section error isolation and owner-delegated removal. Feature-owned storage, caches and service workers remain unchanged.
+- Added eight registry contract tests and extended the existing `test-downloads-manager.yml` workflow to run them with the existing manager/browser acceptance suite.
+- Pending exact-head CI on the new PR; no production deployment.
