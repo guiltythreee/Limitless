@@ -246,7 +246,20 @@ async function boot(seed, remoteRows, options = {}) {
       assert.equal(table, "user_progress");
       return {
         select() {
-          return {
+          let afterKey = null;
+          let pageSize = 1000;
+          const query = {
+            order(column, options = {}) {
+              assert.equal(column, "storage_key");
+              assert.equal(options.ascending, true);
+              return query;
+            },
+            limit(value) { pageSize = value; return query; },
+            gt(column, value) {
+              assert.equal(column, "storage_key");
+              afterKey = value;
+              return query;
+            },
             async eq(column, value) {
               assert.equal(column, "user_id");
               options.onSelect?.();
@@ -259,9 +272,15 @@ async function boot(seed, remoteRows, options = {}) {
                 options.onResolutionRead?.();
                 await options.deferResolutionRead.promise;
               }
-              return { data: (options.remoteRowsByUser?.[value] ?? remoteRows).map((row) => ({ ...row })), error: null };
+              const page = (options.remoteRowsByUser?.[value] ?? remoteRows)
+                .filter((row) => afterKey === null || row.storage_key > afterKey)
+                .sort((a, b) => a.storage_key.localeCompare(b.storage_key))
+                .slice(0, pageSize)
+                .map((row) => ({ ...row }));
+              return { data: page, error: null };
             },
           };
+          return query;
         },
         delete() {
           let targetUserId = null;
@@ -1695,5 +1714,21 @@ assert.equal(missingMigration.remoteRows.length, 0,
   "the client does not fall back to an unconditional table write");
 assert.equal(missingMigration.window.LimitlessCloudSync.getStatus(), "error",
   "the unavailable compare-and-set RPC is visible as a sync error");
+
+/* Account hydration must page past the PostgREST response cap. */
+const manyRemoteNotes = Array.from({ length: 1105 }, (_, index) => ({
+  storage_key: `limitless.competition.codeforces-note.v1.problem-${String(index).padStart(4, "0")}`,
+  value_text: `note-${index}`,
+  is_deleted: false,
+  revision: 1,
+}));
+const pagedHydration = await boot({ "limitless.cloud-sync.owner": USER_ID }, manyRemoteNotes);
+assert.equal(
+  pagedHydration.storage.getItem("limitless.competition.codeforces-note.v1.problem-1104"),
+  "note-1104",
+  "hydration reads later pages instead of silently omitting notes beyond the first API response window"
+);
+assert.equal(pagedHydration.window.LimitlessCloudSync.getStatus(), "synced",
+  "a fully paged account snapshot completes normal hydration");
 
 console.log("Supabase cloud-sync: revision CAS, offline recovery, account isolation, explicit conflict resolution, tombstones, legacy outbox rejection and quota-failure guards passed.");
