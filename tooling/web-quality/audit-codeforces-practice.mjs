@@ -1464,12 +1464,13 @@ try {
   await offlinePage.locator('[data-offline-open="2000-A"]').click();
   await offlinePage.waitForFunction(() => window.__offlineGetStarted === true, null, { timeout: 10000 });
   await offlinePage.evaluate(() => {
-    window.__navigationStarted = new Promise(resolve => window.addEventListener("limitless:codeforces-navigation-started", resolve, { once: true }));
+    window.__navigationStarted = false;
+    window.addEventListener("limitless:codeforces-navigation-started", () => { window.__navigationStarted = true; }, { once: true });
     window.__currentNavigationPromise = window.LimitlessCodeforcesPractice.open({
       contestId: 2000, index: "A", name: "Current navigation", tags: []
     });
   });
-  await offlinePage.waitForFunction(() => window.__navigationStarted instanceof Promise, null, { timeout: 5000 });
+  await offlinePage.waitForFunction(() => window.__navigationStarted === true, null, { timeout: 5000 });
   await offlinePage.evaluate(() => window.__releaseOfflineGet?.());
   await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "Current navigation", null, { timeout: 15000 });
   await offlinePage.waitForTimeout(100);
