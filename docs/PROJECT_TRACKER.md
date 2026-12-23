@@ -6,7 +6,7 @@
 - Existing EDRLab real-EPUB UI acceptance was retained; it was not duplicated.
 - The browser audit now fetches six rights-audited, SHA-256-pinned fixtures from xberg-io/test_documents revision `e0c684de8beb8817b16d1ba451d56bdc38b7df72`, then runs each through the canonical shared splitter and verifies package structure, spine order, resource closure, navigation retention, identifiers and source-byte immutability.
 - No third-party EPUB binaries are committed. The fixture bytes remain in the CI temporary directory; no production/runtime dependency or storage change is introduced.
-- Exact-head Lectern Tests and Agent PR evidence have not yet been verified. Physical Android/iOS and OS file-picker acceptance remain outstanding. Bookkeys remains deferred.
+- PR [#1371](https://github.com/guiltythreee/Limitless/pull/1371) is open. The initial Lectern run caught a JavaScript syntax error in the new test helper; the helper has been corrected. The initial Agent PR evidence run also used an earlier description and failed the required-section check; the PR body now includes the canonical evidence sections and pinned fixture receipt. Those earlier failures are not passes. Exact-head Lectern Tests and the corrected evidence gate still need to complete. Physical Android/iOS and OS file-picker acceptance remain outstanding. Bookkeys remains deferred.
 - Handoff: `docs/CHAPTER_SPLITTING_INTEGRATION.md`, section “Representative EPUB corpus acceptance”.
 - Next: run exact-head CI, correct any real-fixture failures, then independently inspect the final diff and update this checkpoint with verified results.
 
