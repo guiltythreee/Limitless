@@ -1317,3 +1317,10 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - Static contracts and the existing Playwright remove-during-refresh fixture were already present and now match the implementation. Runtime tests remain deferred until the implementation batch is complete.
 - Backup before these changes: `backup/codeforces-phase5-before-offline-list-guards-20261223`.
 - Current branch head: `25d2776c894936bd44bbc1b56113d25a932ebfb6`; current `main` base: `1d3bef537c35c519f591a44a824495e3b4b4875e`; comparison: 171 ahead / 0 behind.
+
+
+## Offline-library guard implementation follow-through — 23 December 2026
+
+- The implementation is committed in `codeforces-offline.js` at source commit `25d2776c894936bd44bbc1b56113d25a932ebfb6`; the subsequent handoff/tracker commits preserve that implementation.
+- The current-main base at integration is `1d3bef537c35c519f591a44a824495e3b4b4875e`. The implementation branch remains 0 commits behind main.
+- Runtime tests remain intentionally deferred until the implementation batch is complete. No merge or deployment.
