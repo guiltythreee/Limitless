@@ -1527,7 +1527,7 @@ test("Bookkeys source-file ZIP backup restores original PDFs separately from pro
   expect(manifest.books[0].metadata.cover).toBe("");
   expect(await archive.file(manifest.books[0].path)!.async("nodebuffer")).toEqual(pdf);
 
-  const targetContext = await browser.newContext();
+  const targetContext = await browser.newContext({ extraHTTPHeaders: versionHeaders });
   const targetPage = await targetContext.newPage();
   await targetPage.goto(`${BOOKKEYS_BASE_PATH}/`);
   await expect(targetPage.locator(".bk-library")).toHaveAttribute("data-storage-ready", "true");
