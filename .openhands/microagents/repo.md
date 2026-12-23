@@ -5,6 +5,8 @@ type: knowledge
 
 # Limitless repository guidance
 
+Read and follow the root [AGENTS.md](../../AGENTS.md) first; it is canonical. [docs/GUIDELINES.md](../../docs/GUIDELINES.md) maps every rule by task.
+
 Limitless is a coordinated learning and product ecosystem. Treat the deployed Cloudflare experience and repository as one system.
 
 ## Required priorities
