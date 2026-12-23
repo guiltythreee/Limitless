@@ -1746,3 +1746,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - Existing audit coverage already includes interrupted IndexedDB draft transactions, draft quota recovery, cold offline reload/restart, stale execution after problem switching and cross-tab conflict recovery.
 - No new test runner or storage architecture. Browser and static contract checks remain unrun pending completion of the implementation batch.
 - Backup: `backup/codeforces-phase5-before-browser-recovery-acceptance-20261223`.
+
+
+### Codeforces Phase 5 — same-problem stale-operation guards (23 December 2026)
+
+- Added generation checks to draft-history/custom-test rendering and all remaining asynchronous draft/custom-test operations where close/reopen of the same problem could pass an object-identity check.
+- Saved-version restoration now checks after both flush and version lookup; conflict cleanup and cross-tab reconciliation check after each IndexedDB await.
+- Custom-test list, save, edit, remove and suite execution now reject results from a prior workspace/execution generation.
+- Added static regression assertions; tests remain unrun until the implementation batch is complete.
+- Backup: `backup/codeforces-phase5-before-same-problem-generation-guards-20261223`.
