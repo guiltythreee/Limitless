@@ -65,6 +65,16 @@ test("EPUB chapter ranges cover the spine in order and preserve front matter", (
   ]);
 });
 
+test("EPUB front matter begins at the first linear spine document", () => {
+  assert.deepEqual(buildEpubChapterRanges([
+    { p: 3, title: "Chapter Two" }
+  ], 5, "Book", 1), [
+    { title: "Front matter", startIndex: 1, endIndex: 3, spineCount: 2 },
+    { title: "Chapter Two", startIndex: 3, endIndex: 5, spineCount: 2 },
+  ]);
+  assert.throws(() => buildEpubChapterRanges([{ p: 0, title: "Cover" }], 5, "Book", 1), /linear reading documents/);
+});
+
 test("EPUB chapter ranges reject invalid and duplicate spine boundaries", () => {
   assert.throws(() => buildEpubChapterRanges([{ p: -1, title: "Invalid" }], 3), /valid spine document/);
   assert.throws(() => buildEpubChapterRanges([{ p: 1, title: "One" }, { p: 1, title: "Duplicate" }], 3), /same spine document/);
