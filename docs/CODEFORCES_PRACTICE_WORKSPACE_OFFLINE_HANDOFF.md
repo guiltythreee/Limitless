@@ -1,3 +1,12 @@
+## Offline saved-read regression seam — 23 December 2026
+
+- The browser audit's delayed-read test patched the existing public `LimitlessCodeforcesOffline.get()` method, but the delegated click handler called the same private function directly. The production stale-read guard was present; the test could not reach it.
+- The click handler now obtains the package through the existing public API method. This preserves behavior while allowing the existing Playwright test to hold and release the real saved-package read, then verify that a newer navigation wins.
+- Backup: `backup/codeforces-phase5-before-offline-read-test-seam-20261223`.
+- Implementation commit: `f6ac09ced8760b5b7c5aca71dbbd8e79f6092ae1`. Exact-head browser acceptance is pending.
+
+---
+
 ## Offline status after saved-package open — 23 December 2026
 
 - Cold offline tabs may not receive an `offline` event after the workspace registers its listeners. The saved-package load path now applies the same runnability check after restoring the statement, so the offline execution limitation is visible even when the page starts offline.
