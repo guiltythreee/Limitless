@@ -12,8 +12,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: chess-lichess-puzzle-publish
-  cancel-in-progress: false
+  group: chess-lichess-puzzle-publish-v2-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   publish:
