@@ -4,7 +4,7 @@
 -- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
 BEGIN;
 SET LOCAL search_path = public, extensions;
-SELECT plan(29);
+SELECT plan(30);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
@@ -102,11 +102,19 @@ SELECT results_eq(
 );
 
 SELECT results_eq(
-  $$SELECT outcome, revision FROM public.compare_and_set_user_progress(
+  $SELECT outcome, revision FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'limitless.profile-equipment.v1', '{"title":"test"}', false, NULL
-  )$$,
-  $$VALUES ('applied'::text, 1::bigint)$$,
+  )$,
+  $VALUES ('applied'::text, 1::bigint)$,
   'a first write inserts an approved key at revision one'
+);
+
+SELECT results_eq(
+  $SELECT outcome, revision FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'limitless.competition.codeforces-note.v1.123A', 'synthetic note', false, NULL
+  )$,
+  $VALUES ('applied'::text, 1::bigint)$,
+  'the documented dynamic Codeforces problem-note prefix accepts a problem key'
 );
 
 SELECT throws_ok(
