@@ -407,6 +407,7 @@ function prepareChapterSplit() {
           bookId: id,
           bookTitle: parsed.title || title,
           pageCount: parsed.spineCount,
+          firstReadableIndex: parsed.firstReadableIndex,
           chapters: parsed.chapters
         };
         message = parsed.chapters.length > 1
@@ -480,15 +481,16 @@ function addSplitBoundary() {
   if (!splitPlan || splitPlan.bookId !== currentId) return;
   const format = splitPlan.format || 'pdf';
   const unit = format === 'epub' ? 'EPUB spine document' : 'PDF page';
-  const nextDefault = Math.min(
+  const minPage = format === 'epub' ? (splitPlan.firstReadableIndex ?? 0) + 1 : 1;
+  const nextDefault = Math.max(minPage, Math.min(
     splitPlan.pageCount,
-    (splitPlan.chapters[splitPlan.chapters.length - 1]?.p ?? -1) + 2,
-  );
+    (splitPlan.chapters[splitPlan.chapters.length - 1]?.p ?? minPage - 2) + 2,
+  ));
   const rawPage = prompt('New chapter starts on which ' + unit + '? (1-based)', String(nextDefault));
   if (rawPage === null) return;
   const page = Number(rawPage);
-  if (!Number.isInteger(page) || page < 1 || page > splitPlan.pageCount) {
-    message = 'Enter a ' + unit + ' between 1 and ' + splitPlan.pageCount + '.';
+  if (!Number.isInteger(page) || page < minPage || page > splitPlan.pageCount) {
+    message = 'Enter a ' + unit + ' between ' + minPage + ' and ' + splitPlan.pageCount + '.';
     render();
     return;
   }
@@ -527,7 +529,7 @@ function redetectSplitBoundaries() {
       if (isEpub) {
         const parsed = await inspectEpubSplitPlan(file.data, plan.bookTitle);
         if (currentId !== id || splitPlan?.bookId !== id) return;
-        splitPlan = { ...plan, pageCount: parsed.spineCount, chapters: parsed.chapters };
+        splitPlan = { ...plan, pageCount: parsed.spineCount, firstReadableIndex: parsed.firstReadableIndex, chapters: parsed.chapters };
         message = 'EPUB chapter boundaries were detected again.';
       } else {
         const parsed = await readPdfPages(file.data, await loadPdfjs());
@@ -559,7 +561,7 @@ async function downloadSplitChapters() {
   let ranges;
   try {
     ranges = isEpub
-      ? buildEpubChapterRanges(plan.chapters, plan.pageCount, plan.bookTitle)
+      ? buildEpubChapterRanges(plan.chapters, plan.pageCount, plan.bookTitle, plan.firstReadableIndex ?? 0)
       : buildChapterRanges(plan.chapters, plan.pageCount, plan.bookTitle);
   } catch (error) {
     message = error instanceof Error ? error.message : 'The chapter boundaries are invalid.';
@@ -580,6 +582,7 @@ async function downloadSplitChapters() {
     if (isEpub) {
       const result = await splitEpubToZip(file.data, plan.chapters, {
         bookTitle: plan.bookTitle,
+        firstReadableIndex: plan.firstReadableIndex ?? 0,
         onProgress: (complete, total, range) => {
           message = 'Creating ' + range.title + ' (' + complete + '/' + total + ')…';
         }
@@ -611,7 +614,7 @@ function chapterSplitPanel() {
   let rangeError = '';
   try {
     ranges = isEpub
-      ? buildEpubChapterRanges(splitPlan.chapters, splitPlan.pageCount, splitPlan.bookTitle)
+      ? buildEpubChapterRanges(splitPlan.chapters, splitPlan.pageCount, splitPlan.bookTitle, splitPlan.firstReadableIndex ?? 0)
       : buildChapterRanges(splitPlan.chapters, splitPlan.pageCount, splitPlan.bookTitle);
   } catch (error) {
     rangeError = error instanceof Error ? error.message : 'Invalid chapter ranges.';
@@ -635,7 +638,7 @@ function chapterSplitPanel() {
           })),
         h('label', {}, h('span', {}, isEpub ? 'Starts at document' : 'Starts on PDF page'),
           h('input', {
-            type: 'number', min: '1', max: String(splitPlan.pageCount), value: String(chapter.p + 1),
+            type: 'number', min: String(isEpub ? (splitPlan.firstReadableIndex ?? 0) + 1 : 1), max: String(splitPlan.pageCount), value: String(chapter.p + 1),
             onchange: event => updateSplitChapter(index, 'p', event.target.value)
           }),
           !isEpub && splitPlan.pageLabels?.[chapter.p] &&
