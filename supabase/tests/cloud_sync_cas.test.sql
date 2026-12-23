@@ -110,10 +110,10 @@ SELECT results_eq(
 );
 
 SELECT results_eq(
-  $SELECT outcome FROM public.compare_and_set_user_progress(
+  $$SELECT outcome FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"stale_after_restore":true}', false, 3, '00000000-0000-4000-8000-000000000002'
-  )$,
-  $VALUES ('generation-conflict'::text)$,
+  )$$,
+  $$VALUES ('generation-conflict'::text)$$,
   'a pre-restore generation is rejected even when its integer revision matches'
 );
 SELECT is(
