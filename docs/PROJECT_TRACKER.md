@@ -1832,3 +1832,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - Offline library list rendering is generation-guarded so a delayed IndexedDB response cannot replace a newer render. Saved-problem opening is similarly guarded by request generation, button connection and saved ID; removing a saved problem invalidates pending opens.
 - Static UI regression assertions cover the offline render/open guards. No storage schema or package persistence semantics changed.
 - Backup: `backup/codeforces-phase5-before-offline-open-render-guards-20261223`.
+
+
+### Codeforces Phase 5 — offline library navigation and mutation ordering (23 December 2026)
+
+- Offline-library open reads are invalidated by online navigation, external offline opens, close events, removal and newer open requests. The library's own offline-open event is source-tagged so it does not invalidate itself.
+- Offline library rendering rejects stale/detached reads.
+- Per-problem downloads, refreshes and removals are serialized. A remove queued during refresh runs after refresh and leaves the package deleted; retry writes use the same per-problem queue.
+- Added Playwright scenarios for stale offline opens and remove-during-refresh, plus static contracts. Tests remain deferred.
+- Reuse: existing IndexedDB adapter and workspace navigation event; queue is in-memory and per-problem.
