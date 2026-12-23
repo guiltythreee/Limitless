@@ -269,10 +269,10 @@ assert.match(workspaceController, /if \(current === generation\) byId\("cf-pract
 assert.match(practice, /limitless:codeforces-navigation-started/, "online/offline problem navigation announces its start before awaiting storage");
 assert.match(offline, /event\.detail\?\.source !== 'offline-library'/, "offline-library opens do not invalidate their own read but other navigation does");
 assert.match(offline, /openOffline\(pack, 'offline-library'\)/, "offline-library open requests identify their navigation source");
-assert.match(offline, /const problemMutationQueues = new Map\(\)/, "offline package mutations share a per-problem serialization chain");
-assert.match(offline, /function download\(problem\)[\s\S]*?enqueueProblemMutation\(idFor\(problem\)/, "offline downloads serialize with refresh and removal for the same problem");
-assert.match(offline, /function refresh\(id\)[\s\S]*?enqueueProblemMutation\(id,/, "offline refresh cannot race a removal for the same problem");
-assert.match(offline, /function remove\(id\)[\s\S]*?enqueueProblemMutation\(id,/, "offline removal is ordered after any active refresh");
+assert.match(offline, /const packageMutationChains = new Map\(\)/, "offline package mutations share a per-problem serialization chain");
+assert.match(offline, /function download\(problem\)[\s\S]*?serializePackageMutation\(idFor\(problem\)/, "offline downloads serialize with refresh and removal for the same problem");
+assert.match(offline, /function refresh\(id\)[\s\S]*?serializePackageMutation\(id,/, "offline refresh cannot race a removal for the same problem");
+assert.match(offline, /function remove\(id\)[\s\S]*?serializePackageMutation\(id,/, "offline removal is ordered after any active refresh");
 assert.match(browserAudit, /Refresh\/remove race fixture/, "browser acceptance verifies a removed problem is not resurrected by a late refresh");
 assert.match(browserAudit, /Stale offline package/, "browser acceptance rejects an offline package read completed after a newer navigation");
 assert.match(practice, /close\(\) \{ return close\(\); \}/, "standalone navigation can request the draft-safe close operation");
