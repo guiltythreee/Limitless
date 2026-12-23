@@ -1,0 +1,38 @@
+name: Shared Optional Offline Platform Tests
+
+on:
+  pull_request:
+    paths:
+      - "shared/offline/**"
+      - ".github/workflows/test-shared-offline-platform.yml"
+  push:
+    branches: [main]
+    paths:
+      - "shared/offline/**"
+      - ".github/workflows/test-shared-offline-platform.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-offline-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Run shared offline capability lifecycle tests
+        run: node --test shared/offline/capability-registry.test.mjs
+      - name: Check shared offline modules
+        run: |
+          node --check shared/offline/capability-registry.mjs
+          node --check shared/offline/capability-registry.test.mjs
