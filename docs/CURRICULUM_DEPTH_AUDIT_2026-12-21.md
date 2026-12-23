@@ -101,9 +101,11 @@ The earlier source pass missed the imported `calculus/depth/` modules and `calcu
 
 See the [re-audit](CURRICULUM_REAUDIT_2026-12-21.md#calculus) for the corrected topic-by-topic findings, remaining gaps and a concrete counterexample issue. The core quiz still contains three questions per topic.
 
-## Combinatorics — four published lessons
+## Combinatorics — nine published lessons
 
-`counting`, `permutations`, `combinations` and `binomial` each have three quiz items in `combinatorics/lessons.mjs`. The lessons already contain several named illustrations, including restricted arrangements, necklaces, poker hands, lattice paths and the hockey-stick identity. Expand practice beyond recognition. Check the sum/product rules with overlapping cases, permutation overcounting, constrained selection and a binomial identity proved in two ways. Inclusion–exclusion, recurrences and generating functions require a scope decision before they are advertised as taught. `published-topics.mjs` lists only the four published topics.
+The current branch publishes nine learner-facing topics: `counting`, `permutations`, `combinations`, `binomial`, `stars-bars`, `inclusion`, `recurrence`, `pigeonhole` and `generating`. All nine have matching lesson records in `lessons.mjs`, matching entries in `published-topics.mjs`, and figure entries in `figures.mjs`; `registration.ts` exposes topics and lessons only when the matching lesson record exists. The earlier four-topic count is stale and must not be used as the current inventory.
+
+The expanded content includes worked derivations and applications: stars-and-bars with lower/upper bounds, inclusion–exclusion for unions/onto functions/derangements, constant-coefficient recurrences and counting recurrences, pigeonhole arguments, and ordinary generating functions for restricted sums. The three-question core quizzes remain a thin assessment layer relative to the breadth of each lesson. Continue with cold-solved transfer tasks, explicit assumptions and boundary cases. In particular, check repeated-root recurrences at degenerate roots, inclusion–exclusion intersection counts, generating-function coefficient calculations, and the distinction between distinct/labelled boxes and indistinguishable parts.
 
 ## Statistics — five recently added chapters
 
