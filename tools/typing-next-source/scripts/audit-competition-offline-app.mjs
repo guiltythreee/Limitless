@@ -43,6 +43,7 @@ try {
   const response = await cold.goto(origin + "/competition/", { waitUntil:"domcontentloaded", timeout:20000 });
   assert.equal(response?.status(), 200, "cold offline navigation must reopen Competition");
   await cold.getByRole("heading", { name:"Regional Qualification", exact:true }).waitFor();
+  await cold.locator('[data-screen-link="settings"]').click();
   await cold.locator("#start-date").waitFor({ state:"visible" });
   await cold.locator("#start-date").fill("2026-12-24");
   await cold.locator("#start-date").dispatchEvent("change");
@@ -53,6 +54,7 @@ try {
   const saved = await cold.evaluate(() => JSON.parse(localStorage.getItem("limitless.competition.regional-qualification.v1") || "{}"));
   assert.equal(saved.startDate, "2026-12-24", "campaign changes must persist offline");
   await cold.reload({ waitUntil:"domcontentloaded" });
+  await cold.locator('[data-screen-link="settings"]').click();
   await cold.locator("#start-date").waitFor({ state:"visible" });
   assert.equal(await cold.locator("#start-date").inputValue(), "2026-12-24", "offline reload must restore local campaign state");
   assert.deepEqual(errors, [], "offline Competition reopen must not produce uncaught page errors");
