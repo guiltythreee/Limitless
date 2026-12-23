@@ -119,3 +119,21 @@ test("refresh distinguishes installed current and stale versions", async () => {
   adapter.active = { version: "2" };
   assert.equal((await manager.refresh("maths-trainer")).state, "available");
 });
+
+test("cancelled staged installs roll back without replacing the previous version", async () => {
+  const previous = { version: "1", token: "previous" };
+  const adapter = memoryAdapter(previous);
+  const originalInstall = adapter.install;
+  const controller = new AbortController();
+  adapter.install = async args => {
+    const candidate = await originalInstall(args);
+    controller.abort();
+    return candidate;
+  };
+  const { manager } = setup({ adapter });
+  await assert.rejects(
+    () => manager.install("maths-trainer", { signal: controller.signal }),
+    error => error.code === "install-aborted"
+  );
+  assert.equal(adapter.active, previous);
+});
