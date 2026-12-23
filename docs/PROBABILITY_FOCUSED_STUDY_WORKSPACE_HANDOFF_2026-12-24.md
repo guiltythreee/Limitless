@@ -12,7 +12,7 @@ Across the academic study sections, learners should reach the actual chapter, le
 
 ## Implemented
 
-- Reduced the vertical footprint and headline scale of the Probability, Linear Algebra and Logical Reasoning course introductions. Applied consistent compact sizing to shared study landing heroes, Statistics and Mathematics hub hero surfaces through the shared learner-experience stylesheet.
+- Reduced the vertical footprint and headline scale of the Probability, Linear Algebra and Logical Reasoning course introductions. Applied consistent compact sizing to shared study landing heroes, the Statistics entry surface and Mathematics hub hero. Calculus now loads the same shared stylesheet, including its existing compact study-hero rules.
 - Restored a chapter-organised topic-wise question view in Probability, Linear Algebra and Logical Reasoning. It groups chapters by sequence, shows question/attempt counts and compact progress, and keeps chapters with no questions visible but non-interactive instead of silently omitting them.
 - Chapter rows link directly to the owning discipline's selected chapter practice view, respecting each module's production base path.
 - Fixed the practice queue defect across all three question workspaces: the visible question list can be narrowed by attempted status, difficulty or topic, but opening a question now constructs the player queue from the complete selected chapter/scope (or the explicitly selected topic), not the already filtered display list. Sorting remains respected.
