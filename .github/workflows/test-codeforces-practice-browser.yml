@@ -13,7 +13,9 @@ on:
       - "tools/typing-next-source/package-lock.json"
       - ".github/workflows/test-codeforces-practice-browser.yml"
   push:
-    branches: [main]
+    branches:
+      - main
+      - feat/codeforces-stress-run-history-current-main-20261223
     paths:
       - "codeforces-red/**"
       - "scripts/test-codeforces-practice-ui.mjs"
