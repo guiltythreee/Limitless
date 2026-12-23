@@ -589,7 +589,6 @@
         "tooling/labs/jsxgraph/",
         "calculus/index.html",
         "tooling/web-quality/audit-calculus.mjs",
-        ".github/workflows/calculus-resource-audit.yml"
       ],
       "integration_points": [
         "Pinned JSXGraph powers the existing static tangent/derivative explorer route.",
@@ -619,7 +618,6 @@
       "contract_test_paths": [
         "tooling/web-quality/audit-labs.mjs",
         "scripts/verify-open-source-tooling-production.mjs",
-        ".github/workflows/calculus-resource-audit.yml",
         "tooling/web-quality/audit-calculus.mjs"
       ]
     },
