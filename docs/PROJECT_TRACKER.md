@@ -3727,3 +3727,15 @@ The detailed source ownership, reuse receipts, manual acceptance protocol and hi
 
 
 - Test-fixture review corrected the PGN file-import fixture to contain real line breaks; exact-head browser validation is pending. Commit: `913e205a02edda74293500b8554999834826367f`.
+
+
+## Chess trainer — Lichess puzzle ingestion foundation — 24 December 2026
+
+- Active implementation remains [PR #1370](https://github.com/guiltythreee/Limitless/pull/1370), branch `feat/chess-training-foundation-20261223`. The branch was reconciled with current `main` at `4aec256ce7f5ccb4eaa580fc3cfe8b760348e353` using merge commit `0f03c74cdbb76d529a3c644de7f09b12c5fbb85d`; it is zero commits behind at this checkpoint.
+- Preserved pre-import source checkpoint: `backup/chess-before-lichess-data-20261224`.
+- Added deterministic official Lichess CSV importer `chess-source/scripts/import-lichess-puzzles.mjs`, plus Node tests `chess-source/scripts/import-lichess-puzzles.test.mjs`; existing `npm run test:adapter` includes the new tests. No package dependency or lockfile change.
+- Import contract: CC0 Lichess Open Database; CSV/metadata scan; deterministic hash selection across five rating bands; chess.js replay validation of bounded selected candidates; opponent setup move separated from learner solution; versioned JSON output and provenance/checksum manifest. Default cap is 250 puzzles per rating band.
+- The importer explicitly does not claim full-corpus chess.js validation: only selected candidates are replay-validated. The source dataset has not yet been downloaded/imported; no Lichess puzzle data is bundled or wired into learner practice.
+- Exact-head Open-source tooling validation run for current code head `322b721980c4980372ae645f18402897ae8c16ea`: [run #51425839558](https://github.com/guiltythreee/Limitless/actions/runs/51425839558). At tracker update, its Chess validation job is queued; do not claim a pass until it completes.
+- No Stockfish engine/binary, learner-model, curriculum UI, public route, production deployment, external game-account connection, or cross-device learner sync was added. Stockfish GPL distribution approval remains a separate human gate.
+- Next action: finish exact-head importer/Chess CI; fix only concrete failures; preserve a backup after the first green compile/test checkpoint; then import a dated official Lichess archive and inspect the resulting sample before connecting it to practice.
