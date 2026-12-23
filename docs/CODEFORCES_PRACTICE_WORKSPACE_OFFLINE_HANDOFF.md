@@ -2,7 +2,7 @@
 
 PR #1271 now extends the existing workspace execution lifecycle:
 
-- A browser offline event aborts an active online sample/custom execution. The in-progress card is marked cancelled and the learner is told to reconnect and rerun; the existing execution-generation token prevents a late provider response from rendering stale output.
+- A browser offline event aborts an active **network-dependent** sample/custom execution only. Local providers continue running across disconnects. The in-progress remote card is marked cancelled and the learner is told to reconnect and rerun; the existing execution-generation token prevents a late provider response from rendering stale output.
 - An active saved-counterexample replay is aborted on disconnect. The local-only differential stress loop is not coupled to network connectivity.
 - online refreshes provider availability. Existing local/offline problem packages, IndexedDB drafts/custom tests, localStorage settings/history, and service-worker cache ownership are unchanged.
 - Reuse: existing activeExecutionController, executionGeneration, replay AbortController, provider registry and browser connectivity events. No new state store or connectivity abstraction.
