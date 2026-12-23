@@ -1296,3 +1296,14 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - This is UI/session protection only: the existing IndexedDB operations and durable package writes are unchanged. No new store or request framework was added.
 - Backup: `backup/codeforces-phase5-before-offline-open-render-guards-20261223`.
 - Static regression assertions added; runtime tests remain deferred.
+
+
+## Offline-library navigation and mutation ordering — 23 December 2026
+
+- Online problem navigation and external/standalone offline opens announce navigation start before asynchronous draft/storage work. The offline-library open handler identifies its own source so it does not invalidate itself; all other navigation and close events invalidate a pending saved-package read.
+- Offline library rendering and open requests use separate monotonic generations. Detached/replaced buttons and stale IndexedDB reads cannot open or repaint an obsolete item.
+- Per-problem offline package mutations are serialized in memory across download, refresh and remove. Removing a problem during refresh now queues after the refresh commit, so the refresh cannot resurrect the removed package. Storage-retry saves/removes use the same queue.
+- Added Playwright coverage for a saved-package read completing after newer navigation and for remove-during-refresh ordering, plus static contracts.
+- Reuse: existing IndexedDB adapter, current workspace navigation event and DOM generations. The mutation chain is in-memory only; no second database or persistent queue was added.
+- Backup: backup/codeforces-phase5-before-standalone-navigation-races-20261223.
+- Runtime tests remain deferred until the implementation batch is complete.
