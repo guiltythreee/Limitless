@@ -237,3 +237,23 @@ test("handles the tracked WO200 past-paper scan as readable text or an explicit 
   assertValidCorpusChapterMap(result, "wo200-past-papers-scan.pdf");
 });
 
+
+
+for (const fixture of [
+  "wo200-test1-bottom-up-guide.pdf",
+  "wo200-test1-model-answers.pdf",
+]) {
+  test(`audits the tracked ${fixture} through the canonical PDF importer`, async () => {
+    const bytes = new Uint8Array(await readFile(new URL(
+      `../../../../../metallurgy/data/wo200/resources/${fixture}`,
+      import.meta.url,
+    )));
+    const result = await readPdf(bytes);
+    console.log("PDF page structure " + JSON.stringify(result.pages.map((blocks, index) => ({
+      pdfPage: index + 1,
+      headingBlocks: blocks.filter((block) => block.t === "h").map((block) => block.text),
+      textExcerpt: blocks.map((block) => block.text).join(" ").slice(0, 600),
+    }))));
+    assertValidCorpusChapterMap(result, fixture);
+  });
+}
