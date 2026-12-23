@@ -87,33 +87,33 @@ SELECT is((SELECT count(*) FROM public.user_progress WHERE storage_key = 'bookke
 
 SELECT results_eq(
   $$SELECT outcome, revision FROM public.compare_and_set_user_progress(
-    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"version":2}', false, 1
-  , '00000000-0000-4000-8000-000000000001')$$,
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"version":2}', false, 1, '00000000-0000-4000-8000-000000000001'
+  )$$,
   $$VALUES ('applied'::text, 2::bigint)$$,
   'a write against the current revision is applied and increments the revision'
 );
 
 SELECT results_eq(
   $$SELECT outcome, revision, value_text FROM public.compare_and_set_user_progress(
-    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"version":3}', false, 1
-  , '00000000-0000-4000-8000-000000000001')$$,
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"version":3}', false, 1, '00000000-0000-4000-8000-000000000001'
+  )$$,
   $$VALUES ('conflict'::text, 2::bigint, '{"version":2}'::text)$$,
   'a stale write returns the current value without overwriting it'
 );
 
 SELECT results_eq(
   $$SELECT outcome, revision, is_deleted FROM public.compare_and_set_user_progress(
-    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', NULL, true, 2
-  , '00000000-0000-4000-8000-000000000001')$$,
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', NULL, true, 2, '00000000-0000-4000-8000-000000000001'
+  )$$,
   $$VALUES ('applied'::text, 3::bigint, true)$$,
   'a current tombstone is applied as the next revision'
 );
 
 SELECT results_eq(
-  $$SELECT outcome FROM public.compare_and_set_user_progress(
+  $SELECT outcome FROM public.compare_and_set_user_progress(
     '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"stale_after_restore":true}', false, 3, '00000000-0000-4000-8000-000000000002'
-  )$$,
-  $$VALUES ('generation-conflict'::text)$$,
+  )$,
+  $VALUES ('generation-conflict'::text)$,
   'a pre-restore generation is rejected even when its integer revision matches'
 );
 SELECT is(
@@ -122,6 +122,124 @@ SELECT is(
       AND storage_key = 'hc3-progress-v3'),
   true,
   'a generation mismatch cannot overwrite the restored row or resurrect its tombstone'
+);
+
+SELECT results_eq(
+  $$SELECT outcome, revision, is_deleted FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"resurrect":true}', false, 2, '00000000-0000-4000-8000-000000000001'
+  )$$,
+  $$VALUES ('conflict'::text, 3::bigint, true)$$,
+  'a stale write cannot resurrect a newer tombstone'
+);
+
+SELECT results_eq(
+  $$SELECT outcome, revision FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'limitless.profile-equipment.v1', '{"title":"test"}', false, NULL, '00000000-0000-4000-8000-000000000001'
+  )$$,
+  $$VALUES ('applied'::text, 1::bigint)$$,
+  'a first write inserts an approved key at revision one'
+);
+
+SELECT results_eq(
+  $$SELECT outcome, revision FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'limitless.competition.codeforces-note.v1.123A', 'synthetic note', false, NULL, '00000000-0000-4000-8000-000000000001'
+  )$$,
+  $$VALUES ('applied'::text, 1::bigint)$$,
+  'the documented dynamic Codeforces problem-note prefix accepts a problem key'
+);
+
+SELECT throws_ok(
+  $$SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'limitless.competition.codeforces-note.v1.', 'empty-suffix', false, NULL, '00000000-0000-4000-8000-000000000001'
+  )$$,
+  '22023', 'Storage key is not registered for cloud sync',
+  'the dynamic Codeforces note prefix requires a non-empty problem key'
+);
+
+SELECT throws_ok(
+  $$SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000002', 'hc3-progress-v3', '{"bad":true}', false, NULL, '00000000-0000-4000-8000-000000000001'
+  )$$,
+  '42501', 'The requested account does not match the authenticated user',
+  'the RPC rejects a caller-supplied account other than auth.uid()'
+);
+
+SELECT throws_ok(
+  $$SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'unregistered.test.key', '{"bad":true}', false, NULL, '00000000-0000-4000-8000-000000000001'
+  )$$,
+  '22023', 'Storage key is not registered for cloud sync',
+  'the database rejects an unregistered storage key'
+);
+
+SELECT throws_ok(
+  $$SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'limitless.bookTracker.test', '{"private":true}', false, NULL, '00000000-0000-4000-8000-000000000001'
+  )$$,
+  '22023', 'Storage key is not registered for cloud sync',
+  'the database rejects the device-local Lectern namespace'
+);
+
+SELECT throws_ok(
+  $$SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"bad":true}', false, 0, '00000000-0000-4000-8000-000000000001'
+  )$$,
+  '22023', 'Invalid expected revision',
+  'the RPC rejects zero or negative expected revisions'
+);
+SELECT throws_ok(
+  $$SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', 'not-null-for-delete', true, 3, '00000000-0000-4000-8000-000000000001'
+  )$$,
+  '22023', 'Invalid progress value/tombstone state',
+  'the RPC rejects malformed tombstone payloads'
+);
+
+SELECT set_config('request.jwt.claim.sub', '', true);
+SELECT throws_ok(
+  $$SELECT * FROM public.compare_and_set_user_progress(
+    '00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', '{"bad":true}', false, 3, '00000000-0000-4000-8000-000000000001'
+  )$$,
+  '28000', 'Authentication is required',
+  'the RPC rejects calls without an authenticated user'
+);
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
+
+SELECT throws_ok(
+  $$INSERT INTO public.user_progress (user_id, storage_key, value_text)
+    VALUES ('00000000-0000-0000-0000-000000000001', 'hc3-progress-v3', 'direct')$$,
+  '42501', 'permission denied for table user_progress',
+  'authenticated cannot bypass CAS with a direct INSERT'
+);
+SELECT throws_ok(
+  $$UPDATE public.user_progress SET value_text = 'direct'
+    WHERE user_id = '00000000-0000-0000-0000-000000000001' AND storage_key = 'hc3-progress-v3'$$,
+  '42501', 'permission denied for table user_progress',
+  'authenticated cannot bypass CAS with a direct UPDATE'
+);
+SELECT throws_ok(
+  $$DELETE FROM public.user_progress
+    WHERE user_id = '00000000-0000-0000-0000-000000000001' AND storage_key = 'hc3-progress-v3'$$,
+  '42501', 'permission denied for table user_progress',
+  'authenticated cannot bypass CAS with a direct DELETE'
+);
+
+RESET ROLE;
+
+SELECT is(
+  (SELECT value_text FROM public.user_progress
+    WHERE user_id = '00000000-0000-0000-0000-000000000003'
+      AND storage_key = 'legacy-unregistered-v1'),
+  'preserve-this-row'::text,
+  'the ordered additive migrations preserve existing unregistered rows unchanged'
+);
+
+SELECT is(
+  (SELECT revision FROM public.user_progress
+    WHERE user_id = '00000000-0000-0000-0000-000000000003'
+      AND storage_key = 'legacy-unregistered-v1'),
+  1::bigint,
+  'existing rows receive the initial revision without being rewritten'
 );
 
 SELECT * FROM finish();
