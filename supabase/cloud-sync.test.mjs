@@ -32,7 +32,7 @@ assert.match(migration, /add column if not exists revision bigint not null defau
   "the existing production table receives an additive revision migration");
 assert.match(allowlistMigration, /alter table public\.user_progress enable row level security/i,
   "the upgrade migration explicitly enables RLS before relying on its SELECT policy");
-assert.match(migration, /alter table public\.user_progress enable row level security[\s\S]*?from pg_policies[\s\S]*?execute format\('drop policy %I on public\\.user_progress'/i,
+assert.match(migration, /alter table public\.user_progress enable row level security[\s\S]*?from pg_policies[\s\S]*?execute format\('drop policy %I on public\.user_progress'/i,
   "the first migration enables RLS and removes every legacy policy so the interval before allowlist installation fails closed");
 assert.match(allowlistMigration, /storage key is not registered for cloud sync/i,
   "the RPC rejects keys outside the approved cloud-sync registry");
