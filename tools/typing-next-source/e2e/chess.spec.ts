@@ -240,3 +240,40 @@ test("PGN replay reports malformed input and supports local file import",async({
   await expect(page.getByText("Player A – Player B",{exact:true})).toBeVisible();
   await expect(page.getByText("position 0 of 2")).toBeVisible();
 });
+
+
+test("Lichess practice plays the full multi-move line and saves each learner move locally",async({page})=>{
+  await page.goto("/chess/");
+  await page.getByRole("button",{name:"Lichess puzzles"}).click();
+  await expect(page.getByRole("heading",{name:"Tactical training"})).toBeVisible();
+  await expect(page.locator(".board-topline")).toContainText("LICHESS PUZZLE gG41r");
+
+  const board=page.locator(".board-surface").getByRole("group",{name:"Chess board"});
+  await expect(board.getByRole("button",{name:"d7, black rook"})).toBeVisible();
+  await expect(board.getByRole("button",{name:"b4, white bishop"})).toBeVisible();
+
+  await board.getByRole("button",{name:"d7, black rook"}).click();
+  await board.getByRole("button",{name:/^d1(,|$)/}).click();
+  // The recorded white reply is applied automatically, without learner input.
+  await expect(board.getByRole("button",{name:"d1, black rook"})).toBeVisible();
+  await expect(board.getByRole("button",{name:"e1, white bishop"})).toBeVisible();
+  await expect(page.locator(".move-history")).toContainText("Rd1+");
+  await expect(page.locator(".move-history")).toContainText("Be1");
+
+  await board.getByRole("button",{name:"d1, black rook"}).click();
+  await board.getByRole("button",{name:/^e1, white bishop$/}).click();
+  await expect(page.getByRole("status")).toContainText("Solved. The full recorded continuation is complete.");
+  await expect(board.getByRole("button",{name:"e1, black rook"})).toBeVisible();
+  await expect(page.locator(".move-history")).toContainText("Rxe1#");
+  await expect(page.locator(".local-history-card")).toContainText("Saved attempts");
+  await expect(page.locator(".local-history-card .attempt-row strong")).toHaveText("2");
+
+  const attempts=await page.evaluate(()=>JSON.parse(localStorage.getItem("limitless.chess.events.v1")||"{}").events);
+  expect(attempts).toHaveLength(2);
+  expect(attempts.map((event:{source:string})=>event.source)).toEqual(["lichess","lichess"]);
+  expect(attempts.map((event:{moveUci:string})=>event.moveUci)).toEqual(["d7d1","d1e1"]);
+  expect(attempts.map((event:{correct:boolean})=>event.correct)).toEqual([true,true]);
+  expect(attempts.every((event:{skillIds:string[]})=>event.skillIds.length>0)).toBe(true);
+  expect(attempts.every((event:{candidateMoves:string[]})=>event.candidateMoves.length>0)).toBe(true);
+  expect(attempts[0].puzzleSetVersion).toContain("lichess-puzzles-2026-12-01-sample-v1");
+});
