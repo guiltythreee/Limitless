@@ -42,7 +42,7 @@ node tools/lectern/mobile/appium-smoke.mjs
 
 The Appium run verifies the real mobile browser shell and offline storage boundary, then injects a temporary two-chapter EPUB fixture into Lectern's file input. It exercises TOC detection, chapter review, local ZIP export, package navigation/spine validation, reopening both output EPUBs, asset and linked-footnote retention, original-byte preservation, and mobile viewport overflow. The generated ZIP is inspected inside the browser rather than downloaded to the device. The temporary fixture book is deleted before the session ends. The script does not upload a learner book or alter existing library entries.
 
-The fixture is injected through the browser File API, so this automated path does not replace the manual operating-system file-picker check below.
+The fixture is injected through the browser File API, so this automated path does not replace the manual operating-system file-picker check below. If the run reports a fixture-cleanup warning, remove only the temporary book whose title begins with “Lectern Mobile EPUB” and includes a short unique suffix.
 
 ## Manual device acceptance
 
