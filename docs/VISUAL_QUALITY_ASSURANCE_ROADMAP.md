@@ -1,0 +1,176 @@
+# Limitless visual quality assurance roadmap
+
+**Status:** draft; implementation started.  
+**Related foundation:** [PR #1399 — Site-wide visual development and theme parity](https://github.com/guiltythreee/Limitless/pull/1399).  
+**Working branch:** project/visual-quality-assurance-20261224.  
+**Purpose:** make visual quality a continuously verified property of the product, not a one-time redesign or a reviewer memory test.
+
+This is an internal engineering plan. It does not introduce a learner-facing dashboard, a second design system, or a blanket reskin.
+
+## 1. Desired outcome
+
+Every important Limitless route remains usable, readable and coherent as features are added. The quality system must verify the rendered experience in both themes, across representative screen sizes and interaction states, while preserving each subject's identity and existing functionality.
+
+The canonical visual foundation and component systems remain the owners of visual design. This project adds independent verification and feedback around them; it must not create parallel theme tokens or component registries.
+
+## 2. Non-negotiable principles
+
+1. **Use the canonical design system.** New UI reuses semantic theme roles, typography, spacing and existing components. Add a shared primitive only when a demonstrated reusable gap exists.
+2. **Test the rendered result.** CSS lint and token checks are necessary but cannot establish contrast, layout, hierarchy or readability.
+3. **Light and dark are peer modes.** Every applicable route and component must work in both; saved preference must override the operating-system preference and persist through navigation/reload.
+4. **Readability outranks decoration.** Normal text contrast meets WCAG 2.2 AA (4.5:1); large text and meaningful non-text controls meet applicable 3:1 criteria. Reading copy targets at least 16 CSS px, line-height 1.6–1.8 and a comfortable reading measure. Supplementary metadata is not a substitute for essential instructions.
+5. **Responsive means usable, not merely fitting.** No page-wide horizontal overflow; controls remain operable at mobile widths and 200% zoom. Wide tables, code and equations may scroll inside labelled containers.
+6. **Protect subject identity.** Chess boards, code editors, mathematical workspaces, reading interfaces and manually curated discipline designs have different interaction needs. Share accessibility and theme foundations, not forced layouts. Metallurgy remains protected from blanket reskinning.
+7. **Do not regress functionality or data.** Visual changes must preserve routes, keyboard behaviour, content, learner progress, local files, annotations, storage contracts and offline support.
+8. **No new hosted service or paid dependency.** Prefer existing repository tooling and locally run open-source checks. Any paid/hosted dependency requires owner approval.
+
+## 3. Quality assurance layers
+
+### A. Design foundations and static policy — existing foundation work
+
+- Semantic colour roles for page, surface, raised surface, primary/secondary/subtle text, borders, accents, focus and status.
+- Shared typography, spacing, radii and elevation scales.
+- Component colour literals are prohibited outside the canonical palette or reviewed exceptions.
+- Preserve visible keyboard focus, forced-colour support and reduced motion.
+- Check changed CSS declarations in CI without forcing unrelated legacy cleanup.
+
+**Owner:** Visual Development Standard and shared visual foundation.  
+**Acceptance:** policy tests pass; rendered acceptance remains a separate gate.
+
+### B. Browser-based route and theme acceptance — first implementation in this branch
+
+Use the already-installed Playwright and axe-core dependencies in tooling/web-quality/package.json; do not add another browser runner or accessibility engine.
+
+Initial representative routes:
+- Home (/)
+- Mathematics (/mathematics/)
+- Competition (/competition/)
+- Studies design-system gallery (/studies-design-system/)
+- Game Theory (/game-theory/)
+- Codeforces practice (/codeforces-red/)
+- Metallurgy (/metallurgy/)
+- Lectern (/tools/lectern/)
+
+For each route, exercise saved light/dark preference at desktop (1365 px), a 683 px desktop reflow viewport (a practical proxy for 200% zoom at a 1365 px desktop width), and mobile (390 px). This produces 48 route/theme/viewport cases. The 683 px viewport is explicitly a reflow proxy, not an actual browser zoom operation. Capture screenshots as CI artifacts for human review; these are evidence, not yet an automatically approved screenshot baseline.
+
+Checks:
+- Route responds successfully and the page reaches a stable loaded state.
+- No uncaught page errors.
+- The saved theme is applied and remains the authoritative theme.
+- No page-wide horizontal overflow.
+- Run axe against WCAG A/AA, WCAG 2.1/2.2 AA and best-practice rules.
+- Record all findings across every route even when one case fails; always write the JSON report and capture screenshots where a page rendered. Route, browser, asset, overflow, audit errors and critical violations fail CI. During initial baseline adoption, serious violations are reported for triage. After the existing baseline is measured and remediated, enable strict mode so serious violations fail too.
+- Save desktop/mobile screenshots for both themes to a CI artifact.
+
+**Important:** axe does not prove every visual requirement. Canvas, image-backed text, dynamic states and subject-specific interactions need explicit tests and human review.
+
+### C. Visual regression testing — next phase
+
+- Introduce approved screenshots only after route/theme baselines have been reviewed by a human.
+- Compare stable page regions at fixed browser, font and viewport settings.
+- Mask timestamps, randomised charts, user data and other intentionally variable regions.
+- Require review for meaningful screenshot changes; do not blindly update snapshots to make CI green.
+- Keep snapshots scoped by route, theme and viewport. Avoid generating huge or noisy baselines.
+- Use component-level screenshots for reusable primitives and page-level screenshots for representative journeys.
+
+**Gate:** baseline changes require explicit reviewer approval and a short explanation of the intended visual change.
+
+### D. Readability, contrast and content ergonomics
+
+- Measure actual rendered foreground/background contrast, including text over images and translucent surfaces.
+- Check headings, body copy, labels, placeholders, helper text, disabled states and error/success messages.
+- Verify text remains understandable at 200% zoom and with increased text size where supported.
+- Check line length, paragraph spacing, heading hierarchy and dense uppercase microcopy.
+- Include real educational content: long explanations, mathematical notation, equations, code, tables and worked examples.
+- Verify empty, loading, error, saved-progress and returning-user states.
+- Do not automatically rewrite user-facing content to satisfy simplistic text heuristics.
+
+### E. Responsive and interaction acceptance
+
+- Cover narrow mobile, standard mobile, tablet portrait/landscape and desktop.
+- Test keyboard-only navigation, visible focus, logical focus order, Escape behaviour and accessible names.
+- Test touch target usability and avoid hover-only interactions.
+- Check dialogs, menus, tabs, forms, tables, editors and navigation at responsive breakpoints.
+- Test reduced motion and forced-colour mode.
+- Preserve component-specific interactions: chess move input, code editor controls, mathematical interactions and reader controls need domain-owned acceptance tests.
+
+### F. Shared component governance
+
+- Inventory existing buttons, fields, cards, dialogs, navigation, tabs, tables, notices and state patterns before adding components.
+- Select one canonical implementation per reusable pattern; adapt existing components rather than creating duplicates.
+- Document token usage, states, keyboard behaviour and examples in the existing component gallery/docs.
+- Require new shared primitives to have at least one real consumer and tests for default, focus, disabled and error/selected states where applicable.
+- Avoid migrating all old pages in one sweep; migrate only when a real feature touches the surface or a high-impact defect is found.
+
+### G. Performance and production monitoring
+
+- Reuse existing Lighthouse CI configuration and web-quality scripts.
+- Monitor layout shift, rendering cost, large assets, font loading and CSS/JS growth.
+- Avoid heavy blur, permanent animation and oversized decorative artwork behind reading content.
+- Run a small production smoke sample after approved deployments: theme persistence, key route loads, missing styles/assets, JS errors and mobile overflow.
+- Keep production monitoring read-only. It must not mutate learner data or automatically deploy fixes.
+
+### H. Developer quality dashboard — later, only if evidence justifies it
+
+A private developer-facing view may summarise route/theme coverage, unresolved accessibility findings, visual-regression review, responsive coverage and performance trends. It must link to reproducible evidence and failing routes, not produce an unexplained vanity score. Do not build a dashboard before the checks and evidence model are stable.
+
+## 4. Adoption and enforcement
+
+| Stage | Scope | Merge behaviour |
+|---|---|---|
+| 0 — Foundation | Shared tokens and changed-line CSS policy | Existing checks; visual foundation PR must be reconciled and validated |
+| 1 — Browser baseline | Representative routes, themes, viewports, axe and screenshots | Critical accessibility, JS errors, route failures and page overflow fail; serious findings reported |
+| 2 — Baseline cleanup | Triage serious violations and known route-specific exceptions | Enable strict serious-violation failure after measured baseline is clean enough |
+| 3 — Visual regression | Human-approved screenshot baselines | Unexpected diffs require review; intentional changes require approved baseline update |
+| 4 — Full acceptance | More routes, content states, zoom, keyboard and domain-specific interactions | Required checks for all affected routes/components |
+| 5 — Production feedback | Post-deploy smoke and quality trend | Detect and report regressions; no automatic production mutation |
+
+The required check names must be added to main branch protection/rulesets by an authorized repository administrator. A workflow existing in a PR does not make it a hard merge blocker. Verify branch protection after the workflow is merged; do not claim enforcement until the exact check is required.
+
+## 5. Exceptions and baseline management
+
+- Every exception names the route/component, exact rule, reason, owner/reviewer and revisit condition.
+- Subject identity is not a blanket exemption from contrast, focus, readability or keyboard access.
+- Do not mask large parts of a page in screenshot tests.
+- Do not lower thresholds globally to silence existing defects.
+- Existing legacy findings are recorded and prioritised; new changes must not worsen them.
+- A baseline update is evidence of an approved change, not a substitute for reviewing it.
+
+## 6. First implementation delivered by this branch
+
+- [x] Draft this roadmap and acceptance policy.
+- [x] Reuse the existing tooling/web-quality Playwright + axe-core installation.
+- [x] Add a representative route/theme/viewport browser audit.
+- [x] Add a pull-request workflow using the existing static test server.
+- [x] Upload screenshots and machine-readable audit results for review.
+- [ ] Validate exact-head CI and tune only evidenced failures.
+- [ ] After PR #1399 is reconciled/merged, link the canonical visual standard and make the browser gate part of its ongoing enforcement.
+
+## 7. Explicitly out of scope for the first pass
+
+- Blanket reskin or migration of every route.
+- Replacing the existing Studies design system or any subject-specific UI.
+- Automatically changing screenshots or CSS to make tests pass.
+- Building a learner-facing visual score or a premature developer dashboard.
+- Adding paid visual-testing services, hosted font services or a new dependency stack.
+- Claiming WCAG compliance from axe alone.
+- Production deployment from this PR.
+
+## 8. Reuse decision
+
+**Decision: Borrow.** The repository already pins Playwright and axe-core in tooling/web-quality/package.json, has browser audits in tooling/web-quality/audit-calculus.mjs and audit-labs.mjs, and has a whole-repository static server at tools/math/tests/serve-math-static.mjs. Extend these existing tools rather than introducing another runner, accessibility library or server. The existing Lighthouse configuration remains the performance audit owner. No external candidate or new dependency is needed for this first browser baseline.
+
+## 9. Validation record
+
+To be updated against the exact branch head:
+- Local syntax/test results: not available in this environment.
+- Exact-head workflow run: pending; GitHub Actions has not assigned the browser job to a runner. The workflow trigger was narrowed to rendered product surfaces and shared styling so documentation-only changes and unrelated tooling/compiler changes do not queue the browser suite.
+- Routes/themes/viewports exercised: pending runner execution; the audit defines 8 routes × 2 themes × 3 viewports.
+- Accessibility findings and severity: pending runner execution.
+- Screenshot artifact: pending runner execution.
+- Unverified states and follow-up: full interaction coverage, 200% browser zoom (the 683 px viewport is only a reflow proxy), and approved screenshot baselines remain later phases.
+
+
+## Run scheduling correction — 24 December 2026
+
+The first observed browser job (`51435559048`) ended as `cancelled`. The workflow used `cancel-in-progress: true`, which allows a newer commit's run in the same concurrency group to terminate an active 48-case audit. The workflow now uses `cancel-in-progress: false`: an active exact-head run is allowed to finish, while GitHub retains only the newest pending run for the group. This removes avoidable cancellation without introducing another runner or service. The previous workflow is preserved at `backup/site-visual-quality-before-concurrency-fix-20261224`. The new workflow commit is `f79f82cc20b82217a062d3dbafbd348d997ce65b`; browser validation is still pending.
