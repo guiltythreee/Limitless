@@ -149,7 +149,24 @@ Expected: authenticated SELECT true and all other listed table privileges false.
 
 This is not a verified no-user rollout. The revision column's default initializes existing rows at revision 1; their `value_text`, `is_deleted`, `user_id` and `storage_key` values must remain unchanged. Do not delete, rewrite or clean up any pre-existing row.
 
-## 3. Synthetic acceptance test
+## 3. Backup/restore and revision-recovery gate
+
+Feature-owned browser exports are not a backup of the Supabase cloud mirror. The existing feature backup formats intentionally exclude authentication data, cloud-sync owner/outbox internals and the server-side `public.user_progress` table. Verify the Supabase project's own database backup/PITR coverage, retention and restore procedure separately; do not treat the feature backup compatibility matrix as coverage for this table.
+
+**A restore-generation hazard is currently unresolved.** The CAS token is only `revision bigint`. A point-in-time restore can rewind a row from revision R+1 to R while a device still has an outbox based on R. After the restore, that stale write can match the restored integer revision and be accepted as a fresh CAS update, even though it was created against the pre-restore timeline. The current implementation has no restore-generation/epoch fence. Therefore, backup/restore compatibility is **not established**, and a successful ordinary stale-write test does not close this gap.
+
+Before production rollout, add and independently review a recovery fence (for example, a server-controlled sync generation that is rotated after restore and included in every CAS baseline) or another protocol that provably invalidates all pre-restore outboxes. Test the actual recovery sequence with disposable data:
+
+1. Create synthetic row A at revision R and take a disposable database snapshot.
+2. Leave device A with an offline pending write whose baseline is R.
+3. Commit a competing write from device B so the live row advances to R+1.
+4. Restore the snapshot in an isolated disposable environment, returning the row to R.
+5. Reconnect device A. Its pre-restore outbox must **not** be silently accepted just because its integer baseline matches R; require an explicit safe conflict/recovery path.
+6. Verify the restored row, tombstone state, revision metadata, RLS policies, RPC definition, function/table grants and required triggers. Keep all test accounts and values synthetic.
+
+Do not claim backup/restore compatibility, resume sync after a production restore, or treat local outboxes as safe across a database rewind until this fence/protocol exists and the test passes. The live project's backup configuration and restore rehearsal have not been inspected from this workstream.
+
+## 4. Synthetic acceptance test
 
 Use two independent browser profiles signed into one disposable test account and one approved synthetic progress key. Do not use Bookkeys or Lectern keys.
 
