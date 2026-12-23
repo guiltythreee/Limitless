@@ -23,7 +23,7 @@ Apply both migrations in this exact order:
 1. `supabase/migrations/20261219_user_progress_compare_and_set.sql`
 2. `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql`
 
-Do not edit the SQL during application. Record only the project reference, migration commits, timestamp and pass/fail result. The first migration adds a revision column and RPC and revokes direct browser writes. The second tightens the RPC and replaces the authenticated SELECT RLS policy so both writes and reads are limited to the reviewed 37-key registry plus the single documented Codeforces-note prefix. Existing unregistered rows remain physically preserved but are hidden from cloud clients; neither migration deletes or rewrites them.
+Do not edit the SQL during application. Record only the project reference, migration commits, timestamp and pass/fail result. The first migration adds a revision column and RPC and revokes direct browser writes. The second tightens the RPC and replaces the authenticated SELECT RLS policy so both writes and reads are limited to the reviewed 37-key registry plus the single documented Codeforces-note prefix. Existing unregistered rows remain physically preserved but are hidden from cloud clients; neither migration deletes or rewrites them. The first migration also explicitly enables RLS and removes every existing policy, leaving the table with no authenticated read policy until the second migration installs the allowlist. This intermediate state is intentionally fail-closed; apply the second migration immediately after the first, before deploying or resuming clients. CI verifies that the intermediate state has RLS enabled and zero policies.
 
 ## 2. Read-only verification
 
