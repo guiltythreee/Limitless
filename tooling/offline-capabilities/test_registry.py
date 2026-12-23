@@ -51,6 +51,18 @@ class OfflineCapabilityRegistryTests(unittest.TestCase):
         self.assertTrue(any(".manifest does not exist" in error for error in validate(data)))
 
 
+    def test_dynamic_asset_discovery_is_explicitly_inventoried(self):
+        codeforces = next(item for item in self.data["capabilities"] if item["id"] == "codeforces-practice")
+        inventory = codeforces["asset_inventory"]
+        self.assertEqual(inventory["declaration"], "codeforces-red/codeforces-offline-sw.js#SHELL")
+        self.assertTrue(any("font URLs" in value for value in inventory["runtime_discovery"]))
+        self.assertTrue(any("stylesheet" in value for value in inventory["runtime_discovery"]))
+
+    def test_missing_asset_inventory_source_is_rejected(self):
+        data = json.loads(json.dumps(self.data))
+        data["capabilities"][0]["asset_inventory"]["declaration"] = "missing/offline-manifest.json"
+        self.assertTrue(any("asset_inventory declaration does not exist" in error for error in validate(data)))
+
     def test_virtual_contests_has_its_own_offline_capability_entry(self):
         capability = next((item for item in self.data["capabilities"] if item["id"] == "virtual-contests"), None)
         self.assertIsNotNone(capability)
