@@ -1,10 +1,10 @@
 "use client";
-import {useRef,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {Chess} from "chess.js";
 import {ChessBoard,Color,PieceType,type BoardMove,type ChessBoardStyle,type Piece} from "react-shahmat";
 import {applyMoveIntent,projectBoard} from "./adapter";
-import {CHESS_PUZZLES} from "./puzzle";
-import {summariseChessSession,type ChessTrainingEvent} from "./events";
+import {CHESS_PUZZLES,CHESS_PUZZLE_SET_VERSION} from "./puzzle";
+import {buildChessAnalytics,createChessEventStore,summariseChessSession,type ChessAttemptEvent,type ChessEventStore,type ChessEventStoreStatus,type ChessTrainingEvent} from "./events";
 
 const WHITE_PIECES:Record<PieceType,string>={
   [PieceType.Pawn]:"♙",[PieceType.Rook]:"♖",[PieceType.Knight]:"♘",
@@ -57,6 +57,62 @@ export default function ChessPuzzle(){
   const puzzleStartedAt=useRef(performance.now());
   const [sessionComplete,setSessionComplete]=useState(false);
   const sessionSummary=summariseChessSession(events);
+  const [storedEvents,setStoredEvents]=useState<ChessAttemptEvent[]>([]);
+  const [storageStatus,setStorageStatus]=useState<ChessEventStoreStatus>("unloaded");
+  const eventStoreRef=useRef<ChessEventStore|null>(null);
+  const sessionIdRef=useRef("");
+  const puzzleStartedAtEpoch=useRef(Date.now());
+  const attemptNumbersRef=useRef<Record<string,number>>({});
+  const hintsUsedRef=useRef<Record<string,number>>({});
+  const solutionShownRef=useRef<Record<string,boolean>>({});
+  const analytics=buildChessAnalytics(storedEvents);
+  useEffect(()=>{
+    try{
+      const store=createChessEventStore(window.localStorage);
+      eventStoreRef.current=store;
+      const snapshot=store.load();
+      setStoredEvents(snapshot.events);
+      setStorageStatus(snapshot.status);
+    }catch{
+      setStorageStatus("read-failed");
+    }
+  },[]);
+  function ensureSessionId(){
+    if(!sessionIdRef.current){
+      sessionIdRef.current=window.crypto?.randomUUID?.()
+        ??("session-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+    }
+    return sessionIdRef.current;
+  }
+  function saveAttempt(event:ChessAttemptEvent){
+    try{
+      if(!eventStoreRef.current){
+        eventStoreRef.current=createChessEventStore(window.localStorage);
+        const loaded=eventStoreRef.current.load();
+        setStoredEvents(loaded.events);
+        setStorageStatus(loaded.status);
+      }
+      const snapshot=eventStoreRef.current.append(event);
+      setStoredEvents(snapshot.events);
+      setStorageStatus(snapshot.status);
+    }catch{
+      setStorageStatus("read-failed");
+    }
+  }
+  function exportAttemptHistory(){
+    try{
+      const data=eventStoreRef.current?.export()
+        ??JSON.stringify({schemaVersion:1,events:storedEvents},null,2);
+      const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+      const anchor=document.createElement("a");
+      anchor.href=url;
+      anchor.download="limitless-chess-attempt-history.json";
+      anchor.click();
+      URL.revokeObjectURL(url);
+    }catch{
+      setStorageStatus("read-failed");
+    }
+  }
   function recordEvent(event:ChessTrainingEvent){
     setEvents(current=>[...current,event]);
   }
@@ -71,16 +127,43 @@ export default function ChessPuzzle(){
   function handleMove(intent:BoardMove){
     if(solved||failed)return;
     try{
+      const candidateMoves=game.moves({verbose:true})
+        .map(candidate=>candidate.from+candidate.to+(candidate.promotion??""))
+        .sort();
       const move=applyMoveIntent(game,intent);
       setAttempts(value=>value+1);
       const isSolution=move.from===puzzle.solution.move.from
         &&move.to===puzzle.solution.move.to
         &&move.san===puzzle.solution.san
         &&game.isCheckmate();
+      const occurredAt=Date.now();
+      const elapsedMs=elapsedSince(puzzleStartedAt.current);
       recordEvent({
         type:"move-attempted",puzzleId:puzzle.id,from:move.from,to:move.to,
-        san:move.san,correct:isSolution,occurredAt:Date.now(),
-        elapsedMs:elapsedSince(puzzleStartedAt.current)
+        san:move.san,correct:isSolution,occurredAt,elapsedMs
+      });
+      const attemptNumber=(attemptNumbersRef.current[puzzle.id]??0)+1;
+      attemptNumbersRef.current[puzzle.id]=attemptNumber;
+      saveAttempt({
+        schemaVersion:1,
+        id:ensureSessionId()+":"+puzzle.id+":"+attemptNumber,
+        sessionId:ensureSessionId(),
+        puzzleId:puzzle.id,
+        puzzleSetVersion:CHESS_PUZZLE_SET_VERSION,
+        source:"curated",
+        fen:puzzle.fen,
+        skillIds:[...puzzle.skillIds],
+        attemptNumber,
+        moveUci:move.from+move.to+(move.promotion??""),
+        san:move.san,
+        candidateMoves,
+        correct:isSolution,
+        startedAt:puzzleStartedAtEpoch.current,
+        occurredAt,
+        elapsedMs,
+        hintsUsed:hintsUsedRef.current[puzzle.id]??0,
+        solutionShown:solutionShownRef.current[puzzle.id]??false,
+        mode:"practice"
       });
       if(isSolution){
         setSolved(true);
@@ -122,6 +205,7 @@ export default function ChessPuzzle(){
       elapsedMs:elapsedSince(puzzleStartedAt.current)
     });
     puzzleStartedAt.current=performance.now();
+    puzzleStartedAtEpoch.current=Date.now();
     setSessionComplete(false);
     gameRef.current=new Chess(puzzle.fen);
     clearPuzzleState(puzzle.instruction);
@@ -132,6 +216,7 @@ export default function ChessPuzzle(){
     const nextIndex=puzzleIndex+1;
     gameRef.current=new Chess(CHESS_PUZZLES[nextIndex].fen);
     puzzleStartedAt.current=performance.now();
+    puzzleStartedAtEpoch.current=Date.now();
     recordEvent({
       type:"puzzle-started",puzzleId:CHESS_PUZZLES[nextIndex].id,
       occurredAt:Date.now(),elapsedMs:elapsedSince(sessionStartedAt.current)
@@ -144,6 +229,11 @@ export default function ChessPuzzle(){
     const occurredAt=Date.now();
     sessionStartedAt.current=performance.now();
     puzzleStartedAt.current=sessionStartedAt.current;
+    puzzleStartedAtEpoch.current=occurredAt;
+    sessionIdRef.current="";
+    attemptNumbersRef.current={};
+    hintsUsedRef.current={};
+    solutionShownRef.current={};
     setEvents([
       {type:"session-started",occurredAt,elapsedMs:0},
       {type:"puzzle-started",puzzleId:CHESS_PUZZLES[0].id,occurredAt,elapsedMs:0}
@@ -214,11 +304,17 @@ export default function ChessPuzzle(){
             {solved&&<button className="primary-action next-puzzle-action" type="button" onClick={isLastPuzzle?restartSession:nextPuzzle}>{isLastPuzzle?"Restart session":"Next puzzle"}</button>}
             <div className="secondary-actions">
               <button type="button" onClick={()=>{
-                if(!hintVisible)recordEvent({type:"hint-revealed",puzzleId:puzzle.id,occurredAt:Date.now(),elapsedMs:elapsedSince(puzzleStartedAt.current)});
+                if(!hintVisible){
+                  hintsUsedRef.current[puzzle.id]=(hintsUsedRef.current[puzzle.id]??0)+1;
+                  recordEvent({type:"hint-revealed",puzzleId:puzzle.id,occurredAt:Date.now(),elapsedMs:elapsedSince(puzzleStartedAt.current)});
+                }
                 setHintVisible(!hintVisible);
               }} aria-expanded={hintVisible} aria-controls="chess-hint-panel">{hintVisible?"Hide hint":"Hint"}</button>
               <button type="button" onClick={()=>{
-                if(!solutionVisible)recordEvent({type:"solution-revealed",puzzleId:puzzle.id,occurredAt:Date.now(),elapsedMs:elapsedSince(puzzleStartedAt.current)});
+                if(!solutionVisible){
+                  solutionShownRef.current[puzzle.id]=true;
+                  recordEvent({type:"solution-revealed",puzzleId:puzzle.id,occurredAt:Date.now(),elapsedMs:elapsedSince(puzzleStartedAt.current)});
+                }
                 setSolutionVisible(!solutionVisible);
               }} aria-expanded={solutionVisible} aria-controls="chess-solution-panel">{solutionVisible?"Hide solution":"Show solution"}</button>
             </div>
@@ -235,7 +331,10 @@ export default function ChessPuzzle(){
             <ol className="move-history">{sessionSummary.puzzles.map((item,index)=><li key={item.puzzleId}>
               <span>Puzzle {index+1}</span><strong>{item.firstAttemptSolved?"Solved first try":item.solved?item.attempts+" attempts":"Not solved"}</strong>
             </li>)}</ol>
-            <p className="rules-note">This recap lasts for this session only. It is not saved across reloads and does not estimate rating or mastery.</p>
+            <div className="attempt-row"><span>Saved attempts (all sessions)</span><strong>{analytics.totalAttempts}</strong></div>
+            <div className="attempt-row"><span>Historical accuracy</span><strong>{analytics.accuracyPercent}%</strong></div>
+            <p className="rules-note">{storageStatus==="available"?"Attempt history is saved in this browser only; it is not synced or uploaded.":storageStatus==="write-failed"||storageStatus==="conflict"?"Some attempts could not be saved. Export your local history before closing this tab.":storageStatus==="invalid"||storageStatus==="unsupported"?"Saved history could not be read safely and was not overwritten. Export the preserved record for recovery.":"Attempt history is not currently available in local storage."}</p>
+            <button className="secondary-history-action" type="button" onClick={exportAttemptHistory}>Export attempt history</button>
           </section>}
           <section className="side-card history-card">
             <div className="side-card-eyebrow">MOVE HISTORY</div>
