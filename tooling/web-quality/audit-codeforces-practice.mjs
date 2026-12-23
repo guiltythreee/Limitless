@@ -749,6 +749,7 @@ try {
   if (!savedStressCase || savedStressCase.expectedOutput !== "reference-output") {
     fail("the workbench did not persist the first mismatch through the existing custom-test store");
   }
+  await page.locator("#cf-stress-workbench .cf-stress-settings > summary").nth(1).click();
   await page.locator('[data-stress-replay="' + savedStressCase.id + '"]').click();
   await page.waitForFunction(
     () => document.getElementById("cf-stress-status")?.textContent?.includes("Single-case replay finished"),
