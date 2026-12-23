@@ -88,8 +88,8 @@ async function openApp(browser) {
   return { context,page };
 }
 async function signIn(page,email,password) {
-  if (!(await page.locator(".ll-profile-menu").getAttribute("open")))
-    await page.locator(".ll-profile-trigger").click();
+  const menuOpen = await page.locator(".ll-profile-menu").getAttribute("open");
+  if (menuOpen === null) await page.locator(".ll-profile-trigger").click();
   await page.locator('.ll-profile-menu button[role="menuitem"]').filter({hasText:"Sign in"}).click();
   await page.locator('.ll-auth-dialog input[name="email"]').fill(email);
   await page.locator('.ll-auth-dialog input[name="password"]').fill(password);
