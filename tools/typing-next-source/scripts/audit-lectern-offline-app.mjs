@@ -38,7 +38,7 @@ try {
   assert.deepEqual(errors, [], "Lectern application modules must load without browser errors.");
   await page.waitForFunction(() => document.getElementById("lectern-offline-status")?.textContent.includes("Lectern app ready offline"), null, { timeout:30000 });
   const cacheState = await page.evaluate(async () => {
-    const cache = await caches.open("limitless-lectern-app-v2");
+    const cache = await caches.open("limitless-lectern-app-v3");
     const manifest = await (await cache.match("/tools/lectern/offline-manifest.json")).json();
     const missing = [];
     for (const path of manifest.assets) if (!await cache.match(path)) missing.push(path);
