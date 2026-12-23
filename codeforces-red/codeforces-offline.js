@@ -14,6 +14,14 @@
   let offlineListRenderGeneration = 0;
   let offlineOpenGeneration = 0;
   const packageMutationChains = new Map();
+  const packageMutationGenerations = new Map();
+  function packageMutationGeneration(problemId) { return packageMutationGenerations.get(String(problemId)) || 0; }
+  function invalidatePackageMutations(problemId) {
+    const id = String(problemId);
+    const next = packageMutationGeneration(id) + 1;
+    packageMutationGenerations.set(id, next);
+    return next;
+  }
   function serializePackageMutation(problemId, operation) {
     const id = String(problemId);
     const previous = packageMutationChains.get(id) || Promise.resolve();
@@ -104,8 +112,9 @@
     }
     return null;
   }
-  async function transactStore(storeName, mode, operation) {
+  async function transactStore(storeName, mode, operation, guard) {
     const db = await openDb();
+    if (guard && !guard()) return undefined;
     return new Promise((resolve, reject) => {
       const tx = db.transaction(storeName, mode);
       const store = tx.objectStore(storeName);
@@ -120,7 +129,7 @@
       }
     });
   }
-  async function transact(mode, operation) { return transactStore(STORE, mode, operation); }
+  async function transact(mode, operation, guard) { return transactStore(STORE, mode, operation, guard); }
   async function list() {
     try {
       const records = await transact('readonly', store => store.getAll());
@@ -202,11 +211,17 @@
     await render();
   }
 
-  async function saveNow(pack) {
+  async function saveNow(pack, guard) {
     const invalidReason = validatePackage(pack);
     if (invalidReason) throw new Error('Problem package is invalid: ' + invalidReason);
     const record = { ...pack, id: idFor(pack.problem), savedAt: new Date().toISOString() };
-    try { await transact('readwrite', store => store.put(record)); reportStorageRecovered('write'); return record; }
+    try {
+      const saved = await transact('readwrite', store => store.put(record), guard);
+      if (guard && !guard()) return null;
+      if (saved === undefined && guard) return null;
+      reportStorageRecovered('write');
+      return record;
+    }
     catch (error) { reportStorageFailure('write', error, () => retrySave(pack)); throw error; }
   }
   async function save(pack) {
@@ -501,6 +516,7 @@
     catch (error) { reportStorageFailure('write', error, () => retryRemove(id)); throw error; }
   }
   async function remove(id) {
+    invalidatePackageMutations(id);
     return serializePackageMutation(id, () => removeNow(id));
   }
   function status(message) { if ($('cf-offline-status')) $('cf-offline-status').textContent = message; }
@@ -533,14 +549,15 @@
       host.innerHTML = '<p class="cf-empty">Offline library unavailable: ' + escape(error.message) + '</p>';
     }
   }
-  async function downloadNow(problem) {
+  async function downloadNow(problem, guard) {
     status('Preparing ' + problem.name + ' for offline use…');
     try {
       const pack = await window.LimitlessCodeforcesPractice.preparePackage(problem);
       const assets = await embedStatementAssets(pack.statementHtml);
       pack.statementHtml = assets.html;
       pack.assetSummary = { embedded: assets.embeddedAssets, unavailable: assets.unavailableAssets };
-      await saveNow(pack);
+      const saved = await saveNow(pack, guard);
+      if (!saved) return false;
       status('Saved ' + pack.problem.name + ' with its statement and public samples. ' + (assets.unavailableAssets ? 'Partial copy: ' + assets.unavailableAssets + ' statement image(s) could not be stored and may be missing offline. ' : assets.totalAssets ? assets.embeddedAssets + ' statement image(s) embedded. ' : 'No statement images were found. ') + 'Code execution still needs an internet-connected runtime.');
       await render();
       return true;
@@ -556,7 +573,7 @@
     }
     return serializePackageMutation(idFor(problem), () => downloadNow(problem));
   }
-  async function refreshNow(id) {
+  async function refreshNow(id, generation) {
     if (!navigator.onLine) {
       status('Connect to the internet to refresh this copy. Your existing offline problem is unchanged.');
       return false;
@@ -566,7 +583,7 @@
       if (!pack) throw new Error('This saved problem is no longer available.');
       const invalidReason = validatePackage(pack);
       if (invalidReason) throw new Error('This saved copy is damaged. Remove it and download the problem again. ' + invalidReason);
-      const refreshed = await downloadNow(pack.problem);
+      const refreshed = await downloadNow(pack.problem, () => packageMutationGeneration(id) === generation);
       if (!refreshed) {
         status('Refresh failed; your previous offline copy was kept. Check the connection and retry.');
         return false;
@@ -580,7 +597,8 @@
     }
   }
   async function refresh(id) {
-    return serializePackageMutation(id, () => refreshNow(id));
+    const generation = packageMutationGeneration(id);
+    return serializePackageMutation(id, () => refreshNow(id, generation));
   }
   function init() {
     window.addEventListener('limitless:codeforces-navigation-started', event => {
