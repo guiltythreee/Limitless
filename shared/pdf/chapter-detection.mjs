@@ -70,7 +70,7 @@ function readContentsEntries(pages) {
       if (!match) match = TOC_TRAILING_PAGE_RE.exec(text);
       if (!match) continue;
       const label = clean(match[1]);
-      if (!/^(?:(?:chapter|chap\.?|part|book)\s+|\d{1,3}\s+)/i.test(label)) continue;
+      if (!/^(?:(?:chapter|chap\.?|part|book)\s+|appendix\s+|\d{1,3}\s+)/i.test(label)) continue;
       const normalized = normalizeChapterLabel(label);
       if (normalized.length < 3) continue;
       entries.push({ label, normalized, page: pageIndex });
