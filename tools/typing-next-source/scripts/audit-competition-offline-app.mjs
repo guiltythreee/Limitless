@@ -43,7 +43,6 @@ try {
   const response = await cold.goto(origin + "/competition/", { waitUntil:"domcontentloaded", timeout:20000 });
   assert.equal(response?.status(), 200, "cold offline navigation must reopen Competition");
   await cold.getByRole("heading", { name:"Regional Qualification", exact:true }).waitFor();
-  await cold.locator('[data-screen-link="settings"]').click();
   await cold.locator("#start-date").waitFor({ state:"visible" });
   await cold.locator("#start-date").fill("2026-12-24");
   await cold.locator("#start-date").dispatchEvent("change");
