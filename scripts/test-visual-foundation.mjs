@@ -57,10 +57,15 @@ console.log("Visual foundation contrast checks passed.");
 const theme = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
 const studiesTokens = readFileSync(new URL("../shared/studies/tokens.css", import.meta.url), "utf8");
 assert.match(theme, /shared\/visual\/foundation\.css/, "global theme must load the shared visual foundation");
+assert.match(theme, /html\\[data-theme="light"\\] \.hero-content/, "the public landing page must put light-theme hero copy on a stable surface");
+assert.match(theme, /html\\[data-theme="light"\\] \.background-art[\\s\\S]*?opacity: \.12/, "light-theme background artwork must remain decorative");
+assert.match(theme, /html\\[data-theme="light"\\] \.card[\\s\\S]*?background: var\\(--ll-surface\\)/, "landing-page cards must use the semantic light surface");
+
 assert.match(studiesTokens, /visual\/foundation\.css/, "Studies tokens must consume the shared visual foundation");
 for (const path of [
   "home-dashboard.css",
   "competition/competition.css",
+  "competition/competition-dashboard.css",
   "mathematics/mathematics.css",
   "shared/studies/components.css",
   "shared/studies/neon-cyberpunk.css"
