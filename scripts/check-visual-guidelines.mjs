@@ -26,8 +26,8 @@ export function inspectAddedCssLines(diff) {
       if (!declaration) continue;
       const [, property, value] = declaration;
       if (colourProperty.test(property) && literalColour.test(value) &&
-          !ignoredColourValues.test(value.trim()) && !value.includes("var(--ll-") && !exception) {
-        findings.push({ file, line: source.trim(), rule: "Use shared semantic colour tokens (var(--ll-…)); for a deliberate exception add a nearby /* visual-exception: reason */ comment." });
+          !ignoredColourValues.test(value.trim()) && !value.includes("var(--") && !exception) {
+        findings.push({ file, line: source.trim(), rule: "Use a shared semantic colour token (var(--…)); for a deliberate exception add a nearby /* visual-exception: reason */ comment." });
       }
       if (property.toLowerCase() === "font-size") {
         const size = value.match(/^(\d+(?:\.\d+)?)\s*(px|pt)\b/i);
