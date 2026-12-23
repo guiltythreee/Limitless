@@ -1,11 +1,13 @@
 ## Current checkpoint — 24 December 2026
 
 **Current main base:** `fb3454ccd9b2c87b3cb7bfd3a7a4afa921f56a0a`.
-**Current PR #1392 head:** `79f6e9bdab8d667a47ba49290ba4e882e1dbfc3d`.
+**Current PR #1392 head:** `adc9e08c0063a3ad8523fe582b282f9b7dca1ab3`.
 **Production reader:** the production shell embeds the preserved standalone `bookkeys-legacy.html`; the compatibility URL redirects there. The React/TypeScript reader remains isolated from production.
-**Bookkeys exact-head validation:** migration workflow [51423726097](https://github.com/guiltythreee/Limitless/actions/runs/51423726097) and Bookkeys regression workflow [51423725699](https://github.com/guiltythreee/Limitless/actions/runs/51423725699) both passed on the current PR head. The isolated preview deployment and remote Chromium acceptance also passed on this head in [51423715940](https://github.com/guiltythreee/Limitless/actions/runs/51423715940).
+**Latest completed validation before this hardening change:** Bookkeys migration [51426263245](https://github.com/guiltythreee/Limitless/actions/runs/51426263245), Bookkeys regression [51426263174](https://github.com/guiltythreee/Limitless/actions/runs/51426263174), and isolated preview deployment [51426257397](https://github.com/guiltythreee/Limitless/actions/runs/51426257397) passed on preceding head `5af3e4db98b12609629604d11bb8dbe925ac469a`. Exact-head CI for the Worker-version UUID hardening is pending.
 **Preview URL:** https://limitless-bookkeys-preview.beyondthelimits.workers.dev/tools/typing-next-preview/.
-**Repository-wide caveat:** open-source tooling validation [51423726486](https://github.com/guiltythreee/Limitless/actions/runs/51423726486) has an unrelated Codeforces problem-status Playwright timeout on the hidden Revisit control for fixture `99999-D`. It is outside Bookkeys; compiler and CP workspace files were not changed to address it.
+**Repository-wide validation:** open-source tooling validation [51426263736](https://github.com/guiltythreee/Limitless/actions/runs/51426263736) completed successfully. Compiler and CP workspace files were not changed.
+
+**Current hardening:** production deploy, smoke and Playwright gates now require canonical 8-4-4-4-12 hexadecimal UUID formatting for the exact Worker version pin; the production-entry regression covers malformed values.
 **Release boundary:** PR #1392 remains draft and unmerged. No production deployment, reader cutover, storage-contract change, book-file change, or learner-data migration is included. The exact-version production smoke is a post-deploy gate for a separately approved release.
 
 # Bookkeys migration status
