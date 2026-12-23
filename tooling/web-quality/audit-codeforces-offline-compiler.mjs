@@ -107,6 +107,7 @@ try {
   await page.getByText("All 1 sample tests passed").waitFor({ timeout: 120000 });
   await page.locator("#cf-stress-workbench > summary").click();
   await page.locator("#cf-stress-reference").fill(sum);
+  await page.locator("#cf-stress-workbench summary", { hasText: "Settings" }).click();
   await page.locator("#cf-stress-min-value").fill("-9");
   await page.locator("#cf-stress-max-value").fill("9");
   await page.locator("#cf-stress-run").click();
