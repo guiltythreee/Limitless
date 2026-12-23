@@ -360,6 +360,7 @@ export default function BookkeysApp() {
   const [systemReducedMotion, setSystemReducedMotion] = useState(false);
   const [themeReady, setThemeReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
   const [chaptersOpen, setChaptersOpen] = useState(true);
   const [editingChapterIndex, setEditingChapterIndex] = useState<number | null>(null);
   const [editingChapterTitle, setEditingChapterTitle] = useState("");
@@ -396,6 +397,17 @@ export default function BookkeysApp() {
         return bookkeysPageEvidenceFromText(raw);
       },
     });
+  }, []);
+
+  useEffect(() => {
+    const syncConnection = () => setIsOnline(navigator.onLine);
+    syncConnection();
+    window.addEventListener("online", syncConnection);
+    window.addEventListener("offline", syncConnection);
+    return () => {
+      window.removeEventListener("online", syncConnection);
+      window.removeEventListener("offline", syncConnection);
+    };
   }, []);
 
   useEffect(() => {
@@ -1700,6 +1712,12 @@ export default function BookkeysApp() {
           </button>
         </div>
       </header>
+
+      {!isOnline && (
+        <div role="status" aria-live="polite" style={{ margin: "0 1rem", padding: "0.65rem 0.9rem", borderRadius: "0.65rem", background: "rgba(180, 110, 35, 0.16)", color: "var(--bk-text, inherit)", fontSize: "0.9rem" }}>
+          You are offline. Bookkeys keeps your library and progress on this device; online DOI metadata lookup may be unavailable.
+        </div>
+      )}
 
       {view === "home" || !book ? (
         <section className="bk-library" data-storage-ready={database ? "true" : "false"}
