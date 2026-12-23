@@ -65,11 +65,15 @@ When the detector finds no reliable boundaries, it returns no inferred chapters.
 
 ## Current implementation status — 23 December 2026
 
-- Lectern EPUB chapter review/export merged in PR [#1312](https://github.com/guiltythreee/Limitless/pull/1312), merge commit `198321e897d4844f9055738645c39da179fcc66b`.
-- The first exact-head browser run reached the post-export resume step and failed because the test expected `Read` after a reading position existed. The tracker correctly showed `Continue reading`. Test-only correction [PR #1320](https://github.com/guiltythreee/Limitless/pull/1320) merged as `b5ac32055f0d0ace19ffd06717b7f76261aff0a1`; exact-head Lectern Tests passed in [run #51305419328](https://github.com/guiltythreee/Limitless/actions/runs/51305419328).
-- Agent PR evidence passed in [run #51305737226](https://github.com/guiltythreee/Limitless/actions/runs/51305737226). Post-merge Open Source tooling validation passed in [run #51305143048](https://github.com/guiltythreee/Limitless/actions/runs/51305143048).
-- Production deployment was skipped by the freshness gate in [run #51305225809](https://github.com/guiltythreee/Limitless/actions/runs/51305225809): Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy static exports were all stale relative to current source inputs. Refresh and validate those five exports before claiming production availability.
-- The automated browser acceptance uses a synthetic EPUB. Representative publisher EPUBs and physical Android/iOS acceptance have not yet been validated.
+- Lectern PDF/EPUB reading, annotations, backup/restore and chapter review/export remain in the existing reader architecture. No new storage layer or migration was introduced.
+- [PR #1349](https://github.com/guiltythreee/Limitless/pull/1349) added real WO200 PDF importer coverage; [PR #1351](https://github.com/guiltythreee/Limitless/pull/1351) expanded corpus diagnostics.
+- [PR #1354](https://github.com/guiltythreee/Limitless/pull/1354) corrected shared Part-heading detection using the real 12-page WO200 bottom-up guide. The canonical importer now detects Part 0–4 at zero-based pages 0, 2, 5, 10 and 11. It distinguishes 16 pt typographic headings from 9 pt overview prose and searches the full page body for chapter/part headings.
+- [PR #1353](https://github.com/guiltythreee/Limitless/pull/1353) extended the existing Appium harness and EPUB contract tests through import, boundary review, ZIP export, OPF/navigation filtering, resource closure, EPUB reopening and source-byte/outline preservation. Exact-head Lectern Tests passed. Physical Android/iOS and OS file-picker acceptance remain unverified.
+- [PR #1343](https://github.com/guiltythreee/Limitless/pull/1343) added production assertions for the shared EPUB/PDF chapter modules, Lectern offline-manifest entries and Downloads adapter registry.
+- Mainline deployment [run #51323999852](https://github.com/guiltythreee/Limitless/actions/runs/51323999852) passed its freshness and pre-deploy checks, deployed Worker `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3`, and passed the exact-version production smoke. It verified all new shared chapter assets and the Downloads adapter registry over HTTP.
+- Real-PDF observations: WO200 lecture notes (45 pages) yield 12 chapter starts; the past-paper scan (6 pages) and model answers (3 pages) yield generic `Beginning` fallbacks; the bottom-up guide now yields five meaningful Part starts.
+- The shared detector's page markers remain zero-based. Manual boundary review remains available. PDF/EPUB bytes, annotations, attachments, reading positions and learner progress remain feature-owned and unchanged.
+- Remaining acceptance gaps are representative publisher EPUB fixtures and physical Android/iOS execution with manual OS file-picker validation. Bookkeys migration remains deferred.
 
 ## Validation entry points
 

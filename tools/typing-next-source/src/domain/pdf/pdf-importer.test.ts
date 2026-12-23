@@ -255,5 +255,15 @@ for (const fixture of [
       textExcerpt: blocks.map((block) => block.text).join(" ").slice(0, 600),
     }))));
     assertValidCorpusChapterMap(result, fixture);
+    if (fixture === "wo200-test1-bottom-up-guide.pdf") {
+      assert.deepEqual(result.chapters.map(({ p, title }) => ({ p, title })), [
+        { p: 0, title: "Part 0: The toolkit" },
+        { p: 2, title: "Part 1: The inverted T-beam (bending stress)" },
+        { p: 5, title: "Part 2: The cantilever: shear stress along AB" },
+        { p: 10, title: "Part 3: Self-test" },
+        { p: 11, title: "Part 4: One-page formula sheet" },
+      ]);
+    }
   });
 }
+

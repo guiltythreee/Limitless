@@ -111,6 +111,10 @@ const lecternViewerAssets = [
   { path: "/tools/lectern/epub-viewer.mjs", contentType: /javascript|ecmascript/i },
   { path: "/shared/epub/epub-reader.mjs", contentType: /javascript|ecmascript/i },
   { path: "/shared/epub/normalize.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/shared/epub/chapter-splitter.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/shared/pdf/chapter-splitter.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/shared/pdf/chapter-metadata.mjs", contentType: /javascript|ecmascript/i },
+  { path: "/shared/pdf/chapter-detection.mjs", contentType: /javascript|ecmascript/i },
 ];
 const requiredLecternViewerAssets = process.env.LIMITLESS_READ_ONLY === "1" &&
   process.env.LIMITLESS_EXPECT_LECTERN_PDF_LIB !== "1"
@@ -170,6 +174,7 @@ const downloadsAssets = process.env.LIMITLESS_READ_ONLY === "1" ? [] : [
   { path: "/downloads/downloads.mjs", contentType: /(?:javascript|ecmascript)/i },
   { path: "/downloads/downloads-sw.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/shared/offline/downloads-manager.mjs", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/shared/offline/downloads-adapter-registry.mjs", contentType: /(?:javascript|ecmascript)/i },
 ];
 const homepageModules = new Map([
   ["/probability/", "probability"],
@@ -370,6 +375,9 @@ if (process.env.LIMITLESS_READ_ONLY !== "1") {
   const downloadsScriptResponse = await fetchUntil("/downloads/downloads.mjs", (value) => value.status === 200, "HTTP 200");
 const downloadsScript = await downloadsScriptResponse.text();
 assert.match(downloadsScript, /register\("\.\/downloads-sw\.js", \{ scope: "\.\/" \}\)/, "Downloads manager must register only its section-scoped service worker");
+const downloadsManagerResponse = await fetchUntil("/shared/offline/downloads-manager.mjs", value => value.status === 200, "HTTP 200");
+const downloadsManagerScript = await downloadsManagerResponse.text();
+assert.ok(downloadsManagerScript.includes("./downloads-adapter-registry.mjs"), "Downloads manager must load its shared adapter registry");
 const downloadsWorkerResponse = await fetchUntil("/downloads/downloads-sw.js", (value) => value.status === 200, "HTTP 200");
 const downloadsWorker = await downloadsWorkerResponse.text();
 assert.match(downloadsWorker, /limitless-downloads-shell-/);
@@ -385,6 +393,19 @@ for (const asset of requiredLecternViewerAssets) {
   assert.ok(bytes.byteLength > 0, `Expected a non-empty asset at ${asset.path}`);
   console.log(`Published Lectern viewer asset verified: ${asset.path}`);
 }
+
+const lecternOfflineManifestResponse = await fetchUntil("/tools/lectern/offline-manifest.json", value => value.status === 200, "HTTP 200");
+const lecternOfflineManifest = await lecternOfflineManifestResponse.json();
+for (const path of [
+  "/shared/epub/chapter-splitter.mjs",
+  "/shared/epub/epub-reader.mjs",
+  "/shared/pdf/chapter-splitter.mjs",
+  "/shared/pdf/chapter-metadata.mjs",
+  "/shared/pdf/chapter-detection.mjs",
+]) {
+  assert.ok(lecternOfflineManifest.assets?.includes(path), `Lectern offline manifest is missing ${path}`);
+}
+console.log("Lectern offline manifest includes EPUB and PDF chapter-splitting modules.");
 
 function mt200QuestionIds(source) {
   const matches = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})\.[ \t]*/gm)];

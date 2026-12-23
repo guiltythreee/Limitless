@@ -1,30 +1,65 @@
-# Current checkpoint — Lectern PDF/EPUB offline reader deployed and verified — 23 December 2026
+# Current checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
 
-## Lectern real-PDF corpus and release state — 23 December 2026
+## Mainline state
 
-**Current main:** `b5c4691c5cc21d3a891658b76e16a2f904559300`  
-**Corpus smoke PR:** [#1349](https://github.com/guiltythreee/Limitless/pull/1349), merged as `a3ff9121ccc8c0e536bc2a16f3145bd2d7eb9c79`.  
-**Expanded corpus diagnostics:** [#1351](https://github.com/guiltythreee/Limitless/pull/1351), merged as `cd3222209f497e564e0ade53a4e452bcfa30d5c3` from head `0fdc57788a1cb469b798329e68a0eb9325b69fee`. Exact-head Lectern Tests, Bookkeys migration, Agent evidence, five static-export builds and isolated asset-tree staging passed.
+**Initial detector/export release source:** `fcf97f3cee3c0af0f0f3c7804bff2b3ff0d25cab` (deployment run [#51323022874](https://github.com/guiltythreee/Limitless/actions/runs/51323022874), Worker `e7e86874-2c1e-43ec-b2ca-072bc72924f4`). PR #1353 then merged as `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`; its merge-triggered deployment [#51323614513](https://github.com/guiltythreee/Limitless/actions/runs/51323614513) deployed Worker `9398d7ab-c95b-4ec7-915e-47bca547e51a`. The subsequent mainline deployment [#51323999852](https://github.com/guiltythreee/Limitless/actions/runs/51323999852), from source `9c5c20a4d9eb5a1b705a183db2af295107570a19`, deployed Worker `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3` and verified the EPUB/PDF chapter modules plus Downloads registry in production. Documentation-only PRs #1355, #1358 and #1359 then merged as `8b68af5a0250702416a765b956719ded5af64c00`, `627647b4f52758fabc742f2a018eb3fc98feb151` and `fa0369f1f03dd148e7100270e796115cb11e7cb9`; they did not change the runtime. **Latest verified production Worker:** `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3`.
 
-### Real-PDF observations
+- [PR #1349](https://github.com/guiltythreee/Limitless/pull/1349) merged as `a3ff9121ccc8c0e536bc2a16f3145bd2d7eb9c79`: real WO200 lecture-notes and past-paper PDF importer coverage.
+- [PR #1351](https://github.com/guiltythreee/Limitless/pull/1351) merged as `cd3222209f497e564e0ade53a4e452bcfa30d5c3`: expanded real-PDF corpus diagnostics.
+- [PR #1354](https://github.com/guiltythreee/Limitless/pull/1354) merged as `5d70c9c6f08fe2f2efd3f13877e461a754369c9d`: corrected Part-heading detection using real PDF.js geometry and regression coverage.
+- The five generated static-export PRs are merged: [Statistics #1336](https://github.com/guiltythreee/Limitless/pull/1336), [Probability #1337](https://github.com/guiltythreee/Limitless/pull/1337), [Linear Algebra #1338](https://github.com/guiltythreee/Limitless/pull/1338), [Metallurgy #1341](https://github.com/guiltythreee/Limitless/pull/1341), and [Logical Reasoning #1350](https://github.com/guiltythreee/Limitless/pull/1350).
+- [PR #1353](https://github.com/guiltythreee/Limitless/pull/1353) merged as `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`: mobile EPUB chapter-export acceptance. Its exact-head test and Agent evidence passed; its PR-level deploy job was skipped because it is acceptance-only.
+- The merge-triggered deployment [#51323614513](https://github.com/guiltythreee/Limitless/actions/runs/51323614513) passed and deployed Worker `9398d7ab-c95b-4ec7-915e-47bca547e51a`; the subsequent mainline deployment [#51323999852](https://github.com/guiltythreee/Limitless/actions/runs/51323999852) deployed the latest Worker `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3` and verified `/shared/epub/chapter-splitter.mjs`, shared PDF chapter modules, the Lectern offline manifest and Downloads adapter registry.
+- All five `.source-commit` markers point to `5d70c9c6f08fe2f2efd3f13877e461a754369c9d`. The export PRs changed generated output and markers only; no source curriculum or learner data was rewritten.
 
-| Existing PDF | Physical pages | Importer result | Interpretation |
-| --- | ---: | --- | --- |
-| WO200 lecture notes | 45 | 12 chapter starts | Useful positive real-PDF smoke input. |
-| WO200 past-paper scan | 6 | One `Beginning` fallback | Text-extractable exam collection, no embedded outline; not a chaptered-book accuracy fixture. |
-| WO200 Test 1 bottom-up guide | 12 | Starts on pages 1, 11 and 12 | Page 1 title appears to come from overview prose. Explicit Part 1 and Part 2 heading blocks are on pages 3 and 6 but are absent from the chapter map. This is the first clear real-PDF detector-quality discrepancy. |
-| WO200 Test 1 model answers | 3 | One `Beginning` fallback | Short answer document; no meaningful chapter hierarchy established. |
+## Real-PDF corpus and detector result
 
-The bottom-up guide should drive the next detector investigation: distinguish overview prose from actual chapter starts and determine why the mid-page Part 1/Part 2 headings are missed. Keep this follow-up separate from the diagnostics-only PR #1351. Do not tune shared heuristics until a regression test demonstrates both the false positive and the missed starts. Preserve the zero-based page-index contract, manual boundary editing, user-edited chapter boundaries and all reader data.
+| Fixture | Pages | Final importer result |
+| --- | ---: | --- |
+| WO200 lecture notes | 45 | 12 chapter starts. |
+| WO200 past-paper scan | 6 | Generic `Beginning` fallback; text-extractable exam collection with no embedded outline, not a chaptered-book accuracy fixture. |
+| WO200 Test 1 bottom-up guide | 12 | Five starts on physical pages 1, 3, 6, 11 and 12. |
+| WO200 Test 1 model answers | 3 | Generic `Beginning` fallback; no meaningful chapter hierarchy established. |
 
-### Validation and release state
+### Confirmed root cause and fix
 
-- PR #1349 exact-head Lectern, Bookkeys migration, Agent evidence, tooling validation, five static-export builds and isolated asset-tree staging passed. Post-merge Lectern, Bookkeys and tooling validation also passed.
-- Mainline Cloudflare release run [#51316093224](https://github.com/guiltythreee/Limitless/actions/runs/51316093224) completed its freshness check and **skipped** Worker deployment because all five published static exports were stale relative to their source inputs. The deploy step and production smoke tests were skipped; no production release occurred.
-- PR #1351 exact-head Lectern Tests [#51316473794](https://github.com/guiltythreee/Limitless/actions/runs/51316473794), Bookkeys TypeScript Migration [#51316473701](https://github.com/guiltythreee/Limitless/actions/runs/51316473701), five static-export builds and isolated asset-tree staging [#51316473730](https://github.com/guiltythreee/Limitless/actions/runs/51316473730) passed. Agent evidence passed on the preceding PR-body revision [#51317089512](https://github.com/guiltythreee/Limitless/actions/runs/51317089512); the final body revision rerun is queued as #51317224096.
-- No production code, PDF bytes, learner data, annotations, reading positions, or storage schemas changed in either corpus PR.
+PDF.js geometry showed:
+- Page 1: actual Part 0 heading at 57.2% page height, 16 pt; overview prose mentioning Parts 0/1/2 at 82.5–84.4%, 9 pt.
+- Page 3: actual Part 1 heading at 83.7%, 16 pt.
+- Page 6: actual Part 2 heading at 34.5%, 16 pt.
 
-**Next action:** finish the final PR #1351 evidence rerun, merge the diagnostics-only test expansion if green, then create a separate shared-detector regression/fix PR for the bottom-up guide discrepancy.
+The previous detector searched only the upper 40% of a page and had no minimum typography threshold for chapter candidates. It accepted the 9 pt Part 1 overview line first, advancing the sequence counter and suppressing the real Part 1 on page 3; it also missed Part 0 and Part 2 outside the top region.
+
+PR #1354 now scans chapter/part candidates across page lines with a 1.1× median-font threshold, rejects same-size Part/Book overview prose unless it has heading-like form, permits an initial Part 0, and preserves Part/Book/Chapter labels. Appendix and numbered-subheading scans retain their prior top-region behavior. The real importer asserts zero-based starts `[0, 2, 5, 10, 11]` and the titles Part 0 through Part 4.
+
+The existing architecture is unchanged: `pdf-importer.ts` owns PDF.js extraction and outline adaptation; `pdf-domain.ts` owns line geometry normalization; `shared/pdf/chapter-detection.mjs` owns detection; `shared/pdf/chapter-splitter.mjs` owns reviewed page ranges and export. No second parser, detector or splitter was introduced.
+
+## Validation
+
+- PR #1354 exact-head Lectern Tests [#51320238686](https://github.com/guiltythreee/Limitless/actions/runs/51320238686) passed, including 13 shared detector tests, the legacy `test-detect.mjs` regression, the real importer chapter-map assertion, chapter acceptance, splitting, EPUB and offline coverage.
+- Bookkeys TypeScript Migration, Bookkeys regression, Metallurgy regression, shared study engine, Node.js 26 compatibility, all five static-export builds, isolated asset-tree staging [#51320238791](https://github.com/guiltythreee/Limitless/actions/runs/51320238791), and Agent PR evidence [#51321169503](https://github.com/guiltythreee/Limitless/actions/runs/51321169503) passed.
+- Mainline Lectern Tests [#51321427356](https://github.com/guiltythreee/Limitless/actions/runs/51321427356) and Bookkeys TypeScript Migration [#51321427368](https://github.com/guiltythreee/Limitless/actions/runs/51321427368) passed after the detector merge.
+- The five refreshed export PRs each passed their module builds, content-engine checks, worker/UI contracts, Agent evidence and isolated Cloudflare asset-tree validation before merge.
+- Mobile EPUB chapter-export acceptance PR #1353 passed its exact-head test, worker/UI contracts and Agent evidence.
+
+## Production deployment and smoke verification
+
+**Deployment:** [run #51323022874](https://github.com/guiltythreee/Limitless/actions/runs/51323022874) completed successfully.  
+**Worker version:** `e7e86874-2c1e-43ec-b2ca-072bc72924f4`.  
+**Production origin:** https://limitless.beyondthelimits.workers.dev
+
+The freshness gate passed after all five exports were merged. Worker/static assets deployed successfully, and every production smoke step passed:
+
+- Root homepage, five homepage scripts, 19 published routes, anonymous dashboard denial and 14 excluded paths.
+- Downloads-manager production route and worker contract.
+- MT200 Papers I–IV: 22, 22, 22 and 21 questions respectively, each with matching model solutions.
+- Existing Open Source tooling smoke: seven routes/assets verified; no new labs were added.
+- Maths Trainer production experience and progress-backup round trip.
+- Production search index: 366 documents, including six searchable CP/ICPC lessons; production search route and shared checklist controller reachable.
+
+No production deployment was attempted before validation. No PDF bytes, learner data, annotations, reading positions or storage schemas were changed by the detector fix or export refresh. Physical Android/iOS acceptance remains unverified.
+
+**Next action:** extend chapter-detection accuracy coverage to representative publisher PDFs (front matter, appendices, unusual numbering, repeated headers/footers, scanned/low-text pages and inconsistent typography). Do not rebuild the splitter or change storage contracts.
 
 ---
 
@@ -61,7 +96,7 @@ The bottom-up guide should drive the next detector investigation: distinguish ov
 - PDFs, EPUBs, annotations, attachments, reading progress, course content, account state and API responses are not copied into Cache Storage. User documents and progress remain in Lectern's existing local stores.
 - Authentication, Supabase sync and other network-dependent services remain online-only. This is offline application availability, not bulk content download or cloud-sync availability.
 - Existing PDF reading, annotated-PDF export, EPUB CFI annotations and version-1 through version-4 backup compatibility remain covered by the Lectern test workflow.
-- Real Android/iOS Appium execution remains unverified; the optional harness is syntax-checked only.
+- Real Android/iOS Appium execution remains unverified. The optional Appium harness now covers EPUB chapter export in browser automation; physical-device execution and OS file-picker validation remain outstanding.
 
 ---
 
@@ -3634,3 +3669,11 @@ The workbench restores reference code and settings on this device. Actual browse
 - Still different from Codeforces G++: PBDS, rope, `bits/extc++.h` and `bitset::_Find_first` do not compile; recursion depth is capped by the browser call stack.
 - Submission copies the code, then opens the Codeforces form; the learner picks the compiler and presses Submit. Problem preselection on the live Codeforces form is unverified.
 - The offline-compiler audit now stubs KaTeX. The earlier CI failure (service worker never ready) was not reproduced locally; a CDN fetch failing during install is the suspected cause.
+
+## Lectern mobile EPUB chapter export acceptance — 23 December 2026
+
+- Extended the existing optional Appium smoke harness to exercise the EPUB chapter workflow on Android Chrome and iOS Safari: local synthetic EPUB import, native TOC detection, chapter review, ZIP export, output package/navigation validation, reopening each EPUB, linked resource retention, and mobile viewport overflow.
+- The generated fixture uses a unique title and is removed from the local Lectern library before the Appium session ends. Existing library entries are not cleared or rewritten; the test compares the fixture's original bytes before cleanup.
+- The browser File API injects the synthetic fixture, so this automation does not test the operating-system file picker. Manual device acceptance still covers importing through Files and opening the generated EPUBs in a reader.
+- No new dependency, paid device cloud, production runtime change or app storage migration. Syntax validation is covered by the existing Lectern workflow.
+- Physical Android/iOS execution remains pending; do not claim real-device acceptance until a device run succeeds.
