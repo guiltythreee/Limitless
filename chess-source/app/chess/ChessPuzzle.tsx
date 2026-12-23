@@ -4,6 +4,7 @@ import {Chess} from "chess.js";
 import {ChessBoard,Color,PieceType,type BoardMove,type ChessBoardStyle,type Piece} from "react-shahmat";
 import {applyMoveIntent,projectBoard} from "./adapter";
 import {CHESS_PUZZLES} from "./puzzle";
+import {summariseChessSession,type ChessTrainingEvent} from "./events";
 
 const WHITE_PIECES:Record<PieceType,string>={
   [PieceType.Pawn]:"♙",[PieceType.Rook]:"♖",[PieceType.Knight]:"♘",
@@ -45,6 +46,23 @@ export default function ChessPuzzle(){
   const [hintVisible,setHintVisible]=useState(false);
   const [solutionVisible,setSolutionVisible]=useState(false);
   const [feedback,setFeedback]=useState<string>(puzzle.instruction);
+  const [events,setEvents]=useState<ChessTrainingEvent[]>(()=>{
+    const occurredAt=Date.now();
+    return [
+      {type:"session-started",occurredAt,elapsedMs:0},
+      {type:"puzzle-started",puzzleId:CHESS_PUZZLES[0].id,occurredAt,elapsedMs:0}
+    ];
+  });
+  const sessionStartedAt=useRef(performance.now());
+  const puzzleStartedAt=useRef(performance.now());
+  const [sessionComplete,setSessionComplete]=useState(false);
+  const sessionSummary=summariseChessSession(events);
+  function recordEvent(event:ChessTrainingEvent){
+    setEvents(current=>[...current,event]);
+  }
+  function elapsedSince(startedAt:number){
+    return Math.max(0,Math.round(performance.now()-startedAt));
+  }
   const projection=projectBoard(game);
   const history=game.history();
   const solvedCount=puzzleIndex+(solved?1:0);
@@ -59,15 +77,31 @@ export default function ChessPuzzle(){
         &&move.to===puzzle.solution.move.to
         &&move.san===puzzle.solution.san
         &&game.isCheckmate();
+      recordEvent({
+        type:"move-attempted",puzzleId:puzzle.id,from:move.from,to:move.to,
+        san:move.san,correct:isSolution,occurredAt:Date.now(),
+        elapsedMs:elapsedSince(puzzleStartedAt.current)
+      });
       if(isSolution){
         setSolved(true);
         setFeedback("Puzzle solved — "+move.san+" is checkmate.");
+        if(isLastPuzzle){
+          recordEvent({
+            type:"session-completed",occurredAt:Date.now(),
+            elapsedMs:elapsedSince(sessionStartedAt.current)
+          });
+          setSessionComplete(true);
+        }
       }else{
         setFailed(true);
         setFeedback("Not solved. The position is locked; reset the puzzle to try again.");
       }
       setRevision(value=>value+1);
     }catch{
+      recordEvent({
+        type:"move-rejected",puzzleId:puzzle.id,from:intent.from,to:intent.to,
+        occurredAt:Date.now(),elapsedMs:elapsedSince(puzzleStartedAt.current)
+      });
       setFeedback("Move rejected. The current chess.js position no longer permits that move.");
     }
   }
@@ -83,6 +117,12 @@ export default function ChessPuzzle(){
   }
 
   function resetPuzzle(){
+    recordEvent({
+      type:"puzzle-reset",puzzleId:puzzle.id,occurredAt:Date.now(),
+      elapsedMs:elapsedSince(puzzleStartedAt.current)
+    });
+    puzzleStartedAt.current=performance.now();
+    setSessionComplete(false);
     gameRef.current=new Chess(puzzle.fen);
     clearPuzzleState(puzzle.instruction);
   }
@@ -91,11 +131,24 @@ export default function ChessPuzzle(){
     if(!solved||isLastPuzzle)return;
     const nextIndex=puzzleIndex+1;
     gameRef.current=new Chess(CHESS_PUZZLES[nextIndex].fen);
+    puzzleStartedAt.current=performance.now();
+    recordEvent({
+      type:"puzzle-started",puzzleId:CHESS_PUZZLES[nextIndex].id,
+      occurredAt:Date.now(),elapsedMs:elapsedSince(sessionStartedAt.current)
+    });
     setPuzzleIndex(nextIndex);
     clearPuzzleState(CHESS_PUZZLES[nextIndex].instruction);
   }
 
   function restartSession(){
+    const occurredAt=Date.now();
+    sessionStartedAt.current=performance.now();
+    puzzleStartedAt.current=sessionStartedAt.current;
+    setEvents([
+      {type:"session-started",occurredAt,elapsedMs:0},
+      {type:"puzzle-started",puzzleId:CHESS_PUZZLES[0].id,occurredAt,elapsedMs:0}
+    ]);
+    setSessionComplete(false);
     gameRef.current=new Chess(CHESS_PUZZLES[0].fen);
     setPuzzleIndex(0);
     clearPuzzleState(CHESS_PUZZLES[0].instruction);
@@ -160,12 +213,30 @@ export default function ChessPuzzle(){
             <button className="primary-action" type="button" onClick={resetPuzzle}>Reset puzzle</button>
             {solved&&<button className="primary-action next-puzzle-action" type="button" onClick={isLastPuzzle?restartSession:nextPuzzle}>{isLastPuzzle?"Restart session":"Next puzzle"}</button>}
             <div className="secondary-actions">
-              <button type="button" onClick={()=>setHintVisible(value=>!value)} aria-expanded={hintVisible} aria-controls="chess-hint-panel">{hintVisible?"Hide hint":"Hint"}</button>
-              <button type="button" onClick={()=>setSolutionVisible(value=>!value)} aria-expanded={solutionVisible} aria-controls="chess-solution-panel">{solutionVisible?"Hide solution":"Show solution"}</button>
+              <button type="button" onClick={()=>{
+                if(!hintVisible)recordEvent({type:"hint-revealed",puzzleId:puzzle.id,occurredAt:Date.now(),elapsedMs:elapsedSince(puzzleStartedAt.current)});
+                setHintVisible(!hintVisible);
+              }} aria-expanded={hintVisible} aria-controls="chess-hint-panel">{hintVisible?"Hide hint":"Hint"}</button>
+              <button type="button" onClick={()=>{
+                if(!solutionVisible)recordEvent({type:"solution-revealed",puzzleId:puzzle.id,occurredAt:Date.now(),elapsedMs:elapsedSince(puzzleStartedAt.current)});
+                setSolutionVisible(!solutionVisible);
+              }} aria-expanded={solutionVisible} aria-controls="chess-solution-panel">{solutionVisible?"Hide solution":"Show solution"}</button>
             </div>
             <p id="chess-hint-panel" className="hint-panel" hidden={!hintVisible}>{puzzle.hint}</p>
             <p id="chess-solution-panel" className="solution-panel" hidden={!solutionVisible}>{puzzle.solution.san} — {puzzle.solution.explanation}</p>
           </section>
+          {sessionComplete&&sessionSummary.completed&&<section className="side-card session-recap" aria-labelledby="session-recap-title" aria-live="polite">
+            <div className="side-card-eyebrow">SESSION RECAP</div>
+            <h2 id="session-recap-title">Three puzzles completed</h2>
+            <div className="attempt-row"><span>Legal moves attempted</span><strong>{sessionSummary.legalMoveAttempts}</strong></div>
+            <div className="attempt-row"><span>Hints revealed</span><strong>{sessionSummary.hintsRevealed}</strong></div>
+            <div className="attempt-row"><span>Solutions revealed</span><strong>{sessionSummary.solutionsRevealed}</strong></div>
+            <div className="attempt-row"><span>Time</span><strong>{Math.floor(sessionSummary.elapsedMs/60000)}m {Math.floor(sessionSummary.elapsedMs%60000/1000)}s</strong></div>
+            <ol className="move-history">{sessionSummary.puzzles.map((item,index)=><li key={item.puzzleId}>
+              <span>Puzzle {index+1}</span><strong>{item.firstAttemptSolved?"Solved first try":item.solved?item.attempts+" attempts":"Not solved"}</strong>
+            </li>)}</ol>
+            <p className="rules-note">This recap lasts for this session only. It is not saved across reloads and does not estimate rating or mastery.</p>
+          </section>}
           <section className="side-card history-card">
             <div className="side-card-eyebrow">MOVE HISTORY</div>
             {history.length===0?<p className="empty-history">Your moves will appear here.</p>:
