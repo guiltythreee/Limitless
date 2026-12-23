@@ -96,7 +96,7 @@ export function createDownloadsAdapterRegistry() {
           }
           packages.push({
             ...item,
-            section: item.section || adapter.section,
+            section: adapter.section,
             source: adapter.id,
             canRemove: item.canRemove === true && !!adapter.remove,
           });
