@@ -3,7 +3,7 @@ import {useRef,useState} from "react";
 import {Chess} from "chess.js";
 import {ChessBoard,Color,PieceType,type BoardMove,type ChessBoardStyle,type Piece} from "react-shahmat";
 import {applyMoveIntent,projectBoard} from "./adapter";
-import {FIRST_PUZZLE} from "./puzzle";
+import {CHESS_PUZZLES} from "./puzzle";
 
 const WHITE_PIECES:Record<PieceType,string>={
   [PieceType.Pawn]:"♙",[PieceType.Rook]:"♖",[PieceType.Knight]:"♘",
@@ -33,8 +33,10 @@ const BOARD_STYLE:ChessBoardStyle={
 };
 
 export default function ChessPuzzle(){
+  const [puzzleIndex,setPuzzleIndex]=useState(0);
+  const puzzle=CHESS_PUZZLES[puzzleIndex];
   const gameRef=useRef<Chess|null>(null);
-  if(!gameRef.current)gameRef.current=new Chess(FIRST_PUZZLE.fen);
+  if(!gameRef.current)gameRef.current=new Chess(puzzle.fen);
   const game=gameRef.current;
   const [,setRevision]=useState(0);
   const [attempts,setAttempts]=useState(0);
@@ -44,19 +46,21 @@ export default function ChessPuzzle(){
   const [feedback,setFeedback]=useState("Find White's mating move in one move.");
   const projection=projectBoard(game);
   const history=game.history();
+  const solvedCount=puzzleIndex+(solved?1:0);
+  const isLastPuzzle=puzzleIndex===CHESS_PUZZLES.length-1;
 
   function handleMove(intent:BoardMove){
     if(solved)return;
     try{
       const move=applyMoveIntent(game,intent);
       setAttempts(value=>value+1);
-      const isSolution=move.from===FIRST_PUZZLE.solution.move.from
-        &&move.to===FIRST_PUZZLE.solution.move.to
-        &&move.san===FIRST_PUZZLE.solution.san
+      const isSolution=move.from===puzzle.solution.move.from
+        &&move.to===puzzle.solution.move.to
+        &&move.san===puzzle.solution.san
         &&game.isCheckmate();
       if(isSolution){
         setSolved(true);
-        setFeedback("Puzzle solved — Qxg7# is checkmate.");
+        setFeedback("Puzzle solved — "+move.san+" is checkmate.");
       }else{
         setFeedback("That move is legal, but it does not solve the puzzle. Reset to try again.");
       }
@@ -66,14 +70,32 @@ export default function ChessPuzzle(){
     }
   }
 
-  function resetPuzzle(){
-    gameRef.current=new Chess(FIRST_PUZZLE.fen);
+  function clearPuzzleState(){
     setAttempts(0);
     setSolved(false);
     setHintVisible(false);
     setSolutionVisible(false);
     setFeedback("Find White's mating move in one move.");
     setRevision(value=>value+1);
+  }
+
+  function resetPuzzle(){
+    gameRef.current=new Chess(puzzle.fen);
+    clearPuzzleState();
+  }
+
+  function nextPuzzle(){
+    if(!solved||isLastPuzzle)return;
+    const nextIndex=puzzleIndex+1;
+    gameRef.current=new Chess(CHESS_PUZZLES[nextIndex].fen);
+    setPuzzleIndex(nextIndex);
+    clearPuzzleState();
+  }
+
+  function restartSession(){
+    gameRef.current=new Chess(CHESS_PUZZLES[0].fen);
+    setPuzzleIndex(0);
+    clearPuzzleState();
   }
 
   return <main className="chess-page">
@@ -83,9 +105,9 @@ export default function ChessPuzzle(){
         <div className="chess-header-meta"><span className="chess-live-dot" aria-hidden="true"/><span>TACTICAL TRAINING</span></div>
       </header>
       <section className="puzzle-heading" aria-labelledby="puzzle-title">
-        <div className="puzzle-eyebrow">PUZZLE 001 <span>·</span> KING SAFETY</div>
-        <h1 id="puzzle-title">{FIRST_PUZZLE.title}</h1>
-        <p>{FIRST_PUZZLE.instruction}</p>
+        <div className="puzzle-eyebrow">PUZZLE {String(puzzleIndex+1).padStart(3,"0")} <span>·</span> {puzzle.theme.toUpperCase()}</div>
+        <h1 id="puzzle-title">{puzzle.title}</h1>
+        <p>{puzzle.instruction}</p>
       </section>
       <div className="chess-workspace">
         <section className="board-card" aria-label="Chess puzzle board" aria-describedby="chess-board-instructions">
@@ -128,19 +150,21 @@ export default function ChessPuzzle(){
             <div className="side-card-eyebrow">YOUR TASK</div>
             <h2>Find the forcing move</h2>
             <p>Look for a move that leaves the opposing king with no legal escape.</p>
-            <div className="attempt-row"><span>Accepted moves</span><strong>{attempts}</strong></div>
+            <div className="attempt-row"><span>Attempts</span><strong>{attempts}</strong></div>
+            <div className="attempt-row"><span>Session solved</span><strong>{solvedCount}/{CHESS_PUZZLES.length}</strong></div>
             <div className={solved?"puzzle-feedback puzzle-feedback--success":"puzzle-feedback"} role="status" aria-live="polite" aria-atomic="true">{feedback}</div>
             <button className="primary-action" type="button" onClick={resetPuzzle}>Reset puzzle</button>
+            {solved&&<button className="primary-action next-puzzle-action" type="button" onClick={isLastPuzzle?restartSession:nextPuzzle}>{isLastPuzzle?"Restart session":"Next puzzle"}</button>}
             <div className="secondary-actions">
               <button type="button" onClick={()=>setHintVisible(value=>!value)} aria-expanded={hintVisible} aria-controls="chess-hint-panel">{hintVisible?"Hide hint":"Hint"}</button>
               <button type="button" onClick={()=>setSolutionVisible(value=>!value)} aria-expanded={solutionVisible} aria-controls="chess-solution-panel">{solutionVisible?"Hide solution":"Show solution"}</button>
             </div>
-            <p id="chess-hint-panel" className="hint-panel" hidden={!hintVisible}>The white king on f6 protects g7. Check which queen move can use that protection.</p>
-            <p id="chess-solution-panel" className="solution-panel" hidden={!solutionVisible}>Qxg7# — the queen captures on g7, protected by the king on f6.</p>
+            <p id="chess-hint-panel" className="hint-panel" hidden={!hintVisible}>{puzzle.hint}</p>
+            <p id="chess-solution-panel" className="solution-panel" hidden={!solutionVisible}>{puzzle.solution.san} — {puzzle.solution.explanation}</p>
           </section>
           <section className="side-card history-card">
             <div className="side-card-eyebrow">MOVE HISTORY</div>
-            {history.length===0?<p className="empty-history">Your accepted moves will appear here.</p>:
+            {history.length===0?<p className="empty-history">Your moves will appear here.</p>:
               <ol className="move-history">{history.map((san,index)=><li key={String(index)+"-"+san}>
                 <span>{Math.floor(index/2)+1}{index%2===0?".":"..."}</span><strong>{san}</strong>
               </li>)}</ol>}

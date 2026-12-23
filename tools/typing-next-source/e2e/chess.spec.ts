@@ -17,7 +17,6 @@ test("the learner can solve the first puzzle with pointer input",async({page})=>
   await expect(feedback).toHaveAttribute("aria-live","polite");
   await expect(feedback).toHaveAttribute("aria-atomic","true");
   const hintButton=page.locator('button[aria-controls="chess-hint-panel"]');
-  await expect(hintButton).toHaveAttribute("aria-controls","chess-hint-panel");
   await expect(hintButton).toHaveAttribute("aria-expanded","false");
   await expect(page.locator("#chess-hint-panel")).toBeHidden();
   await hintButton.click();
@@ -25,7 +24,6 @@ test("the learner can solve the first puzzle with pointer input",async({page})=>
   await expect(page.locator("#chess-hint-panel")).toBeVisible();
   await hintButton.click();
   const solutionButton=page.locator('button[aria-controls="chess-solution-panel"]');
-  await expect(solutionButton).toHaveAttribute("aria-controls","chess-solution-panel");
   await solutionButton.click();
   await expect(solutionButton).toHaveAttribute("aria-expanded","true");
   await expect(page.locator("#chess-solution-panel")).toBeVisible();
@@ -36,13 +34,11 @@ test("the learner can solve the first puzzle with pointer input",async({page})=>
   await expect(page.getByRole("status")).toContainText("Puzzle solved");
   await expect(page.getByText("Qxg7#",{exact:true})).toBeVisible();
 });
-test("keyboard navigation completes the same controlled puzzle",async({page})=>{
+
+test("keyboard navigation completes the first controlled puzzle",async({page})=>{
   await page.goto("/chess/");
   const board=page.getByRole("group",{name:"Chess board"});
   await board.focus();
-
-  // Focus may initialise the cursor on e1 before the first arrow is handled.
-  // Read the board's active square so the path to g6 is deterministic either way.
   await page.keyboard.press("ArrowUp");
   const activeId=await board.getAttribute("aria-activedescendant");
   expect(activeId).toBeTruthy();
@@ -54,18 +50,14 @@ test("keyboard navigation completes the same controlled puzzle",async({page})=>{
   const rankDelta=6-rank;
   for(let i=0;i<Math.abs(fileDelta);i+=1)await page.keyboard.press(fileDelta>0?"ArrowRight":"ArrowLeft");
   for(let i=0;i<Math.abs(rankDelta);i+=1)await page.keyboard.press(rankDelta>0?"ArrowUp":"ArrowDown");
-
-  await page.keyboard.press("Enter"); // Select the queen on g6.
-  await page.keyboard.press("ArrowUp"); // Move the cursor to g7.
-  await page.keyboard.press("Enter"); // Play Qxg7#.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toContainText("Puzzle solved");
 });
-test("mobile touch input can solve the controlled puzzle",async({browser})=>{
-  const context=await browser.newContext({
-    viewport:{width:390,height:844},
-    isMobile:true,
-    hasTouch:true
-  });
+
+test("mobile touch input can solve the first controlled puzzle",async({browser})=>{
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{
     const page=await context.newPage();
     await page.goto("/chess/");
@@ -73,12 +65,32 @@ test("mobile touch input can solve the controlled puzzle",async({browser})=>{
     await board.getByRole("button",{name:"g6, white queen"}).tap();
     await board.getByRole("button",{name:"g7, black pawn"}).tap();
     await expect(page.getByRole("status")).toContainText("Puzzle solved");
-  }finally{
-    await context.close();
-  }
+  }finally{await context.close();}
 });
 
-test("reset restores the puzzle and clears accepted moves",async({page})=>{
+test("the learner can complete the full three-puzzle training set",async({page})=>{
+  await page.goto("/chess/");
+  const board=page.getByRole("group",{name:"Chess board"});
+  const move=async(from:string,to:string)=>{
+    await board.getByRole("button",{name:new RegExp("^"+from+",")}).click();
+    await board.getByRole("button",{name:new RegExp("^"+to+"(,|$)")}).click();
+    await expect(page.getByRole("status")).toContainText("Puzzle solved");
+  };
+  await move("g6","g7");
+  await expect(page.locator(".attempt-row").nth(1)).toContainText("1/3");
+  await page.getByRole("button",{name:"Next puzzle"}).click();
+  await expect(page.getByRole("heading",{name:"Mate in one: protected queen"})).toBeVisible();
+  await move("b6","b8");
+  await page.getByRole("button",{name:"Next puzzle"}).click();
+  await expect(page.getByRole("heading",{name:"Mate in one: queen and king coordination"})).toBeVisible();
+  await move("g5","g7");
+  await expect(page.locator(".attempt-row").nth(1)).toContainText("3/3");
+  await page.getByRole("button",{name:"Restart session"}).click();
+  await expect(page.getByRole("heading",{name:"Mate in one"})).toBeVisible();
+  await expect(page.locator(".attempt-row").nth(1)).toContainText("0/3");
+});
+
+test("reset restores the current puzzle and clears its attempts",async({page})=>{
   await page.goto("/chess/");
   const board=page.getByRole("group",{name:"Chess board"});
   await board.getByRole("button",{name:"g6, white queen"}).click();
@@ -86,6 +98,6 @@ test("reset restores the puzzle and clears accepted moves",async({page})=>{
   await expect(page.getByRole("status")).toContainText("Puzzle solved");
   await page.getByRole("button",{name:"Reset puzzle"}).click();
   await expect(page.getByRole("status")).toContainText("Find White's mating move");
-  await expect(page.locator(".attempt-row strong")).toHaveText("0");
+  await expect(page.locator(".attempt-row").first().locator("strong")).toHaveText("0");
   await expect(board.getByRole("button",{name:"g6, white queen"})).toBeVisible();
 });

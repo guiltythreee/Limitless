@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Chess} from "chess.js";
-import {FIRST_PUZZLE} from "./puzzle.ts";
+import {CHESS_PUZZLES,FIRST_PUZZLE} from "./puzzle.ts";
 import {applyMoveIntent,buildValidMovesMap,projectBoard} from "./adapter.ts";
 
 test("legal destinations come from chess.js",()=>{
@@ -41,8 +41,6 @@ test("white and black castling remain rules-core decisions",()=>{
   assert.equal(whiteGame.get("f1")?.type,"r");
   assert.equal(whiteGame.get("g1")?.type,"k");
 
-  // Isolate Black's castling availability from the changed White position.
-  // After White castles in the first game, the rook on f1 correctly attacks f8.
   const blackGame=new Chess("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
   const blackMoves=buildValidMovesMap(blackGame).get("e8");
   assert.ok(blackMoves?.includes("g8"));
@@ -60,7 +58,21 @@ test("en passant is validated and executed by chess.js",()=>{
   assert.equal(game.get("d5"),undefined);
 });
 
-test("the first puzzle is a verified mate and board projection reports checkmate",()=>{
+test("every published training puzzle is a legal, verified mate in one",()=>{
+  assert.equal(new Set(CHESS_PUZZLES.map(puzzle=>puzzle.id)).size,CHESS_PUZZLES.length);
+  assert.equal(CHESS_PUZZLES.length,3);
+  for(const puzzle of CHESS_PUZZLES){
+    const game=new Chess(puzzle.fen);
+    assert.equal(game.turn(),"w",puzzle.id+" must start with White to move");
+    assert.equal(game.isCheck(),false,puzzle.id+" must not start with the side to move already in check");
+    const move=applyMoveIntent(game,puzzle.solution.move);
+    assert.equal(move.san,puzzle.solution.san,puzzle.id+" SAN mismatch");
+    assert.equal(game.isCheckmate(),true,puzzle.id+" solution must be checkmate");
+    assert.equal(game.history().length,1,puzzle.id+" must be a one-move exercise");
+  }
+});
+
+test("the first puzzle remains the original verified mate and projects checkmate",()=>{
   const game=new Chess(FIRST_PUZZLE.fen);
   const move=applyMoveIntent(game,FIRST_PUZZLE.solution.move);
   assert.equal(move.san,FIRST_PUZZLE.solution.san);
