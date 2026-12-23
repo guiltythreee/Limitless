@@ -298,13 +298,21 @@
     }
 
     const rows = [...guestChanges.values()];
-    const previousLocal = new Map(rows.map(row => [
-      row.storage_key, original.getItem.call(localStorage, row.storage_key)
-    ]));
-    const previousPending = new Map(rows.map(row => [
-      row.storage_key, pending.has(row.storage_key)
-        ? { ...pending.get(row.storage_key) } : null
-    ]));
+    let previousLocal;
+    let previousPending;
+    try {
+      previousLocal = new Map(rows.map(row => [
+        row.storage_key, original.getItem.call(localStorage, row.storage_key)
+      ]));
+      previousPending = new Map(rows.map(row => [
+        row.storage_key, pending.has(row.storage_key)
+          ? { ...pending.get(row.storage_key) } : null
+      ]));
+    } catch (error) {
+      setState("error", "The account's existing progress could not be read safely. The guest snapshot remains available for retry.");
+      console.warn("Limitless guest progress import snapshot:", error.message || error);
+      return false;
+    }
     try {
       original.setItem.call(localStorage, GUEST_IMPORT_KEY, userId);
     } catch (error) {
@@ -318,6 +326,7 @@
     // The durable guest snapshot and retry marker remain untouched.
     const rollbackLocalImport = () => {
       let rollbackError = null;
+      const wasSuppressing = suppress;
       suppress = true;
       try {
         for (const [key, value] of previousLocal) {
@@ -329,7 +338,7 @@
           }
         }
       } finally {
-        suppress = false;
+        suppress = wasSuppressing;
       }
       for (const [key, previous] of previousPending) {
         if (previous) pending.set(key, previous);
