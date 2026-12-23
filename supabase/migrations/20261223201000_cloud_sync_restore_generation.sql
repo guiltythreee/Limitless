@@ -20,7 +20,7 @@ revoke all on public.cloud_sync_control from public, anon, authenticated;
 -- must not introduce or rewrite Bookkeys/Lectern records in the cloud mirror.
 -- Returning NULL skips only the protected row in a multi-row statement.
 create or replace function public.block_local_only_book_data_progress()
-returns trigger language plpgsql set search_path = '' as $
+returns trigger language plpgsql set search_path = '' as $block_local_only_book_data$
 begin
   if new.storage_key like 'bookkeys:%'
     or new.storage_key like 'bookkeys-lsr1-%'
@@ -30,7 +30,7 @@ begin
   end if;
   return new;
 end;
-$;
+$block_local_only_book_data$;
 drop trigger if exists user_progress_block_local_only_book_data on public.user_progress;
 create trigger user_progress_block_local_only_book_data
   before insert or update on public.user_progress
