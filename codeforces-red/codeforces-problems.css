@@ -642,3 +642,220 @@ html[data-theme=light] .cf-stress-subhead,html[data-theme=light] .cf-stress-save
 
 
 .cf-practice-result.interrupted{border-color:var(--comp-border);opacity:.82}
+
+
+/* Practice surfaces: shared reading, controls and theme roles. */
+.cf-explorer, .cf-practice-workspace {
+  --cf-bg: #091321;
+  --cf-panel: #101f30;
+  --cf-raised: #172a3e;
+  --cf-ink: #edf5ff;
+  --cf-muted: #afc2d6;
+  --cf-line: #30485f;
+  --cf-accent: #64e2ec;
+  --cf-accent-ink: #06212a;
+  --cf-focus: #8bdcf8;
+  color: var(--cf-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+html[data-theme="light"] :is(.cf-explorer, .cf-practice-workspace) {
+  --cf-bg: #f2f6fb;
+  --cf-panel: #ffffff;
+  --cf-raised: #e8f0f8;
+  --cf-ink: #17283b;
+  --cf-muted: #465e76;
+  --cf-line: #c5d5e5;
+  --cf-accent: #086d83;
+  --cf-accent-ink: #ffffff;
+  --cf-focus: #086d83;
+  color-scheme: light;
+}
+.cf-explorer, .cf-practice-workspace {
+  background: var(--cf-bg);
+  border: 1px solid var(--cf-line);
+  border-radius: 18px;
+  padding: clamp(16px, 2.5vw, 30px);
+}
+.cf-explorer :is(button, input, select, textarea),
+.cf-practice-workspace :is(button, input, select, textarea) {
+  font-family: inherit;
+}
+.cf-explorer :is(button, a, summary, input, select):focus-visible,
+.cf-practice-workspace :is(button, a, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--cf-focus);
+  outline-offset: 3px;
+}
+.cf-explorer-toolbar p, .cf-filter-meta, .cf-quick-toolbar label,
+.cf-filter-grid label, .cf-practice-header p {
+  color: var(--cf-muted);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.cf-filter-grid :is(input, select), .cf-quick-toolbar :is(input, select) {
+  min-height: 42px;
+  font-size: 1rem;
+}
+#cf-problem-list, #cf-problem-list[role="region"] {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  display: grid;
+  gap: 10px;
+}
+.cf-problem-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  padding: 16px 18px;
+  background: var(--cf-panel);
+  border: 1px solid var(--cf-line);
+  border-radius: 12px;
+}
+.cf-problem-title {
+  color: var(--cf-ink);
+  font-size: 1.08rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.cf-problem-meta { margin-top: 8px; gap: 6px; }
+.cf-problem-right { align-items: center; gap: 8px; }
+.cf-problem-right :is(button, summary, .cf-workspace-link) {
+  font-size: .875rem;
+  min-height: 36px;
+}
+.cf-problem-right .cf-practice-open,
+.cf-practice-workspace .cf-practice-run,
+.cf-practice-workspace #cf-stress-run:not(:disabled) {
+  background: var(--cf-accent);
+  color: var(--cf-accent-ink);
+  border: 1px solid var(--cf-accent);
+  font-weight: 700;
+}
+.cf-problem-more { color: var(--cf-muted); font-size: .875rem; }
+.cf-problem-more > summary, .cf-stress-settings > summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  border: 1px solid var(--cf-line);
+  border-radius: 8px;
+  background: var(--cf-raised);
+}
+.cf-problem-more-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 0;
+}
+.cf-problem-more:not([open]) > .cf-problem-more-body { display: none; }
+.cf-practice-header { padding-bottom: 16px; border-bottom: 1px solid var(--cf-line); }
+.cf-practice-header h2 { font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.25; }
+.cf-practice-layout { gap: 18px; }
+.cf-practice-statement-panel, .cf-practice-editor-panel {
+  background: var(--cf-panel);
+  border: 1px solid var(--cf-line);
+  border-radius: 14px;
+  padding: clamp(16px, 2vw, 24px);
+}
+html[data-theme="light"] :is(.cf-practice-statement-panel, .cf-practice-editor-panel) {
+  background: var(--cf-panel);
+}
+.cf-practice-statement {
+  color: var(--cf-ink);
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.cf-practice-statement .problem-statement > div:not(.header) { margin-block: 1.2em; }
+.cf-practice-statement .header { padding-bottom: 12px; border-bottom: 1px solid var(--cf-line); }
+.cf-practice-statement .title { font-size: 1.12rem; font-weight: 700; }
+.cf-practice-statement :is(.section-title, .input-specification .title, .output-specification .title) {
+  color: var(--cf-ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-block: 12px 4px;
+}
+.cf-practice-statement :is(.time-limit, .memory-limit, .input-file, .output-file) {
+  color: var(--cf-muted);
+  font-size: .875rem;
+}
+.cf-practice-statement pre, .cf-practice-sample pre {
+  background: var(--cf-raised);
+  border: 1px solid var(--cf-line);
+  color: var(--cf-ink);
+  font: .9rem/1.6 ui-monospace, Consolas, monospace;
+  overflow: auto;
+}
+.cf-practice-subhead h3 { font-size: 1.1rem; color: var(--cf-ink); }
+.cf-practice-subhead span, .cf-practice-run-note, .cf-stress-note,
+.cf-stress-budget-note, .cf-stress-replay-note {
+  color: var(--cf-muted);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+#cf-practice-code {
+  min-height: 380px;
+  background: var(--cf-bg);
+  border: 1px solid var(--cf-line);
+  color: var(--cf-ink);
+  font: .95rem/1.6 ui-monospace, Consolas, monospace;
+  tab-size: 4;
+}
+.cf-stress-workbench {
+  background: var(--cf-panel);
+  border-color: var(--cf-line);
+  border-radius: 12px;
+}
+.cf-stress-workbench > summary {
+  color: var(--cf-ink);
+  font-size: 1rem;
+  padding: 14px;
+}
+.cf-stress-workbench > summary small, .cf-stress-settings small {
+  color: var(--cf-muted);
+  font-size: .8rem;
+}
+.cf-stress-body { gap: 14px; padding: 0 14px 14px; }
+.cf-stress-body label { color: var(--cf-muted); font-size: .9rem; }
+.cf-stress-body :is(textarea, input, select) {
+  color: var(--cf-ink);
+  background: var(--cf-bg);
+  border-color: var(--cf-line);
+  font-size: .9rem;
+}
+html[data-theme="light"] .cf-stress-body :is(textarea, input, select) {
+  color: var(--cf-ink);
+  background: var(--cf-bg);
+  border-color: var(--cf-line);
+}
+.cf-stress-settings-body { display: grid; gap: 12px; padding-top: 12px; }
+.cf-stress-settings:not([open]) > .cf-stress-settings-body { display: none; }
+.cf-stress-body [hidden] { display: none !important; }
+@media (max-width: 900px) {
+  .cf-problem-card { grid-template-columns: minmax(0, 1fr); }
+  .cf-problem-right { justify-content: flex-start; }
+  .cf-practice-editor-panel { order: 0; }
+}
+@media (max-width: 560px) {
+  .cf-explorer, .cf-practice-workspace { padding: 12px; border-radius: 12px; }
+  .cf-problem-card { padding: 13px; }
+  .cf-stress-workbench > summary { align-items: flex-start; flex-direction: column; }
+  #cf-practice-code { min-height: 280px; }
+}
+@media (forced-colors: active) {
+  .cf-explorer :focus-visible, .cf-practice-workspace :focus-visible { outline-color: Highlight; }
+}
+
+.cf-practice-sample { border: 1px solid var(--cf-line); border-radius: 10px; padding: 12px; }
+.cf-sample-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cf-sample-pair > div { min-width: 0; }
+.cf-sample-pair span { display: block; color: var(--cf-muted); font-size: .875rem; margin-top: 8px; }
+.cf-sample-pair pre { margin: 5px 0 0; padding: 10px; white-space: pre-wrap; }
+@media (max-width: 560px) { .cf-sample-pair { grid-template-columns: 1fr; } }
+html:not([data-theme="light"]) .cf-practice-workspace,
+html:not([data-theme="light"]) .cf-explorer {
+  border-top-color: #64e2ec;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, .16), 0 -1px 14px rgba(100, 226, 236, .08);
+}

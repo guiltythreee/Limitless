@@ -476,13 +476,14 @@ int main() {
             <div id="cf-practice-run-status" class="cf-practice-run-status" role="status" aria-live="polite">Load a problem to begin.</div>
             <div id="cf-practice-results" class="cf-practice-results" role="region" aria-label="Test results"></div>
             <details id="cf-stress-workbench" class="cf-stress-workbench">
-              <summary><span>Differential stress testing</span><small>Candidate vs reference · local only</small></summary>
+              <summary><span>Stress test</span><small>Compare with a reference solution</small></summary>
               <div class="cf-stress-body">
-                <p class="cf-stress-note">Use the solution above as the candidate and add a small brute-force/reference solution. Stress loops require a local provider with worker isolation and hard resource limits. Judge0 is never used for repeated stress runs. The first mismatch is preserved exactly; automatic counterexample shrinking is not included in this slice.</p>
+                <p class="cf-stress-note">Compare your solution above with a simpler reference on generated inputs. The first difference is shown below. Stress runs require a local provider.</p>
                 <label>Reference / brute-force solution
                   <textarea id="cf-stress-reference" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="#include &lt;bits/stdc++.h&gt;\nusing namespace std;\nint main() { /* simple reference */ }"></textarea>
                 </label>
-                <div class="cf-stress-subhead"><h4>Input generator</h4><span>Seeded structured templates</span></div>
+                <details class="cf-stress-settings"><summary>Settings <small>Optional</small></summary><div class="cf-stress-settings-body">
+<div class="cf-stress-subhead"><h4>Input generator</h4><span>Seeded structured templates</span></div>
                 <div class="cf-stress-grid">
                   <label>Generator type
                     <select id="cf-stress-generator-type">
@@ -535,15 +536,17 @@ int main() {
                   </label>
                 </div>
                 <p class="cf-stress-budget-note">Default limits: 20,000 input characters, 100,000 output characters and 256 MiB memory per execution. The engine clamps all budgets to its hard maximums.</p>
-                <p id="cf-stress-provider-note" role="status" aria-live="polite">Checking for a local execution provider…</p>
+                </div></details>
+          <p id="cf-stress-provider-note" role="status" aria-live="polite">Checking for a local execution provider…</p>
                 <div class="cf-stress-actions">
-                  <button id="cf-stress-run" type="button" disabled>Run differential stress test</button>
+                  <button id="cf-stress-run" type="button" disabled>Run stress test</button>
                   <button id="cf-stress-cancel" type="button" hidden>Cancel run</button>
                 </div>
                 <p id="cf-stress-status" role="status" aria-live="polite">Open a problem and configure a reference solution to begin.</p>
                 <div id="cf-stress-result" class="cf-stress-result" aria-live="polite"></div>
                 <button id="cf-stress-save-counterexample" type="button" hidden>Save first mismatch as custom test</button>
-                <section class="cf-stress-saved" aria-labelledby="cf-stress-saved-title">
+                <details class="cf-stress-settings"><summary>Saved cases and history</summary><div class="cf-stress-settings-body">
+<section class="cf-stress-saved" aria-labelledby="cf-stress-saved-title">
                   <h4 id="cf-stress-saved-title">Saved counterexamples</h4>
                   <div id="cf-stress-saved-list" role="list"><p class="cf-empty">Open a problem to view saved stress counterexamples.</p></div>
                 </section>
@@ -551,7 +554,8 @@ int main() {
                   <h4 id="cf-stress-history-title">Recent stress runs</h4>
                   <div id="cf-stress-history-list" role="list"><p class="cf-empty">Open a problem to view recent stress runs.</p></div>
                 </section>
-                <p class="cf-stress-replay-note">Replaying one saved case uses the normal single-test provider. If Judge0 is selected, the source and input are sent to that remote service; repeated stress runs never use it.</p>
+                </div></details>
+          <p class="cf-stress-replay-note">Replaying one saved case uses the normal single-test provider. If Judge0 is selected, the source and input are sent to that remote service; repeated stress runs never use it.</p>
               </div>
             </details>
           </aside>
