@@ -158,8 +158,10 @@ No second parser, detector or splitter was introduced. No PDF bytes, annotations
 
 ### Production deployment
 
-**Deployment run:** [#51323022874](https://github.com/guiltythreee/Limitless/actions/runs/51323022874) completed successfully.  
-**Worker version:** `e7e86874-2c1e-43ec-b2ca-072bc72924f4`.  
+**Latest deployment run:** [#51323999852](https://github.com/guiltythreee/Limitless/actions/runs/51323999852), from source `9c5c20a4d9eb5a1b705a183db2af295107570a19`.  
+**Deployed Worker version:** `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3`.  
+**Earlier post-acceptance deployment:** [#51323614513](https://github.com/guiltythreee/Limitless/actions/runs/51323614513), Worker `9398d7ab-c95b-4ec7-915e-47bca547e51a`.  
+**Earlier detector/export deployment:** [#51323022874](https://github.com/guiltythreee/Limitless/actions/runs/51323022874), Worker `e7e86874-2c1e-43ec-b2ca-072bc72924f4`.  
 **Production origin:** https://limitless.beyondthelimits.workers.dev
 
 The freshness gate initially skipped deployments while the five generated exports were stale. After all five refreshed exports were merged, the freshness gate passed and the Worker/static assets deployed. Every production smoke step passed:
@@ -171,7 +173,7 @@ The freshness gate initially skipped deployments while the five generated export
 - Maths Trainer production experience and progress-backup round trip.
 - Production search index: 366 documents, including six searchable CP/ICPC lessons; search route and shared checklist controller reachable.
 
-PR #1353 was merged after this release as an acceptance-only change; its PR-level deploy job was skipped. The production Worker remains the version recorded above.
+PR #1353 merged as `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`. Its PR-level deployment job was skipped because the change was acceptance-only, then the merge-triggered release dispatch ran deployment #51323614513 and deployed Worker `9398d7ab-c95b-4ec7-915e-47bca547e51a`. A subsequent mainline deployment #51323999852 deployed Worker `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3`; its production smoke verified `/tools/lectern/`, `/shared/epub/chapter-splitter.mjs`, the PDF chapter modules, offline manifest/service worker, JSZip, EPUB.js and Downloads adapter registry. These are server-side production checks, not Android/iOS Appium or operating-system file-picker acceptance; physical-device validation remains unverified.
 
 ### Remaining accuracy gate
 
