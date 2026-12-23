@@ -871,3 +871,9 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
   .home-dashboard-page .home-main { padding: 14px 12px 28px; }
   .home-dashboard-page .welcome-banner { min-height: 0; }
 }
+
+/* Keep supporting dashboard metadata legible without promoting it above primary content. */
+.home-dashboard-page .learning-pulse-quickview-meta { font-size: .8125rem; line-height: 1.5; }
+.home-dashboard-page .learning-pulse-quickview-scope { font-size: .75rem; line-height: 1.5; }
+.home-dashboard-page .learning-pulse-details > summary { font-size: .875rem; }
+.home-dashboard-page .learning-pulse-details > summary span:last-child { font-size: .75rem; }
