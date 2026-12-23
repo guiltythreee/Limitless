@@ -38,10 +38,16 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { createHash } from "node:crypto";
-          import { readFile } from "node:fs/promises";
+          import { readFile, writeFile } from "node:fs/promises";
           const data = await readFile("chess-source/public/data/lichess/puzzles.sample.json");
           const dataset = JSON.parse(data);
-          const manifest = JSON.parse(await readFile("chess-source/public/data/lichess/puzzles.sample.manifest.json", "utf8"));
+          const manifestPath = "chess-source/public/data/lichess/puzzles.sample.manifest.json";
+          const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+          if (manifest.archive) {
+            manifest.archive.lastModified = String(manifest.archive.lastModified ?? "").trim();
+            manifest.archive.etag = String(manifest.archive.etag ?? "").trim();
+            await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+          }
           const sha256 = createHash("sha256").update(data).digest("hex");
           if (dataset.licence !== "CC0-1.0" || dataset.puzzles.length !== 1250) throw new Error("Unexpected dataset licence or size.");
           if (manifest.completeScan !== true || manifest.rowsScanned !== 6217718) throw new Error("Import was not a complete source scan.");
