@@ -489,19 +489,23 @@ const repairedOutboxRaw = JSON.stringify([
 partialOutbox.storage.setItem(OUTBOX_KEY, repairedOutboxRaw);
 partialOutbox.fireWindowEvent("online");
 for (let attempt = 0; attempt < 40 &&
-    (!partialOutbox.window.LimitlessCloudSync.isReady() || partialOutbox.remoteRows.length < 2); attempt++) {
+    (!partialOutbox.window.LimitlessCloudSync.isReady() || partialOutbox.remoteRows.length < 1); attempt++) {
   await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
 }
 assert.equal(partialOutbox.window.LimitlessCloudSync.isReady(), true,
   "a repaired outbox can recover through the normal online hydration path");
 assert.deepEqual(
   partialOutbox.remoteRows.map(row => row.storage_key).sort(),
-  [QUANT_CAREER_PROGRESS_KEY, CODEFORCES_ACCOUNT_HISTORY_KEY].sort(),
-  "online recovery replays the surviving repaired rows and the intervening local edit"
+  [QUANT_CAREER_PROGRESS_KEY].sort(),
+  "online recovery replays the repaired row whose baseline remained trustworthy"
 );
 assert.equal(partialOutbox.window.LimitlessCloudSync.getConflicts()
   .find(row => row.storage_key === PROGRESS_KEY)?.local_is_deleted, true,
   "the recovered deletion is retained as an explicit conflict rather than resurrecting cloud progress");
+assert.equal(partialOutbox.window.LimitlessCloudSync.getConflicts()
+  .find(row => row.storage_key === CODEFORCES_ACCOUNT_HISTORY_KEY)?.local_value_text,
+  localEditDuringOutboxRecovery,
+  "a newer local value edit is retained as an explicit conflict until the user resolves it");
 assert.equal(partialOutbox.storage.getItem(recoveryJournalKey), null,
   "the recovery journal is removed only after its tombstone is durably transferred to the main outbox");
 
