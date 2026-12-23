@@ -3480,3 +3480,11 @@ The workbench restores reference code and settings on this device. Actual browse
 - No physical Android/iOS acceptance is claimed.
 
 - Post-merge mainline verification for the PR #1285 merge commit: Lectern Tests [#51295149112](https://github.com/guiltythreee/Limitless/actions/runs/51295149112), Bookkeys TypeScript Migration [#51295149001](https://github.com/guiltythreee/Limitless/actions/runs/51295149001), and Open-source tooling validation [#51295149696](https://github.com/guiltythreee/Limitless/actions/runs/51295149696) passed. The subsequent Cloudflare deployment [#51295313536](https://github.com/guiltythreee/Limitless/actions/runs/51295313536) passed and captured Worker `17429b13-e11e-4955-9ca4-487a41ceeb8a`; production smoke verified the Lectern route, PDF viewer assets, local pdf-lib bundle/licence, EPUB runtime and offline-shell assets.
+
+
+## Lectern PDF appendix detection — 23 December 2026
+
+- PR [#1294](https://github.com/guiltythreee/Limitless/pull/1294) merged as `0e7cce145469323188d2c20af2886421b4290677`.
+- Extended the shared PDF chapter detector to recognise lettered/numeric/Roman appendix headings and match appendix entries from printed contents pages, preserving existing bookmark precedence, zero-based page indexes and manual correction/export behaviour.
+- The first exact-head run caught an over-strict typography threshold; only the appendix threshold was reduced to 1.1× median font size. The corrected exact-head Lectern Tests passed ([#51297300281](https://github.com/guiltythreee/Limitless/actions/runs/51297300281)); Agent PR evidence passed ([#51297300138](https://github.com/guiltythreee/Limitless/actions/runs/51297300138)).
+- Scanned PDFs without extractable text still require manual boundaries. Physical-device validation and representative publisher-PDF accuracy calibration remain outstanding. No production deployment is claimed.
