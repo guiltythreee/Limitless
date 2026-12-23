@@ -56,18 +56,26 @@ def fetch_latest_release(repo: str, token: str = "", opener=urlopen) -> dict | N
 
 
 def inspect_component(integration: dict, component: dict, fetch_release) -> dict:
-    repo = github_repo(component["upstream"])
     row = {
         "integration_id": integration["id"],
         "integration_name": integration["name"],
         "component": component["name"],
         "current_version": component["version"],
         "upstream": component["upstream"],
-        "repo": repo,
+        "repo": None,
         "update_monitor": component["update_monitor"],
         "version_sources": component["version_sources"],
         "monitoring_note": component.get("monitoring_note", "Review the release and its compatibility before changing this pin."),
     }
+    try:
+        repo = github_repo(component["upstream"])
+    except ValueError:
+        row.update(
+            status="manual_review",
+            comparison="This upstream is not hosted on GitHub; review its pinned source revision manually.",
+        )
+        return row
+    row["repo"] = repo
     try:
         release = fetch_release(repo)
     except Exception as error:
@@ -106,7 +114,7 @@ def build_report(registry: dict, commit: str, run_id: str, event: str, run_url: 
             rows.append(row)
             if row["status"] == "error":
                 errors.append({"repo": row["repo"], "component": row["component"], "error": row["error"]})
-    drift_count = sum(row["status"] in {"drift", "needs_review"} for row in rows)
+    drift_count = sum(row["status"] in {"drift", "needs_review", "manual_review"} for row in rows)
     return {
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),
