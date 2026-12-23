@@ -3458,3 +3458,13 @@ The workbench restores reference code and settings on this device. Actual browse
 - The historical entries above that say tests are deferred or the PR remains draft describe intermediate checkpoints, not current status.
 - Manual screen-reader review remains an explicit follow-up. Automated keyboard and accessibility contracts passed; do not describe them as a completed screen-reader audit.
 - The merge freshness gate automatically dispatched the existing Cloudflare production release workflow. Deployment run [#1851](https://github.com/guiltythreee/Limitless/actions/runs/51288992648) completed successfully. Deployed Worker version: `a7589a95-1c16-4bfa-9261-a10794d3693d`. The workflow verified published Codeforces assets, study routes, production search, Maths Trainer and open-source tooling assets.
+
+
+## Lectern — prose-only PDF import (23 December 2026)
+
+- PR [#1283](https://github.com/guiltythreee/Limitless/pull/1283) merged as `79459001d2fc8cf0fecabd2a5d67a70816a89f42`.
+- Prose-only PDFs now become readable chapter checklists when existing PDF bookmarks or shared contents/heading detection supplies reliable boundaries. Problem-oriented PDF outlines remain unchanged; PDFs with no reliable boundaries retain manual outline entry.
+- Reuses the shared PDF detector and existing Lectern outline/progress contract; no new dependency, store, schema migration, remote processing or source-file mutation.
+- Exact PR-head Lectern Tests passed (run [#51289862722](https://github.com/guiltythreee/Limitless/actions/runs/51289862722)); corrected Agent PR evidence gate passed (run [#51290009075](https://github.com/guiltythreee/Limitless/actions/runs/51290009075)).
+- Post-merge Lectern Tests and freshness-gated release dispatch were queued as runs [#51290416753](https://github.com/guiltythreee/Limitless/actions/runs/51290416753) and [#51290416823](https://github.com/guiltythreee/Limitless/actions/runs/51290416823); verify before reporting final deployment status.
+- Android/iOS physical-device acceptance remains unverified.
