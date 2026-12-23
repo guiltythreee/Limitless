@@ -27,16 +27,14 @@ def validate_distribution_tree(root: Path) -> None:
 
 
 def validate_base_url(base_url: str) -> None:
-    if (
-        not base_url.startswith("/")
-        or not base_url.endswith("/")
-        or "//" in base_url
-        or "\\" in base_url
-        or "?" in base_url
-        or "#" in base_url
-        or any(part in {".", ".."} for part in base_url.split("/"))
-    ):
-        raise ValueError("base_url must be a normalized, absolute, slash-terminated path without traversal")
+    # This value is embedded into JupyterLite's runtime and service-worker
+    # configuration. Accept only URL-unreserved path segments so encoded
+    # separators/traversal, whitespace and control characters cannot be
+    # interpreted differently by the browser, server or service worker.
+    if not isinstance(base_url, str) or not re.fullmatch(r"/(?:[A-Za-z0-9._~-]+/)+", base_url):
+        raise ValueError("base_url must contain only normalized, URL-unreserved path segments")
+    if any(part in {".", ".."} for part in base_url.split("/")):
+        raise ValueError("base_url must not contain dot segments")
 
 
 def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
