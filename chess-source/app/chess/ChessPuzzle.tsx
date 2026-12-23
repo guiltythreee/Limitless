@@ -453,11 +453,18 @@ export default function ChessPuzzle(){
             <div className="side-card-eyebrow">LOCAL HISTORY</div>
             <h2 id="local-history-title">Attempt history</h2>
             <div className="attempt-row"><span>Saved attempts</span><strong>{storedEvents.length}</strong></div>
-            <div className="attempt-row"><span>Historical accuracy</span><strong>{analytics.accuracyPercent}%</strong></div>
+            <div className="attempt-row"><span>Historical accuracy</span><strong>{analytics.totalAttempts?analytics.accuracyPercent+"%":"—"}</strong></div>
+            <div className="attempt-row"><span>Review due</span><strong>{analytics.revisionQueue.length}</strong></div>
+            <div className="attempt-row"><span>Skill evidence</span><strong>{analytics.mastery.length?(analytics.mastery.some(item=>item.status==="insufficient-data")?"Insufficient evidence":"Assessment needed"):"Not assessed"}</strong></div>
+            {storedEvents.slice(-5).reverse().map(event=><div className="attempt-row" key={event.id}>
+              <span>{CHESS_PUZZLES.find(item=>item.id===event.puzzleId)?.title??event.puzzleId}</span>
+              <strong>{event.correct?"Solved":"Missed"} · {event.san} · {(event.elapsedMs/1000).toFixed(1)}s</strong>
+            </div>)}
+            <p className="rules-note">Skill signals require five distinct puzzles per motif; this is not an Elo estimate.</p>
             <p className="rules-note">{storageStatus==="available"&&!storagePending?"Saved in this browser only. Nothing is uploaded or synced.":storageStatus==="limit-reached"?"Local history reached its safe storage limit. Export it, then clear it to resume saving.":storageStatus==="write-failed"||storageStatus==="conflict"||storagePending?"Some attempts are pending or conflicted. Export the history before closing this tab.":storageStatus==="invalid"||storageStatus==="unsupported"?"The existing record is protected and was not overwritten. Export it for recovery.":storageStatus==="read-failed"?"Browser storage could not be read. Attempts from this session remain available for export.":"Loading local attempt history."}</p>
             <div className="secondary-actions">
               <button type="button" onClick={exportAttemptHistory}>Export</button>
-              <button type="button" disabled={storageStatus!=="available"||storagePending} onClick={clearAttemptHistory}>Clear history</button>
+              <button type="button" disabled={storagePending||(storageStatus!=="available"&&storageStatus!=="limit-reached")} onClick={clearAttemptHistory}>Clear history</button>
             </div>
             {(storageStatus==="write-failed"||(storageStatus==="read-failed"&&unsavedAttemptsRef.current.length>0))&&<button className="secondary-history-action" type="button" onClick={retryAttemptSave}>Retry save</button>}
           </section>
