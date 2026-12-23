@@ -52,3 +52,9 @@ The source FEN is the position before the opponent's setup move. The importer ap
 Validation is deliberately scoped and reported: CSV shape and basic metadata are checked on every scanned row; chess.js FEN/move replay is checked for the selected candidate pool, not every record in the full source. Invalid selected candidates are quarantined in the manifest. The importer fails if a rating band cannot fill its requested quota, rather than silently producing a misleadingly balanced dataset.
 
 No corpus file is committed or bundled into the learner UI by this tooling change. Runtime puzzle selection, skill-tag mapping and event-ledger integration remain the next step after the first real import has been reviewed.
+
+### Reproducible GitHub Actions import
+
+The dedicated workflow `.github/workflows/chess-lichess-puzzle-import.yml` downloads the current official archive, verifies its Zstandard integrity, records the HTTP `Last-Modified`, ETag, compressed byte count and archive SHA-256, then runs the importer as a stream. It requires a complete scan and exactly 250 chess.js-validated puzzles in each of the five rating bands.
+
+The workflow uploads `puzzles.sample.json` and `puzzles.sample.manifest.json` as a 30-day GitHub Actions artifact. It does not commit generated data, change the learner bundle, or publish the Chess route. Review the artifact and its provenance before deciding how to package the dataset for runtime use. The workflow can be manually dispatched after it is merged to the default branch; on the current development branch it also runs after changes to the importer/workflow paths.
