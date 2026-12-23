@@ -98,6 +98,32 @@ class PrepareDistributionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "root must not be a symlink"):
                 prepare_distribution.prepare_distribution(link, "/probability/jupyterlite/")
 
+    def test_rejects_symlinked_distribution_ancestor(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory)
+            actual_parent = parent / "actual-parent"
+            actual_parent.mkdir()
+            root = actual_parent / "distribution"
+            root.mkdir()
+            self.make_distribution(root)
+
+            linked_parent = parent / "linked-parent"
+            try:
+                linked_parent.symlink_to(actual_parent, target_is_directory=True)
+            except (OSError, NotImplementedError) as error:
+                self.skipTest(f"directory symlinks unavailable on this runner: {error}")
+
+            linked_root = linked_parent / "distribution"
+            config_path = root / "jupyter-lite.json"
+            original_config = config_path.read_text(encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "path must not traverse a symlink"):
+                prepare_distribution.prepare_distribution(linked_root, "/probability/jupyterlite/")
+
+            # Rejection must happen before configuration rewrites or source-map
+            # cleanup can modify the directory reached through the parent link.
+            self.assertEqual(config_path.read_text(encoding="utf-8"), original_config)
+            self.assertTrue((root / "bundle.js.map").is_file())
+
     def test_rejects_symlink_in_distribution_tree(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "distribution"
