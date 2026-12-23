@@ -864,7 +864,13 @@
           ],
           "license_declaration": "Apache-2.0",
           "update_monitor": "github_release_watch",
-          "monitoring_note": "Keep the main PDF.js bundle, worker, viewer stylesheet and referenced image assets on the same exact upstream release; rerun local asset-closure and offline viewer acceptance."
+          "monitoring_note": "Keep the main PDF.js bundle, worker, viewer stylesheet and referenced image assets on the same exact upstream release; rerun local asset-closure and offline viewer acceptance.",
+          "license_sources": [
+            {
+              "path": "tools/lectern/vendor/pdfjs.LICENSE.txt",
+              "contains": "Apache License"
+            }
+          ]
         },
         {
           "name": "pdf-lib",
@@ -878,7 +884,13 @@
           ],
           "license_declaration": "MIT",
           "update_monitor": "dependabot",
-          "monitoring_note": "Update the vendor-build pin and generated local browser bundle together; retain the MIT notice and run annotated export plus chapter-splitting acceptance."
+          "monitoring_note": "Update the vendor-build pin and generated local browser bundle together; retain the MIT notice and run annotated export plus chapter-splitting acceptance.",
+          "license_sources": [
+            {
+              "path": "scripts/build-pdf-lib-vendor.mjs",
+              "contains": "assert.match(licenseText, /MIT License/"
+            }
+          ]
         },
         {
           "name": "epub.js",
@@ -892,7 +904,13 @@
           ],
           "license_declaration": "BSD-2-Clause",
           "update_monitor": "github_release_watch",
-          "monitoring_note": "Keep the local runtime and BSD-2-Clause notice aligned with Bookkeys' tested parser/runtime contract."
+          "monitoring_note": "Keep the local runtime and BSD-2-Clause notice aligned with Bookkeys' tested parser/runtime contract.",
+          "license_sources": [
+            {
+              "path": "tools/lectern/vendor/epubjs.LICENSE.txt",
+              "contains": "Copyright (c) 2013, FuturePress"
+            }
+          ]
         },
         {
           "name": "JSZip",
@@ -906,7 +924,13 @@
           ],
           "license_declaration": "MIT (dual-licensed MIT/GPL-3.0; MIT selected)",
           "update_monitor": "github_release_watch",
-          "monitoring_note": "Preserve the bundled JSZip and pako notices; do not introduce a second ZIP implementation without a measured gap."
+          "monitoring_note": "Preserve the bundled JSZip and pako notices; do not introduce a second ZIP implementation without a measured gap.",
+          "license_sources": [
+            {
+              "path": "tools/lectern/vendor/jszip.LICENSE.txt",
+              "contains": "Copyright (c) 2009-2016 Stuart Knightley"
+            }
+          ]
         }
       ],
       "execution_modes": [
