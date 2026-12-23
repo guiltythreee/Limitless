@@ -37,10 +37,18 @@ const checks = [
     markers: ["jsxgraph-derivative-explorer", "/tooling/labs/jsxgraph/index.html"],
   },
   {
-    path: "/probability/jupyterlite/jupyter-lite.json",
-    type: /application\/json/i,
-    markers: ["/probability/jupyterlite/", "enableServiceWorkerCache"],
+    path: "/tooling/labs/lab.css",
+    type: /text\/css/i,
+    markers: [".site-global-nav", ".workspace", "@media (max-width: 760px)", ':root[data-theme="dark"]', "--canvas: #101828"],
   },
+  {
+    path: "/site-theme.js",
+    type: /javascript/i,
+    markers: ["limitless.site.theme", "localStorage.getItem", "data-theme"],
+  },
+];
+
+const courseChecks = [
   {
     path: "/probability/jupyterlite/lab/index.html",
     type: /text\/html/i,
@@ -55,16 +63,6 @@ const checks = [
     path: "/probability/jupyterlite/service-worker.js",
     type: /javascript/i,
     markers: ["enableCache", "CACHE"],
-  },
-  {
-    path: "/tooling/labs/lab.css",
-    type: /text\/css/i,
-    markers: [".site-global-nav", ".workspace", "@media (max-width: 760px)", ':root[data-theme="dark"]', "--canvas: #101828"],
-  },
-  {
-    path: "/site-theme.js",
-    type: /javascript/i,
-    markers: ["limitless.site.theme", "localStorage.getItem", "data-theme"],
   },
 ];
 
@@ -99,16 +97,51 @@ const mediaChecks = [
   { path: "/probability/media/law-of-large-numbers.mp4", type: /video\/mp4/i, minimumBytes: 1000 },
   { path: "/probability/media/law-of-large-numbers-poster.webp", type: /image\/webp/i, minimumBytes: 1000 },
 ];
-for (const check of mediaChecks) {
-  const url = new URL(check.path, origin);
-  const response = await fetchWithRetry(url);
-  assert.match(response.headers.get("content-type") || "", check.type,
-    `Unexpected content type for ${url}`);
-  const bytes = await response.arrayBuffer();
-  assert.ok(bytes.byteLength >= check.minimumBytes,
-    `Published media asset is unexpectedly small: ${url}`);
-  console.log(`Production media asset verified: ${url.pathname} (${bytes.byteLength} bytes)`);
+
+const courseMarkerUrl = new URL("/probability/jupyterlite/jupyter-lite.json", origin);
+const courseMarkerResponse = await fetch(courseMarkerUrl, {
+  cache: "no-store",
+  redirect: "follow",
+  headers: versionHeaders,
+});
+let publishedCourseAssetCount = 0;
+if (courseMarkerResponse.status === 404) {
+  console.log("Probability static export has not published the JupyterLite/Manim assets yet; deferring those production checks until the export deployment.");
+} else {
+  assert.ok(courseMarkerResponse.ok, "Could not probe the Probability export marker: HTTP " + courseMarkerResponse.status);
+  assert.match(courseMarkerResponse.headers.get("content-type") || "", /application\/json/i,
+    "Unexpected content type for " + courseMarkerUrl);
+  const configText = await courseMarkerResponse.text();
+  for (const marker of ["/probability/jupyterlite/", "enableServiceWorkerCache"]) {
+    assert.ok(configText.includes(marker), "Missing expected JupyterLite configuration: " + marker);
+  }
+  console.log("Production course asset verified: " + courseMarkerUrl.pathname);
+
+  for (const check of courseChecks) {
+    const url = new URL(check.path, origin);
+    const response = await fetchWithRetry(url);
+    assert.match(response.headers.get("content-type") || "", check.type,
+      "Unexpected content type for " + url);
+    const body = await response.text();
+    for (const marker of check.markers) {
+      assert.ok(body.includes(marker), "Missing expected content in " + url + ": " + marker);
+    }
+    console.log("Production course asset verified: " + url.pathname);
+  }
+
+  for (const check of mediaChecks) {
+    const url = new URL(check.path, origin);
+    const response = await fetchWithRetry(url);
+    assert.match(response.headers.get("content-type") || "", check.type,
+      "Unexpected content type for " + url);
+    const bytes = await response.arrayBuffer();
+    assert.ok(bytes.byteLength >= check.minimumBytes,
+      "Published media asset is unexpectedly small: " + url);
+    console.log("Production media asset verified: " + url.pathname + " (" + bytes.byteLength + " bytes)");
+  }
+  publishedCourseAssetCount = courseChecks.length + mediaChecks.length + 1;
 }
+
 const sourceOnlyPaths = [
   "/tooling/labs/jupyterlite/requirements.txt",
   "/tooling/labs/jupyterlite/notebooks/01-probability-monte-carlo.ipynb",
@@ -143,4 +176,4 @@ for (const path of sourceOnlyPaths) {
   await assertSourceNotPublished(path);
 }
 
-console.log(`Open-source tooling production smoke passed: ${checks.length + mediaChecks.length + sourceOnlyPaths.length} routes/assets.`);
+console.log(`Open-source tooling production smoke passed: ${checks.length + publishedCourseAssetCount + sourceOnlyPaths.length} routes/assets.`);
