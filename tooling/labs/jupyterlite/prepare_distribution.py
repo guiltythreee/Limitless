@@ -40,9 +40,11 @@ def validate_base_url(base_url: str) -> None:
 
 
 def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
-    root = root.resolve()
     validate_base_url(base_url)
+    # Check the caller-supplied path before resolve(), which would erase
+    # evidence that the distribution root itself was a symlink.
     validate_distribution_tree(root)
+    root = root.resolve()
 
     required = [
         root / "index.html",
