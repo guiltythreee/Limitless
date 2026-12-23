@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { assertSnapshotUnchanged } from "../../../shared/browser-acceptance/contracts.mjs";
 import {
   readJsonState,
   writeJsonState,
