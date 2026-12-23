@@ -69,6 +69,10 @@ class PrepareDistributionTests(unittest.TestCase):
             "/probability\\jupyterlite/",
             "/probability/jupyterlite/?cache=1",
             "/probability/jupyterlite/#fragment",
+            "/probability/%2e%2e/private/",
+            "/probability%2fjupyterlite/",
+            "/probability/jupyter lite/",
+            "/probability/jupyterlite/\nworker/",
         )
         for base_url in invalid_urls:
             with self.subTest(base_url=base_url), tempfile.TemporaryDirectory() as directory:
