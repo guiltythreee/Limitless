@@ -1,11 +1,12 @@
 ## Current checkpoint — 24 December 2026
 
-**Current main:** `fb3454ccd9b2c87b3cb7bfd3a7a4afa921f56a0a`.
-**Production reader:** current main routes the Bookkeys shell to the preserved standalone `bookkeys-legacy.html`; the compatibility URL redirects there. The React/TypeScript reader remains isolated.
-**Acceptance work:** PR #1392 is the current-main replacement against current main. Its production smoke must verify the preserved reader and meaningful browser interactions against the exact deployed Worker version.
-**Release boundary:** no production deployment, reader cutover, storage-contract change, book-file change, or learner-data migration is included. The post-deploy smoke runs only after a separately approved release.
-
-**Isolated preview enablement:** the current acceptance branch is now explicitly included in `.github/workflows/deploy-bookkeys-preview.yml`. Its separate Worker configuration is `limitless-bookkeys-preview` with `workers_dev: true`; it does not route production traffic. Preview workflow run [51420409144](https://github.com/guiltythreee/Limitless/actions/runs/51420409144) was queued at this checkpoint. A queued run is not a successful deployment; verify build/deploy completion and browser behavior before claiming preview acceptance.
+**Current main base:** `fb3454ccd9b2c87b3b7bfd3a7a4afa921f56a0a`.
+**Acceptance branch head:** `0b7eb735c0b161e710f0170f9ba3eb24ce3d2f4c` (PR #1392).
+**Production reader:** the production shell continues to embed the preserved standalone `bookkeys-legacy.html`; the compatibility URL redirects there. The React/TypeScript reader remains isolated from production.
+**Bookkeys exact-head validation:** migration workflow [51421818008](https://github.com/guiltythreee/Limitless/actions/runs/51421818008), Bookkeys regression workflow [51421817868](https://github.com/guiltythreee/Limitless/actions/runs/51421817868), and isolated preview deployment plus deployed Chromium acceptance [51421806859](https://github.com/guiltythreee/Limitless/actions/runs/51421806859) all passed on the exact branch head above.
+**Preview URL:** https://limitless-bookkeys-preview.beyondthelimits.workers.dev/tools/typing-next-preview/.
+**Repository-wide caveat:** open-source tooling validation [51421818832](https://github.com/guiltythreee/Limitless/actions/runs/51421818832) has an unrelated Codeforces problem-status Playwright timeout on a hidden Revisit control. It is outside Bookkeys; compiler and CP workspace files were not changed to address it.
+**Release boundary:** PR #1392 remains draft and unmerged. No production deployment, reader cutover, storage-contract change, book-file change, or learner-data migration is included. The exact-version production smoke is a post-deploy gate for a separately approved release.
 
 # Bookkeys migration status
 
