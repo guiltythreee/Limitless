@@ -185,6 +185,7 @@
     if ($('cf-practice-custom-cancel')) $('cf-practice-custom-cancel').hidden = true;
   }
   async function renderCustomTests(problem = activeProblem) {
+    const generation = draftGeneration;
     const host = $('cf-practice-custom-list');
     if (!host) return;
     if (!problem) {
@@ -202,7 +203,7 @@
     }
     try {
       const records = await store.listCustomTests(problem);
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       customTests = Array.isArray(records) ? records : [];
       if ($('cf-practice-custom-count')) $('cf-practice-custom-count').textContent = customTests.length + ' saved';
       host.innerHTML = customTests.length ? customTests.map((test, index) => {
@@ -218,7 +219,7 @@
       }).join('') : '<p class="cf-empty">No custom tests saved for this problem yet.</p>';
       updateExecutionAvailability();
     } catch (error) {
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       host.innerHTML = '<p class="cf-empty">Custom tests could not be read: ' + escapeHtml(error.message || 'Storage unavailable.') + '</p>';
       updateExecutionAvailability();
     }
@@ -343,6 +344,7 @@
     if (editor) editor.disabled = false;
   }
   async function renderDraftHistory(problem = activeProblem) {
+    const generation = draftGeneration;
     const host = $('cf-practice-draft-history-list');
     if (!host) return;
     if (!problem) { host.innerHTML = '<p class="cf-empty">Open a problem to view saved versions.</p>'; return; }
@@ -356,7 +358,7 @@
         store.listDraftVersions(problem, 'cpp17'),
         store.listDraftConflicts(problem, 'cpp17')
       ]);
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       const conflictItems = conflicts.map(conflict => {
         const date = new Date(conflict.createdAt);
         const stamp = Number.isNaN(date.getTime()) ? 'Saved conflict copy' : date.toLocaleString();
@@ -374,7 +376,7 @@
       const items = conflictItems.concat(versionItems);
       host.innerHTML = items.length ? items.join('') : '<p class="cf-empty">No previous versions yet. Changes are checkpointed automatically; save a named version when you reach a milestone.</p>';
     } catch (error) {
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       host.innerHTML = '<p class="cf-empty">Draft history could not be read: ' + escapeHtml(error.message || 'Storage unavailable.') + '</p>';
     }
   }
@@ -612,7 +614,9 @@
         writeDraftMirror(problem, conflict.sourceCode, draftSavedAt);
       }
       await store.removeDraftConflict(problem, conflict.id, 'cpp17');
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       const remaining = await store.listDraftConflicts(problem, 'cpp17');
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       if (remaining.length) showDraftConflict(remaining[0]);
       else hideDraftConflict();
       setDraftStatus('Conflict resolved · revision ' + draftRevision);
@@ -628,10 +632,11 @@
     const problem = activeProblem;
     const generation = draftGeneration;
     const saved = await flushDraftSave();
-    if (!saved || activeProblem !== problem || draftConflict) return;
+    if (!saved || activeProblem !== problem || generation !== draftGeneration || draftConflict) return;
     const store = window.LimitlessCodeforcesOffline;
     try {
       const version = await store.getDraftVersion(problem, versionId, 'cpp17');
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       if (!version) throw new Error('This saved version is no longer available.');
       const result = await store.saveDraft(problem, {
         sourceCode: version.sourceCode, baseRevision: draftRevision,
@@ -656,24 +661,25 @@
   async function saveNamedDraftVersion() {
     if (!activeProblem || draftConflict) return;
     const problem = activeProblem;
+    const generation = draftGeneration;
     const labelInput = $('cf-practice-draft-version-name');
     const label = String(labelInput?.value || '').trim();
     if (!label) { setDraftStatus('Name this version before saving it.'); labelInput?.focus(); return; }
     const saved = await flushDraftSave();
-    if (!saved || activeProblem !== problem || draftConflict) return;
+    if (!saved || activeProblem !== problem || generation !== draftGeneration || draftConflict) return;
     const store = window.LimitlessCodeforcesOffline;
     try {
       const result = await store.createDraftVersion(problem, {
         sourceCode: $('cf-practice-code').value, label, revision: draftRevision,
         writerId: draftWriterId, language: 'cpp17', recoveryCopyAvailable: draftMirrorAvailable
       });
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       if (result?.status !== 'saved') throw new Error('The named version was not saved.');
       labelInput.value = '';
       setDraftStatus('Saved named version · ' + label);
       await renderDraftHistory(problem);
     } catch (error) {
-      if (activeProblem !== problem) return;
+      if (activeProblem !== problem || generation !== draftGeneration) return;
       setDraftStatus('Named version could not be saved. ' + draftStorageFailureMessage(error, draftMirrorAvailable));
     }
   }
@@ -715,6 +721,7 @@
           sourceCode: editor.value, baseRevision: draftRevision, writerId: draftWriterId,
           language: 'cpp17', recoveryCopyAvailable: draftMirrorAvailable
         });
+        if (activeProblem !== problem || generation !== draftGeneration) return;
         if (result?.status === 'conflict') {
           draftLastSaveStatus = 'saved';
           showDraftConflict(result.conflict);
