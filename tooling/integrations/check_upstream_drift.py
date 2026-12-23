@@ -67,13 +67,20 @@ def inspect_component(integration: dict, component: dict, fetch_release) -> dict
         "version_sources": component["version_sources"],
         "monitoring_note": component.get("monitoring_note", "Review the release and its compatibility before changing this pin."),
     }
-    try:
-        repo = github_repo(component["upstream"])
-    except ValueError:
+    upstream = urlparse(component["upstream"])
+    if upstream.scheme not in {"http", "https"} or not upstream.hostname:
+        row.update(status="error", error="Upstream must be an absolute HTTP(S) URL.")
+        return row
+    if upstream.hostname.lower() != "github.com":
         row.update(
             status="manual_review",
             comparison="This upstream is not hosted on GitHub; review its pinned source revision manually.",
         )
+        return row
+    try:
+        repo = github_repo(component["upstream"])
+    except ValueError as error:
+        row.update(status="error", error=str(error))
         return row
     row["repo"] = repo
     try:
