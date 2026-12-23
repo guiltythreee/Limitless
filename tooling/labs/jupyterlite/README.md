@@ -1,6 +1,6 @@
 # JupyterLite notebook used by the Probability course
 
-This is the source for the existing Monte Carlo notebook. It is not a separate course, lab section, or navigation destination. The notebook is linked from the existing **Law of Large Numbers** lesson.
+This is the source for the existing Law of Large Numbers notebook. It is not a separate course, lab section, or navigation destination. The notebook is linked from the existing **Law of Large Numbers** lesson.
 
 ## Production publication
 
@@ -15,7 +15,7 @@ The source workspace itself is excluded from Cloudflare static assets. Only the 
 
 ## Notebook learning sequence
 
-The existing notebook now moves from the exact complement calculation to a reproducible Monte Carlo estimate, then compares estimates and estimated standard errors across increasing trial counts. A second experiment changes the random seed to expose sampling variability. It uses only the Python standard library, keeps the 1,000,000-trial upper bound, and labels the normal-approximation interval as approximate rather than exact. The lesson remains a single supplementary resource; it does not create a new course activity or learner-progress record.
+The notebook simulates IID Bernoulli(0.6) observations and tracks the running sample mean. Its first 1,000 observations use the same seed as the Manim lesson animation, so learners can compare the table with the visual trajectory; it then extends the same sequence to 100,000 observations. A second experiment changes the random seed to expose sampling variability. The notebook uses only the Python standard library and compares the theoretical standard error, sqrt(p(1-p)/n), across sample sizes. The lesson remains a single supplementary resource; it does not create a new course activity or learner-progress record.
 
 ## Offline behavior
 
