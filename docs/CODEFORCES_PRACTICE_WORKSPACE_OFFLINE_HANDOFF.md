@@ -1179,3 +1179,13 @@ Draft history and conflict recovery are available in the standalone coding works
 ## Current integration status
 
 PR #1250 supplies candidate draft recovery and should merge before PR #1247. The stress panel is connected to the standalone coding workspace and stores reference code and settings in browser local storage. This copy has no version history or cross-device recovery. The existing compiler prototype remains separate. Actual browser compilation and repeated execution are not enabled by these changes. Revalidate both PRs at their final heads.
+
+
+## Draft storage quota and stale-operation recovery — 23 December 2026
+
+- Candidate source remains owned by the existing IndexedDB v3 `drafts` store, with the existing timestamped localStorage recovery mirror. No new database, store, or sync layer was added.
+- Draft-save failures now distinguish browser quota exhaustion from other storage failures. When the recovery mirror exists, the UI states that the latest code is preserved there and that the previous durable revision is unchanged. When neither write succeeds, the UI explicitly warns that the latest code exists only in the open tab and must be copied before navigation.
+- The quota guidance tells learners to free browser site-storage space and retry, and explicitly warns against clearing Limitless site data while the draft is unsaved.
+- Late failures from conflict resolution, version restore, named checkpoint creation, and cross-tab draft reconciliation are ignored after the learner changes problems. They can no longer replace the newly selected problem's status.
+- Existing behavior remains: switching/closing flushes the current draft; if a recovery mirror exists, the learner may continue with that recoverable copy while durable saving is unavailable. If no recovery copy exists, navigation remains blocked.
+- Targeted static contract assertions were added to `scripts/test-codeforces-stress-settings.cjs`. They have not been run yet, in accordance with the instruction to defer validation until the implementation batch is complete.
