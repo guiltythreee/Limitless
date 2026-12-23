@@ -35,6 +35,7 @@ PR #1271 extends the existing workspace lifecycle:
 
 - Offline during online sample/custom execution aborts the active provider request. The running result card is marked cancelled; the existing execution-generation guard ignores late provider responses. The learner is told to reconnect and rerun. A cancelled execution is not represented as Accepted or as an official verdict.
 - Offline during saved counterexample replay aborts that replay. Local-only differential stress runs remain independent of network state.
+- An in-flight Codeforces statement fetch is aborted on disconnect. The existing request-generation guard prevents stale problem responses from rendering; the learner sees an offline-specific state, and the statement automatically retries on reconnect. Opening a saved offline package cancels the pending online fetch and clears its retry state.
 - Reconnect refreshes provider availability in the existing practice/workbench controllers.
 - Existing local problem packages, IndexedDB drafts/custom tests, localStorage settings/history and service-worker cache ownership are unchanged. No new connectivity manager, storage, cache or provider was introduced.
 - Reuse decision: Borrow the existing execution controller/generation guard, replay AbortController, provider registry and online/offline events.
