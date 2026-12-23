@@ -843,7 +843,11 @@
       $('cf-practice-sample-list').innerHTML = samples.length ? samples.map((sample, index) =>
         '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong><span>Expected output</span></div><pre>' + escapeHtml(sample.input) + '</pre><pre>' + escapeHtml(sample.output) + '</pre></article>'
       ).join('') : '<p class="cf-empty">No sample tests were published in this statement.</p>';
-      setStatus(samples.length ? 'Statement loaded · ' + samples.length + ' sample tests ready.' : 'Statement loaded · no sample tests were found.');
+      if (!navigator.onLine && !providerCanRun(executionProviderFor(samples[0], 'Sample'))) {
+        setStatus('Offline: this problem requires an execution runtime; no compatible local C++ runtime is currently available. Reconnect to use Judge0 CE.');
+      } else {
+        setStatus(samples.length ? 'Statement loaded · ' + samples.length + ' sample tests ready.' : 'Statement loaded · no sample tests were found.');
+      }
       return true;
     } catch (error) {
       // A failed older request must not overwrite the state of a newer problem selection.
