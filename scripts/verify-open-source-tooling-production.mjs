@@ -57,7 +57,7 @@ const courseChecks = [
   {
     path: "/probability/jupyterlite/files/01-probability-monte-carlo.ipynb",
     type: /json|octet-stream/i,
-    markers: ["Monte Carlo probability lab"],
+    markers: ["Monte Carlo lab: the law of large numbers", "Bernoulli(0.6)"],
   },
   {
     path: "/probability/jupyterlite/service-worker.js",
