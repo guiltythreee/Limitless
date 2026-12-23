@@ -317,6 +317,17 @@ assert.equal(initialSignedOut.storage.getItem(PROGRESS_KEY), initialGuestValue,
 assert.equal(initialSignedOut.storage.getItem("__limitless.cloud-sync.guest.v1"), null,
   "initial signed-out hydration does not unnecessarily move active guest progress out of local storage");
 
+// The dynamic note namespace requires a real problem-key suffix; the bare
+// prefix remains device-local and must never enter the guest/account outbox.
+const emptyDynamicNoteKey = "limitless.competition.codeforces-note.v1.";
+const emptyDynamicNote = await boot({ [emptyDynamicNoteKey]: "must-stay-local" }, []);
+assert.equal(emptyDynamicNote.storage.getItem(emptyDynamicNoteKey), "must-stay-local",
+  "the bare dynamic-note prefix remains available locally");
+assert.equal(emptyDynamicNote.remoteRows.length, 0,
+  "the bare dynamic-note prefix is not uploaded to cloud storage");
+assert.equal(emptyDynamicNote.upserts.length, 0,
+  "the bare dynamic-note prefix never enters the CAS outbox");
+
 // First session: a local write is persisted immediately, but its cloud upsert fails.
 const first = await boot({}, remoteRows, { failures: 1 });
 first.storage.setItem(PROGRESS_KEY, offlineLocalValue);
