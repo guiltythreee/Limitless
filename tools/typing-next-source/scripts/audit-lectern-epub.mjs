@@ -129,6 +129,50 @@ try {
   assert.match(outline, /### Reading/);
   await page.getByRole("button", { name: "Add book", exact: true }).click();
   await page.getByRole("heading", { name: "Lectern Test EPUB", exact: true }).waitFor();
+
+  // Export real chapter EPUB packages through the Lectern UI and reopen each output
+  // with the same local epub.js parser used for ordinary book imports.
+  const sourceBytes = readFileSync(epubPath);
+  await page.getByRole("button", { name: "Split chapters into EPUBs", exact: true }).click();
+  await page.getByRole("heading", { name: "Split into chapter EPUBs", exact: true }).waitFor();
+  assert.equal(await page.locator(".bt-split-row").count(), 2, "the native EPUB navigation exposes two chapter starts");
+  const [chapterDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download chapter EPUBs (ZIP)", exact: true }).click()
+  ]);
+  const chapterZipPath = await chapterDownload.path();
+  const chapterZip = await JSZip.loadAsync(readFileSync(chapterZipPath));
+  const chapterFiles = Object.values(chapterZip.files).filter(entry => !entry.dir && /\\.epub$/i.test(entry.name));
+  assert.equal(chapterFiles.length, 2, "one standalone EPUB package is emitted for each reviewed chapter");
+  const exportedChapterTitles = [];
+  for (const entry of chapterFiles) {
+    const chapterBytes = await entry.async("uint8array");
+    const parsed = await page.evaluate(async bytes => {
+      const { inspectEpub } = await import("/tools/lectern/epub-reader.mjs");
+      const result = await inspectEpub(Uint8Array.from(bytes).buffer, "Exported chapter");
+      return { chapters: result.chapters.map(chapter => chapter.title), sectionCount: result.sections.length };
+    }, Array.from(chapterBytes));
+    assert.equal(parsed.chapters.length, 1, "each output EPUB exposes exactly one chapter in its spine");
+    assert.ok(parsed.sectionCount > 0, "each output EPUB retains readable chapter content");
+    exportedChapterTitles.push(parsed.chapters[0]);
+  }
+  assert.deepEqual(exportedChapterTitles.sort(), ["Chapter One", "Chapter Two"]);
+  const storedOriginalBytes = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("lectern", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const record = await new Promise((resolve, reject) => {
+      const request = db.transaction("files", "readonly").objectStore("files").getAll();
+      request.onsuccess = () => resolve(request.result[0]);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return Array.from(new Uint8Array(record.data));
+  });
+  assert.deepEqual(Buffer.from(storedOriginalBytes), sourceBytes, "chapter export never rewrites the original EPUB bytes");
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("button", { name: "Read", exact: true }).click();
 
   async function frameContaining(selector) {
