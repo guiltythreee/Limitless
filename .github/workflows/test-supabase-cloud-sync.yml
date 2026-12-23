@@ -145,6 +145,11 @@ jobs:
           set -a
           source "$RUNNER_TEMP/supabase.env"
           set +a
+          # These credentials are generated for the disposable local stack.
+          # Mask them before later Actions steps print their environment.
+          echo "::add-mask::$DB_URL"
+          echo "::add-mask::$PUBLISHABLE_KEY"
+          echo "::add-mask::$SECRET_KEY"
           {
             echo "SUPABASE_API_URL=$API_URL"
             echo "SUPABASE_DB_URL=$DB_URL"
