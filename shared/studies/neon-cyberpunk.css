@@ -1,3 +1,4 @@
+@import url("../visual/foundation.css");
 @import url("./learner-experience.css");
 
 /* Limitless Studies visual system — Neon Nocturne / cyberpunk academic.
@@ -263,3 +264,14 @@ html:not([data-theme="light"]) body.study-neon-hub .learning-card:nth-child(3n) 
 
 .study-progress-disclosure > summary { list-style: none; }
 .study-progress-disclosure > summary::-webkit-details-marker { display: none; }
+
+
+
+/* Legacy study pages keep their structure while sharing the reading measure and scale. */
+.study-neon :where(.topic-view, .theory, .lesson-content) {
+  font-family: var(--ll-font-reading);
+  font-size: 1rem;
+  line-height: var(--ll-reading-leading);
+}
+.study-neon :where(.topic-view, .theory, .lesson-content) :where(p, li) { max-width: var(--ll-reading-width); }
+.study-neon :where(.topic-view, .theory, .lesson-content) :where(h2, h3, h4) { line-height: 1.3; }
