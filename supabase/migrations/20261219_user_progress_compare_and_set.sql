@@ -147,4 +147,7 @@ revoke all on table public.user_progress from public, anon, authenticated;
 grant select on public.user_progress to authenticated;
 revoke all on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) from public;
 revoke all on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) from anon;
-grant execute on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) to authenticated;
+-- Keep the RPC unavailable to browser clients until the following migration
+-- installs the exact storage-key allowlist. The second migration grants EXECUTE
+-- only after replacing this function with its allowlist-enforcing definition.
+revoke all on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) from authenticated;
