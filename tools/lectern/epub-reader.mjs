@@ -64,14 +64,14 @@ export async function inspectEpub(input, fallbackTitle = "Untitled book") {
 
 
 function cleanChapterLabel(value, fallback) {
-  const label = String(value || "").replace(/[\\r\\n]+/g, " ").replace(/\\s+/g, " ").trim();
+  const label = String(value || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
   return label.slice(0, 120) || fallback;
 }
 
 function epubSpineFallback(item, index) {
   const href = String(item?.href || item?.url || "");
   const name = href.split(/[?#]/, 1)[0].split("/").pop() || "";
-  return name.replace(/\\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || "Part " + (index + 1);
+  return name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || "Part " + (index + 1);
 }
 
 // Produce export boundaries in the EPUB's native spine coordinate system. The existing
