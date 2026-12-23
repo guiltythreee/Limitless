@@ -15,7 +15,8 @@ This pass repairs confirmed mathematical statements and assessment behaviour in 
 |---|---|
 | Linear Algebra — OLS | The inverse formula is now explicitly conditional on full column rank. Rank-deficient designs are described using rank-revealing QR/SVD or a minimum-norm pseudoinverse solution. The condition-number identity `κ₂(XᵀX) = κ₂(X)²` is stated for full-column-rank designs. |
 | Linear Algebra — covariance | Replaced the impossible “two assets observed once” sample-covariance example with three paired observations and a worked denominator-`n−1` calculation. |
-| Linear Algebra — SVD | Clarified that real symmetric matrices have singular values equal to the absolute values of their eigenvalues; the converse is not asserted. |
+| Linear Algebra — SVD/PCA | Clarified the symmetric-matrix singular-value guarantee, added a rectangular rank-deficient SVD with its zero singular direction, and replaced the overclaim about PCA accuracy with the conditioning reason for using direct SVD. |
+| Linear Algebra — Cholesky/QR | Added a singular covariance example with a zero Cholesky pivot and a dependent-column Gram–Schmidt breakdown example. |
 | Linear Algebra — quadratic forms | Removed the false inference that a zero leading principal minor establishes semidefiniteness. Added `[[0,1],[1,0]]` as an indefinite counterexample with both quadratic-form and eigenvalue checks. |
 | Linear Algebra — dynamics/Markov chains | Qualified dominant-eigenvalue behaviour, initial-vector dependence, Jordan-block effects, and the convergence guarantee for primitive finite-state chains. |
 | Calculus — composition | Replaced a counterexample that accidentally satisfied the claimed equality with `g(x)=x`, `f(0)=0), and `f(y)=1` for `y≠0`, for which the composition limit is 1 rather than 0. |
