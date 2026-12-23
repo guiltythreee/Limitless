@@ -123,6 +123,27 @@ async function runAllNotebookCells(page) {
   assert.match(outputs[2], /seed=\s*7:/);
 }
 
+async function runFreshOfflineKernelProbe(page) {
+  const codeCells = page.locator(".jp-CodeCell");
+  const initialCount = await codeCells.count();
+  await codeCells.first().locator(".jp-InputArea-editor").click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("b");
+  await page.waitForFunction(
+    (count) => document.querySelectorAll(".jp-CodeCell").length === count + 1,
+    initialCount,
+    { timeout: 10_000 }
+  );
+
+  const probe = codeCells.nth(1).locator(".jp-InputArea-editor");
+  await probe.click();
+  await page.keyboard.insertText('print("LIMITLESS_OFFLINE_KERNEL_EXECUTION_OK")');
+  await page.keyboard.press("Shift+Enter");
+  await page.getByText("LIMITLESS_OFFLINE_KERNEL_EXECUTION_OK", { exact: true }).waitFor({
+    timeout: 60_000,
+  });
+}
+
 try {
   const context = await browser.newContext({ serviceWorkers: "allow" });
   const page = await context.newPage();
@@ -177,6 +198,9 @@ try {
   await page.reload({ waitUntil: "domcontentloaded", timeout: 180_000 });
   await page.locator(".jp-NotebookPanel").waitFor({ timeout: 180_000 });
   assert.equal(await page.evaluate(() => navigator.onLine), false);
+  // A fresh scratch cell prevents persisted notebook outputs from masquerading
+  // as successful offline execution by a newly started Pyodide kernel.
+  await runFreshOfflineKernelProbe(page);
   await runAllNotebookCells(page);
   assert.deepEqual(pageErrors, [], "the notebook must not raise page errors during online or offline use");
 
@@ -184,6 +208,7 @@ try {
     result: "passed",
     notebook: "01-probability-monte-carlo.ipynb",
     offline_reload: "passed",
+    fresh_offline_kernel_probe: "passed",
     service_worker_cache_entries: cacheState.entries,
     cached_pyodide_runtime: cacheState.cachedPyodide,
     service_worker: cacheState.registrations[0]?.scriptURL,
