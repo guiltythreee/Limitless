@@ -1,5 +1,7 @@
 # Limitless agent instructions
 
+For visual design, learner guidance and study planning work, read the continuing [Guided Studies and Visual Experience project](docs/GUIDED_STUDIES_AND_VISUAL_EXPERIENCE_PROJECT.md). Use its milestones and preserve the existing course and progress owners.
+
 **These instructions are mandatory for every AI agent and every substantial contribution.** Read this file before acting, then read:
 - [ChatGPT session instructions](CHATGPT.md) when using ChatGPT or ChatGPT Work; this explains context loading and the persistent ChatGPT workflow.
 - [Product Experience Standard](docs/PRODUCT_EXPERIENCE_STANDARD.md)
