@@ -3732,3 +3732,10 @@ The workbench restores reference code and settings on this device. Actual browse
 - Extended the existing tooling/web-quality/audit-labs.mjs browser check to verify both controls, the curve/secant/tangent render, and convergence at Δx=0.1. This is targeted coverage for the new interaction, not a new test framework.
 - Updated the canonical integration registry and adoption guide. No learner progress, new lesson, navigation destination, or dependency was added.
 - Backup before these edits: backup/open-source-adoption-pr1402-notebook-expanded-fc4fb9-20261224. Key implementation commits: c8eb37610aef87ef9b784fbc77b78676ad8fa88d (secant/tangent model), 7b75df374588e5d95179bb9309e4ab0048635a3d (accessible controls), 7e75581d6737a1d6d08572c167afbf0d23455b39 (focused browser acceptance).
+
+
+### Latest branch reconciliation checkpoint — 24 December 2026
+
+- Latest PR #1402 head: 0334235b28180a0ae4d342dee7850275d2ec58d4. GitHub reports the PR mergeable. The branch is 71 commits ahead and 1 behind main; the only main-only commit is #1403, which adds .github/workflows/report-live-site-status.yml and does not overlap this PR's changed paths.
+- The notebook and secant-to-tangent refinements are on the PR branch. Existing workflow runs have not yet appeared for this final API-written head, so do not treat earlier-head CI as evidence for these edits. Keep the work moving; the owning Probability build and existing browser-lab audit are the only directly relevant validations once the branch's checks are available.
+- No production release or merge was initiated.
