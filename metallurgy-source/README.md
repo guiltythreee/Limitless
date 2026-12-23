@@ -57,3 +57,6 @@ The hub (`tools.js` in the Limitless repo) links to this build as the
 "Metallurgical and Materials Engineering" card under Studies & Disciplines, next to
 Probability. The build uses `basePath = /metallurgy`, so keep the deployed folder named
 `metallurgy`.
+
+
+Pull-request runs validate and upload an artifact only. The publisher job runs from `main` after merge and creates the export PR; a feature-branch validation run does not publish production assets.
