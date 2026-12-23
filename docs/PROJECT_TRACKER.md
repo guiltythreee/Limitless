@@ -3677,3 +3677,14 @@ The workbench restores reference code and settings on this device. Actual browse
 - The browser File API injects the synthetic fixture, so this automation does not test the operating-system file picker. Manual device acceptance still covers importing through Files and opening the generated EPUBs in a reader.
 - No new dependency, paid device cloud, production runtime change or app storage migration. Syntax validation is covered by the existing Lectern workflow.
 - Physical Android/iOS execution remains pending; do not claim real-device acceptance until a device run succeeds.
+
+
+## Cross-device sync — PR #1281 exact-head CAS validation — 23 December 2026
+
+- PR [#1281](https://github.com/guiltythreee/Limitless/pull/1281) remains open/draft on `9b11fd776150aad8782715a714efcb62352237af`, 186 commits ahead and 0 behind main `26e6fabe485d585606d055b0a0b8ac6041ae6d01`; 14 changed files.
+- The dynamic Codeforces-note namespace's empty suffix is rejected consistently by the browser registry, CAS RPC, authenticated SELECT policy, upgrade migration and fresh-install schema. The regression suite and pgTAP plan now include this boundary.
+- Exact-head Supabase CAS workflow [#51336862366](https://github.com/guiltythreee/Limitless/actions/runs/51336862366) **passed**: Node regression, disposable PostgreSQL fixture, ordered migrations, intermediate fail-closed state, and all 35 pgTAP assertions. Database cleanup passed.
+- Open-source tooling [#51336863053](https://github.com/guiltythreee/Limitless/actions/runs/51336863053) and P6 contracts [#51336862716](https://github.com/guiltythreee/Limitless/actions/runs/51336862716) were queued at checkpoint time; Probability [#51336862396](https://github.com/guiltythreee/Limitless/actions/runs/51336862396) and Logical Reasoning [#51336862360](https://github.com/guiltythreee/Limitless/actions/runs/51336862360) were in progress. No outcome is assumed.
+- Remaining gates: independent security review; real disposable two-browser/two-account acceptance against Supabase Auth/RPC; backup/restore and active-client compatibility review. Node simulated contexts do not satisfy the browser gate.
+- No live migration, production write, deployment, merge or sync activation. Keep PR draft. Compiler and competitive-programming section development remain out of scope.
+- Resume from [the cross-device sync handoff](CROSS_DEVICE_SYNC_HANDOFF_2026-12-23.md), which records the exact run, test outcomes and remaining gates.
