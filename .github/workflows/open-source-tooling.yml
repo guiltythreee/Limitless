@@ -323,10 +323,6 @@ jobs:
         run: npm ci --prefix tools/lectern/vendor-build --ignore-scripts --no-audit --no-fund
       - name: Build local pdf-lib browser asset and retain its license
         run: node scripts/build-pdf-lib-vendor.mjs tools/lectern/vendor-build/node_modules/pdf-lib
-      - name: Install pinned pdf-lib for the local reader runtime asset
-        run: npm ci --prefix tools/lectern/vendor-build --ignore-scripts --no-audit --no-fund
-      - name: Build local pdf-lib browser asset and retain its license
-        run: node scripts/build-pdf-lib-vendor.mjs tools/lectern/vendor-build/node_modules/pdf-lib
       - name: Verify locally vendored PDF and EPUB reader runtime assets
         run: node --test tools/lectern/tests/test-viewer-assets.mjs
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
