@@ -297,3 +297,9 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Validation run [#51438183678](https://github.com/guiltythreee/Limitless/actions/runs/51438183678) was cancelled and did not validate the latest runtime. The dedicated workflow currently covers adapter/event/PGN/importer/corpus tests, typecheck and static build; the separate Playwright Lichess acceptance exists but is not yet wired into that workflow. No green exact-head claim.
 - Current branch is two commits behind `main` by ancestry, with GitHub reporting it mergeable. Reconcile current main before declaring the PR ready; do not treat mergeability as proof of zero-behind ancestry.
 - No production deployment, public route exposure or Stockfish integration.
+
+
+## Puzzle-specific historical feedback — 24 December 2026
+
+- The Lichess trainer now receives only Lichess-origin records from the existing local attempt ledger and displays the saved Lichess move count, previous moves attempted on the current puzzle, and historical move accuracy for that puzzle.
+- The metric is explicitly labelled as per-move accuracy, not puzzle-solving accuracy or player rating. It does not promote a small sample into a mastery claim.
