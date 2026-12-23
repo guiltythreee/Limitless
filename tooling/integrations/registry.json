@@ -379,6 +379,19 @@
           ],
           "license_declaration": "BSD-3-Clause",
           "update_monitor": "github_release_watch"
+        },
+        {
+          "name": "TorchVision CPU",
+          "version": "0.29.2+cpu",
+          "upstream": "https://github.com/pytorch/vision",
+          "version_sources": [
+            {
+              "path": ".github/workflows/open-source-tooling.yml",
+              "contains": "torchvision==0.29.2+cpu"
+            }
+          ],
+          "license_declaration": "BSD-3-Clause",
+          "update_monitor": "github_release_watch"
         }
       ],
       "execution_modes": [
