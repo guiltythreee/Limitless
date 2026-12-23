@@ -90,7 +90,7 @@ jobs:
             echo "pgTAP reported one or more failed database assertions."
             exit 1
           fi
-          printf '%s\n' "$output" | grep -Fx '1..30'
+          printf '%s\n' "$output" | grep -Fx '1..32'
 
       - name: Stop disposable database
         if: always()
