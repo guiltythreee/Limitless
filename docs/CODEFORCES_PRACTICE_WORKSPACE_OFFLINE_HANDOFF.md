@@ -1380,3 +1380,13 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - The active bulk-save operation now owns a small in-memory UI-lock token. Navigation can invalidate its result while its own finalizer still releases its lock; a newer save's lock is left untouched.
 - Added static regression contracts in the existing Codeforces practice UI test. Runtime tests remain deferred.
 - Backup before this change: `backup/codeforces-phase5-before-bulk-save-finally-guard-20261223`.
+
+
+## Phase 5 merge and post-merge verification — 23 December 2026
+
+- PR [#1271](https://github.com/guiltythreee/Limitless/pull/1271) is merged into `main` by squash commit `199a4c1023409e7342ed885af325b9a6fb5b3c25`.
+- Merged source head: `23dd086dff5636557c0c9c8275e1bf2bd63d1997`.
+- Post-merge push workflows passed, including the dedicated Codeforces Practice Browser Acceptance, site navigation, Virtual Contests browser acceptance, dashboard security/contract tests, and open-source tooling validation.
+- Automated keyboard/accessibility assertions passed before merge. Manual screen-reader review is still outstanding and must be tracked separately; no screen-reader acceptance is claimed.
+- No production deployment was triggered by this merge. Production stress execution remains disabled until the worker-backed provider safety requirements are met.
+- Older status notes in this handoff that say tests are pending or the PR remains draft are historical checkpoints; this section is authoritative for current merge status.
