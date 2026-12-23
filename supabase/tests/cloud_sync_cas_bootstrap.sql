@@ -57,11 +57,33 @@ CREATE SCHEMA IF NOT EXISTS extensions;
 -- sequence. This fixture does not test GraphQL, and the watcher can fail when
 -- pgTAP is installed into the disposable database, before CAS migrations run.
 -- Disable only those two cache-notification triggers during extension setup.
-ALTER EVENT TRIGGER graphql_watch_ddl DISABLE;
-ALTER EVENT TRIGGER graphql_watch_drop DISABLE;
+DO $
+DECLARE
+  trigger_name text;
+BEGIN
+  FOR trigger_name IN
+    SELECT evtname
+      FROM pg_event_trigger
+     WHERE evtname IN ('graphql_watch_ddl', 'graphql_watch_drop')
+  LOOP
+    EXECUTE format('ALTER EVENT TRIGGER %I DISABLE', trigger_name);
+  END LOOP;
+END
+$;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-ALTER EVENT TRIGGER graphql_watch_ddl ENABLE;
-ALTER EVENT TRIGGER graphql_watch_drop ENABLE;
+DO $
+DECLARE
+  trigger_name text;
+BEGIN
+  FOR trigger_name IN
+    SELECT evtname
+      FROM pg_event_trigger
+     WHERE evtname IN ('graphql_watch_ddl', 'graphql_watch_drop')
+  LOOP
+    EXECUTE format('ALTER EVENT TRIGGER %I ENABLE', trigger_name);
+  END LOOP;
+END
+$;
 GRANT USAGE ON SCHEMA extensions TO PUBLIC;
 
 INSERT INTO public.user_progress (user_id, storage_key, value_text, is_deleted)
