@@ -3,6 +3,7 @@
 **These instructions are mandatory for every AI agent and every substantial contribution.** Read this file before acting, then read:
 - [ChatGPT session instructions](CHATGPT.md) when using ChatGPT or ChatGPT Work; this explains context loading and the persistent ChatGPT workflow.
 - [Product Experience Standard](docs/PRODUCT_EXPERIENCE_STANDARD.md)
+- [Visual Development Standard](docs/VISUAL_DEVELOPMENT_STANDARD.md) and [current visual development project/audit](docs/VISUAL_DEVELOPMENT_PROJECT.md)
 - [Engineering Operating System](docs/ENGINEERING_OPERATING_SYSTEM.md)
 - [Project Tracker](docs/PROJECT_TRACKER.md)
 - The current handoff for the target project, if one exists.
