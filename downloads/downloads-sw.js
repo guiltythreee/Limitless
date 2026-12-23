@@ -1,7 +1,7 @@
 "use strict";
 
 // This worker controls only /downloads/. It caches the manager shell and its
-// one shared adapter module; it never caches course payloads or learner data.
+// shared adapter modules; it never caches course payloads or learner data.
 // Bump this cache version whenever the shell asset set or worker behavior changes.
 // A new worker stages into a separate cache; activation removes older shell versions
 // only after the replacement has installed successfully.
