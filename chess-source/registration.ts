@@ -24,6 +24,7 @@ export const CHESS_STUDIES_REGISTRATION = {
       description: "A three-position controlled puzzle session. Full curriculum coverage, saved learner progress and engine analysis are not yet available.",
       route: "/chess/",
       symbol: "♞",
+      capabilities: ["practice"],
     },
     {
       id: "chess-mate-in-one-first-puzzle",
