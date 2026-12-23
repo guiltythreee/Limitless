@@ -53,7 +53,7 @@ The pinned Agent Canvas image is an all-in-one bundle, not a single source repos
 - Automation: `openhands-automation` 1.40.0 — MIT per the PyPI release metadata; its verified PyPI publishing provenance points to `OpenHands/automation` commit `4e7e281f01e700b072b158aad60b7ff606a35c0a` (sdist SHA-256 `8410ad099289d984fbe224750f52fd19a2e1c89fef7cbd03d49a295bbcecaa37`).
 - Extensions package used by the frontend: `OpenHands/extensions` v0.46.0 — MIT.
 
-A monthly Syft scan now generates an SPDX JSON inventory for the pinned Agent Canvas 1.54.0 image. The workflow uploads the full SBOM and a separate review queue for packages whose declared/concluded license remains `NOASSERTION`; the artifact is retained for 90 days. This materially improves coverage of the image, including its base layers and transitive packages, but unresolved entries still require human license review. Do not describe the entire image or all bundled bytes as MIT-only.
+A monthly Anchore SBOM Action v0.24.3 run (Apache-2.0, bundling Syft v1.54.0) generates an SPDX JSON inventory for the pinned Agent Canvas 1.54.0 image. The workflow uploads the full SBOM and a separate review queue for packages whose declared/concluded license remains `NOASSERTION`; the artifact is retained for 90 days. This materially improves coverage of the image, including its base layers and transitive packages, but unresolved entries still require human license review. Do not describe the entire image or all bundled bytes as MIT-only.
 
 The container remains optional. Native Windows/Docker Desktop preflight and an actual model-backed first task still require acceptance on the owner's machine with a model access path configured locally; no API key is committed, copied from Limitless, or supplied by CI.
 
