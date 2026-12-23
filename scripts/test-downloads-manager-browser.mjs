@@ -118,6 +118,9 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
     const response = await page.goto(origin + "/downloads/", { waitUntil: "load" });
     assert.equal(response.status(), 200);
     await page.evaluate(() => window.__limitlessSeedDone);
+    // The first inventory read can finish before the test seed transaction commits.
+    // Refresh only after the fixture confirms its IndexedDB transaction completed.
+    await page.getByRole("button", { name: "Refresh list" }).click();
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
     await page.getByRole("heading", { name: "Offline demo problem" }).waitFor();
     await page.getByRole("heading", { name: "Math Trainer offline app" }).waitFor();
@@ -283,6 +286,8 @@ test("Downloads manager survives a browser restart and reopens its saved package
 
     await page.goto(origin + "/downloads/", { waitUntil: "load" });
     await page.evaluate(() => window.__seedDownloads);
+    // Synchronize the inventory read with the completed IndexedDB seed transaction.
+    await page.getByRole("button", { name: "Refresh list" }).click();
     await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
 
     // Wait for installation before reloading into a controlled page.
@@ -295,7 +300,7 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     assert.equal(await page.evaluate(() => !!navigator.serviceWorker.controller), true);
     const shellCaches = await page.evaluate(() => caches.keys());
-    assert.ok(shellCaches.includes("limitless-downloads-shell-v4"));
+    assert.ok(shellCaches.includes("limitless-downloads-shell-v5"));
 
     await context.close();
     context = null;
@@ -312,7 +317,7 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
     await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
     assert.equal(await page.locator("#downloads-count").textContent(), "1");
-    assert.deepEqual(await page.evaluate(() => caches.keys()), ["limitless-downloads-shell-v4"]);
+    assert.deepEqual(await page.evaluate(() => caches.keys()), ["limitless-downloads-shell-v5"]);
   } finally {
     if (context) await context.close();
     await rm(userDataDir, { recursive: true, force: true });
