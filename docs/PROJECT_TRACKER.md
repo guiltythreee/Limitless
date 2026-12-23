@@ -3711,3 +3711,13 @@ The workbench restores reference code and settings on this device. Actual browse
 - **Validation state:** the path-guard changes are committed on PR #1402; exact-head workflow runs have started, with OpenHands Windows preflight and read-only production smoke already passing on the prior implementation head. The new registry and JupyterLite changes still require exact-head CI. Do not merge or claim production availability until required checks pass.
 - **Release boundary:** after merge, the Probability build workflow must publish its generated static-export PR. The protected Cloudflare release gate must continue to wait until all five exports are fresh; deploy only through that existing gate and verify the deployed Worker routes/assets afterward. No production deployment or release-gate bypass has been initiated here.
 - **Manual acceptance:** after the generated export is deployed, review the notebook/video mathematics and accessibility, then run the native Windows/Docker Desktop bind-mount preflight and one local model-backed OpenHands task. No new course/navigation section, hosted execution service, learner-progress state, datastore or CP/compiler change was added.
+
+
+### Notebook learning refinement — 24 December 2026
+
+- Refined the existing Probability Monte Carlo notebook in place; no parallel lesson, runtime or learner-progress model was added.
+- The sequence now establishes the exact complement probability first, estimates it with a seeded browser-local simulation, compares absolute error and estimated standard error across increasing sample sizes, and changes seeds to demonstrate sampling variability.
+- The notebook uses Python's standard library only. Its normal-approximation interval is explicitly labelled approximate; explanatory text distinguishes numerical exploration from proof.
+- Updated the adoption guide and JupyterLite README to reflect that JupyterLite and Manim are published within the generated Probability course export, correcting historical CI-artifact wording in the current-status sections while retaining dated historical records.
+- Backup before these edits: `backup/open-source-adoption-pr1402-pre-notebook-refinement-ea027-20261224`. Notebook commit: `cc57012c53cfa128deda641198b8ca1b6118d2c8`; adoption-guide correction: `90739b8714b364b234bd280a6637f31680915b4c`; notebook README: `1c8baf980090883dc1ed8d7a6f8dfb63947b323a`.
+- Next useful work: let the existing focused Probability/JupyterLite acceptance execute this revised notebook; avoid adding a separate test stack. Once the export is generated, inspect the generated route and proceed through the existing freshness-protected release path.
