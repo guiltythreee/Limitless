@@ -44,6 +44,20 @@ after(async () => {
   await new Promise(resolveClose => server.close(resolveClose));
 });
 
+async function waitForPackageHeading(page, name, pageErrors = []) {
+  try {
+    await page.getByRole("heading", { name }).waitFor({ timeout: 8000 });
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => ({
+      feedback: document.querySelector("#downloads-feedback")?.textContent || "",
+      count: document.querySelector("#downloads-count")?.textContent || "",
+      visibleTitles: [...document.querySelectorAll(".downloads-card h3")].map(node => node.textContent),
+    }));
+    throw new Error(error.message + "; downloads diagnostics=" + JSON.stringify(diagnostics) +
+      "; page errors=" + pageErrors.join(" | "));
+  }
+}
+
 test("Downloads page aggregates packages and reopens offline with a /downloads-only worker", async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
@@ -122,7 +136,7 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
     // Refresh only after the fixture confirms its IndexedDB transaction completed.
     await page.getByRole("button", { name: "Refresh list" }).click();
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
-    await page.getByRole("heading", { name: "Offline demo problem" }).waitFor();
+    await waitForPackageHeading(page, "Offline demo problem", pageErrors);
     await page.getByRole("heading", { name: "Math Trainer offline app" }).waitFor();
     assert.equal(await page.locator("#downloads-count").textContent(), "2");
     assert.match(await page.locator("#downloads-feedback").textContent(), /offline-ready features/i);
@@ -288,7 +302,7 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await page.evaluate(() => window.__seedDownloads);
     // Synchronize the inventory read with the completed IndexedDB seed transaction.
     await page.getByRole("button", { name: "Refresh list" }).click();
-    await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
+    await waitForPackageHeading(page, "Persistent offline problem", pageErrors);
 
     // Wait for installation before reloading into a controlled page.
     await page.waitForFunction(async () => {
