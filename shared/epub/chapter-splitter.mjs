@@ -26,7 +26,8 @@ function descendants(node, name) {
 
 function parseXml(text, Parser, label) {
   const document = new Parser().parseFromString(text, "application/xml");
-  if (!document?.documentElement || descendants(document, "parsererror").length) {
+  if (!document?.documentElement || localName(document.documentElement) === "parsererror" ||
+      descendants(document, "parsererror").length) {
     throw new Error("The EPUB " + label + " is not valid XML.");
   }
   return document;
@@ -84,6 +85,145 @@ function pruneNcxPoints(navPoint, ncxPath, selectedPaths) {
   }
   if (!retained) navPoint.remove();
   return retained;
+}
+
+function isExternalReference(value) {
+  const href = String(value || "").trim();
+  return !href || href.startsWith("#") || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href);
+}
+
+function cssReferences(source) {
+  const refs = [];
+  const css = String(source || "");
+  for (const match of css.matchAll(/url\(\s*(?:(["'])(.*?)\1|([^)]*?))\s*\)/gi)) {
+    const value = String(match[2] ?? match[3] ?? "").trim();
+    if (value && !isExternalReference(value)) refs.push(value);
+  }
+  for (const match of css.matchAll(/@import\s+(?:url\(\s*)?["']([^"']+)["']\s*\)?/gi)) {
+    const value = String(match[1] || "").trim();
+    if (value && !isExternalReference(value)) refs.push(value);
+  }
+  return refs;
+}
+
+function xmlReferences(document) {
+  const refs = [];
+  for (const element of Array.from(document.getElementsByTagName("*"))) {
+    if (localName(element) === "style") refs.push(...cssReferences(element.textContent));
+    for (const attribute of Array.from(element.attributes || [])) {
+      const name = String(attribute.name || attribute.localName || "").toLowerCase();
+      if (name === "xml:base") return null;
+      if (name === "style") {
+        refs.push(...cssReferences(attribute.value));
+      } else if (name === "srcset") {
+        for (const candidate of String(attribute.value || "").split(",")) {
+          const value = candidate.trim().split(/\s+/, 1)[0];
+          if (value && !isExternalReference(value)) refs.push(value);
+        }
+      } else if (["href", "src", "poster", "data", "uri"].includes(name)) {
+        const value = String(attribute.value || "").trim();
+        if (value && !isExternalReference(value)) refs.push(value);
+      }
+    }
+  }
+  return refs;
+}
+
+async function collectPackageDependencies(zip, opfPath, items, initialPaths, Parser) {
+  const mediaTypes = new Map();
+  try {
+    for (const item of items) {
+      const href = item.getAttribute("href");
+      if (!href || isExternalReference(href)) continue;
+      const path = normalizeArchivePath(opfPath, href);
+      mediaTypes.set(path, String(item.getAttribute("media-type") || "").toLowerCase());
+    }
+  } catch {
+    return null;
+  }
+
+  const required = new Set();
+  const queue = [...initialPaths];
+  while (queue.length) {
+    const path = queue.shift();
+    if (!path || required.has(path)) continue;
+    required.add(path);
+    const entry = zip.file(path);
+    if (!entry) continue;
+    const mediaType = mediaTypes.get(path) || "";
+    let refs = [];
+    try {
+      if (mediaType === "text/css" || /\.css$/i.test(path)) {
+        refs = cssReferences(await entry.async("string"));
+      } else if (mediaType.includes("javascript") || /\.m?js$/i.test(path)) {
+        // Script-relative imports are not part of EPUB's resource graph; retain the
+        // complete source package rather than risk dropping a runtime dependency.
+        return null;
+      } else if (mediaType.includes("xml") || /\.(?:xhtml?|svg|xml|ncx)$/i.test(path)) {
+        const document = parseXml(await entry.async("string"), Parser, "content resource");
+        refs = xmlReferences(document);
+        if (!refs) return null;
+      }
+    } catch {
+      // If a content document cannot be parsed, retain the original package rather
+      // than silently dropping a referenced stylesheet, image, font or linked page.
+      return null;
+    }
+    for (const reference of refs) {
+      if (isExternalReference(reference)) continue;
+      let target;
+      try { target = normalizeArchivePath(path, reference); }
+      catch { return null; }
+      if (target && zip.file(target) && !required.has(target)) queue.push(target);
+    }
+  }
+  return required;
+}
+
+function packageDependencyRoots(zip, opfPath, items, packageXml, spine, selectedPaths) {
+  const roots = new Set([...selectedPaths, opfPath, CONTAINER_PATH]);
+  const ncxId = spine.getAttribute("toc");
+  const coverIds = new Set();
+  for (const meta of descendants(packageXml, "meta")) {
+    if (String(meta.getAttribute("name") || "").toLowerCase() === "cover") {
+      const id = meta.getAttribute("content");
+      if (id) coverIds.add(id);
+    }
+  }
+  for (const item of items) {
+    const properties = String(item.getAttribute("properties") || "").split(/\s+/);
+    const mediaType = String(item.getAttribute("media-type") || "").toLowerCase();
+    const id = item.getAttribute("id");
+    const href = item.getAttribute("href");
+    if (!href || isExternalReference(href)) continue;
+    if (properties.includes("nav") || properties.includes("cover-image") ||
+        id === ncxId || coverIds.has(id) || mediaType === "application/x-dtbncx+xml") {
+      roots.add(normalizeArchivePath(opfPath, href));
+    }
+  }
+  for (const reference of descendants(packageXml, "reference")) {
+    const href = reference.getAttribute("href");
+    if (href && !isExternalReference(href)) roots.add(normalizeArchivePath(opfPath, href));
+  }
+  for (const name of Object.keys(zip.files)) {
+    if (name.startsWith("META-INF/")) roots.add(name);
+  }
+  return roots;
+}
+
+function pruneUnneededPackageFiles(zip, opfPath, manifest, items, requiredPaths) {
+  for (const item of items) {
+    const href = item.getAttribute("href");
+    if (!href || isExternalReference(href)) continue;
+    const path = normalizeArchivePath(opfPath, href);
+    if (!requiredPaths.has(path)) item.remove();
+  }
+  const keep = new Set([...requiredPaths, opfPath, CONTAINER_PATH, "mimetype"]);
+  for (const name of Object.keys(zip.files)) {
+    const entry = zip.files[name];
+    if (entry.dir || name.startsWith("META-INF/") || keep.has(name)) continue;
+    zip.remove(name);
+  }
 }
 
 async function pruneNavigation(zip, opfPath, items, spine, selectedPaths, Parser, Serializer) {
