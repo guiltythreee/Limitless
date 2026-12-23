@@ -13,14 +13,14 @@
   let dbPromise;
   let offlineListRenderGeneration = 0;
   let offlineOpenGeneration = 0;
-  const problemMutationQueues = new Map();
-  function enqueueProblemMutation(problemId, operation) {
+  const packageMutationChains = new Map();
+  function serializePackageMutation(problemId, operation) {
     const id = String(problemId);
-    const previous = problemMutationQueues.get(id) || Promise.resolve();
+    const previous = packageMutationChains.get(id) || Promise.resolve();
     const current = previous.catch(() => {}).then(operation);
-    problemMutationQueues.set(id, current);
+    packageMutationChains.set(id, current);
     return current.finally(() => {
-      if (problemMutationQueues.get(id) === current) problemMutationQueues.delete(id);
+      if (packageMutationChains.get(id) === current) packageMutationChains.delete(id);
     });
   }
   function reportStorageFailure(operation, error, retry, message) {
@@ -212,7 +212,7 @@
   async function save(pack) {
     const invalidReason = validatePackage(pack);
     if (invalidReason) throw new Error('Problem package is invalid: ' + invalidReason);
-    return enqueueProblemMutation(idFor(pack.problem), () => saveNow(pack));
+    return serializePackageMutation(idFor(pack.problem), () => saveNow(pack));
   }
   async function get(id) {
     try {
@@ -501,7 +501,7 @@
     catch (error) { reportStorageFailure('write', error, () => retryRemove(id)); throw error; }
   }
   async function remove(id) {
-    return enqueueProblemMutation(id, () => removeNow(id));
+    return serializePackageMutation(id, () => removeNow(id));
   }
   function status(message) { if ($('cf-offline-status')) $('cf-offline-status').textContent = message; }
   function escape(value) { return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -554,7 +554,7 @@
       status('Open a valid Codeforces problem before downloading it.');
       return false;
     }
-    return enqueueProblemMutation(idFor(problem), () => downloadNow(problem));
+    return serializePackageMutation(idFor(problem), () => downloadNow(problem));
   }
   async function refreshNow(id) {
     if (!navigator.onLine) {
@@ -580,7 +580,7 @@
     }
   }
   async function refresh(id) {
-    return enqueueProblemMutation(id, () => refreshNow(id));
+    return serializePackageMutation(id, () => refreshNow(id));
   }
   function init() {
     window.addEventListener('limitless:codeforces-navigation-started', event => {
