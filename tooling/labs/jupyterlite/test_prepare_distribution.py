@@ -24,7 +24,7 @@ class PrepareDistributionTests(unittest.TestCase):
             '{"path":"files/01-probability-monte-carlo.ipynb"}', encoding="utf-8"
         )
         (root / "bundle.js").write_text(
-            "const value = 1;\\n//# sourceMappingURL=bundle.js.map\\n", encoding="utf-8"
+            "const value = 1;\n//# sourceMappingURL=bundle.js.map\n", encoding="utf-8"
         )
         (root / "bundle.js.map").write_text("{}", encoding="utf-8")
         (root / "style.css").write_text(
