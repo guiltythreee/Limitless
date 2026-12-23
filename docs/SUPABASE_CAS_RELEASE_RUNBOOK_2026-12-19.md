@@ -11,7 +11,7 @@
 3. Apply `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql` through the same project and session.
 4. Run the read-only checks in section 2. Stop if any expected permission/security result differs.
 5. Deploy the compatible client.
-6. Run the synthetic two-browser test in section 3.
+6. Run the synthetic two-browser test in section 4.
 7. Verify one synthetic progress write with the disposable test account/key and record the deployed commit.
 
 Do not apply the migration until the owner has verified the intended project, existing data/backups, active-client compatibility and an approved cutover plan. Older already-open clients that still write directly to `user_progress` will have cloud writes rejected after privilege revocation until they reload to the CAS-compatible client. Their local outbox must remain preserved; verify that behavior before rollout. If this interruption is unacceptable or active clients cannot be assessed, stop and design a staged compatibility rollout. Do not use real learner records as test fixtures. Never paste service-role keys or access tokens into chat, GitHub, screenshots or browser output.
@@ -183,7 +183,7 @@ Use two independent browser profiles signed into one disposable test account and
 
 Record the tested commit, browser versions, synthetic key, observed revisions and pass/fail outcomes. Redact account identifiers and secrets.
 
-## 4. Stop conditions
+## 5. Stop conditions
 
 Stop if:
 - the RPC signature, SECURITY DEFINER/search_path or grants are wrong;
@@ -191,7 +191,8 @@ Stop if:
 - the function owner cannot perform the required writes under the table's RLS configuration;
 - a stale write or tombstone replaces a newer cloud value;
 - either conflict choice loses the other version or clears a newer edit;
-- the client reports success without a committed revision; or
+- the client reports success without a committed revision;
+- a restored database can accept a pre-restore outbox without a recovery fence; or
 - an RPC/quota/account-switch failure discards the local outbox.
 
 If client deployment fails after migration, restore a compatible client. Do not re-enable unconditional browser writes as a workaround. Any database rollback must be separately reviewed; do not drop revisions or restore direct DML grants casually.
