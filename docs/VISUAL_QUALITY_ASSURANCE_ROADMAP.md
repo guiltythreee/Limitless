@@ -51,7 +51,7 @@ Initial representative routes:
 - Metallurgy (/metallurgy/)
 - Lectern (/tools/lectern/)
 
-For each route, exercise saved light/dark preference at desktop and mobile viewport sizes. Capture screenshots as CI artifacts for human review; these are evidence, not yet an automatically approved screenshot baseline.
+For each route, exercise saved light/dark preference at desktop (1365 px), a 683 px desktop reflow viewport (a practical proxy for 200% zoom at a 1365 px desktop width), and mobile (390 px). This produces 48 route/theme/viewport cases. The 683 px viewport is explicitly a reflow proxy, not an actual browser zoom operation. Capture screenshots as CI artifacts for human review; these are evidence, not yet an automatically approved screenshot baseline.
 
 Checks:
 - Route responds successfully and the page reaches a stable loaded state.
@@ -59,7 +59,7 @@ Checks:
 - The saved theme is applied and remains the authoritative theme.
 - No page-wide horizontal overflow.
 - Run axe against WCAG A/AA, WCAG 2.1/2.2 AA and best-practice rules.
-- Record all findings. During initial baseline adoption, critical violations fail CI; serious violations are reported for triage. After the existing baseline is measured and remediated, enable strict mode so serious violations fail too.
+- Record all findings across every route even when one case fails; always write the JSON report and capture screenshots where a page rendered. Route, browser, asset, overflow, audit errors and critical violations fail CI. During initial baseline adoption, serious violations are reported for triage. After the existing baseline is measured and remediated, enable strict mode so serious violations fail too.
 - Save desktop/mobile screenshots for both themes to a CI artifact.
 
 **Important:** axe does not prove every visual requirement. Canvas, image-backed text, dynamic states and subject-specific interactions need explicit tests and human review.
