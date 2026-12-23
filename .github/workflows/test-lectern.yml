@@ -69,6 +69,7 @@ jobs:
       - run: node --check tools/lectern/epub-reader.mjs
       - run: node --check tools/lectern/epub-viewer.mjs
       - run: node --check shared/epub/epub-reader.mjs
+      - run: node --check shared/epub/chapter-splitter.mjs
       - run: node --check shared/epub/normalize.mjs
       - run: node --check tools/typing-next-source/scripts/audit-lectern-backup.mjs
       - run: node --check tools/typing-next-source/scripts/audit-lectern-epub.mjs
