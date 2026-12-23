@@ -32,6 +32,9 @@ test("the learner can solve the first puzzle with pointer input",async({page})=>
   await board.getByRole("button",{name:"g6, white queen"}).click();
   await board.getByRole("button",{name:"g7, black pawn"}).click();
   await expect(page.getByRole("status")).toContainText("Puzzle solved");
+  const moveAnnouncement=board.locator('[aria-live="polite"]');
+  await expect(moveAnnouncement).toHaveCount(1);
+  await expect(moveAnnouncement).toContainText("from g6 to g7");
   await expect(page.getByText("Qxg7#",{exact:true})).toBeVisible();
 });
 
@@ -42,7 +45,9 @@ test("keyboard navigation completes the first controlled puzzle",async({page})=>
   await page.keyboard.press("ArrowUp");
   const activeId=await board.getAttribute("aria-activedescendant");
   expect(activeId).toBeTruthy();
-  const activeSquare=await page.locator("#"+activeId).getAttribute("aria-label");
+  const activeDescendant=board.locator("#"+activeId);
+  await expect(activeDescendant).toHaveAttribute("role","button");
+  const activeSquare=await activeDescendant.getAttribute("aria-label");
   expect(activeSquare).toMatch(/^[a-h][1-8]/);
   const file=activeSquare![0];
   const rank=Number(activeSquare![1]);
@@ -54,6 +59,10 @@ test("keyboard navigation completes the first controlled puzzle",async({page})=>
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toContainText("Puzzle solved");
+  const moveAnnouncement=board.locator('[aria-live="polite"]');
+  await expect(moveAnnouncement).toContainText("from g6 to g7");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button",{name:"Reset puzzle"})).toBeFocused();
 });
 
 test("mobile touch input can solve the first controlled puzzle",async({browser})=>{
