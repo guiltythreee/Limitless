@@ -7,7 +7,7 @@ const FIELDS = ["Artifact", "Compatibility", "Behavior", "Corroboration", "Right
 
 export function extractReuseSection(body) {
   const lines = String(body ?? "").split(/\r?\n/);
-  const start = lines.findIndex((line) => /^##\s+Reuse Decision\s*$/i.test(line.trim()));
+  const start = lines.findIndex((line) => /^##\s+Reuse Decision(?:\s+Record)?\s*$/i.test(line.trim()));
   if (start < 0) return null;
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i += 1) {
