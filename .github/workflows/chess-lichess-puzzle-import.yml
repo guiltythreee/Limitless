@@ -7,9 +7,6 @@ on:
       - feat/chess-training-foundation-20261223
     paths:
       - ".github/workflows/chess-lichess-puzzle-import.yml"
-      - "chess-source/scripts/import-lichess-puzzles.mjs"
-      - "chess-source/package.json"
-      - "chess-source/package-lock.json"
 
 permissions:
   contents: read
@@ -20,6 +17,7 @@ concurrency:
 
 jobs:
   import-puzzle-sample:
+    if: github.event_name == 'workflow_dispatch'
     name: Import and validate a stratified Lichess sample
     runs-on: ubuntu-latest
     timeout-minutes: 45
