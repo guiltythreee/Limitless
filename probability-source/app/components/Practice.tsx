@@ -8,7 +8,6 @@ import { clearDraft, latestByQuestion, recordAttempt, recordTest, saveDraft, tog
 import { MISTAKE_CATEGORIES, buildRevisionList, mistakeCategoryLabel, type MistakeCategory } from "../../../shared/studies/mistakes";
 import { analyzeProbabilityLearning } from "../lib/learning-intelligence";
 import { fmtTime, summarize } from "../lib/stats";
-import { StatsPanel } from "./Dashboard";
 import {
   clearPlayerAnswer,
   createLearningPlayerSession,
@@ -22,7 +21,6 @@ import { probabilityPlayerAdapter } from "../learning-player/adapter";
 import type { ProbabilityPlayerAnswer } from "../learning-player/adapter-core";
 import { createLearningPlayerShell } from "../../../shared/learning-player/PlayerShell";
 import { handleNextQuestionKey } from "../../../shared/learning-player/keyboard";
-import { createStudyUtilityNav } from "../../../shared/studies/StudyUtilityNav";
 
 const LearningPlayerShell = (props: Parameters<typeof createLearningPlayerShell>[1]) =>
   createLearningPlayerShell(createElement, props);
@@ -35,20 +33,15 @@ const MARKCLS: Record<Status, string> = { correct: "text-emerald-500", incorrect
 const lessonTitle = (id: string) => lessons.find((l) => l.id === id)?.title ?? id;
 const DIFF_LABEL: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
-const NAV: { id: View; label: string; icon: string }[] = [
-  { id: "overview", label: "Overview", icon: "▦" },
-  { id: "all", label: "All Questions", icon: "↺" },
-  { id: "topics", label: "Topic-wise", icon: "☰" },
-  { id: "saved", label: "Bookmarked Qs", icon: "★" },
-  { id: "mistakes", label: "My Mistakes", icon: "⚠" },
-  { id: "history", label: "Test History", icon: "◷" },
-];
+
 
 export default function Practice({ lessonId, onSelectLesson, initialView = "overview", initialDifficulty = "all", initialScope, standalone = false }: { lessonId: string; onSelectLesson: (id: string, keepSection?: boolean) => void; initialView?: Exclude<View, "question">; initialDifficulty?: Difficulty | "all"; initialScope?: ScopeKind; standalone?: boolean }) {
   const store = useStore();
   const lesson = lessons.find((l) => l.id === lessonId)!;
   const [scopeKind, setScopeKind] = useState<ScopeKind>(initialScope ?? (initialView === "overview" ? "topic" : "all"));
-  const [view, setView] = useState<View>(initialView);
+  // Practice opens directly into the question list. Overview and topic-wise browsing remain
+  // available through the question scope and the dedicated Progress view, not peer tabs.
+  const [view, setView] = useState<View>(initialView === "overview" || initialView === "topics" ? "all" : initialView);
   const [back, setBack] = useState<View>("all");
   const [session, setSession] = useState<LearningPlayerSession<Q, ProbabilityPlayerAnswer>>(
     () => createLearningPlayerSession<Q, ProbabilityPlayerAnswer>([]),
@@ -75,7 +68,7 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
   function practiceAll() {
     const keys = pool.map((q) => q.key);
     const firstNew = keys.findIndex((k) => statusOf(k) === "unattempted");
-    open(keys, Math.max(0, firstNew), "overview");
+    open(keys, Math.max(0, firstNew), "all");
   }
 
   const nav = view === "question" ? back : view;
@@ -92,42 +85,28 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
       </div>
 
       {view !== "question" && (
-        <div className="subnav mt-4 border-b border-gold/10 pb-3">
-          {createStudyUtilityNav(createElement, {
-            className: "probability-utility-nav",
-            items: NAV.map((item) => ({
-              id: item.id,
-              label: item.label,
-              count: item.id === "saved" ? store.bookmarks.length : undefined,
-              active: nav === item.id,
-            })),
-            onSelect: (id) => {
-              const nextView = id as View;
-              if (standalone && ["all", "topics", "saved", "mistakes", "history"].includes(nextView)) {
-                setScopeKind("all");
-              }
-              setView(nextView);
-            },
-          })}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 pb-3">
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-body">Questions</h3>
+            <p className="mt-1 text-xs text-faint">{pool.length} available · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</p>
+          </div>
+          <details className="group relative">
+            <summary className="cursor-pointer list-none rounded-lg border border-gold/20 px-3 py-2 text-sm text-dim transition hover:border-gold/40 hover:text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+              Review <span className="ml-1 text-gold">⌄</span>
+            </summary>
+            <div className="absolute right-0 z-20 mt-2 grid min-w-48 gap-1 rounded-xl border border-gold/20 bg-panel p-2 shadow-2xl">
+              <button type="button" onClick={() => { if (standalone) setScopeKind("all"); setView("saved"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Bookmarked questions <span className="float-right text-faint">{store.bookmarks.length}</span></button>
+              <button type="button" onClick={() => { if (standalone) setScopeKind("all"); setView("mistakes"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">My mistakes</button>
+              <button type="button" onClick={() => { if (standalone) setScopeKind("all"); setView("history"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Test history <span className="float-right text-faint">{store.tests.length}</span></button>
+            </div>
+          </details>
         </div>
       )}
 
       <div className="mt-5">
-        {view === "overview" && (
-          <div className="space-y-5">
-            <div className="grid gap-4">
-              <button onClick={practiceAll} disabled={pool.length === 0} className="card flex items-center justify-between text-left transition hover:border-gold/50">
-                <span><span className="serif text-xl">Practice {scopeKind === "topic" ? "Topic" : "All"} →</span><span className="mt-1 block text-xs text-dim">One question at a time, jumping to your first unattempted one</span></span><span className="text-2xl text-emerald-500">☰</span>
-              </button>
-
-            </div>
-            <StatsPanel scope={scopeKind === "topic" ? { kind: "lesson", id: lessonId } : scopeKind === "rank" ? { kind: "rank", rank: lesson.rank } : { kind: "all" }} poolSize={pool.length} />
-          </div>
-        )}
-
-        {view === "all" && <QuestionList pool={pool} title={scopeLabel} initialDifficulty={initialDifficulty} onOpen={(k, i) => open(k, i, "all")} onAnalysis={() => setView("overview")} />}
-        {view === "saved" && <QuestionList pool={pool.filter((q) => store.bookmarks.includes(q.key))} title="Bookmarked questions" empty="Nothing saved yet. Tap ☆ on a question to keep it here." onOpen={(k, i) => open(k, i, "saved")} onAnalysis={() => setView("overview")} />}
-        {view === "mistakes" && <><MistakeRevisionPanel attempts={store.attempts} /><QuestionList pool={pool.filter((q) => ["incorrect", "partial"].includes(statusOf(q.key)))} title="My mistakes (latest attempt not fully correct)" empty="No mistakes right now. Keep going." onOpen={(k, i) => open(k, i, "mistakes")} onAnalysis={() => setView("overview")} /></>}
+        {view === "all" && <QuestionList pool={pool} title={scopeLabel} initialDifficulty={initialDifficulty} onOpen={(k, i) => open(k, i, "all")} />}
+        {view === "saved" && <QuestionList pool={pool.filter((q) => store.bookmarks.includes(q.key))} title="Bookmarked questions" empty="Nothing saved yet. Tap ☆ on a question to keep it here." onOpen={(k, i) => open(k, i, "saved")} />}
+        {view === "mistakes" && <><MistakeRevisionPanel attempts={store.attempts} /><QuestionList pool={pool.filter((q) => ["incorrect", "partial"].includes(statusOf(q.key)))} title="My mistakes (latest attempt not fully correct)" empty="No mistakes right now. Keep going." onOpen={(k, i) => open(k, i, "mistakes")} /></>}
 
         {view === "history" && (
           <section className="study-utility-panel">
@@ -252,7 +231,7 @@ function MistakeRevisionPanel({ attempts }: { attempts: Attempt[] }) {
 }
 
 // ---------- list with filters ----------
-function QuestionList({ pool, title, empty, onOpen, onAnalysis, initialDifficulty = "all" }: { pool: Q[]; title: string; empty?: string; onOpen: (keys: string[], i: number) => void; onAnalysis: () => void; initialDifficulty?: Difficulty | "all" }) {
+function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }: { pool: Q[]; title: string; empty?: string; onOpen: (keys: string[], i: number) => void; initialDifficulty?: Difficulty | "all" }) {
   const store = useStore();
   const latest = useMemo(() => latestByQuestion(store.attempts), [store.attempts]);
   const [hide, setHide] = useState(false);
@@ -329,7 +308,6 @@ function QuestionList({ pool, title, empty, onOpen, onAnalysis, initialDifficult
           );
         })}
       </div>
-      <div className="floating-analysis"><button onClick={onAnalysis}>▮▯ Analysis</button></div>
       </div>
     </section>
   );
