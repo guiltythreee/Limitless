@@ -38,6 +38,13 @@ const registeredKeys = [...source.match(/const SYNC_KEYS = new Set\(\[([\s\S]*?)
 const serverKeys = [...allowlistMigration.match(/p_storage_key = any \(array\[([\s\S]*?)\]::text\[\]/)[1].matchAll(/'([^']+)'/g)].map(match => match[1]).sort();
 assert.deepEqual(serverKeys, registeredKeys,
   "the SQL RPC allowlist exactly matches the browser's explicit sync registry");
+const schemaReadPolicy = schema.match(/create policy "Users can read their own progress"[\\s\\S]*?storage_key = any \\(array\\[([\\s\\S]*?)\\]::text\\[\\]/i);
+assert.ok(schemaReadPolicy, "fresh-install schema restricts SELECT RLS to registered cloud-sync keys");
+const schemaReadKeys = [...schemaReadPolicy[1].matchAll(/'([^']+)'/g)].map(match => match[1]).sort();
+assert.deepEqual(schemaReadKeys, registeredKeys,
+  "fresh-install SELECT RLS exactly matches the browser's explicit sync registry");
+assert.match(schema, /create policy "Users can read their own progress"[\\s\\S]*?storage_key like 'limitless\\.competition\\.codeforces-note\\.v1\\.%'/i,
+  "fresh-install SELECT RLS includes only the documented dynamic Codeforces note prefix");
 assert.match(allowlistMigration, /p_storage_key like 'limitless\.competition\.codeforces-note\.v1\.%'/,
   "the SQL RPC allows only the documented dynamic Codeforces note-key prefix");
 assert.match(migration, /p_user_id uuid[\s\S]*?auth\.uid\(\)[\s\S]*?p_user_id is distinct from v_user_id/i,
