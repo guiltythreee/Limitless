@@ -97,7 +97,7 @@ export async function inspectEpubSplitPlan(input, fallbackTitle = "Untitled book
 
     const spineItems = book.spine?.spineItems || [];
     if (!spineItems.length) throw new Error("This EPUB has no spine documents.");
-    const spineUrls = spineItems.map(item => epubHrefKey(String(item?.href || item?.url || "")));
+    const spineUrls = spineItems.map(item => epubHrefKey(String(item?.url || item?.href || "")));
     const navDir = epubNavDir(book);
     const tocTitles = new Map();
     for (const item of epubFlattenToc(book.navigation?.toc || [])) {
