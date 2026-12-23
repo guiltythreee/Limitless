@@ -4,7 +4,7 @@
 
 - Expanded the existing Probability focused-study branch into a shared learner-experience and question-access correction for Probability, Linear Algebra and Logical Reasoning.
 - Course introductions and study landing heroes now use compact shared sizing across Probability, Linear Algebra and Logical Reasoning; Statistics' dedicated entry surface and the Mathematics hub are compacted through the shared stylesheet, and Calculus now loads that stylesheet for its existing compact study-hero treatment.
-- Topic-wise questions are now presented as ordered chapter lists grouped by sequence. Empty chapters remain visible and clearly show that no questions are available.
+- Topic-wise questions are now presented as ordered chapter lists grouped by sequence, with each chapter expanding into its question rows. Empty chapters remain visible and clearly show that no questions are available; selecting a question starts the complete chapter queue.
 - Root cause fixed in all three question workspaces: the player previously received only the filtered display list, so status/difficulty/topic filters made other questions unreachable in that practice session. The player now receives the complete selected chapter/scope queue while retaining the current starting question and sort order.
 - Deep links now carry an explicit question scope and respect each module's production base path.
 - Existing question/lesson IDs, attempts, bookmarks, mistakes, tests, progress and offline stores are preserved.
