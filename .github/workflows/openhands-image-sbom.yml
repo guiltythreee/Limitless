@@ -1,0 +1,64 @@
+name: OpenHands image SBOM
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/openhands-image-sbom.yml"
+      - "tooling/openhands/README.md"
+      - "tooling/openhands/summarize_sbom.py"
+      - "tooling/openhands/test_summarize_sbom.py"
+  schedule:
+    - cron: "47 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openhands-image-sbom-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image-sbom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Test SPDX license summary logic
+        run: python tooling/openhands/test_summarize_sbom.py
+
+      - name: Generate SPDX SBOM for the pinned OpenHands image
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          image: ghcr.io/openhands/agent-canvas:1.54.0
+          format: spdx-json
+          output-file: ${{ runner.temp }}/openhands-agent-canvas-1.54.0.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+          dependency-snapshot: false
+
+      - name: Summarize declared licenses and create unresolved review queue
+        run: |
+          python tooling/openhands/summarize_sbom.py \
+            --sbom "$RUNNER_TEMP/openhands-agent-canvas-1.54.0.spdx.json" \
+            --review-output "$RUNNER_TEMP/openhands-agent-canvas-1.54.0-license-review.json" \
+            --image "ghcr.io/openhands/agent-canvas:1.54.0"
+
+      - name: Upload SBOM and license review queue
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openhands-agent-canvas-1.54.0-sbom
+          path: |
+            ${{ runner.temp }}/openhands-agent-canvas-1.54.0.spdx.json
+            ${{ runner.temp }}/openhands-agent-canvas-1.54.0-license-review.json
+          if-no-files-found: error
+          retention-days: 90
