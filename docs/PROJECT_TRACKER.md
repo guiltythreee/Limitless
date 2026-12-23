@@ -5,21 +5,21 @@
 - **Draft PR:** [#1404 — Continuous visual quality assurance](https://github.com/guiltythreee/Limitless/pull/1404).
 - **Branch:** `project/visual-quality-assurance-20261224`.
 - **Base:** `main` at `9683196f189ef3d7939584fe85a805b3b364acef`.
-- **Head:** `a966932838e49b2660b8eed4ff5504362c654acc` at this checkpoint.
+- **Head:** `f1eb67d9778b06525f8980431db38dcfc7b0b3a0` at this checkpoint. The branch is one unrelated Bookkeys fix behind current `main` (`d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7`); changed-file comparison shows no overlap with this PR.
 - **Related foundation:** [#1399 — Site-wide visual development and theme parity](https://github.com/guiltythreee/Limitless/pull/1399); it remains a separate draft and needs current-main reconciliation before integration.
 - **Reuse decision:** Borrow existing Playwright, axe-core, Lighthouse CI and the whole-repository static server. No new dependencies or hosted services.
 
 ### Implemented
 
 - `docs/VISUAL_QUALITY_ASSURANCE_ROADMAP.md` defines the continuous quality system: shared visual foundations, rendered browser acceptance, accessibility/contrast, readability, responsive interaction, screenshot regression, component governance, performance, production smoke checks, exceptions and staged enforcement.
-- `tooling/web-quality/audit-site-visual-quality.mjs` checks eight representative routes in light/dark themes and desktop/mobile viewports (32 combinations).
-- The browser audit checks route responses, saved-theme application, uncaught page errors, missing local CSS/JS/fonts, page-wide horizontal overflow and axe accessibility findings.
+- `tooling/web-quality/audit-site-visual-quality.mjs` checks eight representative routes in light/dark themes and desktop (1365 px), 683 px reflow-proxy and mobile (390 px) viewports (48 combinations).
+- The browser audit checks route responses, saved-theme application and persistence, uncaught page errors, missing local CSS/JS/fonts, page-wide horizontal overflow and axe accessibility findings. It continues across all cases after failures and preserves screenshots/report evidence wherever a document renders. The 683 px desktop case is a reflow proxy for the 200% zoom width, not actual browser zoom.
 - It captures viewport screenshots and a machine-readable report for CI artifact review. Serious findings are reported for initial baseline triage; critical findings fail. Strict serious-finding failure is deferred until the baseline is measured and remediated.
 - `.github/workflows/site-visual-quality.yml` reuses the existing Playwright/axe dependency set and whole-site static server; no production deployment is involved.
 
 ### Validation boundary
 
-- The exact-head Site Visual Quality Acceptance run is queued at the time of this checkpoint; no passing browser result is claimed.
+- Exact-head Site Visual Quality Acceptance run [#51432756695](https://github.com/guiltythreee/Limitless/actions/runs/51432756695) is queued; GitHub has not assigned its job to a runner. No passing browser result is claimed. Earlier runs were cancelled as the branch advanced while jobs were still queued.
 - The earlier run for head `23b706c994432854c5bdd856dade344c94e81c61` was cancelled after the audit script was improved to preserve screenshot/report evidence when accessibility checks fail. It does not validate the current head.
 - Local browser execution is unavailable in this environment; GitHub Actions is the first runtime validation.
 - Branch protection currently requires `Agent PR evidence` only. The new visual check is not yet a hard merge blocker; changing required checks needs authorized repository administration.
