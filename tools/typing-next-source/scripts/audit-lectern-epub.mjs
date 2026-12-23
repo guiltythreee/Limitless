@@ -646,10 +646,11 @@ try {
       }
       for (const item of packageItems) {
         if (!item.href || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(item.href)) continue;
-        const rawHref = decodeURIComponent(item.href.split(/[?#]/, 1)[0]).replace(/^\/+/, "");
-        const target = rawHref.startsWith("../")
-          ? path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), rawHref))
-          : path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), rawHref));
+        const encodedHref = item.href.split(/[?#]/, 1)[0];
+        const decodedHref = decodeURIComponent(encodedHref);
+        const target = decodedHref.startsWith("/")
+          ? path.posix.normalize(decodedHref.replace(/^\/+/, ""))
+          : path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), decodedHref));
         assert.ok(packageZip.file(target), fixture.key + " output manifest resource must exist: " + target);
       }
       const identifier = packageOpf.match(/<dc:identifier\b[^>]*>([^<]+)<\/dc:identifier>/i)?.[1];
