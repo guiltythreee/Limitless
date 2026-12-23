@@ -105,21 +105,24 @@ test("reset restores the current puzzle and clears its attempts",async({page})=>
 test("an incorrect legal move locks the puzzle until reset",async({page})=>{
   await page.goto("/chess/");
   const board=page.getByRole("group",{name:"Chess board"});
-  await board.getByRole("button",{name:"g6, white queen"}).click();
-  await board.getByRole("button",{name:"f5"}).click();
+  // White is in check from the g7 pawn, so queen g6-f5 is illegal.
+  // Use the legal king escape f6-e5 to exercise the failed-attempt lock.
+  await board.getByRole("button",{name:"f6, white king"}).click();
+  await board.getByRole("button",{name:"e5"}).click();
   await expect(page.getByRole("status")).toContainText("position is locked");
   await expect(page.locator(".board-turn")).toHaveText("RESET TO RETRY");
-  await expect(board.getByRole("button",{name:"f5, white queen"})).toBeVisible();
+  await expect(board.getByRole("button",{name:"e5, white king"})).toBeVisible();
 
   // The board may still expose its squares for navigation, but it must not
   // accept another move until the learner explicitly resets the position.
-  await board.getByRole("button",{name:"f5, white queen"}).click();
+  await board.getByRole("button",{name:"e5, white king"}).click();
   await board.getByRole("button",{name:"f6"}).click();
-  await expect(board.getByRole("button",{name:"f5, white queen"})).toBeVisible();
+  await expect(board.getByRole("button",{name:"e5, white king"})).toBeVisible();
   await expect(board.getByRole("button",{name:/^f6(,|$)/})).toBeVisible();
 
   await page.getByRole("button",{name:"Reset puzzle"}).click();
   await expect(page.getByRole("status")).toContainText("White to move. Find the checkmate in one move.");
   await expect(board.getByRole("button",{name:"g6, white queen"})).toBeVisible();
+  await expect(board.getByRole("button",{name:"f6, white king"})).toBeVisible();
   await expect(page.locator(".attempt-row").first().locator("strong")).toHaveText("0");
 });
