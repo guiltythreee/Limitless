@@ -248,6 +248,7 @@ try {
   const chapterFiles = Object.values(chapterZip.files).filter(entry => !entry.dir && /\.epub$/i.test(entry.name));
   assert.equal(chapterFiles.length, 2, "one standalone EPUB package is emitted for each reviewed chapter");
   const exportedChapterTitles = [];
+  const exportedChapterIdentifiers = [];
   for (const entry of chapterFiles) {
     const chapterBytes = await entry.async("uint8array");
     const rawChapterZip = Buffer.from(chapterBytes);
@@ -262,6 +263,11 @@ try {
     const spineText = packageText.match(/<spine\b[^>]*>([\s\S]*?)<\/spine>/)?.[1] || "";
     assert.equal((spineText.match(/<itemref\b/g) || []).length, 1, "each package has one selected spine range");
     const isChapterOne = entry.name.includes("Chapter One");
+    const expectedTitle = isChapterOne ? "Chapter One" : "Chapter Two";
+    assert.match(packageText, new RegExp("<dc:title[^>]*>[^<]*" + expectedTitle + "</dc:title>"), "each output receives chapter-specific EPUB metadata");
+    const identifierMatch = packageText.match(/<dc:identifier\b[^>]*>([^<]+)<\/dc:identifier>/);
+    assert.ok(identifierMatch, "each chapter EPUB has a package identifier");
+    exportedChapterIdentifiers.push(identifierMatch[1]);
     assert.match(spineText, new RegExp('idref="chapter-' + (isChapterOne ? "one" : "two") + '"'));
     assert.doesNotMatch(packageText, isChapterOne ? /chapter-two\.xhtml|images\/two\.svg/ : /chapter-one\.xhtml|images\/one\.svg/, "unselected chapter resources are removed from the OPF manifest");
     const navText = await chapterPackage.file("OEBPS/nav.xhtml").async("string");
@@ -285,6 +291,7 @@ try {
     exportedChapterTitles.push(parsed.chapters[0]);
   }
   assert.deepEqual(exportedChapterTitles.sort(), ["Chapter One", "Chapter Two"]);
+  assert.equal(new Set(exportedChapterIdentifiers).size, 2, "chapter EPUBs receive distinct identifiers so reader progress does not collide");
   const storedOriginalBytes = await page.evaluate(async () => {
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open("lectern", 1);
