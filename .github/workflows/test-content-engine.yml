@@ -22,6 +22,9 @@ on:
       - "scripts/validate-content-registrations.mjs"
       - "shared/studies/curriculum-integrity.mjs"
       - "shared/studies/curriculum-integrity.test.mjs"
+      - "scripts/test-visual-foundation.mjs"
+      - "shared/visual/**"
+      - "docs/VISUAL_DEVELOPMENT_*.md"
       - "scripts/test-studies-visual-system.mjs"
       - "scripts/test-studies-design-system.mjs"
       - "studies-design-system/**"
@@ -96,6 +99,7 @@ jobs:
           node --check scripts/generate-parity-matrix.mjs
           node --check scripts/validate-curriculum-quality-change-impact.mjs
           node --check scripts/test-curriculum-quality-change-impact.mjs
+          node --check scripts/test-visual-foundation.mjs
           node --check scripts/test-studies-visual-system.mjs
           node --check scripts/test-studies-design-system.mjs
           node --check scripts/render-academic-directories.mjs
@@ -152,6 +156,8 @@ jobs:
         env:
           CURRICULUM_QUALITY_PROFILES_ONLY: "true"
         run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
+      - name: Verify shared visual foundation contrast
+        run: node scripts/test-visual-foundation.mjs
       - name: Verify shared Studies visual system
         run: node scripts/test-studies-visual-system.mjs
       - name: Verify Studies design-system gallery and component contracts
