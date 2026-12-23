@@ -606,6 +606,11 @@
     });
     window.addEventListener('limitless:codeforces-problem-closed', () => { offlineOpenGeneration++; });
     if ('serviceWorker' in navigator && window.isSecureContext) {
+      navigator.serviceWorker.addEventListener('message', event => {
+        if (event.data?.type === 'limitless-codeforces-offline-install-error') {
+          status('Offline page caching could not finish: ' + String(event.data.message || 'unknown installation error'));
+        }
+      });
       navigator.serviceWorker.register('./codeforces-offline-sw.js', { scope: './' })
         .then(() => status('Offline app shell is being prepared on this device. Open this page once while online before relying on offline access.'))
         .catch(() => status('Problem downloads work, but this browser could not enable offline page caching.'));
