@@ -115,6 +115,7 @@ try {
   const engines = await page.evaluate(() => ({ epub: typeof window.ePub, zip: typeof window.JSZip }));
   assert.equal(engines.epub, "function", "the pinned local epub.js bundle must expose window.ePub");
   assert.equal(engines.zip, "function", "the pinned local JSZip bundle must expose window.JSZip");
+  await page.evaluate(() => { window.__LECTERN_EPUB_DIAGNOSTICS__ = true; });
   await page.locator(".bt-form input[type=file]").setInputFiles(epubPath);
   try {
     await page.getByText(/Found 2 EPUB chapters/).waitFor({ timeout: 20_000 });
