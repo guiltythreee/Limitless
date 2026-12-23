@@ -1,0 +1,80 @@
+# Limitless visual development project
+
+**Status:** active development; first foundation pass started on 24 December 2026.  
+**Base:** `main` at `1f676aaacb134576dfdda14abdde6cc5293fc222`.  
+**Working branch:** `project/visual-development-main-20261224`.  
+**Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
+
+## Outcome
+
+Every major Limitless surface should remain visually coherent and readable in either theme, at desktop and mobile widths, without losing its established identity, content, navigation, saved progress or functionality.
+
+The project covers semantic colour roles, typography, reading measure, spacing, surfaces, borders, icons, focus and interaction states, responsive layouts, motion, background artwork and contrast. Dark and light are peer-supported themes; neither is a patch layer for the other.
+
+## Existing guidance and recovered work
+
+- `docs/STUDIES_VISUAL_SYSTEM.md` is the canonical Neon Nocturne guide for Studies & Disciplines. It protects the manually curated Metallurgy visual system and calls for incremental migration.
+- `docs/LEARNER_EXPERIENCE_RULEBOOK.md` defines study reading ergonomics, navigation, reduced motion, focus and responsive checks.
+- `docs/PRODUCT_EXPERIENCE_STANDARD.md` defines the overall user-outcome and accessibility acceptance gate.
+- Draft PR [#1386](https://github.com/guiltythreee/Limitless/pull/1386) contains a useful site-wide visual foundation and targeted Home, Mathematics, Studies and Competition refinements. Its branch is 15 commits behind main; reuse its inspected patterns, not its stale branch wholesale.
+- Draft PR [#1375](https://github.com/guiltythreee/Limitless/pull/1375) adds shared Studies typography roles and guidance. Its branch is 22 commits behind main; retain its compatible guidance and avoid wholesale merge.
+- Draft PR [#1377](https://github.com/guiltythreee/Limitless/pull/1377) records a broader Guided Studies project. Keep that work distinct from this site-wide visual-quality project; coordinate shared visual-token changes.
+- The existing Studies gallery at `studies-design-system/` and shared files `shared/studies/tokens.css`, `shared/studies/components.css` and `shared/studies/neon-cyberpunk.css` remain canonical. Do not create a second Studies component system.
+
+## Audit — light theme
+
+Findings below distinguish directly observed source conditions from rendered defects that still require browser verification.
+
+| Priority | Finding | Source evidence | Root cause / consequence |
+|---|---|---|---|
+| High | Theme-specific colours are embedded in component CSS | `home-dashboard.css`, `competition/competition.css`, `mathematics/mathematics.css` | Each new component needs bespoke light overrides; missed overrides retain dark foregrounds or backgrounds. |
+| High | Studies legacy theme coverage is split | `shared/studies/tokens.css` has a light palette; `neon-cyberpunk.css` primarily scopes its compatibility styling to non-light mode | Token support and actual legacy component coverage are not the same thing; old markup can retain unadapted local colours. |
+| High | Homepage has accumulated multiple light override layers | `home-dashboard.css` has an initial light block and a later high-contrast light block | Cascade order becomes the hidden source of truth; fixes can be duplicated or overridden. |
+| Medium | Transparent panels and artwork are mixed | `theme.css`, `hub-theme.css`, homepage and feature-card styles | Text contrast changes with the image region behind it instead of being guaranteed by a stable surface. |
+| Medium | Small metadata and placeholder text use many unrelated values | Home, Competition and Studies CSS | No shared role distinguishes readable secondary text from decorative/dim metadata. |
+
+## Audit — dark theme
+
+| Priority | Finding | Source evidence | Root cause / consequence |
+|---|---|---|---|
+| High | Text legibility partly depends on artwork overlays and shadows | `theme.css` background art, `body::after`, title/description shadows | Contrast varies by image and viewport; shadows can blur glyph edges and do not replace a stable reading surface. |
+| High | Legacy Studies has translucent borders and dim-text roles | `shared/studies/neon-cyberpunk.css`: `--study-neon-line`, `--study-neon-dim`; `shared/studies/tokens.css`: `--study-border` | Fine borders and secondary labels can disappear on dark glass panels, especially at small sizes. |
+| Medium | Dark colours are hard-coded independently in feature CSS | `home-dashboard.css`, `competition/competition.css`, `mathematics/mathematics.css` | Components drift in surface, muted-text and accent contrast; local fixes do not propagate. |
+| Medium | Some controls declare their own colour scheme and styling | Competition inputs and component-local form rules | Theme changes can leave native controls, placeholders, focus and field backgrounds inconsistent. |
+| Medium | Glow and blur are applied broadly in legacy Studies | `shared/studies/neon-cyberpunk.css` | Decorative effects can compete with reading text and increase rendering cost; active/focus glow loses semantic meaning. |
+| Medium | Compact labels and status text are frequently 8–11px | Home, Competition and legacy Studies styles | Even when the colour ratio is acceptable, the small size and letter spacing reduce practical readability. |
+
+**Verification boundary:** these are code-level risks and traced causes. No claim is made that every listed component currently fails WCAG; rendered sampling and contrast measurement are required before assigning pass/fail to individual screens.
+
+## Visual standard
+
+1. Use semantic roles (page, surface, raised surface, primary ink, muted ink, subtle ink, border, accent, accent foreground, focus, status) instead of local theme-specific hex values.
+2. Treat light and dark as first-class palettes. A component must not rely on an opposite-theme colour surviving by accident.
+3. WCAG 2.2 AA baseline: normal text contrast at least 4.5:1; large text at least 3:1; meaningful control boundaries, states and graphical cues at least 3:1 against adjacent colours. Do not round a failing ratio upward.
+4. Do not use transparency over arbitrary artwork as the only contrast mechanism for meaningful text. Keep artwork decorative and put reading content on a sufficiently stable surface.
+5. Keep body/reading text at least 16 CSS px, with line-height around 1.6–1.8 and a comfortable measure near 60–72 characters. Small uppercase metadata is supplementary, never the only way to understand state.
+6. Preserve distinctive visual identities: Neon Nocturne remains the Studies dark identity; Metallurgy stays protected; Competition and Mathematics retain subject accents while using shared semantic roles.
+7. Focus must be visible for keyboard users; states must not rely on colour alone. Respect reduced motion and forced-colour settings.
+8. Responsive checks include narrow mobile, 200% zoom, long titles, wide equations/tables and no page-level horizontal overflow.
+9. Preserve routes, copy, content, IDs, progress, local storage, offline manifests and all functional interactions. Visual changes must not rewrite learner data.
+10. Prefer a small shared foundation and incremental adapters over a blanket reskin or another parallel design system.
+
+## Initial implementation
+
+- Add `shared/visual/foundation.css` as the site-wide semantic role source, with explicit dark and light palette values and system font stacks.
+- Import it from the global theme stylesheet and shared Studies tokens so the same roles are available to existing page families.
+- Add a deterministic contrast test for the foundation palette. This validates token pairs only; it does not replace rendered-page review.
+- Extend this document and the existing product/Studies guidance with the visual acceptance rules.
+
+## Work sequence
+
+1. **Foundation and standards:** semantic roles, measurable palette tests, repository guidance and a durable audit. In progress.
+2. **Shared components:** map Studies primitives and shared controls to semantic roles; eliminate duplicated theme definitions only where safe.
+3. **Core surfaces:** Home/navigation, Mathematics directory, Competition workspace and shared Studies gallery.
+4. **Representative discipline pages:** inspect Probability, Statistics, Linear Algebra, Game Theory and Quant Trading. Metallurgy receives a separate protected side-by-side review.
+5. **Interactive tools and reading:** forms, tables, code/editor surfaces, charts, reader and long-form text.
+6. **Acceptance:** browser checks for both themes, desktop/mobile, keyboard, 200% zoom, reduced motion, forced colours and exact routes; contrast measurements on representative real surfaces.
+
+## Completion evidence
+
+For each surface record: route, theme, viewport, component states, measured foreground/background pairs, keyboard/focus result, responsive result, functional regression result and screenshots or trace where available. Automated token tests are necessary but insufficient. Do not call a theme complete based on a build or CSS grep alone.
