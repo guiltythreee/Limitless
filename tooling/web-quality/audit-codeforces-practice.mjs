@@ -80,6 +80,10 @@ let holdNextPoll = false;
 let releaseHeldPoll;
 let signalHeldPoll;
 const heldPollSeen = new Promise((resolve) => { signalHeldPoll = resolve; });
+let holdNextPollForDisconnect = false;
+let releaseDisconnectPoll;
+let signalDisconnectPoll;
+const disconnectPollSeen = new Promise((resolve) => { signalDisconnectPoll = resolve; });
 
 function fail(message) {
   throw new Error("[Codeforces practice browser acceptance] " + message);
@@ -252,6 +256,11 @@ try {
       });
     }
     if (request.method() === "GET") {
+      if (holdNextPollForDisconnect) {
+        holdNextPollForDisconnect = false;
+        signalDisconnectPoll();
+        await new Promise((resolve) => { releaseDisconnectPoll = resolve; });
+      }
       if (holdNextPoll) {
         holdNextPoll = false;
         signalHeldPoll();
@@ -467,6 +476,25 @@ try {
       id: namedVersion?.id
     }));
   }
+  await page.evaluate(() => {
+    const prototype = IDBObjectStore.prototype;
+    const original = prototype.put;
+    prototype.put = function (...args) {
+      if (this.name !== "drafts") return original.apply(this, args);
+      prototype.put = original;
+      throw new DOMException("simulated checkpoint quota exhaustion", "QuotaExceededError");
+    };
+  });
+  await page.locator("#cf-practice-draft-version-name").fill("Quota-failed checkpoint");
+  await page.locator("#cf-practice-draft-save-version").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-save-status")?.textContent?.includes("Browser storage is full")
+    && document.getElementById("cf-practice-save-status")?.textContent?.includes("browser recovery copy"), null, { timeout: 10000 });
+  const versionsAfterQuotaFailure = await page.evaluate(() => window.LimitlessCodeforcesOffline.listDraftVersions({ contestId: 2000, index: "A" }));
+  if (versionsAfterQuotaFailure.some(version => version.label === "Quota-failed checkpoint")
+    || !versionsAfterQuotaFailure.some(version => version.label === "Known-good addition")) {
+    fail("a quota-failed named checkpoint replaced or removed an existing saved version");
+  }
+  await page.locator("#cf-practice-draft-version-name").fill("");
   const changedCode = code.replace("cout << a+b", "cout << a-b");
   await page.locator("#cf-practice-code").fill(changedCode);
   await page.waitForFunction(async () => {
@@ -587,6 +615,33 @@ try {
   await page.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
   const savedCustomTests = await page.evaluate(() => window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" }));
   if (savedCustomTests.length !== 1 || savedCustomTests[0].input !== "10 20" || savedCustomTests[0].expectedOutput !== "30") fail("custom test was not persisted in its per-problem IndexedDB store");
+  const draftBeforeCustomQuota = await page.evaluate(async () => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode);
+  await page.evaluate(() => {
+    const prototype = IDBObjectStore.prototype;
+    const original = prototype.put;
+    prototype.put = function (...args) {
+      if (this.name !== "customTests") return original.apply(this, args);
+      prototype.put = original;
+      throw new DOMException("simulated custom-test quota exhaustion", "QuotaExceededError");
+    };
+  });
+  await page.locator("#cf-practice-custom-label").fill("Quota-failed test");
+  await page.locator("#cf-practice-custom-input").fill("99 1");
+  await page.locator("#cf-practice-custom-expected").fill("100");
+  await page.locator("#cf-practice-custom-save").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-custom-status")?.textContent?.includes("Browser storage is full")
+    && document.getElementById("cf-practice-custom-status")?.textContent?.includes("existing saved tests are unchanged"), null, { timeout: 10000 });
+  const customStateAfterQuota = await page.evaluate(async () => ({
+    tests: await window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" }),
+    draft: (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode
+  }));
+  if (customStateAfterQuota.tests.length !== 1 || customStateAfterQuota.tests[0].id !== savedCustomTests[0].id
+    || customStateAfterQuota.draft !== draftBeforeCustomQuota) {
+    fail("a custom-test quota failure changed an existing saved test or the editor draft");
+  }
+  await page.locator("#cf-practice-custom-label").fill("");
+  await page.locator("#cf-practice-custom-input").fill("");
+  await page.locator("#cf-practice-custom-expected").fill("");
   await page.locator('[data-custom-edit="' + savedCustomTests[0].id + '"]').click();
   // editCustomTest awaits IndexedDB; wait for the original record to hydrate
   // the form before submitting, or a fast browser can save incomplete values.
@@ -840,12 +895,30 @@ try {
       canExecute: (context) => context.language === "cpp17" && !context.sourceCode.includes("__force_remote__"),
       execute: async (context) => {
         window.__localProviderCalls.push({ problemId: context.problem.id, stdin: context.stdin });
+        if (window.__holdLocalExecution) {
+          window.__localExecutionStarted = true;
+          await new Promise(resolve => { window.__releaseLocalExecution = resolve; });
+        }
         const stdout = context.stdin === "exact-mode" ? "x " : context.stdin === "10 20" ? "30\n" : "3\n";
         return { status: "Accepted", stdout, stderr: "", compileOutput: "", time: "0.00", memory: 0 };
       }
     });
   });
+  await page.evaluate(() => { window.__holdLocalExecution = true; window.__localExecutionStarted = false; });
+  await page.locator("#cf-practice-run").click();
+  await page.waitForFunction(() => window.__localExecutionStarted === true, null, { timeout: 10000 });
   await page.context().setOffline(true);
+  await page.waitForFunction(() => navigator.onLine === false, null, { timeout: 10000 });
+  const localExecutionAcrossDisconnect = await page.evaluate(() => ({
+    running: document.getElementById("cf-practice-run")?.disabled,
+    status: document.getElementById("cf-practice-run-status")?.textContent || ""
+  }));
+  if (!localExecutionAcrossDisconnect.running || /cancelled/i.test(localExecutionAcrossDisconnect.status)) {
+    fail("an in-progress local execution was incorrectly cancelled by a network disconnect");
+  }
+  await page.evaluate(() => { window.__holdLocalExecution = false; window.__releaseLocalExecution?.(); });
+  await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"), null, { timeout: 10000 });
+  await page.evaluate(() => { window.__localProviderCalls.length = 0; });
   await page.waitForFunction(() => navigator.onLine === false && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
   await page.locator("#cf-practice-code").fill(code);
   await page.locator("#cf-practice-run").click();
@@ -880,6 +953,27 @@ try {
   if (judgeRequests.length !== 4) fail("an unsupported local source did not fall back to the remote Judge0 provider");
   const localCallsAfterFallback = await page.evaluate(() => window.__localProviderCalls.length);
   if (localCallsAfterFallback !== 0) fail("the local provider was invoked for a source it declared unsupported");
+
+  // A remote execution is cancelled on disconnect; it must not publish a late result.
+  holdNextPollForDisconnect = true;
+  await page.locator("#cf-practice-run").click();
+  await Promise.race([
+    disconnectPollSeen,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("remote disconnect poll was not reached")), 15000)),
+  ]);
+  await page.context().setOffline(true);
+  await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("active online execution was cancelled"), null, { timeout: 10000 });
+  const remoteDisconnectState = await page.evaluate(() => ({
+    runEnabled: document.getElementById("cf-practice-run")?.disabled === false,
+    interrupted: Boolean(document.querySelector("#cf-practice-results .cf-practice-result.interrupted")),
+    status: document.getElementById("cf-practice-run-status")?.textContent || ""
+  }));
+  if (!remoteDisconnectState.runEnabled || !remoteDisconnectState.interrupted) {
+    fail("an active remote execution did not cancel cleanly on disconnect: " + JSON.stringify(remoteDisconnectState));
+  }
+  releaseDisconnectPoll?.();
+  await page.context().setOffline(false);
+  await page.waitForFunction(() => navigator.onLine === true && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
   // Offline library: package the loaded problem, then reopen it with network access disabled.
