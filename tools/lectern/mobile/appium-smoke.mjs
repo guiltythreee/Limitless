@@ -272,7 +272,8 @@ try {
   }, null, 2) + "\n");
 } finally {
   if (sessionId && cleanupScript) {
-    await request("/session/" + sessionId + "/execute/async", "POST", { script: cleanupScript, args: [] }).catch(() => {});
+    const cleanup = await request("/session/" + sessionId + "/execute/async", "POST", { script: cleanupScript, args: [] }).catch(error => ({ value: { error: String(error) } }));
+    if (cleanup.value?.error) process.stderr.write("Mobile EPUB fixture cleanup warning: " + cleanup.value.error + "\n");
   }
   if (sessionId) await request("/session/" + sessionId, "DELETE").catch(() => {});
 }
