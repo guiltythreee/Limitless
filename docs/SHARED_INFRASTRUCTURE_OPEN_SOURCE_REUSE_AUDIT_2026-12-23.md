@@ -89,3 +89,13 @@ Licence labels above are upstream repository/package metadata as inspected for t
 - [Vitest browser/Playwright integration](https://github.com/vitest-dev/vitest/tree/main/packages/browser-playwright)
 
 **Status:** reuse audit plus shared browser-acceptance test infrastructure. The follow-up adds test helpers and CI coverage only; it introduces no application runtime dependency, learner-data migration, storage schema change, deployment configuration change, or generated export.
+
+## Offline application capability inventory
+
+Added `tooling/offline-capabilities/registry.json` as a separate, read-only inventory for offline application behavior. The integration registry remains the source of truth for adopted open-source dependencies; this inventory answers a different question: which application shells are cached, who owns local data, which actions still need a network, and which tests provide evidence.
+
+The first four entries cover Lectern, Codeforces practice, the Competition workspace and Math Trainer. Each entry points to its feature-owned service worker, any checked-in offline manifest, local-data owner, explicit online-only actions, excluded data and contract tests. Codeforces' shell is declared directly in its service worker rather than a separate JSON manifest, so its registry manifest reference is intentionally null.
+
+The inventory is deliberately not a global cache manifest or a claim that every feature is fully offline. In particular, authentication, Supabase responses, cloud-sync payloads, account refresh and remote content remain network-dependent; user data remains with its existing feature owner. It does not authorize bulk course-content downloads or cross-feature storage.
+
+Validation is performed by `python tooling/offline-capabilities/validate_registry.py` and `python tooling/offline-capabilities/test_registry.py`, now included in the open-source tooling workflow. The validator checks schema, unique IDs, referenced workers/manifests and test-path existence. Browser acceptance remains the authority for whether an advertised offline interaction actually works on a given commit.
