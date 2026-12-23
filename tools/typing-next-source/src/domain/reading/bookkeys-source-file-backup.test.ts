@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { IDBFactory } from "fake-indexeddb";
+import JSZip from "jszip";
+import { openBookkeysDatabase } from "../persistence/bookkeys-v1-database";
+import type { BookkeysLibraryMetadata } from "../persistence/bookkeys-v1-contracts";
+import {
+  createBookkeysSourceFileBackup,
+  restoreBookkeysSourceFileBackup,
+} from "./bookkeys-source-file-backup";
+
+function metadata(id: string, format: "pdf" | "epub" | "text" = "pdf"): BookkeysLibraryMetadata {
+  return {
+    id, shelf: "main", name: "Book " + id, size: 4, pages: 2, added: 1,
+    fp: "fingerprint-" + id, cover: "data:image/png;base64,AAAA",
+    ...(format === "pdf" ? {} : { fmt: format }),
+  };
+}
+
+test("exports source blobs and metadata without local progress or artwork entries", async () => {
+  const db = await openBookkeysDatabase(new IDBFactory());
+  await db.putBook(metadata("pdf-1"), new Blob(["%PDF"], { type: "application/pdf" }));
+  await db.putBook(metadata("epub-1", "epub"), new Blob(["EPUB"], { type: "application/epub+zip" }));
+  await db.putArtwork("art:gothic", "data:image/png;base64,BBBB");
+  const archive = await createBookkeysSourceFileBackup(db, 1234);
+  const zip = await JSZip.loadAsync(archive);
+  const manifest = JSON.parse(await zip.file("manifest.json")!.async("string"));
+  assert.equal(manifest.app, "bookkeys-source-files");
+  assert.equal(manifest.version, 1);
+  assert.equal(manifest.exportedAt, 1234);
+  assert.equal(manifest.books.length, 2);
+  assert.equal(manifest.books[0].metadata.cover, "");
+  assert.equal(Boolean(zip.file("files/0000.pdf")), true);
+  assert.equal(Boolean(zip.file("files/0001.epub")), true);
+  assert.equal(Boolean(zip.file("art:gothic")), false);
+  db.close();
+});
+
+test("restores missing source files but preserves existing IDs and fingerprints", async () => {
+  const source = await openBookkeysDatabase(new IDBFactory());
+  await source.putBook(metadata("pdf-1"), new Blob(["%PDF"], { type: "application/pdf" }));
+  await source.putBook(metadata("epub-1", "epub"), new Blob(["EPUB"], { type: "application/epub+zip" }));
+  const archive = await createBookkeysSourceFileBackup(source, 1234);
+
+  const target = await openBookkeysDatabase(new IDBFactory());
+  await target.putBook(metadata("pdf-1"), new Blob(["LOCAL"], { type: "application/pdf" }));
+  const result = await restoreBookkeysSourceFileBackup(target, archive);
+  assert.deepEqual(result, { imported: 1, skippedExisting: 1, failed: 0 });
+  assert.equal(await (await target.getFile("pdf-1"))?.text(), "LOCAL");
+  assert.equal(await (await target.getFile("epub-1"))?.text(), "EPUB");
+  assert.equal((await target.getMetadata("epub-1"))?.cover, "");
+  source.close();
+  target.close();
+});
+
+test("rejects malformed manifests and unexpected archive entries before restoring", async () => {
+  const target = await openBookkeysDatabase(new IDBFactory());
+  const malformed = new JSZip();
+  malformed.file("manifest.json", JSON.stringify({ app: "bookkeys", version: 1, exportedAt: 1, books: [] }));
+  await assert.rejects(
+    restoreBookkeysSourceFileBackup(target, await malformed.generateAsync({ type: "blob" })),
+    /not a supported Bookkeys source-file backup/,
+  );
+
+  const extra = new JSZip();
+  extra.file("manifest.json", JSON.stringify({ app: "bookkeys-source-files", version: 1, exportedAt: 1, books: [] }));
+  extra.file("unexpected.txt", "not allowed");
+  await assert.rejects(
+    restoreBookkeysSourceFileBackup(target, await extra.generateAsync({ type: "blob" })),
+    /unexpected entries/,
+  );
+  assert.deepEqual(await target.listMetadata(), []);
+  target.close();
+});
+
+test("fails export rather than silently omitting a missing source file", async () => {
+  const db = await openBookkeysDatabase(new IDBFactory());
+  await db.putBook(metadata("missing"), new Blob(["%PDF"], { type: "application/pdf" }));
+  await db.deleteBook("missing");
+  await assert.rejects(createBookkeysSourceFileBackup(db), /missing/);
+  db.close();
+});
