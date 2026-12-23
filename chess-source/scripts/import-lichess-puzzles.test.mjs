@@ -33,10 +33,6 @@ test("rating bands cover the full intended range without gaps", () => {
 });
 
 test("chess.js replays the opponent setup move and every solution move", () => {
-  const row = Object.fromEntries(header.split(",").map((name, index) => [
-    name,
-    csvRow("sample01", 1760).split(",")[index],
-  ]));
   // Use the exact official sample record; CSV parsing is covered independently above.
   const fields = parseCsvLine(csvRow("sample01", 1760));
   const parsed = Object.fromEntries(header.split(",").map((name, index) => [name, fields[index]]));
@@ -48,7 +44,6 @@ test("chess.js replays the opponent setup move and every solution move", () => {
   assert.equal(puzzle.solutionSan.length, 3);
   assert.notEqual(puzzle.positionFen, puzzle.sourceFen);
   assert.equal(puzzle.ratingBand, "1600-1999");
-  void row;
 });
 
 test("illegal UCI moves are rejected instead of silently repaired", () => {
