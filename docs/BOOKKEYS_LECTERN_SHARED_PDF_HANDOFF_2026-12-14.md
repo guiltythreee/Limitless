@@ -91,10 +91,10 @@ The shared detector is merged and deployed. Do not rebuild another splitter. Nex
 
 ## Real-PDF corpus audit — 23 December 2026
 
-**Current main:** `a3ff9121ccc8c0e536bc2a16f3145bd2d7eb9c79`.
+**Current main:** `b5c4691c5cc21d3a891658b76e16a2f904559300`.
 
 - [PR #1349](https://github.com/guiltythreee/Limitless/pull/1349) merged as `a3ff9121ccc8c0e536bc2a16f3145bd2d7eb9c79`. It adds real-input coverage to the existing `pdf-importer.test.ts` and the Lectern workflow; no production importer or detector code changed.
-- [PR #1351](https://github.com/guiltythreee/Limitless/pull/1351) adds two already-tracked WO200 PDFs to the same importer test. Current head: `0fdc57788a1cb469b798329e68a0eb9325b69fee`. Exact-head Lectern Tests and Bookkeys migration passed; static-export staging passed. Final Agent PR evidence rerun after the latest body update is queued (#51317224096).
+- [PR #1351](https://github.com/guiltythreee/Limitless/pull/1351) merged as `cd3222209f497e564e0ade53a4e452bcfa30d5c3` from head `0fdc57788a1cb469b798329e68a0eb9325b69fee`. Exact-head Lectern Tests, Bookkeys migration, Agent PR evidence, all five static-export builds and isolated asset-tree staging passed.
 
 ### Corpus findings
 
