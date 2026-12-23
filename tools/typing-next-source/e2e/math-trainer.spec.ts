@@ -629,6 +629,7 @@ test("Maths Trainer reports partial progress imports when one storage area canno
   const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+  // Reject one localStorage owner while leaving the other imported progress areas writable.
   await page.evaluate(() => { (window as any).__blockMathAttemptWrites = true; });
   const backup = {
     app: "limitless-math",
