@@ -238,3 +238,12 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - The helper is not yet connected to `ChessPuzzle.tsx`; the three original mate-in-one puzzles remain the only learner-facing training set. The Lichess archive workflow [#51429369586](https://github.com/guiltythreee/Limitless/actions/runs/51429369586) is still running at the archive-download step; no artifact has been produced or reviewed.
 - Next: finish the archive download/import, inspect the actual sample and manifest, then integrate the reviewed dataset into the existing trainer using this multi-move controller and versioned theme-to-skill mapping. Preserve the local-only attempt ledger and do not bundle the full source corpus.
 - Manual NVDA/VoiceOver review, Stockfish GPL distribution approval, public route, and production deployment remain separate gates. No compiler or Competitive Programming files were changed.
+
+
+## Versioned Lichess theme mapping — 24 December 2026
+
+- Inspected the upstream Lichess theme definitions at immutable `lichess-org/lila` revision `d234f8e8cb8e7f8f5fe3da074eead9e01f793b82`, file `translation/source/puzzleTheme.xml` (blob `c88e66c582bac29d00cc6cc3262a1dfc328ea385`). This is a taxonomy reference only; no upstream implementation code was copied.
+- Added `chess-source/app/chess/skills.ts` as the canonical stable Chess skill-ID list and versioned mapping (`lichess-theme-map-v1`). Existing `mate-in-one`, `king-safety` and `queen-coordination` IDs are preserved.
+- Tactical/mating themes map to one or more stable skill IDs. Phase, puzzle-length, evaluation-outcome and game-provenance tags are retained separately as context, not treated as demonstrated skills. Unrecognized tags are returned for review rather than dropped. Prototype-like unknown keys are guarded with own-property lookup.
+- `puzzle.ts` now imports/re-exports the central `ChessSkillId` type. The existing controller test suite includes mapping, deduplication, context-tag, unknown-tag and canonical-ID checks.
+- Exact-head CI is still pending; the mapping has not yet been validated by the repository runner or applied to an imported dataset. No learner-facing puzzle catalogue is wired yet.
