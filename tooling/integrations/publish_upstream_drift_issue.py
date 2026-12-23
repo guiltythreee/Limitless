@@ -12,7 +12,7 @@ TITLE = "Review upstream release drift — manually pinned integrations"
 
 
 def drift_rows(report: dict) -> list[dict]:
-    return [row for row in report.get("results", []) if row.get("status") in {"drift", "needs_review"}]
+    return [row for row in report.get("results", []) if row.get("status") in {"drift", "needs_review", "manual_review"}]
 
 
 def render_drift_rows(report: dict) -> str:
