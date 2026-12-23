@@ -21,7 +21,8 @@ for (const page of pages) {
     assert.ok(element(tags, "cf-practice-code", page.name).includes('aria-label="C++ solution editor"'));
     assert.ok(element(tags, "cf-practice-code", page.name).includes('aria-describedby="cf-practice-run-help"'));
     assert.match(element(tags, "cf-practice-run-help", page.name), /class="cf-practice-run-note"/);
-    assert.ok(element(tags, "cf-practice-editor-title", page.name).includes("Solution · C++17"));
+    assert.match(page.html, /<h3 id="cf-practice-editor-title">Solution · C\+\+17<\/h3>/,
+      "the editor heading must expose its language to assistive technology");
     assert.match(element(tags, "cf-practice-results", page.name), /role="region"/);
     assert.match(element(tags, "cf-practice-results", page.name), /aria-label="Test results"/);
     assert.match(page.html, /<aside class="cf-practice-editor-panel" aria-labelledby="cf-practice-editor-title">/);
@@ -37,8 +38,8 @@ for (const page of pages) {
       "a draft conflict requires an assertive announcement");
     assert.match(element(tags, "cf-practice-close", page.name), /aria-label=/,
       "the close action must have a stable accessible name");
-    assert.match(element(tags, "cf-practice-run", page.name), /Run sample tests/,
-      "the sample execution control must have a descriptive accessible name");
+    assert.match(page.html, /<button id="cf-practice-run"[^>]*>[^<]*Run sample tests<\/button>/,
+      "the sample execution control's visible text must provide its accessible name");
   });
   test(page.name + " associates custom-test fields with their explanation", () => {
     const tags = tagsFor(page.html);
