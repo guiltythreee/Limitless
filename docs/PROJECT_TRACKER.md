@@ -1755,3 +1755,10 @@ The workbench restores reference code and settings on this device. Actual browse
 - Custom-test list, save, edit, remove and suite execution now reject results from a prior workspace/execution generation.
 - Added static regression assertions; tests remain unrun until the implementation batch is complete.
 - Backup: `backup/codeforces-phase5-before-same-problem-generation-guards-20261223`.
+
+
+### Codeforces Phase 5 — same-problem stale-read regression (23 December 2026)
+
+- Existing workspace-session generation guards were confirmed in draft/custom-test hydration and actions; no duplicate implementation was added.
+- The Playwright audit now delays custom-test and draft-history IndexedDB reads, reopens the same problem in a new session, and verifies late failures cannot overwrite the new session.
+- Added a static assertion in the existing Codeforces practice UI contract test. Validation remains deferred until the implementation batch is complete.
