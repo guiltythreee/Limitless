@@ -107,6 +107,8 @@ export function validatePuzzleRecord(row) {
   const game = new Chess(sourceFen);
   const setupMove = parseUci(tokens[0]);
   const setupResult = game.move(setupMove);
+  const positionFen = game.fen().split(" ").slice(0, 6).join(" ");
+  const solverColor = game.turn();
   const solutionMoves = [];
   const solutionSan = [];
   for (const token of tokens.slice(1)) {
@@ -124,10 +126,10 @@ export function validatePuzzleRecord(row) {
     id: puzzleId,
     source: "lichess",
     sourceFen,
-    positionFen: game.fen().split(" ").slice(0, 6).join(" "),
+    positionFen,
     setupMove: tokens[0],
     setupSan: setupResult.san,
-    solverColor: game.turn(),
+    solverColor,
     solutionMoves,
     solutionSan,
     rating,
