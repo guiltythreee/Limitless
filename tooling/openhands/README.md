@@ -28,7 +28,7 @@ Before starting, prepare_workspace.py requires a clean source checkout, scans tr
 
 The Docker container is not privileged, drops Linux capabilities, does not receive the Docker socket, and has no host home-directory mount. Network access remains available for model APIs and package downloads. Agent tools can execute commands and modify files in the mounted snapshot, so treat their output as untrusted and review it.
 
-The snapshot script refuses dirty working trees rather than omitting uncommitted files, and refuses common tracked secret paths rather than silently copying them. This is a conservative filename-based screen, not proof that the repository contains no embedded secrets. Do not add private documents, user books, account data, credentials or datasets to the isolated workspace through the UI.
+The snapshot script refuses dirty working trees rather than omitting uncommitted files, and refuses common tracked secret paths rather than silently copying them. This is a conservative filename-based screen, not proof that the repository contains no embedded secrets. Do not add private documents, user books, account data, GitHub/Cloudflare/Supabase credentials, or other production secrets to the isolated workspace through the UI. A dedicated model-provider credential may be configured in Agent Canvas settings; OpenHands stores it in the named `limitless-openhands-state` volume and makes it available to the agent for model requests. Use a separate, least-privilege provider key with appropriate usage limits. No provider key is copied from Limitless or injected by the launch scripts/CI.
 
 ## Review and bring changes back
 
@@ -43,3 +43,20 @@ python tooling/openhands/export_patch.py \
 Then create a normal feature branch in the original checkout, apply the patch, inspect the full diff and run the repository tests. The sandbox repository intentionally has no remote; the host remains the only place where GitHub PRs, reviews, permissions and merges are performed.
 
 The official OpenHands documentation describes Agent Canvas as a client plus backend that can run agents with shell, file and tool access. Use the container boundary and narrow mounts; never expose the Docker daemon or production credentials to the agent.
+
+## Upstream licensing and image composition
+
+The pinned Agent Canvas image is an all-in-one bundle, not a single source repository. The v1.54.0 upstream Dockerfile identifies three bundled services: Agent Server, Automation and the Agent Canvas frontend. The matching upstream version pins are:
+
+- Agent Canvas frontend/source: `OpenHands/OpenHands` v1.54.0 — MIT.
+- Agent Server/SDK: `OpenHands/software-agent-sdk` v1.69.0 — MIT.
+- Automation: `openhands-automation` 1.40.0 — MIT per the PyPI release metadata; its verified PyPI publishing provenance points to `OpenHands/automation` commit `4e7e281f01e700b072b158aad60b7ff606a35c0a` (sdist SHA-256 `8410ad099289d984fbe224750f52fd19a2e1c89fef7cbd03d49a295bbcecaa37`).
+- Extensions package used by the frontend: `OpenHands/extensions` v0.46.0 — MIT.
+
+This records the licences of the identified OpenHands source components, not a complete software bill of materials for the container. The Node/Debian base images, OS packages and all transitive third-party dependencies have not been exhaustively inventoried. Do not describe the entire image or all bundled bytes as MIT-only.
+
+The container remains optional. Native Windows/Docker Desktop preflight and an actual model-backed first task still require acceptance on the owner's machine with a model access path configured locally; no API key is committed, copied from Limitless, or supplied by CI.
+
+## Model-provider first use
+
+Open `http://localhost:8000/canvas` after the local launcher starts, then configure a dedicated model provider in Agent Canvas settings. The provider credential is stored in the named Docker volume `limitless-openhands-state`, not in the Limitless checkout or the isolated project snapshot. Use a separate key with least privilege and usage limits; do not configure GitHub, Cloudflare, Supabase, production database or other account credentials. CI deliberately does not configure a model provider or run a paid agent task.
