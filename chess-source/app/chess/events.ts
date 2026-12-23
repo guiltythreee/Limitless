@@ -403,7 +403,10 @@ export interface ChessSkillEvidence {
 
 export interface ChessRevisionItem {
   puzzleId: string;
+  puzzleSetVersion: string;
+  source: ChessAttemptEvent["source"];
   skillIds: string[];
+  incorrectAttempts: number;
   dueAt: number;
   reason: "previous-attempt-incorrect";
 }
@@ -428,6 +431,7 @@ export function buildChessAnalytics(
 ): ChessAnalytics {
   const skillEvidence = new Map<string, { puzzles: Set<string>; attempts: number; correct: number }>();
   const latestByPuzzle = new Map<string, ChessAttemptEvent>();
+  const incorrectByPuzzle = new Map<string, number>();
   let correctAttempts = 0;
   let assistedAttempts = 0;
 
@@ -445,8 +449,12 @@ export function buildChessAnalytics(
       evidence.attempts += 1;
       if (event.correct) evidence.correct += 1;
     }
-    const previous = latestByPuzzle.get(event.puzzleId);
-    if (!previous || event.occurredAt >= previous.occurredAt) latestByPuzzle.set(event.puzzleId, event);
+    const puzzleKey = [event.source, event.puzzleSetVersion, event.puzzleId].join(":");
+    if (!event.correct) {
+      incorrectByPuzzle.set(puzzleKey, (incorrectByPuzzle.get(puzzleKey) ?? 0) + 1);
+    }
+    const previous = latestByPuzzle.get(puzzleKey);
+    if (!previous || event.occurredAt >= previous.occurredAt) latestByPuzzle.set(puzzleKey, event);
   }
 
   const totalAttempts = events.filter(isChessAttemptEvent).length;
@@ -457,15 +465,20 @@ export function buildChessAnalytics(
     attempts: evidence.attempts,
     accuracyPercent: evidence.attempts ? Math.round(evidence.correct / evidence.attempts * 100) : 0,
   }));
-  const revisionQueue = [...latestByPuzzle.values()]
-    .filter((event) => !event.correct && now >= event.occurredAt + REVISION_DELAY_MS)
-    .map((event) => ({
+  const revisionQueue = [...latestByPuzzle.entries()]
+    .filter(([, event]) => !event.correct && now >= event.occurredAt + REVISION_DELAY_MS)
+    .map(([puzzleKey, event]) => ({
       puzzleId: event.puzzleId,
+      puzzleSetVersion: event.puzzleSetVersion,
+      source: event.source,
       skillIds: [...event.skillIds],
+      incorrectAttempts: incorrectByPuzzle.get(puzzleKey) ?? 1,
       dueAt: event.occurredAt + REVISION_DELAY_MS,
       reason: "previous-attempt-incorrect" as const,
     }))
-    .sort((a, b) => a.dueAt - b.dueAt);
+    // Repeated misses are the strongest available review signal; due time
+    // breaks ties. This remains move-level evidence, not puzzle-solving rate.
+    .sort((a, b) => b.incorrectAttempts - a.incorrectAttempts || a.dueAt - b.dueAt);
 
   return {
     totalAttempts,
