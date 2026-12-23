@@ -19,6 +19,7 @@ on:
       - ".github/workflows/deploy-cloudflare.yml"
       # Stage the Bookkeys legacy-route restoration for the next approved static-export release.
       - "tools/typing/index.html"
+      - "tools/typing/bookkeys-legacy.html"
       - "tools/typing/bookkeys.html"
       - "tools/typing/tests/production-entry.test.mjs"
       - "scripts/verify-bookkeys-production.mjs"
