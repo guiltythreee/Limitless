@@ -70,7 +70,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
       {view !== "question" && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 pb-3">
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-body">Questions</h3>
+            <h3 className="text-sm font-semibold text-body">{view === "saved" ? "Bookmarked questions" : view === "mistakes" ? "My mistakes" : view === "history" ? "Test history" : "Questions"}</h3>
             <p className="mt-1 text-xs text-faint">{pool.length} available · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -83,10 +83,10 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
             <summary className="cursor-pointer list-none rounded-lg border border-gold/20 px-3 py-2 text-sm text-dim transition hover:border-gold/40 hover:text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
               Review <span className="ml-1 text-gold">⌄</span>
             </summary>
-            <div className="absolute right-0 z-20 mt-2 grid min-w-48 gap-1 rounded-xl border border-gold/20 bg-panel p-2 shadow-2xl">
-              <button type="button" onClick={() => { if (standalone) setScopeKind("all"); setView("saved"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Bookmarked questions <span className="float-right text-faint">{store.bookmarks.length}</span></button>
-              <button type="button" onClick={() => { if (standalone) setScopeKind("all"); setView("mistakes"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">My mistakes</button>
-              <button type="button" onClick={() => { if (standalone) setScopeKind("all"); setView("history"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Test history <span className="float-right text-faint">{store.tests.length}</span></button>
+            <div className="absolute right-0 z-20 mt-2 grid min-w-48 gap-1 rounded-xl border border-gold/20 bg-ink p-2 shadow-2xl">
+              <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("saved"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Bookmarked questions <span className="float-right text-faint">{store.bookmarks.length}</span></button>
+              <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("mistakes"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">My mistakes</button>
+              <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("history"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Test history <span className="float-right text-faint">{store.tests.length}</span></button>
             </div>
             </details>
           </div>
