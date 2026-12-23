@@ -1,5 +1,17 @@
 # Current checkpoint — Lectern PDF/EPUB offline reader deployed and verified — 23 December 2026
 
+## Cross-device synchronisation checkpoint — 23 December 2026
+
+- **Current-main implementation:** draft PR [#1281](https://github.com/guiltythreee/Limitless/pull/1281), branch `feature/cross-device-cas-mainline-20261223`, based on `63af4b792333b9744e3643d95145289716bdc8b4`; current head `e2cd377b7bcd63072fce958390deebeea8d74383` (11 commits, 0 behind at PR creation).
+- **Recovered work:** PR #920's CAS implementation was transplanted path-by-path after comparing its old merge base with current main. PR #920 and its backups remain preserved; its branch was 318 commits behind current main.
+- **Architecture:** reuses the existing Supabase `user_progress` mirror, localStorage allowlist, per-account outbox, tombstones, auth UI and module status events. The client uses server-owned CAS revisions and explicit conflict choices; there is no unconditional upsert fallback.
+- **Data boundary:** Bookkeys and Lectern records remain device-local. No new database, third-party sync framework or generic merge engine is introduced.
+- **Validation:** earlier CI on the source branch is historical only. Fresh exact-head CI and independent semantic review for #1281 are pending. No Supabase migration, database permission check, two-device test, production write or deployment has been performed.
+- **Release gate:** verify the intended Supabase project, existing data/backups and active-client compatibility; apply the additive migration only with explicit release authorization; run the read-only SQL checks and disposable two-browser scenarios in the [CAS release runbook](SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md). Do not merge/deploy or describe sync as production-ready before these gates pass.
+- Detailed implementation, reuse decision and resume instructions: [Cross-device sync handoff](CROSS_DEVICE_SYNC_HANDOFF_2026-12-23.md).
+
+---
+
 **Production deployment:** [Deploy run #51280790454](https://github.com/guiltythreee/Limitless/actions/runs/51277954069)  
 **Deployed Worker version:** `58a9e24f-b62b-43a6-acd9-690050fd98e7`  
 **Deployed main commit:** `3a0c0bee20a067fd0d77dcd2395cb085f64a1e59`
@@ -549,7 +561,7 @@ Course outlines link to published lessons in Probability, Linear Algebra and Log
 - [PR #1098](https://github.com/guiltythreee/Limitless/pull/1098) fixes Lectern's backup object-URL lifetime and adds a real disconnected-Chromium export/import test for problem lists, ticks, notes, fingerprints and selected note attachments. The test proves original PDF bytes and filenames are not exported, and corrupt saved progress remains fail-closed. Backup: `backup/lectern-backup-browser-acceptance-green-20261222`.
 - [PR #1099](https://github.com/guiltythreee/Limitless/pull/1099) adds a Math Trainer offline-pack quota-failure contract. A simulated Cache Storage `QuotaExceededError` must discard the incomplete stage, preserve the previous complete pack and allow a later retry. Backup: `backup/math-offline-quota-recovery-green-20261222`.
 - Both PRs are merged and production-verified in [run #50996587525](https://github.com/guiltythreee/Limitless/actions/runs/50996587525). No Bookkeys or Lectern source files were uploaded; no Supabase migration or learner-data migration occurred.
-- Cross-device CAS remains a separate high-risk gate. [PR #920](https://github.com/guiltythreee/Limitless/pull/920) is draft and non-mergeable: its branch is 137 commits behind current main. Preserve its code as source material and rebase/transplant only after a fresh current-main review. Its SQL migration has not been applied or verified; do not activate the client CAS path.
+- Cross-device CAS is now transplanted onto current main in draft [PR #1281](https://github.com/guiltythreee/Limitless/pull/1281); fresh exact-head CI and independent semantic review remain pending. PR #920 and its backups are preserved as historical source. Its SQL migration has not been applied or verified; do not activate the client CAS path.
 - Bookkeys recovery remains deferred while its HTML-to-Node migration is bypassed. Preserve the local-only original-book privacy boundary.
 
 ### Next engineering priorities
@@ -557,7 +569,7 @@ Course outlines link to published lessons in Probability, Linear Algebra and Log
 1. Complete the remaining cross-section recovery acceptance for interrupted downloads, quota exhaustion, retry, update rollback, removal isolation, cold reopen and fresh browser contexts; Lectern offline backup/restore and Math Trainer quota rollback are now covered.
 2. Add further offline artifacts only where they deliver a complete task with stable IDs, closed resource dependencies, licensing evidence and explicit progress boundaries.
 3. Keep the central Downloads manager limited to formats existing section adapters can safely discover/remove.
-4. Reconcile the cross-device CAS work onto current main, complete exact-head tests and independent semantic review, then require the explicit Supabase migration/security and disposable two-browser gates before any production activation.
+4. Complete exact-head tests and independent semantic review for current-main CAS PR #1281, then require the explicit Supabase migration/security and disposable two-browser gates before any production activation.
 5. Keep browser-local compiler evaluation isolated from production until GNU++17 compatibility, sandbox, resource-limit, weak-device and offline-cache tests pass.
 
 ## Reuse decision
@@ -662,7 +674,7 @@ The generated static exports are now current and deployed. Each publication chan
 
 ### Next actions
 
-1. Reconcile the cross-device CAS work in PR #920 against current main, preserve its original branch/backups, then run exact-head CI and complete migration/security/two-browser gates before merge.
+1. Complete exact-head CI and independent semantic review for PR #1281, preserve PR #920 and its backups, then complete the migration/security/two-browser gates before any merge or production activation.
 2. Investigate the separate browser-specific pending-script symptom with an affected-browser HAR/trace; do not infer its cause from the passing production smoke.
 3. Complete rendered Calculus desktop/mobile, keyboard/screen-reader, KaTeX and cold-solvability acceptance for the new depth sections.
 4. Design and validate controlled failure/recovery tests for network degradation, edge propagation, backup restoration and concurrent progress writes. Do not claim resilience until those failure modes are exercised.
