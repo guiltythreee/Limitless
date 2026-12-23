@@ -354,7 +354,7 @@ try {
   assert.deepEqual(pageErrors, [], "EPUB reading and annotation flows must not throw");
   assert.deepEqual(externalRequests, [], "EPUB import, reading and annotations must use local assets only");
   await context.close();
-  process.stdout.write("Lectern EPUB acceptance passed: import, TOC navigation, CFI highlights/notes, attachment, reflow, resume and mobile viewport.\n");
+  process.stdout.write("Lectern EPUB acceptance passed: import, chapter export/reopen, EPUB3/NCX navigation isolation, source and annotation preservation, CFI highlights/notes, attachment, reflow, resume and mobile viewport.\n");
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
