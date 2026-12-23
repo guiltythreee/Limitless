@@ -5,6 +5,16 @@
 **Current base:** `4605de4d359b6a78956ac14ae0efb1033ae254fa` (17 December 2026).
 **Production:** Cloudflare Worker, `https://limitless.beyondthelimits.workers.dev`.
 
+## Superseding implementation checkpoint — 23 December 2026
+
+This 17 December audit remains a historical record; its statement that no browser storage/offline implementation existed is no longer current.
+
+- [PR #1265](https://github.com/guiltythreee/Limitless/pull/1265) merged PDF chapter-detection improvements and Lectern storage durability: best-effort `navigator.storage.persist()`, `estimate()`, quota visibility and explicit write-failure handling.
+- [PR #1274](https://github.com/guiltythreee/Limitless/pull/1274) merged a Lectern-scoped offline application shell. It caches runtime assets only, never learner PDF/EPUB files or local progress.
+- [PR #1275](https://github.com/guiltythreee/Limitless/pull/1275) is in validation for EPUB reading, CFI annotations, version-4 backups and offline EPUB runtime closure.
+- Persistent storage is still best-effort; manual site-data clearing, profile loss and device failure remain outside browser protection.
+- The Supabase/local-only privacy boundaries in this historical audit remain unchanged.
+
 ## User outcome
 
 A user can update Limitless without losing any existing work, recover their data if browser storage or an update fails, and deliberately download selected study sections for offline use. Offline capability must be described accurately per section and feature; no blanket offline promise.

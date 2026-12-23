@@ -66,7 +66,7 @@ function validateLibrarySize(files, attachments) {
   let total = 0;
   for (const file of files) {
     const size = binarySize(file?.data);
-    if (size > MAX_BACKUP_FILE_BYTES) throw fail('too-large', 'A PDF exceeds the 25 MB per-file limit.');
+    if (size > MAX_BACKUP_FILE_BYTES) throw fail('too-large', 'A book file exceeds the 25 MB per-file limit.');
     total += size;
   }
   for (const attachment of attachments) {
@@ -74,7 +74,7 @@ function validateLibrarySize(files, attachments) {
     if (size > MAX_ATTACHMENT_BYTES) throw fail('too-large', 'An attachment exceeds the 25 MB per-file limit.');
     total += size;
   }
-  if (total > MAX_BACKUP_TOTAL_BYTES) throw fail('too-large', 'The combined PDFs and attachments exceed the 50 MB library limit.');
+  if (total > MAX_BACKUP_TOTAL_BYTES) throw fail('too-large', 'The combined book files and attachments exceed the 50 MB library limit.');
 }
 
 const request = req => new Promise((resolve, reject) => {
@@ -124,8 +124,11 @@ export async function openStore(factory = globalThis.indexedDB, storageManager =
 
   return {
     async getStorageHealth() { return storageHealth; },
-    async putFile(bookId, { fingerprint, name, data }) {
-      await one('files', s => s.put({ bookId, fingerprint, name, data }));
+    async putFile(bookId, { fingerprint, name, data, type, format }) {
+      const record = { bookId, fingerprint, name, data };
+      if (typeof type === 'string' && type) record.type = type;
+      if (format === 'pdf' || format === 'epub') record.format = format;
+      await one('files', s => s.put(record));
     },
     async getFile(bookId) {
       return request(db.transaction('files').objectStore('files').get(bookId));
