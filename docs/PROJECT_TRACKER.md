@@ -3773,3 +3773,12 @@ The workbench restores reference code and settings on this device. Actual browse
 - Checked the regex against the new positive/negative fixtures locally. The guard remains filename-based, not content scanning; it is intentionally conservative and does not claim to detect secrets embedded in ordinary source files.
 - Backup before the fixture changes: backup/open-source-adoption-pr1402-pre-ssh-guard-tests-c29cb66.
 - Test update: 8269fde5597387931a0e22400b5772283fcbe9ac. The existing Windows preflight workflow owns execution; no separate test workflow was added.
+
+
+### OpenHands cloud credential-cache and filename-precision checkpoint — 24 December 2026
+
+- PR #1402 implementation head before this tracker update: `faa5b765a778d28cce4c3ed6f2ec4a154d593d25`; main comparison: 128 ahead / 1 behind. The only mainline-only path remains `.github/workflows/report-live-site-status.yml`, outside this PR's changed files.
+- Expanded the existing OpenHands snapshot refusal patterns to cover AWS credentials/config/SSO and CLI caches, Google Cloud credential databases and ADC files, Azure MSAL token caches, nested Kubernetes caches, Docker registry credentials, Terraform state/variables, SSH private keys and common credential/secret configuration files.
+- Narrowed generic `secrets?` / `credentials` filename matching to likely credential/config formats. This avoids rejecting ordinary `secrets.md` documentation and `secrets.ts` source files. The Windows test suite now has negative fixtures for these safe files and positive fixtures for the additional credential paths.
+- Local regex fixtures passed for the sensitive and safe path cases. This is still filename-based protection, not content scanning. Exact Windows preflight is the authoritative full test; the prior run was cancelled while the branch was being updated. No merge or deployment has occurred.
+- Backups: `backup/pr1402-before-cloud-cli-cache-guard-20261224` and `backup/pr1402-before-secret-filename-precision-20261224`.
