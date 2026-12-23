@@ -8,7 +8,7 @@ import { inspectEpub, EPUB_MIME } from './epub-reader.mjs';
 import { openEpubViewer } from './epub-viewer.mjs';
 import { openStore } from './store.mjs';
 import { openViewer } from './viewer.js';
-import { detectBook, detectChapterStarts, outlineText } from './detect.mjs';
+import { detectBook, detectChapterStarts, outlineFromChapterStarts, outlineText } from './detect.mjs';
 import { buildChapterRanges, downloadBlob, loadPdfLib, safePdfFileName, splitPdfToZip } from '../../shared/pdf/chapter-splitter.mjs';
 import { buildAnnotatedPdf } from './annotated-pdf.mjs';
 import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from '../../shared/pdf/chapter-metadata.mjs';
