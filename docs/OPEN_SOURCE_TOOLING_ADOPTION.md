@@ -270,10 +270,20 @@ The exact-head Probability, JupyterLite offline, Calculus resource, OpenHands Wi
 The existing Playwright acceptance at `tools/typing-next-source/scripts/audit-jupyterlite.mjs` now verifies the runtime needed for real notebook use rather than treating any cache entry as sufficient:
 
 - It requires a cached Pyodide runtime before switching the browser offline.
-- After an offline reload, it executes every code cell in the existing Monte Carlo notebook, not only the first cell.
+- After an offline reload, it executes every code cell in the existing Monte Carlo notebook, not only the first cell. It also inserts and executes a fresh scratch cell with a unique output marker, proving that a newly started offline Pyodide kernel actually ran code rather than merely displaying outputs saved from the online session.
 - It checks the exact-probability result, the million-trial sample-size comparison and the multiple-seed experiment output.
+- A fresh scratch-cell execution marker is required after the offline reload; persisted notebook output alone cannot satisfy this check.
 - This reuses the existing Probability publisher and browser acceptance runner; no new test framework, runtime, course route or learner state was added.
 
 Implementation: `b811c767dca5c150a33aa1f5a831628e67d26053`. Tracker update: `d13ac6c6ee556a92baf253bbca3cd42f548fd251`. Backup before implementation: `backup/open-source-adoption-before-offline-notebook-acceptance-20261224`.
 
 Exact-head Probability/JupyterLite browser execution remains pending. This code-level improvement is not evidence that offline execution has passed; verify the focused workflow against the current PR head before merge or publication.
+
+
+## Manim learning-visual refinement — 24 December 2026
+
+The existing Law of Large Numbers scene now plots all 1,000 running means from its deterministic Bernoulli(0.6) sample instead of connecting 13 widely spaced snapshots. This makes early-sample volatility and later stabilization visible. The final sample mean is displayed alongside an explicit note that the scene is one seeded simulation, not a proof. The scene remains in the existing Probability publisher and lesson resource; no separate media workflow or course route was added.
+
+- Scene implementation: `tooling/labs/manim/scenes/law_of_large_numbers.py`.
+- The existing publisher still renders the MP4 and derives its WebP poster, then enforces the established duration and size budgets.
+- The Manim render and media assertions have not yet passed on the current exact PR head. Do not treat the visual refinement as rendered or published until that job succeeds.
