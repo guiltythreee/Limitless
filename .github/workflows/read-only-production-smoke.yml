@@ -37,7 +37,6 @@ jobs:
     timeout-minutes: 20
     env:
       LIMITLESS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
-      LIMITLESS_WORKER_VERSION_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.worker_version_id || 'e31fea6e-f3c8-4ad8-803e-7fdec205605f' }}
       LIMITLESS_READ_ONLY: "1"
       LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER: ${{ github.event_name == 'workflow_dispatch' && inputs.include_codeforces_execution_provider_asset && '1' || '0' }}
       LIMITLESS_INCLUDE_CODEFORCES_SUBMISSION_STATE: ${{ github.event_name == 'workflow_dispatch' && inputs.include_codeforces_submission_state_asset && '1' || '0' }}
@@ -52,7 +51,27 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
+      - name: Resolve exact deployed Worker version from Project Tracker
+        id: worker-version
+        shell: bash
+        env:
+          WORKER_VERSION_INPUT: ${{ inputs.worker_version_id || '' }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$WORKER_VERSION_INPUT" ]]; then
+            version="$WORKER_VERSION_INPUT"
+          else
+            version="$(sed -nE 's/.*Deployed Worker version:[[:space:]]*`([0-9a-fA-F-]{36})`.*/\\1/p' docs/PROJECT_TRACKER.md | head -n1)"
+          fi
+          if [[ ! "$version" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
+            echo "::error::No valid deployed Worker version is available in the Project Tracker or workflow input."
+            exit 1
+          fi
+          echo "worker_version_id=$version" >> "$GITHUB_OUTPUT"
+          echo "Read-only smoke will pin requests to Worker version $version."
       - name: Syntax-check production verifier
         run: node --check scripts/verify-static-assets-production.mjs
       - name: Verify existing production Worker using GET requests only
+        env:
+          LIMITLESS_WORKER_VERSION_ID: ${{ steps.worker-version.outputs.worker_version_id }}
         run: node scripts/verify-static-assets-production.mjs
