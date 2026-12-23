@@ -23,6 +23,7 @@ on:
       - "tools/lectern/**"
       - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs"
+      - "tools/typing-next-source/src/domain/pdf/pdf-importer.test.ts"
       - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-epub.mjs"
