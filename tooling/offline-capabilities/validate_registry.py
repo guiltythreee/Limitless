@@ -10,7 +10,7 @@ REGISTRY = Path(__file__).with_name("registry.json")
 REQUIRED = {
     "id", "name", "owner", "availability", "manifest", "service_worker",
     "local_data_owner", "offline_actions", "network_required", "excluded_data",
-    "contract_tests", "evidence_note",
+    "contract_tests", "evidence_note", "asset_inventory",
 }
 
 
@@ -58,6 +58,22 @@ def validate(data: object) -> list[str]:
             valid_lists[field] = valid
             if not valid:
                 errors.append(f"{prefix}.{field} must be a non-empty array of strings")
+
+        inventory = item["asset_inventory"]
+        if not isinstance(inventory, dict):
+            errors.append(f"{prefix}.asset_inventory must be an object")
+        else:
+            if not isinstance(inventory.get("declaration"), str) or not inventory["declaration"].strip():
+                errors.append(f"{prefix}.asset_inventory.declaration must be a non-empty source path")
+            else:
+                source_path = inventory["declaration"].split("#", 1)[0]
+                if not (ROOT / source_path).is_file():
+                    errors.append(f"{prefix}.asset_inventory declaration does not exist: {source_path}")
+            runtime = inventory.get("runtime_discovery")
+            if not isinstance(runtime, list) or any(not isinstance(value, str) or not value.strip() for value in runtime):
+                errors.append(f"{prefix}.asset_inventory.runtime_discovery must be an array of non-empty strings")
+            if not isinstance(inventory.get("notes"), str) or not inventory["notes"].strip():
+                errors.append(f"{prefix}.asset_inventory.notes must be a non-empty string")
 
         manifest = item["manifest"]
         if manifest is not None:
