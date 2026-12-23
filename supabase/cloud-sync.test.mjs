@@ -6,6 +6,7 @@ const source = readFileSync(new URL("./cloud-sync.js", import.meta.url), "utf8")
 const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
 const migration = readFileSync(new URL("./migrations/20261219_user_progress_compare_and_set.sql", import.meta.url), "utf8");
 const allowlistMigration = readFileSync(new URL("./migrations/20261223_enforce_cloud_sync_storage_allowlist.sql", import.meta.url), "utf8");
+const restoreGenerationMigration = readFileSync(new URL("./migrations/20261224_cloud_sync_restore_generation.sql", import.meta.url), "utf8");
 assert.doesNotMatch(migration, /^\s*drop\s+function\b/im, "the production migration must preserve existing function objects and dependencies");
 assert.doesNotMatch(migration, /^\s*(?:delete\s+from|truncate)\b/im, "the production migration must not delete or truncate progress rows");
 assert.doesNotMatch(schema, /^\s*drop\s+function\b/im, "the fresh-install schema must not drop existing CAS function objects");
@@ -24,6 +25,14 @@ assert.match(schema, /create or replace function public\.compare_and_set_user_pr
   "the server accepts writes only against the exact expected revision");
 assert.match(schema, /revoke all on table public.user_progress from public, anon, authenticated/i,
   "browser clients cannot bypass the compare-and-set RPC with direct table writes");
+assert.match(restoreGenerationMigration, /p_expected_generation uuid[\s\S]*?p_expected_generation is distinct from v_generation/i,
+  "the SQL CAS atomically rejects an outbox from a different restore generation");
+assert.match(restoreGenerationMigration, /create or replace function public\.get_cloud_sync_generation/i,
+  "clients can read the authenticated current restore generation");
+assert.match(restoreGenerationMigration, /for share/i,
+  "CAS holds a shared lock so generation rotation cannot race a write");
+assert.match(schema, /create or replace function public\.get_cloud_sync_generation/i,
+  "fresh installs expose the same restore-generation read RPC");
 assert.match(source, /client\.rpc\("compare_and_set_user_progress"/,
   "the browser adapter uses only the server compare-and-set path");
 assert.doesNotMatch(source, /\.upsert\(/,
@@ -84,6 +93,7 @@ assert.match(migration, /revoke all on table public.user_progress from public, a
   "the migration removes direct browser write privileges");
 
 const USER_ID = "user-1";
+const GENERATION = "00000000-0000-4000-8000-000000000001";
 const PROGRESS_KEY = "hc3-progress-v3";
 const CODEFORCES_ACCOUNT_HISTORY_KEY = "limitless.competition.codeforces-learning-accounts.v1";
 const QUANT_CAREER_PROGRESS_KEY = "limitless.quant.career-track.v1";
@@ -139,8 +149,14 @@ async function boot(seed, remoteRows, options = {}) {
       },
     },
     async rpc(functionName, args) {
+      if (functionName === "get_cloud_sync_generation") {
+        return { data: [{ generation: options.generation ?? GENERATION, enabled: options.generationEnabled !== false }], error: null };
+      }
       assert.equal(functionName, "compare_and_set_user_progress");
       if (options.rpcUnavailable) return { data: null, error: { message: "function compare_and_set_user_progress does not exist", status: 404 } };
+      if (args.p_expected_generation !== (options.generation ?? GENERATION)) {
+        return { data: [{ outcome: "generation-conflict", revision: null, value_text: null, is_deleted: null, updated_at: null }], error: null };
+      }
       const userId = currentUserId ?? options.userId ?? USER_ID;
       if (args.p_user_id !== userId) {
         return { data: null, error: { message: "requested user does not match authenticated user", status: 403 } };
