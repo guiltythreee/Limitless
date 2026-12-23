@@ -116,3 +116,7 @@ VALUES
   ('00000000-0000-0000-0000-000000000001', 'bookkeys:private', 'legacy-book-data', false),
   ('00000000-0000-0000-0000-000000000002', 'hc3-progress-v3', '{"version":9}', false),
   ('00000000-0000-0000-0000-000000000003', 'legacy-unregistered-v1', 'preserve-this-row', false);
+
+-- Simulate configuration drift so the upgrade migration must re-enable RLS;
+-- policy definitions alone do not protect rows while RLS is disabled.
+ALTER TABLE public.user_progress DISABLE ROW LEVEL SECURITY;

@@ -1,13 +1,17 @@
 -- Database-level checks for the actual ordered CAS migrations.
--- Keep plan(33) aligned with all assertions, including read-policy privacy and migration preservation.
+-- Keep plan(34) aligned with all assertions, including read-policy privacy and migration preservation.
 -- This exact-head run is the final pre-review verification checkpoint.
 -- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
 BEGIN;
 SET LOCAL search_path = public, extensions;
-SELECT plan(33);
+SELECT plan(34);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
+SELECT ok(
+  (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.user_progress'::regclass),
+  'the upgrade migration explicitly enables row-level security on the mirror'
+);
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_constraint
     WHERE conrelid = 'public.user_progress'::regclass

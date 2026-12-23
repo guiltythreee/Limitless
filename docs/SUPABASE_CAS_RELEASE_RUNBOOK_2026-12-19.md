@@ -106,7 +106,15 @@ where schemaname = 'public'
 order by policyname;
 ```
 
-Expected: exactly one policy on `public.user_progress`: `Users can read their own progress`, with command `SELECT`, role `authenticated`, and a predicate bound to `auth.uid() = user_id` plus the same 37 exact storage keys and documented dynamic Codeforces-note prefix. The migration must remove all pre-existing policies first, including differently named broad SELECT policies; no INSERT/UPDATE/DELETE policy may remain. There must be no additional SELECT policy (especially another permissive policy) and no INSERT/UPDATE/DELETE policies. PostgreSQL combines permissive policies with OR, so an unexpected extra SELECT policy could widen visibility even when the named allowlist policy is correct. Stop and obtain review if any additional policy appears. The second migration removes every existing policy on `public.user_progress` before creating the single allowlisted SELECT policy; this also removes differently named permissive legacy policies that would otherwise be OR-combined with the allowlist. Fresh-install `schema.sql` performs the same cleanup before creating its one policy. Legacy Bookkeys, Lectern and other unregistered rows remain in the table but are not exposed through the authenticated read policy.
+First verify that `relrowsecurity` is true for `public.user_progress`:
+
+```sql
+select relrowsecurity, relforcerowsecurity
+from pg_class
+where oid = 'public.user_progress'::regclass;
+```
+
+Expected: `relrowsecurity = true`. The migration explicitly enables RLS before replacing policies; do not rely on policy definitions when RLS is disabled. Then expect exactly one policy on `public.user_progress`: `Users can read their own progress`, with command `SELECT`, role `authenticated`, and a predicate bound to `auth.uid() = user_id` plus the same 37 exact storage keys and documented dynamic Codeforces-note prefix. The migration must remove all pre-existing policies first, including differently named broad SELECT policies; no INSERT/UPDATE/DELETE policy may remain. There must be no additional SELECT policy (especially another permissive policy) and no INSERT/UPDATE/DELETE policies. PostgreSQL combines permissive policies with OR, so an unexpected extra SELECT policy could widen visibility even when the named allowlist policy is correct. Stop and obtain review if any additional policy appears. The second migration removes every existing policy on `public.user_progress` before creating the single allowlisted SELECT policy; this also removes differently named permissive legacy policies that would otherwise be OR-combined with the allowlist. Fresh-install `schema.sql` performs the same cleanup before creating its one policy. Legacy Bookkeys, Lectern and other unregistered rows remain in the table but are not exposed through the authenticated read policy.
 
 ### Table permissions and function owner
 

@@ -30,6 +30,8 @@ assert.doesNotMatch(source, /\.upsert\(/,
   "the browser adapter has no unconditional upsert fallback");
 assert.match(migration, /add column if not exists revision bigint not null default 1/i,
   "the existing production table receives an additive revision migration");
+assert.match(allowlistMigration, /alter table public\.user_progress enable row level security/i,
+  "the upgrade migration explicitly enables RLS before relying on its SELECT policy");
 assert.match(allowlistMigration, /storage key is not registered for cloud sync/i,
   "the RPC rejects keys outside the approved cloud-sync registry");
 assert.match(schema, /storage key is not registered for cloud sync/i,

@@ -151,6 +151,8 @@ begin
 end;
 $$;
 
+ALTER TABLE public.user_progress ENABLE ROW LEVEL SECURITY;
+
 -- PostgreSQL combines permissive policies with OR. Remove every pre-existing
 -- policy on this mirror, including unknown legacy SELECT policies, before
 -- installing the single reviewed allowlist policy below.
