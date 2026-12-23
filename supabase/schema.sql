@@ -37,7 +37,24 @@ create table if not exists public.user_progress (
   )
 );
 alter table public.user_progress enable row level security;
-drop policy if exists "Users can read their own progress" on public.user_progress;
+-- Keep the mirror's policy surface deterministic even when this schema is
+-- applied over a database that already has local policies. Permissive policies
+-- are OR-combined, so unknown broad SELECT policies must not survive.
+do $drop_user_progress_policies$
+declare
+  existing_policy record;
+begin
+  for existing_policy in
+    select policyname
+      from pg_policies
+     where schemaname = 'public'
+       and tablename = 'user_progress'
+  loop
+    execute format('drop policy %I on public.user_progress', existing_policy.policyname);
+  end loop;
+end;
+$drop_user_progress_policies$;
+
 create policy "Users can read their own progress" on public.user_progress
   for select to authenticated using (
     (select auth.uid()) = user_id
@@ -84,9 +101,6 @@ create policy "Users can read their own progress" on public.user_progress
     or storage_key like 'limitless.competition.codeforces-note.v1.%'
   )
   );
-drop policy if exists "Users can insert their own progress" on public.user_progress;
-drop policy if exists "Users can update their own progress" on public.user_progress;
-drop policy if exists "Users can delete their own progress" on public.user_progress;
 
 -- Server-side privacy boundary: reject Bookkeys and Lectern data even from
 -- older clients that still include these keys in a cloud-sync upsert. Returning
