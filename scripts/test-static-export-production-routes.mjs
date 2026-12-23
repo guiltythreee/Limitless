@@ -58,7 +58,7 @@ test("production smoke covers the Interdisciplinary Exploration hub and graph as
   assert.ok(published.includes('"explore/"'), "the exploration hub must remain in the published asset tree");
   assert.ok(explorationAssetsBlock, "production verifier must declare the exploration graph asset list");
   for (const path of [
-    "/theme.css",
+    "/theme.css",\n    "/shared/visual/foundation.css",
     "/site-theme.js",
     "/humanities/humanities.css",
     "/shared/studies/learner-experience.css",
