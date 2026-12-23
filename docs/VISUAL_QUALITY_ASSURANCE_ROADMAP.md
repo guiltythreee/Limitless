@@ -169,3 +169,8 @@ To be updated against the exact branch head:
 - Accessibility findings and severity: pending runner execution.
 - Screenshot artifact: pending runner execution.
 - Unverified states and follow-up: full interaction coverage, 200% browser zoom (the 683 px viewport is only a reflow proxy), and approved screenshot baselines remain later phases.
+
+
+## Run scheduling correction — 24 December 2026
+
+The first observed browser job (`51435559048`) ended as `cancelled`. The workflow used `cancel-in-progress: true`, which allows a newer commit's run in the same concurrency group to terminate an active 48-case audit. The workflow now uses `cancel-in-progress: false`: an active exact-head run is allowed to finish, while GitHub retains only the newest pending run for the group. This removes avoidable cancellation without introducing another runner or service. The previous workflow is preserved at `backup/site-visual-quality-before-concurrency-fix-20261224`. The new workflow commit is `f79f82cc20b82217a062d3dbafbd348d997ce65b`; browser validation is still pending.
