@@ -68,14 +68,26 @@ export default function ChessPuzzle(){
   const solutionShownRef=useRef<Record<string,boolean>>({});
   const unsavedAttemptsRef=useRef<ChessAttemptEvent[]>([]);
   const analytics=buildChessAnalytics(storedEvents);
+  function rebuildAttemptNumbers(saved:readonly ChessAttemptEvent[],unsaved:readonly ChessAttemptEvent[]=unsavedAttemptsRef.current){
+    const counts:Record<string,number>={};
+    for(const event of [...saved,...unsaved]){
+      counts[event.puzzleId]=Math.max(counts[event.puzzleId]??0,event.attemptNumber);
+    }
+    attemptNumbersRef.current=counts;
+  }
+  function ensureEventStore(){
+    if(!eventStoreRef.current)eventStoreRef.current=createChessEventStore(window.localStorage);
+    const store=eventStoreRef.current;
+    const snapshot=store.snapshot().status==="unloaded"?store.load():store.snapshot();
+    setStoredEvents(snapshot.events);
+    setStorageStatus(snapshot.status);
+    setStoragePending(snapshot.pending||unsavedAttemptsRef.current.length>0);
+    rebuildAttemptNumbers(snapshot.events);
+    return store;
+  }
   useEffect(()=>{
     try{
-      const store=createChessEventStore(window.localStorage);
-      eventStoreRef.current=store;
-      const snapshot=store.load();
-      setStoredEvents(snapshot.events);
-      setStorageStatus(snapshot.status);
-      setStoragePending(snapshot.pending);
+      ensureEventStore();
     }catch{
       setStorageStatus("read-failed");
     }
@@ -89,45 +101,52 @@ export default function ChessPuzzle(){
   }
   function saveAttempt(event:ChessAttemptEvent){
     try{
-      if(!eventStoreRef.current){
-        eventStoreRef.current=createChessEventStore(window.localStorage);
-        const loaded=eventStoreRef.current.load();
-        setStoredEvents(loaded.events);
-        setStorageStatus(loaded.status);
-        setStoragePending(loaded.pending);
-      }
-      const snapshot=eventStoreRef.current.append(event);
-      if(snapshot.status==="invalid"||snapshot.status==="unsupported"||snapshot.status==="read-failed"){
-        unsavedAttemptsRef.current=[...unsavedAttemptsRef.current,event];
+      const store=ensureEventStore();
+      const snapshot=store.append(event);
+      if(["invalid","unsupported","read-failed","conflict","limit-reached"].includes(snapshot.status)){
+        if(!unsavedAttemptsRef.current.some((item)=>item.id===event.id)){
+          unsavedAttemptsRef.current=[...unsavedAttemptsRef.current,event];
+        }
       }
       setStoredEvents(snapshot.events);
       setStorageStatus(snapshot.status);
       setStoragePending(snapshot.pending||unsavedAttemptsRef.current.length>0);
+      rebuildAttemptNumbers(snapshot.events);
     }catch{
-      unsavedAttemptsRef.current=[...unsavedAttemptsRef.current,event];
+      if(!unsavedAttemptsRef.current.some((item)=>item.id===event.id)){
+        unsavedAttemptsRef.current=[...unsavedAttemptsRef.current,event];
+      }
       setStorageStatus("read-failed");
       setStoragePending(true);
+      rebuildAttemptNumbers(storedEvents);
     }
   }
   function retryAttemptSave(){
     try{
-      if(!eventStoreRef.current)eventStoreRef.current=createChessEventStore(window.localStorage);
-      const store=eventStoreRef.current;
+      const store=eventStoreRef.current??createChessEventStore(window.localStorage);
+      eventStoreRef.current=store;
       let snapshot=store.snapshot();
       if(snapshot.status==="unloaded"||snapshot.status==="read-failed")snapshot=store.load();
-      if(snapshot.status==="available"&&unsavedAttemptsRef.current.length){
-        for(const event of unsavedAttemptsRef.current){
-          snapshot=store.append(event);
-          if(snapshot.status!=="available")break;
-        }
-        if(snapshot.status==="available"&&!snapshot.pending)unsavedAttemptsRef.current=[];
-      }else if(snapshot.status==="write-failed"){
+      if(snapshot.status==="write-failed"){
         store.retry();
         snapshot=store.snapshot();
+      }
+      if(snapshot.status==="available"&&unsavedAttemptsRef.current.length){
+        const remaining:ChessAttemptEvent[]=[];
+        for(let index=0;index<unsavedAttemptsRef.current.length;index++){
+          const event=unsavedAttemptsRef.current[index];
+          snapshot=store.append(event);
+          if(["invalid","unsupported","read-failed","conflict","limit-reached"].includes(snapshot.status)){
+            remaining.push(...unsavedAttemptsRef.current.slice(index));
+            break;
+          }
+        }
+        unsavedAttemptsRef.current=remaining;
       }
       setStoredEvents(snapshot.events);
       setStorageStatus(snapshot.status);
       setStoragePending(snapshot.pending||unsavedAttemptsRef.current.length>0);
+      rebuildAttemptNumbers(snapshot.events);
     }catch{
       setStorageStatus("read-failed");
       setStoragePending(true);
@@ -144,7 +163,10 @@ export default function ChessPuzzle(){
       setStoredEvents(snapshot.events);
       setStorageStatus(snapshot.status);
       setStoragePending(snapshot.pending);
-      if(snapshot.status==="available"&&!snapshot.pending)unsavedAttemptsRef.current=[];
+      if(snapshot.status==="available"&&!snapshot.pending){
+        unsavedAttemptsRef.current=[];
+        attemptNumbersRef.current={};
+      }
     }catch{
       setStorageStatus("read-failed");
       setStoragePending(true);
@@ -202,6 +224,7 @@ export default function ChessPuzzle(){
   function handleMove(intent:BoardMove){
     if(solved||failed)return;
     try{
+      try{ensureEventStore();}catch{setStorageStatus("read-failed");}
       const candidateMoves=game.moves({verbose:true})
         .map(candidate=>candidate.from+candidate.to+(candidate.promotion??""))
         .sort();
@@ -281,6 +304,8 @@ export default function ChessPuzzle(){
     });
     puzzleStartedAt.current=performance.now();
     puzzleStartedAtEpoch.current=Date.now();
+    hintsUsedRef.current[puzzle.id]=0;
+    solutionShownRef.current[puzzle.id]=false;
     setSessionComplete(false);
     gameRef.current=new Chess(puzzle.fen);
     clearPuzzleState(puzzle.instruction);
@@ -292,6 +317,8 @@ export default function ChessPuzzle(){
     gameRef.current=new Chess(CHESS_PUZZLES[nextIndex].fen);
     puzzleStartedAt.current=performance.now();
     puzzleStartedAtEpoch.current=Date.now();
+    hintsUsedRef.current[CHESS_PUZZLES[nextIndex].id]=0;
+    solutionShownRef.current[CHESS_PUZZLES[nextIndex].id]=false;
     recordEvent({
       type:"puzzle-started",puzzleId:CHESS_PUZZLES[nextIndex].id,
       occurredAt:Date.now(),elapsedMs:elapsedSince(sessionStartedAt.current)
@@ -306,7 +333,6 @@ export default function ChessPuzzle(){
     puzzleStartedAt.current=sessionStartedAt.current;
     puzzleStartedAtEpoch.current=occurredAt;
     sessionIdRef.current="";
-    attemptNumbersRef.current={};
     hintsUsedRef.current={};
     solutionShownRef.current={};
     setEvents([
@@ -407,7 +433,13 @@ export default function ChessPuzzle(){
               <span>Puzzle {index+1}</span><strong>{item.firstAttemptSolved?"Solved first try":item.solved?item.attempts+" attempts":"Not solved"}</strong>
             </li>)}</ol>
             <div className="attempt-row"><span>Saved attempts (all sessions)</span><strong>{analytics.totalAttempts}</strong></div>
-            <div className="attempt-row"><span>Historical accuracy</span><strong>{analytics.accuracyPercent}%</strong></div>
+            <div className="attempt-row"><span>Historical accuracy</span><strong>{analytics.totalAttempts?analytics.accuracyPercent+"%":"—"}</strong></div>
+            <div className="attempt-row"><span>Review due</span><strong>{analytics.revisionQueue.length}</strong></div>
+            <div className="attempt-row"><span>Skill evidence</span><strong>{analytics.mastery.length?analytics.mastery.filter(item=>item.status==="insufficient-data").length+" awaiting data":"Not assessed"}</strong></div>
+            {storedEvents.slice(-5).reverse().map(event=><div className="attempt-row" key={event.id}>
+              <span>{CHESS_PUZZLES.find(item=>item.id===event.puzzleId)?.title??event.puzzleId}</span>
+              <strong>{event.correct?"Solved":"Missed"} · {event.san} · {(event.elapsedMs/1000).toFixed(1)}s</strong>
+            </div>)}
             <p className="rules-note">The recap is session-scoped. Local history is available in the separate Attempt history panel.</p>
           </section>}
           <section className="side-card history-card">
@@ -422,12 +454,12 @@ export default function ChessPuzzle(){
             <h2 id="local-history-title">Attempt history</h2>
             <div className="attempt-row"><span>Saved attempts</span><strong>{storedEvents.length}</strong></div>
             <div className="attempt-row"><span>Historical accuracy</span><strong>{analytics.accuracyPercent}%</strong></div>
-            <p className="rules-note">{storageStatus==="available"&&!storagePending?"Saved in this browser only. Nothing is uploaded or synced.":storageStatus==="write-failed"||storageStatus==="conflict"||storagePending?"Some attempts are pending or conflicted. Export the history before closing this tab.":storageStatus==="invalid"||storageStatus==="unsupported"?"The existing record is protected and was not overwritten. Export it for recovery.":storageStatus==="read-failed"?"Browser storage could not be read. Attempts from this session remain available for export.":"Loading local attempt history."}</p>
+            <p className="rules-note">{storageStatus==="available"&&!storagePending?"Saved in this browser only. Nothing is uploaded or synced.":storageStatus==="limit-reached"?"Local history reached its safe storage limit. Export it, then clear it to resume saving.":storageStatus==="write-failed"||storageStatus==="conflict"||storagePending?"Some attempts are pending or conflicted. Export the history before closing this tab.":storageStatus==="invalid"||storageStatus==="unsupported"?"The existing record is protected and was not overwritten. Export it for recovery.":storageStatus==="read-failed"?"Browser storage could not be read. Attempts from this session remain available for export.":"Loading local attempt history."}</p>
             <div className="secondary-actions">
               <button type="button" onClick={exportAttemptHistory}>Export</button>
               <button type="button" onClick={clearAttemptHistory}>Clear history</button>
             </div>
-            {storageStatus==="write-failed"&&<button className="secondary-history-action" type="button" onClick={retryAttemptSave}>Retry save</button>}
+            {(storageStatus==="write-failed"||(storageStatus==="read-failed"&&unsavedAttemptsRef.current.length>0))&&<button className="secondary-history-action" type="button" onClick={retryAttemptSave}>Retry save</button>}
           </section>
           <p className="rules-note">Legal moves, check state and game history are computed by chess.js. The board displays the position and collects move input.</p>
         </aside>
