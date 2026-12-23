@@ -26,6 +26,20 @@ for (const page of pages) {
     assert.match(element(tags, "cf-practice-results", page.name), /aria-label="Test results"/);
     assert.match(page.html, /<aside class="cf-practice-editor-panel" aria-labelledby="cf-practice-editor-title">/);
   });
+  test(page.name + " announces save, execution, and custom-test status changes", () => {
+    const tags = tagsFor(page.html);
+    for (const id of ["cf-practice-save-status", "cf-practice-run-status", "cf-practice-custom-status"]) {
+      const tag = element(tags, id, page.name);
+      assert.match(tag, /role="status"/, id + " must be a status region");
+      assert.match(tag, /aria-live="polite"/, id + " must announce updates without interrupting the learner");
+    }
+    assert.match(element(tags, "cf-practice-draft-conflict", page.name), /role="alert"/,
+      "a draft conflict requires an assertive announcement");
+    assert.match(element(tags, "cf-practice-close", page.name), /aria-label=/,
+      "the close action must have a stable accessible name");
+    assert.match(element(tags, "cf-practice-run", page.name), /Run sample tests/,
+      "the sample execution control must have a descriptive accessible name");
+  });
   test(page.name + " associates custom-test fields with their explanation", () => {
     const tags = tagsFor(page.html);
     assert.match(element(tags, "cf-practice-custom-help", page.name), /class="cf-practice-custom-note"/);
