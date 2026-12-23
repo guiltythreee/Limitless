@@ -2,10 +2,10 @@
 
 **Updated:** 23 December 2026  
 **Repository:** `guiltythreee/Limitless`  
-**Latest observed main:** `5d70c9c6f08fe2f2efd3f13877e461a754369c9d`  
+**Latest observed main:** `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`  
 **Working branch:** `feature/cross-device-cas-mainline-20261223`  
 **Current review PR:** [#1281](https://github.com/guiltythreee/Limitless/pull/1281); use the PR's live head SHA when checking CI evidence.  
-**Status:** The branch is reconciled to current `main` at `5d70c9c6f08fe2f2efd3f13877e461a754369c9d`, with no behind commits. Latest merge head is `cc439236ed411f7d2b9669e49f4decab8c7dae3f`; GitHub comparison reports 136 commits ahead, 0 behind, and PR #1281 has 14 changed files. Exact-head CAS, P6, Logical Reasoning and Open-source tooling workflows passed; browser quality and the aggregate integration-health report also passed. Production activation remains blocked by independent security review and real two-browser acceptance.
+**Status:** The latest observed implementation head is `01f5c9582f0b166d36362bd4feb970ba5e7f4f40`; the branch is 149 commits ahead and 6 behind current `main`, with a focused 14-file PR diff. The six mainline-only commits include Lectern mobile EPUB acceptance/corpus audit work and generated exports; none overlaps the sync paths. Logical Reasoning and Probability passed on this head; the new CAS and P6 checks were pending and tooling validation queued at last poll. A further RLS policy-surface audit is covered below. Production activation remains blocked by independent security review and real two-browser acceptance.
 
 ## User outcome
 
@@ -62,6 +62,21 @@ A signed-in learner can use the same approved progress records on more than one 
 - Node regression coverage includes fail-closed CAS, account isolation, offline recovery, conflict handling, tombstones, quota failures, sign-out/outbox persistence, cross-tab sign-out recovery and guest-import retry. Its two-device race tests use independent simulated browser/storage contexts and a shared fake remote-row store. This is deterministic concurrency coverage, **not a real two-browser or end-to-end Supabase acceptance test**.
 - The pgTAP suite contains 32 assertions covering revision/function security, grants, account isolation, allowlist enforcement, legacy-row read privacy, CAS apply/conflict, tombstones, dynamic Codeforces-note writes, direct-DML denial and preservation of existing rows.
 - Independent semantic SQL/security review and real two-browser interaction remain pending. No migration has been applied to the intended live Supabase project; no real-account data, production writes or production deployment have been used.
+
+## Latest policy-surface hardening — 23 December 2026
+
+A second-pass security audit found that PostgreSQL combines permissive RLS policies with OR. The allowlist migration previously replaced the expected SELECT policy by name but did not remove a differently named permissive policy that could widen reads. The release runbook now also calls out this risk.
+
+The upgrade migration and fresh-install `supabase/schema.sql` now enumerate and drop **every** policy on `public.user_progress` before creating the single reviewed authenticated SELECT policy. This removes unknown legacy SELECT and write policies instead of assuming their names. The table remains protected by RLS; the new policy still binds reads to `auth.uid()`, the 37 exact registry keys and the documented Codeforces-note prefix.
+
+Regression coverage was strengthened:
+- The disposable bootstrap adds a deliberately broad, differently named `Legacy broad progress read` policy.
+- The ordered migration must remove that policy and the three old write policies.
+- pgTAP now asserts exactly one policy remains on `public.user_progress`; the plan is **33 assertions**.
+- Static Node checks verify that both upgrade migration and fresh-install schema enumerate `pg_policies` and drop each discovered policy.
+- The workflow plan guard now expects `1..33`.
+
+This closes the policy-name assumption in the disposable migration path. It does **not** replace the required independent review of the production project's current policies, active clients or data, and it does not authorize production migration or activation.
 
 ## Mandatory release gates
 
