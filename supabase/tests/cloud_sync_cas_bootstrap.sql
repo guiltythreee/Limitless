@@ -55,7 +55,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_progress TO authenticated;
 CREATE SCHEMA IF NOT EXISTS extensions;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 GRANT USAGE ON SCHEMA extensions TO PUBLIC;
-GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA extensions TO PUBLIC;
 
 INSERT INTO public.user_progress (user_id, storage_key, value_text, is_deleted)
 VALUES
