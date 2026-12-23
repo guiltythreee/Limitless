@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 Engine = Literal["auto", "docling", "markitdown"]
-OcrModeSetting = Literal["auto", "full-page"]
+OcrModeSetting = Literal["auto", "tesseract-auto", "full-page"]
 
 
 def sha256_file(path: Path) -> str:
@@ -62,7 +62,7 @@ def convert(
 ) -> tuple[Path, Path]:
     if engine not in {"auto", "docling", "markitdown"}:
         raise ValueError(f"Unsupported conversion engine: {engine}")
-    if ocr_mode not in {"auto", "full-page"}:
+    if ocr_mode not in {"auto", "tesseract-auto", "full-page"}:
         raise ValueError(f"Unsupported OCR mode: {ocr_mode}")
     if formula_enrichment:
         if not formula_model_revision or len(formula_model_revision) != 40 or any(ch not in "0123456789abcdef" for ch in formula_model_revision):
@@ -80,8 +80,8 @@ def convert(
     selected = engine
     if selected == "auto":
         selected = "docling" if source.suffix.lower() in {".pdf", ".docx", ".pptx", ".xlsx"} else "markitdown"
-    if ocr_mode == "full-page" and (selected != "docling" or source.suffix.lower() != ".pdf"):
-        raise ValueError("Full-page OCR requires a PDF input and the Docling engine.")
+    if ocr_mode in {"tesseract-auto", "full-page"} and (selected != "docling" or source.suffix.lower() != ".pdf"):
+        raise ValueError("Tesseract OCR requires a PDF input and the Docling engine.")
     if formula_enrichment and (selected != "docling" or source.suffix.lower() != ".pdf"):
         raise ValueError("Formula enrichment requires a PDF input and the Docling engine.")
 
@@ -107,7 +107,7 @@ def convert(
 
         if selected == "docling":
             from docling.document_converter import DocumentConverter
-            if ocr_mode == "full-page" or formula_enrichment:
+            if ocr_mode in {"tesseract-auto", "full-page"} or formula_enrichment:
                 from docling.datamodel.base_models import InputFormat
                 from docling.datamodel.pipeline_options import PdfPipelineOptions
                 from docling.document_converter import PdfFormatOption
@@ -117,11 +117,12 @@ def convert(
                     do_table_structure=True,
                     do_formula_enrichment=formula_enrichment,
                 )
-                if ocr_mode == "full-page":
+                if ocr_mode in {"tesseract-auto", "full-page"}:
                     from docling.datamodel.pipeline_options import OcrMode, TesseractCliOcrOptions
 
+                    tesseract_mode = OcrMode.AUTO if ocr_mode == "tesseract-auto" else OcrMode.FULL_PAGE
                     pipeline_options.ocr_options = TesseractCliOcrOptions(
-                        mode=OcrMode.FULL_PAGE,
+                        mode=tesseract_mode,
                         lang=["eng"],
                     )
                 if formula_enrichment:
@@ -155,7 +156,7 @@ def convert(
         "source_bytes": source_bytes,
         "engine": selected,
         "ocr_mode": ocr_mode if selected == "docling" else "not-applicable",
-        "ocr_engine": "tesseract-cli" if selected == "docling" and ocr_mode == "full-page" else ("docling-auto" if selected == "docling" else None),
+        "ocr_engine": "tesseract-cli" if selected == "docling" and ocr_mode in {"tesseract-auto", "full-page"} else ("docling-auto" if selected == "docling" else None),
         "formula_enrichment": formula_enrichment if selected == "docling" else False,
         "formula_model_repo": "docling-project/CodeFormulaV2" if formula_enrichment else None,
         "formula_model_revision": formula_model_revision if formula_enrichment else None,
@@ -185,7 +186,7 @@ def main() -> int:
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--engine", choices=("auto", "docling", "markitdown"), default="auto")
     parser.add_argument("--overwrite", action="store_true")
-    parser.add_argument("--ocr-mode", choices=("auto", "full-page"), default="auto", help="Docling PDF OCR mode; full-page requires Tesseract CLI.")
+    parser.add_argument("--ocr-mode", choices=("auto", "tesseract-auto", "full-page"), default="auto", help="Docling PDF OCR mode; tesseract-auto uses Tesseract for image regions; full-page forces every page.")
     parser.add_argument("--formula-enrichment", action="store_true", help="Enable the pinned Docling CodeFormulaV2 model for PDF formulas.")
     parser.add_argument("--formula-model-revision", help="40-character Hugging Face commit SHA required with --formula-enrichment.")
     args = parser.parse_args()
