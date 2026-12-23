@@ -51,3 +51,15 @@ The conversion tool does not determine whether a source may legally be reproduce
 - The Open-source Tooling Validation workflow also exercises MarkItDown on a local HTML file.
 
 The PDF smoke fixture proves basic text extraction and source provenance only. It does not validate OCR, complex layouts, mathematical equation fidelity, scanned books, tables in arbitrary PDFs or citation correctness.
+
+## Tracked real-PDF corpus audit
+
+The opted-in heavyweight tooling workflow also runs:
+
+```sh
+python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir ./docling-corpus-review
+```
+
+The audit uses three existing WO200 PDFs (45-page lecture notes, a 12-page technical guide and a scan-labelled past-paper file). It verifies that Docling produces a non-empty Markdown draft and that the exact source SHA-256 and `review_required` metadata are preserved. The output directory contains each Markdown draft plus `docling-corpus-audit.json`.
+
+This is an extraction/provenance smoke, not a quality score. The scan-labelled PDF may have a native text layer, so the run does not prove OCR. Equations, tables, diagrams, citations, reading order and layout still require human comparison against the source pages. Outputs remain review drafts and are not copied into course content.
