@@ -8,6 +8,8 @@ const la02 = read("../linear-algebra-source/app/content/rank02.ts");
 const la03 = read("../linear-algebra-source/app/content/rank03.ts");
 const la04 = read("../linear-algebra-source/app/content/rank04.ts");
 const calculus = read("../calculus/depth/limits.mjs");
+const derivatives = read("../calculus/depth/derivatives.mjs");
+const odes = read("../calculus/depth/odes.mjs");
 const kurtosis = read("../statistics-source/content/chapters/chapter-01-theory.md");
 const mle = read("../statistics-source/content/chapters/chapter-05-theory.md");
 const kurtosisQuiz = read("../statistics-source/content/chapters/chapter-01-mcq-easy.md");
@@ -57,6 +59,18 @@ assert.match(la03, /For a regular \(primitive\) finite-state chain/);
 assert.match(la03, /periodicity or reducibility can prevent convergence/);
 
 assert.ok(calculus.includes("g(x)=x") && calculus.includes("f(g(x))=1") && calculus.includes("f(0)=0"));
+assert.ok(derivatives.includes("domain") && derivatives.includes("x>0"));
+assert.ok(derivatives.includes("y\\ne0") && derivatives.includes("vertical"));
+assert.ok(odes.includes("resonant initial-value problem") && odes.includes("t}{4}"));
+const resonantY = (t) => (t / 4) * Math.sin(2 * t);
+const resonantYPrime = (t) => 0.25 * Math.sin(2 * t) + (t / 2) * Math.cos(2 * t);
+const resonantYSecond = (t) => Math.cos(2 * t) - t * Math.sin(2 * t);
+assert.equal(resonantY(0), 0);
+assert.equal(resonantYPrime(0), 0);
+for (const t of [0, 0.2, 0.7, 1.1]) {
+  assert.ok(Math.abs(resonantYSecond(t) + 4 * resonantY(t) - Math.cos(2 * t)) < 1e-12);
+}
+
 const f = (y) => y === 0 ? 0 : 1;
 const g = (x) => x;
 assert.equal(f(0), 0);
