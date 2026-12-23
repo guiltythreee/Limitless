@@ -101,3 +101,27 @@ Each entry also distinguishes the declared asset source from runtime-discovered 
 The inventory is deliberately not a global cache manifest or a claim that every feature is fully offline. In particular, authentication, Supabase responses, cloud-sync payloads, account refresh and remote content remain network-dependent; user data remains with its existing feature owner. It does not authorize bulk course-content downloads or cross-feature storage.
 
 Validation is performed by `python tooling/offline-capabilities/validate_registry.py` and `python tooling/offline-capabilities/test_registry.py`, now included in the open-source tooling workflow. The validator checks schema, unique IDs, referenced workers/manifests and test-path existence. Browser acceptance remains the authority for whether an advertised offline interaction actually works on a given commit.
+
+
+## Repeatable adoption workflow for the next offline feature
+
+Use this sequence for every proposed feature. The capability inventory is a record of evidence, not a switch that enables caching.
+
+1. **Define the complete learner task.** Name the interaction that must still work after a cold offline reopen. Separate reading, local practice, local saving and code execution; do not describe the whole feature as offline if only its shell is available.
+2. **Classify every asset before touching a worker.** List HTML, JS modules, CSS, fonts, images, dynamically discovered dependencies and third-party assets. Mark each as application/runtime code, academic content, private/account data or remote service response. Only reviewed application/runtime assets may enter an app-shell cache.
+3. **Confirm the owner and reuse path.** Identify the existing feature service worker, manifest, cache namespace, IndexedDB/localStorage owner, storage-health adapter and Playwright/Node suites. Reuse those exact boundaries. If the app shell is mixed with academic content, split the source first or defer offline support.
+4. **Extend the owning manifest and worker.** Keep same-origin/scope restrictions and explicit allowlists. Include the full runtime dependency closure. Bump the feature cache version when the reviewed asset set changes. Stage a new cache, preserve the last-known-good version on failure, and retire old versions only after successful activation.
+5. **Add one descriptive capability entry.** Update `tooling/offline-capabilities/registry.json` with stable ID, owner, worker/manifest source, local-data owner, exact offline actions, network-required actions, excluded data and contract-test paths. This entry is not a global manifest and must not be consumed as a runtime cache list.
+6. **Reuse shared acceptance assertions and the owning browser suite.** Assert required asset closure, last-known-good preservation, durable learner-state preservation after rejected writes/restores, and latest-operation-wins behaviour where relevant. Then perform a real cold reopen in a fresh browser context with networking disabled and exercise the promised interaction.
+7. **Verify boundaries and release evidence.** Confirm no API/auth/Supabase/cloud-sync response, private learner record, book, PDF/EPUB, lesson, question bank or answer key entered the app cache. Run the owning workflow plus Open-source tooling validation on the exact PR head. Do not claim offline execution or remote backend functionality.
+
+### Minimum evidence required in a PR
+
+- Asset classification and dependency-closure source, including runtime-discovered URLs.
+- The feature's existing storage owner and proof that learner data was not moved or copied.
+- Exact offline actions and network-required omissions, reflected in the capability registry.
+- Cold-offline browser evidence from the actual feature route, not only a mocked Cache API test.
+- Failed-update/rollback and storage-failure evidence appropriate to that feature.
+- Exact-head workflow links and explicit statement of anything not tested (for example mobile devices or weak-device memory pressure).
+
+**Stop condition:** if the feature cannot separate its app shell from academic content, or cannot demonstrate a complete useful interaction offline, leave it online-only. Do not introduce a new shared runtime, storage layer, worker, or download engine to bypass that limitation.
