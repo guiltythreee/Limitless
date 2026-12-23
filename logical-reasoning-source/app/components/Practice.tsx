@@ -77,7 +77,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
               <option value="all">All of logical reasoning</option>
             </select>
             <button type="button" onClick={() => { if (view === "topics") setView("all"); else { setScopeKind("all"); setView("topics"); } }} className="px-1 text-xs text-mutedgold underline-offset-4 hover:text-gold hover:underline">{view === "topics" ? "All questions" : "Browse chapters"}</button>
-            {view === "all" && pool.length > 0 && <button type="button" onClick={() => downloadOfflineQuestionSet(pool.map((q) => ({ ...q, lessonTitle: lessonTitle(q.lessonId) })), scopeLabel)} className="px-1 text-xs text-mutedgold underline-offset-4 hover:text-gold hover:underline" title="Includes questions, answers and explanations; does not include your progress.">Download offline set</button>}
+            {view === "all" && pool.length > 0 && <button type="button" aria-label="Download current question set for offline practice" onClick={() => downloadOfflineQuestionSet(pool.map((q) => ({ ...q, lessonTitle: lessonTitle(q.lessonId) })), scopeLabel)} className="px-1 text-xs text-mutedgold underline-offset-4 hover:text-gold hover:underline" title="Includes questions, answers and explanations; does not include your progress.">Download offline set</button>}
             <details className="group relative" data-study-review-menu="true">
               <summary className="cursor-pointer list-none rounded-lg border border-gold/20 px-3 py-2 text-sm text-dim transition hover:border-gold/40 hover:text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
                 Review <span className="ml-1 text-gold">⌄</span>
