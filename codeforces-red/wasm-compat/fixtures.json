@@ -214,19 +214,28 @@
       "source": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){int value=0;const string token=\"1729\";auto parsed=from_chars(token.data(),token.data()+token.size(),value);filesystem::path path(\"contest/input.txt\");chrono::milliseconds elapsed(25);cout<<(parsed.ec==errc{}?value:0)<<' '<<path.filename().string()<<' '<<elapsed.count()<<'\\n';}\n",
       "stdin": "",
       "stdout": "1729 input.txt 25\n"
-    }
-  ],
-  "remoteOnly": [
+    },
     {
       "id": "pbds-order-statistics",
       "capabilities": [
         "GNU PBDS",
         "order statistics"
       ],
-      "reason": "GNU libstdc++ extension; not part of standard C++ or the inspected WASI libc++ runtime.",
       "source": "#include <bits/stdc++.h>\n#include <ext/pb_ds/assoc_container.hpp>\n#include <ext/pb_ds/tree_policy.hpp>\nusing namespace std;using ordered_set=__gnu_pbds::tree<int,__gnu_pbds::null_type,less<int>,__gnu_pbds::rb_tree_tag,__gnu_pbds::tree_order_statistics_node_update>;int main(){ordered_set s;s.insert(10);s.insert(30);s.insert(20);cout<<*s.find_by_order(1)<<'\\n'<<s.order_of_key(25)<<'\\n';}\n",
       "stdin": "",
       "stdout": "20\n2\n"
+    }
+  ],
+  "remoteOnly": [
+    {
+      "id": "rope",
+      "capabilities": [
+        "GNU rope"
+      ],
+      "reason": "GNU libstdc++ extension with no local stand-in.",
+      "source": "#include <ext/rope>\n#include <iostream>\nint main(){__gnu_cxx::rope<char> r;r.push_back('a');std::cout<<r[0];}\n",
+      "stdin": "",
+      "stdout": "a"
     }
   ],
   "harness": [

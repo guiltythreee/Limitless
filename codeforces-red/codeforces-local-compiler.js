@@ -132,7 +132,7 @@
           if (status === "Compilation Error") {
             compileOutput = (plainLog + (data.message || "")).trim();
             if (/ext\/|extc\+\+|_Find_(first|next)|__gnu_(pbds|cxx)/.test(compileOutput)) {
-              compileOutput += "\n\nThis uses a GCC-only library (PBDS, rope, _Find_first and similar). The offline compiler cannot build it, but Codeforces G++ can.";
+              compileOutput += "\n\nThis uses a GCC-only library (rope, _Find_first, PBDS hash tables and similar; ordered_set does work). The offline compiler cannot build it, but Codeforces G++ can.";
             }
           } else if (status === "Runtime Error") {
             const trap = plainLog.match(/Runtime trap: [^\n]*/)?.[0];
