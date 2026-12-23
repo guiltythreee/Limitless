@@ -1,6 +1,6 @@
 ## Latest verified checkpoint — 23 December 2026
 
-**Current main:** `b5ac32055f0d0ace19ffd06717b7f76261aff0a1`.
+**Current main:** `e67e06237f320dc6895cd538bf8562298817d9d9` (latest commit updates the project tracker only; the latest code-bearing commit is `b5ac32055f0d0ace19ffd06717b7f76261aff0a1`).
 
 - Central Downloads adapter registry PR [#1305](https://github.com/guiltythreee/Limitless/pull/1305) merged as `f2fc01e0da3e450fcb52e7051f42007eb020f127`. It extends the existing manager and leaves feature-owned stores/workers in Codeforces and Math Trainer. Exact-head browser and repository validation passed; all five static exports and isolated Cloudflare staging passed. No production deployment was triggered by this PR.
 - Lectern EPUB chapter splitter PR [#1312](https://github.com/guiltythreee/Limitless/pull/1312) merged as `198321e897d4844f9055738645c39da179fcc66b`. It uses the shared EPUB navigation/spine parser and existing local JSZip runtime, exports contiguous spine ranges, filters EPUB3/NCX navigation and local resource dependencies, and preserves original EPUB bytes plus CFI annotations/attachments.
