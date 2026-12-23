@@ -664,6 +664,14 @@
     });
     panel.addEventListener("toggle", () => { if (panel.open) void renderCounterexamples(); });
     root.addEventListener("limitless:execution-providers-changed", refreshAvailability);
+    root.addEventListener("offline", () => {
+      if (activeReplay) {
+        activeReplay.abort();
+        setStatus("Connection lost. The active counterexample replay was cancelled; reconnect and replay it again.");
+      }
+      refreshAvailability();
+    });
+    root.addEventListener("online", refreshAvailability);
     $("cf-practice-code").addEventListener("input", refreshAvailability);
     updateGeneratorFields();
     refreshAvailability();
