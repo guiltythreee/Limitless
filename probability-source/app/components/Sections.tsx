@@ -19,6 +19,47 @@ export function Theory({ lesson }: { lesson: Lesson }) {
           </div>
         </div>
       )}
+      {lesson.resources && lesson.resources.length > 0 && (
+        <section className="mt-8 space-y-4" aria-label="Supplementary learning tools">
+          <div className="eyebrow text-[9px]!">Try it</div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {lesson.resources.map((resource) => resource.kind === "video" ? (
+              <figure key={resource.id} data-lesson-resource={resource.id} className="border border-gold/15 bg-inset/50 p-4">
+                <div className="eyebrow text-[9px]!">Visual simulation</div>
+                <h3 className="serif mt-2 text-lg text-gold">{resource.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-dim">{resource.description}</p>
+                <video
+                  className="mt-3 w-full rounded-xl border border-gold/15 bg-black"
+                  aria-label={resource.title}
+                  controls
+                  preload="none"
+                  playsInline
+                  poster={resource.poster}
+                >
+                  <source src={resource.src} type="video/mp4" />
+                  Your browser does not support HTML video.
+                </video>
+                <figcaption className="mt-2 text-xs leading-5 text-dim">{resource.caption}</figcaption>
+              </figure>
+            ) : (
+              <article key={resource.id} data-lesson-resource={resource.id} className="flex flex-col border border-gold/15 bg-inset/50 p-4">
+                <div className="eyebrow text-[9px]!">Interactive notebook</div>
+                <h3 className="serif mt-2 text-lg text-gold">{resource.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-6 text-dim">{resource.description}</p>
+                <a
+                  data-resource-action
+                  href={resource.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex min-h-11 items-center justify-center border border-gold/35 px-4 text-xs font-semibold uppercase tracking-[.12em] text-gold transition hover:bg-gold/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                >
+                  {resource.actionLabel}
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
