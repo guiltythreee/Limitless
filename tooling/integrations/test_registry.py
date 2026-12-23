@@ -60,5 +60,26 @@ class IntegrationRegistryTests(unittest.TestCase):
         self.assertEqual(lean["health"]["status"], "awaiting_expert_review")
 
 
+    def test_reader_runtime_versions_and_local_sources_are_registered(self):
+        reader = next(item for item in self.data["integrations"] if item["id"] == "reader-runtime-assets")
+        versions = {component["name"]: component["version"] for component in reader["components"]}
+        self.assertEqual(versions, {
+            "PDF.js": "4.10.38",
+            "pdf-lib": "1.17.1",
+            "epub.js": "0.3.93",
+            "JSZip": "3.10.1",
+        })
+        self.assertIn("tools/lectern/tests/test-viewer-assets.mjs", reader["contract_test_paths"])
+
+    def test_reader_runtime_version_sources_exist_and_match(self):
+        reader = next(item for item in self.data["integrations"] if item["id"] == "reader-runtime-assets")
+        root = Path(__file__).resolve().parents[2]
+        for component in reader["components"]:
+            for source in component["version_sources"]:
+                source_path = root / source["path"]
+                self.assertTrue(source_path.is_file(), source["path"])
+                self.assertIn(source["contains"], source_path.read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
