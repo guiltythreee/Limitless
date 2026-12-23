@@ -74,3 +74,16 @@ No migration has been applied to a live Supabase project. No production sync act
 ## Next action
 
 Complete the exact-head build/tooling workflows, obtain independent security review, then run the documented disposable two-browser offline/online conflict scenario and account-isolation checks. Keep production cutover separate and gated.
+
+## Security follow-up — 23 December 2026
+
+A final migration-boundary review found that the first migration revoked browser table DML and removed all read policies, but temporarily granted authenticated users EXECUTE on the broad CAS function before the second migration installed the exact-key allowlist. Although that interval exposed no cross-account reads, it allowed authenticated callers to create hidden, unregistered rows during the migration gap.
+
+The branch now closes that gap:
+
+- Commit `1b20a730` revokes EXECUTE from `authenticated` in the first migration as well as from `PUBLIC` and `anon`.
+- The second migration replaces the function with the exact allowlist-enforcing body, then grants EXECUTE to `authenticated`.
+- Commit `ce25f0e8` extends the disposable PostgreSQL workflow's intermediate-state check to assert all three conditions before migration two: RLS enabled, zero policies, and no authenticated EXECUTE privilege on the CAS RPC.
+- The existing final-state pgTAP assertion still verifies that authenticated users regain EXECUTE after migration two.
+
+This is an additional hardening change after the previously recorded passing CAS run. The prior 34/34 result does **not** validate these latest commits; a fresh exact-head CAS run is required. The open-source tooling workflow also needs a complete non-cancelled run on the latest head. Independent reviewer sign-off and disposable real-browser/two-account acceptance remain outstanding.
