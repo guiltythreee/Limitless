@@ -186,7 +186,26 @@ class UpstreamDriftTests(unittest.TestCase):
         body = build_issue_body(report)
         self.assertIn("CodeFormulaV2", body)
         self.assertIn("huggingface.co/docling-project/CodeFormulaV2", body)
+        self.assertIn("Manual review — non-GitHub source", body)
         self.assertIn("Review the model card", body)
+
+    def test_malformed_github_upstream_is_a_scan_error_not_manual_review(self):
+        self.registry["integrations"][0]["components"].append({
+            "name": "Malformed GitHub source",
+            "version": "1.0.0",
+            "upstream": "https://github.com/owner",
+            "update_monitor": "github_release_watch",
+            "version_sources": [],
+        })
+        report = build_report(
+            self.registry, "abc", "12", "pull_request", "",
+            lambda repo: self.fail("Malformed GitHub URLs must not trigger release lookups"),
+        )
+        row = next(item for item in report["results"] if item["component"] == "Malformed GitHub source")
+        self.assertEqual(row["status"], "error")
+        self.assertIn("owner/repository", row["error"])
+        self.assertEqual(len(report["errors"]), 1)
+        self.assertEqual(report["drift_count"], 2)
 
     def test_comment_has_run_deduplication_marker(self):
         report = {"run_id": "123", "generated_at": "2026-12-17T00:00:00Z", "commit": "abc", "run_url": "https://example.test/run", "drift_count": 1, "results": [{"status": "drift", "integration_name": "Manual", "component": "Tool", "current_version": "1.0.0", "latest_release": "1.1.0", "release_url": "https://example.test/release", "upstream": "https://github.com/example/tool", "version_sources": [], "monitoring_note": "Review."}]}
