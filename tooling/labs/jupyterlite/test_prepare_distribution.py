@@ -61,6 +61,38 @@ class PrepareDistributionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 prepare_distribution.prepare_distribution(root, "./jupyterlite/")
 
+    def test_rejects_non_normalized_base_urls(self) -> None:
+        invalid_urls = (
+            "//example.invalid/probability/",
+            "/probability/../other/",
+            "/probability/./jupyterlite/",
+            "/probability\\jupyterlite/",
+            "/probability/jupyterlite/?cache=1",
+            "/probability/jupyterlite/#fragment",
+        )
+        for base_url in invalid_urls:
+            with self.subTest(base_url=base_url), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                self.make_distribution(root)
+                with self.assertRaises(ValueError):
+                    prepare_distribution.prepare_distribution(root, base_url)
+
+    def test_rejects_symlink_in_distribution_tree(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "distribution"
+            root.mkdir()
+            outside = Path(directory) / "outside.js"
+            outside.write_text("const privateValue = true;", encoding="utf-8")
+            self.make_distribution(root)
+            try:
+                (root / "linked.js").symlink_to(outside)
+            except (OSError, NotImplementedError) as error:
+                self.skipTest(f"symlinks unavailable on this runner: {error}")
+
+            with self.assertRaisesRegex(ValueError, "must not contain symlinks"):
+                prepare_distribution.prepare_distribution(root, "/probability/jupyterlite/")
+            self.assertEqual(outside.read_text(encoding="utf-8"), "const privateValue = true;")
+
     def test_rejects_distribution_over_budget(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
