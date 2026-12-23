@@ -288,7 +288,7 @@ test("diagnoses real WO200 Part-heading text positions before detector tuning", 
         pdfPage: pageNumber,
         pageHeight: viewport.height,
         partLines: lines
-          .filter((line) => /part\\s+[012]\\b/i.test(line.text))
+          .filter((line) => /part\s+[012]\b/i.test(line.text))
           .map((line) => ({
             text: line.text,
             y: Number(line.y.toFixed(1)),
