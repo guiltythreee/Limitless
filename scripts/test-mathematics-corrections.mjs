@@ -42,7 +42,7 @@ assert.match(la02, /A singular covariance and a zero Cholesky pivot/);
 const L = [[1, 0], [1, 0]];
 assert.deepEqual(L.map((row) => L.map((other) => row.reduce((sum, value, k) => sum + value * other[k], 0))), [[1, 1], [1, 1]]);
 assert.match(la04, /When Gram–Schmidt breaks down/);
-assert.equal(1 * 2 + 2 * 4 - (2 * Math.sqrt(5)) * (Math.sqrt(5)), 0);
+assert.ok(Math.abs(1 * 2 + 2 * 4 - (2 * Math.sqrt(5)) * (Math.sqrt(5))) < 1e-12);
 
 assert.match(la02, /A zero leading principal minor makes Sylvester’s positive-definite test inconclusive/);
 assert.match(la02, /A zero leading minor does not imply semidefiniteness/);
