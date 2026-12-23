@@ -351,7 +351,6 @@
         "tooling/document_ingestion/test_convert_document.py",
         "tooling/document_ingestion/test_docling_smoke.py",
         "MarkItDown local HTML conversion step in .github/workflows/open-source-tooling.yml",
-        "python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir <temporary-review-dir> (opted-in heavyweight job; real tracked PDFs, exact-source provenance, non-empty review drafts)",
         "python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir <temporary-review-dir> (automatic Docling conversion on three tracked PDFs plus forced full-page Tesseract CLI OCR on the scan-labelled past-paper PDF; source hash/review metadata checked)"
       ],
       "security_boundary": "No cloud upload; source files are explicit local paths; generated Markdown is untrusted extraction output. Docling model weights and model licences are separate from the Python package licence. Tesseract runs as a local subprocess against the selected snapshot; no source document or OCR output is uploaded by the converter.",
@@ -359,7 +358,6 @@
       "fallback": "Keep source documents unchanged and preserve manual transcription/review. Never automatically publish extracted Markdown into course sources.",
       "human_acceptance": [
         "Real PDF/OCR, equations, tables, diagrams, citations and layout need source-by-source review before academic use.",
-        "Compare each retained Docling Markdown draft against its original tracked PDF; specifically inspect equations, tables, diagrams, citations, page order and whether OCR was actually invoked. No automatic publication.",
         "Compare automatic and forced full-page OCR Markdown for the scan-labelled past-paper PDF against its original page images; verify recognition errors, equations, tables, diagrams, citations and reading order."
       ],
       "health": {
