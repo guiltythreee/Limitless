@@ -6,7 +6,7 @@ import {applyMoveIntent,projectBoard} from "./adapter";
 import {CHESS_PUZZLES,CHESS_PUZZLE_SET_VERSION} from "./puzzle";
 import {buildChessAnalytics,createChessEventStore,summariseChessSession,type ChessAttemptEvent,type ChessEventStore,type ChessEventStoreStatus,type ChessTrainingEvent} from "./events";
 import PgnReplay from "./PgnReplay";
-import LichessPuzzleTraining from "./LichessPuzzleTraining";
+import LichessPuzzleTraining, {type LichessAttemptPayload} from "./LichessPuzzleTraining";
 
 const WHITE_PIECES:Record<PieceType,string>={
   [PieceType.Pawn]:"♙",[PieceType.Rook]:"♖",[PieceType.Knight]:"♘",
@@ -125,6 +125,39 @@ export default function ChessPuzzle(){
       rebuildAttemptNumbers(storedEvents);
     }
   }
+  function saveLichessAttempt(input:LichessAttemptPayload){
+    if(input.skillIds.length===0)return;
+    const attemptNumber=(attemptNumbersRef.current[input.puzzleId]??0)+1;
+    attemptNumbersRef.current[input.puzzleId]=attemptNumber;
+    const sessionId=ensureSessionId();
+    saveAttempt({
+      schemaVersion:1,
+      id:sessionId+":"+input.puzzleId+":"+attemptNumber,
+      sessionId,
+      puzzleId:input.puzzleId,
+      puzzleSetVersion:input.puzzleSetVersion,
+      source:"lichess",
+      fen:input.fen,
+      skillIds:[...input.skillIds],
+      attemptNumber,
+      moveUci:input.moveUci,
+      san:input.san,
+      candidateMoves:[...input.candidateMoves],
+      correct:input.correct,
+      startedAt:input.startedAt,
+      occurredAt:input.occurredAt,
+      elapsedMs:input.elapsedMs,
+      hintsUsed:input.hintsUsed,
+      solutionShown:input.solutionShown,
+      mode:"practice"
+    });
+    recordEvent({
+      type:"move-attempted",puzzleId:input.puzzleId,
+      from:input.from,to:input.to,san:input.san,correct:input.correct,
+      occurredAt:input.occurredAt,elapsedMs:input.elapsedMs
+    });
+  }
+
   function retryAttemptSave(){
     try{
       const store=eventStoreRef.current??createChessEventStore(window.localStorage);
@@ -367,7 +400,7 @@ export default function ChessPuzzle(){
         <button type="button" className={viewMode==="replay"?"is-active":""} aria-pressed={viewMode==="replay"} onClick={()=>setViewMode("replay")}>Replay a game</button>
         <button type="button" className={viewMode==="lichess"?"is-active":""} aria-pressed={viewMode==="lichess"} onClick={()=>setViewMode("lichess")}>Lichess puzzles</button>
       </nav>
-      {viewMode==="replay"?<PgnReplay/>:viewMode==="lichess"?<LichessPuzzleTraining/>:<>
+      {viewMode==="replay"?<PgnReplay/>:viewMode==="lichess"?<LichessPuzzleTraining onAttempt={saveLichessAttempt} savedAttempts={storedEvents.length} storageStatus={storageStatus} storagePending={storagePending}/>:<>
       <section className="puzzle-heading" aria-labelledby="puzzle-title">
         <div className="puzzle-eyebrow">PUZZLE {String(puzzleIndex+1).padStart(3,"0")} <span>·</span> {puzzle.theme.toUpperCase()}</div>
         <h1 id="puzzle-title">{puzzle.title}</h1>
