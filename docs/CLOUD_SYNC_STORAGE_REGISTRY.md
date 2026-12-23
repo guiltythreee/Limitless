@@ -65,6 +65,7 @@ merge module payloads.
 
 - Math Trainer assessment history/draft: local-only and covered by its module progress export/import contract.
 - CP Learning Centre and Road to Red checklist progress: local-only; no module export/restore path was found in the current page/controller audit. Track these in Data Durability Phase 2 before claiming they are recoverable across browser/device loss.
+- Chess attempt history (`limitless.chess.events.v1`): local-only with an explicit JSON export and clear action in the Chess workspace. It is not recoverable across browser/device loss unless the learner exports a copy.
 - Bookkeys/ Lectern file stores: remain local-only. Their existing backups do not upload original PDF/EPUB files; browser eviction/site-data clearing remains a separate risk.
 
 Bookkeys IndexedDB database `bookkeys-lib` (stores `meta` and `files`) is
