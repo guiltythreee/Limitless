@@ -855,9 +855,20 @@ export default function BookkeysApp() {
       const savedBook = readGame().book?.[parsed.bookKey];
       setCompletedPageIndexes([...new Set([...(savedBook?.p ?? []), ...(savedBook?.e ?? [])])]);
       setPageIndex(savedPage);
-      await database.putBook({ ...entry, cover: safeArtworkDataUrl(entry.cover) || safeArtworkDataUrl(parsed.coverDataUrl) || "", opened: Date.now() }, file);
-      setLibrary((await database.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
-      setStatus("Book opened. Your typing drafts are saved in this browser.");
+      const openedMetadata = {
+        ...entry,
+        cover: safeArtworkDataUrl(entry.cover) || safeArtworkDataUrl(parsed.coverDataUrl) || "",
+        opened: Date.now(),
+      };
+      try {
+        await database.putBook(openedMetadata, file);
+        setLibrary((current) => [openedMetadata, ...current.filter((item) => item.id !== entry.id)]
+          .sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+        setStatus("Book opened. Your typing drafts are saved in this browser.");
+      } catch (error) {
+        setStatus("Book opened, but its recent-reading timestamp could not be saved: " +
+          (error instanceof Error ? error.message : "browser storage is unavailable."));
+      }
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not open this book.");
     } finally {
