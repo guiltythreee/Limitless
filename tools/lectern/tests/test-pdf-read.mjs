@@ -48,6 +48,29 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
   ]);
 }
 
+// A single document-level bookmark with nested chapter children uses the chapter level.
+{
+  const result = await readPdfPages(bytes, fakePdfjs({
+    numPages: 4,
+    getOutline: async () => [{
+      title: 'My Book',
+      dest: [{ num: 0, gen: 0 }],
+      items: [
+        { title: 'Chapter One', dest: 'chapter-one', items: [
+          { title: 'Section 1.1', dest: [{ num: 1, gen: 0 }], items: [] }
+        ] },
+        { title: 'Chapter Two', dest: [{ num: 3, gen: 0 }], items: [] }
+      ]
+    }],
+    getDestination: async name => name === 'chapter-one' ? [{ num: 1, gen: 0 }] : null,
+    getPageIndex: async ref => ref.num
+  }));
+  assert.deepEqual(result.outline, [
+    { p: 1, title: 'Chapter One' },
+    { p: 3, title: 'Chapter Two' }
+  ]);
+}
+
 // Embedded page labels are returned for publisher DOI page-range mapping.
 {
   const result = await readPdfPages(bytes, fakePdfjs({
