@@ -1,3 +1,13 @@
+## Offline provider availability guard — 23 December 2026
+
+- The first offline guidance correction was too narrow: the provider registry can still select Judge0 while offline because provider capability and current network reachability are separate checks.
+- The final guard now checks `providerCanRun()`, not only whether a provider was selected. A network-required Judge0 provider therefore produces the explicit offline-runtime status even though its capability probe still succeeds.
+- The editor help also reports that a compatible local C++ runtime is required for offline execution and none is currently available. The existing Judge0 provider and offline data boundary are unchanged.
+- Backup before this correction: `backup/codeforces-phase5-before-offline-provider-capability-guard-20261223`.
+- Exact implementation commit: `b7472c2cfc9186097d369d2763d18fc872b3edd7`. Exact-head browser validation is pending.
+
+---
+
 ## Offline execution availability correction — 23 December 2026
 
 - The integrated browser acceptance run reached the cold-offline workspace and found that the execution limitation was not clearly communicated. The run buttons were disabled, but the status and editor help still showed the generic online Judge0 description.
