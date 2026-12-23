@@ -113,6 +113,23 @@ class DocumentIngestionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Full-page OCR requires a PDF input"):
                 convert(source, Path(root) / "converted", engine="markitdown", ocr_mode="full-page")
 
+    def test_formula_enrichment_requires_pinned_model_revision(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / "notes.pdf"
+            source.write_bytes(b"pdf")
+            with self.assertRaisesRegex(ValueError, "pinned 40-character lowercase Hugging Face model commit SHA"):
+                convert(source, Path(root) / "converted", engine="docling", formula_enrichment=True)
+
+    def test_formula_enrichment_rejects_markitdown_inputs(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / "notes.txt"
+            source.write_text("Source.", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Formula enrichment requires a PDF input"):
+                convert(
+                    source, Path(root) / "converted", engine="markitdown",
+                    formula_enrichment=True, formula_model_revision="a" * 40
+                )
+
     def test_invalid_ocr_mode_is_rejected_before_conversion(self):
         with tempfile.TemporaryDirectory() as root:
             source = Path(root) / "notes.txt"
