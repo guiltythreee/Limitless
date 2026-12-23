@@ -77,7 +77,8 @@ async function makeEpub() {
   <body><h1>Cover</h1><p>Non-linear cover matter.</p></body>
 </html>`);
   zip.file("OEBPS/toc.ncx", `<?xml version="1.0" encoding="UTF-8"?>
-<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1" xml:lang="en">
+  <head><meta name="dtb:uid" content="urn:uuid:lectern-epub-test"/></head>
   <docTitle><text>Lectern Test EPUB</text></docTitle>
   <navMap>
     <navPoint id="one" playOrder="1"><navLabel><text>Chapter One</text></navLabel><content src="chapter-one.xhtml"/></navPoint>
