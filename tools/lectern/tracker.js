@@ -285,7 +285,7 @@ function addForm() {
       }
     } catch (error) {
       status.textContent = format === 'epub'
-        ? (error.message || 'That file could not be read as an EPUB.')
+        ? (error.message || 'That file could not be read as an EPUB.') + (window.__LECTERN_EPUB_DIAGNOSTICS__ ? ' [diagnostic: ' + (error.cause?.stack || error.cause?.message || String(error.cause || 'no parser cause')) + ']' : '')
         : 'That file could not be read as a PDF.';
     }
   };
