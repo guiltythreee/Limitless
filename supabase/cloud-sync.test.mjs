@@ -38,6 +38,12 @@ const registeredKeys = [...source.match(/const SYNC_KEYS = new Set\(\[([\s\S]*?)
 const serverKeys = [...allowlistMigration.match(/p_storage_key = any \(array\[([\s\S]*?)\]::text\[\]/)[1].matchAll(/'([^']+)'/g)].map(match => match[1]).sort();
 assert.deepEqual(serverKeys, registeredKeys,
   "the SQL RPC allowlist exactly matches the browser's explicit sync registry");
+const schemaServerKeys = [...schema.match(/p_storage_key = any \\(array\\[([\\s\\S]*?)\\]::text\\[\\]/)[1].matchAll(/'([^']+)'/g)]
+  .map(match => match[1]).sort();
+assert.deepEqual(schemaServerKeys, registeredKeys,
+  "the fresh-install CAS RPC allowlist exactly matches the browser's explicit sync registry");
+assert.match(schema, /p_storage_key like 'limitless\\.competition\\.codeforces-note\\.v1\\.%'/,
+  "the fresh-install CAS RPC allows only the documented dynamic Codeforces note-key prefix");
 const schemaReadPolicy = schema.split('create policy "Users can read their own progress"')[1]
   ?.split('drop policy if exists "Users can insert their own progress"')[0];
 assert.ok(schemaReadPolicy, "fresh-install schema defines a dedicated SELECT RLS policy");
