@@ -36,49 +36,54 @@ def validate(data: object) -> list[str]:
         if missing:
             errors.append(f"{prefix} missing fields: {', '.join(sorted(missing))}")
             continue
+
         identifier = item["id"]
-        if not isinstance(identifier, str) or not identifier:
+        if not isinstance(identifier, str) or not identifier.strip():
             errors.append(f"{prefix}.id must be a non-empty string")
         elif identifier in seen:
             errors.append(f"duplicate capability id: {identifier}")
         else:
             seen.add(identifier)
 
-        for field in ("name", "owner", "availability", "local_data_owner", "evidence_note"):
+        for field in ("name", "owner", "availability", "local_data_owner", "evidence_note", "service_worker"):
             if not isinstance(item[field], str) or not item[field].strip():
                 errors.append(f"{prefix}.{field} must be a non-empty string")
 
+        valid_lists: dict[str, bool] = {}
         for field in ("offline_actions", "network_required", "excluded_data", "contract_tests"):
             values = item[field]
-            if not isinstance(values, list) or not values or any(not isinstance(v, str) or not v.strip() for v in values):
+            valid = isinstance(values, list) and bool(values) and all(
+                isinstance(value, str) and value.strip() for value in values
+            )
+            valid_lists[field] = valid
+            if not valid:
                 errors.append(f"{prefix}.{field} must be a non-empty array of strings")
 
         manifest = item["manifest"]
         if manifest is not None:
-            manifest_path = ROOT / manifest
-            if not manifest_path.is_file():
-                errors.append(f"{prefix}.manifest does not exist: {manifest}")
+            if not isinstance(manifest, str) or not manifest.strip():
+                errors.append(f"{prefix}.manifest must be null or a non-empty path")
             else:
-                try:
-                    manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
-                    assets = manifest_data.get("assets")
-                    if not isinstance(assets, list) or not assets:
-                        errors.append(f"{prefix}.manifest must contain a non-empty assets array")
-                except (json.JSONDecodeError, AttributeError):
-                    errors.append(f"{prefix}.manifest is not a valid offline manifest: {manifest}")
+                manifest_path = ROOT / manifest
+                if not manifest_path.is_file():
+                    errors.append(f"{prefix}.manifest does not exist: {manifest}")
+                else:
+                    try:
+                        manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+                        assets = manifest_data.get("assets") if isinstance(manifest_data, dict) else None
+                        if not isinstance(assets, list) or not assets:
+                            errors.append(f"{prefix}.manifest must contain a non-empty assets array")
+                    except (OSError, json.JSONDecodeError):
+                        errors.append(f"{prefix}.manifest is not a readable JSON manifest: {manifest}")
 
-        worker_path = ROOT / item["service_worker"]
-        if not worker_path.is_file():
-            errors.append(f"{prefix}.service_worker does not exist: {item['service_worker']}")
+        worker = item["service_worker"]
+        if isinstance(worker, str) and worker.strip() and not (ROOT / worker).is_file():
+            errors.append(f"{prefix}.service_worker does not exist: {worker}")
 
-        for test_path in item["contract_tests"]:
-            if not (ROOT / test_path).is_file():
-                errors.append(f"{prefix}.contract_tests path does not exist: {test_path}")
-
-        if not item["local_data_owner"].strip():
-            errors.append(f"{prefix}.local_data_owner must explain feature-owned local data")
-        if not item["excluded_data"]:
-            errors.append(f"{prefix}.excluded_data must explicitly describe excluded data")
+        if valid_lists["contract_tests"]:
+            for test_path in item["contract_tests"]:
+                if not (ROOT / test_path).is_file():
+                    errors.append(f"{prefix}.contract_tests path does not exist: {test_path}")
     return errors
 
 
