@@ -334,6 +334,13 @@
 
   function queueWrite(key, value, deleted) {
     if (suppress || externalSignoutCleanup || !isSyncable(key)) return;
+    if (outboxRestoreFailedUserId === activeUserId) {
+      // Keep local-first writes in their normal storage surface while the
+      // durable outbox is unreadable. Rewriting it from an incomplete map
+      // would destroy records that must be recovered by the user.
+      setState("error", "The saved cloud-sync outbox is unreadable; local progress is retained and cloud sync remains paused.");
+      return;
+    }
     const previous = pending.get(key);
     const row = { storage_key: key, value_text: deleted ? null : value, is_deleted: !!deleted };
     if (!activeUserId) {
@@ -756,6 +763,13 @@
         }
       }
       if (previousOwner === userId) {
+        for (const [key, row] of pending) {
+          if (!localBeforeHydration.has(key)) continue;
+          const localValue = localBeforeHydration.get(key);
+          if (row.is_deleted || localValue !== row.value_text) {
+            row.conflict = conflictSnapshot(row, remote.get(key), "local-value-changed-while-outbox-unreadable");
+          }
+        }
         for (const [key, remoteRow] of remote) {
           if (!isSyncable(key) || pending.has(key) || !localBeforeHydration.has(key)) continue;
           const localValue = localBeforeHydration.get(key);
@@ -873,7 +887,8 @@
       clearNetworkRetry();
       externalSignoutCleanup = true;
       const previousUserId = pendingOwnerUserId || activeUserId;
-      if (previousUserId && !persistPending(previousUserId)) {
+      if (previousUserId && outboxRestoreFailedUserId !== previousUserId &&
+          !persistPending(previousUserId)) {
         pendingOwnerUserId = previousUserId;
         activeUserId = null;
         ready = false;
