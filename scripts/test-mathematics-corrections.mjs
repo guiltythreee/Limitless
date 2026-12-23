@@ -37,7 +37,7 @@ assert.equal(q([1, -1]), -2);
 assert.match(la03, /For a regular \(primitive\) finite-state chain/);
 assert.match(la03, /periodicity or reducibility can prevent convergence/);
 
-assert.match(calculus, /Take \\(g\(x\)=x\\) as \\(x\\to0\\)/);
+assert.ok(calculus.includes("g(x)=x") && calculus.includes("f(g(x))=1") && calculus.includes("f(0)=0"));
 const f = (y) => y === 0 ? 0 : 1;
 const g = (x) => x;
 assert.equal(f(0), 0);
