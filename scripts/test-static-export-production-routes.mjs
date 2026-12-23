@@ -5,6 +5,8 @@ import { homepageScriptPaths } from "./homepage-script-references.mjs";
 
 const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 const dispatchWorkflow = readFileSync(new URL("../.github/workflows/dispatch-cloudflare-deploy.yml", import.meta.url), "utf8");
+const readOnlyProductionSmokeWorkflow = readFileSync(new URL("../.github/workflows/read-only-production-smoke.yml", import.meta.url), "utf8");
+const projectTracker = readFileSync(new URL("../docs/PROJECT_TRACKER.md", import.meta.url), "utf8");
 
 const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", import.meta.url), "utf8");
 const codeforcesAnalyticsUi = readFileSync(new URL("../codeforces-red/codeforces-analytics-ui.js", import.meta.url), "utf8");
@@ -182,6 +184,15 @@ test("production smoke verifies EPUB reader, vendor licenses and offline app-she
     "each EPUB asset must be fetched from the exact deployed Worker version");
   assert.match(verifier, /asset\.contentType[\s\S]*arrayBuffer\(\)/,
     "production smoke must validate EPUB asset MIME types and non-empty response bodies");
+});
+
+test("read-only production smoke resolves the exact deployed Worker version from the project tracker", () => {
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("Resolve exact deployed Worker version from Project Tracker"));
+  assert.ok(readOnlyProductionSmokeWorkflow.includes("steps.worker-version.outputs.worker_version_id"));
+  assert.ok(!readOnlyProductionSmokeWorkflow.includes("e31fea6e-f3c8-4ad8-803e-7fdec205605f"),
+    "the read-only smoke must not retain a stale hard-coded Worker version");
+  assert.ok(projectTracker.includes("**Deployed Worker version:** `e87a32d6-694b-4059-af32-5478316f71e2`"),
+    "the project tracker must record the exact deployed Worker version");
 });
 
 test("production smoke covers the MT200 practice workspace and all four published paper/solution pairs", () => {
