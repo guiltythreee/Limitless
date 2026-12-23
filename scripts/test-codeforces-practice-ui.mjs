@@ -266,6 +266,10 @@ assert.match(workspaceController, /if \(current !== savedRenderGeneration\) retu
 assert.match(workspaceController, /const opened = await practice\.openOffline\(pack\);[\s\S]*?if \(current !== generation\) return;/, "late offline opens cannot overwrite a newer navigation status");
 assert.match(workspaceController, /const closed = await practice\.close\(\);[\s\S]*?if \(closed === false\)/, "browser back closes through the draft-preserving workspace controller");
 assert.match(workspaceController, /if \(current === generation\) byId\("cf-practice-workspace"\)\.hidden = true;/, "an old offline save cannot hide a newer workspace");
+assert.match(practice, /limitless:codeforces-navigation-started/, "online/offline problem navigation announces its start before awaiting storage");
+assert.match(offline, /event\.detail\?\.source !== 'offline-library'/, "offline-library opens do not invalidate their own read but other navigation does");
+assert.match(offline, /openOffline\(pack, 'offline-library'\)/, "offline-library open requests identify their navigation source");
+assert.match(browserAudit, /Stale offline package/, "browser acceptance rejects an offline package read completed after a newer navigation");
 assert.match(practice, /close\(\) \{ return close\(\); \}/, "standalone navigation can request the draft-safe close operation");
 assert.match(practice, /function rememberWorkspaceReturnFocus\(\)/, "practice captures the opener for keyboard focus restoration");
 assert.match(practice, /function restoreWorkspaceReturnFocus\(\)/, "practice restores focus after closing the workspace");
