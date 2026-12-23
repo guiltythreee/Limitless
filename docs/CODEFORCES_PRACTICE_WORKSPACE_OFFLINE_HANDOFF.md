@@ -1200,3 +1200,14 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - Existing browser audit coverage already exercises draft quota exhaustion, interrupted IndexedDB transactions, offline reload/restart, stale sample results after problem switching, concurrent-tab conflicts, and offline custom-test creation.
 - The browser audit and static UI contract were extended only; they have not been executed yet. Exact-head desktop/mobile and keyboard/screen-reader acceptance remains pending.
 - Backup before these browser-audit changes: `backup/codeforces-phase5-before-browser-recovery-acceptance-20261223`.
+
+
+## Same-problem navigation generation guards — 23 December 2026
+
+- A close/reopen of the same Codeforces problem can reuse the same problem object. Object-identity checks alone are therefore insufficient to reject old IndexedDB completions.
+- Draft-history and custom-test list rendering now capture the current draft generation and ignore both successful and failed reads from earlier workspace sessions.
+- Saved-version restore checks the generation after the pending draft flush and after loading the selected version, before it can write into the current draft.
+- Named checkpoint creation, conflict removal/listing, cross-tab reconciliation, and custom-test save/edit/remove operations recheck the generation after each asynchronous boundary.
+- Custom-test suite loading also captures the execution generation, so a delayed list request from a previous session cannot start tests after the same problem is reopened.
+- The existing generation counters and IndexedDB stores are reused; no additional state store or request coordinator was introduced.
+- Static regression assertions were added. Browser and unit tests remain deferred until the implementation batch is complete.
