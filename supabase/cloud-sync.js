@@ -379,6 +379,10 @@
     }
     await flush();
 
+    // A direct account switch can interrupt the queued flush. Never interpret
+    // the replacement account's pending map as proof that this import completed.
+    if (activeUserId !== userId || !ready) return false;
+
     // Retain the recoverable guest snapshot if any cloud write failed.
     const complete = rows.every(row => !pending.has(row.storage_key));
     if (complete) return clearGuest();
