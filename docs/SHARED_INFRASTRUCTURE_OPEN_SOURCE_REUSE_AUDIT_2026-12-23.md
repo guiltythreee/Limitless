@@ -94,7 +94,9 @@ Licence labels above are upstream repository/package metadata as inspected for t
 
 Added `tooling/offline-capabilities/registry.json` as a separate, read-only inventory for offline application behavior. The integration registry remains the source of truth for adopted open-source dependencies; this inventory answers a different question: which application shells are cached, who owns local data, which actions still need a network, and which tests provide evidence.
 
-The first four entries cover Lectern, Codeforces practice, the Competition workspace and Math Trainer. Each entry points to its feature-owned service worker, any checked-in offline manifest, local-data owner, explicit online-only actions, excluded data and contract tests. Codeforces' shell is declared directly in its service worker rather than a separate JSON manifest, so its registry manifest reference is intentionally null.
+The five entries cover Lectern, Codeforces practice, Virtual Contests, the Competition workspace and Math Trainer. Each entry points to its feature-owned service worker, any checked-in offline manifest, local-data owner, explicit online-only actions, excluded data and contract tests. Codeforces' shell is declared directly in its service worker rather than a separate JSON manifest, so its registry manifest reference is intentionally null.
+
+Each entry also distinguishes the declared asset source from runtime-discovered dependencies. This matters for Codeforces: its worker has a static shell list, but it also fetches the KaTeX stylesheet and scripts and discovers the font URLs from the stylesheet at install time. A static list alone would understate that cache closure. The registry validator checks each declaration source and tests that this dynamic dependency class remains documented.
 
 The inventory is deliberately not a global cache manifest or a claim that every feature is fully offline. In particular, authentication, Supabase responses, cloud-sync payloads, account refresh and remote content remain network-dependent; user data remains with its existing feature owner. It does not authorize bulk course-content downloads or cross-feature storage.
 
