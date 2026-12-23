@@ -708,7 +708,8 @@
     const generation = draftGeneration;
     try {
       const current = await window.LimitlessCodeforcesOffline?.getDraft?.(problem, 'cpp17');
-      if (!current || current.revision <= draftRevision || generation !== draftGeneration) return;
+      if (activeProblem !== problem || generation !== draftGeneration
+        || !current || current.revision <= draftRevision) return;
       const editor = $('cf-practice-code');
       if (editor.value === draftSavedSource) {
         editor.value = current.sourceCode;
@@ -1000,14 +1001,18 @@
   }
   async function submitToCodeforces() {
     if (!activeProblem) return;
+    const problemAtStart = activeProblem;
+    const generationAtStart = draftGeneration;
     const code = $('cf-practice-code').value;
     if (!code.trim()) { setStatus('Write a solution before opening Codeforces submission.'); return; }
-    const destination = problemUrl(activeProblem);
+    const destination = problemUrl(problemAtStart);
     window.open(destination, '_blank', 'noopener');
     try {
       await navigator.clipboard.writeText(code);
+      if (activeProblem !== problemAtStart || generationAtStart !== draftGeneration) return;
       setStatus('Solution copied. Complete the submission in the Codeforces form that opened in a new tab. If it did not open, allow pop-ups and try again.');
     } catch {
+      if (activeProblem !== problemAtStart || generationAtStart !== draftGeneration) return;
       setStatus('Could not access the clipboard. Copy the code manually, then open Codeforces to submit.');
     }
   }
