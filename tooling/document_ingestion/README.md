@@ -70,9 +70,7 @@ For a scan-heavy PDF, use the existing converter with Docling's Tesseract CLI ba
 
     python tooling/document_ingestion/convert_document.py --input ./references/scanned-source.pdf --output-dir ./working/scanned-source-ocr --engine docling --ocr-mode full-page
 
-The `tesseract-auto` mode uses Tesseract for image regions while retaining embedded text; `full-page` forces OCR over every page. Both require Tesseract CLI and English trained data on PATH. The corpus audit uses `tesseract-auto` to avoid the pinned Docling release's RapidOCR legacy-checkpoint/PyTorch 2.6 incompatibility; it does not weaken PyTorch's safe `weights_only` loading. The provenance sidecar records `ocr_mode: full-page` and `ocr_engine: tesseract-cli`. Keep the automatic and OCR drafts side by side when comparing a source; OCR output remains unapproved and can contain recognition errors.
-
-The opted-in real-corpus audit runs the scan-labelled WO200 past-paper PDF through both automatic extraction and forced full-page Tesseract OCR. It records the OCR engine version, source/output hashes, output sizes and basic Markdown structure diagnostics. This proves the OCR path runs, not that OCR or equation/layout extraction is accurate.
+The default `auto` mode delegates OCR selection to Docling. For repeatable local OCR, `tesseract-auto` uses Tesseract for image regions while retaining embedded text; `full-page` forces OCR over every page. Both explicit Tesseract modes require Tesseract CLI and English trained data on PATH. The corpus audit uses `tesseract-auto` to avoid the pinned Docling release's RapidOCR legacy-checkpoint/PyTorch 2.6 incompatibility; it does not weaken PyTorch's safe `weights_only` loading. The provenance sidecar records `ocr_mode: full-page` and `ocr_engine: tesseract-cli`. Keep the automatic and OCR drafts side by side when comparing a source; OCR output remains unapproved and can contain recognition errors.
 
 ## Formula enrichment with CodeFormulaV2
 
@@ -80,4 +78,4 @@ For a technical PDF where mathematical formulas are embedded as page images, ena
 
     python tooling/document_ingestion/convert_document.py --input ./references/technical-guide.pdf --output-dir ./working/technical-guide-formulas --engine docling --ocr-mode tesseract-auto --formula-enrichment --formula-model-revision <40-character-model-commit-sha>
 
-The model is `docling-project/CodeFormulaV2` (0.3B parameters, CDLA-Permissive-2.0). The converter refuses formula enrichment without a pinned 40-character lowercase commit SHA and records the repository/revision in the provenance sidecar. Formula output is a review draft, not a proof or a substitute for subject review.
+The model is [docling-project/CodeFormulaV2](https://huggingface.co/docling-project/CodeFormulaV2) (0.3B parameters, CDLA-Permissive-2.0). Its immutable revision is recorded in `tooling/document_ingestion/model-revisions.json`. The converter refuses formula enrichment without a pinned 40-character lowercase commit SHA and records the repository/revision in the provenance sidecar. Formula output is a review draft, not a proof or a substitute for subject review.
