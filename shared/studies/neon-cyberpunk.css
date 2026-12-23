@@ -163,7 +163,7 @@ html:is([data-study-theme="dark"], :not([data-theme="light"]):not([data-study-th
   box-shadow: var(--study-neon-glow);
 }
 html:is([data-study-theme="dark"], :not([data-theme="light"]):not([data-study-theme="light"])) body.study-neon.gt .top,
-html:is([data-study-theme="dark"], :not([data-theme="light"]):not([data-study-theme="light"])) body.study-neon.gt aside { background: rgba(5,11,23,.9); }
+html:is([data-study-theme="dark"], :not([data-theme="light"]):not([data-study-theme="light"])) body.study-neon.gt aside { background: color-mix(in srgb, var(--ll-dark-bg) 90%, transparent); }
 html:is([data-study-theme="dark"], :not([data-theme="light"]):not([data-study-theme="light"])) body.study-neon.gt .stage-card,
 html:is([data-study-theme="dark"], :not([data-theme="light"]):not([data-study-theme="light"])) body.study-neon.gt .stage-view,
 html:is([data-study-theme="dark"], :not([data-theme="light"]):not([data-study-theme="light"])) body.study-neon.gt .topic-view,
