@@ -1,5 +1,13 @@
 # Current checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
 
+## Probability focused study workspace — 24 December 2026
+
+- Draft implementation branch: `feat/probability-focused-study-workspace-20261224`, based on main `73a54c7740e3b679f73cddfad166a913826b5881` (five commits ahead, zero behind at checkpoint).
+- The Probability chapter experience now prioritises the question list; scope selection is integrated into one compact toolbar and bookmarks, mistakes and test history are secondary actions under Review. Removed duplicated header shortcuts and the oversized practice overview; the existing Progress destination remains.
+- Existing question/player/progress stores, routes, IDs and lesson modes are preserved. No new dependency or storage migration.
+- Handoff: [Probability focused study workspace](PROBABILITY_FOCUSED_STUDY_WORKSPACE_HANDOFF_2026-12-24.md). Exact-head CI and rendered browser acceptance are pending. Probability static export must be republished through the existing freshness-gated publisher after merge; no production deployment is claimed.
+
+
 ## Mainline state
 
 **Initial detector/export release source:** `fcf97f3cee3c0af0f0f3c7804bff2b3ff0d25cab` (deployment run [#51323022874](https://github.com/guiltythreee/Limitless/actions/runs/51323022874), Worker `e7e86874-2c1e-43ec-b2ca-072bc72924f4`). PR #1353 then merged as `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`; its merge-triggered deployment [#51323614513](https://github.com/guiltythreee/Limitless/actions/runs/51323614513) deployed Worker `9398d7ab-c95b-4ec7-915e-47bca547e51a`. The subsequent mainline deployment [#51323999852](https://github.com/guiltythreee/Limitless/actions/runs/51323999852), from source `9c5c20a4d9eb5a1b705a183db2af295107570a19`, deployed Worker `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3` and verified the EPUB/PDF chapter modules plus Downloads registry in production. Documentation-only PRs #1355, #1358 and #1359 then merged as `8b68af5a0250702416a765b956719ded5af64c00`, `627647b4f52758fabc742f2a018eb3fc98feb151` and `fa0369f1f03dd148e7100270e796115cb11e7cb9`; they did not change the runtime. **Latest verified production Worker:** `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3`.
