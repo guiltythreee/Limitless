@@ -244,3 +244,8 @@ See [Dependency security and upstream drift](DEPENDENCY_SECURITY_AND_UPSTREAM_DR
 ## Production verification — 17 December 2026
 
 Cloudflare deployment [#50093685852](https://github.com/guiltythreee/Limitless/actions/runs/50093685852) completed successfully on main after all five export-only refreshes were merged. The run passed the published-export freshness gate, Bookkeys production build, content registry and route validation, Studies/navigation interoperability, search-index compatibility, Worker/static-asset deployment, Bookkeys route/static-asset smoke, open-source tooling lab asset smoke, production Bookkeys iframe browser test and production search-index publication. This confirms the deployment gate was resolved by regenerating the affected static exports; no export freshness bypass was used. Human visual/accessibility review of the browser labs remains outstanding.
+
+
+### Real EPUB fixture coverage
+
+The CI fixture downloaded from Project Gutenberg (Moby-Dick, eBook #2701) is identified by EPUBCheck as EPUB 2.0.1, despite the `images.epub` filename; it is not an EPUB 3 fixture. Its EPUBCheck report is clean, while DAISY Ace reports missing accessibility metadata. The EDRLab large-tables fixture is EPUB 3.0 and remains a diagnostic negative fixture with known EPUBCheck and Ace findings. The generated Limitless synthetic EPUB 3.4 is the strict passing baseline. Do not describe the Gutenberg sample as EPUB3 or treat an EPUBCheck pass as an accessibility pass.
