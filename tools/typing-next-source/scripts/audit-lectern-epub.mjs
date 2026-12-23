@@ -331,7 +331,9 @@ try {
     };
   });
   assert.deepEqual(annotationSnapshotAfterExport, annotationSnapshotBeforeExport, "chapter export must preserve existing CFI annotations and attachments");
-  await page.getByRole("button", { name: /^(?:Read|Continue reading)$/ }).click();
+  const resumeButton = page.getByRole("button", { name: /^(?:Read|Continue reading)$/ });
+  await resumeButton.waitFor({ state: "visible" });
+  await resumeButton.click();
   await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
   const chapterTwoFrame = await frameContaining("#epub-two");
   await chapterTwoFrame.locator("#epub-two").waitFor({ timeout: 15_000 });
