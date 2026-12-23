@@ -7,23 +7,27 @@ MCQs with concise *and* detailed solutions on reveal, a timed exam simulator, me
 calculators and browser-local progress.
 
 ## Requirements
-- Node.js 20.9 or later
+- Node.js 22
 - npm
 
 ## Run locally
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 Open http://localhost:3000.
 
-## Production build (deploy to the Limitless repo)
-```bash
-npm run sync        # re-import the Markdown question bank (see below)
-npm run build       # static export into "out/"
+## Build and publish
+
+```sh
+npm run build
 ```
-Copy the contents of `out/` into `../metallurgy/` in the Limitless repository — that is
-the folder the hub card links to.
+
+The static export is written to `out/` for local inspection. Do not copy it into the root repository by hand. The root `.github/workflows/test-metallurgy.yml` workflow runs the module regression suite, validates the static routes, builds the site and exercises representative exported routes in Chromium. Its publisher submits the validated output through the dedicated `automation/metallurgy-export` pull request.
+
+The generated `metallurgy/` directory carries `.source-commit` provenance and a deterministic build ID. The root release workflow blocks Cloudflare deployment when the export no longer matches the current source inputs. Regenerate and merge a fresh export PR; do not bypass the freshness gate.
+
+Useful local checks include `npm run test:ingestion`, `npm run test:quality`, `npm run test:lsr1`, `npm run test:cloud-sync-wiring` and `npm run test:resilience`. The full CI workflow runs additional course, learning, export and browser acceptance checks.
 
 ## Architecture
 - `app/page.tsx`: discipline landing page ("Metallurgical and Materials Engineering") with
@@ -40,15 +44,19 @@ the folder the hub card links to.
 `npm run sync` parses the question bank and solutions folder:
 
 ```
-node scripts/sync.mjs "C:\Users\DELL\OneDrive\Desktop\MT3rdSem\MT202PM\MCQ_Question_Bank"
+node scripts/sync.mjs "<path-to-approved-question-bank>"
 ```
 
-into `public/data/mt202/ch01.json … ch09.json` (+ `index.json`). The app fetches one
-chapter at a time, so re-run `npm run sync` and `npm run build` after editing any
-Markdown file — nothing is retyped, nothing drifts.
+into `public/data/mt202/ch01.json … ch09.json` (+ `index.json`). Keep source paths
+local to the command line; never commit machine-specific absolute paths or private
+source locations. The app fetches one chapter at a time, so re-run the appropriate
+sync command and validate the generated data before building after Markdown changes.
 
 ## Connect it to the existing Limitless site
 The hub (`tools.js` in the Limitless repo) links to this build as the
 "Metallurgical and Materials Engineering" card under Studies & Disciplines, next to
 Probability. The build uses `basePath = /metallurgy`, so keep the deployed folder named
 `metallurgy`.
+
+
+Pull-request runs validate and upload an artifact only. The publisher job runs from `main` after merge and creates the export PR; a feature-branch validation run does not publish production assets.
