@@ -87,3 +87,25 @@ When the detector finds no reliable boundaries, it returns no inferred chapters.
 - Production deploy and iframe: `.github/workflows/deploy-cloudflare.yml`
 
 See [the dated implementation/validation handoff](BOOKKEYS_LECTERN_SHARED_PDF_HANDOFF_2026-12-14.md) for merged PRs, exact checks, deployment and remaining real-PDF validation.
+
+## Representative EPUB corpus acceptance — 23 December 2026
+
+The existing Lectern browser acceptance already exercises a synthetic EPUB and the pinned EDRLab \`large-tables.epub\` fixture (5,801 bytes; Git blob \`a2eccdbb92d02d38b18c5ce04016ea52663f0eb0\`, fetched from Thorium test-suite commit \`c1be2e7bacb98befcbd1223fd7c9d37fbecf17c8\`). The EDRLab fixture covers front matter, multiple XHTML spine documents, a non-linear navigation item and package-root-style TOC href repair.
+
+The expanded acceptance adds six checksum-pinned fixtures selected from xberg-io's EPUB edge-case corpus at revision \`e0c684de8beb8817b16d1ba451d56bdc38b7df72\`. The corpus's \`EPUB_EDGE_CASES.md\` and \`ATTRIBUTIONS.md\` document per-file provenance and rights. CI fetches the content-addressed objects from the public xberg bucket into its temporary directory, checks both byte length and SHA-256, and does not commit or publish the binaries.
+
+| Fixture | Rights recorded by corpus | Additional coverage |
+| --- | --- | --- |
+| IDPF Children's Literature | Public domain in the USA, stated in its package document | EPUB3 navigation document included in the spine; image-only cover |
+| Project Gutenberg #1661, The Adventures of Sherlock Holmes | Public domain in the USA | EPUB2 spine-linked NCX and a long multi-chapter work |
+| W3C \`nav-spine_in-spine\` | W3C Software and Document License | Minimal navigation-document-in-spine conformance case |
+| W3C \`pkg-spine-order-svg\` | W3C Software and Document License | SVG spine items and exact spine-order preservation |
+| W3C \`ocf-url_link-leaking-relative\` | W3C Software and Document License | Relative-resource paths across package directories |
+| Standard Ebooks, Frankenstein | CC0 1.0, stated in package metadata | Long-form reflowable publication with a substantial spine |
+
+Each fixture is passed through the canonical \`shared/epub/chapter-splitter.mjs\` in Chromium. Acceptance checks the EPUB/OCF container, first uncompressed \`mimetype\` entry, selected spine order, manifest-to-archive resource closure, retained EPUB3 navigation and EPUB2 NCX where declared, distinct chapter identifiers, and source-byte immutability. The existing EDRLab UI acceptance remains the end-to-end import/review/export/reopen/annotation/offline test.
+
+**Reuse decision:** Borrow the xberg corpus's provenance, content-addressed object URLs, and per-document SHA-256 pins; no parser, runtime dependency, storage layer, or competing test framework is introduced. The existing Lectern Playwright audit and shared splitter remain the owners. The EDRLab fixture remains independently pinned to its upstream Git blob.
+
+**Validation state for this change:** exact-head Lectern Tests and Agent PR evidence are pending. This corpus expansion does not establish physical Android Chrome/iOS Safari or native file-picker acceptance. Bookkeys remains deferred; no production deployment is part of this acceptance-only change.
+
