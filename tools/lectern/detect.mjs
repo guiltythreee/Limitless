@@ -231,3 +231,30 @@ function parse(label) {
   const m = /^(?:(\d+)\.)?(\d+)$/.exec(label);
   return m ? { prefix: m[1] || '', n: Number(m[2]) } : null;
 }
+
+/**
+ * Convert reliable PDF chapter boundaries into the reader's existing outline
+ * format when a book has no exercise/problem structure. Chapter positions stay
+ * in the PDF split workflow; this outline is only a reading checklist.
+ */
+export function outlineFromChapterStarts(chapters, fallbackTitle = 'Untitled book') {
+  const cleanLine = value => String(value ?? '').replace(/[\\r\\n]+/g, ' ').replace(/\\s+/g, ' ').replace(/^#+\\s*/, '').trim().slice(0, 120);
+  const title = cleanLine(fallbackTitle) || 'Untitled book';
+  const markers = (Array.isArray(chapters) ? chapters : [])
+    .filter(chapter => chapter && Number.isInteger(chapter.p) && chapter.p >= 0)
+    .slice()
+    .sort((a, b) => a.p - b.p);
+  const seen = new Set();
+  const unique = markers.filter(chapter => {
+    if (seen.has(chapter.p)) return false;
+    seen.add(chapter.p);
+    return true;
+  });
+  if (!unique.length) return '';
+  const out = ['# ' + title];
+  unique.forEach((chapter, index) => {
+    const chapterTitle = cleanLine(chapter.title) || 'Chapter ' + (index + 1);
+    out.push('## ' + chapterTitle, '### Reading', '1');
+  });
+  return out.join('\\n') + '\\n';
+}
