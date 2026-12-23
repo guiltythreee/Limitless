@@ -217,9 +217,9 @@ test("handles the tracked WO200 past-paper scan as readable text or an explicit 
     "../../../../../metallurgy/data/wo200/resources/wo200-past-papers-scan.pdf",
     import.meta.url,
   )));
+  let result: Awaited<ReturnType<typeof readPdf>>;
   try {
-    const result = await readPdf(bytes);
-    assertValidCorpusChapterMap(result, "wo200-past-papers-scan.pdf");
+    result = await readPdf(bytes);
   } catch (error) {
     assert.equal((error as { pdfEmpty?: boolean }).pdfEmpty, true,
       "the scan may be image-only, but parser corruption must not be misclassified as an empty scan");
@@ -227,6 +227,8 @@ test("handles the tracked WO200 past-paper scan as readable text or an explicit 
       fixture: "wo200-past-papers-scan.pdf",
       outcome: "explicit-image-only",
     }));
+    return;
   }
+  assertValidCorpusChapterMap(result, "wo200-past-papers-scan.pdf");
 });
 
