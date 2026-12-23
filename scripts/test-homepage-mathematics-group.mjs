@@ -24,6 +24,14 @@ assert.ok(interdisciplinaryStart >= 0 && interdisciplinaryEnd > interdisciplinar
 const interdisciplinarySection = home.slice(interdisciplinaryStart, interdisciplinaryEnd);
 assert.ok(interdisciplinarySection.includes('href="quant-trading/"'), "Quant Trading must remain available in Interdisciplinary Paths");
 assert.ok(interdisciplinarySection.includes("<strong>Quantitative Finance &amp; Trading</strong>"), "Quant Trading must be labelled as a quantitative-finance pathway");
+const gamesStart = home.indexOf('<section class="dashboard-panel" id="games-strategy"');
+const gamesEnd = home.indexOf("</section>", gamesStart);
+assert.ok(gamesStart >= 0 && gamesEnd > gamesStart, "Games & Strategy directory must exist");
+const gamesSection = home.slice(gamesStart, gamesEnd);
+assert.ok(gamesSection.includes('href="game-theory/"') && gamesSection.includes("<strong>Game Theory</strong>"));
+assert.ok(gamesSection.includes("<strong>Chess</strong>"));
+assert.ok(gamesSection.includes('aria-disabled="true"') && !gamesSection.includes('href="chess/"'),
+  "Chess must be discoverable but not linked before publication");
 assert.ok(studiesSection.includes('href="metallurgy/"'), "Metallurgy must remain in the academic-discipline directory");
 assert.ok(!studiesSection.includes('href="humanities/"'), "Humanities must not be presented as a single academic discipline");
 assert.ok(!interdisciplinarySection.includes('href="humanities/"'), "The draft-only Humanities domain must remain hidden from the homepage until its graph is publishable");
@@ -139,10 +147,6 @@ const branches = [
     "title": "Applied Mathematics, Mathematical Economics and Operations Research",
     "available": [
       [
-        "Game Theory",
-        "../game-theory/"
-      ],
-      [
         "Guesstimation",
         "../guesstimation/"
       ]
@@ -189,11 +193,12 @@ for (const branch of branches) {
     assert.ok(!card.includes("href="), name + " must not be clickable before a course is published");
   }
 }
-assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain available under Applied Mathematics");
+assert.ok(!mathematics.includes('href="../game-theory/"'), "Game Theory must be removed from Applied Mathematics");
 assert.ok(mathematics.includes('href="../quant-trading/"'), "Quant Trading must remain discoverable as a separate interdisciplinary pathway");
 assert.ok(mathematics.includes("Applied Mathematics, Mathematical Economics and Operations Research"), "Applied Mathematics branch must use the full academic classification");
 assert.equal(home.split('href="quant-trading/"').length - 1, 1, "Quant Trading must appear exactly once in the separate interdisciplinary directory");
-assert.ok(academicSearchRules.some(rule => rule.prefix === "game-theory/" && rule.category === "Mathematics"), "Game Theory search entries must be classified under Mathematics");
+assert.ok(academicSearchRules.some(rule => rule.prefix === "game-theory/" && rule.category === "Games & Strategy"), "Game Theory search entries must be classified under Games & Strategy");
+assert.ok(academicSearchRules.some(rule => rule.prefix === "chess/" && rule.category === "Games & Strategy"), "Chess route must be reserved under Games & Strategy");
 assert.ok(academicSearchRules.some(rule => rule.prefix === "quant-trading/" && rule.category === "Quantitative Finance"), "Quant Trading search entries must be classified under Quantitative Finance");
 assert.ok(academicSearchRules.some(rule => rule.prefix === "mathematics/" && rule.category === "Mathematics"),
   "Mathematics landing page must be indexed in the Mathematics search category");
