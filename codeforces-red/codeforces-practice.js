@@ -887,6 +887,7 @@
     updateExecutionAvailability();
     restoreWorkspaceReturnFocus();
     window.dispatchEvent(new CustomEvent("limitless:codeforces-problem-closed"));
+    return true;
   }
   async function runTestCases(testCases, suiteLabel) {
     if (!activeProblem || running) return false;
@@ -1112,6 +1113,7 @@
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('cf-practice-workspace').hidden) close(); });
   }
   window.LimitlessCodeforcesPractice = {
+    close() { return close(); },
     open(problem) {
       rememberWorkspaceReturnFocus();
       setDraftStatus('Saving the previous draft before switching…');
