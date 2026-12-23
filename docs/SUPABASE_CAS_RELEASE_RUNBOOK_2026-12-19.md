@@ -159,9 +159,11 @@ Feature-owned browser exports are not a backup of the Supabase cloud mirror. The
 
 **The generation is stored in the same database and therefore is not independently durable across a restore.** The safety property depends on the external recovery gate: block application writes and all CAS/API traffic before restoring; keep the gate closed after restore; rotate the generation using a privileged operator SQL session; verify the new generation differs from the value recorded outside the restored database and that the authenticated read RPC reports it enabled; only then reopen traffic. CAS takes `FOR SHARE` on the control row, so an in-flight CAS and a generation rotation serialize. Browser roles cannot rotate or disable the fence. If rotation or verification fails, keep traffic blocked.
 
-The Node regression suite and disposable PostgreSQL/pgTAP suite check that a prior-generation outbox is rejected even when its integer revision matches the restored row. The client now fetches the current row revision before presenting the restore conflict, so the user can explicitly choose either the cloud version or a local replacement against the new generation. **A real disposable database dump/restore rehearsal is still required** to verify the external gate, restore rewind, post-restore rotation, RPC behavior, and cleanup end to end. The live project's backup configuration and restore procedure have not been inspected.
+The exact-head CI run [#51414697777](https://github.com/guiltythreee/Limitless/actions/runs/51414697777) passed on commit `5eb47aa13907b0307b91cfbd78d82593b5840d25`. Its disposable PostgreSQL restore rehearsal used a data-only dump of both `public.user_progress` and `public.cloud_sync_control`, changed the live fixture, truncated and restored those tables, verified that the snapshot revision and old database generation had both been rewound, rotated the generation through a privileged SQL session, and confirmed that an old-generation CAS returned `generation-conflict` at the same integer revision. The same exact-head run passed all 41 pgTAP assertions and the real two-browser/two-account local Supabase acceptance test.
 
-Until that rehearsal and independent human review pass, do not claim backup/restore compatibility or resume sync after a production restore.
+This is evidence for the database-level dump/restore and generation-rotation sequence in a disposable PostgreSQL environment. It does **not** exercise an external traffic gate, Supabase-managed PITR, the live project's backup configuration/retention, or the production restore operator procedure. Those remain unverified. The client fetches the current row revision before presenting the restore conflict, allowing the user to choose the cloud version or a local replacement against the new generation.
+
+Until the external traffic-gate procedure is independently exercised, the live project's backup/PITR coverage is confirmed, and independent human review passes, do not claim production backup/restore compatibility or resume sync after a production restore.
 
 ## 4. Synthetic acceptance test
 
@@ -245,5 +247,8 @@ rotation or verification cannot be completed, keep traffic blocked. Never
 manually rewrite client outboxes or adopt a generation from the restored backup.
 
 The migration and client changes have not been applied to any production
-project. This procedure still requires disposable restore-rehearsal evidence
-and independent human review before production authorization.
+project. The exact-head disposable PostgreSQL dump/restore rehearsal passed in
+CI run [#51414697777](https://github.com/guiltythreee/Limitless/actions/runs/51414697777).
+External traffic-gate operation, Supabase-managed PITR/backup coverage and the
+live restore procedure remain unverified; independent human review is also
+required before production authorization.
