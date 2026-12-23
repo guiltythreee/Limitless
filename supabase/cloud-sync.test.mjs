@@ -425,6 +425,66 @@ assert.equal(invalidOutbox.storage.getItem(OUTBOX_KEY), invalidOutboxRaw,
 assert.equal(invalidOutbox.window.LimitlessCloudSync.isReady(), false,
   "account hydration remains blocked when a syncable outbox row is invalid");
 
+  
+// A valid prefix followed by a malformed row must not be partially serialized
+// over the durable outbox when a later online retry re-enters hydration.
+const partialOutboxRaw = JSON.stringify([
+  {
+    storage_key: PROGRESS_KEY,
+    value_text: offlineLocalValue,
+    is_deleted: false,
+    base_revision: null,
+    generation: GENERATION
+  },
+  {
+    storage_key: QUANT_CAREER_PROGRESS_KEY,
+    value_text: 42,
+    is_deleted: false
+  }
+]);
+const partialOutbox = await boot({
+  [OUTBOX_KEY]: partialOutboxRaw,
+  "limitless.cloud-sync.owner": USER_ID
+}, [], { allowSyncError: true });
+assert.equal(partialOutbox.storage.getItem(OUTBOX_KEY), partialOutboxRaw,
+  "a partially valid outbox remains byte-for-byte intact after failed restoration");
+assert.equal(partialOutbox.upserts.length, 0,
+  "no CAS writes are attempted from a partially restored outbox");
+assert.equal(partialOutbox.window.LimitlessCloudSync.isReady(), false,
+  "a partially valid outbox cannot enable account hydration");
+
+// Once the user repairs the durable record, online recovery must restore every
+// row rather than first overwriting it with the earlier partial in-memory map.
+const repairedOutboxRaw = JSON.stringify([
+  {
+    storage_key: PROGRESS_KEY,
+    value_text: offlineLocalValue,
+    is_deleted: false,
+    base_revision: null,
+    generation: GENERATION
+  },
+  {
+    storage_key: QUANT_CAREER_PROGRESS_KEY,
+    value_text: JSON.stringify({ completed: ["recovered-second-record"] }),
+    is_deleted: false,
+    base_revision: null,
+    generation: GENERATION
+  }
+]);
+partialOutbox.storage.setItem(OUTBOX_KEY, repairedOutboxRaw);
+partialOutbox.fireWindowEvent("online");
+for (let attempt = 0; attempt < 40 &&
+    (!partialOutbox.window.LimitlessCloudSync.isReady() || partialOutbox.remoteRows.length < 2); attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(partialOutbox.window.LimitlessCloudSync.isReady(), true,
+  "a repaired outbox can recover through the normal online hydration path");
+assert.deepEqual(
+  partialOutbox.remoteRows.map(row => row.storage_key).sort(),
+  [PROGRESS_KEY, QUANT_CAREER_PROGRESS_KEY].sort(),
+  "online recovery replays every repaired outbox row without dropping the valid suffix"
+);
+
 // First session: a local write is persisted immediately, but its cloud upsert fails.
 const first = await boot({}, remoteRows, { failures: 1 });
 first.storage.setItem(PROGRESS_KEY, offlineLocalValue);
