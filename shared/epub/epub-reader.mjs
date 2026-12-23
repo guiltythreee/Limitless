@@ -205,7 +205,7 @@ var EPUB_SECTION_OPTIONAL = [
 
 function epubSectionBody(title) {
   var t = epubNormalizeChapterTitle(title).toLowerCase();
-  var m = t.match(/^(?:(?:chapter|part|book|volume|vol|section|act|scene|canto|letter)\\s+)?(?:[0-9]{1,4}|[ivxlcdm]{1,7})(?=\\s|$|[.):,\\-])[\\s.):,\\-]*/);
+  var m = t.match(/^(?:(?:chapter|part|book|volume|vol|section|act|scene|canto|letter)\s+)?(?:[0-9]{1,4}|[ivxlcdm]{1,7})(?=\s|$|[.):,\-])[\s.):,\-]*/);
   return m ? t.slice(m[0].length) : t;
 }
 
@@ -214,7 +214,7 @@ function epubSectionRequired(title) {
   if (!t) return true;
   if (/^[0-9]{1,4}$/.test(t) || /^[ivxlcdm]{1,7}$/.test(t)) return true;
   body = epubSectionBody(t) || t;
-  forms = [body, body.replace(/^(?:the|a|an)\\s+/, "")];
+  forms = [body, body.replace(/^(?:the|a|an)\s+/, "")];
   for (i = 0; i < EPUB_SECTION_OPTIONAL.length; i++) {
     word = EPUB_SECTION_OPTIONAL[i];
     if (forms.some(function (form) { return form === word || form.indexOf(word + " ") === 0 || form.indexOf(word + ":") === 0 || form.indexOf(word + ",") === 0; })) return false;
