@@ -701,6 +701,58 @@ try {
 
   for (const fixture of pinnedCorpusFixtures) await acceptPinnedCorpusFixture(fixture);
 
+  // Unsupported dependency metadata must retain the complete source package.
+  // This synthetic regression also exercises nested navigation pruning: the
+  // chapter with xml:base falls back conservatively, while the supported sibling
+  // still prunes unreferenced bytes and keeps only its own nested TOC entry.
+  const fallbackSourceZip = await JSZip.loadAsync(readFileSync(epubPath));
+  const flatNav = await fallbackSourceZip.file("OEBPS/nav.xhtml").async("string");
+  const nestedNav = flatNav.replace(
+    '<li><a href="chapter-one.xhtml">Chapter One</a></li>\n    <li><a href="chapter-two.xhtml">Chapter Two</a></li>',
+    '<li><a href="chapter-one.xhtml">Chapter One</a><ol><li><a href="chapter-two.xhtml">Chapter Two</a></li></ol></li>',
+  );
+  assert.notEqual(nestedNav, flatNav, "the nested-navigation fallback fixture must be constructed");
+  fallbackSourceZip.file("OEBPS/nav.xhtml", nestedNav);
+  const firstChapter = await fallbackSourceZip.file("OEBPS/chapter-one.xhtml").async("string");
+  fallbackSourceZip.file("OEBPS/chapter-one.xhtml",
+    firstChapter.replace('xml:lang="en">', 'xml:lang="en" xml:base="../">'));
+  fallbackSourceZip.file("OEBPS/unreferenced.bin", Buffer.from("fallback-retention-sentinel"));
+  const fallbackSourceBytes = await fallbackSourceZip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+  const fallbackSourceHash = createHash("sha256").update(fallbackSourceBytes).digest("hex");
+  const fallbackOutputBytes = await page.evaluate(async input => {
+    const { splitEpubToZip } = await import("/shared/epub/chapter-splitter.mjs");
+    const result = await splitEpubToZip(Uint8Array.from(input.bytes), input.chapters, {
+      JSZip: window.JSZip,
+      DOMParser: window.DOMParser,
+      XMLSerializer: window.XMLSerializer,
+      firstReadableIndex: 1,
+      linearIndices: [1, 2],
+    });
+    return Array.from(new Uint8Array(await result.blob.arrayBuffer()));
+  }, {
+    bytes: Array.from(fallbackSourceBytes),
+    chapters: [{ p: 1, title: "Chapter One" }, { p: 2, title: "Chapter Two" }],
+  });
+  const fallbackOutputZip = await JSZip.loadAsync(Buffer.from(fallbackOutputBytes));
+  const fallbackPackages = Object.values(fallbackOutputZip.files).filter(entry => !entry.dir && /\.epub$/i.test(entry.name));
+  assert.equal(fallbackPackages.length, 2, "nested-navigation fallback fixture must emit two chapter packages");
+  const firstFallbackPackage = await JSZip.loadAsync(await fallbackPackages[0].async("uint8array"));
+  assert.ok(firstFallbackPackage.file("OEBPS/unreferenced.bin"),
+    "xml:base uncertainty must conservatively retain unreferenced source resources");
+  const firstFallbackNav = await firstFallbackPackage.file("OEBPS/nav.xhtml").async("string");
+  assert.match(firstFallbackNav, /href="chapter-one\.xhtml"/);
+  assert.doesNotMatch(firstFallbackNav, /href="chapter-two\.xhtml"/,
+    "nested navigation must remove links outside the selected chapter range");
+  const secondFallbackPackage = await JSZip.loadAsync(await fallbackPackages[1].async("uint8array"));
+  assert.equal(secondFallbackPackage.file("OEBPS/unreferenced.bin"), null,
+    "a supported chapter must still prune unreferenced resources");
+  const secondFallbackNav = await secondFallbackPackage.file("OEBPS/nav.xhtml").async("string");
+  assert.doesNotMatch(secondFallbackNav, /href="chapter-one\.xhtml"/);
+  assert.match(secondFallbackNav, /href="chapter-two\.xhtml"/,
+    "nested navigation must preserve the selected child entry");
+  assert.equal(createHash("sha256").update(fallbackSourceBytes).digest("hex"), fallbackSourceHash,
+    "unsupported-dependency fallback must not mutate source EPUB bytes");
+
   assert.deepEqual(pageErrors, [], "EPUB reading and annotation flows must not throw");
   assert.deepEqual(externalRequests, [], "EPUB import, reading and annotations must use local assets only");
   await context.close();
