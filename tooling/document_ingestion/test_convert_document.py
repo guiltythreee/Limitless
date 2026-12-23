@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from convert_document import convert, sha256_file
+from audit_real_pdf_corpus import markdown_diagnostics
 
 
 class DocumentIngestionTests(unittest.TestCase):
@@ -21,6 +22,16 @@ class DocumentIngestionTests(unittest.TestCase):
                 return types.SimpleNamespace(text_content="# Extracted local content")
 
         return types.SimpleNamespace(MarkItDown=FakeMarkItDown)
+
+    def test_markdown_diagnostics_count_equations_not_delimiter_tokens(self):
+        diagnostics = markdown_diagnostics(
+            "$x = 1$\n$y = 2$\n\\(z = 3\\)\n"
+            "<!-- formula-not-decoded -->\n<!-- image -->"
+        )
+        self.assertEqual(diagnostics["math_expression_count"], 3)
+        self.assertEqual(diagnostics["math_delimiter_count"], 6)
+        self.assertEqual(diagnostics["formula_placeholder_count"], 1)
+        self.assertEqual(diagnostics["image_placeholder_count"], 1)
 
     def test_sha256_is_stable_and_64_chars(self):
         with tempfile.TemporaryDirectory() as root:
