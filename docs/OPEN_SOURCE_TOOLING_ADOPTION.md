@@ -18,6 +18,7 @@
 | 8. Math animation | Manim Community 0.22.1 | Reproducible mathematical video source (law of large numbers pilot) | Exact-head render passes in heavyweight CI; MP4 is an artifact, not auto-published |
 | 9. Dataset cleaning | OpenRefine 3.10.0 | Reviewed whitespace-normalisation recipe for local CSV/TSV copies | Local loopback only; external API is internal/unversioned, so pin and regression-test |
 | 10. Coding agent platform | OpenHands Agent Canvas 1.54.0 + repository microagent | Run an agent against a clean, isolated snapshot and export a reviewable patch | Local Docker container; no source history, remote, GitHub credentials, production secrets, Docker socket or host home mount |
+| 11. Reader runtime assets | PDF.js 4.10.38; pdf-lib 1.17.1; epub.js 0.3.93; JSZip 3.10.1 | Locally vendored PDF/EPUB viewing, PDF export and archive handling | Same-origin local browser assets; no runtime CDN fetch |
 
 ## Commands
 
@@ -205,7 +206,7 @@ Statuses are deliberately conservative:
 - **Degraded:** at least one mapped check failed or was cancelled.
 - **Not run:** no mapped check passed, or a human-only acceptance gate remains outstanding.
 
-The report maps each integration to the existing functional checks rather than treating package installation as proof. Document ingestion requires both the lightweight MarkItDown smoke and the monthly Docling smoke; the browser-Python group requires both JupyterLite build and browser interaction evidence. Lean remains **Not run** until independent subject-expert review; CI cannot clear that gate. The registry's `scheduled_pending_first_run` status means the cadence is configured but no scheduled report has yet been produced. Historical adoption/deployment evidence is never promoted to current health.
+The report maps each integration to the existing functional checks rather than treating package installation as proof. The reader-runtime-assets group is included through the existing `node --test tools/lectern/tests/test-viewer-assets.mjs` contract in `epub-quality`; the health report is tested against the registry so no registered integration can silently disappear from reporting. Document ingestion requires both the lightweight MarkItDown smoke and the monthly Docling smoke; the browser-Python group requires both JupyterLite build and browser interaction evidence. Lean remains **Not run** until independent subject-expert review; CI cannot clear that gate. The registry's `scheduled_pending_first_run` status means the cadence is configured but no scheduled report has yet been produced. Historical adoption/deployment evidence is never promoted to current health.
 
 ## Dependency vulnerability monitoring — 17 December 2026
 
