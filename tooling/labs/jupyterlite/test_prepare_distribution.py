@@ -84,6 +84,20 @@ class PrepareDistributionTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     prepare_distribution.prepare_distribution(root, base_url)
 
+    def test_rejects_symlinked_distribution_root(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory)
+            actual = parent / "actual"
+            actual.mkdir()
+            link = parent / "distribution"
+            try:
+                link.symlink_to(actual, target_is_directory=True)
+            except (OSError, NotImplementedError) as error:
+                self.skipTest(f"directory symlinks unavailable on this runner: {error}")
+
+            with self.assertRaisesRegex(ValueError, "root must not be a symlink"):
+                prepare_distribution.validate_distribution_tree(link)
+
     def test_rejects_symlink_in_distribution_tree(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "distribution"
