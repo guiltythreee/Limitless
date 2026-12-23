@@ -182,6 +182,7 @@ export default function ChessPuzzle(){
           const parsed=JSON.parse(data) as {schemaVersion?:number;events?:ChessAttemptEvent[]};
           if(parsed.schemaVersion===1&&Array.isArray(parsed.events)){
             exportData=JSON.stringify({
+              ...parsed,
               schemaVersion:1,
               events:[...parsed.events,...unsavedAttemptsRef.current]
             },null,2);
