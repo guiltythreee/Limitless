@@ -1237,3 +1237,11 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - Added static regression assertions for both guards. No additional state store, event bus, or browser dependency was introduced.
 - Backup before this change: `backup/codeforces-phase5-before-clipboard-cross-tab-stale-guards-20261223`.
 - Validation remains deferred until the implementation batch is complete.
+
+
+## Dedicated browser acceptance workflow — 23 December 2026
+
+- Added `.github/workflows/test-codeforces-practice-browser.yml` to run the existing Playwright audit on relevant Codeforces changes.
+- It reuses the repository's existing Playwright dependency installation and static HTTP server, then executes the existing browser audit against the local app shell. No new browser test harness or app server implementation was added.
+- The workflow runs static Codeforces contracts and the full browser acceptance, including IndexedDB quota/interrupted writes, custom-test/checkpoint recovery, local/remote disconnect behavior, stale same-problem reads, cold offline restart, and keyboard navigation in both entry points.
+- The workflow has not completed yet; exact-head Actions status is being checked.
