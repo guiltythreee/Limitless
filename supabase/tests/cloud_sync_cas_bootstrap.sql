@@ -53,18 +53,25 @@ CREATE POLICY "Users can delete their own progress" ON public.user_progress
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_progress TO authenticated;
 
 CREATE SCHEMA IF NOT EXISTS extensions;
--- The Supabase image's GraphQL DDL watchers reference its schema-version
--- sequence. This fixture does not test GraphQL, and the watcher can fail when
--- pgTAP is installed into the disposable database, before CAS migrations run.
--- Disable only those two cache-notification triggers during extension setup.
+-- The Supabase image's GraphQL DDL watchers can fail when pgTAP is
+-- installed into this disposable database. Preserve each trigger's original
+-- enabled mode so the fixture does not change database behavior after setup.
 DO $fixture$
 DECLARE
   trigger_name text;
+  enabled_modes jsonb;
 BEGIN
-  FOR trigger_name IN
-    SELECT evtname
-      FROM pg_event_trigger
-  LOOP
+  SELECT coalesce(jsonb_object_agg(evtname, evtenabled), '{}'::jsonb)
+    INTO enabled_modes
+    FROM pg_event_trigger;
+
+  PERFORM set_config(
+    'limitless.fixture_event_trigger_modes',
+    enabled_modes::text,
+    false
+  );
+
+  FOR trigger_name IN SELECT evtname FROM pg_event_trigger LOOP
     EXECUTE format('ALTER EVENT TRIGGER %I DISABLE', trigger_name);
   END LOOP;
 END
@@ -73,13 +80,25 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 DO $fixture$
 DECLARE
   trigger_name text;
+  trigger_mode text;
+  enabled_modes jsonb;
 BEGIN
-  FOR trigger_name IN
-    SELECT evtname
-      FROM pg_event_trigger
+  enabled_modes := current_setting('limitless.fixture_event_trigger_modes', true)::jsonb;
+  FOR trigger_name, trigger_mode IN
+    SELECT key, value FROM jsonb_each_text(enabled_modes)
   LOOP
-    EXECUTE format('ALTER EVENT TRIGGER %I ENABLE', trigger_name);
+    CASE trigger_mode
+      WHEN 'A' THEN
+        EXECUTE format('ALTER EVENT TRIGGER %I ENABLE ALWAYS', trigger_name);
+      WHEN 'R' THEN
+        EXECUTE format('ALTER EVENT TRIGGER %I ENABLE REPLICA', trigger_name);
+      WHEN 'O' THEN
+        EXECUTE format('ALTER EVENT TRIGGER %I ENABLE', trigger_name);
+      ELSE
+        NULL;
+    END CASE;
   END LOOP;
+  PERFORM set_config('limitless.fixture_event_trigger_modes', '', false);
 END
 $fixture$;
 GRANT USAGE ON SCHEMA extensions TO PUBLIC;
