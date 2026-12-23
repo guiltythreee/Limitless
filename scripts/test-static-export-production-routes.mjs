@@ -193,7 +193,7 @@ test("read-only production smoke resolves the exact deployed Worker version from
   assert.ok(readOnlyProductionSmokeWorkflow.includes("steps.worker-version.outputs.worker_version_id"));
   assert.ok(!readOnlyProductionSmokeWorkflow.includes("e31fea6e-f3c8-4ad8-803e-7fdec205605f"),
     "the read-only smoke must not retain a stale hard-coded Worker version");
-  const deployedVersionLine = projectTracker.split(/\\r?\\n/).find(line => line.startsWith("**Deployed Worker version:** `"));
+  const deployedVersionLine = projectTracker.split(/\r?\n/).find(line => line.startsWith("**Deployed Worker version:** `"));
   assert.ok(deployedVersionLine && /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(deployedVersionLine),
     "the project tracker must record a valid deployed Worker version");
 });
