@@ -5,7 +5,7 @@
 **Latest main:** `26e6fabe485d585606d055b0a0b8ac6041ae6d01`  
 **Working branch:** `feature/cross-device-cas-mainline-20261223`  
 **Review PR:** [#1281](https://github.com/guiltythreee/Limitless/pull/1281)  
-**Current PR head:** `1f22807abd36eddcdd2f07ce419e1fe609d3eb68`, 173 commits ahead and 0 behind `main`; 14 files in the PR diff. PR #1281 remains open and draft; GitHub reports it mergeable. Current exact-head CI and remaining scope are recorded in the latest checkpoint at the end of this handoff.
+**Current PR head:** `2816d11ef4f10961f14e4afa968b2bcb5509e89a`, 174 commits ahead and 0 behind `main`; 14 files in the PR diff. PR #1281 remains open and draft; GitHub reports it mergeable. Current exact-head CI and remaining scope are recorded in the latest checkpoint at the end of this handoff.
 
 ## User outcome
 
@@ -129,4 +129,33 @@ These CI results validate the code and migration behavior in disposable CI infra
 **Scope for the current workstream**
 - Continue only cross-device sync implementation, tests, security review preparation and sync documentation.
 - Do not modify compiler functionality or competitive-programming/Codeforces section functionality as part of this workstream.
+- No production migration, deployment, merge or sync activation without explicit release authorization.
+
+
+## Current checkpoint — 23 December 2026, PR head 2816d11e
+
+**Branch/main reconciliation**
+- PR head: `2816d11ef4f10961f14e4afa968b2bcb5509e89a`.
+- Main: `26e6fabe485d585606d055b0a0b8ac6041ae6d01`.
+- Comparison: **174 commits ahead, 0 behind**; 14 files in the PR diff.
+- The latest commit is documentation-only. Sync runtime, migrations, schema and regression tests are unchanged from the previously validated implementation.
+- PR #1281 remains open, draft and mergeable. No merge, deployment, production migration, production write or sync activation has occurred.
+
+**Current-head validation**
+- [Supabase Cloud Sync CAS run 51334959557](https://github.com/guiltythreee/Limitless/actions/runs/51334959557): **passed** on this PR head.
+- [P6 Learning Player Contract Types run 51334959566](https://github.com/guiltythreee/Limitless/actions/runs/51334959566): **passed**.
+- [Build Probability run 51334959533](https://github.com/guiltythreee/Limitless/actions/runs/51334959533): **passed**.
+- [Build Logical Reasoning run 51334959630](https://github.com/guiltythreee/Limitless/actions/runs/51334959630): **passed**.
+- The open-source tooling validation was still in progress when this checkpoint was recorded; no outcome is claimed here.
+- Conditional/manual-heavy jobs are not counted as completed validations.
+
+**Outstanding release gates**
+- No submitted PR reviews or inline review threads are present.
+- Independent human review of SQL permissions, RLS, grants, migration/fresh-install parity, account isolation and client conflict handling remains outstanding.
+- Disposable real two-browser/two-account acceptance remains outstanding. Existing Node tests use simulated independent browser/storage contexts and do not replace that acceptance.
+- Confirm backups and active-client compatibility before any migration. Keep the PR draft until independent review and disposable acceptance pass.
+
+**Scope**
+- Continue only cross-device sync implementation, tests, security-review preparation and sync documentation.
+- Compiler and competitive-programming section development are outside this workstream and remain untouched.
 - No production migration, deployment, merge or sync activation without explicit release authorization.
