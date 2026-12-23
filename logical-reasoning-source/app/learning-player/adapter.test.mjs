@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createReasoningPlayerAdapter } from "./adapter-core.ts";
 import { reasoningPlayerAdapter } from "./adapter.ts";
+import { allQuestions, correctSet, displayQuestionByKey, isMulti, toDisplayOptionIndices, toSourceOptionIndices } from "../lib/questions.ts";
 
 const question = {
   key: "lesson-a:0",
@@ -75,3 +76,27 @@ assert.throws(() => reasoningPlayerAdapter.grade(realNumeric, {
 }), TypeError);
 
 console.log("Logical Reasoning player adapter: 19 assertions passed");
+
+
+// The source bank's correct answers were position-skewed. Learner-visible order is
+// deterministic per question, balanced across the archive, and stable for saved progress.
+const displayedCounts = [0, 0, 0, 0];
+let singleChoiceCount = 0;
+for (const sourceQuestion of allQuestions) {
+  const displayedQuestion = displayQuestionByKey[sourceQuestion.key];
+  assert.ok(displayedQuestion, `missing display question ${sourceQuestion.key}`);
+  assert.deepEqual([...displayedQuestion.item.options].sort(), [...sourceQuestion.item.options].sort(),
+    `option content must be preserved for ${sourceQuestion.key}`);
+  const sourceCorrect = correctSet(sourceQuestion.item).map((index) => sourceQuestion.item.options[index]).sort();
+  const displayedCorrect = correctSet(displayedQuestion.item).map((index) => displayedQuestion.item.options[index]).sort();
+  assert.deepEqual(displayedCorrect, sourceCorrect, `correct option mapping must be preserved for ${sourceQuestion.key}`);
+  assert.deepEqual(toDisplayOptionIndices(displayedQuestion, toSourceOptionIndices(displayedQuestion, [0])), [0],
+    `saved option indexes must round-trip for ${sourceQuestion.key}`);
+  if (!sourceQuestion.item.numericAnswer && !isMulti(sourceQuestion.item)) {
+    displayedCounts[displayedQuestion.item.answer]++;
+    singleChoiceCount++;
+  }
+}
+assert.equal(singleChoiceCount, 180, "the published Logical Reasoning bank currently contains 180 single-choice questions");
+assert.deepEqual(displayedCounts, [45, 45, 45, 45],
+  "learner-visible correct answers must be balanced equally across A, B, C and D");

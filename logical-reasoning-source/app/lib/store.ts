@@ -3,7 +3,7 @@ import { createStorageGuard } from "../../../shared/studies/storage-guard";
 import { useSyncExternalStore } from "react";
 import type { MistakeCategory } from "../../../shared/studies/mistakes";
 import { isMistakeCategory } from "../../../shared/studies/mistakes";
-import { allQuestions, grade, questionByKey, type Status } from "./questions";
+import { allQuestions, displayQuestionByKey, grade, questionByKey, toSourceOptionIndices, type Status } from "./questions";
 import { pathways } from "../content";
 import { buildRewardRecords, dispatchRewardUpdate, sanitiseRewardRecords, CHECKPOINT_PASS_THRESHOLD, type DifficultyTier, type RewardRecord } from "../../../shared/rewards.mjs";
 
@@ -25,7 +25,7 @@ const storageGuard = createStorageGuard(STORAGE_KEY);
 export type Attempt = {
   id: string;
   q: string; // question key
-  picked: number[];
+  picked: number[]; // canonical source-order option indexes
   score: number; // 0..1
   status: Exclude<Status, "unattempted">;
   ms: number; // time spent on this attempt
@@ -33,7 +33,7 @@ export type Attempt = {
   mistakeCategory?: MistakeCategory;
   reviewedAt?: number;
 };
-export type Draft = { ms: number; picked: number[] };
+export type Draft = { ms: number; picked: number[] }; // picked uses canonical source-order option indexes
 export type TestRecord = {
   id: string;
   ts: number;
@@ -424,11 +424,12 @@ function prepareAttempts(inputs: AttemptInput[]) {
     const question = questionByKey[input.q];
     if (!question || !Array.isArray(input.picked) || input.picked.length === 0) continue;
     const ts = Date.now();
-    const g = grade(question.item, input.picked);
+    const sourcePicked = toSourceOptionIndices(displayQuestionByKey[input.q] ?? question, input.picked);
+    const g = grade(question.item, sourcePicked);
     const attempt: Attempt = {
       id: `${ts}-${Math.random().toString(36).slice(2, 7)}`,
       q: input.q,
-      picked: [...input.picked],
+      picked: sourcePicked,
       score: g.score,
       status: g.status,
       ms: Math.max(0, Math.round(input.ms)),
@@ -585,7 +586,8 @@ export function recordTest(t: TestRecord) {
 /** Saves a half-finished question. Does not re-render anything; it only protects against refreshes. */
 export function saveDraft(q: string, draft: Draft) {
   ensureLoaded();
-  state = { ...state, drafts: { ...state.drafts, [q]: draft } };
+  const sourcePicked = toSourceOptionIndices(displayQuestionByKey[q] ?? questionByKey[q], draft.picked);
+  state = { ...state, drafts: { ...state.drafts, [q]: { ...draft, picked: sourcePicked } } };
   persist();
 }
 export function clearDraft(q: string) {
