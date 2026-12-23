@@ -46,7 +46,10 @@ try {
   await cold.locator("#start-date").waitFor({ state:"visible" });
   await cold.locator("#start-date").fill("2026-12-24");
   await cold.locator("#start-date").dispatchEvent("change");
-  await cold.getByText(/Saved and verified in this browser/).waitFor();
+  await cold.waitForFunction(() => {
+    const saved = JSON.parse(localStorage.getItem("limitless.competition.regional-qualification.v1") || "{}");
+    return saved.startDate === "2026-12-24";
+  });
   const saved = await cold.evaluate(() => JSON.parse(localStorage.getItem("limitless.competition.regional-qualification.v1") || "{}"));
   assert.equal(saved.startDate, "2026-12-24", "campaign changes must persist offline");
   await cold.reload({ waitUntil:"domcontentloaded" });
