@@ -277,7 +277,7 @@ async function boot(seed, remoteRows, options = {}) {
                 .sort((a, b) => a.storage_key.localeCompare(b.storage_key))
                 .slice(0, pageSize)
                 .map((row) => ({ ...row }));
-              return { data: page, error: null };
+              return { data: options.transformPage ? options.transformPage(page, afterKey) : page, error: null };
             },
           };
           return query;
@@ -1730,5 +1730,17 @@ assert.equal(
 );
 assert.equal(pagedHydration.window.LimitlessCloudSync.getStatus(), "synced",
   "a fully paged account snapshot completes normal hydration");
+
+/* A malformed or unordered server page must never be partially hydrated. */
+const malformedPage = await boot({ "limitless.cloud-sync.owner": USER_ID }, manyRemoteNotes, {
+  transformPage(page) {
+    page[1] = { ...page[1], storage_key: page[0].storage_key };
+    return page;
+  },
+});
+assert.equal(malformedPage.storage.getItem(manyRemoteNotes[0].storage_key), null,
+  "an unordered page is rejected before any partial remote snapshot is applied");
+assert.equal(malformedPage.window.LimitlessCloudSync.getStatus(), "error",
+  "malformed pagination is surfaced as a sync error instead of a false successful hydration");
 
 console.log("Supabase cloud-sync: revision CAS, offline recovery, account isolation, explicit conflict resolution, tombstones, legacy outbox rejection and quota-failure guards passed.");
