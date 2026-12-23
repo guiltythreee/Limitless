@@ -530,7 +530,7 @@ const clearDuringRecovery = await boot({
   [OUTBOX_KEY]: partialOutboxRaw,
   "limitless.cloud-sync.owner": USER_ID,
   [PROGRESS_KEY]: offlineLocalValue
-}, [], { allowSyncError: true });
+}, [], { allowSyncError: true, failSetKeys: [OUTBOX_KEY] });
 clearDuringRecovery.storage.clear();
 assert.equal(clearDuringRecovery.storage.getItem(OUTBOX_KEY), partialOutboxRaw,
   "clear() cannot erase the unreadable durable outbox");
