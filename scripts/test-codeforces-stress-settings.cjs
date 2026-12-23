@@ -178,6 +178,16 @@ test("offline disconnect aborts online execution and counterexample replay", () 
   assert.match(workbenchSource, /root\.addEventListener\("online", refreshAvailability\)/);
 });
 
+test("statement loading aborts on disconnect and retries after reconnect without stale rendering", () => {
+  const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
+  assert.match(practice, /signal: statementController\.signal/);
+  assert.match(practice, /activeStatementController\.abort\(\)/);
+  assert.match(practice, /switchGeneration !== draftSwitchGeneration\) return false/);
+  assert.match(practice, /statementNeedsRetry = true/);
+  assert.match(practice, /if \(activeProblem && statementNeedsRetry\)[\s\S]*void loadProblem\(problem\)/);
+  assert.match(practice, /statementNeedsRetry = false;[\s\S]*cancelActiveExecution\(\);[\s\S]*activeProblem = pack\.problem/);
+});
+
 test("practice diagnostics expose provider exit code, time and memory when available", () => {
   const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
   const execution = fs.readFileSync(require.resolve("../codeforces-red/codeforces-execution.js"), "utf8");
