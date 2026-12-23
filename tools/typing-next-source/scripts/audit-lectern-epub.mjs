@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -108,6 +109,23 @@ async function makeEpub() {
   return file;
 }
 
+async function fetchPinnedEdrLabFixture() {
+  const url = "https://raw.githubusercontent.com/edrlab/thorium-reader-epub-tests/c1be2e7bacb98befcbd1223fd7c9d37fbecf17c8/Rare_EPUB_test_suit/large-tables.epub";
+  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  assert.equal(response.status, 200, "the pinned EDRLab EPUB fixture must be downloadable");
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.equal(bytes.length, 5801, "the pinned EDRLab fixture size must remain stable");
+  const gitBlobSha = createHash("sha1")
+    .update(Buffer.from("blob " + bytes.length + "\0"))
+    .update(bytes)
+    .digest("hex");
+  assert.equal(gitBlobSha, "a2eccdbb92d02d38b18c5ce04016ea52663f0eb0",
+    "the downloaded EDRLab fixture must match its pinned Git blob");
+  const file = path.join(tempRoot, "edrlab-large-tables.epub");
+  writeFileSync(file, bytes);
+  return file;
+}
+
 const server = createServer((request, response) => {
   const url = new URL(request.url || "/", "http://127.0.0.1");
   const file = resolveFile(url.pathname);
@@ -129,6 +147,7 @@ await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ headless: true });
 const epubPath = await makeEpub();
+const edrlabEpubPath = await fetchPinnedEdrLabFixture();
 const pageErrors = [];
 const externalRequests = [];
 
@@ -388,6 +407,64 @@ try {
   await page.getByText("My EPUB note survives a reload.").waitFor();
   await page.getByRole("button", { name: "Highlights", exact: true }).click();
   await page.getByText(/distinctive passage for highlighting/).waitFor();
+
+  // Exercise a pinned third-party EPUB rather than relying only on the synthetic
+  // acceptance book above. EDRLab's 5.8 KB fixture has front matter, three XHTML
+  // reading documents, a non-linear navigation spine item and package-root-style
+  // navigation hrefs that need unambiguous basename recovery during export.
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.locator(".bt-form input[type=file]").setInputFiles(edrlabEpubPath);
+  try {
+    await page.getByText(/Found 4 EPUB chapters/).waitFor({ timeout: 20_000 });
+  } catch (error) {
+    const status = await page.locator(".bt-hint").textContent().catch(() => "no import status");
+    throw new Error("Pinned EDRLab EPUB chapter detection did not complete. Import status: " + status +
+      "; browser errors: " + pageErrors.join(" | ") + "; " + error.message);
+  }
+  const edrlabOutline = await page.locator("textarea.bt-outline").inputValue();
+  assert.match(edrlabOutline, /Forewords/);
+  assert.match(edrlabOutline, /large-table-overflow/);
+  assert.match(edrlabOutline, /large-table-no-overflow/);
+  assert.match(edrlabOutline, /large-table-hiden-columns/);
+  await page.getByRole("button", { name: "Add book", exact: true }).click();
+  await page.getByRole("heading", { name: "Large tables - Rare epubs", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Split chapters into EPUBs", exact: true }).click();
+  await page.getByRole("heading", { name: "Split into chapter EPUBs", exact: true }).waitFor();
+  assert.equal(await page.locator(".bt-split-row").count(), 4,
+    "the imported publisher-style fixture must expose front matter and all three TOC chapters");
+  const [edrlabDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download chapter EPUBs (ZIP)", exact: true }).click()
+  ]);
+  const edrlabZip = await JSZip.loadAsync(readFileSync(await edrlabDownload.path()));
+  const edrlabPackages = Object.values(edrlabZip.files).filter(entry => !entry.dir && /\.epub$/i.test(entry.name));
+  assert.equal(edrlabPackages.length, 4, "one EPUB package must be exported per reviewed spine range");
+  const edrlabIds = new Set();
+  for (const entry of edrlabPackages) {
+    const packageZip = await JSZip.loadAsync(await entry.async("uint8array"));
+    assert.equal(await packageZip.file("mimetype").async("string"), "application/epub+zip");
+    const containerText = await packageZip.file("META-INF/container.xml").async("string");
+    const opfPath = containerText.match(/full-path=["']([^"']+)["']/)?.[1];
+    assert.ok(opfPath, "exported fixture EPUB must retain its package document path");
+    const opfText = await packageZip.file(opfPath).async("string");
+    const spineText = opfText.match(/<spine\b[^>]*>([\s\S]*?)<\/spine>/)?.[1] || "";
+    const linearItems = [...spineText.matchAll(/<itemref\b([^>]*)\/?\s*>/g)]
+      .filter(match => !/\blinear=["']no["']/i.test(match[1]));
+    assert.equal(linearItems.length, 1, "each exported fixture EPUB must contain exactly one linear chapter document");
+    const identifier = opfText.match(/<dc:identifier\b[^>]*>([^<]+)<\/dc:identifier>/)?.[1];
+    assert.ok(identifier, "each exported fixture EPUB must retain an identifier");
+    edrlabIds.add(identifier);
+    const navHref = opfText.match(/<item\b(?=[^>]*\bproperties=["'][^"']*\bnav\b)[^>]*\bhref=["']([^"']+)["'][^>]*>/)?.[1];
+    assert.ok(navHref, "each exported fixture EPUB must retain its EPUB navigation manifest item");
+    const navPath = path.posix.normalize(path.posix.join(path.posix.dirname(opfPath), navHref));
+    const navText = await packageZip.file(navPath).async("string");
+    const toc = navText.match(/<nav\b(?=[^>]*(?:epub:)?type=["']toc["'])[^>]*>([\s\S]*?)<\/nav>/i)?.[1] || "";
+    const tocLinks = [...toc.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)];
+    assert.equal(tocLinks.length, 1, "each exported EPUB navigation must retain only its selected chapter link");
+    const targetPath = path.posix.normalize(path.posix.join(path.posix.dirname(navPath), decodeURIComponent(tocLinks[0][1].split(/[?#]/, 1)[0])));
+    assert.ok(packageZip.file(targetPath), "the repaired EPUB navigation href must resolve inside the exported package");
+  }
+  assert.equal(edrlabIds.size, 4, "separate chapter EPUBs must receive unique package identifiers");
 
   assert.deepEqual(pageErrors, [], "EPUB reading and annotation flows must not throw");
   assert.deepEqual(externalRequests, [], "EPUB import, reading and annotations must use local assets only");
