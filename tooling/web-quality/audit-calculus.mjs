@@ -107,8 +107,9 @@ async function auditAllTopics(page) {
     const jsxgraphResource = page.locator('#calculus-resources [data-resource-id="jsxgraph-derivative-explorer"]');
     const jsxgraphCount = await jsxgraphResource.count();
     if (topicId === "derivatives") {
-      if (jsxgraphCount !== 1) fail("the derivative lesson must expose its existing JSXGraph tangent explorer");
+      if (jsxgraphCount !== 1) fail("the derivative lesson must expose its existing JSXGraph secant-to-tangent explorer");
       const resourceLink = jsxgraphResource.locator("a");
+      if (!(await resourceLink.textContent())?.toLowerCase().includes("secant-to-tangent")) fail("the JSXGraph course link must describe the secant-to-tangent limit");
       if ((await resourceLink.getAttribute("href")) !== "/tooling/labs/jsxgraph/index.html") fail("the JSXGraph lesson resource points to the wrong route");
       if ((await resourceLink.getAttribute("target")) !== "_blank") fail("the JSXGraph lesson resource should preserve the current course position");
     } else if (jsxgraphCount !== 0) {
