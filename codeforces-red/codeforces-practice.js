@@ -57,8 +57,9 @@
       target.focus();
       return;
     }
-    const fallback = document.querySelector('#cf-problem-list [data-practice-key], #cf-offline-list [data-offline-open], #workspace-problem-id');
-    if (fallback && !fallback.closest('[hidden]')) fallback.focus();
+    const fallbacks = document.querySelectorAll('#cf-problem-list [data-practice-key], #cf-offline-list [data-offline-open], #workspace-problem-id');
+    const fallback = Array.from(fallbacks).find(element => !element.closest('[hidden]'));
+    if (fallback) fallback.focus();
   }
   function problemUrl(problem) {
     const id = String(problem.contestId || '');
