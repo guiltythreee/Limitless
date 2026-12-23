@@ -126,7 +126,7 @@ The mean uses the *size* of every value, so one huge value drags it. The median 
 - **Skewness** g₁ = m₃ / m₂^(3/2). Positive: long right tail. Negative: long left tail. Zero for symmetric data.
 - **Kurtosis** = m₄ / m₂². **Excess kurtosis** g₂ = kurtosis − 3.
 
-> A normal distribution has skewness 0 and kurtosis 3 (excess 0). **Positive excess kurtosis** means heavier tails and a sharper peak than the normal: extreme values happen more often than a bell curve says. Financial returns almost always have positive excess kurtosis.
+> A normal distribution has skewness 0 and kurtosis 3 (excess 0). **Positive excess kurtosis** means the fourth central moment, after standardising by the variance squared, is greater than the normal value. It signals greater weight in large deviations in this fourth-moment sense, but it does **not** by itself guarantee both a sharper central peak and heavier asymptotic tails. Those are separate features of a distribution and should be checked from its density or tail probabilities. Financial-return samples often show positive excess kurtosis, but finite-sample estimates are sensitive to extreme observations.
 
 Skewness and kurtosis are dominated by the largest deviations (cubed and raised to the fourth power), so one extreme point can move them a lot.
 
