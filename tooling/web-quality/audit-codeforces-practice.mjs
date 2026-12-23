@@ -974,6 +974,14 @@ try {
   releaseDisconnectPoll?.();
   await page.context().setOffline(false);
   await page.waitForFunction(() => navigator.onLine === true && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
+
+  // The embedded workspace close action must remain keyboard-operable.
+  await page.locator("#cf-practice-close").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
+  if (!(await page.locator("#cf-practice-save-status").textContent()).includes("Saved locally")) {
+    fail("keyboard activation of the embedded close control did not preserve the draft status");
+  }
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
   // Offline library: package the loaded problem, then reopen it with network access disabled.
@@ -1422,6 +1430,18 @@ try {
   } finally {
     if (restartContext) await restartContext.close();
     await rm(restartProfile, { recursive: true, force: true });
+  }
+
+  // The standalone workspace shell and close control must work offline by keyboard.
+  const standaloneOfflineUrl = new URL("/codeforces-red/workspace.html?problem=2000A&offline=1", base).toString();
+  const standaloneResponse = await offlinePage.goto(standaloneOfflineUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
+  if (!standaloneResponse?.ok()) fail("standalone workspace did not load from the offline app shell");
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
+  await offlinePage.locator("#cf-practice-close").focus();
+  await offlinePage.keyboard.press("Enter");
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
+  if (!(await offlinePage.locator("#workspace-feedback").textContent()).includes("Choose another problem")) {
+    fail("keyboard activation of the standalone close control did not return focus to the problem picker");
   }
 
   await page.context().setOffline(false);
