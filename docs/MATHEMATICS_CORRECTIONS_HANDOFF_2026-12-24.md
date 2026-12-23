@@ -31,7 +31,7 @@ This pass repairs confirmed mathematical statements and assessment behaviour in 
 
 ## Regression evidence
 
-- `scripts/test-mathematics-corrections.mjs` independently recomputes the covariance, rectangular SVD reconstruction, singular Cholesky product, quadratic-form signs, bounded-distribution moments, resonant ODE residuals and representative Combinatorics counts. It also checks that all nine learner-visible Combinatorics topics have a lesson, at least three quiz items and a teaching figure.
+- `scripts/test-mathematics-corrections.mjs` independently recomputes the covariance, rectangular SVD reconstruction, singular Cholesky product, quadratic-form signs, bounded-distribution moments, resonant ODE residuals and representative Combinatorics counts. It also checks that all nine learner-visible Combinatorics topics have a lesson, at least three quiz items and a teaching figure. For Statistics Chapter 5, it verifies the full 54-item worked-solution ID inventory and independently recomputes representative MLE, information, censoring, and KL-divergence values; this is a targeted spot-check, not a cold solve of all 54 solutions.
 - `Mathematics correctness regression` runs that focused check on relevant pull requests and mainline changes.
 - `probability-source/app/lib/questions.test.mjs` checks correctly rounded answers, boundary rejection and legacy tolerance behaviour. It now independently recomputes all 34 precision-labelled numeric answer keys from their probability/counting models, and independently pins the exact answers for the other seven numeric items: all 41 assembled numeric items have an independent answer check.
 - The Probability build workflow runs the numeric-grading regression on Node 22 and Node 26.
@@ -46,7 +46,7 @@ The original 21 December audit count of four Combinatorics topics was stale rela
 
 ## Remaining Mathematics work
 
-1. Complete a full 16-parameter review of each published Mathematics course, not just the corrected examples.
+1. Complete a full 16-parameter review of each published Mathematics course, not just the corrected examples. Statistics Chapter 5 now has an inventory-integrity check for all 54 worked solutions and independent numerical spot-checks, but the remaining solutions and all MCQs still need complete independent cold-solving.
 2. Probability numeric-answer cold solve is now covered for all 41 numeric items (34 independently recomputed precision-labelled answers plus seven exact-answer checks). The remaining cold-solve work is the MCQ and worked-problem banks across Probability, Statistics, Calculus, Linear Algebra and Combinatorics; review assumptions, units and distractors.
 3. The current Probability bank has 41 numeric items: 34 prompts explicitly request decimal places and seven do not. The regression checks rounded-target acceptance and out-of-interval rejection for all 34, and pins the independently recomputed exact answers for the remaining seven.
 4. Complete a cold-solve review of all nine Combinatorics lessons and their problem families, including overlapping cases, repeated objects, adjacency restrictions, recurrence boundary cases, generating-function coefficients and transfer tasks; add depth only where independent assessment exposes a gap.
