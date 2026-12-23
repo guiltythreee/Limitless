@@ -5,7 +5,7 @@
 - **Draft PR:** [#1404 — Continuous visual quality assurance](https://github.com/guiltythreee/Limitless/pull/1404).
 - **Branch:** `project/visual-quality-assurance-20261224`.
 - **Base:** `main` at `9683196f189ef3d7939584fe85a805b3b364acef`.
-- **Head:** `f1eb67d9778b06525f8980431db38dcfc7b0b3a0` at this checkpoint. The branch is one unrelated Bookkeys fix behind current `main` (`d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7`); changed-file comparison shows no overlap with this PR.
+- **Head before this tracker update:** `ebee215282614961efab11db2501a38fbc6661e0`. This tracker-only update is the final branch change; it triggers the visual workflow so the resulting check targets the final head. The branch is one unrelated Bookkeys fix behind current `main` (`d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7`); changed-file comparison shows no overlap with this PR.
 - **Related foundation:** [#1399 — Site-wide visual development and theme parity](https://github.com/guiltythreee/Limitless/pull/1399); it remains a separate draft and needs current-main reconciliation before integration.
 - **Reuse decision:** Borrow existing Playwright, axe-core, Lighthouse CI and the whole-repository static server. No new dependencies or hosted services.
 
@@ -19,7 +19,7 @@
 
 ### Validation boundary
 
-- Exact-head Site Visual Quality Acceptance run [#51432756695](https://github.com/guiltythreee/Limitless/actions/runs/51432756695) is queued; GitHub has not assigned its job to a runner. No passing browser result is claimed. Earlier runs were cancelled as the branch advanced while jobs were still queued.
+- The previous Site Visual Quality Acceptance run [#51432756695](https://github.com/guiltythreee/Limitless/actions/runs/51432756695) remained queued and was not counted as validation. The final-head run will be recorded after this tracker update triggers it. Earlier runs were cancelled as the branch advanced while jobs were still queued.
 - The earlier run for head `23b706c994432854c5bdd856dade344c94e81c61` was cancelled after the audit script was improved to preserve screenshot/report evidence when accessibility checks fail. It does not validate the current head.
 - Local browser execution is unavailable in this environment; GitHub Actions is the first runtime validation.
 - Branch protection currently requires `Agent PR evidence` only. The new visual check is not yet a hard merge blocker; changing required checks needs authorized repository administration.
