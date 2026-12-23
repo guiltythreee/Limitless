@@ -60,6 +60,8 @@ assert.match(html, /lectern-offline-status/);
 assert.match(html, /offline\.js/);
 assert.ok(worker.includes("await self.skipWaiting()"));
 assert.ok(worker.includes("await caches.delete(CACHE_NAME)"), "failed install must remove its incomplete cache");
+assert.match(worker, /const CACHE_NAME = "limitless-lectern-app-v\\d+"/, "each app-shell release must use a versioned cache name so a failed install cannot delete the previous release");
+assert.match(worker, /keys\\.filter\\(key => key\\.startsWith\\(CACHE_PREFIX\\) && key !== CACHE_NAME\\)/, "old app-shell caches are retired only after the new worker activates");
 assert.ok(worker.includes("cache.match(MANIFEST_URL)"), "fetch handling must reload its allowlist after worker restart");
 assert.ok(client.includes("Lectern app ready offline"));
 console.log("lectern-offline-shell: manifest closure, content boundary and worker rollback contracts passed");
