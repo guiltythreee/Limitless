@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   CHESS_EVENT_STORAGE_KEY,
+  MAX_CHESS_EVENTS,
   buildChessAnalytics,
   createChessEventStore,
 } from "./events.ts";
@@ -165,4 +166,23 @@ test("malformed event rows are preserved instead of silently discarded",()=>{
   assert.equal(store.load().status,"invalid");
   assert.equal(store.append(event()).status,"invalid");
   assert.equal(store.export(),raw);
+});
+
+
+test("history cap preserves all existing attempts and supports an explicit clear",()=>{
+  const storage=new MemoryStorage();
+  const records=Array.from({length:MAX_CHESS_EVENTS},(_,index)=>event({
+    id:"attempt-"+index,
+    puzzleId:"puzzle-"+index,
+  }));
+  storage.setItem(CHESS_EVENT_STORAGE_KEY,JSON.stringify({schemaVersion:1,events:records}));
+  const store=createChessEventStore(storage);
+  assert.equal(store.load().status,"limit-reached");
+  assert.equal(store.snapshot().events.length,MAX_CHESS_EVENTS);
+  assert.equal(store.append(event({id:"over-cap"})).status,"limit-reached");
+  assert.equal(store.snapshot().events.length,MAX_CHESS_EVENTS);
+  const cleared=store.clear();
+  assert.equal(cleared.status,"available");
+  assert.equal(cleared.events.length,0);
+  assert.equal(JSON.parse(storage.getItem(CHESS_EVENT_STORAGE_KEY)).events.length,0);
 });
