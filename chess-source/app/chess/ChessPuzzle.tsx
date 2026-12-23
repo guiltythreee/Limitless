@@ -43,7 +43,7 @@ export default function ChessPuzzle(){
   const [solved,setSolved]=useState(false);
   const [hintVisible,setHintVisible]=useState(false);
   const [solutionVisible,setSolutionVisible]=useState(false);
-  const [feedback,setFeedback]=useState("Find White's mating move in one move.");
+  const [feedback,setFeedback]=useState(puzzle.instruction);
   const projection=projectBoard(game);
   const history=game.history();
   const solvedCount=puzzleIndex+(solved?1:0);
@@ -70,18 +70,18 @@ export default function ChessPuzzle(){
     }
   }
 
-  function clearPuzzleState(){
+  function clearPuzzleState(instruction:string){
     setAttempts(0);
     setSolved(false);
     setHintVisible(false);
     setSolutionVisible(false);
-    setFeedback("Find White's mating move in one move.");
+    setFeedback(instruction);
     setRevision(value=>value+1);
   }
 
   function resetPuzzle(){
     gameRef.current=new Chess(puzzle.fen);
-    clearPuzzleState();
+    clearPuzzleState(puzzle.instruction);
   }
 
   function nextPuzzle(){
@@ -89,13 +89,13 @@ export default function ChessPuzzle(){
     const nextIndex=puzzleIndex+1;
     gameRef.current=new Chess(CHESS_PUZZLES[nextIndex].fen);
     setPuzzleIndex(nextIndex);
-    clearPuzzleState();
+    clearPuzzleState(CHESS_PUZZLES[nextIndex].instruction);
   }
 
   function restartSession(){
     gameRef.current=new Chess(CHESS_PUZZLES[0].fen);
     setPuzzleIndex(0);
-    clearPuzzleState();
+    clearPuzzleState(CHESS_PUZZLES[0].instruction);
   }
 
   return <main className="chess-page">
@@ -121,6 +121,7 @@ export default function ChessPuzzle(){
             </div>
             <div className="board-surface">
               <ChessBoard
+                key={puzzle.id}
                 position={projection.position}
                 validMoves={projection.validMoves}
                 turnColor={projection.turnColor}

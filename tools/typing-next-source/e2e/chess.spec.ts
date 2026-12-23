@@ -97,7 +97,7 @@ test("reset restores the current puzzle and clears its attempts",async({page})=>
   await board.getByRole("button",{name:"g7, black pawn"}).click();
   await expect(page.getByRole("status")).toContainText("Puzzle solved");
   await page.getByRole("button",{name:"Reset puzzle"}).click();
-  await expect(page.getByRole("status")).toContainText("Find White's mating move");
+  await expect(page.getByRole("status")).toContainText("White to move. Find the checkmate in one move.");
   await expect(page.locator(".attempt-row").first().locator("strong")).toHaveText("0");
   await expect(board.getByRole("button",{name:"g6, white queen"})).toBeVisible();
 });

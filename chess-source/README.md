@@ -1,4 +1,4 @@
-# Limitless Chess — controlled-board spike
+# Limitless Chess — tactical training foundation
 
 This is a domain-owned Next.js static-export workspace targeting /chess/. It is not a separate account or learner persistence system.
 
