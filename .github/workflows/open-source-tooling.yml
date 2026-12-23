@@ -9,6 +9,7 @@ on:
       - "site-theme.js"
       - "hub-theme.js"
       - "shared/studies/**"
+      - "shared/browser-acceptance/**"
       - "codeforces-red/**"
       - "competition/**"
       - "probability-source/verification/math-answer-expressions.json"
