@@ -23,7 +23,7 @@ This pass repairs confirmed mathematical statements and assessment behaviour in 
 | Calculus — differentiation/ODEs | Stated the `x>0` domain for real logarithmic differentiation of `x^x`, made the `y≠0` restriction explicit for the implicit circle slope, and added a resonant initial-value problem with substitution checks. |
 | Probability — numeric grading | Numeric prompts that explicitly request a number of decimal places are graded against the rounded target and its precision interval, capped by the configured tolerance. Added boundary tests and a test over all assembled numeric questions with explicit precision. |
 | Statistics — kurtosis | Replaced the overclaim that positive excess kurtosis guarantees both a sharper peak and heavier asymptotic tails. Added a bounded-support distribution with variance 1 and kurtosis 10 as a counterexample. Rewrote the associated MCQ so it tests the fourth-moment definition. |
-| Statistics — MLE | Qualified consistency, asymptotic normality and efficiency as large-sample results requiring regularity conditions; boundary, support-dependent and non-identifiable cases are called out. The chapter already contains a Uniform(0, θ) boundary example. |
+| Statistics — MLE | Qualified consistency, asymptotic normality and efficiency as large-sample results requiring regularity conditions; added a Uniform(0, θ) boundary-MLE derivation showing its non-normal Exp(1) limiting law. |
 
 ## Regression evidence
 
