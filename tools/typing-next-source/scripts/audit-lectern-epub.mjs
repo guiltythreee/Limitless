@@ -641,7 +641,10 @@ try {
       for (const id of actualSpineIds) {
         const item = packageManifest.get(id);
         assert.ok(item, fixture.key + " output spine references must resolve to manifest items");
-        const target = path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), decodeURIComponent(item.href.split(/[?#]/, 1)[0])));
+        const decodedHref = decodeURIComponent(item.href.split(/[?#]/, 1)[0]);
+        const target = decodedHref.startsWith("/")
+          ? path.posix.normalize(decodedHref.replace(/^\/+/, ""))
+          : path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), decodedHref));
         assert.ok(packageZip.file(target), fixture.key + " output spine resource must exist: " + target);
       }
       for (const item of packageItems) {
