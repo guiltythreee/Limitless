@@ -21,6 +21,7 @@ on:
     paths:
       - "tools/lectern/**"
       - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-chapter-splitting.mjs"
       - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-epub.mjs"
