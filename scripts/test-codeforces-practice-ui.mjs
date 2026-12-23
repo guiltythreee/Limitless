@@ -258,6 +258,7 @@ assert.match(workspaceController, /await practice\.openOffline\(pack\)/, "offlin
 assert.match(workspaceController, /limitless:codeforces-problem-closed/, "navigation updates after a successful close");
 assert.match(practice, /function rememberWorkspaceReturnFocus\(\)/, "practice captures the opener for keyboard focus restoration");
 assert.match(practice, /function restoreWorkspaceReturnFocus\(\)/, "practice restores focus after closing the workspace");
+assert.match(practice, /Array\.from\(fallbacks\)\.find\(element => !element\.closest\('\[hidden\]'\)\)/, "focus restoration skips catalogue targets hidden by the current view");
 assert.match(practice, /function draftStorageFailureMessage\(error, recoveryAvailable\)/, "draft quota failures explain whether the browser recovery copy is available");
 assert.match(practice, /function customTestStorageFailureMessage\(error, operation\)/, "custom-test quota failures preserve and explain the existing draft and tests");
 assert.match(browserAudit, /Quota-failed checkpoint/, "browser acceptance covers named-checkpoint quota failure without replacing prior versions");
