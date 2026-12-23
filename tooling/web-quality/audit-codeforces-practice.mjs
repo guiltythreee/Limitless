@@ -892,12 +892,22 @@ try {
       label: "Browser-local test provider",
       priority: 10,
       requiresNetwork: false,
+      stressCapabilities: {
+        dedicatedWorker: true,
+        terminatesOnAbort: true,
+        enforcesOutputLimit: true,
+        enforcesMemoryLimit: true
+      },
       canExecute: (context) => context.language === "cpp17" && !context.sourceCode.includes("__force_remote__"),
       execute: async (context) => {
         window.__localProviderCalls.push({ problemId: context.problem.id, stdin: context.stdin });
         if (window.__holdLocalExecution) {
           window.__localExecutionStarted = true;
           await new Promise(resolve => { window.__releaseLocalExecution = resolve; });
+        }
+        if (window.__holdLocalStressExecution) {
+          window.__localStressExecutionStarted = true;
+          await new Promise(resolve => { window.__releaseLocalStressExecution = resolve; });
         }
         const stdout = context.stdin === "exact-mode" ? "x " : context.stdin === "10 20" ? "30\n" : "3\n";
         return { status: "Accepted", stdout, stderr: "", compileOutput: "", time: "0.00", memory: 0 };
@@ -989,6 +999,40 @@ try {
   }
   await page.context().setOffline(false);
   await page.waitForFunction(() => navigator.onLine === true && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
+
+  // Closing a problem invalidates a live differential-stress session. A late
+  // provider completion must not record a run or overwrite the paused status.
+  await page.locator("#cf-practice-code").fill(code);
+  await page.locator("#cf-stress-workbench").evaluate(element => { element.open = true; });
+  await page.locator("#cf-stress-reference").fill(code);
+  await page.locator("#cf-stress-iterations").fill("1");
+  await page.waitForFunction(() => !document.getElementById("cf-stress-run")?.disabled, null, { timeout: 10000 });
+  const stressHistoryBeforeClose = await page.locator("#cf-stress-history-list").textContent();
+  await page.evaluate(() => {
+    window.__holdLocalStressExecution = true;
+    window.__localStressExecutionStarted = false;
+  });
+  await page.locator("#cf-stress-run").click();
+  await page.waitForFunction(() => window.__localStressExecutionStarted === true, null, { timeout: 10000 });
+  await page.locator("#cf-practice-close").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true
+    && document.getElementById("cf-stress-status")?.textContent?.includes("Stress work paused because the problem was closed"), null, { timeout: 10000 });
+  await page.waitForFunction(() => document.getElementById("cf-stress-run")?.disabled === false, null, { timeout: 10000 });
+  await page.evaluate(problem => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
+  await page.evaluate(() => {
+    window.__holdLocalStressExecution = false;
+    window.__releaseLocalStressExecution?.();
+  });
+  await page.waitForTimeout(100);
+  const stressAfterReopen = await page.evaluate(() => ({
+    status: document.getElementById("cf-stress-status")?.textContent || "",
+    history: document.getElementById("cf-stress-history-list")?.textContent || ""
+  }));
+  if (!stressAfterReopen.status.includes("Stress work paused because the problem was closed")
+    || stressAfterReopen.history !== stressHistoryBeforeClose) {
+    fail("a late stress-provider completion published into a reopened problem session: " + JSON.stringify(stressAfterReopen));
+  }
 
   // Reopen the exact same problem object while earlier IndexedDB reads are pending.
   // Object identity alone is insufficient; the workspace-session generation must win.
