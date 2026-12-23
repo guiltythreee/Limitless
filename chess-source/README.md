@@ -58,3 +58,11 @@ No corpus file is committed or bundled into the learner UI by this tooling chang
 The dedicated workflow `.github/workflows/chess-lichess-puzzle-import.yml` downloads the current official archive, verifies its Zstandard integrity, records the HTTP `Last-Modified`, ETag, compressed byte count and archive SHA-256, then runs the importer as a stream. It requires a complete scan and exactly 250 chess.js-validated puzzles in each of the five rating bands.
 
 The workflow uploads `puzzles.sample.json` and `puzzles.sample.manifest.json` as a 30-day GitHub Actions artifact. It does not commit generated data, change the learner bundle, or publish the Chess route. Review the artifact and its provenance before deciding how to package the dataset for runtime use. The workflow can be manually dispatched after it is merged to the default branch; on the current development branch it also runs after changes to the importer/workflow paths.
+
+
+## Multi-move runtime and theme mapping foundation
+
+- `app/chess/lichess-puzzle-line.ts` validates an alternating solver/opponent UCI line with `chess.js`, checks solver colour and current line ply, compares learner moves, applies the recorded opponent response, and stops progression after an incorrect move. It does not assume every puzzle ends in checkmate; completion is determined by exhausting the validated line.
+- `app/chess/skills.ts` owns stable Chess skill IDs and the versioned `lichess-theme-map-v1` mapping. It maps tactical and mating tags to stable skill IDs while keeping phase, length, outcome and provenance tags as context. Unknown tags are retained for review.
+- The existing `controller.test.mjs` suite includes focused tests for alternating move lines and theme mapping. These changes are foundations only: they have not yet been validated on exact PR head or connected to the learner-facing `ChessPuzzle.tsx` component.
+- The mapping references Lichess's pinned theme definitions at `lichess-org/lila@d234f8e8cb8e7f8f5fe3da074eead9e01f793b82`, `translation/source/puzzleTheme.xml`.
