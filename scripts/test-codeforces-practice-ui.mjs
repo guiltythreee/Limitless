@@ -256,6 +256,12 @@ assert.ok(standaloneWorkspace.includes('id="cf-practice-draft-history"'), "stand
 assert.ok(standaloneWorkspace.includes('id="cf-practice-draft-conflict"'), "standalone workspace exposes draft conflict recovery");
 assert.match(workspaceController, /await practice\.openOffline\(pack\)/, "offline switching waits for draft recovery");
 assert.match(workspaceController, /limitless:codeforces-problem-closed/, "navigation updates after a successful close");
+assert.match(workspaceController, /let savedRenderGeneration = 0/, "saved offline-list rendering has its own request generation");
+assert.match(workspaceController, /if \(current !== savedRenderGeneration\) return;/, "a stale saved-list read cannot overwrite a newer render");
+assert.match(workspaceController, /const opened = await practice\.openOffline\(pack\);[\s\S]*?if \(current !== generation\) return;/, "late offline opens cannot overwrite a newer navigation status");
+assert.match(workspaceController, /const closed = await practice\.close\(\);[\s\S]*?if \(closed === false\)/, "browser back closes through the draft-preserving workspace controller");
+assert.match(workspaceController, /if \(current === generation\) byId\("cf-practice-workspace"\)\.hidden = true;/, "an old offline save cannot hide a newer workspace");
+assert.match(practice, /close\(\) \{ return close\(\); \}/, "standalone navigation can request the draft-safe close operation");
 assert.match(practice, /function rememberWorkspaceReturnFocus\(\)/, "practice captures the opener for keyboard focus restoration");
 assert.match(practice, /function restoreWorkspaceReturnFocus\(\)/, "practice restores focus after closing the workspace");
 assert.match(practice, /Array\.from\(fallbacks\)\.find\(element => !element\.closest\('\[hidden\]'\)\)/, "focus restoration skips catalogue targets hidden by the current view");
