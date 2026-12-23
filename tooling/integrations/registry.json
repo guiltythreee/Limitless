@@ -554,7 +554,10 @@
       "dependency_locking": "JupyterLite packages are direct-pinned in requirements.txt but lack a full pip lock; Pyodide is pinned by exact CDN URL version.",
       "contract_test_paths": [
         "tooling/web-quality/audit-labs.mjs",
-        ".github/workflows/open-source-tooling.yml"
+        ".github/workflows/open-source-tooling.yml",
+        ".github/workflows/build-probability.yml",
+        "tools/typing-next-source/scripts/audit-jupyterlite.mjs",
+        "tools/typing-next-source/scripts/audit-offline-lesson.mjs"
       ]
     },
     {
@@ -615,7 +618,9 @@
       "dependency_locking": "JSXGraph is pinned by exact CDN URL version; no npm bundle or transitive lockfile is used.",
       "contract_test_paths": [
         "tooling/web-quality/audit-labs.mjs",
-        "scripts/verify-open-source-tooling-production.mjs"
+        "scripts/verify-open-source-tooling-production.mjs",
+        ".github/workflows/calculus-resource-audit.yml",
+        "tooling/web-quality/audit-calculus.mjs"
       ]
     },
     {
@@ -677,7 +682,9 @@
       "dependency_locking": "Manim direct Python package is pinned; native Cairo/Pango/FFmpeg/TeX system dependencies and transitive Python packages are not fully locked.",
       "contract_test_paths": [
         "tooling/labs/manim/scenes/law_of_large_numbers.py",
-        ".github/workflows/open-source-tooling.yml"
+        ".github/workflows/open-source-tooling.yml",
+        ".github/workflows/build-probability.yml",
+        "tools/typing-next-source/scripts/audit-offline-lesson.mjs"
       ]
     },
     {
@@ -818,7 +825,10 @@
       "dependency_locking": "OpenHands container uses a version tag, not a committed immutable image digest. Digest pinning and cross-platform runtime verification remain follow-up work.",
       "contract_test_paths": [
         "tooling/openhands/test_workspace.py",
-        "tooling/openhands/smoke-runtime.sh"
+        "tooling/openhands/smoke-runtime.sh",
+        ".github/workflows/openhands-windows-preflight.yml",
+        ".github/workflows/openhands-image-sbom.yml",
+        "tooling/openhands/test_summarize_sbom.py"
       ]
     },
     {
