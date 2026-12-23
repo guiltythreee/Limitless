@@ -68,6 +68,13 @@ No production deployment was attempted before validation. No PDF bytes, learner 
 **Deployed Worker version:** `58a9e24f-b62b-43a6-acd9-690050fd98e7`  
 **Deployed main commit:** `3a0c0bee20a067fd0d77dcd2395cb085f64a1e59`
 
+## Codeforces offline compiler connected — 23 December 2026
+
+- Branch `claude/codeforces-local-compiler` (builds on PR #1251). The workspace now offers a one-time compiler download (about 42 MB), then compiles, runs and stress-tests C++17 on the device, including offline.
+- Fixed: `bits/stdc++.h` failed to compile because `<csignal>` needs `_WASI_EMULATED_SIGNAL`.
+- Verified in Chromium: 35 compiler checks, plus download, offline reload, run, compile error, crash, stress mismatch and removal.
+- Not verified: real phones or low-memory devices, Firefox and Safari. PBDS is not supported.
+
 ## Lectern mainline changes
 
 - PDF chapter detection and browser-storage durability: [PR #1265](https://github.com/guiltythreee/Limitless/pull/1265), merged as `9b7b6b5a8ecf0c52fba7b2aeb9bc97ca8e5f097b`. Extends printed-contents matching and adds best-effort persistent-storage requests, quota estimates and explicit storage-write failure handling.
@@ -1691,6 +1698,87 @@ The existing offline work has expanded since the original 17 December tracker en
 
 ---
 
+
+
+## Compiler prototype — current-main integration and filesystem diagnosis — 23 December 2026
+
+- Reconciled the isolated Clang 23 prototype with current `main` after the Codeforces workspace and stress-workbench merges. The prototype remains excluded from production exports and is not registered as a learner execution provider.
+- The previous exact-head browser audit passed the portable GNU++17 corpus, 256 MiB guest-memory limit, output cap, runtime-trap handling, and compiler asset integrity/offline-cache checks. It failed at the first guest filesystem write: `std::ofstream("large.bin")` could not open the file. The failure is being traced at the WASI `path_open` boundary; no relaxation of `/work` write confinement or size/entry caps is permitted.
+- This diagnostic commit records the WASI `path_open` inputs and result only for the `large.bin` and `cwd-relative` fixtures. Use the exact-head Chromium run to identify whether the failure is caused by cwd descriptor mapping, path resolution, preopen registration, or file creation. Remove the diagnostic hook after the cause is fixed and retain a regression test for relative `openat(AT_FDCWD, ...)` and `std::ofstream`.
+- Remaining acceptance gates: compiler-module memory ceiling is still 4 GiB and needs low-memory device measurement / lower-cap evaluation; filesystem caps and read-only sysroot must pass; worker timeout/cancellation and cache repair/quota tests must pass; then provider adapter integration can begin. No production deployment, provider registration, paid service, or remote execution change is authorized.
+
+
+## Compiler prototype — WASI open-path follow-up — 23 December 2026
+
+- Latest browser audit still passes the portable compiler cases, memory/output limits, runtime traps, and cache integrity/recovery setup, but fails the file-write-cap fixture because std::ofstream("large.bin") cannot open its output file.
+- The previous trace confirms /work preopen discovery succeeds (fd_prestat_get and fd_prestat_dir_name), but it did not record a path_open result. This does not yet establish whether libc reaches path_open, which dirfd it supplies, or whether the failure happens earlier. Added entry-level path_open and non-stdio fd_write tracing to distinguish these cases. This is diagnostic-only; write confinement and caps are unchanged.
+- Do not claim the filesystem issue is fixed until the exact-head Chromium corpus passes both relative AT_FDCWD open and the 8 MiB/16 MiB write-cap cases. Remove diagnostics after identifying the root cause.
+
+
+## Compiler prototype — establish real WASI process cwd — 23 December 2026
+
+- Root cause of the relative-file failure is in pinned wasi-libc 33: `PWD=/work` is only an environment variable. wasi-libc starts with cwd `/`; relative paths are expanded against its internal cwd and then matched against registered preopen prefixes. A `/work` preopen alone does not make `large.bin` resolve under `/work`.
+- Added a Limitless-owned, minimal WASI startup object. Its priority-101 constructor calls `chdir("/work")` before user constructors and `main()`. This uses wasi-libc's own cwd/preopen implementation; it does not bypass the WASI ABI or expand the writable filesystem.
+- The object is compiled for each WASI target and linked alongside the existing exception/debug shim. Failure to establish cwd emits a specific diagnostic and traps rather than silently running with an unsafe or incorrect working directory.
+- Added the shim source to the prototype service-worker shell cache so first-time and offline compiler runs have the same startup behavior.
+- The existing WASI host remains responsible for confining writes to `/work`, enforcing the 8 MiB per-file / 16 MiB aggregate caps and the 256-entry cap, and keeping the sysroot read-only.
+- Implementation is committed to the isolated draft PR. Defer the full browser/security/offline validation suite until the compiler implementation is complete, per the project owner's instruction. No provider registration, production deployment, paid service or production execution change is authorized.
+
+
+## Compiler prototype — memory telemetry and offline cwd-shim recovery — 23 December 2026
+
+- Added `cwd_shim.cpp` to the prototype service-worker shell cache. The compiler worker fetches this source to build the process-cwd startup object; without the shell entry, a fresh offline restart could fail even after the main compiler assets were cached.
+- Added per-run WASM linear-memory high-water telemetry for the Clang compiler, wasm-ld and guest program. The metrics are forwarded through the outer worker and collected by the browser harness for the deferred final benchmark. They distinguish compiler-module memory from guest-program memory; they are measurements, not a new memory ceiling.
+- Removed temporary WASI syscall tracing after identifying the libc cwd issue. The relative `AT_FDCWD` and `std::ofstream` regression fixtures remain the final verification gate. No browser tests have been run as part of this continuation; full validation remains deferred until implementation is complete.
+## Compiler prototype — bounded compiler memory and compilation resources — 23 December 2026
+
+PR #1251 remains an isolated draft; no production provider registration or deployment is included.
+
+- The `/work` cwd shim is linked before user constructors, and the shim source is included in the prototype's offline shell cache.
+- Existing guest filesystem controls remain in force: `/work`-only writes, 8 MiB per file, 16 MiB aggregate writes, 256 created entries, and read-only sysroot.
+- Compiler and linker WASM binaries are clamped to a 1 GiB linear-memory maximum before `WebAssembly.compile`; incompatible or unexpected memory layouts fail closed. Per-module high-water telemetry remains available to refine this defensive ceiling after final browser measurements.
+- Project inputs are bounded before runtime loading: 32 files, 16 C/C++ translation units, 256 KiB per file, 1 MiB total UTF-8 source, safe relative paths (16 levels / 128 directories), 1 MiB stdin, and 64 KiB arguments.
+- The adapter enforces a 120-second compilation watchdog and 10-second guest-execution watchdog by terminating the inner runtime Worker.
+- Existing stdout/stderr, diagnostics, guest-memory, and filesystem ceilings remain unchanged.
+- Full browser/security/offline validation is intentionally deferred until implementation is complete, as requested. No tests were run during this implementation pass.
+## Compiler prototype — multi-file project integrity — 23 December 2026
+
+- Replaced flattened source-path object naming with stable 64-bit path-derived object names; explicit collision detection prevents silent object overwrite during multi-file linking.
+- Project validation rejects file/directory prefix conflicts in addition to duplicate, absolute, traversal, backslash and NUL paths.
+- The generated `bits/stdc++.h` compatibility shim is marked virtual and excluded from the learner's 32-file / 1 MiB source budget.
+- Added browser acceptance cases for `a/b.cpp` versus `a_b.cpp` object-name collisions and file/directory conflicts. Validation remains deferred until the implementation pass is complete.
+## Compiler prototype — compiler-process filesystem containment — 23 December 2026
+
+- Clang and LLD WASI instances now receive an explicit write allow-list: `/work`, `/tmp`, and the private `/opt` shim directory. The compiler sysroot remains read-only.
+- Compiler and linker writes share one cumulative per-build budget across all tool invocations: 64 MiB per file, 128 MiB total, and 512 created filesystem entries. This closes the gap where each compiler process previously had a fresh write counter.
+- The guest program retains its stricter `/work`-only limits: 8 MiB per file, 16 MiB aggregate, 256 entries.
+- The WASI host now supports explicit writable roots and shared write-budget counters; the pinned runtime remains isolated and no host filesystem/network access is exposed.
+## Compiler prototype — bounded compiler-process filesystem and stale-worker isolation — 23 December 2026
+
+- Clang/LLD writes are now confined to `/work`, `/tmp`, and the private `/opt` shim directory. The compiler sysroot is read-only.
+- One shared write budget spans all Clang/LLD WASI processes in a build: 64 MiB per file, 128 MiB aggregate, 512 created entries. Guest writes retain the stricter `/work`-only 8 MiB / 16 MiB / 256-entry limits.
+- The WASI host supports explicit writable roots and shared counters. Project file arrays are rejected above 32 entries before being copied by the adapter.
+- The adapter ignores queued messages/errors from cancelled, timed-out, or superseded runtime workers so a stale run cannot overwrite the state of a newer run.
+- Added acceptance cases for compiler multi-file path collisions, file/directory conflicts, and the project file-count cap. Full validation remains deferred.
+## Compiler prototype — complete WASI write-budget accounting — 23 December 2026
+
+- Centralized filesystem quota charging so `fd_write`, `fd_pwrite`, `fd_filestat_set_size` (truncate/extend), file creation, and directory creation all consume the same configured counters.
+- Compiler/linker processes share the cumulative per-build counters across all tool instances; guest programs use their own stricter counters.
+- Added a browser acceptance fixture that fills the guest write budget through `ftruncate` plus `pwrite`, then requires the next positioned write to fail with `ENOSPC`. This closes a syscall path that ordinary stream-write fixtures did not exercise.
+- Full acceptance execution remains deferred until the implementation pass is complete.
+## Compiler prototype — WASI directory creation semantics — 23 December 2026
+
+- `path_create_directory` now requires the parent directory to exist and creates exactly one child, returning `ENOENT` rather than implicitly creating missing parents. This matches WASI semantics instead of exposing the host-side `MemFS.mkdirp` convenience behavior to guest programs.
+- Directory creation now charges one entry per actual directory creation rather than conservatively charging the full absolute path depth.
+- Added an acceptance case for successful single-level creation and `ENOENT` on a missing parent.
+## Compiler prototype — current implementation checkpoint — 23 December 2026
+
+- Branch: `prototype/codeforces-wasm-simfeo-preopen-fix-20261222`.
+- PR: [#1251](https://github.com/guiltythreee/Limitless/pull/1251), still draft and isolated from production.
+- Re-fetch the live PR head immediately before final validation; this tracker is updated in the same branch and therefore should not pin a stale SHA.
+- Backups created during this continuation: `backup/compiler-resource-guardrails-prechange-20261223`, `backup/compiler-multi-file-object-paths-prechange-20261223`, `backup/compiler-worker-cancel-race-prechange-20261223`, `backup/compiler-tool-filesystem-budget-prechange-20261223`, `backup/compiler-shared-budget-syscalls-prechange-20261223`, and `backup/compiler-wasi-mkdir-semantics-prechange-20261223`.
+- No browser, native, or CI tests were run in this continuation. The acceptance suite has been expanded and remains the final validation gate, as requested.
+- Next action: run the complete compiler acceptance workflow against the exact final PR head only after implementation is declared complete. No production integration, merge, or deployment is authorized.
 ## Codeforces workspace integration — accessibility and Judge0 availability (23 December 2026)
 
 - The useful accessibility changes from PR #1263 and the origin-scoped Judge0 CORS guard from PR #1266 have been carried into PR #1271 so the shared practice controller and both HTML entry points remain one coherent integration.
@@ -3574,6 +3662,13 @@ The workbench restores reference code and settings on this device. Actual browse
 - Automatic Cloudflare release dispatch [#51305142517](https://github.com/guiltythreee/Limitless/actions/runs/51305142517) ran the export-freshness guard and skipped deployment because all five generated static exports were stale. No Worker deployment occurred.
 - Merge-gate finding: PR #1312 auto-merged before its Lectern Tests workflow completed. The Lectern Tests workflow was therefore not an enforced required status check at that point. The repository rulesets API returned no rulesets; the classic branch-protection endpoint was inaccessible to the integration. No branch-protection settings were changed. Add Lectern Tests to the main branch's required status checks before relying on auto-merge for future Lectern changes.
 - Known limitation: multiple TOC headings inside one XHTML spine document remain grouped as one export unit because splitting within a document requires content/anchor rewriting.
+
+## Offline compiler G++ parity and submission — 23 December 2026 (PR #1346)
+
+- Added to the offline compiler: `__gcd`, `__lg`, `ONLINE_JUDGE`, a 64 MiB trapping-on-overflow stack, and clear messages for GCC-only libraries and deep recursion.
+- Still different from Codeforces G++: PBDS, rope, `bits/extc++.h` and `bitset::_Find_first` do not compile; recursion depth is capped by the browser call stack.
+- Submission copies the code, then opens the Codeforces form; the learner picks the compiler and presses Submit. Problem preselection on the live Codeforces form is unverified.
+- The offline-compiler audit now stubs KaTeX. The earlier CI failure (service worker never ready) was not reproduced locally; a CDN fetch failing during install is the suspected cause.
 
 ## Lectern mobile EPUB chapter export acceptance — 23 December 2026
 

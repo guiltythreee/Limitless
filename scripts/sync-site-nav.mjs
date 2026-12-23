@@ -64,6 +64,7 @@ const PENDING_APPS = ["tools/typing-next-source/src/app", "logical-reasoning-sou
 // Each exemption is exact-path scoped and must be removed when the page becomes a published route.
 const DEFERRED_PAGES = new Map([
   ["internal/dev-dashboard/index.html", "owner-only internal dashboard; intentionally excluded from learner-facing navigation"],
+  ["codeforces-red/wasm-prototype/index.html", "CI-only local compiler prototype; intentionally excluded from learner-facing navigation and production exports"],
   ["tooling/labs/pyodide/index.html", "isolated browser Python lab pilot; not yet a published course route"],
   ["tooling/labs/jsxgraph/index.html", "isolated interactive maths pilot; not yet a published course route"],
 ]);

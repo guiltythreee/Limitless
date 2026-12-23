@@ -359,6 +359,16 @@ jobs:
         run: npm ci --prefix tooling/web-quality --no-audit --no-fund
       - name: Install Chromium for Playwright and Lighthouse
         run: tooling/web-quality/node_modules/.bin/playwright install chromium
+      - name: Prepare pinned Clang 23 and WASI 33 assets for isolated prototype
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node codeforces-red/wasm-prototype/prepare-runtime-assets.mjs
+      - name: Check isolated WASM worker and asset-builder syntax
+        run: |
+          node --check codeforces-red/wasm-prototype/worker.js
+          node --check codeforces-red/wasm-prototype/wasi.js
+          node --check codeforces-red/wasm-prototype/clang-worker.mjs
+          node --check codeforces-red/wasm-prototype/prepare-runtime-assets.mjs
       - name: Serve isolated static labs
         run: |
           set -euo pipefail
@@ -391,6 +401,15 @@ jobs:
         run: node tooling/web-quality/audit-codeforces-problem-status.mjs
       - name: Verify the GNU++17 compiler compatibility reference corpus
         run: node codeforces-red/wasm-compat/run-native.mjs
+      - name: Audit isolated Clang 23 browser execution, limits and offline cache
+        env:
+          LIMITLESS_AUDIT_BASE_URL: http://127.0.0.1:4173
+        run: node tooling/web-quality/audit-codeforces-wasm-prototype.mjs
+      - name: Audit learner offline compiler download, run and stress testing
+        timeout-minutes: 6
+        env:
+          LIMITLESS_AUDIT_BASE_URL: http://127.0.0.1:4173
+        run: node tooling/web-quality/audit-codeforces-offline-compiler.mjs
       - name: Verify production lab asset route contract against local export
         env:
           LIMITLESS_PRODUCTION_ORIGIN: http://127.0.0.1:4173

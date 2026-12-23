@@ -173,6 +173,11 @@ jobs:
       - name: Build the local pdf-lib browser asset and retain its license
         if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/build-pdf-lib-vendor.mjs tools/lectern/vendor-build/node_modules/pdf-lib
+      - name: Fetch and verify the pinned offline C++ compiler assets
+        if: steps.export-freshness.outputs.ready == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node codeforces-red/wasm-prototype/prepare-runtime-assets.mjs
       - name: Deploy Worker and static assets
         id: deploy-worker
         if: steps.export-freshness.outputs.ready == 'true'

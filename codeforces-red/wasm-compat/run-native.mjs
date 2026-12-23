@@ -14,11 +14,23 @@ function compile(source, name) {
   const result = spawnSync('g++', ['-std=gnu++17', '-O2', '-pipe', src, '-o', bin], { encoding: 'utf8', timeout: 15000 });
   return { ...result, bin };
 }
+function fixtureStdin(item) {
+  if (!item.stdinGenerator) return item.stdin || '';
+  const generator = item.stdinGenerator;
+  assert.equal(generator.type, 'sequence', item.id + ' has an unsupported stdin generator');
+  const count = Number(generator.count);
+  const start = Number(generator.start ?? 1);
+  const step = Number(generator.step ?? 1);
+  assert.ok(Number.isSafeInteger(count) && count >= 0 && count <= 200000, item.id + ' generator count is invalid');
+  assert.ok(Number.isSafeInteger(start) && Number.isSafeInteger(step), item.id + ' generator range is invalid');
+  const values = Array.from({ length: count }, (_, index) => String(start + index * step));
+  return count + '\n' + values.join(' ') + '\n';
+}
 try {
   for (const item of data.portableRequired) {
     const built = compile(item.source, item.id);
     assert.equal(built.status, 0, item.id + ' should compile with the GNU++17 reference compiler: ' + built.stderr);
-    const run = spawnSync(built.bin, [], { input: item.stdin, encoding: 'utf8', timeout: 3000, maxBuffer: 1024 * 1024 });
+    const run = spawnSync(built.bin, [], { input: fixtureStdin(item), encoding: 'utf8', timeout: 3000, maxBuffer: 1024 * 1024 });
     assert.equal(run.status, 0, item.id + ' should exit cleanly: ' + run.stderr);
     assert.equal(run.stdout, item.stdout, item.id + ' output mismatch');
     process.stdout.write('PASS portable/' + item.id + '\n');
@@ -37,6 +49,14 @@ try {
       assert.notEqual(built.status, 0, 'invalid source must fail compilation');
     } else {
       assert.equal(built.status, 0, item.id + ' harness fixture should compile');
+      if (item.wasiOnly) {
+        process.stdout.write('PASS harness/' + item.id + ' (compile-only WASI-specific boundary)\n');
+        continue;
+      }
+      if (item.id === 'memory-cap') {
+        process.stdout.write('PASS harness/memory-cap (compile-only native reference)\n');
+        continue;
+      }
       const run = spawnSync(built.bin, [], {
         encoding: 'utf8',
         timeout: item.timeoutMs,
@@ -44,6 +64,7 @@ try {
       });
       if (item.id === 'timeout') assert.equal(run.error?.code, 'ETIMEDOUT');
       if (item.id === 'output-cap') assert.equal(run.error?.code, 'ENOBUFS');
+      if (item.id === 'runtime-trap') assert.notEqual(run.status, 0, 'runtime trap must terminate abnormally');
     }
     process.stdout.write('PASS harness/' + item.id + '\n');
   }
