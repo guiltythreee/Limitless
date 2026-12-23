@@ -94,10 +94,14 @@
     try {
       const raw = localStorage.getItem(pendingStorageKey(userId));
       const rows = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(rows)) return;
+      if (!Array.isArray(rows)) return false;
       for (const row of rows) {
-        if (!row || !isSyncable(row.storage_key) || typeof row.is_deleted !== "boolean") continue;
-        if (!row.is_deleted && typeof row.value_text !== "string") continue;
+        // Known local-only legacy entries may be discarded at the sync boundary,
+        // but malformed records must not cause the durable outbox to be replaced.
+        if (!row || typeof row.storage_key !== "string") return false;
+        if (!isSyncable(row.storage_key)) continue;
+        if (typeof row.is_deleted !== "boolean") return false;
+        if (!row.is_deleted && typeof row.value_text !== "string") return false;
         const restored = {
           storage_key: row.storage_key,
           value_text: row.is_deleted ? null : row.value_text,
@@ -109,8 +113,10 @@
         if (row.conflict && typeof row.conflict === "object") restored.conflict = row.conflict;
         pending.set(row.storage_key, restored);
       }
+      return true;
     } catch (error) {
       console.warn("Limitless cloud sync outbox could not be restored:", error.message || error);
+      return false;
     }
   }
 
@@ -646,11 +652,14 @@
     externalSignoutCleanup = false;
     syncingUserId = userId;
     ready = false;
-    restorePending(userId);
+    const outboxRestored = restorePending(userId);
     setState("syncing");
     let remoteReadFailed = false;
 
     try {
+      if (!outboxRestored) {
+        throw new Error("The saved cloud-sync outbox is malformed and was preserved unchanged; sync is paused to protect pending progress.");
+      }
       // Rewrite the old outbox through the new allowlist, removing any
       // Bookkeys/Lectern entries left by an earlier adapter version.
       if (!persistPending(userId)) throw new Error("Pending cloud-sync records could not be safely updated locally.");
