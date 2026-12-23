@@ -1,10 +1,12 @@
 /**
- * Chess-owned, in-memory training events.
+ * Chess-owned event and attempt-history contracts.
  *
- * These events preserve chess-specific evidence (legal move attempts and
- * assistance) without forcing it into the discipline-neutral Studies Activity
- * contract. This module does not persist events or infer skill/mastery.
+ * The in-memory session stream supports immediate feedback; the versioned
+ * local attempt store preserves move evidence without forcing chess semantics
+ * into the discipline-neutral Studies Activity contract. History remains
+ * local-only and analytics never claims mastery from insufficient evidence.
  */
+import { reportStorageFailure, reportStorageRecovered } from "../../../shared/storage/health.ts";
 export type ChessTrainingEvent =
   | { type: "session-started"; occurredAt: number; elapsedMs: 0 }
   | { type: "puzzle-started"; puzzleId: string; occurredAt: number; elapsedMs: number }
@@ -126,7 +128,7 @@ export function summariseChessSession(
 
 export const CHESS_EVENT_STORAGE_KEY = "limitless.chess.events.v1";
 export const CHESS_EVENT_SCHEMA_VERSION = 1;
-export const MAX_CHESS_EVENTS = 20_000;
+export const MAX_CHESS_EVENTS = 5_000;
 const REVISION_DELAY_MS = 48 * 60 * 60 * 1000;
 
 export interface ChessAttemptEvent {
@@ -164,7 +166,8 @@ export type ChessEventStoreStatus =
   | "unsupported"
   | "read-failed"
   | "write-failed"
-  | "conflict";
+  | "conflict"
+  | "limit-reached";
 
 export interface ChessEventStoreSnapshot {
   status: ChessEventStoreStatus;
@@ -224,7 +227,7 @@ function encodeChessEvents(events: readonly ChessAttemptEvent[]): string {
 }
 
 function parseChessEvents(raw: string | null):
-  | { status: "available"; events: ChessAttemptEvent[] }
+  | { status: "available" | "limit-reached"; events: ChessAttemptEvent[] }
   | { status: "invalid" | "unsupported"; events: ChessAttemptEvent[] } {
   if (raw === null) return { status: "available", events: [] };
   let parsed: unknown;
@@ -243,8 +246,8 @@ function parseChessEvents(raw: string | null):
     return { status: "invalid", events: [] };
   }
   return {
-    status: "available",
-    events: parsed.events.slice(-MAX_CHESS_EVENTS) as ChessAttemptEvent[],
+    status: parsed.events.length >= MAX_CHESS_EVENTS ? "limit-reached" : "available",
+    events: parsed.events as ChessAttemptEvent[],
   };
 }
 
@@ -275,6 +278,7 @@ export function createChessEventStore(storage: ChessEventStorage): ChessEventSto
       status = "read-failed";
       pending = false;
       loaded = true;
+      reportStorageFailure({ owner: "Chess", key: CHESS_EVENT_STORAGE_KEY, operation: "read" });
       return snapshot();
     }
     lastRaw = raw;
@@ -283,11 +287,12 @@ export function createChessEventStore(storage: ChessEventStorage): ChessEventSto
     events = parsed.events;
     pending = false;
     loaded = true;
+    reportStorageFailure({ owner: "Chess", key: CHESS_EVENT_STORAGE_KEY, operation: "read" });
     return snapshot();
   };
 
   const persist = (): boolean => {
-    if (!loaded || status === "invalid" || status === "unsupported" || status === "read-failed" || status === "conflict") {
+    if (!loaded || status === "invalid" || status === "unsupported" || status === "read-failed" || status === "conflict" || status === "limit-reached") {
       return false;
     }
     let currentRaw: string | null;
@@ -296,24 +301,27 @@ export function createChessEventStore(storage: ChessEventStorage): ChessEventSto
     } catch {
       status = "read-failed";
       pending = true;
+      reportStorageFailure({ owner: "Chess", key: CHESS_EVENT_STORAGE_KEY, operation: "read" });
       return false;
     }
     if (currentRaw !== lastRaw) {
       status = "conflict";
       pending = true;
+      reportStorageFailure({ owner: "Chess", key: CHESS_EVENT_STORAGE_KEY, operation: "conflict" });
       return false;
     }
     const nextRaw = encodeChessEvents(events.slice(-MAX_CHESS_EVENTS));
     try {
       storage.setItem(CHESS_EVENT_STORAGE_KEY, nextRaw);
       lastRaw = nextRaw;
-      events = events.slice(-MAX_CHESS_EVENTS);
-      status = "available";
+      status = events.length >= MAX_CHESS_EVENTS ? "limit-reached" : "available";
       pending = false;
+      reportStorageRecovered("Chess", CHESS_EVENT_STORAGE_KEY, "write");
       return true;
     } catch {
       status = "write-failed";
       pending = true;
+      reportStorageFailure({ owner: "Chess", key: CHESS_EVENT_STORAGE_KEY, operation: "write" });
       return false;
     }
   };
@@ -322,22 +330,26 @@ export function createChessEventStore(storage: ChessEventStorage): ChessEventSto
     load,
     append(event) {
       if (!loaded) load();
-      if (!isChessAttemptEvent(event) || status === "invalid" || status === "unsupported" || status === "read-failed" || status === "conflict") {
+      if (!isChessAttemptEvent(event) || status === "invalid" || status === "unsupported" || status === "read-failed" || status === "conflict" || status === "limit-reached") {
         return snapshot();
       }
       if (events.some((existing) => existing.id === event.id)) return snapshot();
+      if (events.length >= MAX_CHESS_EVENTS) {
+        status = "limit-reached";
+        return snapshot();
+      }
       events = [...events, {
         ...event,
         skillIds: [...event.skillIds],
         candidateMoves: [...event.candidateMoves],
-      }].slice(-MAX_CHESS_EVENTS);
+      }];
       pending = true;
       persist();
       return snapshot();
     },
     snapshot,
     retry() {
-      if (!pending || status === "conflict" || status === "invalid" || status === "unsupported" || status === "read-failed") return false;
+      if (!pending || status === "conflict" || status === "invalid" || status === "unsupported" || status === "read-failed" || status === "limit-reached") return false;
       return persist();
     },
     export() {
@@ -352,8 +364,9 @@ export function createChessEventStore(storage: ChessEventStorage): ChessEventSto
     },
     clear() {
       if (!loaded) load();
-      if (status !== "available") return snapshot();
+      if (status !== "available" && status !== "limit-reached") return snapshot();
       events = [];
+      status = "available";
       pending = true;
       persist();
       return snapshot();
