@@ -2,7 +2,7 @@
 
 ## Mainline state
 
-**Current main:** `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`.
+**Release source main at deployment:** `1bb60cdb1da48f296ace8c9b9267cd740e62a8cb`. Documentation checkpoint PR #1355 was subsequently merged as `8b68af5a0250702416a765b956719ded5af64c00`; it changes documentation only, not the deployed application.
 
 - [PR #1349](https://github.com/guiltythreee/Limitless/pull/1349) merged as `a3ff9121ccc8c0e536bc2a16f3145bd2d7eb9c79`: real WO200 lecture-notes and past-paper PDF importer coverage.
 - [PR #1351](https://github.com/guiltythreee/Limitless/pull/1351) merged as `cd3222209f497e564e0ade53a4e452bcfa30d5c3`: expanded real-PDF corpus diagnostics.
