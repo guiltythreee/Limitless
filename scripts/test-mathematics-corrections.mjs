@@ -11,6 +11,9 @@ const calculus = read("../calculus/depth/limits.mjs");
 const kurtosis = read("../statistics-source/content/chapters/chapter-01-theory.md");
 const mle = read("../statistics-source/content/chapters/chapter-05-theory.md");
 const kurtosisQuiz = read("../statistics-source/content/chapters/chapter-01-mcq-easy.md");
+const combinatoricsLessons = read("../combinatorics/lessons.mjs");
+const combinatoricsTopics = read("../combinatorics/published-topics.mjs");
+const combinatoricsFigures = read("../combinatorics/figures.mjs");
 
 assert.match(la00, /If X has full column rank, XᵀX is invertible/);
 assert.match(la00, /κ₂\(XᵀX\) = κ₂\(X\)²/);
@@ -67,5 +70,19 @@ assert.ok(Math.abs(variance - 1) < 1e-12);
 assert.ok(Math.abs(fourthMoment / variance ** 2 - 10) < 1e-12);
 assert.match(kurtosisQuiz, /standardised fourth central moment exceeds 3/);
 assert.match(mle, /Under suitable identifiability, smoothness, interior-parameter and other regularity conditions/);
+
+// The learner-visible topic list, lesson registry and figure registry must agree.
+const topicIds = [...combinatoricsTopics.matchAll(/\{\s*id:\s*"([^"]+)"/g)].map((match) => match[1]).sort();
+const lessonIds = [...combinatoricsLessons.matchAll(/^\s*(?:"([^"]+)"|([a-z][a-z0-9-]*)):\s*\{\s*html:/gm)]
+  .map((match) => match[1] ?? match[2]).sort();
+const figureRegistry = combinatoricsFigures.split("export const FIGURES = {")[1] ?? "";
+const figureIds = [...figureRegistry.matchAll(/^\s*(?:"([^"]+)"|([a-z][a-z0-9-]*)):\s*\[/gm)]
+  .map((match) => match[1] ?? match[2]).sort();
+assert.deepEqual(lessonIds, topicIds);
+assert.deepEqual(figureIds, topicIds);
+assert.equal(topicIds.length, 9);
+assert.match(combinatoricsLessons, /"stars-bars": \{ html:/);
+assert.match(combinatoricsLessons, /upper limit/);
+
 
 console.log("Mathematics correction checks passed.");
