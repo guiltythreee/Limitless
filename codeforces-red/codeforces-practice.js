@@ -23,6 +23,7 @@
   let running = false;
   let activeExecutionController = null;
   let activeExecutionCard = null;
+  let activeExecutionRequiresNetwork = false;
   let executionGeneration = 0;
   function cancelActiveExecution() {
     executionGeneration++;
@@ -34,6 +35,7 @@
       activeExecutionCard.textContent = 'Execution cancelled before this test completed.';
     }
     activeExecutionCard = null;
+    activeExecutionRequiresNetwork = false;
     running = false;
     $('cf-practice-submit').disabled = false;
   }
@@ -818,8 +820,10 @@
           ? String(value == null ? '' : value).replace(/\r\n?/g, '\n')
           : normalizeSampleOutput(value);
         const expected = hasExpected ? normalizeOutput(testCase.output) : null;
+        activeExecutionRequiresNetwork = false;
         const provider = executionProviderFor(testCase, suiteLabel, source);
         if (!provider) throw new Error('No compatible C++17 execution provider is available for this test.');
+        activeExecutionRequiresNetwork = provider.requiresNetwork === true;
         if (provider.requiresNetwork && !navigator.onLine) {
           throw new Error('No compatible local compiler is available offline. Connect to the internet to use Judge0 CE.');
         }
@@ -883,6 +887,7 @@
       if (activeExecutionController === controller) {
         activeExecutionController = null;
         activeExecutionCard = null;
+        activeExecutionRequiresNetwork = false;
         running = false;
         updateExecutionAvailability();
         $('cf-practice-submit').disabled = false;
@@ -977,7 +982,7 @@
     $('cf-practice-submit').addEventListener('click', submitToCodeforces);
     window.addEventListener('online', () => { updateExecutionAvailability(); if (activeProblem) void renderCustomTests(activeProblem); });
     window.addEventListener('offline', () => {
-      const interrupted = Boolean(activeExecutionController);
+      const interrupted = Boolean(activeExecutionController && activeExecutionRequiresNetwork);
       if (interrupted) {
         cancelActiveExecution();
         setStatus('Connection lost. The active online execution was cancelled; no verdict was recorded. Reconnect and run the test again.');
@@ -1042,7 +1047,7 @@
       editor.disabled = false;
       setDraftStatus('Loading saved draft…');
       void loadDraft(pack.problem);
-      $('cf-practice-run-status').textContent = 'Offline problem copy loaded. ' + (pack.assetSummary ? (Number(pack.assetSummary.unavailable) ? Number(pack.assetSummary.unavailable) + ' statement image(s) were not stored and may be missing offline. ' : 'Detected statement images were stored. ') : 'Statement image coverage is unknown. ') + 'Running code still requires an execution runtime and an internet connection.';
+      $('cf-practice-run-status').textContent = 'Offline problem copy loaded. ' + (pack.assetSummary ? (Number(pack.assetSummary.unavailable) ? Number(pack.assetSummary.unavailable) + ' statement image(s) were not stored and may be missing offline. ' : 'Detected statement images were stored. ') : 'Statement image coverage is unknown. ') + 'Running code requires a compatible local runtime or an internet connection for the remote provider.';
       $('cf-practice-results').innerHTML = '';
       void renderCustomTests(pack.problem);
       updateExecutionAvailability();
