@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { assertCacheAssetClosure } from "../../shared/browser-acceptance/contracts.mjs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -1129,12 +1130,22 @@ try {
       katexBase + "contrib/auto-render.min.js",
       katexBase + "fonts/KaTeX_Main-Regular.woff2",
     ];
-    const missing = [];
-    for (const path of required) if (!(await cache.match(path))) missing.push(path);
-    for (const path of requiredExternal) if (!(await cache.match(path))) missing.push(path);
-    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v9")), missing };
+    const cachedPaths = [];
+    const missingExternal = [];
+    for (const path of required) if (await cache.match(path)) cachedPaths.push(path);
+    for (const path of requiredExternal) if (!(await cache.match(path))) missingExternal.push(path);
+    return {
+      active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v9")),
+      cachedPaths,
+      requiredPaths: required,
+      missingExternal,
+    };
   });
-  if (!shellCacheReady.active || shellCacheReady.missing.length) fail("the service worker app shell is incomplete: " + shellCacheReady.missing.join(", "));
+  if (!shellCacheReady.active) fail("the Codeforces service worker is not active with its versioned shell cache");
+  await assertCacheAssetClosure({
+    async match(path) { return shellCacheReady.cachedPaths.includes(path) ? true : null; },
+  }, shellCacheReady.requiredPaths, "Codeforces practice offline shell");
+  if (shellCacheReady.missingExternal.length) fail("the Codeforces KaTeX offline dependency closure is incomplete: " + shellCacheReady.missingExternal.join(", "));
   await page.context().setOffline(true);
   const offlinePage = await page.context().newPage();
   offlinePage.on("pageerror", (error) => pageErrors.push(error.message));
