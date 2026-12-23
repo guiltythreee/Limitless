@@ -47,6 +47,7 @@ function transactionDone(transaction: IDBTransaction): Promise<void> {
 function openRaw(factory: IndexedDbFactory): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = factory.open(BOOKKEYS_DATABASE, BOOKKEYS_DATABASE_VERSION);
+    let blocked = false;
     request.onupgradeneeded = () => {
       const db = request.result;
       // These are the original v1 stores. Create only when the database is
@@ -58,9 +59,21 @@ function openRaw(factory: IndexedDbFactory): Promise<IDBDatabase> {
         db.createObjectStore(BOOKKEYS_FILES_STORE);
       }
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      if (blocked) {
+        // A blocked upgrade may succeed later after another tab closes. The
+        // caller has already received the blocked error, so release this late
+        // connection instead of leaking a handle that can block future opens.
+        request.result.close();
+        return;
+      }
+      resolve(request.result);
+    };
     request.onerror = () => reject(request.error ?? new Error("Could not open Bookkeys library"));
-    request.onblocked = () => reject(new Error("Bookkeys library upgrade is blocked by another open tab"));
+    request.onblocked = () => {
+      blocked = true;
+      reject(new Error("Bookkeys library upgrade is blocked by another open tab"));
+    };
   });
 }
 
