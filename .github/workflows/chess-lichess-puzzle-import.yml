@@ -1,0 +1,131 @@
+name: Chess Lichess puzzle corpus import
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/chess-training-foundation-20261223
+    paths:
+      - ".github/workflows/chess-lichess-puzzle-import.yml"
+      - "chess-source/scripts/import-lichess-puzzles.mjs"
+      - "chess-source/package.json"
+      - "chess-source/package-lock.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chess-lichess-puzzle-import-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  import-puzzle-sample:
+    name: Import and validate a stratified Lichess sample
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the requested source revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: chess-source/package-lock.json
+
+      - name: Install the pinned Chess workspace dependencies
+        working-directory: chess-source
+        run: npm ci --no-audit --no-fund
+
+      - name: Ensure Zstandard is available
+        run: |
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install --yes zstd
+          fi
+          zstd --version
+
+      - name: Download and verify the official Lichess archive
+        id: archive
+        env:
+          SOURCE_URL: https://database.lichess.org/lichess_db_puzzle.csv.zst
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/lichess_db_puzzle.csv.zst"
+          headers="$RUNNER_TEMP/lichess-headers.txt"
+          curl --fail --location --silent --show-error --retry 3 --retry-delay 2 \
+            --dump-header "$headers" --output "$archive" "$SOURCE_URL"
+          zstd --test "$archive"
+          last_modified="$(awk 'tolower($1) == "last-modified:" { $1=""; sub(/^[ \t]+/, ""); value=$0 } END { print value }' "$headers")"
+          if [[ -z "$last_modified" ]]; then
+            echo "::error::The archive response did not provide Last-Modified metadata; refusing to invent a snapshot date."
+            exit 1
+          fi
+          snapshot="$(date -u --date="$last_modified" +%F)"
+          etag="$(awk 'tolower($1) == "etag:" { $1=""; sub(/^[ \t]+/, ""); value=$0 } END { print value }' "$headers")"
+          archive_sha256="$(sha256sum "$archive" | cut -d ' ' -f 1)"
+          archive_bytes="$(stat --format=%s "$archive")"
+          {
+            echo "snapshot=$snapshot"
+            echo "last_modified=$last_modified"
+            echo "etag=$etag"
+            echo "sha256=$archive_sha256"
+            echo "bytes=$archive_bytes"
+            echo "path=$archive"
+          } >> "$GITHUB_OUTPUT"
+          echo "Lichess archive snapshot: $snapshot"
+          echo "Compressed archive bytes: $archive_bytes"
+          echo "Archive SHA-256: $archive_sha256"
+
+      - name: Stream-import the deterministic rating-stratified sample
+        working-directory: chess-source
+        env:
+          SNAPSHOT: ${{ steps.archive.outputs.snapshot }}
+          ARCHIVE_PATH: ${{ steps.archive.outputs.path }}
+          ARCHIVE_SHA256: ${{ steps.archive.outputs.sha256 }}
+          ARCHIVE_BYTES: ${{ steps.archive.outputs.bytes }}
+          ARCHIVE_LAST_MODIFIED: ${{ steps.archive.outputs.last_modified }}
+          ARCHIVE_ETAG: ${{ steps.archive.outputs.etag }}
+        run: |
+          set -euo pipefail
+          mkdir -p data/lichess
+          zstd --decompress --stdout "$ARCHIVE_PATH" | node scripts/import-lichess-puzzles.mjs \
+            --input - \
+            --snapshot "$SNAPSHOT" \
+            --output data/lichess/puzzles.sample.json \
+            --manifest data/lichess/puzzles.sample.manifest.json \
+            --limit-per-band 250 \
+            --oversample 3
+          jq \
+            --arg sha256 "$ARCHIVE_SHA256" \
+            --arg bytes "$ARCHIVE_BYTES" \
+            --arg lastModified "$ARCHIVE_LAST_MODIFIED" \
+            --arg etag "$ARCHIVE_ETAG" \
+            '. + {archive: {sha256: $sha256, bytes: ($bytes | tonumber), lastModified: $lastModified, etag: $etag}}' \
+            data/lichess/puzzles.sample.manifest.json > "$RUNNER_TEMP/manifest.json"
+          mv "$RUNNER_TEMP/manifest.json" data/lichess/puzzles.sample.manifest.json
+          jq -e '.completeScan == true and .selectedCount == 1250 and ([.selectedByRatingBand[]] | all(. == 250))' \
+            data/lichess/puzzles.sample.manifest.json >/dev/null
+          node --input-type=module -e '
+            import { readFile } from "node:fs/promises";
+            const dataset = JSON.parse(await readFile("data/lichess/puzzles.sample.json", "utf8"));
+            const manifest = JSON.parse(await readFile("data/lichess/puzzles.sample.manifest.json", "utf8"));
+            if (dataset.licence !== "CC0-1.0" || dataset.puzzles.length !== 1250) process.exit(1);
+            const ids = new Set(dataset.puzzles.map((puzzle) => puzzle.id));
+            if (ids.size !== dataset.puzzles.length) process.exit(1);
+            if (manifest.outputSha256 !== (await import("node:crypto")).createHash("sha256").update(await readFile("data/lichess/puzzles.sample.json")).digest("hex")) process.exit(1);
+            console.log(JSON.stringify({ datasetVersion: dataset.datasetVersion, puzzles: dataset.puzzles.length, ratingBands: manifest.selectedByRatingBand, outputSha256: manifest.outputSha256 }, null, 2));
+          '
+
+      - name: Upload the reviewed sample and provenance manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lichess-puzzles-sample-${{ steps.archive.outputs.snapshot }}-${{ github.sha }}
+          path: |
+            chess-source/data/lichess/puzzles.sample.json
+            chess-source/data/lichess/puzzles.sample.manifest.json
+          if-no-files-found: error
+          retention-days: 30
