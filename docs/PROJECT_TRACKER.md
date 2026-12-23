@@ -2,7 +2,7 @@
 
 ## Cross-device synchronisation checkpoint — 23 December 2026
 
-- **Current-main implementation:** draft PR [#1281](https://github.com/guiltythreee/Limitless/pull/1281), branch `feature/cross-device-cas-mainline-20261223`, based on `63af4b792333b9744e3643d95145289716bdc8b4`; current head `b7ac4e02dea51a81e167279c8d2f049845036884` (13 commits ahead, 0 behind as of this checkpoint).
+- **Current-main implementation:** draft PR [#1281](https://github.com/guiltythreee/Limitless/pull/1281), branch `feature/cross-device-cas-mainline-20261223`, based on `63af4b792333b9744e3643d95145289716bdc8b4`; CAS code-bearing commit `e2cd377b7bcd63072fce958390deebeea8d74383`; subsequent branch commits are documentation-only.
 - **Recovered work:** PR #920's CAS implementation was transplanted path-by-path after comparing its old merge base with current main. PR #920 and its backups remain preserved; its branch was 318 commits behind current main.
 - **Architecture:** reuses the existing Supabase `user_progress` mirror, localStorage allowlist, per-account outbox, tombstones, auth UI and module status events. The client uses server-owned CAS revisions and explicit conflict choices; there is no unconditional upsert fallback.
 - **Data boundary:** Bookkeys and Lectern records remain device-local. No new database, third-party sync framework or generic merge engine is introduced.
