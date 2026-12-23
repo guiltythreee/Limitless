@@ -33,6 +33,7 @@
   let inFlight = Promise.resolve();
   let pending = new Map();
   let revisionByKey = new Map();
+  let activeGeneration = null;
   let pendingOwnerUserId = null;
   let guestChanges = new Map();
   let externalSignoutCleanup =
@@ -103,6 +104,7 @@
         };
         if (Number.isInteger(row.base_revision) && row.base_revision >= 1) restored.base_revision = row.base_revision;
         else if (row.base_revision === null) restored.base_revision = null;
+        if (typeof row.generation === "string") restored.generation = row.generation;
         if (row.conflict && typeof row.conflict === "object") restored.conflict = row.conflict;
         pending.set(row.storage_key, restored);
       }
@@ -207,7 +209,8 @@
         else original.setItem.call(localStorage, row.storage_key, row.value_text);
         pending.set(row.storage_key, {
           ...row,
-          base_revision: revisionByKey.get(row.storage_key) ?? null
+          base_revision: revisionByKey.get(row.storage_key) ?? null,
+          generation: activeGeneration
         });
       }
     } catch (error) {
@@ -338,6 +341,7 @@
       if (previous.conflict) row.conflict = previous.conflict;
     } else if (ready) {
       row.base_revision = revisionByKey.get(key) ?? null;
+      if (activeGeneration) row.generation = activeGeneration;
     } else {
       // While the account is hydrating (or recovering from a failed read), no
       // trustworthy server baseline is available. Keep the local value but
@@ -440,10 +444,13 @@
       }
     } else {
       const previousBaseRevision = row.base_revision;
+      const previousGeneration = row.generation;
       row.base_revision = Number.isInteger(conflict.remote_revision) ? conflict.remote_revision : null;
+      row.generation = activeGeneration;
       delete row.conflict;
       if (!persistPending(activeUserId)) {
         row.base_revision = previousBaseRevision;
+        row.generation = previousGeneration;
         row.conflict = conflict;
         return false;
       }
@@ -469,6 +476,11 @@
       if (!currentBatch.length) { publishConflicts(userId); return; }
       for (const [key, row] of currentBatch) {
         if (activeUserId !== userId) return;
+        if (row.generation !== activeGeneration) {
+          row.conflict = conflictSnapshot(row, null, "restore-generation-changed");
+          if (!persistPending(userId)) throw new Error("Restore-generation conflict could not be saved to the local outbox.");
+          continue;
+        }
         if (!Object.prototype.hasOwnProperty.call(row, "base_revision") ||
             (row.base_revision !== null && (!Number.isInteger(row.base_revision) || row.base_revision < 1))) {
           row.conflict = conflictSnapshot(row, null, "missing-or-invalid-base-revision");
@@ -482,7 +494,8 @@
             p_storage_key: key,
             p_value_text: row.is_deleted ? null : row.value_text,
             p_is_deleted: row.is_deleted,
-            p_expected_revision: row.base_revision
+            p_expected_revision: row.base_revision,
+            p_expected_generation: row.generation
           });
         } catch (error) {
           if (activeUserId !== userId) return;
@@ -498,10 +511,18 @@
           throw error;
         }
         const outcome = Array.isArray(result?.data) ? result.data[0] : result?.data;
-        if (!outcome || !["applied", "conflict"].includes(outcome.outcome)) {
+        if (!outcome || !["applied", "conflict", "generation-conflict"].includes(outcome.outcome)) {
           const error = new Error("Cloud compare-and-set returned an invalid response; local progress remains queued.");
           setState("error", error.message);
           throw error;
+        }
+        if (outcome.outcome === "generation-conflict") {
+          const latestPending = pending.get(key);
+          if (latestPending === row) {
+            row.conflict = conflictSnapshot(row, null, "restore-generation-changed");
+            if (!persistPending(userId)) throw new Error("Restore-generation conflict could not be saved to the local outbox.");
+          }
+          continue;
         }
         if (outcome.outcome === "conflict") {
           const latestPending = pending.get(key);
@@ -598,6 +619,18 @@
       // the cloud must become an explicit conflict, not be silently replaced.
       const localBeforeHydration = snapshotLocal();
 
+      // Read the server recovery epoch before hydrating or replaying any
+      // durable outbox. A disabled or unavailable fence fails closed.
+      const generationResult = await client.rpc("get_cloud_sync_generation");
+      if (generationResult?.error) throw generationResult.error;
+      const generationRow = Array.isArray(generationResult?.data)
+        ? generationResult.data[0] : generationResult?.data;
+      if (!generationRow || generationRow.enabled !== true ||
+          typeof generationRow.generation !== "string") {
+        throw new Error("Cloud sync is paused until the restore-generation fence is verified.");
+      }
+      activeGeneration = generationRow.generation;
+
       // Legacy Bookkeys/Lectern cloud rows are left untouched. The explicit
       // sync allowlist below ignores them; the database trigger blocks new
       // writes from both current and outdated clients.
@@ -632,7 +665,9 @@
       // newest remote revision and overwriting another device's progress.
       for (const [key, row] of pending) {
         const remoteRow = remote.get(key);
-        if (!Object.prototype.hasOwnProperty.call(row, "base_revision")) {
+        if (row.generation !== activeGeneration) {
+          row.conflict = conflictSnapshot(row, remoteRow, "restore-generation-changed");
+        } else if (!Object.prototype.hasOwnProperty.call(row, "base_revision")) {
           row.conflict = conflictSnapshot(row, remoteRow, "outbox-missing-trustworthy-base-revision");
         } else if (row.base_revision !== (remoteRow ? remoteRow.revision : null)) {
           row.conflict = conflictSnapshot(row, remoteRow, "remote-revision-changed-during-offline-period");
@@ -648,6 +683,7 @@
               value_text: localValue,
               is_deleted: false,
               base_revision: remoteRow.revision,
+              generation: activeGeneration,
               conflict: conflictSnapshot(null, remoteRow, "local-value-differs-from-cloud-without-outbox")
             };
             pending.set(key, localRow);
@@ -675,7 +711,7 @@
       const local = snapshotLocal();
       for (const [key, value] of local) {
         if (!remote.has(key) && !pending.has(key)) pending.set(key, {
-          storage_key: key, value_text: value, is_deleted: false, base_revision: null, user_id: userId
+          storage_key: key, value_text: value, is_deleted: false, base_revision: null, generation: activeGeneration, user_id: userId
         });
       }
 
