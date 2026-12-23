@@ -235,7 +235,7 @@ try {
     " const state = JSON.parse(localStorage.getItem('limitless.bookTracker.v1') || '{}');",
     " const testBook = state.books?.find(book => String(book.outline || '').startsWith('# ' + window.__lecternMobileFixtureTitle));",
     " if (!testBook) throw new Error('The temporary EPUB book is missing from the saved library.');",
-    " const savedRecord = records.find(record => record.id === testBook.id);",
+    " const savedRecord = records.find(record => record.bookId === testBook.id);",
     " const saved = savedRecord?.data instanceof ArrayBuffer ? Array.from(new Uint8Array(savedRecord.data)) : Array.from(savedRecord?.data || []);",
     " if (JSON.stringify(saved) !== JSON.stringify(window.__lecternMobileOriginalBytes)) throw new Error('Original EPUB bytes changed during chapter export.');",
     " if (testBook.outline !== " + JSON.stringify(outline) + ") throw new Error('The original reading outline changed during export.');",
@@ -268,7 +268,7 @@ try {
     storageQuotaBytes: storage.quota,
     persistentStorageGranted: storage.persisted,
     cachedUserBookFiles: storage.cachedBookFiles.length,
-    note: "This smoke test validates the mobile browser shell and storage boundary. Complete the manual EPUB/PDF workflow in README.md on the same device."
+    note: "The synthetic EPUB is injected through the browser File API; use the manual checklist to validate the operating-system file picker."
   }, null, 2) + "\n");
 } finally {
   if (sessionId && cleanupScript) {
