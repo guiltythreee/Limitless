@@ -156,6 +156,12 @@ test("attempt history persists locally, exports and can be cleared",async({page}
   await page.reload();
   await expect(localHistory.locator(".attempt-row").first().locator("strong")).toHaveText("1");
   await expect(localHistory).toContainText("Historical accuracy");
+  await board.getByRole("button",{name:"g6, white queen"}).click();
+  await board.getByRole("button",{name:"g7, black pawn"}).click();
+  await expect(localHistory.locator(".attempt-row").first().locator("strong")).toHaveText("2");
+  const persisted=await page.evaluate(()=>JSON.parse(localStorage.getItem("limitless.chess.events.v1")||"{}").events);
+  expect(persisted.map((event:{attemptNumber:number})=>event.attemptNumber)).toEqual([1,1]);
+  expect(new Set(persisted.map((event:{sessionId:string})=>event.sessionId)).size).toBe(2);
   const downloadPromise=page.waitForEvent("download");
   await localHistory.getByRole("button",{name:"Export"}).click();
   const download=await downloadPromise;
