@@ -4841,6 +4841,46 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "parentId": "combinatorics-course"
       },
       {
+        "id": "combinatorics-topic-stars-bars",
+        "kind": "topic",
+        "title": "Stars and bars",
+        "description": "Sharing identical items among distinct boxes",
+        "route": "/combinatorics/#topic-stars-bars",
+        "parentId": "combinatorics-course"
+      },
+      {
+        "id": "combinatorics-topic-inclusion",
+        "kind": "topic",
+        "title": "Inclusion–exclusion",
+        "description": "Counting unions by correcting for overlap",
+        "route": "/combinatorics/#topic-inclusion",
+        "parentId": "combinatorics-course"
+      },
+      {
+        "id": "combinatorics-topic-recurrence",
+        "kind": "topic",
+        "title": "Recurrence relations",
+        "description": "Counting by building from smaller cases",
+        "route": "/combinatorics/#topic-recurrence",
+        "parentId": "combinatorics-course"
+      },
+      {
+        "id": "combinatorics-topic-pigeonhole",
+        "kind": "topic",
+        "title": "The pigeonhole principle",
+        "description": "Guaranteeing that something must repeat",
+        "route": "/combinatorics/#topic-pigeonhole",
+        "parentId": "combinatorics-course"
+      },
+      {
+        "id": "combinatorics-topic-generating",
+        "kind": "topic",
+        "title": "Generating functions",
+        "description": "Encoding a counting problem in a series",
+        "route": "/combinatorics/#topic-generating",
+        "parentId": "combinatorics-course"
+      },
+      {
         "id": "combinatorics-lesson-counting",
         "kind": "lesson",
         "title": "Counting principles",
@@ -4871,6 +4911,46 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "description": "Counting inside an expansion",
         "route": "/combinatorics/#topic-binomial",
         "parentId": "combinatorics-topic-binomial"
+      },
+      {
+        "id": "combinatorics-lesson-stars-bars",
+        "kind": "lesson",
+        "title": "Stars and bars",
+        "description": "Sharing identical items among distinct boxes",
+        "route": "/combinatorics/#topic-stars-bars",
+        "parentId": "combinatorics-topic-stars-bars"
+      },
+      {
+        "id": "combinatorics-lesson-inclusion",
+        "kind": "lesson",
+        "title": "Inclusion–exclusion",
+        "description": "Counting unions by correcting for overlap",
+        "route": "/combinatorics/#topic-inclusion",
+        "parentId": "combinatorics-topic-inclusion"
+      },
+      {
+        "id": "combinatorics-lesson-recurrence",
+        "kind": "lesson",
+        "title": "Recurrence relations",
+        "description": "Counting by building from smaller cases",
+        "route": "/combinatorics/#topic-recurrence",
+        "parentId": "combinatorics-topic-recurrence"
+      },
+      {
+        "id": "combinatorics-lesson-pigeonhole",
+        "kind": "lesson",
+        "title": "The pigeonhole principle",
+        "description": "Guaranteeing that something must repeat",
+        "route": "/combinatorics/#topic-pigeonhole",
+        "parentId": "combinatorics-topic-pigeonhole"
+      },
+      {
+        "id": "combinatorics-lesson-generating",
+        "kind": "lesson",
+        "title": "Generating functions",
+        "description": "Encoding a counting problem in a series",
+        "route": "/combinatorics/#topic-generating",
+        "parentId": "combinatorics-topic-generating"
       }
     ],
     "capabilities": [

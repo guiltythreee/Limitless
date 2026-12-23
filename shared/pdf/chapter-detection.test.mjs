@@ -34,6 +34,36 @@ test("recognises numbered academic headings", () => {
   ]);
 });
 
+
+test("matches printed contents entries to their actual chapter starts before heading heuristics", () => {
+  const pages = [
+    page("Contents", "Part I Foundations .... 1", "Part II Methods .... 19", "Part III Applications .... 43"),
+    page("Preface", "A short introduction"),
+    page({ text: "PART I", y: H - 100, size: 25 }, { text: "Foundations", y: H - 140, size: 22 }, "body"),
+    page("ordinary body", "more body"),
+    page({ text: "PART II", y: H - 100, size: 25 }, { text: "Methods", y: H - 140, size: 22 }, "body"),
+    page("ordinary body", "more body"),
+    page({ text: "PART III", y: H - 100, size: 25 }, { text: "Applications", y: H - 140, size: 22 }, "body"),
+  ];
+  assert.deepEqual(detectChapterStarts(pages), [
+    { p: 2, title: "Part I: Foundations" },
+    { p: 4, title: "Part II: Methods" },
+    { p: 6, title: "Part III: Applications" },
+  ]);
+});
+
+test("a stale or mostly unmatched contents page does not suppress heading fallback", () => {
+  const pages = [
+    page("Contents", "Chapter 1 Missing chapter .... 1", "Chapter 2 Also missing .... 9", "Chapter 3 Not present .... 17"),
+    page({ text: "CHAPTER 1", y: H - 100, size: 24 }, { text: "Actual heading", y: H - 140, size: 20 }),
+    page({ text: "CHAPTER 2", y: H - 100, size: 24 }, { text: "Another heading", y: H - 140, size: 20 }),
+  ];
+  assert.deepEqual(detectChapterStarts(pages), [
+    { p: 1, title: "Chapter 1: Actual heading" },
+    { p: 2, title: "Chapter 2: Another heading" },
+  ]);
+});
+
 test("returns no guessed chapters for scanned or ordinary prose pages", () => {
   assert.deepEqual(detectChapterStarts([{ height: H, lines: [] }, page("Ordinary prose", "more prose")]), []);
 });

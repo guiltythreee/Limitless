@@ -4,7 +4,7 @@
 */
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
-import { openStore } from '../store.mjs';
+import { openStore, requestStorageHealth, normalizeStorageError } from '../store.mjs';
 import { createNote, createMarker, MAX_ATTACHMENT_BYTES } from '../annotations.mjs';
 import { MAX_BACKUP_FILE_BYTES, MAX_BACKUP_TOTAL_BYTES } from '../backup.mjs';
 
@@ -210,6 +210,45 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
   await assert.rejects(() => store.importAnnotations({ annotations: [abortNote], attachments: [uncloneableAttachment] }));
   assert.equal((await store.listAnnotations('b1')).some(item => item.id === abortNote.id), false, 'attachment write failure aborts the annotation write too');
   assert.equal(await store.getAttachment(uncloneableAttachment.id), undefined, 'aborted import leaves no attachment');
+}
+
+
+{
+  const health = await requestStorageHealth({
+    async persisted() { return false; },
+    async persist() { return true; },
+    async estimate() { return { usage: 60, quota: 100 }; },
+  });
+  assert.deepEqual(health, {
+    supported: true, persisted: true, persistenceRequested: true,
+    usage: 60, quota: 100, available: 40,
+  }, 'storage persistence is requested and quota headroom is reported');
+
+  const denied = await requestStorageHealth({
+    async persisted() { return false; },
+    async persist() { return false; },
+    async estimate() { throw new Error('estimate unavailable'); },
+  });
+  assert.equal(denied.persisted, false, 'a denied persistence request remains visible');
+  assert.equal(denied.available, null, 'an unavailable estimate does not block storage use');
+
+  assert.deepEqual(await requestStorageHealth(undefined), {
+    supported: false, persisted: null, persistenceRequested: false,
+    usage: null, quota: null, available: null,
+  }, 'unsupported storage APIs degrade without failing');
+
+  const quota = normalizeStorageError(Object.assign(new Error('quota'), { name: 'QuotaExceededError' }));
+  assert.equal(quota.code, 'quota-exceeded');
+  assert.match(quota.message, /backup/i);
+  const ordinary = new Error('ordinary transaction failure');
+  assert.equal(normalizeStorageError(ordinary), ordinary, 'non-quota failures retain their original identity');
+
+  const store = await openStore(new IDBFactory(), {
+    async persisted() { return true; },
+    async estimate() { return { usage: 12, quota: 100 }; },
+  });
+  assert.equal((await store.getStorageHealth()).available, 88, 'the store exposes its storage health snapshot');
+  store.close();
 }
 
 console.log('store: all tests passed');

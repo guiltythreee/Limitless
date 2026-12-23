@@ -10,6 +10,52 @@ function fail(code, message) {
   return Object.assign(new Error(message), { code });
 }
 
+export async function requestStorageHealth(storageManager = globalThis.navigator?.storage) {
+  if (!storageManager) {
+    return { supported: false, persisted: null, persistenceRequested: false, usage: null, quota: null, available: null };
+  }
+
+  let persisted = null;
+  let persistenceRequested = false;
+  try {
+    if (typeof storageManager.persisted === "function") persisted = await storageManager.persisted();
+  } catch { /* storage persistence is best-effort */ }
+
+  if (persisted !== true && typeof storageManager.persist === "function") {
+    persistenceRequested = true;
+    try { persisted = await storageManager.persist(); }
+    catch { /* denial or unsupported browser behavior is reported, not fatal */ }
+  }
+
+  let usage = null;
+  let quota = null;
+  try {
+    const estimate = await storageManager.estimate?.();
+    if (Number.isFinite(estimate?.usage)) usage = estimate.usage;
+    if (Number.isFinite(estimate?.quota)) quota = estimate.quota;
+  } catch { /* estimates are advisory and must not block reading */ }
+
+  return {
+    supported: [storageManager.persisted, storageManager.persist, storageManager.estimate].some(method => typeof method === "function"),
+    persisted,
+    persistenceRequested,
+    usage,
+    quota,
+    available: quota === null || usage === null ? null : Math.max(0, quota - usage),
+  };
+}
+
+export function normalizeStorageError(error) {
+  if (error?.name === "QuotaExceededError" || error?.code === 22) {
+    return Object.assign(new Error("Browser storage is full. Export a Lectern backup or free device storage, then retry."), {
+      code: "quota-exceeded",
+      cause: error,
+    });
+  }
+  return error || new Error("The browser storage transaction failed.");
+}
+
+
 function binarySize(value) {
   if (Number.isFinite(value?.size)) return value.size;
   if (Number.isFinite(value?.byteLength)) return value.byteLength;
@@ -38,11 +84,11 @@ const request = req => new Promise((resolve, reject) => {
 
 const finished = tx => new Promise((resolve, reject) => {
   tx.oncomplete = () => resolve();
-  tx.onerror = () => reject(tx.error);
-  tx.onabort = () => reject(tx.error || new Error('Storage transaction was cancelled.'));
+  tx.onerror = () => reject(normalizeStorageError(tx.error));
+  tx.onabort = () => reject(normalizeStorageError(tx.error || new Error('Storage transaction was cancelled.')));
 });
 
-export async function openStore(factory = globalThis.indexedDB) {
+export async function openStore(factory = globalThis.indexedDB, storageManager = globalThis.navigator?.storage) {
   if (!factory) throw fail('no-storage', 'This browser has no storage available for Lectern.');
 
   const db = await new Promise((resolve, reject) => {
@@ -74,7 +120,10 @@ export async function openStore(factory = globalThis.indexedDB) {
     keys.onsuccess = () => { for (const key of keys.result) attachments.delete(key); };
   };
 
+  const storageHealth = requestStorageHealth(storageManager);
+
   return {
+    async getStorageHealth() { return storageHealth; },
     async putFile(bookId, { fingerprint, name, data }) {
       await one('files', s => s.put({ bookId, fingerprint, name, data }));
     },
