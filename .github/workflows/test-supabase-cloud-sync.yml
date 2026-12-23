@@ -9,8 +9,6 @@ on:
       - "supabase/migrations/**"
       - "supabase/schema.sql"
       - "supabase/tests/**"
-      - "docs/CROSS_DEVICE_SYNC_HANDOFF_2026-12-23.md"
-      - "docs/CLOUD_SYNC_STORAGE_REGISTRY.md"
       - ".github/workflows/test-supabase-cloud-sync.yml"
   push:
     branches: [main]
