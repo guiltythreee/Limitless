@@ -5,7 +5,7 @@
 BEGIN;
 SET LOCAL search_path = public, extensions;
 UPDATE public.cloud_sync_control SET generation = '00000000-0000-4000-8000-000000000001', enabled = true WHERE singleton = true;
-SELECT plan(44);
+SELECT plan(47);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
@@ -243,6 +243,33 @@ SELECT throws_ok(
 );
 
 RESET ROLE;
+
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_trigger
+    WHERE tgrelid = 'public.user_progress'::regclass
+      AND tgname = 'user_progress_block_local_only_book_data'
+      AND NOT tgisinternal),
+  'the upgrade migration installs the Bookkeys/Lectern local-only write trigger'
+);
+INSERT INTO public.user_progress (user_id, storage_key, value_text, is_deleted)
+VALUES ('00000000-0000-0000-0000-000000000001', 'bookkeys:new-private', 'must-not-write', false);
+SELECT is(
+  (SELECT count(*) FROM public.user_progress
+    WHERE user_id = '00000000-0000-0000-0000-000000000001'
+      AND storage_key = 'bookkeys:new-private'),
+  0::bigint,
+  'the server-side trigger skips new Bookkeys writes even outside the CAS RPC'
+);
+UPDATE public.user_progress SET value_text = 'must-not-overwrite'
+ WHERE user_id = '00000000-0000-0000-0000-000000000001'
+   AND storage_key = 'limitless.lectern.private';
+SELECT is(
+  (SELECT value_text FROM public.user_progress
+    WHERE user_id = '00000000-0000-0000-0000-000000000001'
+      AND storage_key = 'limitless.lectern.private'),
+  'legacy-reader-data'::text,
+  'the server-side trigger prevents updates to existing local-only Lectern rows'
+);
 
 SELECT has_table('public', 'cloud_sync_control', 'the restore generation is stored outside per-record revision rows');
 SELECT ok(has_function_privilege('authenticated', 'public.get_cloud_sync_generation()', 'EXECUTE'),
