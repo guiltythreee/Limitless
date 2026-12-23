@@ -97,12 +97,12 @@ assert.deepEqual(keyboardSelections, ["four", "one", "one", "four"], "keyboard n
 console.log("Shared study mode tabs: 35 assertions passed");
 
 const probabilityPage = readFileSync(resolve(root, "probability-source/app/page.tsx"), "utf8");
-assert.ok((probabilityPage.match(/aria-label="Probability page navigation"/g) ?? []).length >= 2, "Desktop and mobile Probability navigation have descriptive landmark labels");
-for (const label of ["Learn", "Practice", "Progress"]) {
-  assert.ok(probabilityPage.includes(`>${label}</button>`), `Probability primary navigation includes ${label}`);
-}
-assert.ok(probabilityPage.includes('aria-current={tab === "archive" && section !== "practice" ? "page" : undefined}'), "Learn exposes its current state");
-assert.ok(probabilityPage.includes('aria-current={tab === "archive" && section === "practice" ? "page" : undefined}'), "Practice exposes its current state");
-assert.ok(probabilityPage.includes('aria-current={tab === "analysis" ? "page" : undefined}'), "Progress exposes its current state");
+assert.ok(probabilityPage.includes('label: "Lesson sections"'), "Probability retains its four accessible in-chapter modes");
+assert.ok(probabilityPage.includes("items: SECTIONS.map((sec) => ({"), "Probability keeps discipline-owned lesson mode labels");
+assert.ok(!probabilityPage.includes('aria-label="Probability page navigation"'), "Probability removes the duplicated Learn / Practice / Progress shortcut row");
 assert.ok(!probabilityPage.includes(">The Archive</button>"), "Probability does not expose the old competing Archive navigation");
 assert.ok(!probabilityPage.includes(">Experiment</button>"), "Simulations remain a secondary destination rather than primary navigation");
+const probabilityPractice = readFileSync(resolve(root, "probability-source/app/components/Practice.tsx"), "utf8");
+assert.ok(probabilityPractice.includes('data-study-review-menu="true"'), "Probability groups secondary review destinations in one disclosure");
+assert.ok(probabilityPractice.includes("Review"), "Probability exposes the compact Review action");
+assert.ok(!probabilityPractice.includes("createStudyUtilityNav"), "Probability practice does not render the six peer utility destinations");
