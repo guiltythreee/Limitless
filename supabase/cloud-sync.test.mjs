@@ -568,6 +568,25 @@ assert.equal(JSON.parse(clearDuringRecovery.storage.getItem(recoveryJournalKey))
   .find(row => row.storage_key === PROGRESS_KEY)?.is_deleted, true,
   "clear() durably journals syncable tombstones before clearing local progress");
 
+// If the single journal commit fails, clear() must not leave even a partial
+// set of tombstones that could later delete values despite the aborted clear.
+const existingJournal = JSON.stringify([{
+  storage_key: "limitless.math.v1.prefs",
+  value_text: JSON.stringify({ theme: "saved" }),
+  is_deleted: false
+}]);
+const failedClearJournal = await boot({
+  [OUTBOX_KEY]: partialOutboxRaw,
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: offlineLocalValue,
+  [recoveryJournalKey]: existingJournal
+}, [], { allowSyncError: true, failSetKeys: [recoveryJournalKey] });
+failedClearJournal.storage.clear();
+assert.equal(failedClearJournal.storage.getItem(PROGRESS_KEY), offlineLocalValue,
+  "clear() leaves local progress untouched when its journal batch cannot be committed");
+assert.equal(failedClearJournal.storage.getItem(recoveryJournalKey), existingJournal,
+  "a failed clear() journal commit preserves the prior journal byte-for-byte");
+
 // First session: a local write is persisted immediately, but its cloud upsert fails.
 const first = await boot({}, remoteRows, { failures: 1 });
 first.storage.setItem(PROGRESS_KEY, offlineLocalValue);
