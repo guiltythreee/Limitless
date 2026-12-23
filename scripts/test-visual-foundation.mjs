@@ -57,11 +57,13 @@ console.log("Visual foundation contrast checks passed.");
 const theme = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
 const studiesTokens = readFileSync(new URL("../shared/studies/tokens.css", import.meta.url), "utf8");
 assert.match(theme, /shared\/visual\/foundation\.css/, "global theme must load the shared visual foundation");
-assert.match(theme, /html\[data-theme="light"\] \.hero-content/, "the public landing page must put light-theme hero copy on a stable surface");
-assert.match(theme, /html\[data-theme="light"\] \.background-art[\s\S]*?opacity: \.12/, "light-theme background artwork must remain decorative");
-assert.match(theme, /html\[data-theme="light"\] \.card[\s\S]*?background: var\(--ll-surface\)/, "landing-page cards must use the semantic light surface");
 
 assert.match(studiesTokens, /visual\/foundation\.css/, "Studies tokens must consume the shared visual foundation");
+const homeDashboard = readFileSync(new URL("../home-dashboard.css", import.meta.url), "utf8");
+assert.ok(homeDashboard.includes("--home-panel: var(--ll-surface)"), "Home panels must consume a stable shared surface");
+assert.ok(homeDashboard.includes("background: radial-gradient(ellipse at 88% 0%"), "Home welcome banner must retain its subject accent while using shared surfaces");
+assert.ok(homeDashboard.includes("color: var(--ll-muted)") && homeDashboard.includes("font-size: 1rem"), "Home supporting copy must use readable shared text roles");
+
 for (const path of [
   "home-dashboard.css",
   "competition/competition.css",
