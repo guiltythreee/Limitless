@@ -189,3 +189,9 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 
 
 - Extended the same Chromium replay acceptance to verify the file input receives keyboard focus with a visible label outline, and that the live region announces the selected SAN move during navigation. Test commit: `8ec610cf6cf04c9d5749ebad216c452af974ae78`.
+
+
+## PGN terminal-state coverage — 24 December 2026
+
+- Added parser regression cases for a checkmate-ending PGN and a zero-ply insufficient-material draw. These verify that replay metadata is derived from the final `chess.js` rules state, not inferred only from the PGN result tag.
+- Test commit: `273dec12af430d78fa9963549b4a72b5eea91c9f`. Exact-head CI is required before treating the new cases as passed.
