@@ -1,6 +1,6 @@
 # Manim source for Limitless
 
-This is an original, reproducible mathematics animation source. It imports only the Manim Community engine; it does not copy third-party scenes or 3Blue1Brown footage/assets.
+This is an original, reproducible mathematics animation source. It plots all 1,000 running means from one seeded Bernoulli(0.6) experiment, making early sample volatility and later stabilization visible. The on-screen result identifies the final sample mean and explicitly labels the animation as one simulation, not a proof. It imports only the Manim Community engine; it does not copy third-party scenes or 3Blue1Brown footage/assets.
 
 Install the native Cairo, Pango, FFmpeg and TeX prerequisites (`texlive-latex-extra`, `texlive-fonts-recommended`, `dvisvgm`, and `lmodern` on Ubuntu), then run:
 
