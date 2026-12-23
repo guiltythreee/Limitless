@@ -138,6 +138,76 @@ async function fetchPinnedEdrLabFixture() {
   return file;
 }
 
+const corpusEpubFixtures = [
+  {
+    key: "idpf-childrens-literature",
+    name: "idpf-childrens-literature",
+    sha256: "191d14d07bcaefde647e494256f73d789f265c8edc46c404320641b23c86b76a",
+    size: 161291,
+    source: "IDPF EPUB 3 Samples, Children's Literature (package rights: public domain in the USA)",
+  },
+  {
+    key: "gutenberg-sherlock-holmes",
+    name: "gutenberg-sherlock-holmes",
+    sha256: "4e380df6664160703b706b3b690f1a63b1242c2c5085c30ee79727f0177230b0",
+    size: 311604,
+    source: "Project Gutenberg 1661, The Adventures of Sherlock Holmes (public domain in the USA)",
+  },
+  {
+    key: "w3c-nav-spine-in-spine",
+    name: "w3c-nav-spine-in-spine",
+    sha256: "0afe8029a7f432d9602a1a83dad2cd793fcd0edc8e6586eefa32e339a9248923",
+    size: 2267,
+    source: "W3C EPUB test suite, nav-spine_in-spine (W3C Software and Document License)",
+  },
+  {
+    key: "w3c-spine-order-svg",
+    name: "w3c-spine-order-svg",
+    sha256: "e5407a13baf6b22526faa135dca4befa8f6b7711297ed93ef7dbfbe40987ae48",
+    size: 2589,
+    source: "W3C EPUB test suite, pkg-spine-order-svg (W3C Software and Document License)",
+  },
+  {
+    key: "w3c-relative-resource",
+    name: "w3c-relative-resource",
+    sha256: "3644ae2b58dfb8b4bbf9977c1f2841900fe73e12559e1660a9d7422612e8b34c",
+    size: 321387,
+    source: "W3C EPUB test suite, ocf-url_link-leaking-relative (W3C Software and Document License)",
+  },
+  {
+    key: "standard-ebooks-frankenstein",
+    name: "standard-ebooks-frankenstein",
+    sha256: "52f92aa83c8430e9e0edb4409571331968be188ff00598e7884a3f41bede3299",
+    size: 685738,
+    source: "Standard Ebooks, Frankenstein (CC0 1.0)",
+  },
+];
+
+async function fetchPinnedCorpusFixture(fixture) {
+  const url = "https://storage.googleapis.com/xberg-test-documents/objects/" + fixture.sha256;
+  let response;
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+      if (response.status === 200) break;
+      lastError = new Error("HTTP " + response.status);
+    } catch (error) {
+      lastError = error;
+    }
+    if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+  }
+  assert.equal(response?.status, 200,
+    "Pinned corpus EPUB must be downloadable after retries (" + fixture.key + "): " + (lastError?.message || "unknown error"));
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.equal(bytes.length, fixture.size, fixture.key + " fixture size must match its pinned corpus manifest");
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), fixture.sha256,
+    fixture.key + " fixture bytes must match the pinned corpus SHA-256");
+  const file = path.join(tempRoot, fixture.name + ".epub");
+  writeFileSync(file, bytes);
+  return { ...fixture, file };
+}
+
 const server = createServer((request, response) => {
   const url = new URL(request.url || "/", "http://127.0.0.1");
   const file = resolveFile(url.pathname);
@@ -157,6 +227,8 @@ const server = createServer((request, response) => {
 
 const epubPath = await makeEpub();
 const edrlabEpubPath = await fetchPinnedEdrLabFixture();
+const pinnedCorpusFixtures = [];
+for (const fixture of corpusEpubFixtures) pinnedCorpusFixtures.push(await fetchPinnedCorpusFixture(fixture));
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ headless: true });
@@ -482,6 +554,148 @@ try {
     }
   }
   assert.equal(edrlabIds.size, 4, "separate chapter EPUBs must receive unique package identifiers");
+
+  // Exercise a rights-audited, checksum-pinned corpus spanning a real EPUB 2 book,
+  // a long-form CC0 publication, nav-in-spine packages, SVG spine ordering and
+  // unusual relative-resource links. The binaries are fetched into the CI temp
+  // directory only; none are copied into the repository or production bundle.
+  async function acceptPinnedCorpusFixture(fixture) {
+    const sourceBytes = readFileSync(fixture.file);
+    const sourceHash = createHash("sha256").update(sourceBytes).digest("hex");
+    const sourceZip = await JSZip.loadAsync(sourceBytes);
+    assert.equal(await sourceZip.file("mimetype").async("string"), "application/epub+zip",
+      fixture.key + " must be a valid EPUB package");
+    const containerText = await sourceZip.file("META-INF/container.xml").async("string");
+    const opfPath = containerText.match(/\bfull-path=["']([^"']+)["']/i)?.[1];
+    assert.ok(opfPath && sourceZip.file(opfPath), fixture.key + " must expose its package document");
+    const opfText = await sourceZip.file(opfPath).async("string");
+    const spineMatch = opfText.match(/<spine\b([^>]*)>([\s\S]*?)<\/spine>/i);
+    assert.ok(spineMatch, fixture.key + " must contain an EPUB spine");
+    const spineAttributes = spineMatch[1];
+    const spineRefs = [...spineMatch[2].matchAll(/<itemref\b([^>]*)\/?\s*>/gi)].map(match => match[1]);
+    const manifestItems = [...opfText.matchAll(/<item\b([^>]*)\/?\s*>/gi)].map(match => {
+      const attrs = match[1];
+      const get = name => attrs.match(new RegExp("\\b" + name + "=[\\"']([^\\"']*)[\\"']", "i"))?.[1] || "";
+      return { id: get("id"), href: get("href"), mediaType: get("media-type"), properties: get("properties") };
+    });
+    const manifestById = new Map(manifestItems.map(item => [item.id, item]));
+    const linearIndices = spineRefs.map((attrs, index) =>
+      /\blinear=["']no["']/i.test(attrs) ? -1 : index).filter(index => index >= 0);
+    assert.ok(linearIndices.length, fixture.key + " must contain at least one linear spine item");
+    const firstReadableIndex = linearIndices[0];
+    const chapterStarts = [firstReadableIndex];
+    if (linearIndices.length >= 3) chapterStarts.push(linearIndices[Math.floor(linearIndices.length / 2)]);
+    const chapters = chapterStarts.map((p, index) => ({ p, title: "Corpus range " + (index + 1) }));
+    const outputBytes = await page.evaluate(async input => {
+      const { splitEpubToZip } = await import("/shared/epub/chapter-splitter.mjs");
+      const result = await splitEpubToZip(Uint8Array.from(input.bytes), input.chapters, {
+        JSZip: window.JSZip,
+        DOMParser: window.DOMParser,
+        XMLSerializer: window.XMLSerializer,
+        firstReadableIndex: input.firstReadableIndex,
+        linearIndices: input.linearIndices,
+      });
+      return Array.from(new Uint8Array(await result.blob.arrayBuffer()));
+    }, {
+      bytes: Array.from(sourceBytes),
+      chapters,
+      firstReadableIndex,
+      linearIndices,
+    });
+    const outputZip = await JSZip.loadAsync(Buffer.from(outputBytes));
+    const packages = Object.values(outputZip.files).filter(entry => !entry.dir && /\.epub$/i.test(entry.name));
+    assert.equal(packages.length, chapterStarts.length, fixture.key + " must emit one EPUB per selected spine range");
+    const outputIdentifiers = new Set();
+
+    for (let index = 0; index < packages.length; index++) {
+      const packageBytes = Buffer.from(await packages[index].async("uint8array"));
+      assert.equal(packageBytes.readUInt32LE(0), 0x04034b50, fixture.key + " output must be a ZIP package");
+      const firstNameLength = packageBytes.readUInt16LE(26);
+      assert.equal(packageBytes.subarray(30, 30 + firstNameLength).toString(), "mimetype",
+        fixture.key + " output must keep mimetype as the first ZIP entry");
+      assert.equal(packageBytes.readUInt16LE(8), 0, fixture.key + " mimetype must be stored uncompressed");
+      const packageZip = await JSZip.loadAsync(packageBytes);
+      assert.equal(await packageZip.file("mimetype").async("string"), "application/epub+zip");
+      assert.ok(packageZip.file("META-INF/container.xml"), fixture.key + " output must retain its OCF container");
+      const packageContainer = await packageZip.file("META-INF/container.xml").async("string");
+      const packageOpfPath = packageContainer.match(/\bfull-path=["']([^"']+)["']/i)?.[1];
+      assert.ok(packageOpfPath && packageZip.file(packageOpfPath), fixture.key + " output must retain its OPF");
+      const packageOpf = await packageZip.file(packageOpfPath).async("string");
+      const packageSpine = packageOpf.match(/<spine\b[^>]*>([\s\S]*?)<\/spine>/i)?.[1] || "";
+      const actualSpineIds = [...packageSpine.matchAll(/<itemref\b([^>]*)\/?\s*>/gi)]
+        .map(match => match[1].match(/\bidref=["']([^"']+)["']/i)?.[1] || "");
+      const start = chapterStarts[index];
+      const end = chapterStarts[index + 1] ?? spineRefs.length;
+      const expectedSpineIds = spineRefs.slice(start, end)
+        .map(attrs => attrs.match(/\bidref=["']([^"']+)["']/i)?.[1] || "");
+      assert.deepEqual(actualSpineIds, expectedSpineIds,
+        fixture.key + " output must preserve the selected spine order exactly");
+      assert.ok(actualSpineIds.length, fixture.key + " output must contain readable spine references");
+
+      const packageItems = [...packageOpf.matchAll(/<item\b([^>]*)\/?\s*>/gi)].map(match => {
+        const attrs = match[1];
+        const get = name => attrs.match(new RegExp("\\b" + name + "=[\\"']([^\\"']*)[\\"']", "i"))?.[1] || "";
+        return { id: get("id"), href: get("href"), mediaType: get("media-type"), properties: get("properties") };
+      });
+      const packageManifest = new Map(packageItems.map(item => [item.id, item]));
+      for (const id of actualSpineIds) {
+        const item = packageManifest.get(id);
+        assert.ok(item, fixture.key + " output spine references must resolve to manifest items");
+        const target = path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), decodeURIComponent(item.href.split(/[?#]/, 1)[0])));
+        assert.ok(packageZip.file(target), fixture.key + " output spine resource must exist: " + target);
+      }
+      for (const item of packageItems) {
+        if (!item.href || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(item.href)) continue;
+        const rawHref = decodeURIComponent(item.href.split(/[?#]/, 1)[0]).replace(/^\/+/, "");
+        const target = rawHref.startsWith("../")
+          ? path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), rawHref))
+          : path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), rawHref));
+        assert.ok(packageZip.file(target), fixture.key + " output manifest resource must exist: " + target);
+      }
+      const identifier = packageOpf.match(/<dc:identifier\b[^>]*>([^<]+)<\/dc:identifier>/i)?.[1];
+      assert.ok(identifier, fixture.key + " output must retain a package identifier");
+      outputIdentifiers.add(identifier);
+      const navItem = packageItems.find(item => String(item.properties).split(/\s+/).includes("nav"));
+      if (navItem) {
+        const navPath = path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), navItem.href));
+        assert.ok(packageZip.file(navPath), fixture.key + " output must retain its EPUB3 navigation document");
+      }
+      const ncxItem = packageItems.find(item => item.mediaType === "application/x-dtbncx+xml");
+      if (ncxItem) {
+        const ncxPath = path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), ncxItem.href));
+        assert.ok(packageZip.file(ncxPath), fixture.key + " output must retain its EPUB2 NCX when declared");
+      }
+    }
+    if (packages.length > 1) {
+      assert.equal(outputIdentifiers.size, packages.length,
+        fixture.key + " chapter packages must have distinct identifiers");
+    }
+
+    if (fixture.key === "idpf-childrens-literature" || fixture.key === "w3c-nav-spine-in-spine") {
+      const nav = manifestItems.find(item => String(item.properties).split(/\s+/).includes("nav"));
+      assert.ok(nav, fixture.key + " must declare an EPUB3 navigation item");
+      assert.ok(spineRefs.some(attrs => attrs.match(/\bidref=["']([^"']+)["']/i)?.[1] === nav.id),
+        fixture.key + " must exercise a navigation document included in the spine");
+    }
+    if (fixture.key === "gutenberg-sherlock-holmes") {
+      const ncxId = spineAttributes.match(/\btoc=["']([^"']+)["']/i)?.[1];
+      assert.ok(ncxId && manifestById.get(ncxId)?.mediaType === "application/x-dtbncx+xml",
+        "the EPUB2 corpus fixture must exercise its spine-linked NCX");
+    }
+    if (fixture.key === "w3c-spine-order-svg") {
+      const svgIds = new Set(manifestItems.filter(item => item.mediaType === "image/svg+xml").map(item => item.id));
+      assert.ok(spineRefs.some(attrs => svgIds.has(attrs.match(/\bidref=["']([^"']+)["']/i)?.[1])),
+        "the W3C SVG fixture must exercise SVG documents in spine order");
+    }
+    if (fixture.key === "standard-ebooks-frankenstein") {
+      assert.ok(linearIndices.length >= 20, "the long-form publisher EPUB must exercise a substantial spine");
+    }
+    assert.equal(createHash("sha256").update(readFileSync(fixture.file)).digest("hex"), sourceHash,
+      fixture.key + " source EPUB bytes must remain unchanged by chapter splitting");
+    process.stdout.write("EPUB corpus fixture passed: " + fixture.key + " (" + fixture.source + ").\n");
+  }
+
+  for (const fixture of pinnedCorpusFixtures) await acceptPinnedCorpusFixture(fixture);
 
   assert.deepEqual(pageErrors, [], "EPUB reading and annotation flows must not throw");
   assert.deepEqual(externalRequests, [], "EPUB import, reading and annotations must use local assets only");
