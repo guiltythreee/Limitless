@@ -7,6 +7,7 @@ on:
       - "linear-algebra-source/app/content/rank01.ts"
       - "linear-algebra-source/app/content/rank02.ts"
       - "linear-algebra-source/app/content/rank03.ts"
+      - "linear-algebra-source/app/content/rank04.ts"
       - "calculus/depth/limits.mjs"
       - "statistics-source/content/chapters/chapter-01-theory.md"
       - "statistics-source/content/chapters/chapter-01-mcq-easy.md"
