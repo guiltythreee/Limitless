@@ -1,5 +1,13 @@
 # Bookkeys migration status
 
+## Current checkpoint — 23 December 2026
+
+**Current main:** `60149039cfb0d26d60f8df1886419341ef903c71`.
+**Latest documented production Worker:** `487168a8-d98d-4c2b-a32e-d0f70f0dcbe3`.
+**Production reader:** the preserved standalone HTML implementation remains the live entry; the React/TypeScript reader remains isolated.
+**Acceptance work:** original PR #1187 is 18 commits ahead / 174 behind current main and is unsuitable for direct merge. Its Bookkeys-specific acceptance changes are being replayed onto a clean branch from current main, excluding unrelated Lectern changes.
+**Release boundary:** no production deployment, data migration, IndexedDB/localStorage contract change, or reader cutover is included. Exact-Worker-version HTTP and Chromium checks run only after a separately approved deployment.
+
 ## Repository audit: migration tracks
 
 Two Bookkeys migration tracks exist and must remain distinguishable:
