@@ -28,7 +28,7 @@ Before starting, prepare_workspace.py requires a clean source checkout, scans tr
 
 The Docker container is not privileged, drops Linux capabilities, does not receive the Docker socket, and has no host home-directory mount. Network access remains available for model APIs and package downloads. Agent tools can execute commands and modify files in the mounted snapshot, so treat their output as untrusted and review it.
 
-The snapshot script refuses dirty working trees rather than omitting uncommitted files, and refuses common tracked secret paths rather than silently copying them. This is a conservative filename-based screen, not proof that the repository contains no embedded secrets. Do not add private documents, user books, account data, credentials or datasets to the isolated workspace through the UI.
+The snapshot script refuses dirty working trees rather than omitting uncommitted files, and refuses common tracked secret paths rather than silently copying them. This is a conservative filename-based screen, not proof that the repository contains no embedded secrets. Do not add private documents, user books, account data, GitHub/Cloudflare/Supabase credentials, or other production secrets to the isolated workspace through the UI. A dedicated model-provider credential may be configured in Agent Canvas settings; OpenHands stores it in the named `limitless-openhands-state` volume and makes it available to the agent for model requests. Use a separate, least-privilege provider key with appropriate usage limits. No provider key is copied from Limitless or injected by the launch scripts/CI.
 
 ## Review and bring changes back
 
@@ -57,3 +57,6 @@ This records the licences of the identified OpenHands source components, not a c
 
 The container remains optional. Native Windows/Docker Desktop preflight and an actual model-backed first task still require acceptance on the owner's machine with a model access path configured locally; no API key is committed, copied from Limitless, or supplied by CI.
 
+## Model-provider first use
+
+Open `http://localhost:8000/canvas` after the local launcher starts, then configure a dedicated model provider in Agent Canvas settings. The provider credential is stored in the named Docker volume `limitless-openhands-state`, not in the Limitless checkout or the isolated project snapshot. Use a separate key with least privilege and usage limits; do not configure GitHub, Cloudflare, Supabase, production database or other account credentials. CI deliberately does not configure a model provider or run a paid agent task.
