@@ -230,7 +230,12 @@ test("PGN replay reports malformed input and supports local file import",async({
   await page.locator("#pgn-file").setInputFiles({
     name:"local-game.pgn",
     mimeType:"text/plain",
-    buffer:Buffer.from('[Event "File import"]\\n[White "Player A"]\\n[Black "Player B"]\\n[Result "*"]\\n\\n1. d4 d5 *')
+        buffer:Buffer.from(`[Event "File import"]
+[White "Player A"]
+[Black "Player B"]
+[Result "*"]
+
+1. d4 d5 *`)
   });
   await expect(page.getByText("Player A – Player B",{exact:true})).toBeVisible();
   await expect(page.getByText("position 0 of 2")).toBeVisible();
