@@ -153,7 +153,7 @@ export default function ChessPuzzle(){
     }
   }
   function clearAttemptHistory(){
-    if(!window.confirm("Clear all Chess attempt history saved in this browser? This cannot be undone."))return;
+    if(!window.confirm("Clear all Chess attempt history from this browser, including unsaved attempts? Export a copy first if you need to keep it."))return;
     try{
       if(!eventStoreRef.current){
         eventStoreRef.current=createChessEventStore(window.localStorage);
@@ -465,7 +465,7 @@ export default function ChessPuzzle(){
             <p className="rules-note">{storageStatus==="available"&&!storagePending?"Saved in this browser only. Nothing is uploaded or synced.":storageStatus==="limit-reached"?"Local history reached its safe storage limit. Export it, then clear it to resume saving.":storageStatus==="write-failed"||storageStatus==="conflict"||storagePending?"Some attempts are pending or conflicted. Export the history before closing this tab.":storageStatus==="invalid"||storageStatus==="unsupported"?"The existing record is protected and was not overwritten. Export it for recovery.":storageStatus==="read-failed"?"Browser storage could not be read. Attempts from this session remain available for export.":"Loading local attempt history."}</p>
             <div className="secondary-actions">
               <button type="button" onClick={exportAttemptHistory}>Export</button>
-              <button type="button" disabled={storagePending||(storageStatus!=="available"&&storageStatus!=="limit-reached")} onClick={clearAttemptHistory}>Clear history</button>
+              <button type="button" disabled={storageStatus==="limit-reached"?false:storagePending||storageStatus!=="available"} onClick={clearAttemptHistory}>Clear history</button>
             </div>
             {(storageStatus==="write-failed"||(storageStatus==="read-failed"&&unsavedAttemptsRef.current.length>0))&&<button className="secondary-history-action" type="button" onClick={retryAttemptSave}>Retry save</button>}
           </section>
