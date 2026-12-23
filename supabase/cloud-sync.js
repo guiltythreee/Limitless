@@ -317,11 +317,16 @@
     // or outbox persistence fails, restore the pre-import account surface.
     // The durable guest snapshot and retry marker remain untouched.
     const rollbackLocalImport = () => {
+      let rollbackError = null;
       suppress = true;
       try {
         for (const [key, value] of previousLocal) {
-          if (value === null) original.removeItem.call(localStorage, key);
-          else original.setItem.call(localStorage, key, value);
+          try {
+            if (value === null) original.removeItem.call(localStorage, key);
+            else original.setItem.call(localStorage, key, value);
+          } catch (error) {
+            rollbackError ||= error;
+          }
         }
       } finally {
         suppress = false;
@@ -330,6 +335,7 @@
         if (previous) pending.set(key, previous);
         else pending.delete(key);
       }
+      if (rollbackError) throw rollbackError;
     };
 
     suppress = true;
