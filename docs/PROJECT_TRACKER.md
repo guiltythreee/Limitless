@@ -3694,3 +3694,14 @@ The workbench restores reference code and settings on this device. Actual browse
 - Exact-head run #51350502278 completed the Docling real-PDF audit successfully. Artifact `docling-real-pdf-corpus-81377413345d995302ae640c3623a6c05e5af41b` contains all three source-derived drafts, metadata and audit JSON. The notes produced 76,921 characters; the technical guide produced 29,380 characters plus formula-enriched output with three paired math expressions (the previous diagnostic counted six opening/closing delimiter tokens as six markers); the scan-labelled paper produced 5,913 layout-OCR and 5,776 full-page-OCR characters. All outputs remain `review_required=true` and `review_status=not-reviewed`; these metrics do not establish OCR or formula accuracy.
 - Exact-head EPUB reports: synthetic EPUB 3.4 passed EPUBCheck and Ace; Gutenberg EPUB 2.0.1 passed EPUBCheck but failed Ace accessibility metadata checks; EDRLab EPUB 3.0 had five EPUBCheck errors and Ace accessibility findings. These are report-only fixtures, not product content.
 - Draft-only quality spot-check (not source-PDF verification): the lecture-note draft has readable headings/tables but flattened/garbled mathematical notation in its summary and no paired math expressions; the audit now separately counts 136 undecoded-formula placeholders and 70 image placeholders; the scanned past-paper draft contains visibly corrupted OCR text in portions; the technical guide is substantially more coherent, but its six formula markers still require equation-by-equation verification. No extracted document is approved for publication. Original-PDF side-by-side review remains outstanding.
+
+
+## Visual foundation integration — 24 December 2026
+
+- Current-main integration is tracked in PR #1406, created from the current mainline rather than merging the stale #1399 branch.
+- Shared semantic dark/light roles are now loaded globally and mapped into the canonical Studies tokens.
+- Home, Mathematics, Competition and shared Studies components have semantic-role adapters; Competition's later dashboard stylesheet retains cascade ownership.
+- Competition and Lectern offline manifests now include the imported foundation stylesheet. Their service-worker cache versions and Lectern allowlist were updated so the dependency is available offline.
+- The existing Content Processing Engine workflow runs the deterministic palette contrast check.
+- Browser-rendered acceptance remains owned by PR #1404; do not treat token contrast checks as a substitute for screenshots and real-route review.
+- No production deployment or user-data changes were made.
