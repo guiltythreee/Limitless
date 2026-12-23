@@ -1,0 +1,58 @@
+@import "tailwindcss";
+:root{color-scheme:dark;background:#080d18;color:#edf2f7;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:radial-gradient(ellipse at 15% 0%,rgba(57,91,130,.28),transparent 38%),radial-gradient(ellipse at 90% 24%,rgba(24,115,119,.12),transparent 30%),linear-gradient(160deg,#0a1120 0%,#0b1422 52%,#080d18 100%)}
+button,a{font:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid #f1d889;outline-offset:3px}
+.chess-page{min-height:100dvh;padding:0 1.25rem 3rem}
+.chess-shell{width:min(1180px,100%);margin:0 auto}
+.chess-header{min-height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(170,199,222,.14)}
+.chess-brand{color:#f1f5f9;text-decoration:none;font-size:.83rem;font-weight:850;letter-spacing:.22em}
+.chess-brand span{color:#77d4d1}
+.chess-header-meta{display:flex;align-items:center;gap:.6rem;color:#8ea5bc;font-size:.63rem;font-weight:700;letter-spacing:.16em}
+.chess-live-dot{width:7px;height:7px;border-radius:50%;background:#69d8b4;box-shadow:0 0 12px rgba(105,216,180,.7)}
+.puzzle-heading{padding:2.6rem 0 1.5rem}
+.puzzle-eyebrow{color:#7bd3ce;font-size:.65rem;font-weight:800;letter-spacing:.19em}
+.puzzle-eyebrow span{color:#60758b;padding:0 .35rem}
+.puzzle-heading h1{margin:.55rem 0 .35rem;color:#f1f5f9;font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.035em;font-weight:720}
+.puzzle-heading p{margin:0;color:#a9b9ca;font-size:.97rem}
+.chess-workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr);gap:1.1rem;align-items:start}
+.board-card,.side-card{border:1px solid rgba(149,181,207,.17);border-radius:16px;background:linear-gradient(145deg,rgba(21,35,53,.97),rgba(12,22,37,.98));box-shadow:0 22px 65px rgba(0,0,0,.25)}
+.board-card{padding:1.1rem}
+.board-topline{display:flex;justify-content:space-between;align-items:center;padding:.2rem .2rem 1rem;color:#8da6bd;font-size:.62rem;font-weight:800;letter-spacing:.16em}
+.board-turn{color:#80d3ce}
+.board-frame{display:grid;grid-template-columns:1.15rem minmax(0,1fr);grid-template-rows:minmax(0,1fr) 1.15rem;width:100%;max-width:650px;margin:0 auto;aspect-ratio:1;overflow:visible}
+.board-rank-labels{grid-column:1;grid-row:1;display:grid;grid-template-rows:repeat(8,minmax(0,1fr));align-items:center;justify-items:center;color:#91a6ba;font-size:.65rem;font-weight:700}
+.board-surface{grid-column:2;grid-row:1;min-width:0;min-height:0;aspect-ratio:1;overflow:hidden;border-radius:5px}
+.board-file-labels{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:center;justify-items:center;color:#91a6ba;font-size:.65rem;font-weight:700}
+.limitless-chess-board{width:100%}
+.chess-piece{display:inline-block;line-height:.95;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;user-select:none}
+.chess-piece--white{color:#fff9e9;text-shadow:0 1px 1px #29384a,0 2px 3px rgba(4,13,24,.9)}
+.chess-piece--black{color:#192535;text-shadow:0 1px 0 rgba(255,255,255,.45),0 2px 2px rgba(8,16,28,.65)}
+.board-instruction{margin:1rem .2rem .15rem;color:#8197ae;font-size:.72rem;line-height:1.6}
+.puzzle-sidebar{display:grid;gap:1rem}
+.side-card{padding:1.15rem}
+.side-card-eyebrow{color:#78c9c7;font-size:.59rem;font-weight:850;letter-spacing:.18em}
+.puzzle-action-card h2{margin:.65rem 0 .4rem;color:#eef4fa;font-size:1.18rem;font-weight:700}
+.puzzle-action-card>p:not(.hint-panel):not(.solution-panel){margin:0;color:#a6b6c8;font-size:.83rem;line-height:1.65}
+.attempt-row{display:flex;justify-content:space-between;align-items:center;margin-top:1.1rem;padding:.7rem 0;border-top:1px solid rgba(149,181,207,.13);border-bottom:1px solid rgba(149,181,207,.13);color:#91a6ba;font-size:.74rem}
+.attempt-row strong{color:#eaf2f8;font-size:1rem}
+.puzzle-feedback{min-height:62px;display:flex;align-items:center;margin:.9rem 0;padding:.75rem .8rem;border:1px solid rgba(122,162,197,.16);border-radius:9px;background:rgba(5,13,24,.44);color:#bdcada;font-size:.78rem;line-height:1.55}
+.puzzle-feedback--success{border-color:rgba(105,216,180,.35);color:#a6eed1;background:rgba(27,104,82,.14)}
+.primary-action{width:100%;border:1px solid rgba(110,218,206,.35);border-radius:9px;padding:.78rem 1rem;background:linear-gradient(115deg,#226a76,#1b5967);color:#f5ffff;font-size:.8rem;font-weight:750;cursor:pointer;transition:filter .15s ease,transform .15s ease}
+.primary-action:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.secondary-actions{display:flex;gap:.65rem;margin-top:.75rem}
+.secondary-actions button{flex:1;border:1px solid rgba(149,181,207,.18);border-radius:8px;padding:.6rem;background:rgba(255,255,255,.025);color:#b5c5d5;font-size:.72rem;cursor:pointer}
+.secondary-actions button:hover{border-color:rgba(122,211,206,.45);color:#e7f7f5}
+.hint-panel,.solution-panel{margin:.8rem 0 0;padding:.75rem;border-left:2px solid #72c9c7;background:rgba(113,199,193,.07);color:#c7d9e3;font-size:.76rem;line-height:1.6}
+.solution-panel{border-left-color:#e1c777;background:rgba(225,199,119,.07)}
+.history-card{min-height:130px}
+.empty-history{margin:.8rem 0 0;color:#8498ad;font-size:.78rem}
+.move-history{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.8rem 0 0;padding:0;list-style:none}
+.move-history li{display:flex;gap:.6rem;padding:.55rem .65rem;border-radius:7px;background:rgba(255,255,255,.035);color:#8ba0b5;font-size:.76rem}
+.move-history li strong{color:#eef4fa;font-weight:700}
+.rules-note{margin:0 .2rem;color:#748aa0;font-size:.67rem;line-height:1.6}
+@media(max-width:860px){.chess-workspace{grid-template-columns:minmax(0,1fr)}.puzzle-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.rules-note{grid-column:1/-1}}
+@media(max-width:560px){.chess-page{padding:0 .7rem 2rem}.chess-header{min-height:62px}.chess-header-meta{font-size:.53rem}.puzzle-heading{padding:1.8rem 0 1.1rem}.board-card{padding:.55rem}.board-topline{padding:.45rem .35rem .75rem}.puzzle-sidebar{grid-template-columns:minmax(0,1fr)}.side-card{padding:1rem}}
+@media(prefers-reduced-motion:reduce){.primary-action{transition:none}}
