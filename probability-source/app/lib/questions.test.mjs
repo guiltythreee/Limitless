@@ -67,7 +67,7 @@ test("all 34 precision-labelled numeric answer keys match independent calculatio
     ["expected number of boxes to collect all", 5 * (1 + 1/2 + 1/3 + 1/4 + 1/5)],
     ["use the bound P(T>m)", 10 * Math.exp(-5)],
     ["probability that no bin is empty", 150 / 3 ** 5],
-    ["probability that exactly one bin is empty", 42 / 4 ** 3],
+    ["probability that exactly one bin is empty", 42 / 3 ** 4],
     ["With 3 coupon types, find P(T>3)", 1 - 6 / 3 ** 3],
     ["With 4 coupon types, find P(T>4)", 1 - 24 / 4 ** 4],
     ["exactly 2 fixed points", choose(5, 2) * 2 / 120],
