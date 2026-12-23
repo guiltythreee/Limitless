@@ -247,3 +247,12 @@ Follow the owner-approved taxonomy checkpoint recorded on issue #858 on 19 Decem
 - Tactical/mating themes map to one or more stable skill IDs. Phase, puzzle-length, evaluation-outcome and game-provenance tags are retained separately as context, not treated as demonstrated skills. Unrecognized tags are returned for review rather than dropped. Prototype-like unknown keys are guarded with own-property lookup.
 - `puzzle.ts` now imports/re-exports the central `ChessSkillId` type. The existing controller test suite includes mapping, deduplication, context-tag, unknown-tag and canonical-ID checks.
 - Exact-head CI is still pending; the mapping has not yet been validated by the repository runner or applied to an imported dataset. No learner-facing puzzle catalogue is wired yet.
+
+
+## Mainline follow-up and exact current branch state — 24 December 2026
+
+- `main` advanced from `9683196f189ef3d7939584fe85a805b3b364acef` to `d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7` via PR #1396, an unrelated Bookkeys late-IndexedDB-open fix.
+- Preserved the prior Chess state at `backup/chess-pre-mainline-merge-20261224` before reconciling those paths. The mainline delta changed only `tools/typing-next-source/src/domain/persistence/bookkeys-v1-database.ts` and its test; both files were copied verbatim from current main onto the Chess branch. No Chess or CP files overlapped.
+- Current branch head: `e1d5babb5174ba79ffff76e2639f017aea2f753b`. It is 187 commits ahead and one commit behind current main by ancestry; the one behind commit is the unrelated Bookkeys fix whose two changed file contents are now present on the branch. GitHub currently reports the PR mergeable. Do not describe the branch as zero commits behind until ancestry is reconciled.
+- The exact-head workflow/status lookup currently returns no checks for this head. The new multi-move controller and theme mapping therefore remain unvalidated by CI.
+- Lichess archive workflow [#51429369586](https://github.com/guiltythreee/Limitless/actions/runs/51429369586) remains in progress at archive download; no artifact is available yet.
