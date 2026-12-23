@@ -65,3 +65,5 @@ for (const path of ["competition/offline-manifest.json", "tools/lectern/offline-
   assert.ok(manifest.assets.includes("/shared/visual/foundation.css"), path + " must cache the shared CSS dependency offline");
 }
 console.log("Visual foundation integration checks passed.");
+
+assert.match(css, /:root\\[data-study-theme="dark"\\]/, "explicit Studies dark mode must override the global theme on the root");
