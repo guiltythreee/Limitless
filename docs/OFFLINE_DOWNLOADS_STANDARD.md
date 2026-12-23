@@ -113,4 +113,5 @@ The existing `shared/offline/downloads-manager.mjs` uses `shared/offline/downloa
 - An adapter declares a stable ID, section label and `list()`; it may expose `remove(item)` only when the owning feature safely supports removal.
 - The registry isolates section inspection failures, normalizes package source identity and delegates removal back to the owning adapter.
 - New adapters are registered by the central Downloads entry point. They must report actual offline capabilities and online-only omissions, and must never expose learner records as removable app packages.
+- The Downloads shell precache must include `shared/offline/downloads-adapter-registry.mjs`; bump the `limitless-downloads-shell-v*` cache version when the registry module or its imported dependencies change, and verify a cold-offline reopen.
 - This registry is an inventory/removal extension point, **not** a package downloader, cache, service worker, storage engine or content database. App/runtime caching and structured local data remain in their existing feature-owned implementations.
