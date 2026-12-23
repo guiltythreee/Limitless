@@ -101,3 +101,24 @@ test("returns defensive position copies without changing the replay",()=>{
   assert.notEqual(positionAtPly(parsed,1).fen,"corrupted");
   assert.equal(positionAtPly(parsed,1).fen,parsed.positions[1].fen);
 });
+
+
+test("classifies checkmate and drawn final positions from the replayed rules state",()=>{
+  const mate=parsePgnGame(`[Event "Fool's mate"]
+[Result "0-1"]
+
+1. f3 e5 2. g4 Qh4# 0-1
+`);
+  assert.equal(mate.finalStatus,"checkmate");
+  assert.equal(mate.result,"0-1");
+
+  const draw=parsePgnGame(`[Event "Insufficient material"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/8/4K3 w - - 0 1"]
+[Result "1/2-1/2"]
+
+1/2-1/2
+`);
+  assert.equal(draw.finalStatus,"draw");
+  assert.equal(draw.plyCount,0);
+});
