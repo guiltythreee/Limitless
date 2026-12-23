@@ -1,11 +1,11 @@
 -- Database-level checks for the actual ordered CAS migrations.
--- Keep plan(35) aligned with all assertions, including dynamic-key suffix validation.
+-- Keep the plan count aligned with all assertions, including dynamic-key suffix validation.
 -- This exact-head run is the final pre-review verification checkpoint.
 -- auth.uid() is a disposable JWT-claim shim; no production project or account is used.
 BEGIN;
 SET LOCAL search_path = public, extensions;
 UPDATE public.cloud_sync_control SET generation = '00000000-0000-4000-8000-000000000001', enabled = true WHERE singleton = true;
-SELECT plan(41);
+SELECT plan(44);
 
 SELECT has_column('public', 'user_progress', 'revision',
   'the first migration adds the server revision column');
@@ -66,6 +66,24 @@ SELECT ok(
       AND acl.privilege_type = 'EXECUTE'
   ),
   'PUBLIC cannot execute the CAS RPC'
+);
+
+SELECT ok(NOT has_function_privilege('authenticated',
+  'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)', 'EXECUTE'),
+  'authenticated cannot execute the retained legacy five-argument CAS RPC');
+SELECT ok(NOT has_function_privilege('anon',
+  'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)', 'EXECUTE'),
+  'anon cannot execute the retained legacy five-argument CAS RPC');
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+    WHERE p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure
+      AND acl.grantee = 0
+      AND acl.privilege_type = 'EXECUTE'
+  ),
+  'PUBLIC cannot execute the retained legacy five-argument CAS RPC'
 );
 
 SELECT is(
