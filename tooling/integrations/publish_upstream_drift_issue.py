@@ -19,13 +19,13 @@ def render_drift_rows(report: dict) -> str:
     lines = []
     for row in drift_rows(report):
         sources = ", ".join(source["path"] for source in row.get("version_sources", []))
-        latest = row.get("latest_release")
-        if not latest:
-            latest = "Manual review — non-GitHub source" if row.get("status") == "manual_review" else "uncomparable"
+        is_manual_review = row.get("status") == "manual_review"
+        latest = row.get("latest_release") or ("Manual review — non-GitHub source" if is_manual_review else "uncomparable")
+        reference_label = "Upstream review" if is_manual_review else "Latest upstream release"
         lines.extend([
             f"### {row['integration_name']} — {row['component']}",
             f"- Current pin: `{row['current_version']}`",
-            f"- Latest upstream release: [{latest}]({row.get('release_url', row['upstream'])})",
+            f"- {reference_label}: [{latest}]({row.get('release_url', row['upstream'])})",
             f"- Version source: {sources}",
             f"- Review note: {row.get('monitoring_note', 'Check compatibility and tests before changing the pin.')}",
             "",
