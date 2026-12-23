@@ -12,6 +12,8 @@ Chapter 4 gave you the yardsticks for judging an estimator (bias, variance, MSE,
 - I(θ) is the **Fisher information per observation**; the information in the whole sample is nI(θ).
 - "Regular" means the usual smoothness conditions hold (the support does not depend on θ, ℓ is differentiable, and so on). The uniform distribution is the standard non-regular example.
 
+**Why the regularity caveat matters — a boundary MLE.** Let \(X_1,\ldots,X_n\) be iid \(\operatorname{Uniform}(0,\theta)\), with \(\theta>0\). The likelihood is \(L(\theta)=\theta^{-n}\mathbf 1\{\theta\ge X_{(n)}\}\), so it is maximised at the boundary \(\hat\theta=X_{(n)}=\max_i X_i\). Its distribution satisfies \(P(\hat\theta\le x)=(x/\theta)^n\) for \(0\le x\le\theta\). Consequently \(n(\theta-\hat\theta)/\theta\) converges to an \(\operatorname{Exp}(1)\) random variable, not a normal one. The support depends on \(\theta\) and the maximum is a boundary estimate, so the usual regular-model asymptotic normality result does not apply.
+
 ---
 
 ## 5.1 The likelihood function
