@@ -511,7 +511,7 @@ jobs:
       - name: Pin CodeFormulaV2 model revision
         id: codeformula
         run: |
-          revision="ecedbe111d15c2dc60bfd4a823cbe80127b58af4"
+          revision="$(python -c 'import json; print(json.load(open("tooling/document_ingestion/model-revisions.json", encoding="utf-8"))["docling-project/CodeFormulaV2"]["revision"])')"
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           echo "Pinned CodeFormulaV2 revision: $revision"
