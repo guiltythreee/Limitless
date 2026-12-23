@@ -348,7 +348,7 @@
             }
           ],
           "license_declaration": "CDLA-Permissive-2.0",
-          "update_monitor": "manual"
+          "update_monitor": "github_release_watch"
         },
         {
           "name": "Tesseract OCR CLI",
@@ -365,7 +365,7 @@
             }
           ],
           "license_declaration": "Apache-2.0",
-          "update_monitor": "manual"
+          "update_monitor": "github_release_watch"
         }
       ],
       "execution_modes": [
