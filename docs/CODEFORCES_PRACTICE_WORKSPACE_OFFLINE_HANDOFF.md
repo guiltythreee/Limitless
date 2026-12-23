@@ -1,3 +1,13 @@
+## Refresh/remove race correction — 23 December 2026
+
+- The exact-head browser audit exposed a real race: a refresh that had already started could still commit a replacement after the learner requested removal.
+- The per-problem mutation queue preserved final operation order but did not invalidate the active refresh before its save. Removal now advances a per-package mutation generation immediately; refresh captures the generation and checks it after asynchronous package preparation and before opening the IndexedDB write transaction.
+- The existing per-problem queue remains in place, so an already-started transaction completes before the queued removal. No new store, queue, dependency or persistence layer was introduced.
+- Backup before the correction: `backup/codeforces-phase5-before-refresh-remove-race-guard-20261223`.
+- Fix commit: `bd20e9f98ab9d601f079f4c63b353e63ca30df1e`. Exact-head browser and repository-wide CI are running; do not merge until they pass and manual keyboard/screen-reader review is complete.
+
+---
+
 # Current checkpoint — Codeforces workspace implementation reconciled — 23 December 2026
 
 
