@@ -6,6 +6,7 @@ on:
       - work/bookkeys-current-main-reconciliation-20261114
       - work/bookkeys-clean-main-integration-20261115
       - work/bookkeys-production-cutover-20261116
+      - test/bookkeys-production-acceptance-mainline-20261224
     paths:
       - "tools/typing-next-source/**"
       - "wrangler.bookkeys-preview.jsonc"
@@ -59,3 +60,16 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config wrangler.bookkeys-preview.jsonc
           wranglerVersion: "4"
+
+      - name: Install Chromium for deployed preview acceptance
+        working-directory: tools/typing-next-source
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify deployed Bookkeys preview in Chromium
+        working-directory: tools/typing-next-source
+        env:
+          BOOKKEYS_PRODUCTION_ORIGIN: https://limitless-bookkeys-preview.beyondthelimits.workers.dev
+          BOOKKEYS_BASE_PATH: /tools/typing-next-preview
+        # The legacy-host iframe test belongs to the production deployment gate,
+        # not this isolated React preview Worker.
+        run: npx playwright test --config playwright.config.ts --grep-invert "Bookkeys production-path export"

@@ -19,6 +19,10 @@ function inlineLibrary(id) {
   return end < 0 ? "" : legacy.slice(from, end).trim();
 }
 const deploy = readFileSync(join(root, ".github/workflows/deploy-cloudflare.yml"), "utf8");
+const smoke = readFileSync(join(root, "scripts/verify-bookkeys-production.mjs"), "utf8");
+const productionSpec = readFileSync(join(root, "tools/typing-next-source/e2e/bookkeys-legacy-production.spec.ts"), "utf8");
+const productionConfig = readFileSync(join(root, "tools/typing-next-source/playwright.bookkeys-production.config.ts"), "utf8");
+const workerVersionIdPatternSource = String.raw`/^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$/`;
 const sharedEpubSource = readFileSync(join(root, "shared/epub/epub-reader.mjs"), "utf8");
 const chapterHelpersStart = sharedEpubSource.indexOf("// Bookkeys' shared chapter defaults");
 const chapterHelpersEnd = sharedEpubSource.indexOf("// Chapter list over the finished sections:", chapterHelpersStart);
@@ -55,16 +59,44 @@ test("the legacy Bookkeys URL redirects to the preserved standalone implementati
   assert.match(route, /location\.replace\(["']\/tools\/typing\/bookkeys-legacy\.html["']\)/);
 });
 
-test("production deployment holds the unfinished React migration while retaining Maths Trainer verification", () => {
-  for (const retiredStep of [
-    "Install Bookkeys dependencies",
-    "Build production Bookkeys app",
-    "Stage production Bookkeys app",
-    "Verify deployed Bookkeys routes and static assets",
-    "Verify Bookkeys renders inside the production iframe",
-  ]) {
-    assert.ok(!deploy.includes(retiredStep), `Bookkeys migration step must remain disabled: ${retiredStep}`);
+test("production deployment verifies the preserved reader without cutting over the unfinished React migration", () => {
+  for (const retiredStep of ["Install Bookkeys dependencies", "Build production Bookkeys app", "Stage production Bookkeys app"]) {
+    assert.ok(!deploy.includes(retiredStep), `React migration step must remain disabled: ${retiredStep}`);
   }
+  assert.match(deploy, /Verify deployed Bookkeys legacy reader/);
+  assert.match(deploy, /\[0-9a-fA-F\]\{8\}-\[0-9a-fA-F\]\{4\}-\[0-9a-fA-F\]\{4\}-\[0-9a-fA-F\]\{4\}-\[0-9a-fA-F\]\{12\}/);
+  assert.match(deploy, /node \.\.\/\.\.\/scripts\/verify-bookkeys-production\.mjs/);
+  assert.match(deploy, /playwright test --config playwright\.bookkeys-production\.config\.ts/);
   assert.match(deploy, /Install Maths Trainer browser-test dependencies/);
   assert.match(deploy, /Verify Maths Trainer production experience/);
+});
+
+test("the production smoke targets the actual legacy route and meaningful reader controls", () => {
+  assert.match(smoke, /bookkeys-legacy\.html/);
+  assert.match(smoke, /openLoader/);
+  assert.match(smoke, /openSettings/);
+  assert.doesNotMatch(smoke, /bookkeys-app\//);
+  assert.match(productionSpec, /iframe\[title="Bookkeys — Typing Trainer"\]/);
+  assert.match(productionSpec, /#openLoader/);
+  assert.match(productionSpec, /#openSettings/);
+  assert.match(productionConfig, /LIMITLESS_WORKER_VERSION_ID/);
+  assert.match(productionConfig, /BOOKKEYS_PRODUCTION_ORIGIN is required/);
+  assert.match(smoke, /Cloudflare-Workers-Version-Overrides/);
+  assert.match(productionConfig, /Cloudflare-Workers-Version-Overrides/);
+  assert.match(deploy, /LIMITLESS_WORKER_VERSION_ID: \$\{\{ steps\.deployed-worker-version\.outputs\.version_id \}\}/);
+});
+
+test("production smoke and Playwright config enforce a canonical Worker version UUID", () => {
+  assert.ok(smoke.includes(workerVersionIdPatternSource));
+  assert.ok(productionConfig.includes(workerVersionIdPatternSource));
+  const uuid = /^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$/;
+  assert.match("123e4567-e89b-12d3-a456-426614174000", uuid);
+  for (const invalid of [
+    "------------------------------------",
+    "123e4567e89b12d3a4564266141740000000",
+    "123e4567-e89b-12d3-a456-42661417400g",
+    "123e4567-e89b-12d3-a456-42661417400",
+  ]) {
+    assert.doesNotMatch(invalid, uuid);
+  }
 });
