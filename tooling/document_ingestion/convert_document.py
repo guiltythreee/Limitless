@@ -57,11 +57,18 @@ def convert(
     engine: Engine = "auto",
     overwrite: bool = False,
     ocr_mode: OcrModeSetting = "auto",
+    formula_enrichment: bool = False,
+    formula_model_revision: str | None = None,
 ) -> tuple[Path, Path]:
     if engine not in {"auto", "docling", "markitdown"}:
         raise ValueError(f"Unsupported conversion engine: {engine}")
     if ocr_mode not in {"auto", "full-page"}:
         raise ValueError(f"Unsupported OCR mode: {ocr_mode}")
+    if formula_enrichment:
+        if not formula_model_revision or len(formula_model_revision) != 40 or any(ch not in "0123456789abcdef" for ch in formula_model_revision):
+            raise ValueError("Formula enrichment requires a pinned 40-character lowercase Hugging Face model commit SHA.")
+    elif formula_model_revision is not None:
+        raise ValueError("A formula model revision is only valid when formula enrichment is enabled.")
     if source_path.is_symlink():
         raise ValueError("Symbolic-link inputs are not accepted; choose the exact local file.")
     source = source_path.expanduser().resolve(strict=True)
@@ -75,6 +82,8 @@ def convert(
         selected = "docling" if source.suffix.lower() in {".pdf", ".docx", ".pptx", ".xlsx"} else "markitdown"
     if ocr_mode == "full-page" and (selected != "docling" or source.suffix.lower() != ".pdf"):
         raise ValueError("Full-page OCR requires a PDF input and the Docling engine.")
+    if formula_enrichment and (selected != "docling" or source.suffix.lower() != ".pdf"):
+        raise ValueError("Formula enrichment requires a PDF input and the Docling engine.")
 
     output = destination / f"{source.stem}.md"
     metadata_path = output.with_suffix(".metadata.json")
@@ -98,16 +107,29 @@ def convert(
 
         if selected == "docling":
             from docling.document_converter import DocumentConverter
-            if ocr_mode == "full-page":
+            if ocr_mode == "full-page" or formula_enrichment:
                 from docling.datamodel.base_models import InputFormat
-                from docling.datamodel.pipeline_options import OcrMode, PdfPipelineOptions, TesseractCliOcrOptions
+                from docling.datamodel.pipeline_options import PdfPipelineOptions
                 from docling.document_converter import PdfFormatOption
 
-                pipeline_options = PdfPipelineOptions(do_ocr=True, do_table_structure=True)
-                pipeline_options.ocr_options = TesseractCliOcrOptions(
-                    mode=OcrMode.FULL_PAGE,
-                    lang=["eng"],
+                pipeline_options = PdfPipelineOptions(
+                    do_ocr=True,
+                    do_table_structure=True,
+                    do_formula_enrichment=formula_enrichment,
                 )
+                if ocr_mode == "full-page":
+                    from docling.datamodel.pipeline_options import OcrMode, TesseractCliOcrOptions
+
+                    pipeline_options.ocr_options = TesseractCliOcrOptions(
+                        mode=OcrMode.FULL_PAGE,
+                        lang=["eng"],
+                    )
+                if formula_enrichment:
+                    from docling.datamodel.pipeline_options import CodeFormulaVlmOptions
+
+                    formula_options = CodeFormulaVlmOptions.from_preset("codeformulav2")
+                    formula_options.model_spec.revision = formula_model_revision
+                    pipeline_options.code_formula_options = formula_options
                 converter = DocumentConverter(
                     format_options={
                         InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)
@@ -132,6 +154,9 @@ def convert(
         "engine": selected,
         "ocr_mode": ocr_mode if selected == "docling" else "not-applicable",
         "ocr_engine": "tesseract-cli" if selected == "docling" and ocr_mode == "full-page" else ("docling-auto" if selected == "docling" else None),
+        "formula_enrichment": formula_enrichment if selected == "docling" else False,
+        "formula_model_repo": "docling-project/CodeFormulaV2" if formula_enrichment else None,
+        "formula_model_revision": formula_model_revision if formula_enrichment else None,
         "output_format": "markdown",
         "review_required": True,
     }
@@ -159,9 +184,14 @@ def main() -> int:
     parser.add_argument("--engine", choices=("auto", "docling", "markitdown"), default="auto")
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--ocr-mode", choices=("auto", "full-page"), default="auto", help="Docling PDF OCR mode; full-page requires Tesseract CLI.")
+    parser.add_argument("--formula-enrichment", action="store_true", help="Enable the pinned Docling CodeFormulaV2 model for PDF formulas.")
+    parser.add_argument("--formula-model-revision", help="40-character Hugging Face commit SHA required with --formula-enrichment.")
     args = parser.parse_args()
     try:
-        markdown, metadata = convert(args.input, args.output_dir, args.engine, args.overwrite, args.ocr_mode)
+        markdown, metadata = convert(
+            args.input, args.output_dir, args.engine, args.overwrite, args.ocr_mode,
+            args.formula_enrichment, args.formula_model_revision
+        )
     except Exception as error:
         parser.exit(2, f"Conversion failed: {error}\n")
     print(f"Markdown: {markdown}\nProvenance: {metadata}")
