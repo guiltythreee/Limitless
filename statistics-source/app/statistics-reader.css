@@ -59,7 +59,7 @@
   opacity: .55;
 }
 .statistics-offline-status {
-  color: var(--study-neon-muted, #a6bbd2);
+  color: var(--le-muted);
   font-size: .85rem;
 }
 .statistics-offline-toc {
@@ -72,7 +72,7 @@
   border: 1px solid var(--le-line);
   border-radius: .5rem;
   padding: .35rem .75rem;
-  color: var(--study-neon-cyan, #59f2ff);
+  color: var(--le-cyan);
   text-decoration: none;
 }
 .statistics-offline-section {
