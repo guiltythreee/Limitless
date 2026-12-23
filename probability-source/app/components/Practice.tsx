@@ -74,7 +74,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
             <p className="mt-1 text-xs text-faint">{pool.length} available · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select value={scopeKind} onChange={(e) => { setScopeKind(e.target.value as ScopeKind); setView("all"); }} className="pill max-w-full text-sm" aria-label="Question set">
+            <select value={scopeKind} onChange={(e) => { setScopeKind(e.target.value as ScopeKind); setView("all"); }} className="pill max-w-full text-sm" aria-label="What to practise">
               <option value="topic">This topic: {lesson.title}</option>
               <option value="rank">Sequence {pad2(lesson.rank)}</option>
               <option value="all">All probability questions</option>
