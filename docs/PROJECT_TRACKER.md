@@ -1777,3 +1777,13 @@ The workbench restores reference code and settings on this device. Actual browse
 - Verified the Competition offline app wiring and service worker remain present on the Phase 5 branch.
 - Branch comparison after reconciliation: 107 ahead / 0 behind. Tests remain deferred.
 - Backup: `backup/codeforces-phase5-before-main-1276-integration-20261223`.
+
+
+### Codeforces Phase 5 — closed-session async completions (23 December 2026)
+
+- Cross-tab draft hydration now rejects a delayed IndexedDB result when its originating workspace has closed, including close/reopen of the same problem object.
+- Codeforces clipboard handoff status is scoped to the problem and draft generation that initiated it, preventing a delayed clipboard promise from overwriting a later workspace's status.
+- Existing Playwright audit now covers delayed cross-tab reads and clipboard writes across close/reopen; static assertions added.
+- Reuse decision: Borrow the existing draft-generation counter, BroadcastChannel, IndexedDB adapter and Playwright audit. No parallel coordination or storage layer.
+- Tests remain unrun pending completion of the implementation batch.
+- Backup: `backup/codeforces-phase5-before-clipboard-cross-tab-stale-guards-20261223`.
