@@ -29,6 +29,16 @@ assert.doesNotMatch(source, /\.upsert\(/,
   "the browser adapter has no unconditional upsert fallback");
 assert.match(migration, /add column if not exists revision bigint not null default 1/i,
   "the existing production table receives an additive revision migration");
+assert.match(migration, /storage key is not registered for cloud sync/i,
+  "the RPC rejects keys outside the approved cloud-sync registry");
+assert.match(schema, /storage key is not registered for cloud sync/i,
+  "fresh installs enforce the same server-side cloud-sync registry");
+const registeredKeys = [...source.match(/const SYNC_KEYS = new Set\(\[([\s\S]*?)\]\);/)[1].matchAll(/"([^"]+)"/g)].map(match => match[1]).sort();
+const serverKeys = [...migration.match(/p_storage_key = any \(array\[([\s\S]*?)\]::text\[\]/)[1].matchAll(/'([^']+)'/g)].map(match => match[1]).sort();
+assert.deepEqual(serverKeys, registeredKeys,
+  "the SQL RPC allowlist exactly matches the browser's explicit sync registry");
+assert.match(migration, /p_storage_key like 'limitless\.competition\.codeforces-note\.v1\.%'/,
+  "the SQL RPC allows only the documented dynamic Codeforces note-key prefix");
 assert.match(migration, /p_user_id uuid[\s\S]*?auth\.uid\(\)[\s\S]*?p_user_id is distinct from v_user_id/i,
   "each compare-and-set request is bound to the currently authenticated account");
 assert.match(source, /p_user_id: userId/,
