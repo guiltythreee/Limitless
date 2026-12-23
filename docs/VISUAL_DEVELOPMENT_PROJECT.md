@@ -63,6 +63,7 @@ Findings below distinguish directly observed source conditions from rendered def
 
 - Add `shared/visual/foundation.css` as the site-wide semantic role source, with explicit dark and light palette values and system font stacks.
 - Import it from the global theme stylesheet and shared Studies tokens so the same roles are available to existing page families.
+- Add the imported stylesheet to Lectern and Competition offline asset manifests, update their cache versions, and extend offline-shell tests so the new CSS dependency is available after an offline launch.
 - Add a deterministic contrast test for the foundation palette. This validates token pairs only; it does not replace rendered-page review.
 - Extend this document and the existing product/Studies guidance with the visual acceptance rules.
 
