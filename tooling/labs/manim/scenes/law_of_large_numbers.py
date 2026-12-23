@@ -41,18 +41,14 @@ class LawOfLargeNumbers(Scene):
         )
         final_mean = running_means[-1]
         result = Text(
-            f"After 1,000 trials: sample mean = {final_mean:.3f}",
-            font_size=18,
-        ).to_edge([0, -1, 0])
-        caveat = Text(
-            "One seeded simulation — illustration, not a proof",
-            font_size=15,
+            f"One seeded simulation — not a proof • final mean = {final_mean:.3f}",
+            font_size=16,
             color="#64748b",
-        ).next_to(result, [0, 1, 0], buff=0.08)
+        ).next_to(subtitle, [0, -1, 0], buff=0.08)
 
         self.play(FadeIn(title), FadeIn(subtitle))
         self.play(Create(axes), FadeIn(labels))
         self.play(Create(target), FadeIn(target_label))
         self.play(Create(running_mean_path), run_time=5)
-        self.play(FadeIn(result), FadeIn(caveat))
+        self.play(FadeIn(result))
         self.play(Wait(2))
