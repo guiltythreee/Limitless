@@ -21,7 +21,8 @@ for (const match of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^
   const url = new URL(value, "https://limitless.test/competition/index.html");
   if (/\.(?:js|css)(?:\?|$)/i.test(url.pathname)) assert.ok(included.has(url.pathname), "local HTML dependency missing: " + url.pathname);
 }
-for (const path of ["/theme.css","/theme-backgrounds.css","/site-header.css","/competition/competition.css","/competition/competition-dashboard.css","/competition/accounts.css"]) {
+assert.ok(included.has("/shared/visual/foundation.css"), "global theme import must be cached for offline rendering");
+for (const path of ["/theme.css","/shared/visual/foundation.css","/shared/visual/foundation.css","/theme-backgrounds.css","/site-header.css","/competition/competition.css","/competition/competition-dashboard.css","/competition/accounts.css"]) {
   const css = await read(path);
   for (const match of css.matchAll(/url\(\s*["']?([^)"']+)["']?\s*\)/g)) {
     const value = match[1].trim();
