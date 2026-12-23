@@ -48,8 +48,8 @@ console.log("Visual foundation contrast checks passed.");
 
 const theme = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
 const studiesTokens = readFileSync(new URL("../shared/studies/tokens.css", import.meta.url), "utf8");
-assert.match(theme, /shared\\/visual\\/foundation\\.css/, "global theme must load the shared visual foundation");
-assert.match(studiesTokens, /visual\\/foundation\\.css/, "Studies tokens must consume the shared visual foundation");
+assert.match(theme, /shared\/visual\/foundation\.css/, "global theme must load the shared visual foundation");
+assert.match(studiesTokens, /visual\/foundation\.css/, "Studies tokens must consume the shared visual foundation");
 for (const path of [
   "home-dashboard.css",
   "competition/competition.css",
@@ -58,7 +58,7 @@ for (const path of [
   "shared/studies/neon-cyberpunk.css"
 ]) {
   const source = readFileSync(new URL("../" + path, import.meta.url), "utf8");
-  assert.match(source, /var\\(--ll-/, path + " must consume shared semantic visual roles");
+  assert.match(source, /var\(--ll-/, path + " must consume shared semantic visual roles");
 }
 for (const path of ["competition/offline-manifest.json", "tools/lectern/offline-manifest.json"]) {
   const manifest = JSON.parse(readFileSync(new URL("../" + path, import.meta.url), "utf8"));
