@@ -81,11 +81,7 @@ jobs:
             echo "pgTAP reported one or more failed database assertions."
             exit 1
           fi
-          printf '%s\n' "$output" | grep -Eq '^1\.\.24
-      - name: Stop disposable database
-        if: always()
-        run: docker rm -f limitless-cas-postgres || true
-
+          printf '%s\n' "$output" | grep -Eq '^1\.\.24$'
 
       - name: Stop disposable database
         if: always()
