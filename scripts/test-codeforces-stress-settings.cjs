@@ -159,6 +159,18 @@ test("both Codeforces practice entry points load the workbench and offline probl
   assert.match(workbenchSource, /result\?\.memory != null/);
 });
 
+test("offline disconnect aborts online execution and counterexample replay", () => {
+  const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
+  const workbenchSource = fs.readFileSync(require.resolve("../codeforces-red/codeforces-stress-workbench.js"), "utf8");
+  assert.match(practice, /window\.addEventListener\('offline', \(\) => \{/);
+  assert.match(practice, /cancelActiveExecution\(\);[\s\S]*Connection lost\. The active online execution was cancelled/);
+  assert.match(practice, /activeExecutionCard\.textContent = 'Execution cancelled before this test completed\.'/);
+  assert.match(practice, /window\.addEventListener\('online', \(\) => \{ updateExecutionAvailability\(\)/);
+  assert.match(workbenchSource, /root\.addEventListener\("offline", \(\) => \{/);
+  assert.match(workbenchSource, /activeReplay\.abort\(\);[\s\S]*counterexample replay was cancelled/);
+  assert.match(workbenchSource, /root\.addEventListener\("online", refreshAvailability\)/);
+});
+
 test("practice diagnostics expose provider exit code, time and memory when available", () => {
   const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
   const execution = fs.readFileSync(require.resolve("../codeforces-red/codeforces-execution.js"), "utf8");
