@@ -623,7 +623,7 @@
         const openGeneration = ++offlineOpenGeneration;
         const requestedId = open.dataset.offlineOpen;
         try {
-          const pack = await get(requestedId);
+          const pack = await window.LimitlessCodeforcesOffline.get(requestedId);
           if (openGeneration !== offlineOpenGeneration || !open.isConnected || open.dataset.offlineOpen !== requestedId) return;
           if (!pack) throw new Error('This saved problem is no longer available.');
           const invalidReason = validatePackage(pack);
