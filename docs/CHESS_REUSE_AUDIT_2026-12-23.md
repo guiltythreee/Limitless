@@ -51,3 +51,13 @@ Do not add an engine, Python service, database, account system, or puzzle corpus
 - Current Limitless source: `chess-source/README.md`, `chess-source/app/chess/adapter.ts`, `chess-source/app/chess/controller.test.mjs`, `chess-source/registration.ts`.
 - Canonical taxonomy ownership: `docs/ACADEMIC_CLASSIFICATION_POLICY.md`, `shared/studies/academic-taxonomy.json`, `shared/studies/academic-taxonomy.mjs`, `shared/studies/registrations.ts`, `scripts/test-academic-taxonomy.mjs`.
 - Upstream revisions and file paths are pinned in the decision matrix above so the audit can be independently repeated.
+
+
+## Browser Stockfish distribution review — 24 December 2026
+
+- Screened `nmrugg/stockfish.js@19.0.2` at pinned source commit `df3a24345abbd633dd0b420f19ca911544196ba5`. Its documented lite single-threaded WASM build is approximately 1.7 MB, runs in a browser Web Worker through UCI messages, and does not require COOP/COEP cross-origin-isolation headers. The full build is approximately 94 MB and is not an appropriate default browser download.
+- The package declares **GPL-3.0** and includes its licence text and corresponding source/build workflow. The repository's loader example demonstrates worker lifecycle, queued UCI commands, streamed `info` messages, progress and error handling; it is a reference for the adapter boundary, not code transplanted into Limitless.
+- Compared with this, `lichess-org/stockfish-web` at `fd63ef45525e9f0af3d96a96a962127ca279439b` declares **AGPL-3.0-or-later**, is optimized for Lichess and says it is not straightforward to load. The older `lichess-org/stockfish.js` port is Stockfish 10 and is not the active development path.
+- **Conditional candidate:** `stockfish.js@19.0.2` lite-single is the leading technical fit for a browser UCI provider, subject to explicit owner approval of GPL-3.0 distribution, corresponding-source availability, notices and static-asset publication/rollback.
+- No Stockfish package, WASM binary or worker asset has been added. No chess engine is being implemented from scratch. chess.js remains the sole rules/state authority.
+- Decision evidence and links are recorded on issue [#858](https://github.com/guiltythreee/Limitless/issues/858).
