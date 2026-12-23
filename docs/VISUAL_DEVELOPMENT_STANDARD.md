@@ -48,4 +48,4 @@ A component is not theme-complete until it has been checked in both themes. Revi
 - [W3C contrast minimum](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum) — text contrast rationale and thresholds.
 - [W3C non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) — component and graphical contrast.
 - [Norton Design System foundations](https://wwnorton.github.io/design-system/docs/foundations/) — tokens, colour, typography and accessibility as shared foundations.
-- [USWDS spacing guidance](https://designsystem.digital.gov/design-tokens/spacing/) — consistent spacing tokens.
+- [USWDS spacing guidance](https://design.cms.gov/foundation/spacing/) — consistent spacing tokens.
