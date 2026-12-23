@@ -157,7 +157,11 @@ Feature-owned browser exports are not a backup of the Supabase cloud mirror. The
 
 **A restore-generation hazard is currently unresolved.** The CAS token is only `revision bigint`. A point-in-time restore can rewind a row from revision R+1 to R while a device still has an outbox based on R. After the restore, that stale write can match the restored integer revision and be accepted as a fresh CAS update, even though it was created against the pre-restore timeline. The current implementation has no restore-generation/epoch fence. Therefore, backup/restore compatibility is **not established**, and a successful ordinary stale-write test does not close this gap.
 
-Before production rollout, add and independently review a recovery fence (for example, a server-controlled sync generation that is rotated after restore and included in every CAS baseline) or another protocol that provably invalidates all pre-restore outboxes. Test the actual recovery sequence with disposable data:
+Before production rollout, add and independently review a recovery fence (for example, a server-controlled sync generation that is rotated after restore and included in every CAS baseline) or another protocol that provably invalidates all pre-restore outboxes.
+
+**The recovery fence must itself survive the restore boundary.** A generation stored only in the same database snapshot is rewound along with the progress rows; it does not invalidate stale clients by itself. Either keep the authoritative generation in a control plane that is not rolled back by the database restore, or enforce a hard recovery gate: block application traffic and all client CAS access before restoring; keep them blocked after restore; rotate the generation using a privileged operator-only procedure; verify the new generation is visible to authenticated clients and is the one checked atomically by the CAS RPC; only then reopen traffic. There must be no interval in which clients can submit writes against the restored old generation. The generation must not be writable by anon/authenticated browser roles. Document who performs the rotation, how it is audited, and how failed/partial recovery leaves sync closed.
+
+Test the actual recovery sequence with disposable data:
 
 1. Create synthetic row A at revision R and take a disposable database snapshot.
 2. Leave device A with an offline pending write whose baseline is R.
