@@ -14,6 +14,8 @@
 6. Run the synthetic two-browser test in section 4.
 7. Verify one synthetic progress write with the disposable test account/key and record the deployed commit.
 
+**Release blocker:** Steps 2–7 below are not authorized on the current implementation. The restore-generation gap in section 3 must first be closed by a reviewed recovery fence/protocol and its disposable restore test must pass. The remaining steps describe the eventual cutover sequence only; they are not instructions to proceed today.
+
 Do not apply the migration until the owner has verified the intended project, existing data/backups, active-client compatibility and an approved cutover plan. Older already-open clients that still write directly to `user_progress` will have cloud writes rejected after privilege revocation until they reload to the CAS-compatible client. Their local outbox must remain preserved; verify that behavior before rollout. If this interruption is unacceptable or active clients cannot be assessed, stop and design a staged compatibility rollout. Do not use real learner records as test fixtures. Never paste service-role keys or access tokens into chat, GitHub, screenshots or browser output.
 
 ## 1. Apply migration
