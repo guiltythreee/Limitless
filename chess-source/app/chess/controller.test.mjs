@@ -3,6 +3,7 @@ import test from "node:test";
 import {Chess} from "chess.js";
 import {CHESS_PUZZLES,FIRST_PUZZLE} from "./puzzle.ts";
 import {applyMoveIntent,buildValidMovesMap,projectBoard} from "./adapter.ts";
+import {summariseChessSession} from "./events.ts";
 
 test("legal destinations come from chess.js",()=>{
   const game=new Chess();
@@ -109,4 +110,55 @@ test("FEN, PGN and undo history preserve the authoritative game",()=>{
   assert.equal(restored.fen(),afterOneMove);
   assert.ok(restored.undo());
   assert.equal(restored.fen(),initialFen);
+});
+
+
+test("chess session projection preserves attempts, assistance and first-try evidence",()=>{
+  const events=[
+    {type:"session-started",occurredAt:1000,elapsedMs:0},
+    {type:"puzzle-started",puzzleId:"p1",occurredAt:1000,elapsedMs:0},
+    {type:"move-attempted",puzzleId:"p1",from:"g6",to:"g7",san:"Qxg7#",correct:true,occurredAt:2000,elapsedMs:1000},
+    {type:"puzzle-started",puzzleId:"p2",occurredAt:2100,elapsedMs:1100},
+    {type:"hint-revealed",puzzleId:"p2",occurredAt:2200,elapsedMs:100},
+    {type:"move-attempted",puzzleId:"p2",from:"b6",to:"a6",san:"Qa6+",correct:false,occurredAt:3000,elapsedMs:900},
+    {type:"puzzle-reset",puzzleId:"p2",occurredAt:3100,elapsedMs:1000},
+    {type:"move-attempted",puzzleId:"p2",from:"b6",to:"b8",san:"Qb8#",correct:true,occurredAt:4500,elapsedMs:1400},
+    {type:"puzzle-started",puzzleId:"p3",occurredAt:4600,elapsedMs:3600},
+    {type:"solution-revealed",puzzleId:"p3",occurredAt:4700,elapsedMs:100},
+    {type:"move-rejected",puzzleId:"p3",from:"g5",to:"g8",occurredAt:4800,elapsedMs:200},
+    {type:"move-attempted",puzzleId:"p3",from:"g5",to:"g7",san:"Qg7#",correct:true,occurredAt:6000,elapsedMs:1400},
+    {type:"session-completed",occurredAt:6100,elapsedMs:5100},
+  ];
+  const summary=summariseChessSession(events);
+  assert.equal(summary.completed,true);
+  assert.equal(summary.puzzleCount,3);
+  assert.equal(summary.solvedCount,3);
+  assert.equal(summary.legalMoveAttempts,4);
+  assert.equal(summary.rejectedMoveInputs,1);
+  assert.equal(summary.hintsRevealed,1);
+  assert.equal(summary.solutionsRevealed,1);
+  assert.equal(summary.elapsedMs,5100);
+  assert.deepEqual(summary.puzzles.map(p=>({
+    id:p.puzzleId,attempts:p.attempts,solved:p.solved,first:p.firstAttemptSolved,
+    hints:p.hintsRevealed,solutions:p.solutionsRevealed,resets:p.resets
+  })),[
+    {id:"p1",attempts:1,solved:true,first:true,hints:0,solutions:0,resets:0},
+    {id:"p2",attempts:2,solved:true,first:false,hints:1,solutions:0,resets:1},
+    {id:"p3",attempts:1,solved:true,first:true,hints:0,solutions:1,resets:0},
+  ]);
+});
+
+test("reset after completion clears current solved status without deleting evidence",()=>{
+  const events=[
+    {type:"session-started",occurredAt:1,elapsedMs:0},
+    {type:"puzzle-started",puzzleId:"p1",occurredAt:1,elapsedMs:0},
+    {type:"move-attempted",puzzleId:"p1",from:"g6",to:"g7",san:"Qxg7#",correct:true,occurredAt:2,elapsedMs:1},
+    {type:"session-completed",occurredAt:3,elapsedMs:2},
+    {type:"puzzle-reset",puzzleId:"p1",occurredAt:4,elapsedMs:3},
+  ];
+  const summary=summariseChessSession(events);
+  assert.equal(summary.completed,false);
+  assert.equal(summary.solvedCount,0);
+  assert.equal(summary.legalMoveAttempts,1);
+  assert.equal(summary.puzzles[0].resets,1);
 });
