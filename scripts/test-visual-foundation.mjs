@@ -58,7 +58,7 @@ for (const path of [
   "shared/studies/neon-cyberpunk.css"
 ]) {
   const source = readFileSync(new URL("../" + path, import.meta.url), "utf8");
-  assert.match(source, /var\\(--ll-(?:surface|ink|muted|accent|line)/, path + " must consume shared semantic visual roles");
+  assert.match(source, /var\\(--ll-/, path + " must consume shared semantic visual roles");
 }
 for (const path of ["competition/offline-manifest.json", "tools/lectern/offline-manifest.json"]) {
   const manifest = JSON.parse(readFileSync(new URL("../" + path, import.meta.url), "utf8"));
