@@ -27,6 +27,10 @@ class PrepareDistributionTests(unittest.TestCase):
             "const value = 1;\n//# sourceMappingURL=bundle.js.map\n", encoding="utf-8"
         )
         (root / "bundle.js.map").write_text("{}", encoding="utf-8")
+        (root / "bundle.mjs").write_text(
+            "export const value = 2;\\n//# sourceMappingURL=bundle.mjs.map\\n", encoding="utf-8"
+        )
+        (root / "bundle.mjs.map").write_text("{}", encoding="utf-8")
         (root / "style.css").write_text(
             "body{color:black}/*# sourceMappingURL=style.css.map */", encoding="utf-8"
         )
@@ -44,9 +48,10 @@ class PrepareDistributionTests(unittest.TestCase):
             self.assertIs(config["jupyter-config-data"]["enableServiceWorkerCache"], True)
             self.assertFalse(list(root.rglob("*.map")))
             self.assertNotIn("sourceMappingURL", (root / "bundle.js").read_text(encoding="utf-8"))
+            self.assertNotIn("sourceMappingURL", (root / "bundle.mjs").read_text(encoding="utf-8"))
             self.assertNotIn("sourceMappingURL", (root / "style.css").read_text(encoding="utf-8"))
-            self.assertEqual(report["source_maps_removed"], 2)
-            self.assertEqual(report["source_map_references_rewritten"], 2)
+            self.assertEqual(report["source_maps_removed"], 3)
+            self.assertEqual(report["source_map_references_rewritten"], 3)
             self.assertLess(report["total_bytes"], prepare_distribution.MAX_DISTRIBUTION_BYTES)
 
     def test_rejects_relative_base_url(self) -> None:
