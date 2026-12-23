@@ -5,6 +5,7 @@ import {
   MAX_CHESS_EVENTS,
   buildChessAnalytics,
   createChessEventStore,
+  isChessAttemptEvent,
 } from "./events.ts";
 
 class MemoryStorage {
@@ -185,4 +186,15 @@ test("history cap preserves all existing attempts and supports an explicit clear
   assert.equal(cleared.status,"available");
   assert.equal(cleared.events.length,0);
   assert.equal(JSON.parse(storage.getItem(CHESS_EVENT_STORAGE_KEY)).events.length,0);
+});
+
+
+test("context-only Lichess attempts are retained without inventing skill evidence",()=>{
+  const generalPractice=event({source:"lichess",skillIds:[]});
+  assert.equal(isChessAttemptEvent(generalPractice),true);
+  const invalidCurated=event({source:"curated",skillIds:[]});
+  assert.equal(isChessAttemptEvent(invalidCurated),false);
+  const analytics=buildChessAnalytics([generalPractice],generalPractice.occurredAt);
+  assert.equal(analytics.totalAttempts,1);
+  assert.deepEqual(analytics.mastery,[]);
 });
