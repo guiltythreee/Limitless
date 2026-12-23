@@ -60,7 +60,7 @@ The opted-in heavyweight tooling workflow also runs:
 python tooling/document_ingestion/audit_real_pdf_corpus.py --output-dir ./docling-corpus-review
 ```
 
-The audit uses three existing WO200 PDFs (45-page lecture notes, a 12-page technical guide and a scan-labelled past-paper file). It verifies non-empty Docling Markdown and exact source SHA-256 provenance. The technical guide is also processed with CodeFormulaV2 formula enrichment; the scan-labelled past paper is processed once through Docling's automatic pipeline and once through explicitly forced full-page Tesseract CLI OCR. The report records the model revision, Tesseract version, source/output hashes, output sizes and basic Markdown structure diagnostics. The output directory contains all review drafts and `docling-corpus-audit.json`.
+The audit uses three existing WO200 PDFs (45-page lecture notes, a 12-page technical guide and a scan-labelled past-paper file). It verifies non-empty Docling Markdown and exact source SHA-256 provenance using Docling with Tesseract's automatic image-region OCR mode. The technical guide is also processed with CodeFormulaV2 formula enrichment; the scan-labelled past paper is processed once with Tesseract image-region OCR and once with explicitly forced full-page Tesseract OCR. The report records the model revision, Tesseract version, source/output hashes, output sizes and basic Markdown structure diagnostics. The output directory contains all review drafts and `docling-corpus-audit.json`.
 
 This is an extraction/provenance/OCR execution smoke, not a quality score. Full-page OCR proves that the OCR path runs; it does not prove recognition accuracy. Equations, tables, diagrams, citations, reading order and layout still require human comparison against the source pages. Outputs remain review drafts and are not copied into course content.
 
@@ -70,7 +70,7 @@ For a scan-heavy PDF, use the existing converter with Docling's Tesseract CLI ba
 
     python tooling/document_ingestion/convert_document.py --input ./references/scanned-source.pdf --output-dir ./working/scanned-source-ocr --engine docling --ocr-mode full-page
 
-This mode requires Tesseract CLI and English trained data on PATH. It forces OCR over each page instead of relying only on automatic text-region detection. The provenance sidecar records `ocr_mode: full-page` and `ocr_engine: tesseract-cli`. Keep the automatic and OCR drafts side by side when comparing a source; OCR output remains unapproved and can contain recognition errors.
+The `tesseract-auto` mode uses Tesseract for image regions while retaining embedded text; `full-page` forces OCR over every page. Both require Tesseract CLI and English trained data on PATH. The corpus audit uses `tesseract-auto` to avoid the pinned Docling release's RapidOCR legacy-checkpoint/PyTorch 2.6 incompatibility; it does not weaken PyTorch's safe `weights_only` loading. The provenance sidecar records `ocr_mode: full-page` and `ocr_engine: tesseract-cli`. Keep the automatic and OCR drafts side by side when comparing a source; OCR output remains unapproved and can contain recognition errors.
 
 The opted-in real-corpus audit runs the scan-labelled WO200 past-paper PDF through both automatic extraction and forced full-page Tesseract OCR. It records the OCR engine version, source/output hashes, output sizes and basic Markdown structure diagnostics. This proves the OCR path runs, not that OCR or equation/layout extraction is accurate.
 
@@ -78,6 +78,6 @@ The opted-in real-corpus audit runs the scan-labelled WO200 past-paper PDF throu
 
 For a technical PDF where mathematical formulas are embedded as page images, enable Docling's CodeFormulaV2 stage with an immutable Hugging Face model commit SHA:
 
-    python tooling/document_ingestion/convert_document.py --input ./references/technical-guide.pdf --output-dir ./working/technical-guide-formulas --engine docling --formula-enrichment --formula-model-revision <40-character-model-commit-sha>
+    python tooling/document_ingestion/convert_document.py --input ./references/technical-guide.pdf --output-dir ./working/technical-guide-formulas --engine docling --ocr-mode tesseract-auto --formula-enrichment --formula-model-revision <40-character-model-commit-sha>
 
 The model is `docling-project/CodeFormulaV2` (0.3B parameters, CDLA-Permissive-2.0). The converter refuses formula enrichment without a pinned 40-character lowercase commit SHA and records the repository/revision in the provenance sidecar. Formula output is a review draft, not a proof or a substitute for subject review.
