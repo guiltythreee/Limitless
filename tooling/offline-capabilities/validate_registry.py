@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Validate the offline capability inventory against checked-in app manifests."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+REGISTRY = Path(__file__).with_name("registry.json")
+REQUIRED = {
+    "id", "name", "owner", "availability", "manifest", "service_worker",
+    "local_data_owner", "offline_actions", "network_required", "excluded_data",
+    "contract_tests", "evidence_note",
+}
+
+
+def validate(data: object) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(data, dict):
+        return ["registry root must be an object"]
+    if data.get("schema_version") != 1:
+        errors.append("schema_version must be 1")
+    if not isinstance(data.get("policy"), dict) or not data["policy"]:
+        errors.append("policy must be a non-empty object")
+    capabilities = data.get("capabilities")
+    if not isinstance(capabilities, list) or not capabilities:
+        return errors + ["capabilities must be a non-empty array"]
+
+    seen: set[str] = set()
+    for index, item in enumerate(capabilities):
+        prefix = f"capabilities[{index}]"
+        if not isinstance(item, dict):
+            errors.append(f"{prefix} must be an object")
+            continue
+        missing = REQUIRED - item.keys()
+        if missing:
+            errors.append(f"{prefix} missing fields: {', '.join(sorted(missing))}")
+            continue
+        identifier = item["id"]
+        if not isinstance(identifier, str) or not identifier:
+            errors.append(f"{prefix}.id must be a non-empty string")
+        elif identifier in seen:
+            errors.append(f"duplicate capability id: {identifier}")
+        else:
+            seen.add(identifier)
+
+        for field in ("name", "owner", "availability", "local_data_owner", "evidence_note"):
+            if not isinstance(item[field], str) or not item[field].strip():
+                errors.append(f"{prefix}.{field} must be a non-empty string")
+
+        for field in ("offline_actions", "network_required", "excluded_data", "contract_tests"):
+            values = item[field]
+            if not isinstance(values, list) or not values or any(not isinstance(v, str) or not v.strip() for v in values):
+                errors.append(f"{prefix}.{field} must be a non-empty array of strings")
+
+        manifest = item["manifest"]
+        if manifest is not None:
+            manifest_path = ROOT / manifest
+            if not manifest_path.is_file():
+                errors.append(f"{prefix}.manifest does not exist: {manifest}")
+            else:
+                try:
+                    manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+                    assets = manifest_data.get("assets")
+                    if not isinstance(assets, list) or not assets:
+                        errors.append(f"{prefix}.manifest must contain a non-empty assets array")
+                except (json.JSONDecodeError, AttributeError):
+                    errors.append(f"{prefix}.manifest is not a valid offline manifest: {manifest}")
+
+        worker_path = ROOT / item["service_worker"]
+        if not worker_path.is_file():
+            errors.append(f"{prefix}.service_worker does not exist: {item['service_worker']}")
+
+        for test_path in item["contract_tests"]:
+            if not (ROOT / test_path).is_file():
+                errors.append(f"{prefix}.contract_tests path does not exist: {test_path}")
+
+        if not item["local_data_owner"].strip():
+            errors.append(f"{prefix}.local_data_owner must explain feature-owned local data")
+        if not item["excluded_data"]:
+            errors.append(f"{prefix}.excluded_data must explicitly describe excluded data")
+    return errors
+
+
+def main() -> int:
+    try:
+        data = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"Cannot read offline capability registry: {exc}")
+        return 1
+    errors = validate(data)
+    if errors:
+        for error in errors:
+            print(f"ERROR: {error}")
+        return 1
+    print(f"Validated {len(data['capabilities'])} offline application capabilities.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
