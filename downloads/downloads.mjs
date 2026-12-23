@@ -89,7 +89,9 @@ $("downloads-list").addEventListener("click", async event => {
     await refresh();
     $("downloads-feedback").textContent = item.source === "math-trainer"
       ? "Removed the Math Trainer app files. Your local practice progress was kept."
-      : "Removed the Codeforces problem package. Your local drafts and custom tests were kept.";
+      : item.source === "codeforces"
+        ? "Removed the Codeforces problem package. Your local drafts and custom tests were kept."
+        : "Removed " + (item.title || "the offline item") + ".";
   } catch (error) {
     $("downloads-feedback").textContent = "Could not remove this package: " + (error.message || "Unknown error.");
     button.disabled = false;
