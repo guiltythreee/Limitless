@@ -5,6 +5,7 @@ import { STATISTICS_STUDIES_REGISTRATION } from "../../statistics-source/app/stu
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "../../quant-trading/registration.ts";
 import { GAME_THEORY_STUDIES_REGISTRATION } from "../../game-theory/registration.ts";
+import { CHESS_STUDIES_REGISTRATION } from "../../chess-source/registration.ts";
 import { HUMANITIES_STUDIES_REGISTRATION } from "../../humanities/registration.ts";
 import { CALCULUS_STUDIES_REGISTRATION } from "../../calculus/registration.ts";
 import { COMBINATORICS_STUDIES_REGISTRATION } from "../../combinatorics/registration.ts";
@@ -24,6 +25,7 @@ export const STUDY_REGISTRATIONS = [
   METALLURGY_STUDIES_REGISTRATION,
   QUANT_TRADING_STUDIES_REGISTRATION,
   GAME_THEORY_STUDIES_REGISTRATION,
+  CHESS_STUDIES_REGISTRATION,
   HUMANITIES_STUDIES_REGISTRATION,
   CALCULUS_STUDIES_REGISTRATION,
   COMBINATORICS_STUDIES_REGISTRATION,
