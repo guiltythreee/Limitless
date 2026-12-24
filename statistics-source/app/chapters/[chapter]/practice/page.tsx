@@ -38,7 +38,7 @@ export default async function StatisticsChapterPracticePage({
       <p className="statistics-practice-intro">
         Work through the chapter's authored MCQs. Check each answer to reveal the source explanation, including why the distractors are wrong.
       </p>
-      <StatisticsPractice chapterId={chapter.id} chapterTitle={chapter.title} questions={questions} />
+      <StatisticsPractice chapterTitle={chapter.title} questions={questions} />
     </main>
   );
 }
