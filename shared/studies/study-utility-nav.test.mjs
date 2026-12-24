@@ -154,8 +154,11 @@ assert.ok(learnerExperienceCss.includes("max-width: 72ch;"), "shared study readi
 // Quant Trading shares framework-neutral disclosure/focus presentation but keeps
 // its career sequence, diagnostic and topic library as the actual learner task.
 const quantPage = readFileSync(resolve(root, "quant-trading/index.html"), "utf8");
+const quantCss = readFileSync(resolve(root, "quant-trading/quant-trading.css"), "utf8");
 assert.ok(quantPage.includes('class="quant-career-focus"'), "Quant Trading retains its dedicated career pathway");
 assert.ok(quantPage.includes('id="career-diagnostic"'), "Quant Trading retains its optional baseline diagnostic");
 assert.ok(quantPage.includes('id="career-stage-list"'), "Quant Trading retains its progressive career-stage route");
 assert.ok(quantPage.includes('class="learner-disclosure"'), "Quant Trading route disclosure receives the shared treatment");
 assert.ok(!quantPage.includes("data-study-mode-tabs"), "Quant Trading is not forced into the generic lesson/player tab interface");
+assert.match(quantCss, /\.quant-career-heading h2\s*\{[^}]*font-size:\s*clamp\(1\.9rem,/s, "Quant Trading keeps its career introduction compact");
+assert.match(quantCss, /\.quant-career-start\s*\{[^}]*padding:\s*16px 18px/s, "Quant Trading brings the next action closer to the introduction");
