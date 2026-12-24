@@ -319,6 +319,34 @@ assert.ok(calculusAudit.includes('#calculus-next-bottom') && calculusAudit.inclu
 assert.ok(!calculusAudit.includes('page.locator("#calculus-next")') && !calculusAudit.includes('page.locator("#calculus-previous")'), "Calculus browser audit does not depend on removed duplicate controls");
 
 
+const screenshotHelper = readFileSync(resolve(root, "tools/typing-next-source/scripts/study-workspace-screenshots.mjs"), "utf8");
+assert.ok(screenshotHelper.includes("STUDY_WORKSPACE_SCREENSHOT_DIR"), "workspace screenshots are opt-in and do not create normal local-run output");
+assert.ok(screenshotHelper.includes("page.screenshot"), "the existing Playwright acceptance suites preserve rendered screenshots");
+assert.ok(screenshotHelper.includes("setStudyWorkspaceScreenshotTheme"), "screenshot capture exercises both persisted site themes");
+const visualReviewAudits = [
+  ["probability-source", "tools/typing-next-source/scripts/audit-offline-lesson.mjs"],
+  ["linear-algebra-source", "tools/typing-next-source/scripts/audit-offline-lesson.mjs"],
+  ["logical-reasoning-source", "tools/typing-next-source/scripts/audit-logical-reasoning-offline.mjs"],
+  ["statistics-source", "tools/typing-next-source/scripts/audit-statistics-offline-chapter.mjs"],
+];
+for (const [app, auditPath] of visualReviewAudits) {
+  const audit = readFileSync(resolve(root, auditPath), "utf8");
+  assert.ok(audit.includes("createStudyWorkspaceScreenshotter"), `${app} browser acceptance preserves visual-review screenshots`);
+  assert.ok(audit.includes('"studies-desktop-dark"') && audit.includes('"studies-mobile-dark"'), `${app} captures the Studies page at desktop and mobile widths`);
+  assert.ok(audit.includes('"studies-desktop-light"') && audit.includes('"studies-mobile-light"'), `${app} captures the Studies page in both themes`);
+  assert.ok(audit.includes('"course-desktop-dark"') && audit.includes('"course-mobile-dark"'), `${app} captures its main learning page at desktop and mobile widths`);
+}
+for (const [app, workflowPath] of [
+  ["probability", ".github/workflows/build-probability.yml"],
+  ["linear algebra", ".github/workflows/build-linear-algebra.yml"],
+  ["logical reasoning", ".github/workflows/build-logical-reasoning.yml"],
+  ["statistics", ".github/workflows/build-statistics.yml"],
+]) {
+  const workflow = readFileSync(resolve(root, workflowPath), "utf8");
+  assert.ok(workflow.includes("STUDY_WORKSPACE_SCREENSHOT_DIR"), `${app} build opts into visual-review screenshot capture`);
+  assert.ok(workflow.includes("Upload " + (app === "linear algebra" ? "Linear Algebra" : app === "logical reasoning" ? "Logical Reasoning" : app[0].toUpperCase() + app.slice(1)) + " workspace screenshots"), `${app} build uploads screenshots as a review artifact`);
+}
+
 const learnerExperienceCss = readFileSync(resolve(root, "shared/studies/learner-experience.css"), "utf8");
 assert.match(learnerExperienceCss, /:is\(\.probability-hero, \.algebra-hero, \.reasoning-hero\)\s*:is\(\.probability-hero-inner, \.algebra-hero-inner, \.reasoning-hero-inner\)\s*\{[^}]*min-height:\s*0\s*!important/s, "shared course-intro styles override the legacy 430px hero minimum");
 assert.match(learnerExperienceCss, /:is\(\.probability-hero, \.algebra-hero, \.reasoning-hero\)[\s\S]*?font-size:\s*clamp\(2rem, 3\.6vw, 3rem\)\s*!important/s, "shared course-intro typography uses the tighter title scale");
