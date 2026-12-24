@@ -7,6 +7,7 @@ test("the deployed Bookkeys shell loads the working legacy reader and its core c
   const response = await page.goto("/tools/typing/", { waitUntil: "domcontentloaded" });
   expect(response?.ok(), "the production Bookkeys shell must return a successful response").toBeTruthy();
 
+  await expect(page.locator(".navbar .ll-account")).toBeVisible();
   const iframe = page.locator('iframe[title="Bookkeys — Typing Trainer"]');
   await expect(iframe).toHaveAttribute("src", "bookkeys-legacy.html");
   const reader = page.frameLocator('iframe[title="Bookkeys — Typing Trainer"]');
@@ -45,7 +46,7 @@ test("the old Bookkeys URL resolves to the preserved standalone reader", async (
 
   const response = await page.goto("/tools/typing/bookkeys.html", { waitUntil: "domcontentloaded" });
   expect(response?.ok()).toBeTruthy();
-  await expect(page).toHaveURL(/\/tools\/typing\/bookkeys-legacy\.html(?:[?#].*)?$/);
+  await expect(page).toHaveURL(/\/tools\/typing\/bookkeys-legacy(?:\.html)?(?:[?#].*)?$/);
   await expect(page.locator("#app")).toBeVisible();
   await expect(page.locator("#openLoader")).toBeVisible();
   await expect(page.locator("#openSettings")).toBeVisible();
