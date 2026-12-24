@@ -69,25 +69,28 @@ The navigation problem came from repeating the same destination at several level
 
 ## Validation boundary
 
-**Exact implementation / test head:** `8c76c93c02ff8462749f4373354e77cfa536799e`. PR #1409 remains Draft.
+**Exact implementation / test head:** `8c76c93c02ff8462749f4373354e77cfa536799e`. The current branch head adds only handoff / tracker documentation after this source/test snapshot. PR #1409 remains Draft.
 
-Passed on that head:
+Passed on that implementation head:
 
-- Probability, Linear Algebra, Logical Reasoning and Statistics production builds.
-- Probability, Linear Algebra, Logical Reasoning and Statistics module export builds, generated-route validation and deterministic repeat-build comparison; Metallurgy export and route checks also passed.
-- Non-production five-module Cloudflare asset-tree assembly, root registry/search validation, asset-closure and synthetic version-skew checks, and Wrangler dry-run bundle assembly. This did not deploy.
-- Probability / Metallurgy player contract types and builds, Codeforces practice/offline contracts, shared study engine, site navigation, generated Studies catalogue, Content Processing Engine, site-wide search, static asset policy and guideline checks.
-- Logical Reasoning standalone practice-set offline acceptance, Statistics chapter-download offline acceptance, and the standalone offline-export acceptance job.
-- Node.js 26 Probability compatibility, Bookkeys regression tests, Metallurgy regression tests, workflow-security, OSV differential scan, Python verifiers, JupyterLite build, EPUB quality and upstream drift report.
+- Probability production build, downloaded-lesson browser acceptance and Node.js 26 compatibility: [#51538248813](https://github.com/guiltythreee/Limitless/actions/runs/51538248813).
+- Linear Algebra production build and downloaded-lesson browser acceptance: [#51538249129](https://github.com/guiltythreee/Limitless/actions/runs/51538249129).
+- Logical Reasoning production build and standalone question-set browser acceptance: [#51538249122](https://github.com/guiltythreee/Limitless/actions/runs/51538249122).
+- Statistics production build and complete chapter-download offline acceptance: [#51538248940](https://github.com/guiltythreee/Limitless/actions/runs/51538248940).
+- Five-module non-production static exports, generated-route validation, deterministic rebuilds, isolated Cloudflare asset-tree assembly and Wrangler dry-run: [#51538248806](https://github.com/guiltythreee/Limitless/actions/runs/51538248806). No deployment.
+- Probability / Metallurgy player contract type checks and builds, generated Studies catalogue, Codeforces practice/offline contracts: [#51538249186](https://github.com/guiltythreee/Limitless/actions/runs/51538249186).
+- Shared study engine: [#51538249150](https://github.com/guiltythreee/Limitless/actions/runs/51538249150); standalone offline export acceptance: [#51538249019](https://github.com/guiltythreee/Limitless/actions/runs/51538249019).
+- Site navigation [#51538248905](https://github.com/guiltythreee/Limitless/actions/runs/51538248905), site-wide search [#51538249014](https://github.com/guiltythreee/Limitless/actions/runs/51538249014), Content Processing Engine [#51538249050](https://github.com/guiltythreee/Limitless/actions/runs/51538249050), dashboard contracts [#51538249098](https://github.com/guiltythreee/Limitless/actions/runs/51538249098), Bookkeys regression [#51538249071](https://github.com/guiltythreee/Limitless/actions/runs/51538249071), Bookkeys TypeScript migration [#51538248881](https://github.com/guiltythreee/Limitless/actions/runs/51538248881), Metallurgy regression [#51538248860](https://github.com/guiltythreee/Limitless/actions/runs/51538248860), and Guideline checks [#51538249168](https://github.com/guiltythreee/Limitless/actions/runs/51538249168) passed.
+- Open-source tooling: Python verifiers, workflow security, upstream drift, JupyterLite, EPUB quality and OSV differential scan passed in [#51538249466](https://github.com/guiltythreee/Limitless/actions/runs/51538249466). Its unrelated browser-quality job was cancelled by the runner after Codeforces browser audits; this was not a study-page assertion failure.
+
+Browser-level filter interaction is now included in the normal course offline acceptance paths. The Probability and Linear Algebra audit opens the live Practice tab, verifies Attempt status / Difficulty / Sort start collapsed, opens Filter & sort, applies an Unattempted filter and non-default sort, checks the active-control count and visible question rows, closes the disclosure, and returns to Learn before downloading the lesson. The Logical Reasoning offline acceptance performs the same disclosure interaction before exporting its question set. All three course browser-acceptance workflows passed above.
 
 Still open:
 
-- The broader browser-quality job is still running through unrelated Codeforces and lab-browser audits. It is not visual acceptance of these study screens.
-- Bookkeys TypeScript migration verification remains in progress.
-- Rendered desktop/mobile review of the study pages has not been completed in a connected browser session. No screenshot-based visual pass is claimed.
+- Rendered desktop/mobile visual review of the actual Studies and Practice pages. The connected browser session is unavailable; no screenshot-based visual pass is claimed.
+- Open-source browser-quality remains cancelled by the runner. It primarily audits Codeforces/lab browser flows and is not a substitute for visual acceptance of these course pages.
 
-**Deployment:** the Cloudflare workflow's static-asset validation succeeded, but its actual deploy job was skipped. No production export or Worker deployment was performed.
-
+**Deployment:** non-production staging and Wrangler dry-run passed. Cloudflare production deployment and exports were skipped; no Worker or production export was published.
 ## Next action
 
 Complete the remaining browser-quality and Bookkeys migration jobs, then perform a rendered desktop/mobile review of the Probability, Linear Algebra, Logical Reasoning and Statistics landing/practice flows. Keep the PR Draft until those checks and the visual review are complete.
