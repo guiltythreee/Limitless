@@ -277,11 +277,6 @@
       </div>
 
       <section class="study-section" aria-label="Calculus lesson">
-        <nav class="learner-navigation" aria-label="Lesson navigation">
-          <button type="button" id="calculus-previous">← Previous</button>
-          <span class="learner-navigation__position" id="calculus-position"></span>
-          <button type="button" id="calculus-next">Next lesson →</button>
-        </nav>
         <div class="study-panel calculus-learning">
           <article class="calculus-lesson" aria-labelledby="calculus-lesson-title">
             <header class="calculus-lesson-header">
@@ -485,15 +480,13 @@
 
     function updateNavigation(topicId) {
       const { index, previous, next } = lessonPosition(publishedTopics, topicId);
-      for (const suffix of ["", "-bottom"]) {
-        const prev = $("calculus-previous" + suffix);
-        const forward = $("calculus-next" + suffix);
-        prev.disabled = !previous;
-        forward.disabled = !next;
-        prev.onclick = () => previous && showTopic(previous.id, true);
-        forward.onclick = () => next && showTopic(next.id, true);
-        $("calculus-position" + suffix).textContent = "Lesson " + (index + 1) + " of " + publishedTopics.length;
-      }
+      const prev = $("calculus-previous-bottom");
+      const forward = $("calculus-next-bottom");
+      prev.disabled = !previous;
+      forward.disabled = !next;
+      prev.onclick = () => previous && showTopic(previous.id, true);
+      forward.onclick = () => next && showTopic(next.id, true);
+      $("calculus-position-bottom").textContent = "Lesson " + (index + 1) + " of " + publishedTopics.length;
     }
 
     function showTopic(topicId, moveFocus = false) {
