@@ -220,7 +220,7 @@ export default function Home() {
               <article ref={articleRef} className="probability-lesson-panel panel flex min-h-[320px] min-w-0 scroll-mt-24 items-center justify-center p-8 text-center">
                 <div>
                   <div className="eyebrow mb-3">The Archive</div>
-                  <h3 className="serif text-2xl md:text-3xl">Choose a chapter to begin</h3>
+                  <h2 className="serif text-2xl md:text-3xl">Choose a chapter to begin</h2>
                   <p className="mt-3 text-sm leading-6 text-dim">Open a sequence in the chapters list, then pick a topic.</p>
                 </div>
               </article>
@@ -239,7 +239,7 @@ export default function Home() {
     Download offline lesson
   </button>
 )}</div>
-              <h3 className="serif mt-4 text-3xl leading-tight md:text-4xl">{activeLesson.title}</h3>
+              <h2 className="serif mt-4 text-3xl leading-tight md:text-4xl">{activeLesson.title}</h2>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-dim">{activeLesson.description}</p>
 
               {createStudyModeTabs(createElement, {
