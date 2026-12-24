@@ -8,6 +8,13 @@ function scriptTags(source) {
   return [...source.matchAll(/<script\b[^>]*>/gi)].map(([tag]) => tag);
 }
 
+test("shared account UI waits for document.body before mounting", async () => {
+  const auth = await readFile(new URL("../supabase/auth.js", import.meta.url), "utf8");
+  assert.match(auth, /function mountAccountHost\(\)[\s\S]*?if \(!document\.body\)[\s\S]*?addEventListener\("DOMContentLoaded", mountAccountHost/);
+  assert.match(auth, /function appendToBodyWhenReady\(element\)[\s\S]*?if \(document\.body\)[\s\S]*?document\.body\.append\(element\)[\s\S]*?addEventListener\("DOMContentLoaded"/);
+  assert.match(auth, /appendToBodyWhenReady\(backdrop\)/);
+});
+
 test("homepage application scripts are deferred", () => {
   const expected = [
     "hub-theme.js",
