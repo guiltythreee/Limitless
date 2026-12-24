@@ -253,19 +253,29 @@ export function clearStatisticsPracticeDraft(questionId: string): boolean {
 
 export function retryStatisticsPracticeSave(): boolean {
   if (typeof window === "undefined") return false;
+
+  // Re-run the full parser before enabling writes after a failed initial read.
+  // In particular, never turn malformed saved JSON into an empty replacement.
+  if (!loaded) return hydrate();
+
   let storage: Storage;
   try {
     storage = window.localStorage;
   } catch {
     return false;
   }
+
   if (!storageGuard.canWrite()) {
     const read = storageGuard.read(storage);
     if (read.status === "unavailable" || read.status === "conflict") return false;
-    // A pending write may be retried only when the guard confirms that the
+    // A failed write can be retried only when the guard confirms that the
     // underlying browser record still matches the last verified baseline.
-    if (pendingWrite !== null && !read.preserve) return false;
+    // A non-preserving read means the baseline was not established safely.
+    if (!read.preserve) {
+      storageGuard.blockWrites("read");
+      return false;
+    }
   }
-  loaded = true;
+
   return persist(pendingWrite ?? state);
 }
