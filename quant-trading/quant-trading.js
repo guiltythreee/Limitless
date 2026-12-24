@@ -7,6 +7,7 @@ import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { groupQuantMathReferences } from "./math-links.mjs";
 import { QUANT_CAREER_TRACK, QUANT_CAREER_DIAGNOSTIC } from "./career-track.mjs";
 import { readQuantCareerProgress, setQuantCareerStageReady } from "./career-progress.mjs";
+import { simulateAutonomousDealer } from "./autonomous-dealer-simulator.mjs";
 const $ = (id) => document.getElementById(id);
 const nav = $("topic-navigation"), search = $("topic-search"), overview = $("quant-overview"), stageDetail = $("stage-detail"), detail = $("topic-detail");
 const careerFocus = $("career-focus"), careerSidebar = document.querySelector(".quant-sidebar"), careerShell = document.querySelector(".quant-shell");
@@ -181,9 +182,196 @@ function qaList(items,label){
   });
   return list;
 }
+function renderAutonomousDealerCurriculum(mount, course) {
+  mount.hidden = false;
+  const heading = make("div", "quant-resource-heading");
+  const headingText = make("div", "");
+  headingText.append(make("div", "quant-section-kicker", "APPLIED QUANTITATIVE TRADING COURSE"),
+    make("h3", "", course.title));
+  heading.appendChild(headingText);
+  mount.appendChild(heading);
+  mount.appendChild(make("p", "quant-resource-use", course.intro));
+
+  const meta = make("div", "quant-curriculum-meta");
+  meta.append(make("span", "quant-resource-type", course.level),
+    make("span", "quant-resource-type", course.hours));
+  mount.appendChild(meta);
+
+  const outcomes = make("article", "quant-lab");
+  outcomes.appendChild(make("strong", "quant-lab-title", "What you will be able to do"));
+  const outcomeList = make("ul", "quant-lab-tasks");
+  course.outcomes.forEach((item) => outcomeList.appendChild(make("li", "", item)));
+  outcomes.appendChild(outcomeList);
+  mount.appendChild(outcomes);
+
+  const prerequisites = make("section", "quant-dealer-panel");
+  prerequisites.appendChild(make("h4", "", "Starting point"));
+  const prerequisiteList = make("ul", "quant-lab-tasks");
+  course.prerequisites.forEach((item) => prerequisiteList.appendChild(make("li", "", item)));
+  prerequisites.appendChild(prerequisiteList);
+  mount.appendChild(prerequisites);
+
+  const appendPanel = (parent, title, body) => {
+    const panel = make("section", "quant-dealer-panel");
+    panel.appendChild(make("h4", "", title));
+    panel.appendChild(body);
+    parent.appendChild(panel);
+    return panel;
+  };
+
+  const renderProblem = (problem, parent) => {
+    const card = make("article", "quant-dealer-problem");
+    card.append(make("span", "quant-dealer-tag", problem.level || "Practice"),
+      make("h5", "", problem.q));
+    const hints = make("details", "quant-dealer-hints");
+    hints.appendChild(make("summary", "", "Progressive hints"));
+    problem.hints.forEach((hint, index) => {
+      const step = make("details", "");
+      step.appendChild(make("summary", "", "Hint " + (index + 1)));
+      step.appendChild(make("p", "quant-dealer-copy", hint));
+      hints.appendChild(step);
+    });
+    card.appendChild(hints);
+
+    const answer = make("details", "quant-dealer-answer");
+    answer.appendChild(make("summary", "", "Show worked answer"));
+    answer.appendChild(make("p", "quant-dealer-copy", problem.a));
+    if (problem.commonWrong) {
+      const wrong = make("div", "quant-dealer-warning");
+      wrong.append(make("strong", "", "Common wrong answer: "),
+        document.createTextNode(problem.commonWrong));
+      wrong.appendChild(make("p", "", problem.whyWrong || ""));
+      answer.appendChild(wrong);
+    }
+    card.appendChild(answer);
+    parent.appendChild(card);
+  };
+
+  course.lessons.forEach((lesson, index) => {
+    const card = make("details", "quant-dealer-lesson");
+    if (index === 0) card.open = true;
+    const summary = make("summary", "");
+    summary.append(make("strong", "", lesson.title),
+      make("span", "", lesson.time));
+    card.appendChild(summary);
+    const body = make("div", "quant-dealer-body");
+
+    appendPanel(body, "Start with the intuition", make("p", "quant-dealer-copy", lesson.basics));
+
+    const assumptions = make("ul", "quant-lab-tasks");
+    (lesson.assumptions || []).forEach((item) => assumptions.appendChild(make("li", "", item)));
+    if (lesson.assumptions?.length) appendPanel(body, "Assumptions for this model", assumptions);
+
+    const opening = make("article", "quant-dealer-problem");
+    opening.append(make("span", "quant-dealer-tag", "Opening problem · attempt before reading"),
+      make("h5", "", lesson.openingProblem.prompt));
+    const solution = make("details", "quant-dealer-answer");
+    solution.appendChild(make("summary", "", "Reveal the full solution"));
+    solution.appendChild(make("p", "quant-dealer-copy", lesson.openingSolution));
+    opening.appendChild(solution);
+    body.appendChild(opening);
+
+    const explanation = make("section", "quant-dealer-panel");
+    explanation.appendChild(make("h4", "", "Core explanation"));
+    lesson.teach.forEach((paragraph) => explanation.appendChild(make("p", "quant-dealer-copy", paragraph)));
+    body.appendChild(explanation);
+
+    const definitionList = make("dl", "quant-dealer-definitions");
+    lesson.definitions.forEach((definition) => {
+      definitionList.append(make("dt", "", definition.term),
+        make("dd", "", definition.definition));
+    });
+    appendPanel(body, "Definitions and notation", definitionList);
+
+    const derivation = make("ol", "quant-lab-tasks");
+    lesson.derivation.forEach((step) => {
+      const item = make("li", "");
+      item.append(make("strong", "", step.title), make("p", "quant-dealer-copy", step.text));
+      derivation.appendChild(item);
+    });
+    appendPanel(body, "Derivation, step by step", derivation);
+
+    if (lesson.figure?.asset) {
+      const figure = make("figure", "quant-dealer-figure");
+      const image = make("img", "");
+      image.src = lesson.figure.asset;
+      image.alt = lesson.figure.alt || "";
+      image.loading = "lazy";
+      figure.appendChild(image);
+      figure.appendChild(make("figcaption", "", lesson.figure.caption || ""));
+      body.appendChild(figure);
+    }
+
+    const examples = make("section", "quant-dealer-panel");
+    examples.appendChild(make("h4", "", "Worked examples"));
+    lesson.worked.forEach((example) => {
+      const item = make("article", "quant-dealer-example");
+      item.append(make("span", "quant-dealer-tag", example.level),
+        make("h5", "", example.q));
+      const reveal = make("details", "quant-dealer-answer");
+      reveal.appendChild(make("summary", "", "Show the reasoning"));
+      reveal.appendChild(make("p", "quant-dealer-copy", example.a));
+      if (example.failedApproach) {
+        const failed = make("div", "quant-dealer-warning");
+        failed.append(make("strong", "", "A tempting but failed approach: "),
+          document.createTextNode(example.failedApproach));
+        reveal.appendChild(failed);
+      }
+      item.appendChild(reveal);
+      examples.appendChild(item);
+    });
+    body.appendChild(examples);
+
+    body.appendChild(make("div", "quant-dealer-warning", lesson.failureCase));
+
+    const practice = make("section", "quant-dealer-panel");
+    practice.appendChild(make("h4", "", "Independent practice · attempt before opening answers"));
+    lesson.exercises.forEach((problem) => renderProblem(problem, practice));
+    body.appendChild(practice);
+
+    card.appendChild(body);
+    mount.appendChild(card);
+  });
+
+  const project = make("article", "quant-lab");
+  const projectTop = make("div", "quant-resource-item-top");
+  projectTop.append(make("strong", "quant-lab-title", course.project.title),
+    make("span", "quant-resource-type", course.project.time));
+  project.append(projectTop, make("p", "quant-resource-use", course.project.goal));
+  const tasks = make("ol", "quant-lab-tasks");
+  course.project.tasks.forEach((task) => tasks.appendChild(make("li", "", task)));
+  project.appendChild(tasks);
+  const deliverables = make("ul", "quant-lab-tasks");
+  course.project.deliverables.forEach((item) => deliverables.appendChild(make("li", "", item)));
+  project.appendChild(make("strong", "quant-lab-title", "Required deliverables"));
+  project.appendChild(deliverables);
+  const check = make("div", "quant-lab-check");
+  check.append(make("strong", "", "Completion check"), make("p", "", course.project.check));
+  project.appendChild(check);
+  if (course.project.starterFile) {
+    const link = make("a", "quant-dealer-download", "Download the Python Dealer starter");
+    link.href = course.project.starterFile;
+    link.setAttribute("download", "");
+    project.appendChild(link);
+  }
+  mount.appendChild(project);
+
+  const checkpoint = make("article", "quant-lab");
+  const checkpointTop = make("div", "quant-resource-item-top");
+  checkpointTop.append(make("strong", "quant-lab-title", course.checkpoint.title),
+    make("span", "quant-resource-type", course.checkpoint.time));
+  checkpoint.appendChild(checkpointTop);
+  checkpoint.appendChild(qaList(course.checkpoint.questions, "Show answer and explanation"));
+  mount.appendChild(checkpoint);
+}
+
 function renderCurriculum(topicId){
   const mount=$("topic-curriculum"); mount.replaceChildren();
   const course=QUANT_CURRICULUM[topicId]; if(!course){mount.hidden=true;return;}
+  if (topicId === "autonomous-dealer") {
+    renderAutonomousDealerCurriculum(mount, course);
+    return;
+  }
   mount.hidden=false;
   const heading=make("div","quant-resource-heading"); const text=make("div","");
   text.append(make("div","quant-section-kicker","LEARNING MATERIAL"),make("h3","",course.title)); heading.appendChild(text); mount.appendChild(heading);
@@ -223,6 +411,122 @@ function renderNotes(topicId){
   });
   const closes=make("div","quant-lab-check"); closes.append(make("strong","","What these notes close"),make("p","",note.closes)); content.appendChild(closes);
 }
+function renderAutonomousDealerSimulator(mount) {
+  const panel = make("article", "quant-lab quant-dealer-simulator");
+  const heading = make("div", "quant-resource-heading");
+  const headingText = make("div", "");
+  headingText.append(make("div", "quant-section-kicker", "INTERACTIVE EXPERIMENT"),
+    make("h3", "", "RFQ dealer sandbox"));
+  heading.appendChild(headingText);
+  panel.appendChild(heading);
+  panel.appendChild(make("p", "quant-resource-use",
+    "A deterministic, one-product teaching model with one rival, strict better-quote comparison (ties pass), synthetic informed flow and a simplified final hedge. It samples hidden relative customer tolerance uniformly from 0–15.8% of matching-time mid; that distribution is an illustrative assumption, not an official customer model. Customer fills can exceed the position limit, so the model charges an adjustable illustrative penalty at each interval and at settlement. The penalty rate is not the competition's product-specific schedule. Change one parameter at a time and rerun with the same seed. It is not the organisers' simulator and its results do not predict the competition leaderboard."));
+  panel.appendChild(make("p", "quant-dealer-note",
+    "The customer limit and rival quote are hidden from the dealer decision. They are shown only in the diagnostic ledger after the simulated run so you can inspect why a quote was eligible or won."));
+
+  const controls = make("div", "quant-dealer-controls");
+  const definitions = [
+    { id: "dealer-half-spread", label: "Half-spread", min: "0.05", max: "0.65", step: "0.01", value: "0.20" },
+    { id: "dealer-inventory-skew", label: "Inventory skew", min: "0", max: "0.04", step: "0.001", value: "0.015" },
+    { id: "dealer-informed-flow", label: "Informed-flow frequency", min: "0", max: "0.60", step: "0.02", value: "0.20" },
+    { id: "dealer-position-limit", label: "Position limit (units)", min: "5", max: "80", step: "1", value: "20" },
+    { id: "dealer-limit-penalty", label: "Illustrative penalty per excess unit", min: "0", max: "0.20", step: "0.005", value: "0.025" }
+  ];
+  const inputs = {};
+  definitions.forEach((definition) => {
+    const label = make("label", "quant-dealer-control", definition.label);
+    const input = make("input", "");
+    input.type = "range";
+    input.id = definition.id;
+    input.min = definition.min;
+    input.max = definition.max;
+    input.step = definition.step;
+    input.value = definition.value;
+    label.appendChild(input);
+    const value = make("output", "", definition.value);
+    value.htmlFor = definition.id;
+    label.appendChild(value);
+    input.addEventListener("input", () => { value.textContent = input.value; });
+    inputs[definition.id] = input;
+    controls.appendChild(label);
+  });
+  panel.appendChild(controls);
+
+  const run = make("button", "quant-primary", "Run 250 RFQs · fixed seed");
+  run.type = "button";
+  panel.appendChild(run);
+  const metrics = make("div", "quant-dealer-metrics");
+  const ledgerMount = make("div", "");
+  panel.append(metrics, ledgerMount);
+
+  const format = (value, digits = 2) => Number(value).toLocaleString(undefined, {
+    minimumFractionDigits: digits, maximumFractionDigits: digits
+  });
+  const metric = (label, value) => {
+    const item = make("div", "quant-dealer-metric");
+    item.append(make("strong", "", value), make("span", "", label));
+    metrics.appendChild(item);
+  };
+  const runSimulation = () => {
+    run.disabled = true;
+    run.textContent = "Running…";
+    try {
+      const result = simulateAutonomousDealer({
+        seed: 20261225,
+        rfqCount: 250,
+        halfSpread: Number(inputs["dealer-half-spread"].value),
+        inventorySkew: Number(inputs["dealer-inventory-skew"].value),
+        informedFlow: Number(inputs["dealer-informed-flow"].value),
+        positionLimit: Number(inputs["dealer-position-limit"].value),
+        limitPenaltyPerUnit: Number(inputs["dealer-limit-penalty"].value)
+      });
+      metrics.replaceChildren();
+      metric("Net PnL after simplified hedge cost", format(result.netPnl));
+      metric("Customer RFQ fill rate", (result.fillRate * 100).toFixed(1) + "%");
+      metric("Customer notional", format(result.customerNotional));
+      metric("Simplified hedge cost", format(result.hedgeCost));
+      metric("Position-limit penalties", format(result.positionLimitPenalty));
+      metric("Breach intervals", String(result.breachIntervals));
+      metric("Maximum excess units", String(result.maximumBreachUnits));
+      metric("Average absolute inventory", format(result.averageAbsoluteInventory, 1));
+      metric("Peak absolute inventory", String(result.maximumAbsoluteInventory));
+      ledgerMount.replaceChildren();
+      ledgerMount.appendChild(make("h4", "quant-lab-title", "First 12 RFQs · after-run diagnostic ledger"));
+      const table = make("table", "quant-dealer-ledger");
+      const header = make("tr", "");
+      ["RFQ", "Side", "Qty", "Your quote", "Rival", "Customer limit*", "Eligible", "Rival eligible", "Best", "Filled", "Limit breach", "Penalty", "Inventory"].forEach((title) => {
+        header.appendChild(make("th", "", title));
+      });
+      const thead = make("thead", "");
+      thead.appendChild(header);
+      table.appendChild(thead);
+      const tbody = make("tbody", "");
+      result.ledger.forEach((event) => {
+        const row = make("tr", "");
+        [event.rfq, event.side, event.quantity, format(event.quote, 3), format(event.rivalQuote, 3),
+          format(event.customerLimit, 3), event.eligible ? "Yes" : "No", event.rivalEligible ? "Yes" : "No", event.best ? "Yes" : "No",
+          event.filled ? "Yes" : "No", event.breachUnits, format(event.intervalPenalty), event.inventoryAfterFill].forEach((value) => {
+          row.appendChild(make("td", "", String(value)));
+        });
+        tbody.appendChild(row);
+      });
+      table.appendChild(tbody);
+      ledgerMount.appendChild(table);
+      ledgerMount.appendChild(make("p", "quant-dealer-note",
+        "* Customer limits and rival quotes are shown only after the run. This one-RFQ-per-interval model charges the illustrative limit penalty at each interval and once at settlement; use the official round kit for actual penalty values and timing."));
+    } catch (error) {
+      ledgerMount.replaceChildren(make("p", "quant-dealer-warning",
+        "The experiment could not run: " + (error?.message || "unknown error")));
+    } finally {
+      run.disabled = false;
+      run.textContent = "Rerun same 250 RFQs";
+    }
+  };
+  run.addEventListener("click", runSimulation);
+  runSimulation();
+  mount.appendChild(panel);
+}
+
 function renderLabs(topicId){
   const mount=$("topic-labs"); mount.replaceChildren();
   const labs=QUANT_TOPIC_LABS[topicId]; if(!labs||!labs.length){mount.hidden=true;return;}
@@ -248,6 +552,7 @@ function renderLabs(topicId){
     }
     content.appendChild(card);
   });
+  if (topicId === "autonomous-dealer") renderAutonomousDealerSimulator(mount);
 }
 function renderResources(topicId){
   const mount=$("topic-resources"); mount.replaceChildren();

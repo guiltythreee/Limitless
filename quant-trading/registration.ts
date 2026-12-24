@@ -10,14 +10,22 @@ const QUANT_TRADING_LESSON_MODULE_IDS = new Set([
   "options-derivatives",
   "position-sizing-kelly",
   "quant-interview-prep",
+  "autonomous-dealer",
 ]);
+
+function topicCapabilities(topicId: string) {
+  return topicId === "autonomous-dealer" ? ["theory", "examples", "practice"] as const : ["theory"] as const;
+}
 
 function lessonContentId(topicId: string, title: string): string {
   const slug = title.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return `${topicId}:lesson:${slug || "untitled"}`;
 }
-import { QUANT_TRADING_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
+import {
+  AUTONOMOUS_DEALER_CURRICULUM_QUALITY_PROFILE,
+  QUANT_TRADING_CURRICULUM_QUALITY_PROFILE
+} from "./curriculum-quality-profile";
 import { referencesForQuantTopic } from "./math-links.mjs";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
@@ -54,7 +62,8 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
         title: topic.title,
         description: topic.summary,
         parentId: "quant-trading-course",
-        capabilities: ["theory"] as const,
+        capabilities: topicCapabilities(topic.id),
+        prerequisiteIds: topic.id === "autonomous-dealer" ? ["python", "probability"] : undefined,
         references: referencesForQuantTopic(topic.id),
       },
       ...(QUANT_TRADING_LESSON_MODULE_IDS.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons ?? []) : []).map((lesson) => ({
@@ -63,11 +72,14 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
         kind: "lesson" as const,
         title: lesson.title,
         parentId: topic.id,
-        capabilities: ["theory"] as const,
+        capabilities: topicCapabilities(topic.id),
       })),
     ]),
   ],
-  curriculumQualityProfiles: [QUANT_TRADING_CURRICULUM_QUALITY_PROFILE],
+  curriculumQualityProfiles: [
+    QUANT_TRADING_CURRICULUM_QUALITY_PROFILE,
+    AUTONOMOUS_DEALER_CURRICULUM_QUALITY_PROFILE
+  ],
   pathways: [{
     id: "quant-trading-roadmap",
     disciplineId: "quant-trading",
