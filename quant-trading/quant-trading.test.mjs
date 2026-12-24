@@ -312,6 +312,8 @@ assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career
   assert.equal(problems.filter((problem) => problem.level === "Interview").length, 20);
   assert.equal(problems.filter((problem) => problem.level === "Hard").length, 13);
   assert.ok(problems.every((problem) => problem.sourceCheck?.startsWith("Answer not confirmed by a published source")));
+  assert.ok(problems.every((problem) => Array.isArray(problem.hints) && problem.hints.length === 3 && problem.commonWrong && problem.whyWrong),
+    "every exercise needs three progressive hints and an explanation of a common error");
   assert.ok(course.prerequisites.length >= 2);
   assert.ok(course.lessons.every((lesson) => lesson.assumptions?.length >= 3));
   assert.ok(course.lessons.flatMap((lesson) => lesson.worked).every((example) =>
