@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useEffect, useMemo, useRef, useState } from "react";
+import { createElement, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
   clearPlayerAnswer,
   createLearningPlayerSession,
@@ -153,6 +153,11 @@ export default function StatisticsPractice({
   function leaveQuestion() {
     saveCurrentDraft();
     setView(returnView);
+  }
+
+  function selectReviewView(next: ListView, event: MouseEvent<HTMLButtonElement>) {
+    event.currentTarget.closest("details")?.removeAttribute("open");
+    setView(next);
   }
 
   function openQuestion(
@@ -322,10 +327,10 @@ export default function StatisticsPractice({
               <details className="statistics-practice-review">
                 <summary>Review <span>⌄</span></summary>
                 <div className="statistics-practice-review__menu">
-                  <button type="button" aria-current={view === "bookmarks" ? "page" : undefined} onClick={() => setView("bookmarks")}>Bookmarked questions <span>{bookmarkedCount}</span></button>
-                  <button type="button" aria-current={view === "mistakes" ? "page" : undefined} onClick={() => setView("mistakes")}>My mistakes <span>{mistakeCount}</span></button>
-                  <button type="button" aria-current={view === "history" ? "page" : undefined} onClick={() => setView("history")}>Attempt history <span>{progress.attempts.length}</span></button>
-                  <button type="button" onClick={() => setView("all")}>All questions</button>
+                  <button type="button" aria-current={view === "bookmarks" ? "page" : undefined} onClick={event => selectReviewView("bookmarks", event)}>Bookmarked questions <span>{bookmarkedCount}</span></button>
+                  <button type="button" aria-current={view === "mistakes" ? "page" : undefined} onClick={event => selectReviewView("mistakes", event)}>My mistakes <span>{mistakeCount}</span></button>
+                  <button type="button" aria-current={view === "history" ? "page" : undefined} onClick={event => selectReviewView("history", event)}>Attempt history <span>{progress.attempts.length}</span></button>
+                  <button type="button" onClick={event => selectReviewView("all", event)}>All questions</button>
                 </div>
               </details>
               <details className="statistics-practice-filters" data-statistics-filters>
