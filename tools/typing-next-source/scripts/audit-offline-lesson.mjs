@@ -7,8 +7,8 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 const moduleName = process.env.OFFLINE_MODULE || "probability";
 const moduleConfigs = {
-  probability: { sourceDir: "probability-source", contentModule: "../../../probability-source/app/content/index.ts", questionsModule: "../../../probability-source/app/lib/questions.ts", exportModule: "../../../probability-source/app/lib/offline-export.ts", defaultLessonId: "sample-space", basePath: "/probability/" },
-  "linear-algebra": { sourceDir: "linear-algebra-source", contentModule: "../../../linear-algebra-source/app/content/index.ts", questionsModule: "../../../linear-algebra-source/app/lib/questions.ts", exportModule: "../../../linear-algebra-source/app/lib/offline-export.ts", defaultLessonId: "vectors-linear-combinations", basePath: "/linear-algebra/" },
+  probability: { sourceDir: "probability-source", storageKey: "hc3-progress-v3", contentModule: "../../../probability-source/app/content/index.ts", questionsModule: "../../../probability-source/app/lib/questions.ts", exportModule: "../../../probability-source/app/lib/offline-export.ts", defaultLessonId: "sample-space", basePath: "/probability/" },
+  "linear-algebra": { sourceDir: "linear-algebra-source", storageKey: "la-progress-v1", contentModule: "../../../linear-algebra-source/app/content/index.ts", questionsModule: "../../../linear-algebra-source/app/lib/questions.ts", exportModule: "../../../linear-algebra-source/app/lib/offline-export.ts", defaultLessonId: "vectors-linear-combinations", basePath: "/linear-algebra/" },
 };
 const config = moduleConfigs[moduleName];
 assert.ok(config, "unsupported offline lesson module: " + moduleName);
@@ -32,6 +32,8 @@ function escapeHtml(value) {
 
 const lesson = lessons.find((item) => item.id === lessonId);
 assert.ok(lesson && lesson.quiz.length > 0, moduleName + " selected lesson must include a complete theory/example/practice task");
+const lessonQuestions = questionsModule.allQuestions.filter((question) => question.lessonId === lessonId);
+assert.ok(lessonQuestions.length >= 2, moduleName + " queue acceptance requires at least two questions in the selected chapter");
 const allQuestions = lessons.flatMap((current) => current.quiz.map((item) => ({ item, lessonId: current.id })));
 const single = allQuestions.find(({ item }) => !item.numericAnswer && (item.answers?.length ?? 0) <= 1)?.item;
 const sampleSingle = lesson.quiz.find((item) => !item.numericAnswer && (item.answers?.length ?? 0) <= 1);
@@ -107,6 +109,13 @@ try {
   const uiPage = await uiContext.newPage();
   const pageErrors = [];
   uiPage.on("pageerror", (error) => pageErrors.push(error.message));
+  await uiPage.addInitScript(({ storageKey, questionKey }) => {
+    localStorage.setItem(storageKey, JSON.stringify({
+      completed: [], tests: [],
+      attempts: [{ id: "queue-filter-fixture", q: questionKey, picked: [], score: 1, status: "correct", ms: 0, ts: 1 }],
+      rewardLedger: [], bookmarks: [], drafts: {}, goal: 10, goalByDay: {},
+    }));
+  }, { storageKey: config.storageKey, questionKey: lessonQuestions[0].key });
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
   await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
   // The chapter navigator must open a published lesson in another sequence.
@@ -132,12 +141,38 @@ try {
   assert.equal(await sortFilter.isVisible(), false, "sorting starts inside the collapsed disclosure");
   await filterMenu.locator("summary").click();
   assert.equal(await filterMenu.locator("select").count(), 3, "status, difficulty and sorting stay available in one disclosure");
+  const initialRows = uiPage.locator(".study-utility-list .study-utility-row--question");
+  assert.equal(await initialRows.count(), lessonQuestions.length, "the selected chapter starts with its complete question list");
   await attemptFilter.selectOption("unattempted");
   await sortFilter.selectOption("last-first");
   assert.match(await filterMenu.locator("summary").textContent(), /2/, "the disclosure indicates both active controls");
-  assert.ok(await uiPage.locator(".study-utility-list .study-utility-row--question").count() > 0, "filtered practice still displays its questions");
+  const filteredRows = uiPage.locator(".study-utility-list .study-utility-row--question");
+  assert.equal(await filteredRows.count(), lessonQuestions.length - 1, "the attempted question is hidden while all unattempted chapter questions remain visible");
   await filterMenu.locator("summary").click();
   assert.equal(await attemptFilter.isVisible(), false, "closing the disclosure hides its controls");
+
+  await filteredRows.first().click();
+  const filteredQueue = uiPage.locator('[data-learning-player-palette] button[aria-label^="Question "]');
+  assert.equal(await filteredQueue.count(), lessonQuestions.length, "opening a filtered row keeps the complete selected chapter queue");
+  let activeQueueItem = uiPage.locator('[data-learning-player-palette] button[aria-current="step"]');
+  assert.equal(await activeQueueItem.getAttribute("aria-label"), "Question 2, unattempted", "the first visible row opens at its position in the full sorted queue");
+  await filteredQueue.last().click();
+  assert.equal(await activeQueueItem.getAttribute("aria-label"), `Question ${lessonQuestions.length}, unattempted`, "the final chapter question remains directly reachable from the player palette");
+  let playerPosition = await uiPage.locator(".learning-player-meta > div").first().innerText();
+  assert.match(playerPosition, new RegExp("^Q\\s+" + lessonQuestions.length + "\\b"), "the player reaches the final question in the complete queue");
+
+  await uiPage.getByRole("button", { name: "Back to the list" }).click();
+  await uiPage.getByRole("button", { name: "Browse chapters" }).click();
+  const chapterSummary = uiPage.locator('[aria-label="Questions by chapter"] summary').filter({ hasText: lesson.title }).first();
+  await chapterSummary.click();
+  const chapterRows = chapterSummary.locator("xpath=..").locator("ol button");
+  assert.equal(await chapterRows.count(), lessonQuestions.length, "the chapter list exposes every question in the selected chapter");
+  await chapterRows.first().click();
+  const topicQueue = uiPage.locator('[data-learning-player-palette] button[aria-label^="Question "]');
+  assert.equal(await topicQueue.count(), lessonQuestions.length, "opening a topic-wise question loads the entire chapter queue");
+  await topicQueue.last().click();
+  activeQueueItem = uiPage.locator('[data-learning-player-palette] button[aria-current="step"]');
+  assert.equal(await activeQueueItem.getAttribute("aria-label"), `Question ${lessonQuestions.length}, unattempted`, "topic-wise practice can reach the last question without losing the chapter queue");
   await uiPage.getByRole("tab", { name: /^Learn/ }).click();
   const downloadButton = uiPage.getByRole("button", { name: "Download current lesson for offline study" });
   await downloadButton.waitFor();
