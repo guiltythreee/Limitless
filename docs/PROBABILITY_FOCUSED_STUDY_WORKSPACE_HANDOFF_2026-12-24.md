@@ -1,3 +1,15 @@
+# Current checkpoint — Study Workspace merged and deployed — 24 December 2026
+
+- [PR #1409](https://github.com/guiltythreee/Limitless/pull/1409) is merged as `0825ad23dd340431d7abfa5ff79ae4c456668a1f`; it is no longer Draft or awaiting visual approval.
+- The workspace redesign, compact navigation, complete filtered practice queues, Statistics chapters 1–4 interactive player (660 source-authored MCQs), local progress, and existing standalone offline chapter exports are on main.
+- Statistics and Probability export PRs #1425 and #1426 merged, followed by the complete five-module static-export refresh #1430–#1434. The published exports are current.
+- Full production release and browser acceptance [#51593542699](https://github.com/guiltythreee/Limitless/actions/runs/51593542699) succeeded. The release freshness gate, Study routes/navigation, Bookkeys, Maths Trainer progress-backup round trip, search index, Codeforces assets and static-asset exclusions all passed.
+- The previous PR-specific visual approval and merge blocker are resolved. Remaining work is subsequent study/curriculum quality improvements, not completion of PR #1409.
+
+Historical implementation and validation evidence below is retained. The old statements that PR #1409 is open, Draft, unmerged, or not deployed are superseded by this checkpoint.
+
+---
+
 # Current checkpoint — PR #1409 exact-head Study workspace and Statistics acceptance — 24 December 2026
 
 **PR:** [#1409](https://github.com/guiltythreee/Limitless/pull/1409)  
