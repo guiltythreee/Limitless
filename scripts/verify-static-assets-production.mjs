@@ -16,6 +16,8 @@ const requiredExclusions = [
   "logical-reasoning-source/",
   "statistics-source/",
   "tools/typing-next-source/",
+  "tooling/labs/jupyterlite/",
+  "tooling/labs/manim/",
   "tools/lectern/vendor-build/",
   "**/.next/",
   "**/.source-commit",
