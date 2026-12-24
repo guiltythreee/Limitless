@@ -217,3 +217,11 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
   margin: 5px 0;
   font-size: 21px;
 }
+
+
+/* Keep the generated academic breadcrumb contract while suppressing
+   the repeated Limitless home destination already present in the brand header. */
+.quant-breadcrumb > a:first-child,
+.quant-breadcrumb > a:first-child + span {
+  display: none;
+}
