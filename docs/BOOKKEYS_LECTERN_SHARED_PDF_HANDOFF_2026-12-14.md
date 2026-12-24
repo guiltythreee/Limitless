@@ -1,3 +1,16 @@
+# Current checkpoint — Bookkeys production acceptance restored — 24 December 2026
+
+- [PR #1427](https://github.com/guiltythreee/Limitless/pull/1427) merged as `02c59b26e46bebf675ba1252ab690b21e3ffb744`.
+- The compact 44px shell header hosts the existing global account control above the preserved reader iframe, preventing it from intercepting the Settings drawer controls.
+- The narrowly scoped Worker route adapter permits same-origin theme images in the legacy reader CSP; the production acceptance now accepts Cloudflare's canonical extensionless legacy URL.
+- The Bookkeys-specific production run [#51590891264](https://github.com/guiltythreee/Limitless/actions/runs/51590891264) passed, deploying Worker `b99a064b-295a-4df4-aa53-b2b0d951fdff`.
+- The later full-platform release [#51593542699](https://github.com/guiltythreee/Limitless/actions/runs/51593542699) also passed the version-pinned Bookkeys production smoke alongside Maths Trainer, search, static assets and all five fresh exports.
+- The preserved standalone reader and local-first book storage remain intact; no book data, annotations, local storage, or user progress was migrated or uploaded.
+
+Historical migration and shared-PDF detector notes below remain valid unless superseded by a later entry.
+
+---
+
 # Bookkeys and Lectern — shared PDF chapter detection handoff
 
 **Date:** 2026-12-14 17:10 UTC  
