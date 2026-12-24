@@ -34,6 +34,7 @@ Branch `claude/guidelines-index`, [PR #1405](https://github.com/guiltythreee/Lim
 - The three Studies landing pages now expose one `Open question bank` action instead of repeating topic, bookmark, mistake, test-history and difficulty links already available inside Practice. Probability removes the duplicate Question bank header link while on Studies (retaining it as the active local item on the Question Bank page); repeated full-archive footer links are removed.
 
 # Current checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
+- Quant Trading removes a duplicate sidebar `All studies` link and duplicate Limitless breadcrumb home link; the global Study navigation and one distinct Interdisciplinary Exploration breadcrumb remain.
 
 ## Mainline state
 
