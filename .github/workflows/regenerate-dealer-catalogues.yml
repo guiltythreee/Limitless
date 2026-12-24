@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - ".github/workflows/regenerate-dealer-catalogues.yml"
+      - "quant-trading/**"
+      - "shared/studies/**"
 
 permissions:
   contents: write

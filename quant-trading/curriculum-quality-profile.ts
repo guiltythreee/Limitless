@@ -215,7 +215,7 @@ export const AUTONOMOUS_DEALER_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProf
       title: "Fifty Challenging Problems in Probability with Solutions",
       edition: "Frederick Mosteller, Dover Publications, 1987",
       publicationYear: 1987,
-      sections: ["Problem 3: An experiment in personal taste for money", "Problem 6: Isaac Newton helps Samuel Pepys"],
+      sections: ["Problem 6: Chuck-a-luck", "Problem 10: An experiment in personal taste for money"],
       sourceUrl: "https://old.maa.org/press/maa-reviews/fifty-challenging-problems-in-probability-with-solutions",
       verificationStatus: "pending"
     },
