@@ -197,7 +197,7 @@ for (const [app, label] of [
   const practiceCardStart = studies.indexOf('<article id="practice"');
   const practiceCardEnd = studies.indexOf("</article>", practiceCardStart);
   const practiceCard = studies.slice(practiceCardStart, practiceCardEnd);
-  assert.equal((practiceCard.match(/href="\\/practice\\//g) ?? []).length, 1, `${label} has one question-bank action on its Studies landing page`);
+  assert.equal((practiceCard.split('href="/practice/').slice(1).length ?? []).length, 1, `${label} has one question-bank action on its Studies landing page`);
   assert.ok(!practiceCard.includes("Topic-wise questions") && !practiceCard.includes("Bookmarked questions") && !practiceCard.includes("My mistakes") && !practiceCard.includes("Test history"), `${label} does not duplicate internal Practice/Review navigation on the Studies landing page`);
   assert.ok(practiceCard.includes("Browse chapters") || practiceCard.includes("Open question bank"), `${label} presents one clear entry point to the full question workspace`);
 
@@ -260,6 +260,13 @@ assert.ok(!probabilitySiteHeader.includes('{ id: "course", label: "Course", href
 assert.ok(probabilitySiteHeader.includes('current === "studies" ? LOCAL_LINKS.filter((link) => link.id !== "practice")'), "Probability Studies uses the single question-bank entry in its main content rather than a duplicate header link");
 assert.ok(probabilitySiteHeader.includes('{ id: "practice", label: "Question bank", href: "/practice/" }'), "Probability Question Bank retains its current-page local navigation on the Question Bank route");
 
+const probabilitySiteHeader = readFileSync(resolve(root, "probability-source/app/components/SiteHeader.tsx"), "utf8");
+assert.ok(!probabilitySiteHeader.includes('{ id: "course", label: "Course", href: "/" }'), "Probability does not repeat the course root as both a local Course link and the brand destination");
+assert.ok(probabilitySiteHeader.includes('current === "studies" ? LOCAL_LINKS.filter((link) => link.id !== "practice")'), "Probability Studies does not repeat its question-bank card in the header navigation");
+for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
+  const studies = readFileSync(resolve(root, app, "app/studies/page.tsx"), "utf8");
+  assert.ok(!studies.includes("Open full ") && !studies.includes(" archive →"), `${app} does not repeat the course-home action in a footer`);
+}
 const logicalOfflineAudit = readFileSync(resolve(root, "tools/typing-next-source/scripts/audit-logical-reasoning-offline.mjs"), "utf8");
 assert.ok(logicalOfflineAudit.includes('getByRole("button", { name: "Browse chapters" })'), "Logical Reasoning offline audit enters the chapter navigator");
 assert.ok(logicalOfflineAudit.includes('getByRole("button", { name: "All questions" })'), "Logical Reasoning offline audit opens the full question pool through chapter navigation");
