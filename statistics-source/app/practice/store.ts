@@ -46,14 +46,14 @@ function isAttempt(value: unknown): value is StatisticsPracticeAttempt {
     typeof value.questionId === "string" &&
     /^[A-D]$/.test(String(value.optionId)) &&
     typeof value.correct === "boolean" &&
-    Number.isFinite(value.elapsedMs) &&
-    Number.isFinite(value.submittedAt);
+    typeof value.elapsedMs === "number" && Number.isFinite(value.elapsedMs) &&
+    typeof value.submittedAt === "number" && Number.isFinite(value.submittedAt);
 }
 
 function isDraft(value: unknown): value is StatisticsPracticeDraft {
   return isRecord(value) &&
     (value.optionId === undefined || /^[A-D]$/.test(String(value.optionId))) &&
-    Number.isFinite(value.elapsedMs);
+    typeof value.elapsedMs === "number" && Number.isFinite(value.elapsedMs);
 }
 
 function rootExtensions(value: Record<string, unknown>) {
@@ -160,7 +160,21 @@ function persist(next: StatisticsPracticeProgress): boolean {
     return false;
   }
 
-  const result = storageGuard.write(window.localStorage, serialized);
+  let storage: Storage;
+  try {
+    storage = window.localStorage;
+  } catch (error) {
+    pendingWrite = next;
+    reportStorageFailure({
+      owner: "Statistics",
+      key: STATISTICS_PRACTICE_STORAGE_KEY,
+      operation: "write",
+      error,
+      retry: retryStatisticsPracticeSave,
+    });
+    return false;
+  }
+  const result = storageGuard.write(storage, serialized);
   if (result.status !== "saved") {
     pendingWrite = next;
     const operation = result.status === "conflict" ? "conflict" : "write";
@@ -239,9 +253,19 @@ export function clearStatisticsPracticeDraft(questionId: string): boolean {
 
 export function retryStatisticsPracticeSave(): boolean {
   if (typeof window === "undefined") return false;
-  const read = storageGuard.read(window.localStorage);
-  if (read.status === "unavailable" || read.status === "conflict") return false;
+  let storage: Storage;
+  try {
+    storage = window.localStorage;
+  } catch {
+    return false;
+  }
+  if (!storageGuard.canWrite()) {
+    const read = storageGuard.read(storage);
+    if (read.status === "unavailable" || read.status === "conflict") return false;
+    // A pending write may be retried only when the guard confirms that the
+    // underlying browser record still matches the last verified baseline.
+    if (pendingWrite !== null && !read.preserve) return false;
+  }
   loaded = true;
-  const next = pendingWrite ?? state;
-  return persist(next);
+  return persist(pendingWrite ?? state);
 }
