@@ -1,8 +1,8 @@
 # Limitless visual development project
 
-**Status:** active development; first foundation pass started on 24 December 2026.  
-**Base:** `main` at `4aa6bd162bb79d8551ddec4e92ef0979e5feb716`.  
-**Current integration:** [PR #1468](https://github.com/guiltythreee/Limitless/pull/1468), branch `integration/visual-foundation-current-main-20261224`.  
+**Status:** foundation and contributor guardrails integrated on current mainline; rendered route acceptance and owner visual review remain open.  
+**Base:** `main` at `4cb552bda6c7b7cd9508b9b4d3dded5d902b9e9`.  
+**Current integration:** refreshed current-main integration branch `integration/visual-foundation-current-main-v2-20261224`; supersedes stale-base PR #1468.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
 ## Outcome
@@ -116,3 +116,8 @@ The separate 12-route audit tracked by #1404 reported 43 failed cases out of 72.
 - The unique contributor policy from #1399 is being integrated into the same branch: the visual guidelines standard is linked from `AGENTS.md`, product experience guidance and the Studies visual system; deterministic changed-line policy tests and CI enforcement are included.
 - The old #1406 and #1399 branches remain unmerged. Their tracker edits were deliberately excluded because they contain stale base SHAs and outdated project status.
 - CI is the validation gate for this reconciled branch. No production deployment has been performed or requested.
+
+
+## Current-main browser baseline — 24 December 2026
+
+The 72-case browser audit in PR #1471 was generated against pre-integration main `0f8cd58f5b28c578a1cbd02be602c6360c343cb6`, not this refreshed foundation. It recorded 41 functional/layout failures, 72 serious axe nodes and zero critical nodes. Repeated root causes included early Supabase auth execution on four study routes; Codeforces horizontal overflow at mobile/200% reflow; saved-theme bootstrap not applied on Studies design-system and Lectern; and residual contrast/name/heading findings across Home, Competition, Game Theory, Linear Algebra, Logical Reasoning, Probability and Mathematics. This is a historical baseline only. The auth script fix is isolated in PR #1472; the remaining findings must be rerun against the refreshed exact head and remediated without suppressing axe findings or weakening thresholds.
