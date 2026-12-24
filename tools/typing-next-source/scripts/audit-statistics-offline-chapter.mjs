@@ -5,6 +5,7 @@ import path from "node:path";
 import os from "node:os";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { createStudyWorkspaceScreenshotter, setStudyWorkspaceScreenshotTheme } from "./study-workspace-screenshots.mjs";
 
 const repoRoot = process.cwd();
 const exportRoot = path.resolve(repoRoot, "statistics-source/out");
@@ -60,6 +61,8 @@ const server = createServer((request, response) => {
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const address = server.address();
 const origin = "http://127.0.0.1:" + address.port;
+
+const captureScreenshot = createStudyWorkspaceScreenshotter("statistics");
 const browser = await chromium.launch({ headless: true });
 
 async function downloadChapter(chapterId) {
@@ -90,6 +93,45 @@ async function downloadChapter(chapterId) {
 }
 
 try {
+  // Preserve representative rendered Study and reading screens for visual review.
+  const screenshotContext = await browser.newContext();
+  const screenshotPage = await screenshotContext.newPage();
+  await screenshotPage.setViewportSize({ width: 1280, height: 900 });
+  await screenshotPage.goto(origin + "/statistics/");
+  await screenshotPage.getByRole("heading", { name: "Statistics", exact: true }).first().waitFor();
+  await captureScreenshot(screenshotPage, "course-desktop-dark", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+  await captureScreenshot(screenshotPage, "course-desktop-light", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
+
+  await screenshotPage.goto(origin + "/statistics/studies/");
+  await screenshotPage.getByRole("heading", { name: "Statistics", exact: true }).waitFor();
+  await captureScreenshot(screenshotPage, "studies-desktop-dark", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+  await captureScreenshot(screenshotPage, "studies-desktop-light", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
+
+  await screenshotPage.goto(origin + "/statistics/chapters/chapter-01/");
+  await screenshotPage.getByRole("heading", { name: "Descriptive Statistics and Heavy Tails", exact: true }).waitFor();
+  await captureScreenshot(screenshotPage, "chapter-desktop-dark", { fullPage: true });
+
+  await screenshotPage.setViewportSize({ width: 390, height: 844 });
+  await screenshotPage.goto(origin + "/statistics/");
+  await captureScreenshot(screenshotPage, "course-mobile-dark", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+  await captureScreenshot(screenshotPage, "course-mobile-light", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
+
+  await screenshotPage.goto(origin + "/statistics/studies/");
+  await captureScreenshot(screenshotPage, "studies-mobile-dark", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+  await captureScreenshot(screenshotPage, "studies-mobile-light", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
+
+  await screenshotPage.goto(origin + "/statistics/chapters/chapter-01/");
+  await captureScreenshot(screenshotPage, "chapter-mobile-dark", { fullPage: true });
+  await screenshotContext.close();
+
   for (const chapterId of ["chapter-01", "chapter-02", "chapter-03", "chapter-04", "chapter-05"]) {
     const response = await fetch(origin + "/statistics/chapters/" + chapterId + "/offline/");
     assert.equal(response.status, 200, chapterId + " offline chapter route must be statically published");
