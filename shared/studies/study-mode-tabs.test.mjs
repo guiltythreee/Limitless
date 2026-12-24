@@ -49,6 +49,12 @@ assert.equal(archiveMenu.children[1].children[0].children[0], "More");
 assert.equal(archiveMenu.children[1].children[1].children[0].children[0], "Experiments", "Experiments stays available under More");
 archiveMenu.children[0].props.onClick();
 assert.deepEqual(workspaceSelections, ["analysis"]);
+const moreDisclosureState = { open: true };
+archiveMenu.children[1].children[1].children[0].props.onClick({
+  currentTarget: { closest: () => moreDisclosureState },
+});
+assert.equal(moreDisclosureState.open, false, "choosing Experiments closes the More disclosure");
+assert.deepEqual(workspaceSelections, ["analysis", "experiment"]);
 
 const progressMenu = createStudyWorkspaceMenu(h, { activeId: "analysis", onSelect: (id) => workspaceSelections.push(id) });
 assert.equal(progressMenu.children[0].children[0], "Back to lessons");
@@ -242,6 +248,11 @@ const calculusAudit = readFileSync(resolve(root, "tooling/web-quality/audit-calc
 assert.ok(calculusAudit.includes('#calculus-next-bottom') && calculusAudit.includes('#calculus-previous-bottom'), "Calculus browser audit targets the single remaining navigation row");
 assert.ok(!calculusAudit.includes('page.locator("#calculus-next")') && !calculusAudit.includes('page.locator("#calculus-previous")'), "Calculus browser audit does not depend on removed duplicate controls");
 
+
+const learnerExperienceCss = readFileSync(resolve(root, "shared/studies/learner-experience.css"), "utf8");
+assert.ok(learnerExperienceCss.includes(".study-workspace-menu__primary"), "the primary Progress action has compact shared styling");
+assert.ok(learnerExperienceCss.includes(".study-workspace-menu__options"), "secondary workspace views use the shared disclosure menu");
+assert.ok(learnerExperienceCss.includes(".study-workspace-menu__more > summary"), "the More disclosure has a dedicated accessible control style");
 
 const mathematicsHub = readFileSync(resolve(root, "mathematics/index.html"), "utf8");
 assert.ok(mathematicsHub.includes("<!-- academic-breadcrumb:start -->") && mathematicsHub.includes("<!-- academic-breadcrumb:end -->"), "Mathematics preserves its generated academic-navigation contract");
