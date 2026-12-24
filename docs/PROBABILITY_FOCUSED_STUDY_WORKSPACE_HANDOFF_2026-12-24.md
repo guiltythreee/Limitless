@@ -27,7 +27,7 @@ Across the academic study sections, learners should reach the actual chapter, le
 
 ## Root cause
 
-QuestionList rendered a filtered list, then passed only that list's keys to the player. That made display filters silently remove questions from the practice session itself. The player queue is now built independently from the selected scope and explicit topic selector; display filters no longer restrict which questions can be reached once a session starts.
+QuestionList rendered a filtered list, then passed only that list's keys to the player. That made display filters silently remove questions from the practice session itself. The player queue is now built from the full selected scope; status and difficulty filters narrow only the visible list and never remove questions from the active practice session. Chapter changes are handled by the single Browse chapters navigator.
 
 The previous topic-wise view was a two-column card grid built from lessons.filter(lesson => lesson.quiz.length). It did not present a chapter hierarchy and omitted chapters without a local quiz. The replacement is an ordered chapter list grouped by sequence, with empty chapters visible and accurately marked.
 
