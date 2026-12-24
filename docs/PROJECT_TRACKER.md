@@ -1,3 +1,25 @@
+# Current verified release checkpoint — 24 December 2026
+
+**Main:** `ceb6d890cb391bafa2b19cf42b257aed84ac274f` (verified after the Bookkeys development-dependency security fix merged).  
+**Production acceptance:** [Cloudflare deployment and live-site verification #51593542699](https://github.com/guiltythreee/Limitless/actions/runs/51593542699) — successful.  
+**Release scope:** Study Workspace #1409, Bookkeys production fix #1427, and all five published academic static exports.
+
+- [PR #1409](https://github.com/guiltythreee/Limitless/pull/1409) merged as `0825ad23dd340431d7abfa5ff79ae4c456668a1f`. Its Study Workspace redesign and Statistics interactive practice are now in main.
+- Statistics and Probability export updates merged through [#1425](https://github.com/guiltythreee/Limitless/pull/1425) and [#1426](https://github.com/guiltythreee/Limitless/pull/1426); the later five-module refresh was completed by [#1430](https://github.com/guiltythreee/Limitless/pull/1430), [#1431](https://github.com/guiltythreee/Limitless/pull/1431), [#1432](https://github.com/guiltythreee/Limitless/pull/1432), [#1433](https://github.com/guiltythreee/Limitless/pull/1433) and [#1434](https://github.com/guiltythreee/Limitless/pull/1434). All five exports passed the freshness gate and deployed together.
+- [PR #1427](https://github.com/guiltythreee/Limitless/pull/1427) merged as `02c59b26e46bebf675ba1252ab690b21e3ffb744`. The Bookkeys account-control row, same-origin theme-image CSP and canonical legacy URL acceptance are fixed.
+- Production acceptance #51593542699 passed the five-export freshness gate, static-asset exclusion, content registry, published routes, Studies/navigation, search compatibility, Codeforces provider assets, Open Source tooling assets, Bookkeys reader, Maths Trainer browser journey and progress-backup round trip, and production search publication. The live-site verification marker passed.
+- The earlier Bookkeys-specific production release [#51590891264](https://github.com/guiltythreee/Limitless/actions/runs/51590891264) also passed and deployed Worker `b99a064b-295a-4df4-aa53-b2b0d951fdff`; #51593542699 is the later full-platform acceptance after the five-export refresh.
+
+## Current follow-up queue
+
+- [PR #1435](https://github.com/guiltythreee/Limitless/pull/1435) merged as `ceb6d890cb391bafa2b19cf42b257aed84ac274f`, upgrading `@types/jsdom` to 30.0.0 and moving the dependency tree to parse5 8.x. Its exact-head checks completed with 19 successes, 11 expected skips and no failures. This is a development-tool dependency update; the deployed runtime from #51593542699 is unchanged.
+- Older open visual-foundation, visual-QA, chess, open-source course-tooling, cross-device CAS, Lectern corpus and curriculum PRs have older base commits. Reconcile each against current main and inspect its actual diff/checks before treating it as ready; do not bulk-merge stale branches.
+- The full Limitless product remains an ongoing project. This checkpoint records the completed release, not overall product completion.
+
+Historical checkpoints below are retained for traceability; their statuses are not current unless explicitly reverified. The runtime deployment was verified at source `d496db60960deaef1b1412ba76236abac731c2a1`; the subsequent mainline change `ceb6d890` only updates the Bookkeys development dependency and does not alter deployed runtime assets.
+
+---
+
 # Quant authoring rulebook trial: expected value — 24 December 2026
 
 Branch `claude/probability-ch1-rulebook`. Rewrote the expected value half of lesson `expectation-variance` under `docs/QUANT_AUTHORING_RULEBOOK.md`: 3 worked examples, 14 problems (3 warm-up, 8 interview, 3 hard) with hidden hints and solutions, one state diagram. Answers checked by simulation or exact calculation and blind-solved by a separate agent. Not reviewed by a person; reference books not read, so the topic is partial. Variance not covered. Next: owner reads it, then apply the rulebook to Chapter 1 (the 15 sequence 09 lessons), starting with `sample-space`.
