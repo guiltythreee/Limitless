@@ -85,6 +85,37 @@ function contrastRatio(foreground, background) {
   return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
 }
 
+function parseCssColor(color) {
+  const values = color.match(/[0-9.]+/g)?.map(Number);
+  assert.ok(values && values.length >= 3, "computed color must be RGB or RGBA: " + color);
+  return {
+    channels: values.slice(0, 3),
+    alpha: values.length >= 4 ? values[3] : 1,
+  };
+}
+
+function compositeCssColor(top, underneath) {
+  const alpha = top.alpha + underneath.alpha * (1 - top.alpha);
+  if (alpha <= 0) return { channels: [255, 255, 255], alpha: 1 };
+  return {
+    channels: top.channels.map((value, index) =>
+      (value * top.alpha + underneath.channels[index] * underneath.alpha * (1 - top.alpha)) / alpha,
+    ),
+    alpha,
+  };
+}
+
+/** Resolve translucent hover/selected fills over the actual ancestor surfaces. */
+function effectiveBackgroundColor(background, ancestorBackgrounds) {
+  let composite = { channels: [255, 255, 255], alpha: 1 };
+  for (const layer of [...ancestorBackgrounds].reverse()) {
+    composite = compositeCssColor(parseCssColor(layer), composite);
+  }
+  composite = compositeCssColor(parseCssColor(background), composite);
+  const channels = composite.channels.map(value => Math.round(value));
+  return `rgb(${channels[0]}, ${channels[1]}, ${channels[2]})`;
+}
+
 async function assertNoHorizontalOverflow(page, label) {
   const metrics = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
@@ -434,29 +465,38 @@ try {
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
     const mobileLightOptionContrast = await mobileStatisticsOptions.first().evaluate(element => {
       const style = getComputedStyle(element);
-      const parent = getComputedStyle(element.parentElement);
-      const root = getComputedStyle(document.documentElement);
       const label = element.querySelector(".statistics-practice-option__letter");
+      const ancestorBackgrounds = [];
+      for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+        const background = getComputedStyle(ancestor).backgroundColor;
+        ancestorBackgrounds.push(background);
+        const values = background.match(/[0-9.]+/g)?.map(Number);
+        if (values && values.length >= 4 && values[3] >= .999) break;
+      }
       return {
         theme: document.documentElement.dataset.theme,
         color: style.color,
         background: style.backgroundColor,
-        parentColor: parent.color,
-        parentSurface: parent.getPropertyValue("--le-surface").trim(),
-        optionSurface: style.getPropertyValue("--le-surface").trim(),
-        rootInk: root.getPropertyValue("--le-ink").trim(),
-        rootSurface: root.getPropertyValue("--le-surface").trim(),
+        ancestorBackgrounds,
         labelColor: label ? getComputedStyle(label).color : null,
-        rect: (() => { const rect = element.getBoundingClientRect(); return { width: rect.width, height: rect.height }; })(),
+        optionSurface: style.getPropertyValue("--le-surface").trim(),
       };
     });
-    const mobileLightContrastRatio = contrastRatio(mobileLightOptionContrast.color, mobileLightOptionContrast.background);
+    const effectiveMobileBackground = effectiveBackgroundColor(
+      mobileLightOptionContrast.background,
+      mobileLightOptionContrast.ancestorBackgrounds,
+    );
+    const mobileLightContrastRatio = contrastRatio(mobileLightOptionContrast.color, effectiveMobileBackground);
+    const mobileLetterContrastRatio = contrastRatio(mobileLightOptionContrast.labelColor, effectiveMobileBackground);
     console.log("Statistics mobile light-theme option contrast:", JSON.stringify({
       ...mobileLightOptionContrast,
-      ratio: mobileLightContrastRatio,
+      effectiveBackground: effectiveMobileBackground,
+      textRatio: mobileLightContrastRatio,
+      letterRatio: mobileLetterContrastRatio,
     }));
-    assert.ok(mobileLightContrastRatio >= 4.5,
-      "mobile Statistics answer options remain readable in light mode: " + JSON.stringify(mobileLightOptionContrast));
+    assert.ok(mobileLightContrastRatio >= 4.5 && mobileLetterContrastRatio >= 4.5,
+      "mobile Statistics option text and A–D labels remain readable against the composited light surface: " +
+        JSON.stringify({ ...mobileLightOptionContrast, effectiveBackground: effectiveMobileBackground }));
     await captureScreenshot(screenshotPage, "practice-question-mobile-light", { fullPage: true });
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
     await mobileStatisticsOptions.first().click();
