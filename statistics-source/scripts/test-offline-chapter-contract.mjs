@@ -9,6 +9,7 @@ const contentRoot = path.join(root, "content", "chapters");
 const markdownReader = readFileSync(path.join(root, "app", "content", "MarkdownReader.tsx"), "utf8");
 const offlineRoute = readFileSync(path.join(root, "app", "chapters", "[chapter]", "offline", "page.tsx"), "utf8");
 const chapterPage = readFileSync(path.join(root, "app", "chapters", "[chapter]", "page.tsx"), "utf8");
+const studiesPage = readFileSync(path.join(root, "app", "studies", "page.tsx"), "utf8");
 const standaloneHelper = readFileSync(path.resolve(root, "..", "shared", "offline", "standalone-export.js"), "utf8");
 const readerCss = readFileSync(path.join(root, "app", "statistics-reader.css"), "utf8");
 
@@ -37,6 +38,15 @@ test("every chapter exports all available Markdown sections and answer reveals",
       chapter.id + " should preserve all available MCQ answer/explanation blocks");
   }
   assert.ok(totalBytes < 1024 * 1024, "the five chapter sources should remain a compact, self-contained content set");
+});
+
+test("Statistics Studies presents one compact, learner-facing entry", () => {
+  assert.match(studiesPage, /className="studies-landing statistics-studies-page"/);
+  assert.match(studiesPage, /Describe data, quantify uncertainty, and build statistical estimates\./);
+  assert.doesNotMatch(studiesPage, /Studies &amp; Disciplines/);
+  assert.match(studiesPage, /Open Statistics workspace/);
+  assert.match(readerCss, /statistics-studies-page \.studies-landing__hero/);
+  assert.match(readerCss, /font-size: clamp\(2rem, 4vw, 2\.8rem\)/);
 });
 
 test("chapter entry uses one compact primary action and keeps secondary tools progressive", () => {
