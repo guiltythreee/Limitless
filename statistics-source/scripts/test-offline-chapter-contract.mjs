@@ -69,7 +69,6 @@ test("the authored Statistics MCQ banks parse into a complete, stable practice c
         assert.deepEqual(question.options.map(option => option.id), ["A", "B", "C", "D"], question.id + " has four canonical options");
         assert.ok(question.options.some(option => option.id === question.correctOptionId), question.id + " answer points to a real option");
 assert.ok(question.explanationMarkdown.startsWith("**Answer:"), question.id + " reveals the source-authored answer only after submission");
-        assert.match(question.explanationMarkdown, /^\\*\\*Answer:/, question.id + " reveals the source-authored answer only after submission");
         assert.ok(["easy", "medium", "hard"].includes(question.difficulty));
       }
       total += questions.length;
