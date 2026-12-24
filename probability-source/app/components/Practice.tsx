@@ -80,9 +80,9 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
               Review <span className="ml-1 text-gold">⌄</span>
             </summary>
             <div className="absolute right-0 z-20 mt-2 grid min-w-48 gap-1 rounded-xl border border-gold/20 bg-ink p-2 shadow-2xl">
-              <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("saved"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Bookmarked questions <span className="float-right text-faint">{store.bookmarks.length}</span></button>
-              <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("mistakes"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">My mistakes</button>
-              <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("history"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Test history <span className="float-right text-faint">{store.tests.length}</span></button>
+              {view !== "saved" && <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("saved"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Bookmarked questions <span className="float-right text-faint">{store.bookmarks.length}</span></button>}
+              {view !== "mistakes" && <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("mistakes"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">My mistakes</button>}
+              {view !== "history" && <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("history"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Test history <span className="float-right text-faint">{store.tests.length}</span></button>}
             </div>
             </details>
           </div>
@@ -273,16 +273,15 @@ function MistakeRevisionPanel({ attempts }: { attempts: Attempt[] }) {
 function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }: { pool: Q[]; title: string; empty?: string; onOpen: (keys: string[], i: number) => void; initialDifficulty?: Difficulty | "all" }) {
   const store = useStore();
   const latest = useMemo(() => latestByQuestion(store.attempts), [store.attempts]);
-  const [hide, setHide] = useState(false);
   const [status, setStatus] = useState<Status | "all">("all");
   const [diff, setDiff] = useState<Difficulty | "all">(initialDifficulty);
   const [sort, setSort] = useState<Sort>("order");
 
   const filtered = pool.filter((q) => {
     const st = (latest[q.key]?.status ?? "unattempted") as Status;
-    return (!hide || st === "unattempted") && (status === "all" || st === status) && (diff === "all" || q.difficulty === diff);
+    return (status === "all" || st === status) && (diff === "all" || q.difficulty === diff);
   });
-  const isFiltered = hide || status !== "all" || diff !== "all";
+  const isFiltered = status !== "all" || diff !== "all";
   const queuePool = pool;
 
   const list = sort === "order" ? filtered : [...filtered].sort((a, b) => {
@@ -315,7 +314,6 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
       </header>
       <div className="study-utility-panel__content">
       <div className="study-utility-toolbar">
-        <button onClick={() => setHide(!hide)} className="pill study-utility-control flex items-center gap-2" aria-pressed={hide}>Hide Attempted <span className={`switch ${hide ? "switch-on" : ""}`} /></button>
         <select value={status} onChange={(e) => setStatus(e.target.value as Status | "all")} className="pill study-utility-control" aria-label="Attempt status">
           <option value="all">Attempt Status</option><option value="correct">Correct</option><option value="incorrect">Incorrect</option><option value="partial">Partially correct</option><option value="unattempted">Unattempted</option>
         </select>
