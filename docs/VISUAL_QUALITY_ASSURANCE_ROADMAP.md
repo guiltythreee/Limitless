@@ -1,8 +1,8 @@
 # Limitless visual quality assurance roadmap
 
-**Status:** current-main audit implementation; exact-head fresh-export validation pending.  
-**Related foundation:** [PR #1475 — Shared visual foundation](https://github.com/guiltythreee/Limitless/pull/1475).  
-**Working branch:** project/site-visual-quality-audit-current-main-20261224.  
+**Status:** fresh-export baseline executed; shared hydration defect and contrast findings are being remediated before strict adoption.  
+**Related foundation:** [PR #1499 — Shared visual foundation](https://github.com/guiltythreee/Limitless/pull/1499); [PR #1501 — Post-hydration account script](https://github.com/guiltythreee/Limitless/pull/1501).  
+**Working branch:** project/site-visual-quality-audit-current-main-20261225.  
 **Purpose:** make visual quality a continuously verified property of the product, not a one-time redesign or a reviewer memory test.
 
 This is an internal engineering plan. It does not introduce a learner-facing dashboard, a second design system, or a blanket reskin.
@@ -187,6 +187,21 @@ The first observed browser job (`51435559048`) ended as `cancelled`. The workflo
 - Several earlier findings have since been fixed or isolated in current work: Supabase script timing (#1469), Codeforces action/mobile behaviour (#1467), and shared theme/readability work (#1468). Re-run the full 72-case matrix after those changes land, then triage only findings reproduced on the new exact head.
 - The Bookkeys blocked-open connection fix and the Math static-server root-path correction from the old branch are already present on current `main`; they are not duplicated here.
 - Do not lower axe thresholds or enable strict serious-violation failure until the fresh report has been reviewed and the baseline is genuinely remediated. No production deployment is part of this PR.
+
+## Fresh-export baseline — 25 December 2026
+
+The first complete fresh-export matrix ran as [workflow run #51648641626](https://github.com/guiltythreee/Limitless/actions/runs/51648641626) on the audit branch. All five academic exports staged successfully and all **72 cases** executed (12 routes × 2 themes × 3 viewports).
+
+- **24 functional failures**, all on Probability, Linear Algebra, Logical Reasoning and Metallurgy across their theme/viewport combinations.
+- **57 serious accessibility findings**.
+- **0 critical accessibility findings**.
+- The run uploaded screenshots and a machine-readable report: [artifact #17793393542](https://github.com/guiltythreee/Limitless/actions/runs/51648641626/artifacts/17793393542).
+
+**Functional root cause:** the shared `supabase/auth.js` runtime creates and appends an account host into React-owned navigation and an auth backdrop into the body. The four Next.js layouts loaded it as a raw deferred head script, allowing it to mutate the DOM before hydration. React then reported hydration error `#418`; hydration recovery reset the saved theme (and Metallurgy's theme attribute). The fix is tracked in [PR #1501](https://github.com/guiltythreee/Limitless/pull/1501), which loads the existing runtime through Next.js `Script` with `afterInteractive` and corrects accessible names on the affected controls.
+
+**Contrast baseline:** serious findings were concentrated in Home search/learning-pulse metadata, Competition section/card labels, Codeforces connected-account status, Game Theory footer metadata, Mathematics title metadata, Studies gallery kicker/code samples, and the offline-download/Home controls. The semantic-token and shared-foundation remediation is tracked in [PR #1499](https://github.com/guiltythreee/Limitless/pull/1499). These fixes are not considered verified until the same 72-case matrix is rerun on a branch containing both changes.
+
+The audit script now retains axe node HTML, failure summaries and check data (including contrast values) so the next report is actionable. Do not enable strict serious-finding failure or reduce thresholds before reviewing that exact-head report. No deployment occurred.
 
 ## Fresh-export audit provenance — 24 December 2026
 
