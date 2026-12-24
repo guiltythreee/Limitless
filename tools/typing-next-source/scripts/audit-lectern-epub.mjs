@@ -670,7 +670,7 @@ try {
           if (!item?.mediaType.toLowerCase().includes("xhtml")) return "";
           const href = decodeURIComponent(item.href.split(/[?#]/, 1)[0]);
           const target = href.startsWith("/")
-            ? path.posix.normalize(href.replace(/^\\/+/, ""))
+            ? path.posix.normalize(href.replace(/^\/+/, ""))
             : path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), href));
           return await packageZip.file(target).async("string");
         }));
