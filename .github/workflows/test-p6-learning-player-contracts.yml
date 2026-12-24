@@ -5,6 +5,7 @@ on:
     paths:
       - "shared/learning-player/**"
       - "shared/studies/**"
+      - "guesstimation/**"
       - "home-dashboard.js"
       - "home-dashboard.css"
       - "home-learning-intelligence.mjs"
