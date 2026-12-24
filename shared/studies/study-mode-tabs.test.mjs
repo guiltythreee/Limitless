@@ -389,6 +389,8 @@ assert.match(learnerExperienceCss, /:is\(\.probability-hero, \.algebra-hero, \.r
 assert.match(learnerExperienceCss, /:is\(\.probability-studies-page, \.algebra-studies-page, \.reasoning-studies-page\)[\s\S]*?font-size:\s*clamp\(1\.9rem, 2\.8vw, 2\.4rem\)\s*!important/s, "discipline landing intros use the tighter shared heading scale");
 
 assert.ok(learnerExperienceCss.includes(".learning-player-actions.actionbar") && learnerExperienceCss.includes("grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"), "the shared mobile player action bar reserves enough room for the answer action");
+assert.ok(learnerExperienceCss.includes("position: static !important") && learnerExperienceCss.includes("inset: auto !important"), "the mobile answer bar stays in normal flow instead of covering the question");
+assert.ok(learnerExperienceCss.includes("opacity: .82 !important"), "the disabled Check Answer action keeps readable contrast on mobile");
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__primary"), "the primary Progress action has compact shared styling");
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__options"), "secondary workspace views use the shared disclosure menu");
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__more > summary"), "the More disclosure has a dedicated accessible control style");
