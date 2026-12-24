@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: limitless-static-export-stage-${{ github.ref }}
+  group: limitless-static-export-stage-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
