@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import StorageHealthBanner from "./components/StorageHealthBanner";
 import "./globals.css";
 import "./semester-landing.css";
@@ -30,17 +31,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `(function(){try{var t=localStorage.getItem('limitless.site.theme');if(t!=='dark'&&t!=='light')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`,
           }}
         />
-        {/* Shared account and cloud progress runtime; keep script order aligned with the wiring test. */}
+        {/* Supabase and cloud progress runtime. The DOM-mutating account UI runs after hydration. */}
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer />
         <script src="/supabase/config.js" defer />
         <script src="/supabase/client.js" defer />
         <script src="/supabase/cloud-sync.js" defer />
-        <script src="/supabase/auth.js" defer />
       </head>
       <body>
         <div className="bg" aria-hidden="true" />
         <StorageHealthBanner />
         {children}
+        <Script src="/supabase/auth.js" strategy="afterInteractive" />
       </body>
     </html>
   );
