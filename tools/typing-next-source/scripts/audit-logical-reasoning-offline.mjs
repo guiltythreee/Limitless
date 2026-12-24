@@ -9,6 +9,23 @@ import { createOfflineQuestionSetHtml } from "../../../logical-reasoning-source/
 import { allQuestions, grade } from "../../../logical-reasoning-source/app/lib/questions.ts";
 import { lessons } from "../../../logical-reasoning-source/app/content/index.ts";
 
+async function assertCompactIntro(page, selector, label, { maxHeadingPx, maxPaddingPx }) {
+  const metrics = await page.locator(selector).evaluate((element) => {
+    const style = getComputedStyle(element);
+    const heading = element.querySelector("h1");
+    assert.ok(heading, "intro heading exists");
+    return {
+      minHeight: style.minHeight,
+      paddingTop: Number.parseFloat(style.paddingTop),
+      paddingBottom: Number.parseFloat(style.paddingBottom),
+      headingPx: Number.parseFloat(getComputedStyle(heading).fontSize),
+    };
+  });
+  assert.equal(metrics.minHeight, "0px", label + " does not retain a decorative minimum height");
+  assert.ok(metrics.paddingTop <= maxPaddingPx && metrics.paddingBottom <= maxPaddingPx, label + " uses compact vertical padding");
+  assert.ok(metrics.headingPx <= maxHeadingPx, label + " uses the compact shared heading scale");
+}
+
 const lessonTitle = (id) => lessons.find((lesson) => lesson.id === id)?.title ?? id;
 const firstLesson = lessons[0];
 const firstLessonQuestions = allQuestions.filter((question) => question.lessonId === firstLesson.id);
@@ -105,6 +122,21 @@ try {
       rewardLedger: [], bookmarks: [], drafts: {}, goal: 10, goalByDay: {},
     }));
   }, firstLessonQuestions[0].key);
+  await uiPage.setViewportSize({ width: 1280, height: 900 });
+  await uiPage.goto(origin + "/logical-reasoning/");
+  await uiPage.getByRole("heading", { name: lessons[0].title, exact: true }).waitFor();
+  await assertCompactIntro(uiPage, ".reasoning-hero-inner", "Logical Reasoning desktop course intro", { maxHeadingPx: 56, maxPaddingPx: 30 });
+  await uiPage.goto(origin + "/logical-reasoning/studies/");
+  await uiPage.getByRole("heading", { name: "Logical Reasoning", exact: true }).waitFor();
+  await assertCompactIntro(uiPage, ".reasoning-studies-hero", "Logical Reasoning desktop Studies intro", { maxHeadingPx: 48, maxPaddingPx: 26 });
+  await uiPage.setViewportSize({ width: 390, height: 844 });
+  await uiPage.goto(origin + "/logical-reasoning/");
+  await uiPage.getByRole("heading", { name: lessons[0].title, exact: true }).waitFor();
+  await assertCompactIntro(uiPage, ".reasoning-hero-inner", "Logical Reasoning mobile course intro", { maxHeadingPx: 42, maxPaddingPx: 18 });
+  await uiPage.goto(origin + "/logical-reasoning/studies/");
+  await uiPage.getByRole("heading", { name: "Logical Reasoning", exact: true }).waitFor();
+  await assertCompactIntro(uiPage, ".reasoning-studies-hero", "Logical Reasoning mobile Studies intro", { maxHeadingPx: 40, maxPaddingPx: 18 });
+  await uiPage.setViewportSize({ width: 1280, height: 900 });
   await uiPage.goto(origin + "/logical-reasoning/");
   await uiPage.getByRole("heading", { name: lessons[0].title, exact: true }).waitFor();
   const other = lessons.find((item) => item.rank !== lessons[0].rank);
