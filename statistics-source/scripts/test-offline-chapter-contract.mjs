@@ -120,6 +120,9 @@ test("interactive MCQ practice reuses the shared player and browser-only progres
     "Statistics practice progress stays local and does not introduce a hosted data path");
   assert.match(questionBank, /source of truth/);
   assert.match(readerCss, /\.statistics-practice-actions/);
+  assert.match(readerCss, /\[data-learning-player\] \.statistics-practice-palette > \.statistics-practice-palette__items/);
+  assert.match(readerCss, /flex: 1 1 0%/);
+  assert.match(readerCss, /width: 0/);
 });
 
 test("the existing MarkdownReader answer-reveal behavior remains the export source of truth", () => {
