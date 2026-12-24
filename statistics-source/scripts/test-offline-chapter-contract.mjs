@@ -125,6 +125,18 @@ test("chapter entry uses one compact primary action and keeps secondary tools pr
   assert.match(readerCss, /font-size: clamp\(1\.65rem, 3\.4vw, 2\.5rem\)/);
 });
 
+test("interactive practice routes exist only for chapters with authored MCQ banks", () => {
+  const practiceChapters = statisticsChapters.filter(chapter => chapter.practice);
+  assert.deepEqual(practiceChapters.map(chapter => chapter.id),
+    ["chapter-01", "chapter-02", "chapter-03", "chapter-04"]);
+  assert.match(practiceRoute, /export const dynamicParams = false/);
+  assert.match(practiceRoute, /statisticsChapters\.filter\(chapter => chapter\.practice\)/);
+  assert.match(chapterPage, /chapter\.practice && <Link href=/);
+  assert.match(chapterPage, /Practice all MCQs/);
+  assert.equal(statisticsChapters.find(chapter => chapter.id === "chapter-05")?.practice, false,
+    "chapter five remains excluded because it has no authored MCQ bank");
+});
+
 test("interactive MCQ practice reuses the shared player and browser-only progress contract", () => {
   assert.match(chapterPage, /Practice all MCQs/);
   assert.match(practiceRoute, /filter\(chapter => chapter\.practice\)/);
