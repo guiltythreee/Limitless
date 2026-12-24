@@ -134,3 +134,39 @@
   border-color: var(--study-neon-cyan, #59f2ff);
   background: rgba(89,242,255,.14);
 }
+
+/* Statistics has one primary workspace card, so its Studies hero should not
+   reserve space for a large catalogue or repeat the parent-page breadcrumb. */
+.statistics-studies-page .studies-landing__hero {
+  min-height: 0;
+  gap: 1rem;
+  padding: clamp(1rem, 2.4vw, 1.6rem);
+}
+.statistics-studies-page .studies-landing__hero h1 {
+  margin: .3rem 0 .55rem;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+}
+.statistics-studies-page .studies-landing__hero p {
+  max-width: 58ch;
+  font-size: .86rem;
+  line-height: 1.6;
+}
+.statistics-studies-page .studies-landing__hero-mark {
+  width: 112px;
+  height: 112px;
+}
+.statistics-studies-page .studies-landing__hero-mark span {
+  font-size: 3rem;
+}
+@media (max-width: 560px) {
+  .statistics-studies-page .studies-landing__hero {
+    padding: 1rem;
+  }
+  .statistics-studies-page .studies-landing__hero-mark {
+    width: 56px;
+    height: 56px;
+  }
+  .statistics-studies-page .studies-landing__hero-mark span {
+    font-size: 1.7rem;
+  }
+}
