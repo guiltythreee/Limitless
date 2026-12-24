@@ -3749,3 +3749,43 @@ Expected value trial: the interview and hard answers agree with published source
 - The Content Processing Engine workflow runs deterministic palette contrast and visual-foundation integration checks.
 - Browser-rendered route/theme/responsive/accessibility acceptance remains separate; token checks are not a substitute for screenshots and real-route review.
 - No production deployment or learner-data changes were made.
+
+---
+
+# Current checkpoint — PR reconciliation and visual/math validation — 24 December 2026
+
+## Repository baseline
+- Current main: `262b4b2f9e5b3fed258d4723feba3ede82cb6ad0`.
+- No production deployment was performed during this reconciliation.
+
+## Shared visual foundation
+- PR #1406 branch `integration/visual-foundation-on-current-main-20261224`, exact code head `aec3e183d3a291e289523a5dddfea551b2d4c024`.
+- Reconciled onto current main after confirming the only two overlapping workflow files were byte-identical; the intervening Linear Algebra export refresh was preserved.
+- 22-file diff, one commit ahead / zero behind.
+- Exact-head CI passed: all four discipline builds; Competition Offline App Acceptance; shared-engine, Metallurgy, Bookkeys, Lectern, P6, dashboard, navigation, guideline, Content Processing Engine and open-source tooling checks; non-production static-export staging.
+- Deployment workflow passed validation, but both `deploy` and `live-site-mark` were skipped. Agent PR evidence was skipped because the PR remains Draft.
+- Remaining gate: rendered screenshots and human visual review of this exact head. The separate #1404 report was generated from another branch and is not evidence for #1406.
+
+## Visual policy work preserved from #1399
+- Keep the unique Visual Guidelines Gate and policy/docs changes in #1399; do not merge its 121-commit branch wholesale.
+- The old branch's Visual Guidelines Gate passed. Its Competition offline acceptance failed on light explanatory-copy contrast (2.93:1); the extracted current-main implementation in #1406 passed the same Competition acceptance.
+- The Studies theme-precedence regression and policy workflow depend on the shared foundation. Extract after #1406 is reviewed and merged.
+- Existing Product Experience and Studies visual-system docs need additive sections, not replacement. AGENTS.md must be reconciled against the newer #1405 guideline-index changes.
+
+## Mathematics correctness
+- PR #1401 merged the overlapping Linear Algebra, Probability and Statistics corrections.
+- The remaining Guesstimation and Game Theory corrections are isolated in PR #1436, branch `fix/guesstimation-game-theory-corrections-20261224`, currently based on main at `262b4b2f9e5b3fed258d4723feba3ede82cb6ad0`.
+- Exact-head Guesstimation scoring, Game Theory Jensen regression, Content Processing Engine and Standalone Offline Export Acceptance passed after restoring the shared learner-experience stylesheet.
+- Open-source browser-quality and non-production export staging are still running on the latest head; no merge or deployment until they complete.
+- Original PR #1394 remains Draft as historical source. Close it without merging only after #1436 is merged.
+
+## Visual quality audit
+- PR #1404's 72-case report recorded 43 failed cases, 30 critical and 380 serious accessibility nodes. The failures include repeated shared runtime exceptions, route-specific theme assertions, missing Lectern test asset, Codeforces overflow/ARIA defects, Studies gallery ARIA defects and the Home theme-control failure.
+- The report mixes test-fixture assumptions with real product defects. Preserve error stacks, correct route-specific theme assertions and fixture assets, then remediate actual accessibility/layout findings before promoting this audit to a merge gate.
+- PR #1404 remains Draft; its screenshots do not validate the #1406 branch.
+
+## Next actions
+1. Complete exact-head CI on #1436 and review the resulting failure/success evidence.
+2. Generate rendered visual evidence for the reconciled #1406 head; keep Draft until reviewed.
+3. After #1406 integration, extract and validate #1399's unique visual policy work.
+4. Continue #1404 remediation as a separate site-wide accessibility workstream.
