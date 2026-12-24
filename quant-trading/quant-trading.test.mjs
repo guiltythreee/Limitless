@@ -308,7 +308,7 @@ assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career
     "ad-inv-03": 80 - 0.04 * 15,
     "ad-inv-04": 4 - 3,
     "ad-inv-06": 25 * 0.2 * 4,
-    "ad-regime-02": (100.0 * 4 + 100.2 * 6) / 10,
+    "ad-regime-02": (100.0 * 10 + 100.2 * 10) / 20,
     "ad-research-01": (1 + 3 + 2 + 0) / 4,
     "ad-research-04": 50 * 0.05,
     "ad-code-04": 0.7 * (400 / 40) ** 2,
@@ -320,6 +320,36 @@ assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career
     const normalized = item.a.replaceAll("−", "-").replaceAll(",", "");
     const expectedText = String(Number(expected.toFixed(2))).replace(/\.0+$/, "");
     assert.ok(normalized.includes(expectedText), id + " answer must include independently recomputed value " + expectedText);
+  }
+  const workedExamples = course.lessons.flatMap((lesson) => lesson.worked);
+  const workedNumericChecks = {
+    "ad-rfq-warm-1": [2.4],
+    "ad-rfq-interview-1": [2.4, 797.6],
+    "ad-fv-warm-1": [100.8],
+    "ad-fv-interview-1": [100],
+    "ad-fv-hard-1": [95.1, 0.6],
+    "ad-quote-warm-1": [0.1],
+    "ad-quote-interview-1": [0.21],
+    "ad-quote-hard-1": [0.36, 0.6],
+    "ad-inv-warm-1": [1002],
+    "ad-inv-interview-1": [-3],
+    "ad-inv-hard-1": [49.6, 49.45, 49.75],
+    "ad-regime-interview-1": [4],
+    "ad-regime-hard-1": [100.06],
+    "ad-research-warm-1": [3],
+    "ad-research-interview-1": [2, 2.16, 1.08],
+    "ad-code-warm-1": [80.15],
+    "ad-code-interview-1": [40.02],
+    "ad-code-hard-1": [10, 3]
+  };
+  for (const [id, expectedValues] of Object.entries(workedNumericChecks)) {
+    const example = workedExamples.find((item) => item.id === id);
+    assert.ok(example, "missing numeric worked example " + id);
+    const normalized = example.a.replaceAll("−", "-").replaceAll(",", "");
+    for (const expected of expectedValues) {
+      const expectedText = String(Number(expected.toFixed(2))).replace(/\.0+$/, "");
+      assert.ok(normalized.includes(expectedText), id + " worked answer must include independently recomputed value " + expectedText);
+    }
   }
   assert.ok(course.checkpoint.questions.length >= 8);
 }
