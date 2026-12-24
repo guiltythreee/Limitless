@@ -123,9 +123,28 @@ for (const lesson of lessons) {
     if (new Set(q.options).size !== q.options.length) fail(label + " has duplicate options.");
     if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length) fail(label + " has an answer index outside its options.");
     if (!q.explanation || q.explanation.length < 25) fail(label + " needs a real explanation.");
+    if (/(?:option|answer)\s+[ABCD]\b/i.test(q.explanation)) {
+      fail(label + " explanation refers to an option letter; explanations must remain valid after display-order balancing.");
+    }
     questionTotal++;
   }
   for (const level of ["easy", "medium", "hard"]) if (counts[level] < 2) fail(lesson.id + " needs at least two " + level + " questions.");
+}
+
+const practiceSource = read("app/components/Practice.tsx");
+const testSource = read("app/components/Test.tsx");
+const storeSource = read("app/lib/store.ts");
+if (!practiceSource.includes("displayQuestionByKey[key]") ||
+    !practiceSource.includes("displayQuestionByKey[q.key]") ||
+    !practiceSource.includes("toDisplayOptionIndices(q, draft?.picked ?? [])") ||
+    !practiceSource.includes("toDisplayOptionIndices(q, last?.picked ?? [])")) {
+  fail("Practice must use the balanced display bank and map saved source-order picks back for rendering.");
+}
+if (!testSource.includes("displayQuestionByKey[question.key]")) {
+  fail("Test sessions must use the balanced display bank.");
+}
+if (!storeSource.includes("toSourceOptionIndices")) {
+  fail("Saved attempts and drafts must be converted back to canonical source-order indexes.");
 }
 
 // Coverage ledger: valid status and pathway tags.

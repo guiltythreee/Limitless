@@ -3,7 +3,7 @@
 import { createElement, useEffect, useMemo, useRef, useState } from "react";
 import { lessons, pathways, ranks, pad2, type Difficulty } from "../content";
 import { Rich } from "../lib/rich";
-import { allQuestions, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
+import { allQuestions, displayQuestionByKey, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
 import { recordTestWithAttempts, useStore, type TestRecord } from "../lib/store";
 import { fmtTime } from "../lib/stats";
 import { Options } from "./Practice";
@@ -64,7 +64,7 @@ function Setup({ currentLessonId, pathwayId, onStart }: { currentLessonId: strin
   function begin() {
     const base = pick === "new" ? pool.filter((q) => !store.attempts.some((a) => a.q === q.key)) : pool;
     const shuffled = [...(base.length >= Math.min(size, pool.length) ? base : pool)].sort(() => Math.random() - 0.5);
-    onStart(shuffled.slice(0, size >= pool.length ? shuffled.length : size), label);
+    onStart(shuffled.slice(0, size >= pool.length ? shuffled.length : size).map((question) => displayQuestionByKey[question.key] ?? question), label);
   }
 
   return (

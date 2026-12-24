@@ -3,7 +3,7 @@
 import { createElement, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { lessons, pad2, type Difficulty } from "../content";
 import { Explanation, Rich } from "../lib/rich";
-import { allQuestions, correctSet, grade, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
+import { allQuestions, correctSet, displayQuestionByKey, grade, isMulti, toDisplayOptionIndices, type Q, type Status } from "../lib/questions";
 import { downloadOfflineQuestionSet } from "../lib/offline-export";
 import { clearDraft, latestByQuestion, recordAttempt, recordTest, saveDraft, toggleBookmark, useStore, type Attempt, type TestRecord, classifyMistake, markMistakeReviewed } from "../lib/store";
 import { MISTAKE_CATEGORIES, buildRevisionList, mistakeCategoryLabel, type MistakeCategory } from "../../../shared/studies/mistakes";
@@ -67,7 +67,7 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
   const scopeLabel = scopeKind === "topic" ? lesson.title : scopeKind === "rank" ? `Sequence ${pad2(lesson.rank)}` : "All of logical reasoning";
 
   function open(keys: string[], index: number, from: View) {
-    const questions = keys.map((key) => questionByKey[key]).filter((question): question is Q => Boolean(question));
+    const questions = keys.map((key) => displayQuestionByKey[key]).filter((question): question is Q => Boolean(question));
     const nextSession = createLearningPlayerSession<Q, ReasoningPlayerAnswer>(questions);
     setSession(selectPlayerQuestion(nextSession, index));
     setBack(from);
@@ -90,7 +90,7 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
           <option value="all">Every question in the archive (all at once)</option>
         </select>
         <span className="text-xs text-faint">{pool.length} questions · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</span>
-        {view === "overview" && <button type="button" className="pill" title="Includes questions, answers and explanations; does not include your progress." aria-label="Download current question set for offline practice" disabled={pool.length === 0} onClick={() => downloadOfflineQuestionSet(pool.map((q) => ({ ...q, lessonTitle: lessonTitle(q.lessonId) })), scopeLabel)}>Download offline set</button>}
+        {view === "overview" && <button type="button" className="pill" title="Includes questions, answers and explanations; does not include your progress." aria-label="Download current question set for offline practice" disabled={pool.length === 0} onClick={() => downloadOfflineQuestionSet(pool.map((q) => ({ ...displayQuestionByKey[q.key], lessonTitle: lessonTitle(q.lessonId) })), scopeLabel)}>Download offline set</button>}
       </div>
 
       {view !== "question" && (
@@ -415,7 +415,7 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
   const latest = useMemo(() => latestByQuestion(store.attempts), [store.attempts]);
 
   const [phase, setPhase] = useState<"answering" | "review">(last && !draft ? "review" : "answering");
-  const [picked, setPicked] = useState<number[]>(draft?.picked ?? []);
+  const [picked, setPicked] = useState<number[]>(() => toDisplayOptionIndices(q, draft?.picked ?? []));
   const [numericText, setNumericText] = useState(draft?.picked[0] !== undefined ? String(draft.picked[0]) : "");
   const [, tick] = useState(0);
 
@@ -576,7 +576,7 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
       <h4 className="qtext mt-6 text-lg leading-8 text-parchment"><Rich text={q.item.question} /></h4>
       {multi && phase === "answering" && <div className="mt-1 text-xs text-mutedgold">Select all that apply. Partial credit is given.</div>}
 
-      <Options item={q.item} picked={phase === "review" ? last?.picked ?? [] : picked} onPick={choose} reveal={reviewing} disabled={phase === "review"} numericText={phase === "review" && last?.picked[0] !== undefined ? String(last.picked[0]) : numericText} onNumericChange={chooseNumeric} />
+      <Options item={q.item} picked={phase === "review" ? toDisplayOptionIndices(q, last?.picked ?? []) : picked} onPick={choose} reveal={reviewing} disabled={phase === "review"} numericText={phase === "review" && last?.picked[0] !== undefined ? String(last.picked[0]) : numericText} onNumericChange={chooseNumeric} />
 
       {reviewing && last && (
         <div className="mt-6 space-y-4 learning-player-review">
