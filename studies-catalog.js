@@ -2,6 +2,9 @@
 /* Structural metadata only; no lesson bodies, question payloads or learner progress. */
 globalThis.LIMITLESS_STUDIES_CATALOG = [
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "probability",
     "title": "Probability",
     "description": "A structured probability curriculum from foundations and counting through distributions, inference, stochastic processes and simulation.",
@@ -831,6 +834,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     }
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "statistics",
     "title": "Statistics",
     "description": "A dedicated workspace for statistical methods and data analysis.",
@@ -927,6 +933,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "logical-reasoning",
     "title": "Logical Reasoning",
     "description": "A structured logical reasoning curriculum from truth tables and deduction through puzzles, constraint reasoning and quant-interview problem solving.",
@@ -1315,6 +1324,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     }
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "linear-algebra",
     "title": "Linear Algebra",
     "description": "A structured linear algebra curriculum from vectors and linear systems through matrix factorisations, vector spaces, eigenvalues and the singular value decomposition, with an eye to quant finance and data science.",
@@ -1733,6 +1745,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     }
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "metallurgy",
     "title": "Metallurgy",
     "description": "Testing of Materials, Mechanics of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
@@ -3222,6 +3237,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "interdisciplinary-paths",
+    "directoryTitle": "Interdisciplinary Exploration",
     "id": "quant-trading",
     "title": "Quant Trading",
     "description": "A structured path through mathematical foundations, computational methods, quantitative research, financial applications and career readiness for quantitative trading.",
@@ -4060,6 +4078,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "kind": "learning-domain",
+    "directoryId": "games-strategy",
+    "directoryTitle": "Games & Strategy",
     "id": "game-theory",
     "title": "Game Theory",
     "description": "A structured study of strategic interaction, equilibrium, sequential decisions, information and applications.",
@@ -4334,6 +4355,73 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "kind": "learning-domain",
+    "directoryId": "games-strategy",
+    "directoryTitle": "Games & Strategy",
+    "id": "chess",
+    "title": "Chess",
+    "description": "A Games & Strategy learning domain with three verified mate-in-one puzzles, local attempt history and conservative performance analytics. A full adaptive curriculum, rating estimates, engine analysis and published route remain in preparation.",
+    "href": "chess/",
+    "status": "soon",
+    "symbol": "♞",
+    "courses": [
+      {
+        "id": "chess-trainer-course",
+        "title": "Chess Trainer",
+        "route": "/chess/",
+        "capabilities": [
+          "practice",
+          "attempt-history",
+          "analytics"
+        ],
+        "symbol": "♞"
+      }
+    ],
+    "content": [
+      {
+        "id": "chess-trainer-course",
+        "kind": "course",
+        "title": "Chess Trainer",
+        "description": "A three-position puzzle session with legal move validation, saved local attempts, candidate moves, elapsed time and hint/solution evidence. It does not estimate Elo or mastery.",
+        "route": "/chess/",
+        "capabilities": [
+          "practice",
+          "attempt-history",
+          "analytics"
+        ]
+      },
+      {
+        "id": "chess-mate-in-one-first-puzzle",
+        "kind": "practice-set",
+        "title": "Mate in one: king protection",
+        "description": "A verified mate-in-one exercise with legal move validation and feedback.",
+        "parentId": "chess-trainer-course"
+      },
+      {
+        "id": "chess-mate-in-one-protected-queen",
+        "kind": "practice-set",
+        "title": "Mate in one: protected queen",
+        "description": "A second verified mate-in-one exercise focused on a protected checking square.",
+        "parentId": "chess-trainer-course"
+      },
+      {
+        "id": "chess-mate-in-one-queen-king-coordination",
+        "kind": "practice-set",
+        "title": "Mate in one: queen and king coordination",
+        "description": "A third verified mate-in-one exercise focused on coordinated attack and king protection.",
+        "parentId": "chess-trainer-course"
+      }
+    ],
+    "capabilities": [
+      "practice",
+      "attempt-history",
+      "analytics"
+    ]
+  },
+  {
+    "kind": "discipline",
+    "directoryId": "interdisciplinary-paths",
+    "directoryTitle": "Interdisciplinary Exploration",
     "id": "humanities",
     "title": "Humanities",
     "description": "An interconnected study of societies, environments, places, institutions and ideas, navigable from multiple starting points.",
@@ -4538,6 +4626,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "calculus",
     "title": "Calculus",
     "description": "A dedicated study space for change, accumulation and mathematical modelling.",
@@ -4780,6 +4871,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "combinatorics",
     "title": "Combinatorics",
     "description": "A dedicated study space for counting, arrangements and discrete structure.",
@@ -4958,6 +5052,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "guesstimation",
     "title": "Guesstimation",
     "description": "Fermi estimation: reasoning to a sensible answer when you cannot look it up.",
@@ -5088,6 +5185,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "kind": "discipline",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "id": "computer-science",
     "title": "Computer Science",
     "description": "A curated academic directory spanning theory, algorithms, programming languages, systems and software engineering.",

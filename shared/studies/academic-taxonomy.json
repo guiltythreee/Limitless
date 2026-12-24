@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Canonical academic placement and learner-facing curriculum readiness for the Limitless Studies directory. Route status and curriculum readiness are separate; discipline registrations remain authoritative for course content and learning capabilities.",
+  "description": "Canonical placement and learner-facing readiness for academic disciplines, interdisciplinary pathways and Games & Strategy learning domains. Discipline registrations remain authoritative for course content and learning capabilities.",
   "directories": [
     {
       "id": "studies-disciplines",
@@ -282,16 +282,6 @@
               "title": "Applied Mathematics, Mathematical Economics and Operations Research",
               "subjects": [
                 {
-                  "id": "game-theory",
-                  "title": "Game Theory",
-                  "status": "available",
-                  "route": "game-theory/",
-                  "registrationId": "game-theory",
-                  "curriculumReadiness": "partial",
-                  "description": "Strategic interaction, equilibria and mechanism design.",
-                  "searchCategory": "Mathematics"
-                },
-                {
                   "id": "guesstimation",
                   "title": "Guesstimation",
                   "status": "available",
@@ -330,7 +320,7 @@
                   "description": "Optimisation and quantitative methods for complex decisions."
                 }
               ],
-              "description": "Mathematical methods for computation, optimisation, modelling, strategic interaction and economic decisions."
+              "description": "Mathematical methods for computation, optimisation, modelling and quantitative decision analysis."
             }
           ],
           "description": "Explore nine academic branches, from analysis and algebra to probability and applied mathematics",
@@ -574,6 +564,38 @@
       ],
       "anchor": "interdisciplinary-paths",
       "description": "Follow ideas across fields through connected questions and applied learning paths."
+    },
+    {
+      "id": "games-strategy",
+      "title": "Games & Strategy",
+      "description": "Strategic interaction, decision-making and competitive games.",
+      "anchor": "games-strategy",
+      "items": [
+        {
+          "id": "game-theory",
+          "title": "Game Theory",
+          "breadcrumbTitle": "Game Theory",
+          "route": "game-theory/",
+          "kind": "learning-domain",
+          "registrationId": "game-theory",
+          "description": "Strategic interaction, equilibria and mechanism design.",
+          "searchCategory": "Games & Strategy",
+          "status": "available",
+          "curriculumReadiness": "partial"
+        },
+        {
+          "id": "chess",
+          "title": "Chess",
+          "route": "chess/",
+          "kind": "learning-domain",
+          "registrationId": "chess",
+          "description": "Tactical training and board vision through practical chess puzzles.",
+          "searchCategory": "Games & Strategy",
+          "status": "planned",
+          "curriculumReadiness": "partial",
+          "sourceWorkspace": "chess-source"
+        }
+      ]
     }
   ],
   "tools": [

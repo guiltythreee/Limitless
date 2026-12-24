@@ -1,8 +1,9 @@
 /**
  * Pure helpers for the canonical Studies taxonomy.
  *
- * The taxonomy owns academic/interdisciplinary placement. This module derives
- * navigation and search projections without creating a second registry.
+ * The taxonomy owns canonical placement across academic disciplines,
+ * interdisciplinary pathways and Games & Strategy learning domains. This module
+ * derives navigation and search projections without creating a second registry.
  */
 
 function routePrefix(route) {

@@ -55,3 +55,15 @@ Humanities is a cross-disciplinary domain adapter, not a single academic discipl
 - Global site navigation remains owned by `shared/site-nav.mjs`.
 
 Before adding a discipline or exploration adapter, read this policy, inspect the current taxonomy and registrations, review the actual published content, record a Take/Borrow/Build decision, and add deterministic placement/route/visibility tests. Keep internal classification metadata out of learner-facing copy.
+
+
+## Owner-approved Games & Strategy learning directory — 23 December 2026
+
+Games & Strategy is a cross-domain learning directory, not a new academic classification family. It groups learning domains whose primary learner activity is strategic games and decision-making.
+
+- **Game Theory** is a learning domain under Games & Strategy. Its stable `game-theory` ID, `/game-theory/` route, registration, authored topics and progress identity are preserved. It is no longer a Mathematics → Applied Mathematics subject.
+- **Chess** is a sibling learning domain under Games & Strategy. Its source workspace contains a verified three-puzzle mate-in-one session; the public `/chess/` route remains planned and unpublished.
+- General mathematical foundations remain owned by Mathematics. Quantitative Finance & Trading remains under Interdisciplinary Paths. Do not duplicate mathematics content into Games & Strategy or move Quant Trading into this directory.
+- The directory uses the existing academic taxonomy, registration manifest, generated navigation/search and Studies catalogue. It is not a parallel registry or a claim that Chess is an academic discipline.
+
+This placement is an explicit owner-approved taxonomy decision, recorded in issue #858 and implemented in the Chess replacement PR branch. It does not alter ISCED-F mappings for the academic disciplines.

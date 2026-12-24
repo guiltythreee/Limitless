@@ -123,6 +123,8 @@ export interface StudyDisciplineDescriptor {
   description: string;
   /** Existing app route or future Studies route; resolved by the host app. */
   route: string;
+  /** Distinguishes an academic discipline from a Games & Strategy learning domain. */
+  kind?: "discipline" | "learning-domain";
   status: "active" | "planned";
   /** Only capabilities that the discipline can actually provide. */
   capabilities: readonly StudyCapability[];
@@ -375,3 +377,15 @@ export interface StudyDisciplineRegistration {
   /** Optional quality profiles remain attached to their discipline-owned source registration. */
   curriculumQualityProfiles?: readonly CurriculumQualityProfile[];
 }
+
+
+/** First-class learning domain registered through the same Studies contract. */
+export interface StudyLearningDomainDescriptor extends StudyDisciplineDescriptor {
+  kind: "learning-domain";
+}
+
+/** A learning domain shares the one canonical registry; it is not a second subsystem. */
+export type StudyLearningDomainRegistration =
+  Omit<StudyDisciplineRegistration, "descriptor"> & {
+    descriptor: StudyLearningDomainDescriptor;
+  };
