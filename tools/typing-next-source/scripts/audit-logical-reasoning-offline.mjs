@@ -98,13 +98,13 @@ const browser = await chromium.launch({ headless: true });
 try {
   const uiContext = await browser.newContext({ acceptDownloads: true });
   const uiPage = await uiContext.newPage();
-  await uiPage.addInitScript(() => {
+  await uiPage.addInitScript((questionKey) => {
     localStorage.setItem("lr-progress-v1", JSON.stringify({
       completed: [], tests: [],
-      attempts: [{ id: "queue-filter-fixture", q: "` + firstLessonQuestions[0].key + `", picked: [], score: 1, status: "correct", ms: 0, ts: 1 }],
+      attempts: [{ id: "queue-filter-fixture", q: questionKey, picked: [], score: 1, status: "correct", ms: 0, ts: 1 }],
       rewardLedger: [], bookmarks: [], drafts: {}, goal: 10, goalByDay: {},
     }));
-  });
+  }, firstLessonQuestions[0].key);
   await uiPage.goto(origin + "/logical-reasoning/");
   await uiPage.getByRole("heading", { name: lessons[0].title, exact: true }).waitFor();
   const other = lessons.find((item) => item.rank !== lessons[0].rank);
