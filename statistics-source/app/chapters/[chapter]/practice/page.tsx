@@ -34,10 +34,7 @@ export default async function StatisticsChapterPracticePage({
       <nav className="statistics-breadcrumb" aria-label="Breadcrumb">
         <Link href="/">Statistics</Link> / <Link href={"/chapters/" + chapter.id + "/"}>{chapter.title}</Link> / Practice
       </nav>
-      <h1>Practice · {chapter.title}</h1>
-      <p className="statistics-practice-intro">
-        Work through the chapter's authored MCQs. Check each answer to reveal the source explanation, including why the distractors are wrong.
-      </p>
+      <h1>Practice</h1>
       <StatisticsPractice chapterTitle={chapter.title} questions={questions} />
     </main>
   );
