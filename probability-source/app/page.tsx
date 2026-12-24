@@ -8,7 +8,6 @@ import Analysis from "./components/Analysis";
 import Test from "./components/Test";
 import TopicTree from "./components/TopicTree";
 import SiteHeader from "./components/SiteHeader";
-import { createLessonOutline } from "../../shared/studies/lesson-outline";
 import { allQuestions } from "./lib/questions";
 import { downloadOfflineLesson } from "./lib/offline-export";
 import { latestByQuestion, markComplete, resetAll, useHydrated, useStore } from "./lib/store";
@@ -43,7 +42,7 @@ export default function Home() {
   const [section, setSection] = useState<Section>("theory");
   const [rolls, setRolls] = useState<number[]>([]);
   const [rollCount, setRollCount] = useState(100);
-  const [tab, setTab] = useState<"archive" | "analysis" | "experiment" | "coverage">("archive");
+  const [tab, setTab] = useState<"archive" | "analysis" | "experiment">("archive");
   const [pathwayId, setPathwayId] = useState<string>("all");
   const [practiceView, setPracticeView] = useState<"overview" | "all" | "topics" | "saved" | "mistakes" | "history">("overview");
   const [practiceDifficulty, setPracticeDifficulty] = useState<Difficulty | "all">("all");
@@ -201,7 +200,6 @@ export default function Home() {
             <p className="mt-6 max-w-xl text-sm leading-7 text-dim md:text-base">Enter the archive of probability. Begin with outcomes and counting, advance through Bayes and random variables, then approach the deeper machinery of limit theorems and stochastic processes.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button onClick={() => { chooseLesson(visibleLessons.find(l => !completed.includes(l.id))?.id ?? visibleLessons[0]?.id ?? lessons[0].id); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/70 bg-gold px-5 py-3 text-xs font-bold uppercase tracking-[.15em] text-ongold transition hover:bg-goldhi">Continue learning <span className="ml-2">→</span></button>
-              <button onClick={() => { setTab("experiment"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/25 bg-ink/55 px-5 py-3 text-xs uppercase tracking-[.15em] text-gold transition hover:bg-gold/10">Explore a simulation</button>
             </div>
           </div>
           <details className="learner-record"><summary>Study progress</summary>
@@ -217,7 +215,7 @@ export default function Home() {
               <div><div className="serif text-2xl">{averageAccuracy}%</div><div className="mt-1 text-[10px] uppercase tracking-[.12em] text-dim">Quiz accuracy</div></div>
             </div>
             <div className="gold-rule my-5"/>
-            <div className="flex items-center justify-between text-xs text-dim"><span>Today <strong className="text-gold">{hydrated ? goal.today : 0} / {goal.goal}</strong></span><button onClick={() => setTab("analysis")} className="text-gold hover:underline">🔥 {hydrated ? goal.streak : 0} day streak</button></div>
+            <div className="flex items-center justify-between text-xs text-dim"><span>Today <strong className="text-gold">{hydrated ? goal.today : 0} / {goal.goal}</strong></span><span className="text-dim">🔥 {hydrated ? goal.streak : 0} day streak</span></div>
             <p className="mt-4 text-xs leading-5 text-faint">Progress is saved on this browser. No account required.</p>
           </div>
           </details>
@@ -232,10 +230,9 @@ export default function Home() {
               { id: "archive", label: "Lessons" },
               { id: "analysis", label: "Progress" },
               { id: "experiment", label: "Experiments" },
-              { id: "coverage", label: "Topic map" },
             ],
             activeId: tab,
-            onSelect: (id) => setTab(id as "archive" | "analysis" | "experiment" | "coverage"),
+            onSelect: (id) => setTab(id as "archive" | "analysis" | "experiment"),
             className: "probability-section-tabs flex max-w-full flex-wrap border border-gold/20 bg-ink/70 p-1",
             itemClassName: "px-4 py-2 text-xs uppercase tracking-[.12em]",
             activeClassName: "bg-gold text-ongold",
@@ -246,8 +243,6 @@ export default function Home() {
 
         {tab === "analysis" ? (
           <Analysis />
-        ) : tab === "coverage" ? (
-          createLessonOutline(createElement, { lessons: visibleLessons, ranks, activeId, completed, onChoose: (id) => { chooseLesson(id); document.getElementById("study")?.scrollIntoView({ block: "start" }); } })
         ) : tab === "archive" ? (
           <div className="probability-learning-grid grid grid-cols-1 gap-6 md:grid-cols-[270px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
             <TopicPicker activeId={opened ? activeId : ""} completed={completed} onChoose={chooseLesson} title={opened ? activeLesson.title : "Choose a topic"} unit={opened ? unitOf[activeLesson.id] : ""} pathwayId={pathwayId} onPathwayChange={changePathway} />
@@ -335,9 +330,6 @@ export default function Home() {
         )}
       </section>
 
-      <section id="path" className="mx-auto max-w-[1440px] px-5 py-8 md:px-10">
-        <button type="button" className="learner-navigation px-4" onClick={() => { setTab("coverage"); document.getElementById("study")?.scrollIntoView({ block: "start" }); }}>Browse course outline</button>
-      </section>
 
       <footer className="art-text mx-auto flex max-w-[1440px] flex-col justify-between gap-3 px-5 py-8 text-xs text-faint md:flex-row md:px-10"><span className="serif text-sm tracking-wide text-mutedgold">HIDDEN CHAMBER III · THE PROBABILITY ARCHIVE</span><span>Knowledge is the only lantern in the unknown.</span></footer>
     </main>
