@@ -1,4 +1,4 @@
 :HL["/probability/_next/static/chunks/3fqp146x9-6d-.css","style"]
 :HL["/probability/_next/static/chunks/2pnw6rz8gjlvt.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"probability-5b6064e300dee7e0049a","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"probability-cfee49eb2d4cbc242b81","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
