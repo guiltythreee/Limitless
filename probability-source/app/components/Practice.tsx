@@ -39,8 +39,8 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
   const store = useStore();
   const lesson = lessons.find((l) => l.id === lessonId)!;
   const [scopeKind, setScopeKind] = useState<ScopeKind>(initialScope ?? (initialView === "overview" ? "topic" : "all"));
-  // Practice opens directly into the question list. Overview and topic-wise browsing remain
-  // available through the question scope and the dedicated Progress view, not peer tabs.
+  // Practice opens directly into the question list. Chapter-wise browsing is an explicit
+  // secondary action, while bookmarks, mistakes and test history stay under Review.
   const [view, setView] = useState<View>(initialView === "overview" ? "all" : initialView);
   const [back, setBack] = useState<View>("all");
   const [session, setSession] = useState<LearningPlayerSession<Q, ProbabilityPlayerAnswer>>(
