@@ -1356,8 +1356,8 @@ html[data-theme="light"] .safety-panel { border-color:#326996; }
 /* Keep compact status and summary labels readable in both saved themes. */
 html[data-theme="light"] .competition-page { --comp-muted:#40566c; }
 html[data-theme="light"] #competition-offline-status { background:var(--ll-surface-raised) !important; color:var(--ll-muted) !important; border-color:var(--ll-line) !important; }
-html[data-theme="light"] #next-session .section-heading-row h2 { color:#1e3c5a; }
-html[data-theme="light"] #next-session .section-heading-row p { color:#40566c; }
-html[data-theme="dark"] #next-session .section-heading-row p { color:#b4c7d9; }
-html[data-theme="light"] .overview-card .card-label, html[data-theme="light"] .overview-syllabus-summary .card-label { color:#315b7d; }
-html[data-theme="light"] .syllabus-summary-action { color:#185b91; }
+html[data-theme="light"] #next-session .section-heading-row h2 { color:var(--ll-ink); }
+html[data-theme="light"] #next-session .section-heading-row p { color:var(--ll-muted); }
+html[data-theme="dark"] #next-session .section-heading-row p { color:var(--ll-muted); }
+html[data-theme="light"] .overview-card .card-label, html[data-theme="light"] .overview-syllabus-summary .card-label { color:var(--ll-muted); }
+html[data-theme="light"] .syllabus-summary-action { color:var(--ll-accent); }
