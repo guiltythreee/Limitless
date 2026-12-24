@@ -40,3 +40,13 @@ test("homepage Supabase runtime is deferred in dependency order", () => {
   });
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b), "Account runtime dependency order must remain unchanged");
 });
+
+
+test("secondary workspaces stay progressively disclosed without replacing the primary action", () => {
+  assert.match(html, /<a class="primary-link" href="#continue-learning">Continue learning/);
+  const disclosure = html.match(/<details class="home-more-workspaces">([\\s\\S]*?)<\\/details>/);
+  assert.ok(disclosure, "secondary workspaces must be inside a native disclosure");
+  assert.match(disclosure[1], /class="competition-promo"/);
+  assert.match(disclosure[1], /class="red-promo"/);
+  assert.doesNotMatch(html, /href="#learning-intelligence">Find your next step/);
+});
