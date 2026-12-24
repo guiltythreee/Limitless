@@ -8,7 +8,6 @@
   <title>Guesstimation — Limitless Studies</title>
   <link rel="stylesheet" href="../theme.css">
   <link rel="stylesheet" href="../shared/studies/components.css">
-  <link rel="stylesheet" href="../shared/studies/learner-experience.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
@@ -227,6 +226,12 @@
 
   <div class="study-layout">
     <aside class="study-sidebar" aria-label="Guesstimation navigation">
+      <a class="study-button" href="../#continue-learning">← All studies</a>
+      <div class="guesstimation-sidebar-heading">Studies</div>
+      <nav class="study-sidebar-list" aria-label="Study links">
+        <a href="../#continue-learning" aria-current="page">Studies &amp; Disciplines</a>
+        <a href="../tools/lectern/">Lectern</a>
+      </nav>
       <details class="learner-disclosure" id="guesstimation-browse">
         <summary>Browse lessons</summary>
         <nav id="guesstimation-topic-nav" class="study-sidebar-list guesstimation-topic-nav" aria-label="Published Guesstimation lessons"></nav>
@@ -235,7 +240,7 @@
 
     <main class="study-main">
       <div class="guesstimation-crumb">
-        Limitless / Studies &amp; Disciplines / Guesstimation
+        <a href="../">Limitless</a> / <a href="../#continue-learning">Studies &amp; Disciplines</a> / Guesstimation
       </div>
 
       <section class="study-hero" aria-labelledby="guesstimation-title">
@@ -450,8 +455,12 @@ IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
         function doCheck() {
           const guess = parseEstimate(input.value);
           if (guess === null) { verdict.textContent = "Enter a positive number, such as 1.7e9 or 1,700,000,000."; return; }
-          const f = errorFactor(guess, current.answer);
-          verdict.textContent = verdictFor(f) + " You were off by a factor of " + fmt(f) + ". Reference value: " + fmt(current.answer) + " " + item.unit + ".";
+          const target = current.scoringTarget ?? current.answer;
+          const f = errorFactor(guess, target);
+          const reference = current.scoringTarget
+            ? " Rounded task target: " + fmt(target) + "; exact anchor product: " + fmt(current.answer) + " " + item.unit + "."
+            : " Reference value: " + fmt(current.answer) + " " + item.unit + ".";
+          verdict.textContent = verdictFor(f) + " You were off by a factor of " + fmt(f) + "." + reference;
         }
         check.addEventListener("click", doCheck);
         input.addEventListener("keydown", (e) => { if (e.key === "Enter") doCheck(); });
