@@ -76,29 +76,34 @@ export default function LinearAlgebraStudiesLanding() {
           </div>
         </section>
 
-        <section className="algebra-studies-progress mt-5 border border-gold/20 bg-panel/70 p-6 md:p-8" aria-labelledby="algebra-progress-title">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><div className="eyebrow">Your record</div><h2 id="algebra-progress-title" className="serif mt-2 text-3xl text-parchment">Study progress</h2></div>
-            <span className="text-[10px] text-dim">{progressReady ? "Read from your existing browser progress" : "Reading saved progress…"}</span>
-          </div>
-          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(180px,.8fr)_2fr] lg:items-center">
-            <div>
-              <div className="flex items-center justify-between text-sm"><span className="text-dim">Chapter completion</span><strong className="serif text-xl text-gold">{progressPercent}%</strong></div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full border border-gold/20 bg-track"><div className="h-full rounded-full bg-gold transition-all" style={{ width: `${progressPercent}%` }} /></div>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              {[
-                ["Total Qs", allQuestions.length],
-                ["Completed", completed],
-                ["In progress", inProgress],
-                ["Not started", notStarted],
-                ["Topics", lessons.length],
-              ].map(([label, value]) => <div key={label} className="border-l border-gold/15 px-3"><div className="serif text-2xl text-parchment md:text-3xl">{value}</div><div className="mt-1 text-[10px] text-dim">{label}</div></div>)}
-            </div>
-          </div>
-          <p className="mt-5 text-[10px] leading-5 text-faint">Chapter status is read from the existing Linear Algebra progress record. Question attempts and bookmarks remain in the Linear Algebra practice workspace.</p>
-          {progressReady && summary.unknown === summary.totalContent && <p className="mt-2 text-xs text-dim">No recognised progress record was found. Your saved data has not been changed.</p>}
-        </section>
+        <details className="study-progress-disclosure mt-4">
+          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 border border-gold/30 bg-panel/60 px-3 py-2 text-[11px] font-medium text-parchment transition hover:border-gold/70 hover:bg-gold/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
+            <span aria-hidden="true" className="text-gold">◷</span> Study progress
+          </summary>
+          <section className="algebra-studies-progress mt-3 border border-gold/20 bg-panel/70 p-5 md:p-7" aria-labelledby="algebra-progress-title">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                      <div><div className="eyebrow">Your record</div><h2 id="algebra-progress-title" className="serif mt-2 text-3xl text-parchment">Study progress</h2></div>
+                      <span className="text-[10px] text-dim">{progressReady ? "Read from your existing browser progress" : "Reading saved progress…"}</span>
+                    </div>
+                    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(180px,.8fr)_2fr] lg:items-center">
+                      <div>
+                        <div className="flex items-center justify-between text-sm"><span className="text-dim">Chapter completion</span><strong className="serif text-xl text-gold">{progressPercent}%</strong></div>
+                        <div className="mt-3 h-2 overflow-hidden rounded-full border border-gold/20 bg-track"><div className="h-full rounded-full bg-gold transition-all" style={{ width: `${progressPercent}%` }} /></div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                        {[
+                          ["Total Qs", allQuestions.length],
+                          ["Completed", completed],
+                          ["In progress", inProgress],
+                          ["Not started", notStarted],
+                          ["Topics", lessons.length],
+                        ].map(([label, value]) => <div key={label} className="border-l border-gold/15 px-3"><div className="serif text-2xl text-parchment md:text-3xl">{value}</div><div className="mt-1 text-[10px] text-dim">{label}</div></div>)}
+                      </div>
+                    </div>
+                    <p className="mt-5 text-[10px] leading-5 text-faint">Chapter status is read from the existing Linear Algebra progress record. Question attempts and bookmarks remain in the Linear Algebra practice workspace.</p>
+                    {progressReady && summary.unknown === summary.totalContent && <p className="mt-2 text-xs text-dim">No recognised progress record was found. Your saved data has not been changed.</p>}
+                  </section>
+        </details>
 
         <section className="algebra-studies-grid mt-7 grid gap-4 xl:grid-cols-[1.05fr_1fr_1fr_1fr]">
           <article className="algebra-studies-card algebra-studies-card--continue study-dark-surface border border-gold/35 bg-[linear-gradient(145deg,rgba(19,74,132,.42),rgba(9,25,44,.9))] p-5">
