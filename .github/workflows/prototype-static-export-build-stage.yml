@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   build-and-stage:
+    # actionlint 1.7.12 cannot parse GitHub's $/ self-repository form yet; keep ./ for full reusable-workflow input/secret validation.
     uses: ./.github/workflows/build-and-stage-static-exports.yml # zizmor: ignore[self-repository]
     permissions:
       contents: read
