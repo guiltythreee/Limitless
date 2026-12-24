@@ -278,6 +278,9 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
     const st = (latest[q.key]?.status ?? "unattempted") as Status;
     return (!hide || st === "unattempted") && (status === "all" || st === status) && (diff === "all" || q.difficulty === diff);
   });
+  const isFiltered = hide || status !== "all" || diff !== "all";
+  const queuePool = pool;
+
   const list = sort === "order" ? filtered : [...filtered].sort((a, b) => {
     const ta = latest[a.key]?.ts, tb = latest[b.key]?.ts;
     if (ta === undefined && tb === undefined) return 0;
