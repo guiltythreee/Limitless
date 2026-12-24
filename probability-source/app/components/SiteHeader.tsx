@@ -43,7 +43,7 @@ export default function SiteHeader({
 }) {
   const { theme, toggle } = useSiteTheme();
   const globalNav = buildGlobalNav(SITE_NAV, hrefFor, root);
-  const localLinks = current === "studies" ? LOCAL_LINKS.filter((link) => link.id !== "practice") : LOCAL_LINKS;
+  const localLinks = current === "studies" ? [] : LOCAL_LINKS;
   const localNav = buildLocalNav(localLinks, current);
   return (
     <header className="probability-app-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
@@ -62,17 +62,19 @@ export default function SiteHeader({
           </button>
         </div>
       </div>
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-1 border-t border-gold/10 px-5 py-2 text-[10px] uppercase tracking-[.14em] text-dim lg:px-10">
-        <span className="eyebrow !text-[8px] !tracking-[.2em]">The Probability Archive</span>
-        <nav aria-label="Probability navigation" className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          {localNav.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={l.current ? "page" : undefined} className={l.current ? "text-gold" : "hover:text-parchment"}>
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        {children}
-      </div>
+      {(localNav.length > 0 || children) && (
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-1 border-t border-gold/10 px-5 py-2 text-[10px] uppercase tracking-[.14em] text-dim lg:px-10">
+          <span className="eyebrow !text-[8px] !tracking-[.2em]">The Probability Archive</span>
+          <nav aria-label="Probability navigation" className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            {localNav.map((l) => (
+              <Link key={l.href} href={l.href} aria-current={l.current ? "page" : undefined} className={l.current ? "text-gold" : "hover:text-parchment"}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          {children}
+        </div>
+      )}
     </header>
   );
 }
