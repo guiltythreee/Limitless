@@ -1,3 +1,4 @@
-:HL["/linear-algebra/_next/static/chunks/08oba5lfka13b.css","style"]
+:HL["/linear-algebra/_next/static/chunks/3q5tlgrn2iy4j.css","style"]
+:HL["/linear-algebra/_next/static/chunks/1-3wxiluaw3df.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"linear-algebra-413a9454fc44b3bf8ef3","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"linear-algebra-c1e5ee5c37f79c43ae19","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
