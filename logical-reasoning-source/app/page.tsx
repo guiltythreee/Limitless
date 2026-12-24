@@ -197,7 +197,7 @@ export default function Home() {
             </div>
           </button>
           <div className="flex items-center gap-2">
-            <button onClick={toggleTheme} className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
+            <button onClick={toggleTheme} aria-label={theme === "dark" ? "☀ Light theme" : "☾ Dark theme"} className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
             <a href="/" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">↖ Limitless</a>
           </div>
         </div>
