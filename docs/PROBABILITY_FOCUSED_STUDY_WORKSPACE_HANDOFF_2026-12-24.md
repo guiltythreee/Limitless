@@ -69,36 +69,39 @@ The navigation problem came from repeating the same destination at several level
 
 ## Validation boundary
 
-**Exact current PR head:** `c6a26c30bd06bccba9658e02591f8abf0fe2d5f7`. PR #1409 remains Draft. Validation workflows below were triggered for this PR update; the source builds and browser audits completed against the pull-request merge ref containing this head.
+**Current PR head:** `bd126d2dad58f2a9c05859ac9dce5d38a16fbc55`. The current runtime implementation was last changed at `65e75111ef4f333b5075be098c5401db61265abb`; the next commit adds only the shared structural regression assertion in `shared/studies/study-mode-tabs.test.mjs`. That assertion passed in the current-head shared study engine workflow. PR #1409 remains Draft.
 
 Passed:
-- **Probability:** production build, type-check, curriculum/quality tests, static export, downloaded-lesson browser acceptance including filtered-row → full chapter queue and topic-wise → full chapter queue, plus Node.js 26 compatibility: [#51539789044](https://github.com/guiltythreee/Limitless/actions/runs/51539789044).
-- **Linear Algebra:** production build, type-check, curriculum/quality tests, static export, and the same full-queue Playwright acceptance: [#51539789087](https://github.com/guiltythreee/Limitless/actions/runs/51539789087).
-- **Logical Reasoning:** production build, type-check, curriculum/quality tests, standalone question-set export/offline acceptance, archive key completeness, and the same full-queue Playwright acceptance: [#51539789488](https://github.com/guiltythreee/Limitless/actions/runs/51539789488).
-- **Statistics:** production build, generated-app type-check, deterministic export and full chapter-download offline acceptance: [#51539789056](https://github.com/guiltythreee/Limitless/actions/runs/51539789056).
-- **Five-module non-production staging:** all five exports, route checks, repeat-build determinism, isolated asset-tree assembly, root registry/search validation, static asset closure and Wrangler dry-run passed: [#51539789128](https://github.com/guiltythreee/Limitless/actions/runs/51539789128). This did not deploy.
-- Shared study engine [#51539789089](https://github.com/guiltythreee/Limitless/actions/runs/51539789089), standalone offline export [#51539789119](https://github.com/guiltythreee/Limitless/actions/runs/51539789119), Site navigation [#51539789351](https://github.com/guiltythreee/Limitless/actions/runs/51539789351), site-wide Search [#51539789265](https://github.com/guiltythreee/Limitless/actions/runs/51539789265), Guideline checks [#51539789324](https://github.com/guiltythreee/Limitless/actions/runs/51539789324), Metallurgy Regression [#51539789240](https://github.com/guiltythreee/Limitless/actions/runs/51539789240), dashboard security/contracts [#51539789135](https://github.com/guiltythreee/Limitless/actions/runs/51539789135), Content Processing Engine [#51539789137](https://github.com/guiltythreee/Limitless/actions/runs/51539789137), and six P6 shared-player type/build/contract jobs [#51539789504](https://github.com/guiltythreee/Limitless/actions/runs/51539789504) passed.
+- **Probability:** production build, shared-header regression (including removal of the Studies-page local navigation row), type-check, curriculum/quality checks, downloaded-lesson Playwright acceptance with the complete chapter queue, and Node.js 26 compatibility: [#51540455874](https://github.com/guiltythreee/Limitless/actions/runs/51540455874).
+- **Linear Algebra:** production build, type-check, curriculum/quality checks and downloaded-lesson Playwright acceptance with the complete chapter queue: [#51540455787](https://github.com/guiltythreee/Limitless/actions/runs/51540455787).
+- **Logical Reasoning:** production build, type-check, curriculum/quality checks and standalone question-set Playwright acceptance with the complete chapter queue and full archive: [#51540455985](https://github.com/guiltythreee/Limitless/actions/runs/51540455985).
+- **Statistics:** production build, type-check and offline chapter acceptance: [#51540456131](https://github.com/guiltythreee/Limitless/actions/runs/51540456131).
+- Shared study engine, TypeScript and structural tests: [#51540706100](https://github.com/guiltythreee/Limitless/actions/runs/51540706100).
+- P6 shared-player contracts and builds: [#51540706089](https://github.com/guiltythreee/Limitless/actions/runs/51540706089); dashboard security/contracts [#51540706078](https://github.com/guiltythreee/Limitless/actions/runs/51540706078); Bookkeys regression [#51540706172](https://github.com/guiltythreee/Limitless/actions/runs/51540706172); Site navigation [#51540705989](https://github.com/guiltythreee/Limitless/actions/runs/51540705989); site-wide Search [#51540705999](https://github.com/guiltythreee/Limitless/actions/runs/51540705999); Content Processing Engine [#51540705996](https://github.com/guiltythreee/Limitless/actions/runs/51540705996).
+- The five-module current-head staging run [#51540706129](https://github.com/guiltythreee/Limitless/actions/runs/51540706129) has completed all five independent static export builds successfully; isolated asset-tree assembly and Wrangler dry-run remain in progress.
+- Latest exact-head Probability build [#51540706005](https://github.com/guiltythreee/Limitless/actions/runs/51540706005) has passed type, curriculum and shared-header tests, plus Node.js 26 compatibility. Its repeated Chromium/offline acceptance step is still pending; the preceding full Probability Playwright acceptance passed in [#51540455874](https://github.com/guiltythreee/Limitless/actions/runs/51540455874). Latest Linear Algebra [#51540706040](https://github.com/guiltythreee/Limitless/actions/runs/51540706040) and Logical Reasoning [#51540706049](https://github.com/guiltythreee/Limitless/actions/runs/51540706049) reruns passed their builds and queue browser audits.
+- Open-source tooling [#51540706783](https://github.com/guiltythreee/Limitless/actions/runs/51540706783) remains in progress; Bookkeys TypeScript Migration [#51540706033](https://github.com/guiltythreee/Limitless/actions/runs/51540706033) remains in progress. Neither has reported a study-workspace failure.
 
-### Queue acceptance details
+### Queue-specific browser evidence
 
-The existing Playwright acceptance runners now seed one attempted question in the selected chapter using the real course-owned progress key. For Probability, Linear Algebra and Logical Reasoning they:
-1. Verify the complete chapter question list is present before filtering.
-2. Open Filter & sort, apply Unattempted, Medium and Last first, verify the active filter count reaches 3, then clear Difficulty and verify it falls to 2.
-3. Confirm only the attempted row is removed from the visible list.
-4. Open the first remaining question and assert that the player palette still has every question in that chapter, with the active index matching the opened question.
-5. Navigate to the last question through the player palette and verify it remains reachable.
-6. Repeat the full-queue assertion after opening a question from the chapter-organised Topic-wise list.
+The existing offline acceptance runners now seed one attempted question in the active chapter using each discipline's own progress key. For Probability, Linear Algebra and Logical Reasoning they:
+1. Assert the complete chapter question list is present.
+2. Apply Unattempted, Medium and Last first; verify the active-control count changes from three to two when Difficulty is reset to All.
+3. Confirm the attempted row is hidden while the other chapter questions remain visible.
+4. Open a filtered question and assert the player palette still contains every question in the chapter.
+5. Navigate to the final question through the player palette and verify it remains reachable.
+6. Open a question from the chapter-organised Topic-wise list and repeat the complete-queue check.
 
-This directly exercises the original defect: filters change presentation, not the active question queue. Existing stores, question IDs, grading adapters, progress, and offline data are preserved.
+The test would fail if a display filter truncated the active player queue or if selecting a Topic-wise question dropped its siblings. All three course Playwright acceptance runs passed at runtime source/test head `65e75111ef4f333b5075be098c5401db61265abb`. The subsequent `bd126d2` change only adds the shared structural navigation assertion; its current-head shared test passed.
 
 ### Still open
 
-- Rendered desktop/mobile visual review of the actual Probability, Linear Algebra, Logical Reasoning and Statistics landing/practice screens. No connected local browser was available, and no screenshot-based visual acceptance is claimed.
-- Open-source tooling run [#51539789852](https://github.com/guiltythreee/Limitless/actions/runs/51539789852) has passed its Python verifiers, workflow-security, upstream-drift, JupyterLite, EPUB and OSV checks, but its broader browser-quality job is still running through Codeforces audits; it has not established the visual quality of these three study workspaces.
-- Bookkeys TypeScript Migration [#51539789321](https://github.com/guiltythreee/Limitless/actions/runs/51539789321) remains in progress. This is an adjacent repository check, not a failure in the study workspace.
+- Rendered desktop/mobile visual review of the actual Probability, Linear Algebra, Logical Reasoning and Statistics Studies/Practice screens. No connected local browser was available, and no screenshot-based visual acceptance is claimed.
+- The current Probability CI rerun's redundant Chromium/offline step and current staging asset-tree assembly are still running.
+- The broader Open-source browser-quality audit is not a substitute for this visual review; it is running unrelated course/tool browser flows.
 
-**Deployment:** PR deployment was skipped. Non-production staging and Wrangler dry-run passed; no production export or Worker deployment occurred. Keep PR #1409 Draft until the direct desktop/mobile visual review is completed.
+**Deployment:** the PR deployment job is skipped. Prior isolated non-production staging and Wrangler dry-run passed; current staging is still running. No production export or Cloudflare Worker was deployed.
 
 ## Next action
 
-Complete rendered desktop/mobile review of Probability, Linear Algebra, Logical Reasoning and Statistics, then reconcile the remaining open-source tooling and Bookkeys checks. Keep the PR Draft and do not deploy.
+Finish the pending Probability browser rerun and staging assembly, then complete rendered desktop/mobile review. Keep PR #1409 Draft and do not deploy.
