@@ -13,6 +13,10 @@ const chapterPage = readFileSync(path.join(root, "app", "chapters", "[chapter]",
 const studiesPage = readFileSync(path.join(root, "app", "studies", "page.tsx"), "utf8");
 const standaloneHelper = readFileSync(path.resolve(root, "..", "shared", "offline", "standalone-export.js"), "utf8");
 const readerCss = readFileSync(path.join(root, "app", "statistics-reader.css"), "utf8");
+const practiceRoute = readFileSync(path.join(root, "app", "chapters", "[chapter]", "practice", "page.tsx"), "utf8");
+const practiceComponent = readFileSync(path.join(root, "app", "practice", "StatisticsPractice.tsx"), "utf8");
+const practiceStore = readFileSync(path.join(root, "app", "practice", "store.ts"), "utf8");
+const questionBank = readFileSync(path.join(root, "app", "content", "question-bank.ts"), "utf8");
 
 test("every chapter exports all available Markdown sections and answer reveals", () => {
   assert.equal(statisticsChapters.length, 5);
@@ -95,6 +99,28 @@ test("chapter entry uses one compact primary action and keeps secondary tools pr
   assert.match(chapterPage, /Study offline/);
   assert.match(readerCss, /statistics-workspace > \.statistics-primary-action/);
   assert.match(readerCss, /font-size: clamp\(1\.65rem, 3\.4vw, 2\.5rem\)/);
+});
+
+test("interactive MCQ practice reuses the shared player and browser-only progress contract", () => {
+  assert.match(chapterPage, /Practice all MCQs/);
+  assert.match(practiceRoute, /filter\(chapter => chapter\.practice\)/);
+  assert.match(practiceRoute, /parseStatisticsMcqSource/);
+  assert.match(practiceRoute, /mcq-easy\.md/);
+  assert.match(practiceRoute, /mcq-medium-hard\.md/);
+  assert.match(practiceComponent, /createLearningPlayerSession/);
+  assert.match(practiceComponent, /submitPlayerAnswer/);
+  assert.match(practiceComponent, /statisticsPlayerAdapter/);
+  assert.match(practiceComponent, /data-statistics-practice/);
+  assert.match(practiceComponent, /Questions/);
+  assert.match(practiceComponent, /My mistakes/);
+  assert.match(practiceComponent, /Bookmarked questions/);
+  assert.match(practiceStore, /limitless\.statistics\.practice\.v1/);
+  assert.match(practiceStore, /createStorageGuard/);
+  assert.match(practiceStore, /reportStorageFailure/);
+  assert.doesNotMatch(practiceStore, /supabase|fetch\s*\(/i,
+    "Statistics practice progress stays local and does not introduce a hosted data path");
+  assert.match(questionBank, /The Markdown file remains the source of truth/);
+  assert.match(readerCss, /\.statistics-practice-actions/);
 });
 
 test("the existing MarkdownReader answer-reveal behavior remains the export source of truth", () => {
