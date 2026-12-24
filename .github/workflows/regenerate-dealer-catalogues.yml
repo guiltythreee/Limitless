@@ -1,9 +1,10 @@
 name: Temporary regenerate dealer Studies catalogues
 
 on:
-  push:
+  pull_request:
+    types: [opened, synchronize]
     branches:
-      - feat/quant-autonomous-dealer-course-20261225
+      - main
     paths:
       - ".github/workflows/regenerate-dealer-catalogues.yml"
 
@@ -11,18 +12,19 @@ permissions:
   contents: write
 
 concurrency:
-  group: regenerate-dealer-catalogues-${{ github.ref }}
+  group: regenerate-dealer-catalogues-${{ github.event.pull_request.number }}
   cancel-in-progress: false
 
 jobs:
   regenerate:
+    if: github.event.pull_request.head.ref == 'feat/quant-autonomous-dealer-course-20261225' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check out the exact feature branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -45,4 +47,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(studies): regenerate generated catalogues"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
