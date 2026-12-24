@@ -128,3 +128,23 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   assert.equal((page.match(/label: "Progress"/g) ?? []).length, 1, `${app} exposes Progress in one canonical study navigation`);
   assert.ok(!page.includes("Explore a simulation") && !page.includes("Explore a 2×2 matrix") && !page.includes("Explore a truth table"), `${app} does not repeat the Experiments destination in its hero`);
 }
+
+
+for (const [app, label] of [
+  ["probability-source", "Probability"],
+  ["linear-algebra-source", "Linear Algebra"],
+  ["logical-reasoning-source", "Logical Reasoning"],
+]) {
+  const page = readFileSync(resolve(root, app, "app/page.tsx"), "utf8");
+  assert.equal((page.match(/>Continue learning/g) ?? []).length, 1, `${label} has one continue-learning action`);
+  assert.ok(!page.includes("learner-record"), `${label} uses the canonical Progress tab instead of a second progress panel in the hero`);
+  assert.ok(!page.includes("Previous</button>") && !page.includes("Next chapter →"), `${label} keeps chapter selection in one navigator instead of repeating it at the bottom of every lesson`);
+
+  const studies = readFileSync(resolve(root, app, "app/studies/page.tsx"), "utf8");
+  const heroStart = studies.indexOf('<section id="overview"');
+  const heroEnd = studies.indexOf("</section>", heroStart);
+  assert.ok(heroStart >= 0 && heroEnd > heroStart, `${label} has a bounded course introduction`);
+  const hero = studies.slice(heroStart, heroEnd);
+  assert.ok(!hero.includes("<Link") && !hero.includes("<a "), `${label} introduction contains no shortcut buttons duplicating the navigation cards below`);
+  assert.ok(!studies.includes('href="/">← Limitless</a>'), `${label} does not repeat the Limitless destination in both header and breadcrumb`);
+}
