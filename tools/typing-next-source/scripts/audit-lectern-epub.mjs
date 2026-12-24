@@ -191,7 +191,7 @@ const corpusEpubFixtures = [
     sha256: "3644ae2b58dfb8b4bbf9977c1f2841900fe73e12559e1660a9d7422612e8b34c",
     size: 321387,
     source: "W3C EPUB test suite, ocf-url_link-leaking-relative (W3C Software and Document License)",
-    allowMissingManifestResources: ["../../../media/imgs/monastery.jpg"],
+    allowMissingManifestResources: ["../../../../media/imgs/monastery.jpg"],
   },
   {
     key: "standard-ebooks-frankenstein",
