@@ -204,8 +204,11 @@ function renderAutonomousDealerCurriculum(mount, course) {
   outcomes.appendChild(outcomeList);
   mount.appendChild(outcomes);
 
-  const prerequisites = make("p", "quant-resource-use");
-  prerequisites.append(make("strong", "", "Starting point: "), document.createTextNode(course.prerequisites));
+  const prerequisites = make("section", "quant-dealer-panel");
+  prerequisites.appendChild(make("h4", "", "Starting point"));
+  const prerequisiteList = make("ul", "quant-lab-tasks");
+  course.prerequisites.forEach((item) => prerequisiteList.appendChild(make("li", "", item)));
+  prerequisites.appendChild(prerequisiteList);
   mount.appendChild(prerequisites);
 
   const appendPanel = (parent, title, body) => {
@@ -413,7 +416,7 @@ function renderAutonomousDealerSimulator(mount) {
   heading.appendChild(headingText);
   panel.appendChild(heading);
   panel.appendChild(make("p", "quant-resource-use",
-    "A deterministic, one-product teaching model with one rival, strict better-quote comparison (ties pass), a simplified final hedge and synthetic informed flow. Change one parameter at a time and rerun with the same seed. It is not the organisers' simulator and its results do not predict the competition leaderboard."));
+    "A deterministic, one-product teaching model with one rival, strict better-quote comparison (ties pass), synthetic informed flow and a simplified final hedge. Customer fills can exceed the position limit; this model applies an illustrative per-unit penalty at each interval and at settlement. The penalty rate is a teaching parameter, not the competition's product-specific schedule. Change one parameter at a time and rerun with the same seed. It is not the organisers' simulator and its results do not predict the competition leaderboard."));
   panel.appendChild(make("p", "quant-dealer-note",
     "The customer limit and rival quote are hidden from the dealer decision. They are shown only in the diagnostic ledger after the simulated run so you can inspect why a quote was eligible or won."));
 
@@ -474,13 +477,14 @@ function renderAutonomousDealerSimulator(mount) {
       metric("Customer RFQ fill rate", (result.fillRate * 100).toFixed(1) + "%");
       metric("Customer notional", format(result.customerNotional));
       metric("Simplified hedge cost", format(result.hedgeCost));
+      metric("Position-limit penalties", format(result.positionLimitPenalty));
       metric("Average absolute inventory", format(result.averageAbsoluteInventory, 1));
       metric("Peak absolute inventory", String(result.maximumAbsoluteInventory));
       ledgerMount.replaceChildren();
       ledgerMount.appendChild(make("h4", "quant-lab-title", "First 12 RFQs · after-run diagnostic ledger"));
       const table = make("table", "quant-dealer-ledger");
       const header = make("tr", "");
-      ["RFQ", "Side", "Qty", "Your quote", "Rival", "Customer limit*", "Eligible", "Rival eligible", "Best", "Filled", "Inventory"].forEach((title) => {
+      ["RFQ", "Side", "Qty", "Your quote", "Rival", "Customer limit*", "Eligible", "Rival eligible", "Best", "Filled", "Limit breach", "Penalty", "Inventory"].forEach((title) => {
         header.appendChild(make("th", "", title));
       });
       const thead = make("thead", "");
@@ -491,7 +495,7 @@ function renderAutonomousDealerSimulator(mount) {
         const row = make("tr", "");
         [event.rfq, event.side, event.quantity, format(event.quote, 3), format(event.rivalQuote, 3),
           format(event.customerLimit, 3), event.eligible ? "Yes" : "No", event.rivalEligible ? "Yes" : "No", event.best ? "Yes" : "No",
-          event.filled ? "Yes" : "No", event.inventoryAfterFill].forEach((value) => {
+          event.filled ? "Yes" : "No", event.breachUnits, format(event.intervalPenalty), event.inventoryAfterFill].forEach((value) => {
           row.appendChild(make("td", "", String(value)));
         });
         tbody.appendChild(row);
@@ -499,7 +503,7 @@ function renderAutonomousDealerSimulator(mount) {
       table.appendChild(tbody);
       ledgerMount.appendChild(table);
       ledgerMount.appendChild(make("p", "quant-dealer-note",
-        "* Customer limit is visible here only after the run for diagnosis; it is not available to the simulated dealer when choosing a quote. Rival quotes are also post-run diagnostics."));
+        "* Customer limits and rival quotes are shown only after the run. This one-RFQ-per-interval model charges the illustrative limit penalty at each interval and once at settlement; use the official round kit for actual penalty values and timing."));
     } catch (error) {
       ledgerMount.replaceChildren(make("p", "quant-dealer-warning",
         "The experiment could not run: " + (error?.message || "unknown error")));
