@@ -28,7 +28,7 @@
 }
 
 .statistics-breadcrumb { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.5rem; font-size: .9rem; }
-.statistics-workspace a, .statistics-module-link { color: #46b9cd; text-decoration: underline; text-underline-offset: .2em; }
+.statistics-workspace a, .statistics-module-link { color: var(--le-cyan); text-decoration: underline; text-underline-offset: .2em; }
 .statistics-sections { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 2rem; }
 .statistics-sections a { border: 1px solid currentColor; border-radius: .5rem; padding: .35rem .75rem; text-decoration: none; }
 .statistics-sections a[aria-current="page"] { font-weight: 700; }
@@ -36,7 +36,7 @@
 .statistics-reader ul, .statistics-reader ol { padding-left: 1.6rem; }
 .statistics-reader ul { list-style: disc; }
 .statistics-reader ol { list-style: decimal; }
-.statistics-reader blockquote, .statistics-reader details { border-left: 3px solid #46b9cd; padding: .5rem 1rem; margin: 1rem 0; }
+.statistics-reader blockquote, .statistics-reader details { border-left: 3px solid var(--le-cyan); padding: .5rem 1rem; margin: 1rem 0; }
 .statistics-reader summary { cursor: pointer; font-weight: 600; }
 .statistics-reader hr { margin: 1.5rem 0; opacity: .35; }
 .statistics-table, .statistics-reader pre { overflow-x: auto; }
@@ -48,18 +48,19 @@
   gap: .35rem;
   margin: 1.25rem 0 2rem;
   padding: 1rem 1.1rem;
-  border: 1px solid var(--study-neon-line, rgba(89,242,255,.23));
+  border: 1px solid var(--le-line);
   border-radius: .75rem;
-  background: rgba(10, 19, 38, .62);
+  background: var(--le-surface);
+  color: var(--le-ink);
 }
 .statistics-offline-cta a {
-  color: var(--study-neon-cyan, #59f2ff);
+  color: var(--le-cyan);
   font-weight: 700;
   text-decoration: none;
 }
 .statistics-offline-cta p {
   margin: 0;
-  color: var(--study-neon-muted, #a6bbd2);
+  color: var(--le-muted);
   font-size: .86rem;
 }
 .statistics-offline-controls {
@@ -70,11 +71,11 @@
   margin: 1.25rem 0 1.5rem;
 }
 .statistics-offline-controls button {
-  border: 1px solid var(--study-neon-cyan, #59f2ff);
+  border: 1px solid var(--le-cyan);
   border-radius: .5rem;
   padding: .65rem 1rem;
-  background: rgba(89, 242, 255, .09);
-  color: var(--study-neon-text, #e9f5ff);
+  background: var(--le-active);
+  color: var(--le-ink);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -84,7 +85,7 @@
   opacity: .55;
 }
 .statistics-offline-status {
-  color: var(--study-neon-muted, #a6bbd2);
+  color: var(--le-muted);
   font-size: .85rem;
 }
 .statistics-offline-toc {
@@ -94,16 +95,16 @@
   margin: 1rem 0 2rem;
 }
 .statistics-offline-toc a {
-  border: 1px solid var(--study-neon-line, rgba(89,242,255,.23));
+  border: 1px solid var(--le-line);
   border-radius: .5rem;
   padding: .35rem .75rem;
-  color: var(--study-neon-cyan, #59f2ff);
+  color: var(--le-cyan);
   text-decoration: none;
 }
 .statistics-offline-section {
   margin-top: 2rem;
   padding-top: .8rem;
-  border-top: 1px solid var(--study-neon-line, rgba(89,242,255,.23));
+  border-top: 1px solid var(--le-line);
 }
 .statistics-offline-section > h2 {
   margin-top: .7rem;
