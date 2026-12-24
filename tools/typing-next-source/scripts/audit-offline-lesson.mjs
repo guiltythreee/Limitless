@@ -213,8 +213,12 @@ try {
   const otherSequence = courseNavigation.getByRole("button", {
     name: new RegExp("Sequence\\s+" + String(other.rank).padStart(2, "0")),
   });
-  await otherSequence.click();
-  await courseNavigation.getByRole("button", { name: other.title }).click();
+  if (await otherSequence.getAttribute("aria-expanded") !== "true") {
+    await otherSequence.click();
+  }
+  const otherLesson = courseNavigation.getByRole("button", { name: other.title, exact: true });
+  await otherLesson.waitFor({ state: "visible" });
+  await otherLesson.click();
   await uiPage.getByRole("heading", { name: other.title, exact: true }).waitFor();
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
   await uiPage.getByRole("heading", { name: lesson.title, exact: true }).waitFor();
