@@ -859,3 +859,44 @@ html:not([data-theme="light"]) .cf-explorer {
   border-top-color: #64e2ec;
   box-shadow: 0 10px 35px rgba(0, 0, 0, .16), 0 -1px 14px rgba(100, 226, 236, .08);
 }
+
+
+/* Keep the problem explorer's nested grids shrinkable at tablet and mobile widths. */
+#cf-home-view,
+#cf-home-view > *,
+#cf-home-view > #cf-problems-view,
+#cf-problems-view,
+#cf-problems-view > *,
+.cr-problem-explorer-section,
+.cr-problem-explorer-section > *,
+.cf-explorer,
+.cf-explorer-toolbar,
+.cf-quick-toolbar,
+.cf-filter-grid,
+.cf-status-tabs {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#cf-home-view > #cf-problems-view,
+#cf-problems-view {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cr-problem-explorer-section,
+.cf-explorer {
+  width: 100%;
+}
+.cr-problem-explorer-section > .cr-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+.cf-status-tabs {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+@media (max-width: 850px) {
+  #cf-home-view { grid-template-columns: minmax(0, 1fr); }
+}
