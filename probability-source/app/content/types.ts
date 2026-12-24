@@ -17,6 +17,11 @@ export type Example = {
   title: string;
   problem: string;
   steps: string[];
+  /** Practice problems only. When hints are present, hints and solution stay closed until opened. */
+  level?: "warm-up" | "interview" | "hard";
+  hints?: string[];
+  answer?: string;
+  mistake?: string; // a common wrong answer and why it is wrong
 };
 
 export type Formula = { label: string; text: string };
@@ -32,6 +37,7 @@ export type Lesson = {
   formulas: Formula[];
   examples: Example[];
   quiz: QuizItem[];
+  figure?: "two-heads-states";
 };
 
 export type Rank = { num: number; name: string; detail: string };

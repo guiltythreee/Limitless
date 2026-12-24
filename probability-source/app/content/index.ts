@@ -17,6 +17,7 @@ import { probabilityPackAdditions } from "./probability-pack-additions";
 import { probabilityPackBank } from "./probability-pack-bank";
 import { chapterPackAdditions } from "./probability-chapters-01-05-additions";
 import { finalQuizBank } from "./probability-final-bank";
+import { expectedValueBody, expectedValueFormulas, expectedValueProblems, expectedValueWorked } from "./expected-value";
 
 export { pathways } from "./pathways";
 export { coverageAreas } from "./coverage";
@@ -96,10 +97,19 @@ const enrich = (l: Lesson): Lesson => {
 // The reviewed quant-prep bank (MCQ-QS) replaces every earlier quiz source for the lessons it covers.
 const withFinalQuiz = (l: Lesson): Lesson => (finalQuizBank[l.id] ? { ...l, quiz: finalQuizBank[l.id] } : l);
 
+const withExpectedValue = (l: Lesson): Lesson => (l.id === "expectation-variance" ? {
+  ...l,
+  figure: "two-heads-states",
+  body: [...expectedValueBody, ...l.body],
+  formulas: [...l.formulas, ...expectedValueFormulas],
+  examples: [...expectedValueWorked, ...l.examples, ...expectedValueProblems],
+} : l);
+
 // Lessons are listed from rank 09 down to rank 00, in teaching order.
 export const lessons: Lesson[] = [...rank09, ...rank09Extra, geometricProbability, borelCantelli, ...legacyLessons, ...pathwayLessons, ...advancedPathwayLessons, ...quantExtensionLessons, ...probabilityPackLessons]
   .map(enrich)
   .map(withFinalQuiz)
+  .map(withExpectedValue)
   .sort((a, b) => b.rank - a.rank || position(a) - position(b));
 
 // Chapter number shown in the interface, e.g. "09.1" is the first lesson of rank 09.
