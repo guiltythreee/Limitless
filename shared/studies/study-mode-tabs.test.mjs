@@ -246,6 +246,11 @@ for (const app of ["linear-algebra-source", "logical-reasoning-source"]) {
 }
 
 
+const logicalOfflineAudit = readFileSync(resolve(root, "tools/typing-next-source/scripts/audit-logical-reasoning-offline.mjs"), "utf8");
+assert.ok(logicalOfflineAudit.includes('getByRole("button", { name: "Browse chapters" })'), "Logical Reasoning offline audit enters the chapter navigator");
+assert.ok(logicalOfflineAudit.includes('getByRole("button", { name: "All questions" })'), "Logical Reasoning offline audit opens the full question pool through chapter navigation");
+assert.ok(!logicalOfflineAudit.includes('getByLabel("What to practise")'), "Logical Reasoning offline audit does not depend on the removed scope dropdown");
+
 const calculusReader = readFileSync(resolve(root, "calculus/index.html"), "utf8");
 assert.ok(!calculusReader.includes('id="calculus-next"') && !calculusReader.includes('id="calculus-previous"'), "Calculus has no duplicate lesson-navigation row above its content");
 assert.equal((calculusReader.match(/id="calculus-next-bottom"/g) ?? []).length, 1, "Calculus exposes one next-lesson action");
