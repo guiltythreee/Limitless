@@ -42,7 +42,7 @@ const local = $$('nav[aria-label="Probability navigation"] a');
 assert.deepEqual(local.map((a) => a.textContent), ["Studies"]);
 assert.deepEqual(local.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent), ["Studies"]);
 await show(h(SiteHeader, { root: "../", current: "practice" }));
-const practiceLinks = $('nav[aria-label="Probability navigation"] a') ? $('nav[aria-label="Probability navigation"] a') : [];
+const practiceLinks = $('nav[aria-label="Probability navigation"] a');
 assert.deepEqual(practiceLinks.map((a) => a.textContent), ["Studies", "Question bank"]);
 assert.deepEqual(practiceLinks.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent), ["Question bank"]);
 await show(h(SiteHeader, { root: "../" }));
