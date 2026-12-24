@@ -169,6 +169,8 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   assert.ok(!page.includes('label: "Topic map"'), `${app} keeps one chapter-navigation surface instead of a duplicate Topic map`);
   assert.ok(!page.includes("Browse course outline"), `${app} does not repeat the chapter outline action at the page bottom`);
   assert.equal((page.match(/createStudyWorkspaceMenu\(/g) ?? []).length, 1, `${app} exposes one compact primary/More workspace navigation`);
+  assert.ok(page.includes('<div className="mb-5 flex flex-wrap items-end justify-between gap-4">'), `${app} keeps the workspace header compact`);
+  assert.ok(page.includes('<div className="eyebrow mb-3">Study workspace</div><h2 className="serif text-3xl md:text-4xl">Study</h2>'), `${app} uses a clear and consistent Study heading`);
   assert.ok(!page.includes('id: "archive", label: "Lessons"') && !page.includes('id: "analysis", label: "Progress"') && !page.includes('id: "experiment", label: "Experiments"'), `${app} does not render three equally prominent top-level workspace tabs`);
   assert.ok(!page.includes("Explore a simulation") && !page.includes("Explore a 2×2 matrix") && !page.includes("Explore a truth table"), `${app} does not repeat the Experiments destination in its hero`);
 }
