@@ -241,7 +241,7 @@ export const AUTONOMOUS_DEALER_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProf
   outcomes: autonomousDealerCourse.outcomes.map((statement, index) => {
     const lesson = autonomousDealerCourse.lessons[index];
     if (!lesson) throw new Error("Every Autonomous Dealer outcome must map to an authored lesson.");
-    const slug = lesson.title.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase()
+    const slug = lesson.title.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
       .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const lessonContentId = `autonomous-dealer:lesson:${slug || "untitled"}`;
     return {
