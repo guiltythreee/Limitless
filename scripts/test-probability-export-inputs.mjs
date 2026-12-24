@@ -37,3 +37,15 @@ test("both lab sources trigger the Probability publisher and static asset policy
     assert.ok(deployWorkflow.includes(path + "/**"), `Cloudflare static-asset validation does not watch ${path}`);
   }
 });
+
+
+test("production asset validation reruns when a build-ID or production acceptance input changes", () => {
+  for (const path of [
+    "scripts/derive-static-export-build-id.mjs",
+    "tools/typing-next-source/scripts/audit-probability-offline.mjs",
+    "tools/typing-next-source/scripts/audit-offline-lesson.mjs",
+    "tools/typing-next-source/scripts/audit-jupyterlite.mjs",
+  ]) {
+    assert.ok(deployWorkflow.includes(`"${path}"`), `Cloudflare validation does not watch ${path}`);
+  }
+});
