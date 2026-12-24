@@ -68,7 +68,7 @@ experimentMenu.children[1].children[1].children[0].props.onClick({
   currentTarget: { closest: () => disclosureState },
 });
 assert.equal(disclosureState.open, false, "choosing a secondary destination closes the More disclosure");
-assert.deepEqual(workspaceSelections, ["analysis", "analysis"]);
+assert.deepEqual(workspaceSelections, ["analysis", "experiment", "analysis"]);
 
 
 const custom = createStudyModeTabs(h, {
