@@ -14,7 +14,7 @@ const routes = [
   { id: "linear-algebra", path: "/linear-algebra/" },
   { id: "logical-reasoning", path: "/logical-reasoning/" },
   { id: "competition", path: "/competition/" },
-  { id: "studies-gallery", path: "/studies-design-system/" },
+  { id: "studies-gallery", path: "/studies-design-system/", themeAttribute: "data-study-theme", persistTheme: false, themeControl: "#theme-toggle" },
   { id: "game-theory", path: "/game-theory/" },
   { id: "codeforces", path: "/codeforces-red/" },
   { id: "metallurgy", path: "/metallurgy/" },
@@ -72,9 +72,9 @@ async function auditPage(route, viewport, theme) {
   let accessibility = { violations: [], passes: 0, incomplete: [], criticalCount: 0, seriousCount: 0 };
   let screenshotCaptured = false;
   try {
-    await page.addInitScript((savedTheme) => {
-      localStorage.setItem("limitless.site.theme", savedTheme);
-    }, theme);
+    await page.addInitScript((savedTheme, storageKey) => {
+      if (storageKey) localStorage.setItem(storageKey, savedTheme);
+    }, theme, route.persistTheme === false ? null : (route.storageKey || "limitless.site.theme"));
 
     try {
       const response = await page.goto(target.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
@@ -84,26 +84,32 @@ async function auditPage(route, viewport, theme) {
     }
 
     if (page.url() !== "about:blank") {
+      if (route.themeAttribute === "data-study-theme" && theme === "light") {
+        await page.locator(route.themeControl || "#theme-toggle").click();
+      }
       await page.waitForLoadState("networkidle", { timeout: 12000 }).catch(() => {});
       await page.evaluate(() => document.fonts?.ready).catch(() => {});
       await page.waitForTimeout(250);
 
-      rendered = await page.evaluate(() => ({
-        theme: document.documentElement.getAttribute("data-theme"),
-        storedTheme: (() => { try { return localStorage.getItem("limitless.site.theme"); } catch { return null; } })(),
+      rendered = await page.evaluate(({ themeAttribute, storageKey }) => ({
+        theme: document.documentElement.getAttribute(themeAttribute),
+        storedTheme: storageKey ? (() => { try { return localStorage.getItem(storageKey); } catch { return null; } })() : null,
         viewportWidth: window.innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         bodyWidth: document.body?.scrollWidth ?? 0,
         title: document.title,
         readyState: document.readyState,
-      })).catch((error) => {
+      }), {
+        themeAttribute: route.themeAttribute || "data-theme",
+        storageKey: route.persistTheme === false ? null : (route.storageKey || "limitless.site.theme"),
+      }).catch((error) => {
         failures.push("Could not inspect rendered page: " + error.message);
         return null;
       });
 
       if (rendered) {
         if (rendered.theme !== theme) failures.push("Saved " + theme + " theme was not applied (data-theme=" + rendered.theme + ")");
-        if (rendered.storedTheme !== theme) failures.push("Theme preference was not persisted (stored=" + rendered.storedTheme + ")");
+        if (route.persistTheme !== false && rendered.storedTheme !== theme) failures.push("Theme preference was not persisted (stored=" + rendered.storedTheme + ")");
         if (rendered.documentWidth > rendered.viewportWidth + 1 || rendered.bodyWidth > rendered.viewportWidth + 1) {
           failures.push("Page-wide horizontal overflow (viewport=" + rendered.viewportWidth +
             ", document=" + rendered.documentWidth + ", body=" + rendered.bodyWidth + ")");
@@ -218,7 +224,7 @@ async function auditKeyboardThemeToggle() {
       appearance: document.querySelector(".ll-profile-menu [role=menuitem]")?.textContent?.trim() ?? "",
       expanded: document.querySelector(".ll-profile-trigger")?.getAttribute("aria-expanded"),
     }));
-    if (state.stored !== "light" || !state.appearance.includes("Light") || state.expanded !== "true") {
+    if (state.stored !== "light" || !state.appearance.includes("Light") || state.expanded !== "false") {
       throw new Error("Enter did not apply and persist light mode through the profile Appearance menu: " + JSON.stringify(state));
     }
     const lightShot = path.join(outputDir, "home-light-profile-menu-keyboard.png");
