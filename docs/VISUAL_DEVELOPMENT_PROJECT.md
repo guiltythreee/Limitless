@@ -1,8 +1,8 @@
 # Limitless visual development project
 
-**Status:** shared visual foundation, contrast/heading corrections and offline theme support prepared in a current-main integration PR; fresh-export route acceptance and owner visual review remain open.  
-**Base:** `main` at `c59332641278160bce7564348df640ee8966fab2`.  
-**Current integration:** [PR #1475](https://github.com/guiltythreee/Limitless/pull/1475), branch `integration/visual-foundation-current-main-v2-20261224`; supersedes stale-base PR #1468.
+**Status:** the shared visual foundation, contrast corrections, Lectern offline-cache integration and strict 72-case browser gate are consolidated in [PR #1505](https://github.com/guiltythreee/Limitless/pull/1505). The hydration fix is merged in #1501. PR #1505 remains blocked on exact-head CI, a zero-finding strict browser audit and owner screenshot review.  
+**Base:** `main` at `99e656cc27457984cf12f9c8b3235d5b91367b88`.  
+**Current integration:** [PR #1505](https://github.com/guiltythreee/Limitless/pull/1505), branch `qa/visual-foundation-strict-audit-20261225`; consolidates the reconciled visual work from #1499 and strict audit work from #1495.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
 ## Outcome
@@ -16,8 +16,8 @@ The project covers semantic colour roles, typography, reading measure, spacing, 
 - `docs/STUDIES_VISUAL_SYSTEM.md` is the canonical Neon Nocturne guide for Studies & Disciplines. It protects the manually curated Metallurgy visual system and calls for incremental migration.
 - `docs/LEARNER_EXPERIENCE_RULEBOOK.md` defines study reading ergonomics, navigation, reduced motion, focus and responsive checks.
 - `docs/PRODUCT_EXPERIENCE_STANDARD.md` defines the overall user-outcome and accessibility acceptance gate.
-- Draft PR [#1406](https://github.com/guiltythreee/Limitless/pull/1406) supplied the first shared site-wide foundation. Its stale branch was not merged; its inspected changes were reapplied over current `main` in [PR #1475](https://github.com/guiltythreee/Limitless/pull/1475).
-- Draft PR [#1399](https://github.com/guiltythreee/Limitless/pull/1399) contains the separate visual-policy gate and contributor guidance. Those unique docs, tests and workflow were selectively reconciled into #1475 rather than merging the old branch wholesale.
+- Draft PR [#1406](https://github.com/guiltythreee/Limitless/pull/1406) supplied the first shared site-wide foundation. Its stale branch was not merged; its inspected changes were recovered and reconciled into #1499, then consolidated into current [PR #1505](https://github.com/guiltythreee/Limitless/pull/1505).
+- Draft PR [#1399](https://github.com/guiltythreee/Limitless/pull/1399) supplied the separate visual-policy gate and contributor guidance. Its unique docs, tests and workflow were selectively reused in #1505 rather than merging the old branch wholesale.
 - Older Studies typography and Guided Studies work remains separate; retain compatible guidance without creating a second Studies component system.
 - The existing Studies gallery at `studies-design-system/` and shared files `shared/studies/tokens.css`, `shared/studies/components.css` and `shared/studies/neon-cyberpunk.css` remain canonical. Do not create a second Studies component system.
 
@@ -81,9 +81,9 @@ The standard is also referenced from `AGENTS.md`, so future contributors and age
 
 ## Work sequence
 
-1. **Foundation and standards:** semantic roles, measurable palette tests, repository guidance and a durable audit. Implemented; exact-head CI pending.
-2. **Shared components:** map Studies primitives and shared controls to semantic roles; initial token and reading-role integration implemented. Remaining controls and legacy markup need rendered review.
-3. **Core surfaces:** initial shared-role adapters added to Home, Mathematics, Competition and Studies. Validate both themes in the browser, then correct any remaining hard-coded or contrast-deficient states.
+1. **Foundation and standards:** semantic roles, measurable palette tests, repository guidance and a durable audit. Implemented in #1505; exact-head CI and strict rendered audit pending.
+2. **Shared components:** Studies primitives and shared controls consume semantic roles; initial token and reading-role integration is implemented. Remaining controls and legacy markup need rendered review.
+3. **Core surfaces:** shared-role adapters are added to Home, Mathematics, Competition and Studies. Strict browser acceptance must verify both themes and expose any remaining contrast or layout defects.
 4. **Representative discipline pages:** inspect Probability, Statistics, Linear Algebra, Game Theory and Quant Trading. Metallurgy receives a separate protected side-by-side review.
 5. **Interactive tools and reading:** forms, tables, code/editor surfaces, charts, reader and long-form text.
 6. **Acceptance:** browser checks for both themes, desktop/mobile, keyboard, 200% zoom, reduced motion, forced colours and exact routes; contrast measurements on representative real surfaces.
@@ -101,7 +101,7 @@ For each surface record: route, theme, viewport, component states, measured fore
 - Added regression cases for mixed token/gradient values and token fallbacks in `scripts/test-visual-guidelines.mjs`.
 - Commits: `476f4de16032b3857d808b356d9fe8d66a1d2ddf` (policy), `a8837114f519a9ecaf1f3616901d0d80cf1a7f43` (regressions).
 - Verification: source and test changes were fetched back from GitHub and checked for the intended changes. The GitHub Actions run lookup returned no runs for the exact test commit; the regression test has **not** been executed in this environment. Do not treat this change as validated until the existing Visual Guidelines Gate runs on the PR head.
-- Integration remains pending: the foundation branch is 14 commits behind current `main`; preserve its backup branch and reconcile by changed-file ownership rather than merging it wholesale.
+- The earlier foundation branches are superseded. The active integration branch is based on current `main` at `99e656cc`; the old branches remain preserved as history and were not merged wholesale.
 
 
 ## Policy scope and audit interpretation
@@ -110,18 +110,19 @@ The changed-line CSS policy is a regression guard, not a complete visual-quality
 
 The separate 12-route audit tracked by #1404 reported 43 failed cases out of 72. That aggregate is not 43 independent visual defects: the failures included shared runtime exceptions, theme-contract assumptions, a static Lectern asset 404, and genuine Codeforces/Studies accessibility issues. The route-level triage and remediation remain in #1450; do not treat a green CSS-policy gate as proof that the browser audit is clean.
 
-## Current reconciliation checkpoint — 24 December 2026
+## Current reconciliation checkpoint — 25 December 2026
 
-- The active implementation is PR #1468, based on the latest `main` checkpoint above. It contains the recovered shared foundation and offline-manifest/cache integration.
-- The unique contributor policy from #1399 is being integrated into the same branch: the visual guidelines standard is linked from `AGENTS.md`, product experience guidance and the Studies visual system; deterministic changed-line policy tests and CI enforcement are included.
-- The old #1406 and #1399 branches remain unmerged. Their tracker edits were deliberately excluded because they contain stale base SHAs and outdated project status.
-- CI is the validation gate for this reconciled branch. No production deployment has been performed or requested.
+- [PR #1501](https://github.com/guiltythreee/Limitless/pull/1501) is merged at main commit `99e656cc27457984cf12f9c8b3235d5b91367b88`. It moves the shared Supabase auth script to Next.js `afterInteractive` in all four Next.js study layouts, renders Metallurgy's default theme attribute in server markup, and corrects study-page accessible names and heading hierarchy.
+- The hydration root cause was DOM mutation by `supabase/auth.js` inside React-owned header/body nodes before hydration. The script now runs after hydration; the shared account runtime remains the owner of account UI and persistence.
+- The shared visual foundation from [PR #1499](https://github.com/guiltythreee/Limitless/pull/1499) and the strict browser acceptance work from [PR #1495](https://github.com/guiltythreee/Limitless/pull/1495) are consolidated in [PR #1505](https://github.com/guiltythreee/Limitless/pull/1505). The candidate is based on current main and contains the strict 72-case route/theme/viewport workflow.
+- The Lectern app shell now includes `shared/visual/foundation.css` in its offline manifest and worker routing; the UI and worker share cache `v5`. The existing offline-shell regression test checks the manifest and both worker routes.
+- No production deployment has been performed. Source changes invalidate affected static exports; the freshness-gated release must remain skipped until all five exports are regenerated from the same source SHA.
 
+## Historical browser baseline — PR #1495, 24 December 2026
 
-## Current-main browser baseline — 24 December 2026
+The 72-case browser audit artifact from run `51648641626` was generated before the #1501 hydration fix and before the visual foundation was integrated. It recorded 24 failed route/theme/viewport cases, 57 serious-impact axe nodes and zero critical nodes. Functional failures included React hydration errors across Probability, Linear Algebra, Logical Reasoning and Metallurgy, plus saved-theme and accessible-name/heading issues. The shared auth script's pre-hydration DOM mutation was the common hydration root cause; #1501 now addresses it.
 
-The 72-case browser audit in PR #1471 was generated against pre-integration main `0f8cd58f5b28c578a1cbd02be602c6360c343cb6`, not this refreshed foundation. It recorded 41 functional/layout failures, 72 serious axe nodes and zero critical nodes. Repeated root causes included early Supabase auth execution on four study routes; Codeforces horizontal overflow at mobile/200% reflow; saved-theme bootstrap not applied on Studies design-system and Lectern; and residual contrast/name/heading findings across Home, Competition, Game Theory, Linear Algebra, Logical Reasoning, Probability and Mathematics. This is a historical baseline only. The auth script fix is isolated in PR #1472; the remaining findings must be rerun against the refreshed exact head and remediated without suppressing axe findings or weakening thresholds.
-
+The remaining serious contrast findings were concentrated in Home, Mathematics, Competition, Game Theory, Codeforces and the Studies design-system gallery. The semantic palette and route-level contrast corrections are included in #1505. This historical report is not evidence that the corrected source is clean: the strict audit in #1505 must rerun all 72 cases against its exact source commit and fail on serious as well as critical findings.
 
 ## Current remediation integration — 24 December 2026
 
@@ -130,7 +131,7 @@ The following independent functional fixes are now merged into main and included
 - #1479: Codeforces header and nested problem grids no longer force page-wide overflow at mobile and 200%-reflow widths.
 - #1480: Lectern restores the shared saved theme, loads the shared theme runtime, and includes it in the versioned offline cache.
 
-The visual integration branch also includes the corresponding light-theme contrast fixes, correct study-page heading hierarchy and accessible names, Competition status/next-session contrast, and the shared Studies accent correction. The visual audit pipeline is being upgraded in #1484 to build all five academic exports from one exact source SHA before running the 72-case browser matrix. The old root-export audit is historical only; no production deployment has been made. Owner visual review remains required before merge or release.
+The visual integration candidate #1505 includes the light-theme contrast fixes, Competition status/next-session contrast, shared Studies accent correction, and strict audit workflow. It builds all five academic exports from one exact source SHA before running the 72-case browser matrix. The old root-export audits are historical only; no production deployment has been made. Owner visual review remains required before merge or release.
 
 
 The current integration also extracts the safe, independent pieces of #1450: light-theme accent corrections for the three Probability-family landing pages; Mathematics/legacy Studies reading-scale rules; global saved-theme and keyboard-accessibility behavior for the Studies Design System; Codeforces action/list semantics; and Competition status contrast. The proposed Home primary-action replacement and Learning Pulse relocation from #1450 were intentionally excluded to preserve the established “Continue learning” primary action and existing Learning Pulse placement.
