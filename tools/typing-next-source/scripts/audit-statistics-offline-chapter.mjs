@@ -210,6 +210,136 @@ try {
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
     await captureMathematicsScreenshot(screenshotPage, "directory-mobile-closed-light", { fullPage: true });
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
+
+    // Exercise the real Statistics question player built from the authored MCQ
+    // Markdown, not a synthetic fixture. The original bank and offline export
+    // remain intact while this route adds browser-local attempts/bookmarks.
+    await screenshotPage.setViewportSize({ width: 1280, height: 900 });
+    const practiceRoute = origin + "/statistics/chapters/chapter-01/practice/";
+    const practiceResponse = await screenshotPage.goto(practiceRoute, { waitUntil: "networkidle" });
+    assert.equal(practiceResponse?.status(), 200, "Statistics chapter 1 interactive practice route is published");
+    await screenshotPage.getByRole("heading", { name: /Practice · Descriptive Statistics and Heavy Tails/ }).waitFor();
+    const practiceQuestions = screenshotPage.locator("[data-statistics-question]");
+    assert.equal(await practiceQuestions.count(), 165, "the chapter list exposes all 165 authored MCQs");
+    await captureScreenshot(screenshotPage, "practice-list-desktop-dark", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+    await captureScreenshot(screenshotPage, "practice-list-desktop-light", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
+
+    const firstMcq = screenshotPage.locator('[data-statistics-question="chapter-01:E001"]');
+    await firstMcq.click();
+    const playerPalette = screenshotPage.locator('[data-learning-player-palette] .statistics-practice-palette__item');
+    assert.equal(await playerPalette.count(), 165, "the player queue contains the full chapter, not the visible topic subset");
+    const optionButtons = screenshotPage.locator(".statistics-practice-option");
+    assert.equal(await optionButtons.count(), 4, "each authored question retains its four labelled options");
+    await optionButtons.first().click(); // E001 is keyed to C; A is the authored distractor.
+    await screenshotPage.getByRole("button", { name: "Check Answer" }).click();
+    await screenshotPage.getByText("Incorrect", { exact: true }).waitFor();
+    await screenshotPage.getByText("Why the others are wrong.", { exact: true }).waitFor();
+    await captureScreenshot(screenshotPage, "practice-question-incorrect-desktop-dark", { fullPage: true });
+    await screenshotPage.getByRole("button", { name: "Retry question" }).click();
+    await screenshotPage.locator(".statistics-practice-option").nth(2).click();
+    await screenshotPage.getByRole("button", { name: "Check Answer" }).click();
+    await screenshotPage.getByText("Correct", { exact: true }).waitFor();
+    await screenshotPage.getByRole("button", { name: "Bookmark question" }).click();
+    assert.equal(await screenshotPage.getByRole("button", { name: "Remove bookmark" }).getAttribute("aria-pressed"), "true",
+      "question bookmarks are interactive");
+    await captureScreenshot(screenshotPage, "practice-question-correct-desktop-dark", { fullPage: true });
+
+    await playerPalette.last().click();
+    assert.equal(await playerPalette.last().getAttribute("aria-current"), "step",
+      "the final authored question remains reachable through the full queue");
+    await screenshotPage.getByRole("button", { name: "← Questions" }).click();
+
+    const filterDetails = screenshotPage.locator("details[data-statistics-filters]");
+    await filterDetails.locator("summary").click();
+    await filterDetails.getByLabel("Attempt status").selectOption("unattempted");
+    await captureScreenshot(screenshotPage, "practice-filter-desktop-dark", { fullPage: true });
+    const filteredCount = await screenshotPage.locator("[data-statistics-question]").count();
+    assert.equal(filteredCount, 164, "attempt filters change the visible rows but do not delete authored questions");
+    await screenshotPage.locator("[data-statistics-question]").first().click();
+    assert.equal(await playerPalette.count(), 165, "a filtered row still opens the complete unfiltered chapter queue");
+    await screenshotPage.getByRole("button", { name: "← Questions" }).click();
+
+    const review = screenshotPage.locator("details.statistics-practice-review");
+    await review.locator("summary").click();
+    await review.getByRole("button", { name: /Attempt history/ }).click();
+    assert.equal(await screenshotPage.locator(".statistics-practice-history .statistics-practice-row").count(), 2,
+      "both submitted answers remain in the local attempt history");
+    await captureScreenshot(screenshotPage, "practice-history-desktop-dark", { fullPage: true });
+
+    // Reload proves the progress store is persistent across route lifetimes.
+    await screenshotPage.reload({ waitUntil: "networkidle" });
+    await screenshotPage.locator("details.statistics-practice-review summary").click();
+    await screenshotPage.locator("details.statistics-practice-review").getByRole("button", { name: /Bookmarked questions/ }).click();
+    assert.equal(await screenshotPage.locator("[data-statistics-question]").count(), 1,
+      "the bookmark survives a page reload and remains scoped to this chapter");
+    assert.equal(await screenshotPage.locator(".statistics-practice-storage-note").count(), 1,
+      "browser-local progress is explicitly disclosed to the learner");
+
+    // Both themes need readable answer controls; the route uses shared learner
+    // tokens, with the source-owned Statistics text left untouched.
+    await screenshotPage.goto(practiceRoute, { waitUntil: "networkidle" });
+    await screenshotPage.locator('[data-statistics-question="chapter-01:E001"]').click();
+    const optionContrast = await screenshotPage.locator(".statistics-practice-option").first().evaluate(element => ({
+      color: getComputedStyle(element).color,
+      background: getComputedStyle(element).backgroundColor,
+    }));
+    assert.ok(contrastRatio(optionContrast.color, optionContrast.background) >= 4.5,
+      "Statistics option labels meet normal-text contrast in dark mode");
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+    const lightOptionContrast = await screenshotPage.locator(".statistics-practice-option").first().evaluate(element => ({
+      color: getComputedStyle(element).color,
+      background: getComputedStyle(element).backgroundColor,
+    }));
+    assert.ok(contrastRatio(lightOptionContrast.color, lightOptionContrast.background) >= 4.5,
+      "Statistics option labels meet normal-text contrast in light mode");
+    await captureScreenshot(screenshotPage, "practice-question-desktop-light", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
+
+    // Touch layout: full question palette remains horizontally scrollable,
+    // action buttons remain below the stem, and no page-wide overflow occurs.
+    await screenshotPage.setViewportSize({ width: 390, height: 844 });
+    await screenshotPage.goto(practiceRoute, { waitUntil: "networkidle" });
+    await screenshotPage.locator('[data-statistics-question="chapter-01:E001"]').click();
+    const mobileStatisticsOptions = screenshotPage.locator(".statistics-practice-option");
+    const mobileStatisticsBar = screenshotPage.locator(".statistics-practice-actions");
+    assert.equal(await mobileStatisticsBar.evaluate(element => getComputedStyle(element).position), "static",
+      "the mobile Statistics answer bar stays in normal document flow");
+    await mobileStatisticsBar.scrollIntoViewIfNeeded();
+    const mobileStemBounds = await screenshotPage.locator(".statistics-practice-prompt").boundingBox();
+    const mobileBarBounds = await mobileStatisticsBar.boundingBox();
+    assert.ok(mobileStemBounds && mobileBarBounds && mobileBarBounds.y >= mobileStemBounds.y + mobileStemBounds.height,
+      "the mobile action bar must not cover the question prompt");
+    const mobileMetrics = await screenshotPage.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+    }));
+    assert.ok(mobileMetrics.document <= 391 && mobileMetrics.body <= 391,
+      "Statistics mobile question player must not cause horizontal page overflow");
+    await captureScreenshot(screenshotPage, "practice-question-mobile-dark", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+    const mobileLightOptionContrast = await mobileStatisticsOptions.first().evaluate(element => ({
+      color: getComputedStyle(element).color,
+      background: getComputedStyle(element).backgroundColor,
+    }));
+    assert.ok(contrastRatio(mobileLightOptionContrast.color, mobileLightOptionContrast.background) >= 4.5,
+      "mobile Statistics answer options remain readable in light mode");
+    await captureScreenshot(screenshotPage, "practice-question-mobile-light", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
+    await mobileStatisticsOptions.first().click();
+    await screenshotPage.getByRole("button", { name: "Check Answer" }).click();
+    await screenshotPage.getByText("Incorrect", { exact: true }).waitFor();
+    await screenshotPage.getByRole("button", { name: "Retry question" }).click();
+    await captureScreenshot(screenshotPage, "practice-retry-mobile-dark", { fullPage: true });
+    await screenshotPage.getByRole("button", { name: "← Questions" }).click();
+    const mobileStatisticsFilters = screenshotPage.locator("details[data-statistics-filters]");
+    await mobileStatisticsFilters.locator("summary").click();
+    await screenshotPage.setViewportSize({ width: 320, height: 740 });
+    await assertNoHorizontalOverflow(screenshotPage, "Statistics 320px filter panel");
+    await captureScreenshot(screenshotPage, "practice-filter-mobile-320-dark", { fullPage: true });
+    await screenshotContext.close();
     await mobileMathSummary.press("Enter");
     assert.equal(await mobileMathNav.locator("a").count(), 8, "mobile navigation preserves every canonical destination");
     assert.equal(await mobileMathNav.isVisible(), true, "opening Site links reveals the navigation");
