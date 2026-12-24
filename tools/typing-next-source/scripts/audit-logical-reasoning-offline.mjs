@@ -131,8 +131,11 @@ try {
   const initialRows = uiPage.locator(".study-utility-list .study-utility-row--question");
   assert.equal(await initialRows.count(), firstLessonQuestions.length, "the first chapter starts with its complete question list");
   await attemptFilter.selectOption("unattempted");
+  await difficultyFilter.selectOption("medium");
   await sortFilter.selectOption("last-first");
-  assert.match(await filterMenu.locator("summary").textContent(), /2/, "the disclosure indicates both active controls");
+  assert.match(await filterMenu.locator("summary").textContent(), /3/, "the disclosure counts active status, difficulty and sort independently");
+  await difficultyFilter.selectOption("all");
+  assert.match(await filterMenu.locator("summary").textContent(), /2/, "clearing difficulty removes exactly one active-control count");
   const filteredRows = uiPage.locator(".study-utility-list .study-utility-row--question");
   assert.equal(await filteredRows.count(), firstLessonQuestions.length - 1, "the attempted question is hidden while all unattempted chapter questions remain visible");
   await filterMenu.locator("summary").click();
