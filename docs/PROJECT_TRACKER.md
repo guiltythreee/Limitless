@@ -10,7 +10,7 @@
 - Root cause fixed in all three question workspaces: the player previously received only the filtered display list, so status/difficulty/topic filters made other questions unreachable in that practice session. The player now receives the complete selected chapter/scope queue while retaining the current starting question and sort order.
 - Deep links now carry an explicit question scope and respect each module's production base path.
 - Existing question/lesson IDs, attempts, bookmarks, mistakes, tests, progress and offline stores are preserved.
-- Branch: feat/probability-focused-study-workspace-20261224. PR #1409 is being expanded to cover this sitewide study-workspace work. Exact-head CI/build and browser acceptance are pending; no export refresh or production deployment is claimed.
+- Branch: `feat/probability-focused-study-workspace-20261224`; PR #1409 remains draft. Exact code/test head `55c16aba38d6829ddb777c9f25e3d69a8412c2d0` passed P6 contracts, Probability/Linear Algebra/Logical Reasoning/Statistics builds, the three browser offline acceptance flows, shared study engine, content engine, site navigation/search, Bookkeys TypeScript Migration, Metallurgy regression and the five-module non-production static export prototype. Export publication and Cloudflare deployment were skipped. Rendered desktop/mobile visual acceptance is still pending; no production export refresh or deployment is claimed.
 - Handoff: [Consistent study workspace](PROBABILITY_FOCUSED_STUDY_WORKSPACE_HANDOFF_2026-12-24.md).
 - Calculus now has one Previous/Next lesson pair after the reading content rather than duplicate controls above and below it. Game Theory relies on its searchable Browse topics navigator rather than another Previous/Next topic pair.
 - Statistics no longer repeats the first chapter in a separate “Start with chapter 1” hero action; its chapter list is the canonical entry point.
@@ -21,7 +21,7 @@
 - Removed repeated global Study/Lectern destinations from the affected standalone sidebars and Game Theory breadcrumb; preserved the local Browse lessons / Browse topics controls. Metallurgy remains outside the blanket redesign.
 - Detailed progress is collapsed by default on the Probability, Linear Algebra and Logical Reasoning Studies landing pages. It continues to read the existing progress registrations; no store or learner data changed. Duplicate Linear Algebra/Logical Reasoning archive-header destinations were removed.
 - Structural contracts now cover shared stylesheet adoption, compact Math heroes/prose, duplicate destinations, the single Statistics chapter entry, single reader navigation controls and collapsed progress on all three question-bank landing pages.
-- Final follow-up code/test commits are on the PR branch; exact-head CI has been rerun and was queued/pending at last check. Earlier successful CI from #51460013579 covers the preceding snapshot, not this final extension. Rendered desktop/mobile acceptance remains pending; no deployment.
+- Final follow-up code/test commits are on the PR branch. Current exact-head results are recorded in the handoff; the only remaining automated run at the last read was the unrelated repository-wide open-source tooling browser-quality job. Rendered desktop/mobile acceptance remains pending because the connected browser session is unavailable. No export publication or production deployment occurred.
 
 ## Mainline state
 
