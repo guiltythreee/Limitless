@@ -212,7 +212,6 @@ html[data-theme="light"] body.study-neon .statistics-studies-page .studies-landi
 }
 
 
-.statistics-practice-intro{max-width:70ch;margin:-.2rem 0 1.15rem;color:var(--le-muted)}
 .statistics-practice{min-width:0;color:var(--le-ink)}
 .statistics-practice-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;padding-bottom:.8rem;border-bottom:1px solid var(--le-line)}
 .statistics-practice-toolbar h2{margin:0;font-size:1.05rem;line-height:1.35}
