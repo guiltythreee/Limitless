@@ -95,9 +95,13 @@ export default function StatisticsPractice({
     Number(topic !== "all") + Number(sort !== "source") + Number(search.trim().length > 0);
 
   const visibleQuestions = useMemo(() => {
+    // Review destinations are authoritative lists. A previous All-questions
+    // filter must not hide bookmarks or mistakes after switching destinations.
+    if (view === "bookmarks") return questions.filter(question => progress.bookmarks.includes(question.id));
+    if (view === "mistakes") return questions.filter(question => latest.get(question.id)?.correct === false);
+    if (view !== "all") return questions;
+
     let list = questions;
-    if (view === "bookmarks") list = list.filter(question => progress.bookmarks.includes(question.id));
-    if (view === "mistakes") list = list.filter(question => latest.get(question.id)?.correct === false);
     if (difficulty !== "all") list = list.filter(question => question.difficulty === difficulty);
     if (status !== "all") {
       list = list.filter(question => {
@@ -376,7 +380,7 @@ export default function StatisticsPractice({
                   <button type="button" onClick={event => selectReviewView("all", event)}>All questions</button>
                 </div>
               </details>
-              <details className="statistics-practice-filters" data-statistics-filters>
+              {view === "all" && <details className="statistics-practice-filters" data-statistics-filters>
                 <summary>Filter &amp; sort <span>{activeFilters > 0 ? activeFilters : ""}</span></summary>
                 <div className="statistics-practice-filters__panel">
                   <label>Difficulty
@@ -416,7 +420,7 @@ export default function StatisticsPractice({
                     setDifficulty("all"); setStatus("all"); setTopic("all"); setSort("source"); setSearch("");
                   }}>Clear filters</button>}
                 </div>
-              </details>
+              </details>}
             </div>
           </div>
 
