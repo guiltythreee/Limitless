@@ -154,7 +154,8 @@ jobs:
           CURRICULUM_QUALITY_PROFILES_ONLY: "true"
         run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
       - name: Verify shared Studies visual system
-        run: node scripts/test-studies-visual-system.mjs
+        run: |
+          node scripts/test-studies-visual-system.mjs
           node scripts/test-visual-foundation.mjs
       - name: Verify Studies design-system gallery and component contracts
         run: node scripts/test-studies-design-system.mjs
