@@ -298,3 +298,5 @@ assert.match(browserAudit, /stressAfterReopen/, "browser acceptance rejects stal
 assert.match(workspaceController, /limitless:codeforces-problem-closed/, "closing a problem notifies the stress workbench to invalidate its run generation");
 
 
+
+assert.ok(css.includes(".cr-problem-explorer-section,\n.cf-offline-library {\n  box-sizing:border-box;"), "padded full-width problem and offline-library panels must use border-box sizing to avoid viewport overflow");

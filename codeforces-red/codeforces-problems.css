@@ -864,3 +864,13 @@ html:not([data-theme="light"]) .cf-explorer {
 /* Unknown status chips are still meaningful text, not decorative metadata. */
 .cf-chip.unknown { font-size:12px; }
 html[data-theme="light"] .cf-chip.unknown { color:#405a73; }
+
+
+/* Keep padded full-width problem panels inside the main content box. */
+.cr-problem-explorer-section,
+.cf-offline-library {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
