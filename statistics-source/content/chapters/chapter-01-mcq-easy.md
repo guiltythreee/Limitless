@@ -566,23 +566,23 @@ What is the excess kurtosis of a normal distribution?
 - **B. −3:** A value of −3 would arise only if the kurtosis were 0; the normal has kurtosis 3, so subtracting 3 leaves exactly 0.
 - **C. 3:** That is the kurtosis (not the excess) of a normal distribution.
 
-### E032 · L1 · Heavy tails · Theory §1.5
+### E032 · L1 · Excess kurtosis · Theory §1.5
 
-A distribution with positive excess kurtosis has what feature compared with the normal?
+A distribution has positive excess kurtosis. Which statement is guaranteed by the definition?
 
-- A. positive skewness
-- B. heavier tails
-- C. a larger mean
-- D. lighter tails
+- A. Its skewness is positive.
+- B. Its standardised fourth central moment exceeds 3.
+- C. Its density has a sharper peak than the normal density.
+- D. Its tails are asymptotically heavier than normal tails.
 
 **Answer: B**
 
-**Why B is correct.** Positive excess kurtosis means extreme values occur more often than a normal curve predicts.
+**Why B is correct.** Excess kurtosis is the standardised fourth central moment (kurtosis) minus 3. Positive excess therefore means the standardised fourth moment is greater than 3.
 
 **Why the others are wrong.**
-- **A. positive skewness:** Skewness and kurtosis are separate shape measures.
-- **C. a larger mean:** Kurtosis is about shape, not location.
-- **D. lighter tails:** That corresponds to negative excess kurtosis.
+- **A.** Skewness is a separate third-moment measure; positive excess kurtosis does not determine its sign.
+- **C.** A fourth-moment value does not by itself determine the height or shape of the central peak.
+- **D.** Asymptotic tail decay is a separate property and cannot be inferred from the fourth moment alone.
 
 ### E033 · L2 · Chebyshev · Theory §1.5
 
