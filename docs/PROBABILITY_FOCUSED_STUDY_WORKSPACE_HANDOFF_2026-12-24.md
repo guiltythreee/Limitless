@@ -1,3 +1,33 @@
+## Statistics interactive practice completion — 24 December 2026
+
+Code checkpoint: `875abaaa6be54467254cf1b79e03cfabb4d95efc` on PR #1409. Recovery branches include:
+
+- `backup/pr-1409-before-statistics-mcq-player-20261224`
+- `backup/pr-1409-before-statistics-review-session-restore-20261224`
+- `backup/pr-1409-before-statistics-keyboard-support-20261224`
+
+### MCQ source and player
+
+Statistics chapters 1–4 now expose a generated interactive MCQ practice route. The parser reads the original Markdown banks as the source of truth and produces typed question data during static generation: 100 Easy and 65 Medium/Hard MCQs per chapter (660 total). Each ID is stable and derived from the existing chapter number and authored code, for example `chapter-01:E001`. No Markdown question, option, answer, explanation or solution file was edited.
+
+The page groups questions by topic, with one closed-by-default Filter & sort panel and a single Review disclosure. The shared Learning Player provides the question queue, grading session and keyboard interaction; Statistics owns only the adapter, Markdown-source parser, display and local persistence. Learners can select A–D, check an answer, see the original correct/distractor rationale, retry, navigate the full chapter palette, and use Arrow keys, 1–4 and Enter.
+
+Review includes Bookmarks, My mistakes and Attempt history. Mistake and historical attempts reopen with the exact submitted answer and explanation, not an empty question. Review destinations clear catalogue-only filters; returning to All questions restores the full chapter list. Timed drafts and attempts/bookmarks persist in the browser under `limitless.statistics.practice.v1`.
+
+### Persistence and offline boundaries
+
+The store uses the existing storage guard and storage-health reporting. Tests cover malformed saved records, transient write retry, preservation of unknown root fields and cross-tab conflicts; a stale tab is blocked from overwriting another tab's newer record. No remote service, cloud sync, new dependency or second question registry is introduced.
+
+The interactive player exists at the app's chapter practice route. The existing standalone offline chapter export remains a self-contained Markdown reader with all authored sections and native answer disclosures (165 on chapter 1), not an interactive attempt-history package. The downloaded file still works with the network disabled. Chapter 5 has no authored MCQ bank and therefore does not receive an invented practice route; its theory, long problems and solutions remain available.
+
+### Visual/accessibility and verification
+
+The mobile Statistics question palette now has a bounded inner horizontal scroller; player actions stay below the question prompt; answer options and the Studies hero have explicit light-theme contrast checks. The Playwright audit exercises full question count/queue, correct and incorrect grading, review restoration, retries, keyboard controls, bookmark/history reload persistence, mobile 390/320 px layouts, light/dark screenshots, and Mathematics mobile site navigation.
+
+The current CI source build, contract and static-export stages have passed. The exact-head full browser run is being re-run after correcting the Review/filter acceptance scenario. Final run IDs/outcomes must be appended before merging. PR #1409 is ready for review and mergeable. Its deploy workflow is not authorized to publish the Worker or export; production remains untouched.
+
+---
+
 ## Latest Mathematics mobile navigation refinement — 24 December 2026
 
 Validated code checkpoint: `49d149a4469ee2b05f5c02d168e73a92cf7a6eb0`. Recovery branch: `backup/pr-1409-mathematics-mobile-nav-contract-pass-20261224`.
