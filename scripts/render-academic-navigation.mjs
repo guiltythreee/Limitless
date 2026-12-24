@@ -22,7 +22,7 @@ const pages = [
     route: "game-theory/",
     className: "game-theory-breadcrumb",
     element: "nav",
-    homeLabel: "Limitless",
+    homeLabel: null,
   },
   {
     path: "quant-trading/index.html",
@@ -41,10 +41,12 @@ function renderBreadcrumb(page) {
   const entry = navigation.routes.find((item) => item.route === page.route);
   if (!entry) throw new Error("Academic route is missing from navigation manifest: " + page.route);
 
-  const parts = ['<a href="../">' + escapeHtml(page.homeLabel) + '</a>'];
+  const parts = page.homeLabel
+    ? ['<a href="../">' + escapeHtml(page.homeLabel) + '</a>']
+    : [];
   for (let index = 0; index < entry.breadcrumbs.length; index++) {
     const crumb = entry.breadcrumbs[index];
-    parts.push("<span>/</span>");
+    if (parts.length) parts.push("<span>/</span>");
     if (index === entry.breadcrumbs.length - 1) {
       parts.push("<strong>" + escapeHtml(crumb.title) + "</strong>");
       continue;
