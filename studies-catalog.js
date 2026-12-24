@@ -6317,7 +6317,6 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "resolvedViaAlias": false
       }
     ],
-    "quant-careers-applications": [],
-
+    "quant-careers-applications": []
   }
 };
