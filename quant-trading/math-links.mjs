@@ -103,7 +103,14 @@ export const TOPIC_MATH_SUPPORT = {
   "backtesting": [["statistics", "Selection bias, multiple testing and the deflated Sharpe ratio."]],
   "risk-management": [["probability", "Tail probabilities and loss distributions."], ["statistics", "Estimating risk measures from data."]],
   "quant-interview-prep": [["probability", "The core of most interview problems."], ["logical-reasoning", "Clear step-by-step reasoning under time pressure."], ["guesstimation", "Practise reasoning to a sensible number and saying how sure you are, the skill behind quick size and rough-value questions."]],
-  "autonomous-dealer": [["probability", "Conditional expectation and expected value support fair-value, quote and adverse-selection decisions."], ["linear-algebra", "Matrix algebra supports multi-product covariance and portfolio-risk representation."]]
+  "autonomous-dealer": [
+    ["probability", "Conditional expectation, distributions and Monte Carlo support fair-value, quote and adverse-selection decisions."],
+    ["statistics", "Estimation, regression diagnostics, sampling uncertainty and multiple-testing control support strategy research."],
+    ["linear-algebra", "Matrix algebra supports multi-product covariance and portfolio-risk representation."],
+    ["game-theory", "Competitive RFQ allocation and asymmetric information make quote selection a strategic interaction."],
+    ["optimisation", "Inventory-aware quoting and hedging are constrained decisions balancing expected edge and risk."],
+    ["stochastic-modelling", "Random price paths, fill events and regime changes require stochastic-process reasoning."]
+  ]
 };
 
 // Stable IDs of the exact foundational lessons used by each Quant topic. The owning
@@ -159,7 +166,14 @@ export const TOPIC_MATH_CONTENT_IDS = {
   backtesting: { probability: "confidence-hypothesis-tests" },
   "risk-management": { probability: "distributions" },
   "quant-interview-prep": { probability: "counting" },
-  "autonomous-dealer": { probability: ["conditional", "expectation-variance"], "linear-algebra": "matrix-algebra" },
+  "autonomous-dealer": {
+    probability: ["conditional", "expectation-variance", "monte-carlo", "markov"],
+    statistics: ["statistics-chapter-02", "statistics-chapter-03", "statistics-chapter-04", "statistics-chapter-05"],
+    "linear-algebra": "matrix-algebra",
+    "game-theory": "game-theory-course",
+    optimisation: "partials",
+    "stochastic-modelling": "poisson-processes"
+  },
 };
 
 // A route may expose a supporting prerequisite without being the canonical home
