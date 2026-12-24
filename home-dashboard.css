@@ -911,3 +911,8 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
 .home-dashboard-page .home-topbar .brand { color: var(--ll-accent); }
 .home-dashboard-page .home-footer { color: var(--ll-muted); }
 .home-dashboard-page .home-footer span { color: var(--ll-accent); }
+
+
+/* Keyboard hints and learning-pulse metadata remain readable on both theme surfaces. */
+.global-search kbd { color:var(--ll-muted); font-size:12px; }
+.home-dashboard-page .learning-pulse-details > summary span:last-child { color:var(--ll-muted); font-size:.8125rem; }
