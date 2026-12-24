@@ -3762,3 +3762,16 @@ Branch `claude/book-exercise-topics`. All 506 Book 02 end-of-chapter exercises a
 # Published-source check and lesson 09.1 practice — 24 December 2026
 
 Expected value trial: the interview and hard answers agree with published sources (MIT 18.310 quicksort notes; arXiv 1910.02515 boarding pass; cut-the-knot first ace and runs; futilitycloset red card; mathwithbaddrawings even rolls; Nagy dice collection; quantinterview ant on a cube; UNK coin patterns). Sources confirm answers, not difficulty labels. Lesson 09.1 gained 8 practice problems (3 warm-up, 4 interview, 1 hard), and every textbook "Problem" solution in the Probability lessons is now hidden until opened. The other lessons are not yet rewritten to the rulebook.
+
+---
+
+# Mathematics correctness merge checkpoint — 24 December 2026
+
+- Current main: `32d8176a7faa35a085c19863909db13c17425bfb`.
+- PR #1401 merged the overlapping Linear Algebra, Probability and Statistics corrections.
+- PR #1436 merged the remaining Guesstimation and Game Theory corrections at `fa08104632351cd4e5f5529cb80a61d2a430c3d6`.
+- Exact-head validation for #1436 passed: Guesstimation/Game Theory source regressions, standalone offline export/disconnected-use acceptance, Content Processing Engine, open-source tooling browser validation (including Codeforces, Clang/WASI, Pyodide/JSXGraph, Calculus and Lighthouse), and non-production static-export staging.
+- PR #1447 subsequently fixed the static math-test server root route. It does not change the mathematical corrections.
+- PR #1394 is superseded and remains Draft only as historical source. Its unique Guesstimation/Game Theory work is in #1436; do not merge the stale branch. The correctness handoff is preserved in `docs/MATHEMATICS_CORRECTNESS_HANDOFF_2026-12-24.md`.
+- Passing CI is not independent academic certification. A separate subject-matter review/cold-solving pass remains outstanding.
+- Remaining Mathematics work: Logical Reasoning and Combinatorics coverage gaps, plus Guesstimation method-evidence gaps. Keep these separate from the completed scoring/Jensen corrections.
