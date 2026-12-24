@@ -140,6 +140,21 @@ export default function StatisticsPractice({
   const bookmarkedCount = progress.bookmarks.filter(id => questionById.has(id)).length;
   const mistakeCount = questions.filter(question => latest.get(question.id)?.correct === false).length;
 
+  function saveCurrentDraft() {
+    const current = sessionRef.current;
+    const activeQuestion = current.questions[current.state.index];
+    if (!activeQuestion || current.state.phase !== "answering") return;
+    saveStatisticsPracticeDraft(activeQuestion.id, {
+      optionId: current.answers[activeQuestion.id]?.optionId,
+      elapsedMs: Math.max(elapsedMs, current.state.elapsedMs),
+    });
+  }
+
+  function leaveQuestion() {
+    saveCurrentDraft();
+    setView(returnView);
+  }
+
   function openQuestion(question: StatisticsMcq, from: ListView) {
     const index = questions.findIndex(item => item.id === question.id);
     if (index < 0) return;
@@ -164,10 +179,7 @@ export default function StatisticsPractice({
 
   function goTo(index: number) {
     if (view !== "question" || !currentQuestion) return;
-    if (session.state.phase === "answering") {
-      // Preserve time even when the learner has not selected an option yet.
-      saveStatisticsPracticeDraft(currentQuestion.id, { optionId: currentOption, elapsedMs });
-    }
+    if (session.state.phase === "answering") saveCurrentDraft();
     let next = selectPlayerQuestion(session, index);
     const target = next.questions[next.state.index];
     if (!target) return;
@@ -239,6 +251,20 @@ export default function StatisticsPractice({
     const startingElapsed = elapsedMs;
     const startedAt = Date.now();
     let lastSavedElapsed = startingElapsed;
+    const saveBeforeLeaving = () => {
+      const active = sessionRef.current;
+      const activeQuestion = active.questions[active.state.index];
+      if (!activeQuestion || active.state.phase !== "answering") return;
+      saveStatisticsPracticeDraft(activeQuestion.id, {
+        optionId: active.answers[activeQuestion.id]?.optionId,
+        elapsedMs: active.state.elapsedMs,
+      });
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") saveBeforeLeaving();
+    };
+    window.addEventListener("pagehide", saveBeforeLeaving);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     const timer = window.setInterval(() => {
       const nextElapsed = startingElapsed + Date.now() - startedAt;
       setElapsedMs(nextElapsed);
@@ -251,7 +277,11 @@ export default function StatisticsPractice({
         saveStatisticsPracticeDraft(questionId, { optionId, elapsedMs: nextElapsed });
       }
     }, 1000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("pagehide", saveBeforeLeaving);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [view, currentQuestion?.id, session.state.phase, timerSeed]);
 
   const reviewRows = view === "history"
@@ -385,7 +415,7 @@ export default function StatisticsPractice({
           contentClassName="learning-player-content statistics-practice-player__content"
           palette={(
             <>
-              <button type="button" className="statistics-practice-back" onClick={() => setView(returnView)}>← Questions</button>
+              <button type="button" className="statistics-practice-back" onClick={leaveQuestion}>← Questions</button>
               <div className="statistics-practice-palette__items">
                 {questions.map((question, index) => {
                   const attempt = latest.get(question.id);
