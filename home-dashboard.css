@@ -938,8 +938,8 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
 
 
 /* Light-theme labels must retain readable contrast on pale dashboard surfaces. */
-html[data-theme="light"] .global-search kbd { background:#e5eef7; color:#37536c; border:1px solid #c3d2df; }
-html[data-theme="light"] .learning-pulse-details>summary span:last-child { color:#425a72; }
+html[data-theme="light"] .global-search kbd { background:var(--ll-surface-raised); color:var(--ll-ink); border:1px solid var(--ll-line); }
+html[data-theme="light"] .learning-pulse-details>summary span:last-child { color:var(--ll-muted); }
 
 /* Home and shared dashboard refresh */
 .home-dashboard-page {
@@ -972,9 +972,9 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
 .home-dashboard-page .welcome-banner {
   min-height: 145px;
   border-color: var(--ll-line);
-  background: radial-gradient(ellipse at 88% 0%, rgba(161, 118, 255, .16), transparent 42%),
+  background: radial-gradient(ellipse at 88% 0%, color-mix(in srgb, var(--ll-secondary) 16%, transparent), transparent 42%),
     linear-gradient(110deg, var(--ll-surface), var(--ll-surface-raised));
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .12);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--ll-ink) 12%, transparent);
 }
 .home-dashboard-page .welcome-copy h1 {
   color: var(--ll-ink);
