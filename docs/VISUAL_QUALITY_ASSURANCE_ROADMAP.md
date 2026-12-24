@@ -166,13 +166,13 @@ The required check names must be added to main branch protection/rulesets by an 
 
 ## 9. Validation record
 
-To be updated against the exact branch head:
-- Local syntax/test results: not available in this environment.
-- Exact-head workflow run: pending; GitHub Actions has not assigned the browser job to a runner. The workflow trigger was narrowed to rendered product surfaces and shared styling so documentation-only changes and unrelated tooling/compiler changes do not queue the browser suite.
-- Routes/themes/viewports exercised: pending runner execution; the audit defines 8 routes × 2 themes × 3 viewports.
-- Accessibility findings and severity: pending runner execution.
-- Screenshot artifact: pending runner execution.
-- Unverified states and follow-up: full interaction coverage, 200% browser zoom (the 683 px viewport is only a reflow proxy), and approved screenshot baselines remain later phases.
+Exact-head fresh-export evidence:
+- Local syntax/test results: not run locally; exact-head GitHub Actions is the source of truth.
+- Workflow run: [#51648641626](https://github.com/guiltythreee/Limitless/actions/runs/51648641626); all five academic exports staged and the 72-case browser matrix executed.
+- Functional results: 24 failing cases, all tied to the shared pre-hydration account-script mutation on Probability, Linear Algebra, Logical Reasoning and Metallurgy.
+- Accessibility results: 57 serious findings and zero critical findings; route groups and remediation owners are recorded in the 25 December baseline section above.
+- Screenshot/report artifact: [#17793393542](https://github.com/guiltythreee/Limitless/actions/runs/51648641626/artifacts/17793393542).
+- Unverified states and follow-up: rerun the full 72-case matrix after PR #1501 and PR #1499 are validated; full interaction coverage, actual 200% browser zoom (683 px remains a reflow proxy), and approved screenshot baselines remain later phases.
 
 
 ## Run scheduling correction — 24 December 2026
