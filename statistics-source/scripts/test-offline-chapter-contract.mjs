@@ -107,6 +107,9 @@ test("interactive MCQ practice reuses the shared player and browser-only progres
   assert.match(practiceRoute, /mcq-easy\.md/);
   assert.match(practiceRoute, /mcq-medium-hard\.md/);
   assert.match(practiceComponent, /createLearningPlayerSession/);
+  assert.match(practiceComponent, /handleNextQuestionKey/);
+  assert.match(practiceComponent, /handleQuestionShortcut/);
+  assert.match(practiceComponent, /keyboardActionsRef/);
   assert.match(practiceComponent, /submitPlayerAnswer/);
   assert.match(practiceComponent, /statisticsPlayerAdapter/);
   assert.match(practiceComponent, /data-statistics-practice/);
