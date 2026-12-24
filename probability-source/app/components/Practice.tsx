@@ -311,7 +311,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
           <h2 className="study-utility-panel__title">{title}</h2>
           <p className="study-utility-panel__description">{title === "Bookmarked questions" ? "Your saved questions in this learning set. Open any question to continue studying." : title.startsWith("My mistakes") ? "Review questions whose latest recorded answer was incorrect or partially correct." : "Filter, sort and reopen questions from this learning set."}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex w-full min-w-0 items-center justify-between gap-3 sm:w-auto sm:shrink-0 sm:justify-start">
           <span className="study-utility-panel__count">{isFiltered ? `${list.length} of ${pool.length} questions` : `${pool.length} questions`}</span>
           <details className="group relative" data-study-filter-menu="true">
             <summary className="cursor-pointer list-none rounded-lg border border-gold/20 px-3 py-2 text-xs font-medium text-dim transition hover:border-gold/40 hover:text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
@@ -319,7 +319,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
               {activeControlCount > 0 && <span className="ml-2 rounded-full border border-gold/20 px-1.5 py-0.5 text-[10px] text-gold">{activeControlCount}</span>}
               <span className="ml-1 text-gold" aria-hidden="true">⌄</span>
             </summary>
-            <div className="absolute left-0 right-auto top-full z-30 mt-2 grid w-72 max-w-[calc(100vw-2rem)] sm:left-auto sm:right-0 gap-3 rounded-xl border border-gold/20 bg-ink p-4 shadow-2xl">
+            <div className="absolute right-0 top-full z-30 mt-2 grid w-72 max-w-[calc(100vw-2rem)] gap-3 rounded-xl border border-gold/20 bg-ink p-4 shadow-2xl">
               <label className="grid gap-1.5 text-xs text-dim">
                 <span>Attempt status</span>
                 <select value={status} onChange={(e) => setStatus(e.target.value as Status | "all")} className="pill study-utility-control w-full" aria-label="Attempt status">
