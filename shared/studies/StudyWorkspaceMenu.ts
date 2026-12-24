@@ -42,7 +42,11 @@ export function createStudyWorkspaceMenu(
       {
         type: "button",
         className: "study-workspace-menu__primary",
-        onClick: () => onSelect(primaryId),
+        onClick: (event: any) => {
+          const disclosure = event?.currentTarget?.parentElement?.querySelector?.("details");
+          if (disclosure) disclosure.open = false;
+          onSelect(primaryId);
+        },
       },
       primaryLabel,
     ),
