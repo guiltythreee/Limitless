@@ -1,3 +1,18 @@
+# Current checkpoint — PR #1409 Study workspace and Statistics practice — 24 December 2026
+
+PR [#1409](https://github.com/guiltythreee/Limitless/pull/1409), branch `feat/probability-focused-study-workspace-20261224`, latest head `9e1a9d085d2444b75d4d10e945750e74fd833b80`, based on main `e6df9814f1e89db140b9aae1aac10393636279d1` (0 behind). Open, Draft and mergeable; no production deployment.
+
+- Standardised compact Study workspace navigation across Probability, Linear Algebra, Logical Reasoning, Statistics and compatible Mathematics sections. Practice queue fixes preserve the complete chapter queue when the catalogue is filtered or topic-grouped.
+- Added Statistics interactive practice for authored Markdown banks in chapters 1–4 (660 MCQs, no duplicate editable bank). Reuses shared Learning Player; offers topic list, filters, queue palette, grading/explanations, retries, timed drafts, bookmarks, mistakes, history/answer restoration and keyboard interaction. Browser-local guarded storage key: `limitless.statistics.practice.v1`.
+- Statistics full browser/build/typecheck/export acceptance passed at UI checkpoint `e34b008...`: [#51569082160](https://github.com/guiltythreee/Limitless/actions/runs/51569082160). Probability [#51569082023](https://github.com/guiltythreee/Limitless/actions/runs/51569082023), LA [#51569082100](https://github.com/guiltythreee/Limitless/actions/runs/51569082100), LR [#51569082050](https://github.com/guiltythreee/Limitless/actions/runs/51569082050), shared study engine [#51569082150](https://github.com/guiltythreee/Limitless/actions/runs/51569082150), non-production static staging [#51569082187](https://github.com/guiltythreee/Limitless/actions/runs/51569082187), content engine [#51569082154](https://github.com/guiltythreee/Limitless/actions/runs/51569082154), and Agent evidence [#51569242196](https://github.com/guiltythreee/Limitless/actions/runs/51569242196) passed.
+- Visual artifacts for all four modules were inspected across desktop/mobile and dark/light views. Owner visual approval remains pending.
+- Open-source tooling run [#51569082901](https://github.com/guiltythreee/Limitless/actions/runs/51569082901) had one unrelated synthetic EPUB Ace check failure; EPUBCheck itself reported zero errors/warnings. The current head contains diagnostics-only hardening for Ace's verbose output and correct distinction between execution failure and accessibility findings. Exact-head CI is in progress.
+- Cloudflare [#51569082218](https://github.com/guiltythreee/Limitless/actions/runs/51569082218) completed asset policy checks; production deploy and live-site mark were skipped. No release.
+
+**Next:** poll exact-head CI; inspect Ace diagnostics and fix only a confirmed fixture/tool issue; obtain owner visual sign-off. Keep PR Draft and do not merge/deploy until complete. Recovery branch: `backup/pr-1409-before-latest-evidence-docs-20261224`.
+
+---
+
 # Bookkeys production acceptance — 24 December 2026
 
 - Current-main source confirms that `/tools/typing/` embeds the preserved standalone `bookkeys-legacy.html` reader and the old `bookkeys.html` URL redirects to that reader.
