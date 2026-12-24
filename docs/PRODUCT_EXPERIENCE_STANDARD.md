@@ -99,3 +99,8 @@ These examples are illustrative, not a requirement to turn every section into a 
 Keep architecture and implementation planning in internal documents, issues, PR descriptions, and agent context. Translate each plan into user outcomes, interaction flows, real content, and testable acceptance criteria before implementation. Do not simply paste plan text into the interface.
 
 A requested planning deliverable is legitimate in its own right; it must simply remain clearly distinguished from a shipped product experience.
+
+
+## 8. Visual quality and theme parity
+
+Apply the [Visual Development Standard](VISUAL_DEVELOPMENT_STANDARD.md) to every learner-facing interface and the current [Visual Development Project](VISUAL_DEVELOPMENT_PROJECT.md) as its audit and implementation record. Light and dark themes are peer-supported experiences. Verify semantic colour roles, WCAG contrast, typography, stable reading surfaces, control states, keyboard focus, responsive behaviour, reduced motion and forced-colour handling in both themes. CSS inspection or a passing token test alone does not establish rendered-page readability. Preserve protected visual identities and existing routes, content and learner data.
