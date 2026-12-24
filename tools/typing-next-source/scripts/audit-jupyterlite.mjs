@@ -174,7 +174,7 @@ try {
 
   async function waitForNotebookPanel(stage) {
     try {
-      await waitForNotebookPanel("notebook startup or reload");
+      await page.waitForSelector(".jp-NotebookPanel", { state: "visible", timeout: 180_000 });
     } catch (error) {
       const pageState = await page.evaluate(() => ({
         title: document.title,
