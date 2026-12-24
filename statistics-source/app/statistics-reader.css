@@ -1,6 +1,32 @@
 .statistics-workspace { max-width: 960px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 2.5rem) 5rem; line-height: 1.7; }
 .statistics-workspace h1, .statistics-reader h2, .statistics-reader h3, .statistics-reader h4 { line-height: 1.3; margin: 1.5em 0 .6em; }
 .statistics-workspace h1 { font-size: clamp(2rem, 5vw, 3rem); }
+
+/* Keep the chapter entry screen compact: a clear title, one primary theory
+   action, then progressive disclosure for practice and offline materials. */
+.statistics-workspace {
+  padding-top: 1.25rem;
+}
+.statistics-workspace > .statistics-breadcrumb {
+  margin-bottom: .8rem;
+}
+.statistics-workspace > h1 {
+  margin: .45rem 0 .9rem;
+  font-size: clamp(1.65rem, 3.4vw, 2.5rem);
+  line-height: 1.15;
+}
+.statistics-workspace > .statistics-primary-action {
+  justify-content: flex-start;
+  margin: .7rem 0 .9rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.statistics-workspace > .statistics-primary-action a {
+  min-height: 40px;
+  padding: .55rem .85rem;
+}
+
 .statistics-breadcrumb { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.5rem; font-size: .9rem; }
 .statistics-workspace a, .statistics-module-link { color: #46b9cd; text-decoration: underline; text-underline-offset: .2em; }
 .statistics-sections { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 2rem; }
