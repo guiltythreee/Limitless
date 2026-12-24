@@ -39,6 +39,15 @@ test("every chapter exports all available Markdown sections and answer reveals",
   assert.ok(totalBytes < 1024 * 1024, "the five chapter sources should remain a compact, self-contained content set");
 });
 
+test("chapter entry uses one compact primary action and keeps secondary tools progressive", () => {
+  assert.match(chapterPage, /className="learner-navigation statistics-primary-action"/);
+  assert.match(chapterPage, /aria-label="Start chapter"/);
+  assert.match(chapterPage, /Practice and solutions/);
+  assert.match(chapterPage, /Study offline/);
+  assert.match(readerCss, /statistics-workspace > \.statistics-primary-action/);
+  assert.match(readerCss, /font-size: clamp\(1\.65rem, 3\.4vw, 2\.5rem\)/);
+});
+
 test("the existing MarkdownReader answer-reveal behavior remains the export source of truth", () => {
   assert.match(markdownReader, /revealAnswers = true/);
   assert.match(markdownReader, /<details key=/);
