@@ -1,3 +1,7 @@
+# Quant authoring rulebook trial: expected value — 24 December 2026
+
+Branch `claude/probability-ch1-rulebook`. Rewrote the expected value half of lesson `expectation-variance` under `docs/QUANT_AUTHORING_RULEBOOK.md`: 3 worked examples, 14 problems (3 warm-up, 8 interview, 3 hard) with hidden hints and solutions, one state diagram. Answers checked by simulation or exact calculation and blind-solved by a separate agent. Not reviewed by a person; reference books not read, so the topic is partial. Variance not covered. Next: owner reads it, then apply the rulebook to Chapter 1 (the 15 sequence 09 lessons), starting with `sample-space`.
+
 # Guideline index and checks — 24 December 2026
 
 Branch `claude/guidelines-index`, [PR #1405](https://github.com/guiltythreee/Limitless/pull/1405), base `d4bb7eb8f`, known-good `97c04b0ef`. Added `docs/GUIDELINES.md` and `scripts/check-guidelines.mjs` with its own workflow; no documents moved. Tests: `node --test scripts/test-check-guidelines.mjs` 5/5; PR checks passed. Nothing to deploy. Merged to `main` as `764f28cf`. Next: optionally make "Guideline checks" a required check.
