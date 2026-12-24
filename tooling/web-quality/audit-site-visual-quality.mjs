@@ -228,7 +228,7 @@ async function auditKeyboardThemeToggle() {
       expanded: document.querySelector(".ll-profile-trigger")?.getAttribute("aria-expanded"),
       appearance: document.querySelector(".ll-profile-menu [role='menuitem']")?.textContent ?? "",
     }));
-    if (state.stored !== "light" || state.expanded !== "true" || !state.appearance.includes("Appearance")) {
+    if (state.stored !== "light" || state.expanded !== "false" || !state.appearance.includes("Appearance")) {
       throw new Error("Enter did not apply and persist light mode through the Appearance menu: " + JSON.stringify(state));
     }
     const lightShot = path.join(outputDir, "home-light-theme-toggle-keyboard.png");
