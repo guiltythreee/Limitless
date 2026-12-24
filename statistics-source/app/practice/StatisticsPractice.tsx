@@ -134,10 +134,11 @@ export default function StatisticsPractice({
     return groups;
   }, [visibleQuestions]);
 
-  const completedCount = latest.size;
-  const correctCount = [...latest.values()].filter(attempt => attempt.correct).length;
+  const chapterAttempts = progress.attempts.filter(attempt => questionById.has(attempt.questionId));
+  const completedCount = questions.filter(question => latest.has(question.id)).length;
+  const correctCount = questions.filter(question => latest.get(question.id)?.correct === true).length;
   const bookmarkedCount = progress.bookmarks.filter(id => questionById.has(id)).length;
-  const mistakeCount = [...latest.values()].filter(attempt => !attempt.correct).length;
+  const mistakeCount = questions.filter(question => latest.get(question.id)?.correct === false).length;
 
   function openQuestion(question: StatisticsMcq, from: ListView) {
     const index = questions.findIndex(item => item.id === question.id);
@@ -254,7 +255,7 @@ export default function StatisticsPractice({
   }, [view, currentQuestion?.id, session.state.phase, timerSeed]);
 
   const reviewRows = view === "history"
-    ? [...progress.attempts].sort((a, b) => b.submittedAt - a.submittedAt)
+    ? [...chapterAttempts].sort((a, b) => b.submittedAt - a.submittedAt)
     : [];
 
   return (
@@ -264,7 +265,7 @@ export default function StatisticsPractice({
           <div className="statistics-practice-toolbar">
             <div>
               <h2>{view === "bookmarks" ? "Bookmarked questions" : view === "mistakes" ? "My mistakes" : view === "history" ? "Attempt history" : "Questions"}</h2>
-              <p>{chapterTitle} · {view === "history" ? progress.attempts.length + " attempts" : visibleQuestions.length + " questions"}</p>
+              <p>{chapterTitle} · {view === "history" ? chapterAttempts.length + " attempts" : visibleQuestions.length + " questions"}</p>
             </div>
             <div className="statistics-practice-toolbar__actions">
               <details className="statistics-practice-review">
@@ -435,7 +436,7 @@ export default function StatisticsPractice({
                   aria-pressed={selected}
                   onClick={() => chooseOption(option.id)}>
                   <span className="statistics-practice-option__letter">{option.id}</span>
-                  <span className="statistics-practice-option__text"><MarkdownReader source={option.text} revealAnswers={false} /></span>
+                  <span className="statistics-practice-option__text">{option.text}</span>
                 </button>
               );
             })}
@@ -464,7 +465,7 @@ export default function StatisticsPractice({
         </LearningPlayerShell>
       ) : null}
 
-      {view !== "question" && progress.attempts.length > 0 && (
+      {view !== "question" && chapterAttempts.length > 0 && (
         <p className="statistics-practice-storage-note">
           Progress, bookmarks and attempt history are saved in this browser only.
           <button type="button" onClick={retryStatisticsPracticeSave}>Retry save</button>
