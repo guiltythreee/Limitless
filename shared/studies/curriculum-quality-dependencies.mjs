@@ -253,9 +253,15 @@ export function buildCurriculumQualityDependencyGraph(registrations = []) {
           edition: reference.edition ?? null,
           sections: Array.isArray(reference.sections) ? [...reference.sections] : [],
           sourceUrl: reference.sourceUrl ?? null,
+          issuingAuthority: reference.issuingAuthority ?? null,
           verificationStatus: reference.verificationStatus ?? null,
+          lastVerifiedAt: reference.lastVerifiedAt ?? null,
+          authorityReviewStatus: reference.authorityReviewStatus ?? null,
+          authorityReviewer: reference.authorityReviewer ?? null,
+          authorityReviewedAt: reference.authorityReviewedAt ?? null,
           revision: reference.revision ?? null,
-          contentHash: reference.contentHash ?? null
+          contentHash: reference.contentHash ?? null,
+          contentHashScope: reference.contentHashScope ?? null
         });
         addDependency(profileNode, referenceNode, "profile-reference");
       }

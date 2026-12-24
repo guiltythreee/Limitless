@@ -106,6 +106,8 @@ jobs:
           node --check shared/studies/curriculum-integrity.mjs
           node --check shared/studies/curriculum-quality-dependencies.mjs
           node --check shared/studies/curriculum-quality-dependencies.test.mjs
+          node --check shared/studies/curriculum-quality-reference-drift.mjs
+          node --check shared/studies/curriculum-quality-reference-drift.test.mjs
           node --check shared/studies/curriculum-quality-assets.mjs
           node --check shared/studies/curriculum-quality-assets.test.mjs
           node --check shared/studies/curriculum-quality-contract.mjs
@@ -142,6 +144,8 @@ jobs:
           node codeforces-red/cp-scroll-usability.test.mjs
       - name: Test curriculum quality evidence dependency graph
         run: node shared/studies/curriculum-quality-dependencies.test.mjs
+      - name: Test curriculum reference baseline drift and freshness
+        run: node shared/studies/curriculum-quality-reference-drift.test.mjs
       - name: Test local curriculum illustration asset validation
         run: node shared/studies/curriculum-quality-assets.test.mjs
       - name: Test curriculum quality CI change-impact adapter
