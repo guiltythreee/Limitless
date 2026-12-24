@@ -89,7 +89,7 @@ const studyAccentSurface = "#dbeaf1";
 assert.ok(ratio(studyAccent, studyAccentSurface) >= 4.5, "Probability-family light-theme accent text must meet WCAG AA on its raised surface");
 for (const path of ["probability-source/app/globals.css", "linear-algebra-source/app/globals.css", "logical-reasoning-source/app/globals.css"]) {
   const source = readFileSync(new URL("../" + path, import.meta.url), "utf8");
-  assert.match(source, /--pa-blue:\\s*#145b96;/, path + " must use the accessible light-theme accent");
+  assert.match(source, /--pa-blue:\s*#145b96;/, path + " must use the accessible light-theme accent");
 }
 const gameTheory = readFileSync(new URL("../game-theory/index.html", import.meta.url), "utf8");
 assert.match(gameTheory, /--d:#9aaabd/, "Game Theory muted sidebar copy must meet contrast on its dark surface");
