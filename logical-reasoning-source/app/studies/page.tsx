@@ -56,10 +56,7 @@ export default function LogicalReasoningStudiesLanding() {
           <div className="relative max-w-3xl">
             <div className="eyebrow">Studies &amp; Disciplines</div>
             <h1 className="serif mt-3 text-5xl leading-none tracking-tight text-parchment md:text-7xl">Logical Reasoning</h1>
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">A structured logical reasoning curriculum from truth tables and deduction through puzzles, constraint reasoning and quant-interview problem solving.</p>
-            <div className="mt-6 flex flex-wrap gap-2 text-[9px] uppercase tracking-[.13em] text-dim">
-              <span className="border border-gold/20 px-3 py-2">Active discipline</span><span className="border border-gold/20 px-3 py-2">1 learning route</span><span className="border border-gold/20 px-3 py-2">{pathways.length} pathways</span>
-            </div>
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">Logic, deduction, proofs, constraint reasoning and quantitative-interview puzzles.</p>
           </div>
         </section>
 
