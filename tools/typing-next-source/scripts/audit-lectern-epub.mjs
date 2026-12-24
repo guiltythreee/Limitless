@@ -665,7 +665,7 @@ try {
       });
       const packageManifest = new Map(packageItems.map(item => [item.id, item]));
       if (fixture.key === "w3c-relative-resource") {
-        const packageXhtml = await Promise.all(packageZip.file(/\\.xhtml$/i).map(file => file.async("string")));
+        const packageXhtml = await Promise.all(packageZip.file(/\.xhtml$/i).map(file => file.async("string")));
         assert.ok(packageXhtml.some(content =>
           content.includes('alt="Photo of a large medieval building with a church bell tower on its left end."') &&
           content.includes("<figcaption>Photograph of a medieval monastery</figcaption>")
