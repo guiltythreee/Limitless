@@ -539,7 +539,7 @@ export default function StatisticsPractice({
                   aria-pressed={selected}
                   onClick={() => chooseOption(option.id)}>
                   <span className="statistics-practice-option__letter">{option.id}</span>
-                  <span className="statistics-practice-option__text">{option.text}</span>
+                  <div className="statistics-practice-option__text"><MarkdownReader source={option.text} revealAnswers={false} /></div>
                 </button>
               );
             })}
