@@ -13,3 +13,9 @@
   cursor: default;
   opacity: 1;
 }
+
+/* WCAG AA: code and section labels on the light Studies reference surface. */
+html[data-theme="light"] .ds-page .study-sidebar .study-kicker,
+html[data-study-theme="light"] .ds-page .study-sidebar .study-kicker,
+html[data-theme="light"] .ds-page .ds-code code,
+html[data-study-theme="light"] .ds-page .ds-code code { color: #07546a; }
