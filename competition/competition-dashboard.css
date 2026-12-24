@@ -1308,3 +1308,9 @@ html[data-theme="light"] .competition-page {
   --comp-accent:#276da9;
 }
 html[data-theme="light"] .safety-panel { border-color:#326996; }
+
+/* WCAG AA corrections for status and session copy on their actual dark/light surfaces. */
+.competition-page #competition-offline-status { color: #a8bfd7 !important; }
+.competition-page #next-session > .section-heading-row > div > h2 { color: #eaf3ff !important; }
+.competition-page #next-session > .section-heading-row > p { color: #a8bfd7 !important; }
+.competition-page .overview-syllabus-summary > span:first-child > .card-label { color: #1b4f7c !important; }
