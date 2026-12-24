@@ -2,4 +2,4 @@
 :HL["/logical-reasoning/_next/static/chunks/2pnw6rz8gjlvt.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"logical-reasoning-c4a785d10b0336cae653","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"logical-reasoning-fee8d77811b514f7c09e","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
