@@ -71,6 +71,8 @@ The updated structural tests cover shared stylesheet adoption for Calculus, Stat
 
 - A later browser-quality run exposed one stale test selector after removing the duplicate Calculus Previous/Next row: the audit still queried `#calculus-next` / `#calculus-previous`, although the rendered page correctly retained only the bottom pair. Updated `tooling/web-quality/audit-calculus.mjs` to use `#calculus-next-bottom` / `#calculus-previous-bottom`, and added regression assertions tying the page and audit selectors together. The selector correction is committed; a fresh exact-head browser-quality result is still pending. Do not treat the older browser-quality failure as resolved until that job passes.
 
+- A fresh exact-head Logical Reasoning offline acceptance run then found one stale selector in `tools/typing-next-source/scripts/audit-logical-reasoning-offline.mjs`: it still attempted to choose “All questions” through the removed `What to practise` dropdown. Updated it to open Browse chapters and then select All questions. A structural assertion now keeps the browser audit aligned with the single chapter navigator.
+
 ## Validation boundary
 
 - **Previously validated baseline:** `0017c6ab8e5dcf9cccd6407859b23be9d55bf10b`. Later navigation and browser-audit follow-ups are committed after that baseline and require fresh exact-head validation on `feat/probability-focused-study-workspace-20261224`.
