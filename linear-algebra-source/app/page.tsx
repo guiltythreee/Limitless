@@ -197,7 +197,7 @@ export default function Home() {
             </div>
           </button>
           <div className="flex items-center gap-2">
-            <button onClick={toggleTheme} aria-label="Switch between dark and light theme" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
+            <button onClick={toggleTheme} className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
             <a href="/" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">↖ Limitless</a>
           </div>
         </div>
@@ -241,7 +241,7 @@ export default function Home() {
               <article ref={articleRef} className="algebra-lesson-panel panel flex min-h-[320px] min-w-0 scroll-mt-24 items-center justify-center p-8 text-center">
                 <div>
                   <div className="eyebrow mb-3">The Archive</div>
-                  <h3 className="serif text-2xl md:text-3xl">Choose a chapter to begin</h3>
+                  <h2 className="serif text-2xl md:text-3xl">Choose a chapter to begin</h2>
                   <p className="mt-3 text-sm leading-6 text-dim">Open a sequence in the chapters list, then pick a topic.</p>
                 </div>
               </article>
@@ -260,7 +260,7 @@ export default function Home() {
     Download offline lesson
   </button>
 )}</div>
-              <h3 className="serif mt-4 text-3xl leading-tight md:text-4xl">{activeLesson.title}</h3>
+              <h2 className="serif mt-4 text-3xl leading-tight md:text-4xl">{activeLesson.title}</h2>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-dim">{activeLesson.description}</p>
 
               {createStudyModeTabs(createElement, {
