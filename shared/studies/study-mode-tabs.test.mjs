@@ -153,7 +153,7 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   const filterDisclosure = practice.slice(filterDisclosureStart, filterDisclosureEnd);
   assert.ok(filterDisclosure.includes('aria-label="Attempt status"') && filterDisclosure.includes('aria-label="Difficulty"') && filterDisclosure.includes('aria-label="Sort"'), `${app} retains accessible labels for every filter`);
   assert.ok(!practice.includes('className="study-utility-toolbar"'), `${app} removes the always-visible filter and sort rows`);
-  assert.ok(practice.includes('const activeControlCount = Number(isFiltered) + Number(sort !== "order");'), `${app} indicates active filters and sorting in the disclosure summary`);
+  assert.ok(practice.includes('const activeControlCount = Number(status !== "all") + Number(diff !== "all") + Number(sort !== "order");'), `${app} counts status, difficulty and sorting independently in the disclosure summary`);
   assert.ok(!practice.includes("Hide Attempted"), `${app} does not expose a second control equivalent to Attempt status = Unattempted`);
   assert.ok(practice.includes('view !== "saved" &&') && practice.includes('view !== "mistakes" &&') && practice.includes('view !== "history" &&'), `${app} hides the Review destination for the view already open`);
 

@@ -278,7 +278,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
     return (status === "all" || st === status) && (diff === "all" || q.difficulty === diff);
   });
   const isFiltered = status !== "all" || diff !== "all";
-  const activeControlCount = Number(isFiltered) + Number(sort !== "order");
+  const activeControlCount = Number(status !== "all") + Number(diff !== "all") + Number(sort !== "order");
   const queuePool = pool;
 
   const list = sort === "order" ? filtered : [...filtered].sort((a, b) => {
