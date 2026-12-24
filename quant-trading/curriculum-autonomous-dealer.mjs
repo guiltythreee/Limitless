@@ -4,9 +4,245 @@ const problem = (id, level, q, a, hints, commonWrong, whyWrong) => ({
   id, level, q, a, hints, commonWrong, whyWrong,
   sourceCheck: "Answer not confirmed by a published source; derive it from the stated challenge rules and lesson assumptions."
 });
-const worked = (id, level, q, a, failedApproach = null) => ({
-  id, level, q, a, ...(failedApproach ? { failedApproach } : {})
-});
+const WORKED_EXAMPLE_DETAILS = {
+  "ad-rfq-warm-1": {
+    methodSelection: "Translate the customer's side into the dealer's side, then calculate the dealer-side edge.",
+    reasoningSteps: [
+      "A customer BUY means the dealer sells, so the dealer executes at the ask of 100.20.",
+      "The dealer's immediate edge per unit is 100.20 − 100.00 = 0.20.",
+      "Multiply by the filled quantity: 12 × 0.20 = 2.40."
+    ],
+    interpretation: "The fill creates a positive mark-to-fair edge but leaves the dealer short 12 units. The 2.40 is not guaranteed realised profit because the asset can move after the fill.",
+    resultCheck: "The customer pays 12 × 100.20 = 1,202.40 while the reference value is 12 × 100.00 = 1,200.00; the difference is 2.40.",
+    unitsAndConditions: "Prices are per unit, quantity is 12 units, and the calculation excludes later markout, fees, hedge costs and inventory risk."
+  },
+  "ad-rfq-interview-1": {
+    methodSelection: "For a customer SELL, take the opposite side as dealer; calculate both the price edge and the cash/inventory signs.",
+    reasoningSteps: [
+      "The dealer buys 8 units at its bid of 99.70.",
+      "The edge per unit is 100.00 − 99.70 = 0.30, giving 8 × 0.30 = 2.40.",
+      "The dealer receives 8 units, so inventory changes by +8.",
+      "The dealer pays 8 × 99.70 = 797.60, so cash changes by −797.60."
+    ],
+    interpretation: "The dealer has a positive immediate mark-to-fair edge and becomes long 8 units. That new exposure can help or hurt depending on subsequent prices and hedging.",
+    resultCheck: "The received inventory is worth 8 × 100.00 = 800.00 at fair value; 800.00 − 797.60 = 2.40.",
+    unitsAndConditions: "Cash and edge are in currency units; inventory is in product units. Fees and subsequent price movement are excluded."
+  },
+  "ad-rfq-hard-1": {
+    methodSelection: "Separate customer-limit eligibility from competitive allocation, then assess whether improving the quote is worth the extra price concession.",
+    reasoningSteps: [
+      "For a customer BUY, the dealer's ask is eligible when it is at or below the hidden customer limit.",
+      "100.25 ≤ 100.40, so your ask is eligible.",
+      "The rival's ask of 100.20 is lower, so the rival wins the RFQ under the best-eligible-quote rule.",
+      "At 100.20 you would tie; below 100.20 you may win but surrender more edge. Estimate fill probability and post-fill risk before changing."
+    ],
+    interpretation: "Eligibility is necessary but not sufficient for a fill. A dealer must price against both the customer's hidden limit and competing dealers.",
+    resultCheck: "Check the direction twice: a customer BUY compares asks and the lowest eligible ask wins. A customer SELL compares bids and the highest eligible bid wins.",
+    unitsAndConditions: "All prices are per unit. The example assumes the stated limit and rival quote are evaluated at the same matching time; tie allocation follows the round's published rule."
+  },
+  "ad-fv-warm-1": {
+    methodSelection: "Apply the exact settlement identity by substitution; do not confuse an exact payoff rule with a noisy current-price estimate.",
+    reasoningSteps: [
+      "The published relation is B = 2A.",
+      "Substitute A = 50.40: B = 2 × 50.40 = 100.80."
+    ],
+    interpretation: "If the settlement rule is exact, B's settlement value is determined by A's settlement value. Before settlement, B's exchange price can still differ because of time, uncertainty and liquidity.",
+    resultCheck: "Reverse the relation: 100.80 ÷ 2 = 50.40, which recovers A.",
+    unitsAndConditions: "A and B are settlement prices in the same currency-per-unit convention; ignore fees and basis effects for this exact-rule example."
+  },
+  "ad-fv-interview-1": {
+    methodSelection: "Use linearity of expectation for a basket whose settlement is a weighted sum of two component values.",
+    reasoningSteps: [
+      "The A contribution is 0.5 × 101.20 = 50.60.",
+      "The C contribution is 0.5 × 98.80 = 49.40.",
+      "Add the contributions: 50.60 + 49.40 = 100.00."
+    ],
+    interpretation: "The basket estimate is the weighted average of the component estimates. The exact weights determine the settlement identity, while uncertainty in A and C still creates uncertainty in the basket.",
+    resultCheck: "The weights sum to 1 and the result 100.00 lies between 98.80 and 101.20, as expected for equal positive weights.",
+    unitsAndConditions: "All values are per-unit settlement estimates; the calculation assumes the stated 0.5/0.5 settlement weights."
+  },
+  "ad-fv-hard-1": {
+    methodSelection: "Evaluate the fitted conditional-mean model at the current observable input, then keep its residual uncertainty separate from the point estimate.",
+    reasoningSteps: [
+      "Multiply the lagged A value by the fitted slope: 1.8 × 52 = 93.60.",
+      "Add the fitted intercept: 93.60 + 1.50 = 95.10.",
+      "Retain the validation residual standard deviation of 0.60 as a measure of prediction dispersion."
+    ],
+    interpretation: "95.10 is a model estimate, not a known payoff. The 0.60 residual scale should influence quote width, position size and confidence in the relationship.",
+    resultCheck: "Substituting 52 into the stated equation reproduces 95.10; do not add or subtract 0.60 from every prediction as if it were a deterministic correction.",
+    unitsAndConditions: "The estimate and residual scale use the product's price units. The fitted relation is valid only for the data regime and decision-time information on which it was trained."
+  },
+  "ad-quote-warm-1": {
+    methodSelection: "Compute edge from the dealer's execution side: a customer BUY is filled against the dealer's ask.",
+    reasoningSteps: [
+      "The dealer sells at 100.30.",
+      "Subtract fair value: 100.30 − 100.20 = 0.10 per unit."
+    ],
+    interpretation: "The ask is 0.10 above fair value, so the immediate mark-to-fair edge is positive before adverse selection, fees and inventory effects.",
+    resultCheck: "The ask is above fair value, which is the correct sign for a positive dealer selling edge.",
+    unitsAndConditions: "The result is currency per unit; it is not total PnL until multiplied by filled quantity and adjusted for later costs and markout."
+  },
+  "ad-quote-interview-1": {
+    methodSelection: "Use conditional expected value: multiply the probability of winning by the quantity and the net edge conditional on a fill.",
+    reasoningSteps: [
+      "Immediate edge is 100.30 − 100.20 = 0.10 per unit.",
+      "Subtract the expected adverse markout of 0.04, leaving 0.06 net edge per filled unit.",
+      "Multiply by fill probability and quantity: 0.35 × 10 × 0.06 = 0.21."
+    ],
+    interpretation: "The quote has expected value 0.21 in this simplified model, even though most individual RFQs may not fill. The result is an expectation, not a guaranteed outcome.",
+    resultCheck: "The conditional net edge is positive and the win probability is between 0 and 1; do not subtract the 0.04 markout again elsewhere in the same calculation.",
+    unitsAndConditions: "The expected value is currency per RFQ; quantity is 10 units. The example excludes additional portfolio-risk charges and assumes the win-probability estimate is calibrated."
+  },
+  "ad-quote-hard-1": {
+    methodSelection: "Compare candidates using probability × quantity × conditional net edge, then state the assumptions that make this objective incomplete.",
+    reasoningSteps: [
+      "Candidate A: 0.60 × 20 × 0.03 = 0.36.",
+      "Candidate B: 0.25 × 20 × 0.12 = 0.60.",
+      "Candidate B has the larger simplified expected value, 0.60 versus 0.36."
+    ],
+    interpretation: "The wider quote wins less often but earns enough more per fill to have the higher expected value. It may still be inferior after inventory risk, correlated positions, tail losses or estimation error.",
+    resultCheck: "Recompute each candidate independently; B exceeds A by 0.24 in the simplified model.",
+    unitsAndConditions: "Expected values are currency per RFQ; each candidate is for 20 units. The comparison assumes calibrated win probabilities and ignores portfolio interactions and tail risk."
+  },
+  "ad-inv-warm-1": {
+    methodSelection: "Apply the cash and signed-inventory ledger from the dealer's perspective.",
+    reasoningSteps: [
+      "The dealer sells 10 units, so it receives 10 × 100.20 = 1,002.00 cash.",
+      "Selling reduces signed inventory by 10, so the position change is −10."
+    ],
+    interpretation: "The dealer has more cash but is now short 10 units. Cash alone is not profit; the short position must be valued at the later market or settlement price.",
+    resultCheck: "The dealer's execution cash flow is positive and the inventory change is negative, consistent with selling.",
+    unitsAndConditions: "Cash is in currency units and inventory is in product units; no fees or settlement mark are included."
+  },
+  "ad-inv-interview-1": {
+    methodSelection: "Compute settlement PnL as the cash flow plus signed inventory multiplied by the settlement price.",
+    reasoningSteps: [
+      "The sale adds 1,002 to cash.",
+      "The remaining short position is worth −10 × 100.50 = −1,005 at settlement.",
+      "Total contribution is 1,002 − 1,005 = −3."
+    ],
+    interpretation: "The original quote was 0.20 above the 100.00 reference, but the market subsequently rose by 0.50. The short position loses more than the initial edge earned.",
+    resultCheck: "The identity cash + inventory × settlement price gives 1,002 + (−10 × 100.50) = −3.",
+    unitsAndConditions: "Cash and PnL are in currency units; inventory is −10 units and settlement is 100.50 per unit. Excludes fees, penalties and other products."
+  },
+  "ad-inv-hard-1": {
+    methodSelection: "Use the linear inventory reservation-price shift, then centre a symmetric quote around the shifted value.",
+    reasoningSteps: [
+      "Reservation price: r = V − γx = 50 − 0.02 × 20 = 49.60.",
+      "Bid: 49.60 − 0.15 = 49.45.",
+      "Ask: 49.60 + 0.15 = 49.75."
+    ],
+    interpretation: "The dealer is long, so its reservation price and both quote sides shift down. This makes selling more attractive and discourages adding to the long position.",
+    resultCheck: "The midpoint of 49.45 and 49.75 is 49.60 and the full spread is 0.30.",
+    unitsAndConditions: "Prices are per unit; inventory is +20 units; γ = 0.02 is an illustrative risk coefficient and h = 0.15 is the half-spread. This is a stylised model, not the full Avellaneda–Stoikov policy."
+  },
+  "ad-regime-warm-1": {
+    methodSelection: "Map the round number to the published complexity tier before selecting a model.",
+    reasoningSteps: [
+      "Rounds 1–2 are the introductory tier.",
+      "Rounds 3–5 introduce probabilistic product relationships and lead–lag effects."
+    ],
+    interpretation: "A strategy that works in the first tier should not be assumed to work unchanged when relationships must be estimated from data.",
+    resultCheck: "Check the round table in the problem statement; do not infer mechanics from the round number alone when the participant kit differs.",
+    unitsAndConditions: "This is a round classification, not a price or PnL calculation; exact mechanics remain round-kit dependent."
+  },
+  "ad-regime-interview-1": {
+    methodSelection: "Standardise the residual using its validation mean and standard deviation.",
+    reasoningSteps: [
+      "Subtract the validation mean: 0.80 − 0 = 0.80.",
+      "Divide by the validation standard deviation: 0.80 ÷ 0.20 = 4."
+    ],
+    interpretation: "A residual four standard deviations from the validation mean is unusual and warrants investigation. It could be a shock, data error or relationship break; the statistic alone does not identify the cause.",
+    resultCheck: "A z-score of 4 corresponds to four validation standard deviations, not four price units.",
+    unitsAndConditions: "The residual and its standard deviation share price units; the z-score is dimensionless. The validation distribution must remain relevant to the current regime."
+  },
+  "ad-regime-hard-1": {
+    methodSelection: "Compute volume-weighted average price from executed quantities and prices, not from the best displayed price or a simple midpoint.",
+    reasoningSteps: [
+      "First-level notional is 40 × 100.00 = 4,000.",
+      "Second-level notional is 60 × 100.10 = 6,006.",
+      "Total notional is 10,006 and total quantity is 100, so VWAP = 10,006 ÷ 100 = 100.06."
+    ],
+    interpretation: "The second 60 units execute at a worse price because the first 40 units exhaust the best level. A midpoint-only hedge model understates execution cost when liquidity is finite.",
+    resultCheck: "The VWAP is between 100.00 and 100.10 and is closer to 100.10 because 60% of the quantity executes there.",
+    unitsAndConditions: "Prices are per unit, quantities are units and the calculation assumes the stated two execution levels with no extra fees."
+  },
+  "ad-research-warm-1": {
+    methodSelection: "Use a paired comparison because baseline and candidate were evaluated on the same seed.",
+    reasoningSteps: [
+      "Candidate PnL is 15 and baseline PnL is 12.",
+      "Paired improvement is 15 − 12 = +3."
+    ],
+    interpretation: "The candidate improved by 3 on this particular seed. One seed is a debugging observation, not evidence of a stable strategy improvement.",
+    resultCheck: "Reverse the subtraction: baseline 12 plus improvement 3 equals candidate 15.",
+    unitsAndConditions: "PnL uses the simulator's currency units; both strategies must share the same seed, fees and evaluation conditions."
+  },
+  "ad-research-interview-1": {
+    methodSelection: "Compute the paired-difference mean, sample standard deviation and standard error.",
+    reasoningSteps: [
+      "Mean difference is (2 + 4 − 1 + 3) ÷ 4 = 2.",
+      "Squared deviations from 2 are 0, 4, 9 and 1; their sum is 14.",
+      "Sample variance is 14 ÷ (4 − 1) = 14/3, so sample standard deviation is about 2.16.",
+      "Standard error is 2.16 ÷ √4 = 1.08."
+    ],
+    interpretation: "The estimated mean improvement is positive, but four seeds give substantial uncertainty. More independent paired sessions are needed before claiming a robust effect.",
+    resultCheck: "The deviations sum to zero and the sample-variance denominator is n − 1 = 3, not n = 4.",
+    unitsAndConditions: "All differences and dispersion measures are in PnL units; seeds must be independent and paired across baseline and candidate."
+  },
+  "ad-research-hard-1": {
+    methodSelection: "Identify selection bias from repeated strategy search, then design an untouched evaluation.",
+    reasoningSteps: [
+      "Each of the 100 parameter settings is evaluated on noisy data.",
+      "Selecting the maximum Sharpe chooses both genuine signal and favourable noise.",
+      "The more settings tested, the greater the opportunity for an extreme result by chance.",
+      "Freeze the selected specification and evaluate it on an untouched set of independent sessions; report all trials and uncertainty."
+    ],
+    interpretation: "A best observed Sharpe of 2.1 is a selected maximum, not an unbiased estimate of future performance. The search process itself must be included in the evidence.",
+    resultCheck: "The experiment log should contain all 100 settings, selection criteria and the untouched holdout results; reporting only the winner fails this check.",
+    unitsAndConditions: "Sharpe is dimensionless after annualisation convention; comparisons require consistent return frequency, costs and risk-free assumptions."
+  },
+  "ad-code-warm-1": {
+    methodSelection: "Convert the customer side to the dealer side, then apply the baseline edge before tick rounding.",
+    reasoningSteps: [
+      "A customer BUY means the dealer sells, so the dealer quotes an ask.",
+      "The baseline ask is fair value plus edge: 80.00 + 0.15 = 80.15."
+    ],
+    interpretation: "The price is the unrounded dealer ask. The official helper must then place it on the product's tick grid.",
+    resultCheck: "The ask is above fair value by exactly 0.15; a price below fair value would reverse the intended dealer edge.",
+    unitsAndConditions: "Prices and edge are per unit. This is before tick rounding, inventory skew and any product-specific constraints."
+  },
+  "ad-code-interview-1": {
+    methodSelection: "For a customer SELL, compute the dealer bid below the inventory-adjusted reservation price.",
+    reasoningSteps: [
+      "The customer sells, so the dealer buys and submits a bid.",
+      "Subtract the half-spread from reservation price: 40.12 − 0.10 = 40.02.",
+      "Pass the unrounded value through the SDK's side-aware tick helper."
+    ],
+    interpretation: "The inventory-adjusted reservation price is the quote centre; the bid is lower by one half-spread to preserve the dealer's intended edge.",
+    resultCheck: "The bid is below 40.12 by 0.10. Verify the returned tick-rounded value using the actual SDK helper.",
+    unitsAndConditions: "Prices are per unit; 40.12 is the reservation price and 0.10 is the half-spread. This is before tick rounding."
+  },
+  "ad-code-hard-1": {
+    methodSelection: "Quantise the desired hedge to an integer number of lots, then calculate the residual exposure.",
+    reasoningSteps: [
+      "A lot contains 5 units; 13 units contain two complete lots plus 3 units.",
+      "Two lots correspond to 2 × 5 = 10 units.",
+      "Selling 10 reduces the long position from +13 to +3."
+    ],
+    interpretation: "The hedge respects the lot-size constraint but cannot eliminate the final 3 units. The residual remains a risk exposure and must be tracked.",
+    resultCheck: "10 is divisible by 5, and 13 − 10 = 3. A 13-unit sell would violate the lot size.",
+    unitsAndConditions: "Inventory and hedge quantity are product units; lot size is 5 units. The exact SDK rounding convention must be checked in the participant kit."
+  }
+};
+
+const worked = (id, level, q, a, failedApproach = null) => {
+  const details = WORKED_EXAMPLE_DETAILS[id];
+  if (!details) throw new Error(`Missing structured worked-example details for ${id}`);
+  return {
+    id, level, q, a, setup: q, ...details,
+    ...(failedApproach ? { failedApproach } : {})
+  };
+};
 
 export const QUANT_CURRICULUM_AUTONOMOUS_DEALER = {
   "autonomous-dealer": {
