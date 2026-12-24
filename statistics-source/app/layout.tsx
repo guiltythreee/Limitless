@@ -1,3 +1,4 @@
+import "./globals.css";
 import "./statistics-reader.css";
 import "../../shared/learning-player/player.css";
 import type { Metadata } from "next";
