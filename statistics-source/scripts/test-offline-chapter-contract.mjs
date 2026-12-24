@@ -13,6 +13,8 @@ const chapterPage = readFileSync(path.join(root, "app", "chapters", "[chapter]",
 const studiesPage = readFileSync(path.join(root, "app", "studies", "page.tsx"), "utf8");
 const standaloneHelper = readFileSync(path.resolve(root, "..", "shared", "offline", "standalone-export.js"), "utf8");
 const readerCss = readFileSync(path.join(root, "app", "statistics-reader.css"), "utf8");
+const layout = readFileSync(path.join(root, "app", "layout.tsx"), "utf8");
+const learnerExperienceCss = readFileSync(path.resolve(root, "..", "shared", "studies", "learner-experience.css"), "utf8");
 const practiceRoute = readFileSync(path.join(root, "app", "chapters", "[chapter]", "practice", "page.tsx"), "utf8");
 const practiceComponent = readFileSync(path.join(root, "app", "practice", "StatisticsPractice.tsx"), "utf8");
 const practiceStore = readFileSync(path.join(root, "app", "practice", "store.ts"), "utf8");
@@ -321,3 +323,50 @@ test("Statistics practice preserves unknown root fields in an existing progress 
   }
 });
 
+
+
+test("Statistics reader and offline controls use the shared theme-aware learner roles", () => {
+  assert.match(layout, /learner-experience\\.css/);
+  assert.match(readerCss, /color: var\\(--le-cyan\\)/);
+  assert.match(readerCss, /border-left: 3px solid var\\(--le-cyan\\)/);
+  assert.match(readerCss, /background: var\\(--le-surface\\)/);
+  assert.match(readerCss, /background: var\\(--le-active\\)/);
+  assert.match(readerCss, /color: var\\(--le-ink\\)/);
+  assert.match(readerCss, /color: var\\(--le-muted\\)/);
+  assert.doesNotMatch(readerCss, /#46b9cd|rgba\\(10, 19, 38, \\.62\\)|var\\(--study-neon-(?:line|cyan|muted|text)/);
+});
+
+function relativeLuminance(hex) {
+  const channels = hex.slice(1).match(/.{2}/g).map((channel) => parseInt(channel, 16) / 255);
+  const linear = channels.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(foreground, background) {
+  const values = [relativeLuminance(foreground), relativeLuminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+test("shared learner text and focus roles meet contrast thresholds in both themes", () => {
+  const roleValues = (role) => [...learnerExperienceCss.matchAll(
+    new RegExp("--le-" + role + ":\\\\s*(#[0-9a-f]{6})", "gi"),
+  )].map((match) => match[1]);
+  const roles = {
+    ink: roleValues("ink"),
+    muted: roleValues("muted"),
+    surface: roleValues("surface"),
+    cyan: roleValues("cyan"),
+  };
+  for (const [name, values] of Object.entries(roles)) {
+    assert.equal(values.length, 2, "expected dark and light values for --le-" + name);
+  }
+  for (const themeIndex of [0, 1]) {
+    const surface = roles.surface[themeIndex];
+    assert.ok(contrastRatio(roles.ink[themeIndex], surface) >= 4.5,
+      "primary learner text must meet WCAG AA in " + (themeIndex ? "light" : "dark") + " theme");
+    assert.ok(contrastRatio(roles.muted[themeIndex], surface) >= 4.5,
+      "secondary learner text must meet WCAG AA in " + (themeIndex ? "light" : "dark") + " theme");
+    assert.ok(contrastRatio(roles.cyan[themeIndex], surface) >= 3,
+      "focus/accent role must meet non-text contrast in " + (themeIndex ? "light" : "dark") + " theme");
+  }
+});
