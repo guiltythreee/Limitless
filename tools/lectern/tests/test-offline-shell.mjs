@@ -36,6 +36,7 @@ for (const stylesheet of ["/theme.css", "/theme-backgrounds.css", "/site-header.
     assert.ok(included.has(target), "local stylesheet resource missing from offline manifest: " + target);
   }
 }
+assert.ok(included.has("/site-theme.js"), "shared site theme runtime must remain available offline");
 assert.ok(included.has("/tools/lectern/vendor/pdf.worker.min.mjs"));
 assert.ok(included.has("/tools/lectern/vendor/pdf-lib.min.js"));
 for (const asset of [
