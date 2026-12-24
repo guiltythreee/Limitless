@@ -1355,8 +1355,8 @@ html[data-theme="light"] .safety-panel { border-color:#326996; }
 
 /* Restore readable theme contrast for the generated next-session and offline status surfaces. */
 html[data-theme="light"] #competition-offline-status { background:#f2f7fc !important; color:#3e5872 !important; border-color:#c7d8e7 !important; }
-html[data-theme="light"] .next-session-card { background:#f8fbff; border:1px solid #d3dfeb; border-radius:14px; padding:18px; }
-html[data-theme="light"] .next-session-card h2 { color:#1e3c5a; }
-html[data-theme="light"] .next-session-card p { color:#526b83; }
-html[data-theme="dark"] .next-session-card p { color:#b4c7d9; }
+html[data-theme="light"] #next-session > .section-heading-row { background:#f8fbff; border:1px solid #d3dfeb; border-radius:14px; padding:18px; }
+html[data-theme="light"] #next-session > .section-heading-row > div > h2 { color:#1e3c5a; }
+html[data-theme="light"] #next-session > .section-heading-row > p { color:#526b83; }
+html[data-theme="dark"] #next-session > .section-heading-row > p { color:#b4c7d9; }
 html[data-theme="light"] .overview-syllabus-summary .card-label { color:#1d6095; }
