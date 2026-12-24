@@ -26,8 +26,8 @@ import {
 const LearningPlayerShell = (props: Parameters<typeof createLearningPlayerShell>[1]) =>
   createLearningPlayerShell(createElement, props);
 
-type ListView = "all" | "bookmarks" | "mistakes";
-type View = ListView | "history" | "question";
+type ListView = "all" | "bookmarks" | "mistakes" | "history";
+type View = ListView | "question";
 type StatusFilter = "all" | "unattempted" | "correct" | "incorrect";
 type SortMode = "source" | "recent";
 
@@ -155,23 +155,44 @@ export default function StatisticsPractice({
     setView(returnView);
   }
 
-  function openQuestion(question: StatisticsMcq, from: ListView) {
+  function openQuestion(
+    question: StatisticsMcq,
+    from: ListView,
+    attemptToRestore?: (typeof progress.attempts)[number],
+  ) {
     const index = questions.findIndex(item => item.id === question.id);
     if (index < 0) return;
-    const next = selectPlayerQuestion(
+    let next = selectPlayerQuestion(
       createLearningPlayerSession<StatisticsMcq, StatisticsPlayerAnswer>(questions),
       index,
     );
-    const draft = progress.drafts[question.id];
-    if (draft?.optionId) {
-      setSession(setPlayerAnswer(next, statisticsPlayerAdapter, {
-        kind: "single-choice",
-        optionId: draft.optionId,
-      }));
+    if (attemptToRestore) {
+      const answer: StatisticsPlayerAnswer = { kind: "single-choice", optionId: attemptToRestore.optionId };
+      next = setPlayerAnswer(next, statisticsPlayerAdapter, answer);
+      next = {
+        ...next,
+        state: { ...next.state, phase: "review", elapsedMs: attemptToRestore.elapsedMs },
+        submissions: [{
+          question: { courseId: "statistics", questionId: question.id },
+          answer,
+          grade: statisticsPlayerAdapter.grade(question, answer),
+          elapsedMs: attemptToRestore.elapsedMs,
+          submittedAt: attemptToRestore.submittedAt,
+          mode: "practice",
+        }],
+      };
+      setElapsedMs(attemptToRestore.elapsedMs);
     } else {
-      setSession(next);
+      const draft = progress.drafts[question.id];
+      if (draft?.optionId) {
+        next = setPlayerAnswer(next, statisticsPlayerAdapter, {
+          kind: "single-choice",
+          optionId: draft.optionId,
+        });
+      }
+      setElapsedMs(draft?.elapsedMs ?? 0);
     }
-    setElapsedMs(draft?.elapsedMs ?? 0);
+    setSession(next);
     setReturnView(from);
     setTimerSeed(value => value + 1);
     setView("question");
@@ -358,7 +379,7 @@ export default function StatisticsPractice({
                   const question = questionById.get(attempt.questionId);
                   if (!question) return null;
                   return (
-                    <button key={attempt.id} type="button" className="statistics-practice-row" onClick={() => openQuestion(question, "all")}>
+                    <button key={attempt.id} type="button" className="statistics-practice-row" onClick={() => openQuestion(question, "history", attempt)}>
                       <span className={attempt.correct ? "statistics-practice-status is-correct" : "statistics-practice-status is-incorrect"}>{attempt.correct ? "✓" : "×"}</span>
                       <span className="statistics-practice-row__main"><strong>{question.code} · {question.topic}</strong><small>Attempt {reviewRows.length - index} · {formatTime(attempt.elapsedMs)}</small></span>
                       <time dateTime={new Date(attempt.submittedAt).toISOString()}>{new Date(attempt.submittedAt).toLocaleDateString()}</time>
@@ -383,7 +404,7 @@ export default function StatisticsPractice({
                       return (
                         <li key={question.id}>
                           <button type="button" className="statistics-practice-row" data-statistics-question={question.id}
-                            onClick={() => openQuestion(question, view === "bookmarks" || view === "mistakes" ? view : "all")}>
+                            onClick={() => openQuestion(question, view, view === "mistakes" ? latest.get(question.id) : undefined)}>
                             <span className={attempt ? attempt.correct ? "statistics-practice-status is-correct" : "statistics-practice-status is-incorrect" : "statistics-practice-status"}>
                               {attempt ? attempt.correct ? "✓" : "×" : "·"}
                             </span>
