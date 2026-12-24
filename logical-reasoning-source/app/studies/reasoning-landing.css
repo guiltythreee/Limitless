@@ -18,8 +18,8 @@
   color: var(--pa-text);
 }
 :root[data-theme="light"] .reasoning-studies-page {
-  --pa-accent: #176fc0;
-  --pa-accent-strong: #0b79d8;
+  --pa-accent: #0f5189;
+  --pa-accent-strong: #0b5f9f;
   --pa-accent-soft: rgba(36, 125, 207, .09);
   --pa-line: rgba(35, 105, 174, .23);
   --pa-text: #172b43;
