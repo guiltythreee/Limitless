@@ -503,8 +503,8 @@ html:not([data-theme="light"]) .learner-experience .cs-hero {
   font-size: .7rem !important;
 }
 
-/* The Studies landing hero keeps the course identity and essential metadata,
-   but no longer spends a large block on decorative spacing. */
+/* The Studies landing hero keeps the discipline name and a short learner-facing
+   description; internal route metadata belongs in the curriculum below. */
 :is(.probability-studies-page, .algebra-studies-page, .reasoning-studies-page)
   :is(.probability-studies-hero, .algebra-studies-hero, .reasoning-studies-hero) {
   min-height: 0 !important;
