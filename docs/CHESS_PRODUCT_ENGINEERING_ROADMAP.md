@@ -3,7 +3,7 @@
 **Status:** canonical internal product and engineering plan  
 **Owner outcome:** FIDE classical 2100; Lichess 2200 is a separate training-platform proxy  
 **Authority:** [Issue #858](https://github.com/guiltythreee/Limitless/issues/858)  
-**Implementation:** [Chess PR #1370](https://github.com/guiltythreee/Limitless/pull/1370)  
+**Implementation:** [Chess PR #1448](https://github.com/guiltythreee/Limitless/pull/1448)  
 **Related evidence:** [Reuse audit](CHESS_REUSE_AUDIT_2026-12-23.md) · [Chess handoff](CHESS_TRAINER_HANDOFF.md)
 
 This document consolidates product scope, architecture boundaries, reuse decisions, data strategy, learning model, curriculum, delivery phases and release gates. It is an internal engineering artifact, not learner-facing product copy. Issue #858 remains the requirements and acceptance authority.
