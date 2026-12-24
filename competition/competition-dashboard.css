@@ -1339,3 +1339,11 @@ html[data-theme="light"] .roadmap-sequence-day{color:#227b6b}
 .competition-page .safety-copy p,
 .competition-page .competition-lede { font-size: 1rem; line-height: 1.65; }
 .competition-page .safety-result span { font-size: .875rem; line-height: 1.5; }
+
+/* Keep compact status and summary labels readable in the light palette. */
+html[data-theme="light"] .competition-page { --comp-muted: #40566c; }
+html[data-theme="light"] #competition-offline-status { color: #40566c !important; }
+html[data-theme="light"] #next-session .section-heading-row h2 { color: #1e3c5a; }
+html[data-theme="light"] #next-session .section-heading-row p { color: #40566c; }
+html[data-theme="light"] .overview-card .card-label { color: #315b7d; }
+html[data-theme="light"] .syllabus-summary-action { color: #185b91; }

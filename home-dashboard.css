@@ -792,7 +792,7 @@ html[data-theme="light"] .learning-pulse-quickview-meta { color: #526f89; }
 html[data-theme="light"] .learning-pulse-quickview-scope { color: #657f96; }
 html[data-theme="light"] .learning-pulse-details { background: #f8fbff; border-color: #c4d4e2; }
 html[data-theme="light"] .learning-pulse-details>summary { color: #1d3c59; }
-html[data-theme="light"] .learning-pulse-details>summary span:last-child { color: #607a91; }
+html[data-theme="light"] .learning-pulse-details>summary span:last-child { color: #425a72; }
 @media (max-width: 600px) {
   .learning-intelligence-panel { padding: 11px 12px; }
   .learning-pulse-quickview { padding: 10px 11px; }
@@ -911,3 +911,5 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
 .home-dashboard-page .home-topbar .brand { color: var(--ll-accent); }
 .home-dashboard-page .home-footer { color: var(--ll-muted); }
 .home-dashboard-page .home-footer span { color: var(--ll-accent); }
+
+html[data-theme="light"] .global-search kbd { background: #e5eef7; color: #37536c; border: 1px solid #c3d2df; }
