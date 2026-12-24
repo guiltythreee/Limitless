@@ -242,6 +242,8 @@ const statisticsStudiesPage = readFileSync(resolve(root, "statistics-source/app/
 assert.ok(!statisticsStudiesPage.includes('aria-labelledby="statistics-chapters-title"'), "Statistics Studies does not render a second chapter list");
 assert.ok(!statisticsStudiesPage.includes("statisticsChapters.map"), "chapter selection remains on the course root only");
 assert.equal((statisticsStudiesPage.match(/className="statistics-studies-open"/g) ?? []).length, 1, "Statistics Studies exposes one entry into the course workspace");
+assert.ok(statisticsStudiesPage.includes('href="/#continue-learning"'), "Statistics Studies provides one route back to the global Studies directory");
+assert.equal((statisticsStudiesPage.match(/href="\/#continue-learning"/g) ?? []).length, 1, "Statistics Studies keeps its global return route once");
 assert.ok(statisticsStudiesPage.includes('href="/"'), "the Statistics entry point opens its canonical course workspace");
 const statisticsStyles = readFileSync(resolve(root, "statistics-source/app/statistics-reader.css"), "utf8");
 assert.ok(statisticsStyles.includes(".statistics-studies-open"), "the Statistics workspace entry uses a dedicated compact action style");
