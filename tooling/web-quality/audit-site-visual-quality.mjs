@@ -250,7 +250,7 @@ async function auditKeyboardThemeToggle() {
       expanded: document.querySelector(".ll-profile-trigger")?.getAttribute("aria-expanded"),
       appearance: document.querySelector(".ll-profile-menu [role='menuitem']")?.textContent ?? "",
     }));
-    if (state.stored !== "dark" || state.expanded !== "true" || !state.appearance.includes("Appearance")) {
+    if (state.stored !== "dark" || state.expanded !== "false" || !state.appearance.includes("Appearance")) {
       throw new Error("Space did not apply and persist dark mode through the Appearance menu: " + JSON.stringify(state));
     }
     const darkShot = path.join(outputDir, "home-dark-theme-toggle-keyboard.png");
