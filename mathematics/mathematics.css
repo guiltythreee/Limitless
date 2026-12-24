@@ -99,3 +99,41 @@ html[data-theme="light"] .mathematics-mobile-nav[open]>.mathematics-global{borde
 html[data-theme="light"] .mathematics-mobile-nav>.mathematics-global a{color:#6741a7}
 .mathematics-hero{align-items:flex-start;padding:22px 19px;gap:15px}.mathematics-hero-symbol{flex-basis:48px;height:48px;border-radius:13px;font-size:28px}.mathematics-branch-grid{grid-template-columns:1fr}.math-cross-disciplinary{align-items:flex-start;flex-wrap:wrap}.math-cross-disciplinary-copy{flex-basis:calc(100% - 65px)}.math-cross-disciplinary>a{margin-left:62px}}
 @media(max-width:480px){.mathematics-main{padding:16px 12px 24px}.mathematics-hero{display:block;padding:19px 17px}.mathematics-hero-symbol{margin-bottom:13px}.mathematics-branches-heading{flex-direction:column}.math-subject-grid{grid-template-columns:1fr}.math-branch{padding:14px}.mathematics-footer{flex-direction:column}.math-cross-disciplinary{padding:16px}.math-cross-disciplinary>a{margin-left:0}}
+
+
+/* Mathematics directory uses the shared semantic palette while retaining its violet identity. */
+.mathematics-page .mathematics-hero {
+  background: radial-gradient(ellipse at 85% 0%, color-mix(in srgb, var(--ll-secondary) 17%, transparent), transparent 45%),
+    linear-gradient(110deg, var(--ll-surface), var(--ll-surface-raised));
+  border-color: var(--ll-line);
+}
+.mathematics-page .mathematics-hero h1 { color: var(--ll-ink); font-size: clamp(2rem, 4vw, 3rem); }
+.mathematics-page .mathematics-hero p,
+.mathematics-page .math-branch-header p,
+.mathematics-page .math-subject-card small { color: var(--ll-muted); font-size: .9375rem; line-height: 1.55; }
+.mathematics-page .math-branch { border-color: var(--ll-line); background: var(--ll-surface); border-radius: var(--ll-radius); }
+.mathematics-page .math-branch-header h3,
+.mathematics-page .math-subject-card strong { color: var(--ll-ink); }
+.mathematics-page .math-branch-header h3 { font-size: 1.3rem; }
+.mathematics-page .math-subject-card { border-radius: 10px; padding: 14px; }
+.mathematics-page .math-subject-available { border-color: var(--ll-accent); }
+.mathematics-page .math-subject-planned { border-style: dashed; }
+.mathematics-page .math-subject-state { font-size: .75rem; letter-spacing: .03em; }
+.mathematics-page .mathematics-global a { font-size: .8125rem; }
+
+/* Supporting labels remain readable at compact directory density. */
+.mathematics-page .mathematics-meta,
+.mathematics-page .mathematics-breadcrumb,
+.mathematics-page .mathematics-branch-count,
+.mathematics-page .math-branch-index,
+.mathematics-page .mathematics-footer { font-size: .8125rem; line-height: 1.5; }
+.mathematics-page .mathematics-breadcrumb { font-size: .8125rem; }
+
+/* Subject cards use a stable raised surface; state remains encoded by their existing accents. */
+.mathematics-page .math-subject-card {
+  background: var(--ll-surface-raised);
+  border-color: var(--ll-line);
+}
+.mathematics-page .math-subject-card:hover { background: var(--ll-surface); }
+.mathematics-page .math-subject-card strong { color: var(--ll-ink); }
+.mathematics-page .math-subject-card small { color: var(--ll-muted); }
