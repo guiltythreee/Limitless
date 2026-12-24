@@ -34,10 +34,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: site-visual-quality-${{ github.event.pull_request.number || github.ref }}
-  # The 72-case browser matrix is expensive to restart. Let an active exact-head
-  # audit finish; GitHub will retain only the newest pending run in this group.
-  cancel-in-progress: false
+  group: site-visual-quality-v2-${{ github.event.pull_request.number || github.ref }}
+  # A newer source commit invalidates staged exports and screenshots from the
+  # previous head, so cancel stale audits and run only the latest exact head.
+  cancel-in-progress: true
 
 jobs:
   # This is a local build-only artifact; the reusable workflow has no deploy action.
