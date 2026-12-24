@@ -148,3 +148,14 @@ for (const [app, label] of [
   assert.ok(!hero.includes("<Link") && !hero.includes("<a "), `${label} introduction contains no shortcut buttons duplicating the navigation cards below`);
   assert.ok(!studies.includes('href="/">← Limitless</a>'), `${label} does not repeat the Limitless destination in both header and breadcrumb`);
 }
+
+
+const calculusPage = readFileSync(resolve(root, "calculus/index.html"), "utf8");
+assert.ok(!calculusPage.includes('id="calculus-previous"'), "Calculus renders one previous/next lesson control pair");
+assert.ok(!calculusPage.includes('id="calculus-next"'), "Calculus removes the duplicate controls above the lesson");
+assert.equal((calculusPage.match(/id="calculus-previous-bottom"/g) ?? []).length, 1, "Calculus keeps one previous-lesson action after the content");
+assert.equal((calculusPage.match(/id="calculus-next-bottom"/g) ?? []).length, 1, "Calculus keeps one next-lesson action after the content");
+
+const gameTheoryPage = readFileSync(resolve(root, "game-theory/index.html"), "utf8");
+assert.ok(gameTheoryPage.includes('id="topic-nav"'), "Game Theory retains its searchable topic navigator");
+assert.ok(!gameTheoryPage.includes('id="previous-topic"') && !gameTheoryPage.includes('id="next-topic"'), "Game Theory does not duplicate topic selection with a second previous/next control pair");
