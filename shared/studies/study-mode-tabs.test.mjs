@@ -197,7 +197,7 @@ for (const [app, label] of [
   const practiceCardStart = studies.indexOf('<article id="practice"');
   const practiceCardEnd = studies.indexOf("</article>", practiceCardStart);
   const practiceCard = studies.slice(practiceCardStart, practiceCardEnd);
-  assert.equal((practiceCard.split('href="/practice/').slice(1).length ?? []).length, 1, `${label} has one question-bank action on its Studies landing page`);
+  assert.equal(practiceCard.split('href="/practice/').length - 1, 1, `${label} has one question-bank action on its Studies landing page`);
   assert.ok(!practiceCard.includes("Topic-wise questions") && !practiceCard.includes("Bookmarked questions") && !practiceCard.includes("My mistakes") && !practiceCard.includes("Test history"), `${label} does not duplicate internal Practice/Review navigation on the Studies landing page`);
   assert.ok(practiceCard.includes("Browse chapters") || practiceCard.includes("Open question bank"), `${label} presents one clear entry point to the full question workspace`);
 
