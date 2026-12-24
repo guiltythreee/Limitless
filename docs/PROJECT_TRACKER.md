@@ -1,3 +1,12 @@
+# Bookkeys production acceptance — 24 December 2026
+
+- Current-main source confirms that `/tools/typing/` embeds the preserved standalone `bookkeys-legacy.html` reader and the old `bookkeys.html` URL redirects to that reader.
+- PR #1392 is the current-main replacement with current main at `fb3454ccd9b2c87b3cb7bfd3a7a4afa921f56a0a`. Its acceptance harness checks the actual legacy reader, reader controls, sample reading, Library, Settings, importer cancellation and the compatibility URL.
+- The smoke requires the deployed Cloudflare Worker version UUID and sends the version-override header, preventing an unpinned check against an arbitrary deployment.
+- The React/TypeScript migration remains isolated. No production reader cutover, IndexedDB/localStorage contract change, book-file mutation, learner-data migration or deployment is included. Production checks run only after an independently approved deployment.
+
+---
+
 # Guideline index and checks — 24 December 2026
 
 Branch `claude/guidelines-index`, [PR #1405](https://github.com/guiltythreee/Limitless/pull/1405), base `d4bb7eb8f`, known-good `97c04b0ef`. Added `docs/GUIDELINES.md` and `scripts/check-guidelines.mjs` with its own workflow; no documents moved. Tests: `node --test scripts/test-check-guidelines.mjs` 5/5; PR checks passed. Nothing to deploy. Merged to `main` as `764f28cf`. Next: optionally make "Guideline checks" a required check.

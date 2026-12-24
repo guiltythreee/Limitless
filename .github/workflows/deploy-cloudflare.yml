@@ -19,8 +19,12 @@ on:
       - ".github/workflows/deploy-cloudflare.yml"
       # Stage the Bookkeys legacy-route restoration for the next approved static-export release.
       - "tools/typing/index.html"
+      - "tools/typing/bookkeys-legacy.html"
       - "tools/typing/bookkeys.html"
       - "tools/typing/tests/production-entry.test.mjs"
+      - "scripts/verify-bookkeys-production.mjs"
+      - "tools/typing-next-source/playwright.bookkeys-production.config.ts"
+      - "tools/typing-next-source/e2e/bookkeys-legacy-production.spec.ts"
   # The deploy owner runs only through workflow_dispatch on main. A separate trusted
   # mainline dispatcher requests routine releases after each merge.
   workflow_dispatch:
@@ -204,7 +208,7 @@ jobs:
               echo "$WRANGLER_STDERR"
             } | awk -F'Current Version ID: ' 'NF > 1 {print $2}' | tail -n 1
           )"
-          if [[ ! "$version_id" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+          if [[ ! "$version_id" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
             echo "::error::Could not extract the deployed Worker version ID from Wrangler output."
             exit 1
           fi
@@ -229,11 +233,20 @@ jobs:
         if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source
         run: npm ci --no-audit --no-fund
-      # Keep browser tooling for Maths Trainer only; Bookkeys stays on its last published assets until its migration is recovered.
+      # Reuse the existing Chromium install for the preserved Bookkeys reader and Maths Trainer; the React migration remains isolated.
       - name: Install Chromium for Maths Trainer browser verification
         if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source
         run: npx playwright install chromium
+      - name: Verify deployed Bookkeys legacy reader
+        if: steps.export-freshness.outputs.ready == 'true'
+        working-directory: tools/typing-next-source
+        env:
+          BOOKKEYS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
+        run: |
+          node ../../scripts/verify-bookkeys-production.mjs
+          npx playwright test --config playwright.bookkeys-production.config.ts
       - name: Verify Maths Trainer production experience and progress backup round-trip
         if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source
