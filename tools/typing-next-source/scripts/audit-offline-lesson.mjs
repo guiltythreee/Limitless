@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { createStudyWorkspaceScreenshotter, setStudyWorkspaceScreenshotTheme } from "./study-workspace-screenshots.mjs";
 const moduleName = process.env.OFFLINE_MODULE || "probability";
 const moduleConfigs = {
   probability: { sourceDir: "probability-source", storageKey: "hc3-progress-v3", contentModule: "../../../probability-source/app/content/index.ts", questionsModule: "../../../probability-source/app/lib/questions.ts", exportModule: "../../../probability-source/app/lib/offline-export.ts", defaultLessonId: "sample-space", basePath: "/probability/", courseTitle: "Probability", courseHero: ".probability-hero-inner", studiesHero: ".probability-studies-hero" },
@@ -61,6 +62,7 @@ async function assertNoHorizontalOverflow(page, label) {
   );
 }
 
+const captureScreenshot = createStudyWorkspaceScreenshotter(moduleName);
 const lesson = lessons.find((item) => item.id === lessonId);
 assert.ok(lesson && lesson.quiz.length > 0, moduleName + " selected lesson must include a complete theory/example/practice task");
 const lessonQuestions = questionsModule.allQuestions.filter((question) => question.lessonId === lessonId);
@@ -151,16 +153,26 @@ try {
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
   await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
   await assertCompactIntro(uiPage, config.courseHero, moduleName + " desktop course intro", { maxHeadingPx: 56, maxPaddingPx: 30 });
+  await captureScreenshot(uiPage, "course-desktop-dark");
   await uiPage.goto(origin + basePath + "studies/");
   await uiPage.getByRole("heading", { name: config.courseTitle, exact: true }).waitFor();
   await assertCompactIntro(uiPage, config.studiesHero, moduleName + " desktop Studies intro", { maxHeadingPx: 48, maxPaddingPx: 26 });
+  await captureScreenshot(uiPage, "studies-desktop-dark", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(uiPage, "light");
+  await captureScreenshot(uiPage, "studies-desktop-light", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(uiPage, "dark");
   await uiPage.setViewportSize({ width: 390, height: 844 });
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
   await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
   await assertCompactIntro(uiPage, config.courseHero, moduleName + " mobile course intro", { maxHeadingPx: 42, maxPaddingPx: 18 });
+  await captureScreenshot(uiPage, "course-mobile-dark");
   await uiPage.goto(origin + basePath + "studies/");
   await uiPage.getByRole("heading", { name: config.courseTitle, exact: true }).waitFor();
   await assertCompactIntro(uiPage, config.studiesHero, moduleName + " mobile Studies intro", { maxHeadingPx: 40, maxPaddingPx: 18 });
+  await captureScreenshot(uiPage, "studies-mobile-dark", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(uiPage, "light");
+  await captureScreenshot(uiPage, "studies-mobile-light", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(uiPage, "dark");
   await uiPage.setViewportSize({ width: 1280, height: 900 });
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
   await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
@@ -182,10 +194,15 @@ try {
   const attemptFilter = filterMenu.getByLabel("Attempt status");
   const difficultyFilter = filterMenu.getByLabel("Difficulty");
   const sortFilter = filterMenu.getByLabel("Sort");
+  await captureScreenshot(uiPage, "practice-desktop-dark", { fullPage: true });
   assert.equal(await attemptFilter.isVisible(), false, "practice filters must be collapsed on entry");
   assert.equal(await difficultyFilter.isVisible(), false, "difficulty starts inside the collapsed disclosure");
   assert.equal(await sortFilter.isVisible(), false, "sorting starts inside the collapsed disclosure");
   await filterMenu.locator("summary").click();
+  await captureScreenshot(uiPage, "practice-filter-desktop-dark");
+  await setStudyWorkspaceScreenshotTheme(uiPage, "light");
+  await captureScreenshot(uiPage, "practice-filter-desktop-light");
+  await setStudyWorkspaceScreenshotTheme(uiPage, "dark");
   assert.equal(await filterMenu.locator("select").count(), 3, "status, difficulty and sorting stay available in one disclosure");
   const initialRows = uiPage.locator(".study-utility-list .study-utility-row--question");
   assert.equal(await initialRows.count(), lessonQuestions.length, "the selected chapter starts with its complete question list");
@@ -205,6 +222,7 @@ try {
   assert.equal(await filteredQueue.count(), lessonQuestions.length, "opening a filtered row keeps the complete selected chapter queue");
   let activeQueueItem = uiPage.locator('[data-learning-player-palette] button[aria-current="step"]');
   assert.equal(await activeQueueItem.getAttribute("aria-label"), "Question 2, unattempted", "the first visible row opens at its position in the full sorted queue");
+  await captureScreenshot(uiPage, "practice-question-desktop-dark", { fullPage: true });
   await filteredQueue.last().click();
   assert.equal(await activeQueueItem.getAttribute("aria-label"), `Question ${lessonQuestions.length}, unattempted`, "the final chapter question remains directly reachable from the player palette");
   let playerPosition = await uiPage.locator(".learning-player-meta > div").first().innerText();
@@ -214,6 +232,7 @@ try {
   await uiPage.getByRole("button", { name: "Browse chapters" }).click();
   const chapterSummary = uiPage.locator('[aria-label="Questions by chapter"] summary').filter({ hasText: lesson.title }).first();
   await chapterSummary.click();
+  await captureScreenshot(uiPage, "practice-chapters-desktop-dark", { fullPage: true });
   const chapterRows = chapterSummary.locator("xpath=..").locator("ol button");
   assert.equal(await chapterRows.count(), lessonQuestions.length, "the chapter list exposes every question in the selected chapter");
   await chapterRows.first().click();
@@ -226,6 +245,7 @@ try {
   // Exercise the real practice workspace at a narrow viewport, not only the landing hero.
   await uiPage.setViewportSize({ width: 390, height: 844 });
   await assertNoHorizontalOverflow(uiPage, moduleName + " mobile question player");
+  await captureScreenshot(uiPage, "practice-question-mobile-dark");
   await uiPage.getByRole("button", { name: "Back to the list" }).click();
   const mobileChapterSummary = uiPage.locator('[aria-label="Questions by chapter"] summary').filter({ hasText: lesson.title }).first();
   if (!(await mobileChapterSummary.evaluate((summary) => summary.parentElement?.hasAttribute("open")))) {
@@ -234,6 +254,7 @@ try {
   const mobileChapterRows = mobileChapterSummary.locator("xpath=..").locator("ol button");
   assert.equal(await mobileChapterRows.count(), lessonQuestions.length, "mobile chapter browsing exposes every question");
   await assertNoHorizontalOverflow(uiPage, moduleName + " mobile chapter list");
+  await captureScreenshot(uiPage, "practice-chapters-mobile-dark", { fullPage: true });
   await mobileChapterRows.last().click();
   const mobileTopicQueue = uiPage.locator('[data-learning-player-palette] button[aria-label^="Question "]');
   assert.equal(await mobileTopicQueue.count(), lessonQuestions.length, "mobile topic practice keeps the complete chapter queue");
@@ -247,6 +268,10 @@ try {
   const mobileFilterMenu = uiPage.locator('[data-study-filter-menu="true"]');
   await mobileFilterMenu.locator("summary").click();
   assert.equal(await mobileFilterMenu.locator("select").count(), 3, "mobile filter disclosure retains all three controls");
+  await captureScreenshot(uiPage, "practice-filter-mobile-dark");
+  await setStudyWorkspaceScreenshotTheme(uiPage, "light");
+  await captureScreenshot(uiPage, "practice-filter-mobile-light");
+  await setStudyWorkspaceScreenshotTheme(uiPage, "dark");
   const mobileFilterBounds = await mobileFilterMenu.locator(":scope > div").boundingBox();
   assert.ok(mobileFilterBounds, "mobile filter disclosure panel is rendered");
   assert.ok(mobileFilterBounds.x >= 0 && mobileFilterBounds.x + mobileFilterBounds.width <= 390,
