@@ -1,0 +1,48 @@
+name: Temporary regenerate dealer Studies catalogues
+
+on:
+  push:
+    branches:
+      - feat/quant-autonomous-dealer-course-20261225
+    paths:
+      - ".github/workflows/regenerate-dealer-catalogues.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regenerate-dealer-catalogues-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the exact feature branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install repository dependencies
+        run: npm ci
+      - name: Regenerate Studies and curriculum-evidence catalogues
+        run: node --experimental-strip-types scripts/generate-studies-catalog.mjs --write
+      - name: Commit only the generated catalogues
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add studies-catalog.js internal/dev-dashboard/curriculum-evidence-catalog.js
+          if git diff --cached --quiet; then
+            echo "Generated catalogues are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(studies): regenerate generated catalogues"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
