@@ -12,6 +12,7 @@
 - Existing question/lesson IDs, attempts, bookmarks, mistakes, tests, progress and offline stores are preserved.
 - Branch: feat/probability-focused-study-workspace-20261224. PR #1409 is being expanded to cover this sitewide study-workspace work. Exact-head CI/build and browser acceptance are pending; no export refresh or production deployment is claimed.
 - Handoff: [Consistent study workspace](PROBABILITY_FOCUSED_STUDY_WORKSPACE_HANDOFF_2026-12-24.md).
+- Calculus now has one Previous/Next lesson pair after the reading content rather than duplicate controls above and below it. Game Theory relies on its searchable Browse topics navigator rather than another Previous/Next topic pair.
 
 ## Mainline state
 
