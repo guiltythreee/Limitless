@@ -13,6 +13,13 @@ assert.ok(page.includes('className="probability-studies-hero'), "hero has a dedi
 assert.ok(page.includes('className="probability-studies-progress'), "progress dashboard has a dedicated visual boundary");
 assert.ok(page.includes('className="probability-studies-grid'), "resource panels share a responsive grid");
 assert.equal((page.match(/className="probability-studies-card/g) ?? []).length, 4, "all four dashboard cards use the refreshed card system");
+const practiceStart = page.indexOf('<article id="practice"');
+const practiceEnd = page.indexOf("</article>", practiceStart);
+const practiceCard = page.slice(practiceStart, practiceEnd);
+assert.equal(practiceCard.split('href="/practice/').length - 1, 1, "the Studies landing exposes one question-bank entry point");
+for (const duplicate of ["Topic-wise questions", "Bookmarked questions", "My mistakes", "Test history", "Difficulty bands"]) {
+  assert.ok(!practiceCard.includes(duplicate), `the Studies landing does not duplicate Practice's ${duplicate} controls`);
+}
 
 for (const phrase of [
   "PROBABILITY_STUDIES_REGISTRATION.readProgress",
@@ -20,7 +27,8 @@ for (const phrase of [
   "Read from your existing browser progress",
   "allQuestions.length",
   "pathways.map",
-  "practiceHref(view)",
+  'href="/practice/"',
+  "Open question bank",
   'href="/book-01/"',
   'href="/book-02/"',
 ]) {
