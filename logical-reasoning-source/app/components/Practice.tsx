@@ -71,11 +71,6 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
             <p className="mt-1 text-xs text-faint">{pool.length} available · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select value={scopeKind} onChange={(e) => { setScopeKind(e.target.value as ScopeKind); setView("all"); }} className="pill max-w-full text-sm" aria-label="What to practise">
-              <option value="topic">This topic: {lesson.title}</option>
-              <option value="rank">Sequence {pad2(lesson.rank)}</option>
-              <option value="all">All of logical reasoning</option>
-            </select>
             <button type="button" onClick={() => { if (view === "topics") setView("all"); else { setScopeKind("all"); setView("topics"); } }} className="px-1 text-xs text-mutedgold underline-offset-4 hover:text-gold hover:underline">{view === "topics" ? "All questions" : "Browse chapters"}</button>
             {view === "all" && pool.length > 0 && <button type="button" aria-label="Download current question set for offline practice" onClick={() => downloadOfflineQuestionSet(pool.map((q) => ({ ...q, lessonTitle: lessonTitle(q.lessonId) })), scopeLabel)} className="px-1 text-xs text-mutedgold underline-offset-4 hover:text-gold hover:underline" title="Includes questions, answers and explanations; does not include your progress.">Download offline set</button>}
             <details className="group relative" data-study-review-menu="true">
@@ -277,16 +272,17 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
   const store = useStore();
   const latest = useMemo(() => latestByQuestion(store.attempts), [store.attempts]);
   const [hide, setHide] = useState(false);
-  const [topic, setTopic] = useState("all");
   const [status, setStatus] = useState<Status | "all">("all");
   const [diff, setDiff] = useState<Difficulty | "all">(initialDifficulty);
   const [sort, setSort] = useState<Sort>("order");
 
-  const topics = [...new Set(pool.map((q) => q.lessonId))];
   const filtered = pool.filter((q) => {
     const st = (latest[q.key]?.status ?? "unattempted") as Status;
-    return (!hide || st === "unattempted") && (topic === "all" || q.lessonId === topic) && (status === "all" || st === status) && (diff === "all" || q.difficulty === diff);
+    return (!hide || st === "unattempted") && (status === "all" || st === status) && (diff === "all" || q.difficulty === diff);
   });
+  const isFiltered = hide || status !== "all" || diff !== "all";
+  const queuePool = pool;
+
   const list = sort === "order" ? filtered : [...filtered].sort((a, b) => {
     const ta = latest[a.key]?.ts, tb = latest[b.key]?.ts;
     if (ta === undefined && tb === undefined) return 0;
@@ -294,10 +290,8 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
     if (tb === undefined) return -1;
     return sort === "last-first" ? tb - ta : ta - tb;
   });
-  const isFiltered = hide || topic !== "all" || status !== "all" || diff !== "all";
   // Filters narrow the visible list, not the player's queue: every question in the
   // selected chapter/scope remains reachable after opening any row.
-  const queuePool = topic === "all" ? pool : pool.filter((question) => question.lessonId === topic);
   const practiceQueue = sort === "order" ? queuePool : [...queuePool].sort((a, b) => {
     const ta = latest[a.key]?.ts, tb = latest[b.key]?.ts;
     if (ta === undefined && tb === undefined) return 0;
@@ -318,9 +312,6 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
       <div className="study-utility-panel__content">
       <div className="study-utility-toolbar">
         <button onClick={() => setHide(!hide)} className="pill study-utility-control flex items-center gap-2" aria-pressed={hide}>Hide Attempted <span className={`switch ${hide ? "switch-on" : ""}`} /></button>
-        {topics.length > 1 && (
-          <select value={topic} onChange={(e) => setTopic(e.target.value)} className="pill study-utility-control max-w-[200px]" aria-label="Topic"><option value="all">All topics</option>{topics.map((t) => <option key={t} value={t}>{lessonTitle(t)}</option>)}</select>
-        )}
         <select value={status} onChange={(e) => setStatus(e.target.value as Status | "all")} className="pill study-utility-control" aria-label="Attempt status">
           <option value="all">Attempt Status</option><option value="correct">Correct</option><option value="incorrect">Incorrect</option><option value="partial">Partially correct</option><option value="unattempted">Unattempted</option>
         </select>
