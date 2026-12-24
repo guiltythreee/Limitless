@@ -30,6 +30,13 @@ The previous topic-wise view was a two-column card grid built from lessons.filte
 
 ## Files changed
 
+- combinatorics/index.html and guesstimation/index.html (shared learner styling and sidebar cleanup)
+- game-theory/index.html (shared styling and navigator cleanup)
+- shared/studies/learner-experience.css (compact standalone Mathematics hero/prose rules)
+- shared/studies/study-utility-nav.test.mjs and study-mode-tabs.test.mjs (cross-section structure and disclosure contracts)
+- Linear Algebra/Logical Reasoning/Probability Studies landing pages (collapsed progress and duplicate destination cleanup)
+- statistics-source/app/page.tsx (single chapter entry point)
+- calculus/index.html (one end-of-content lesson navigator)
 - probability-source/app/components/Practice.tsx, app/page.tsx, app/practice/page.tsx, app/globals.css
 - linear-algebra-source/app/components/Practice.tsx, app/page.tsx, app/globals.css
 - logical-reasoning-source/app/components/Practice.tsx, app/page.tsx, app/globals.css
@@ -40,6 +47,19 @@ The previous topic-wise view was a two-column card grid built from lessons.filte
 
 - Removed duplicate global Study/back links from standalone Calculus, Game Theory, Combinatorics and Guesstimation sidebars/breadcrumbs. The global site navigation is the canonical route back to Studies; course-specific sidebars now contain only their actual lesson/topic navigation and distinct tools.
 
+## Wider Mathematics workspace consistency — 24 December 2026
+
+**Reuse decision: Borrow.** The existing `shared/studies/learner-experience.css` is the shared visual contract; each subject retains its existing content model and learning controls.
+
+- Combinatorics and Guesstimation now load the shared learner stylesheet, use the compact hero/readable prose treatment, and no longer repeat global Studies/Lectern destinations in a second sidebar group. Their local `Browse lessons` disclosure and existing lesson/quiz/practice workflows remain.
+- Game Theory loads the shared stylesheet and uses the compact hero and 72ch introduction measure. Its searchable `Browse topics` navigator remains the topic-selection control; redundant global Study/back destinations and the second Previous/Next topic control pair are removed.
+- Calculus keeps its existing single Previous/Next lesson pair after the lesson content; the duplicate pair above the lesson was removed. Its lesson data, quiz, depth sections and offline copy remain.
+- Statistics keeps the chapter list as its one chapter entry point; the duplicate `Start with chapter 1` link was removed.
+- Linear Algebra, Probability and Logical Reasoning now present the detailed Study progress panel as a collapsed disclosure, matching the same first-screen density. The summaries read the existing discipline progress records; no progress store or data is changed. Duplicate `Course` and `Limitless` links to the same destination were removed from the Linear Algebra and Logical Reasoning archive headers.
+- Metallurgy remains deliberately outside this blanket styling/navigation pass because it owns a distinct course interface.
+
+The updated structural tests cover shared stylesheet adoption for Calculus, Statistics, the Mathematics hub, Combinatorics, Guesstimation and Game Theory; duplicate sidebar/header destinations; the single Statistics chapter entry point; the standalone reader navigation; and the collapsed progress disclosure across all three question-bank subjects. This is presentation/navigation only: no new question registry, progress schema, package or service.
+
 ## Validation boundary
 
 - Code head validated: `d53dbcc066308d11f04e5bf5df79796b14c2bec3` on branch `feat/probability-focused-study-workspace-20261224`.
@@ -47,11 +67,12 @@ The previous topic-wise view was a two-column card grid built from lessons.filte
 - Passed focused contracts: P6 shared player types #51459448420; shared study engine #51459448373; site navigation #51459448477; standalone offline export acceptance #51459448558; site-wide search #51459448411; Bookkeys regression #51459448427; Content Processing Engine #51459448512; Statistics build #51459448435; Metallurgy regression #51459448444.
 - Passed five-module non-production static-export prototype #51459448551: all five exports built, root registry/search index and static asset closure validated, synthetic version-skew checks passed, and Wrangler dry-run bundle succeeded. Staging artifact only; no deployment.
 - The later Open-source tooling validation run #51460013579 completed successfully, including its browser-quality job. The exact-head module and integration checks associated with the docs-only branch update also completed successfully: Probability #51460012804, Linear Algebra #51460012804, Logical Reasoning #51460012929, Statistics #51460012918, shared study engine #51460012770, site navigation #51460012668, site-wide search #51460012686, standalone offline export #51460012623, Bookkeys #51460012645, Content Processing Engine #51460012622, Metallurgy #51460012764, and five-module static export prototype #51460012804. No study-workspace failure was reported.
+- After the Mathematics surface extension and final disclosure/header cleanup, exact-head CI has been dispatched again on the updated branch head; these jobs were queued/pending at the last read. The earlier successful run #51460013579 validates the preceding code snapshot only.
 - Rendered desktop/mobile visual acceptance remains pending. The connected browser session was unavailable during the follow-up, so no visual pass is claimed.
-- Backup of the validated code head: `backup/pr1409-unified-practice-validated-20261224`.
+- Backups: `backup/pr1409-unified-practice-validated-20261224` (validated original question-workspace code), `backup/pr1409-before-math-surface-consistency-20261224` (pre-Mathematics extension), and `backup/pr1409-before-course-header-dedup-20261224` (before the final collapsed-progress/header cleanup).
 - No production static exports were published and no Cloudflare deployment was requested or performed. After merge, use the existing publishers and source-commit freshness gate before any deployment.
 - No new dependency, storage key or data migration.
 
 ## Next action
 
-Complete rendered desktop/mobile review of the compact introductions, reading measure, expanded chapter question lists, Review disclosure and filtered-list-to-full-queue path. The browser-quality CI success is not a substitute for visual acceptance of these study pages. Keep the PR draft and do not deploy.
+Finish the exact-head checks, then perform rendered desktop/mobile review of the compact introductions, reading measure, expanded chapter question lists, Review disclosure, collapsed progress disclosure, and filtered-list-to-full-queue navigation. Keep the PR draft and do not deploy.
