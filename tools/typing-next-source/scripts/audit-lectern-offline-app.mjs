@@ -37,7 +37,12 @@ try {
     throw new Error("Lectern did not mount. Browser errors: " + (errors.join(" | ") || error.message));
   }
   assert.deepEqual(errors, [], "Lectern application modules must load without browser errors.");
-  await page.waitForFunction(() => document.getElementById("lectern-offline-status")?.textContent.includes("Lectern app ready offline"), null, { timeout:30000 });
+  try {
+    await page.waitForFunction(() => document.getElementById("lectern-offline-status")?.textContent.includes("Lectern app ready offline"), null, { timeout:30000 });
+  } catch (error) {
+    const statusText = await page.locator("#lectern-offline-status").textContent().catch(() => null);
+    throw new Error("Lectern offline cache did not become ready. Status: " + (statusText || "(empty)") + ". " + error.message);
+  }
   const cacheState = await page.evaluate(async () => {
     const cacheNames = (await caches.keys()).filter(name => name.startsWith("limitless-lectern-app-"));
     if (cacheNames.length !== 1) throw new Error("Expected exactly one active Lectern app cache, found " + cacheNames.length);
