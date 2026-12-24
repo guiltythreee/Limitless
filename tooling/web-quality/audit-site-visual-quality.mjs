@@ -39,12 +39,16 @@ async function auditPage(route, viewport, theme) {
   });
   const page = await context.newPage();
   const pageErrors = [];
+  const pageErrorDetails = [];
   const failedLocalAssets = [];
   const consoleErrors = [];
   const failures = [];
   const target = new URL(route.path, baseUrl);
   const screenshot = path.join(outputDir, route.id + "-" + theme + "-" + viewport.id + ".png");
-  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("pageerror", (error) => {
+    pageErrors.push(error.message);
+    pageErrorDetails.push({ message: error.message, stack: error.stack ?? null, url: page.url() });
+  });
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text());
   });
@@ -163,6 +167,7 @@ async function auditPage(route, viewport, theme) {
       themePersisted: rendered?.storedTheme === theme,
       overflow: failures.some((item) => item.includes("horizontal overflow")),
       browserErrors: pageErrors,
+      browserErrorDetails: pageErrorDetails,
       consoleErrors,
       missingLocalAssets: failedLocalAssets,
       failures,
@@ -180,7 +185,7 @@ async function auditPage(route, viewport, theme) {
 const interactionResults = [];
 
 async function auditKeyboardThemeToggle() {
-  const check = { id: "home-theme-toggle-keyboard-and-persistence", failures: [], screenshots: [], status: "passed" };
+  const check = { id: "home-profile-menu-appearance-keyboard-and-persistence", failures: [], screenshots: [], status: "passed" };
   const context = await browser.newContext({
     viewport: { width: 1365, height: 900 },
     colorScheme: "dark",
@@ -194,23 +199,29 @@ async function auditKeyboardThemeToggle() {
     const response = await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
     if (!response?.ok()) throw new Error("Home route did not load (HTTP " + (response?.status() ?? "no response") + ")");
     await page.waitForLoadState("networkidle", { timeout: 12000 }).catch(() => {});
-    const toggle = page.locator("#theme-toggle");
-    if (await toggle.count() !== 1) throw new Error("Expected exactly one homepage theme toggle");
-    if (!(await toggle.isVisible()) || !(await toggle.isEnabled())) throw new Error("Homepage theme toggle is not visible and enabled");
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
 
-    await toggle.focus();
+    const trigger = page.getByRole("button", { name: "Open profile menu" });
+    if (await trigger.count() !== 1) throw new Error("Expected exactly one accessible homepage profile-menu trigger");
+    if (!(await trigger.isVisible()) || !(await trigger.isEnabled())) throw new Error("Homepage profile-menu trigger is not visible and enabled");
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector(".ll-profile-menu")?.hasAttribute("open"));
+    let appearance = page.getByRole("menuitem", { name: /Appearance/ });
+    if (!(await appearance.isVisible()) || !(await appearance.isEnabled())) throw new Error("Profile menu Appearance action is not available");
+    await appearance.focus();
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
-    let state = await toggle.evaluate((button) => ({
+    let state = await page.evaluate(() => ({
       theme: document.documentElement.dataset.theme,
       stored: localStorage.getItem("limitless.site.theme"),
-      pressed: button.getAttribute("aria-pressed"),
-      label: button.getAttribute("aria-label"),
+      appearance: document.querySelector(".ll-profile-menu [role=menuitem]")?.textContent?.trim() ?? "",
+      expanded: document.querySelector(".ll-profile-trigger")?.getAttribute("aria-expanded"),
     }));
-    if (state.stored !== "light" || state.pressed !== "true" || !state.label?.includes("dark")) {
-      throw new Error("Enter did not apply and persist light mode with updated accessible state: " + JSON.stringify(state));
+    if (state.stored !== "light" || !state.appearance.includes("Light") || state.expanded !== "true") {
+      throw new Error("Enter did not apply and persist light mode through the profile Appearance menu: " + JSON.stringify(state));
     }
-    const lightShot = path.join(outputDir, "home-light-theme-toggle-keyboard.png");
+    const lightShot = path.join(outputDir, "home-light-profile-menu-keyboard.png");
     await page.screenshot({ path: lightShot, fullPage: false, animations: "disabled" });
     check.screenshots.push(path.relative(process.cwd(), lightShot));
 
@@ -219,20 +230,23 @@ async function auditKeyboardThemeToggle() {
     const reloadedLight = await page.evaluate(() => localStorage.getItem("limitless.site.theme"));
     if (reloadedLight !== "light") throw new Error("Light preference did not survive a page reload");
 
-    const reloadedToggle = page.locator("#theme-toggle");
-    await reloadedToggle.focus();
+    const reloadedTrigger = page.getByRole("button", { name: "Open profile menu" });
+    await reloadedTrigger.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector(".ll-profile-menu")?.hasAttribute("open"));
+    appearance = page.getByRole("menuitem", { name: /Appearance/ });
+    await appearance.focus();
     await page.keyboard.press("Space");
     await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
-    state = await reloadedToggle.evaluate((button) => ({
+    state = await page.evaluate(() => ({
       theme: document.documentElement.dataset.theme,
       stored: localStorage.getItem("limitless.site.theme"),
-      pressed: button.getAttribute("aria-pressed"),
-      label: button.getAttribute("aria-label"),
+      appearance: document.querySelector(".ll-profile-menu [role=menuitem]")?.textContent?.trim() ?? "",
     }));
-    if (state.stored !== "dark" || state.pressed !== "false" || !state.label?.includes("light")) {
-      throw new Error("Space did not apply and persist dark mode with updated accessible state: " + JSON.stringify(state));
+    if (state.stored !== "dark" || !state.appearance.includes("Dark")) {
+      throw new Error("Space did not apply and persist dark mode through the profile Appearance menu: " + JSON.stringify(state));
     }
-    const darkShot = path.join(outputDir, "home-dark-theme-toggle-keyboard.png");
+    const darkShot = path.join(outputDir, "home-dark-profile-menu-keyboard.png");
     await page.screenshot({ path: darkShot, fullPage: false, animations: "disabled" });
     check.screenshots.push(path.relative(process.cwd(), darkShot));
 

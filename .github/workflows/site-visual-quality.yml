@@ -63,6 +63,14 @@ jobs:
         working-directory: tooling/web-quality
         run: npx playwright install --with-deps chromium
 
+      - name: Generate the production search index for route parity
+        run: node scripts/content-engine.mjs build
+
+      - name: Build the pinned Lectern PDF vendor asset for route parity
+        run: |
+          npm ci --prefix tools/lectern/vendor-build --ignore-scripts --no-audit --no-fund
+          node scripts/build-pdf-lib-vendor.mjs tools/lectern/vendor-build/node_modules/pdf-lib
+
       - name: Start the existing whole-site static server
         run: |
           node tools/math/tests/serve-math-static.mjs > "$RUNNER_TEMP/visual-quality-server.log" 2>&1 &
