@@ -75,6 +75,16 @@ Browser acceptance has been extended to measure computed styles at desktop (1280
 
 - Follow-up to the new layout audit: an initial Logical Reasoning Playwright run failed because the helper invoked Node's `assert` inside the browser page's `evaluate` context, where that Node binding is not available. Moved the heading-presence assertion back to the test process; both Probability/Linear Algebra and Logical Reasoning helpers now only read computed browser styles inside `evaluate`. Structural checks also guard that all three offline acceptance scripts keep the desktop/mobile intro measurements.
 
+## Rendered screenshot evidence
+
+The existing Playwright acceptance runs now optionally save visual-review screenshots from the same static-export routes they already exercise. CI enables this only for the four relevant module builds and publishes separate seven-day artifacts:
+
+- Probability and Linear Algebra: course + Studies screens at desktop/mobile; Studies light/dark; Practice default, Filter & sort, expanded chapter questions and active player states; Filter & sort light/dark at desktop/mobile.
+- Logical Reasoning: the same Studies/Practice states, captured from its own static export and question bank.
+- Statistics: course/chapter reader and Studies screens at desktop/mobile, with light/dark captures for the course and Studies pages.
+
+The screenshots are opt-in through `STUDY_WORKSPACE_SCREENSHOT_DIR`; normal local test runs do not create image files. The current browser geometry assertions remain in place. Generated screenshots are review evidence, not a claim that human visual review has been completed. Keep PR #1409 Draft until the rendered images are inspected.
+
 ## Validation boundary
 
 **Core study-workspace implementation:** `65e75111ef4f333b5075be098c5401db61265abb`. **Responsive Filter & sort correction + mobile browser/structural acceptance:** `6090f5edf73e43b290fffae6e10072ef01a94539`. The current documentation commits follow this tested source/test checkpoint. PR #1409 remains Draft.
