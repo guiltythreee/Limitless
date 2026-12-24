@@ -282,13 +282,45 @@ assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career
     assert.ok(readFileSync(assetPath, "utf8").includes("<svg"), lesson.title + " diagram must exist as a real SVG file");
   }
   const problems = course.lessons.flatMap((lesson) => lesson.exercises);
-  assert.equal(problems.length, 35);
+  assert.equal(problems.length, 36);
   assert.equal(problems.filter((problem) => problem.level === "Warm-up").length, 3);
   assert.equal(problems.filter((problem) => problem.level === "Interview").length, 20);
-  assert.equal(problems.filter((problem) => problem.level === "Hard").length, 12);
+  assert.equal(problems.filter((problem) => problem.level === "Hard").length, 13);
+  assert.ok(problems.every((problem) => problem.sourceCheck?.startsWith("Answer not confirmed by a published source")));
   assert.ok(course.prerequisites.length >= 2);
-  assert.ok(course.lessons[0].teach.some((paragraph) => paragraph.includes("instant of matching") && paragraph.includes("Lᵦ = Xₘ + d")));
+  assert.ok(course.lessons.every((lesson) => lesson.assumptions?.length >= 3));
+  assert.ok(course.lessons[0].teach.some((paragraph) => paragraph.includes("instant of matching") && paragraph.includes("Lᵦ = Xₘ(1 + τ)")));
+  assert.ok(course.lessons[3].teach.some((paragraph) => paragraph.includes("every interval boundary") && paragraph.includes("settlement")));
+  assert.ok(course.lessons[5].teach.some((paragraph) => paragraph.includes("conflicts with the printed formula")));
+  assert.ok(course.lessons[6].definitions.some((definition) => definition.term === "Quote withdrawal"));
   assert.ok(course.project.tasks.length >= 4 && course.project.deliverables.length >= 3);
+
+  // Independently recompute the numerical exercise answers from their stated inputs.
+  const numericChecks = {
+    "ad-fv-01": 3 * 41.5 - 2,
+    "ad-fv-02": 0.25 * 80 + 0.75 * 100,
+    "ad-fv-03": 2 + 1.5 * 40,
+    "ad-quote-02": 0.4 * 15 * 0.08,
+    "ad-quote-03": 0.1 - 0.14,
+    "ad-quote-05": (0.12 - 0.05 - 0.02 - 0.03) * 0.5 * 40,
+    "ad-inv-01": -6 * 49.9,
+    "ad-inv-02": 10000 - 20 * 101,
+    "ad-inv-03": 80 - 0.04 * 15,
+    "ad-inv-04": 4 - 3,
+    "ad-inv-06": 25 * 0.2 * 4,
+    "ad-regime-02": (100.0 * 4 + 100.2 * 6) / 10,
+    "ad-research-01": (1 + 3 + 2 + 0) / 4,
+    "ad-research-04": 50 * 0.05,
+    "ad-code-04": 0.7 * (400 / 40) ** 2,
+    "ad-code-05": 100.02
+  };
+  for (const [id, expected] of Object.entries(numericChecks)) {
+    const item = problems.find((problem) => problem.id === id);
+    assert.ok(item, "missing numeric problem " + id);
+    const normalized = item.a.replaceAll("−", "-").replaceAll(",", "");
+    const expectedText = String(Number(expected.toFixed(2))).replace(/\.0+$/, "");
+    assert.ok(normalized.includes(expectedText), id + " answer must include independently recomputed value " + expectedText);
+  }
   assert.ok(course.checkpoint.questions.length >= 8);
 }
 {
@@ -300,6 +332,13 @@ assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career
   assert.ok(Number.isFinite(first.netPnl) && first.fillRate >= 0 && first.fillRate <= 1);
   assert.equal(first.ledger.length, 12);
   assert.ok(first.ledger.every((event) => !event.filled || (event.eligible && event.best)));
+  assert.ok(first.ledger.every((event) => event.customerToleranceFraction >= 0 && event.customerToleranceFraction <= 0.158));
+  assert.ok(first.ledger.every((event) => {
+    const relativeDistance = event.side === "BUY"
+      ? event.customerLimit / event.midAtMatch - 1
+      : 1 - event.customerLimit / event.midAtMatch;
+    return Math.abs(relativeDistance - event.customerToleranceFraction) < 0.0002;
+  }), "hidden limits must use a relative distance from the matching-time exchange price");
   assert.equal(first.finalInventoryAfterHedge, 0);
   const breached = simulateAutonomousDealer({
     seed: 314159, rfqCount: 120, halfSpread: 0.01, inventorySkew: 0,
