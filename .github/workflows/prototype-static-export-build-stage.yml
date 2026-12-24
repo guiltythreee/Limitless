@@ -12,6 +12,6 @@ permissions:
 
 jobs:
   build-and-stage:
-    uses: ./.github/workflows/build-and-stage-static-exports.yml
+    uses: $/.github/workflows/build-and-stage-static-exports.yml
     permissions:
       contents: read
