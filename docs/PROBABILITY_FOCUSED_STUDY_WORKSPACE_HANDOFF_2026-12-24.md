@@ -12,6 +12,8 @@ Across the academic study sections, learners should reach the actual chapter, le
 
 ## Implemented
 
+- Removed two more duplicate Practice controls across Probability, Linear Algebra and Logical Reasoning: the “Hide Attempted” toggle duplicated the “Unattempted” value in Attempt status, so the toggle is gone; the current Review destination is also hidden from its own Review disclosure (for example, Bookmarked questions does not link to itself).
+
 - Reduced the vertical footprint and headline scale of the Probability, Linear Algebra and Logical Reasoning course introductions. Applied consistent compact sizing to shared study landing heroes, the Statistics entry surface and Mathematics hub hero. Calculus now loads the same shared stylesheet, including its existing compact study-hero rules.
 - Unified all three question workspaces on one compact toolbar: Browse chapters is a low-emphasis action; bookmarks, mistakes and test history live under Review; the old six-item peer navigation, Practice overview dashboard and floating Analysis action are removed. Progress remains in its existing study section. Logical Reasoning retains its compact offline question-set action and accessible control labels.
 - Simplified the practice toolbar further: removed the separate “What to practise” scope selector and the duplicate Topic dropdown inside the question filters. `Browse chapters` is now the only chapter/topic navigation control; it expands the ordered sequence → chapter → question list. The question list keeps only status/difficulty/sort filters and one Review disclosure. The player queue is the full selected scope, unaffected by display filters.
