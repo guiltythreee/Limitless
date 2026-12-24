@@ -230,6 +230,12 @@ try {
     await firstMcq.click();
     const playerPalette = screenshotPage.locator('[data-learning-player-palette] .statistics-practice-palette__item');
     assert.equal(await playerPalette.count(), 165, "the player queue contains the full chapter, not the visible topic subset");
+    await screenshotPage.keyboard.press("ArrowRight");
+    assert.equal(await playerPalette.nth(1).getAttribute("aria-current"), "step",
+      "the shared Right Arrow shortcut moves to the next question");
+    await screenshotPage.keyboard.press("ArrowLeft");
+    assert.equal(await playerPalette.first().getAttribute("aria-current"), "step",
+      "the shared Left Arrow shortcut returns to the previous question");
     const optionButtons = screenshotPage.locator(".statistics-practice-option");
     assert.equal(await optionButtons.count(), 4, "each authored question retains its four labelled options");
     await optionButtons.first().click(); // E001 is keyed to C; A is the authored distractor.
@@ -238,8 +244,10 @@ try {
     await screenshotPage.getByText("Why the others are wrong.", { exact: true }).waitFor();
     await captureScreenshot(screenshotPage, "practice-question-incorrect-desktop-dark", { fullPage: true });
     await screenshotPage.getByRole("button", { name: "Retry question" }).click();
-    await screenshotPage.locator(".statistics-practice-option").nth(2).click();
-    await screenshotPage.getByRole("button", { name: "Check Answer" }).click();
+    await screenshotPage.keyboard.press("3");
+    assert.equal(await screenshotPage.locator(".statistics-practice-option").nth(2).getAttribute("aria-pressed"), "true",
+      "number shortcuts select the corresponding authored option");
+    await screenshotPage.keyboard.press("Enter");
     await screenshotPage.getByText("Correct", { exact: true }).waitFor();
     await screenshotPage.getByRole("button", { name: "Bookmark question" }).click();
     assert.equal(await screenshotPage.getByRole("button", { name: "Remove bookmark" }).getAttribute("aria-pressed"), "true",
