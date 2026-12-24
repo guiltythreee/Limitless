@@ -314,7 +314,9 @@ assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career
   assert.ok(course.lessons[0].teach.some((paragraph) => paragraph.includes("instant of matching") && paragraph.includes("Lᵦ = Xₘ(1 + τ)")));
   assert.ok(course.lessons[3].teach.some((paragraph) => paragraph.includes("every interval boundary") && paragraph.includes("settlement")));
   assert.ok(course.lessons[5].teach.some((paragraph) => paragraph.includes("conflicts with the printed formula")));
+  assert.ok(course.lessons[5].teach.some((paragraph) => paragraph.includes("2,500 in rounds 6–9")));
   assert.ok(course.lessons[6].definitions.some((definition) => definition.term === "Quote withdrawal"));
+  assert.ok(course.lessons[6].teach.some((paragraph) => paragraph.includes("No manual intervention is allowed")));
   assert.ok(course.project.tasks.length >= 4 && course.project.deliverables.length >= 3);
 
   // Independently recompute the numerical exercise answers from their stated inputs.
