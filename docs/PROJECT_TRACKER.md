@@ -3734,3 +3734,14 @@ The workbench restores reference code and settings on this device. Actual browse
 # Book 02 exercises mapped to topics — 24 December 2026
 
 Branch `claude/book-exercise-topics`. All 506 Book 02 end-of-chapter exercises are mapped to Probability topics in `probability-source/app/content/book-02-topics.ts` and shown under each topic in the question bank and lesson practice. Assigned by an AI, spot-checked on 25, not reviewed by a person. Book 01 exercises are not mapped yet.
+
+
+## Visual foundation integration — 24 December 2026
+
+- Reconciled the shared visual foundation work from PR #1406 onto current mainline; prior branch heads are preserved in visual-foundation backup branches.
+- Shared semantic dark/light roles are loaded globally and mapped into the canonical Studies tokens.
+- Home, Mathematics, Competition and shared Studies components use semantic-role adapters; Competition's dashboard stylesheet retains cascade ownership.
+- Competition and Lectern offline manifests include the imported foundation stylesheet. Their service-worker cache versions and Lectern allowlist were updated so the dependency is available offline.
+- The Content Processing Engine workflow runs deterministic palette contrast and visual-foundation integration checks.
+- Browser-rendered route/theme/responsive/accessibility acceptance remains separate; token checks are not a substitute for screenshots and real-route review.
+- No production deployment or learner-data changes were made.
