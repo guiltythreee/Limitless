@@ -11,6 +11,7 @@ import SiteHeader from "./components/SiteHeader";
 import { downloadOfflineLesson } from "./lib/offline-export";
 import { markComplete, resetAll, useHydrated, useStore } from "./lib/store";
 import { createStudyModeTabs } from "../../shared/studies/StudyModeTabs";
+import { createStudyWorkspaceMenu } from "../../shared/studies/StudyWorkspaceMenu";
 
 // The site is served from /probability/ when published, so image addresses need that prefix (same as backgrounds).
 const rankName = (num: number) => ranks.find((r) => r.num === num)?.name ?? "";
@@ -201,19 +202,9 @@ export default function Home() {
       <section id="study" className="probability-study-section mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="art-text"><div className="eyebrow mb-3">Study workspace</div><h2 className="serif text-3xl md:text-4xl">Study</h2></div>
-          {createStudyModeTabs(createElement, {
-            items: [
-              { id: "archive", label: "Lessons" },
-              { id: "analysis", label: "Progress" },
-              { id: "experiment", label: "Experiments" },
-            ],
+          {createStudyWorkspaceMenu(createElement, {
             activeId: tab,
-            onSelect: (id) => setTab(id as "archive" | "analysis" | "experiment"),
-            className: "probability-section-tabs flex max-w-full flex-wrap border border-gold/20 bg-ink/70 p-1",
-            itemClassName: "px-4 py-2 text-xs uppercase tracking-[.12em]",
-            activeClassName: "bg-gold text-ongold",
-            inactiveClassName: "text-dim",
-            label: "Archive sections",
+            onSelect: (id) => setTab(id),
           })}
         </div>
 
