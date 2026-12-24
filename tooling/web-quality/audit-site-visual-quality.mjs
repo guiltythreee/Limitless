@@ -101,6 +101,16 @@ async function auditPage(route, viewport, theme) {
         documentWidth: document.documentElement.scrollWidth,
         bodyWidth: document.body?.scrollWidth ?? 0,
         title: document.title,
+        overflowNodes: [...document.querySelectorAll("body *")].map((element) => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            selector: element.id ? "#" + element.id : element.tagName.toLowerCase() + (element.getAttribute("class") ? "." + element.getAttribute("class").trim().split(/\\s+/).slice(0, 3).join(".") : ""),
+            left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width),
+            scrollWidth: element.scrollWidth, clientWidth: element.clientWidth, overflowX: style.overflowX,
+          };
+        }).filter((element) => element.right > window.innerWidth + 1 || element.left < -1)
+          .sort((a, b) => b.right - a.right).slice(0, 20),
         readyState: document.readyState,
       }), {
         themeAttribute: route.themeAttribute || "data-theme",
