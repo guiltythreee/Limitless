@@ -56,3 +56,9 @@ test("offline library empty and unavailable states are valid list items", () => 
   assert.match(offlineSource, /<p role="listitem" class="cf-empty">No problems downloaded yet\./);
   assert.match(offlineSource, /<p role="listitem" class="cf-empty">Offline library unavailable:/);
 });
+
+
+test("Codeforces Solve here accessible name includes its visible label", () => {
+  const rendererSource = readFileSync(new URL("./codeforces-problems.js", import.meta.url), "utf8");
+  assert.match(rendererSource, /aria-label="Solve here: ' \+ esc\(p\.name\) \+ ' in Limitless"/);
+});
