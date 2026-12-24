@@ -583,3 +583,32 @@ html[data-theme="light"] .baseline-panel { box-shadow:0 8px 25px rgba(92,67,27,.
 .baseline-weight small { color:var(--comp-muted); font-size:11px; }
 .baseline-reset { margin-top:12px; padding:6px 12px; border:1px solid var(--comp-border); background:transparent; color:var(--comp-accent); font:12px Arial,sans-serif; cursor:pointer; }
 @media (max-width:900px) { .baseline-weight { grid-template-columns:1fr 64px 36px; } }
+
+/* Competition workspace consumes the shared theme roles instead of a local palette. */
+.competition-page {
+  --comp-panel: var(--ll-surface);
+  --comp-border: var(--ll-line);
+  --comp-muted: var(--ll-muted);
+  --comp-ink: var(--ll-ink);
+  --comp-accent: var(--ll-accent);
+  font-family: var(--ll-font-ui);
+}
+.competition-page .competition-nav { background: var(--ll-surface); border-color: var(--ll-line); }
+.competition-page .competition-brand { color: var(--ll-accent); }
+.competition-page .competition-lede { font-size: 1rem; line-height: 1.65; }
+.competition-page :is(.overview-card, .safety-panel, .subject-card, .week-card, .mock-history, .data-section, .mock-form) {
+  border-color: var(--ll-line);
+  border-radius: var(--ll-radius);
+  background: var(--ll-surface);
+}
+.competition-page :is(button, input, select, textarea) { font-family: var(--ll-font-ui); }
+.competition-page :is(input, select, textarea) {
+  color: var(--ll-ink);
+  background: var(--ll-surface-raised);
+  border-color: var(--ll-line);
+  color-scheme: inherit;
+}
+
+/* Compact controls and helper labels remain comfortably readable. */
+.competition-page .baseline-weight small { font-size: .8125rem; line-height: 1.45; }
+.competition-page .baseline-reset { min-height: 40px; font-size: .8125rem; }
