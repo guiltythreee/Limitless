@@ -259,17 +259,43 @@ try {
     assert.equal(filteredCount, 164, "attempt filters change the visible rows but do not delete authored questions");
     await screenshotPage.locator("[data-statistics-question]").first().click();
     assert.equal(await playerPalette.count(), 165, "a filtered row still opens the complete unfiltered chapter queue");
+    // E002's keyed answer is A; choose B so the question becomes a review item.
+    await screenshotPage.locator(".statistics-practice-option").nth(1).click();
+    await screenshotPage.getByRole("button", { name: "Check Answer" }).click();
+    await screenshotPage.getByText("Incorrect", { exact: true }).waitFor();
     await screenshotPage.getByRole("button", { name: "← Questions" }).click();
 
     const review = screenshotPage.locator("details.statistics-practice-review");
     await review.locator("summary").click();
-    await review.getByRole("button", { name: /Attempt history/ }).click();
-    assert.equal(await screenshotPage.locator(".statistics-practice-history .statistics-practice-row").count(), 2,
-      "both submitted answers remain in the local attempt history");
-    await captureScreenshot(screenshotPage, "practice-history-desktop-dark", { fullPage: true });
+    await review.getByRole("button", { name: /My mistakes/ }).click();
+    assert.equal(await screenshotPage.locator("[data-statistics-question]").count(), 1,
+      "the latest incorrect question is surfaced in Review > My mistakes");
+    await screenshotPage.locator("[data-statistics-question]").click();
+    await screenshotPage.getByText("Incorrect", { exact: true }).waitFor();
+    assert.equal(await screenshotPage.locator(".statistics-practice-option").nth(1).getAttribute("aria-pressed"), "true",
+      "opening a mistake restores the submitted option and explanation rather than an empty question");
+    await screenshotPage.getByRole("button", { name: "← Questions" }).click();
 
-    // Reload proves the progress store is persistent across route lifetimes.
+    await review.locator("summary").click();
+    await review.getByRole("button", { name: /Attempt history/ }).click();
+    const historyRows = screenshotPage.locator(".statistics-practice-history .statistics-practice-row");
+    assert.equal(await historyRows.count(), 3,
+      "all three submitted attempts remain in the local attempt history");
+    await historyRows.last().click();
+    await screenshotPage.getByText("Incorrect", { exact: true }).waitFor();
+    assert.equal(await screenshotPage.locator(".statistics-practice-option").first().getAttribute("aria-pressed"), "true",
+      "opening an older history row restores that exact historical answer");
+    await captureScreenshot(screenshotPage, "practice-history-review-desktop-dark", { fullPage: true });
+    await screenshotPage.getByRole("button", { name: "← Questions" }).click();
+    assert.equal(await screenshotPage.locator(".statistics-practice-history .statistics-practice-row").count(), 3,
+      "back from an attempt review returns to the same history list");
+
+    // Reload proves bookmarks and attempt history survive route lifetimes.
     await screenshotPage.reload({ waitUntil: "networkidle" });
+    await screenshotPage.locator("details.statistics-practice-review summary").click();
+    await screenshotPage.locator("details.statistics-practice-review").getByRole("button", { name: /Attempt history/ }).click();
+    assert.equal(await screenshotPage.locator(".statistics-practice-history .statistics-practice-row").count(), 3,
+      "all attempts remain in the browser after reload");
     await screenshotPage.locator("details.statistics-practice-review summary").click();
     await screenshotPage.locator("details.statistics-practice-review").getByRole("button", { name: /Bookmarked questions/ }).click();
     assert.equal(await screenshotPage.locator("[data-statistics-question]").count(), 1,
