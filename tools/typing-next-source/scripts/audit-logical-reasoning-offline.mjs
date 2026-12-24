@@ -237,7 +237,7 @@ try {
   const mobileFilterBounds = await mobileFilterMenu.locator(":scope > div").boundingBox();
   assert.ok(mobileFilterBounds, "mobile filter disclosure panel is rendered");
   assert.ok(mobileFilterBounds.x >= 0 && mobileFilterBounds.x + mobileFilterBounds.width <= 390,
-    "mobile filter disclosure stays within the viewport");
+    "mobile filter disclosure stays within the viewport: " + JSON.stringify(mobileFilterBounds));
   await assertNoHorizontalOverflow(uiPage, "Logical Reasoning mobile open filter menu");
   await mobileFilterMenu.locator("summary").click();
   await uiPage.getByRole("button", { name: "Browse chapters" }).click();
