@@ -71,7 +71,7 @@ export const QUANT_TRADING_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProfile 
     profileStatus: "draft",
     independentSampleStatus: "pending"
   },
-  evidenceGranularity: "Topic IDs remain the programme outcome boundary. The Autonomous Dealer applied-module has its own lesson-level evidence profile; its self-marked exercises are not a graded assessment bank and do not produce automatic mastery results or learner-progress writes."
+  evidenceGranularity: "Each applied-module outcome maps to the corresponding canonical lesson for teaching, demonstration and practice evidence. The seven topic concepts carry their own structured worked-example and practice-progression records; self-marked exercises are not a graded assessment bank and do not produce automatic mastery results or learner-progress writes."
 };
 
 
@@ -238,11 +238,18 @@ export const AUTONOMOUS_DEALER_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProf
       verificationStatus: "pending"
     }
   ],
-  outcomes: autonomousDealerCourse.outcomes.map((statement, index) => ({
-    id: `autonomous-dealer-outcome-${index + 1}`,
-    statement,
-    evidence: { teaching: ["autonomous-dealer"], demonstration: ["autonomous-dealer"], practice: ["autonomous-dealer"] }
-  })),
+  outcomes: autonomousDealerCourse.outcomes.map((statement, index) => {
+    const lesson = autonomousDealerCourse.lessons[index];
+    if (!lesson) throw new Error("Every Autonomous Dealer outcome must map to an authored lesson.");
+    const slug = lesson.title.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const lessonContentId = `autonomous-dealer:lesson:${slug || "untitled"}`;
+    return {
+      id: `autonomous-dealer-outcome-${index + 1}`,
+      statement,
+      evidence: { teaching: [lessonContentId], demonstration: [lessonContentId], practice: [lessonContentId] }
+    };
+  }),
   topicEvidence: [{
     topicId: "autonomous-dealer",
     title: "Autonomous Dealer",

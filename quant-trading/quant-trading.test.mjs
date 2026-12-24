@@ -19,6 +19,14 @@ assert.equal(new Set(QUANT_TRADING_TOPICS.map((topic)=>topic.id)).size,49);
 assert.equal(QUANT_TRADING_GROUPS.length,5);
 assert.equal(QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item)=>item.kind==="topic").length,49);
 const registeredQuantLessons = QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item) => item.kind === "lesson");
+const dealerProfile = QUANT_TRADING_STUDIES_REGISTRATION.curriculumQualityProfiles.find((profile) => profile.profileId === "quant-trading.autonomous-dealer");
+const dealerLessonIds = new Set(registeredQuantLessons.filter((lesson) => lesson.parentId === "autonomous-dealer").map((lesson) => lesson.id));
+assert.equal(dealerProfile.outcomes.length, dealerLessonIds.size);
+assert.ok(dealerProfile.outcomes.every((outcome) =>
+  ["teaching", "demonstration", "practice"].every((kind) =>
+    outcome.evidence[kind]?.length === 1 && dealerLessonIds.has(outcome.evidence[kind][0])
+  )
+), "each dealer outcome must map to its actual lesson for teaching, demonstration and practice evidence");
 const quantLessonModuleIds = new Set([
   "python", "market-microstructure", "market-making", "options-derivatives",
   "position-sizing-kelly", "quant-interview-prep", "autonomous-dealer",
