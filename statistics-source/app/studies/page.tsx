@@ -9,7 +9,6 @@ export default function StatisticsStudiesPage() {
         <div className="studies-landing__eyebrow">Studies &amp; Disciplines</div>
         <h1>Statistics</h1>
         <p>Learn how to describe data, reason about uncertainty and estimate quantities.</p>
-        <Link className="studies-landing__open" href={`/chapters/${statisticsChapters[0].id}/theory/`}>Start learning →</Link>
       </div>
       <div className="studies-landing__hero-mark" aria-hidden="true"><span>σ</span></div>
     </section>
