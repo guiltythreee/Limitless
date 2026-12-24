@@ -44,7 +44,7 @@ test("homepage Supabase runtime is deferred in dependency order", () => {
 
 test("secondary workspaces stay progressively disclosed without replacing the primary action", () => {
   assert.match(html, /<a class="primary-link" href="#continue-learning">Continue learning/);
-  const disclosure = html.match(/<details class="home-more-workspaces">([\\s\\S]*?)<\\/details>/);
+  const disclosure = html.match(/<details class="home-more-workspaces">([\s\S]*?)<\/details>/);
   assert.ok(disclosure, "secondary workspaces must be inside a native disclosure");
   assert.match(disclosure[1], /class="competition-promo"/);
   assert.match(disclosure[1], /class="red-promo"/);
