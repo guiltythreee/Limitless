@@ -26,6 +26,8 @@ on:
       - "tooling/web-quality/**"
       - "tools/math/tests/serve-math-static.mjs"
       - ".github/workflows/site-visual-quality.yml"
+      - ".github/workflows/build-and-stage-static-exports.yml"
+      - ".github/workflows/prototype-static-export-build-stage.yml"
   workflow_dispatch:
 
 permissions:
