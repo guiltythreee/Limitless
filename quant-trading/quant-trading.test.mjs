@@ -33,6 +33,17 @@ for (const topic of QUANT_TRADING_TOPICS) {
     topic.id + " lesson nodes must follow the existing curriculum module");
 }
 assert.deepEqual(QUANT_TRADING_STUDIES_REGISTRATION.pathways[0].contentIds,QUANT_TRADING_TOPICS.map((topic)=>topic.id));
+const dealerQualityProfile = QUANT_TRADING_STUDIES_REGISTRATION.curriculumQualityProfiles
+  .find((profile) => profile.profileId === "quant-trading.autonomous-dealer");
+assert.ok(dealerQualityProfile, "the Autonomous Dealer applied module needs its own quality evidence profile");
+assert.equal(dealerQualityProfile.unitId, "autonomous-dealer");
+assert.equal(dealerQualityProfile.review.profileStatus, "draft",
+  "the course must remain draft until reference and independent sample reviews are complete");
+assert.equal(dealerQualityProfile.topicEvidence[0].concepts.length, 7);
+assert.equal(dealerQualityProfile.topicEvidence[0].concepts.reduce((sum, concept) => sum + concept.workedExamples.length, 0), 21);
+assert.equal(dealerQualityProfile.topicEvidence[0].concepts.reduce((sum, concept) => sum + concept.practiceFamilies.length, 0), 7);
+assert.equal(dealerQualityProfile.references.length, 6);
+assert.equal(dealerQualityProfile.references.filter((reference) => reference.verificationStatus === "verified").length, 1);
 
 const calculusReferences = referencesForQuantTopic("calculus");
 assert.deepEqual(calculusReferences.map((reference) => reference.canonicalContentId), [
