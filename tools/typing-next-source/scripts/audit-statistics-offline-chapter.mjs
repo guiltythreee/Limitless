@@ -312,6 +312,9 @@ try {
     assert.ok(mobileStemBounds && mobileBarBounds && mobileBarBounds.y >= mobileStemBounds.y + mobileStemBounds.height,
       "the mobile action bar must not cover the question prompt");
     await captureScreenshot(screenshotPage, "practice-question-mobile-pre-overflow-fix-dark", { fullPage: true });
+    const mobileOuterPalette = await screenshotPage.locator(".statistics-practice-palette").boundingBox();
+    assert.ok(mobileOuterPalette && mobileOuterPalette.x >= 0 && mobileOuterPalette.x + mobileOuterPalette.width <= 390,
+      "the outer Statistics player palette remains inside the phone viewport: " + JSON.stringify(mobileOuterPalette));
     const mobilePaletteMetrics = await screenshotPage.locator(".statistics-practice-palette__items").evaluate(element => {
       const rect = element.getBoundingClientRect();
       const style = getComputedStyle(element);
