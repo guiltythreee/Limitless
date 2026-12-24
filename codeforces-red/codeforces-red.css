@@ -1528,6 +1528,7 @@ html[data-theme="light"] #cf-home-view .cr-launch-learning strong {
 }
 
 /* Keep the shared Codeforces navigation inside the viewport on narrow screens. */
+/* Reflow contract: 683px at 200% and 390px mobile viewports. */
 @media (max-width: 720px) {
   .cr-topbar {
     grid-template-columns: auto minmax(0, 1fr) auto;
