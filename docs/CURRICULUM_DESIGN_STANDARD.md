@@ -67,9 +67,16 @@ Within that declared scope, however, the standard and widely recognised material
 
 ### 1.2 Audience and intellectual depth
 
-Write for an intellectually mature, curious reader with the analytical ambition of a quant trader at a leading firm. Assume the reader wants to understand why an idea works, can engage with precise language and is willing to reason through difficult material. Preserve the curiosity, narrative momentum and concrete examples that make a subject enjoyable.
+In every lesson:
 
-This is an audience standard across disciplines. State actual prerequisites for each course and teach or link missing foundations. Do not assume expertise in a new field, skip introductory reasoning, or require a finance connection where the subject has a better motivating example. Break important claims down to their first principles at the level the course promises. Show how the pieces fit, what assumptions matter and where the explanation stops.
+- State why each result is true, not only what it says.
+- Define every term and symbol before using it.
+- Give a concrete example next to each abstract idea.
+- State the assumptions and show one case where they fail.
+
+For quantitative courses, follow the [Quant Authoring Rulebook](QUANT_AUTHORING_RULEBOOK.md). It sets the lesson order, difficulty levels, problem counts and answer checks.
+
+These rules apply across disciplines. State actual prerequisites for each course and teach or link missing foundations. Do not assume expertise in a new field, skip introductory reasoning, or require a finance connection where the subject has a better motivating example. Break important claims down to their first principles at the level the course promises. Show how the pieces fit, what assumptions matter and where the explanation stops.
 
 ## 2. Reuse the existing curriculum architecture
 

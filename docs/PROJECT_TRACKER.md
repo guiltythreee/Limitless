@@ -1,4 +1,7 @@
-# Current checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
+# Guideline index and checks — 24 December 2026
+
+Branch `claude/guidelines-index`, [PR #1405](https://github.com/guiltythreee/Limitless/pull/1405), base `d4bb7eb8f`, known-good `97c04b0ef`. Added `docs/GUIDELINES.md` and `scripts/check-guidelines.mjs` with its own workflow; no documents moved. Tests: `node --test scripts/test-check-guidelines.mjs` 5/5; PR checks passed. Nothing to deploy. Merged to `main` as `764f28cf`. Next: optionally make "Guideline checks" a required check.
+
 
 ## Consistent study workspace — 24 December 2026
 
@@ -29,6 +32,8 @@
 - Practice navigation now has one chapter/topic selector: Browse chapters. The duplicate scope selector and Topic filter dropdown are removed; status, difficulty and sort remain display filters. Opening a question keeps the full selected scope queue.
 - Practice filters no longer duplicate each other: Attempt status is the single control for Unattempted (the redundant Hide Attempted toggle is removed), and Review hides the submenu destination already open.
 - The three Studies landing pages now expose one `Open question bank` action instead of repeating topic, bookmark, mistake, test-history and difficulty links already available inside Practice. Probability removes the duplicate Question bank header link while on Studies (retaining it as the active local item on the Question Bank page); repeated full-archive footer links are removed.
+
+# Current checkpoint — Lectern real-PDF detector and static exports deployed and verified — 23 December 2026
 
 ## Mainline state
 
