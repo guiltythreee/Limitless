@@ -130,6 +130,9 @@ for (const [pagePath, stylesheetPath] of [
   ["quant-trading/index.html", "../shared/studies/learner-experience.css"],
   ["mathematics/index.html", "../shared/studies/learner-experience.css"],
   ["statistics-source/app/layout.tsx", "../../shared/studies/learner-experience.css"],
+  ["probability-source/app/layout.tsx", "../../shared/studies/learner-experience.css"],
+  ["linear-algebra-source/app/layout.tsx", "../../shared/studies/learner-experience.css"],
+  ["logical-reasoning-source/app/layout.tsx", "../../shared/studies/learner-experience.css"],
 ]) {
   const source = readFileSync(resolve(root, pagePath), "utf8");
   assert.ok(source.includes(stylesheetPath), `${pagePath} must consume the shared learner experience styles`);
