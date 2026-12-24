@@ -119,3 +119,31 @@ assert.ok(probabilityTree.includes('<div id={topicsId}'), "Probability sequence 
 assert.ok(probabilityTree.includes("aria-expanded={isOpen}"), "Probability sequence disclosure exposes expanded state");
 assert.ok(probabilityTree.includes('type="button"'), "Probability topic navigation buttons cannot submit an enclosing form");
 assert.ok(probabilityTree.includes("hidden={!isOpen}"), "Probability disclosure target remains mounted and hidden when collapsed");
+
+
+// Mathematics surfaces share the learner typography and compact entry treatment.
+for (const [pagePath, stylesheetPath] of [
+  ["calculus/index.html", "../shared/studies/learner-experience.css"],
+  ["combinatorics/index.html", "../shared/studies/learner-experience.css"],
+  ["guesstimation/index.html", "../shared/studies/learner-experience.css"],
+  ["game-theory/index.html", "../shared/studies/learner-experience.css"],
+  ["mathematics/index.html", "../shared/studies/learner-experience.css"],
+  ["statistics-source/app/layout.tsx", "../../shared/studies/learner-experience.css"],
+]) {
+  const source = readFileSync(resolve(root, pagePath), "utf8");
+  assert.ok(source.includes(stylesheetPath), `${pagePath} must consume the shared learner experience styles`);
+}
+for (const [pagePath, sidebarClass] of [
+  ["combinatorics/index.html", "combinatorics-sidebar-heading"],
+  ["guesstimation/index.html", "guesstimation-sidebar-heading"],
+]) {
+  const source = readFileSync(resolve(root, pagePath), "utf8");
+  assert.ok(source.includes('summary>Browse lessons</summary>'), `${pagePath} retains its lesson browser`);
+  assert.ok(!source.includes(sidebarClass), `${pagePath} removes the duplicate Studies sidebar group`);
+  assert.ok(!source.includes('aria-label="Study links"'), `${pagePath} avoids duplicating global destinations in the course sidebar`);
+}
+const learnerExperienceCss = readFileSync(resolve(root, "shared/studies/learner-experience.css"), "utf8");
+assert.ok(learnerExperienceCss.includes(":is(.combinatorics-page, .guesstimation-page) .study-hero"), "Combinatorics and Guesstimation use the shared compact hero treatment");
+assert.ok(learnerExperienceCss.includes(".gt .hero {\n  min-height: 0;"), "Game Theory uses the shared compact hero treatment");
+assert.ok(learnerExperienceCss.includes("max-width: 72ch;"), "shared study reading text stays within a readable measure");
+
