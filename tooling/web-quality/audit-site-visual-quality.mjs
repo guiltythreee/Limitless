@@ -72,9 +72,12 @@ async function auditPage(route, viewport, theme) {
   let accessibility = { violations: [], passes: 0, incomplete: [], criticalCount: 0, seriousCount: 0 };
   let screenshotCaptured = false;
   try {
-    await page.addInitScript((savedTheme, storageKey) => {
+    await page.addInitScript(({ savedTheme, storageKey }) => {
       if (storageKey) localStorage.setItem(storageKey, savedTheme);
-    }, theme, route.persistTheme === false ? null : (route.storageKey || "limitless.site.theme"));
+    }, {
+      savedTheme: theme,
+      storageKey: route.persistTheme === false ? null : (route.storageKey || "limitless.site.theme")
+    });
 
     try {
       const response = await page.goto(target.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
