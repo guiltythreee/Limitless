@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Explore the tangent slope and derivative of a quadratic function.">
+<meta name="description" content="Compare a secant slope with the tangent derivative as two points converge on a quadratic curve.">
 <title>Calculus Lab · Limitless</title>
 <link rel="stylesheet" href="../lab.css">
 <script>
@@ -34,30 +34,32 @@
 <main>
   <header class="page-heading">
     <div class="eyebrow">Interactive lab · Calculus</div>
-    <h1>See the derivative move.</h1>
-    <p class="lede">Change the point on the curve and watch its tangent update. The slope at each point is the derivative.</p>
+    <h1>See the secant become a tangent.</h1>
+    <p class="lede">Move the contact point and the second point independently. Watch the secant slope approach the derivative as their horizontal separation shrinks.</p>
   </header>
   <div class="workspace">
     <section class="panel" aria-labelledby="point-heading">
-      <h2 class="panel-heading" id="point-heading">Move the point of contact</h2>
+      <h2 class="panel-heading" id="point-heading">Move the two points</h2>
       <p class="panel-copy">Function: <strong>f(x) = x² / 2</strong></p>
-      <label for="point">Position on the curve</label>
+      <label for="point">Point P · position a</label>
       <input id="point" type="range" min="-3" max="3" step="0.1" value="1">
+      <label for="delta">Point Q · horizontal distance Δx</label>
+      <input id="delta" type="range" min="0.1" max="2" step="0.1" value="1">
       <div class="metric">
-        <span class="metric-label">Current derivative · f′(a)</span>
-        <output class="metric-value" id="readout" for="point" aria-live="polite" aria-atomic="true">a = 1.0 · f′(a) = 1.0</output>
+        <span class="metric-label">Secant slope compared with the derivative</span>
+        <output class="metric-value" id="readout" for="point delta" aria-live="polite" aria-atomic="true">a = 1.0 · Δx = 1.0 · secant slope = 1.50 · f′(a) = 1.00</output>
       </div>
-      <p class="note">For this function, f′(a) = a. Move the slider through zero to see the tangent change from a negative slope to a positive one.</p>
+      <p class="note">The red line joins P and Q (the secant); the dashed green line is the tangent at P. For f(x) = x²/2, the secant slope is a + Δx/2. As Δx approaches zero, it approaches f′(a) = a.</p>
     </section>
     <section class="panel graph-panel" aria-label="Interactive function graph">
       <div class="graph-topline">
         <div>
-          <h2 class="panel-heading">Function and tangent</h2>
-          <p class="panel-copy">The red line is the tangent at the selected point.</p>
+          <h2 class="panel-heading">Curve, secant and tangent</h2>
+          <p class="panel-copy">The red line is the secant through P and Q; the dashed green line is the tangent at P.</p>
         </div>
         <span class="live-chip">Live graph</span>
       </div>
-      <div id="board" class="jxgbox" role="img" aria-label="Graph of f of x equals x squared over two with a moving tangent at the selected point."></div>
+      <div id="board" class="jxgbox" role="img" aria-label="Graph of f of x equals x squared over two with a secant through two points and the tangent at the first point."></div>
     </section>
   </div>
 </main>

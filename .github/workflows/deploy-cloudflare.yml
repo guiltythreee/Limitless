@@ -4,6 +4,16 @@ on:
   pull_request:
     paths:
       - ".assetsignore"
+      - "calculus/**"
+      - "probability/**"
+      - "tooling/labs/jsxgraph/**"
+      - "tooling/labs/jupyterlite/**"
+      - "tooling/labs/manim/**"
+      - "scripts/verify-open-source-tooling-production.mjs"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "tools/typing-next-source/scripts/audit-probability-offline.mjs"
+      - "tools/typing-next-source/scripts/audit-offline-lesson.mjs"
+      - "tools/typing-next-source/scripts/audit-jupyterlite.mjs"
       - "scripts/verify-static-assets-production.mjs"
       - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/lectern/vendor-build/**"
@@ -15,6 +25,8 @@ on:
       - "scripts/generate-parity-matrix.mjs"
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
+      - "scripts/test-static-export-build-id.mjs"
+      - "scripts/test-probability-export-inputs.mjs"
       - "scripts/test-static-export-production-routes.mjs"
       - ".github/workflows/deploy-cloudflare.yml"
       # Stage the Bookkeys legacy-route restoration for the next approved static-export release.
@@ -132,7 +144,7 @@ jobs:
             echo "$name export matches its source inputs ($source_sha) and build ID ($expected_build_id)."
           }
 
-          check_export "Probability" "probability/.source-commit" probability probability probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml scripts/derive-static-export-build-id.mjs
+          check_export "Probability" "probability/.source-commit" probability probability probability-source/ tooling/labs/jupyterlite/ tooling/labs/manim/ tools/typing-next-source/scripts/audit-probability-offline.mjs tools/typing-next-source/scripts/audit-offline-lesson.mjs tools/typing-next-source/scripts/audit-jupyterlite.mjs supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml scripts/derive-static-export-build-id.mjs
           check_export "Logical Reasoning" "logical-reasoning/.source-commit" logical-reasoning logical-reasoning logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml scripts/derive-static-export-build-id.mjs
           check_export "Statistics" "statistics/.source-commit" statistics statistics statistics-source/ shared/ .github/workflows/build-statistics.yml .github/workflows/publish-static-export.yml .github/scripts/test-static-export-publisher.cjs scripts/derive-static-export-build-id.mjs
           check_export "Linear Algebra" "linear-algebra/.source-commit" linear-algebra linear-algebra linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml scripts/derive-static-export-build-id.mjs

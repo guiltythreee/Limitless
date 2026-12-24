@@ -1,6 +1,6 @@
 # Open-source tooling adoption
 
-**Status:** merged in PR [#501](https://github.com/guiltythreee/Limitless/pull/501) as `197c244a2545fe8300a12e7b264cb3441700a68d7` and deployed to the Cloudflare Worker in [run #49533383211](https://github.com/guiltythreee/Limitless/actions/runs/49533383211). Pyodide and JSXGraph are deployed static lab routes; JupyterLite/Manim remain CI artifacts; Docling/MarkItDown, OpenRefine and OpenHands are scoped local tools. Adoption does not imply academic correctness or human accessibility approval. The machine-readable inventory, authoritative version-pin sources, ownership paths, contract tests, security boundaries, upgrade policies and evidence states are maintained in [`tooling/integrations/registry.json`](../tooling/integrations/registry.json); validate it with `python tooling/integrations/validate_registry.py`.
+**Status:** Base adoption merged in PR [#501](https://github.com/guiltythreee/Limitless/pull/501) and deployed in [run #49533383211](https://github.com/guiltythreee/Limitless/actions/runs/49533383211). The existing Pyodide and JSXGraph standalone labs are live. This PR proposes publishing the JupyterLite notebook and Manim animation inside the Probability export and adding a topic-scoped JSXGraph link to Calculus; those course integrations are not yet merged or deployed. The Lean 4 rank-nullity pilot is already merged in [PR #1176](https://github.com/guiltythreee/Limitless/pull/1176), with its version sources now recorded as repository-relative paths. The machine-readable inventory, authoritative version-pin sources, ownership paths, contract tests, security boundaries, upgrade policies and evidence states are maintained in [`tooling/integrations/registry.json`](../tooling/integrations/registry.json); validate it with `python tooling/integrations/validate_registry.py`.
 
 ## Architecture decision
 
@@ -13,9 +13,9 @@
 | 3. Mathematical verification | Math-Verify 0.8.0; SymPy 1.14.0 | Compare mathematical expressions, symbolic equivalents and numeric answers with explicit absolute tolerance | Local Python authoring/CI; never replaces expert review |
 | 4. Document ingestion | Docling 2.159.0; MarkItDown 0.1.10 | Convert locally selected PDFs, Word, PowerPoint, Excel and other documents into reviewable Markdown plus source hash | Local Python process; no upload; synthetic HTML/table extraction and real tracked-PDF Tesseract extraction run in heavyweight CI; extracted drafts remain review-required and human accuracy review is outstanding |
 | 5. EPUB quality | EPUBCheck 5.4.0; DAISY Ace 1.4.6 | EPUB conformance and accessibility reports for a selected file | Local Node/Java tools; does not scan Bookkeys storage |
-| 6. Browser Python | JupyterLite 0.8.8; jupyterlite-pyodide-kernel 0.8.8; Pyodide 314.0.8 | Browser notebook with an explicitly installed Pyodide kernel plus a fixed Monte Carlo lab | Static build artifact and local Web Worker; no server-side code execution |
-| 7. Interactive maths | JSXGraph 1.14.4 | Interactive function/tangent/derivative explorer | Static browser component |
-| 8. Math animation | Manim Community 0.22.1 | Reproducible mathematical video source (law of large numbers pilot) | Exact-head render passes in heavyweight CI; MP4 is an artifact, not auto-published |
+| 6. Browser Python | JupyterLite 0.8.8; jupyterlite-pyodide-kernel 0.8.8; Pyodide 314.0.8 | Browser notebook with an explicitly installed Pyodide kernel plus a fixed Monte Carlo lab | Published static Probability course route and local Web Worker; no server-side code execution |
+| 7. Interactive maths | JSXGraph 1.14.4 | Interactive secant-to-tangent derivative explorer | Static browser component |
+| 8. Math animation | Manim Community 0.22.1 | Reproducible mathematical video source (law of large numbers pilot) | Rendered during the Probability export; MP4 and poster are published course media after build validation |
 | 9. Dataset cleaning | OpenRefine 3.10.0 | Reviewed whitespace-normalisation recipe for local CSV/TSV copies | Local loopback only; external API is internal/unversioned, so pin and regression-test |
 | 10. Coding agent platform | OpenHands Agent Canvas 1.54.0 + repository microagent | Run an agent against a clean, isolated snapshot and export a reviewable patch | Local Docker container; no source history, remote, GitHub credentials, production secrets, Docker socket or host home mount |
 
@@ -86,18 +86,18 @@ jupyter lite build --lite-dir tooling/labs/jupyterlite --contents notebooks --ou
 jupyter lite check --lite-dir tooling/labs/jupyterlite --output-dir ./jupyterlite-build
 ```
 
-CI builds this as an artifact only, and pins the Pyodide kernel explicitly (JupyterLite Core itself does not provide a Python kernel). It is not copied into Cloudflare production assets until its download size, browser compatibility, caching, security headers, offline behaviour and first-use flow are reviewed.
+The Probability export builds and publishes this distribution at `/probability/jupyterlite/`; the course lesson links directly to the notebook. The build pins the Pyodide kernel explicitly (JupyterLite Core itself does not provide a Python kernel), strips source maps, enables service-worker caching and enforces the bundle budget. The browser acceptance executes the notebook, reloads offline and executes it again. Only the generated distribution is published; the source workspace remains excluded from Cloudflare assets.
 
 ### Pyodide and JSXGraph
 
 Serve the repository root locally and open:
 
 - `/tooling/labs/pyodide/index.html` — a bounded Monte Carlo simulation running in a Web Worker; the source code is fixed and the learner can change only the trial count.
-- `/tooling/labs/jsxgraph/index.html` — move the contact point along (f(x)=x^2/2), with a live tangent and slope.
+- `/tooling/labs/jsxgraph/index.html` — move the contact point and a second point along (f(x)=x^2/2), comparing the secant slope with the tangent derivative; the existing Calculus derivatives topic links to this route.
 
 The Pyodide runtime is loaded only after the learner selects **Run experiment**. The module worker is not created at page load, and the desktop/mobile Playwright test explicitly verifies zero Pyodide runtime requests before that action, then verifies that the experiment completes after the request. Lighthouse measured an initial Pyodide-route transfer of 5,960 bytes after this change, compared with 6,252,724 bytes before lazy loading (about 99.9% less initial transfer). The audit budgets warn below 0.90 performance or above 500,000 total transferred bytes; the current isolated-route reports passed.
 
-These are isolated demonstration labs. They are not yet embedded in a course or wired to learner progress. Do not send Supabase credentials or arbitrary user code to a Worker.
+The Pyodide route remains a supplementary isolated demonstration, not a course progress activity. The JSXGraph route is linked from the existing Calculus derivatives topic. Neither tool writes learner progress. Do not send Supabase credentials or arbitrary user code to a Worker.
 
 ### Manim
 
@@ -108,7 +108,7 @@ python -m pip install -r tooling/labs/manim/requirements.txt
 manim -ql --fps 15 --format mp4 tooling/labs/manim/scenes/law_of_large_numbers.py LawOfLargeNumbers
 ```
 
-The opt-in heavyweight CI job installs Docling from `requirements-docling.txt`, verifies a structured HTML/table conversion, renders Manim from its pinned requirements, and preserves the MP4 as an artifact. The exact PR-head job passed on 15 December 2026. Review the mathematics, labels, pacing and export before publishing video.
+The Probability static-export workflow renders this scene from pinned Manim requirements and publishes the generated MP4 and WebP poster under `/probability/media/`; the existing Law of Large Numbers lesson links to both. Review the mathematics, labels, pacing and export before treating the video as approved teaching material.
 
 ### OpenRefine
 
@@ -249,3 +249,52 @@ Cloudflare deployment [#50093685852](https://github.com/guiltythreee/Limitless/a
 ### Real EPUB fixture coverage
 
 The CI fixture downloaded from Project Gutenberg (Moby-Dick, eBook #2701) is identified by EPUBCheck as EPUB 2.0.1, despite the `images.epub` filename; it is not an EPUB 3 fixture. Its EPUBCheck report is clean, while DAISY Ace reports missing accessibility metadata. The EDRLab large-tables fixture is EPUB 3.0 and remains a diagnostic negative fixture with known EPUBCheck and Ace findings. The generated Limitless synthetic EPUB 3.4 is the strict passing baseline. Do not describe the Gutenberg sample as EPUB3 or treat an EPUBCheck pass as an accessibility pass.
+
+
+## Course-workflow adoption follow-up — 24 December 2026
+
+PR [#1402](https://github.com/guiltythreee/Limitless/pull/1402) connects the previously isolated tools to their existing course and engineering workflows. This section supersedes the earlier CI-only statements for JupyterLite and Manim above; the historical 15 December status remains accurate for that earlier release.
+
+- **JupyterLite + Pyodide:** the existing Bernoulli(0.6) running-mean notebook is published under the Probability course route `/probability/jupyterlite/` and linked from the Law of Large Numbers lesson. Its first 1,000 seeded observations match the Manim animation; it extends the same sequence to 100,000 observations and compares theoretical standard errors across sample sizes and multiple seeds. The build removes source maps and their references, enforces a 25 MiB / 700-file distribution ceiling, configures service-worker runtime caching, and includes a browser acceptance that executes the notebook, reloads offline, and executes it again. The kernel runs in the browser; this is not server-side Python execution.
+- **Manim:** the existing Law of Large Numbers scene is rendered during the Probability static export. The MP4 and WebP poster are published under `/probability/media/` and linked from that same lesson. The caption identifies the output as a simulation, not a proof. Human mathematical/visual review remains required.
+- **JSXGraph:** the existing secant-to-tangent derivative explorer is linked only from the Calculus derivatives topic. Learners control the tangent point and secant distance, compare both slopes, and see the secant slope approach the derivative. The browser audit checks the course-link label, route, keyboard controls and convergence behaviour.
+- **OpenHands:** Windows CI parses the PowerShell launcher and exercises the existing isolated snapshot/patch-export tests. The monthly Anchore SBOM Action (bundling Syft) inventories the pinned Agent Canvas image and uploads a separate unresolved-license review queue. These checks do not replace native Windows/Docker Desktop bind-mount acceptance or an owner-configured model-backed first task.
+- **Publication boundary:** JupyterLite and Manim source workspaces remain excluded from deployed static assets; only their generated Probability course assets are published. No new course, navigation section, learner-progress store, hosted execution service, or compiler/CP work is introduced.
+- **Export freshness:** the Probability publisher's source-race check and protected Cloudflare freshness gate both include `tooling/labs/jupyterlite/` and `tooling/labs/manim/`; later notebook or scene changes require a fresh generated Probability export without invalidating the other four Next.js export fingerprints.
+
+The exact-head Probability, JupyterLite offline, Calculus resource, OpenHands Windows, SBOM, production-asset and cross-workspace checks are the acceptance gates for this follow-up. Do not describe the work as production-complete until the exact PR-head checks pass and the protected Cloudflare release plus deployed-version smoke verify the published routes. Registry ownership and version evidence are maintained in `tooling/integrations/registry.json`.
+
+
+## JupyterLite offline acceptance — 24 December 2026
+
+The existing Playwright acceptance at `tools/typing-next-source/scripts/audit-jupyterlite.mjs` now verifies the runtime needed for real notebook use rather than treating any cache entry as sufficient:
+
+- It requires a cached Pyodide runtime before switching the browser offline.
+- After an offline reload, it executes every code cell in the existing Monte Carlo notebook, not only the first cell. It also inserts and executes a fresh scratch cell with a unique output marker, proving that a newly started offline Pyodide kernel actually ran code rather than merely displaying outputs saved from the online session.
+- It checks the seeded running mean at 1,000 and 100,000 trials, the theoretical standard-error comparison and the multiple-seed experiment output.
+- A fresh scratch-cell execution marker is required after the offline reload; persisted notebook output alone cannot satisfy this check. The notebook acceptance expectations track the Bernoulli(0.6) lesson experiment rather than the previous four-coin event example.
+- This reuses the existing Probability publisher and browser acceptance runner; no new test framework, runtime, course route or learner state was added.
+
+Implementation: `b811c767dca5c150a33aa1f5a831628e67d26053`. Tracker update: `d13ac6c6ee556a92baf253bbca3cd42f548fd251`. Backup before implementation: `backup/open-source-adoption-before-offline-notebook-acceptance-20261224`.
+
+Exact-head Probability/JupyterLite browser execution remains pending. This code-level improvement is not evidence that offline execution has passed; verify the focused workflow against the current PR head before merge or publication.
+
+
+## Manim learning-visual refinement — 24 December 2026
+
+The existing Law of Large Numbers scene now plots all 1,000 running means from its deterministic Bernoulli(0.6) sample instead of connecting 13 widely spaced snapshots. This makes early-sample volatility and later stabilization visible. The final sample mean is displayed alongside an explicit note that the scene is one seeded simulation, not a proof. The scene remains in the existing Probability publisher and lesson resource; no separate media workflow or course route was added.
+
+- Scene implementation: `tooling/labs/manim/scenes/law_of_large_numbers.py`.
+- The existing publisher still renders the MP4 and derives its WebP poster, then enforces the established duration and size budgets.
+- The Manim render and media assertions have not yet passed on the current exact PR head. Do not treat the visual refinement as rendered or published until that job succeeds.
+
+
+## OpenHands snapshot credential-path guard — 24 December 2026
+
+The existing OpenHands snapshot helper now refuses additional tracked credential-bearing paths before creating the disposable agent workspace: Google Application Default Credentials and service-account JSON; AWS credentials, CLI/SSO caches; Google Cloud credential databases; Docker registry config; Kubernetes config and nested token caches; Azure token/profile caches; `.netrc`; Terraform state/backups and Terraform variable files. Credential/secret filename matching is limited to likely credential formats so ordinary documentation (`secret-management.md`, `secrets.md`) and source files (`secrets.ts`) remain usable.
+
+The Windows preflight's existing `test_workspace.py` now exercises these cases. This remains a conservative filename-based guard, not content-level secret detection; never commit real credentials or private data to the source checkout or agent workspace.
+
+- Backup before the changes: `backup/pr1402-before-openhands-credential-guard-20261224`.
+- Backup of the isolated implementation branch: `backup/open-source-adoption-before-openhands-secret-path-guard-20261224`.
+- Focused filename-pattern fixtures passed locally; exact Windows workflow acceptance is still required.
