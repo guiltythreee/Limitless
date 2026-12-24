@@ -308,7 +308,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
           <p className="study-utility-panel__description">{title === "Bookmarked questions" ? "Your saved questions in this learning set. Open any question to continue studying." : title.startsWith("My mistakes") ? "Review questions whose latest recorded answer was incorrect or partially correct." : "Filter, sort and reopen questions from this learning set."}</p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          <span className="study-utility-panel__count">{isFiltered ? `${list.length} of `${pool.length} questions` : `${pool.length} questions`}</span>
+          <span className="study-utility-panel__count">{isFiltered ? `${list.length} of ${pool.length} questions` : `${pool.length} questions`}</span>
           <details className="group relative" data-study-filter-menu="true">
             <summary className="cursor-pointer list-none rounded-lg border border-gold/20 px-3 py-2 text-xs font-medium text-dim transition hover:border-gold/40 hover:text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
               Filter &amp; sort
