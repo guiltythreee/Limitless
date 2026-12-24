@@ -22,7 +22,10 @@ function lessonContentId(topicId: string, title: string): string {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return `${topicId}:lesson:${slug || "untitled"}`;
 }
-import { QUANT_TRADING_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
+import {
+  AUTONOMOUS_DEALER_CURRICULUM_QUALITY_PROFILE,
+  QUANT_TRADING_CURRICULUM_QUALITY_PROFILE
+} from "./curriculum-quality-profile";
 import { referencesForQuantTopic } from "./math-links.mjs";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
@@ -73,7 +76,10 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
       })),
     ]),
   ],
-  curriculumQualityProfiles: [QUANT_TRADING_CURRICULUM_QUALITY_PROFILE],
+  curriculumQualityProfiles: [
+    QUANT_TRADING_CURRICULUM_QUALITY_PROFILE,
+    AUTONOMOUS_DEALER_CURRICULUM_QUALITY_PROFILE
+  ],
   pathways: [{
     id: "quant-trading-roadmap",
     disciplineId: "quant-trading",
