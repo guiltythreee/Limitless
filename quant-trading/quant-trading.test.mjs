@@ -41,6 +41,9 @@ assert.equal(dealerQualityProfile.review.profileStatus, "draft",
   "the course must remain draft until reference and independent sample reviews are complete");
 assert.equal(dealerQualityProfile.topicEvidence[0].concepts.length, 7);
 assert.equal(dealerQualityProfile.topicEvidence[0].concepts.reduce((sum, concept) => sum + concept.workedExamples.length, 0), 21);
+assert.ok(dealerQualityProfile.topicEvidence[0].concepts.every((concept) =>
+  concept.workedExamples.every((example) => example.reasoningSteps.length >= 2 && example.methodSelection && example.resultCheck)
+), "the quality profile must carry the authored worked-example reasoning, not generic placeholders");
 assert.equal(dealerQualityProfile.topicEvidence[0].concepts.reduce((sum, concept) => sum + concept.practiceFamilies.length, 0), 7);
 assert.equal(dealerQualityProfile.references.length, 6);
 assert.equal(dealerQualityProfile.references.filter((reference) => reference.verificationStatus === "verified").length, 1);
@@ -311,6 +314,10 @@ assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career
   assert.ok(problems.every((problem) => problem.sourceCheck?.startsWith("Answer not confirmed by a published source")));
   assert.ok(course.prerequisites.length >= 2);
   assert.ok(course.lessons.every((lesson) => lesson.assumptions?.length >= 3));
+  assert.ok(course.lessons.flatMap((lesson) => lesson.worked).every((example) =>
+    example.methodSelection && example.setup && example.reasoningSteps?.length >= 2 &&
+    example.interpretation && example.resultCheck && example.unitsAndConditions
+  ), "every worked example must expose the full method-to-check reasoning structure");
   assert.ok(course.lessons[0].teach.some((paragraph) => paragraph.includes("instant of matching") && paragraph.includes("Lᵦ = Xₘ(1 + τ)")));
   assert.ok(course.lessons[3].teach.some((paragraph) => paragraph.includes("every interval boundary") && paragraph.includes("settlement")));
   assert.ok(course.lessons[5].teach.some((paragraph) => paragraph.includes("conflicts with the printed formula")));
