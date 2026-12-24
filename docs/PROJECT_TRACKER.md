@@ -3778,3 +3778,15 @@ Expected value trial: the interview and hard answers agree with published source
 - PR #1394 is superseded and remains Draft only as historical source. Its unique Guesstimation/Game Theory work is in #1436; do not merge the stale branch. The correctness handoff is preserved in `docs/MATHEMATICS_CORRECTNESS_HANDOFF_2026-12-24.md`.
 - Passing CI is not independent academic certification. A separate subject-matter review/cold-solving pass remains outstanding.
 - Remaining Mathematics work: Logical Reasoning and Combinatorics coverage gaps, plus Guesstimation method-evidence gaps. Keep these separate from the completed scoring/Jensen corrections.
+
+
+---
+
+# Autonomous Dealer study integration — 25 December 2026
+
+- Branch: `feat/quant-autonomous-dealer-course-20261225`, based on current `main` at `c184177000a6f5e9b10e8997c27b305fdfb03e7f` when this checkpoint was prepared.
+- Quant Trading gains the `autonomous-dealer` topic under Financial Applications, seven authored lessons, 35 self-marked practice problems, 21 worked examples, seven original diagrams, two lab briefs, a deterministic one-product teaching simulator, and a Python 3.11 Dealer starter with mock-SDK unit tests.
+- The course links to the official 2026 Inter IIT High Prep listing, a clearly labelled third-party archived problem PDF, the Cambridge publisher contents for *Algorithmic and High-Frequency Trading*, Avellaneda–Stoikov and Glosten–Milgrom. General probability and matrix-algebra foundations remain owned by their existing disciplines; the RFQ dealer application remains in Quant Trading.
+- The teaching simulator is deliberately not the organisers' simulator. It uses one rival, strict better-quote comparison (ties pass), synthetic informed flow and simplified hedge costs. Its results are instructional, not representative competition scores.
+- The Python starter uses a mock SDK only in local tests. Compatibility with the current participant kit, its exact `rfq.sdk`, round-specific inputs and official pre-flight must be confirmed against the organiser-supplied kit.
+- Content/profile status remains draft with all academic/accessibility/independent-sample reviews pending. Self-marked problems are not graded assessments or mastery records. No production deployment or merge is authorised by this checkpoint.

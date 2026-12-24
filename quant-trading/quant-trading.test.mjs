@@ -9,18 +9,19 @@ import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { MATH_AREAS, TOPIC_MATH_SUPPORT, referencesForQuantTopic, groupQuantMathReferences } from "./math-links.mjs";
 import { QUANT_CAREER_TRACK, QUANT_CAREER_DIAGNOSTIC } from "./career-track.mjs";
 import { QUANT_CAREER_PROGRESS_KEY, readQuantCareerProgress, setQuantCareerStageReady } from "./career-progress.mjs";
+import { simulateAutonomousDealer } from "./autonomous-dealer-simulator.mjs";
 import vm from "node:vm";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "./registration.ts";
 const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
 const js=readFileSync(new URL("./quant-trading.js",import.meta.url),"utf8");
-assert.equal(QUANT_TRADING_TOPICS.length,48);
-assert.equal(new Set(QUANT_TRADING_TOPICS.map((topic)=>topic.id)).size,48);
+assert.equal(QUANT_TRADING_TOPICS.length,49);
+assert.equal(new Set(QUANT_TRADING_TOPICS.map((topic)=>topic.id)).size,49);
 assert.equal(QUANT_TRADING_GROUPS.length,5);
-assert.equal(QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item)=>item.kind==="topic").length,48);
+assert.equal(QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item)=>item.kind==="topic").length,49);
 const registeredQuantLessons = QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item) => item.kind === "lesson");
 const quantLessonModuleIds = new Set([
   "python", "market-microstructure", "market-making", "options-derivatives",
-  "position-sizing-kelly", "quant-interview-prep",
+  "position-sizing-kelly", "quant-interview-prep", "autonomous-dealer",
 ]);
 const expectedQuantLessons = QUANT_TRADING_TOPICS.reduce((sum, topic) =>
   sum + (quantLessonModuleIds.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons?.length ?? 0) : 0), 0);
@@ -253,4 +254,64 @@ assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career
 }
 
 
-console.log("Quant Trading workspace: 48 topics, five stages, registration and complete resource coverage passed.");
+{
+  const course = QUANT_CURRICULUM["autonomous-dealer"];
+  assert.ok(course, "the autonomous dealer must be a native Quant curriculum module");
+  assert.equal(course.lessons.length, 7);
+  assert.equal(course.project.starterFile, "./autonomous-dealer-starter.py");
+  assert.ok(course.outcomes.length >= 5);
+  assert.ok(course.lessons.every((lesson) =>
+    lesson.basics && lesson.openingProblem?.prompt && lesson.definitions.length >= 4
+    && lesson.derivation.length >= 3 && lesson.figure?.asset && lesson.failureCase
+    && lesson.openingSolution && lesson.exercises.length >= 5));
+  for (const lesson of course.lessons) {
+    assert.equal(lesson.worked.length, 3, lesson.title + " needs warm-up, interview and hard worked examples");
+    assert.deepEqual(lesson.worked.map((item) => item.level), ["Warm-up", "Interview", "Hard"]);
+    assert.ok(lesson.worked[2].failedApproach, lesson.title + " hard example needs a failed approach");
+    for (const exercise of lesson.exercises) {
+      assert.ok(exercise.id && exercise.q && exercise.a);
+      assert.equal(exercise.hints.length, 3, exercise.id + " needs three progressive hints");
+      assert.ok(exercise.commonWrong && exercise.whyWrong);
+    }
+    for (const paragraph of lesson.teach) assert.ok(paragraph.length > 120, lesson.title + " teaching paragraph is too short");
+    const assetPath = new URL(lesson.figure.asset, import.meta.url);
+    assert.ok(readFileSync(assetPath, "utf8").includes("<svg"), lesson.title + " diagram must exist as a real SVG file");
+  }
+  const problems = course.lessons.flatMap((lesson) => lesson.exercises);
+  assert.equal(problems.length, 35);
+  assert.equal(problems.filter((problem) => problem.level === "Warm-up").length, 3);
+  assert.equal(problems.filter((problem) => problem.level === "Interview").length, 20);
+  assert.equal(problems.filter((problem) => problem.level === "Hard").length, 12);
+  assert.ok(course.prerequisites.length >= 2);
+  assert.ok(course.lessons[0].teach.some((paragraph) => paragraph.includes("instant of matching") && paragraph.includes("Lᵦ = Xₘ + d")));
+  assert.ok(course.project.tasks.length >= 4 && course.project.deliverables.length >= 3);
+  assert.ok(course.checkpoint.questions.length >= 8);
+}
+{
+  const first = simulateAutonomousDealer({ seed: 314159, rfqCount: 120 });
+  const repeat = simulateAutonomousDealer({ seed: 314159, rfqCount: 120 });
+  const other = simulateAutonomousDealer({ seed: 314160, rfqCount: 120 });
+  assert.deepEqual(first, repeat, "same seed and settings must reproduce the same path");
+  assert.notDeepEqual(first, other, "different seeds must change the synthetic path");
+  assert.ok(Number.isFinite(first.netPnl) && first.fillRate >= 0 && first.fillRate <= 1);
+  assert.equal(first.ledger.length, 12);
+  assert.ok(first.ledger.every((event) => !event.filled || (event.eligible && event.best)));
+  assert.equal(first.finalInventoryAfterHedge, 0);
+  const breached = simulateAutonomousDealer({
+    seed: 314159, rfqCount: 120, halfSpread: 0.01, inventorySkew: 0,
+    informedFlow: 0, positionLimit: 1, limitPenaltyPerUnit: 0.05
+  });
+  assert.ok(breached.filledOrders > 0);
+  assert.ok(breached.breachIntervals > 0, "customer fills may breach the position limit");
+  assert.ok(breached.positionLimitPenalty > 0, "limit breaches must be penalised");
+  assert.ok(breached.ledger.some((event) => event.filled && event.breachUnits > 0),
+    "the diagnostic ledger must expose a customer fill that breaches the limit");
+  assert.ok(breached.ledger.every((event) =>
+    event.intervalPenalty === Number((event.breachUnits * 0.05).toFixed(4)));
+  assert.equal(
+    breached.netPnl,
+    Number((breached.markedPnlBeforeHedge - breached.hedgeCost - breached.positionLimitPenalty).toFixed(4))
+  );
+  assert.throws(() => simulateAutonomousDealer({ rfqCount: 1.5 }), /integer/);
+}
+console.log("Quant Trading workspace: 49 topics, five stages, registered 7-lesson autonomous dealer and deterministic simulator passed.");

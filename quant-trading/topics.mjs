@@ -698,6 +698,24 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "Probability, optimisation and market microstructure"
   },
   {
+    "id": "autonomous-dealer",
+    "group": "Financial applications",
+    "symbol": "⌖",
+    "title": "Autonomous Dealer: IMC Challenge",
+    "summary": "Build a multi-product dealer for RFQs, risk, hedging and uncertain markets.",
+    "objective": "Design, implement and defend a robust RFQ dealer that prices customer orders, estimates product relationships, manages inventory and hedges under uncertainty.",
+    "concepts": [
+      "RFQ auctions: customer side, quote eligibility, best quote and all-or-nothing fills",
+      "Fair value and exact versus estimated settlement relationships",
+      "Fill probability, rival quotes and adverse selection",
+      "Inventory, portfolio risk, hedging fees and settlement exposure",
+      "Regime changes, market impact and finite hedge liquidity",
+      "Backtesting, holdout experiments, ablations and runtime-safe implementation"
+    ],
+    "focus": "Translate the published IMC dealer challenge into an independently testable quantitative trading system. This applied project uses a teaching simulator and a separately documented API starter; neither is represented as the organisers' official runner.",
+    "prerequisites": "Basic Python, algebra and elementary probability. Market Making and Market Microstructure are recommended companion courses, not hidden prerequisites."
+  },
+  {
     "id": "execution-transaction-costs",
     "group": "Financial applications",
     "symbol": "⇉",

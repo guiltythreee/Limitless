@@ -225,3 +225,46 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 .quant-breadcrumb > a:first-child + span {
   display: none;
 }
+
+
+/* Autonomous-dealer curriculum: readable first-principles teaching and hands-on lab. */
+.quant-dealer-lesson{margin:14px 0;border:1px solid var(--q-line);background:var(--q-panel-2);padding:0 18px}
+.quant-dealer-lesson>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 0;cursor:pointer;list-style:none}
+.quant-dealer-lesson>summary::-webkit-details-marker{display:none}
+.quant-dealer-lesson>summary strong{font-size:17px;font-weight:600}
+.quant-dealer-lesson>summary span{color:var(--q-gold);font-size:11px;white-space:nowrap}
+.quant-dealer-body{padding:0 0 20px}
+.quant-dealer-copy,.quant-dealer-body p{font-size:15px;line-height:1.75;color:var(--q-muted);max-width:78ch}
+.quant-dealer-panel{margin:16px 0;padding:16px 18px;border:1px solid var(--q-line);background:var(--q-panel)}
+.quant-dealer-panel h4{margin:0 0 10px;color:var(--q-gold);font-size:13px;letter-spacing:.04em}
+.quant-dealer-panel ol,.quant-dealer-panel ul{padding-left:22px}
+.quant-dealer-panel li{margin:9px 0;color:var(--q-muted);font-size:14px;line-height:1.7}
+.quant-dealer-definitions{display:grid;grid-template-columns:minmax(130px,.32fr) 1fr;gap:0 16px}
+.quant-dealer-definitions dt,.quant-dealer-definitions dd{margin:0;padding:10px 0;border-top:1px solid var(--q-line);font-size:14px;line-height:1.7}
+.quant-dealer-definitions dt{font-weight:650;color:var(--q-text)}
+.quant-dealer-definitions dd{color:var(--q-muted)}
+.quant-dealer-figure{margin:16px 0;padding:12px;border:1px solid var(--q-line);background:var(--q-panel)}
+.quant-dealer-figure img{display:block;width:100%;height:auto}
+.quant-dealer-figure figcaption{margin-top:9px;color:var(--q-muted);font-size:12px;line-height:1.6}
+.quant-dealer-example,.quant-dealer-problem{margin:12px 0;padding:15px;border:1px solid var(--q-line);background:var(--q-panel)}
+.quant-dealer-example h5,.quant-dealer-problem h5{margin:0 0 8px;font-size:14px;color:var(--q-text)}
+.quant-dealer-tag{display:inline-block;margin-bottom:7px;color:var(--q-gold);font-size:10px;text-transform:uppercase;letter-spacing:.12em}
+.quant-dealer-answer,.quant-dealer-hints{margin-top:10px;border-top:1px solid var(--q-line);padding-top:8px}
+.quant-dealer-answer summary,.quant-dealer-hints summary{cursor:pointer;color:var(--q-accent);font-size:13px}
+.quant-dealer-warning{border-left:3px solid var(--q-gold);padding:12px 15px;background:var(--q-panel);color:var(--q-muted);font-size:14px;line-height:1.7}
+.quant-dealer-simulator{margin-top:18px}
+.quant-dealer-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.quant-dealer-control{display:flex;flex-direction:column;gap:7px;color:var(--q-muted);font-size:13px}
+.quant-dealer-control input{width:100%;accent-color:var(--q-gold)}
+.quant-dealer-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+.quant-dealer-metric{padding:13px;border:1px solid var(--q-line);background:var(--q-panel)}
+.quant-dealer-metric strong{display:block;font-size:20px;font-variant-numeric:tabular-nums;color:var(--q-text)}
+.quant-dealer-metric span{display:block;margin-top:4px;font-size:10px;color:var(--q-muted)}
+.quant-dealer-ledger{display:block;overflow-x:auto;width:100%;border-collapse:collapse;font-size:12px}
+.quant-dealer-ledger th,.quant-dealer-ledger td{padding:8px;border-bottom:1px solid var(--q-line);text-align:left;white-space:nowrap}
+.quant-dealer-ledger th{color:var(--q-gold);font-weight:650}
+.quant-dealer-ledger td{color:var(--q-muted);font-variant-numeric:tabular-nums}
+.quant-dealer-simulator button{min-height:42px;margin-top:12px;padding:10px 16px;border:1px solid var(--q-gold);cursor:pointer}
+.quant-dealer-note{color:var(--q-dim);font-size:12px;line-height:1.65}
+.quant-dealer-download{display:inline-flex;margin-top:12px;padding:10px 14px;border:1px solid var(--q-line);color:var(--q-accent);text-decoration:none;font-size:13px}
+@media(max-width:650px){.quant-dealer-controls{grid-template-columns:1fr}.quant-dealer-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.quant-dealer-definitions{grid-template-columns:1fr}.quant-dealer-definitions dt{padding-bottom:2px;border-bottom:0}.quant-dealer-definitions dd{padding-top:2px}}

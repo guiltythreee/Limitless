@@ -444,5 +444,33 @@ export const QUANT_TOPIC_LABS = {
       "Watch the IICPC QuantFest site for the next edition; the 2026 edition's stages ended in October 2026."
     ],
     check: "By the end you can show three things on a one-page CV: a contest or rating result, a public project with tests, and a written research note. Each application has a recorded date and source link, and you know for each firm whether it hires through the campus placement office or directly."
-  }]
+  }],
+  "autonomous-dealer": [
+    {
+      title: "RFQ economics: hold the market path fixed",
+      time: "60–90 minutes, browser simulator",
+      goal: "See why a higher fill rate can reduce net PnL when tighter quotes surrender edge or attract informed flow.",
+      tasks: [
+        "Run the teaching simulator with its default settings and record net PnL, customer fill rate, hedge cost, average absolute inventory and maximum inventory.",
+        "Keep the seed and all settings fixed except half-spread. Compare a tighter, default and wider quote; explain the change in fills and net PnL.",
+        "Restore the half-spread and vary inventory skew. Explain how it affects the direction of later positions and the risk carried to settlement.",
+        "Increase informed-flow frequency. Compare the filled-order markout intuition with the result, and explain why fill rate is not the objective.",
+        "Repeat the default configuration with the same seed to verify determinism; then change the seed and explain why the path changes."
+      ],
+      check: "The same seed and same parameters reproduce identical results. A tighter quote does not guarantee higher net PnL: the result depends on customer limits, rival prices, informed flow, inventory and hedge cost. The simulator's customer limit and rival quote appear only in the after-run diagnostic ledger; the dealer decision does not receive them."
+    },
+    {
+      title: "Dealer contract: test sides, ticks, lots and failure paths",
+      time: "2–3 hours, Python 3.11",
+      goal: "Turn a quote idea into a self-contained strategy that obeys the published participant API.",
+      tasks: [
+        "Download autonomous-dealer-starter.py and read it line by line. Explain the inputs and exact return types of Dealer.quote and Dealer.hedge.",
+        "Run the starter's local contract tests. Then run the official kit's pre-flight and demo command using the current round's own SDK and participant guide.",
+        "Create tests for customer BUY and SELL, both positive and negative inventory, missing products, empty orders, tick rounding, lot rounding and hedge direction.",
+        "Add one strategy change at a time. Record a hypothesis and the baseline/candidate paired-seed results before keeping the change.",
+        "Profile the worst expected product count. Keep each quote/hedge call inside the organiser's time limit and avoid file, network, thread or subprocess work in the live call."
+      ],
+      check: "The class can be constructed with Dealer(), returns exactly the required quote and hedge shapes, respects tick/lot rules and passes the actual kit's pre-flight. The local fake-SDK test is only a unit-test aid; it is not proof of compatibility with the official SDK."
+    }
+  ],
 };

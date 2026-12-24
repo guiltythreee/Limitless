@@ -42,7 +42,7 @@ export const QUANT_TRADING_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProfile 
     "teaching-completeness": { applicability: "required" },
     "practice-completeness": {
       applicability: "not-applicable",
-      reason: "This programme currently provides topic outlines and curated external practice sources, not native Limitless practice sets."
+      reason: "The programme includes self-marked problems inside the Autonomous Dealer course, but does not yet provide a programme-wide normalized practice-set bank, automatic grading or mastery workflow. These course exercises are not graded assessments or verified learner mastery."
     },
     "assessment-alignment": {
       applicability: "not-applicable",
@@ -60,11 +60,11 @@ export const QUANT_TRADING_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProfile 
   }],
   accessibilityReview: { status: "pending" },
   sourceEvidence: {
-    sourcePaths: ["quant-trading/registration.ts", "quant-trading/topics.mjs", "quant-trading/resources.mjs"]
+    sourcePaths: ["quant-trading/registration.ts", "quant-trading/topics.mjs", "quant-trading/resources.mjs", "quant-trading/curriculum.mjs", "quant-trading/curriculum-autonomous-dealer.mjs", "quant-trading/autonomous-dealer-simulator.mjs", "quant-trading/autonomous-dealer-starter.py", "quant-trading/quant-trading.js", "quant-trading/quant-trading.test.mjs", "quant-trading/assets/autonomous-dealer-rfq-cycle.svg", "quant-trading/assets/autonomous-dealer-settlement-graph.svg", "quant-trading/assets/autonomous-dealer-quote-probability.svg", "quant-trading/assets/autonomous-dealer-inventory-skew.svg", "quant-trading/assets/autonomous-dealer-round-ladder.svg", "quant-trading/assets/autonomous-dealer-research-loop.svg", "quant-trading/assets/autonomous-dealer-api-loop.svg"]
   },
   review: {
     profileStatus: "draft",
     independentSampleStatus: "pending"
   },
-  evidenceGranularity: "Existing topic IDs are the outcome evidence boundary. Topic outlines and external resource links are not separate authored lesson, practice or assessment records."
+  evidenceGranularity: "Topic IDs remain the programme outcome boundary. The Autonomous Dealer module additionally registers seven lesson records and stable self-marked exercise IDs; these are not a graded assessment bank and do not produce automatic mastery results or learner-progress writes."
 };

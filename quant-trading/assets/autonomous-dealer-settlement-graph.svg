@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" role="img" aria-labelledby="title desc">
+<title id="title">Settlement formula versus current fair value</title><desc id="desc">The exact terminal rule B at settlement equals twice A at settlement. Current fair value is an expectation based on current information and has residual uncertainty.</desc>
+<rect width="960" height="350" rx="22" fill="#f8fafc"/><g font-family="Arial,sans-serif">
+<rect x="45" y="65" width="390" height="220" rx="16" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<rect x="525" y="65" width="390" height="220" rx="16" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+<g text-anchor="middle" fill="#0f172a"><text x="240" y="105" font-size="20" font-weight="700">Exact terminal contract</text><text x="240" y="165" font-size="29" font-weight="700">Bₛ = 2 × Aₛ</text><text x="240" y="207" font-size="16">Published settlement identity</text><text x="240" y="235" font-size="15">Exact at settlement time s</text>
+<text x="720" y="105" font-size="20" font-weight="700">Current estimate at time t</text><text x="720" y="165" font-size="26" font-weight="700">E[Bₛ | Fₜ] = 2E[Aₛ | Fₜ]</text><text x="720" y="207" font-size="16">Forecast from information Fₜ</text><text x="720" y="235" font-size="15">Uncertainty and residual risk remain</text></g>
+<path d="M435 175 H516" stroke="#475569" stroke-width="3" stroke-dasharray="8 7"/>
+<g fill="#475569" font-family="Arial,sans-serif" text-anchor="middle"><text x="480" y="150" font-size="15">estimate</text><text x="480" y="210" font-size="15">not identity</text></g>
+<text x="480" y="320" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#334155">Never substitute a current price into a terminal rule and call it risk-free arbitrage.</text>
+</g></svg>

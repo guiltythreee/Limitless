@@ -3244,7 +3244,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "quant-trading-course",
         "kind": "course",
         "title": "Quant Trading Curriculum",
-        "description": "48 topic areas from mathematical foundations to trading, risk and career readiness.",
+        "description": "49 topic areas from mathematical foundations to trading, risk and career readiness.",
         "route": "/",
         "capabilities": [
           "theory"
@@ -3874,6 +3874,95 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "parentId": "market-making",
         "capabilities": [
           "theory"
+        ]
+      },
+      {
+        "id": "autonomous-dealer",
+        "kind": "topic",
+        "title": "Autonomous Dealer: IMC Challenge",
+        "description": "Build a multi-product dealer for RFQs, risk, hedging and uncertain markets.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-1-the-rfq-auction-and-dealer-economics",
+        "kind": "lesson",
+        "title": "Lesson 1. The RFQ auction and dealer economics",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-2-product-fair-value-and-settlement-relationships",
+        "kind": "lesson",
+        "title": "Lesson 2. Product fair value and settlement relationships",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-3-winning-rfqs-without-giving-away-edge",
+        "kind": "lesson",
+        "title": "Lesson 3. Winning RFQs without giving away edge",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-4-inventory-portfolio-risk-and-hedging",
+        "kind": "lesson",
+        "title": "Lesson 4. Inventory, portfolio risk and hedging",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-5-regime-changes-market-impact-and-scale",
+        "kind": "lesson",
+        "title": "Lesson 5. Regime changes, market impact and scale",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-6-simulation-backtesting-and-statistical-evidence",
+        "kind": "lesson",
+        "title": "Lesson 6. Simulation, backtesting and statistical evidence",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
+        ]
+      },
+      {
+        "id": "autonomous-dealer:lesson:lesson-7-implementing-and-defending-the-dealer",
+        "kind": "lesson",
+        "title": "Lesson 7. Implementing and defending the dealer",
+        "parentId": "autonomous-dealer",
+        "capabilities": [
+          "theory",
+          "examples",
+          "practice"
         ]
       },
       {
@@ -6034,6 +6123,41 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "purpose": "canonical",
         "usageNote": "Quoting against better-informed traders.",
         "route": "/game-theory/",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "autonomous-dealer": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "conditional",
+        "label": "Conditional probability",
+        "purpose": "canonical",
+        "usageNote": "Conditional expectation and expected value support fair-value, quote and adverse-selection decisions.",
+        "route": "/probability/?lesson=conditional",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "expectation-variance",
+        "label": "Expectation and variance",
+        "purpose": "canonical",
+        "usageNote": "Conditional expectation and expected value support fair-value, quote and adverse-selection decisions.",
+        "route": "/probability/?lesson=expectation-variance",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "contextual",
+        "usageNote": "Matrix algebra supports multi-product covariance and portfolio-risk representation.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
         "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
