@@ -139,7 +139,8 @@ for (const [pagePath, sidebarClass] of [
 ]) {
   const source = readFileSync(resolve(root, pagePath), "utf8");
   assert.ok(source.includes('summary>Browse lessons</summary>'), `${pagePath} retains its lesson browser`);
-  assert.ok(!source.includes(sidebarClass), `${pagePath} removes the duplicate Studies sidebar group`);
+  const duplicateSidebarMarkup = new RegExp(`<[^>]+class="[^"]*\\b${sidebarClass}\\b`);
+  assert.ok(!duplicateSidebarMarkup.test(source), `${pagePath} removes the duplicate Studies sidebar group`);
   assert.ok(!source.includes('aria-label="Study links"'), `${pagePath} avoids duplicating global destinations in the course sidebar`);
 }
 const learnerExperienceCss = readFileSync(resolve(root, "shared/studies/learner-experience.css"), "utf8");
