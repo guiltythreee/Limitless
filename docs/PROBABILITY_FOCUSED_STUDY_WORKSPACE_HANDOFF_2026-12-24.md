@@ -87,7 +87,7 @@ The screenshots are opt-in through `STUDY_WORKSPACE_SCREENSHOT_DIR`; normal loca
 
 ## Validation boundary
 
-**Core study-workspace implementation:** `65e75111ef4f333b5075be098c5401db61265abb`. **Responsive Filter & sort correction + mobile browser/structural acceptance:** `6090f5edf73e43b290fffae6e10072ef01a94539`. The current documentation commits follow this tested source/test checkpoint. PR #1409 remains Draft.
+**Previously validated functional checkpoint:** core workspace `65e75111ef4f333b5075be098c5401db61265abb`; responsive Filter & sort + mobile browser/structural acceptance `6090f5edf73e43b290fffae6e10072ef01a94539`. After that checkpoint, the PR added opt-in desktop/mobile screenshot capture to the four existing Playwright acceptance workflows and merged latest `main` (`36e461579bd4f53193cdf48b362789a0ef6ed6c9`) in merge commit `20598a681ab71cf248b2905f6edf60293abefaf4`. Fresh exact-head CI on the merged/screenshot-enabled source is pending. Earlier checks below remain evidence for the unchanged implementation, not proof that the new capture path has passed. PR #1409 remains Draft.
 
 Passed:
 - **Probability:** production build, shared-header React render regression, type-check, curriculum checks, full downloaded-lesson Playwright acceptance and Node.js 26 compatibility: [#51540455874](https://github.com/guiltythreee/Limitless/actions/runs/51540455874). This includes the full chapter-queue assertions described below.
