@@ -1564,4 +1564,4 @@ html[data-theme="light"] #cf-home-view .cr-launch-learning strong {
 
 
 /* Keep the connected-account status legible on the light dashboard surface. */
-html[data-theme="light"] .cr-account-connected { color:#3d5f7b !important; }
+html[data-theme="light"] .cr-account-connected { color:var(--ll-muted) !important; }
