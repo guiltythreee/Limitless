@@ -42,7 +42,7 @@ assert.equal($('a[aria-label="Limitless home"]').getAttribute("href"), "../../")
 const mobileNav = $('details.site-navigation-disclosure');
 assert.ok(mobileNav, "mobile navigation is available as a native disclosure");
 assert.equal(mobileNav.open, false, "mobile site links start collapsed");
-assert.equal($('summary', mobileNav)?.textContent, "Site links");
+assert.equal(mobileNav.querySelector('summary')?.textContent, "Site links");
 const mobileLinks = $('nav[aria-label="Site navigation menu"] a');
 assert.deepEqual(mobileLinks.map((a) => a.textContent), SITE_NAV.map((i) => i.label));
 assert.deepEqual(mobileLinks.map((a) => a.getAttribute("href")), SITE_NAV.map((i) => hrefFor(i, "../../")));
