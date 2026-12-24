@@ -53,7 +53,7 @@ export default function ProbabilityStudiesLanding() {
 
       <main className="probability-studies-page mx-auto max-w-[1440px] px-5 pb-16 pt-7 md:px-10">
         <nav className="mb-5 flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[.16em] text-dim" aria-label="Breadcrumb">
-          <a href="/" className="hover:text-gold">← Limitless</a><span>/</span><span>Studies &amp; Disciplines</span><span>/</span><span className="text-gold">Probability</span>
+          <span>Studies &amp; Disciplines</span><span>/</span><span className="text-gold">Probability</span>
         </nav>
 
         <section id="overview" className="probability-studies-hero study-dark-surface relative isolate overflow-hidden border border-gold/25 bg-[linear-gradient(100deg,rgba(5,23,47,.96),rgba(9,36,68,.88)_55%,rgba(12,31,57,.76))] px-7 py-9 md:px-12 md:py-12">
@@ -65,12 +65,6 @@ export default function ProbabilityStudiesLanding() {
             <div className="eyebrow">Studies &amp; Disciplines</div>
             <h1 className="serif mt-3 text-5xl leading-none tracking-tight text-parchment md:text-7xl">Probability</h1>
             <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">A structured probability curriculum from foundations and counting through distributions, inference, stochastic processes and simulation.</p>
-            <div className="mt-7 flex flex-wrap gap-2">
-              <Link href={`/?lesson=${encodeURIComponent(nextLesson.id)}#study`} className="inline-flex items-center gap-2 border border-gold bg-gold px-5 py-3 text-xs font-semibold text-ongold transition hover:bg-goldhi">▶ Continue learning</Link>
-              <Link href="/" className="border border-gold/35 px-4 py-3 text-xs text-parchment transition hover:bg-gold/10">Course overview</Link>
-              <a href="#pathways" className="border border-gold/35 px-4 py-3 text-xs text-parchment transition hover:bg-gold/10">Learning routes</a>
-              <a href="#practice" className="border border-gold/35 px-4 py-3 text-xs text-parchment transition hover:bg-gold/10">Practice questions</a>
-            </div>
             <div className="mt-6 flex flex-wrap gap-2 text-[9px] uppercase tracking-[.13em] text-dim">
               <span className="border border-gold/20 px-3 py-2">Active discipline</span><span className="border border-gold/20 px-3 py-2">1 learning route</span><span className="border border-gold/20 px-3 py-2">5 pathways</span>
             </div>
@@ -126,7 +120,6 @@ export default function ProbabilityStudiesLanding() {
             <div className="eyebrow">Question bank</div><h2 className="serif mt-3 text-2xl text-parchment">Practice</h2>
             <div className="mt-4 space-y-1">
               {[
-                ["All questions", "all", "↗"],
                 ["Topic-wise questions", "topics", "☷"],
                 ["Bookmarked questions", "saved", "☆"],
                 ["My mistakes", "mistakes", "⚠"],
