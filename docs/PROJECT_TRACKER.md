@@ -3734,3 +3734,7 @@ The workbench restores reference code and settings on this device. Actual browse
 # Book 02 exercises mapped to topics — 24 December 2026
 
 Branch `claude/book-exercise-topics`. All 506 Book 02 end-of-chapter exercises are mapped to Probability topics in `probability-source/app/content/book-02-topics.ts` and shown under each topic in the question bank and lesson practice. Assigned by an AI, spot-checked on 25, not reviewed by a person. Book 01 exercises are not mapped yet.
+
+# Published-source check and lesson 09.1 practice — 24 December 2026
+
+Expected value trial: the interview and hard answers agree with published sources (MIT 18.310 quicksort notes; arXiv 1910.02515 boarding pass; cut-the-knot first ace and runs; futilitycloset red card; mathwithbaddrawings even rolls; Nagy dice collection; quantinterview ant on a cube; UNK coin patterns). Sources confirm answers, not difficulty labels. Lesson 09.1 gained 8 practice problems (3 warm-up, 4 interview, 1 hard), and every textbook "Problem" solution in the Probability lessons is now hidden until opened. The other lessons are not yet rewritten to the rulebook.
