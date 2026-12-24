@@ -765,6 +765,29 @@ async function csesProfile(request, url, match) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/tools/typing/bookkeys-legacy.html" && request.method === "GET") {
+      const asset = await env.ASSETS.fetch(request);
+      if (!asset.ok || !/text\/html/i.test(asset.headers.get("Content-Type") || "")) return asset;
+      const transformed = new HTMLRewriter()
+        .on('meta[http-equiv="Content-Security-Policy"]', {
+          element(element) {
+            const policy = element.getAttribute("content") || "";
+            if (policy.includes("img-src data: blob:")) {
+              element.setAttribute("content", policy.replace("img-src data: blob:", "img-src 'self' data: blob:"));
+            }
+          },
+        })
+        .transform(asset);
+      const headers = new Headers(transformed.headers);
+      headers.delete("Content-Length");
+      headers.delete("ETag");
+      headers.set("Cache-Control", "public, max-age=300, must-revalidate");
+      return new Response(transformed.body, {
+        status: transformed.status,
+        statusText: transformed.statusText,
+        headers,
+      });
+    }
     if (url.pathname.startsWith(DASHBOARD_PREFIX)) {
       if (url.pathname !== DASHBOARD_PREFIX + "summary") return json({ error: "Not found." }, 404);
       return dashboard(request, env);
