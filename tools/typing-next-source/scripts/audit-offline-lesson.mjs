@@ -112,10 +112,12 @@ try {
   // The topic map must open an actual published lesson in another stage.
   const other = lessons.find((item) => item.rank !== lesson.rank);
   assert.ok(other, "the course must have another stage to navigate to");
-  await uiPage.getByRole("tab", { name: "Topic map" }).click();
-  const group = uiPage.locator('nav[aria-label="Published lessons"] details').filter({ hasText: other.title }).first();
-  await group.locator("summary").click();
-  await group.getByRole("button", { name: other.title, exact: true }).click();
+  const courseNavigation = uiPage.locator('nav[data-study-topic-tree="true"]:visible');
+  const otherSequence = courseNavigation.getByRole("button", {
+    name: new RegExp("Sequence\\s+" + String(other.rank).padStart(2, "0")),
+  });
+  await otherSequence.click();
+  await courseNavigation.getByRole("button", { name: other.title }).click();
   await uiPage.getByRole("heading", { name: other.title, exact: true }).waitFor();
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
   await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
