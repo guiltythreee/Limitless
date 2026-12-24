@@ -48,5 +48,7 @@ test("secondary workspaces stay progressively disclosed without replacing the pr
   assert.ok(disclosure, "secondary workspaces must be inside a native disclosure");
   assert.match(disclosure[1], /class="competition-promo"/);
   assert.match(disclosure[1], /class="red-promo"/);
+  assert.doesNotMatch(disclosure[1], /<a class="competition-promo"[^>]*aria-label=/);
+  assert.doesNotMatch(disclosure[1], /<a class="red-promo"[^>]*aria-label=/);
   assert.doesNotMatch(html, /href="#learning-intelligence">Find your next step/);
 });
