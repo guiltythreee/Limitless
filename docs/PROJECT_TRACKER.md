@@ -27,6 +27,7 @@
 - Mathematics hub navigation no longer repeats Home/Study in a breadcrumb and footer; its global navigation is the single route back to Studies.
 - Browser-quality follow-up: an audit still queried removed Calculus top-row Previous/Next IDs after the duplicate row was removed. The page itself rendered the remaining controls correctly; `audit-calculus.mjs` now targets the surviving bottom controls, with a structural regression assertion. A fresh browser-quality run on the current PR head remains pending.
 - Practice navigation now has one chapter/topic selector: Browse chapters. The duplicate scope selector and Topic filter dropdown are removed; status, difficulty and sort remain display filters. Opening a question keeps the full selected scope queue.
+- Practice filters no longer duplicate each other: Attempt status is the single control for Unattempted (the redundant Hide Attempted toggle is removed), and Review hides the submenu destination already open.
 
 ## Mainline state
 
