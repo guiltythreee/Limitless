@@ -10,7 +10,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/tools/typing/bookkeys-legacy.html"]
+    "run_worker_first": ["/api/*", "/tools/typing/bookkeys-legacy*"]
   },
   "previews": {}
 }
