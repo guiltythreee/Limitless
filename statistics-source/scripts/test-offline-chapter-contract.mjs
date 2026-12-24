@@ -68,13 +68,38 @@ test("the authored Statistics MCQ banks parse into a complete, stable practice c
         assert.ok(question.promptMarkdown.length > 0, question.id + " has a prompt");
         assert.deepEqual(question.options.map(option => option.id), ["A", "B", "C", "D"], question.id + " has four canonical options");
         assert.ok(question.options.some(option => option.id === question.correctOptionId), question.id + " answer points to a real option");
-assert.ok(question.explanationMarkdown.startsWith("**Answer:"), question.id + " reveals the source-authored answer only after submission");
+        assert.ok(question.explanationMarkdown.startsWith("**Answer:"), question.id + " reveals the source-authored answer only after submission");
         assert.ok(["easy", "medium", "hard"].includes(question.difficulty));
       }
       total += questions.length;
     }
   }
   assert.equal(total, 660, "the four published practice chapters expose all 660 authored MCQs");
+});
+
+test("the MCQ parser fails closed instead of silently dropping malformed questions", () => {
+  const source = readFileSync(path.join(contentRoot, "chapter-01-mcq-easy.md"), "utf8");
+  assert.throws(
+    () => parseStatisticsMcqSource(source.replace("- D.", "- E."), {
+      chapterId: "chapter-01", sectionId: "mcq-easy",
+    }),
+    /expected exactly four options/,
+    "an unrecognised option label must invalidate the bank rather than omit an option",
+  );
+  assert.throws(
+    () => parseStatisticsMcqSource(source.replace("### E002 ·", "### E001 ·"), {
+      chapterId: "chapter-01", sectionId: "mcq-easy",
+    }),
+    /duplicate question ID/,
+    "duplicate authored IDs must fail the build",
+  );
+  assert.throws(
+    () => parseStatisticsMcqSource(source.replace("**Why the others are wrong.**", "**Why the distractors are wrong.**"), {
+      chapterId: "chapter-01", sectionId: "mcq-easy",
+    }),
+    /correct-answer and distractor rationales must both be present/,
+    "missing source-authored rationale must fail the build",
+  );
 });
 
 test("Statistics Studies presents one compact, learner-facing entry", () => {
@@ -187,6 +212,7 @@ function installFakePracticeWindow(initial = {}, failWrites = 0) {
   });
   return {
     getItem: key => values.get(key) ?? null,
+    setRaw: (key, value) => values.set(key, value),
     restore() {
       if (previousDescriptor) Object.defineProperty(globalThis, "window", previousDescriptor);
       else delete globalThis.window;
@@ -230,6 +256,32 @@ test("Statistics practice retries a transient write only against the verified st
       "retry succeeds after the same record baseline remains available");
     const saved = JSON.parse(fake.getItem(key));
     assert.deepEqual(saved.attempts, [sampleStatisticsAttempt]);
+  } finally {
+    fake.restore();
+  }
+});
+
+test("Statistics practice never overwrites a record changed by another tab", async () => {
+  const key = "limitless.statistics.practice.v1";
+  const fake = installFakePracticeWindow();
+  try {
+    const store = await import("../app/practice/store.ts?external-conflict-regression");
+    assert.equal(store.recordStatisticsPracticeAttempt(sampleStatisticsAttempt), true);
+    const otherTabRecord = JSON.stringify({
+      attempts: [],
+      bookmarks: ["chapter-01:E002"],
+      drafts: {},
+      externalTab: "newer",
+    });
+    fake.setRaw(key, otherTabRecord);
+    assert.equal(store.recordStatisticsPracticeAttempt({
+      ...sampleStatisticsAttempt,
+      id: "stale-tab-attempt",
+      questionId: "chapter-01:E003",
+    }), false, "the stale tab is blocked when the record changes");
+    assert.equal(store.retryStatisticsPracticeSave(), false, "a stale tab cannot retry over the newer record");
+    assert.equal(fake.getItem(key), otherTabRecord,
+      "the other tab's newer record remains untouched after conflict and retry");
   } finally {
     fake.restore();
   }
