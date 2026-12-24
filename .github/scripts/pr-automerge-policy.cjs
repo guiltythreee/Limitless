@@ -102,6 +102,18 @@ const PROTECTED_DOCUMENTS = new Set([
   'docs/PR_AUTOMATION.md',
 ]);
 
+// Only the five publisher-owned export branches; anything else stays manual.
+const EXPORT_BRANCH = /^automation\/(probability|logical-reasoning|statistics|linear-algebra|metallurgy)-export$/;
+
+function isGeneratedExport({ paths, headRef, author, title }) {
+  const module = EXPORT_BRANCH.exec(headRef ?? '')?.[1];
+  return Boolean(module)
+    && author === 'guiltythreee'
+    && title === `build(${module}): refresh published static export`
+    && paths.length > 0
+    && paths.every(path => path.startsWith(`${module}/`) && !path.split('/').includes('..'));
+}
+
 function normalizePath(value) {
   return String(value ?? '').replace(/\\/g, '/').replace(/^\.\//, '');
 }
@@ -169,6 +181,7 @@ function classifyPullRequest({
   repositoryFullName,
   author,
   title,
+  headRef,
 }) {
   const paths = (files ?? []).map(normalizePath);
   const labelNames = new Set(labels.map(label => String(typeof label === 'string' ? label : label?.name ?? '').toLowerCase()));
@@ -178,6 +191,14 @@ function classifyPullRequest({
   }
   if ([...MANUAL_LABELS].some(label => labelNames.has(label))) {
     return { autoMerge: false, kind: null, reason: 'A manual-review or hold label is present.' };
+  }
+  if (isGeneratedExport({ paths, headRef, author, title })) {
+    return {
+      autoMerge: true,
+      kind: 'export',
+      reason: 'Publisher-generated static export confined to its own folder; Agent PR evidence and all other exact-head checks must pass.',
+      requiredValidationWorkflows: [],
+    };
   }
   // Dependabot uses its existing narrow file-scope validator plus exact-head
   // tooling/security checks. It does not inherit the owner-source path allowlist.

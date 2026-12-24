@@ -47,6 +47,7 @@ jobs:
   validate-static-asset-policy:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -66,6 +67,9 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      published: ${{ steps.deploy-worker.conclusion }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -256,6 +260,31 @@ jobs:
           LIMITLESS_PRODUCTION_URL: https://limitless.beyondthelimits.workers.dev
           LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
         run: node scripts/test-production-search.mjs
+
+  # Green "Live site" means this commit was published; yellow means it was skipped.
+  live-site-mark:
+    needs: deploy
+    if: needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      statuses: write
+    steps:
+      - name: Mark whether this commit was published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHED: ${{ needs.deploy.outputs.published }}
+          TARGET: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [[ "$PUBLISHED" == "success" ]]; then
+            state=success
+            text="Published to the live site"
+          else
+            state=pending
+            text="NOT published: waiting for fresh export PRs"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$state" -f context="Live site" \
+            -f description="$text" -f target_url="$TARGET" >/dev/null
 
 # Retry deployment after refreshing the Cloudflare API token.
 # Manual production deployments can also be started with workflow_dispatch.

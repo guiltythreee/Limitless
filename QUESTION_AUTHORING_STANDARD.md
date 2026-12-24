@@ -21,6 +21,8 @@ Every question must:
 
 **Source fidelity rule:** the uploaded material is the primary authority for what is in scope. Preserve its terminology, chapter structure, assumptions, notation and level. Do not silently fill gaps with outside knowledge, reconcile contradictions, or change the syllabus. If a source is unclear, incomplete, contradictory or scientifically suspect, flag it for review rather than inventing a resolution. External verification may be used only when explicitly requested or when a correctness check is necessary; label source-derived content separately from verified corrections.
 
+**Quantitative courses without an uploaded source:** follow the [Quant Authoring Rulebook](docs/QUANT_AUTHORING_RULEBOOK.md). Its recorded references replace the uploaded material as the authority for scope, and its problem levels, counts and formats override Sections 3 and 4.
+
 ## 2. Source-to-question workflow
 
 ### Step 1 — Inventory and preserve the source

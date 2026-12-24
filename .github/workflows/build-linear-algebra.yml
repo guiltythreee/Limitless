@@ -34,6 +34,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a PR cancels that PR's older run. Other events get their own group.
+concurrency:
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -123,6 +128,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: write
@@ -203,6 +209,8 @@ jobs:
           **Scope:** Publish the current validated Linear Algebra static export without bypassing protected main.
 
           **Evidence:** The existing build workflow runs rewards, learning-adapter, learning-intelligence, landing-page and curriculum tests, TypeScript, and the Next.js production export. The current builder stages the result to a dedicated branch after checking that the source inputs have not changed.
+
+          **Architecture reuse:** Reuse the existing Linear Algebra build as owner of its source and routes; linear-algebra/ stays the generated deployment boundary and no new pipeline is added.
 
           **Decision: Borrow.** Reuse the existing build, exporter, GitHub CLI and Cloudflare freshness gate; no new dependency or build system is introduced.
 
