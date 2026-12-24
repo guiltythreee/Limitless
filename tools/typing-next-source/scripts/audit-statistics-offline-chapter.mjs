@@ -311,13 +311,36 @@ try {
     const mobileBarBounds = await mobileStatisticsBar.boundingBox();
     assert.ok(mobileStemBounds && mobileBarBounds && mobileBarBounds.y >= mobileStemBounds.y + mobileStemBounds.height,
       "the mobile action bar must not cover the question prompt");
-    const mobileMetrics = await screenshotPage.evaluate(() => ({
-      viewport: document.documentElement.clientWidth,
-      document: document.documentElement.scrollWidth,
-      body: document.body.scrollWidth,
-    }));
+    await captureScreenshot(screenshotPage, "practice-question-mobile-pre-overflow-fix-dark", { fullPage: true });
+    const mobileMetrics = await screenshotPage.evaluate(() => {
+      const viewport = document.documentElement.clientWidth;
+      const offenders = Array.from(document.body.querySelectorAll("*")).map(element => {
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+          tag: element.tagName.toLowerCase(),
+          className: typeof element.className === "string" ? element.className : "",
+          id: element.id,
+          left: Math.round(rect.left * 10) / 10,
+          right: Math.round(rect.right * 10) / 10,
+          width: Math.round(rect.width * 10) / 10,
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+          overflowX: style.overflowX,
+        };
+      }).filter(item => item.right > viewport + 1 || item.left < -1)
+        .sort((a, b) => b.right - a.right)
+        .slice(0, 15);
+      return {
+        viewport,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        offenders,
+      };
+    });
+    console.log("Statistics mobile overflow metrics:", JSON.stringify(mobileMetrics));
     assert.ok(mobileMetrics.document <= 391 && mobileMetrics.body <= 391,
-      "Statistics mobile question player must not cause horizontal page overflow");
+      "Statistics mobile question player must not cause horizontal page overflow: " + JSON.stringify(mobileMetrics));
     await captureScreenshot(screenshotPage, "practice-question-mobile-dark", { fullPage: true });
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
     const mobileLightOptionContrast = await mobileStatisticsOptions.first().evaluate(element => ({
