@@ -67,6 +67,11 @@ jobs:
         working-directory: tools/typing-next-source
         run: npx playwright install --with-deps chromium
 
+      - name: Run source-level Guesstimation and Game Theory regression tests
+        run: |
+          node guesstimation/scoring.test.mjs
+          node game-theory/game-theory.test.mjs
+
       - name: Verify standalone offline download and disconnected use
         working-directory: tools/typing-next-source
         env:

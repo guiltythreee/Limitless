@@ -9,7 +9,7 @@ const ln = Math.log, comb = (...ks) => Math.exp(Math.sqrt(ks.reduce((s, k) => s 
 const V = {};
 
 { const a = 2340, b = 18, ans = a * b;
-  V["pt-1"] = { q: `A bus company moves ${f(a)} passengers per trip and runs ${b} trips a day. Round each number to one digit, then estimate the passengers carried per day.`, answer: ans,
+  V["pt-1"] = { q: `A bus company moves ${f(a)} passengers per trip and runs ${b} trips a day. Round each number to one digit, then estimate the passengers carried per day.`, answer: ans, scoringTarget: 40000,
     hints: ["This is a product of two numbers.", "Round 2,340 to 2,000 and 18 to 20.", "Multiply and write the result in scientific notation."],
     solution: `Rounded: \\(2000\\times20=4\\times10^{4}\\). Exact: \\(${f(a)}\\times${b}=${f(ans)}\\). The rounded estimate is within a factor of 1.1.` }; }
 { const d = 3.84e8, c = 3e8, ans = d / c;
