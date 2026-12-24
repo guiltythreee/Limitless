@@ -600,7 +600,7 @@ try {
     const spineRefs = [...spineMatch[2].matchAll(/<itemref\b([^>]*)\/?\s*>/gi)].map(match => match[1]);
     const manifestItems = [...opfText.matchAll(/<item\b([^>]*)\/?\s*>/gi)].map(match => {
       const attrs = match[1];
-      const get = name => attrs.match(new RegExp("\\b" + name + "=([^\\s>]+)", "i"))?.[1]?.replace(/^["']|["']$/g, "") || "";
+      const get = name => attrs.match(new RegExp("\\b" + name + "\\s*=\\s*([^\\s>]+)", "i"))?.[1]?.replace(/^["']|["']$/g, "") || "";
       return { id: get("id"), href: get("href"), mediaType: get("media-type"), properties: get("properties") };
     });
     const manifestById = new Map(manifestItems.map(item => [item.id, item]));
@@ -659,7 +659,7 @@ try {
 
       const packageItems = [...packageOpf.matchAll(/<item\b([^>]*)\/?\s*>/gi)].map(match => {
         const attrs = match[1];
-        const get = name => attrs.match(new RegExp("\\b" + name + "=([^\\s>]+)", "i"))?.[1]?.replace(/^["']|["']$/g, "") || "";
+        const get = name => attrs.match(new RegExp("\\b" + name + "\\s*=\\s*([^\\s>]+)", "i"))?.[1]?.replace(/^["']|["']$/g, "") || "";
         return { id: get("id"), href: get("href"), mediaType: get("media-type"), properties: get("properties") };
       });
       const packageManifest = new Map(packageItems.map(item => [item.id, item]));
@@ -748,9 +748,15 @@ try {
         "the EPUB2 spine toc reference must resolve to its declared NCX");
     }
     if (fixture.key === "w3c-spine-order-svg") {
-      const svgIds = new Set(manifestItems.filter(item => item.mediaType === "image/svg+xml").map(item => item.id));
-      assert.ok(spineRefs.some(attrs => svgIds.has(attrs.match(/\bidref=["']([^"']+)["']/i)?.[1])),
-        "the W3C SVG fixture must exercise SVG documents in spine order");
+      const svgItems = manifestItems.filter(item =>
+        item.mediaType.toLowerCase() === "image/svg+xml" || /\.svg(?:[?#]|$)/i.test(item.href)
+      );
+      const svgIds = new Set(svgItems.map(item => item.id));
+      const svgSpineIds = spineRefs
+        .map(attrs => attrs.match(/\bidref=["']([^"']+)["']/i)?.[1] || "")
+        .filter(id => svgIds.has(id));
+      assert.equal(svgSpineIds.length, 4,
+        "the W3C SVG fixture must place all four SVG documents in the spine order");
     }
     if (fixture.key === "standard-ebooks-frankenstein") {
       assert.ok(linearIndices.length >= 20, "the long-form publisher EPUB must exercise a substantial spine");
