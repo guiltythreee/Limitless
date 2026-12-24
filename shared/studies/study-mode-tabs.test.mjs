@@ -192,3 +192,11 @@ for (const path of ["combinatorics/index.html", "guesstimation/index.html"]) {
   const source = readFileSync(resolve(root, path), "utf8");
   assert.ok(source.includes('aria-label="Study tools"'), `${path} retains its distinct Lectern tool link`);
 }
+
+
+for (const app of ["linear-algebra-source", "logical-reasoning-source"]) {
+  const studies = readFileSync(resolve(root, app, "app/studies/page.tsx"), "utf8");
+  const header = studies.slice(studies.indexOf("<header"), studies.indexOf("</header>") + "</header>".length);
+  assert.equal((header.match(/href="\/">/g) ?? []).length, 1, `${app} has only one global-home destination in its header`);
+  assert.ok(!header.includes('aria-label="Course navigation"'), `${app} does not repeat the global-home destination as a Course link`);
+}
