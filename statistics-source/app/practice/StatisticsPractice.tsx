@@ -11,6 +11,7 @@ import {
   type LearningPlayerSession,
 } from "../../../shared/learning-player/runtime";
 import { createLearningPlayerShell } from "../../../shared/learning-player/PlayerShell";
+import { handleNextQuestionKey, handleQuestionShortcut } from "../../../shared/learning-player/keyboard";
 import MarkdownReader from "../content/MarkdownReader";
 import type { StatisticsMcq, StatisticsMcqDifficulty } from "../content/question-bank";
 import { statisticsPlayerAdapter, type StatisticsPlayerAnswer } from "./adapter";
@@ -75,6 +76,11 @@ export default function StatisticsPractice({
   const [timerSeed, setTimerSeed] = useState(0);
   const sessionRef = useRef(session);
   sessionRef.current = session;
+  const keyboardActionsRef = useRef({
+    chooseOption: (_optionId: string) => {},
+    checkAnswer: () => {},
+    goTo: (_index: number) => {},
+  });
 
   const questionById = useMemo(() => new Map(questions.map(question => [question.id, question])), [questions]);
   const currentQuestion = session.questions[session.state.index];
@@ -309,6 +315,35 @@ export default function StatisticsPractice({
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [view, currentQuestion?.id, session.state.phase, timerSeed]);
+
+  keyboardActionsRef.current = { chooseOption, checkAnswer, goTo };
+
+  useEffect(() => {
+    if (view !== "question" || !currentQuestion) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (handleNextQuestionKey(
+        event,
+        () => {
+          if (currentIndex < queueLength - 1) keyboardActionsRef.current.goTo(currentIndex + 1);
+        },
+        () => {
+          if (currentIndex > 0) keyboardActionsRef.current.goTo(currentIndex - 1);
+        },
+      )) return;
+      if (sessionRef.current.state.phase !== "answering") return;
+      handleQuestionShortcut(event, {
+        optionCount: currentQuestion.options.length,
+        onSelectOption: index => {
+          const option = currentQuestion.options[index];
+          if (option) keyboardActionsRef.current.chooseOption(option.id);
+        },
+        onSubmit: () => keyboardActionsRef.current.checkAnswer(),
+        hasSelection: Boolean(sessionRef.current.answers[currentQuestion.id]?.optionId),
+      });
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [view, currentQuestion?.id, currentIndex, queueLength, currentOption, session.state.phase]);
 
   const reviewRows = view === "history"
     ? [...chapterAttempts].sort((a, b) => b.submittedAt - a.submittedAt)
