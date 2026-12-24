@@ -54,7 +54,6 @@ export default function LinearAlgebraStudiesLanding() {
             <span className="serif text-7xl leading-none text-gold">◇</span><span className="mt-3 text-[9px] tracking-[.35em] text-gold">LIMITLESS</span>
           </div>
           <div className="relative max-w-3xl">
-            <div className="eyebrow">Studies &amp; Disciplines</div>
             <h1 className="serif mt-3 text-5xl leading-none tracking-tight text-parchment md:text-7xl">Linear Algebra</h1>
             <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">Vectors, matrices, eigenvalues and decompositions, with applications in quantitative finance and data science.</p>
           </div>
