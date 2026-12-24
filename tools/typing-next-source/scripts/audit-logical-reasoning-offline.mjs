@@ -27,6 +27,19 @@ async function assertCompactIntro(page, selector, label, { maxHeadingPx, maxPadd
   assert.ok(metrics.headingPx <= maxHeadingPx, label + " uses the compact shared heading scale");
 }
 
+async function assertNoHorizontalOverflow(page, label) {
+  const metrics = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+  }));
+  assert.ok(
+    metrics.document <= metrics.viewport + 1 && metrics.body <= metrics.viewport + 1,
+    label + " must not create horizontal page overflow (viewport " + metrics.viewport +
+      "px, document " + metrics.document + "px, body " + metrics.body + "px)",
+  );
+}
+
 const lessonTitle = (id) => lessons.find((lesson) => lesson.id === id)?.title ?? id;
 const firstLesson = lessons[0];
 const firstLessonQuestions = allQuestions.filter((question) => question.lessonId === firstLesson.id);
@@ -196,6 +209,52 @@ try {
   await topicQueue.last().click();
   activeQueueItem = uiPage.locator('[data-learning-player-palette] button[aria-current="step"]');
   assert.equal(await activeQueueItem.getAttribute("aria-label"), `Question ${firstLessonQuestions.length}, unattempted`, "topic-wise practice can reach the last question without losing the chapter queue");
+
+  // Check the practice list, chapter browser, filter overlay and player at phone width.
+  await uiPage.setViewportSize({ width: 390, height: 844 });
+  await assertNoHorizontalOverflow(uiPage, "Logical Reasoning mobile question player");
+  await uiPage.getByRole("button", { name: "Back to the list" }).click();
+  const mobileChapterSummary = uiPage.locator('[aria-label="Questions by chapter"] summary').filter({ hasText: firstLesson.title }).first();
+  if (!(await mobileChapterSummary.evaluate((summary) => summary.parentElement?.hasAttribute("open")))) {
+    await mobileChapterSummary.click();
+  }
+  const mobileChapterRows = mobileChapterSummary.locator("xpath=..").locator("ol button");
+  assert.equal(await mobileChapterRows.count(), firstLessonQuestions.length, "mobile chapter browsing exposes every Logical Reasoning question");
+  await assertNoHorizontalOverflow(uiPage, "Logical Reasoning mobile chapter list");
+  await mobileChapterRows.last().click();
+  const mobileTopicQueue = uiPage.locator('[data-learning-player-palette] button[aria-label^="Question "]');
+  assert.equal(await mobileTopicQueue.count(), firstLessonQuestions.length, "mobile topic practice keeps the complete chapter queue");
+  await mobileTopicQueue.last().click();
+  assert.equal(await uiPage.locator('[data-learning-player-palette] button[aria-current="step"]').getAttribute("aria-label"),
+    `Question ${firstLessonQuestions.length}, unattempted`, "the final Logical Reasoning question remains reachable on mobile");
+  await assertNoHorizontalOverflow(uiPage, "Logical Reasoning mobile topic player");
+
+  await uiPage.getByRole("button", { name: "Back to the list" }).click();
+  await uiPage.getByRole("button", { name: "All questions" }).click();
+  const mobileFilterMenu = uiPage.locator('[data-study-filter-menu="true"]');
+  await mobileFilterMenu.locator("summary").click();
+  assert.equal(await mobileFilterMenu.locator("select").count(), 3, "mobile filter disclosure retains all three controls");
+  const mobileFilterBounds = await mobileFilterMenu.locator(":scope > div").boundingBox();
+  assert.ok(mobileFilterBounds, "mobile filter disclosure panel is rendered");
+  assert.ok(mobileFilterBounds.x >= 0 && mobileFilterBounds.x + mobileFilterBounds.width <= 390,
+    "mobile filter disclosure stays within the viewport");
+  await assertNoHorizontalOverflow(uiPage, "Logical Reasoning mobile open filter menu");
+  await mobileFilterMenu.locator("summary").click();
+  await uiPage.getByRole("button", { name: "Browse chapters" }).click();
+  const mobileChapterSummaryAgain = uiPage.locator('[aria-label="Questions by chapter"] summary').filter({ hasText: firstLesson.title }).first();
+  if (!(await mobileChapterSummaryAgain.evaluate((summary) => summary.parentElement?.hasAttribute("open")))) {
+    await mobileChapterSummaryAgain.click();
+  }
+  const mobileChapterRowsAgain = mobileChapterSummaryAgain.locator("xpath=..").locator("ol button");
+  await mobileChapterRowsAgain.first().click();
+  const mobileFinalQueue = uiPage.locator('[data-learning-player-palette] button[aria-label^="Question "]');
+  assert.equal(await mobileFinalQueue.count(), firstLessonQuestions.length);
+  await mobileFinalQueue.last().click();
+  assert.equal(await uiPage.locator('[data-learning-player-palette] button[aria-current="step"]').getAttribute("aria-label"),
+    `Question ${firstLessonQuestions.length}, unattempted`);
+  await assertNoHorizontalOverflow(uiPage, "Logical Reasoning mobile question player after filtering");
+  await uiPage.setViewportSize({ width: 1280, height: 900 });
+
   await uiPage.getByRole("button", { name: "Back to the list" }).click();
   await uiPage.getByRole("button", { name: "All questions" }).click();
 
