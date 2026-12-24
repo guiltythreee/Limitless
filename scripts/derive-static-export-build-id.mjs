@@ -7,6 +7,8 @@ import { pathToFileURL } from "node:url";
 export const STATIC_EXPORT_BUILD_INPUTS = Object.freeze({
   probability: [
     "probability-source",
+    "tooling/labs/jupyterlite",
+    "tooling/labs/manim",
     "supabase",
     "shared",
     "scripts/derive-static-export-build-id.mjs",

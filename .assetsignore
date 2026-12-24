@@ -27,6 +27,8 @@ tools/typing-next-source/
 node_modules
 
 # Repository documentation and build-time tooling; never needed by the browser.
+tooling/labs/jupyterlite/
+tooling/labs/manim/
 README.md
 docs/
 scripts/
