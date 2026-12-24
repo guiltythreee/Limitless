@@ -38,7 +38,7 @@ export default function SiteHeader({
   root: string;
   /** Which Probability page this is, for the section row. */
   current?: ProbabilityPlace;
-  /** Page-specific controls shown in the section row (the course page's Learn / Practice / Progress tabs). */
+  /** Optional page-specific controls shown alongside the course's local navigation. */
   children?: ReactNode;
 }) {
   const { theme, toggle } = useSiteTheme();
