@@ -321,12 +321,20 @@ assert.ok(!calculusAudit.includes('page.locator("#calculus-next")') && !calculus
 
 const learnerExperienceCss = readFileSync(resolve(root, "shared/studies/learner-experience.css"), "utf8");
 assert.match(learnerExperienceCss, /:is\(\.probability-hero, \.algebra-hero, \.reasoning-hero\)\s*:is\(\.probability-hero-inner, \.algebra-hero-inner, \.reasoning-hero-inner\)\s*\{[^}]*min-height:\s*0\s*!important/s, "shared course-intro styles override the legacy 430px hero minimum");
-assert.match(learnerExperienceCss, /:is\(\.probability-hero, \.algebra-hero, \.reasoning-hero\)[\s\S]*?font-size:\s*clamp\(2\.1rem, 4\.2vw, 3\.5rem\)\s*!important/s, "shared course-intro typography wins over the legacy large heading");
-assert.match(learnerExperienceCss, /:is\(\.probability-studies-page, \.algebra-studies-page, \.reasoning-studies-page\)[\s\S]*?font-size:\s*clamp\(1\.9rem, 3\.2vw, 2\.9rem\)\s*!important/s, "discipline landing intros use the compact shared heading scale");
+assert.match(learnerExperienceCss, /:is\(\.probability-hero, \.algebra-hero, \.reasoning-hero\)[\s\S]*?font-size:\s*clamp\(2rem, 3\.6vw, 3rem\)\s*!important/s, "shared course-intro typography uses the tighter title scale");
+assert.match(learnerExperienceCss, /:is\(\.probability-studies-page, \.algebra-studies-page, \.reasoning-studies-page\)[\s\S]*?font-size:\s*clamp\(2rem, 3vw, 2\.55rem\)\s*!important/s, "discipline landing intros use the tighter shared heading scale");
 
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__primary"), "the primary Progress action has compact shared styling");
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__options"), "secondary workspace views use the shared disclosure menu");
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__more > summary"), "the More disclosure has a dedicated accessible control style");
+
+const statisticsStudiesPage = readFileSync(resolve(root, "statistics-source/app/studies/page.tsx"), "utf8");
+assert.ok(statisticsStudiesPage.includes('className="studies-landing__hero"'), "Statistics keeps its dedicated Studies introduction");
+assert.match(learnerExperienceCss, /main\.studies-landing \.studies-landing__hero\s*\{[^}]*min-height:\s*0\s*!important/s, "Statistics Studies overrides its old 270px hero minimum");
+assert.match(learnerExperienceCss, /main\.studies-landing \.studies-landing__hero-mark\s*\{[^}]*width:\s*136px\s*!important/s, "Statistics Studies keeps the desktop decorative mark compact");
+assert.match(learnerExperienceCss, /main\.studies-landing \.studies-landing__hero-mark\s*\{[^}]*display:\s*none\s*!important/s, "Statistics Studies hides its non-essential decorative mark on mobile");
+assert.match(learnerExperienceCss, /html body\.mathematics-page \.mathematics-main \.mathematics-hero\s*\{[^}]*min-height:\s*0\s*!important/s, "Mathematics hub uses the same compact hero treatment");
+assert.match(learnerExperienceCss, /html body\.mathematics-page \.mathematics-main \.mathematics-hero h1[\s\S]*?font-size:\s*clamp\(2rem, 3vw, 2\.6rem\)\s*!important/s, "Mathematics hub uses the compact shared heading scale");
 
 const mathematicsHub = readFileSync(resolve(root, "mathematics/index.html"), "utf8");
 assert.ok(mathematicsHub.includes("<!-- academic-breadcrumb:start -->") && mathematicsHub.includes("<!-- academic-breadcrumb:end -->"), "Mathematics preserves its generated academic-navigation contract");
