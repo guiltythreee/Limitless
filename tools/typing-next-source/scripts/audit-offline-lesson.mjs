@@ -216,7 +216,7 @@ try {
   if (await otherSequence.getAttribute("aria-expanded") !== "true") {
     await otherSequence.click();
   }
-  const otherLesson = courseNavigation.getByRole("button", { name: other.title, exact: true });
+  const otherLesson = courseNavigation.getByRole("button", { name: other.title });
   await otherLesson.waitFor({ state: "visible" });
   await otherLesson.click();
   await uiPage.getByRole("heading", { name: other.title, exact: true }).waitFor();
