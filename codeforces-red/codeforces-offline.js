@@ -543,10 +543,10 @@
         const savedLabel = Number.isNaN(timestamp.getTime()) ? 'Saved date unavailable' : 'Saved ' + timestamp.toLocaleString();
         const refreshDisabled = navigator.onLine ? '' : ' disabled title="Connect to the internet to refresh this copy"';
         return '<article class="cf-offline-item" role="listitem" data-offline-id="' + id + '"><div><strong>' + escape(pack.problem.name) + '</strong><span>Codeforces ' + id + ' · ' + pack.samples.length + ' public sample(s)</span>' + imageState + '<small>' + escape(savedLabel) + '</small></div><div><button type="button" data-offline-open="' + id + '">Open offline</button><button type="button" data-offline-refresh="' + id + '"' + refreshDisabled + '>Refresh copy</button><button type="button" data-offline-remove="' + id + '">Remove</button></div></article>';
-      }).join('') : '<p class="cf-empty">No problems downloaded yet. Open a problem and choose Download for offline.</p>';
+      }).join('') : '<p role="listitem" class="cf-empty">No problems downloaded yet. Open a problem and choose Download for offline.</p>';
     } catch (error) {
       if (generation !== offlineListRenderGeneration || !host.isConnected) return;
-      host.innerHTML = '<p class="cf-empty">Offline library unavailable: ' + escape(error.message) + '</p>';
+      host.innerHTML = '<p role="listitem" class="cf-empty">Offline library unavailable: ' + escape(error.message) + '</p>';
     }
   }
   async function downloadNow(problem, guard) {

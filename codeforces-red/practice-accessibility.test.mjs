@@ -49,3 +49,10 @@ for (const page of pages) {
     }
   });
 }
+
+
+test("offline library empty and unavailable states are valid list items", () => {
+  const offlineSource = readFileSync(new URL("./codeforces-offline.js", import.meta.url), "utf8");
+  assert.match(offlineSource, /<p role="listitem" class="cf-empty">No problems downloaded yet\./);
+  assert.match(offlineSource, /<p role="listitem" class="cf-empty">Offline library unavailable:/);
+});
