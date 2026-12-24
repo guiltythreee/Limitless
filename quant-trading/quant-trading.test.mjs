@@ -57,6 +57,17 @@ assert.deepEqual(linearAlgebraReferences.map((reference) => reference.canonicalC
 ], "Quant Linear Algebra must expose all six currently published canonical lessons");
 assert.ok(linearAlgebraReferences.every((reference) => reference.ownerDisciplineId === "linear-algebra"),
   "Quant Linear Algebra lesson references must resolve to the Linear Algebra owner");
+const dealerMathReferences = referencesForQuantTopic("autonomous-dealer");
+assert.deepEqual(
+  [...new Set(dealerMathReferences.map((reference) => reference.ownerDisciplineId))].sort(),
+  ["calculus", "game-theory", "linear-algebra", "probability", "statistics"],
+  "the dealer course must link its canonical probability, statistics, linear algebra, game theory and optimisation owners"
+);
+assert.ok(dealerMathReferences.some((reference) => reference.ownerDisciplineId === "statistics" && reference.canonicalContentId === "statistics-chapter-04"));
+assert.ok(dealerMathReferences.some((reference) => reference.ownerDisciplineId === "game-theory" && reference.canonicalContentId === "game-theory-course"));
+assert.ok(dealerMathReferences.some((reference) => reference.ownerDisciplineId === "calculus" && reference.canonicalContentId === "partials"));
+assert.ok(dealerMathReferences.every((reference) => reference.purpose === "contextual"),
+  "dealer mathematics links are supporting references, not duplicate curriculum ownership");
 const calculusStageReferences = groupQuantMathReferences(
   ["calculus", "real-analysis"],
   {
