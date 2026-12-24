@@ -62,6 +62,10 @@ The previous topic-wise view was a two-column card grid built from lessons.filte
 
 The updated structural tests cover shared stylesheet adoption for Calculus, Statistics, the Mathematics hub, Combinatorics, Guesstimation, Game Theory, Quant Trading, Humanities, Computer Science and the three question-bank app roots; compact Quant career sizing; duplicate sidebar/header destinations; the single Statistics chapter entry point; the standalone reader navigation; and collapsed progress disclosure across all three question-bank subjects. This is presentation/navigation only: no new question registry, progress schema, package or service.
 
+- The Mathematics hub no longer repeats the global Home/Study destinations in a breadcrumb or footer; the global header remains the single route to Studies.
+
+- A later browser-quality run exposed one stale test selector after removing the duplicate Calculus Previous/Next row: the audit still queried `#calculus-next` / `#calculus-previous`, although the rendered page correctly retained only the bottom pair. Updated `tooling/web-quality/audit-calculus.mjs` to use `#calculus-next-bottom` / `#calculus-previous-bottom`, and added regression assertions tying the page and audit selectors together. The rerun on the current head is pending; do not treat the older browser-quality failure as resolved until that job passes.
+
 ## Validation boundary
 
 - **Latest exact code/test head:** `0017c6ab8e5dcf9cccd6407859b23be9d55bf10b` on `feat/probability-focused-study-workspace-20261224`.
@@ -78,4 +82,4 @@ The updated structural tests cover shared stylesheet adoption for Calculus, Stat
 
 ## Next action
 
-Perform rendered desktop/mobile review of the compact introductions, reading measure, expanded chapter question lists, Review disclosure, collapsed progress disclosure and filtered-list-to-full-queue navigation. The connected browser remains the only blocker to visual acceptance. The PR stays draft; do not deploy.
+Confirm the corrected browser-quality run on the current PR head, then perform rendered desktop/mobile review of the compact introductions, reading measure, expanded chapter question lists, Review disclosure, collapsed progress disclosure and filtered-list-to-full-queue navigation. The connected browser remains the only blocker to visual acceptance. The PR stays draft; do not deploy.
