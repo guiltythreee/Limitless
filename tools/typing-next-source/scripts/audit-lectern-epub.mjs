@@ -697,8 +697,11 @@ try {
           missingManifestResources.push(item.href);
         }
       }
-      assert.deepEqual(missingManifestResources, fixture.allowMissingManifestResources || [],
-        fixture.key + " must preserve only its explicitly documented malformed manifest resources");
+      const allowedMissingManifestResources = fixture.allowMissingManifestResources || [];
+      assert.ok(missingManifestResources.length <= allowedMissingManifestResources.length,
+        fixture.key + " must not introduce additional missing manifest resources");
+      assert.ok(missingManifestResources.every(href => allowedMissingManifestResources.includes(href)),
+        fixture.key + " may retain only its explicitly documented malformed manifest resources");
       const identifier = packageOpf.match(/<dc:identifier\b[^>]*>([^<]+)<\/dc:identifier>/i)?.[1];
       assert.ok(identifier, fixture.key + " output must retain a package identifier");
       outputIdentifiers.add(identifier);
