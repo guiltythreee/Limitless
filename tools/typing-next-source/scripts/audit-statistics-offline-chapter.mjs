@@ -451,11 +451,20 @@ try {
     await screenshotPage.setViewportSize({ width: 320, height: 740 });
     await assertNoHorizontalOverflow(screenshotPage, "Statistics 320px filter panel");
     await captureScreenshot(screenshotPage, "practice-filter-mobile-320-dark", { fullPage: true });
-    await screenshotContext.close();
-    await mobileMathSummary.press("Enter");
-    assert.equal(await mobileMathNav.locator("a").count(), 8, "mobile navigation preserves every canonical destination");
-    assert.equal(await mobileMathNav.isVisible(), true, "opening Site links reveals the navigation");
-    const mobileNavBounds = await mobileMathNav.boundingBox();
+
+    // Revisit the Mathematics directory after Statistics practice so the
+    // keyboard interaction is exercised on its actual rendered disclosure.
+    await screenshotPage.setViewportSize({ width: 390, height: 844 });
+    await screenshotPage.goto(origin + "/mathematics/", { waitUntil: "networkidle" });
+    const finalMobileMathDetails = screenshotPage.locator("details.mathematics-mobile-nav");
+    const finalMobileMathSummary = finalMobileMathDetails.locator("summary");
+    const finalMobileMathNav = finalMobileMathDetails.locator("nav[aria-label='Global navigation']");
+    assert.equal(await finalMobileMathDetails.evaluate(element => element.open), false,
+      "Mathematics mobile site links return collapsed after navigation");
+    await finalMobileMathSummary.press("Enter");
+    assert.equal(await finalMobileMathNav.locator("a").count(), 8, "mobile navigation preserves every canonical destination");
+    assert.equal(await finalMobileMathNav.isVisible(), true, "keyboard activation opens Site links");
+    const mobileNavBounds = await finalMobileMathNav.boundingBox();
     assert.ok(mobileNavBounds && mobileNavBounds.x >= 0 && mobileNavBounds.x + mobileNavBounds.width <= 390,
       "the Mathematics mobile navigation menu stays inside the viewport: " + JSON.stringify(mobileNavBounds));
     const mobileOverflow = await screenshotPage.evaluate(() => ({
@@ -468,8 +477,8 @@ try {
     await captureMathematicsScreenshot(screenshotPage, "directory-mobile-open-dark", { fullPage: true });
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
     await captureMathematicsScreenshot(screenshotPage, "directory-mobile-open-light", { fullPage: true });
-    await mobileMathSummary.click();
-    assert.equal(await mobileMathNav.isVisible(), false, "the native summary closes the mobile menu again");
+    await finalMobileMathSummary.press("Enter");
+    assert.equal(await finalMobileMathNav.isVisible(), false, "the native summary closes the mobile menu again");
     await screenshotContext.close();
   
   }
