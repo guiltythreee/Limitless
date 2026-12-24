@@ -241,6 +241,14 @@ jobs:
         run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs ./tools/typing-next-source/scripts/audit-probability-offline.mjs
       - name: Verify JupyterLite notebook execution and offline cache
         run: node ./tools/typing-next-source/scripts/audit-jupyterlite.mjs
+      - name: Upload JupyterLite distribution for failed browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: probability-jupyterlite-debug-${{ github.sha }}
+          path: probability-source/out/jupyterlite/
+          if-no-files-found: warn
+          retention-days: 3
       - name: Upload validated Probability export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
