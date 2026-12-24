@@ -67,6 +67,12 @@ The navigation problem came from repeating the same destination at several level
 - Logical Reasoning offline browser audit.
 - Project tracker and this handoff.
 
+## Compact-intro cascade correction
+
+A CSS cascade inspection found why the first compact-hero rules had not changed the rendered height: they used :where(...) selectors, which contribute zero selector specificity, while each course stylesheet had more-specific course-inner hero rules setting a 430px minimum and large vertical padding. The shared rules now anchor at both the course hero and inner container, explicitly clear the min-height, reduce padding and heading sizes, and use course-root + Studies-page selectors to win against local course landing styles. This fixes the implementation rather than layering more low-specificity overrides.
+
+Browser acceptance has been extended to measure computed styles at desktop (1280×900) and mobile (390×844) for Probability and Linear Algebra course + Studies introductions, and Logical Reasoning course + Studies introductions. These checks enforce zero decorative minimum height, bounded vertical padding and bounded title size. They are layout-dimension checks, not screenshot-based visual sign-off. A structural test guards the specificity-bearing shared selectors so a future course stylesheet cannot silently restore the old hero dimensions.
+
 ## Validation boundary
 
 **Runtime code checkpoint:** `65e75111ef4f333b5075be098c5401db61265abb`. **Latest structural regression-test checkpoint:** `bd126d2dad58f2a9c05859ac9dce5d38a16fbc55`. Commits after these checkpoints update only the tracker/handoff. PR #1409 remains Draft.
