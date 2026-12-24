@@ -1,3 +1,27 @@
+# Current verified release checkpoint — 24 December 2026
+
+**Main:** `03e98c5433321e24b44445e9c9fd9bef8f1371f0` (after the Probability export refresh #1440).  
+**Production acceptance:** [Cloudflare deployment and live-site verification #51596214936](https://github.com/guiltythreee/Limitless/actions/runs/51596214936) — successful.  
+**Release scope:** Study Workspace #1409, Bookkeys production fix #1427, all five academic exports, and the Bookkeys tooling dependency security fix #1435.
+
+- [PR #1409](https://github.com/guiltythreee/Limitless/pull/1409) merged as `0825ad23dd340431d7abfa5ff79ae4c456668a1f`. The Study Workspace redesign and Statistics interactive practice are in main.
+- Statistics and Probability export updates merged through [#1425](https://github.com/guiltythreee/Limitless/pull/1425) and [#1426](https://github.com/guiltythreee/Limitless/pull/1426); the five-module refresh completed through [#1430](https://github.com/guiltythreee/Limitless/pull/1430), [#1431](https://github.com/guiltythreee/Limitless/pull/1431), [#1432](https://github.com/guiltythreee/Limitless/pull/1432), [#1433](https://github.com/guiltythreee/Limitless/pull/1433) and [#1434](https://github.com/guiltythreee/Limitless/pull/1434). The subsequent Probability refresh [#1440](https://github.com/guiltythreee/Limitless/pull/1440) merged as `03e98c5433321e24b44445e9c9fd9bef8f1371f0`.
+- [PR #1427](https://github.com/guiltythreee/Limitless/pull/1427) merged as `02c59b26e46bebf675ba1252ab690b21e3ffb744`. The Bookkeys account-control row, same-origin theme-image CSP and canonical legacy URL acceptance are fixed.
+- [PR #1435](https://github.com/guiltythreee/Limitless/pull/1435) merged as `ceb6d890cb391bafa2b19cf42b257aed84ac274f`, upgrading `@types/jsdom` and moving the vulnerable parse5 dependency to 8.x. Its exact-head checks completed with 19 successes, 11 expected skips and no failures.
+- Production acceptance [#51596214936](https://github.com/guiltythreee/Limitless/actions/runs/51596214936) passed the deployment, content/search registry, pinned compiler assets, study routes/navigation, excluded source/build assets, Open Source tooling lab assets, Bookkeys reader, Maths Trainer progress-backup round trip, production search and live-site marker.
+
+## Current follow-up queue
+
+- [PR #1442](https://github.com/guiltythreee/Limitless/pull/1442) is a Draft successor to the stale open-source tooling PR #1402. It connects the existing JupyterLite and Manim labs to the Probability Law of Large Numbers lesson and adds a topic-scoped JSXGraph link to Calculus. Automated checks are running; manual notebook/video/accessibility review is still required. Its build-ID change will invalidate all five academic exports, so all five must be refreshed before any subsequent deployment.
+- [PR #1443](https://github.com/guiltythreee/Limitless/pull/1443) separately fixes a late-success IndexedDB connection leak after a blocked Bookkeys database upgrade. Exact-head checks and evidence gate are pending; it does not change database schema or migrate learner data.
+- Older visual-foundation, visual-QA, chess, cross-device CAS, Lectern corpus and curriculum PRs still require current-main reconciliation and actual diff/check review. Do not bulk-merge stale branches.
+- The full Limitless product remains an ongoing project. This checkpoint records the completed release, not overall product completion.
+
+Historical checkpoints below are retained for traceability; their statuses are not current unless explicitly reverified. The deployed runtime was verified by #51596214936 at source `03e98c5433321e24b44445e9c9fd9bef8f1371f0`.
+
+---
+
+
 # Quant authoring rulebook trial: expected value — 24 December 2026
 
 Branch `claude/probability-ch1-rulebook`. Rewrote the expected value half of lesson `expectation-variance` under `docs/QUANT_AUTHORING_RULEBOOK.md`: 3 worked examples, 14 problems (3 warm-up, 8 interview, 3 hard) with hidden hints and solutions, one state diagram. Answers checked by simulation or exact calculation and blind-solved by a separate agent. Not reviewed by a person; reference books not read, so the topic is partial. Variance not covered. Next: owner reads it, then apply the rulebook to Chapter 1 (the 15 sequence 09 lessons), starting with `sample-space`.
