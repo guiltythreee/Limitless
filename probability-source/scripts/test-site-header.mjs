@@ -37,9 +37,9 @@ for (const depth of ["../", "../../"]) {
 }
 assert.equal($('a[aria-label="Limitless home"]').getAttribute("href"), "../../");
 
-// 2. section row: three links, only the current one marked
+// 2. section row: only destinations not already represented by the current Studies page
 const local = $$('nav[aria-label="Probability navigation"] a');
-assert.deepEqual(local.map((a) => a.textContent), ["Course", "Studies", "Question bank"]);
+assert.deepEqual(local.map((a) => a.textContent), ["Studies"]);
 assert.deepEqual(local.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent), ["Studies"]);
 await show(h(SiteHeader, { root: "../", current: "practice" }));
 assert.deepEqual($$('nav[aria-label="Probability navigation"] a[aria-current="page"]').map((a) => a.textContent), ["Question bank"]);
