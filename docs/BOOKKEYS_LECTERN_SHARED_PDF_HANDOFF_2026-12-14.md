@@ -4,12 +4,13 @@
 - The compact 44px shell header hosts the existing global account control above the preserved reader iframe, preventing it from intercepting the Settings drawer controls.
 - The narrowly scoped Worker route adapter permits same-origin theme images in the legacy reader CSP; production acceptance accepts Cloudflare's canonical extensionless legacy URL.
 - The Bookkeys-specific production run [#51590891264](https://github.com/guiltythreee/Limitless/actions/runs/51590891264) passed; the later full-platform release [#51596214936](https://github.com/guiltythreee/Limitless/actions/runs/51596214936) also passed the version-pinned Bookkeys smoke test alongside Maths Trainer, search, static assets and all five fresh exports.
-- [PR #1443](https://github.com/guiltythreee/Limitless/pull/1443) separately addresses a late IndexedDB open success after a blocked upgrade. It closes the late unowned handle only; it does not change database name/version/stores or migrate, upload or delete user books, annotations or progress. This PR is still under validation.
+- [PR #1396](https://github.com/guiltythreee/Limitless/pull/1396) merged as `d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7`. It closes a late IndexedDB connection when a blocked open later succeeds; the regression test is on main. The duplicate attempt #1443 was closed because both files were already byte-for-byte identical to main.
 - The preserved standalone reader and local-first book storage remain intact; no book data, annotations, local storage, or user progress was migrated or uploaded.
 
 Historical migration and shared-PDF detector notes below remain valid unless superseded by a later entry.
 
 ---
+
 
 
 # Bookkeys and Lectern — shared PDF chapter detection handoff
