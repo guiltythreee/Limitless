@@ -18,6 +18,8 @@ Reduce navigation density across the Mathematics study areas. A learner should s
 - The course introduction is shorter and uses the recovered full width after the duplicate hero progress card was removed. Detailed progress remains accessible from the compact workspace action and from the collapsed progress disclosure on the Studies landing pages.
 
 ### Practice toolbar and question access
+- The three dedicated Question Bank pages no longer repeat the Studies destination in a separate breadcrumb; the course/archive header is the single return route. Statistics' Studies page retains one distinct back-to-Studies link and one Open Statistics workspace action, with no duplicate first-chapter shortcut.
+- Filter & sort is collapsed by default on all three Practice pages. Its badge counts each non-default active control (attempt status, difficulty and sort) once; it does not duplicate the controls themselves.
 
 - **Browse chapters** is the only topic/chapter selector in Practice. The separate “What to practise” scope selector and duplicate Topic dropdown were removed.
 - Attempt status, Difficulty and Sort are grouped inside a compact **Filter & sort** disclosure with an active-control count. They no longer occupy permanent toolbar rows.
@@ -67,7 +69,7 @@ The navigation problem came from repeating the same destination at several level
 
 ## Validation boundary
 
-**Exact implementation / test head:** `c4960080ae33c3c4c8f320aeff6019cac54c8ec1`. PR #1409 remains Draft.
+**Exact implementation / test head:** `8c76c93c02ff8462749f4373354e77cfa536799e`. PR #1409 remains Draft.
 
 Passed on that head:
 
