@@ -65,22 +65,29 @@ class PrepareDistributionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.make_distribution(root)
-            retained_bytes = sum(
-                path.stat().st_size
-                for path in root.rglob("*")
+            retained_files = [
+                path for path in root.rglob("*")
                 if path.is_file() and path.suffix.lower() != ".map"
-            )
+            ]
+            retained_bytes = sum(path.stat().st_size for path in retained_files)
             original_budget = prepare_distribution.MAX_DISTRIBUTION_BYTES
+            original_file_count = prepare_distribution.MAX_FILE_COUNT
+            original_input_count = prepare_distribution.MAX_INPUT_FILE_COUNT
             try:
-                # The retained files exactly meet the budget; removable maps
-                # may increase the build output without increasing published bytes.
+                # Removable maps may increase input file/byte totals without
+                # consuming the published file or byte budgets.
                 prepare_distribution.MAX_DISTRIBUTION_BYTES = retained_bytes
+                prepare_distribution.MAX_FILE_COUNT = len(retained_files)
+                prepare_distribution.MAX_INPUT_FILE_COUNT = len(retained_files) + 3
                 report = prepare_distribution.prepare_distribution(root, "/probability/jupyterlite/")
             finally:
                 prepare_distribution.MAX_DISTRIBUTION_BYTES = original_budget
+                prepare_distribution.MAX_FILE_COUNT = original_file_count
+                prepare_distribution.MAX_INPUT_FILE_COUNT = original_input_count
 
+            self.assertEqual(report["file_count"], len(retained_files))
             self.assertLess(report["total_bytes"], retained_bytes)
-            self.assertLessEqual(report["total_bytes"], prepare_distribution.MAX_DISTRIBUTION_BYTES)
+            self.assertLessEqual(report["total_bytes"], original_budget)
             self.assertEqual(report["source_maps_removed"], 3)
             self.assertFalse(list(root.rglob("*.map")))
 
