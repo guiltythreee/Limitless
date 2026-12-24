@@ -13,6 +13,7 @@ test("shared account UI waits for document.body before mounting", async () => {
   assert.match(auth, /function mountAccountHost\(\)[\s\S]*?if \(!document\.body\)[\s\S]*?addEventListener\("DOMContentLoaded", mountAccountHost/);
   assert.match(auth, /function appendToBodyWhenReady\(element\)[\s\S]*?if \(document\.body\)[\s\S]*?document\.body\.append\(element\)[\s\S]*?addEventListener\("DOMContentLoaded"/);
   assert.match(auth, /appendToBodyWhenReady\(backdrop\)/);
+  assert.doesNotMatch(auth, /document\.body\.append\((?:host|backdrop)\)/, "account UI must not append directly to a possibly absent body");
 });
 
 test("homepage application scripts are deferred", () => {
