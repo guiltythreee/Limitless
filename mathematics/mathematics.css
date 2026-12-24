@@ -99,3 +99,7 @@ html[data-theme="light"] .mathematics-mobile-nav[open]>.mathematics-global{borde
 html[data-theme="light"] .mathematics-mobile-nav>.mathematics-global a{color:#6741a7}
 .mathematics-hero{align-items:flex-start;padding:22px 19px;gap:15px}.mathematics-hero-symbol{flex-basis:48px;height:48px;border-radius:13px;font-size:28px}.mathematics-branch-grid{grid-template-columns:1fr}.math-cross-disciplinary{align-items:flex-start;flex-wrap:wrap}.math-cross-disciplinary-copy{flex-basis:calc(100% - 65px)}.math-cross-disciplinary>a{margin-left:62px}}
 @media(max-width:480px){.mathematics-main{padding:16px 12px 24px}.mathematics-hero{display:block;padding:19px 17px}.mathematics-hero-symbol{margin-bottom:13px}.mathematics-branches-heading{flex-direction:column}.math-subject-grid{grid-template-columns:1fr}.math-branch{padding:14px}.mathematics-footer{flex-direction:column}.math-cross-disciplinary{padding:16px}.math-cross-disciplinary>a{margin-left:0}}
+
+/* WCAG AA: retain the mathematics violet accent without low-contrast light-theme text. */
+html[data-theme="light"] .mathematics-top-title small,
+html[data-theme="light"] .mathematics-eyebrow { color: #6546a8; }
