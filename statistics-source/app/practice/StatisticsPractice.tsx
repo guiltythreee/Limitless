@@ -164,7 +164,8 @@ export default function StatisticsPractice({
 
   function goTo(index: number) {
     if (view !== "question" || !currentQuestion) return;
-    if (currentOption && session.state.phase === "answering") {
+    if (session.state.phase === "answering") {
+      // Preserve time even when the learner has not selected an option yet.
       saveStatisticsPracticeDraft(currentQuestion.id, { optionId: currentOption, elapsedMs });
     }
     let next = selectPlayerQuestion(session, index);
@@ -224,13 +225,12 @@ export default function StatisticsPractice({
 
   function retryQuestion() {
     if (!currentQuestion) return;
-    const next = selectPlayerQuestion(session, currentIndex);
+    const selected = selectPlayerQuestion(session, currentIndex);
+    const next = clearPlayerAnswer(selected, statisticsPlayerAdapter);
     setSession(next);
     setElapsedMs(0);
     setTimerSeed(value => value + 1);
-    const answer = next.answers[currentQuestion.id]?.optionId;
-    if (answer) saveStatisticsPracticeDraft(currentQuestion.id, { optionId: answer, elapsedMs: 0 });
-    else clearStatisticsPracticeDraft(currentQuestion.id);
+    clearStatisticsPracticeDraft(currentQuestion.id);
   }
 
   useEffect(() => {
