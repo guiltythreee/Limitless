@@ -13,6 +13,7 @@ SOURCE_MAP_LINE = re.compile(r"//[#@]\s*sourceMappingURL=[^\r\n]*|/\*[#@]\s*sour
 MAX_DISTRIBUTION_BYTES = 28 * 1024 * 1024
 MAX_FILE_BYTES = 18 * 1024 * 1024
 MAX_FILE_COUNT = 700
+MAX_INPUT_FILE_COUNT = 2048
 
 
 def validate_distribution_tree(root: Path) -> None:
@@ -61,14 +62,15 @@ def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
     # This prevents an oversized or unexpectedly large export from consuming
     # unbounded memory or doing expensive work before the budget check runs.
     input_file_count = 0
+    published_file_count = 0
     input_total_bytes = 0
     for path in root.rglob("*"):
         if not path.is_file():
             continue
         input_file_count += 1
-        if input_file_count > MAX_FILE_COUNT:
+        if input_file_count > MAX_INPUT_FILE_COUNT:
             raise ValueError(
-                f"JupyterLite distribution has more than {MAX_FILE_COUNT} files"
+                f"JupyterLite build output has more than {MAX_INPUT_FILE_COUNT} input files"
             )
         size = path.stat().st_size
         if size > MAX_FILE_BYTES:
@@ -76,10 +78,15 @@ def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
                 f"JupyterLite contains a {size}-byte file above the per-file budget: "
                 f"{path.relative_to(root)}"
             )
-        # Source maps are removed before publication and are not part of the
-        # learner-facing asset budget. Keep the per-file and file-count guards
-        # above, but budget only bytes that survive distribution preparation.
+        # Source maps are removed before publication. Keep a separate bounded
+        # input-file guard above, but apply the published file/byte budgets only
+        # to assets that survive distribution preparation.
         if path.suffix.lower() != ".map":
+            published_file_count += 1
+            if published_file_count > MAX_FILE_COUNT:
+                raise ValueError(
+                    f"JupyterLite distribution has more than {MAX_FILE_COUNT} published files"
+                )
             input_total_bytes += size
         if input_total_bytes > MAX_DISTRIBUTION_BYTES:
             raise ValueError(
