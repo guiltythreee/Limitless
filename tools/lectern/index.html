@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep this shared preference bootstrap before stylesheets to prevent a theme flash. -->
+  <script>(function(){try{var t=localStorage.getItem("limitless.site.theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}catch(_){document.documentElement.setAttribute("data-theme","dark");}})();</script>
   <link rel="icon" type="image/png" href="/compass-favicon.png?v=2">
   <title>Lectern — Limitless</title>
   <link rel="stylesheet" href="../../theme.css">
@@ -25,9 +27,12 @@
       <a href="../../meta/">Progression</a>
       <!-- site-nav:end -->
     </nav>
+    <div class="topbar-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme"></button></div>
   </header>
   <p id="lectern-offline-status" class="lc-offline-status" role="status" aria-live="polite">Preparing offline app availability…</p>
   <main id="app"></main>
+  <!-- The shared runtime owns persisted theme changes and the header toggle. -->
+  <script src="../../site-theme.js" defer></script>
   <script src="offline.js" defer></script>
   <script src="vendor/pdf-lib.min.js"></script>
   <script src="vendor/jszip.min.js"></script>
