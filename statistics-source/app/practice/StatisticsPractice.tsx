@@ -163,6 +163,14 @@ export default function StatisticsPractice({
 
   function selectReviewView(next: ListView, event: MouseEvent<HTMLButtonElement>) {
     event.currentTarget.closest("details")?.removeAttribute("open");
+    // List filters belong to the All questions catalogue. Carrying them into
+    // Review can hide the very attempts the learner selected (for example,
+    // "Unattempted" makes My mistakes appear empty).
+    setDifficulty("all");
+    setStatus("all");
+    setTopic("all");
+    setSort("source");
+    setSearch("");
     setView(next);
   }
 
