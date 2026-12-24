@@ -1,3 +1,36 @@
+# Current checkpoint — PR #1409 exact-head workspace validation — 24 December 2026
+
+**PR:** [#1409](https://github.com/guiltythreee/Limitless/pull/1409)  
+**Branch:** `feat/probability-focused-study-workspace-20261224`  
+**Latest source/docs head:** `9e1a9d085d2444b75d4d10e945750e74fd833b80`  
+**Main base:** `e6df9814f1e89db140b9aae1aac10393636279d1` — compare reports 0 commits behind.  
+**State:** open, Draft, mergeable. No production deployment.
+
+## Delivered user-facing work
+
+- Probability, Linear Algebra and Logical Reasoning use the consistent compact Study workspace navigation. The selected chapter's complete practice queue remains intact when entering from filtered/topic-organised lists; filters only affect visible catalogue rows.
+- Course introductions and repeated navigation were reduced; secondary actions are progressively disclosed. The shared mobile player answer action remains in document flow below the question, not over the prompt.
+- Statistics chapters 1–4 now have an interactive practice route derived directly from the unchanged Markdown question banks. It parses 660 authored MCQs (100 Easy + 65 Medium/Hard per chapter) into the shared Learning Player. Chapter 5 has no source MCQs and receives no fabricated player.
+- Statistics supports topic-grouped catalogue, Filter & sort, chapter queue palette, adapter grading, source-authored correct/distractor explanations, retry, timed drafts, bookmarks, mistakes, attempt history, answer restoration and keyboard navigation. Local progress uses the guarded browser-only key `limitless.statistics.practice.v1`.
+- Statistics offline chapter exports still contain all authored source sections and answer disclosures and remain self-contained; the interactive app route does not change standalone export behavior.
+
+## Validation and visual review
+
+- Statistics contract tests, build, repeat-build determinism, TypeScript, static export and full Chromium acceptance passed on the UI/source checkpoint `e34b00849da10f56c8f98fae26dabe7b7805c6f1` in [Build Statistics #51569082160](https://github.com/guiltythreee/Limitless/actions/runs/51569082160).
+- Probability [#51569082023](https://github.com/guiltythreee/Limitless/actions/runs/51569082023), Linear Algebra [#51569082100](https://github.com/guiltythreee/Limitless/actions/runs/51569082100), and Logical Reasoning [#51569082050](https://github.com/guiltythreee/Limitless/actions/runs/51569082050) module/browser acceptance completed successfully. Shared study engine [#51569082150](https://github.com/guiltythreee/Limitless/actions/runs/51569082150), static non-production export assembly [#51569082187](https://github.com/guiltythreee/Limitless/actions/runs/51569082187), content engine [#51569082154](https://github.com/guiltythreee/Limitless/actions/runs/51569082154), navigation, offline export, dashboard security and related regressions also passed.
+- Screenshot artifacts were inspected across Probability, Linear Algebra, Logical Reasoning and Statistics in dark/light themes, desktop/mobile layouts, chapter/topic lists, filter panels and question players. The mobile Statistics 320px filter and 390px player views were included. This is implementation-side visual review; owner visual approval is still a separate pending sign-off.
+- Agent PR evidence gate passed at `e34b008...` [#51569242196](https://github.com/guiltythreee/Limitless/actions/runs/51569242196).
+- Open-source tooling validation [#51569082901](https://github.com/guiltythreee/Limitless/actions/runs/51569082901) had one failure in its unrelated synthetic EPUB Ace check. EPUBCheck 5.4.0 reported 0 errors/warnings; Ace's non-zero result was labelled generically and its stderr/verbose diagnostics were not surfaced. A bounded diagnostics-only update to `validate-epub.mjs` is now at head `9e1a9d0...`; exact-head validation is rerunning. Other jobs in that workflow (browser quality, workflow security, Python verifiers, JupyterLite, OSV differential scan, EPUB fixture-independent checks and upstream drift) passed.
+- Cloudflare validation was successful, but the `deploy` and `live-site-mark` jobs were skipped in [#51569082218](https://github.com/guiltythreee/Limitless/actions/runs/51569082218). Production remains untouched.
+
+## Release boundary and next action
+
+Keep PR #1409 Draft. The remaining gates are: finish the exact-head run series; inspect the verbose Ace result and correct only the evidence-backed synthetic EPUB/tooling defect if one is confirmed; obtain owner visual sign-off. Do not merge or deploy before those gates. No source curriculum, grading semantics, learner progress, localStorage, IndexedDB, or offline export data was reset or migrated.
+
+**Recovery point before this evidence refresh:** `backup/pr-1409-before-latest-evidence-docs-20261224`.
+
+---
+
 ## Statistics interactive practice completion — 24 December 2026
 
 Code checkpoint: `875abaaa6be54467254cf1b79e03cfabb4d95efc` on PR #1409. Recovery branches include:
