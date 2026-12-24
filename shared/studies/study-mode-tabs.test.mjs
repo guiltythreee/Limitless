@@ -180,6 +180,10 @@ assert.ok(!probabilityPractice.includes("createStudyUtilityNav"), "Probability p
 for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
   const page = readFileSync(resolve(root, app, "app/page.tsx"), "utf8");
   assert.ok(!page.includes("page navigation"), `${app} does not repeat Learn / Practice / Progress in a second header row`);
+for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
+  const practicePage = readFileSync(resolve(root, app, "app/practice/page.tsx"), "utf8");
+  assert.ok(!practicePage.includes('aria-label="Breadcrumb"'), `${app} does not repeat its Studies route beneath the dedicated Question Bank header`);
+}
   assert.ok(!page.includes('label: "Topic map"'), `${app} keeps one chapter-navigation surface instead of a duplicate Topic map`);
   assert.ok(!page.includes("Browse course outline"), `${app} does not repeat the chapter outline action at the page bottom`);
   assert.equal((page.match(/createStudyWorkspaceMenu\(/g) ?? []).length, 1, `${app} exposes one compact primary/More workspace navigation`);
