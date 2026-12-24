@@ -10,4 +10,10 @@ assert.match(tokens,/data-study-theme="light"/);assert.match(components,/prefers
 assert.doesNotMatch(read("index.html"), />Explore the design system/, "Developer design references stay off the learner home page");
 assert.match(read("docs/STUDIES_VISUAL_SYSTEM.md"),/studies-design-system\//);
 assert.doesNotMatch(read("metallurgy-source/app/layout.tsx"),/neon-cyberpunk\.css/);
+assert.match(page, /<div class="study-tabs ds-row" role="group" aria-label="Non-interactive tab style examples">/);
+assert.match(page, /<button class="study-tab is-active" type="button" disabled>Overview<\/button>/);
+assert.doesNotMatch(page, /aria-selected=/);
+assert.match(css, /\.study-tabs \.study-tab\.is-active/);
+assert.match(page, /<div class="study-table-wrap" role="region" aria-label="Example topic status table" tabindex="0">/);
+assert.match(page, /<pre class="ds-code" role="region" aria-label="Implementation code example" tabindex="0">/);
 console.log("Studies design system: tokens, reusable components, live gallery, theme toggle, responsive and accessibility contracts passed.");
