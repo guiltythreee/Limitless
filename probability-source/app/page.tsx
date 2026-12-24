@@ -200,7 +200,7 @@ export default function Home() {
       </section>
 
       <section id="study" className="probability-study-section mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div className="art-text"><div className="eyebrow mb-3">Study workspace</div><h2 className="serif text-3xl md:text-4xl">Study</h2></div>
           {createStudyWorkspaceMenu(createElement, {
             activeId: tab,
