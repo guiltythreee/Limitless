@@ -137,3 +137,10 @@ html[data-theme="light"] .mathematics-mobile-nav>.mathematics-global a{color:#67
 .mathematics-page .math-subject-card:hover { background: var(--ll-surface); }
 .mathematics-page .math-subject-card strong { color: var(--ll-ink); }
 .mathematics-page .math-subject-card small { color: var(--ll-muted); }
+
+
+/* The compact directory kicker remains legible in light mode and at zoom. */
+.mathematics-page .mathematics-top-title small {
+  color: var(--ll-secondary);
+  font-size: .75rem;
+}
