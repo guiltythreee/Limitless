@@ -265,7 +265,12 @@ try {
     await captureScreenshot(screenshotPage, "practice-filter-desktop-dark", { fullPage: true });
     const filteredCount = await screenshotPage.locator("[data-statistics-question]").count();
     assert.equal(filteredCount, 164, "attempt filters change the visible rows but do not delete authored questions");
-    await screenshotPage.locator("[data-statistics-question]").first().click();
+    const secondMcq = screenshotPage.locator('[data-statistics-question="chapter-01:E002"]');
+    await secondMcq.evaluate(element => {
+      const topicGroup = element.closest("details");
+      if (topicGroup) topicGroup.open = true;
+    });
+    await secondMcq.click();
     assert.equal(await playerPalette.count(), 165, "a filtered row still opens the complete unfiltered chapter queue");
     // E002's keyed answer is A; choose B so the question becomes a review item.
     await screenshotPage.locator(".statistics-practice-option").nth(1).click();
