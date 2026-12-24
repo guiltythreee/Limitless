@@ -42,7 +42,9 @@ const local = $$('nav[aria-label="Probability navigation"] a');
 assert.deepEqual(local.map((a) => a.textContent), ["Studies"]);
 assert.deepEqual(local.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent), ["Studies"]);
 await show(h(SiteHeader, { root: "../", current: "practice" }));
-assert.deepEqual($$('nav[aria-label="Probability navigation"] a[aria-current="page"]').map((a) => a.textContent), ["Question bank"]);
+const practiceLinks = $('nav[aria-label="Probability navigation"] a');
+assert.deepEqual(practiceLinks.map((a) => a.textContent), ["Studies", "Question bank"]);
+assert.deepEqual(practiceLinks.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent), ["Question bank"]);
 await show(h(SiteHeader, { root: "../" }));
 assert.equal($$('nav[aria-label="Probability navigation"] a[aria-current]').length, 0, "no current page means none is marked");
 
