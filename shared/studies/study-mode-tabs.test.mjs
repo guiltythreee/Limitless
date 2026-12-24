@@ -159,3 +159,8 @@ assert.equal((calculusPage.match(/id="calculus-next-bottom"/g) ?? []).length, 1,
 const gameTheoryPage = readFileSync(resolve(root, "game-theory/index.html"), "utf8");
 assert.ok(gameTheoryPage.includes('id="topic-nav"'), "Game Theory retains its searchable topic navigator");
 assert.ok(!gameTheoryPage.includes('id="previous-topic"') && !gameTheoryPage.includes('id="next-topic"'), "Game Theory does not duplicate topic selection with a second previous/next control pair");
+
+
+const statisticsPage = readFileSync(resolve(root, "statistics-source/app/page.tsx"), "utf8");
+assert.ok(!statisticsPage.includes("Start with chapter 1"), "Statistics does not duplicate the first chapter link above the chapter list");
+assert.ok(statisticsPage.includes('aria-labelledby="statistics-chapters-title"'), "Statistics keeps its chapter list as the canonical chapter navigator");
