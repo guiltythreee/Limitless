@@ -165,3 +165,18 @@ assert.ok(!gameTheoryPage.includes('id="previous-topic"') && !gameTheoryPage.inc
 const statisticsPage = readFileSync(resolve(root, "statistics-source/app/page.tsx"), "utf8");
 assert.ok(!statisticsPage.includes("Start with chapter 1"), "Statistics does not duplicate the first chapter link above the chapter list");
 assert.ok(statisticsPage.includes('aria-labelledby="statistics-chapters-title"'), "Statistics keeps its chapter list as the canonical chapter navigator");
+
+
+for (const [app, progressClass] of [
+  ["probability-source", "probability-studies-progress"],
+  ["linear-algebra-source", "algebra-studies-progress"],
+  ["logical-reasoning-source", "reasoning-studies-progress"],
+]) {
+  const studies = readFileSync(resolve(root, app, "app/studies/page.tsx"), "utf8");
+  const disclosureStart = studies.indexOf('<details className="study-progress-disclosure');
+  const panelStart = studies.indexOf(`<section className="${progressClass}`, disclosureStart);
+  const disclosureEnd = studies.indexOf("</details>", panelStart);
+  assert.ok(disclosureStart >= 0 && panelStart > disclosureStart && disclosureEnd > panelStart, `${app} keeps detailed progress available inside a collapsed disclosure`);
+  assert.ok(studies.slice(disclosureStart, disclosureEnd).includes("Study progress"), `${app} labels the progressive disclosure clearly`);
+  assert.ok(!studies.slice(studies.indexOf("</section>", disclosureEnd), studies.length).includes(`<section className="${progressClass}`), `${app} does not render a second always-open progress panel`);
+}
