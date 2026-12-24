@@ -127,6 +127,7 @@ for (const [pagePath, stylesheetPath] of [
   ["combinatorics/index.html", "../shared/studies/learner-experience.css"],
   ["guesstimation/index.html", "../shared/studies/learner-experience.css"],
   ["game-theory/index.html", "../shared/studies/learner-experience.css"],
+  ["quant-trading/index.html", "../shared/studies/learner-experience.css"],
   ["mathematics/index.html", "../shared/studies/learner-experience.css"],
   ["statistics-source/app/layout.tsx", "../../shared/studies/learner-experience.css"],
 ]) {
@@ -148,3 +149,13 @@ assert.ok(learnerExperienceCss.includes(":is(.combinatorics-page, .guesstimation
 assert.ok(learnerExperienceCss.includes(".gt .hero {\n  min-height: 0;"), "Game Theory uses the shared compact hero treatment");
 assert.ok(learnerExperienceCss.includes("max-width: 72ch;"), "shared study reading text stays within a readable measure");
 
+
+
+// Quant Trading shares framework-neutral disclosure/focus presentation but keeps
+// its career sequence, diagnostic and topic library as the actual learner task.
+const quantPage = readFileSync(resolve(root, "quant-trading/index.html"), "utf8");
+assert.ok(quantPage.includes('class="quant-career-focus"'), "Quant Trading retains its dedicated career pathway");
+assert.ok(quantPage.includes('id="career-diagnostic"'), "Quant Trading retains its optional baseline diagnostic");
+assert.ok(quantPage.includes('id="career-stage-list"'), "Quant Trading retains its progressive career-stage route");
+assert.ok(quantPage.includes('class="learner-disclosure"'), "Quant Trading route disclosure receives the shared treatment");
+assert.ok(!quantPage.includes("data-study-mode-tabs"), "Quant Trading is not forced into the generic lesson/player tab interface");
