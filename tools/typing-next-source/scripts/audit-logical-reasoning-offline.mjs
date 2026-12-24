@@ -123,7 +123,8 @@ try {
   assert.ok(downloadedData.questions.length > 0, "the Practice button must export the selected question pool");
   assert.ok(downloadedHtml.length < 1_000_000, "the full question set should remain a small standalone file");
 
-  await uiPage.getByLabel("What to practise").selectOption("all");
+  await uiPage.getByRole("button", { name: "Browse chapters" }).click();
+  await uiPage.getByRole("button", { name: "All questions" }).click();
   const [archiveDownload] = await Promise.all([uiPage.waitForEvent("download"), downloadButton.click()]);
   const archivePath = path.join(directory, "all-questions.html");
   await archiveDownload.saveAs(archivePath);
