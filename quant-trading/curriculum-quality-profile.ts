@@ -131,12 +131,12 @@ const autonomousDealerConceptEvidence: CurriculumQualityConceptEvidence[] = auto
       id: example.id,
       contentId: "autonomous-dealer",
       locator: `lessons[${index}].worked[${exampleIndex}]`,
-      methodSelection: `Select the pricing, risk, statistical or implementation method taught in ${lesson.title} before calculating.`,
-      setup: example.q,
-      reasoningSteps: [example.a],
-      interpretation: `Interpret the result in the context of ${lesson.title} and state its consequence for a dealer decision.`,
-      resultCheck: "Recompute from the stated assumptions and check the dealer-side sign, units, tick/lot conditions and decision time.",
-      unitsAndConditions: "Use the price units and quantities stated in the example; simplified assumptions do not replace the round-specific participant kit."
+      methodSelection: example.methodSelection,
+      setup: example.setup,
+      reasoningSteps: example.reasoningSteps,
+      interpretation: example.interpretation,
+      resultCheck: example.resultCheck,
+      unitsAndConditions: example.unitsAndConditions
     })),
     practiceFamilies: [{
       id: conceptId + "-practice-progression",
