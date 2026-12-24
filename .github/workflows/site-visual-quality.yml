@@ -1,0 +1,114 @@
+name: Site Visual Quality Acceptance
+
+on:
+  pull_request:
+    paths:
+      # Shared styling and page shells affect rendered appearance site-wide.
+      - "**/*.css"
+      - "**/*.scss"
+      - "**/*.html"
+      # JavaScript/TypeScript checks are limited to the rendered product surfaces;
+      # unrelated compiler, corpus, and backend tooling changes should not queue this browser suite.
+      - "site-theme.js"
+      - "home-dashboard.js"
+      - "mathematics/**"
+      - "competition/**"
+      - "studies-design-system/**"
+      - "game-theory/**"
+      - "codeforces-red/**"
+      - "metallurgy-source/app/**"
+      - "probability-source/**"
+      - "statistics-source/**"
+      - "linear-algebra-source/**"
+      - "logical-reasoning-source/**"
+      - "tools/lectern/**"
+      - "shared/**"
+      - "tooling/web-quality/**"
+      - "tools/math/tests/serve-math-static.mjs"
+      - ".github/workflows/site-visual-quality.yml"
+      - ".github/workflows/build-and-stage-static-exports.yml"
+      - ".github/workflows/prototype-static-export-build-stage.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-visual-quality-${{ github.event.pull_request.number || github.ref }}
+  # The 72-case browser matrix is expensive to restart. Let an active exact-head
+  # audit finish; GitHub will retain only the newest pending run in this group.
+  cancel-in-progress: false
+
+jobs:
+  stage-static-exports:
+    name: Build and stage all five exact-source exports (non-production)
+    uses: ./.github/workflows/build-and-stage-static-exports.yml
+    permissions:
+      contents: read
+
+  browser-quality:
+    needs: stage-static-exports
+    name: Route, theme, responsive and accessibility baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out exact source commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tooling/web-quality/package-lock.json
+
+      - name: Install the existing browser-quality dependencies
+        working-directory: tooling/web-quality
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium
+        working-directory: tooling/web-quality
+        run: npx playwright install --with-deps chromium
+
+      - name: Download the exact-commit staged production asset tree
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: limitless-static-stage-${{ github.sha }}
+          path: ${{ runner.temp }}/limitless-static-stage
+
+      - name: Start the static server against freshly built exports
+        run: |
+          stage="$RUNNER_TEMP/limitless-static-stage"
+          test -f "$stage/index.html"
+          cd "$stage"
+          node tools/math/tests/serve-math-static.mjs > "$RUNNER_TEMP/visual-quality-server.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/visual-quality-server.pid"
+          for attempt in $(seq 1 30); do
+            printf "Waiting for static server (%s/30)\\n" "$attempt"
+            if curl --fail --silent http://127.0.0.1:4174/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/visual-quality-server.log"
+          exit 1
+
+      - name: Run site-wide route, theme, responsive and axe audit
+        working-directory: tooling/web-quality
+        env:
+          LIMITLESS_AUDIT_BASE_URL: http://127.0.0.1:4174
+          VISUAL_QUALITY_OUTPUT_DIR: ../../artifacts/visual-quality
+        run: node audit-site-visual-quality.mjs
+
+      - name: Upload screenshots and machine-readable accessibility report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-visual-quality-${{ github.sha }}
+          path: |
+            artifacts/visual-quality/
+            ${{ runner.temp }}/visual-quality-server.log
+          if-no-files-found: warn
+          retention-days: 14
