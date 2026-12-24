@@ -283,6 +283,8 @@ try {
     await review.getByRole("button", { name: /My mistakes/ }).click();
     assert.equal(await review.evaluate(element => element.open), false,
       "selecting a Review destination closes the disclosure instead of leaving a stale menu open");
+    assert.equal(await filterDetails.getByLabel("Attempt status").inputValue(), "all",
+      "Review destinations clear stale catalogue filters before showing saved attempts");
     assert.equal(await screenshotPage.locator("[data-statistics-question]").count(), 1,
       "the latest incorrect question is surfaced in Review > My mistakes");
     await screenshotPage.locator("[data-statistics-question]").click();
