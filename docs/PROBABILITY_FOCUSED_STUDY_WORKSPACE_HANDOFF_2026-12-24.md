@@ -186,6 +186,8 @@ The updated structural tests cover shared stylesheet adoption for Calculus, Stat
 
  query as a NodeList.
 - No learner data, content, IDs, question schemas, player adapters, offline exports, storage keys or dependencies changed.
+- Quant Trading now relies on the global Study navigation for return-to-studies/home; its sidebar no longer repeats an `All studies` link and its breadcrumb no longer repeats the Limitless brand destination.
+
 ## Validation boundary
 
 - **Current PR head:** `74c289b84d2f3bb33c7434fcb0d63aba3db7dbd4`. The implementation source and tests are unchanged since code head `4c0aa61d6491cb6d6d4b9aaf7f78e52f5b5a84c7`; subsequent commits update the handoff and tracker only. The current PR-head workflows have restarted for those documentation updates.
