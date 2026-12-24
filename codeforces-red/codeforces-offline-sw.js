@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'limitless-codeforces-shell-v10';
+const CACHE = 'limitless-codeforces-shell-v11';
 // Filled only when the learner downloads the offline compiler.
 const COMPILER_CACHE = 'limitless-codeforces-compiler-v1';
 const COMPILER_PREFIX = '/codeforces-red/wasm-prototype/';
@@ -75,13 +75,23 @@ self.addEventListener('install', event => {
     const katexFonts = [...katexCss.matchAll(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g)]
       .map(match => new URL(match[2], KATEX_CSS).href)
       .filter(url => url.startsWith(KATEX_BASE) && /\.(?:woff2?|ttf|otf)(?:[?#].*)?$/i.test(url));
-    const requiredKatexAssets = [...new Set([...KATEX_SCRIPTS, ...katexFonts])];
+    const requiredKatexFonts = katexFonts.filter(url => /\.(?:woff2?)(?:[?#].*)?$/i.test(url));
+    const optionalKatexFonts = katexFonts.filter(url => /\.(?:ttf|otf)(?:[?#].*)?$/i.test(url));
+    const requiredKatexAssets = [...new Set([...KATEX_SCRIPTS, ...requiredKatexFonts])];
     await Promise.all(requiredKatexAssets.map(async url => {
       const response = await fetch(url, { cache: 'reload', mode: 'cors' });
       if (!response.ok || response.type === 'opaque') {
         throw new Error('Required offline KaTeX asset unavailable: ' + url);
       }
       await cache.put(url, response);
+    }));
+    // TTF/OTF are legacy CSS fallbacks. Cache them when available, but a missing
+    // fallback must not prevent the WOFF/WOFF2-backed offline shell from installing.
+    await Promise.all(optionalKatexFonts.map(async url => {
+      try {
+        const response = await fetch(url, { cache: 'reload', mode: 'cors' });
+        if (response.ok && response.type !== 'opaque') await cache.put(url, response);
+      } catch { /* optional fallback font */ }
     }));
     await self.skipWaiting();
     } catch (error) {
