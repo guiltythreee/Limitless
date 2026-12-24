@@ -147,6 +147,7 @@ jobs:
             --output-dir probability-source/public/jupyterlite \
             --base-url /probability/jupyterlite/ \
             --source-date-epoch 1
+          cp -a probability-source/public/jupyterlite "$RUNNER_TEMP/jupyterlite-raw"
           "$RUNNER_TEMP/jupyterlite-venv/bin/python" tooling/labs/jupyterlite/prepare_distribution.py \
             probability-source/public/jupyterlite \
             --base-url /probability/jupyterlite/
@@ -246,7 +247,10 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: probability-jupyterlite-debug-${{ github.sha }}
-          path: probability-source/out/jupyterlite/
+          path: |
+            ${{ runner.temp }}/jupyterlite-raw/
+            probability-source/public/jupyterlite/
+            probability-source/out/jupyterlite/
           if-no-files-found: warn
           retention-days: 3
       - name: Upload validated Probability export
