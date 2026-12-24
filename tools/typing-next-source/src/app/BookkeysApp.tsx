@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createElement, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { BOOKKEYS_BACKGROUND_CATALOG, BOOKKEYS_SCENE_IDS, createBookkeysBackgroundEngine } from "../domain/reading/bookkeys-backgrounds";
 import { createBookkeysEffectsEngine } from "../domain/reading/bookkeys-effects";
 import { createBookkeysSoundEngine } from "../domain/reading/bookkeys-sound";
+import { DEFAULT_LEARNING_FEEDBACK_PREFERENCES, createLearningFeedbackSettingsControl, readLearningFeedbackPreferences, subscribeLearningFeedbackPreferences } from "../../../../shared/learning-player/feedback-sound";
 import { ACC, BGPAL, CARETS, FCOLS, FONTS, THEMES, TOK, resolveBookkeysAppearance } from "../domain/reading/bookkeys-appearance";
 import type { BookkeysChapter, BookkeysLibraryMetadata, BookkeysShelf } from "../domain/persistence/bookkeys-v1-contracts";
 import { openBookkeysDatabase, type BookkeysDatabase } from "../domain/persistence/bookkeys-v1-database";
@@ -353,6 +354,7 @@ export default function BookkeysApp() {
   const sourceTextRef = useRef<HTMLElement>(null);
   const caretRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef(settings);
+  const feedbackSettingsRef = useRef(DEFAULT_LEARNING_FEEDBACK_PREFERENCES);
   const reducedMotionRef = useRef(false);
   const caretTypingTimerRef = useRef<number | null>(null);
   const errorFeedbackTimerRef = useRef<number | null>(null);
@@ -460,6 +462,13 @@ export default function BookkeysApp() {
   }, [theme, themeReady]);
 
   useEffect(() => {
+    feedbackSettingsRef.current = readLearningFeedbackPreferences();
+    return subscribeLearningFeedbackPreferences((preferences) => {
+      feedbackSettingsRef.current = preferences;
+    });
+  }, []);
+
+  useEffect(() => {
     const canvas = backgroundCanvasRef.current;
     if (!canvas) return;
     const engine = createBookkeysBackgroundEngine(canvas);
@@ -478,7 +487,17 @@ export default function BookkeysApp() {
       () => Number(settingsRef.current.fxInt ?? 1),
       () => reducedMotionRef.current,
     );
-    const sound = createBookkeysSoundEngine(() => settingsRef.current);
+    const sound = createBookkeysSoundEngine(() => {
+      const local = settingsRef.current;
+      const shared = feedbackSettingsRef.current;
+      const typingEnabled = shared.enabled && shared.typingSounds;
+      return {
+        ...local,
+        sound: typingEnabled && shared.volume > 0 && Number(local.volume ?? 50) > 0 ? local.sound : "off",
+        volume: Number(local.volume ?? 50) * shared.volume / 100,
+        errSound: typingEnabled && local.errSound !== false,
+      };
+    });
     effectsEngineRef.current = effects;
     soundEngineRef.current = sound;
     return () => {
@@ -2441,6 +2460,7 @@ export default function BookkeysApp() {
                   <input type="checkbox" checked={settings.errSound !== false}
                     onChange={(event) => persistSettings({ ...settings, errSound: event.currentTarget.checked })} />
                 </label>
+                {createLearningFeedbackSettingsControl(createElement, "bk-feedback-settings") }
                 <label className="bk-setting bk-setting-check">
                   <span>Keep the current line centered</span>
                   <input type="checkbox" aria-label="Center reading text" checked={settings.centered === true}

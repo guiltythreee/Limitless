@@ -29,6 +29,7 @@ import {
 } from "../../../shared/learning-player/runtime";
 import { createMetallurgyPlayerAdapter, type MetallurgyPlayerAnswer } from "../learning-player/adapter";
 import { createLearningPlayerShell } from "../../../shared/learning-player/PlayerShell";
+import { playLearningAnswerFeedback } from "../../../shared/learning-player/feedback-sound";
 import { handleNextQuestionKey, handleQuestionShortcut } from "../../../shared/learning-player/keyboard";
 
 const LearningPlayerShell = (props: Parameters<typeof createLearningPlayerShell>[1]) =>
@@ -193,6 +194,7 @@ export default function Player({
       mode,
     });
     if (!result.submission) return;
+    playLearningAnswerFeedback(result.submission.grade.status);
     openedAt.current = null;
     const ok = result.submission.grade.correct;
     setSession(result.session);

@@ -22,6 +22,7 @@ import {
 import { reasoningPlayerAdapter } from "../learning-player/adapter";
 import type { ReasoningPlayerAnswer } from "../learning-player/adapter-core";
 import { createLearningPlayerShell } from "../../../shared/learning-player/PlayerShell";
+import { playLearningAnswerFeedback } from "../../../shared/learning-player/feedback-sound";
 import { handleNextQuestionKey } from "../../../shared/learning-player/keyboard";
 import { createStudyUtilityNav } from "../../../shared/studies/StudyUtilityNav";
 
@@ -493,6 +494,7 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
       mode: "practice",
     });
     if (!result.submission) return;
+    playLearningAnswerFeedback(result.submission.grade.status);
     onSessionChange(() => result.session);
     phaseRef.current = "review";
     recordAttempt(q.key, picked, acc.current);

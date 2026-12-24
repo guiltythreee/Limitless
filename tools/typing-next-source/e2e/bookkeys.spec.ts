@@ -301,6 +301,35 @@ test("EPUB import, progress, rewards and backup round-trip survive reload", asyn
   await expect(page.getByRole("heading", { name: "Type your way through the books you love. Pick one below to get started, or add your own PDFs and EPUBs." })).toBeVisible();
 });
 
+test("shared learning sound preferences persist in the Bookkeys Typing settings", async ({ page }) => {
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
+  await page.evaluate(() => {
+    localStorage.setItem("limitless.learning-feedback.v1", JSON.stringify({
+      enabled: true, answerFeedback: false, typingSounds: true, volume: 40
+    }));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Settings" }).click();
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  await dialog.getByRole("button", { name: "Typing", exact: true }).click();
+  const panel = dialog.locator(".bk-feedback-settings");
+  await panel.locator("summary").click();
+  await expect(panel.locator('[data-feedback-control="enabled"]')).toBeChecked();
+  await expect(panel.locator('[data-feedback-control="answerFeedback"]')).not.toBeChecked();
+  await expect(panel.locator('[data-feedback-control="typingSounds"]')).toBeChecked();
+  await panel.locator('[data-feedback-control="answerFeedback"]').check();
+  await expect.poll(() => page.evaluate(() =>
+    JSON.parse(localStorage.getItem("limitless.learning-feedback.v1") || "{}").answerFeedback
+  )).toBe(true);
+  await page.reload();
+  await page.getByRole("button", { name: "Settings" }).click();
+  const reloadedDialog = page.getByRole("dialog", { name: "Settings" });
+  await reloadedDialog.getByRole("button", { name: "Typing", exact: true }).click();
+  const reloadedPanel = reloadedDialog.locator(".bk-feedback-settings");
+  await reloadedPanel.locator("summary").click();
+  await expect(reloadedPanel.locator('[data-feedback-control="answerFeedback"]')).toBeChecked();
+});
+
 test("theme and reader settings are interactive and persist without overwriting legacy background preferences", async ({ page }) => {
   await page.addInitScript(() => {
     if (sessionStorage.getItem("__bookkeysLegacySettingsSeeded")) return;
