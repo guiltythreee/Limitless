@@ -61,7 +61,9 @@ export function parseStatisticsMcqSource(
   const headings: Array<{ index: number; code: string; level: number; topic: string; theoryReference: string }> = [];
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index].trim();
-    if (line === "## Answer key" || line === "## Answer Key") break;
+    // Continue scanning after the answer-key table: some mixed-difficulty banks
+    // place the H-level authored questions after the M-level answer key. Each
+    // preceding question block truncates itself at that table boundary below.
     if (!line.startsWith("### ")) continue;
     const match = HEADING.exec(line);
     if (!match) fail(chapterId, sectionId, line.slice(4, 20), "unrecognised question heading; refusing to omit an authored item");
