@@ -5,41 +5,13 @@ on:
   push:
     branches:
       - prototype/static-export-build-stage
-  pull_request:
-    paths:
-      - ".github/workflows/prototype-static-export-build-stage.yml"
-      - ".github/workflows/build-and-stage-static-exports.yml"
-      - ".github/workflows/build-*.yml"
-      - ".github/workflows/publish-static-export.yml"
-      - ".github/workflows/deploy-cloudflare.yml"
-      - ".github/scripts/**"
-      - "scripts/**"
-      - "shared/**"
-      - "probability-source/**"
-      - "logical-reasoning-source/**"
-      - "statistics-source/**"
-      - "linear-algebra-source/**"
-      - "metallurgy-source/**"
-      - "tools/typing-next-source/**"
-      - "probability/**"
-      - "logical-reasoning/**"
-      - "statistics/**"
-      - "linear-algebra/**"
-      - "metallurgy/**"
-      - "guesstimation/**"
-      - "worker.js"
-      - "wrangler.jsonc"
   workflow_dispatch:
-
 
 permissions:
   contents: read
 
 jobs:
   build-and-stage:
-    # Draft visual PRs call the reusable builder from their acceptance workflow;
-    # skip a second independent five-module build for the same draft change.
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     uses: ./.github/workflows/build-and-stage-static-exports.yml
     permissions:
       contents: read
