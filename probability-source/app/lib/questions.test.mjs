@@ -38,7 +38,7 @@ test("the seven numeric items without explicit precision retain their exact inde
     ["coprime to 60", 16],
     ["expected number of further boxes", 9],
     ["D_6", 265],
-    ["exactly 3 fixed points", 315],
+    ["How many permutations of 7 objects have exactly 3 fixed points?", 315],
   ];
   for (const [fragment, answer] of expected) {
     const item = allQuestions.map(({ item }) => item).find((candidate) => candidate.numericAnswer && candidate.question.includes(fragment));
