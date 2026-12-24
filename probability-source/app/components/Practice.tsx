@@ -319,7 +319,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
               {activeControlCount > 0 && <span className="ml-2 rounded-full border border-gold/20 px-1.5 py-0.5 text-[10px] text-gold">{activeControlCount}</span>}
               <span className="ml-1 text-gold" aria-hidden="true">⌄</span>
             </summary>
-            <div className="absolute right-0 top-full z-30 mt-2 grid w-[min(22rem,calc(100vw-2rem))] gap-3 rounded-xl border border-gold/20 bg-ink p-4 shadow-2xl">
+            <div className="absolute right-0 top-full z-30 mt-2 grid w-72 max-w-[calc(100vw-2rem)] gap-3 rounded-xl border border-gold/20 bg-ink p-4 shadow-2xl">
               <label className="grid gap-1.5 text-xs text-dim">
                 <span>Attempt status</span>
                 <select value={status} onChange={(e) => setStatus(e.target.value as Status | "all")} className="pill study-utility-control w-full" aria-label="Attempt status">
