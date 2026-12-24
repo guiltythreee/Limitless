@@ -420,7 +420,7 @@ function renderAutonomousDealerSimulator(mount) {
   heading.appendChild(headingText);
   panel.appendChild(heading);
   panel.appendChild(make("p", "quant-resource-use",
-    "A deterministic, one-product teaching model with one rival, strict better-quote comparison (ties pass), synthetic informed flow and a simplified final hedge. Customer fills can exceed the position limit; this model applies an illustrative per-unit penalty at each interval and at settlement. The penalty rate is a teaching parameter, not the competition's product-specific schedule. Change one parameter at a time and rerun with the same seed. It is not the organisers' simulator and its results do not predict the competition leaderboard."));
+    "A deterministic, one-product teaching model with one rival, strict better-quote comparison (ties pass), synthetic informed flow and a simplified final hedge. It samples hidden relative customer tolerance uniformly from 0–15.8% of matching-time mid; that distribution is an illustrative assumption, not an official customer model. Customer fills can exceed the position limit, so the model charges an adjustable illustrative penalty at each interval and at settlement. The penalty rate is not the competition's product-specific schedule. Change one parameter at a time and rerun with the same seed. It is not the organisers' simulator and its results do not predict the competition leaderboard."));
   panel.appendChild(make("p", "quant-dealer-note",
     "The customer limit and rival quote are hidden from the dealer decision. They are shown only in the diagnostic ledger after the simulated run so you can inspect why a quote was eligible or won."));
 
@@ -428,7 +428,9 @@ function renderAutonomousDealerSimulator(mount) {
   const definitions = [
     { id: "dealer-half-spread", label: "Half-spread", min: "0.05", max: "0.65", step: "0.01", value: "0.20" },
     { id: "dealer-inventory-skew", label: "Inventory skew", min: "0", max: "0.04", step: "0.001", value: "0.015" },
-    { id: "dealer-informed-flow", label: "Informed-flow frequency", min: "0", max: "0.60", step: "0.02", value: "0.20" }
+    { id: "dealer-informed-flow", label: "Informed-flow frequency", min: "0", max: "0.60", step: "0.02", value: "0.20" },
+    { id: "dealer-position-limit", label: "Position limit (units)", min: "5", max: "80", step: "1", value: "20" },
+    { id: "dealer-limit-penalty", label: "Illustrative penalty per excess unit", min: "0", max: "0.20", step: "0.005", value: "0.025" }
   ];
   const inputs = {};
   definitions.forEach((definition) => {
@@ -474,7 +476,9 @@ function renderAutonomousDealerSimulator(mount) {
         rfqCount: 250,
         halfSpread: Number(inputs["dealer-half-spread"].value),
         inventorySkew: Number(inputs["dealer-inventory-skew"].value),
-        informedFlow: Number(inputs["dealer-informed-flow"].value)
+        informedFlow: Number(inputs["dealer-informed-flow"].value),
+        positionLimit: Number(inputs["dealer-position-limit"].value),
+        limitPenaltyPerUnit: Number(inputs["dealer-limit-penalty"].value)
       });
       metrics.replaceChildren();
       metric("Net PnL after simplified hedge cost", format(result.netPnl));
@@ -482,6 +486,8 @@ function renderAutonomousDealerSimulator(mount) {
       metric("Customer notional", format(result.customerNotional));
       metric("Simplified hedge cost", format(result.hedgeCost));
       metric("Position-limit penalties", format(result.positionLimitPenalty));
+      metric("Breach intervals", String(result.breachIntervals));
+      metric("Maximum excess units", String(result.maximumBreachUnits));
       metric("Average absolute inventory", format(result.averageAbsoluteInventory, 1));
       metric("Peak absolute inventory", String(result.maximumAbsoluteInventory));
       ledgerMount.replaceChildren();
