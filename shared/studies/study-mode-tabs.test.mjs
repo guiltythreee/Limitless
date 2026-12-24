@@ -309,6 +309,10 @@ assert.ok(!calculusAudit.includes('page.locator("#calculus-next")') && !calculus
 
 
 const learnerExperienceCss = readFileSync(resolve(root, "shared/studies/learner-experience.css"), "utf8");
+assert.match(learnerExperienceCss, /:is\\(\\.probability-hero, \\.algebra-hero, \\.reasoning-hero\\)\\s*:is\\(\\.probability-hero-inner, \\.algebra-hero-inner, \\.reasoning-hero-inner\\)\\s*\\{[^}]*min-height:\\s*0\\s*!important/s, "shared course-intro styles override the legacy 430px hero minimum");
+assert.match(learnerExperienceCss, /:is\\(\\.probability-hero, \\.algebra-hero, \\.reasoning-hero\\)[\\s\\S]*?font-size:\\s*clamp\\(2\\.1rem, 4\\.2vw, 3\\.5rem\\)\\s*!important/s, "shared course-intro typography wins over the legacy large heading");
+assert.match(learnerExperienceCss, /:is\\(\\.probability-studies-page, \\.algebra-studies-page, \\.reasoning-studies-page\\)[\\s\\S]*?font-size:\\s*clamp\\(1\\.9rem, 3\\.2vw, 2\\.9rem\\)\\s*!important/s, "discipline landing intros use the compact shared heading scale");
+
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__primary"), "the primary Progress action has compact shared styling");
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__options"), "secondary workspace views use the shared disclosure menu");
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__more > summary"), "the More disclosure has a dedicated accessible control style");
