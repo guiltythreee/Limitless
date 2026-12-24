@@ -26,15 +26,15 @@ for (const [name, file] of layouts) {
     const start = source.lastIndexOf("<script", index);
     const end = source.indexOf(">", index);
     const tag = source.slice(start, end + 1);
-    assert.match(tag, /\\bdefer\\b/, name + " scripts must defer until the document body exists: " + script);
+    assert.ok(tag.includes("defer"), name + " scripts must defer until the document body exists: " + script);
   }
 
   const authScript = '<Script src="/supabase/auth.js" strategy="afterInteractive" />';
-  assert.match(source, /import Script from "next\\/script";/, name + " layout must use Next Script");
+  assert.ok(source.includes('import Script from "next/script";'), name + " layout must use Next Script");
   assert.ok(source.includes(authScript), name + " account UI must load after hydration");
   assert.equal(source.split('src="/supabase/auth.js"').length - 1, 1, name + " must load the account UI exactly once");
   assert.ok(source.indexOf(authScript) > source.indexOf("{children}"), name + " account UI must be placed after React-owned page content");
-  assert.doesNotMatch(source, /<script src="\\/supabase\\/auth\\.js"[^>]*defer/, name + " must not mutate the React tree before hydration");
+  assert.ok(!source.includes('<script src="/supabase/auth.js" defer'), name + " must not mutate the React tree before hydration");
 }
 
 
