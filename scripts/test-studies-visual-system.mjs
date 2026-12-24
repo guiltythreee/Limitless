@@ -8,7 +8,7 @@ assert.match(css, /--study-neon-magenta/);
 assert.match(css, /prefers-reduced-motion/);
 assert.match(css, /focus-visible/);
 assert.match(css, /data-theme="light"/);
-assert.ok(css.includes('html:is([data-study-theme="dark"], :not([data-theme="light"]):not([data-study-theme="light"]))'), "legacy Neon Nocturne dark styling must honor explicit Studies theme precedence");
+assert.ok(css.includes('html:not([data-theme="light"]) body.study-neon'), "legacy Neon Nocturne dark styling must be disabled when the site-wide theme is light");
 
 for (const path of [
   "probability-source/app/layout.tsx",
