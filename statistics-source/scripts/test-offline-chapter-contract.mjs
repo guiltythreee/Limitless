@@ -47,6 +47,11 @@ test("Statistics Studies presents one compact, learner-facing entry", () => {
   assert.match(studiesPage, /Open Statistics workspace/);
   assert.match(readerCss, /statistics-studies-page \.studies-landing__hero/);
   assert.match(readerCss, /font-size: clamp\(2rem, 4vw, 2\.8rem\)/);
+  assert.match(readerCss, /html\[data-theme="light"\] body\.study-neon \.statistics-studies-page \.studies-landing__hero h1/);
+  assert.match(readerCss, /color: #172b43/);
+  assert.match(readerCss, /html\[data-theme="light"\] body\.study-neon \.statistics-studies-page \.studies-landing__hero p/);
+  assert.match(readerCss, /color: #425c75/);
+  assert.match(readerCss, /background-image: linear-gradient\(120deg, #f2f7fc 0%, #f7f2ff 100%\)/);
 });
 
 test("chapter entry uses one compact primary action and keeps secondary tools progressive", () => {
