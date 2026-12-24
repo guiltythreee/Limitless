@@ -9,12 +9,6 @@ import { summarizeStudyProgress } from "../../../shared/studies/registry";
 import { LINEAR_ALGEBRA_STUDIES_REGISTRATION } from "./registration";
 import "./algebra-landing.css";
 
-const practiceHref = (view: string, difficulty?: string) => {
-  const params = new URLSearchParams({ view });
-  if (difficulty) params.set("difficulty", difficulty);
-  return `/practice/?${params.toString()}`;
-};
-
 export default function LinearAlgebraStudiesLanding() {
   const [snapshots, setSnapshots] = useState<readonly StudyProgressSnapshot[]>([]);
   const [progressReady, setProgressReady] = useState(false);
@@ -40,12 +34,6 @@ export default function LinearAlgebraStudiesLanding() {
   const nextLesson = lessons.find((lesson) => byId.get(lesson.id)?.status === "in-progress")
     ?? lessons.find((lesson) => byId.get(lesson.id)?.status !== "completed")
     ?? lessons[0];
-  const difficultyCounts = {
-    easy: allQuestions.filter((question) => question.difficulty === "easy").length,
-    medium: allQuestions.filter((question) => question.difficulty === "medium").length,
-    hard: allQuestions.filter((question) => question.difficulty === "hard").length,
-  };
-
   return (
     <>
       <header className="algebra-studies-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
@@ -104,7 +92,7 @@ export default function LinearAlgebraStudiesLanding() {
                   </section>
         </details>
 
-        <section className="algebra-studies-grid mt-7 grid gap-4 xl:grid-cols-[1.05fr_1fr_1fr_1fr]">
+        <section className="algebra-studies-grid mt-7 grid gap-4 xl:grid-cols-[1.05fr_1fr_1fr]">
           <article className="algebra-studies-card algebra-studies-card--continue study-dark-surface border border-gold/35 bg-[linear-gradient(145deg,rgba(19,74,132,.42),rgba(9,25,44,.9))] p-5">
             <div className="eyebrow">Pick up where you left off</div>
             <h2 className="serif mt-3 text-2xl text-parchment">Continue learning</h2>
@@ -120,27 +108,15 @@ export default function LinearAlgebraStudiesLanding() {
             </div>
           </article>
 
-          <article id="practice" className="algebra-studies-card border border-gold/20 bg-panel/70 p-5">
-            <div className="eyebrow">Question bank</div><h2 className="serif mt-3 text-2xl text-parchment">Practice</h2>
-            <div className="mt-4 space-y-1">
-              {[
-                ["All questions", "all", "↗"],
-                ["Topic-wise questions", "topics", "☷"],
-                ["Bookmarked questions", "saved", "☆"],
-                ["My mistakes", "mistakes", "⚠"],
-                ["Test history", "history", "◷"],
-              ].map(([label, view, symbol]) => <Link key={view} href={practiceHref(view)} className="flex items-center gap-3 border-t border-gold/10 py-3 text-sm text-body transition hover:bg-gold/5"><span className="w-5 text-gold">{symbol}</span><span className="flex-1">{label}</span><span className="text-gold">→</span></Link>)}
-            </div>
-            <div className="mt-4 border-t border-gold/15 pt-4">
-              <div className="mb-3 text-[10px] uppercase tracking-[.15em] text-dim">Difficulty bands</div>
-              {[
-                ["Beginner", "easy", difficultyCounts.easy],
-                ["Rank booster", "medium", difficultyCounts.medium],
-                ["Advanced", "hard", difficultyCounts.hard],
-              ].map(([label, difficulty, count]) => <Link key={difficulty} href={practiceHref("all", String(difficulty))} className="flex justify-between py-2 text-xs text-body hover:text-gold"><span>{label}</span><span className="text-dim">{count} Qs →</span></Link>)}
-            </div>
-          </article>
-
+            <article id="practice" className="algebra-studies-card border border-gold/20 bg-panel/70 p-5">
+              <div className="eyebrow">Question bank</div>
+              <h2 className="serif mt-3 text-2xl text-parchment">Practice</h2>
+              <p className="mt-4 text-sm leading-6 text-dim">Use one workspace to browse chapters, practise questions, and review saved questions, mistakes and test history.</p>
+              <div className="mt-5 flex items-center justify-between border-t border-gold/10 pt-4">
+                <span className="text-xs text-dim">{allQuestions.length} questions</span>
+                <Link href="/practice/" className="inline-flex items-center gap-2 border border-gold/35 px-4 py-2 text-xs text-parchment transition hover:border-gold/70 hover:bg-gold/5">Open question bank <span className="text-gold">→</span></Link>
+              </div>
+            </article>
           <article id="resources" className="algebra-studies-card border border-gold/20 bg-panel/70 p-5">
             <div className="eyebrow">Reference library</div><h2 className="serif mt-3 text-2xl text-parchment">Resources</h2>
             <div className="mt-4 space-y-1">
