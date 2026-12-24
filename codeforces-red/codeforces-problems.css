@@ -80,7 +80,7 @@ html[data-theme="light"] .cf-advanced-filters{background:rgba(230,241,251,.55)}
 html[data-theme="light"] .cr-account{background:linear-gradient(120deg,#f5faff,#e7f2fc);border-color:#c4d8eb}
 html[data-theme="light"] .cr-account h2{color:#1c3d5c}html[data-theme="light"] .cr-account p{color:#526d87}
 html[data-theme="light"] .cr-account-actions{background:#e2eef9;border-color:#c1d6e9}
-html[data-theme="light"] .cr-account-meta strong{color:#1b3d5c}html[data-theme="light"] .cr-account-connected{color:#56738e}html[data-theme="light"] .cr-account-meta a{color:#1769a8}
+html[data-theme="light"] .cr-account-meta strong{color:#1b3d5c}html[data-theme="light"] .cr-account-connected{color:#3f5b73}html[data-theme="light"] .cr-account-meta a{color:#1769a8}
 html[data-theme="light"] .cr-problem-explorer-section{background:rgba(245,249,253,.98);border-color:#c7d8e7}
 html[data-theme="light"] .cf-explorer{background:#eaf1f8;border-color:#c7d8e7}
 html[data-theme="light"] .cf-problem-card{background:#fff;border-color:#d2dfeb;box-shadow:0 2px 6px rgba(30,60,90,.05)}
@@ -858,4 +858,45 @@ html:not([data-theme="light"]) .cf-practice-workspace,
 html:not([data-theme="light"]) .cf-explorer {
   border-top-color: #64e2ec;
   box-shadow: 0 10px 35px rgba(0, 0, 0, .16), 0 -1px 14px rgba(100, 226, 236, .08);
+}
+
+
+/* Keep the problem explorer's nested grids shrinkable at tablet and mobile widths. */
+#cf-home-view,
+#cf-home-view > *,
+#cf-home-view > #cf-problems-view,
+#cf-problems-view,
+#cf-problems-view > *,
+.cr-problem-explorer-section,
+.cr-problem-explorer-section > *,
+.cf-explorer,
+.cf-explorer-toolbar,
+.cf-quick-toolbar,
+.cf-filter-grid,
+.cf-status-tabs {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#cf-home-view > #cf-problems-view,
+#cf-problems-view {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cr-problem-explorer-section,
+.cf-explorer {
+  width: 100%;
+}
+.cr-problem-explorer-section > .cr-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+.cf-status-tabs {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+@media (max-width: 850px) {
+  #cf-home-view { grid-template-columns: minmax(0, 1fr); }
 }

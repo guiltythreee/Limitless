@@ -36,9 +36,22 @@
 
   const host = document.createElement("div");
   host.className = "ll-account";
-  const nav = document.querySelector(".topbar-actions") || document.querySelector(".nav-links") || document.querySelector(".competition-nav") || document.querySelector(".navbar") || document.querySelector("header");
-  if (nav && nav.getClientRects().length) nav.append(host);
-  else { host.style.position = "fixed"; host.style.top = "14px"; host.style.right = "18px"; document.body.append(host); }
+  function mountAccountHost() {
+    const nav = document.querySelector(".topbar-actions") || document.querySelector(".nav-links") || document.querySelector(".competition-nav") || document.querySelector(".navbar") || document.querySelector("header");
+    if (nav && nav.getClientRects().length) {
+      nav.append(host);
+      return;
+    }
+    if (!document.body) {
+      document.addEventListener("DOMContentLoaded", mountAccountHost, { once: true });
+      return;
+    }
+    host.style.position = "fixed";
+    host.style.top = "14px";
+    host.style.right = "18px";
+    document.body.append(host);
+  }
+  mountAccountHost();
 
   const trigger = document.createElement("button");
   trigger.type = "button";

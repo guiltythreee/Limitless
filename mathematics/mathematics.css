@@ -137,3 +137,5 @@ html[data-theme="light"] .mathematics-mobile-nav>.mathematics-global a{color:#67
 .mathematics-page .math-subject-card:hover { background: var(--ll-surface); }
 .mathematics-page .math-subject-card strong { color: var(--ll-ink); }
 .mathematics-page .math-subject-card small { color: var(--ll-muted); }
+
+html[data-theme="light"] .mathematics-top-title small, html[data-theme="light"] .mathematics-eyebrow { color: #62408f; }

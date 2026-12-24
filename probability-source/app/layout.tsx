@@ -44,7 +44,7 @@ export default function RootLayout({
         <script src="/supabase/config.js" />
         <script src="/supabase/client.js" />
         <script src="/supabase/cloud-sync.js" />
-        <script src="/supabase/auth.js" />
+        <script src="/supabase/auth.js" defer />
       </head>
       <body className="study-neon"><StorageHealthBanner />{children}</body>
     </html>

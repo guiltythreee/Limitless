@@ -189,7 +189,7 @@ export default function Home() {
       {bgStyle && <div key={bgId} className="bg-layer" style={bgStyle} aria-hidden="true" />}
       <header className="algebra-app-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-4 lg:px-10">
-          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Home" title="Back to the top of Linear Algebra" className="flex items-center gap-3 text-left">
+          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}  title="Back to the top of Linear Algebra" className="flex items-center gap-3 text-left">
             <div aria-hidden="true" className="brand-icon h-12 w-12 flex-none" style={{ "--brand-dark": `url(${BASE}/brand-icon-dark.webp)`, "--brand-light": `url(${BASE}/brand-icon-light.webp)` } as CSSProperties} />
             <div>
               <div className="serif text-lg leading-tight tracking-wide text-parchment">Home</div>
@@ -197,7 +197,7 @@ export default function Home() {
             </div>
           </button>
           <div className="flex items-center gap-2">
-            <button onClick={toggleTheme} aria-label="Switch between dark and light theme" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
+            <button onClick={toggleTheme}  className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
             <a href="/" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">↖ Limitless</a>
           </div>
         </div>
@@ -252,7 +252,7 @@ export default function Home() {
   <button
     type="button"
     data-offline-lesson-download="true"
-    aria-label="Download current lesson for offline study"
+    
     title="Includes this lesson’s content and any available quiz; excludes prerequisites, chapter tests, Analysis/Coverage, Matrix Lab, experiments and saved progress."
     onClick={() => downloadOfflineLesson(activeLesson, unitOf[activeLesson.id])}
     className="ml-auto border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.12em] text-gold transition hover:bg-gold/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"

@@ -48,7 +48,7 @@ export default function SiteHeader({
   return (
     <header className="probability-app-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3 lg:px-10">
-        <a href={homeHref(SITE_NAV, hrefFor, root)} className="serif text-lg tracking-wide text-parchment" aria-label="Limitless home">∞ Limitless</a>
+        <a href={homeHref(SITE_NAV, hrefFor, root)} className="serif text-lg tracking-wide text-parchment"><span aria-hidden="true">∞</span> Limitless</a>
         <nav aria-label="Site navigation" className="hidden items-center gap-x-5 text-[10px] uppercase tracking-[.15em] text-dim md:flex">
           {globalNav.map((item) => (
             <a key={item.key} href={item.href} aria-current={item.current ? "true" : undefined} className={item.current ? "text-gold" : "hover:text-parchment"}>
@@ -58,7 +58,7 @@ export default function SiteHeader({
         </nav>
         <div className="topbar-actions flex items-center gap-2">
           <details className="site-navigation-disclosure relative md:hidden">
-            <summary className="min-h-9 cursor-pointer list-none border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">Site links</summary>
+            <summary className="min-h-9 cursor-pointer list-none border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" aria-label="Site links">Site links</summary>
             <nav aria-label="Site navigation menu" className="absolute right-0 top-full z-50 mt-2 grid min-w-56 grid-cols-2 gap-x-2 border border-gold/25 bg-ink p-2 shadow-xl">
               {globalNav.map((item) => (
                 <a key={item.key} href={item.href} aria-current={item.current ? "true" : undefined} className={item.current ? "bg-gold/10 px-2 py-2 text-[10px] uppercase tracking-[.12em] text-gold" : "px-2 py-2 text-[10px] uppercase tracking-[.12em] text-dim hover:bg-gold/10 hover:text-parchment"}>
@@ -67,7 +67,7 @@ export default function SiteHeader({
               ))}
             </nav>
           </details>
-          <button onClick={toggle} aria-label="Switch between dark and light theme" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">
+          <button onClick={toggle} className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">
             {themeButtonLabel(theme, "text")}
           </button>
         </div>
