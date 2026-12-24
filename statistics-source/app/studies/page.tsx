@@ -2,6 +2,7 @@ import Link from "next/link";
 
 export default function StatisticsStudiesPage() {
   return <main className="studies-landing">
+    <nav className="studies-landing__subnav" aria-label="Breadcrumb"><a href="/#continue-learning">← Studies</a></nav>
     <section className="studies-landing__hero">
       <div className="studies-landing__hero-copy">
         <div className="studies-landing__eyebrow">Studies &amp; Disciplines</div>
