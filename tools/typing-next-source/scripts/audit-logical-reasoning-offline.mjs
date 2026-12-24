@@ -107,7 +107,7 @@ try {
   await courseNavigation.getByRole("button", { name: other.title }).click();
   await uiPage.getByRole("heading", { name: other.title, exact: true }).waitFor();
   await uiPage.goto(origin + "/logical-reasoning/");
-  await uiPage.getByRole("tab", { name: /^Practice(?:\\s|$)/ }).click();
+  await uiPage.getByRole("tab", { name: /^Practice/ }).click();
   const downloadButton = uiPage.getByRole("button", { name: "Download current question set for offline practice" });
   await downloadButton.waitFor();
   const [download] = await Promise.all([uiPage.waitForEvent("download"), downloadButton.click()]);
