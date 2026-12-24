@@ -131,3 +131,6 @@ The following independent functional fixes are now merged into main and included
 - #1480: Lectern restores the shared saved theme, loads the shared theme runtime, and includes it in the versioned offline cache.
 
 The visual integration branch also includes the corresponding light-theme contrast fixes, correct study-page heading hierarchy and accessible names, Competition status/next-session contrast, and the shared Studies accent correction. The visual audit pipeline is being upgraded in #1484 to build all five academic exports from one exact source SHA before running the 72-case browser matrix. The old root-export audit is historical only; no production deployment has been made. Owner visual review remains required before merge or release.
+
+
+The current integration also extracts the safe, independent pieces of #1450: light-theme accent corrections for the three Probability-family landing pages; Mathematics/legacy Studies reading-scale rules; global saved-theme and keyboard-accessibility behavior for the Studies Design System; Codeforces action/list semantics; and Competition status contrast. The proposed Home primary-action replacement and Learning Pulse relocation from #1450 were intentionally excluded to preserve the established “Continue learning” primary action and existing Learning Pulse placement.
