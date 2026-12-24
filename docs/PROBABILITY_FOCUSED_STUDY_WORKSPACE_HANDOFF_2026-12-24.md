@@ -75,6 +75,8 @@ Browser acceptance has been extended to measure computed styles at desktop (1280
 
 - Follow-up to the new layout audit: an initial Logical Reasoning Playwright run failed because the helper invoked Node's `assert` inside the browser page's `evaluate` context, where that Node binding is not available. Moved the heading-presence assertion back to the test process; both Probability/Linear Algebra and Logical Reasoning helpers now only read computed browser styles inside `evaluate`. Structural checks also guard that all three offline acceptance scripts keep the desktop/mobile intro measurements.
 
+- Further reduced the Probability, Linear Algebra and Logical Reasoning course-root introductions to one short sentence (69, 64 and 67 characters respectively); the Continue learning action remains the single primary entry point. A shared structural assertion keeps each description under 100 characters so the Study workspace appears sooner.
+
 ## Rendered screenshot evidence
 
 The existing Playwright acceptance runs now optionally save visual-review screenshots from the same static-export routes they already exercise. CI enables this only for the four relevant module builds and publishes separate seven-day artifacts:
