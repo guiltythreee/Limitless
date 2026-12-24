@@ -174,6 +174,18 @@ class PrepareDistributionTests(unittest.TestCase):
                 prepare_distribution.prepare_distribution(root, "/probability/jupyterlite/")
             self.assertEqual(outside.read_text(encoding="utf-8"), "const privateValue = true;")
 
+    def test_rejects_excessive_input_file_count(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_distribution(root)
+            original_limit = prepare_distribution.MAX_INPUT_FILE_COUNT
+            try:
+                prepare_distribution.MAX_INPUT_FILE_COUNT = 2
+                with self.assertRaisesRegex(ValueError, "more than 2 input files"):
+                    prepare_distribution.prepare_distribution(root, "/probability/jupyterlite/")
+            finally:
+                prepare_distribution.MAX_INPUT_FILE_COUNT = original_limit
+
     def test_rejects_distribution_over_budget(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
