@@ -170,3 +170,44 @@
     font-size: 1.7rem;
   }
 }
+
+/* Statistics Studies must remain readable when the global theme preference is
+   light. This route uses the shared Studies hero without the course-local theme
+   tokens used by the other Next.js study applications. */
+html[data-theme="light"] body.study-neon .statistics-studies-page .studies-landing__hero {
+  background-color: #f1f6fb;
+  background-image: linear-gradient(120deg, #f2f7fc 0%, #f7f2ff 100%);
+  border-color: #b9c9d9;
+  box-shadow: 0 12px 32px rgba(28, 51, 77, .10);
+}
+html[data-theme="light"] body.study-neon .statistics-studies-page .studies-landing__hero h1 {
+  color: #172b43;
+  text-shadow: none;
+}
+html[data-theme="light"] body.study-neon .statistics-studies-page .studies-landing__hero p {
+  color: #425c75;
+}
+html[data-theme="light"] body.study-neon .statistics-studies-page .studies-landing__hero-mark {
+  color: #08758e;
+  border-color: #a9cbd5;
+  background: rgba(8, 117, 142, .07);
+}
+html[data-theme="light"] body.study-neon .statistics-studies-page .statistics-studies-open {
+  color: #075d6d;
+  border-color: #83bdca;
+  background: #e0f4f7;
+}
+html[data-theme="light"] body.study-neon .statistics-studies-page .statistics-studies-open:hover {
+  color: #064b58;
+  border-color: #08758e;
+  background: #d1edf2;
+}
+html[data-theme="light"] body.study-neon .statistics-studies-page .statistics-studies-open:focus-visible {
+  outline: 2px solid #075d6d;
+  outline-offset: 3px;
+}
+html[data-theme="light"] body.study-neon .statistics-studies-page .studies-landing__subnav,
+html[data-theme="light"] body.study-neon .statistics-studies-page .studies-landing__subnav a {
+  color: #526d86;
+}
+
