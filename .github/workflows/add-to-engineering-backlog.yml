@@ -23,6 +23,7 @@ jobs:
   add-to-project:
     name: Add issue or pull request to Project #1
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     concurrency:
       group: engineering-backlog-project-sync
       cancel-in-progress: false
@@ -45,6 +46,7 @@ jobs:
   update-project-status:
     name: Apply owner-requested Project #1 status
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     concurrency:
       group: engineering-backlog-project-sync
       cancel-in-progress: false
@@ -83,6 +85,7 @@ jobs:
   reconcile-project-backlog:
     name: Backfill and reconcile Project #1
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     concurrency:
       group: engineering-backlog-project-sync
       cancel-in-progress: false
@@ -111,6 +114,7 @@ jobs:
   validate-project-status-sync:
     name: Test Project status sync
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'synchronize' || github.event.action == 'edited')
     permissions:
       contents: read
