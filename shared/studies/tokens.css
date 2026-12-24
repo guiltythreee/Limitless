@@ -1,3 +1,82 @@
+@import url("../visual/foundation.css");
+
 /* Canonical design tokens for every Studies & Disciplines interface. */
 :root{color-scheme:dark;--study-bg:#070b16;--study-bg-raised:#0b1426;--study-surface:rgba(13,27,49,.92);--study-surface-soft:rgba(16,34,58,.76);--study-surface-strong:#10213a;--study-text:#edf6ff;--study-text-muted:#b0c2d7;--study-text-dim:#8095ad;--study-border:rgba(112,211,235,.22);--study-border-strong:rgba(112,211,235,.48);--study-accent:#59e7f5;--study-accent-strong:#22c5dc;--study-accent-contrast:#06121d;--study-accent-secondary:#d77be9;--study-accent-tertiary:#9b9cff;--study-success:#78e5b7;--study-warning:#f2c879;--study-danger:#ff8b9d;--study-radius-sm:9px;--study-radius-md:15px;--study-radius-lg:23px;--study-space-1:4px;--study-space-2:8px;--study-space-3:12px;--study-space-4:16px;--study-space-5:24px;--study-space-6:32px;--study-space-7:48px;--study-shadow-sm:0 5px 18px rgba(0,0,0,.18);--study-shadow-md:0 16px 42px rgba(0,0,0,.26);--study-glow:0 0 24px rgba(89,231,245,.12);--study-font-ui:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--study-font-display:Georgia,"Times New Roman",serif;--study-content-width:1180px}
-[data-study-theme="light"]{color-scheme:light;--study-bg:#f2f6fb;--study-bg-raised:#e9f0f8;--study-surface:rgba(255,255,255,.96);--study-surface-soft:rgba(247,250,253,.96);--study-surface-strong:#eaf3f9;--study-text:#17283b;--study-text-muted:#435a72;--study-text-dim:#617991;--study-border:rgba(34,105,132,.2);--study-border-strong:rgba(24,139,165,.48);--study-accent:#087f9b;--study-accent-strong:#0b91ac;--study-accent-contrast:#fff;--study-accent-secondary:#a33d91;--study-accent-tertiary:#555ab2;--study-success:#147c58;--study-warning:#94600b;--study-danger:#b43e55;--study-shadow-sm:0 5px 18px rgba(26,48,72,.08);--study-shadow-md:0 16px 42px rgba(26,48,72,.12);--study-glow:0 0 20px rgba(8,127,155,.08)}
+[data-study-theme="light"]{color-scheme:light;--study-bg:#f2f6fb;--study-bg-raised:#e9f0f8;--study-surface:rgba(255,255,255,.96);--study-surface-soft:rgba(247,250,253,.96);--study-surface-strong:#eaf3f9;--study-text:#17283b;--study-text-muted:#435a72;--study-text-dim:#617991;--study-border:rgba(34,105,132,.2);--study-border-strong:rgba(24,139,165,.48);--study-accent:#00677d;--study-accent-strong:#0b91ac;--study-accent-contrast:#fff;--study-accent-secondary:#a33d91;--study-accent-tertiary:#555ab2;--study-success:#147c58;--study-warning:#94600b;--study-danger:#b43e55;--study-shadow-sm:0 5px 18px rgba(26,48,72,.08);--study-shadow-md:0 16px 42px rgba(26,48,72,.12);--study-glow:0 0 20px rgba(8,127,155,.08)}
+
+study-glow:0 0 20px rgba(8,127,155,.08)}
+
+
+/* Global semantic roles are the palette source for the global theme preference. */
+:root {
+  --study-bg: var(--ll-bg);
+  --study-bg-raised: var(--ll-surface-raised);
+  --study-surface: var(--ll-surface);
+  --study-surface-soft: var(--ll-surface-raised);
+  --study-surface-strong: var(--ll-surface-raised);
+  --study-text: var(--ll-ink);
+  --study-text-muted: var(--ll-muted);
+  --study-text-dim: var(--ll-subtle);
+  --study-border: var(--ll-line);
+  --study-border-strong: var(--ll-line-strong);
+  --study-accent: var(--ll-accent);
+  --study-accent-strong: var(--ll-accent);
+  --study-accent-contrast: var(--ll-accent-ink);
+  --study-accent-secondary: var(--ll-secondary);
+  --study-focus: var(--ll-focus);
+}
+:root[data-theme="light"]:not([data-study-theme]) {
+  --study-bg: var(--ll-bg);
+  --study-bg-raised: var(--ll-surface-raised);
+  --study-surface: var(--ll-surface);
+  --study-surface-soft: var(--ll-surface-raised);
+  --study-surface-strong: var(--ll-surface-raised);
+  --study-text: var(--ll-ink);
+  --study-text-muted: var(--ll-muted);
+  --study-text-dim: var(--ll-subtle);
+  --study-border: var(--ll-line);
+  --study-border-strong: var(--ll-line-strong);
+  --study-accent: var(--ll-accent);
+  --study-accent-strong: var(--ll-accent);
+  --study-accent-contrast: var(--ll-accent-ink);
+  --study-accent-secondary: var(--ll-secondary);
+  --study-focus: var(--ll-focus);
+}
+
+/* Explicit per-surface Studies themes use the same semantic palette roles. */
+[data-study-theme="light"],
+[data-study-theme="dark"] {
+  --study-bg: var(--ll-bg);
+  --study-bg-raised: var(--ll-surface-raised);
+  --study-surface: var(--ll-surface);
+  --study-surface-soft: var(--ll-surface-raised);
+  --study-surface-strong: var(--ll-surface-raised);
+  --study-text: var(--ll-ink);
+  --study-text-muted: var(--ll-muted);
+  --study-text-dim: var(--ll-subtle);
+  --study-border: var(--ll-line);
+  --study-border-strong: var(--ll-line-strong);
+  --study-accent: var(--ll-accent);
+  --study-accent-strong: var(--ll-accent);
+  --study-accent-contrast: var(--ll-accent-ink);
+  --study-accent-secondary: var(--ll-secondary);
+  --study-focus: var(--ll-focus);
+}
+
+:root[data-study-theme="dark"] {
+  --study-bg: var(--ll-bg);
+  --study-bg-raised: var(--ll-surface-raised);
+  --study-surface: var(--ll-surface);
+  --study-surface-soft: var(--ll-surface-raised);
+  --study-surface-strong: var(--ll-surface-raised);
+  --study-text: var(--ll-ink);
+  --study-text-muted: var(--ll-muted);
+  --study-text-dim: var(--ll-subtle);
+  --study-border: var(--ll-line);
+  --study-border-strong: var(--ll-line-strong);
+  --study-accent: var(--ll-accent);
+  --study-accent-strong: var(--ll-accent);
+  --study-accent-contrast: var(--ll-accent-ink);
+  --study-accent-secondary: var(--ll-secondary);
+  --study-focus: var(--ll-focus);
+}

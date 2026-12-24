@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "assets": [
     "/theme.css",
+    "/shared/visual/foundation.css",
     "/theme-backgrounds.css",
     "/themes/shared/limitless-dark-desktop.webp",
     "/themes/shared/limitless-dark-mobile.webp",
