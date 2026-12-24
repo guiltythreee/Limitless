@@ -1561,3 +1561,6 @@ html[data-theme="light"] #cf-home-view .cr-launch-learning strong {
     font-size: 10px;
   }
 }
+
+/* WCAG AA: connected-account status remains readable on the light account card. */
+html[data-theme="light"] .cr-account-connected { color: #385a78; }
