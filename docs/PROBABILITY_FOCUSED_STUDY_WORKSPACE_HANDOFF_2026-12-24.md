@@ -73,6 +73,8 @@ A CSS cascade inspection found why the first compact-hero rules had not changed 
 
 Browser acceptance has been extended to measure computed styles at desktop (1280×900) and mobile (390×844) for Probability and Linear Algebra course + Studies introductions, and Logical Reasoning course + Studies introductions. These checks enforce zero decorative minimum height, bounded vertical padding and bounded title size. They are layout-dimension checks, not screenshot-based visual sign-off. A structural test guards the specificity-bearing shared selectors so a future course stylesheet cannot silently restore the old hero dimensions.
 
+- Follow-up to the new layout audit: an initial Logical Reasoning Playwright run failed because the helper invoked Node's `assert` inside the browser page's `evaluate` context, where that Node binding is not available. Moved the heading-presence assertion back to the test process; both Probability/Linear Algebra and Logical Reasoning helpers now only read computed browser styles inside `evaluate`. Structural checks also guard that all three offline acceptance scripts keep the desktop/mobile intro measurements.
+
 ## Validation boundary
 
 **Runtime code checkpoint:** `65e75111ef4f333b5075be098c5401db61265abb`. **Latest structural regression-test checkpoint:** `bd126d2dad58f2a9c05859ac9dce5d38a16fbc55`. Commits after these checkpoints update only the tracker/handoff. PR #1409 remains Draft.
