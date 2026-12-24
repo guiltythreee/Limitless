@@ -12,6 +12,8 @@ assert.ok(page.includes('className="algebra-studies-page'), "visual overrides ar
 assert.ok(page.includes('className="algebra-studies-hero'), "hero has a dedicated visual boundary");
 assert.ok(page.includes('className="algebra-studies-progress'), "progress dashboard has a dedicated visual boundary");
 assert.ok(page.includes('className="algebra-studies-grid'), "resource panels share a responsive grid");
+assert.equal((page.match(/Open question bank/g) ?? []).length, 1, "the Studies landing exposes one question-bank entry point");
+assert.ok(page.includes('href="/practice/"'), "the question-bank entry routes to Practice");
 assert.equal((page.match(/className="algebra-studies-card/g) ?? []).length, 4, "all four dashboard cards use the refreshed card system");
 
 for (const phrase of [
@@ -20,7 +22,7 @@ for (const phrase of [
   "Read from your existing browser progress",
   "allQuestions.length",
   "pathways.map",
-  "practiceHref(view)",
+  'href="/practice/"',
 ]) {
   assert.ok(page.includes(phrase), `existing Linear Algebra landing behavior remains present: ${phrase}`);
 }
