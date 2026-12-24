@@ -232,6 +232,9 @@ assert.ok(!gameTheoryPage.includes('id="previous-topic"') && !gameTheoryPage.inc
 const statisticsPage = readFileSync(resolve(root, "statistics-source/app/page.tsx"), "utf8");
 assert.ok(!statisticsPage.includes("Start with chapter 1"), "Statistics does not duplicate the first chapter link above the chapter list");
 assert.ok(statisticsPage.includes('aria-labelledby="statistics-chapters-title"'), "Statistics keeps its chapter list as the canonical chapter navigator");
+const statisticsStudiesPage = readFileSync(resolve(root, "statistics-source/app/studies/page.tsx"), "utf8");
+assert.ok(!statisticsStudiesPage.includes("studies-landing__open"), "Statistics does not repeat the first chapter link in its hero above the chapter list");
+assert.ok(statisticsStudiesPage.includes('aria-labelledby="statistics-chapters-title"'), "Statistics Studies keeps its chapter list as the canonical chapter navigator");
 
 
 for (const [app, progressClass] of [
