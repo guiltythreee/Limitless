@@ -15,7 +15,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapte
   return <main className="statistics-workspace learner-experience">
     <nav className="statistics-breadcrumb" aria-label="Breadcrumb"><Link href="/">← Statistics</Link></nav>
     <h1>{chapter.title}</h1>
-    <nav className="learner-navigation" aria-label="Start chapter">
+    <nav className="learner-navigation statistics-primary-action" aria-label="Start chapter">
       <Link href={`/chapters/${chapter.id}/theory/`}>Read theory →</Link>
     </nav>
     <details className="learner-disclosure">
