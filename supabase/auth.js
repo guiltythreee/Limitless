@@ -36,9 +36,32 @@
 
   const host = document.createElement("div");
   host.className = "ll-account";
-  const nav = document.querySelector(".topbar-actions") || document.querySelector(".nav-links") || document.querySelector(".competition-nav") || document.querySelector(".navbar") || document.querySelector("header");
-  if (nav && nav.getClientRects().length) nav.append(host);
-  else { host.style.position = "fixed"; host.style.top = "14px"; host.style.right = "18px"; document.body.append(host); }
+  function mountAccountHost() {
+    const nav = document.querySelector(".topbar-actions") || document.querySelector(".nav-links") || document.querySelector(".competition-nav") || document.querySelector(".navbar") || document.querySelector("header");
+    if (nav && nav.getClientRects().length) {
+      nav.append(host);
+      return;
+    }
+    if (!document.body) {
+      document.addEventListener("DOMContentLoaded", mountAccountHost, { once: true });
+      return;
+    }
+    host.style.position = "fixed";
+    host.style.top = "14px";
+    host.style.right = "18px";
+    document.body.append(host);
+  }
+  mountAccountHost();
+
+  function appendToBodyWhenReady(element) {
+    if (document.body) {
+      document.body.append(element);
+      return;
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+      if (document.body) document.body.append(element);
+    }, { once: true });
+  }
 
   const trigger = document.createElement("button");
   trigger.type = "button";
@@ -55,7 +78,7 @@
   const backdrop = document.createElement("div");
   backdrop.className = "ll-auth-backdrop";
   backdrop.innerHTML = '<section class="ll-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="ll-auth-title"><button type="button" class="ll-auth-close" aria-label="Close">×</button><h2 id="ll-auth-title">Your Limitless account</h2><p>Sign in to keep your learning identity and progress with you across devices.</p><form><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" minlength="8" autocomplete="current-password" required></label><div class="ll-auth-actions"><button type="submit" data-mode="signin">Sign in</button><button type="submit" data-mode="signup">Create account</button></div></form><p class="ll-auth-message" aria-live="polite"></p><p>Email confirmation may be required.</p></section>';
-  document.body.append(backdrop);
+  appendToBodyWhenReady(backdrop);
   const form = backdrop.querySelector("form"), message = backdrop.querySelector(".ll-auth-message");
   function openAuth() { menu.removeAttribute("open"); trigger.setAttribute("aria-expanded","false"); backdrop.setAttribute("open",""); message.textContent = ""; }
   function closeAuth() { backdrop.removeAttribute("open"); }
