@@ -52,10 +52,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node.js 22
+      - name: Set up Node.js 26
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 26
 
       - name: Install project dependencies
         working-directory: metallurgy-source
