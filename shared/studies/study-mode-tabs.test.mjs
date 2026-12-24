@@ -171,6 +171,7 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   assert.ok(practice.includes("const queuePool = pool;"), `${app} player queue uses the full selected scope after topic dropdown removal`);
   assert.ok(practice.includes('data-study-filter-menu="true"'), `${app} tucks secondary filters and sorting into one disclosure`);
   assert.ok(practice.includes("Filter &amp; sort"), `${app} exposes one compact filter action`);
+  assert.ok(practice.includes('aria-label="Retry · new attempt, timer from 0"') && practice.includes('className="sm:hidden">Retry</span>'), `${app} keeps the retry action compact on mobile without changing its accessible name`);
   assert.ok(practice.includes('w-72 max-w-[calc(100vw-2rem)]'), `${app} keeps the filter disclosure within narrow viewports`);
   const filterDisclosureStart = practice.indexOf('data-study-filter-menu="true"');
   const filterDisclosureEnd = practice.indexOf("</details>", filterDisclosureStart);
@@ -382,6 +383,7 @@ assert.match(learnerExperienceCss, /:is\(\.probability-hero, \.algebra-hero, \.r
 assert.match(learnerExperienceCss, /:is\(\.probability-hero, \.algebra-hero, \.reasoning-hero\)[\s\S]*?font-size:\s*clamp\(1\.9rem, 3\.2vw, 2\.65rem\)\s*!important/s, "shared course-intro typography uses the tighter title scale");
 assert.match(learnerExperienceCss, /:is\(\.probability-studies-page, \.algebra-studies-page, \.reasoning-studies-page\)[\s\S]*?font-size:\s*clamp\(1\.9rem, 2\.8vw, 2\.4rem\)\s*!important/s, "discipline landing intros use the tighter shared heading scale");
 
+assert.ok(learnerExperienceCss.includes(".learning-player-actions.actionbar") && learnerExperienceCss.includes("grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"), "the shared mobile player action bar reserves enough room for the answer action");
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__primary"), "the primary Progress action has compact shared styling");
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__options"), "secondary workspace views use the shared disclosure menu");
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__more > summary"), "the More disclosure has a dedicated accessible control style");
