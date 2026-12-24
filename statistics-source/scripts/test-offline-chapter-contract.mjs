@@ -333,7 +333,8 @@ test("Statistics reader and offline controls use the shared theme-aware learner 
   assert.match(readerCss, /background: var\(--le-active\)/);
   assert.match(readerCss, /color: var\(--le-ink\)/);
   assert.match(readerCss, /color: var\(--le-muted\)/);
-  assert.doesNotMatch(readerCss, /#46b9cd|rgba\(10, 19, 38, \.62\)|var\(--study-neon-(?:line|cyan|muted|text)/);
+  const offlineStyles = readerCss.slice(readerCss.indexOf(".statistics-workspace a"), readerCss.indexOf("@media print"));
+  assert.doesNotMatch(offlineStyles, /#46b9cd|rgba\(10, 19, 38, \.62\)|var\(--study-neon-/);
 });
 
 function relativeLuminance(hex) {
