@@ -467,48 +467,85 @@ html:not([data-theme="light"]) .learner-experience .cs-hero {
   line-height: 1.5;
 }
 
-/* Compact, consistent course introductions. Keep the course identity and next action,
-   but stop the decorative hero from consuming the first viewport. */
-:where(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) {
-  padding-block: clamp(1.35rem, 3.2vw, 2.75rem) !important;
-  gap: clamp(1.25rem, 3vw, 2.5rem) !important;
+/* Compact, consistent course introductions. The course-specific stylesheets
+   also set 430px hero minimums and 6rem padding. Match their selector specificity
+   so these shared dimensions actually win in the cascade. */
+:is(.probability-hero, .algebra-hero, .reasoning-hero)
+  :is(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) {
+  min-height: 0 !important;
+  padding-block: clamp(1.1rem, 2.3vw, 1.75rem) !important;
+  gap: clamp(1rem, 2vw, 1.5rem) !important;
 }
-:where(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) h1 {
-  font-size: clamp(2.35rem, 5.2vw, 4.6rem) !important;
-  line-height: 1.02 !important;
+:is(.probability-hero, .algebra-hero, .reasoning-hero)
+  :is(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) h1 {
+  font-size: clamp(2.1rem, 4.2vw, 3.5rem) !important;
+  line-height: 1.03 !important;
 }
-:where(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) .eyebrow {
-  margin-bottom: .8rem !important;
+:is(.probability-hero, .algebra-hero, .reasoning-hero)
+  :is(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) .eyebrow {
+  margin-bottom: .65rem !important;
 }
-:where(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) p {
-  margin-top: .85rem !important;
+:is(.probability-hero, .algebra-hero, .reasoning-hero)
+  :is(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) .art-text > p {
+  margin-top: .7rem !important;
   max-width: 62ch;
+  font-size: clamp(.9rem, 1vw, 1rem) !important;
   line-height: 1.55 !important;
 }
-:where(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) .mt-8 {
-  margin-top: 1.1rem !important;
+:is(.probability-hero, .algebra-hero, .reasoning-hero)
+  :is(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) .mt-8 {
+  margin-top: .9rem !important;
 }
-:where(.probability-studies-hero, .algebra-studies-hero, .reasoning-studies-hero, .studies-landing__hero, .mathematics-hero) {
+
+/* Course landing pages use a separate hero component. Keep it compact as well,
+   and override each discipline's mobile title size. */
+:is(.probability-studies-page, .algebra-studies-page, .reasoning-studies-page)
+  :is(.probability-studies-hero, .algebra-studies-hero, .reasoning-studies-hero) {
+  min-height: 0 !important;
+  padding: clamp(.95rem, 2vw, 1.5rem) !important;
+}
+:is(.probability-studies-page, .algebra-studies-page, .reasoning-studies-page)
+  :is(.probability-studies-hero, .algebra-studies-hero, .reasoning-studies-hero) h1 {
+  font-size: clamp(1.9rem, 3.2vw, 2.9rem) !important;
+  line-height: 1.05 !important;
+}
+:is(.probability-studies-page, .algebra-studies-page, .reasoning-studies-page)
+  :is(.probability-studies-hero, .algebra-studies-hero, .reasoning-studies-hero) p {
+  margin-block: .55rem !important;
+  line-height: 1.5 !important;
+}
+:where(.studies-landing__hero, .mathematics-hero) {
   min-height: 0 !important;
   padding: clamp(1.1rem, 2.6vw, 2rem) !important;
 }
-:where(.probability-studies-hero, .algebra-studies-hero, .reasoning-studies-hero, .studies-landing__hero, .mathematics-hero) h1 {
-  font-size: clamp(2rem, 4.2vw, 3.6rem) !important;
+:where(.studies-landing__hero, .mathematics-hero) h1 {
+  font-size: clamp(2rem, 4.2vw, 3.2rem) !important;
   line-height: 1.05 !important;
 }
-:where(.probability-studies-hero, .algebra-studies-hero, .reasoning-studies-hero, .studies-landing__hero, .mathematics-hero) p {
+:where(.studies-landing__hero, .mathematics-hero) p {
   margin-block: .65rem !important;
   line-height: 1.5 !important;
 }
+
 @media (max-width: 700px) {
-  :where(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) {
-    padding-block: 1.25rem !important;
+  :is(.probability-hero, .algebra-hero, .reasoning-hero)
+    :is(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) {
+    min-height: 0 !important;
+    padding-block: 1rem !important;
   }
-  :where(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) h1 {
-    font-size: clamp(2.1rem, 9vw, 3rem) !important;
+  :is(.probability-hero, .algebra-hero, .reasoning-hero)
+    :is(.probability-hero-inner, .algebra-hero-inner, .reasoning-hero-inner) h1 {
+    font-size: clamp(1.9rem, 8vw, 2.5rem) !important;
+  }
+  :is(.probability-studies-page, .algebra-studies-page, .reasoning-studies-page)
+    :is(.probability-studies-hero, .algebra-studies-hero, .reasoning-studies-hero) {
+    padding: 1rem !important;
+  }
+  :is(.probability-studies-page, .algebra-studies-page, .reasoning-studies-page)
+    :is(.probability-studies-hero, .algebra-studies-hero, .reasoning-studies-hero) h1 {
+    font-size: clamp(1.85rem, 7.2vw, 2.35rem) !important;
   }
 }
-
 
 /* Statistics uses a dedicated chapter reader; keep its entry surface compact too. */
 .statistics-workspace .statistics-intro {
@@ -516,14 +553,13 @@ html:not([data-theme="light"]) .learner-experience .cs-hero {
   margin-block: 14px 22px;
 }
 .statistics-workspace .statistics-intro h1 {
-  font-size: clamp(2.1rem, 4.5vw, 3.6rem) !important;
+  font-size: clamp(2rem, 4vw, 3rem) !important;
   line-height: 1.05 !important;
 }
 .statistics-workspace .statistics-intro > p {
   margin-block: .65rem !important;
   line-height: 1.5 !important;
 }
-
 
 /* Keep the primary study route quiet; reveal secondary workspace views on demand. */
 .study-workspace-menu {
