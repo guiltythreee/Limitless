@@ -20,6 +20,7 @@ This page is a map, not a second rulebook. If it disagrees with a linked documen
 | Questions and answer keys | [Question Authoring Standard](../QUESTION_AUTHORING_STANDARD.md) |
 | Where content belongs | [Content Placement](CONTENT_PLACEMENT.md), [Academic Classification Policy](ACADEMIC_CLASSIFICATION_POLICY.md) |
 | Study screens or learner-facing text | [Learner Experience Rulebook](LEARNER_EXPERIENCE_RULEBOOK.md), [Studies Visual System](STUDIES_VISUAL_SYSTEM.md) |
+| Site-wide visual systems, theme tokens and accessibility | [Visual Development Standard](VISUAL_DEVELOPMENT_STANDARD.md) |
 | Navigation, course registration, shared features | [Consistency](CONSISTENCY.md), [Parity matrix](PARITY.md) (generated) |
 | Content pipeline and search index | [Content Engine](CONTENT_ENGINE.md) |
 | Offline use or downloads | [Offline Downloads Standard](OFFLINE_DOWNLOADS_STANDARD.md) |
