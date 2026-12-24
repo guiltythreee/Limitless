@@ -180,3 +180,15 @@ for (const [app, progressClass] of [
   assert.ok(studies.slice(disclosureStart, disclosureEnd).includes("Study progress"), `${app} labels the progressive disclosure clearly`);
   assert.ok(!studies.slice(studies.indexOf("</section>", disclosureEnd), studies.length).includes(`<section className="${progressClass}`), `${app} does not render a second always-open progress panel`);
 }
+
+
+for (const path of ["calculus/index.html", "game-theory/index.html", "combinatorics/index.html", "guesstimation/index.html"]) {
+  const source = readFileSync(resolve(root, path), "utf8");
+  assert.ok(!source.includes("← All studies"), `${path} uses the global Study navigation instead of a duplicate sidebar back button`);
+  assert.ok(!source.includes('<a href="../">Limitless</a>'), `${path} does not duplicate the Limitless brand link in its breadcrumb`);
+  assert.ok(!source.includes('<a href="../#continue-learning">Studies &amp; Disciplines</a>'), `${path} does not repeat the Study destination in its breadcrumb`);
+}
+for (const path of ["combinatorics/index.html", "guesstimation/index.html"]) {
+  const source = readFileSync(resolve(root, path), "utf8");
+  assert.ok(source.includes('aria-label="Study tools"'), `${path} retains its distinct Lectern tool link`);
+}
