@@ -200,3 +200,12 @@ for (const app of ["linear-algebra-source", "logical-reasoning-source"]) {
   assert.equal((header.match(/href="\/"/g) ?? []).length, 1, `${app} has only one global-home destination in its header`);
   assert.ok(!header.includes('aria-label="Course navigation"'), `${app} does not repeat the global-home destination as a Course link`);
 }
+
+
+const calculusReader = readFileSync(resolve(root, "calculus/index.html"), "utf8");
+assert.ok(!calculusReader.includes('id="calculus-next"') && !calculusReader.includes('id="calculus-previous"'), "Calculus has no duplicate lesson-navigation row above its content");
+assert.equal((calculusReader.match(/id="calculus-next-bottom"/g) ?? []).length, 1, "Calculus exposes one next-lesson action");
+assert.equal((calculusReader.match(/id="calculus-previous-bottom"/g) ?? []).length, 1, "Calculus exposes one previous-lesson action");
+const calculusAudit = readFileSync(resolve(root, "tooling/web-quality/audit-calculus.mjs"), "utf8");
+assert.ok(calculusAudit.includes('#calculus-next-bottom') && calculusAudit.includes('#calculus-previous-bottom'), "Calculus browser audit targets the single remaining navigation row");
+assert.ok(!calculusAudit.includes('page.locator("#calculus-next")') && !calculusAudit.includes('page.locator("#calculus-previous")'), "Calculus browser audit does not depend on removed duplicate controls");
