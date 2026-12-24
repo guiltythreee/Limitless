@@ -168,8 +168,8 @@ const corpusEpubFixtures = [
     name: "gutenberg-sherlock-holmes",
     sha256: "4e380df6664160703b706b3b690f1a63b1242c2c5085c30ee79727f0177230b0",
     size: 311604,
-    source: "Project Gutenberg 1661, The Adventures of Sherlock Holmes (public domain in the USA; pinned EPUB2 package omits the NCX manifest item)",
-    expectMissingNcx: true,
+    source: "Project Gutenberg 1661, The Adventures of Sherlock Holmes (public domain in the USA; pinned EPUB2 package includes its NCX manifest item)",
+    expectNcx: true,
   },
   {
     key: "w3c-nav-spine-in-spine",
