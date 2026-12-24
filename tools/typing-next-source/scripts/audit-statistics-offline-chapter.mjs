@@ -268,6 +268,8 @@ try {
     const review = screenshotPage.locator("details.statistics-practice-review");
     await review.locator("summary").click();
     await review.getByRole("button", { name: /My mistakes/ }).click();
+    assert.equal(await review.evaluate(element => element.open), false,
+      "selecting a Review destination closes the disclosure instead of leaving a stale menu open");
     assert.equal(await screenshotPage.locator("[data-statistics-question]").count(), 1,
       "the latest incorrect question is surfaced in Review > My mistakes");
     await screenshotPage.locator("[data-statistics-question]").click();
@@ -278,6 +280,8 @@ try {
 
     await review.locator("summary").click();
     await review.getByRole("button", { name: /Attempt history/ }).click();
+    assert.equal(await review.evaluate(element => element.open), false,
+      "selecting Attempt history also closes the Review disclosure");
     const historyRows = screenshotPage.locator(".statistics-practice-history .statistics-practice-row");
     assert.equal(await historyRows.count(), 3,
       "all three submitted attempts remain in the local attempt history");
