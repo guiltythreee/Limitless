@@ -10,6 +10,7 @@ const css = readFileSync(resolve(root, "probability-source/app/studies/probabili
 assert.ok(page.includes('import "./probability-landing.css"'), "Probability landing loads its scoped visual layer");
 assert.ok(page.includes('className="probability-studies-page'), "visual overrides are scoped to the Probability landing");
 assert.ok(page.includes('className="probability-studies-hero'), "hero has a dedicated visual boundary");
+assert.ok(!page.includes("Active discipline") && !page.includes("learning route"), "the introduction omits non-learner route metadata");
 assert.ok(page.includes('className="probability-studies-progress'), "progress dashboard has a dedicated visual boundary");
 assert.ok(page.includes('className="probability-studies-grid'), "resource panels share a responsive grid");
 assert.equal((page.match(/className="probability-studies-card/g) ?? []).length, 4, "all four dashboard cards use the refreshed card system");
