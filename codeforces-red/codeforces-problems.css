@@ -859,3 +859,8 @@ html:not([data-theme="light"]) .cf-explorer {
   border-top-color: #64e2ec;
   box-shadow: 0 10px 35px rgba(0, 0, 0, .16), 0 -1px 14px rgba(100, 226, 236, .08);
 }
+
+
+/* Unknown status chips are still meaningful text, not decorative metadata. */
+.cf-chip.unknown { font-size:12px; }
+html[data-theme="light"] .cf-chip.unknown { color:#405a73; }
