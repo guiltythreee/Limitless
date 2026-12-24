@@ -312,6 +312,21 @@ try {
     assert.ok(mobileStemBounds && mobileBarBounds && mobileBarBounds.y >= mobileStemBounds.y + mobileStemBounds.height,
       "the mobile action bar must not cover the question prompt");
     await captureScreenshot(screenshotPage, "practice-question-mobile-pre-overflow-fix-dark", { fullPage: true });
+    const mobilePaletteMetrics = await screenshotPage.locator(".statistics-practice-palette__items").evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        left: rect.left,
+        right: rect.right,
+        width: rect.width,
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        flex: style.flex,
+      };
+    });
+    assert.ok(mobilePaletteMetrics.left >= 0 && mobilePaletteMetrics.right <= 391 &&
+      mobilePaletteMetrics.clientWidth <= 390 && mobilePaletteMetrics.scrollWidth > mobilePaletteMetrics.clientWidth,
+      "the inner question palette owns a bounded horizontal scroller: " + JSON.stringify(mobilePaletteMetrics));
     const mobileMetrics = await screenshotPage.evaluate(() => {
       const viewport = document.documentElement.clientWidth;
       const offenders = Array.from(document.body.querySelectorAll("*")).map(element => {
