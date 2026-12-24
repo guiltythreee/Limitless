@@ -720,6 +720,27 @@ html body.mathematics-page .mathematics-main .mathematics-meta {
 }
 
 
+/* The fixed player action bar must remain legible on narrow screens. Give the
+   central answer action a little more width and keep labels on one line. */
+@media (max-width: 520px) {
+  .learning-player-actions.actionbar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr) !important;
+    gap: .35rem !important;
+    padding: .45rem !important;
+  }
+  .learning-player-actions.actionbar button {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: .7rem .35rem !important;
+    font-size: .72rem !important;
+    line-height: 1.2 !important;
+    letter-spacing: .01em !important;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+ 
 /* Keep the generated academic breadcrumb contract intact without repeating
    Home and Study destinations already present in the global header. */
 .mathematics-page .mathematics-breadcrumb {
