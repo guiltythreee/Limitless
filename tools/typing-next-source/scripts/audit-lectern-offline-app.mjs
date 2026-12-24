@@ -8,6 +8,13 @@ import { assertCacheAssetClosure } from "../../../shared/browser-acceptance/cont
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(scriptDir, "../../..");
+const offlineClient = readFileSync(path.join(root, "tools/lectern/offline.js"), "utf8");
+const offlineWorker = readFileSync(path.join(root, "tools/lectern/offline-sw.js"), "utf8");
+const clientCache = offlineClient.match(/const CACHE_NAME = "([^"]+)"/)?.[1];
+const workerCache = offlineWorker.match(/const CACHE_NAME = "([^"]+)"/)?.[1];
+assert.ok(clientCache, "Lectern offline client must declare its active cache version");
+assert.equal(clientCache, workerCache, "Lectern offline UI and service worker must use the same cache version");
+assert.match(offlineWorker, /"\/shared\/visual\/foundation\.css"/, "Lectern offline worker must intercept its shared visual CSS dependency");
 const mime = { ".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json; charset=utf-8",".svg":"image/svg+xml",".png":"image/png",".gif":"image/gif",".woff2":"font/woff2" };
 function resolveFile(pathname) {
   let relative = decodeURIComponent(pathname).replace(/^\/+/, "");
