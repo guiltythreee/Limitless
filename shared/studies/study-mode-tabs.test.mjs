@@ -209,3 +209,8 @@ assert.equal((calculusReader.match(/id="calculus-previous-bottom"/g) ?? []).leng
 const calculusAudit = readFileSync(resolve(root, "tooling/web-quality/audit-calculus.mjs"), "utf8");
 assert.ok(calculusAudit.includes('#calculus-next-bottom') && calculusAudit.includes('#calculus-previous-bottom'), "Calculus browser audit targets the single remaining navigation row");
 assert.ok(!calculusAudit.includes('page.locator("#calculus-next")') && !calculusAudit.includes('page.locator("#calculus-previous")'), "Calculus browser audit does not depend on removed duplicate controls");
+
+
+const mathematicsHub = readFileSync(resolve(root, "mathematics/index.html"), "utf8");
+assert.ok(!mathematicsHub.includes("mathematics-breadcrumb"), "Mathematics does not repeat Home/Study destinations in a breadcrumb below the global header");
+assert.ok(!mathematicsHub.includes('href="../#continue-learning">← Back to Studies &amp; Disciplines</a>'), "Mathematics does not repeat the global Study destination in its footer");
