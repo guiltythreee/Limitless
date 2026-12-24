@@ -1,3 +1,16 @@
+## Latest Mathematics mobile navigation refinement — 24 December 2026
+
+Validated code checkpoint: `49d149a4469ee2b05f5c02d168e73a92cf7a6eb0`. Recovery branch: `backup/pr-1409-mathematics-mobile-nav-contract-pass-20261224`.
+
+- Mathematics previously hid its global navigation entirely on mobile. A native, collapsed “Site links” disclosure now exposes those destinations on narrow screens; desktop still shows the same nav row.
+- The details disclosure uses the existing canonical `site-nav:start/end` block as its sole source. The standard site-nav generator and test still own all labels, hrefs and active state; no duplicated links were created.
+- Added visible focus styling and light/dark menu surfaces.
+- Updated the Mathematics directory test to assert the disclosure, single marker block, and the desktop closed-details visibility override.
+- Exact-head Site Navigation Contract [#51555619424](https://github.com/guiltythreee/Limitless/actions/runs/51555619424) and Content Processing Engine / Studies interoperability [#51555619379](https://github.com/guiltythreee/Limitless/actions/runs/51555619379) passed. Probability + Node.js 26 [#51555619284](https://github.com/guiltythreee/Limitless/actions/runs/51555619284), Linear Algebra [#51555619336](https://github.com/guiltythreee/Limitless/actions/runs/51555619336), Logical Reasoning [#51555619413](https://github.com/guiltythreee/Limitless/actions/runs/51555619413), Statistics [#51555619239](https://github.com/guiltythreee/Limitless/actions/runs/51555619239), shared engine [#51555619329](https://github.com/guiltythreee/Limitless/actions/runs/51555619329), standalone offline export [#51555619290](https://github.com/guiltythreee/Limitless/actions/runs/51555619290), and five-module staging [#51555619321](https://github.com/guiltythreee/Limitless/actions/runs/51555619321) passed.
+- Cloudflare asset-policy validation passed, but deployment and live-site mark were skipped [#51555619261](https://github.com/guiltythreee/Limitless/actions/runs/51555619261). No production deployment.
+
+---
+
 ## Latest Statistics workspace refinement — 24 December 2026
 
 The latest validated source checkpoint is `75567ceb1681801c3c2436c623f50b2490ddae44`. Recovery branch: `backup/pr-1409-statistics-studies-hero-build-pass-20261224`.
