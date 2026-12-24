@@ -326,14 +326,14 @@ test("Statistics practice preserves unknown root fields in an existing progress 
 
 
 test("Statistics reader and offline controls use the shared theme-aware learner roles", () => {
-  assert.match(layout, /learner-experience\\.css/);
-  assert.match(readerCss, /color: var\\(--le-cyan\\)/);
-  assert.match(readerCss, /border-left: 3px solid var\\(--le-cyan\\)/);
-  assert.match(readerCss, /background: var\\(--le-surface\\)/);
-  assert.match(readerCss, /background: var\\(--le-active\\)/);
-  assert.match(readerCss, /color: var\\(--le-ink\\)/);
-  assert.match(readerCss, /color: var\\(--le-muted\\)/);
-  assert.doesNotMatch(readerCss, /#46b9cd|rgba\\(10, 19, 38, \\.62\\)|var\\(--study-neon-(?:line|cyan|muted|text)/);
+  assert.match(layout, /learner-experience\.css/);
+  assert.match(readerCss, /color: var\(--le-cyan\)/);
+  assert.match(readerCss, /border-left: 3px solid var\(--le-cyan\)/);
+  assert.match(readerCss, /background: var\(--le-surface\)/);
+  assert.match(readerCss, /background: var\(--le-active\)/);
+  assert.match(readerCss, /color: var\(--le-ink\)/);
+  assert.match(readerCss, /color: var\(--le-muted\)/);
+  assert.doesNotMatch(readerCss, /#46b9cd|rgba\(10, 19, 38, \.62\)|var\(--study-neon-(?:line|cyan|muted|text)/);
 });
 
 function relativeLuminance(hex) {
@@ -349,7 +349,7 @@ function contrastRatio(foreground, background) {
 
 test("shared learner text and focus roles meet contrast thresholds in both themes", () => {
   const roleValues = (role) => [...learnerExperienceCss.matchAll(
-    new RegExp("--le-" + role + ":\\\\s*(#[0-9a-f]{6})", "gi"),
+    new RegExp("--le-" + role + ":\\s*(#[0-9a-f]{6})", "gi"),
   )].map((match) => match[1]);
   const roles = {
     ink: roleValues("ink"),
