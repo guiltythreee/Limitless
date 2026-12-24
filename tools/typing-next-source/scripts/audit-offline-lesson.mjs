@@ -265,7 +265,7 @@ try {
     "the mobile player action bar remains in document flow");
   await mobileActionBar.scrollIntoViewIfNeeded();
   const mobileActionBounds = await mobileActionBar.boundingBox();
-  const mobilePromptBounds = await uiPage.locator('[data-learning-player-content="true"] .text-lg').first().boundingBox();
+  const mobilePromptBounds = await uiPage.locator('[data-learning-player-content="true"] .qtext').first().boundingBox();
   assert.ok(mobileActionBounds && mobilePromptBounds && mobileActionBounds.y >= mobilePromptBounds.y + mobilePromptBounds.height,
     moduleName + " mobile action bar must sit below the question prompt rather than cover it");
   await captureScreenshot(uiPage, "practice-question-mobile-dark");
