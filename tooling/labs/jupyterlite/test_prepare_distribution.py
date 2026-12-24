@@ -9,6 +9,10 @@ import prepare_distribution
 
 
 class PrepareDistributionTests(unittest.TestCase):
+    def test_budgets_match_documented_cloudflare_asset_limits(self) -> None:
+        self.assertEqual(prepare_distribution.MAX_DISTRIBUTION_BYTES, 28 * 1024 * 1024)
+        self.assertEqual(prepare_distribution.MAX_FILE_BYTES, 18 * 1024 * 1024)
+
     def test_accepts_root_base_url(self) -> None:
         prepare_distribution.validate_base_url("/")
 

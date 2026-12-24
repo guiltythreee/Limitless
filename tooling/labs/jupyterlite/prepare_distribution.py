@@ -10,8 +10,8 @@ from pathlib import Path
 from typing import Any
 
 SOURCE_MAP_LINE = re.compile(r"//[#@]\s*sourceMappingURL=[^\r\n]*|/\*[#@]\s*sourceMappingURL=.*?\*/", re.DOTALL)
-MAX_DISTRIBUTION_BYTES = 25 * 1024 * 1024
-MAX_FILE_BYTES = 25 * 1024 * 1024
+MAX_DISTRIBUTION_BYTES = 28 * 1024 * 1024
+MAX_FILE_BYTES = 18 * 1024 * 1024
 MAX_FILE_COUNT = 700
 
 
@@ -79,7 +79,7 @@ def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
         input_total_bytes += size
         if input_total_bytes > MAX_DISTRIBUTION_BYTES:
             raise ValueError(
-                f"JupyterLite distribution exceeds the {MAX_DISTRIBUTION_BYTES}-byte budget"
+                f"JupyterLite distribution is {input_total_bytes} bytes; budget is {MAX_DISTRIBUTION_BYTES}"
             )
 
     required = [
