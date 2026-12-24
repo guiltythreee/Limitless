@@ -266,7 +266,7 @@ test("Lichess practice plays the full multi-move line and saves each learner mov
   await expect(board.getByRole("button",{name:"e1, black rook"})).toBeVisible();
   await expect(page.locator(".move-history")).toContainText("Rxe1#");
   await expect(page.locator(".local-history-card")).toContainText("Saved Lichess moves");
-  await expect(page.locator(".local-history-card .attempt-row strong")).toHaveText("2");
+  await expect(page.locator(".local-history-card .attempt-row").filter({hasText:"Saved Lichess moves"}).locator("strong")).toHaveText("2");
 
   const attempts=await page.evaluate(()=>JSON.parse(localStorage.getItem("limitless.chess.events.v1")||"{}").events);
   expect(attempts).toHaveLength(2);
