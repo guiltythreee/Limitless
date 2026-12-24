@@ -194,7 +194,9 @@ assert.equal(QUANT_CAREER_TRACK.stages.find((stage)=>stage.id==="statistics").to
 assert.equal(QUANT_CAREER_TRACK.stages.find((stage)=>stage.id==="interviews").topicAction,"quant-interview-prep");
 assert.doesNotMatch(html,/Curriculum gaps Limitless still needs to teach/i,"learner-facing career route must not expose internal content-production gaps");
 assert.doesNotMatch(html, /class="quant-back" href="\.\.\/">← All studies<\/a>/, "the global Study navigation replaces the duplicate sidebar return-to-studies link");
-assert.doesNotMatch(html, /<a href="\.\.\/">Limitless<\/a>/, "the brand header is the only Limitless home link; the breadcrumb does not repeat it");
+const quantCss = readFileSync(new URL("./quant-trading.css", import.meta.url), "utf8");
+assert.ok(html.includes("<!-- academic-breadcrumb:start -->") && html.includes("<!-- academic-breadcrumb:end -->"), "Quant preserves the generated academic breadcrumb contract");
+assert.match(quantCss, /\.quant-breadcrumb > a:first-child,\s*\.quant-breadcrumb > a:first-child \+ span\s*\{\s*display:\s*none/s, "the redundant breadcrumb home item is hidden without modifying generated markup");
 assert.equal((html.match(/href="\.\.\/#interdisciplinary-paths"/g) ?? []).length, 1, "the breadcrumb keeps the distinct Interdisciplinary Exploration route once");
 assert.doesNotMatch(js,/career-course-gaps|gapsToAuthor/,"career UI must not render internal course-gap inventory");
 assert.ok(html.includes('id="career-focus"')&&html.includes('id="career-diagnostic"')&&html.includes('id="career-stage-list"'));
