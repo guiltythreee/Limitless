@@ -610,3 +610,10 @@ html:not([data-theme="light"]) .learner-experience .cs-hero {
     font-size: .7rem;
   }
 }
+
+
+/* Keep the generated academic breadcrumb contract intact without repeating
+   Home and Study destinations already present in the global header. */
+.mathematics-page .mathematics-breadcrumb {
+  display: none !important;
+}
