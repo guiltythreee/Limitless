@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
+const layouts = [
+  ["Metallurgy", new URL("../app/layout.tsx", import.meta.url)],
+  ["Probability", new URL("../../probability-source/app/layout.tsx", import.meta.url)],
+  ["Linear Algebra", new URL("../../linear-algebra-source/app/layout.tsx", import.meta.url)],
+  ["Logical Reasoning", new URL("../../logical-reasoning-source/app/layout.tsx", import.meta.url)],
+];
 const requiredScripts = [
   'src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"',
   'src="/supabase/config.js"',
@@ -10,16 +15,20 @@ const requiredScripts = [
   'src="/supabase/auth.js"',
 ];
 
-let previous = -1;
-for (const script of requiredScripts) {
-  const index = layout.indexOf(script);
-  assert.notEqual(index, -1, `Metallurgy layout must load ${script}`);
-  assert.ok(index > previous, `Metallurgy runtime order is invalid at ${script}`);
-  previous = index;
+for (const [name, file] of layouts) {
+  const source = readFileSync(file, "utf8");
+  let previous = -1;
+  for (const script of requiredScripts) {
+    const index = source.indexOf(script);
+    assert.notEqual(index, -1, name + " layout must load " + script);
+    assert.ok(index > previous, name + " script order is invalid at " + script);
+    previous = index;
+    assert.equal(source.split(script).length - 1, 1, name + " must load " + script + " exactly once");
+    const start = source.lastIndexOf("<script", index);
+    const end = source.indexOf(">", index);
+    const tag = source.slice(start, end + 1);
+    assert.match(tag, /\bdefer\b/, name + " scripts must defer until the document body exists: " + script);
+  }
 }
 
-for (const script of requiredScripts) {
-  assert.equal(layout.split(script).length - 1, 1, `Metallurgy layout must load ${script} exactly once`);
-}
-
-console.log("Metallurgy cloud-sync runtime wiring: all checks passed.");
+console.log("Study app auth runtime: deferred, ordered and present on all four study layouts.");
