@@ -16,6 +16,7 @@ const requiredDeferredScripts = [
 
 for (const [name, file] of layouts) {
   const source = readFileSync(file, "utf8");
+  assert.match(source, /<html lang="en" data-theme="dark" suppressHydrationWarning>/, name + " root must render the default theme attribute for stable hydration");
   let previous = -1;
   for (const script of requiredDeferredScripts) {
     const index = source.indexOf(script);
