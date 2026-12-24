@@ -3,6 +3,7 @@
 /* Limitless Studies visual system — Neon Nocturne / cyberpunk academic.
    Shared by every discipline. Keep subject identity in its content, not in a different UI system. */
 :root {
+  --study-font-ui: var(--ll-font-ui);
   --study-neon-cyan: #59f2ff;
   --study-neon-magenta: #ff55d9;
   --study-neon-violet: #a78bfa;
