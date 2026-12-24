@@ -1,25 +1,28 @@
 # Current verified release checkpoint — 24 December 2026
 
-**Main:** `03e98c5433321e24b44445e9c9fd9bef8f1371f0` (after the Probability export refresh #1440).  
+**Current main:** `fa08104632351cd4e5f5529cb80a61d2a430c3d6` (includes the Guesstimation/Game Theory corrections from PR #1436).  
+**Runtime source baseline:** `03e98c5433321e24b44445e9c9fd9bef8f1371f0` (the source deployed by the latest successful release).  
 **Production acceptance:** [Cloudflare deployment and live-site verification #51596214936](https://github.com/guiltythreee/Limitless/actions/runs/51596214936) — successful.  
-**Release scope:** Study Workspace #1409, Bookkeys production fix #1427, all five academic exports, and the Bookkeys tooling dependency security fix #1435.
+**Release scope:** Study Workspace #1409, Bookkeys production fix #1427, Bookkeys IndexedDB late-success fix #1396, all five academic exports, and the Bookkeys tooling dependency security fix #1435.
 
+- [PR #1396](https://github.com/guiltythreee/Limitless/pull/1396) merged as `d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7`, fixing the late-success IndexedDB connection leak after a blocked Bookkeys database open. Its regression test is already on main.
 - [PR #1409](https://github.com/guiltythreee/Limitless/pull/1409) merged as `0825ad23dd340431d7abfa5ff79ae4c456668a1f`. The Study Workspace redesign and Statistics interactive practice are in main.
 - Statistics and Probability export updates merged through [#1425](https://github.com/guiltythreee/Limitless/pull/1425) and [#1426](https://github.com/guiltythreee/Limitless/pull/1426); the five-module refresh completed through [#1430](https://github.com/guiltythreee/Limitless/pull/1430), [#1431](https://github.com/guiltythreee/Limitless/pull/1431), [#1432](https://github.com/guiltythreee/Limitless/pull/1432), [#1433](https://github.com/guiltythreee/Limitless/pull/1433) and [#1434](https://github.com/guiltythreee/Limitless/pull/1434). The subsequent Probability refresh [#1440](https://github.com/guiltythreee/Limitless/pull/1440) merged as `03e98c5433321e24b44445e9c9fd9bef8f1371f0`.
 - [PR #1427](https://github.com/guiltythreee/Limitless/pull/1427) merged as `02c59b26e46bebf675ba1252ab690b21e3ffb744`. The Bookkeys account-control row, same-origin theme-image CSP and canonical legacy URL acceptance are fixed.
 - [PR #1435](https://github.com/guiltythreee/Limitless/pull/1435) merged as `ceb6d890cb391bafa2b19cf42b257aed84ac274f`, upgrading `@types/jsdom` and moving the vulnerable parse5 dependency to 8.x. Its exact-head checks completed with 19 successes, 11 expected skips and no failures.
-- Production acceptance [#51596214936](https://github.com/guiltythreee/Limitless/actions/runs/51596214936) passed the deployment, content/search registry, pinned compiler assets, study routes/navigation, excluded source/build assets, Open Source tooling lab assets, Bookkeys reader, Maths Trainer progress-backup round trip, production search and live-site marker.
+- Production acceptance [#51596214936](https://github.com/guiltythreee/Limitless/actions/runs/51596214936) passed deployment, content/search registry, pinned compiler assets, study routes/navigation, excluded source/build assets, Open Source tooling lab assets, Bookkeys reader, Maths Trainer progress-backup round trip, production search and live-site marker.
 
 ## Current follow-up queue
 
-- [PR #1442](https://github.com/guiltythreee/Limitless/pull/1442) is a Draft successor to the stale open-source tooling PR #1402. It connects the existing JupyterLite and Manim labs to the Probability Law of Large Numbers lesson and adds a topic-scoped JSXGraph link to Calculus. Automated checks are running; manual notebook/video/accessibility review is still required. Its build-ID change will invalidate all five academic exports, so all five must be refreshed before any subsequent deployment.
-- [PR #1443](https://github.com/guiltythreee/Limitless/pull/1443) separately fixes a late-success IndexedDB connection leak after a blocked Bookkeys database upgrade. Exact-head checks and evidence gate are pending; it does not change database schema or migrate learner data.
+- [PR #1442](https://github.com/guiltythreee/Limitless/pull/1442) is a Draft successor to stale open-source tooling PR #1402. It connects the existing JupyterLite and Manim labs to the Probability Law of Large Numbers lesson and adds a topic-scoped JSXGraph link to Calculus. Automated checks are running; manual notebook/video/accessibility review is still required. Its build-ID change will invalidate all five academic exports, so all five must be refreshed before any subsequent deployment.
+- The attempted duplicate Bookkeys PR #1443 was closed after confirming both files are byte-for-byte identical to main; the actual fix is already merged in #1396.
 - Older visual-foundation, visual-QA, chess, cross-device CAS, Lectern corpus and curriculum PRs still require current-main reconciliation and actual diff/check review. Do not bulk-merge stale branches.
 - The full Limitless product remains an ongoing project. This checkpoint records the completed release, not overall product completion.
 
-Historical checkpoints below are retained for traceability; their statuses are not current unless explicitly reverified. The deployed runtime was verified by #51596214936 at source `03e98c5433321e24b44445e9c9fd9bef8f1371f0`.
+Historical checkpoints below are retained for traceability; their statuses are not current unless explicitly reverified. Production runtime verification remains tied to run #51596214936 and source baseline `03e98c5433321e24b44445e9c9fd9bef8f1371f0`.
 
 ---
+
 
 
 # Quant authoring rulebook trial: expected value — 24 December 2026
