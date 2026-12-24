@@ -27,7 +27,7 @@ for (const [name, file] of layouts) {
     const start = source.lastIndexOf("<script", index);
     const end = source.indexOf(">", index);
     const tag = source.slice(start, end + 1);
-    assert.match(tag, /\\bdefer\\b/, name + " scripts must defer until the document body exists: " + script);
+    assert.match(tag, /\bdefer\b/, name + " scripts must defer until the document body exists: " + script);
   }
 }
 
