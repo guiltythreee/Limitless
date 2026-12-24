@@ -52,10 +52,7 @@ export default function ProbabilityStudiesLanding() {
           <div className="relative max-w-3xl">
             <div className="eyebrow">Studies &amp; Disciplines</div>
             <h1 className="serif mt-3 text-5xl leading-none tracking-tight text-parchment md:text-7xl">Probability</h1>
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">A structured probability curriculum from foundations and counting through distributions, inference, stochastic processes and simulation.</p>
-            <div className="mt-6 flex flex-wrap gap-2 text-[9px] uppercase tracking-[.13em] text-dim">
-              <span className="border border-gold/20 px-3 py-2">Active discipline</span><span className="border border-gold/20 px-3 py-2">1 learning route</span><span className="border border-gold/20 px-3 py-2">5 pathways</span>
-            </div>
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">From counting and probability rules to distributions, inference and stochastic processes.</p>
           </div>
         </section>
 
