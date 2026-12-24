@@ -432,12 +432,31 @@ try {
       "Statistics mobile question player must not cause horizontal page overflow: " + JSON.stringify(mobileMetrics));
     await captureScreenshot(screenshotPage, "practice-question-mobile-dark", { fullPage: true });
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
-    const mobileLightOptionContrast = await mobileStatisticsOptions.first().evaluate(element => ({
-      color: getComputedStyle(element).color,
-      background: getComputedStyle(element).backgroundColor,
+    const mobileLightOptionContrast = await mobileStatisticsOptions.first().evaluate(element => {
+      const style = getComputedStyle(element);
+      const parent = getComputedStyle(element.parentElement);
+      const root = getComputedStyle(document.documentElement);
+      const label = element.querySelector(".statistics-practice-option__letter");
+      return {
+        theme: document.documentElement.dataset.theme,
+        color: style.color,
+        background: style.backgroundColor,
+        parentColor: parent.color,
+        parentSurface: parent.getPropertyValue("--le-surface").trim(),
+        optionSurface: style.getPropertyValue("--le-surface").trim(),
+        rootInk: root.getPropertyValue("--le-ink").trim(),
+        rootSurface: root.getPropertyValue("--le-surface").trim(),
+        labelColor: label ? getComputedStyle(label).color : null,
+        rect: (() => { const rect = element.getBoundingClientRect(); return { width: rect.width, height: rect.height }; })(),
+      };
+    });
+    const mobileLightContrastRatio = contrastRatio(mobileLightOptionContrast.color, mobileLightOptionContrast.background);
+    console.log("Statistics mobile light-theme option contrast:", JSON.stringify({
+      ...mobileLightOptionContrast,
+      ratio: mobileLightContrastRatio,
     }));
-    assert.ok(contrastRatio(mobileLightOptionContrast.color, mobileLightOptionContrast.background) >= 4.5,
-      "mobile Statistics answer options remain readable in light mode");
+    assert.ok(mobileLightContrastRatio >= 4.5,
+      "mobile Statistics answer options remain readable in light mode: " + JSON.stringify(mobileLightOptionContrast));
     await captureScreenshot(screenshotPage, "practice-question-mobile-light", { fullPage: true });
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
     await mobileStatisticsOptions.first().click();
