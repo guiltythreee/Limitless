@@ -311,6 +311,15 @@ try {
     const mobileBarBounds = await mobileStatisticsBar.boundingBox();
     assert.ok(mobileStemBounds && mobileBarBounds && mobileBarBounds.y >= mobileStemBounds.y + mobileStemBounds.height,
       "the mobile action bar must not cover the question prompt");
+    const mobilePaletteItems = screenshotPage.locator(".statistics-practice-palette__items");
+    const mobilePaletteBounds = await mobilePaletteItems.boundingBox();
+    const mobilePaletteMetrics = await mobilePaletteItems.evaluate(element => ({
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+    }));
+    assert.ok(mobilePaletteBounds && mobilePaletteBounds.x >= 0 && mobilePaletteBounds.x + mobilePaletteBounds.width <= 390 &&
+      mobilePaletteMetrics.scrollWidth > mobilePaletteMetrics.clientWidth,
+      "the full question palette must scroll inside the player without widening the mobile page");
     await captureScreenshot(screenshotPage, "practice-question-mobile-pre-overflow-fix-dark", { fullPage: true });
     const mobilePaletteMetrics = await screenshotPage.locator(".statistics-practice-palette__items").evaluate(element => {
       const rect = element.getBoundingClientRect();
