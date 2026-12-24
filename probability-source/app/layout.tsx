@@ -1,5 +1,6 @@
 
 import type { Metadata } from "next";
+import Script from "next/script";
 import StorageHealthBanner from "./components/StorageHealthBanner";
 import "./globals.css";
 import "../../theme-backgrounds.css";
@@ -38,15 +39,17 @@ export default function RootLayout({
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
-        {/* Load the same account and cloud-sync runtime on every exported route,
-            including nested book pages (not just the Probability landing page). */}
+        {/* Load Supabase and cloud sync in order. The DOM-mutating account UI runs after hydration. */}
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer />
         <script src="/supabase/config.js" defer />
         <script src="/supabase/client.js" defer />
         <script src="/supabase/cloud-sync.js" defer />
-        <script src="/supabase/auth.js" defer />
       </head>
-      <body className="study-neon"><StorageHealthBanner />{children}</body>
+      <body className="study-neon">
+        <StorageHealthBanner />
+        {children}
+        <Script src="/supabase/auth.js" strategy="afterInteractive" />
+      </body>
     </html>
   );
 }
