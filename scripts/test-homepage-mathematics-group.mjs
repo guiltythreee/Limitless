@@ -4,6 +4,7 @@ import { buildAcademicSearchCategoryRules } from "../shared/studies/academic-tax
 
 const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const mathematics = readFileSync(new URL("../mathematics/index.html", import.meta.url), "utf8");
+const mathematicsCss = readFileSync(new URL("../mathematics/mathematics.css", import.meta.url), "utf8");
 const academicTaxonomy = JSON.parse(readFileSync(new URL("../shared/studies/academic-taxonomy.json", import.meta.url), "utf8"));
 const academicSearchRules = buildAcademicSearchCategoryRules(academicTaxonomy);
 
@@ -163,6 +164,13 @@ assert.equal((mathematics.match(/class="math-subject-card math-subject-planned"/
 assert.ok(mathematics.includes("<h1>Mathematics</h1>"));
 assert.ok(mathematics.includes('href="../" aria-label="Limitless home"'));
 assert.ok(mathematics.includes("<!-- site-nav:start -->") && mathematics.includes("<!-- site-nav:end -->"));
+assert.match(mathematics, /<details class="mathematics-mobile-nav">[\s\S]*?<summary>Site links<\/summary>/,
+  "Mathematics must provide a collapsed mobile site-navigation disclosure");
+assert.equal((mathematics.match(/<!-- site-nav:start -->/g) || []).length, 1,
+  "Desktop and mobile must share one canonical site-navigation projection");
+assert.match(mathematicsCss, /header\s+\.mathematics-mobile-nav:not\(\[open\]\)\s*>\s*\.mathematics-global/,
+  "Desktop navigation remains visible when the mobile disclosure is closed");
+
 
 for (const branch of branches) {
   const marker = '<section class="math-branch" id="' + branch.id + '"';

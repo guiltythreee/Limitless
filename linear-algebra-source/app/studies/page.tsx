@@ -9,12 +9,6 @@ import { summarizeStudyProgress } from "../../../shared/studies/registry";
 import { LINEAR_ALGEBRA_STUDIES_REGISTRATION } from "./registration";
 import "./algebra-landing.css";
 
-const practiceHref = (view: string, difficulty?: string) => {
-  const params = new URLSearchParams({ view });
-  if (difficulty) params.set("difficulty", difficulty);
-  return `/practice/?${params.toString()}`;
-};
-
 export default function LinearAlgebraStudiesLanding() {
   const [snapshots, setSnapshots] = useState<readonly StudyProgressSnapshot[]>([]);
   const [progressReady, setProgressReady] = useState(false);
@@ -40,12 +34,6 @@ export default function LinearAlgebraStudiesLanding() {
   const nextLesson = lessons.find((lesson) => byId.get(lesson.id)?.status === "in-progress")
     ?? lessons.find((lesson) => byId.get(lesson.id)?.status !== "completed")
     ?? lessons[0];
-  const difficultyCounts = {
-    easy: allQuestions.filter((question) => question.difficulty === "easy").length,
-    medium: allQuestions.filter((question) => question.difficulty === "medium").length,
-    hard: allQuestions.filter((question) => question.difficulty === "hard").length,
-  };
-
   return (
     <>
       <header className="algebra-studies-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
@@ -57,7 +45,7 @@ export default function LinearAlgebraStudiesLanding() {
 
       <main className="algebra-studies-page mx-auto max-w-[1440px] px-5 pb-16 pt-7 md:px-10">
         <nav className="mb-5 flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[.16em] text-dim" aria-label="Breadcrumb">
-          <a href="/" className="hover:text-gold">← Limitless</a><span>/</span><span>Studies &amp; Disciplines</span><span>/</span><span className="text-gold">Linear Algebra</span>
+          <span>Studies &amp; Disciplines</span><span>/</span><span className="text-gold">Linear Algebra</span>
         </nav>
 
         <section id="overview" className="algebra-studies-hero study-dark-surface relative isolate overflow-hidden border border-gold/25 bg-[linear-gradient(100deg,rgba(5,23,47,.96),rgba(9,36,68,.88)_55%,rgba(12,31,57,.76))] px-7 py-9 md:px-12 md:py-12">
@@ -66,46 +54,41 @@ export default function LinearAlgebraStudiesLanding() {
             <span className="serif text-7xl leading-none text-gold">◇</span><span className="mt-3 text-[9px] tracking-[.35em] text-gold">LIMITLESS</span>
           </div>
           <div className="relative max-w-3xl">
-            <div className="eyebrow">Studies &amp; Disciplines</div>
             <h1 className="serif mt-3 text-5xl leading-none tracking-tight text-parchment md:text-7xl">Linear Algebra</h1>
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">A structured linear algebra curriculum from vectors and linear systems through matrix factorisations, vector spaces, eigenvalues and the singular value decomposition, with an eye to quant finance and data science.</p>
-            <div className="mt-7 flex flex-wrap gap-2">
-              <Link href={`/?lesson=${encodeURIComponent(nextLesson.id)}#study`} className="inline-flex items-center gap-2 border border-gold bg-gold px-5 py-3 text-xs font-semibold text-ongold transition hover:bg-goldhi">▶ Continue learning</Link>
-              <Link href="/" className="border border-gold/35 px-4 py-3 text-xs text-parchment transition hover:bg-gold/10">Course overview</Link>
-              <a href="#pathways" className="border border-gold/35 px-4 py-3 text-xs text-parchment transition hover:bg-gold/10">Learning routes</a>
-              <a href="#practice" className="border border-gold/35 px-4 py-3 text-xs text-parchment transition hover:bg-gold/10">Practice questions</a>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2 text-[9px] uppercase tracking-[.13em] text-dim">
-              <span className="border border-gold/20 px-3 py-2">Active discipline</span><span className="border border-gold/20 px-3 py-2">1 learning route</span><span className="border border-gold/20 px-3 py-2">{pathways.length} pathways</span>
-            </div>
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">Vectors, matrices, eigenvalues and decompositions, with applications in quantitative finance and data science.</p>
           </div>
         </section>
 
-        <section className="algebra-studies-progress mt-5 border border-gold/20 bg-panel/70 p-6 md:p-8" aria-labelledby="algebra-progress-title">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><div className="eyebrow">Your record</div><h2 id="algebra-progress-title" className="serif mt-2 text-3xl text-parchment">Study progress</h2></div>
-            <span className="text-[10px] text-dim">{progressReady ? "Read from your existing browser progress" : "Reading saved progress…"}</span>
-          </div>
-          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(180px,.8fr)_2fr] lg:items-center">
-            <div>
-              <div className="flex items-center justify-between text-sm"><span className="text-dim">Chapter completion</span><strong className="serif text-xl text-gold">{progressPercent}%</strong></div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full border border-gold/20 bg-track"><div className="h-full rounded-full bg-gold transition-all" style={{ width: `${progressPercent}%` }} /></div>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              {[
-                ["Total Qs", allQuestions.length],
-                ["Completed", completed],
-                ["In progress", inProgress],
-                ["Not started", notStarted],
-                ["Topics", lessons.length],
-              ].map(([label, value]) => <div key={label} className="border-l border-gold/15 px-3"><div className="serif text-2xl text-parchment md:text-3xl">{value}</div><div className="mt-1 text-[10px] text-dim">{label}</div></div>)}
-            </div>
-          </div>
-          <p className="mt-5 text-[10px] leading-5 text-faint">Chapter status is read from the existing Linear Algebra progress record. Question attempts and bookmarks remain in the Linear Algebra practice workspace.</p>
-          {progressReady && summary.unknown === summary.totalContent && <p className="mt-2 text-xs text-dim">No recognised progress record was found. Your saved data has not been changed.</p>}
-        </section>
+        <details className="study-progress-disclosure mt-4">
+          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 border border-gold/30 bg-panel/60 px-3 py-2 text-[11px] font-medium text-parchment transition hover:border-gold/70 hover:bg-gold/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
+            <span aria-hidden="true" className="text-gold">◷</span> Study progress
+          </summary>
+          <section className="algebra-studies-progress mt-3 border border-gold/20 bg-panel/70 p-5 md:p-7" aria-labelledby="algebra-progress-title">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                      <div><div className="eyebrow">Your record</div><h2 id="algebra-progress-title" className="serif mt-2 text-3xl text-parchment">Study progress</h2></div>
+                      <span className="text-[10px] text-dim">{progressReady ? "Read from your existing browser progress" : "Reading saved progress…"}</span>
+                    </div>
+                    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(180px,.8fr)_2fr] lg:items-center">
+                      <div>
+                        <div className="flex items-center justify-between text-sm"><span className="text-dim">Chapter completion</span><strong className="serif text-xl text-gold">{progressPercent}%</strong></div>
+                        <div className="mt-3 h-2 overflow-hidden rounded-full border border-gold/20 bg-track"><div className="h-full rounded-full bg-gold transition-all" style={{ width: `${progressPercent}%` }} /></div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                        {[
+                          ["Total Qs", allQuestions.length],
+                          ["Completed", completed],
+                          ["In progress", inProgress],
+                          ["Not started", notStarted],
+                          ["Topics", lessons.length],
+                        ].map(([label, value]) => <div key={label} className="border-l border-gold/15 px-3"><div className="serif text-2xl text-parchment md:text-3xl">{value}</div><div className="mt-1 text-[10px] text-dim">{label}</div></div>)}
+                      </div>
+                    </div>
+                    <p className="mt-5 text-[10px] leading-5 text-faint">Chapter status is read from the existing Linear Algebra progress record. Question attempts and bookmarks remain in the Linear Algebra practice workspace.</p>
+                    {progressReady && summary.unknown === summary.totalContent && <p className="mt-2 text-xs text-dim">No recognised progress record was found. Your saved data has not been changed.</p>}
+                  </section>
+        </details>
 
-        <section className="algebra-studies-grid mt-7 grid gap-4 xl:grid-cols-[1.05fr_1fr_1fr_1fr]">
+        <section className="algebra-studies-grid mt-7 grid gap-4 xl:grid-cols-[1.05fr_1fr_1fr]">
           <article className="algebra-studies-card algebra-studies-card--continue study-dark-surface border border-gold/35 bg-[linear-gradient(145deg,rgba(19,74,132,.42),rgba(9,25,44,.9))] p-5">
             <div className="eyebrow">Pick up where you left off</div>
             <h2 className="serif mt-3 text-2xl text-parchment">Continue learning</h2>
@@ -121,27 +104,15 @@ export default function LinearAlgebraStudiesLanding() {
             </div>
           </article>
 
-          <article id="practice" className="algebra-studies-card border border-gold/20 bg-panel/70 p-5">
-            <div className="eyebrow">Question bank</div><h2 className="serif mt-3 text-2xl text-parchment">Practice</h2>
-            <div className="mt-4 space-y-1">
-              {[
-                ["All questions", "all", "↗"],
-                ["Topic-wise questions", "topics", "☷"],
-                ["Bookmarked questions", "saved", "☆"],
-                ["My mistakes", "mistakes", "⚠"],
-                ["Test history", "history", "◷"],
-              ].map(([label, view, symbol]) => <Link key={view} href={practiceHref(view)} className="flex items-center gap-3 border-t border-gold/10 py-3 text-sm text-body transition hover:bg-gold/5"><span className="w-5 text-gold">{symbol}</span><span className="flex-1">{label}</span><span className="text-gold">→</span></Link>)}
-            </div>
-            <div className="mt-4 border-t border-gold/15 pt-4">
-              <div className="mb-3 text-[10px] uppercase tracking-[.15em] text-dim">Difficulty bands</div>
-              {[
-                ["Beginner", "easy", difficultyCounts.easy],
-                ["Rank booster", "medium", difficultyCounts.medium],
-                ["Advanced", "hard", difficultyCounts.hard],
-              ].map(([label, difficulty, count]) => <Link key={difficulty} href={practiceHref("all", String(difficulty))} className="flex justify-between py-2 text-xs text-body hover:text-gold"><span>{label}</span><span className="text-dim">{count} Qs →</span></Link>)}
-            </div>
-          </article>
-
+            <article id="practice" className="algebra-studies-card border border-gold/20 bg-panel/70 p-5">
+              <div className="eyebrow">Question bank</div>
+              <h2 className="serif mt-3 text-2xl text-parchment">Practice</h2>
+              <p className="mt-4 text-sm leading-6 text-dim">Use one workspace to browse chapters, practise questions, and review saved questions, mistakes and test history.</p>
+              <div className="mt-5 flex items-center justify-between border-t border-gold/10 pt-4">
+                <span className="text-xs text-dim">{allQuestions.length} questions</span>
+                <Link href="/practice/" className="inline-flex items-center gap-2 border border-gold/35 px-4 py-2 text-xs text-parchment transition hover:border-gold/70 hover:bg-gold/5">Open question bank <span className="text-gold">→</span></Link>
+              </div>
+            </article>
           <article id="resources" className="algebra-studies-card border border-gold/20 bg-panel/70 p-5">
             <div className="eyebrow">Reference library</div><h2 className="serif mt-3 text-2xl text-parchment">Resources</h2>
             <div className="mt-4 space-y-1">
@@ -153,7 +124,6 @@ export default function LinearAlgebraStudiesLanding() {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gold/15 pt-5 text-[10px] text-faint">
           <span>Progress remains in the existing Linear Algebra store. This dashboard is a read-only view.</span>
-          <Link href="/" className="uppercase tracking-[.15em] text-gold hover:underline">Open full Linear Algebra archive →</Link>
         </div>
       </main>
     </>

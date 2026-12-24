@@ -37,12 +37,25 @@ for (const depth of ["../", "../../"]) {
 }
 assert.equal($('a[aria-label="Limitless home"]').getAttribute("href"), "../../");
 
-// 2. section row: three links, only the current one marked
-const local = $$('nav[aria-label="Probability navigation"] a');
-assert.deepEqual(local.map((a) => a.textContent), ["Course", "Studies", "Question bank"]);
-assert.deepEqual(local.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent), ["Studies"]);
+// Mobile uses one closed-by-default disclosure instead of wrapping the full site nav into
+// multiple header rows. The same canonical registry drives desktop and mobile destinations.
+const mobileNav = $('details.site-navigation-disclosure');
+assert.ok(mobileNav, "mobile navigation is available as a native disclosure");
+assert.equal(mobileNav.open, false, "mobile site links start collapsed");
+assert.equal(mobileNav.querySelector('summary')?.textContent, "Site links");
+const mobileLinks = Array.from(document.querySelectorAll('nav[aria-label="Site navigation menu"] a'));
+assert.deepEqual(mobileLinks.map((a) => a.textContent), SITE_NAV.map((i) => i.label));
+assert.deepEqual(mobileLinks.map((a) => a.getAttribute("href")), SITE_NAV.map((i) => hrefFor(i, "../../")));
+mobileNav.open = true;
+assert.equal(mobileNav.open, true, "keyboard/native disclosure can reveal mobile navigation");
+
+// 2. the Studies page has no local self-link row; the global Study navigation is sufficient
+assert.equal($$('nav[aria-label="Probability navigation"]').length, 0);
+assert.equal($$('nav[aria-label="Probability navigation"] a').length, 0);
 await show(h(SiteHeader, { root: "../", current: "practice" }));
-assert.deepEqual($$('nav[aria-label="Probability navigation"] a[aria-current="page"]').map((a) => a.textContent), ["Question bank"]);
+const practiceLinks = $$('nav[aria-label="Probability navigation"] a');
+assert.deepEqual(practiceLinks.map((a) => a.textContent), ["Studies", "Question bank"]);
+assert.deepEqual(practiceLinks.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent), ["Question bank"]);
 await show(h(SiteHeader, { root: "../" }));
 assert.equal($$('nav[aria-label="Probability navigation"] a[aria-current]').length, 0, "no current page means none is marked");
 

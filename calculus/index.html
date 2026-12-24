@@ -8,6 +8,7 @@
   <title>Calculus — Limitless Studies</title>
   <link rel="stylesheet" href="../theme.css">
   <link rel="stylesheet" href="../shared/studies/components.css">
+  <link rel="stylesheet" href="../shared/studies/learner-experience.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
@@ -242,7 +243,6 @@
 
   <div class="study-layout">
     <aside class="study-sidebar" aria-label="Calculus navigation">
-      <a class="study-button" href="../#continue-learning">← All studies</a>
       <details class="learner-disclosure" id="calculus-browse">
         <summary>Browse lessons</summary>
         <nav id="calculus-topic-nav" class="learner-disclosure__body" aria-label="Calculus lessons"></nav>
@@ -251,7 +251,7 @@
 
     <main class="study-main">
       <div class="calculus-crumb">
-        <a href="../">Limitless</a> / <a href="../#continue-learning">Studies &amp; Disciplines</a> / Calculus
+        Limitless / Studies &amp; Disciplines / Calculus
       </div>
 
       <section class="study-hero" aria-labelledby="calculus-title">
@@ -276,11 +276,6 @@
       </div>
 
       <section class="study-section" aria-label="Calculus lesson">
-        <nav class="learner-navigation" aria-label="Lesson navigation">
-          <button type="button" id="calculus-previous">← Previous</button>
-          <span class="learner-navigation__position" id="calculus-position"></span>
-          <button type="button" id="calculus-next">Next lesson →</button>
-        </nav>
         <div class="study-panel calculus-learning">
           <article class="calculus-lesson" aria-labelledby="calculus-lesson-title">
             <header class="calculus-lesson-header">
@@ -484,15 +479,13 @@
 
     function updateNavigation(topicId) {
       const { index, previous, next } = lessonPosition(publishedTopics, topicId);
-      for (const suffix of ["", "-bottom"]) {
-        const prev = $("calculus-previous" + suffix);
-        const forward = $("calculus-next" + suffix);
-        prev.disabled = !previous;
-        forward.disabled = !next;
-        prev.onclick = () => previous && showTopic(previous.id, true);
-        forward.onclick = () => next && showTopic(next.id, true);
-        $("calculus-position" + suffix).textContent = "Lesson " + (index + 1) + " of " + publishedTopics.length;
-      }
+      const prev = $("calculus-previous-bottom");
+      const forward = $("calculus-next-bottom");
+      prev.disabled = !previous;
+      forward.disabled = !next;
+      prev.onclick = () => previous && showTopic(previous.id, true);
+      forward.onclick = () => next && showTopic(next.id, true);
+      $("calculus-position-bottom").textContent = "Lesson " + (index + 1) + " of " + publishedTopics.length;
     }
 
     function showTopic(topicId, moveFocus = false) {

@@ -41,11 +41,6 @@ export default function StandalonePracticePage() {
       </header>
 
       <main className="mx-auto min-h-screen max-w-[1440px] px-5 pb-16 pt-7 md:px-10">
-        <nav className="mb-5 flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[.16em] text-dim" aria-label="Breadcrumb">
-          <Link href="/studies/" className="hover:text-gold">Logical Reasoning</Link>
-          <span>/</span>
-          <span>Question Bank</span>
-        </nav>
 
         <section className="mb-7 border border-gold/20 bg-panel/70 p-6 md:p-8">
           <div className="eyebrow">Question Bank</div>

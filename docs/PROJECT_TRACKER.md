@@ -1,3 +1,23 @@
+# Current checkpoint — PR #1409 Study workspace and Statistics practice — 24 December 2026
+
+PR [#1409](https://github.com/guiltythreee/Limitless/pull/1409), branch `feat/probability-focused-study-workspace-20261224`. Latest tested code/test checkpoint: `de21e45720d3ab93b676d61012207d57b5ca677c`; main base `e6df9814f1e89db140b9aae1aac10393636279d1` (0 behind). Open, Draft and mergeable; no production deployment.
+
+- Standardized compact Study workspace navigation across Probability, Linear Algebra, Logical Reasoning, Statistics and compatible Mathematics sections. Complete topic/chapter queues remain available when entering practice from filtered lists.
+- Reduced oversized introductions and repeated navigation; secondary actions use progressive disclosure. Shared mobile answer controls remain below the question prompt. Mathematics mobile navigation is restored via a native collapsed Site links disclosure.
+- Statistics chapters 1–4 now provide interactive practice for 660 original authored Markdown MCQs. The static build parses the original banks; no parallel editable bank or content rewrite was introduced. Chapter 5 has no MCQ player because no MCQ bank exists.
+- Statistics reuses the shared Learning Player and supports full chapter queue, topic catalogue, filters, grading/explanations, retries, timed drafts, bookmarks, mistakes, history and exact answer restoration. Progress is browser-local under `limitless.statistics.practice.v1` with the existing storage guard. Offline MarkdownReader chapter downloads remain complete, script-free and network-independent.
+- **Latest exact-head results:** Statistics [#51572785532](https://github.com/guiltythreee/Limitless/actions/runs/51572785532); Probability [#51572785427](https://github.com/guiltythreee/Limitless/actions/runs/51572785427); Linear Algebra [#51572785480](https://github.com/guiltythreee/Limitless/actions/runs/51572785480); Logical Reasoning [#51572785423](https://github.com/guiltythreee/Limitless/actions/runs/51572785423); shared engine [#51572785484](https://github.com/guiltythreee/Limitless/actions/runs/51572785484); P6 types [#51572785364](https://github.com/guiltythreee/Limitless/actions/runs/51572785364); content engine [#51572785614](https://github.com/guiltythreee/Limitless/actions/runs/51572785614); standalone offline export [#51572785529](https://github.com/guiltythreee/Limitless/actions/runs/51572785529); five-module staging [#51572785397](https://github.com/guiltythreee/Limitless/actions/runs/51572785397); and Open-source tooling [#51572785974](https://github.com/guiltythreee/Limitless/actions/runs/51572785974) all passed.
+- Open-source browser-quality completed Clang/WASI browser execution, learner offline compiler download/run/stress, lab asset routes, Pyodide/JSXGraph/axe, Calculus, interdisciplinary graph, Codeforces and Lighthouse checks. EPUBCheck/Ace, Python verifiers, workflow security, JupyterLite, OSV differential scan and upstream release drift also passed.
+- Statistics mobile theme contrast acceptance initially failed because the audit treated an alpha-composited hover fill as opaque. The test now composites actual ancestor surfaces and asserts both option text and A–D letter foregrounds; measured mobile light-theme ratios were 13.15:1 and 4.68:1. The full Statistics Playwright and offline export acceptance passed.
+- Probability, LA, LR and Statistics desktop/mobile, dark/light screenshots were inspected. Final Statistics screenshots are in the [Build Statistics #51572785532](https://github.com/guiltythreee/Limitless/actions/runs/51572785532) artifact `17762668420`. Owner visual approval remains pending, so keep PR Draft.
+- Cloudflare static asset policy passed, while `deploy` and `live-site-mark` were skipped in [#51572785459](https://github.com/guiltythreee/Limitless/actions/runs/51572785459). No production deployment or export publication occurred.
+
+**Next:** owner visual sign-off only. Do not merge or deploy before approval. No curriculum source, progress, localStorage, IndexedDB or offline export data was reset or migrated.
+
+Recovery branch: `backup/pr-1409-before-final-exact-head-evidence-sync-20261224`.
+
+---
+
 # Bookkeys production acceptance — 24 December 2026
 
 - Current-main source confirms that `/tools/typing/` embeds the preserved standalone `bookkeys-legacy.html` reader and the old `bookkeys.html` URL redirects to that reader.

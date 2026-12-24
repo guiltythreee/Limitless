@@ -1,4 +1,6 @@
+import "./globals.css";
 import "./statistics-reader.css";
+import "../../shared/learning-player/player.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "../../shared/studies/landing.css";

@@ -113,7 +113,16 @@ jobs:
           OFFLINE_MODULE: linear-algebra
           OFFLINE_LESSON_ID: vectors-linear-combinations
           OFFLINE_BASE_PATH: /linear-algebra/
+          STUDY_WORKSPACE_SCREENSHOT_DIR: ${{ runner.temp }}/study-workspace-review/linear-algebra
         run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs ./tools/typing-next-source/scripts/audit-offline-lesson.mjs
+      - name: Upload Linear Algebra workspace screenshots for visual review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: study-workspace-review-linear-algebra-${{ github.sha }}
+          path: ${{ runner.temp }}/study-workspace-review/linear-algebra/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload validated Linear Algebra export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

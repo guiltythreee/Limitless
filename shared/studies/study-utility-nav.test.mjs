@@ -68,8 +68,6 @@ assert.ok(historyPanel.includes("study-utility-row--history"), "Metallurgy histo
 const bookmarkPanel = readFileSync(resolve(root, "metallurgy-source/app/courses/BookmarksPanel.tsx"), "utf8");
 assert.ok(bookmarkPanel.includes("study-utility-row--item"), "Metallurgy bookmarks use the shared item row");
 assert.ok(utilityCss.includes("border-bottom: 1px solid var(--panel-line"), "question-list rows use the shared divider treatment");
-const probabilityPractice = readFileSync(resolve(root, "probability-source/app/components/Practice.tsx"), "utf8");
-assert.ok(probabilityPractice.includes("study-utility-row--question"), "Probability question lists opt into shared row spacing");
 assert.ok(utilityCss.includes("@media (forced-colors: active)"), "utility navigation and panel focus support forced-colour mode");
 assert.ok(utilityCss.includes("outline-color: Highlight;"), "utility focus uses the system highlight in forced-colour mode");
 assert.ok(utilityCss.indexOf("@media (forced-colors: active)") > utilityCss.indexOf(".study-utility-panel :is(button, input, select, textarea):focus-visible"), "forced-colour focus overrides the panel default focus rule");
@@ -83,7 +81,6 @@ for (const app of ["probability-source", "metallurgy-source"]) {
   assert.ok(layout.includes("shared/studies/study-utility-nav.css"), `${app} must load shared utility navigation styles`);
 }
 for (const appPath of [
-  "probability-source/app/components/Practice.tsx",
   "metallurgy-source/app/mt201/page.tsx",
   "metallurgy-source/app/mt202/page.tsx",
   "metallurgy-source/app/mt203/page.tsx",
@@ -91,6 +88,10 @@ for (const appPath of [
   const source = readFileSync(resolve(root, appPath), "utf8");
   assert.ok(source.includes("createStudyUtilityNav"), `${appPath} must use shared utility navigation`);
 }
+const probabilityPractice = readFileSync(resolve(root, "probability-source/app/components/Practice.tsx"), "utf8");
+assert.ok(probabilityPractice.includes("study-utility-row--question"), "Probability question lists opt into shared row spacing");
+assert.ok(probabilityPractice.includes('data-study-review-menu="true"'), "Probability practice keeps secondary review actions in a disclosure");
+assert.ok(!probabilityPractice.includes("createStudyUtilityNav"), "Probability practice avoids presenting secondary review destinations as peer tabs");
 
 for (const [appPath, marker] of [
   ["probability-source/app/components/TopicTree.tsx", 'aria-current={activeId === lesson.id ? "location" : undefined}'],
@@ -118,3 +119,49 @@ assert.ok(probabilityTree.includes('<div id={topicsId}'), "Probability sequence 
 assert.ok(probabilityTree.includes("aria-expanded={isOpen}"), "Probability sequence disclosure exposes expanded state");
 assert.ok(probabilityTree.includes('type="button"'), "Probability topic navigation buttons cannot submit an enclosing form");
 assert.ok(probabilityTree.includes("hidden={!isOpen}"), "Probability disclosure target remains mounted and hidden when collapsed");
+
+
+// Mathematics surfaces share the learner typography and compact entry treatment.
+for (const [pagePath, stylesheetPath] of [
+  ["calculus/index.html", "../shared/studies/learner-experience.css"],
+  ["combinatorics/index.html", "../shared/studies/learner-experience.css"],
+  ["guesstimation/index.html", "../shared/studies/learner-experience.css"],
+  ["game-theory/index.html", "../shared/studies/learner-experience.css"],
+  ["quant-trading/index.html", "../shared/studies/learner-experience.css"],
+  ["mathematics/index.html", "../shared/studies/learner-experience.css"],
+  ["statistics-source/app/layout.tsx", "../../shared/studies/learner-experience.css"],
+  ["probability-source/app/layout.tsx", "../../shared/studies/learner-experience.css"],
+  ["linear-algebra-source/app/layout.tsx", "../../shared/studies/learner-experience.css"],
+  ["logical-reasoning-source/app/layout.tsx", "../../shared/studies/learner-experience.css"],
+]) {
+  const source = readFileSync(resolve(root, pagePath), "utf8");
+  assert.ok(source.includes(stylesheetPath), `${pagePath} must consume the shared learner experience styles`);
+}
+for (const [pagePath, sidebarClass] of [
+  ["combinatorics/index.html", "combinatorics-sidebar-heading"],
+  ["guesstimation/index.html", "guesstimation-sidebar-heading"],
+]) {
+  const source = readFileSync(resolve(root, pagePath), "utf8");
+  assert.ok(source.includes('summary>Browse lessons</summary>'), `${pagePath} retains its lesson browser`);
+  const duplicateSidebarMarkup = new RegExp(`<[^>]+class="[^"]*\\b${sidebarClass}\\b`);
+  assert.ok(!duplicateSidebarMarkup.test(source), `${pagePath} removes the duplicate Studies sidebar group`);
+  assert.ok(!source.includes('aria-label="Study links"'), `${pagePath} avoids duplicating global destinations in the course sidebar`);
+}
+const learnerExperienceCss = readFileSync(resolve(root, "shared/studies/learner-experience.css"), "utf8");
+assert.ok(learnerExperienceCss.includes(":is(.combinatorics-page, .guesstimation-page) .study-hero"), "Combinatorics and Guesstimation use the shared compact hero treatment");
+assert.ok(learnerExperienceCss.includes(".gt .hero {\n  min-height: 0;"), "Game Theory uses the shared compact hero treatment");
+assert.ok(learnerExperienceCss.includes("max-width: 72ch;"), "shared study reading text stays within a readable measure");
+
+
+
+// Quant Trading shares framework-neutral disclosure/focus presentation but keeps
+// its career sequence, diagnostic and topic library as the actual learner task.
+const quantPage = readFileSync(resolve(root, "quant-trading/index.html"), "utf8");
+const quantCss = readFileSync(resolve(root, "quant-trading/quant-trading.css"), "utf8");
+assert.ok(quantPage.includes('class="quant-career-focus"'), "Quant Trading retains its dedicated career pathway");
+assert.ok(quantPage.includes('id="career-diagnostic"'), "Quant Trading retains its optional baseline diagnostic");
+assert.ok(quantPage.includes('id="career-stage-list"'), "Quant Trading retains its progressive career-stage route");
+assert.ok(quantPage.includes('class="learner-disclosure"'), "Quant Trading route disclosure receives the shared treatment");
+assert.ok(!quantPage.includes("data-study-mode-tabs"), "Quant Trading is not forced into the generic lesson/player tab interface");
+assert.match(quantCss, /\.quant-career-heading h2\s*\{[^}]*font-size:\s*clamp\(1\.9rem,/s, "Quant Trading keeps its career introduction compact");
+assert.match(quantCss, /\.quant-career-start\s*\{[^}]*padding:\s*16px 18px/s, "Quant Trading brings the next action closer to the introduction");

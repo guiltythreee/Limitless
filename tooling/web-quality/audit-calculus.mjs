@@ -126,10 +126,10 @@ async function auditAllTopics(page) {
   await second.focus();
   await page.keyboard.press("Enter");
   if (await second.getAttribute("aria-pressed") !== "true") fail("topic navigation does not activate with the keyboard");
-  await page.locator("#calculus-next").click();
-  if (await page.locator("#calculus-position").textContent() !== "Lesson 3 of 13") fail("next lesson position is incorrect");
-  await page.locator("#calculus-previous").click();
-  if (await page.locator("#calculus-position").textContent() !== "Lesson 2 of 13") fail("previous lesson position is incorrect");
+  await page.locator("#calculus-next-bottom").click();
+  if (await page.locator("#calculus-position-bottom").textContent() !== "Lesson 3 of 13") fail("next lesson position is incorrect");
+  await page.locator("#calculus-previous-bottom").click();
+  if (await page.locator("#calculus-position-bottom").textContent() !== "Lesson 2 of 13") fail("previous lesson position is incorrect");
 }
 
 try {

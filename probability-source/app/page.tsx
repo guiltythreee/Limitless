@@ -8,12 +8,10 @@ import Analysis from "./components/Analysis";
 import Test from "./components/Test";
 import TopicTree from "./components/TopicTree";
 import SiteHeader from "./components/SiteHeader";
-import { createLessonOutline } from "../../shared/studies/lesson-outline";
-import { allQuestions } from "./lib/questions";
 import { downloadOfflineLesson } from "./lib/offline-export";
-import { latestByQuestion, markComplete, resetAll, useHydrated, useStore } from "./lib/store";
-import { goalInfo } from "./lib/stats";
+import { markComplete, resetAll, useHydrated, useStore } from "./lib/store";
 import { createStudyModeTabs } from "../../shared/studies/StudyModeTabs";
+import { createStudyWorkspaceMenu } from "../../shared/studies/StudyWorkspaceMenu";
 
 // The site is served from /probability/ when published, so image addresses need that prefix (same as backgrounds).
 const rankName = (num: number) => ranks.find((r) => r.num === num)?.name ?? "";
@@ -43,7 +41,7 @@ export default function Home() {
   const [section, setSection] = useState<Section>("theory");
   const [rolls, setRolls] = useState<number[]>([]);
   const [rollCount, setRollCount] = useState(100);
-  const [tab, setTab] = useState<"archive" | "analysis" | "experiment" | "coverage">("archive");
+  const [tab, setTab] = useState<"archive" | "analysis" | "experiment">("archive");
   const [pathwayId, setPathwayId] = useState<string>("all");
   const [practiceView, setPracticeView] = useState<"overview" | "all" | "topics" | "saved" | "mistakes" | "history">("overview");
   const [practiceDifficulty, setPracticeDifficulty] = useState<Difficulty | "all">("all");
@@ -92,7 +90,10 @@ export default function Home() {
       setPracticeView(["all", "topics", "saved", "mistakes", "history"].includes(requestedView ?? "")
         ? requestedView as "all" | "topics" | "saved" | "mistakes" | "history"
         : "overview");
-      setPracticeScope(requestedView === "overview" || !requestedView ? "topic" : "all");
+      const requestedScope = params.get("scope");
+      setPracticeScope(["topic", "rank", "all"].includes(requestedScope ?? "")
+        ? requestedScope as "topic" | "rank" | "all"
+        : requestedView === "overview" || !requestedView ? "topic" : "all");
       const requestedDifficulty = params.get("difficulty");
       setPracticeDifficulty(["easy", "medium", "hard"].includes(requestedDifficulty ?? "")
         ? requestedDifficulty as Difficulty
@@ -130,12 +131,6 @@ export default function Home() {
   }, [pathwayId]);
   const activeIndex = Math.max(0, visibleLessons.findIndex((lesson) => lesson.id === activeId));
   const activeLesson = visibleLessons[activeIndex] ?? lessons[0];
-  const completedCount = lessons.filter((lesson) => completed.includes(lesson.id)).length;
-  const progress = Math.round((completedCount / lessons.length) * 100);
-  const latest = useMemo(() => latestByQuestion(store.attempts), [store.attempts]);
-  const attempts = allQuestions.filter((q) => latest[q.key]).length;
-  const averageAccuracy = attempts ? Math.round((allQuestions.reduce((s, q) => s + (latest[q.key]?.score ?? 0), 0) / attempts) * 100) : 0;
-  const goal = goalInfo(store);
   const frequency = useMemo(() => {
     const counts = [0, 0, 0, 0, 0, 0];
     rolls.forEach((n) => counts[n - 1]++);
@@ -168,16 +163,6 @@ export default function Home() {
       chooseLesson(routeLessons.find((lesson) => !completed.includes(lesson.id))?.id ?? routeLessons[0]?.id ?? lessons[0].id);
     }
   }
-  function openPractice() {
-    const target = visibleLessons.find((lesson) => lesson.id === activeId && lesson.quiz.length > 0)
-      ?? visibleLessons.find((lesson) => lesson.quiz.length > 0 && !completed.includes(lesson.id))
-      ?? visibleLessons.find((lesson) => lesson.quiz.length > 0)
-      ?? visibleLessons[0];
-    if (target && (!opened || target.id !== activeId)) chooseLesson(target.id);
-    setTab("archive");
-    setSection("practice");
-    document.getElementById("study")?.scrollIntoView({ behavior: "smooth" });
-  }
   function simulate() {
     const generated = Array.from({ length: rollCount }, () => Math.floor(Math.random() * 6) + 1);
     setRolls(generated);
@@ -195,77 +180,34 @@ export default function Home() {
   return (
     <main className="probability-app learner-experience relative isolate min-h-screen">
       {bgStyle && <div key={bgId} className="bg-layer" style={bgStyle} aria-hidden="true" />}
-      <SiteHeader root="../" current="course">
-        <nav aria-label="Probability page navigation" className="hidden items-center gap-6  text-dim md:flex">
-            <button type="button" aria-current={tab === "archive" && section !== "practice" ? "page" : undefined} onClick={() => { setTab("archive"); setSection("theory"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "archive" && section !== "practice" ? "text-gold" : "hover:text-parchment"}>Learn</button>
-            <button type="button" aria-current={tab === "archive" && section === "practice" ? "page" : undefined} onClick={openPractice} className={tab === "archive" && section === "practice" ? "text-gold" : "hover:text-parchment"}>Practice</button>
-            <button type="button" aria-current={tab === "analysis" ? "page" : undefined} onClick={() => { setTab("analysis"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "analysis" ? "text-gold" : "hover:text-parchment"}>Progress</button>
-        </nav>
-        <nav aria-label="Probability page navigation" className="flex w-full items-center justify-around border-t border-gold/10 pt-2 md:hidden">
-          <button type="button" onClick={() => { setTab("archive"); setSection("theory"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "archive" && section !== "practice" ? "text-gold" : "hover:text-parchment"}>Learn</button>
-          <button type="button" onClick={openPractice} className={tab === "archive" && section === "practice" ? "text-gold" : "hover:text-parchment"}>Practice</button>
-          <button type="button" onClick={() => { setTab("analysis"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "analysis" ? "text-gold" : "hover:text-parchment"}>Progress</button>
-        </nav>
-      </SiteHeader>
+      <SiteHeader root="../" current="course" />
 
       <section className="probability-hero relative overflow-hidden border-b border-gold/10">
         <div className="subtle-grid absolute inset-0 opacity-50" />
         <div className="pointer-events-none absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full border border-gold/10" />
         <div className="pointer-events-none absolute -right-12 -top-20 h-[320px] w-[320px] rounded-full border border-gold/10" />
-        <div className="probability-hero-inner relative mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-[1.3fr_.7fr] md:items-center md:px-10 md:py-20">
+        <div className="probability-hero-inner relative mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-1 md:items-center md:px-10 md:py-20">
           <div className="art-text">
-            <div className="eyebrow mb-5">A chamber beyond certainty</div>
-            <h1 className="serif max-w-3xl text-4xl leading-[1.1] text-parchment sm:text-5xl md:text-7xl">Learn the laws<br/><span className="italic text-gold">of the uncertain.</span></h1>
-            <p className="mt-6 max-w-xl text-sm leading-7 text-dim md:text-base">Enter the archive of probability. Begin with outcomes and counting, advance through Bayes and random variables, then approach the deeper machinery of limit theorems and stochastic processes.</p>
+            <h1 className="serif max-w-3xl text-4xl leading-[1.1] text-parchment sm:text-5xl md:text-7xl">Probability</h1>
+            <p className="mt-6 max-w-xl text-sm leading-7 text-dim md:text-base">From counting and Bayes' rule to random variables and limit theorems.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button onClick={() => { chooseLesson(visibleLessons.find(l => !completed.includes(l.id))?.id ?? visibleLessons[0]?.id ?? lessons[0].id); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/70 bg-gold px-5 py-3 text-xs font-bold uppercase tracking-[.15em] text-ongold transition hover:bg-goldhi">Continue learning <span className="ml-2">→</span></button>
-              <button onClick={() => { setTab("experiment"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/25 bg-ink/55 px-5 py-3 text-xs uppercase tracking-[.15em] text-gold transition hover:bg-gold/10">Explore a simulation</button>
             </div>
           </div>
-          <details className="learner-record"><summary>Study progress</summary>
-          <div className="probability-record-panel panel relative mx-auto w-full max-w-md p-6 md:p-8">
-            <div className="absolute right-6 top-5 text-3xl text-gold/70">☉</div>
-            <div className="eyebrow">Your record</div>
-            <div className="serif mt-5 text-3xl">{completedCount} <span className="text-lg text-dim">/ {lessons.length} lessons</span></div>
-            <div className="mt-4 h-1.5 overflow-hidden bg-track"><div className="h-full bg-gold transition-all" style={{ width: `${progress}%` }}/></div>
-            <div className="mt-2 flex justify-between text-[10px] uppercase tracking-[.12em] text-mutedgold"><span>Archive progress</span><span>{progress}%</span></div>
-            <div className="gold-rule my-6"/>
-            <div className="grid grid-cols-2 gap-4">
-              <div><div className="serif text-2xl">{attempts}</div><div className="mt-1 text-[10px] uppercase tracking-[.12em] text-dim">Trials attempted</div></div>
-              <div><div className="serif text-2xl">{averageAccuracy}%</div><div className="mt-1 text-[10px] uppercase tracking-[.12em] text-dim">Quiz accuracy</div></div>
-            </div>
-            <div className="gold-rule my-5"/>
-            <div className="flex items-center justify-between text-xs text-dim"><span>Today <strong className="text-gold">{hydrated ? goal.today : 0} / {goal.goal}</strong></span><button onClick={() => setTab("analysis")} className="text-gold hover:underline">🔥 {hydrated ? goal.streak : 0} day streak</button></div>
-            <p className="mt-4 text-xs leading-5 text-faint">Progress is saved on this browser. No account required.</p>
-          </div>
-          </details>
+
         </div>
       </section>
 
-      <section id="study" className="probability-study-section mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div className="art-text"><div className="eyebrow mb-3">Study workspace</div><h2 className="serif text-3xl md:text-4xl">Study</h2></div>
-          {createStudyModeTabs(createElement, {
-            items: [
-              { id: "archive", label: "Lessons" },
-              { id: "analysis", label: "Progress" },
-              { id: "experiment", label: "Experiments" },
-              { id: "coverage", label: "Topic map" },
-            ],
+      <section id="study" className="probability-study-section mx-auto max-w-[1440px] px-5 pt-4 pb-10 md:px-10 md:pt-5 md:pb-12">
+        <div className="mb-3 flex justify-end">
+          {createStudyWorkspaceMenu(createElement, {
             activeId: tab,
-            onSelect: (id) => setTab(id as "archive" | "analysis" | "experiment" | "coverage"),
-            className: "probability-section-tabs flex max-w-full flex-wrap border border-gold/20 bg-ink/70 p-1",
-            itemClassName: "px-4 py-2 text-xs uppercase tracking-[.12em]",
-            activeClassName: "bg-gold text-ongold",
-            inactiveClassName: "text-dim",
-            label: "Archive sections",
+            onSelect: (id) => setTab(id),
           })}
         </div>
 
         {tab === "analysis" ? (
           <Analysis />
-        ) : tab === "coverage" ? (
-          createLessonOutline(createElement, { lessons: visibleLessons, ranks, activeId, completed, onChoose: (id) => { chooseLesson(id); document.getElementById("study")?.scrollIntoView({ block: "start" }); } })
         ) : tab === "archive" ? (
           <div className="probability-learning-grid grid grid-cols-1 gap-6 md:grid-cols-[270px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
             <TopicPicker activeId={opened ? activeId : ""} completed={completed} onChoose={chooseLesson} title={opened ? activeLesson.title : "Choose a topic"} unit={opened ? unitOf[activeLesson.id] : ""} pathwayId={pathwayId} onPathwayChange={changePathway} />
@@ -316,7 +258,7 @@ export default function Home() {
 
               <div className="probability-mode-content mt-7" data-active-mode={section}>
                 {section === "theory" && <Theory lesson={activeLesson} />}
-                {section === "practice" && (activeLesson.quiz.length ? <Practice key={activeLesson.id} lessonId={activeLesson.id} onSelectLesson={chooseLesson} initialView={practiceView} initialDifficulty={practiceDifficulty} initialScope={practiceScope} /> : <div className="border border-dashed border-gold/25 p-8 text-center text-sm text-dim">No practice questions for this topic yet.</div>)}
+                {section === "practice" && (activeLesson.quiz.length ? <Practice key={activeLesson.id} lessonId={activeLesson.id} initialView={practiceView} initialDifficulty={practiceDifficulty} initialScope={practiceScope} /> : <div className="border border-dashed border-gold/25 p-8 text-center text-sm text-dim">No practice questions for this topic yet.</div>)}
                 <div hidden={section !== "test"}><Test currentLessonId={activeLesson.id} pathwayId={pathwayId} /></div>
                 {section === "illustration" && <Illustration lesson={activeLesson} />}
               </div>
@@ -325,10 +267,7 @@ export default function Home() {
                 {completed.includes(activeLesson.id) ? <span className="self-center text-xs text-gold">✓ Chapter recorded</span> : <button onClick={() => markComplete(activeLesson.id)} className="border border-transparent px-4 py-2.5 text-xs uppercase tracking-[.12em] text-dim hover:text-parchment">Mark chapter complete</button>}
               </div>
 
-              <div className="mt-5 flex justify-between border-t border-gold/15 pt-5">
-                <button onClick={() => chooseLesson(visibleLessons[Math.max(0, activeIndex - 1)].id)} disabled={activeIndex === 0} className="text-xs uppercase tracking-[.12em] text-mutedgold hover:text-gold disabled:opacity-25">← Previous</button>
-                <button onClick={() => chooseLesson(visibleLessons[Math.min(visibleLessons.length - 1, activeIndex + 1)].id)} disabled={activeIndex === visibleLessons.length - 1} className="text-xs uppercase tracking-[.12em] text-gold hover:text-parchment disabled:opacity-25">Next chapter →</button>
-              </div>
+
             </article>
             )}
           </div>
@@ -353,9 +292,6 @@ export default function Home() {
         )}
       </section>
 
-      <section id="path" className="mx-auto max-w-[1440px] px-5 py-8 md:px-10">
-        <button type="button" className="learner-navigation px-4" onClick={() => { setTab("coverage"); document.getElementById("study")?.scrollIntoView({ block: "start" }); }}>Browse course outline</button>
-      </section>
 
       <footer className="art-text mx-auto flex max-w-[1440px] flex-col justify-between gap-3 px-5 py-8 text-xs text-faint md:flex-row md:px-10"><span className="serif text-sm tracking-wide text-mutedgold">HIDDEN CHAMBER III · THE PROBABILITY ARCHIVE</span><span>Knowledge is the only lantern in the unknown.</span></footer>
     </main>

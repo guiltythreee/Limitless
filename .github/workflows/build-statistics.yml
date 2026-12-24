@@ -107,7 +107,17 @@ jobs:
         working-directory: tools/typing-next-source
         run: npx playwright install --with-deps chromium
       - name: Verify complete Statistics chapter downloads offline
+        env:
+          STUDY_WORKSPACE_SCREENSHOT_DIR: ${{ runner.temp }}/study-workspace-review/statistics
         run: node ./tools/typing-next-source/scripts/audit-statistics-offline-chapter.mjs
+      - name: Upload Statistics workspace screenshots for visual review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: study-workspace-review-statistics-${{ github.sha }}
+          path: ${{ runner.temp }}/study-workspace-review/statistics/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload validated Statistics export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
