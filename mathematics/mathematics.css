@@ -145,7 +145,7 @@ html[data-theme="light"] .mathematics-mobile-nav>.mathematics-global a{color:#67
   font-size: .75rem;
 }
 
-html[data-theme="light"] .mathematics-top-title small, html[data-theme="light"] .mathematics-eyebrow { color:#62408f; }
+html[data-theme="light"] .mathematics-top-title small, html[data-theme="light"] .mathematics-eyebrow { color:var(--ll-secondary); }
 
 /* Keep every planned topic visible while improving the directory's reading scale. */
 .mathematics-page .mathematics-hero {
