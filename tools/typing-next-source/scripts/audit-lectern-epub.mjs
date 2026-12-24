@@ -664,6 +664,19 @@ try {
         return { id: get("id"), href: get("href"), mediaType: get("media-type"), properties: get("properties") };
       });
       const packageManifest = new Map(packageItems.map(item => [item.id, item]));
+      if (fixture.key === "w3c-relative-resource") {
+        const spineXhtml = await Promise.all(actualSpineIds.map(async id => {
+          const item = packageManifest.get(id);
+          if (!item?.mediaType.toLowerCase().includes("xhtml")) return "";
+          const href = decodeURIComponent(item.href.split(/[?#]/, 1)[0]);
+          const target = href.startsWith("/")
+            ? path.posix.normalize(href.replace(/^\\/+/, ""))
+            : path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), href));
+          return await packageZip.file(target).async("string");
+        }));
+        assert.ok(spineXhtml.some(content => /alt=["']Photograph of a medieval monastery["']/i.test(content)),
+          "the W3C relative-resource output must preserve the broken image's descriptive alt text");
+      }
       for (const id of actualSpineIds) {
         const item = packageManifest.get(id);
         assert.ok(item, fixture.key + " output spine references must resolve to manifest items");
