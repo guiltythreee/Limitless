@@ -146,6 +146,10 @@ for (const [pagePath, sidebarClass] of [
   const duplicateSidebarMarkup = new RegExp(`<[^>]+class="[^"]*\\b${sidebarClass}\\b`);
   assert.ok(!duplicateSidebarMarkup.test(source), `${pagePath} removes the duplicate Studies sidebar group`);
   assert.ok(!source.includes('aria-label="Study links"'), `${pagePath} avoids duplicating global destinations in the course sidebar`);
+  if (pagePath === "guesstimation/index.html") {
+    assert.ok(!source.includes('href="../#continue-learning">← All studies</a>'), `${pagePath} uses shared global navigation instead of a duplicate local back button`);
+    assert.ok(source.includes('<nav class="study-nav" aria-label="Global navigation">'), `${pagePath} retains the shared global navigation`);
+  }
 }
 const learnerExperienceCss = readFileSync(resolve(root, "shared/studies/learner-experience.css"), "utf8");
 assert.ok(learnerExperienceCss.includes(":is(.combinatorics-page, .guesstimation-page) .study-hero"), "Combinatorics and Guesstimation use the shared compact hero treatment");
