@@ -1,7 +1,7 @@
 # Limitless visual development project
 
-**Status:** foundation and contributor guardrails integrated on current mainline; rendered route acceptance and owner visual review remain open.  
-**Base:** `main` at `4cb552bda6c7b7cd9508b9b4d3dded5d902b9e9`.  
+**Status:** foundation and contributor guardrails prepared in a current-main integration PR; rendered route acceptance and owner visual review remain open.  
+**Base:** `main` at `a50f62d7a8384204e0d7ee0e7448872eced2f85d`.  
 **Current integration:** [PR #1475](https://github.com/guiltythreee/Limitless/pull/1475), branch `integration/visual-foundation-current-main-v2-20261224`; supersedes stale-base PR #1468.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
