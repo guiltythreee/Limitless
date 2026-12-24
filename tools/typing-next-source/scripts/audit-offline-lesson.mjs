@@ -7,8 +7,8 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 const moduleName = process.env.OFFLINE_MODULE || "probability";
 const moduleConfigs = {
-  probability: { sourceDir: "probability-source", storageKey: "hc3-progress-v3", contentModule: "../../../probability-source/app/content/index.ts", questionsModule: "../../../probability-source/app/lib/questions.ts", exportModule: "../../../probability-source/app/lib/offline-export.ts", defaultLessonId: "sample-space", basePath: "/probability/" },
-  "linear-algebra": { sourceDir: "linear-algebra-source", storageKey: "la-progress-v1", contentModule: "../../../linear-algebra-source/app/content/index.ts", questionsModule: "../../../linear-algebra-source/app/lib/questions.ts", exportModule: "../../../linear-algebra-source/app/lib/offline-export.ts", defaultLessonId: "vectors-linear-combinations", basePath: "/linear-algebra/" },
+  probability: { sourceDir: "probability-source", storageKey: "hc3-progress-v3", contentModule: "../../../probability-source/app/content/index.ts", questionsModule: "../../../probability-source/app/lib/questions.ts", exportModule: "../../../probability-source/app/lib/offline-export.ts", defaultLessonId: "sample-space", basePath: "/probability/", courseTitle: "Probability", courseHero: ".probability-hero-inner", studiesHero: ".probability-studies-hero" },
+  "linear-algebra": { sourceDir: "linear-algebra-source", storageKey: "la-progress-v1", contentModule: "../../../linear-algebra-source/app/content/index.ts", questionsModule: "../../../linear-algebra-source/app/lib/questions.ts", exportModule: "../../../linear-algebra-source/app/lib/offline-export.ts", defaultLessonId: "vectors-linear-combinations", basePath: "/linear-algebra/", courseTitle: "Linear Algebra", courseHero: ".algebra-hero-inner", studiesHero: ".algebra-studies-hero" },
 };
 const config = moduleConfigs[moduleName];
 assert.ok(config, "unsupported offline lesson module: " + moduleName);
@@ -28,6 +28,23 @@ function escapeHtml(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[character]);
+}
+
+async function assertCompactIntro(page, selector, label, { maxHeadingPx, maxPaddingPx }) {
+  const metrics = await page.locator(selector).evaluate((element) => {
+    const style = getComputedStyle(element);
+    const heading = element.querySelector("h1");
+    assert.ok(heading, "intro heading exists");
+    return {
+      minHeight: style.minHeight,
+      paddingTop: Number.parseFloat(style.paddingTop),
+      paddingBottom: Number.parseFloat(style.paddingBottom),
+      headingPx: Number.parseFloat(getComputedStyle(heading).fontSize),
+    };
+  });
+  assert.equal(metrics.minHeight, "0px", label + " does not retain a decorative minimum height");
+  assert.ok(metrics.paddingTop <= maxPaddingPx && metrics.paddingBottom <= maxPaddingPx, label + " uses compact vertical padding");
+  assert.ok(metrics.headingPx <= maxHeadingPx, label + " uses the compact shared heading scale");
 }
 
 const lesson = lessons.find((item) => item.id === lessonId);
@@ -116,6 +133,21 @@ try {
       rewardLedger: [], bookmarks: [], drafts: {}, goal: 10, goalByDay: {},
     }));
   }, { storageKey: config.storageKey, questionKey: lessonQuestions[0].key });
+  await uiPage.setViewportSize({ width: 1280, height: 900 });
+  await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
+  await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
+  await assertCompactIntro(uiPage, config.courseHero, moduleName + " desktop course intro", { maxHeadingPx: 56, maxPaddingPx: 30 });
+  await uiPage.goto(origin + basePath + "studies/");
+  await uiPage.getByRole("heading", { name: config.courseTitle, exact: true }).waitFor();
+  await assertCompactIntro(uiPage, config.studiesHero, moduleName + " desktop Studies intro", { maxHeadingPx: 48, maxPaddingPx: 26 });
+  await uiPage.setViewportSize({ width: 390, height: 844 });
+  await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
+  await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
+  await assertCompactIntro(uiPage, config.courseHero, moduleName + " mobile course intro", { maxHeadingPx: 42, maxPaddingPx: 18 });
+  await uiPage.goto(origin + basePath + "studies/");
+  await uiPage.getByRole("heading", { name: config.courseTitle, exact: true }).waitFor();
+  await assertCompactIntro(uiPage, config.studiesHero, moduleName + " mobile Studies intro", { maxHeadingPx: 40, maxPaddingPx: 18 });
+  await uiPage.setViewportSize({ width: 1280, height: 900 });
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
   await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
   // The chapter navigator must open a published lesson in another sequence.
