@@ -144,6 +144,22 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   assert.ok(heroDescription[1].trim().length <= 100, `${app} course introduction stays under 100 characters so the Study workspace enters the first screen sooner`);
 }
 
+for (const [app, title] of [
+  ["probability-source", "Probability"],
+  ["linear-algebra-source", "Linear Algebra"],
+  ["logical-reasoning-source", "Logical Reasoning"],
+]) {
+  const page = readFileSync(resolve(root, app, "app/page.tsx"), "utf8");
+  assert.ok(page.includes(`<h1 className="serif max-w-3xl text-4xl leading-[1.1] text-parchment sm:text-5xl md:text-7xl">${title}</h1>`), `${app} uses the discipline name as its course heading`);
+  assert.ok(!page.includes("Learn the laws<br/>") && !page.includes("Learn the language<br/>"), `${app} removes the oversized two-line marketing slogan`);
+  assert.ok(!page.includes("Study workspace"), `${app} does not add a redundant Study workspace label`);
+  const studies = readFileSync(resolve(root, app, "app/studies/page.tsx"), "utf8");
+  const heroStart = studies.indexOf('<section id="overview"');
+  const heroEnd = studies.indexOf("</section>", heroStart);
+  const hero = studies.slice(heroStart, heroEnd);
+  assert.ok(!hero.includes("Active discipline") && !hero.includes("learning route"), `${app} keeps internal route metadata out of the learner introduction`);
+}
+
 for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
   const practice = readFileSync(resolve(root, app, "app/components/Practice.tsx"), "utf8");
   assert.ok(practice.includes('data-study-review-menu="true"'), `${app} groups secondary review destinations in one disclosure`);
@@ -196,8 +212,9 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   assert.ok(!page.includes('label: "Topic map"'), `${app} keeps one chapter-navigation surface instead of a duplicate Topic map`);
   assert.ok(!page.includes("Browse course outline"), `${app} does not repeat the chapter outline action at the page bottom`);
   assert.equal((page.match(/createStudyWorkspaceMenu\(/g) ?? []).length, 1, `${app} exposes one compact primary/More workspace navigation`);
-  assert.ok(page.includes('<div className="mb-5 flex flex-wrap items-end justify-between gap-4">'), `${app} keeps the workspace header compact`);
-  assert.ok(page.includes('<div className="eyebrow mb-3">Study workspace</div><h2 className="serif text-3xl md:text-4xl">Study</h2>'), `${app} uses a clear and consistent Study heading`);
+  assert.ok(page.includes('<div className="mb-3 flex justify-end">'), `${app} keeps only the compact workspace controls above the lesson`);
+  assert.ok(!page.includes('<div className="eyebrow mb-3">Study workspace</div>'), `${app} does not repeat the Study workspace heading below the course title`);
+  assert.ok(!page.includes('<h2 className="serif text-3xl md:text-4xl">Study</h2>'), `${app} does not spend a second heading on the already-selected course`);
   assert.ok(!page.includes('id: "archive", label: "Lessons"') && !page.includes('id: "analysis", label: "Progress"') && !page.includes('id: "experiment", label: "Experiments"'), `${app} does not render three equally prominent top-level workspace tabs`);
   assert.ok(!page.includes("Explore a simulation") && !page.includes("Explore a 2×2 matrix") && !page.includes("Explore a truth table"), `${app} does not repeat the Experiments destination in its hero`);
 }
@@ -362,8 +379,8 @@ for (const [app, workflowPath] of [
 
 const learnerExperienceCss = readFileSync(resolve(root, "shared/studies/learner-experience.css"), "utf8");
 assert.match(learnerExperienceCss, /:is\(\.probability-hero, \.algebra-hero, \.reasoning-hero\)\s*:is\(\.probability-hero-inner, \.algebra-hero-inner, \.reasoning-hero-inner\)\s*\{[^}]*min-height:\s*0\s*!important/s, "shared course-intro styles override the legacy 430px hero minimum");
-assert.match(learnerExperienceCss, /:is\(\.probability-hero, \.algebra-hero, \.reasoning-hero\)[\s\S]*?font-size:\s*clamp\(2rem, 3\.6vw, 3rem\)\s*!important/s, "shared course-intro typography uses the tighter title scale");
-assert.match(learnerExperienceCss, /:is\(\.probability-studies-page, \.algebra-studies-page, \.reasoning-studies-page\)[\s\S]*?font-size:\s*clamp\(2rem, 3vw, 2\.55rem\)\s*!important/s, "discipline landing intros use the tighter shared heading scale");
+assert.match(learnerExperienceCss, /:is\(\.probability-hero, \.algebra-hero, \.reasoning-hero\)[\s\S]*?font-size:\s*clamp\(1\.9rem, 3\.2vw, 2\.65rem\)\s*!important/s, "shared course-intro typography uses the tighter title scale");
+assert.match(learnerExperienceCss, /:is\(\.probability-studies-page, \.algebra-studies-page, \.reasoning-studies-page\)[\s\S]*?font-size:\s*clamp\(1\.9rem, 2\.8vw, 2\.4rem\)\s*!important/s, "discipline landing intros use the tighter shared heading scale");
 
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__primary"), "the primary Progress action has compact shared styling");
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__options"), "secondary workspace views use the shared disclosure menu");
