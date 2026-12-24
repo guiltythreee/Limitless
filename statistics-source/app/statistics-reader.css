@@ -320,3 +320,12 @@ html[data-theme="light"] body.study-neon .statistics-studies-page .studies-landi
 }
 @media(prefers-reduced-motion:reduce){.statistics-practice *{scroll-behavior:auto;transition:none}}
 
+
+/* The shared player keeps direct palette children rigid by default. The Statistics
+   palette is itself a horizontal scroller, so it must take the remaining row width
+   rather than its 165-button intrinsic width. */
+.statistics-practice-player .statistics-practice-palette .statistics-practice-palette__items {
+  flex: 1 1 0%;
+  width: 0;
+  min-width: 0;
+}
