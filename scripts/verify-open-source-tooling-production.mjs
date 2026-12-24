@@ -182,4 +182,5 @@ if (isLoopbackOrigin) {
   }
 }
 
-console.log(`Open-source tooling production smoke passed: ${checks.length + publishedCourseAssetCount + sourceOnlyPaths.length} routes/assets.`);
+const verifiedSourcePathCount = isLoopbackOrigin ? 0 : sourceOnlyPaths.length;
+console.log(`Open-source tooling production smoke passed: ${checks.length + publishedCourseAssetCount + verifiedSourcePathCount} routes/assets.`);
