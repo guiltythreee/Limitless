@@ -185,6 +185,7 @@ async function auditPage(route, viewport, theme) {
       themeApplied: rendered?.theme ?? null,
       themePersisted: rendered?.storedTheme === theme,
       overflow: failures.some((item) => item.includes("horizontal overflow")),
+      overflowNodes: rendered?.overflowNodes ?? [],
       browserErrors: pageErrors,
       browserErrorDetails: pageErrorDetails,
       consoleErrors,
