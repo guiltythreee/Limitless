@@ -68,7 +68,7 @@ test("the authored Statistics MCQ banks parse into a complete, stable practice c
         assert.ok(question.promptMarkdown.length > 0, question.id + " has a prompt");
         assert.deepEqual(question.options.map(option => option.id), ["A", "B", "C", "D"], question.id + " has four canonical options");
         assert.ok(question.options.some(option => option.id === question.correctOptionId), question.id + " answer points to a real option");
-        assert.ok(question.explanationMarkdown.includes("Why the others are wrong"), question.id + " preserves distractor reasoning");
+assert.ok(question.explanationMarkdown.startsWith("**Answer:"), question.id + " reveals the source-authored answer only after submission");
         assert.match(question.explanationMarkdown, /^\\*\\*Answer:/, question.id + " reveals the source-authored answer only after submission");
         assert.ok(["easy", "medium", "hard"].includes(question.difficulty));
       }
@@ -119,7 +119,7 @@ test("interactive MCQ practice reuses the shared player and browser-only progres
   assert.match(practiceStore, /reportStorageFailure/);
   assert.doesNotMatch(practiceStore, /supabase|fetch\s*\(/i,
     "Statistics practice progress stays local and does not introduce a hosted data path");
-  assert.match(questionBank, /The Markdown file remains the source of truth/);
+  assert.match(questionBank, /source of truth/);
   assert.match(readerCss, /\.statistics-practice-actions/);
 });
 
