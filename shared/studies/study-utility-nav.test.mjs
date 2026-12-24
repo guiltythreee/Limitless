@@ -147,7 +147,7 @@ for (const [pagePath, sidebarClass] of [
   assert.ok(!duplicateSidebarMarkup.test(source), `${pagePath} removes the duplicate Studies sidebar group`);
   assert.ok(!source.includes('aria-label="Study links"'), `${pagePath} avoids duplicating global destinations in the course sidebar`);
   if (pagePath === "guesstimation/index.html") {
-    assert.ok(source.includes('href="../#continue-learning">← All studies</a>'), `${pagePath} retains its contextual return link`);
+    assert.ok(!source.includes('href="../#continue-learning">← All studies</a>'), `${pagePath} uses shared global navigation instead of a duplicate local back button`);
     assert.ok(source.includes('<nav class="study-nav" aria-label="Global navigation">'), `${pagePath} retains the shared global navigation`);
   }
 }
