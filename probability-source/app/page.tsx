@@ -231,7 +231,7 @@ export default function Home() {
   <button
     type="button"
     data-offline-lesson-download="true"
-    aria-label="Download current lesson for offline study"
+    aria-label="Download offline lesson for the current chapter"
     title="Includes this lesson’s content and any available quiz; excludes prerequisites and saved progress."
     onClick={() => downloadOfflineLesson(activeLesson, unitOf[activeLesson.id])}
     className="ml-auto border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.12em] text-gold transition hover:bg-gold/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
