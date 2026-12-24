@@ -178,6 +178,49 @@ html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics
     [data-study-mode-tabs] [role="tab"] { flex: 1 1 auto; padding-inline: 10px !important; }
   .learner-navigation { padding: 10px; }
 }
+/* Mathematics courses with a single lesson view use the same compact entry rhythm. */
+:is(.combinatorics-page, .guesstimation-page) .study-hero {
+  min-height: 0;
+  padding: clamp(16px, 2.8vw, 28px) !important;
+  margin-block: 0 16px;
+}
+:is(.combinatorics-page, .guesstimation-page) .study-hero h1 {
+  margin-block: 4px 8px;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.08;
+}
+:is(.combinatorics-page, .guesstimation-page) .study-hero p {
+  max-width: 72ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+:is(.combinatorics-page, .guesstimation-page)
+  :is(.combinatorics-lesson-content, .guesstimation-lesson-content) :is(p, li) {
+  max-width: 72ch;
+}
+:is(.combinatorics-page, .guesstimation-page)
+  :is(.combinatorics-lesson-content, .guesstimation-lesson-content) {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.gt .hero {
+  min-height: 0;
+  padding: clamp(18px, 2.8vw, 28px);
+}
+.gt .hero h1 {
+  margin-block: 8px 10px;
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  line-height: 1.08;
+}
+.gt .hero p,
+.gt .intro {
+  max-width: 72ch;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.gt .overview { margin-top: 18px; }
+
 @media (prefers-reduced-motion: reduce) {
   :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
     :where(button, a, summary) { scroll-behavior: auto; transition: none; }
