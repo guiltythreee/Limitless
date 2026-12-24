@@ -165,6 +165,10 @@ const maxDailyQuantMinutes=dailyBlocks.reduce((sum,item)=>sum+Number(item.time.m
 assert.ok(maxDailyQuantMinutes<=90,"the routine must fit the 1–1.5 hour semester Quant allocation");
 const projectBlock=QUANT_CAREER_TRACK.weeklyRoutine.find(item=>item.label==="Research project");
 assert.match(projectBlock.detail,/replace.*blocks/i,"project sessions must replace routine study blocks, not add hours");
+const dealerProjectStage = QUANT_CAREER_TRACK.stages.find((stage) => stage.id === "project");
+assert.equal(dealerProjectStage.topicAction, "autonomous-dealer");
+assert.ok(dealerProjectStage.topics.includes("autonomous-dealer"));
+assert.match(dealerProjectStage.tasks[0], /RFQ auction/i);
 assert.match(QUANT_CAREER_TRACK.workload,/5–6 hours\/day total/);
 assert.match(QUANT_CAREER_TRACK.workload,/3–4 hours\/day total/);
 assert.ok(QUANT_CAREER_TRACK.studySchedule.holiday.degree&&QUANT_CAREER_TRACK.studySchedule.holiday.quant);
