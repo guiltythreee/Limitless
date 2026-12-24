@@ -256,6 +256,13 @@ html[data-theme="light"] body.study-neon .statistics-studies-page .studies-landi
 .statistics-practice-storage-note button{border:0;background:none;color:var(--le-cyan);cursor:pointer;font:inherit;text-decoration:underline}
 .statistics-practice-player{margin-top:.75rem}
 .statistics-practice-palette{display:flex;align-items:center;gap:.35rem;min-width:0;padding:.45rem .7rem}
+[data-learning-player] .statistics-practice-palette {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
 .statistics-practice-back{flex:0 0 auto;min-height:34px;padding:.35rem .55rem;border:1px solid var(--le-line);border-radius:.45rem;background:var(--le-surface);color:var(--le-ink);cursor:pointer;font:inherit;font-size:.76rem}
 .statistics-practice-palette__items{display:flex;flex:1 1 auto;gap:.25rem;min-width:0;overflow-x:auto;padding:.2rem}
 /* The shared shell keeps direct palette children rigid. The Statistics palette
