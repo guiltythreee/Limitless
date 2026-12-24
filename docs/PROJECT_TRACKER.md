@@ -1,6 +1,6 @@
 # Current checkpoint — PR #1409 Study workspace and Statistics practice — 24 December 2026
 
-PR [#1409](https://github.com/guiltythreee/Limitless/pull/1409), branch `feat/probability-focused-study-workspace-20261224`. Mainline is synchronized through merge commit `38a5e80ce4754aa9eda10bf2b4ad5ed800d52097`; compare reports 0 commits behind. Current branch head before this tracker refresh: `bffded5123638b9ad3e09465f23248893ebdc6e3`. PR remains open and Draft pending explicit owner visual approval. No production deployment.
+PR [#1409](https://github.com/guiltythreee/Limitless/pull/1409), branch `feat/probability-focused-study-workspace-20261224`. Mainline is synchronized through merge commit `38a5e80ce4754aa9eda10bf2b4ad5ed800d52097`; compare reports 0 commits behind. The tested Statistics UI/browser checkpoint is `e34b00849da10f56c8f98fae26dabe7b7805c6f1`; subsequent changes are limited to the mobile-menu audit correction, EPUB diagnostics, a minor Statistics CSS cleanup and structural assertions. Latest exact-head CI is rerunning on the current PR branch. PR remains open and Draft pending explicit owner visual approval. No production deployment.
 
 ## Delivered
 
