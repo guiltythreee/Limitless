@@ -85,6 +85,19 @@ function contrastRatio(foreground, background) {
   return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
 }
 
+async function assertNoHorizontalOverflow(page, label) {
+  const metrics = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+  }));
+  assert.ok(
+    metrics.document <= metrics.viewport + 1 && metrics.body <= metrics.viewport + 1,
+    label + " must not create horizontal page overflow (viewport " + metrics.viewport +
+      "px, document " + metrics.document + "px, body " + metrics.body + "px)",
+  );
+}
+
 async function assertStatisticsLightHeroContrast(page, label) {
   const styles = await page.locator(".statistics-studies-page .studies-landing__hero").evaluate(hero => {
     const title = hero.querySelector("h1");
