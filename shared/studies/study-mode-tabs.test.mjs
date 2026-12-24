@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createStudyModeTabs } from "./StudyModeTabs.ts";
+import { createStudyWorkspaceMenu } from "./StudyWorkspaceMenu.ts";
 
 const h = (type, props, ...children) => ({ type, props: props ?? {}, children });
 const selected = [];
@@ -33,6 +34,36 @@ tabs.children[0].props.onKeyDown({
 assert.equal(prevented, true);
 assert.equal(focusedIndex, 1);
 assert.deepEqual(selected, ["quiz", "quiz"]);
+
+const workspaceSelections = [];
+const archiveMenu = createStudyWorkspaceMenu(h, {
+  activeId: "archive",
+  onSelect: (id) => workspaceSelections.push(id),
+});
+assert.equal(archiveMenu.props.role, "group");
+assert.equal(archiveMenu.props["aria-label"], "Study workspace navigation");
+assert.equal(archiveMenu.children.length, 2, "the workspace keeps one primary action and one More disclosure");
+assert.equal(archiveMenu.children[0].children[0], "Study progress", "Progress is a small explicit action, not a peer tab");
+assert.equal(archiveMenu.children[1].type, "details", "secondary destinations are progressively disclosed");
+assert.equal(archiveMenu.children[1].children[0].children[0], "More");
+assert.equal(archiveMenu.children[1].children[1].children[0].children[0], "Experiments", "Experiments stays available under More");
+archiveMenu.children[0].props.onClick();
+assert.deepEqual(workspaceSelections, ["analysis"]);
+
+const progressMenu = createStudyWorkspaceMenu(h, { activeId: "analysis", onSelect: (id) => workspaceSelections.push(id) });
+assert.equal(progressMenu.children[0].children[0], "Back to lessons");
+assert.equal(progressMenu.children[1].children[1].children[0].children[0], "Experiments");
+
+const experimentMenu = createStudyWorkspaceMenu(h, { activeId: "experiment", onSelect: (id) => workspaceSelections.push(id) });
+assert.equal(experimentMenu.children[0].children[0], "Back to lessons");
+assert.equal(experimentMenu.children[1].children[1].children[0].children[0], "Study progress");
+const disclosureState = { open: true };
+experimentMenu.children[1].children[1].children[0].props.onClick({
+  currentTarget: { closest: () => disclosureState },
+});
+assert.equal(disclosureState.open, false, "choosing a secondary destination closes the More disclosure");
+assert.deepEqual(workspaceSelections, ["analysis", "analysis"]);
+
 
 const custom = createStudyModeTabs(h, {
   items: [{ id: "archive", label: "Lessons" }, { id: "analysis", label: "Analysis" }],
@@ -125,7 +156,8 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   assert.ok(!page.includes("page navigation"), `${app} does not repeat Learn / Practice / Progress in a second header row`);
   assert.ok(!page.includes('label: "Topic map"'), `${app} keeps one chapter-navigation surface instead of a duplicate Topic map`);
   assert.ok(!page.includes("Browse course outline"), `${app} does not repeat the chapter outline action at the page bottom`);
-  assert.equal((page.match(/label: "Progress"/g) ?? []).length, 1, `${app} exposes Progress in one canonical study navigation`);
+  assert.equal((page.match(/createStudyWorkspaceMenu\(/g) ?? []).length, 1, `${app} exposes one compact primary/More workspace navigation`);
+  assert.ok(!page.includes('id: "archive", label: "Lessons"') && !page.includes('id: "analysis", label: "Progress"') && !page.includes('id: "experiment", label: "Experiments"'), `${app} does not render three equally prominent top-level workspace tabs`);
   assert.ok(!page.includes("Explore a simulation") && !page.includes("Explore a 2×2 matrix") && !page.includes("Explore a truth table"), `${app} does not repeat the Experiments destination in its hero`);
 }
 
