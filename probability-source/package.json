@@ -11,7 +11,7 @@
     "test:rewards": "node --check ../shared/rewards.mjs && node --check ../shared/profile.mjs && node --check ../shared/projects.mjs && node --check ../shared/level-notifications.mjs && node --check ../meta/meta.js && node ../supabase/cloud-sync.test.mjs && node scripts/test-reward-standard.mjs && node scripts/test-reward-store.mjs && node ../shared/calibrate-week.mjs",
     "test:header": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve-hook.mjs scripts/test-site-header.mjs && node app/studies/probability-landing.test.mjs",
     "test:offline-export": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve-hook.mjs --test app/lib/offline-export.test.mjs",
-    "test:curriculum-evidence": "node scripts/test-curriculum-evidence.mjs && npm run test:loading-resilience && node --import ./scripts/ts-resolve-hook.mjs --test scripts/book-02-topics.test.mjs scripts/lesson-09-1-practice.test.mjs",
+    "test:curriculum-evidence": "node scripts/test-curriculum-evidence.mjs && npm run test:loading-resilience && node --import ./scripts/ts-resolve-hook.mjs --test scripts/book-02-topics.test.mjs scripts/lesson-09-1-practice.test.mjs scripts/chapter1-study.test.mjs",
     "test:loading-resilience": "node scripts/test-book-loading-resilience.mjs"
   },
   "dependencies": {
