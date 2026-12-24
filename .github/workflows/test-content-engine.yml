@@ -97,6 +97,7 @@ jobs:
           node --check scripts/validate-curriculum-quality-change-impact.mjs
           node --check scripts/test-curriculum-quality-change-impact.mjs
           node --check scripts/test-studies-visual-system.mjs
+          node --check scripts/test-visual-foundation.mjs
           node --check scripts/test-studies-design-system.mjs
           node --check scripts/render-academic-directories.mjs
           node --check scripts/render-academic-navigation.mjs
@@ -153,7 +154,9 @@ jobs:
           CURRICULUM_QUALITY_PROFILES_ONLY: "true"
         run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
       - name: Verify shared Studies visual system
-        run: node scripts/test-studies-visual-system.mjs
+        run: |
+          node scripts/test-studies-visual-system.mjs
+          node scripts/test-visual-foundation.mjs
       - name: Verify Studies design-system gallery and component contracts
         run: node scripts/test-studies-design-system.mjs
       - name: Verify learner-facing curriculum boundary

@@ -800,3 +800,114 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
   .learning-pulse-details>summary span:last-child { margin-left: 0; text-align: left; }
   .learning-pulse-details-content { padding: 0 2px 4px; }
 }
+
+/* Shared visual roles: stable surfaces and readable type in both themes. */
+.home-dashboard-page {
+  font-family: var(--ll-font-ui);
+  --home-panel: var(--ll-surface);
+  --home-panel-strong: var(--ll-surface);
+  --home-border: var(--ll-line);
+  --home-ink: var(--ll-ink);
+  --home-muted: var(--ll-muted);
+  --home-blue: var(--ll-accent);
+  color: var(--ll-ink);
+}
+.home-dashboard-page .home-topbar { min-height: 66px; border-bottom-color: var(--ll-line); }
+.home-dashboard-page .global-search { height: 42px; background: var(--ll-surface); border-color: var(--ll-line); }
+.home-dashboard-page .global-search input { font-size: .9375rem; color: var(--ll-ink); }
+.home-dashboard-page .side-link { font-size: .9375rem; line-height: 1.35; }
+.home-dashboard-page .side-link.active {
+  box-shadow: inset 3px 0 var(--ll-accent);
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+}
+.home-dashboard-page .home-main { padding: clamp(16px, 2.5vw, 38px); }
+.home-dashboard-page .welcome-banner {
+  min-height: 145px;
+  border-color: var(--ll-line);
+  background: radial-gradient(ellipse at 88% 0%, color-mix(in srgb, var(--ll-secondary) 16%, transparent), transparent 42%),
+    linear-gradient(110deg, var(--ll-surface), var(--ll-surface-raised));
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--ll-ink) 12%, transparent);
+}
+.home-dashboard-page .welcome-copy h1 {
+  color: var(--ll-ink);
+  font-family: var(--ll-font-ui);
+  font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  text-shadow: none;
+}
+.home-dashboard-page .welcome-copy p,
+.home-dashboard-page .panel-heading p {
+  color: var(--ll-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.home-dashboard-page .dashboard-panel { border-color: var(--ll-line); border-radius: var(--ll-radius); }
+.home-dashboard-page .panel-heading h2 { font-size: clamp(1.3rem, 2vw, 1.75rem); }
+.home-dashboard-page .learning-card,
+.home-dashboard-page .shortcut-card { border-color: var(--ll-line); border-radius: var(--ll-radius); }
+.home-dashboard-page .learning-card small,
+.home-dashboard-page .shortcut-card small { font-size: .9375rem; line-height: 1.5; }
+.home-dashboard-page .primary-link {
+  background: var(--ll-accent);
+  color: var(--ll-accent-ink);
+  min-height: 42px;
+  font-size: .9375rem;
+}
+.home-dashboard-page .learning-intelligence-panel { margin-block: 18px; }
+.home-more-workspaces {
+  margin-top: 20px;
+  border: 1px solid var(--ll-line);
+  border-radius: var(--ll-radius);
+  background: var(--ll-surface);
+}
+.home-more-workspaces > summary { cursor: pointer; padding: 15px 18px; color: var(--ll-ink); font-weight: 650; }
+.home-more-workspaces-body { display: grid; gap: 12px; padding: 0 14px 14px; }
+@media (max-width: 700px) {
+  .home-dashboard-page .home-main { padding: 14px 12px 28px; }
+  .home-dashboard-page .welcome-banner { min-height: 0; }
+}
+
+/* Keep supporting dashboard metadata legible without promoting it above primary content. */
+.home-dashboard-page .learning-pulse-quickview-meta { font-size: .8125rem; line-height: 1.5; }
+.home-dashboard-page .learning-pulse-quickview-scope { font-size: .75rem; line-height: 1.5; }
+.home-dashboard-page .learning-pulse-details > summary { font-size: .875rem; }
+.home-dashboard-page .learning-pulse-details > summary span:last-child { font-size: .75rem; }
+
+/* Flatten legacy translucent dashboard panels onto dependable theme surfaces. */
+.home-dashboard-page :is(.dashboard-panel, .shortcut-card, .learning-card, .all-modules-panel .card) {
+  background: var(--ll-surface);
+  border-color: var(--ll-line);
+  backdrop-filter: none;
+}
+.home-dashboard-page :is(.learning-card strong, .shortcut-card strong, .all-modules-panel .card h3) { color: var(--ll-ink); }
+.home-dashboard-page :is(.learning-card small, .shortcut-card small, .all-modules-panel .card p, .all-modules-panel .group-note, .panel-heading p) {
+  color: var(--ll-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.home-dashboard-page :is(.dashboard-eyebrow, .learning-label, .promo-copy > span, .all-modules-panel .status) {
+  font-size: .75rem;
+  letter-spacing: .06em;
+}
+.home-dashboard-page .card-open { font-size: .8125rem; }
+.home-dashboard-page .home-footer { font-size: .75rem; letter-spacing: .06em; }
+.home-dashboard-page .competition-promo p { font-size: .9375rem; line-height: 1.55; }
+.home-dashboard-page .competition-promo > a { font-size: .8125rem; }
+
+.home-dashboard-page .home-topbar,
+.home-dashboard-page .home-sidebar {
+  background: var(--ll-surface);
+  border-color: var(--ll-line);
+  backdrop-filter: none;
+}
+.home-dashboard-page .side-link { color: var(--ll-muted); }
+.home-dashboard-page .side-link.active {
+  color: var(--ll-ink);
+  background: var(--ll-surface-raised);
+}
+.home-dashboard-page .home-topbar .brand { color: var(--ll-accent); }
+.home-dashboard-page .home-footer { color: var(--ll-muted); }
+.home-dashboard-page .home-footer span { color: var(--ll-accent); }
