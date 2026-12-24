@@ -1526,3 +1526,21 @@ html[data-theme="light"] #cf-home-view .cr-launch-learning strong {
   .cr-topbar nav::-webkit-scrollbar { display:none; }
   .cr-topbar nav a { flex:0 0 auto; white-space:nowrap; }
 }
+
+
+/* Keep the Codeforces navigation scroller inside the header at mobile and 200% reflow. */
+.cr-topbar { box-sizing:border-box; width:100%; min-width:0; max-width:100%; }
+.cr-topbar nav {
+  flex:1 1 0;
+  width:auto;
+  min-width:0;
+  max-width:100%;
+  overflow-x:auto;
+  white-space:nowrap;
+  scrollbar-width:none;
+}
+.cr-topbar nav::-webkit-scrollbar { display:none; }
+.cr-topbar nav a { flex:0 0 auto; white-space:nowrap; }
+@media(max-width:760px) {
+  .cr-topbar nav { flex:1 1 100%; width:auto; min-width:0; max-width:100%; }
+}

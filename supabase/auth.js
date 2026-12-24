@@ -34,6 +34,7 @@
   `;
   document.head.append(style);
 
+  function mountAccount() {
   const host = document.createElement("div");
   host.className = "ll-account";
   const nav = document.querySelector(".topbar-actions") || document.querySelector(".nav-links") || document.querySelector(".competition-nav") || document.querySelector(".navbar") || document.querySelector("header");
@@ -132,4 +133,11 @@
     if (error) console.warn("Limitless session check:", error.message);
     paintMenu(data?.session?.user || null);
   });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountAccount, { once: true });
+  } else {
+    mountAccount();
+  }
 })();
