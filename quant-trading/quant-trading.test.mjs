@@ -391,7 +391,7 @@ assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career
   assert.ok(breached.ledger.some((event) => event.filled && event.breachUnits > 0),
     "the diagnostic ledger must expose a customer fill that breaches the limit");
   assert.ok(breached.ledger.every((event) =>
-    event.intervalPenalty === Number((event.breachUnits * 0.05).toFixed(4)));
+    event.intervalPenalty === Number((event.breachUnits * 0.05).toFixed(4))));
   assert.equal(
     breached.netPnl,
     Number((breached.markedPnlBeforeHedge - breached.hedgeCost - breached.positionLimitPenalty).toFixed(4))
