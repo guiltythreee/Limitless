@@ -674,8 +674,10 @@ try {
             : path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), href));
           return await packageZip.file(target).async("string");
         }));
-        assert.ok(spineXhtml.some(content => /alt=["']Photograph of a medieval monastery["']/i.test(content)),
-          "the W3C relative-resource output must preserve the broken image's descriptive alt text");
+        assert.ok(spineXhtml.some(content =>
+          content.includes('alt="Photo of a large medieval building with a church bell tower on its left end."') &&
+          content.includes("<figcaption>Photograph of a medieval monastery</figcaption>")
+        ), "the W3C relative-resource output must preserve the image's descriptive alt text and caption");
       }
       for (const id of actualSpineIds) {
         const item = packageManifest.get(id);
