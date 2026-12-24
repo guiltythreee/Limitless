@@ -231,7 +231,7 @@ try {
     const practiceRoute = origin + "/statistics/chapters/chapter-01/practice/";
     const practiceResponse = await screenshotPage.goto(practiceRoute, { waitUntil: "networkidle" });
     assert.equal(practiceResponse?.status(), 200, "Statistics chapter 1 interactive practice route is published");
-    await screenshotPage.getByRole("heading", { name: /Practice · Descriptive Statistics and Heavy Tails/ }).waitFor();
+    await screenshotPage.getByRole("heading", { name: "Practice", exact: true }).waitFor();
     const practiceQuestions = screenshotPage.locator("[data-statistics-question]");
     assert.equal(await practiceQuestions.count(), 165, "the chapter list exposes all 165 authored MCQs");
     await captureScreenshot(screenshotPage, "practice-list-desktop-dark", { fullPage: true });
