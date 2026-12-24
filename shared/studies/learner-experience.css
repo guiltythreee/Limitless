@@ -728,6 +728,14 @@ html body.mathematics-page .mathematics-main .mathematics-meta {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr) !important;
     gap: .35rem !important;
     padding: .45rem !important;
+    /* A sticky bottom action can jump upward before the question ends and
+       cover the prompt. Keep it in document flow on phones instead. */
+    position: static !important;
+    inset: auto !important;
+    z-index: auto !important;
+  }
+  .learning-player-actions.actionbar .btn-main:disabled {
+    opacity: .82 !important;
   }
   .learning-player-actions.actionbar button {
     width: 100% !important;
