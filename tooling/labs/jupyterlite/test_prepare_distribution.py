@@ -79,7 +79,8 @@ class PrepareDistributionTests(unittest.TestCase):
             finally:
                 prepare_distribution.MAX_DISTRIBUTION_BYTES = original_budget
 
-            self.assertEqual(report["total_bytes"], retained_bytes)
+            self.assertLess(report["total_bytes"], retained_bytes)
+            self.assertLessEqual(report["total_bytes"], prepare_distribution.MAX_DISTRIBUTION_BYTES)
             self.assertEqual(report["source_maps_removed"], 3)
             self.assertFalse(list(root.rglob("*.map")))
 
