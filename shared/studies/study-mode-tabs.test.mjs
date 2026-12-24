@@ -230,11 +230,17 @@ assert.ok(!gameTheoryPage.includes('id="previous-topic"') && !gameTheoryPage.inc
 
 
 const statisticsPage = readFileSync(resolve(root, "statistics-source/app/page.tsx"), "utf8");
-assert.ok(!statisticsPage.includes("Start with chapter 1"), "Statistics does not duplicate the first chapter link above the chapter list");
-assert.ok(statisticsPage.includes('aria-labelledby="statistics-chapters-title"'), "Statistics keeps its chapter list as the canonical chapter navigator");
+assert.ok(!statisticsPage.includes("Start with chapter 1"), "Statistics does not duplicate the first chapter link above its chapter list");
+assert.ok(statisticsPage.includes('aria-labelledby="statistics-chapters-title"'), "the Statistics course root owns the canonical chapter navigator");
+assert.equal(statisticsPage.split("statisticsChapters.map(").length - 1, 1, "Statistics renders its chapter list once");
+assert.ok(!statisticsPage.includes('href="/studies/">Statistics overview</Link>'), "the Statistics course root does not link back to a second page with a duplicate chapter list");
 const statisticsStudiesPage = readFileSync(resolve(root, "statistics-source/app/studies/page.tsx"), "utf8");
-assert.ok(!statisticsStudiesPage.includes("studies-landing__open"), "Statistics does not repeat the first chapter link in its hero above the chapter list");
-assert.ok(statisticsStudiesPage.includes('aria-labelledby="statistics-chapters-title"'), "Statistics Studies keeps its chapter list as the canonical chapter navigator");
+assert.ok(!statisticsStudiesPage.includes('aria-labelledby="statistics-chapters-title"'), "Statistics Studies does not render a second chapter list");
+assert.ok(!statisticsStudiesPage.includes("statisticsChapters.map"), "chapter selection remains on the course root only");
+assert.equal((statisticsStudiesPage.match(/className="statistics-studies-open"/g) ?? []).length, 1, "Statistics Studies exposes one entry into the course workspace");
+assert.ok(statisticsStudiesPage.includes('href="/"'), "the Statistics entry point opens its canonical course workspace");
+const statisticsStyles = readFileSync(resolve(root, "statistics-source/app/statistics-reader.css"), "utf8");
+assert.ok(statisticsStyles.includes(".statistics-studies-open"), "the Statistics workspace entry uses a dedicated compact action style");
 
 
 for (const [app, progressClass] of [

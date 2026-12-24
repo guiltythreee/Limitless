@@ -15,6 +15,6 @@ export default function StatisticsWorkspacePage() {
           <Link key={chapter.id} href={`/chapters/${chapter.id}/`}>{index + 1}. {chapter.title}</Link>)}
       </div>
     </section>
-    <Link href="/studies/">Statistics overview</Link>
+    
   </main>;
 }
