@@ -13,14 +13,15 @@ async function assertCompactIntro(page, selector, label, { maxHeadingPx, maxPadd
   const metrics = await page.locator(selector).evaluate((element) => {
     const style = getComputedStyle(element);
     const heading = element.querySelector("h1");
-    assert.ok(heading, "intro heading exists");
     return {
+      hasHeading: Boolean(heading),
       minHeight: style.minHeight,
       paddingTop: Number.parseFloat(style.paddingTop),
       paddingBottom: Number.parseFloat(style.paddingBottom),
-      headingPx: Number.parseFloat(getComputedStyle(heading).fontSize),
+      headingPx: heading ? Number.parseFloat(getComputedStyle(heading).fontSize) : 0,
     };
   });
+  assert.ok(metrics.hasHeading, label + " has an introduction heading");
   assert.equal(metrics.minHeight, "0px", label + " does not retain a decorative minimum height");
   assert.ok(metrics.paddingTop <= maxPaddingPx && metrics.paddingBottom <= maxPaddingPx, label + " uses compact vertical padding");
   assert.ok(metrics.headingPx <= maxHeadingPx, label + " uses the compact shared heading scale");
