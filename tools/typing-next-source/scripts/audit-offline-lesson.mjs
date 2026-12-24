@@ -152,7 +152,7 @@ try {
   }, { storageKey: config.storageKey, questionKey: lessonQuestions[0].key });
   await uiPage.setViewportSize({ width: 1280, height: 900 });
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
-  await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
+  await uiPage.getByRole("heading", { name: lesson.title, exact: true }).waitFor();
   if (lesson.resources?.length) {
     const resourceRegion = uiPage.getByRole("region", { name: "Supplementary learning tools" });
     await resourceRegion.waitFor();
@@ -190,7 +190,7 @@ try {
   await setStudyWorkspaceScreenshotTheme(uiPage, "dark");
   await uiPage.setViewportSize({ width: 390, height: 844 });
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
-  await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
+  await uiPage.getByRole("heading", { name: lesson.title, exact: true }).waitFor();
   await assertCompactIntro(uiPage, config.courseHero, moduleName + " mobile course intro", { maxHeadingPx: 42, maxPaddingPx: 18 });
   await captureScreenshot(uiPage, "course-mobile-dark");
   await setStudyWorkspaceScreenshotTheme(uiPage, "light");
@@ -205,7 +205,7 @@ try {
   await setStudyWorkspaceScreenshotTheme(uiPage, "dark");
   await uiPage.setViewportSize({ width: 1280, height: 900 });
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
-  await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
+  await uiPage.getByRole("heading", { name: lesson.title, exact: true }).waitFor();
   // The chapter navigator must open a published lesson in another sequence.
   const other = lessons.find((item) => item.rank !== lesson.rank);
   assert.ok(other, "the course must have another stage to navigate to");
@@ -217,7 +217,7 @@ try {
   await courseNavigation.getByRole("button", { name: other.title }).click();
   await uiPage.getByRole("heading", { name: other.title, exact: true }).waitFor();
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
-  await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
+  await uiPage.getByRole("heading", { name: lesson.title, exact: true }).waitFor();
   await uiPage.getByRole("tab", { name: /^Practice/ }).click();
   const filterMenu = uiPage.locator('[data-study-filter-menu="true"]');
   await filterMenu.waitFor({ state: "visible" });
