@@ -1,7 +1,7 @@
 # Limitless visual development project
 
-**Status:** foundation and contributor guardrails prepared in a current-main integration PR; rendered route acceptance and owner visual review remain open.  
-**Base:** `main` at `a50f62d7a8384204e0d7ee0e7448872eced2f85d`.  
+**Status:** shared visual foundation, contrast/heading corrections and offline theme support prepared in a current-main integration PR; fresh-export route acceptance and owner visual review remain open.  
+**Base:** `main` at `c59332641278160bce7564348df640ee8966fab2`.  
 **Current integration:** [PR #1475](https://github.com/guiltythreee/Limitless/pull/1475), branch `integration/visual-foundation-current-main-v2-20261224`; supersedes stale-base PR #1468.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
@@ -121,3 +121,13 @@ The separate 12-route audit tracked by #1404 reported 43 failed cases out of 72.
 ## Current-main browser baseline — 24 December 2026
 
 The 72-case browser audit in PR #1471 was generated against pre-integration main `0f8cd58f5b28c578a1cbd02be602c6360c343cb6`, not this refreshed foundation. It recorded 41 functional/layout failures, 72 serious axe nodes and zero critical nodes. Repeated root causes included early Supabase auth execution on four study routes; Codeforces horizontal overflow at mobile/200% reflow; saved-theme bootstrap not applied on Studies design-system and Lectern; and residual contrast/name/heading findings across Home, Competition, Game Theory, Linear Algebra, Logical Reasoning, Probability and Mathematics. This is a historical baseline only. The auth script fix is isolated in PR #1472; the remaining findings must be rerun against the refreshed exact head and remediated without suppressing axe findings or weakening thresholds.
+
+
+## Current remediation integration — 24 December 2026
+
+The following independent functional fixes are now merged into main and included in this integration branch:
+- #1478: shared account/auth UI waits for `document.body` before mounting; this protects legacy static pages as well as deferred source layouts.
+- #1479: Codeforces header and nested problem grids no longer force page-wide overflow at mobile and 200%-reflow widths.
+- #1480: Lectern restores the shared saved theme, loads the shared theme runtime, and includes it in the versioned offline cache.
+
+The visual integration branch also includes the corresponding light-theme contrast fixes, correct study-page heading hierarchy and accessible names, Competition status/next-session contrast, and the shared Studies accent correction. The visual audit pipeline is being upgraded in #1484 to build all five academic exports from one exact source SHA before running the 72-case browser matrix. The old root-export audit is historical only; no production deployment has been made. Owner visual review remains required before merge or release.
