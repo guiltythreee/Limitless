@@ -20,6 +20,7 @@
     "/shared/rewards.mjs",
     "/shared/ledger-adapter.mjs",
     "/theme.css",
+    "/shared/visual/foundation.css",
     "/theme-backgrounds.css",
     "/site-header.css",
     "/site-theme.js",
