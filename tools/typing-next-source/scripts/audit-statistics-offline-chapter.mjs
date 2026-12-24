@@ -210,7 +210,7 @@ try {
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
     await captureMathematicsScreenshot(screenshotPage, "directory-mobile-closed-light", { fullPage: true });
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
-    await mobileMathSummary.click();
+    await mobileMathSummary.press("Enter");
     assert.equal(await mobileMathNav.locator("a").count(), 8, "mobile navigation preserves every canonical destination");
     assert.equal(await mobileMathNav.isVisible(), true, "opening Site links reveals the navigation");
     const mobileNavBounds = await mobileMathNav.boundingBox();
