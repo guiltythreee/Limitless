@@ -1,9 +1,9 @@
 # Current continuation checkpoint — 24 December 2026
 
-- Successor branch `integrate/chess-trainer-current-main-20261224` is based on current main `fa08104632351cd4e5f5529cb80a61d2a430c3d6`; stale tracker edits and the already-merged Bookkeys database fix were deliberately excluded; the current-main Guesstimation/Game Theory corrections from PR #1436 are preserved.
+- Successor branch `integrate/chess-trainer-current-main-20261224` is reconciled onto current main `4aa6bd162bb79d8551ddec4e92ef0979e5feb716` by merge commit `3354dc4d89b8d1a874782b7e82629335891881d1`. Stale tracker edits and the already-merged Bookkeys database fix were deliberately excluded; current-main Guesstimation/Game Theory corrections are preserved. Pre-rebase and pre-fix states are preserved at `backup/pr-1448-before-current-main-rebase-20261224` and `backup/pr-1448-before-ci-fixes-20261224`.
 - The chess foundation remains private/unpublished: the homepage card is non-interactive “Coming Soon”, `chess-source/` remains excluded from deployed assets, and no public `/chess/` route or production deployment is claimed.
 - The local-first scope includes the controlled `react-shahmat` board, authoritative `chess.js` rules, three original mate-in-one positions, 1,250 CC0 Lichess puzzles across five Lichess rating bands, local PGN replay and a local-only attempt ledger. Lichess ratings are not converted to FIDE ratings.
-- The earlier exact-head Chess acceptance run had one test-only wording failure: the UI correctly labels the history section “Saved Lichess moves”, while the assertion expected “Saved attempts”. The test now asserts the actual accessible UI label; exact-head CI is pending.
+- The earlier exact-head Chess acceptance run had one test-only strict-mode failure: the saved-move count selector matched all three metrics in the history card. The assertion now scopes to the row labelled “Saved Lichess moves” and reads only that row's count. Exact-head CI is pending.
 - Manual keyboard/screen-reader and mobile board review is still required before the PR can leave Draft. Stockfish/engine analysis, adaptive training and cross-device sync remain separate decisions; no GPL engine binary or hosted execution service is introduced here.
 
 ---
