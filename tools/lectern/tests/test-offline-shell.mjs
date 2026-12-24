@@ -48,6 +48,7 @@ for (const asset of [
   "/shared/epub/normalize.mjs"
 ]) assert.ok(included.has(asset), "EPUB runtime asset missing from offline cache manifest: " + asset);
 assert.ok(worker.includes("/shared/epub/"), "offline worker must cache the shared EPUB parser modules");
+assert.equal((worker.match(/"\\/site-theme\\.js"/g) || []).length, 2, "offline worker must allowlist and serve the shared theme runtime");
 assert.match(worker, /limitless-lectern-app-v4/, "the expanded runtime asset set must use a new cache version");
 assert.match(client, /limitless-lectern-app-v4/, "offline client and worker cache versions must match");
 assert.ok(included.has("/tools/lectern/offline.js"));
