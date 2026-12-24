@@ -15,6 +15,7 @@
 - Calculus now has one Previous/Next lesson pair after the reading content rather than duplicate controls above and below it. Game Theory relies on its searchable Browse topics navigator rather than another Previous/Next topic pair.
 - Statistics no longer repeats the first chapter in a separate “Start with chapter 1” hero action; its chapter list is the canonical entry point.
 - Removed the empty second hero grid column left behind when the duplicated progress card was removed; the compact introduction now uses the available width.
+- Removed duplicate global Study/back links from standalone Calculus, Game Theory, Combinatorics and Guesstimation sidebars/breadcrumbs; one global Study destination remains while lesson/topic navigation stays local.
 
 ## Mainline state
 
