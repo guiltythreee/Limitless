@@ -158,6 +158,7 @@ for (const [app, title] of [
   const heroEnd = studies.indexOf("</section>", heroStart);
   const hero = studies.slice(heroStart, heroEnd);
   assert.ok(!hero.includes("Active discipline") && !hero.includes("learning route"), `${app} keeps internal route metadata out of the learner introduction`);
+  assert.ok(!hero.includes('<div className="eyebrow">Studies &amp; Disciplines</div>'), `${app} does not repeat the Studies breadcrumb inside its hero`);
 }
 
 for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
