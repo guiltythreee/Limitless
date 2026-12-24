@@ -294,6 +294,13 @@ try {
     await screenshotPage.getByRole("button", { name: "← Questions" }).click();
 
     await review.locator("summary").click();
+    await review.getByRole("button", { name: "All questions" }).click();
+    assert.equal(await filterDetails.getByLabel("Attempt status").inputValue(), "all",
+      "returning to All questions clears the previous unattempted filter");
+    assert.equal(await screenshotPage.locator("[data-statistics-question]").count(), 165,
+      "All questions restores the full chapter list after leaving Review");
+
+    await review.locator("summary").click();
     await review.getByRole("button", { name: /Attempt history/ }).click();
     assert.equal(await review.evaluate(element => element.open), false,
       "selecting Attempt history also closes the Review disclosure");
