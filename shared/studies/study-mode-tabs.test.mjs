@@ -190,7 +190,7 @@ for (const path of ["calculus/index.html", "game-theory/index.html", "combinator
 }
 for (const path of ["combinatorics/index.html", "guesstimation/index.html"]) {
   const source = readFileSync(resolve(root, path), "utf8");
-  assert.ok(source.includes('aria-label="Study tools"'), `${path} retains its distinct Lectern tool link`);
+  assert.match(source, /<a href="\.\.\/tools\/lectern\/">Lectern<\/a>/, `${path} retains the canonical Lectern link in global navigation`);
 }
 
 
