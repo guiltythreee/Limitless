@@ -283,8 +283,8 @@ try {
     await review.getByRole("button", { name: /My mistakes/ }).click();
     assert.equal(await review.evaluate(element => element.open), false,
       "selecting a Review destination closes the disclosure instead of leaving a stale menu open");
-    assert.equal(await filterDetails.getByLabel("Attempt status").inputValue(), "all",
-      "Review destinations clear stale catalogue filters before showing saved attempts");
+    assert.equal(await screenshotPage.locator("details[data-statistics-filters]").count(), 0,
+      "catalogue filtering is removed from the Review view instead of competing with saved-attempt navigation");
     assert.equal(await screenshotPage.locator("[data-statistics-question]").count(), 1,
       "the latest incorrect question is surfaced in Review > My mistakes");
     await screenshotPage.locator("[data-statistics-question]").click();
@@ -308,6 +308,12 @@ try {
     await screenshotPage.getByRole("button", { name: "← Questions" }).click();
     assert.equal(await screenshotPage.locator(".statistics-practice-history .statistics-practice-row").count(), 3,
       "back from an attempt review returns to the same history list");
+    await review.locator("summary").click();
+    await review.getByRole("button", { name: "All questions" }).click();
+    const resetFilterDetails = screenshotPage.locator("details[data-statistics-filters]");
+    await resetFilterDetails.locator("summary").click();
+    assert.equal(await resetFilterDetails.getByLabel("Attempt status").inputValue(), "all",
+      "returning from Review restores the question catalogue with its stale status filter cleared");
 
     // Reload proves bookmarks and attempt history survive route lifetimes.
     await screenshotPage.reload({ waitUntil: "networkidle" });
