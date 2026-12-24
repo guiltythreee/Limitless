@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -18,6 +19,27 @@ REQUIRED_COMPONENT_FIELDS = {"name", "version", "upstream", "version_sources", "
 ALLOWED_LIFECYCLES = {"active", "pilot_unmerged"}
 ALLOWED_HEALTH = {"not_scheduled", "scheduled_pending_first_run", "awaiting_expert_review", "needs_attention", "degraded"}
 ALLOWED_UPDATE_MONITORS = {"dependabot", "github_release_watch", "pilot_release_watch"}
+ROOT_RESOLVED = ROOT.resolve()
+
+
+def resolve_registry_path(value: object, prefix: str, errors: list[str]) -> Path | None:
+    """Resolve a registry path while preventing absolute and symlink traversal."""
+    if not isinstance(value, str) or not value.strip():
+        errors.append(f"{prefix} path must be a non-empty repository-relative string")
+        return None
+    if value.startswith("PR #") and re.fullmatch(r"PR #\d+", value):
+        return None
+    candidate = Path(value)
+    if candidate.is_absolute() or "\\" in value or re.match(r"^[A-Za-z]:", value) or ".." in candidate.parts:
+        errors.append(f"{prefix} path must stay inside the repository: {value}")
+        return None
+    resolved = (ROOT / candidate).resolve()
+    try:
+        resolved.relative_to(ROOT_RESOLVED)
+    except ValueError:
+        errors.append(f"{prefix} path resolves outside the repository: {value}")
+        return None
+    return resolved
 
 
 def validate(data: object) -> list[str]:
@@ -80,15 +102,17 @@ def validate(data: object) -> list[str]:
                 if not isinstance(source, dict) or not {"path", "contains"} <= source.keys():
                     errors.append(f"{sp} must contain path and contains")
                     continue
-                path = source["path"]
-                if path.startswith("PR #"):
+                source_path = resolve_registry_path(source["path"], sp, errors)
+                if source_path is None:
                     continue
-                source_path = ROOT / path
+                if not isinstance(source["contains"], str) or not source["contains"]:
+                    errors.append(f"{sp}.contains must be a non-empty string")
+                    continue
                 if not source_path.is_file():
-                    errors.append(f"{sp} source file does not exist: {path}")
+                    errors.append(f"{sp} source file does not exist: {source['path']}")
                     continue
                 if source["contains"] not in source_path.read_text(encoding="utf-8"):
-                    errors.append(f"{sp} expected pin not found in {path}: {source['contains']}")
+                    errors.append(f"{sp} expected pin not found in {source['path']}: {source['contains']}")
             if identifier == "reader-runtime-assets":
                 license_sources = component.get("license_sources")
                 if not isinstance(license_sources, list) or not license_sources:
@@ -99,25 +123,33 @@ def validate(data: object) -> list[str]:
                         if not isinstance(license_source, dict) or not {"path", "contains"} <= license_source.keys():
                             errors.append(f"{lp} must contain path and contains")
                             continue
-                        license_path = license_source["path"]
-                        license_file = ROOT / license_path
+                        license_file = resolve_registry_path(license_source["path"], lp, errors)
+                        if license_file is None:
+                            continue
+                        if not isinstance(license_source["contains"], str) or not license_source["contains"]:
+                            errors.append(f"{lp}.contains must be a non-empty string")
+                            continue
                         if not license_file.is_file():
-                            errors.append(f"{lp} source file does not exist: {license_path}")
+                            errors.append(f"{lp} source file does not exist: {license_source['path']}")
                             continue
                         if license_source["contains"] not in license_file.read_text(encoding="utf-8"):
-                            errors.append(f"{lp} expected licence evidence not found in {license_path}: {license_source['contains']}")
+                            errors.append(f"{lp} expected licence evidence not found in {license_source['path']}: {license_source['contains']}")
         for field in ("owner_paths", "contract_test_paths"):
-            for source_path in item[field]:
-                if source_path.startswith("PR #"):
-                    continue
-                if not (ROOT / source_path).exists():
-                    errors.append(f"{prefix}.{field} path does not exist: {source_path}")
+            paths = item[field]
+            if not isinstance(paths, list) or not paths:
+                errors.append(f"{prefix}.{field} must be a non-empty array")
+                continue
+            for path_index, source_path in enumerate(paths):
+                entry = f"{prefix}.{field}[{path_index}]"
+                resolved = resolve_registry_path(source_path, entry, errors)
+                if resolved is not None and not resolved.exists():
+                    errors.append(f"{entry} path does not exist: {source_path}")
         if not isinstance(item["dependency_locking"], str) or not item["dependency_locking"].strip():
             errors.append(f"{prefix}.dependency_locking must explain direct/transitive pinning")
         health = item["health"]
         if not isinstance(health, dict) or health.get("status") not in ALLOWED_HEALTH:
             errors.append(f"{prefix}.health.status is invalid")
-        for field in ("execution_modes", "owner_paths", "integration_points", "contract_tests", "human_acceptance"):
+        for field in ("execution_modes", "integration_points", "contract_tests", "human_acceptance"):
             if not isinstance(item[field], list) or not item[field]:
                 errors.append(f"{prefix}.{field} must be a non-empty array")
     if len(integrations) != len(seen):
