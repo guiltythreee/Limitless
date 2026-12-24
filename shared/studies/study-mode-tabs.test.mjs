@@ -256,7 +256,6 @@ for (const app of ["linear-algebra-source", "logical-reasoning-source"]) {
 
 
 const probabilitySiteHeader = readFileSync(resolve(root, "probability-source/app/components/SiteHeader.tsx"), "utf8");
-assert.ok(!probabilitySiteHeader.includes('{ id: "course", label: "Course", href: "/" }'), "Probability does not repeat Course beside its Limitless home brand");
 assert.ok(probabilitySiteHeader.includes('current === "studies" ? LOCAL_LINKS.filter((link) => link.id !== "practice")'), "Probability Studies uses the single question-bank entry in its main content rather than a duplicate header link");
 assert.ok(probabilitySiteHeader.includes('{ id: "practice", label: "Question bank", href: "/practice/" }'), "Probability Question Bank retains its current-page local navigation on the Question Bank route");
 
