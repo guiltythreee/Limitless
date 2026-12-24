@@ -4,14 +4,12 @@ import { createElement, useEffect, useMemo, useRef, useState } from "react";
 import {
   clearPlayerAnswer,
   createLearningPlayerSession,
-  navigatePlayer,
   selectPlayerQuestion,
   setPlayerAnswer,
   submitPlayerAnswer,
   tickPlayer,
   type LearningPlayerSession,
 } from "../../../shared/learning-player/runtime";
-import type { PlayerSubmission } from "../../../shared/learning-player/contracts";
 import { createLearningPlayerShell } from "../../../shared/learning-player/PlayerShell";
 import MarkdownReader from "../content/MarkdownReader";
 import type { StatisticsMcq, StatisticsMcqDifficulty } from "../content/question-bank";
@@ -54,26 +52,10 @@ function latestAttempts(attempts: ReturnType<typeof useStatisticsPracticeProgres
   return result;
 }
 
-function submissionFromAttempt(question: StatisticsMcq, attempt: {
-  optionId: string; correct: boolean; elapsedMs: number; submittedAt: number;
-}): PlayerSubmission<StatisticsPlayerAnswer> {
-  const answer: StatisticsPlayerAnswer = { kind: "single-choice", optionId: attempt.optionId };
-  return {
-    question: { courseId: "statistics", questionId: question.id },
-    answer,
-    grade: statisticsPlayerAdapter.grade(question, answer),
-    elapsedMs: attempt.elapsedMs,
-    submittedAt: attempt.submittedAt,
-    mode: "practice",
-  };
-}
-
 export default function StatisticsPractice({
-  chapterId,
   chapterTitle,
   questions,
 }: {
-  chapterId: string;
   chapterTitle: string;
   questions: StatisticsMcq[];
 }) {
