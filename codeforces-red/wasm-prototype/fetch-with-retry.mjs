@@ -31,7 +31,7 @@ export async function fetchWithRetry(url, init = {}, options = {}) {
       response = await fetchImpl(url, requestInit);
     } catch (error) {
       if (attempt === maxAttempts) {
-        throw new Error(`${failureLabel} failed after ${attempt} attempts: ${url}`, { cause: error });
+        throw new Error(`${failureLabel} failed after ${attempt} ${attempt === 1 ? "attempt" : "attempts"}: ${url}`, { cause: error });
       }
       await wait(baseDelayMs * attempt);
       continue;
@@ -40,7 +40,7 @@ export async function fetchWithRetry(url, init = {}, options = {}) {
     if (response.ok) return response;
 
     if (!RETRYABLE_STATUS.has(response.status) || attempt === maxAttempts) {
-      throw new Error(`${failureLabel} failed (${response.status}) after ${attempt} attempt(s): ${url}`);
+      throw new Error(`${failureLabel} failed (${response.status}) after ${attempt} ${attempt === 1 ? "attempt" : "attempts"}: ${url}`);
     }
 
     const retryAfter = Number(response.headers?.get?.("retry-after"));
