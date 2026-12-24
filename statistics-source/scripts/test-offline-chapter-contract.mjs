@@ -110,6 +110,15 @@ test("interactive MCQ practice reuses the shared player and browser-only progres
   assert.match(practiceComponent, /submitPlayerAnswer/);
   assert.match(practiceComponent, /statisticsPlayerAdapter/);
   assert.match(practiceComponent, /data-statistics-practice/);
+  assert.match(practiceComponent, /attemptToRestore/,
+    "mistakes and history rows pass the exact submitted attempt into the player");
+  assert.match(practiceComponent, /phase: "review"/,
+    "restored attempts open in answer-review phase");
+  assert.match(practiceComponent, /submissions: \[\{/,
+    "the shared player receives the restored submission for authoritative feedback");
+  assert.match(practiceComponent, /function saveCurrentDraft/);
+  assert.match(practiceComponent, /addEventListener\("pagehide"/);
+  assert.match(practiceComponent, /visibilitychange/);
   assert.match(practiceComponent, /Questions/);
   assert.match(practiceComponent, /My mistakes/);
   assert.match(practiceComponent, /Bookmarked questions/);
