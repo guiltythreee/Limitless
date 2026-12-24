@@ -38,8 +38,8 @@ for (const depth of ["../", "../../"]) {
 assert.equal($('a[aria-label="Limitless home"]').getAttribute("href"), "../../");
 
 // 2. the Studies page has no local self-link row; the global Study navigation is sufficient
-assert.equal($('nav[aria-label="Probability navigation"]').length, 0);
-assert.equal($('nav[aria-label="Probability navigation"] a').length, 0);
+assert.equal($$('nav[aria-label="Probability navigation"]').length, 0);
+assert.equal($$('nav[aria-label="Probability navigation"] a').length, 0);
 await show(h(SiteHeader, { root: "../", current: "practice" }));
 const practiceLinks = $$('nav[aria-label="Probability navigation"] a');
 assert.deepEqual(practiceLinks.map((a) => a.textContent), ["Studies", "Question bank"]);
