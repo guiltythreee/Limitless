@@ -146,7 +146,7 @@ jobs:
             --contents notebooks \
             --output-dir probability-source/public/jupyterlite \
             --base-url /probability/jupyterlite/ \
-            --source-date-epoch 0
+            --source-date-epoch 1
           "$RUNNER_TEMP/jupyterlite-venv/bin/python" tooling/labs/jupyterlite/prepare_distribution.py \
             probability-source/public/jupyterlite \
             --base-url /probability/jupyterlite/
