@@ -329,7 +329,7 @@ export default function StatisticsPractice({
                 <div className="statistics-practice-review__menu">
                   <button type="button" aria-current={view === "bookmarks" ? "page" : undefined} onClick={event => selectReviewView("bookmarks", event)}>Bookmarked questions <span>{bookmarkedCount}</span></button>
                   <button type="button" aria-current={view === "mistakes" ? "page" : undefined} onClick={event => selectReviewView("mistakes", event)}>My mistakes <span>{mistakeCount}</span></button>
-                  <button type="button" aria-current={view === "history" ? "page" : undefined} onClick={event => selectReviewView("history", event)}>Attempt history <span>{progress.attempts.length}</span></button>
+                  <button type="button" aria-current={view === "history" ? "page" : undefined} onClick={event => selectReviewView("history", event)}>Attempt history <span>{chapterAttempts.length}</span></button>
                   <button type="button" onClick={event => selectReviewView("all", event)}>All questions</button>
                 </div>
               </details>
