@@ -102,7 +102,8 @@ export const TOPIC_MATH_SUPPORT = {
   "position-sizing-kelly": [["probability", "Growth rate of a repeated bet."], ["calculus", "Maximising expected log wealth."]],
   "backtesting": [["statistics", "Selection bias, multiple testing and the deflated Sharpe ratio."]],
   "risk-management": [["probability", "Tail probabilities and loss distributions."], ["statistics", "Estimating risk measures from data."]],
-  "quant-interview-prep": [["probability", "The core of most interview problems."], ["logical-reasoning", "Clear step-by-step reasoning under time pressure."], ["guesstimation", "Practise reasoning to a sensible number and saying how sure you are, the skill behind quick size and rough-value questions."]]
+  "quant-interview-prep": [["probability", "The core of most interview problems."], ["logical-reasoning", "Clear step-by-step reasoning under time pressure."], ["guesstimation", "Practise reasoning to a sensible number and saying how sure you are, the skill behind quick size and rough-value questions."]],
+  "autonomous-dealer": [["probability", "Conditional expectation and expected value support fair-value, quote and adverse-selection decisions."], ["linear-algebra", "Matrix algebra supports multi-product covariance and portfolio-risk representation."]]
 };
 
 // Stable IDs of the exact foundational lessons used by each Quant topic. The owning
@@ -158,6 +159,7 @@ export const TOPIC_MATH_CONTENT_IDS = {
   backtesting: { probability: "confidence-hypothesis-tests" },
   "risk-management": { probability: "distributions" },
   "quant-interview-prep": { probability: "counting" },
+  "autonomous-dealer": { probability: ["conditional", "expectation-variance"], "linear-algebra": "matrix-algebra" },
 };
 
 // A route may expose a supporting prerequisite without being the canonical home
@@ -191,6 +193,7 @@ export const TOPIC_MATH_REFERENCE_PURPOSES = {
   },
   "options-derivatives": { "stochastic-modelling": "contextual" },
   "execution-transaction-costs": { calculus: "contextual" },
+  "autonomous-dealer": { "linear-algebra": "contextual" },
 };
 
 // These are link labels only. The content and teaching remain in each owning course.

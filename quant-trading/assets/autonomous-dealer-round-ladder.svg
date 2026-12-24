@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-labelledby="title desc">
+<title id="title">The nine-round challenge progression</title><desc id="desc">Rounds 1 and 2 use 2 to 40 products and fixed published relationships. Rounds 3 to 5 use 60 to 300 products and probabilistic relationships. Rounds 6 to 9 use 400 to 1000 products with nonlinear relationships, regime changes, market impact and stressed liquidity.</desc>
+<rect width="960" height="330" rx="22" fill="#f8fafc"/><g font-family="Arial,sans-serif" text-anchor="middle" fill="#0f172a">
+<rect x="35" y="75" width="260" height="180" rx="16" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<rect x="350" y="75" width="260" height="180" rx="16" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<rect x="665" y="75" width="260" height="180" rx="16" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+<g font-size="21" font-weight="700"><text x="165" y="112">Beginner</text><text x="480" y="112">Moderate</text><text x="795" y="112">Difficult</text></g>
+<g font-size="18"><text x="165" y="151">Rounds 1–2</text><text x="480" y="151">Rounds 3–5</text><text x="795" y="151">Rounds 6–9</text></g>
+<g font-size="16"><text x="165" y="186">2–40 products</text><text x="480" y="186">60–300 products</text><text x="795" y="186">400–1,000 products</text>
+<text x="165" y="216">Fixed published links</text><text x="480" y="216">Estimated links, lead–lag</text><text x="795" y="216">Regimes, impact, breaks</text></g>
+<path d="M295 165 H342 M610 165 H657" stroke="#475569" stroke-width="4"/><path d="M334 156 l10 9 -10 9 M649 156 l10 9 -10 9" fill="none" stroke="#475569" stroke-width="3"/>
+<text x="480" y="292" font-size="15" fill="#475569">Increasing uncertainty, scale and execution realism</text>
+</g></svg>

@@ -461,21 +461,21 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "referenceCount": 0,
           "verifiedReferenceCount": 0,
           "pendingReferenceCount": 0,
-          "outcomeCount": 48,
+          "outcomeCount": 49,
           "outcomeEvidence": {
-            "teaching": 48,
-            "demonstration": 48,
+            "teaching": 49,
+            "demonstration": 49,
             "practice": 0,
             "assessment": 0
           },
-          "lessonCount": 36,
+          "lessonCount": 43,
           "lessonEvidence": {
             "teaching": 0,
             "demonstration": 0,
             "practice": 0,
             "assessment": 0
           },
-          "topicCount": 48,
+          "topicCount": 49,
           "topicEvidenceRecordCount": 0,
           "topicsWithConceptsCount": 0,
           "conceptCount": 0,

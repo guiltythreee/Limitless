@@ -10,7 +10,12 @@ const QUANT_TRADING_LESSON_MODULE_IDS = new Set([
   "options-derivatives",
   "position-sizing-kelly",
   "quant-interview-prep",
+  "autonomous-dealer",
 ]);
+
+function topicCapabilities(topicId: string) {
+  return topicId === "autonomous-dealer" ? ["theory", "examples", "practice"] as const : ["theory"] as const;
+}
 
 function lessonContentId(topicId: string, title: string): string {
   const slug = title.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
@@ -54,7 +59,8 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
         title: topic.title,
         description: topic.summary,
         parentId: "quant-trading-course",
-        capabilities: ["theory"] as const,
+        capabilities: topicCapabilities(topic.id),
+        prerequisiteIds: topic.id === "autonomous-dealer" ? ["python", "probability"] : undefined,
         references: referencesForQuantTopic(topic.id),
       },
       ...(QUANT_TRADING_LESSON_MODULE_IDS.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons ?? []) : []).map((lesson) => ({
@@ -63,7 +69,7 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
         kind: "lesson" as const,
         title: lesson.title,
         parentId: topic.id,
-        capabilities: ["theory"] as const,
+        capabilities: topicCapabilities(topic.id),
       })),
     ]),
   ],

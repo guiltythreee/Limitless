@@ -5,6 +5,7 @@
 // ground up with worked examples and graded exercises (answers included), a project and a closing checkpoint.
 // Every number below was checked by computation before it was written here.
 import { QUANT_CURRICULUM_MARKET_MAKING } from "./curriculum-market-making.mjs";
+import { QUANT_CURRICULUM_AUTONOMOUS_DEALER } from "./curriculum-autonomous-dealer.mjs";
 import { QUANT_CURRICULUM_PYTHON } from "./curriculum-python.mjs";
 import { QUANT_CURRICULUM_MARKET_MICROSTRUCTURE } from "./curriculum-market-microstructure.mjs";
 import { QUANT_CURRICULUM_STATISTICS } from "./curriculum-statistics.mjs";
@@ -17,6 +18,7 @@ export const QUANT_CURRICULUM = {
   ...QUANT_CURRICULUM_STOCHASTIC_PROCESSES,
   ...QUANT_CURRICULUM_OPTIONS_DERIVATIVES,
   ...QUANT_CURRICULUM_MARKET_MAKING,
+  ...QUANT_CURRICULUM_AUTONOMOUS_DEALER,
   ...QUANT_CURRICULUM_PYTHON,
   ...QUANT_CURRICULUM_MARKET_MICROSTRUCTURE,
   ...QUANT_CURRICULUM_STATISTICS,

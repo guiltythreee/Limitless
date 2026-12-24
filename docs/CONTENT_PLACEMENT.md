@@ -110,6 +110,7 @@ These topics are not Mathematics subjects merely because Quant Trading uses them
 | `options-derivatives` | Quant Trading | Derivative contracts, valuation and financial applications. |
 | `fixed-income` | Quant Trading | Bonds, yields, duration and interest-rate products. |
 | `market-making` | Quant Trading | Quoting, inventory and adverse-selection applications. |
+| `autonomous-dealer` | Quant Trading | RFQ dealer strategy, price/settlement modelling, inventory, hedging, competition and market-specific trading-system applications. |
 | `execution-transaction-costs` | Quant Trading | Execution, market impact and transaction costs. |
 | `portfolio-optimization` | Quant Trading | Financial portfolio objectives and constraints; the general optimization theory is linked from Mathematics. |
 | `position-sizing-kelly` | Quant Trading | Kelly sizing and risk allocation as trading decisions; link to general probability/optimization prerequisites. |
@@ -126,7 +127,7 @@ These topics are not Mathematics subjects merely because Quant Trading uses them
 4. **Preserve the learning experience.** The Mathematics destination must contain the actual theory, worked examples and practice being moved. A title, outline, resource list or bridge note is not an equivalent replacement.
 5. **Keep the application in Quant Trading.** After the academic course is usable, replace only the duplicated general teaching with a contextual bridge and retain the finance-specific examples, derivations, projects and exercises.
 6. **Keep stable identity.** Do not casually delete Quant topic IDs, registration IDs, routes, resource IDs, lesson IDs or course keys. Audit navigation, content discovery, tests and any progress/storage consumers before changing them. Preserve learner progress and all existing user data.
-7. **Update the existing tests.** `quant-trading/quant-trading.test.mjs` currently enforces 48 stable topics, resource entries for every topic, lab coverage for resource gaps, and at least six lessons for each full curriculum module. It also validates the existing notes structure. A short bridge is not a valid six-lesson course and must not be disguised as one; use the existing resource/link surface or change its contract and tests deliberately before implementing a new bridge shape.
+7. **Update the existing tests.** `quant-trading/quant-trading.test.mjs` currently enforces the stable topic inventory, resource entries for every topic, lab coverage for resource gaps, and at least six lessons for each full curriculum module. It also validates the existing notes structure. A short bridge is not a valid six-lesson course and must not be disguised as one; use the existing resource/link surface or change its contract and tests deliberately before implementing a new bridge shape.
 8. **Retire only after verification.** Remove duplicated Quant teaching only after the Mathematics destination is published, its learner path works, the links work from Quant Trading, and the owning regression tests pass.
 
 ## 5. Required transfer record

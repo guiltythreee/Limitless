@@ -1295,5 +1295,18 @@ export const QUANT_TOPIC_RESOURCES = {
         "use": "A two-day discovery programme for students eligible for a 2027 summer internship. The published India eligibility list names seven IITs, BITS Pilani, ISI Kolkata, CMI and IISc Bengaluru; NITK is not listed, so treat this as programme-format and recruiting-context information rather than an available application route. The page says Launchpad applications open in January."
       }
     ]
-  }
+  },
+  "autonomous-dealer": {
+    "status": "partial",
+    "gap": "The course teaches the market and strategy concepts, but does not bundle the organisers' round-specific simulator, datasets or SDK. Obtain the current participant development kit, read its README.md and PARTICIPANTS.md, and verify the exact fields, scoring rules and helper behaviour before running or submitting a bot.",
+    "items": [
+      {"title":"Inter IIT Tech Meet 15.0 — Official high-preparation problem-statement index",
+        "url":"https://www.interiit-techmeet.com/problem-statement?domain=high-prep",
+        "type":"Official event/problem-statement index",
+        "use":"Open the official High Prep listing and select IMC Trading to verify the challenge title and current publication. Use the actual participant kit distributed for the applicable round as the source of truth for executable rules and files."},
+      {"title":"Archived 2026 IMC Trading problem-statement PDF mirror","url":"https://criticic.github.io/InterIIT-TechMeet-Problem-Statements/InterIIT_Tech_Meet_PDFs/2026_HighPrep_IMCTrading.pdf","type":"Problem-statement archive copy","use":"Use the archived detailed PDF to study the round structure, RFQ process, settlement, interface and evaluation described in the 2026 statement. It is a third-party archive; compare every detail with the organiser's current participant kit before implementation."},      {"title":"Cambridge University Press front matter — Algorithmic and High-Frequency Trading (2015)","url":"https://assets.cambridge.org/97811070/91146/frontmatter/9781107091146_frontmatter.pdf","type":"Publisher contents / reading map","use":"Use the official contents to locate Chapters 1–2 (electronic markets and microstructure), 6–8 (optimal execution), 10 (market making), 11 (pairs/statistical arbitrage) and 12 (order imbalance). The linked PDF is the publisher front matter/contents, not the full textbook; obtain the book through a legitimate library or publisher source."},
+      {"title":"Avellaneda & Stoikov — High-frequency trading in a limit order book (2008)","url":"https://math.nyu.edu/inmemoriam/avellaneda/HighFrequencyTrading.pdf","type":"Research paper","use":"Read the reservation-price and optimal-spread model. Re-derive the inventory shift and identify its assumptions: a stylised limit order book, continuous-time arrivals and a simplified price process. Its policy is not automatically optimal for a multi-product RFQ auction."},
+      {"title":"Glosten & Milgrom — Bid, Ask and Transaction Prices in a Specialist Market with Heterogeneously Informed Traders (1985)","url":"https://www.sciencedirect.com/science/article/pii/0304405X85900443","type":"Foundational market-microstructure paper","use":"Read the model of informed and liquidity-motivated order flow. Focus on why expected value changes conditional on being traded with, and how adverse selection affects the bid–ask spread."}
+    ]
+  },
 };
