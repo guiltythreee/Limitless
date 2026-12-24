@@ -20,6 +20,8 @@ import {
 import { probabilityPlayerAdapter } from "../learning-player/adapter";
 import type { ProbabilityPlayerAnswer } from "../learning-player/adapter-core";
 import { createLearningPlayerShell } from "../../../shared/learning-player/PlayerShell";
+import TextbookExercises from "./TextbookExercises";
+import { bookExerciseTopics } from "../content/book-02-topics";
 import { handleNextQuestionKey } from "../../../shared/learning-player/keyboard";
 
 const LearningPlayerShell = (props: Parameters<typeof createLearningPlayerShell>[1]) =>
@@ -128,7 +130,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
                               <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 transition hover:bg-gold/5">
                                 <span className="min-w-0 flex-1">
                                   <span className="block text-sm text-body">{chapter.title}</span>
-                                  <span className="mt-1 block text-[11px] text-faint">{questions.length} questions · {completedQuestions} attempted</span>
+                                  <span className="mt-1 block text-[11px] text-faint">{questions.length} questions · {completedQuestions} attempted{bookExerciseTopics[chapter.id] && ` · ${bookExerciseTopics[chapter.id].length} textbook`}</span>
                                 </span>
                                 <span className="w-16 shrink-0">
                                   <span className="block h-1 overflow-hidden rounded bg-track"><span className="block h-full bg-gold" style={{ width: `${progress}%` }} /></span>
@@ -158,6 +160,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
                                   );
                                 })}
                               </ol>
+                              <div className="px-4 pb-4"><TextbookExercises lessonId={chapter.id} /></div>
                             </details>
                           ) : (
                             <div className="flex items-center justify-between gap-3 px-4 py-3 opacity-55">
@@ -174,6 +177,8 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
             })}
           </div>
         )}
+
+        {scopeKind === "topic" && (view === "overview" || view === "all") && <TextbookExercises lessonId={lessonId} />}
 
         {view === "question" && queue.length > 0 && (
           <QuestionView
