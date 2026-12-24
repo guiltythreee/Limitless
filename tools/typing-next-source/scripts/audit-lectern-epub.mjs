@@ -191,6 +191,7 @@ const corpusEpubFixtures = [
     sha256: "3644ae2b58dfb8b4bbf9977c1f2841900fe73e12559e1660a9d7422612e8b34c",
     size: 321387,
     source: "W3C EPUB test suite, ocf-url_link-leaking-relative (W3C Software and Document License)",
+    allowMissingManifestResources: ["../../../media/imgs/monastery.jpg"],
   },
   {
     key: "standard-ebooks-frankenstein",
@@ -672,6 +673,7 @@ try {
           : path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), decodedHref));
         assert.ok(packageZip.file(target), fixture.key + " output spine resource must exist: " + target);
       }
+      const missingManifestResources = [];
       for (const item of packageItems) {
         if (!item.href || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(item.href)) continue;
         const encodedHref = item.href.split(/[?#]/, 1)[0];
@@ -679,8 +681,17 @@ try {
         const target = decodedHref.startsWith("/")
           ? path.posix.normalize(decodedHref.replace(/^\/+/, ""))
           : path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), decodedHref));
-        assert.ok(packageZip.file(target), fixture.key + " output manifest resource must exist: " + target);
+        if (!packageZip.file(target)) {
+          const allowed = fixture.allowMissingManifestResources || [];
+          assert.ok(allowed.includes(item.href),
+            fixture.key + " output manifest resource must exist unless the source fixture documents the exact malformed reference: " + item.href);
+          assert.ok(target.startsWith(".."),
+            fixture.key + " documented missing manifest resource must remain outside the OCF root: " + target);
+          missingManifestResources.push(item.href);
+        }
       }
+      assert.deepEqual(missingManifestResources, fixture.allowMissingManifestResources || [],
+        fixture.key + " must preserve only its explicitly documented malformed manifest resources");
       const identifier = packageOpf.match(/<dc:identifier\b[^>]*>([^<]+)<\/dc:identifier>/i)?.[1];
       assert.ok(identifier, fixture.key + " output must retain a package identifier");
       outputIdentifiers.add(identifier);
