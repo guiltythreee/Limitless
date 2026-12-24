@@ -44,12 +44,12 @@ The previous topic-wise view was a two-column card grid built from lessons.filte
 - Passed exact-head module builds: Probability #51459448489, Linear Algebra #51459448456 and Logical Reasoning #51459448540. Their publication jobs were skipped.
 - Passed focused contracts: P6 shared player types #51459448420; shared study engine #51459448373; site navigation #51459448477; standalone offline export acceptance #51459448558; site-wide search #51459448411; Bookkeys regression #51459448427; Content Processing Engine #51459448512; Statistics build #51459448435; Metallurgy regression #51459448444.
 - Passed five-module non-production static-export prototype #51459448551: all five exports built, root registry/search index and static asset closure validated, synthetic version-skew checks passed, and Wrangler dry-run bundle succeeded. Staging artifact only; no deployment.
-- The Open-source tooling browser-quality job #51459449136 was still running at handoff. No study-workspace failure was reported by the completed checks.
-- Rendered desktop/mobile visual acceptance remains pending; do not claim it has passed.
+- The later Open-source tooling validation run #51460013579 completed successfully, including its browser-quality job. The exact-head module and integration checks associated with the docs-only branch update also completed successfully: Probability #51460012804, Linear Algebra #51460012804, Logical Reasoning #51460012929, Statistics #51460012918, shared study engine #51460012770, site navigation #51460012668, site-wide search #51460012686, standalone offline export #51460012623, Bookkeys #51460012645, Content Processing Engine #51460012622, Metallurgy #51460012764, and five-module static export prototype #51460012804. No study-workspace failure was reported.
+- Rendered desktop/mobile visual acceptance remains pending. The connected browser session was unavailable during the follow-up, so no visual pass is claimed.
 - Backup of the validated code head: `backup/pr1409-unified-practice-validated-20261224`.
 - No production static exports were published and no Cloudflare deployment was requested or performed. After merge, use the existing publishers and source-commit freshness gate before any deployment.
 - No new dependency, storage key or data migration.
 
 ## Next action
 
-Complete rendered desktop/mobile review of the compact introductions, reading measure, expanded chapter question lists, Review disclosure and filtered-list-to-full-queue path. Keep the PR draft and do not deploy.
+Complete rendered desktop/mobile review of the compact introductions, reading measure, expanded chapter question lists, Review disclosure and filtered-list-to-full-queue path. The browser-quality CI success is not a substitute for visual acceptance of these study pages. Keep the PR draft and do not deploy.
