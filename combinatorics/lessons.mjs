@@ -283,7 +283,7 @@ recurrence: { html: r`
 <h3>3. Solving linear recurrences with constant coefficients</h3>
 <p>Take a recurrence such as \(a_n=c_1a_{n-1}+c_2a_{n-2}\), where \(c_1,c_2\) are fixed numbers. Try a solution of the form \(a_n=r^n\). Substituting and dividing by \(r^{n-2}\) gives the <b>characteristic equation</b> \[r^2=c_1r+c_2.\]</p>
 <p>If it has two different roots \(r_1,r_2\), then \(a_n=A\,r_1^{\,n}+B\,r_2^{\,n}\) for any numbers \(A,B\). The two initial values fix \(A\) and \(B\).</p>
-<p>If it has a repeated root \(r\), then \(a_n=(A+Bn)\,r^n\).</p>
+<p>If it has a repeated non-zero root \(r\), then \(a_n=(A+Bn)\,r^n\). The zero-root case is degenerate and should be handled directly: a repeated zero root means \(c_1=c_2=0\), so the recurrence gives \(a_n=0\) for \(n\ge2\), while \(a_0\) and \(a_1\) are the initial values. Do not apply the repeated-root formula by dividing through by a power of zero.</p>
 <h3>4. Why the method works</h3>
 <p>Each root gives a solution, because \(r^n\) satisfies the recurrence exactly when \(r\) satisfies the characteristic equation. The recurrence is linear, so a sum of solutions, and a multiple of a solution, is again a solution. That is why \(A\,r_1^n+B\,r_2^n\) works for every \(A,B\); two initial values then give two equations that determine them.</p>
 <p>For a double root, \(c_1=2r\) and \(c_2=-r^2\). Then \(n\,r^n\) is also a solution: \(c_1(n-1)r^{n-1}+c_2(n-2)r^{n-2}=r^n\bigl(2(n-1)-(n-2)\bigr)=n\,r^n\). This supplies the second solution that the single root cannot.</p>
@@ -400,7 +400,7 @@ quiz: [
 generating: { html: r`
 <p><b>In this lesson</b> you will learn to encode a counting problem as a polynomial or series, so that multiplying factors does the counting for you, and to read the answer off as a coefficient.</p>
 <h3>1. A sequence in a single expression</h3>
-<p>A <b>generating function</b> stores a sequence \(a_0,a_1,a_2,\dots\) as the coefficients of a power series \[A(x)=a_0+a_1x+a_2x^2+\cdots.\] The variable \(x\) is only a place-holder: the power \(x^n\) marks "size \(n\)". We never put a number in for \(x\), so convergence is not a concern.</p>
+<p>A <b>generating function</b> stores a sequence \(a_0,a_1,a_2,\dots\) as the coefficients of a power series \[A(x)=a_0+a_1x+a_2x^2+\cdots.\] Here we use it as a <i>formal power series</i>: the variable \(x\) is a placeholder and the power \(x^n\) marks "size \(n\)". Coefficient extraction is algebraic, so analytic convergence is not required. If a generating function is later evaluated at a numerical value of \(x\), convergence must be considered separately.</p>
 <p>To pick out one term, write \([x^n]A(x)\) for the coefficient of \(x^n\). For example \([x^2](1+x)^3=3\).</p>
 <h3>2. Why multiplication counts</h3>
 <p>Suppose \(A(x)\) counts the ways to make a choice of each size from one group, and \(B(x)\) does the same for another independent group. The coefficient of \(x^n\) in \(A(x)B(x)\) is \(\sum_k a_kb_{n-k}\): choose a size \(k\) from the first group and size \(n-k\) from the second, and add up over all \(k\).</p>
