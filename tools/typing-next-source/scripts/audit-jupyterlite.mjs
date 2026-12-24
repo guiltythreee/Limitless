@@ -158,11 +158,48 @@ try {
   const context = await browser.newContext({ serviceWorkers: "allow" });
   const page = await context.newPage();
   const pageErrors = [];
+  const consoleErrors = [];
+  const failedRequests = [];
+  const badResponses = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  page.on("requestfailed", (request) => {
+    failedRequests.push({ url: request.url(), error: request.failure()?.errorText || "unknown" });
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400) badResponses.push({ status: response.status(), url: response.url() });
+  });
+
+  async function waitForNotebookPanel(stage) {
+    try {
+      await waitForNotebookPanel("notebook startup or reload");
+    } catch (error) {
+      const pageState = await page.evaluate(() => ({
+        title: document.title,
+        url: location.href,
+        readyState: document.readyState,
+        bodyText: document.body?.innerText?.slice(0, 4_000) || "",
+        bodyHtml: document.body?.innerHTML?.slice(0, 6_000) || "",
+        notebookPanelCount: document.querySelectorAll(".jp-NotebookPanel").length,
+        codeCellCount: document.querySelectorAll(".jp-CodeCell").length,
+      }));
+      console.error("[JupyterLite browser diagnostics]", JSON.stringify({
+        stage,
+        pageState,
+        pageErrors,
+        consoleErrors: consoleErrors.slice(-80),
+        failedRequests: failedRequests.slice(-80),
+        badResponses: badResponses.slice(-80),
+      }, null, 2));
+      throw error;
+    }
+  }
 
   const notebookUrl = origin + appPath + "/lab/index.html?path=files/01-probability-monte-carlo.ipynb";
   await page.goto(notebookUrl, { waitUntil: "domcontentloaded", timeout: 180_000 });
-  await page.locator(".jp-NotebookPanel").waitFor({ timeout: 180_000 });
+  await waitForNotebookPanel("notebook startup or reload");
   await page.waitForFunction(
     () => document.querySelectorAll(".jp-CodeCell").length >= 1,
     null,
@@ -176,7 +213,7 @@ try {
 
   // Reload after the worker takes control so the notebook and runtime fetches are cached.
   await page.reload({ waitUntil: "domcontentloaded", timeout: 180_000 });
-  await page.locator(".jp-NotebookPanel").waitFor({ timeout: 180_000 });
+  await waitForNotebookPanel("notebook startup or reload");
   await runNotebookCell(page);
 
   const cacheState = await page.evaluate(async () => {
@@ -206,7 +243,7 @@ try {
 
   await context.setOffline(true);
   await page.reload({ waitUntil: "domcontentloaded", timeout: 180_000 });
-  await page.locator(".jp-NotebookPanel").waitFor({ timeout: 180_000 });
+  await waitForNotebookPanel("notebook startup or reload");
   assert.equal(await page.evaluate(() => navigator.onLine), false);
   // A fresh scratch cell prevents persisted notebook outputs from masquerading
   // as successful offline execution by a newly started Pyodide kernel.
