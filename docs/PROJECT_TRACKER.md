@@ -5,17 +5,19 @@ Branch `claude/guidelines-index`, [PR #1405](https://github.com/guiltythreee/Lim
 
 ## Consistent study workspace — 24 December 2026
 
-- PR #1409, branch `feat/probability-focused-study-workspace-20261224`, remains Draft; source/test head `c4960080ae33c3c4c8f320aeff6019cac54c8ec1`.
+- PR #1409, branch `feat/probability-focused-study-workspace-20261224`, remains Draft; source/test head `8c76c93c02ff8462749f4373354e77cfa536799e`.
 - Probability, Linear Algebra and Logical Reasoning now use one context-aware Study progress / Back to lessons action and one More disclosure for secondary workspaces. Each course has one responsive chapter navigator; duplicate header, hero, footer, Topic map and per-chapter Previous/Next destinations have been removed.
 - Practice uses Browse chapters as its only chapter/topic selector. Attempt status, difficulty and sort are grouped inside one Filter & sort disclosure; the redundant Hide Attempted toggle and duplicate topic/scope dropdowns are removed. Review is one disclosure that hides the destination already open.
 - Topic-wise questions are listed under expandable chapters in sequence order. Opening a question retains the full chapter queue; status/difficulty filters affect only the visible list. Existing question IDs, grading, attempts, bookmarks, mistakes, tests, progress and offline storage remain unchanged.
 - Studies landing pages expose one Open question bank action instead of repeating Topic-wise, bookmark, mistake, history and difficulty links. Statistics no longer duplicates chapter one with a hero CTA.
 - Shared compact learner styling is applied across Probability, Linear Algebra, Logical Reasoning, Statistics, Mathematics, Calculus, Combinatorics, Guesstimation, Game Theory and Quant Trading where compatible. Calculus / Game Theory standalone navigation was simplified. Quant Trading's generated breadcrumb contract is preserved while its duplicate home item is hidden visually. Metallurgy keeps its distinct course UI.
 - Passed: Probability, Linear Algebra, Logical Reasoning and Statistics builds; the four module export builds and deterministic route checks; Metallurgy export checks; five-module isolated asset-tree staging and Wrangler dry-run (non-production); P6 player contracts; shared study engine; site navigation; Studies catalogue; Content Processing Engine; site-wide search; static asset and guideline checks; Logic Reasoning standalone offline acceptance; Statistics offline chapter acceptance; standalone offline export; Node 26 Probability compatibility; Bookkeys regression; Metallurgy regression; workflow security; OSV differential scan; Python verifiers; JupyterLite and EPUB quality.
-- Remaining: broader browser-quality run is still executing through Codeforces / lab-browser audits; Bookkeys TypeScript migration verification is still running; rendered desktop/mobile study-screen visual acceptance remains outstanding.
+- Remaining: browser-quality is still executing through Codeforces / lab-browser audits; Bookkeys TypeScript migration is in its browser regression stage; rendered desktop/mobile study-screen visual acceptance remains outstanding.
 - Cloudflare validation ran, but the actual production deploy job was skipped. No production exports or Worker were deployed.
 - Handoff: [Consistent study workspace](PROBABILITY_FOCUSED_STUDY_WORKSPACE_HANDOFF_2026-12-24.md).
 
+- Dedicated Question Bank pages no longer repeat the Studies route in a breadcrumb; the existing archive/course header owns that return route. Statistics has one Studies back action and one course-entry action, without a duplicated first-chapter shortcut.
+- Practice filter disclosures start closed; the active-control badge counts non-default attempt status, difficulty and sort controls, once each.
 
 ## Mainline state
 
