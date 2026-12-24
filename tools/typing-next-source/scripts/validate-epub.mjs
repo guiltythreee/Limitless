@@ -46,15 +46,21 @@ if (!existsSync(epubcheckReport)) {
 }
 const ace = spawnSync("npx", [
   "--yes", "--package=@daisy/ace@1.4.6", "ace-puppeteer",
-  "--outdir", aceReport, "--exiterror2", input,
-], { encoding: "utf8" });
+  "--outdir", aceReport, "--exiterror2", "--verbose", input,
+], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
 if (ace.error) {
-  console.error(ace.error.message);
+  console.error("DAISY Ace could not be started:", ace.error.message);
   process.exit(2);
 }
-console.log(ace.stdout || ace.stderr || "DAISY Ace completed.");
+if (ace.stdout) process.stdout.write(ace.stdout.endsWith("\\n") ? ace.stdout : ace.stdout + "\\n");
+if (ace.stderr) process.stderr.write(ace.stderr.endsWith("\\n") ? ace.stderr : ace.stderr + "\\n");
 if (ace.status !== 0) {
-  console.error(`DAISY Ace reports accessibility validation findings. Inspect: ${aceReport}`);
+  if (ace.status === 2) {
+    console.error(`DAISY Ace completed and found accessibility violations. Inspect: ${aceReport}`);
+  } else {
+    console.error(`DAISY Ace did not complete successfully (exit code: ${ace.status ?? "unknown"}, signal: ${ace.signal ?? "none"}).`);
+    console.error("This is an execution failure, not an accessibility finding. Check the verbose Ace output above.");
+  }
   if (!reportOnly) process.exit(1);
 }
 if (reportOnly) {
