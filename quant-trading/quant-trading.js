@@ -502,7 +502,7 @@ function renderAutonomousDealerSimulator(mount) {
       ledgerMount.appendChild(make("h4", "quant-lab-title", "First 12 RFQs · after-run diagnostic ledger"));
       const table = make("table", "quant-dealer-ledger");
       const header = make("tr", "");
-      ["RFQ", "Side", "Qty", "Your quote", "Rival", "Customer limit*", "Eligible", "Rival eligible", "Best", "Filled", "Limit breach", "Penalty", "Inventory"].forEach((title) => {
+      ["RFQ", "Side", "Qty", "Mid at match", "Your quote", "Rival", "Tolerance*", "Customer limit*", "Eligible", "Rival eligible", "Best", "Filled", "Limit breach", "Penalty", "Inventory"].forEach((title) => {
         header.appendChild(make("th", "", title));
       });
       const thead = make("thead", "");
@@ -511,8 +511,9 @@ function renderAutonomousDealerSimulator(mount) {
       const tbody = make("tbody", "");
       result.ledger.forEach((event) => {
         const row = make("tr", "");
-        [event.rfq, event.side, event.quantity, format(event.quote, 3), format(event.rivalQuote, 3),
-          format(event.customerLimit, 3), event.eligible ? "Yes" : "No", event.rivalEligible ? "Yes" : "No", event.best ? "Yes" : "No",
+        [event.rfq, event.side, event.quantity, format(event.midAtMatch, 3), format(event.quote, 3), format(event.rivalQuote, 3),
+          (event.customerToleranceFraction * 100).toFixed(2) + "%", format(event.customerLimit, 3),
+          event.eligible ? "Yes" : "No", event.rivalEligible ? "Yes" : "No", event.best ? "Yes" : "No",
           event.filled ? "Yes" : "No", event.breachUnits, format(event.intervalPenalty), event.inventoryAfterFill].forEach((value) => {
           row.appendChild(make("td", "", String(value)));
         });
@@ -521,7 +522,7 @@ function renderAutonomousDealerSimulator(mount) {
       table.appendChild(tbody);
       ledgerMount.appendChild(table);
       ledgerMount.appendChild(make("p", "quant-dealer-note",
-        "* Customer limits and rival quotes are shown only after the run. This one-RFQ-per-interval model charges the illustrative limit penalty at each interval and once at settlement; use the official round kit for actual penalty values and timing."));
+        "* Matching-time mid, synthetic customer tolerance, customer limit and rival quote are shown only after the run. The tolerance distribution is illustrative. This one-RFQ-per-interval model charges the illustrative limit penalty at each interval and once at settlement; use the official round kit for actual penalty values and timing."));
     } catch (error) {
       ledgerMount.replaceChildren(make("p", "quant-dealer-warning",
         "The experiment could not run: " + (error?.message || "unknown error")));
