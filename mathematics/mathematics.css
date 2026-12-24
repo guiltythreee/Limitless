@@ -144,3 +144,5 @@ html[data-theme="light"] .mathematics-mobile-nav>.mathematics-global a{color:#67
   color: var(--ll-secondary);
   font-size: .75rem;
 }
+
+html[data-theme="light"] .mathematics-top-title small { color:#6d4d9b; }
