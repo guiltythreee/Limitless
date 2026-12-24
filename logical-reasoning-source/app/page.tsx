@@ -189,7 +189,7 @@ export default function Home() {
       {bgStyle && <div key={bgId} className="bg-layer" style={bgStyle} aria-hidden="true" />}
       <header className="reasoning-app-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-4 lg:px-10">
-          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Home" title="Back to the top of Logical Reasoning" className="flex items-center gap-3 text-left">
+          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} title="Back to the top of Logical Reasoning" className="flex items-center gap-3 text-left">
             <div aria-hidden="true" className="brand-icon h-12 w-12 flex-none" style={{ "--brand-dark": `url(${BASE}/brand-icon-dark.webp)`, "--brand-light": `url(${BASE}/brand-icon-light.webp)` } as CSSProperties} />
             <div>
               <div className="serif text-lg leading-tight tracking-wide text-parchment">Home</div>
