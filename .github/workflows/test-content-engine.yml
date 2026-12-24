@@ -22,6 +22,15 @@ on:
       - "scripts/validate-content-registrations.mjs"
       - "shared/studies/curriculum-integrity.mjs"
       - "shared/studies/curriculum-integrity.test.mjs"
+      - "scripts/test-visual-foundation.mjs"
+      - "scripts/check-visual-guidelines.mjs"
+      - "scripts/test-visual-guidelines.mjs"
+      - "shared/visual/**"
+      - "mathematics/mathematics.css"
+      - "competition/competition.css"
+      - "home-dashboard.css"
+      - "theme.css"
+      - "docs/VISUAL_DEVELOPMENT_*.md"
       - "scripts/test-studies-visual-system.mjs"
       - "scripts/test-studies-design-system.mjs"
       - "studies-design-system/**"
@@ -97,6 +106,9 @@ jobs:
           node --check scripts/validate-curriculum-quality-change-impact.mjs
           node --check scripts/test-curriculum-quality-change-impact.mjs
           node --check scripts/test-studies-visual-system.mjs
+          node --check scripts/test-visual-foundation.mjs
+          node --check scripts/check-visual-guidelines.mjs
+          node --check scripts/test-visual-guidelines.mjs
           node --check scripts/test-studies-design-system.mjs
           node --check scripts/render-academic-directories.mjs
           node --check scripts/render-academic-navigation.mjs
@@ -153,7 +165,17 @@ jobs:
           CURRICULUM_QUALITY_PROFILES_ONLY: "true"
         run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
       - name: Verify shared Studies visual system
-        run: node scripts/test-studies-visual-system.mjs
+        run: |
+          node scripts/test-studies-visual-system.mjs
+          node scripts/test-visual-foundation.mjs
+      - name: Test continuous visual policy
+        run: node scripts/test-visual-guidelines.mjs
+      - name: Enforce visual policy on added styles
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/check-visual-guidelines.mjs
       - name: Verify Studies design-system gallery and component contracts
         run: node scripts/test-studies-design-system.mjs
       - name: Verify learner-facing curriculum boundary
