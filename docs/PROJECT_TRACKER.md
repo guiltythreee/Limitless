@@ -3738,7 +3738,7 @@ Branch `claude/book-exercise-topics`. All 506 Book 02 end-of-chapter exercises a
 
 ## Visual foundation integration — 24 December 2026
 
-- Reconciled the shared visual foundation work from PR #1406 onto current mainline; the original integration head is preserved in `backup/visual-foundation-before-current-main-rebase-20261224` and the first mainline sync is preserved in `backup/visual-foundation-before-export-sync-20261224`.
+- Reconciled the shared visual foundation work from PR #1406 onto current mainline; the original integration head is preserved in `backup/visual-foundation-before-current-main-rebase-20261224` and earlier syncs are preserved in the visual-foundation backup branches.
 - Shared semantic dark/light roles are loaded globally and mapped into the canonical Studies tokens.
 - Home, Mathematics, Competition and shared Studies components use semantic-role adapters; Competition's dashboard stylesheet retains cascade ownership.
 - Competition and Lectern offline manifests include the imported foundation stylesheet. Their service-worker cache versions and Lectern allowlist were updated so the dependency is available offline.
