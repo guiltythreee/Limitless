@@ -258,6 +258,10 @@ function renderAutonomousDealerCurriculum(mount, course) {
 
     appendPanel(body, "Start with the intuition", make("p", "quant-dealer-copy", lesson.basics));
 
+    const assumptions = make("ul", "quant-lab-tasks");
+    (lesson.assumptions || []).forEach((item) => assumptions.appendChild(make("li", "", item)));
+    if (lesson.assumptions?.length) appendPanel(body, "Assumptions for this model", assumptions);
+
     const opening = make("article", "quant-dealer-problem");
     opening.append(make("span", "quant-dealer-tag", "Opening problem · attempt before reading"),
       make("h5", "", lesson.openingProblem.prompt));
@@ -277,7 +281,7 @@ function renderAutonomousDealerCurriculum(mount, course) {
       definitionList.append(make("dt", "", definition.term),
         make("dd", "", definition.definition));
     });
-    appendPanel(body, "Definitions, assumptions and notation", definitionList);
+    appendPanel(body, "Definitions and notation", definitionList);
 
     const derivation = make("ol", "quant-lab-tasks");
     lesson.derivation.forEach((step) => {
