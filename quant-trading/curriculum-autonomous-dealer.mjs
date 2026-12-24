@@ -11,7 +11,7 @@ export const QUANT_CURRICULUM_AUTONOMOUS_DEALER = {
   "autonomous-dealer": {
     title: "Autonomous Dealer: multi-product RFQ trading",
     level: "Beginner-friendly domain entry; basic Python, algebra and elementary probability are assumed",
-    hours: "About 50–65 focused hours across 7 lessons, a simulator project and a research checkpoint",
+    hours: "About 64–78 focused hours: 50–58 hours for the seven lessons, 12–18 hours for the capstone and 90–120 minutes for the checkpoint.",
     intro: "Build a dealer that prices customer requests for quotes (RFQs), wins trades without giving away its edge, manages inventory across related products and hedges when doing so is worth the cost. This course uses the 2026 Inter IIT Tech Meet 15.0 IMC Trading challenge as a concrete case study. It teaches the published rules and the transferable quantitative ideas; it does not reproduce the organisers' private runner or claim that a toy simulator predicts the competition leaderboard. Work in order. Attempt each opening problem before reading its solution, derive the quote logic yourself, and keep every experiment reproducible.",
     outcomes: [
       "Translate a customer RFQ into the dealer's opposite-side bid or ask, test eligibility and identify the winning quote under the published allocation rule.",
