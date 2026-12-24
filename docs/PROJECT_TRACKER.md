@@ -3762,3 +3762,39 @@ Branch `claude/book-exercise-topics`. All 506 Book 02 end-of-chapter exercises a
 # Published-source check and lesson 09.1 practice — 24 December 2026
 
 Expected value trial: the interview and hard answers agree with published sources (MIT 18.310 quicksort notes; arXiv 1910.02515 boarding pass; cut-the-knot first ace and runs; futilitycloset red card; mathwithbaddrawings even rolls; Nagy dice collection; quantinterview ant on a cube; UNK coin patterns). Sources confirm answers, not difficulty labels. Lesson 09.1 gained 8 practice problems (3 warm-up, 4 interview, 1 hard), and every textbook "Problem" solution in the Probability lessons is now hidden until opened. The other lessons are not yet rewritten to the rulebook.
+
+---
+
+# Current checkpoint — visual foundation, math corrections and quality audit — 24 December 2026
+
+## Baseline and safety
+- Current main at reconciliation: `896e165e7184de7e6312fbe55b89d3f09db88370`.
+- PR #1406 and PR #1436 were backed up before this additional mainline sync. Preserve those backups.
+- No production deployment or learner-data change was performed.
+
+## PR #1406 — shared visual foundation
+- Reconcile the 22-file visual foundation diff on top of current main. Its earlier code head `aec3e183d3a291e289523a5dddfea551b2d4c024` passed all implementation checks, including Competition offline acceptance, all four discipline builds, shared/Metallurgy/Bookkeys/Lectern/P6 tests, Content Processing Engine, open-source tooling and non-production static export staging.
+- The documentation-only tracker commit on that head is being replayed on top of the latest main. Re-run exact-head checks after the sync.
+- Keep Draft: rendered screenshots and human visual review of the exact reconciled head remain outstanding. The separate #1404 audit is not evidence for #1406.
+- Deploy workflow validation succeeded, but `deploy` and `live-site-mark` were skipped. No production release occurred.
+
+## PR #1399 — unique policy work
+- Preserve the unique Visual Guidelines Gate, policy scripts, Studies theme-precedence regression and visual guidance additions. Its Visual Guidelines Gate passed on the old branch.
+- The old overlapping Competition styling failed a contrast assertion at 2.93:1; the extracted #1406 implementation passed the same Competition offline acceptance.
+- Extract the unique policy work only after #1406 is reviewed and merged. Apply additive documentation changes; reconcile AGENTS.md against #1405 rather than overwriting it.
+
+## PR #1436 — remaining Mathematics corrections
+- Current isolated changes correct Guesstimation scoring against the rounded target requested by the prompt while retaining exact anchor values, and correct the weak/strict Jensen inequality conditions in Game Theory.
+- The source-level Guesstimation/Game Theory regressions, Content Processing Engine and Standalone Offline Export Acceptance passed on the previous reconciled head. The shared learner-experience stylesheet was restored after review so the Browse lessons disclosure keeps its defined styling and the offline exporter includes that local CSS.
+- Reconcile this branch to current main and complete fresh exact-head open-source tooling/static-export validation before review or merge.
+- PR #1401 is merged. Keep original PR #1394 Draft until #1436 is merged, then close the superseded branch without merging.
+
+## PR #1404 — visual quality audit
+- The 72-case report had 43 failed cases, 30 critical and 380 serious accessibility nodes. It combines shared runtime exceptions, route-specific theme assumptions, a Lectern asset fixture issue, Codeforces overflow/ARIA defects, Studies gallery ARIA defects and a Home theme-control failure.
+- Preserve browser error stacks, correct route-specific theme assertions and test fixtures, then remediate actual accessibility/layout findings. Do not make the audit a merge gate until its findings are separated and addressed.
+
+## Next actions
+1. Finish exact-head validation on #1406 and #1436 after their current-main syncs.
+2. Generate and review rendered visual evidence for the exact #1406 head.
+3. Extract #1399's unique policy work after #1406 integration.
+4. Continue #1404 as a separate accessibility remediation workstream.
