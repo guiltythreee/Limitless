@@ -362,7 +362,6 @@ assert.ok(learnerExperienceCss.includes(".study-workspace-menu__primary"), "the 
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__options"), "secondary workspace views use the shared disclosure menu");
 assert.ok(learnerExperienceCss.includes(".study-workspace-menu__more > summary"), "the More disclosure has a dedicated accessible control style");
 
-const statisticsStudiesPage = readFileSync(resolve(root, "statistics-source/app/studies/page.tsx"), "utf8");
 assert.ok(statisticsStudiesPage.includes('className="studies-landing__hero"'), "Statistics keeps its dedicated Studies introduction");
 assert.match(learnerExperienceCss, /main\.studies-landing \.studies-landing__hero\s*\{[^}]*min-height:\s*0\s*!important/s, "Statistics Studies overrides its old 270px hero minimum");
 assert.match(learnerExperienceCss, /main\.studies-landing \.studies-landing__hero-mark\s*\{[^}]*width:\s*136px\s*!important/s, "Statistics Studies keeps the desktop decorative mark compact");
