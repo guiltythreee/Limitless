@@ -137,6 +137,9 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   const practice = readFileSync(resolve(root, app, "app/components/Practice.tsx"), "utf8");
   assert.ok(practice.includes('data-study-review-menu="true"'), `${app} groups secondary review destinations in one disclosure`);
   assert.ok(practice.includes("Browse chapters"), `${app} keeps chapter browsing reachable without a peer navigation row`);
+  assert.ok(!practice.includes('aria-label="What to practise"'), `${app} does not duplicate chapter browsing with a separate scope selector`);
+  assert.ok(!practice.includes('aria-label="Topic"'), `${app} does not duplicate chapter browsing with a second Topic dropdown`);
+  assert.ok(practice.includes("const queuePool = pool;"), `${app} player queue uses the full selected scope after topic dropdown removal`);
   assert.ok(practice.includes('view === "topics"'), `${app} renders the chapter-organised question view`);
   assert.ok(practice.includes('open(questions.map((item) => item.key), index, "topics")'), `${app} opens each chapter question in its complete chapter queue`);
   assert.ok(practice.includes("practiceQueue.map((x) => x.key)"), `${app} builds practice queues independently of the filtered display list`);
