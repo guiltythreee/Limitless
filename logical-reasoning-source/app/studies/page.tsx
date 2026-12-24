@@ -51,7 +51,6 @@ export default function LogicalReasoningStudiesLanding() {
       <header className="reasoning-studies-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-4 lg:px-10">
           <Link href="/studies/" className="serif text-lg tracking-wide text-parchment">Reasoning Archive</Link>
-          <nav aria-label="Course navigation" className="ml-auto flex items-center gap-4 text-xs uppercase tracking-[.14em] text-dim"><Link href="/" className="hover:text-parchment">Course</Link></nav>
           <a href="/" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">↖ Limitless</a>
         </div>
       </header>
