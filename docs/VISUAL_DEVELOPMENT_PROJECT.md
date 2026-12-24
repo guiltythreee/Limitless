@@ -100,7 +100,7 @@ For each surface record: route, theme, viewport, component states, measured fore
 - Corrected the check to remove plain semantic-token references before scanning the remaining value for literal colours. Literal fallback values inside `var(--token, fallback)` remain visible to the rule and are flagged.
 - Added regression cases for mixed token/gradient values and token fallbacks in `scripts/test-visual-guidelines.mjs`.
 - Commits: `476f4de16032b3857d808b356d9fe8d66a1d2ddf` (policy), `a8837114f519a9ecaf1f3616901d0d80cf1a7f43` (regressions).
-- Verification: source and test changes were fetched back from GitHub and checked for the intended changes. The GitHub Actions run lookup returned no runs for the exact test commit; the regression test has **not** been executed in this environment. Do not treat this change as validated until the existing Visual Guidelines Gate runs on the PR head.
+- Verification: the Visual Guidelines Gate passed on the reconciled #1499 head; the combined #1505 head reruns the same tests and changed-line policy. The test is not treated as complete until that exact-head run passes.
 - The earlier foundation branches are superseded. The active integration branch is based on current `main` at `99e656cc`; the old branches remain preserved as history and were not merged wholesale.
 
 
@@ -124,9 +124,9 @@ The 72-case browser audit artifact from run `51648641626` was generated before t
 
 The remaining serious contrast findings were concentrated in Home, Mathematics, Competition, Game Theory, Codeforces and the Studies design-system gallery. The semantic palette and route-level contrast corrections are included in #1505. This historical report is not evidence that the corrected source is clean: the strict audit in #1505 must rerun all 72 cases against its exact source commit and fail on serious as well as critical findings.
 
-## Current remediation integration — 24 December 2026
+## Current remediation integration — 25 December 2026
 
-The following independent functional fixes are now merged into main and included in this integration branch:
+The following independent functional fixes are merged into main and form part of the current baseline:
 - #1478: shared account/auth UI waits for `document.body` before mounting; this protects legacy static pages as well as deferred source layouts.
 - #1479: Codeforces header and nested problem grids no longer force page-wide overflow at mobile and 200%-reflow widths.
 - #1480: Lectern restores the shared saved theme, loads the shared theme runtime, and includes it in the versioned offline cache.
@@ -134,4 +134,4 @@ The following independent functional fixes are now merged into main and included
 The visual integration candidate #1505 includes the light-theme contrast fixes, Competition status/next-session contrast, shared Studies accent correction, and strict audit workflow. It builds all five academic exports from one exact source SHA before running the 72-case browser matrix. The old root-export audits are historical only; no production deployment has been made. Owner visual review remains required before merge or release.
 
 
-The current integration also extracts the safe, independent pieces of #1450: light-theme accent corrections for the three Probability-family landing pages; Mathematics/legacy Studies reading-scale rules; global saved-theme and keyboard-accessibility behavior for the Studies Design System; Codeforces action/list semantics; and Competition status contrast. The proposed Home primary-action replacement and Learning Pulse relocation from #1450 were intentionally excluded to preserve the established “Continue learning” primary action and existing Learning Pulse placement.
+The current visual candidate also extracts the safe, independent pieces of the closed, unmerged #1450: light-theme accent corrections for the three Probability-family landing pages; Mathematics/legacy Studies reading-scale rules; global saved-theme and keyboard-accessibility behavior for the Studies Design System; Codeforces action/list semantics; and Competition status contrast. The proposed Home primary-action replacement and Learning Pulse relocation from #1450 were intentionally excluded to preserve the established “Continue learning” primary action and existing Learning Pulse placement.
