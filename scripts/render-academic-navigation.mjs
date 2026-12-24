@@ -18,6 +18,13 @@ const pages = [
     homeLabel: "Home",
   },
   {
+    path: "game-theory/index.html",
+    route: "game-theory/",
+    className: "game-theory-breadcrumb",
+    element: "nav",
+    homeLabel: "Limitless",
+  },
+  {
     path: "quant-trading/index.html",
     route: "quant-trading/",
     className: "quant-breadcrumb",

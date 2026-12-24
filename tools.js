@@ -14,7 +14,11 @@ const GROUPS = [
   { id: "competition", title: "Competition",
     note: "Dedicated preparation campaigns, performance tracking and qualification readiness." },
   { id: "studies", title: "Studies & Disciplines",
-    note: "Explore the subjects you are studying and mastering." },
+    note: "Explore the academic disciplines you are studying and mastering." },
+  { id: "interdisciplinary", title: "Interdisciplinary Paths",
+    note: "Follow structured paths that combine multiple fields." },
+  { id: "games-strategy", title: "Games & Strategy",
+    note: "Train strategic reasoning and competitive game skills." },
   { id: "next", title: "Coming Next",
     note: "Five chambers are reserved for future creations." },
   { id: "progression", title: "Progression",
@@ -46,7 +50,9 @@ const TOOLS = [
 
   // ---- Studies & Disciplines (generated from app-owned registrations) ----
   ...(globalThis.LIMITLESS_STUDIES_CATALOG || []).map(study => ({
-    group: "studies",
+    group: study.directoryId === "games-strategy"
+      ? "games-strategy"
+      : study.directoryId === "interdisciplinary-paths" ? "interdisciplinary" : "studies",
     symbol: study.symbol,
     name: study.title,
     desc: study.courses.length > 1
@@ -100,7 +106,7 @@ function buildCard(tool) {
   const card = isLive ? makeEl("a", "card is-live") : makeEl("article", "card is-locked");
   if (isLive) card.href = tool.href;
 
-  if (tool.group === "studies" && tool.study) {
+  if (tool.study) {
     const study = tool.study;
     card.classList.add("studies-card");
     card.dataset.studyId = study.id;

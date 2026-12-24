@@ -56,6 +56,7 @@ merge module payloads.
 - Supabase auth keys beginning `sb-`.
 - Cloud-sync owner, outbox, guest snapshot, account-scoped guest-import choice marker and sign-out coordination keys beginning `__`.
 - Math Trainer first-use assessment history and unfinished draft: `limitless.math.v1.assessments` and `limitless.math.v1.assessmentDraft`. These remain local-only by design and are included in the Math Trainer progress export/import.
+- Chess attempt history: `limitless.chess.events.v1`. This remains device-local and is not accepted by Supabase cloud sync; the Chess domain exposes a JSON export for user-controlled backup.
 - Competitive Programming Learning Centre checklist: `limitless.cp.learning-centre.v1`. This remains local-only.
 - Codeforces Road to Red checklist: `limitless.codeforces-red.training.v1`. This remains local-only.
 - Every unknown key, including keys from unrelated same-origin applications.
@@ -64,6 +65,7 @@ merge module payloads.
 
 - Math Trainer assessment history/draft: local-only and covered by its module progress export/import contract.
 - CP Learning Centre and Road to Red checklist progress: local-only; no module export/restore path was found in the current page/controller audit. Track these in Data Durability Phase 2 before claiming they are recoverable across browser/device loss.
+- Chess attempt history (`limitless.chess.events.v1`): local-only with an explicit JSON export and clear action in the Chess workspace. It is not recoverable across browser/device loss unless the learner exports a copy.
 - Bookkeys/ Lectern file stores: remain local-only. Their existing backups do not upload original PDF/EPUB files; browser eviction/site-data clearing remains a separate risk.
 
 Bookkeys IndexedDB database `bookkeys-lib` (stores `meta` and `files`) is

@@ -2,7 +2,7 @@ import { writeFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { STUDY_REGISTRATIONS } from "../shared/studies/registrations.ts";
 import { validateStudyRegistry, resolveStudyContentReference } from "../shared/studies/registry.ts";
-import { buildStudyCurriculumStateIndex } from "../shared/studies/academic-taxonomy.mjs";
+import { buildStudyCurriculumStateIndex, flattenAcademicTaxonomy } from "../shared/studies/academic-taxonomy.mjs";
 
 const registrations = STUDY_REGISTRATIONS;
 const errors = validateStudyRegistry(registrations);
@@ -10,13 +10,31 @@ if (errors.length) {
   throw new Error("Invalid Studies registry:\n" + errors.map((error) => "- " + error).join("\n"));
 }
 
+// Directory classification comes from the canonical taxonomy; registrations own content.
+const taxonomy = JSON.parse(await readFile(resolve("shared/studies/academic-taxonomy.json"), "utf8"));
+const taxonomyNodes = flattenAcademicTaxonomy(taxonomy);
+const taxonomyNodeById = new Map(taxonomyNodes.map((node) => [node.id, node]));
+function findDirectoryForRegistration(registrationId) {
+  let node = taxonomyNodes.find((candidate) => candidate.registrationId === registrationId);
+  while (node && node.kind !== "directory") node = node.parentId ? taxonomyNodeById.get(node.parentId) : null;
+  return node ?? null;
+}
+const directoryByRegistrationId = new Map(registrations.map((registration) => {
+  const directory = findDirectoryForRegistration(registration.descriptor.id);
+  if (!directory) throw new Error("No canonical taxonomy directory for registration: " + registration.descriptor.id);
+  return [registration.descriptor.id, { id: directory.id, title: directory.title }];
+}));
+
 const catalogue = registrations.map(({ descriptor, content, completionSource }) => ({
+  kind: descriptor.kind ?? "discipline",
+  directoryId: directoryByRegistrationId.get(descriptor.id).id,
+  directoryTitle: directoryByRegistrationId.get(descriptor.id).title,
   id: descriptor.id,
   title: descriptor.title,
   description: descriptor.description,
   href: descriptor.route.split("/").filter(Boolean).join("/") + "/",
   status: descriptor.status === "active" ? "beta" : "soon",
-  symbol: descriptor.id === "probability" ? "◇" : descriptor.id === "statistics" ? "σ" : descriptor.id === "logical-reasoning" ? "⊢" : descriptor.id === "linear-algebra" ? "⊞" : descriptor.id === "metallurgy" ? "⚗" : descriptor.id === "quant-trading" ? "⌁" : descriptor.id === "game-theory" ? "♟" : descriptor.id === "humanities" ? "◎" : descriptor.id === "calculus" ? "∫" : descriptor.id === "combinatorics" ? "C" : descriptor.id === "computer-science" ? "⌘" : "✧",
+  symbol: descriptor.id === "probability" ? "◇" : descriptor.id === "statistics" ? "σ" : descriptor.id === "logical-reasoning" ? "⊢" : descriptor.id === "linear-algebra" ? "⊞" : descriptor.id === "metallurgy" ? "⚗" : descriptor.id === "quant-trading" ? "⌁" : descriptor.id === "game-theory" ? "♟" : descriptor.id === "humanities" ? "◎" : descriptor.id === "calculus" ? "∫" : descriptor.id === "combinatorics" ? "C" : descriptor.id === "computer-science" ? "⌘" : descriptor.id === "chess" ? "♞" : "✧",
   courses: content.filter((item) => item.kind === "course").map(({ id, title, route, capabilities, symbol }) => ({
     id, title, route, capabilities: capabilities ?? [], symbol,
   })),
@@ -44,7 +62,6 @@ const catalogue = registrations.map(({ descriptor, content, completionSource }) 
 }));
 
 // Publish resolved, taxonomy-aware cross-discipline references for browser consumers.
-const taxonomy = JSON.parse(await readFile(resolve("shared/studies/academic-taxonomy.json"), "utf8"));
 const curriculumStates = buildStudyCurriculumStateIndex(taxonomy);
 const quantRegistration = registrations.find((registration) => registration.descriptor.id === "quant-trading");
 if (!quantRegistration) throw new Error("Quant Trading registration is missing.");

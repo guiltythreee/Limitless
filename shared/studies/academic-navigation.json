@@ -680,7 +680,7 @@
       "id": "applied-mathematics",
       "title": "Applied Mathematics, Mathematical Economics and Operations Research",
       "breadcrumbTitle": "Applied Mathematics, Mathematical Economics and Operations Research",
-      "description": "Mathematical methods for computation, optimisation, modelling, strategic interaction and economic decisions.",
+      "description": "Mathematical methods for computation, optimisation, modelling and quantitative decision analysis.",
       "kind": "branch",
       "parentId": "mathematics",
       "route": null,
@@ -692,30 +692,12 @@
       "curriculumReadiness": null,
       "href": null,
       "childIds": [
-        "game-theory",
         "guesstimation",
         "optimization",
         "numerical-analysis",
         "mathematical-modelling",
         "operations-research"
       ]
-    },
-    {
-      "id": "game-theory",
-      "title": "Game Theory",
-      "breadcrumbTitle": "Game Theory",
-      "description": "Strategic interaction, equilibria and mechanism design.",
-      "kind": "subject",
-      "parentId": "applied-mathematics",
-      "route": "game-theory/",
-      "searchCategory": "Mathematics",
-      "academicClassification": null,
-      "visibility": "visible",
-      "registrationId": "game-theory",
-      "status": "available",
-      "curriculumReadiness": "partial",
-      "href": "/game-theory/",
-      "childIds": []
     },
     {
       "id": "guesstimation",
@@ -1339,6 +1321,61 @@
       "childIds": []
     },
     {
+      "id": "games-strategy",
+      "title": "Games & Strategy",
+      "breadcrumbTitle": "Games & Strategy",
+      "description": "Strategic interaction, decision-making and competitive games.",
+      "kind": "directory",
+      "parentId": null,
+      "route": null,
+      "searchCategory": null,
+      "academicClassification": null,
+      "visibility": "visible",
+      "registrationId": null,
+      "status": null,
+      "curriculumReadiness": null,
+      "href": "/#games-strategy",
+      "anchor": "games-strategy",
+      "childIds": [
+        "game-theory",
+        "chess"
+      ]
+    },
+    {
+      "id": "game-theory",
+      "title": "Game Theory",
+      "breadcrumbTitle": "Game Theory",
+      "description": "Strategic interaction, equilibria and mechanism design.",
+      "kind": "learning-domain",
+      "parentId": "games-strategy",
+      "route": "game-theory/",
+      "searchCategory": "Games & Strategy",
+      "academicClassification": null,
+      "visibility": "visible",
+      "registrationId": "game-theory",
+      "status": "available",
+      "curriculumReadiness": "partial",
+      "href": "/game-theory/",
+      "childIds": []
+    },
+    {
+      "id": "chess",
+      "title": "Chess",
+      "breadcrumbTitle": "Chess",
+      "description": "Tactical training and board vision through practical chess puzzles.",
+      "kind": "learning-domain",
+      "parentId": "games-strategy",
+      "route": "chess/",
+      "searchCategory": "Games & Strategy",
+      "academicClassification": null,
+      "visibility": "visible",
+      "registrationId": "chess",
+      "status": "planned",
+      "curriculumReadiness": "partial",
+      "href": "/chess/",
+      "childIds": []
+    },
+    {
       "id": "math-trainer",
       "title": "Math Trainer",
       "breadcrumbTitle": "Math Trainer",
@@ -1389,6 +1426,28 @@
           "title": "Calculus",
           "href": null,
           "kind": "subject"
+        }
+      ]
+    },
+    {
+      "id": "chess",
+      "route": "chess/",
+      "title": "Chess",
+      "kind": "learning-domain",
+      "parentId": "games-strategy",
+      "searchCategory": "Games & Strategy",
+      "breadcrumbs": [
+        {
+          "id": "games-strategy",
+          "title": "Games & Strategy",
+          "href": "/#games-strategy",
+          "kind": "directory"
+        },
+        {
+          "id": "chess",
+          "title": "Chess",
+          "href": null,
+          "kind": "learning-domain"
         }
       ]
     },
@@ -1474,33 +1533,21 @@
       "id": "game-theory",
       "route": "game-theory/",
       "title": "Game Theory",
-      "kind": "subject",
-      "parentId": "applied-mathematics",
-      "searchCategory": "Mathematics",
+      "kind": "learning-domain",
+      "parentId": "games-strategy",
+      "searchCategory": "Games & Strategy",
       "breadcrumbs": [
         {
-          "id": "studies-disciplines",
-          "title": "Studies & Disciplines",
-          "href": "/#continue-learning",
+          "id": "games-strategy",
+          "title": "Games & Strategy",
+          "href": "/#games-strategy",
           "kind": "directory"
-        },
-        {
-          "id": "mathematics",
-          "title": "Mathematics",
-          "href": "/mathematics/",
-          "kind": "academic-discipline"
-        },
-        {
-          "id": "applied-mathematics",
-          "title": "Applied Mathematics, Mathematical Economics and Operations Research",
-          "href": null,
-          "kind": "branch"
         },
         {
           "id": "game-theory",
           "title": "Game Theory",
           "href": null,
-          "kind": "subject"
+          "kind": "learning-domain"
         }
       ]
     },
@@ -1812,7 +1859,7 @@
     },
     {
       "prefix": "game-theory/",
-      "category": "Mathematics",
+      "category": "Games & Strategy",
       "taxonomyId": "game-theory"
     },
     {
@@ -1849,6 +1896,11 @@
       "prefix": "explore/",
       "category": "Interdisciplinary Exploration",
       "taxonomyId": "interdisciplinary-exploration"
+    },
+    {
+      "prefix": "chess/",
+      "category": "Games & Strategy",
+      "taxonomyId": "chess"
     }
   ]
 }

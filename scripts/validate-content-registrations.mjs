@@ -248,12 +248,26 @@ const disciplines = STUDY_REGISTRATIONS.map((registration) => {
   const route = normalizeRoute(descriptor.route);
   const routeDocument = (documentsByRoute.get(route) || [])
     .find((document) => document.category === descriptor.title);
-  if (!routeDocument) {
+  const categoryDocuments = registry.documents.filter((document) => document.category === descriptor.title);
+  const routeAvailability = curriculumStates.get(descriptor.id)?.routeAvailability ?? "not-placed";
+  const registrationRoutePlanned = descriptor.status === "planned";
+  const taxonomyRoutePlanned = routeAvailability === "planned";
+  if (registrationRoutePlanned !== taxonomyRoutePlanned) {
+    throw new Error("Studies registration and taxonomy disagree about planned route status: "
+      + descriptor.title + " -> " + route);
+  }
+  const routeIsPlanned = registrationRoutePlanned && taxonomyRoutePlanned;
+  if (!routeDocument && !routeIsPlanned) {
     throw new Error("Studies discipline route is not represented in the content registry: "
       + descriptor.title + " -> " + route);
   }
-  const categoryDocuments = registry.documents.filter((document) => document.category === descriptor.title);
-  if (!categoryDocuments.length) throw new Error("No content documents found for Studies discipline: " + descriptor.title);
+  if (routeDocument && routeIsPlanned) {
+    throw new Error("A Studies route marked planned is already present in the content registry: "
+      + descriptor.title + " -> " + route);
+  }
+  if (!categoryDocuments.length && !routeIsPlanned) {
+    throw new Error("No content documents found for Studies discipline: " + descriptor.title);
+  }
   const contentKinds = {};
   for (const item of content) contentKinds[item.kind] = (contentKinds[item.kind] || 0) + 1;
   return {
@@ -261,7 +275,9 @@ const disciplines = STUDY_REGISTRATIONS.map((registration) => {
     title: descriptor.title,
     status: descriptor.status,
     route,
-    routeDocumentId: routeDocument.id,
+    routeAvailability,
+    routePublicationStatus: routeIsPlanned ? "planned-not-published" : "indexed",
+    routeDocumentId: routeDocument?.id ?? null,
     registeredContentCount: content.length,
     contentKinds,
     pathwayCount: pathways.length,

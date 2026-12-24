@@ -1,0 +1,56 @@
+name: Chess workspace validation
+
+on:
+  push:
+    branches:
+      - feat/chess-training-foundation-20261223
+    paths:
+      - ".github/workflows/chess-validation.yml"
+      - "chess-source/**"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/chess-validation.yml"
+      - "chess-source/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chess-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Chess tests, typecheck and static build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: chess-source/package-lock.json
+
+      - name: Install pinned dependencies
+        working-directory: chess-source
+        run: npm ci --no-audit --no-fund
+
+      - name: Run Chess adapter, event, PGN and importer tests
+        working-directory: chess-source
+        run: npm run test:adapter
+
+      - name: Type-check Chess workspace
+        working-directory: chess-source
+        run: npm run typecheck
+
+      - name: Build static Chess workspace
+        working-directory: chess-source
+        run: npm run build
