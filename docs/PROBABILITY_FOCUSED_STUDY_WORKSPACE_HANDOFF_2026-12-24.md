@@ -38,6 +38,8 @@ The previous topic-wise view was a two-column card grid built from lessons.filte
 - calculus/index.html (loads the shared learner-experience stylesheet)
 - docs/PROJECT_TRACKER.md and this handoff.
 
+- Removed duplicate global Study/back links from standalone Calculus, Game Theory, Combinatorics and Guesstimation sidebars/breadcrumbs. The global site navigation is the canonical route back to Studies; course-specific sidebars now contain only their actual lesson/topic navigation and distinct tools.
+
 ## Validation boundary
 
 - Code head validated: `d53dbcc066308d11f04e5bf5df79796b14c2bec3` on branch `feat/probability-focused-study-workspace-20261224`.
