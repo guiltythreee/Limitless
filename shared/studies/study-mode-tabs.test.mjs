@@ -194,6 +194,13 @@ for (const [app, label] of [
   const hero = studies.slice(heroStart, heroEnd);
   assert.ok(!hero.includes("<Link") && !hero.includes("<a "), `${label} introduction contains no shortcut buttons duplicating the navigation cards below`);
   assert.ok(!studies.includes('href="/">← Limitless</a>'), `${label} does not repeat the Limitless destination in both header and breadcrumb`);
+  const practiceCardStart = studies.indexOf('<article id="practice"');
+  const practiceCardEnd = studies.indexOf("</article>", practiceCardStart);
+  const practiceCard = studies.slice(practiceCardStart, practiceCardEnd);
+  assert.equal((practiceCard.match(/href="\\/practice\\//g) ?? []).length, 1, `${label} has one question-bank action on its Studies landing page`);
+  assert.ok(!practiceCard.includes("Topic-wise questions") && !practiceCard.includes("Bookmarked questions") && !practiceCard.includes("My mistakes") && !practiceCard.includes("Test history"), `${label} does not duplicate internal Practice/Review navigation on the Studies landing page`);
+  assert.ok(practiceCard.includes("Browse chapters") || practiceCard.includes("Open question bank"), `${label} presents one clear entry point to the full question workspace`);
+
 }
 
 
@@ -247,6 +254,11 @@ for (const app of ["linear-algebra-source", "logical-reasoning-source"]) {
   assert.ok(!header.includes('aria-label="Course navigation"'), `${app} does not repeat the global-home destination as a Course link`);
 }
 
+
+const probabilitySiteHeader = readFileSync(resolve(root, "probability-source/app/components/SiteHeader.tsx"), "utf8");
+assert.ok(!probabilitySiteHeader.includes('{ id: "course", label: "Course", href: "/" }'), "Probability does not repeat Course beside its Limitless home brand");
+assert.ok(probabilitySiteHeader.includes('current === "studies" ? LOCAL_LINKS.filter((link) => link.id !== "practice")'), "Probability Studies uses the single question-bank entry in its main content rather than a duplicate header link");
+assert.ok(probabilitySiteHeader.includes('{ id: "practice", label: "Question bank", href: "/practice/" }'), "Probability Question Bank retains its current-page local navigation on the Question Bank route");
 
 const logicalOfflineAudit = readFileSync(resolve(root, "tools/typing-next-source/scripts/audit-logical-reasoning-offline.mjs"), "utf8");
 assert.ok(logicalOfflineAudit.includes('getByRole("button", { name: "Browse chapters" })'), "Logical Reasoning offline audit enters the chapter navigator");
