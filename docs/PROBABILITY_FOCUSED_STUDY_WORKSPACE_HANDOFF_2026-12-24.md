@@ -1,3 +1,18 @@
+## Latest Statistics workspace refinement — 24 December 2026
+
+The latest validated source checkpoint is `75567ceb1681801c3c2436c623f50b2490ddae44`. Recovery branch: `backup/pr-1409-statistics-studies-hero-build-pass-20261224`.
+
+- Statistics' Studies page now removes the repeated “Studies & Disciplines” eyebrow, keeps a one-sentence learner-facing description, and uses a compact single-destination hero for “Open Statistics workspace”.
+- The chapter entry uses a compact heading and one primary “Read theory” action. The other destinations remain closed by default under “Practice and solutions” and “Study offline”.
+- Statistics' content architecture is deliberately retained: chapter theory, MCQs, long problems and solutions are the authored Markdown source; the MarkdownReader's native answer disclosures remain in place; the complete section set remains available in the offline chapter pack. No interactive attempt/grading UI or replacement question registry was invented where no structured question IDs or grading/progress contract currently exists.
+- No Markdown source, answer or solution content, IDs, offline package, or shared standalone packager changed.
+- The expanded Statistics offline contract passed with its new UI assertions, as did the Statistics type-check, static build, deterministic export, Playwright downloaded-chapter acceptance, and screenshot artifact capture: [#51554417367](https://github.com/guiltythreee/Limitless/actions/runs/51554417367). Probability + Node.js 26: [#51554417564](https://github.com/guiltythreee/Limitless/actions/runs/51554417564); Linear Algebra: [#51554417208](https://github.com/guiltythreee/Limitless/actions/runs/51554417208); Logical Reasoning: [#51554417223](https://github.com/guiltythreee/Limitless/actions/runs/51554417223); shared engine: [#51554417363](https://github.com/guiltythreee/Limitless/actions/runs/51554417363); offline export: [#51554417305](https://github.com/guiltythreee/Limitless/actions/runs/51554417305); five-module isolated asset assembly and Wrangler dry-run: [#51554417596](https://github.com/guiltythreee/Limitless/actions/runs/51554417596).
+- The new desktop/mobile Statistics Studies captures were inspected. The shorter hero removed the duplicated label and reduced its vertical footprint. The chapter screen still presents one obvious theory action and keeps practice/offline choices secondary.
+- Asset-policy validation passed, deploy and live-site mark skipped [#51554417449](https://github.com/guiltythreee/Limitless/actions/runs/51554417449); no production deployment.
+- Keep PR #1409 Draft until the full screenshot collection, including all light/dark captures, receives exhaustive reviewer sign-off.
+
+---
+
 # Consistent study workspace — 24 December 2026
 
 ## Latest implementation and screenshot review — 24 December 2026
