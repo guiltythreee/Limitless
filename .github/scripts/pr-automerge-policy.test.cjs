@@ -255,3 +255,24 @@ test('trusted-main auto-merge uses deterministic exact-head checks without a mod
   assert.equal(controllerWorkflow.includes("copilot-requests"), false);
   assert.equal(controllerWorkflow.includes("npm install --global @github/copilot"), false);
 });
+
+test('generated exports merge only from their own branch and folder', () => {
+  const base = {
+    files: ['statistics/index.html', 'statistics/_next/static/x/progress.js'],
+    headRef: 'automation/statistics-export',
+    author: 'guiltythreee',
+    title: 'build(statistics): refresh published static export',
+  };
+  assert.equal(policy.classifyPullRequest(base).kind, 'export');
+  for (const change of [
+    { files: [...base.files, 'shared/a.js'] },
+    { files: ['probability/index.html'] },
+    { headRef: 'feature/statistics-export' },
+    { author: 'someone-else' },
+    { title: 'fix: hand edit' },
+    { draft: true },
+    { labels: ['hold'] },
+  ]) {
+    assert.equal(policy.classifyPullRequest({ ...base, ...change }).autoMerge, false, JSON.stringify(change));
+  }
+});
