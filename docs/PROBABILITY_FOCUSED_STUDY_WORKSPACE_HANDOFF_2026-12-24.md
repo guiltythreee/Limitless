@@ -1,5 +1,33 @@
 # Consistent study workspace — 24 December 2026
 
+## Latest implementation and screenshot review — 24 December 2026
+
+The compact UI source checkpoint is `0cbe7b56572aea40efda55994970f09ff9c17424` on PR #1409. The branch is open, Draft and mergeable; one subsequent mainline commit is unrelated to these Study workspace files.
+
+### Visual changes
+
+- Probability, Linear Algebra and Logical Reasoning course roots use the discipline name as their compact heading, one concise description and the existing Continue learning action. The duplicate large “Study workspace / Study” heading is gone; the chapter/lesson workspace controls remain.
+- Their Studies landing pages no longer display the extra “Studies & Disciplines” eyebrow already present in the breadcrumb, nor the internal Active discipline / learning-route / pathway-count badges. The curriculum, existing progress disclosure, Continue learning card, Practice card and resource links are retained.
+- Probability's global mobile navigation is a closed-by-default “Site links” disclosure; it is generated from the same canonical global nav entries as desktop, is keyboard-focusable and has visible focus styling.
+- Screenshot review uncovered the narrow-screen actionbar wrapping “Check Answer” over three lines. The shared mobile player actionbar now uses a three-column layout with additional width for the main action. Previous / Next remain visible, all labels stay on one line, and Retry uses a short mobile label without changing its accessible name or behavior. Applied to Probability, Linear Algebra and Logical Reasoning.
+- All course-intro, navigation, landing-page, and player changes are presentation-only. Existing question IDs/content, queue composition, grading, attempt history, bookmarks, mistakes, test records, progress stores and offline package contracts are unchanged.
+
+### Exact-head CI
+
+Passed at the source checkpoint above:
+- Probability + Node.js 26 [#51552132816](https://github.com/guiltythreee/Limitless/actions/runs/51552132816)
+- Linear Algebra [#51552132620](https://github.com/guiltythreee/Limitless/actions/runs/51552132620)
+- Logical Reasoning [#51552132699](https://github.com/guiltythreee/Limitless/actions/runs/51552132699)
+- Statistics [#51552132767](https://github.com/guiltythreee/Limitless/actions/runs/51552132767)
+- Shared study engine and structural tests [#51552132591](https://github.com/guiltythreee/Limitless/actions/runs/51552132591)
+- Site navigation contract [#51552132627](https://github.com/guiltythreee/Limitless/actions/runs/51552132627)
+- Offline export, site-wide search, five-module export/asset assembly, Bookkeys regression and migration, Content Processing Engine, Metallurgy regression, dashboard contracts, P6 contracts and Guideline checks: [#51552132818](https://github.com/guiltythreee/Limitless/actions/runs/51552132818), [#51552132821](https://github.com/guiltythreee/Limitless/actions/runs/51552132821), [#51552132764](https://github.com/guiltythreee/Limitless/actions/runs/51552132764), [#51552132746](https://github.com/guiltythreee/Limitless/actions/runs/51552132746), [#51552132635](https://github.com/guiltythreee/Limitless/actions/runs/51552132635), [#51552132648](https://github.com/guiltythreee/Limitless/actions/runs/51552132648), [#51552132754](https://github.com/guiltythreee/Limitless/actions/runs/51552132754), [#51552132774](https://github.com/guiltythreee/Limitless/actions/runs/51552132774), [#51552132624](https://github.com/guiltythreee/Limitless/actions/runs/51552132624), [#51552132695](https://github.com/guiltythreee/Limitless/actions/runs/51552132695).
+- Non-production asset policy and isolated staging passed. The release workflow's deploy job was skipped [#51552132760](https://github.com/guiltythreee/Limitless/actions/runs/51552132760); no production export or Worker deployment occurred.
+
+The screenshot artifacts for the four course areas are attached to their respective build runs. Representative mobile and desktop screenshots were manually inspected after generation; the three-line actionbar regression was corrected and is absent in the new Probability and Logical Reasoning mobile captures. Keep PR #1409 Draft pending final reviewer inspection of the complete screenshot set. Recovery branch: `backup/pr-1409-mobile-actionbar-build-pass-20261224`.
+
+---
+
 ## Outcome
 
 Reduce navigation density across the Mathematics study areas. A learner should see one obvious route into a chapter, one obvious route into practice, and one route to secondary review functions. Chapter selection, lesson modes, filters and progress must not be repeated in competing places.
