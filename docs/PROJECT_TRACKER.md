@@ -1,3 +1,6 @@
+# Quant authoring rulebook trial: expected value — 24 December 2026
+
+Branch `claude/probability-ch1-rulebook`. Rewrote the expected value half of lesson `expectation-variance` under `docs/QUANT_AUTHORING_RULEBOOK.md`: 3 worked examples, 14 problems (3 warm-up, 8 interview, 3 hard) with hidden hints and solutions, one state diagram. Answers checked by simulation or exact calculation and blind-solved by a separate agent. Not reviewed by a person; reference books not read, so the topic is partial. Variance not covered. Next: owner reads it, then apply the rulebook to Chapter 1 (the 15 sequence 09 lessons), starting with `sample-space`.
 # Current checkpoint — PR #1409 Study workspace and Statistics practice — 24 December 2026
 
 PR [#1409](https://github.com/guiltythreee/Limitless/pull/1409), branch `feat/probability-focused-study-workspace-20261224`. Latest tested code/test checkpoint: `de21e45720d3ab93b676d61012207d57b5ca677c`; main base `e6df9814f1e89db140b9aae1aac10393636279d1` (0 behind). Open, Draft and mergeable; no production deployment.
@@ -3728,13 +3731,17 @@ The workbench restores reference code and settings on this device. Actual browse
 - Exact-head EPUB reports: synthetic EPUB 3.4 passed EPUBCheck and Ace; Gutenberg EPUB 2.0.1 passed EPUBCheck but failed Ace accessibility metadata checks; EDRLab EPUB 3.0 had five EPUBCheck errors and Ace accessibility findings. These are report-only fixtures, not product content.
 - Draft-only quality spot-check (not source-PDF verification): the lecture-note draft has readable headings/tables but flattened/garbled mathematical notation in its summary and no paired math expressions; the audit now separately counts 136 undecoded-formula placeholders and 70 image placeholders; the scanned past-paper draft contains visibly corrupted OCR text in portions; the technical guide is substantially more coherent, but its six formula markers still require equation-by-equation verification. No extracted document is approved for publication. Original-PDF side-by-side review remains outstanding.
 
+# Book 02 exercises mapped to topics — 24 December 2026
+
+Branch `claude/book-exercise-topics`. All 506 Book 02 end-of-chapter exercises are mapped to Probability topics in `probability-source/app/content/book-02-topics.ts` and shown under each topic in the question bank and lesson practice. Assigned by an AI, spot-checked on 25, not reviewed by a person. Book 01 exercises are not mapped yet.
+
 
 ## Visual foundation integration — 24 December 2026
 
-- Reconciled the shared visual foundation work from PR #1406 onto current mainline; the original branch is preserved in `backup/visual-foundation-before-current-main-rebase-20261224`.
+- Reconciled the shared visual foundation work from PR #1406 onto current mainline; the original integration head is preserved in `backup/visual-foundation-before-current-main-rebase-20261224` and the first mainline sync is preserved in `backup/visual-foundation-before-export-sync-20261224`.
 - Shared semantic dark/light roles are loaded globally and mapped into the canonical Studies tokens.
 - Home, Mathematics, Competition and shared Studies components use semantic-role adapters; Competition's dashboard stylesheet retains cascade ownership.
 - Competition and Lectern offline manifests include the imported foundation stylesheet. Their service-worker cache versions and Lectern allowlist were updated so the dependency is available offline.
 - The Content Processing Engine workflow runs deterministic palette contrast and visual-foundation integration checks.
 - Browser-rendered route/theme/responsive/accessibility acceptance remains separate; token checks are not a substitute for screenshots and real-route review.
-- No production deployment or user-data changes were made.
+- No production deployment or learner-data changes were made.
