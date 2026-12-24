@@ -84,7 +84,7 @@ export function Illustration({ lesson }: { lesson: Lesson }) {
         <div key={ex.title + i} className="border border-gold/15 bg-inset/50 p-5">
           <div className="flex items-baseline gap-3"><span className="serif text-gold">{i + 1}.</span><h4 className="serif text-lg">{ex.title}</h4>{ex.level && <span className="text-[10px] uppercase tracking-widest text-mutedgold">{ex.level}</span>}</div>
           <div className="theory mt-3 text-[.97rem] leading-7 text-body"><Para text={ex.problem} /></div>
-          {ex.hints ? <Practice ex={ex} /> : <Steps steps={ex.steps} />}
+          {ex.hints || ex.title.startsWith("Problem") ? <Practice ex={ex} /> : <Steps steps={ex.steps} />}
         </div>
       ))}
     </div>
