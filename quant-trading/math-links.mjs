@@ -207,13 +207,24 @@ export const TOPIC_MATH_REFERENCE_PURPOSES = {
   },
   "options-derivatives": { "stochastic-modelling": "contextual" },
   "execution-transaction-costs": { calculus: "contextual" },
-  "autonomous-dealer": { "linear-algebra": "contextual" },
+  "autonomous-dealer": {
+    probability: "contextual",
+    statistics: "contextual",
+    "linear-algebra": "contextual",
+    "game-theory": "contextual",
+    optimisation: "contextual",
+    "stochastic-modelling": "contextual"
+  },
 };
 
 // These are link labels only. The content and teaching remain in each owning course.
 const MATH_CONTENT_LABELS = {
   conditional: "Conditional probability",
   "statistics-mean": "Statistics · Mean module",
+  "statistics-chapter-02": "Statistics · Expectation, variance and covariance",
+  "statistics-chapter-03": "Statistics · Sampling distributions and the CLT",
+  "statistics-chapter-04": "Statistics · Point estimation",
+  "statistics-chapter-05": "Statistics · Maximum likelihood estimation",
   derivatives: "Derivatives",
   "matrix-algebra": "Matrix algebra",
   "game-theory-course": "Game Theory workspace",
