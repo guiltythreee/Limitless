@@ -98,8 +98,9 @@ try {
   await page.locator('[data-cf-status-tab="saved"]').click();
   await waitForKeys(page, ['99999-E']);
   await page.locator('[data-cf-status-tab="all"]').click();
-  await page.locator('[data-problem-menu="99999-D"] > summary').click();
-  await page.locator('[data-problem-key="99999-D"] [data-revisit="99999-D"]').click();
+  const revisitAction = page.locator('[data-problem-key="99999-D"] [data-revisit="99999-D"]');
+  if (!(await revisitAction.isVisible())) fail('Revisit must be directly visible without opening the secondary problem menu');
+  await revisitAction.click();
   const savedProblemset = await page.evaluate(() => JSON.parse(localStorage.getItem('limitless.competition.codeforces-problemset.v2') || '{}'));
   if (!savedProblemset.revisit?.includes('99999-D')) fail('Revisit was not persisted in the existing bookmarked-problem record');
   await page.locator('[data-cf-status-tab="revisit"]').click();
