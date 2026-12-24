@@ -138,6 +138,7 @@ for (const [app, label] of [
   const page = readFileSync(resolve(root, app, "app/page.tsx"), "utf8");
   assert.equal((page.match(/>Continue learning/g) ?? []).length, 1, `${label} has one continue-learning action`);
   assert.ok(!page.includes("learner-record"), `${label} uses the canonical Progress tab instead of a second progress panel in the hero`);
+  assert.ok(page.includes("md:grid-cols-1") && !page.includes("md:grid-cols-[1.3fr_.7fr]"), `${label} uses the full compact hero width after the duplicate progress panel is removed`);
   assert.ok(!page.includes("Previous</button>") && !page.includes("Next chapter →"), `${label} keeps chapter selection in one navigator instead of repeating it at the bottom of every lesson`);
 
   const studies = readFileSync(resolve(root, app, "app/studies/page.tsx"), "utf8");
