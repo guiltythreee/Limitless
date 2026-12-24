@@ -299,6 +299,15 @@ assert.ok(logicalOfflineAudit.includes('getByRole("button", { name: "Browse chap
 assert.ok(logicalOfflineAudit.includes('getByRole("button", { name: "All questions" })'), "Logical Reasoning offline audit opens the full question pool through chapter navigation");
 assert.ok(!logicalOfflineAudit.includes('getByLabel("What to practise")'), "Logical Reasoning offline audit does not depend on the removed scope dropdown");
 
+const offlineIntroAudit = readFileSync(resolve(root, "tools/typing-next-source/scripts/audit-offline-lesson.mjs"), "utf8");
+assert.ok(offlineIntroAudit.includes("async function assertCompactIntro"), "Probability and Linear Algebra offline acceptance measures compact intro layout");
+assert.ok(offlineIntroAudit.includes('width: 1280, height: 900') && offlineIntroAudit.includes('width: 390, height: 844'), "Probability and Linear Algebra compact intro checks run at desktop and mobile widths");
+assert.ok(offlineIntroAudit.includes("desktop Studies intro") && offlineIntroAudit.includes("mobile Studies intro"), "both course-root and Studies landing intros are checked on desktop and mobile");
+const reasoningIntroAudit = readFileSync(resolve(root, "tools/typing-next-source/scripts/audit-logical-reasoning-offline.mjs"), "utf8");
+assert.ok(reasoningIntroAudit.includes("async function assertCompactIntro"), "Logical Reasoning offline acceptance measures compact intro layout");
+assert.ok(reasoningIntroAudit.includes('width: 1280, height: 900') && reasoningIntroAudit.includes('width: 390, height: 844'), "Logical Reasoning compact intro checks run at desktop and mobile widths");
+assert.ok(reasoningIntroAudit.includes("desktop Studies intro") && reasoningIntroAudit.includes("mobile Studies intro"), "Logical Reasoning course-root and Studies landing intros are checked on desktop and mobile");
+
 const calculusReader = readFileSync(resolve(root, "calculus/index.html"), "utf8");
 assert.ok(!calculusReader.includes('id="calculus-next"') && !calculusReader.includes('id="calculus-previous"'), "Calculus has no duplicate lesson-navigation row above its content");
 assert.equal((calculusReader.match(/id="calculus-next-bottom"/g) ?? []).length, 1, "Calculus exposes one next-lesson action");
