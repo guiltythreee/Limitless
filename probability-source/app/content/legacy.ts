@@ -144,10 +144,10 @@ const legacy: LegacyLesson[] = [
         id: "lln-simulation-video",
         kind: "video",
         title: "Watch the running-average simulation",
-        description: "A seeded sequence of 1,000 IID Bernoulli(0.6) trials. The sample mean fluctuates but settles near the population mean.",
+        description: "Optional online animation of a seeded sequence of 1,000 IID Bernoulli(0.6) trials. The sample mean fluctuates but settles near the population mean.",
         src: "/probability/media/law-of-large-numbers.mp4",
         poster: "/probability/media/law-of-large-numbers-poster.webp",
-        caption: "One simulated path ends at a sample mean of 0.617. This illustrates the law; it is not a proof, and individual outcomes remain 0 or 1."
+        caption: "Online media. One simulated path ends at a sample mean of 0.617. This illustrates the law; it is not a proof, and individual outcomes remain 0 or 1."
       },
       {
         id: "lln-monte-carlo-notebook",
