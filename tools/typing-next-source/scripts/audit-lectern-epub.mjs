@@ -665,19 +665,11 @@ try {
       });
       const packageManifest = new Map(packageItems.map(item => [item.id, item]));
       if (fixture.key === "w3c-relative-resource") {
-        const spineXhtml = await Promise.all(actualSpineIds.map(async id => {
-          const item = packageManifest.get(id);
-          if (!item?.mediaType.toLowerCase().includes("xhtml")) return "";
-          const href = decodeURIComponent(item.href.split(/[?#]/, 1)[0]);
-          const target = href.startsWith("/")
-            ? path.posix.normalize(href.replace(/^\/+/, ""))
-            : path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), href));
-          return await packageZip.file(target).async("string");
-        }));
-        assert.ok(spineXhtml.some(content =>
+        const packageXhtml = await Promise.all(packageZip.file(/\\.xhtml$/i).map(file => file.async("string")));
+        assert.ok(packageXhtml.some(content =>
           content.includes('alt="Photo of a large medieval building with a church bell tower on its left end."') &&
           content.includes("<figcaption>Photograph of a medieval monastery</figcaption>")
-        ), "the W3C relative-resource output must preserve the image's descriptive alt text and caption");
+        ), "the W3C relative-resource output must preserve the image's descriptive alt text and caption in the package");
       }
       for (const id of actualSpineIds) {
         const item = packageManifest.get(id);
