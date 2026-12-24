@@ -104,6 +104,12 @@ For each surface record: route, theme, viewport, component states, measured fore
 - Integration remains pending: the foundation branch is 14 commits behind current `main`; preserve its backup branch and reconcile by changed-file ownership rather than merging it wholesale.
 
 
+## Policy scope and audit interpretation
+
+The changed-line CSS policy is a regression guard, not a complete visual-quality test. It checks changed declarations for newly introduced hard-coded colors, undersized text, removed focus indicators and broad transitions. It does not prove WCAG conformance, theme parity, responsive layout correctness or route usability; those require the separate rendered browser audit and manual review.
+
+The separate 12-route audit tracked by #1404 reported 43 failed cases out of 72. That aggregate is not 43 independent visual defects: the failures included shared runtime exceptions, theme-contract assumptions, a static Lectern asset 404, and genuine Codeforces/Studies accessibility issues. The route-level triage and remediation remain in #1450; do not treat a green CSS-policy gate as proof that the browser audit is clean.
+
 ## Current reconciliation checkpoint — 24 December 2026
 
 - The active implementation is PR #1468, based on the latest `main` checkpoint above. It contains the recovered shared foundation and offline-manifest/cache integration.
