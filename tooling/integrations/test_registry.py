@@ -69,10 +69,15 @@ class IntegrationRegistryTests(unittest.TestCase):
         broken["integrations"][0]["components"][0]["update_monitor"] = "automatic_merge"
         self.assertTrue(any("update_monitor is invalid" in error for error in validate(broken)))
 
-    def test_lean_is_recorded_as_unmerged_not_active(self):
+    def test_lean_is_recorded_as_merged_active_pilot(self):
         lean = next(item for item in self.data["integrations"] if item["id"] == "lean-formal-verification")
-        self.assertEqual(lean["lifecycle_status"], "pilot_unmerged")
+        self.assertEqual(lean["lifecycle_status"], "active")
         self.assertEqual(lean["health"]["status"], "awaiting_expert_review")
+        self.assertTrue(all(not path.startswith("PR #") for path in lean["owner_paths"]))
+        self.assertTrue(all(not path.startswith("PR #") for path in lean["contract_test_paths"]))
+        for component in lean["components"]:
+            for source in component.get("version_sources", []):
+                self.assertFalse(source["path"].startswith("PR #"))
 
     def test_reader_runtime_versions_and_local_sources_are_registered(self):
         reader = next(item for item in self.data["integrations"] if item["id"] == "reader-runtime-assets")
