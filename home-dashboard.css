@@ -819,3 +819,7 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
   gap: 12px;
   padding: 0 14px 14px;
 }
+
+/* WCAG AA: secondary keyboard and progress labels on the light dashboard surface. */
+html[data-theme="light"] .global-search kbd { color: #40566b; }
+html[data-theme="light"] .learning-pulse-details>summary span:last-child { color: #526b83; }
