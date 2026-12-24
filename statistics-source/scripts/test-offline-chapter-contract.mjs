@@ -122,6 +122,9 @@ test("interactive MCQ practice reuses the shared player and browser-only progres
   assert.match(readerCss, /\.statistics-practice-actions/);
   assert.match(readerCss, /\[data-learning-player\] \.statistics-practice-palette > \.statistics-practice-palette__items/);
   assert.match(readerCss, /flex: 1 1 0%/);
+  assert.match(readerCss, /\[data-learning-player\] \.statistics-practice-palette/);
+  assert.match(readerCss, /box-sizing: border-box/);
+  assert.match(readerCss, /max-width: 100%/);
   assert.match(readerCss, /width: 0/);
 });
 
