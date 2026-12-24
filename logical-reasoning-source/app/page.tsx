@@ -211,7 +211,7 @@ export default function Home() {
           <div className="art-text">
             <div className="eyebrow mb-5">A chamber of clear thought</div>
             <h1 className="serif max-w-3xl text-4xl leading-[1.1] text-parchment sm:text-5xl md:text-7xl">Learn the laws<br/><span className="italic text-gold">of sound reasoning.</span></h1>
-            <p className="mt-6 max-w-xl text-sm leading-7 text-dim md:text-base">Enter the archive of logical reasoning. Begin with statements and truth tables, advance through conditionals, valid arguments and quantifiers, then learn to solve truth-teller puzzles and prove claims by cases and contradiction.</p>
+            <p className="mt-6 max-w-xl text-sm leading-7 text-dim md:text-base">From truth tables and arguments to quantifiers, proofs and puzzles.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button onClick={() => { chooseLesson(visibleLessons.find(l => !completed.includes(l.id))?.id ?? visibleLessons[0]?.id ?? lessons[0].id); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/70 bg-gold px-5 py-3 text-xs font-bold uppercase tracking-[.15em] text-ongold transition hover:bg-goldhi">Continue learning <span className="ml-2">→</span></button>
             </div>
