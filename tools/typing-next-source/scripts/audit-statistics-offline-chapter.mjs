@@ -44,6 +44,10 @@ const server = createServer((request, response) => {
     file = resolveFile(sharedRoot, url.pathname.slice("/shared/".length));
   } else if (url.pathname.startsWith("/statistics/")) {
     file = resolveFile(exportRoot, url.pathname.slice("/statistics/".length));
+  } else {
+    // The same isolated server also serves the plain-HTML Mathematics directory
+    // so the mobile navigation disclosure can be visually and interactively checked.
+    file = resolveFile(repoRoot, url.pathname);
   }
   if (!file) {
     response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
@@ -63,6 +67,46 @@ const address = server.address();
 const origin = "http://127.0.0.1:" + address.port;
 
 const captureScreenshot = createStudyWorkspaceScreenshotter("statistics");
+const captureMathematicsScreenshot = createStudyWorkspaceScreenshotter("mathematics");
+
+function luminance(rgb) {
+  const channels = rgb.match(/[0-9.]+/g)?.slice(0, 3).map(Number);
+  assert.ok(channels?.length === 3, "computed color must be RGB: " + rgb);
+  const linear = channels.map(value => {
+    const channel = value / 255;
+    return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+  });
+  return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+}
+
+function contrastRatio(foreground, background) {
+  const a = luminance(foreground);
+  const b = luminance(background);
+  return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+}
+
+async function assertStatisticsLightHeroContrast(page, label) {
+  const styles = await page.locator(".statistics-studies-page .studies-landing__hero").evaluate(hero => {
+    const title = hero.querySelector("h1");
+    const description = hero.querySelector("p");
+    const action = hero.querySelector("a");
+    return {
+      background: getComputedStyle(hero).backgroundColor,
+      title: getComputedStyle(title).color,
+      description: getComputedStyle(description).color,
+      action: getComputedStyle(action).color,
+      actionBackground: getComputedStyle(action).backgroundColor,
+    };
+  });
+  assert.equal(styles.background, "rgb(241, 246, 251)", label + " uses the explicit light hero surface");
+  assert.ok(contrastRatio(styles.title, "rgb(242, 247, 252)") >= 7,
+    label + " title contrast remains comfortably readable");
+  assert.ok(contrastRatio(styles.description, "rgb(242, 247, 252)") >= 4.5,
+    label + " description meets normal-text contrast");
+  assert.ok(contrastRatio(styles.action, styles.actionBackground) >= 4.5,
+    label + " primary action meets normal-text contrast");
+}
+
 const browser = await chromium.launch({ headless: true });
 
 async function downloadChapter(chapterId) {
@@ -109,12 +153,16 @@ try {
     await screenshotPage.getByRole("heading", { name: "Statistics", exact: true }).waitFor();
     await captureScreenshot(screenshotPage, "studies-desktop-dark", { fullPage: true });
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+    await assertStatisticsLightHeroContrast(screenshotPage, "Statistics Studies desktop light theme");
     await captureScreenshot(screenshotPage, "studies-desktop-light", { fullPage: true });
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
   
     await screenshotPage.goto(origin + "/statistics/chapters/chapter-01/");
     await screenshotPage.getByRole("heading", { name: "Descriptive Statistics and Heavy Tails", exact: true }).waitFor();
     await captureScreenshot(screenshotPage, "chapter-desktop-dark", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+    await captureScreenshot(screenshotPage, "chapter-desktop-light", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
   
     await screenshotPage.setViewportSize({ width: 390, height: 844 });
     await screenshotPage.goto(origin + "/statistics/");
@@ -126,11 +174,60 @@ try {
     await screenshotPage.goto(origin + "/statistics/studies/");
     await captureScreenshot(screenshotPage, "studies-mobile-dark", { fullPage: true });
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+    await assertStatisticsLightHeroContrast(screenshotPage, "Statistics Studies mobile light theme");
     await captureScreenshot(screenshotPage, "studies-mobile-light", { fullPage: true });
     await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
   
     await screenshotPage.goto(origin + "/statistics/chapters/chapter-01/");
     await captureScreenshot(screenshotPage, "chapter-mobile-dark", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+    await captureScreenshot(screenshotPage, "chapter-mobile-light", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
+
+    // Inspect the standalone Mathematics directory at both widths. The desktop
+    // row and native mobile disclosure must use the exact same generated links.
+    await screenshotPage.setViewportSize({ width: 1280, height: 900 });
+    await screenshotPage.goto(origin + "/mathematics/", { waitUntil: "networkidle" });
+    await screenshotPage.getByRole("heading", { name: "Mathematics", exact: true }).waitFor();
+    const desktopMathNav = screenshotPage.locator('header nav[aria-label="Global navigation"]');
+    assert.equal(await desktopMathNav.locator("a").count(), 8, "Mathematics desktop navigation exposes all canonical destinations");
+    assert.equal(await screenshotPage.locator(".mathematics-mobile-nav > summary").isVisible(), false,
+      "the mobile disclosure summary stays hidden on desktop");
+    await captureMathematicsScreenshot(screenshotPage, "directory-desktop-dark", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+    await captureMathematicsScreenshot(screenshotPage, "directory-desktop-light", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
+
+    await screenshotPage.setViewportSize({ width: 390, height: 844 });
+    await screenshotPage.goto(origin + "/mathematics/", { waitUntil: "networkidle" });
+    const mobileMathDetails = screenshotPage.locator("details.mathematics-mobile-nav");
+    const mobileMathSummary = mobileMathDetails.locator("summary");
+    const mobileMathNav = mobileMathDetails.locator("nav[aria-label='Global navigation']");
+    assert.equal(await mobileMathSummary.isVisible(), true, "the mobile site-links summary is visible");
+    assert.equal(await mobileMathDetails.evaluate(element => element.open), false, "mobile global navigation starts collapsed");
+    assert.equal(await mobileMathNav.isVisible(), false, "mobile global links are hidden until requested");
+    await captureMathematicsScreenshot(screenshotPage, "directory-mobile-closed-dark", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+    await captureMathematicsScreenshot(screenshotPage, "directory-mobile-closed-light", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "dark");
+    await mobileMathSummary.click();
+    assert.equal(await mobileMathNav.locator("a").count(), 8, "mobile navigation preserves every canonical destination");
+    assert.equal(await mobileMathNav.isVisible(), true, "opening Site links reveals the navigation");
+    const mobileNavBounds = await mobileMathNav.boundingBox();
+    assert.ok(mobileNavBounds && mobileNavBounds.x >= 0 && mobileNavBounds.x + mobileNavBounds.width <= 390,
+      "the Mathematics mobile navigation menu stays inside the viewport: " + JSON.stringify(mobileNavBounds));
+    const mobileOverflow = await screenshotPage.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+    }));
+    assert.ok(mobileOverflow.document <= 391 && mobileOverflow.body <= 391,
+      "Mathematics mobile navigation must not create page-wide horizontal scrolling");
+    await captureMathematicsScreenshot(screenshotPage, "directory-mobile-open-dark", { fullPage: true });
+    await setStudyWorkspaceScreenshotTheme(screenshotPage, "light");
+    await captureMathematicsScreenshot(screenshotPage, "directory-mobile-open-light", { fullPage: true });
+    await mobileMathSummary.click();
+    assert.equal(await mobileMathNav.isVisible(), false, "the native summary closes the mobile menu again");
     await screenshotContext.close();
   
   }
