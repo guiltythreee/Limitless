@@ -119,3 +119,12 @@ const probabilityPractice = readFileSync(resolve(root, "probability-source/app/c
 assert.ok(probabilityPractice.includes('data-study-review-menu="true"'), "Probability groups secondary review destinations in one disclosure");
 assert.ok(probabilityPractice.includes("Review"), "Probability exposes the compact Review action");
 assert.ok(!probabilityPractice.includes("createStudyUtilityNav"), "Probability practice does not render the six peer utility destinations");
+
+for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
+  const page = readFileSync(resolve(root, app, "app/page.tsx"), "utf8");
+  assert.ok(!page.includes("page navigation"), `${app} does not repeat Learn / Practice / Progress in a second header row`);
+  assert.ok(!page.includes('label: "Topic map"'), `${app} keeps one chapter-navigation surface instead of a duplicate Topic map`);
+  assert.ok(!page.includes("Browse course outline"), `${app} does not repeat the chapter outline action at the page bottom`);
+  assert.equal((page.match(/label: "Progress"/g) ?? []).length, 1, `${app} exposes Progress in one canonical study navigation`);
+  assert.ok(!page.includes("Explore a simulation") && !page.includes("Explore a 2×2 matrix") && !page.includes("Explore a truth table"), `${app} does not repeat the Experiments destination in its hero`);
+}
