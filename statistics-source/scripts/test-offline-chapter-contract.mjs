@@ -287,33 +287,6 @@ test("Statistics practice never overwrites a record changed by another tab", asy
   }
 });
 
-test("Statistics practice refuses to overwrite a newer cross-tab progress record", async () => {
-  const key = "limitless.statistics.practice.v1";
-  const fake = installFakePracticeWindow();
-  try {
-    const store = await import("../app/practice/store.ts?cross-tab-conflict-regression");
-    assert.equal(store.recordStatisticsPracticeAttempt(sampleStatisticsAttempt), true);
-    const externalRecord = JSON.stringify({
-      attempts: [],
-      bookmarks: ["chapter-01:E002"],
-      drafts: {},
-      updatedByOtherTab: true,
-    });
-    fake.setRaw(key, externalRecord);
-    assert.equal(store.recordStatisticsPracticeAttempt({
-      ...sampleStatisticsAttempt,
-      id: "stale-tab-attempt",
-      questionId: "chapter-01:E003",
-    }), false, "the stale tab must report the conflicting write");
-    assert.equal(store.retryStatisticsPracticeSave(), false,
-      "retry must refuse to overwrite the newer tab's saved record");
-    assert.equal(fake.getItem(key), externalRecord,
-      "the newer cross-tab record remains byte-for-byte intact");
-  } finally {
-    fake.restore();
-  }
-});
-
 test("Statistics practice preserves unknown root fields in an existing progress record", async () => {
   const key = "limitless.statistics.practice.v1";
   const initial = JSON.stringify({
