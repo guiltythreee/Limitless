@@ -47,7 +47,11 @@ assert.equal(archiveMenu.children[0].children[0], "Study progress", "Progress is
 assert.equal(archiveMenu.children[1].type, "details", "secondary destinations are progressively disclosed");
 assert.equal(archiveMenu.children[1].children[0].children[0], "More");
 assert.equal(archiveMenu.children[1].children[1].children[0].children[0], "Experiments", "Experiments stays available under More");
-archiveMenu.children[0].props.onClick();
+const primaryDisclosureState = { open: true };
+archiveMenu.children[0].props.onClick({
+  currentTarget: { parentElement: { querySelector: () => primaryDisclosureState } },
+});
+assert.equal(primaryDisclosureState.open, false, "the primary workspace action closes an open More disclosure");
 assert.deepEqual(workspaceSelections, ["analysis"]);
 const moreDisclosureState = { open: true };
 archiveMenu.children[1].children[1].children[0].props.onClick({
@@ -142,6 +146,7 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   assert.ok(practice.includes("const queuePool = pool;"), `${app} player queue uses the full selected scope after topic dropdown removal`);
   assert.ok(practice.includes('data-study-filter-menu="true"'), `${app} tucks secondary filters and sorting into one disclosure`);
   assert.ok(practice.includes("Filter &amp; sort"), `${app} exposes one compact filter action`);
+  assert.ok(practice.includes('w-72 max-w-[calc(100vw-2rem)]'), `${app} keeps the filter disclosure within narrow viewports`);
   const filterDisclosureStart = practice.indexOf('data-study-filter-menu="true"');
   const filterDisclosureEnd = practice.indexOf("</details>", filterDisclosureStart);
   assert.ok(filterDisclosureStart >= 0 && filterDisclosureEnd > filterDisclosureStart, `${app} keeps filter controls inside the disclosure`);
