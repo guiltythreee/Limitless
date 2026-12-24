@@ -48,7 +48,7 @@ for (const asset of [
   "/shared/epub/normalize.mjs"
 ]) assert.ok(included.has(asset), "EPUB runtime asset missing from offline cache manifest: " + asset);
 assert.ok(worker.includes("/shared/epub/"), "offline worker must cache the shared EPUB parser modules");
-assert.match(worker, /limitless-lectern-app-v4/, "the expanded runtime asset set must use a new cache version");
+assert.match(worker, /limitless-lectern-app-v5/, "the expanded runtime asset set must use a new cache version");
 assert.match(client, /limitless-lectern-app-v4/, "offline client and worker cache versions must match");
 assert.ok(included.has("/tools/lectern/offline.js"));
 for (const match of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^"']+)["'][^>]*>/gi)) {
@@ -59,6 +59,9 @@ for (const match of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^
 }
 assert.match(html, /lectern-offline-status/);
 assert.match(html, /offline\.js/);
+assert.match(html, /site-theme\.js/);
+assert.match(html, /id="theme-toggle"/);
+assert.ok(included.has("/site-theme.js"), "the global theme controller must remain available offline");
 assert.ok(worker.includes("await self.skipWaiting()"));
 assert.ok(worker.includes("await caches.delete(CACHE_NAME)"), "failed install must remove its incomplete cache");
 assert.match(worker, /const CACHE_NAME = "limitless-lectern-app-v\d+"/, "each app-shell release must use a versioned cache name so a failed install cannot delete the previous release");
