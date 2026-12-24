@@ -381,6 +381,8 @@ jobs:
         run: npm ci --prefix tooling/web-quality --no-audit --no-fund
       - name: Install Chromium for Playwright and Lighthouse
         run: tooling/web-quality/node_modules/.bin/playwright install chromium
+      - name: Test bounded retries for pinned upstream source fetches
+        run: node --test codeforces-red/wasm-prototype/tests/fetch-with-retry.test.mjs
       - name: Prepare pinned Clang 23 and WASI 33 assets for isolated prototype
         env:
           GITHUB_TOKEN: ${{ github.token }}
