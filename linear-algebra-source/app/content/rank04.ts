@@ -131,6 +131,12 @@ export const rank04: Lesson[] = [
         "Solve Rx̂ = Qᵀb by back-substitution. The second row gives (√6/2)x₂ = 5/√6, so x₂ = 5/3.",
         "The first row gives √2·x₁ + (1/√2)(5/3) = 3/√2. Multiplying by √2: 2x₁ + 5/3 = 3, so x₁ = 2/3. Hence x̂ = (2/3, 5/3).",
         "Check against the normal equations AᵀAx̂ = Aᵀb: [[2, 1], [1, 2]]x̂ = (3, 4), which (2/3, 5/3) satisfies."
+      ] },
+      { title: "When Gram–Schmidt breaks down", problem: "Apply Gram–Schmidt to a₁ = (1, 2) and a₂ = (2, 4). What happens at the second step?", steps: [
+        "q₁ = (1, 2)/√5. The second input is a₂ = 2a₁, so its projection onto q₁ is (a₂ · q₁)q₁ = 2√5 q₁ = (2, 4).",
+        "Subtracting gives v₂ = a₂ − (a₂ · q₁)q₁ = (0, 0). It cannot be normalised, because its length is zero.",
+        "This is not a numerical accident: the inputs are linearly dependent, so they do not form a two-dimensional basis. Keep q₁ as a basis for their one-dimensional span and do not invent a second orthonormal vector.",
+        "In floating-point work, nearly dependent columns can produce a very small residual instead of exact zero; modified Gram–Schmidt or Householder QR improves stability but cannot create a missing independent direction."
       ] }
     ],
     quiz: [

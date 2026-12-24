@@ -39,6 +39,7 @@ practice: [
 [r`Why does \(y''+4y=\cos2t\) show resonance? State \(y_p\).`, r`The forcing frequency 2 equals the natural frequency of \(y''+4y=0\) (roots \(\pm2i\)). The particular solution is \(\frac t4\sin2t\), with amplitude growing like \(t\).`],
 [r`Apply Euler's method to \(y'=y\), \(y(0)=1\) with \(h=0.5\) up to \(t=1\) and compare with \(e\).`, r`\(y_1=1.5\), \(y_2=2.25\). The exact value is 2.718, so the error is 0.47; with \(h=0.1\) it is 0.125.`],
 [r`Euler's method on \(y'=-50y\) with \(h=0.05\): what factor multiplies \(y\) each step, and what does it imply?`, r`\(1-50(0.05)=-1.5\). The magnitude exceeds 1, so the numerical solution oscillates and grows although the true solution decays: the step is too large for stability.`],
+[r`Solve the resonant initial-value problem \(y''+4y=\cos2t\), \(y(0)=0\), \(y'(0)=0\).`, r`A resonant particular solution is \(y_p=\frac t4\sin2t\). The initial conditions set both homogeneous constants to zero, so \(y=\frac t4\sin2t\). Differentiating twice gives \(y''+4y=\cos2t\), and \(y(0)=y'(0)=0\).`],
 [r`A spread mean-reverts with \(\kappa=5\) per year. Find its half-life, and the expected deviation after 0.1 years if it starts 2 units above \(\theta\).`, r`Half-life \(\frac{\ln2}{5}=0.139\) years. Deviation \(2e^{-0.5}=1.213\).`],
 ],
 };

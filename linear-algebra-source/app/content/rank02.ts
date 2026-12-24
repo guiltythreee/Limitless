@@ -39,6 +39,11 @@ export const rank02: Lesson[] = [
         "S² = 3²q₁q₁ᵀ + 1²q₂q₂ᵀ = 9·(1/2)[[1, 1], [1, 1]] + (1/2)[[1, −1], [−1, 1]] = [[5, 4], [4, 5]].",
         "Direct multiplication gives S² = [[4 + 1, 2 + 2], [2 + 2, 1 + 4]] = [[5, 4], [4, 5]], which agrees.",
         "S⁻¹ = (1/3)q₁q₁ᵀ + q₂q₂ᵀ = [[1/6 + 1/2, 1/6 − 1/2], [1/6 − 1/2, 1/6 + 1/2]] = [[2/3, −1/3], [−1/3, 2/3]]."
+      ] },
+      { title: "A zero leading minor does not imply semidefiniteness", problem: "Classify S = [[0, 1], [1, 0]] using its quadratic form and eigenvalues.", steps: [
+        "The first leading principal minor is 0, so Sylvester’s strict positive-definite test is inconclusive; this is not a semidefinite certificate.",
+        "For x = (1, 1), q(x) = xᵀSx = 2. For x = (1, −1), q(x) = −2. The form takes both signs, so S is indefinite.",
+        "The characteristic polynomial is λ² − 1, giving eigenvalues 1 and −1, which independently confirms indefiniteness."
       ] }
     ],
     quiz: [
@@ -59,7 +64,7 @@ export const rank02: Lesson[] = [
       "A symmetric matrix S is positive definite if xᵀSx > 0 for every nonzero x. It is positive semidefinite if xᵀSx ≥ 0 for all x, negative definite or semidefinite with the inequalities reversed, and indefinite if xᵀSx takes both positive and negative values. These words describe the whole matrix, not its individual entries: a matrix with all positive entries can still be indefinite.",
       "Because S = QΛQᵀ, the form splits as xᵀSx = λ₁(q₁ · x)² + … + λₙ(qₙ · x)². So S is positive definite exactly when all its eigenvalues are positive, and positive semidefinite exactly when all are nonnegative. Equivalent tests for positive definiteness: all pivots in elimination are positive; all leading principal minors (the determinants of the top-left 1 × 1, 2 × 2, … blocks) are positive; or S = AᵀA for some matrix A with independent columns. For a 2 × 2 matrix the test is a > 0 and ac − b² > 0.",
       "The geometry matches. When S is positive definite, the level set xᵀSx = 1 is an ellipse (an ellipsoid in higher dimensions) with axes along the eigenvectors and half-lengths 1/√λᵢ. If S is indefinite the level set is a hyperbola, and with a zero eigenvalue the ellipse stretches out to infinity along that direction. In optimisation, a positive definite Hessian at a critical point means a local minimum.",
-      "Pitfalls: checking only the diagonal entries is not enough, and checking only the leading minors for the semidefinite case is not valid (all principal minors are needed). If a test gives a zero, you have at best a semidefinite matrix. Always test with a specific vector as a sanity check: one x with xᵀSx < 0 proves S is not positive definite."
+      "Pitfalls: checking only the diagonal entries is not enough, and checking only the leading principal minors is not a valid semidefinite test (all principal minors are needed). A zero leading principal minor makes Sylvester’s positive-definite test inconclusive; it does not establish semidefiniteness. For example, S = [[0, 1], [1, 0]] has first leading principal minor 0 but eigenvalues 1 and −1, so it is indefinite. Always test the quadratic form or inspect all eigenvalues when a strict positive-definite test has a zero result."
     ],
     formulas: [
       { label: "Quadratic form", text: "q(x) = xᵀSx;   for 2 × 2: ax² + 2bxy + cy²" },
@@ -127,6 +132,12 @@ export const rank02: Lesson[] = [
         "At (1, 0): xᵀSx = 2 and xᵀx = 1, so R = 2.",
         "At (1, 1): xᵀSx = 2 + 2 + 2 = 6 and xᵀx = 2, so R = 3, the largest eigenvalue.",
         "At (1, −1): xᵀSx = 2 − 2 + 2 = 2 and xᵀx = 2, so R = 1, the smallest eigenvalue. The value at (1, 0) lies between them, as it must."
+      ] },
+      { title: "A singular covariance and a zero Cholesky pivot", problem: "Try to factor Σ = [[1, 1], [1, 1]] as LLᵀ and explain why it is not positive definite.", steps: [
+        "The first pivot gives l₁₁ = 1 and l₂₁ = 1. The second diagonal term is l₂₂ = √(1 − l₂₁²) = 0.",
+        "The semidefinite factor L = [[1, 0], [1, 0]] satisfies LLᵀ = Σ, but its diagonal is not strictly positive. Thus it is not a positive-definite Cholesky factor.",
+        "The eigenvalues of Σ are 2 and 0, so Σ is positive semidefinite but singular. A zero-variance portfolio exists, and Σ cannot be inverted for the usual unconstrained minimum-variance formula.",
+        "For singular covariance data, use an eigenvalue/SVD-based method or a justified regularisation; do not silently treat the zero pivot as positive."
       ] }
     ],
     quiz: [
