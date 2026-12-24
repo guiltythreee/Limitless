@@ -278,10 +278,12 @@ assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career
     assert.ok(readFileSync(assetPath, "utf8").includes("<svg"), lesson.title + " diagram must exist as a real SVG file");
   }
   const problems = course.lessons.flatMap((lesson) => lesson.exercises);
-  assert.ok(problems.length >= 12);
+  assert.equal(problems.length, 35);
   assert.equal(problems.filter((problem) => problem.level === "Warm-up").length, 3);
-  assert.ok(problems.filter((problem) => problem.level === "Interview").length >= 6);
-  assert.ok(problems.filter((problem) => problem.level === "Hard").length >= 3);
+  assert.equal(problems.filter((problem) => problem.level === "Interview").length, 20);
+  assert.equal(problems.filter((problem) => problem.level === "Hard").length, 12);
+  assert.ok(course.prerequisites.length >= 2);
+  assert.ok(course.lessons[0].teach.some((paragraph) => paragraph.includes("instant of matching") && paragraph.includes("Lᵦ = Xₘ + d")));
   assert.ok(course.project.tasks.length >= 4 && course.project.deliverables.length >= 3);
   assert.ok(course.checkpoint.questions.length >= 8);
 }
@@ -293,8 +295,23 @@ assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career
   assert.notDeepEqual(first, other, "different seeds must change the synthetic path");
   assert.ok(Number.isFinite(first.netPnl) && first.fillRate >= 0 && first.fillRate <= 1);
   assert.equal(first.ledger.length, 12);
-  assert.ok(first.ledger.every((event) => !event.filled || (event.eligible && event.best && event.withinLimit)));
+  assert.ok(first.ledger.every((event) => !event.filled || (event.eligible && event.best)));
   assert.equal(first.finalInventoryAfterHedge, 0);
+  const breached = simulateAutonomousDealer({
+    seed: 314159, rfqCount: 120, halfSpread: 0.01, inventorySkew: 0,
+    informedFlow: 0, positionLimit: 1, limitPenaltyPerUnit: 0.05
+  });
+  assert.ok(breached.filledOrders > 0);
+  assert.ok(breached.breachIntervals > 0, "customer fills may breach the position limit");
+  assert.ok(breached.positionLimitPenalty > 0, "limit breaches must be penalised");
+  assert.ok(breached.ledger.some((event) => event.filled && event.breachUnits > 0),
+    "the diagnostic ledger must expose a customer fill that breaches the limit");
+  assert.ok(breached.ledger.every((event) =>
+    event.intervalPenalty === Number((event.breachUnits * 0.05).toFixed(4)));
+  assert.equal(
+    breached.netPnl,
+    Number((breached.markedPnlBeforeHedge - breached.hedgeCost - breached.positionLimitPenalty).toFixed(4))
+  );
   assert.throws(() => simulateAutonomousDealer({ rfqCount: 1.5 }), /integer/);
 }
 console.log("Quant Trading workspace: 49 topics, five stages, registered 7-lesson autonomous dealer and deterministic simulator passed.");
