@@ -126,7 +126,6 @@ export default function ProbabilityStudiesLanding() {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gold/15 pt-5 text-[10px] text-faint">
           <span>Progress remains in the existing Probability store. This dashboard is a read-only view.</span>
-          <Link href="/" className="uppercase tracking-[.15em] text-gold hover:underline">Open full Probability archive →</Link>
         </div>
       </main>
     </>
