@@ -309,8 +309,16 @@ function renderAutonomousDealerCurriculum(mount, course) {
       item.append(make("span", "quant-dealer-tag", example.level),
         make("h5", "", example.q));
       const reveal = make("details", "quant-dealer-answer");
-      reveal.appendChild(make("summary", "", "Show the reasoning"));
-      reveal.appendChild(make("p", "quant-dealer-copy", example.a));
+      reveal.appendChild(make("summary", "", "Show the worked solution"));
+      appendPanel(reveal, "Method selection", make("p", "quant-dealer-copy", example.methodSelection));
+      appendPanel(reveal, "Setup", make("p", "quant-dealer-copy", example.setup));
+      const reasoning = make("ol", "quant-lab-tasks");
+      example.reasoningSteps.forEach((step) => reasoning.appendChild(make("li", "", step)));
+      appendPanel(reveal, "Reasoning", reasoning);
+      appendPanel(reveal, "Interpretation", make("p", "quant-dealer-copy", example.interpretation));
+      appendPanel(reveal, "Result check", make("p", "quant-dealer-copy", example.resultCheck));
+      appendPanel(reveal, "Units and conditions", make("p", "quant-dealer-copy", example.unitsAndConditions));
+      appendPanel(reveal, "Result", make("p", "quant-dealer-copy", example.a));
       if (example.failedApproach) {
         const failed = make("div", "quant-dealer-warning");
         failed.append(make("strong", "", "A tempting but failed approach: "),
