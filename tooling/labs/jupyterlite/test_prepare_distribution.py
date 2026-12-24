@@ -61,6 +61,28 @@ class PrepareDistributionTests(unittest.TestCase):
             self.assertEqual(report["source_map_references_rewritten"], 3)
             self.assertLess(report["total_bytes"], prepare_distribution.MAX_DISTRIBUTION_BYTES)
 
+    def test_source_maps_do_not_consume_published_distribution_budget(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_distribution(root)
+            retained_bytes = sum(
+                path.stat().st_size
+                for path in root.rglob("*")
+                if path.is_file() and path.suffix.lower() != ".map"
+            )
+            original_budget = prepare_distribution.MAX_DISTRIBUTION_BYTES
+            try:
+                # The retained files exactly meet the budget; removable maps
+                # may increase the build output without increasing published bytes.
+                prepare_distribution.MAX_DISTRIBUTION_BYTES = retained_bytes
+                report = prepare_distribution.prepare_distribution(root, "/probability/jupyterlite/")
+            finally:
+                prepare_distribution.MAX_DISTRIBUTION_BYTES = original_budget
+
+            self.assertEqual(report["total_bytes"], retained_bytes)
+            self.assertEqual(report["source_maps_removed"], 3)
+            self.assertFalse(list(root.rglob("*.map")))
+
     def test_rejects_relative_base_url(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
