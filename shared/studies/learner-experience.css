@@ -523,3 +523,90 @@ html:not([data-theme="light"]) .learner-experience .cs-hero {
   margin-block: .65rem !important;
   line-height: 1.5 !important;
 }
+
+
+/* Keep the primary study route quiet; reveal secondary workspace views on demand. */
+.study-workspace-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.study-workspace-menu__primary,
+.study-workspace-menu__more > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border: 1px solid var(--le-line);
+  border-radius: 9px;
+  padding: 7px 11px;
+  color: var(--le-muted);
+  background: transparent;
+  font: inherit;
+  font-size: .75rem;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+}
+.study-workspace-menu__primary:hover,
+.study-workspace-menu__more > summary:hover,
+.study-workspace-menu__more[open] > summary {
+  border-color: var(--le-cyan);
+  color: var(--le-ink);
+  background: var(--le-active);
+}
+.study-workspace-menu__more {
+  position: relative;
+}
+.study-workspace-menu__more > summary::-webkit-details-marker {
+  display: none;
+}
+.study-workspace-menu__more > summary::after {
+  content: "⌄";
+  margin-left: 8px;
+  color: var(--le-cyan);
+}
+.study-workspace-menu__options {
+  position: absolute;
+  z-index: 45;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  gap: 3px;
+  width: max-content;
+  min-width: 176px;
+  max-width: min(240px, calc(100vw - 36px));
+  padding: 5px;
+  border: 1px solid var(--le-line);
+  border-radius: 10px;
+  background: var(--le-surface);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
+}
+.study-workspace-menu__options button {
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--le-muted);
+  background: transparent;
+  font: inherit;
+  font-size: .75rem;
+  text-align: left;
+  cursor: pointer;
+}
+.study-workspace-menu__options button:hover {
+  border-color: var(--le-line);
+  color: var(--le-ink);
+  background: var(--le-active);
+}
+@media (max-width: 520px) {
+  .study-workspace-menu__primary,
+  .study-workspace-menu__more > summary {
+    min-height: 34px;
+    padding-inline: 9px;
+    font-size: .7rem;
+  }
+}
