@@ -41,4 +41,4 @@ const backdropAppend = authSource.indexOf("document.body.append(backdrop)");
 const readyGate = authSource.indexOf('if (document.readyState === "loading")');
 assert.ok(mountFunction >= 0 && mountFunction < hostAppend && hostAppend < readyGate, "profile-menu body mount must be inside the DOM-ready initializer");
 assert.ok(backdropAppend > mountFunction && backdropAppend < readyGate, "auth dialog body mount must be inside the DOM-ready initializer");
-assert.match(authSource, /document.addEventListener\\("DOMContentLoaded", mountAccount, \\{ once: true \\}\\)/, "auth initializer must wait for DOMContentLoaded when loaded in the head");
+assert.ok(authSource.includes('document.addEventListener("DOMContentLoaded", mountAccount, { once: true });'), "auth initializer must wait for DOMContentLoaded when loaded in the head");
