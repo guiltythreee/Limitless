@@ -2,7 +2,8 @@
 
 **PR:** [#1409](https://github.com/guiltythreee/Limitless/pull/1409)  
 **Branch:** `feat/probability-focused-study-workspace-20261224`  
-**Latest source/docs head:** `9e1a9d085d2444b75d4d10e945750e74fd833b80`  
+**Latest source/docs head before this handoff refresh:** `d7b0e25ffa512e0b102128d605e5528f5a23955f`  
+**Latest tested Study UI checkpoint:** `e34b00849da10f56c8f98fae26dabe7b7805c6f1`; subsequent Statistics styling/test refinements are being rerun at the current head.  
 **Main base:** `e6df9814f1e89db140b9aae1aac10393636279d1` — compare reports 0 commits behind.  
 **State:** open, Draft, mergeable. No production deployment.
 
@@ -18,14 +19,14 @@
 
 - Statistics contract tests, build, repeat-build determinism, TypeScript, static export and full Chromium acceptance passed on the UI/source checkpoint `e34b00849da10f56c8f98fae26dabe7b7805c6f1` in [Build Statistics #51569082160](https://github.com/guiltythreee/Limitless/actions/runs/51569082160).
 - Probability [#51569082023](https://github.com/guiltythreee/Limitless/actions/runs/51569082023), Linear Algebra [#51569082100](https://github.com/guiltythreee/Limitless/actions/runs/51569082100), and Logical Reasoning [#51569082050](https://github.com/guiltythreee/Limitless/actions/runs/51569082050) module/browser acceptance completed successfully. Shared study engine [#51569082150](https://github.com/guiltythreee/Limitless/actions/runs/51569082150), static non-production export assembly [#51569082187](https://github.com/guiltythreee/Limitless/actions/runs/51569082187), content engine [#51569082154](https://github.com/guiltythreee/Limitless/actions/runs/51569082154), navigation, offline export, dashboard security and related regressions also passed.
-- Screenshot artifacts were inspected across Probability, Linear Algebra, Logical Reasoning and Statistics in dark/light themes, desktop/mobile layouts, chapter/topic lists, filter panels and question players. The mobile Statistics 320px filter and 390px player views were included. This is implementation-side visual review; owner visual approval is still a separate pending sign-off.
-- Agent PR evidence gate passed at `e34b008...` [#51569242196](https://github.com/guiltythreee/Limitless/actions/runs/51569242196).
-- Open-source tooling run [#51570443294](https://github.com/guiltythreee/Limitless/actions/runs/51570443294) now passes the synthetic EPUB, Project Gutenberg and pinned EDRLab EPUB checks with EPUBCheck 5.4.0 and DAISY Ace. The prior run's non-zero Ace result did not surface stderr/verbose diagnostics; `validate-epub.mjs` now logs both streams, enables verbose output and distinguishes execution errors from exit code 2 accessibility findings. The `epub-quality` job and workflow-security, Python verifiers, JupyterLite, OSV differential scan and upstream drift jobs passed. The workflow's broader `browser-quality` job remains in progress.
+- The generated desktop/mobile, light/dark screenshots for Probability, Linear Algebra, Logical Reasoning and Statistics were inspected. The Statistics review includes Mathematics navigation closed/open, course, Studies, chapter, topic list, filters, correct/incorrect feedback, retry, history restoration and mobile question player. The 390px and 320px viewport checks verify bounded palette/filter controls and no page-wide horizontal overflow. Implementation-side screenshot review is complete; the PR owner must still explicitly approve the visual result.
+- The Agent PR evidence gate is skipped while the PR remains Draft. The PR body explicitly records the existing module owners, boundaries and shared-player extension points; the gate will be evaluated when the owner marks the PR ready.
+- Open-source tooling run [#51570443294](https://github.com/guiltythreee/Limitless/actions/runs/51570443294) passed the synthetic EPUB, Project Gutenberg and pinned EDRLab EPUB checks with EPUBCheck 5.4.0 and DAISY Ace. Its broader browser-quality job was cancelled after later branch updates. A subsequent exact-head diagnostics change to `validate-epub.mjs` logs both Ace streams, enables verbose mode and distinguishes execution errors from accessibility exit code 2. The rerun on [#51571153622](https://github.com/guiltythreee/Limitless/actions/runs/51571153622) passed EPUB quality, workflow security, Python verifiers, JupyterLite, OSV differential scan and upstream drift; browser-quality was cancelled after another branch update. The latest run [#51571580366](https://github.com/guiltythreee/Limitless/actions/runs/51571580366) was also superseded/cancelled. Current exact-head run [#51571945850](https://github.com/guiltythreee/Limitless/actions/runs/51571945850) is running.
 - Cloudflare validation was successful, but the `deploy` and `live-site-mark` jobs were skipped in [#51569082218](https://github.com/guiltythreee/Limitless/actions/runs/51569082218). Production remains untouched.
 
 ## Release boundary and next action
 
-Keep PR #1409 Draft. The remaining gates are: finish the exact-head run series; inspect the verbose Ace result and correct only the evidence-backed synthetic EPUB/tooling defect if one is confirmed; obtain owner visual sign-off. Do not merge or deploy before those gates. No source curriculum, grading semantics, learner progress, localStorage, IndexedDB, or offline export data was reset or migrated.
+Keep PR #1409 Draft. The remaining gates are: finish current exact-head CI (triggered at `d7b0e25...`); obtain explicit owner visual sign-off. The EPUBCheck/Ace diagnostics correction has passed an earlier full EPUB-quality rerun; no change to EPUB content or reader runtime was made. Do not merge or deploy before the two remaining gates. No source curriculum, grading semantics, learner progress, localStorage, IndexedDB, or offline export data was reset or migrated.
 
 **Recovery point before this evidence refresh:** `backup/pr-1409-before-latest-evidence-docs-20261224`.
 
@@ -252,12 +253,12 @@ These browser checks validate actual layout geometry and interaction at the mobi
 
 ### Current limitations
 
-- Rendered screenshot review of the actual Probability, Linear Algebra, Logical Reasoning and Statistics Studies/Practice screens remains open. Automated 390 px Playwright checks now verify mobile chapter/question navigation, filter-popover placement and no horizontal overflow, but they do not replace human review of the screenshots, typography, hierarchy and light/dark appearance. No screenshot-based human visual sign-off is claimed.
+- Implementation-side rendered screenshot review of the actual Probability, Linear Algebra, Logical Reasoning and Statistics Studies/Practice screens is complete across desktop/mobile and light/dark themes. The outstanding visual gate is explicit owner approval; no owner approval is inferred from this review.
 - The duplicate Probability run [#51540706005](https://github.com/guiltythreee/Limitless/actions/runs/51540706005) and standalone offline-export rerun [#51540706018](https://github.com/guiltythreee/Limitless/actions/runs/51540706018) were cancelled during subsequent documentation updates. Their relevant prior acceptance runs passed as cited above.
-- The broader Open-source browser-quality workflow is cancelled after unrelated Codeforces audits and is not a substitute for desktop/mobile study-page review.
+- Open-source browser-quality runs were cancelled when newer branch heads superseded them; their completed Codeforces, Clang/WASI, Pyodide/JSXGraph, accessibility and Calculus sub-audits had passed in the earlier run before Lighthouse and artifact upload could finish. This workflow is separate from the Study workspace acceptance matrix.
 
 **Deployment:** the PR deploy job was skipped. Isolated five-module staging and Wrangler dry-run passed; no production exports or Cloudflare Worker were deployed.
 
 ## Next action
 
-Complete rendered desktop/mobile review of the four study areas. Keep PR #1409 Draft and do not deploy.
+Obtain explicit owner approval of the reviewed screenshots, and finish the exact-head CI run. Keep PR #1409 Draft and do not merge/deploy before those gates.
