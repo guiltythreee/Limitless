@@ -248,6 +248,14 @@ try {
   // Check the practice list, chapter browser, filter overlay and player at phone width.
   await uiPage.setViewportSize({ width: 390, height: 844 });
   await assertNoHorizontalOverflow(uiPage, "Logical Reasoning mobile question player");
+  const mobileActionBar = uiPage.locator(".learning-player-actions.actionbar");
+  assert.equal(await mobileActionBar.evaluate(element => getComputedStyle(element).position), "static",
+    "the mobile player action bar remains in document flow");
+  await mobileActionBar.scrollIntoViewIfNeeded();
+  const mobileActionBounds = await mobileActionBar.boundingBox();
+  const mobilePromptBounds = await uiPage.locator('[data-learning-player-content="true"] .text-lg').first().boundingBox();
+  assert.ok(mobileActionBounds && mobilePromptBounds && mobileActionBounds.y >= mobilePromptBounds.y + mobilePromptBounds.height,
+    "the mobile action bar must sit below the question prompt rather than cover it");
   await captureScreenshot(uiPage, "practice-question-mobile-dark");
   await setStudyWorkspaceScreenshotTheme(uiPage, "light");
   await captureScreenshot(uiPage, "practice-question-mobile-light");
