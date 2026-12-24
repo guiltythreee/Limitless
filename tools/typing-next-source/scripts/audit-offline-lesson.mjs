@@ -194,7 +194,7 @@ try {
   const attemptFilter = filterMenu.getByLabel("Attempt status");
   const difficultyFilter = filterMenu.getByLabel("Difficulty");
   const sortFilter = filterMenu.getByLabel("Sort");
-  await captureScreenshot(uiPage, "practice-desktop-dark", { fullPage: true });
+  await captureScreenshot(uiPage, "practice-desktop-dark");
   assert.equal(await attemptFilter.isVisible(), false, "practice filters must be collapsed on entry");
   assert.equal(await difficultyFilter.isVisible(), false, "difficulty starts inside the collapsed disclosure");
   assert.equal(await sortFilter.isVisible(), false, "sorting starts inside the collapsed disclosure");
@@ -222,7 +222,7 @@ try {
   assert.equal(await filteredQueue.count(), lessonQuestions.length, "opening a filtered row keeps the complete selected chapter queue");
   let activeQueueItem = uiPage.locator('[data-learning-player-palette] button[aria-current="step"]');
   assert.equal(await activeQueueItem.getAttribute("aria-label"), "Question 2, unattempted", "the first visible row opens at its position in the full sorted queue");
-  await captureScreenshot(uiPage, "practice-question-desktop-dark", { fullPage: true });
+  await captureScreenshot(uiPage, "practice-question-desktop-dark");
   await filteredQueue.last().click();
   assert.equal(await activeQueueItem.getAttribute("aria-label"), `Question ${lessonQuestions.length}, unattempted`, "the final chapter question remains directly reachable from the player palette");
   let playerPosition = await uiPage.locator(".learning-player-meta > div").first().innerText();
