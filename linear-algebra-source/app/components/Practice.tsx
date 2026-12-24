@@ -646,7 +646,10 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
         <button className="btn-side" disabled={index === 0} onClick={() => onGo(index - 1)}>Previous</button>
         {phase === "answering"
           ? <button className="btn-main" disabled={picked.length === 0} onClick={check}>Check Answer</button>
-          : <button className="btn-main" onClick={retry}>Retry · new attempt, timer from 0</button>}
+          : <button className="btn-main" onClick={retry} aria-label="Retry · new attempt, timer from 0" title="Start a new attempt; timer resets to zero.">
+              <span className="hidden sm:inline">Retry · new attempt, timer from 0</span>
+              <span className="sm:hidden">Retry</span>
+            </button>}
         <button className="btn-side" disabled={index >= queue.length - 1} onClick={() => onGo(index + 1)}>Next</button>
       </div>
     </LearningPlayerShell>
