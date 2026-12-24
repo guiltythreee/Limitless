@@ -110,6 +110,8 @@ test("interactive MCQ practice reuses the shared player and browser-only progres
   assert.match(practiceComponent, /submitPlayerAnswer/);
   assert.match(practiceComponent, /statisticsPlayerAdapter/);
   assert.match(practiceComponent, /data-statistics-practice/);
+  assert.match(practiceComponent, /selectReviewView/);
+  assert.match(practiceComponent, /removeAttribute\("open"\)/);
   assert.match(practiceComponent, /attemptToRestore/,
     "mistakes and history rows pass the exact submitted attempt into the player");
   assert.match(practiceComponent, /phase: "review"/,
