@@ -1,4 +1,5 @@
 import { FIGURE_EXTENSIONS } from "./figures-extension.mjs";
+import { LIMITS_FIGURES } from "./figures-limits.mjs";
 /** Standard textbook graphs, drawn as inline SVG. */
 const { sin, abs, floor } = Math;
 function plot(cap, [a,b,c,d], curves, { dots = [], holes = [] } = {}) {
@@ -49,3 +50,6 @@ applications: [
 ]};
 
 Object.assign(FIGURES, FIGURE_EXTENSIONS);
+
+// Annotated figures (labels, text alternative and a "what to notice" explanation) replace the bare plots.
+FIGURES.limits = LIMITS_FIGURES;
