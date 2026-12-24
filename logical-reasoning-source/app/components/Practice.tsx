@@ -65,12 +65,9 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
   return (
     <div>
       {view !== "question" && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 pb-3">
-          <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-body">{view === "saved" ? "Bookmarked questions" : view === "mistakes" ? "My mistakes" : view === "history" ? "Test history" : view === "topics" ? "Questions by chapter" : "Questions"}</h3>
-            <p className="mt-1 text-xs text-faint">{pool.length} available · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 pb-3">
+          {view === "topics" && <h3 className="text-sm font-semibold text-body">Questions by chapter</h3>}
+          <div className="ml-auto flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => { if (view === "topics") setView("all"); else { setScopeKind("all"); setView("topics"); } }} className="px-1 text-xs text-mutedgold underline-offset-4 hover:text-gold hover:underline">{view === "topics" ? "All questions" : "Browse chapters"}</button>
             {view === "all" && pool.length > 0 && <button type="button" aria-label="Download current question set for offline practice" onClick={() => downloadOfflineQuestionSet(pool.map((q) => ({ ...q, lessonTitle: lessonTitle(q.lessonId) })), scopeLabel)} className="px-1 text-xs text-mutedgold underline-offset-4 hover:text-gold hover:underline" title="Includes questions, answers and explanations; does not include your progress.">Download offline set</button>}
             <details className="group relative" data-study-review-menu="true">
@@ -87,7 +84,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
         </div>
       )}
 
-      <div className="mt-5">
+      <div className="mt-3">
         {view === "all" && <QuestionList pool={pool} title={scopeLabel} initialDifficulty={initialDifficulty} onOpen={(k, i) => open(k, i, "all")} />}
         {view === "saved" && <QuestionList pool={pool.filter((q) => store.bookmarks.includes(q.key))} title="Bookmarked questions" empty="Nothing saved yet. Tap ☆ on a question to keep it here." onOpen={(k, i) => open(k, i, "saved")} />}
         {view === "mistakes" && <><MistakeRevisionPanel attempts={store.attempts} /><QuestionList pool={pool.filter((q) => ["incorrect", "partial"].includes(statusOf(q.key)))} title="My mistakes (latest attempt not fully correct)" empty="No mistakes right now. Keep going." onOpen={(k, i) => open(k, i, "mistakes")} /></>}
@@ -305,7 +302,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
       <header className="study-utility-panel__header">
         <div className="study-utility-panel__heading">
           <h2 className="study-utility-panel__title">{title}</h2>
-          <p className="study-utility-panel__description">{title === "Bookmarked questions" ? "Your saved questions in this learning set. Open any question to continue studying." : title.startsWith("My mistakes") ? "Review questions whose latest recorded answer was incorrect or partially correct." : "Filter, sort and reopen questions from this learning set."}</p>
+          {(title === "Bookmarked questions" || title.startsWith("My mistakes")) && <p className="study-utility-panel__description">{title === "Bookmarked questions" ? "Your saved questions in this learning set." : "Review questions whose latest recorded answer was incorrect or partially correct."}</p>}
         </div>
         <div className="flex w-full min-w-0 items-center justify-between gap-3 sm:w-auto sm:shrink-0 sm:justify-start">
           <span className="study-utility-panel__count">{isFiltered ? `${list.length} of ${pool.length} questions` : `${pool.length} questions`}</span>

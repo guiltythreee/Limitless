@@ -164,6 +164,10 @@ for (const [app, title] of [
 for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
   const practice = readFileSync(resolve(root, app, "app/components/Practice.tsx"), "utf8");
   assert.ok(practice.includes('data-study-review-menu="true"'), `${app} groups secondary review destinations in one disclosure`);
+  assert.ok(practice.includes('{view === "topics" && <h3 className="text-sm font-semibold text-body">Questions by chapter</h3>}'), `${app} keeps a heading only when chapter browsing is active`);
+  assert.ok(!practice.includes('pool.length} available ·'), `${app} removes the duplicate question count above the question-bank panel`);
+  assert.ok(!practice.includes('Filter, sort and reopen questions from this learning set.'), `${app} removes generic helper copy that repeats the question-bank purpose`);
+
   assert.ok(practice.includes("Browse chapters"), `${app} keeps chapter browsing reachable without a peer navigation row`);
   assert.ok(practice.includes("w-full min-w-0 items-center justify-between") && practice.includes("sm:w-auto sm:shrink-0 sm:justify-start"), `${app} gives the Filter & sort control a full-width mobile anchor and a compact desktop row`);
 
