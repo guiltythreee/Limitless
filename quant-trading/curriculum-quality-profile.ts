@@ -1,6 +1,10 @@
 import { QUANT_TRADING_TOPICS } from "./topics.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
-import type { CurriculumQualityProfile } from "../shared/studies/contracts";
+import type {
+  CurriculumQualityConceptEvidence,
+  CurriculumQualityProfile,
+  CurriculumQualityTopicElementEvidence
+} from "../shared/studies/contracts";
 
 /**
  * Quant Trading is an applied programme assembled from discipline-owned
@@ -83,11 +87,11 @@ const autonomousDealerArchetypes = [
   "method-algorithm"
 ] as const;
 
-const autonomousDealerConceptEvidence = autonomousDealerCourse.lessons.map((lesson, index) => {
+const autonomousDealerConceptEvidence: CurriculumQualityConceptEvidence[] = autonomousDealerCourse.lessons.map((lesson, index) => {
   const conceptId = "autonomous-dealer-" + lesson.title.toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const archetype = autonomousDealerArchetypes[index];
-  const canonicalElements = archetype === "mechanism-process"
+  const canonicalElements: CurriculumQualityTopicElementEvidence[] = archetype === "mechanism-process"
     ? [
         { kind: "mechanism", evidence: autonomousDealerReference(`lessons[${index}].teach`) },
         { kind: "principle", evidence: autonomousDealerReference(`lessons[${index}].definitions`) },
@@ -147,7 +151,7 @@ const autonomousDealerConceptEvidence = autonomousDealerCourse.lessons.map((less
         { stage: "transfer", evidence: autonomousDealerReference("project.tasks") }
       ]
     }]
-  };
+  } satisfies CurriculumQualityConceptEvidence;
 });
 
 export const AUTONOMOUS_DEALER_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProfile = {
