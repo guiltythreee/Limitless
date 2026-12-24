@@ -140,6 +140,9 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   assert.ok(!practice.includes('aria-label="What to practise"'), `${app} does not duplicate chapter browsing with a separate scope selector`);
   assert.ok(!practice.includes('aria-label="Topic"'), `${app} does not duplicate chapter browsing with a second Topic dropdown`);
   assert.ok(practice.includes("const queuePool = pool;"), `${app} player queue uses the full selected scope after topic dropdown removal`);
+  assert.ok(!practice.includes("Hide Attempted"), `${app} does not expose a second control equivalent to Attempt status = Unattempted`);
+  assert.ok(practice.includes('view !== "saved" &&') && practice.includes('view !== "mistakes" &&') && practice.includes('view !== "history" &&'), `${app} hides the Review destination for the view already open`);
+
   assert.ok(practice.includes('view === "topics"'), `${app} renders the chapter-organised question view`);
   assert.ok(practice.includes('open(questions.map((item) => item.key), index, "topics")'), `${app} opens each chapter question in its complete chapter queue`);
   assert.ok(practice.includes("practiceQueue.map((x) => x.key)"), `${app} builds practice queues independently of the filtered display list`);
