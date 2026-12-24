@@ -141,7 +141,7 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   const practice = readFileSync(resolve(root, app, "app/components/Practice.tsx"), "utf8");
   assert.ok(practice.includes('data-study-review-menu="true"'), `${app} groups secondary review destinations in one disclosure`);
   assert.ok(practice.includes("Browse chapters"), `${app} keeps chapter browsing reachable without a peer navigation row`);
-  assert.ok(practice.includes("absolute left-0 right-auto") && practice.includes("sm:left-auto sm:right-0"), `${app} anchors the mobile Filter & sort popover to the visible control and right-aligns it on wider screens`);
+  assert.ok(practice.includes("w-full min-w-0 items-center justify-between") && practice.includes("sm:w-auto sm:shrink-0 sm:justify-start"), `${app} gives the Filter & sort control a full-width mobile anchor and a compact desktop row`);
 
   assert.ok(!practice.includes('aria-label="What to practise"'), `${app} does not duplicate chapter browsing with a separate scope selector`);
   assert.ok(!practice.includes('aria-label="Topic"'), `${app} does not duplicate chapter browsing with a second Topic dropdown`);
