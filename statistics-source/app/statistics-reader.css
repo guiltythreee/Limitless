@@ -290,6 +290,11 @@ html[data-theme="light"] body.study-neon .statistics-studies-page .studies-landi
 .statistics-practice-option{display:flex;align-items:flex-start;gap:.65rem;width:100%;min-width:0;padding:.75rem .8rem;border:1px solid var(--le-line);border-radius:.65rem;background:var(--le-surface);color:var(--le-ink);text-align:left;cursor:pointer;font:inherit}
 .statistics-practice-option:hover:not(:disabled){border-color:var(--le-cyan);background:var(--le-active)}
 .statistics-practice-option.is-selected{border-color:var(--le-cyan);background:var(--le-active);box-shadow:inset 3px 0 var(--le-cyan)}
+/* Keep the selected answer's light-theme surface opaque so its text contrast is measurable and readable. */
+html[data-theme="light"] body.study-neon .statistics-practice-option:hover:not(:disabled),
+html[data-theme="light"] body.study-neon .statistics-practice-option.is-selected {
+  background: #e0f4f7;
+}
 .statistics-practice-option.is-correct{border-color:#188b65;background:rgba(24,139,101,.08)}
 .statistics-practice-option.is-incorrect{border-color:#c34d63;background:rgba(195,77,99,.08)}
 .statistics-practice-option:disabled{cursor:default;opacity:1}
