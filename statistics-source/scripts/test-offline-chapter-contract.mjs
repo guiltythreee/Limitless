@@ -111,6 +111,8 @@ test("interactive MCQ practice reuses the shared player and browser-only progres
   assert.match(practiceComponent, /handleQuestionShortcut/);
   assert.match(practiceComponent, /keyboardActionsRef/);
   assert.match(practiceComponent, /submitPlayerAnswer/);
+  assert.match(practiceComponent, /<MarkdownReader source=\{option\.text\} revealAnswers=\{false\} \/>/,
+    "answer options preserve the original Markdown formatting and math rendering");
   assert.match(practiceComponent, /statisticsPlayerAdapter/);
   assert.match(practiceComponent, /data-statistics-practice/);
   assert.match(practiceComponent, /selectReviewView/);
