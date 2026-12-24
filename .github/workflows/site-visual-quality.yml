@@ -46,6 +46,7 @@ jobs:
     permissions:
       contents: read
 
+  # Never audit checked-in root exports; require the exact-SHA staged tree first.
   browser-quality:
     needs: stage-static-exports
     name: Route, theme, responsive and accessibility baseline
