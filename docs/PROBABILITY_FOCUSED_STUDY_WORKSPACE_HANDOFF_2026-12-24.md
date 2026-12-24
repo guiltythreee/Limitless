@@ -77,7 +77,7 @@ Browser acceptance has been extended to measure computed styles at desktop (1280
 
 ## Validation boundary
 
-**Runtime code checkpoint:** `65e75111ef4f333b5075be098c5401db61265abb`. **Latest structural regression-test checkpoint:** `bd126d2dad58f2a9c05859ac9dce5d38a16fbc55`. Commits after these checkpoints update only the tracker/handoff. PR #1409 remains Draft.
+**Core study-workspace implementation:** `65e75111ef4f333b5075be098c5401db61265abb`. **Responsive Filter & sort correction + mobile browser/structural acceptance:** `6090f5edf73e43b290fffae6e10072ef01a94539`. The current documentation commits follow this tested source/test checkpoint. PR #1409 remains Draft.
 
 Passed:
 - **Probability:** production build, shared-header React render regression, type-check, curriculum checks, full downloaded-lesson Playwright acceptance and Node.js 26 compatibility: [#51540455874](https://github.com/guiltythreee/Limitless/actions/runs/51540455874). This includes the full chapter-queue assertions described below.
@@ -100,9 +100,28 @@ The existing Probability, Linear Algebra and Logical Reasoning Playwright accept
 
 This directly catches the original defect: filters narrow the display but do not truncate the active player queue. All three course browser-acceptance flows passed at the runtime code checkpoint `65e75111ef4f333b5075be098c5401db61265abb`. The later shared structural regression update passed in [#51540706100](https://github.com/guiltythreee/Limitless/actions/runs/51540706100).
 
+### Mobile Practice and popover regression
+
+The same Playwright acceptance runners now exercise the real Practice workspace at a 390 CSS-pixel viewport for Probability, Linear Algebra and Logical Reasoning. They verify that:
+1. The mobile chapter list still exposes every question in the selected chapter.
+2. Opening a chapter question retains the complete player palette, including the last question.
+3. The Filter & sort disclosure keeps all three controls.
+4. Its rendered popover bounding box remains inside the viewport.
+5. Opening the popover and navigating between list/player states does not create page-wide horizontal overflow.
+
+The first run found a real layout defect: the filter toolbar used a shrink-to-content row, and its popover was anchored to the left edge of a control already positioned at the far right. On narrow screens that could place the panel beyond the viewport. The row now occupies the full available width on mobile, with the count and Filter & sort control separated across that row; the popover is right-anchored and bounded by the viewport. At desktop widths the row switches back to its compact inline layout.
+
+Fresh exact-head acceptance passed:
+- Probability and Node.js 26: [#51544063122](https://github.com/guiltythreee/Limitless/actions/runs/51544063122).
+- Linear Algebra: [#51544063121](https://github.com/guiltythreee/Limitless/actions/runs/51544063121).
+- Logical Reasoning: [#51544063197](https://github.com/guiltythreee/Limitless/actions/runs/51544063197).
+- Shared workspace/player structural checks: [#51544063005](https://github.com/guiltythreee/Limitless/actions/runs/51544063005).
+
+These browser checks validate actual layout geometry and interaction at the mobile viewport; they are not screenshot-based human visual approval.
+
 ### Current limitations
 
-- Rendered desktop/mobile visual review of the actual Probability, Linear Algebra, Logical Reasoning and Statistics Studies/Practice screens remains open. No connected local browser was available; no screenshot-based visual acceptance is claimed.
+- Rendered screenshot review of the actual Probability, Linear Algebra, Logical Reasoning and Statistics Studies/Practice screens remains open. Automated 390 px Playwright checks now verify mobile chapter/question navigation, filter-popover placement and no horizontal overflow, but they do not replace human review of the screenshots, typography, hierarchy and light/dark appearance. No screenshot-based human visual sign-off is claimed.
 - The duplicate Probability run [#51540706005](https://github.com/guiltythreee/Limitless/actions/runs/51540706005) and standalone offline-export rerun [#51540706018](https://github.com/guiltythreee/Limitless/actions/runs/51540706018) were cancelled during subsequent documentation updates. Their relevant prior acceptance runs passed as cited above.
 - The broader Open-source browser-quality workflow is cancelled after unrelated Codeforces audits and is not a substitute for desktop/mobile study-page review.
 
