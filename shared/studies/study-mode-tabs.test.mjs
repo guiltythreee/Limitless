@@ -268,9 +268,7 @@ const probabilitySiteHeader = readFileSync(resolve(root, "probability-source/app
 assert.ok(probabilitySiteHeader.includes('current === "studies" ? LOCAL_LINKS.filter((link) => link.id !== "practice")'), "Probability Studies uses the single question-bank entry in its main content rather than a duplicate header link");
 assert.ok(probabilitySiteHeader.includes('{ id: "practice", label: "Question bank", href: "/practice/" }'), "Probability Question Bank retains its current-page local navigation on the Question Bank route");
 
-const probabilitySiteHeader = readFileSync(resolve(root, "probability-source/app/components/SiteHeader.tsx"), "utf8");
 assert.ok(!probabilitySiteHeader.includes('{ id: "course", label: "Course", href: "/" }'), "Probability does not repeat the course root as both a local Course link and the brand destination");
-assert.ok(probabilitySiteHeader.includes('current === "studies" ? LOCAL_LINKS.filter((link) => link.id !== "practice")'), "Probability Studies does not repeat its question-bank card in the header navigation");
 for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
   const studies = readFileSync(resolve(root, app, "app/studies/page.tsx"), "utf8");
   assert.ok(!studies.includes("Open full ") && !studies.includes(" archive →"), `${app} does not repeat the course-home action in a footer`);
