@@ -191,6 +191,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: write
@@ -275,6 +276,8 @@ jobs:
 
           **Architecture reuse:** Keep Metallurgy source, renderer, tests and build as the canonical owners. Adapt the existing Linear Algebra protected-main publication pattern; do not add a second build system or alter learner-data contracts.
 
+          **Architecture reuse:** Reuse the existing Metallurgy build as owner of its source and routes; metallurgy/ stays the generated deployment boundary and no new pipeline is added.
+
           **Decision: Borrow.**
 
           ## Validation
@@ -284,6 +287,7 @@ jobs:
           - [x] The publisher checks that source inputs have not changed since the build.
           - [ ] Exact export PR checks and post-merge Cloudflare route/iframe verification complete after publication.
 
+          Test evidence: the source regression suite and static-export checks ran in the build run linked below; live routes are checked only after merge.
           EOF
           printf '\nSource build run: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body_file"
 

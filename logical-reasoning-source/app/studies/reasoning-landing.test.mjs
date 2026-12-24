@@ -10,8 +10,11 @@ const css = readFileSync(resolve(root, "logical-reasoning-source/app/studies/rea
 assert.ok(page.includes('import "./reasoning-landing.css"'), "Logical Reasoning landing loads its scoped visual layer");
 assert.ok(page.includes('className="reasoning-studies-page'), "visual overrides are scoped to the Logical Reasoning landing");
 assert.ok(page.includes('className="reasoning-studies-hero'), "hero has a dedicated visual boundary");
+assert.ok(!page.includes("Active discipline") && !page.includes("learning route"), "the introduction omits non-learner route metadata");
 assert.ok(page.includes('className="reasoning-studies-progress'), "progress dashboard has a dedicated visual boundary");
 assert.ok(page.includes('className="reasoning-studies-grid'), "resource panels share a responsive grid");
+assert.equal((page.match(/Open question bank/g) ?? []).length, 1, "the Studies landing exposes one question-bank entry point");
+assert.ok(page.includes('href="/practice/"'), "the question-bank entry routes to Practice");
 assert.equal((page.match(/className="reasoning-studies-card/g) ?? []).length, 4, "all four dashboard cards use the refreshed card system");
 
 for (const phrase of [
@@ -20,7 +23,7 @@ for (const phrase of [
   "Read from your existing browser progress",
   "allQuestions.length",
   "pathways.map",
-  "practiceHref(view)",
+  'href="/practice/"',
 ]) {
   assert.ok(page.includes(phrase), `existing Logical Reasoning landing behavior remains present: ${phrase}`);
 }

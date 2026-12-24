@@ -15,14 +15,15 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapte
   return <main className="statistics-workspace learner-experience">
     <nav className="statistics-breadcrumb" aria-label="Breadcrumb"><Link href="/">← Statistics</Link></nav>
     <h1>{chapter.title}</h1>
-    <nav className="learner-navigation" aria-label="Start chapter">
+    <nav className="learner-navigation statistics-primary-action" aria-label="Start chapter">
       <Link href={`/chapters/${chapter.id}/theory/`}>Read theory →</Link>
     </nav>
     <details className="learner-disclosure">
       <summary>Practice and solutions</summary>
       <nav className="learner-disclosure__body learner-browse-group" aria-label="Chapter materials">
+        {chapter.practice && <Link href={`/chapters/${chapter.id}/practice/`}>Practice all MCQs →</Link>}
         {sections.filter(section => section.id !== "theory").map(section =>
-          <Link key={section.id} href={`/chapters/${chapter.id}/${section.id}/`}>{section.title}</Link>)}
+          <Link key={section.id} href={`/chapters/${chapter.id}/${section.id}/`}>{section.title === "Easy MCQs" || section.title === "Medium and hard MCQs" ? "Read " + section.title.toLowerCase() + " and explanations" : section.title}</Link>)}
       </nav>
     </details>
     <details className="learner-disclosure">

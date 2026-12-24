@@ -1,6 +1,6 @@
-:HL["/statistics/_next/static/chunks/0t-gc1s4zaw-l.css","style"]
+:HL["/statistics/_next/static/chunks/00wjfzwo6oo_d.css","style"]
 4:[["children",{"s":"__PAGE__","h":160}]]
-3:[["children",{"s":{"n":"section","t":"d","k":"mcq-medium-hard","s":["offline"]},"h":131168,"c":"$Q4"}]]
+3:[["children",{"s":{"n":"section","t":"d","k":"mcq-medium-hard","s":["offline","practice"]},"h":131168,"c":"$Q4"}]]
 2:[["children",{"s":{"n":"chapter","t":"d","k":"chapter-01","s":[]},"h":393312,"c":"$Q3"}]]
 1:[["children",{"s":"chapters","h":262240,"c":"$Q2"}]]
-0:{"b":"statistics-5d9a81f069835d7b4913","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"statistics-5713f07d9c40e090afe3","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

@@ -7,8 +7,7 @@ import { allQuestions, correctSet, grade, isMulti, questionByKey, type Q, type S
 import { clearDraft, latestByQuestion, recordAttempt, recordTest, saveDraft, toggleBookmark, useStore, type Attempt, type TestRecord, classifyMistake, markMistakeReviewed } from "../lib/store";
 import { MISTAKE_CATEGORIES, buildRevisionList, mistakeCategoryLabel, type MistakeCategory } from "../../../shared/studies/mistakes";
 import { analyzeProbabilityLearning } from "../lib/learning-intelligence";
-import { fmtTime, summarize } from "../lib/stats";
-import { StatsPanel } from "./Dashboard";
+import { fmtTime } from "../lib/stats";
 import {
   clearPlayerAnswer,
   createLearningPlayerSession,
@@ -22,7 +21,6 @@ import { probabilityPlayerAdapter } from "../learning-player/adapter";
 import type { ProbabilityPlayerAnswer } from "../learning-player/adapter-core";
 import { createLearningPlayerShell } from "../../../shared/learning-player/PlayerShell";
 import { handleNextQuestionKey } from "../../../shared/learning-player/keyboard";
-import { createStudyUtilityNav } from "../../../shared/studies/StudyUtilityNav";
 
 const LearningPlayerShell = (props: Parameters<typeof createLearningPlayerShell>[1]) =>
   createLearningPlayerShell(createElement, props);
@@ -35,20 +33,15 @@ const MARKCLS: Record<Status, string> = { correct: "text-emerald-500", incorrect
 const lessonTitle = (id: string) => lessons.find((l) => l.id === id)?.title ?? id;
 const DIFF_LABEL: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
-const NAV: { id: View; label: string; icon: string }[] = [
-  { id: "overview", label: "Overview", icon: "▦" },
-  { id: "all", label: "All Questions", icon: "↺" },
-  { id: "topics", label: "Topic-wise", icon: "☰" },
-  { id: "saved", label: "Bookmarked Qs", icon: "★" },
-  { id: "mistakes", label: "My Mistakes", icon: "⚠" },
-  { id: "history", label: "Test History", icon: "◷" },
-];
 
-export default function Practice({ lessonId, onSelectLesson, initialView = "overview", initialDifficulty = "all", initialScope, standalone = false }: { lessonId: string; onSelectLesson: (id: string, keepSection?: boolean) => void; initialView?: Exclude<View, "question">; initialDifficulty?: Difficulty | "all"; initialScope?: ScopeKind; standalone?: boolean }) {
+
+export default function Practice({ lessonId, initialView = "overview", initialDifficulty = "all", initialScope, standalone = false }: { lessonId: string; onSelectLesson?: (id: string, keepSection?: boolean) => void; initialView?: Exclude<View, "question">; initialDifficulty?: Difficulty | "all"; initialScope?: ScopeKind; standalone?: boolean }) {
   const store = useStore();
   const lesson = lessons.find((l) => l.id === lessonId)!;
   const [scopeKind, setScopeKind] = useState<ScopeKind>(initialScope ?? (initialView === "overview" ? "topic" : "all"));
-  const [view, setView] = useState<View>(initialView);
+  // Practice opens directly into the question list. Chapter-wise browsing is an explicit
+  // secondary action, while bookmarks, mistakes and test history stay under Review.
+  const [view, setView] = useState<View>(initialView === "overview" ? "all" : initialView);
   const [back, setBack] = useState<View>("all");
   const [session, setSession] = useState<LearningPlayerSession<Q, ProbabilityPlayerAnswer>>(
     () => createLearningPlayerSession<Q, ProbabilityPlayerAnswer>([]),
@@ -72,62 +65,31 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
     setBack(from);
     setView("question");
   }
-  function practiceAll() {
-    const keys = pool.map((q) => q.key);
-    const firstNew = keys.findIndex((k) => statusOf(k) === "unattempted");
-    open(keys, Math.max(0, firstNew), "overview");
-  }
-
-  const nav = view === "question" ? back : view;
-
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
-        <select value={scopeKind} onChange={(e) => { setScopeKind(e.target.value as ScopeKind); setView("overview"); }} className="pill" aria-label="What to practise">
-          <option value="topic">This topic: {lesson.title}</option>
-          <option value="rank">All topics of Sequence {pad2(lesson.rank)} (all at once)</option>
-          <option value="all">Every question in the archive (all at once)</option>
-        </select>
-        <span className="text-xs text-faint">{pool.length} questions · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</span>
-      </div>
-
       {view !== "question" && (
-        <div className="subnav mt-4 border-b border-gold/10 pb-3">
-          {createStudyUtilityNav(createElement, {
-            className: "probability-utility-nav",
-            items: NAV.map((item) => ({
-              id: item.id,
-              label: item.label,
-              count: item.id === "saved" ? store.bookmarks.length : undefined,
-              active: nav === item.id,
-            })),
-            onSelect: (id) => {
-              const nextView = id as View;
-              if (standalone && ["all", "topics", "saved", "mistakes", "history"].includes(nextView)) {
-                setScopeKind("all");
-              }
-              setView(nextView);
-            },
-          })}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 pb-3">
+          {view === "topics" && <h3 className="text-sm font-semibold text-body">Questions by chapter</h3>}
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => { if (view === "topics") setView("all"); else { setScopeKind("all"); setView("topics"); } }} className="px-1 text-xs text-mutedgold underline-offset-4 hover:text-gold hover:underline">{view === "topics" ? "All questions" : "Browse chapters"}</button>
+            <details className="group relative" data-study-review-menu="true">
+            <summary className="cursor-pointer list-none rounded-lg border border-gold/20 px-3 py-2 text-sm text-dim transition hover:border-gold/40 hover:text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+              Review <span className="ml-1 text-gold">⌄</span>
+            </summary>
+            <div className="absolute right-0 z-20 mt-2 grid min-w-48 gap-1 rounded-xl border border-gold/20 bg-ink p-2 shadow-2xl">
+              {view !== "saved" && <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("saved"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Bookmarked questions <span className="float-right text-faint">{store.bookmarks.length}</span></button>}
+              {view !== "mistakes" && <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("mistakes"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">My mistakes</button>}
+              {view !== "history" && <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); if (standalone) setScopeKind("all"); setView("history"); }} className="rounded-lg px-3 py-2 text-left text-sm text-body hover:bg-gold/10">Test history <span className="float-right text-faint">{store.tests.length}</span></button>}
+            </div>
+            </details>
+          </div>
         </div>
       )}
 
-      <div className="mt-5">
-        {view === "overview" && (
-          <div className="space-y-5">
-            <div className="grid gap-4">
-              <button onClick={practiceAll} disabled={pool.length === 0} className="card flex items-center justify-between text-left transition hover:border-gold/50">
-                <span><span className="serif text-xl">Practice {scopeKind === "topic" ? "Topic" : "All"} →</span><span className="mt-1 block text-xs text-dim">One question at a time, jumping to your first unattempted one</span></span><span className="text-2xl text-emerald-500">☰</span>
-              </button>
-
-            </div>
-            <StatsPanel scope={scopeKind === "topic" ? { kind: "lesson", id: lessonId } : scopeKind === "rank" ? { kind: "rank", rank: lesson.rank } : { kind: "all" }} poolSize={pool.length} />
-          </div>
-        )}
-
-        {view === "all" && <QuestionList pool={pool} title={scopeLabel} initialDifficulty={initialDifficulty} onOpen={(k, i) => open(k, i, "all")} onAnalysis={() => setView("overview")} />}
-        {view === "saved" && <QuestionList pool={pool.filter((q) => store.bookmarks.includes(q.key))} title="Bookmarked questions" empty="Nothing saved yet. Tap ☆ on a question to keep it here." onOpen={(k, i) => open(k, i, "saved")} onAnalysis={() => setView("overview")} />}
-        {view === "mistakes" && <><MistakeRevisionPanel attempts={store.attempts} /><QuestionList pool={pool.filter((q) => ["incorrect", "partial"].includes(statusOf(q.key)))} title="My mistakes (latest attempt not fully correct)" empty="No mistakes right now. Keep going." onOpen={(k, i) => open(k, i, "mistakes")} onAnalysis={() => setView("overview")} /></>}
+      <div className="mt-3">
+        {view === "all" && <QuestionList pool={pool} title={scopeLabel} initialDifficulty={initialDifficulty} onOpen={(k, i) => open(k, i, "all")} />}
+        {view === "saved" && <QuestionList pool={pool.filter((q) => store.bookmarks.includes(q.key))} title="Bookmarked questions" empty="Nothing saved yet. Tap ☆ on a question to keep it here." onOpen={(k, i) => open(k, i, "saved")} />}
+        {view === "mistakes" && <><MistakeRevisionPanel attempts={store.attempts} /><QuestionList pool={pool.filter((q) => ["incorrect", "partial"].includes(statusOf(q.key)))} title="My mistakes (latest attempt not fully correct)" empty="No mistakes right now. Keep going." onOpen={(k, i) => open(k, i, "mistakes")} /></>}
 
         {view === "history" && (
           <section className="study-utility-panel">
@@ -144,17 +106,70 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
         )}
 
         {view === "topics" && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {lessons.filter((l) => l.quiz.length).map((l) => {
-              const qs = allQuestions.filter((q) => q.lessonId === l.id);
-              const done = qs.filter((q) => statusOf(q.key) !== "unattempted");
-              const s = summarize(done.map((q) => latest[q.key]));
+          <div className="space-y-5" aria-label="Questions by chapter">
+            {[...new Set(lessons.map((item) => item.rank))].sort((a, b) => a - b).map((rank) => {
+              const chapters = lessons.filter((item) => item.rank === rank);
+              const chapterQuestionCount = chapters.reduce((sum, chapter) => sum + allQuestions.filter((question) => question.lessonId === chapter.id).length, 0);
               return (
-                <button key={l.id} onClick={() => { onSelectLesson(l.id, true); setScopeKind("topic"); setView("all"); }} className="card text-left transition hover:border-gold/50">
-                  <div className="flex items-start justify-between gap-3"><span className="serif text-lg leading-snug">{l.title}</span><span className="text-xs text-dim">{done.length}/{qs.length}</span></div>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded bg-track"><div className="h-full bg-gold" style={{ width: `${(done.length / qs.length) * 100}%` }} /></div>
-                  <div className="mt-2 text-[11px] text-faint">{done.length ? `Accuracy ${Math.round(s.accuracy * 100)}%` : "Not started"}</div>
-                </button>
+                <section key={rank} className="overflow-hidden rounded-xl border border-gold/15 bg-panel/50">
+                  <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 px-4 py-3">
+                    <h3 className="text-sm font-semibold text-parchment">Sequence {pad2(rank)}</h3>
+                    <span className="text-xs text-dim">{chapterQuestionCount} questions</span>
+                  </header>
+                  <ol className="divide-y divide-gold/10">
+                    {chapters.map((chapter) => {
+                      const questions = allQuestions.filter((question) => question.lessonId === chapter.id);
+                      const completedQuestions = questions.filter((question) => statusOf(question.key) !== "unattempted").length;
+                      const progress = questions.length ? Math.round((completedQuestions / questions.length) * 100) : 0;
+                      return (
+                        <li key={chapter.id}>
+                          {questions.length ? (
+                            <details className="group">
+                              <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 transition hover:bg-gold/5">
+                                <span className="min-w-0 flex-1">
+                                  <span className="block text-sm text-body">{chapter.title}</span>
+                                  <span className="mt-1 block text-[11px] text-faint">{questions.length} questions · {completedQuestions} attempted</span>
+                                </span>
+                                <span className="w-16 shrink-0">
+                                  <span className="block h-1 overflow-hidden rounded bg-track"><span className="block h-full bg-gold" style={{ width: `${progress}%` }} /></span>
+                                  <span className="mt-1 block text-right text-[10px] text-dim">{progress}%</span>
+                                </span>
+                                <span aria-hidden="true" className="text-gold transition-transform group-open:rotate-90">›</span>
+                              </summary>
+                              <ol className="border-t border-gold/10 bg-ink/20">
+                                {questions.map((question, index) => {
+                                  const questionStatus = statusOf(question.key);
+                                  const attempts = store.attempts.filter((attempt) => attempt.q === question.key).length;
+                                  return (
+                                    <li key={question.key}>
+                                      <button type="button" onClick={() => open(questions.map((item) => item.key), index, "topics")} className="flex w-full items-start gap-3 border-b border-gold/5 px-4 py-3 text-left transition last:border-0 hover:bg-gold/5">
+                                        <span className="mt-0.5 w-7 shrink-0 text-right text-xs tabular-nums text-faint">{index + 1}</span>
+                                        <span className="min-w-0 flex-1">
+                                          <span className="block text-sm leading-6 text-body"><Rich text={question.item.question} /></span>
+                                          <span className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-faint">
+                                            <span>{DIFF_LABEL[question.difficulty]}</span>
+                                            {attempts > 0 && <span>{attempts} attempts</span>}
+                                            {store.bookmarks.includes(question.key) && <span className="text-gold">★ saved</span>}
+                                          </span>
+                                        </span>
+                                        <span className={`mt-1 text-sm ${MARKCLS[questionStatus]}`} aria-label={questionStatus}>{MARK[questionStatus] || "·"}</span>
+                                      </button>
+                                    </li>
+                                  );
+                                })}
+                              </ol>
+                            </details>
+                          ) : (
+                            <div className="flex items-center justify-between gap-3 px-4 py-3 opacity-55">
+                              <span className="text-sm text-dim">{chapter.title}</span>
+                              <span className="text-[11px] text-faint">No questions yet</span>
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
               );
             })}
           </div>
@@ -252,20 +267,21 @@ function MistakeRevisionPanel({ attempts }: { attempts: Attempt[] }) {
 }
 
 // ---------- list with filters ----------
-function QuestionList({ pool, title, empty, onOpen, onAnalysis, initialDifficulty = "all" }: { pool: Q[]; title: string; empty?: string; onOpen: (keys: string[], i: number) => void; onAnalysis: () => void; initialDifficulty?: Difficulty | "all" }) {
+function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }: { pool: Q[]; title: string; empty?: string; onOpen: (keys: string[], i: number) => void; initialDifficulty?: Difficulty | "all" }) {
   const store = useStore();
   const latest = useMemo(() => latestByQuestion(store.attempts), [store.attempts]);
-  const [hide, setHide] = useState(false);
-  const [topic, setTopic] = useState("all");
   const [status, setStatus] = useState<Status | "all">("all");
   const [diff, setDiff] = useState<Difficulty | "all">(initialDifficulty);
   const [sort, setSort] = useState<Sort>("order");
 
-  const topics = [...new Set(pool.map((q) => q.lessonId))];
   const filtered = pool.filter((q) => {
     const st = (latest[q.key]?.status ?? "unattempted") as Status;
-    return (!hide || st === "unattempted") && (topic === "all" || q.lessonId === topic) && (status === "all" || st === status) && (diff === "all" || q.difficulty === diff);
+    return (status === "all" || st === status) && (diff === "all" || q.difficulty === diff);
   });
+  const isFiltered = status !== "all" || diff !== "all";
+  const activeControlCount = Number(status !== "all") + Number(diff !== "all") + Number(sort !== "order");
+  const queuePool = pool;
+
   const list = sort === "order" ? filtered : [...filtered].sort((a, b) => {
     const ta = latest[a.key]?.ts, tb = latest[b.key]?.ts;
     if (ta === undefined && tb === undefined) return 0;
@@ -273,40 +289,59 @@ function QuestionList({ pool, title, empty, onOpen, onAnalysis, initialDifficult
     if (tb === undefined) return -1;
     return sort === "last-first" ? tb - ta : ta - tb;
   });
-  const isFiltered = hide || topic !== "all" || status !== "all" || diff !== "all";
+
+  // Filters narrow the visible list, not the player's queue: every question in the
+  // selected scope remains reachable after opening any row. Chapter changes use Browse chapters.
+
+  const practiceQueue = sort === "order" ? queuePool : [...queuePool].sort((a, b) => {
+    const ta = latest[a.key]?.ts, tb = latest[b.key]?.ts;
+    if (ta === undefined && tb === undefined) return 0;
+    if (ta === undefined) return 1;
+    if (tb === undefined) return -1;
+    return sort === "last-first" ? tb - ta : ta - tb;
+  });
 
   return (
     <section className="study-utility-panel">
       <header className="study-utility-panel__header">
         <div className="study-utility-panel__heading">
           <h2 className="study-utility-panel__title">{title}</h2>
-          <p className="study-utility-panel__description">{title === "Bookmarked questions" ? "Your saved questions in this learning set. Open any question to continue studying." : title.startsWith("My mistakes") ? "Review questions whose latest recorded answer was incorrect or partially correct." : "Filter, sort and reopen questions from this learning set."}</p>
+          {(title === "Bookmarked questions" || title.startsWith("My mistakes")) && <p className="study-utility-panel__description">{title === "Bookmarked questions" ? "Your saved questions in this learning set." : "Review questions whose latest recorded answer was incorrect or partially correct."}</p>}
         </div>
-        <span className="study-utility-panel__count">{list.length} questions</span>
+        <div className="flex w-full min-w-0 items-center justify-between gap-3 sm:w-auto sm:shrink-0 sm:justify-start">
+          <span className="study-utility-panel__count">{isFiltered ? `${list.length} of ${pool.length} questions` : `${pool.length} questions`}</span>
+          <details className="group relative" data-study-filter-menu="true">
+            <summary className="cursor-pointer list-none rounded-lg border border-gold/20 px-3 py-2 text-xs font-medium text-dim transition hover:border-gold/40 hover:text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
+              Filter &amp; sort
+              {activeControlCount > 0 && <span className="ml-2 rounded-full border border-gold/20 px-1.5 py-0.5 text-[10px] text-gold">{activeControlCount}</span>}
+              <span className="ml-1 text-gold" aria-hidden="true">⌄</span>
+            </summary>
+            <div className="absolute right-0 top-full z-30 mt-2 grid w-72 max-w-[calc(100vw-2rem)] gap-3 rounded-xl border border-gold/20 bg-ink p-4 shadow-2xl">
+              <label className="grid gap-1.5 text-xs text-dim">
+                <span>Attempt status</span>
+                <select value={status} onChange={(e) => setStatus(e.target.value as Status | "all")} className="pill study-utility-control w-full" aria-label="Attempt status">
+                  <option value="all">All statuses</option><option value="correct">Correct</option><option value="incorrect">Incorrect</option><option value="partial">Partially correct</option><option value="unattempted">Unattempted</option>
+                </select>
+              </label>
+              <label className="grid gap-1.5 text-xs text-dim">
+                <span>Difficulty</span>
+                <select value={diff} onChange={(e) => setDiff(e.target.value as Difficulty | "all")} className="pill study-utility-control w-full" aria-label="Difficulty">
+                  <option value="all">All difficulties</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
+                </select>
+              </label>
+              <label className="grid gap-1.5 text-xs text-dim">
+                <span>Sort questions</span>
+                <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="pill study-utility-control w-full" aria-label="Sort">
+                  <option value="order">Book order</option>
+                  <option value="last-first">Last attempted first</option>
+                  <option value="first-first">First attempted first</option>
+                </select>
+              </label>
+            </div>
+          </details>
+        </div>
       </header>
       <div className="study-utility-panel__content">
-      <div className="study-utility-toolbar">
-        <button onClick={() => setHide(!hide)} className="pill study-utility-control flex items-center gap-2" aria-pressed={hide}>Hide Attempted <span className={`switch ${hide ? "switch-on" : ""}`} /></button>
-        {topics.length > 1 && (
-          <select value={topic} onChange={(e) => setTopic(e.target.value)} className="pill study-utility-control max-w-[200px]" aria-label="Topic"><option value="all">All topics</option>{topics.map((t) => <option key={t} value={t}>{lessonTitle(t)}</option>)}</select>
-        )}
-        <select value={status} onChange={(e) => setStatus(e.target.value as Status | "all")} className="pill study-utility-control" aria-label="Attempt status">
-          <option value="all">Attempt Status</option><option value="correct">Correct</option><option value="incorrect">Incorrect</option><option value="partial">Partially correct</option><option value="unattempted">Unattempted</option>
-        </select>
-        <select value={diff} onChange={(e) => setDiff(e.target.value as Difficulty | "all")} className="pill study-utility-control" aria-label="Difficulty">
-          <option value="all">Difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
-        </select>
-      </div>
-
-      <div className="study-utility-toolbar mt-4 justify-between text-sm">
-        <span className="text-body">{title} · {isFiltered ? "Showing filtered Qs" : "Showing all Qs"} ({list.length}/{pool.length})</span>
-        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="pill study-utility-control" aria-label="Sort">
-          <option value="order">Book order</option>
-          <option value="last-first">Last attempted → first attempted</option>
-          <option value="first-first">First attempted → last attempted</option>
-        </select>
-      </div>
-
       <div className="study-utility-list mt-3">
         {list.length === 0 ? (
           <div className="study-utility-empty">{pool.length === 0 ? empty ?? "No questions here yet." : "No question matches these filters."}</div>
@@ -314,7 +349,7 @@ function QuestionList({ pool, title, empty, onOpen, onAnalysis, initialDifficult
           const st: Status = latest[q.key]?.status ?? "unattempted";
           const n = store.attempts.filter((a) => a.q === q.key).length;
           return (
-            <button key={q.key} className="rowq study-utility-row study-utility-row--question" onClick={() => onOpen(list.map((x) => x.key), i)}>
+            <button key={q.key} className="rowq study-utility-row study-utility-row--question" onClick={() => onOpen(practiceQueue.map((x) => x.key), Math.max(0, practiceQueue.findIndex((x) => x.key === q.key)))}>
               <span className="rn"><span>{i + 1}</span><span className={`mt-1 text-base leading-none ${MARKCLS[st]}`} title={st}>{MARK[st] || " "}</span></span>
               <span className="min-w-0">
                 <span className="clamp2 block text-[15px] leading-6 text-body"><Rich text={q.item.question} /></span>
@@ -329,7 +364,6 @@ function QuestionList({ pool, title, empty, onOpen, onAnalysis, initialDifficult
           );
         })}
       </div>
-      <div className="floating-analysis"><button onClick={onAnalysis}>▮▯ Analysis</button></div>
       </div>
     </section>
   );
@@ -613,7 +647,10 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
         <button className="btn-side" disabled={index === 0} onClick={() => onGo(index - 1)}>Previous</button>
         {phase === "answering"
           ? <button className="btn-main" disabled={picked.length === 0} onClick={check}>Check Answer</button>
-          : <button className="btn-main" onClick={retry}>Retry · new attempt, timer from 0</button>}
+          : <button className="btn-main" onClick={retry} aria-label="Retry · new attempt, timer from 0" title="Start a new attempt; timer resets to zero.">
+              <span className="hidden sm:inline">Retry · new attempt, timer from 0</span>
+              <span className="sm:hidden">Retry</span>
+            </button>}
         <button className="btn-side" disabled={index >= queue.length - 1} onClick={() => onGo(index + 1)}>Next</button>
       </div>
     </LearningPlayerShell>

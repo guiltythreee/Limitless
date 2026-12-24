@@ -193,3 +193,35 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 .quant-math-reference-item{display:inline-flex;align-items:center;gap:.35rem;max-width:100%;padding:.35rem .5rem;border:1px solid var(--q-line);border-radius:8px}
 .quant-math-reference-item a,.quant-math-reference-item strong{font-size:.88rem;line-height:1.35}
 .quant-math-reference-item .quant-math-purpose{font-size:7px;white-space:nowrap}
+
+
+/* Keep the recommended career track visible without letting its introduction
+   displace the next action and study route on short viewports. */
+.quant-career-focus { margin-top: 14px; }
+.quant-career-heading { margin-bottom: 15px; }
+.quant-career-heading h2 {
+  margin: 6px 0 8px;
+  font-size: clamp(1.9rem, 3.8vw, 2.55rem);
+  line-height: 1.08;
+}
+.quant-career-heading p {
+  max-width: 72ch;
+  line-height: 1.65;
+}
+.quant-career-start {
+  margin: 16px 0;
+  padding: 16px 18px;
+}
+.quant-career-start h3,
+.quant-career-sequence h3 {
+  margin: 5px 0;
+  font-size: 21px;
+}
+
+
+/* Keep the generated academic breadcrumb contract while suppressing
+   the repeated Limitless home destination already present in the brand header. */
+.quant-breadcrumb > a:first-child,
+.quant-breadcrumb > a:first-child + span {
+  display: none;
+}

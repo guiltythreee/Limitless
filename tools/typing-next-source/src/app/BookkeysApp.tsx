@@ -360,6 +360,7 @@ export default function BookkeysApp() {
   const [systemReducedMotion, setSystemReducedMotion] = useState(false);
   const [themeReady, setThemeReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
   const [chaptersOpen, setChaptersOpen] = useState(true);
   const [editingChapterIndex, setEditingChapterIndex] = useState<number | null>(null);
   const [editingChapterTitle, setEditingChapterTitle] = useState("");
@@ -396,6 +397,17 @@ export default function BookkeysApp() {
         return bookkeysPageEvidenceFromText(raw);
       },
     });
+  }, []);
+
+  useEffect(() => {
+    const syncConnection = () => setIsOnline(navigator.onLine);
+    syncConnection();
+    window.addEventListener("online", syncConnection);
+    window.addEventListener("offline", syncConnection);
+    return () => {
+      window.removeEventListener("online", syncConnection);
+      window.removeEventListener("offline", syncConnection);
+    };
   }, []);
 
   useEffect(() => {
@@ -653,25 +665,44 @@ export default function BookkeysApp() {
         databaseReadyRef.current = opening;
         opened = await opening;
         const entries = await opened.listMetadata();
-        const [gothic, garden] = await Promise.all([
+        if (!active) { opened.close(); return; }
+
+        // The library is the core database capability. Optional artwork and
+        // shelf preferences must not prevent it from becoming usable when a
+        // secondary read or localStorage access fails.
+        setDatabase(opened);
+        setLibrary(entries.sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+
+        const [gothicResult, gardenResult] = await Promise.allSettled([
           opened.getArtwork("art:gothic"),
           opened.getArtwork("art:garden"),
         ]);
         if (!active) { opened.close(); return; }
+        const gothic = gothicResult.status === "fulfilled" ? gothicResult.value : undefined;
+        const garden = gardenResult.status === "fulfilled" ? gardenResult.value : undefined;
         setArtwork({
           ...(safeArtworkDataUrl(gothic) ? { gothic } : {}),
           ...(safeArtworkDataUrl(garden) ? { garden } : {}),
         });
-        setDatabase(opened);
-        setLibrary(entries.sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
-        const loadedShelves = readShelves(window.localStorage.getItem("bookkeys:shelves"));
-        const known = new Set(loadedShelves.map((shelf) => shelf.id));
-        for (const entry of entries) {
-          if (entry.shelf && !known.has(entry.shelf)) loadedShelves.push({ id: entry.shelf, name: entry.shelf });
+
+        try {
+          const loadedShelves = readShelves(window.localStorage.getItem("bookkeys:shelves"));
+          const known = new Set(loadedShelves.map((shelf) => shelf.id));
+          for (const entry of entries) {
+            if (entry.shelf && !known.has(entry.shelf)) loadedShelves.push({ id: entry.shelf, name: entry.shelf });
+          }
+          setShelves(loadedShelves);
+        } catch {
+          setStatus("Library loaded, but saved shelf preferences are unavailable in this browser.");
         }
-        setShelves(loadedShelves);
+        if (gothicResult.status === "rejected" || gardenResult.status === "rejected") {
+          setArtworkStatus("Library loaded, but saved custom artwork could not be read.");
+        }
         
       } catch {
+        // Resolve the readiness gate as unavailable so imports can still open
+        // for this session instead of awaiting a permanently rejected promise.
+        databaseReadyRef.current = Promise.resolve(null);
         if (active) setStatus("Browser storage is unavailable. You can still import a book for this session.");
       }
     })();
@@ -840,9 +871,20 @@ export default function BookkeysApp() {
       const savedBook = readGame().book?.[parsed.bookKey];
       setCompletedPageIndexes([...new Set([...(savedBook?.p ?? []), ...(savedBook?.e ?? [])])]);
       setPageIndex(savedPage);
-      await database.putBook({ ...entry, cover: safeArtworkDataUrl(entry.cover) || safeArtworkDataUrl(parsed.coverDataUrl) || "", opened: Date.now() }, file);
-      setLibrary((await database.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
-      setStatus("Book opened. Your typing drafts are saved in this browser.");
+      const openedMetadata = {
+        ...entry,
+        cover: safeArtworkDataUrl(entry.cover) || safeArtworkDataUrl(parsed.coverDataUrl) || "",
+        opened: Date.now(),
+      };
+      try {
+        await database.putBook(openedMetadata, file);
+        setLibrary((current) => [openedMetadata, ...current.filter((item) => item.id !== entry.id)]
+          .sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+        setStatus("Book opened. Your typing drafts are saved in this browser.");
+      } catch (error) {
+        setStatus("Book opened, but its recent-reading timestamp could not be saved: " +
+          (error instanceof Error ? error.message : "browser storage is unavailable."));
+      }
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not open this book.");
     } finally {
@@ -857,7 +899,8 @@ export default function BookkeysApp() {
       await importFile(selected[0], openSingle);
       return;
     }
-    if (!database) {
+    const activeDatabase = database ?? await databaseReadyRef.current;
+    if (!activeDatabase) {
       setStatus("Browser library storage is unavailable. Import one book at a time for this session.");
       await importFile(selected[0]);
       return;
@@ -881,7 +924,7 @@ export default function BookkeysApp() {
     try {
       // The picker can be used before IndexedDB finishes opening. Wait for that
       // initialization instead of silently importing a session-only copy.
-      const activeDatabase = database ?? await databaseReadyRef.current;
+      let activeDatabase = database ?? await databaseReadyRef.current;
       const bytes = await file.arrayBuffer();
       const temporaryId = window.crypto.randomUUID();
       const parsed = await parseBook(temporaryId, format, bytes, file.name.replace(/\.(pdf|epub|txt)$/i, ""));
@@ -889,6 +932,7 @@ export default function BookkeysApp() {
         (entry.fmt === "epub" ? "epub" : entry.fmt === "text" ? "text" : "pdf") === format);
       const libraryId = existing?.id ?? temporaryId;
       const savedBook = { ...parsed, libraryId };
+      let persistenceWarning: string | null = null;
       if (activeDatabase) {
         const metadata: LibraryEntry = {
           // Preserve metadata fields written by the legacy reader or future
@@ -908,11 +952,23 @@ export default function BookkeysApp() {
           ...(format !== "pdf" ? { fmt: format } : {}),
           ...(parsed.author ? { author: parsed.author } : {}),
         };
-        await activeDatabase.putBook(metadata, file);
-        setLibrary((await activeDatabase.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+        try {
+          await activeDatabase.putBook(metadata, file);
+          setLibrary((current) => [metadata, ...current.filter((entry) => entry.id !== metadata.id)]
+            .sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+        } catch (error) {
+          activeDatabase = null;
+          persistenceWarning = error instanceof Error ? error.message : "Browser storage could not save this book.";
+        }
       }
       if (!openAfterImport) {
-        setStatus(activeDatabase ? "Added " + parsed.title + " to this browser's library." : "Imported for this session.");
+        if (!activeDatabase) {
+          setStatus(persistenceWarning
+            ? "Could not add " + parsed.title + " to the browser library: " + persistenceWarning
+            : "Browser library storage is unavailable; this book was not added.");
+          return false;
+        }
+        setStatus("Added " + parsed.title + " to this browser's library.");
         return true;
       }
       const openedBook = { ...savedBook, chapters: loadChapterSettings(savedBook.bookKey, libraryId, savedBook.chapters, savedBook.sections.length) };
@@ -923,9 +979,11 @@ export default function BookkeysApp() {
       const savedProgress = readGame().book?.[savedBook.bookKey];
       setCompletedPageIndexes([...new Set([...(savedProgress?.p ?? []), ...(savedProgress?.e ?? [])])]);
       setPageIndex(savedPage);
-      setStatus(activeDatabase
-        ? "Imported and saved to this browser's library."
-        : "Imported for this session. Browser library storage is unavailable.");
+      setStatus(persistenceWarning
+        ? "Imported for this session only. Browser storage could not save this book: " + persistenceWarning
+        : activeDatabase
+          ? "Imported and saved to this browser's library."
+          : "Imported for this session. Browser library storage is unavailable.");
       return true;
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "The file could not be read.");
@@ -1185,8 +1243,11 @@ export default function BookkeysApp() {
     try {
       const file = await database.getFile(entry.id);
       if (!file) throw new Error("The original file is missing from this browser's library.");
-      await database.putBook({ ...entry, shelf: shelfId }, file);
-      setLibrary((await database.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+      const movedEntry = { ...entry, shelf: shelfId };
+      await database.putBook(movedEntry, file);
+      // The write has committed; reflect it directly rather than relying on
+      // a follow-up read that could fail and leave the UI showing stale shelf data.
+      setLibrary((current) => current.map((item) => item.id === entry.id ? movedEntry : item));
       setStatus("Moved " + entry.name + " to " + (shelves.find((shelf) => shelf.id === shelfId)?.name ?? "the selected shelf") + ".");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not move this book.");
@@ -1204,7 +1265,9 @@ export default function BookkeysApp() {
         window.localStorage.removeItem("bookkeys:lib:" + entry.id);
         window.localStorage.removeItem("bookkeys:chap:lib:" + entry.id);
       } catch { /* The library item is already removed; progress remains in the game ledger. */ }
-      setLibrary((await database.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+      // The delete transaction is already committed. Do not make the UI depend
+      // on a second metadata read that can fail after the item is gone.
+      setLibrary((current) => current.filter((item) => item.id !== entry.id));
       setStatus("Removed " + entry.name + " from this browser's library. Typing progress was retained.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not remove this book.");
@@ -1219,7 +1282,9 @@ export default function BookkeysApp() {
     setBusy(true);
     try {
       await database.deleteBook(book.libraryId);
-      setLibrary((await database.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+      // The delete transaction is authoritative; avoid turning a later
+      // metadata refresh failure into a false "could not remove" result.
+      setLibrary((current) => current.filter((item) => item.id !== book.libraryId));
       delete bookCache.current[book.bookKey];
       setBook(null);
       setView("home");
@@ -1249,9 +1314,12 @@ export default function BookkeysApp() {
         return { entry, file };
       }));
       for (const { entry, file } of entriesWithFiles) {
-        await database.putBook({ ...entry, shelf: "main" }, file);
+        const movedEntry = { ...entry, shelf: "main" };
+        await database.putBook(movedEntry, file);
+        // Keep the visible library aligned with each committed write. If a
+        // later item fails, already-moved books still appear in their new shelf.
+        setLibrary((current) => current.map((item) => item.id === entry.id ? movedEntry : item));
       }
-      setLibrary(await database.listMetadata());
       persistShelves(deleteShelf(shelves, selectedShelf));
       setSelectedShelf("main");
       setStatus("Shelf deleted. Its books were moved to Library.");
@@ -1700,6 +1768,12 @@ export default function BookkeysApp() {
           </button>
         </div>
       </header>
+
+      {!isOnline && (
+        <div role="status" aria-live="polite" style={{ margin: "0 1rem", padding: "0.65rem 0.9rem", borderRadius: "0.65rem", background: "rgba(180, 110, 35, 0.16)", color: "var(--bk-text, inherit)", fontSize: "0.9rem" }}>
+          You are offline. Bookkeys keeps your library and progress on this device; online DOI metadata lookup may be unavailable.
+        </div>
+      )}
 
       {view === "home" || !book ? (
         <section className="bk-library" data-storage-ready={database ? "true" : "false"}

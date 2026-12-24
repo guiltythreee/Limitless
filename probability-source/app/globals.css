@@ -964,10 +964,14 @@ main :where(input, select, textarea):focus-visible {
   background: var(--pa-blue-soft);
   color: var(--pa-blue) !important;
 }
-.probability-lesson-panel .measure { max-width: 780px; margin-inline: auto; }
+.probability-lesson-panel .measure {
+  width: min(100%, 72ch);
+  max-width: 72ch;
+  margin-inline: auto;
+}
 .probability-lesson-panel .theory {
   font-size: 1.04rem;
-  line-height: 1.95;
+  line-height: 1.8;
 }
 .probability-lesson-panel .measure > div:first-child {
   border-left-color: var(--pa-blue) !important;
@@ -1060,4 +1064,32 @@ main :where(input, select, textarea):focus-visible {
   .probability-app *,
   .probability-app *::before,
   .probability-app *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+/* Focused chapter study: keep the four learning modes compact and close to the content. */
+.probability-lesson-panel [aria-label="Lesson sections"] {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: .25rem;
+  margin-top: 1rem !important;
+  padding: .25rem;
+  background: transparent;
+}
+.probability-lesson-panel [aria-label="Lesson sections"] button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding-inline: 1rem;
+  letter-spacing: .08em !important;
+}
+@media (max-width: 767px) {
+  .probability-lesson-panel [aria-label="Lesson sections"] {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .probability-lesson-panel [aria-label="Lesson sections"] button {
+    flex: 1 1 auto;
+  }
 }

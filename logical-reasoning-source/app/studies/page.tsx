@@ -9,12 +9,6 @@ import { summarizeStudyProgress } from "../../../shared/studies/registry";
 import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "./registration";
 import "./reasoning-landing.css";
 
-const practiceHref = (view: string, difficulty?: string) => {
-  const params = new URLSearchParams({ view });
-  if (difficulty) params.set("difficulty", difficulty);
-  return `/practice/?${params.toString()}`;
-};
-
 export default function LogicalReasoningStudiesLanding() {
   const [snapshots, setSnapshots] = useState<readonly StudyProgressSnapshot[]>([]);
   const [progressReady, setProgressReady] = useState(false);
@@ -40,12 +34,6 @@ export default function LogicalReasoningStudiesLanding() {
   const nextLesson = lessons.find((lesson) => byId.get(lesson.id)?.status === "in-progress")
     ?? lessons.find((lesson) => byId.get(lesson.id)?.status !== "completed")
     ?? lessons[0];
-  const difficultyCounts = {
-    easy: allQuestions.filter((question) => question.difficulty === "easy").length,
-    medium: allQuestions.filter((question) => question.difficulty === "medium").length,
-    hard: allQuestions.filter((question) => question.difficulty === "hard").length,
-  };
-
   return (
     <>
       <header className="reasoning-studies-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
@@ -57,7 +45,7 @@ export default function LogicalReasoningStudiesLanding() {
 
       <main className="reasoning-studies-page mx-auto max-w-[1440px] px-5 pb-16 pt-7 md:px-10">
         <nav className="mb-5 flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[.16em] text-dim" aria-label="Breadcrumb">
-          <a href="/" className="hover:text-gold">← Limitless</a><span>/</span><span>Studies &amp; Disciplines</span><span>/</span><span className="text-gold">Logical Reasoning</span>
+          <span>Studies &amp; Disciplines</span><span>/</span><span className="text-gold">Logical Reasoning</span>
         </nav>
 
         <section id="overview" className="reasoning-studies-hero study-dark-surface relative isolate overflow-hidden border border-gold/25 bg-[linear-gradient(100deg,rgba(5,23,47,.96),rgba(9,36,68,.88)_55%,rgba(12,31,57,.76))] px-7 py-9 md:px-12 md:py-12">
@@ -66,18 +54,8 @@ export default function LogicalReasoningStudiesLanding() {
             <span className="serif text-7xl leading-none text-gold">◇</span><span className="mt-3 text-[9px] tracking-[.35em] text-gold">LIMITLESS</span>
           </div>
           <div className="relative max-w-3xl">
-            <div className="eyebrow">Studies &amp; Disciplines</div>
             <h1 className="serif mt-3 text-5xl leading-none tracking-tight text-parchment md:text-7xl">Logical Reasoning</h1>
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">A structured logical reasoning curriculum from truth tables and deduction through puzzles, constraint reasoning and quant-interview problem solving.</p>
-            <div className="mt-7 flex flex-wrap gap-2">
-              <Link href={`/?lesson=${encodeURIComponent(nextLesson.id)}#study`} className="inline-flex items-center gap-2 border border-gold bg-gold px-5 py-3 text-xs font-semibold text-ongold transition hover:bg-goldhi">▶ Continue learning</Link>
-              <Link href="/" className="border border-gold/35 px-4 py-3 text-xs text-parchment transition hover:bg-gold/10">Course overview</Link>
-              <a href="#pathways" className="border border-gold/35 px-4 py-3 text-xs text-parchment transition hover:bg-gold/10">Learning routes</a>
-              <a href="#practice" className="border border-gold/35 px-4 py-3 text-xs text-parchment transition hover:bg-gold/10">Practice questions</a>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2 text-[9px] uppercase tracking-[.13em] text-dim">
-              <span className="border border-gold/20 px-3 py-2">Active discipline</span><span className="border border-gold/20 px-3 py-2">1 learning route</span><span className="border border-gold/20 px-3 py-2">{pathways.length} pathways</span>
-            </div>
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">Logic, deduction, proofs, constraint reasoning and quantitative-interview puzzles.</p>
           </div>
         </section>
 
@@ -110,7 +88,7 @@ export default function LogicalReasoningStudiesLanding() {
           </section>
         </details>
 
-        <section className="reasoning-studies-grid mt-7 grid gap-4 xl:grid-cols-[1.05fr_1fr_1fr_1fr]">
+        <section className="reasoning-studies-grid mt-7 grid gap-4 xl:grid-cols-[1.05fr_1fr_1fr]">
           <article className="reasoning-studies-card reasoning-studies-card--continue study-dark-surface border border-gold/35 bg-[linear-gradient(145deg,rgba(19,74,132,.42),rgba(9,25,44,.9))] p-5">
             <div className="eyebrow">Pick up where you left off</div>
             <h2 className="serif mt-3 text-2xl text-parchment">Continue learning</h2>
@@ -126,27 +104,15 @@ export default function LogicalReasoningStudiesLanding() {
             </div>
           </article>
 
-          <article id="practice" className="reasoning-studies-card border border-gold/20 bg-panel/70 p-5">
-            <div className="eyebrow">Question bank</div><h2 className="serif mt-3 text-2xl text-parchment">Practice</h2>
-            <div className="mt-4 space-y-1">
-              {[
-                ["All questions", "all", "↗"],
-                ["Topic-wise questions", "topics", "☷"],
-                ["Bookmarked questions", "saved", "☆"],
-                ["My mistakes", "mistakes", "⚠"],
-                ["Test history", "history", "◷"],
-              ].map(([label, view, symbol]) => <Link key={view} href={practiceHref(view)} className="flex items-center gap-3 border-t border-gold/10 py-3 text-sm text-body transition hover:bg-gold/5"><span className="w-5 text-gold">{symbol}</span><span className="flex-1">{label}</span><span className="text-gold">→</span></Link>)}
-            </div>
-            <div className="mt-4 border-t border-gold/15 pt-4">
-              <div className="mb-3 text-[10px] uppercase tracking-[.15em] text-dim">Difficulty bands</div>
-              {[
-                ["Beginner", "easy", difficultyCounts.easy],
-                ["Rank booster", "medium", difficultyCounts.medium],
-                ["Advanced", "hard", difficultyCounts.hard],
-              ].map(([label, difficulty, count]) => <Link key={difficulty} href={practiceHref("all", String(difficulty))} className="flex justify-between py-2 text-xs text-body hover:text-gold"><span>{label}</span><span className="text-dim">{count} Qs →</span></Link>)}
-            </div>
-          </article>
-
+            <article id="practice" className="reasoning-studies-card border border-gold/20 bg-panel/70 p-5">
+              <div className="eyebrow">Question bank</div>
+              <h2 className="serif mt-3 text-2xl text-parchment">Practice</h2>
+              <p className="mt-4 text-sm leading-6 text-dim">Use one workspace to browse chapters, practise questions, and review saved questions, mistakes and test history.</p>
+              <div className="mt-5 flex items-center justify-between border-t border-gold/10 pt-4">
+                <span className="text-xs text-dim">{allQuestions.length} questions</span>
+                <Link href="/practice/" className="inline-flex items-center gap-2 border border-gold/35 px-4 py-2 text-xs text-parchment transition hover:border-gold/70 hover:bg-gold/5">Open question bank <span className="text-gold">→</span></Link>
+              </div>
+            </article>
           <article id="resources" className="reasoning-studies-card border border-gold/20 bg-panel/70 p-5">
             <div className="eyebrow">Reference library</div><h2 className="serif mt-3 text-2xl text-parchment">Resources</h2>
             <div className="mt-4 space-y-1">
@@ -158,7 +124,6 @@ export default function LogicalReasoningStudiesLanding() {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gold/15 pt-5 text-[10px] text-faint">
           <span>Progress remains in the existing Logical Reasoning store. This dashboard is a read-only view.</span>
-          <Link href="/" className="uppercase tracking-[.15em] text-gold hover:underline">Open full Logical Reasoning archive →</Link>
         </div>
       </main>
     </>

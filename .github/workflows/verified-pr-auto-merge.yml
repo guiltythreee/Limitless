@@ -24,6 +24,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out pull request
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,6 +40,7 @@ jobs:
       pull-requests: write
       checks: read
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
       GITHUB_TOKEN: ${{ github.token }}
@@ -158,7 +160,7 @@ jobs:
             fi
 
             changed_files="$(gh api --paginate "repos/$GH_REPO/pulls/$number/files?per_page=100" --jq '.[].filename' | jq -R . | jq -s .)"
-            policy_input="$(jq -n --argjson pr "$pr" --argjson files "$changed_files" --arg repository_full_name "$GH_REPO" '{files: $files, body: $pr.body, title: $pr.title, author: $pr.user.login, labels: $pr.labels, draft: $pr.draft, headRepoFullName: $pr.head.repo.full_name, repositoryFullName: $repository_full_name}')"
+            policy_input="$(jq -n --argjson pr "$pr" --argjson files "$changed_files" --arg repository_full_name "$GH_REPO" '{files: $files, body: $pr.body, title: $pr.title, headRef: $pr.head.ref, author: $pr.user.login, labels: $pr.labels, draft: $pr.draft, headRepoFullName: $pr.head.repo.full_name, repositoryFullName: $repository_full_name}')"
             policy_decision="$(printf '%s' "$policy_input" | node .github/scripts/pr-automerge-policy.cjs)"
             if [[ "$(jq -r '.autoMerge' <<< "$policy_decision")" != "true" ]]; then
               policy_reason="$(jq -r '.reason' <<< "$policy_decision")"
@@ -172,6 +174,18 @@ jobs:
               continue
             fi
             echo "Policy approved: $(jq -r '.kind' <<< "$policy_decision")"
+
+            if [[ "$(jq -r '.kind' <<< "$policy_decision")" == "export" ]]; then
+              # Every non-merge commit must come from the publisher, so hand edits stay manual.
+              others="$(gh api --paginate "repos/$GH_REPO/pulls/$number/commits?per_page=100" \
+                --jq '.[] | select((.parents | length) == 1 and .commit.author.email != "41898282+github-actions[bot]@users.noreply.github.com") | .sha')"
+              if [[ -n "$others" ]]; then
+                report_status "HUMAN_REVIEW_REQUIRED" "Export branch carries a commit the publisher did not make; review it by hand."
+                echo "Skip: export branch has a non-publisher commit."
+                echo "::endgroup::"
+                continue
+              fi
+            fi
 
             if [[ "$mergeable" == "false" ]]; then
               report_status "MERGE_CONFLICT" "GitHub reports this PR is not mergeable. Resolve conflicts, then checks will rerun."
@@ -273,7 +287,7 @@ jobs:
               continue
             fi
 
-            final_policy_input="$(jq -n --argjson pr "$final_pr" --argjson files "$changed_files" --arg repository_full_name "$GH_REPO" '{files: $files, body: $pr.body, title: $pr.title, author: $pr.user.login, labels: $pr.labels, draft: $pr.draft, headRepoFullName: $pr.head.repo.full_name, repositoryFullName: $repository_full_name}')"
+            final_policy_input="$(jq -n --argjson pr "$final_pr" --argjson files "$changed_files" --arg repository_full_name "$GH_REPO" '{files: $files, body: $pr.body, title: $pr.title, headRef: $pr.head.ref, author: $pr.user.login, labels: $pr.labels, draft: $pr.draft, headRepoFullName: $pr.head.repo.full_name, repositoryFullName: $repository_full_name}')"
             final_policy_decision="$(printf '%s' "$final_policy_input" | node .github/scripts/pr-automerge-policy.cjs)"
             if [[ "$(jq -r '.autoMerge' <<< "$final_policy_decision")" != "true" ]]; then
               report_status "HUMAN_REVIEW_REQUIRED" "Final policy recheck: $(jq -r '.reason' <<< "$final_policy_decision")"
