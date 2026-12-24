@@ -7,9 +7,6 @@ export default function StatisticsWorkspacePage() {
     <section className="statistics-intro">
       <h1>Statistics</h1>
       <p>Study statistical reasoning, from describing data to estimation.</p>
-      <nav className="learner-navigation" aria-label="Start studying">
-        <Link href={`/chapters/${statisticsChapters[0].id}/theory/`}>Start with chapter 1 →</Link>
-      </nav>
     </section>
     <section aria-labelledby="statistics-chapters-title">
       <h2 id="statistics-chapters-title">Chapters</h2>
