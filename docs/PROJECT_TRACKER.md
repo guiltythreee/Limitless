@@ -1,3 +1,30 @@
+# Current verified release checkpoint — 24 December 2026
+
+**Current main:** `fa08104632351cd4e5f5529cb80a61d2a430c3d6` (includes the Guesstimation/Game Theory corrections from PR #1436).  
+**Runtime source baseline:** `03e98c5433321e24b44445e9c9fd9bef8f1371f0` (the source deployed by the latest successful release).  
+**Production acceptance:** [Cloudflare deployment and live-site verification #51596214936](https://github.com/guiltythreee/Limitless/actions/runs/51596214936) — successful.  
+**Release scope:** Study Workspace #1409, Bookkeys production fix #1427, Bookkeys IndexedDB late-success fix #1396, all five academic exports, and the Bookkeys tooling dependency security fix #1435.
+
+- [PR #1396](https://github.com/guiltythreee/Limitless/pull/1396) merged as `d4bb7eb8fd5d6ef557ec3448e88ffdcd4f404ff7`, fixing the late-success IndexedDB connection leak after a blocked Bookkeys database open. Its regression test is already on main.
+- [PR #1409](https://github.com/guiltythreee/Limitless/pull/1409) merged as `0825ad23dd340431d7abfa5ff79ae4c456668a1f`. The Study Workspace redesign and Statistics interactive practice are in main.
+- Statistics and Probability export updates merged through [#1425](https://github.com/guiltythreee/Limitless/pull/1425) and [#1426](https://github.com/guiltythreee/Limitless/pull/1426); the five-module refresh completed through [#1430](https://github.com/guiltythreee/Limitless/pull/1430), [#1431](https://github.com/guiltythreee/Limitless/pull/1431), [#1432](https://github.com/guiltythreee/Limitless/pull/1432), [#1433](https://github.com/guiltythreee/Limitless/pull/1433) and [#1434](https://github.com/guiltythreee/Limitless/pull/1434). The subsequent Probability refresh [#1440](https://github.com/guiltythreee/Limitless/pull/1440) merged as `03e98c5433321e24b44445e9c9fd9bef8f1371f0`.
+- [PR #1427](https://github.com/guiltythreee/Limitless/pull/1427) merged as `02c59b26e46bebf675ba1252ab690b21e3ffb744`. The Bookkeys account-control row, same-origin theme-image CSP and canonical legacy URL acceptance are fixed.
+- [PR #1435](https://github.com/guiltythreee/Limitless/pull/1435) merged as `ceb6d890cb391bafa2b19cf42b257aed84ac274f`, upgrading `@types/jsdom` and moving the vulnerable parse5 dependency to 8.x. Its exact-head checks completed with 19 successes, 11 expected skips and no failures.
+- Production acceptance [#51596214936](https://github.com/guiltythreee/Limitless/actions/runs/51596214936) passed deployment, content/search registry, pinned compiler assets, study routes/navigation, excluded source/build assets, Open Source tooling lab assets, Bookkeys reader, Maths Trainer progress-backup round trip, production search and live-site marker.
+
+## Current follow-up queue
+
+- [PR #1442](https://github.com/guiltythreee/Limitless/pull/1442) is a Draft successor to stale open-source tooling PR #1402. It connects the existing JupyterLite and Manim labs to the Probability Law of Large Numbers lesson and adds a topic-scoped JSXGraph link to Calculus. Automated checks are running; manual notebook/video/accessibility review is still required. Its build-ID change will invalidate all five academic exports, so all five must be refreshed before any subsequent deployment.
+- The attempted duplicate Bookkeys PR #1443 was closed after confirming both files are byte-for-byte identical to main; the actual fix is already merged in #1396.
+- Older visual-foundation, visual-QA, chess, cross-device CAS, Lectern corpus and curriculum PRs still require current-main reconciliation and actual diff/check review. Do not bulk-merge stale branches.
+- The full Limitless product remains an ongoing project. This checkpoint records the completed release, not overall product completion.
+
+Historical checkpoints below are retained for traceability; their statuses are not current unless explicitly reverified. Production runtime verification remains tied to run #51596214936 and source baseline `03e98c5433321e24b44445e9c9fd9bef8f1371f0`.
+
+---
+
+
+
 # Quant authoring rulebook trial: expected value — 24 December 2026
 
 Branch `claude/probability-ch1-rulebook`. Rewrote the expected value half of lesson `expectation-variance` under `docs/QUANT_AUTHORING_RULEBOOK.md`: 3 worked examples, 14 problems (3 warm-up, 8 interview, 3 hard) with hidden hints and solutions, one state diagram. Answers checked by simulation or exact calculation and blind-solved by a separate agent. Not reviewed by a person; reference books not read, so the topic is partial. Variance not covered. Next: owner reads it, then apply the rulebook to Chapter 1 (the 15 sequence 09 lessons), starting with `sample-space`.
@@ -3742,3 +3769,15 @@ Expected value trial: the interview and hard answers agree with published source
 # Probability Chapter 1 study aids — 25 December 2026
 
 Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an opening problem (solved at the end) and a failure case; all 50 textbook problems gained a level (11 warm-up, 34 interview, 5 hard), three hints and a common mistake. Numeric answers rechecked by code. Not compared with published sources, not blind-solved, not reviewed by a person. Open: some problems use ideas from later lessons (1.6, 1.19, 1.26, 1.27, 1.34, 1.36; flagged in hint 1); Buffon and Bertrand are explained twice.
+---
+
+# Mathematics correctness merge checkpoint — 24 December 2026
+
+- Current main: `32d8176a7faa35a085c19863909db13c17425bfb`.
+- PR #1401 merged the overlapping Linear Algebra, Probability and Statistics corrections.
+- PR #1436 merged the remaining Guesstimation and Game Theory corrections at `fa08104632351cd4e5f5529cb80a61d2a430c3d6`.
+- Exact-head validation for #1436 passed: Guesstimation/Game Theory source regressions, standalone offline export/disconnected-use acceptance, Content Processing Engine, open-source tooling browser validation (including Codeforces, Clang/WASI, Pyodide/JSXGraph, Calculus and Lighthouse), and non-production static-export staging.
+- PR #1447 subsequently fixed the static math-test server root route. It does not change the mathematical corrections.
+- PR #1394 is superseded and remains Draft only as historical source. Its unique Guesstimation/Game Theory work is in #1436; do not merge the stale branch. The correctness handoff is preserved in `docs/MATHEMATICS_CORRECTNESS_HANDOFF_2026-12-24.md`.
+- Passing CI is not independent academic certification. A separate subject-matter review/cold-solving pass remains outstanding.
+- Remaining Mathematics work: Logical Reasoning and Combinatorics coverage gaps, plus Guesstimation method-evidence gaps. Keep these separate from the completed scoring/Jensen corrections.

@@ -350,7 +350,7 @@ jobs:
       - name: Download and verify pinned EDRLab real-world EPUB fixture
         run: |
           set -euo pipefail
-          curl -fsSLo /tmp/edrlab-large-tables.epub https://raw.githubusercontent.com/edrlab/thorium-reader-epub-tests/c1be2e7bacb98befcbd1223fd7c9d37fbecf17c8/Rare_EPUB_test_suit/large-tables.epub
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 1 --retry-all-errors --retry-max-time 15 --connect-timeout 15 --max-time 120 -o /tmp/edrlab-large-tables.epub https://raw.githubusercontent.com/edrlab/thorium-reader-epub-tests/c1be2e7bacb98befcbd1223fd7c9d37fbecf17c8/Rare_EPUB_test_suit/large-tables.epub
           test "$(wc -c < /tmp/edrlab-large-tables.epub)" -eq 5801
           test "$(git hash-object /tmp/edrlab-large-tables.epub)" = "a2eccdbb92d02d38b18c5ce04016ea52663f0eb0"
       - name: Audit EDRLab rare EPUB with EPUBCheck and DAISY Ace
@@ -376,11 +376,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: "26"
       - name: Install pinned browser tools from the committed lockfile
         run: npm ci --prefix tooling/web-quality --no-audit --no-fund
       - name: Install Chromium for Playwright and Lighthouse
         run: tooling/web-quality/node_modules/.bin/playwright install chromium
+      - name: Test bounded retries for pinned upstream source fetches
+        run: node --test codeforces-red/wasm-prototype/tests/fetch-with-retry.test.mjs
       - name: Prepare pinned Clang 23 and WASI 33 assets for isolated prototype
         env:
           GITHUB_TOKEN: ${{ github.token }}

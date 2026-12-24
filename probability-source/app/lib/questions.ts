@@ -23,7 +23,18 @@ export const isMulti = (item: QuizItem) => (item.answers?.length ?? 0) > 1;
 export function grade(item: QuizItem, picked: number[]): { score: number; status: Exclude<Status, "unattempted"> } {
   if (item.numericAnswer) {
     const valid = picked.length === 1 && Number.isFinite(picked[0]);
-    const correct = valid && Math.abs(picked[0] - item.numericAnswer.value) <= item.numericAnswer.tolerance;
+    // When a prompt specifies decimal places, do not accept a value outside the
+    // rounding interval for that precision, even if the bank's generic tolerance is wider.
+    const precision = item.question.match(/\bto\s+(\d+)\s+decimal\s+places?\b/i);
+    const places = precision ? Math.min(15, Number(precision[1])) : undefined;
+    const target = places === undefined ? item.numericAnswer.value : Number(item.numericAnswer.value.toFixed(places));
+    const requestedTolerance = places === undefined ? Number.POSITIVE_INFINITY : 0.5 * 10 ** -places;
+    const tolerance = Math.min(item.numericAnswer.tolerance, requestedTolerance);
+    const roundingSlack = Number.EPSILON * Math.max(1, Math.abs(target)) * 4;
+    const distance = valid ? Math.abs(picked[0] - target) : Number.POSITIVE_INFINITY;
+    // Exact rounded targets always pass. Midpoint ties are excluded because
+    // the prompt does not specify a tie-breaking convention (half-up/even).
+    const correct = valid && (distance === 0 || distance < tolerance - roundingSlack);
     return { score: correct ? 1 : 0, status: correct ? "correct" : "incorrect" };
   }
   const right = correctSet(item);

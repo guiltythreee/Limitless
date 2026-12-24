@@ -185,14 +185,14 @@ test("static export merge supports a first publication with no previous asset di
   }
 });
 
-test("all production export publishers and the staging prototype use the compatibility merge helper", () => {
+test("all production export publishers and the shared non-production staging workflow use the compatibility merge helper", () => {
   const workflows = [
     ".github/workflows/publish-static-export.yml",
     ".github/workflows/build-probability.yml",
     ".github/workflows/build-linear-algebra.yml",
     ".github/workflows/build-logical-reasoning.yml",
     ".github/workflows/test-metallurgy.yml",
-    ".github/workflows/prototype-static-export-build-stage.yml",
+    ".github/workflows/build-and-stage-static-exports.yml",
   ];
   for (const workflowPath of workflows) {
     const workflow = readFileSync(workflowPath, "utf8");

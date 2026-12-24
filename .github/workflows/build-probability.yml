@@ -62,7 +62,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
           cache-dependency-path: probability-source/package-lock.json
       - name: Verify static-export asset-retention contract
@@ -116,6 +116,9 @@ jobs:
       - name: Test offline lesson export and grading parity
         working-directory: probability-source
         run: npm run test:offline-export
+      - name: Test numeric-answer precision grading
+        working-directory: probability-source
+        run: npm run test:question-grading
 
       - name: Type-check
         working-directory: probability-source
@@ -306,40 +309,3 @@ jobs:
               exit 1
             fi
           fi
-
-  node-26-compatibility:
-    name: Node.js 26 compatibility (non-publishing)
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Node.js 26
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: npm
-          cache-dependency-path: probability-source/package-lock.json
-
-      - name: Install locked dependencies
-        working-directory: probability-source
-        run: npm ci
-
-      - name: Run Probability regression and curriculum checks
-        working-directory: probability-source
-        run: |
-          npm run test:rewards
-          npm run test:header
-          npm run validate:curriculum
-          npm run test:curriculum-evidence
-
-      - name: Type-check
-        working-directory: probability-source
-        run: npx tsc --noEmit
-
-      - name: Build static website on Node.js 26
-        working-directory: probability-source
-        run: npm run build

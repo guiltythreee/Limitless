@@ -1,3 +1,17 @@
+# Current checkpoint — Study Workspace merged and deployed — 24 December 2026
+
+- [PR #1409](https://github.com/guiltythreee/Limitless/pull/1409) is merged as `0825ad23dd340431d7abfa5ff79ae4c456668a1f`; it is no longer Draft or awaiting visual approval.
+- The workspace redesign, compact navigation, complete filtered practice queues, Statistics chapters 1–4 interactive player (660 source-authored MCQs), local progress, and existing standalone offline chapter exports are on main.
+- Statistics and Probability export PRs #1425 and #1426 merged, followed by the complete five-module refresh #1430–#1434. Probability was refreshed again by [#1440](https://github.com/guiltythreee/Limitless/pull/1440).
+- Full production release and browser acceptance [#51596214936](https://github.com/guiltythreee/Limitless/actions/runs/51596214936) succeeded. Deployment, Study routes/navigation, Codeforces assets, Bookkeys, Maths Trainer progress-backup round trip, search index, Open Source tooling assets and excluded source/build assets all passed.
+- The previous PR-specific visual approval and merge blocker are resolved. The latest mainline commit is `03e98c5433321e24b44445e9c9fd9bef8f1371f0`; the subsequent dependency-only PR #1435 does not change learner-facing Study Workspace behavior.
+- [PR #1442](https://github.com/guiltythreee/Limitless/pull/1442) is a separate Draft proposal for supplementary JupyterLite/Manim resources in the existing Law of Large Numbers lesson. It is not merged or deployed and does not change the current Study Workspace until approved.
+
+Historical implementation and validation evidence below is retained. The old statements that PR #1409 is open, Draft, unmerged, or not deployed are superseded by this checkpoint.
+
+---
+
+
 # Current checkpoint — PR #1409 exact-head Study workspace and Statistics acceptance — 24 December 2026
 
 **PR:** [#1409](https://github.com/guiltythreee/Limitless/pull/1409)  

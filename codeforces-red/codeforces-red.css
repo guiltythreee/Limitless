@@ -1506,3 +1506,58 @@ html[data-theme="light"] #cf-home-view .cr-launch-learning .cr-launch-icon,
 html[data-theme="light"] #cf-home-view .cr-launch-learning strong {
   color:#ffffff;
 }
+
+
+/* The Codeforces dashboard header reflows its navigation inside the viewport. */
+@media(max-width:760px) {
+  .cr-topbar { flex-wrap:wrap; gap:10px; padding:10px 12px; min-width:0; }
+  .cr-topbar nav {
+    order:3;
+    flex:1 1 100%;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    overflow-x:auto;
+    white-space:nowrap;
+    gap:12px;
+    padding-bottom:4px;
+    scrollbar-width:none;
+  }
+  .cr-topbar nav::-webkit-scrollbar { display:none; }
+  .cr-topbar nav a { flex:0 0 auto; white-space:nowrap; }
+}
+
+/* Keep the shared Codeforces navigation inside the viewport on narrow screens. */
+/* Reflow contract: 683px at 200% and 390px mobile viewports. */
+@media (max-width: 720px) {
+  .cr-topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .cr-brand {
+    min-width: 0;
+    font-size: 13px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .cr-topbar nav {
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 6px;
+    scrollbar-width: none;
+  }
+  .cr-topbar nav::-webkit-scrollbar { display: none; }
+  .cr-topbar nav a {
+    flex: 0 0 auto;
+    padding: 7px 8px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .cr-topbar .theme-toggle {
+    min-width: 68px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+}

@@ -2,7 +2,7 @@
 
 **Limitless Statistics Archive · Part II: Estimation and inference**
 
-Chapter 4 gave you the yardsticks for judging an estimator (bias, variance, MSE, consistency, efficiency). It did not say where good estimators come from. **Maximum likelihood** is the most important recipe: choose the parameter value under which the data you actually saw would have been most probable. It produces estimators that are consistent, asymptotically normal and asymptotically efficient, with standard errors that come for free from the curvature of the likelihood. It underlies logistic regression, GARCH, survival models and most of modern statistics.
+Chapter 4 gave you the yardsticks for judging an estimator (bias, variance, MSE, consistency, efficiency). It did not say where good estimators come from. **Maximum likelihood** is the most important recipe: choose the parameter value under which the data you actually saw would have been most probable. Under suitable identifiability, smoothness, interior-parameter and other regularity conditions, maximum-likelihood estimators are often consistent, asymptotically normal and asymptotically efficient. These are large-sample results, not unconditional guarantees: boundary parameters, parameter-dependent support and non-identifiable models can violate the usual conclusions. Under the regular model, standard errors can often be approximated from the curvature of the log-likelihood. It underlies logistic regression, GARCH, survival models and most of modern statistics.
 
 **How to read this chapter.** Sections §5.1 to §5.11 build on each other, and each ends where useful with a **Quant lens**. Every problem and every MCQ solution names the section to re-read (for example "Theory §5.3").
 
@@ -11,6 +11,8 @@ Chapter 4 gave you the yardsticks for judging an estimator (bias, variance, MSE,
 - L(θ) is the likelihood, ℓ(θ) = ln L(θ) the log-likelihood, U(θ) = ℓ′(θ) the **score**, and θ̂ the MLE.
 - I(θ) is the **Fisher information per observation**; the information in the whole sample is nI(θ).
 - "Regular" means the usual smoothness conditions hold (the support does not depend on θ, ℓ is differentiable, and so on). The uniform distribution is the standard non-regular example.
+
+**Why the regularity caveat matters — a boundary MLE.** Let \(X_1,\ldots,X_n\) be iid \(\operatorname{Uniform}(0,\theta)\), with \(\theta>0\). The likelihood is \(L(\theta)=\theta^{-n}\mathbf 1\{\theta\ge X_{(n)}\}\), so it is maximised at the boundary \(\hat\theta=X_{(n)}=\max_i X_i\). Its distribution satisfies \(P(\hat\theta\le x)=(x/\theta)^n\) for \(0\le x\le\theta\). Consequently \(n(\theta-\hat\theta)/\theta\) converges to an \(\operatorname{Exp}(1)\) random variable, not a normal one. The support depends on \(\theta\) and the maximum is a boundary estimate, so the usual regular-model asymptotic normality result does not apply.
 
 ---
 

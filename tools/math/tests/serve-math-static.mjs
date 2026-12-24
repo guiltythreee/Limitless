@@ -35,7 +35,7 @@ const server = http.createServer((request, response) => {
     return;
   }
   const targetPath = path.resolve(root, "." + pathname);
-  if (!targetPath.startsWith(root + path.sep)) {
+  if (targetPath !== root && !targetPath.startsWith(root + path.sep)) {
     response.writeHead(403).end("Forbidden");
     return;
   }

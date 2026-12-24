@@ -31,11 +31,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         {/* Shared account and cloud progress runtime; keep script order aligned with the wiring test. */}
-        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" />
-        <script src="/supabase/config.js" />
-        <script src="/supabase/client.js" />
-        <script src="/supabase/cloud-sync.js" />
-        <script src="/supabase/auth.js" />
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer />
+        <script src="/supabase/config.js" defer />
+        <script src="/supabase/client.js" defer />
+        <script src="/supabase/cloud-sync.js" defer />
+        <script src="/supabase/auth.js" defer />
       </head>
       <body>
         <div className="bg" aria-hidden="true" />

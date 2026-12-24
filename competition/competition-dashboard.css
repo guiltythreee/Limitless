@@ -1296,3 +1296,15 @@ html[data-theme="light"] .roadmap-sequence-day{color:#227b6b}
 @media(prefers-reduced-motion:reduce){
   .next-session-track i,.syllabus-summary-action b{transition:none}
 }
+
+
+/* Keep the qualification safety panel readable after the compact dashboard overrides. */
+.safety-copy>p { font:16px/1.65 Arial,sans-serif; }
+html[data-theme="light"] .competition-page {
+  --comp-panel:rgba(248,252,255,.86);
+  --comp-border:rgba(64,112,157,.23);
+  --comp-muted:#526b83;
+  --comp-ink:#1c3045;
+  --comp-accent:#276da9;
+}
+html[data-theme="light"] .safety-panel { border-color:#326996; }

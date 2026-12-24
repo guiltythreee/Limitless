@@ -800,3 +800,22 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
   .learning-pulse-details>summary span:last-child { margin-left: 0; text-align: left; }
   .learning-pulse-details-content { padding: 0 2px 4px; }
 }
+
+/* Keep secondary workspaces available without competing with the primary learning action. */
+.home-more-workspaces {
+  margin-top: 20px;
+  border: 1px solid var(--ll-line);
+  border-radius: var(--ll-radius);
+  background: var(--ll-surface);
+}
+.home-more-workspaces > summary {
+  cursor: pointer;
+  padding: 15px 18px;
+  color: var(--ll-ink);
+  font-weight: 650;
+}
+.home-more-workspaces-body {
+  display: grid;
+  gap: 12px;
+  padding: 0 14px 14px;
+}

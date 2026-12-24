@@ -10,16 +10,16 @@ export const rank00: Lesson[] = [
     description: "Express multiple regression with matrices, measure fit with R², and stabilise it with ridge regularisation.",
     objective: "Write regression as a projection, compute OLS coefficients and R², recognise multicollinearity through the condition number and variance inflation, and apply ridge regression.",
     body: [
-      "Multiple linear regression models a response vector y (n observations) as a combination of the columns of a design matrix X (n × p): y ≈ Xβ. Ordinary least squares chooses β̂ to minimise ‖y − Xβ‖², which is exactly the least-squares problem from earlier. The normal equations XᵀXβ̂ = Xᵀy give β̂ = (XᵀX)⁻¹Xᵀy, and the fitted values ŷ = Xβ̂ = Hy are a projection of y onto the column space of X, with hat matrix H = X(XᵀX)⁻¹Xᵀ. The trace of H equals the number of fitted parameters p.",
+      "Multiple linear regression models a response vector y (n observations) as a combination of the columns of a design matrix X (n × p): y ≈ Xβ. Ordinary least squares chooses β̂ to minimise ‖y − Xβ‖². If X has full column rank, XᵀX is invertible and the normal equations give β̂ = (XᵀX)⁻¹Xᵀy. The fitted values ŷ = Xβ̂ = Hy are the orthogonal projection of y onto the column space of X, where H = X(XᵀX)⁻¹Xᵀ and tr(H) = p. If columns are linearly dependent, coefficients are not unique and this inverse formula is invalid; use a rank-revealing QR or SVD, or specify a minimum-norm solution using the pseudoinverse. If X is rank deficient, the projection onto its column space remains unique even though β̂ need not be.",
       "Goodness of fit is summarised by R² = 1 − SSR/SST, where SSR = ‖y − ŷ‖² is the residual sum of squares and SST = ‖y − ȳ1‖² is the total variation around the mean. An R² near 1 means the columns of X explain most of the variation. If X contains an intercept column of ones, the residuals sum to zero because they are perpendicular to that column.",
-      "Regression breaks down when the columns of X are nearly dependent (multicollinearity). Then XᵀX is nearly singular, its smallest eigenvalue is tiny, and (XᵀX)⁻¹ is huge, so small changes in the data cause large swings in β̂. For two predictors with correlation ρ the variance of each coefficient is inflated by the factor 1/(1 − ρ²), called the variance inflation factor. The condition number, the ratio of the largest to smallest eigenvalue of XᵀX, measures the same danger.",
+      "Regression becomes numerically unstable when the columns of X are nearly dependent (multicollinearity). The 2-norm condition number is κ₂(X) = σmax/σmin, using the nonzero singular values when discussing the identifiable column space. For full-column-rank X, κ₂(XᵀX) = κ₂(X)², so forming the normal equations squares the condition number and can worsen numerical error; QR or SVD is generally safer. With two standardised predictors of correlation ρ, the variance inflation factor is 1/(1 − ρ²).",
       "Ridge regression repairs this by adding a penalty λ‖β‖²: β̂_ridge = (XᵀX + λI)⁻¹Xᵀy. For λ > 0 the matrix XᵀX + λI is always positive definite, so it is always invertible, and it shrinks the coefficients toward zero. In terms of the SVD of X, each component is shrunk by the factor σᵢ²/(σᵢ² + λ): large singular values are barely changed and small, noisy ones are suppressed.",
       "In practice software solves regression with QR or the SVD rather than forming (XᵀX)⁻¹. Keep two cautions in mind: R² never decreases when you add columns, so it cannot by itself justify a bigger model; and the choice of λ is a trade-off between bias and variance, usually made by cross-validation."
     ],
     formulas: [
-      { label: "OLS", text: "β̂ = (XᵀX)⁻¹Xᵀy,   ŷ = Hy with H = X(XᵀX)⁻¹Xᵀ,   tr H = p" },
+      { label: "OLS (full column rank)", text: "β̂ = (XᵀX)⁻¹Xᵀy;   H = X(XᵀX)⁻¹Xᵀ;   tr H = p" },
       { label: "R²", text: "R² = 1 − SSR/SST, with SSR = ‖y − ŷ‖² and SST = ‖y − ȳ1‖²" },
-      { label: "Variance inflation", text: "VIF = 1/(1 − ρ²) for two predictors with correlation ρ;   κ(XᵀX) = λ_max/λ_min" },
+      { label: "Variance inflation and conditioning", text: "VIF = 1/(1 − ρ²);   κ₂(XᵀX) = κ₂(X)² for full-column-rank X" },
       { label: "Ridge", text: "β̂_ridge = (XᵀX + λI)⁻¹Xᵀy, always defined for λ > 0" },
       { label: "Ridge in the SVD", text: "each component is multiplied by σᵢ²/(σᵢ² + λ)" }
     ],
@@ -42,7 +42,7 @@ export const rank00: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "The OLS coefficient vector is…", options: ["(XXᵀ)⁻¹Xᵀy", "(XᵀX)Xᵀy, with no inverse", "X⁻¹y, by inverting X directly", "(XᵀX)⁻¹Xᵀy"], answer: 3, difficulty: "easy", explanation: "The normal equations XᵀXβ̂ = Xᵀy give β̂ = (XᵀX)⁻¹Xᵀy when X has independent columns." },
+      { question: "For a full-column-rank design matrix X, the OLS coefficient vector is…", options: ["(XXᵀ)⁻¹Xᵀy", "(XᵀX)Xᵀy, with no inverse", "X⁻¹y, by inverting X directly", "(XᵀX)⁻¹Xᵀy"], answer: 3, difficulty: "easy", explanation: "Full column rank makes XᵀX invertible, so the normal equations give β̂ = (XᵀX)⁻¹Xᵀy." },
       { question: "R² is computed as…", options: ["SSR/SST", "1 − SSR/SST", "SSR − SST", "1 + SSR/SST"], answer: 1, difficulty: "easy", explanation: "R² compares the residual variation SSR with the total variation SST, so it is 1 when the fit is perfect." },
       { question: "In an OLS fit with an intercept, the residuals sum to…", options: ["1", "n", "0", "SSR"], answer: 2, difficulty: "medium", explanation: "The residual vector is perpendicular to the all-ones intercept column, which means its entries sum to zero." },
       { question: "The hat matrix H = X(XᵀX)⁻¹Xᵀ has trace equal to…", options: ["the number of observations n", "the number of fitted parameters p", "the coefficient of determination R²", "always 1, because H is a projection"], answer: 1, difficulty: "medium", explanation: "H is a projection onto a p-dimensional space, and the trace of a projection is its rank p." },
@@ -80,8 +80,8 @@ export const rank00: Lesson[] = [
         "The first eigenvector is (1, 1)/√2, with all entries the same sign: a market factor. The second is (1, −1)/√2, a spread between the two assets.",
         "The first component explains 1.6/2 = 80% of the total variance."
       ] },
-      { title: "Shrinking a singular covariance matrix", problem: "The sample covariance of two assets observed once is S = [[1, 1], [1, 1]]. Shrink it with α = 0.2 toward the identity.", steps: [
-        "S has eigenvalues 2 and 0, so it is singular and cannot be inverted.",
+      { title: "Shrinking a singular covariance matrix", problem: "Three paired observations of two centred asset returns are (−1, −1), (0, 0), and (1, 1). Using the sample covariance denominator n − 1, obtain S = [[1, 1], [1, 1]], then shrink it with α = 0.2 toward the identity.", steps: [
+        "Each sample mean is 0. For either variance, (1² + 0² + 1²)/(3 − 1) = 1; for the covariance, ((−1)(−1) + 0·0 + 1·1)/(3 − 1) = 1. Thus S = [[1, 1], [1, 1]]. Its eigenvalues are 2 and 0, so it is singular and cannot be inverted.",
         "Σ_shrunk = 0.8S + 0.2I = [[1, 0.8], [0.8, 1]].",
         "Its eigenvalues are 0.8·2 + 0.2 = 1.8 and 0.8·0 + 0.2 = 0.2. Both are positive, so the matrix is positive definite, and its condition number is 1.8/0.2 = 9."
       ] }
