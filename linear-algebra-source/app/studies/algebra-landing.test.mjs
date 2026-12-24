@@ -10,6 +10,7 @@ const css = readFileSync(resolve(root, "linear-algebra-source/app/studies/algebr
 assert.ok(page.includes('import "./algebra-landing.css"'), "Linear Algebra landing loads its scoped visual layer");
 assert.ok(page.includes('className="algebra-studies-page'), "visual overrides are scoped to the Linear Algebra landing");
 assert.ok(page.includes('className="algebra-studies-hero'), "hero has a dedicated visual boundary");
+assert.ok(!page.includes("Active discipline") && !page.includes("learning route"), "the introduction omits non-learner route metadata");
 assert.ok(page.includes('className="algebra-studies-progress'), "progress dashboard has a dedicated visual boundary");
 assert.ok(page.includes('className="algebra-studies-grid'), "resource panels share a responsive grid");
 assert.equal((page.match(/Open question bank/g) ?? []).length, 1, "the Studies landing exposes one question-bank entry point");
