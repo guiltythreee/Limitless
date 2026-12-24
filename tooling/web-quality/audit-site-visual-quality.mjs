@@ -1,0 +1,326 @@
+import { chromium } from "playwright";
+import axe from "axe-core";
+import fs from "node:fs/promises";
+import path from "node:path";
+
+const baseUrl = (process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4174").replace(/\/+$/, "");
+const outputDir = path.resolve(process.env.VISUAL_QUALITY_OUTPUT_DIR || "artifacts/visual-quality");
+const strict = process.env.VISUAL_QUALITY_STRICT === "1";
+const routes = [
+  { id: "home", path: "/" },
+  { id: "mathematics", path: "/mathematics/" },
+  { id: "probability", path: "/probability/" },
+  { id: "statistics", path: "/statistics/" },
+  { id: "linear-algebra", path: "/linear-algebra/" },
+  { id: "logical-reasoning", path: "/logical-reasoning/" },
+  { id: "competition", path: "/competition/" },
+  { id: "studies-gallery", path: "/studies-design-system/" },
+  { id: "game-theory", path: "/game-theory/" },
+  { id: "codeforces", path: "/codeforces-red/" },
+  { id: "metallurgy", path: "/metallurgy/" },
+  { id: "lectern", path: "/tools/lectern/" },
+];
+const viewports = [
+  { id: "desktop", width: 1365, height: 900 },
+  // Half-width desktop exercises the reflow expected at 200% browser zoom.
+  // It is a viewport reflow proxy, not a claim that browser zoom itself was changed.
+  { id: "desktop-200-percent-reflow", width: 683, height: 900 },
+  { id: "mobile", width: 390, height: 844 },
+];
+const themes = ["light", "dark"];
+const results = [];
+const browser = await chromium.launch({ headless: true });
+
+async function auditPage(route, viewport, theme) {
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+    colorScheme: theme,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  const pageErrors = [];
+  const failedLocalAssets = [];
+  const consoleErrors = [];
+  const failures = [];
+  const target = new URL(route.path, baseUrl);
+  const screenshot = path.join(outputDir, route.id + "-" + theme + "-" + viewport.id + ".png");
+  page.on("pageerror", (error) => pageErrors.push({ message: error.message, stack: error.stack ?? "" }));
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  page.on("requestfailed", (request) => {
+    const requestUrl = new URL(request.url());
+    if (requestUrl.origin === target.origin &&
+        ["document", "stylesheet", "script", "font", "image"].includes(request.resourceType())) {
+      failedLocalAssets.push({ status: null, type: request.resourceType(), url: request.url(), error: request.failure()?.errorText ?? "request failed" });
+    }
+  });
+  page.on("response", (response) => {
+    const request = response.request();
+    const type = request.resourceType();
+    if (response.status() >= 400 && new URL(response.url()).origin === target.origin &&
+        ["document", "stylesheet", "script", "font", "image"].includes(type)) {
+      failedLocalAssets.push({ status: response.status(), type, url: response.url() });
+    }
+  });
+
+  let rendered = null;
+  let accessibility = { violations: [], passes: 0, incomplete: [], criticalCount: 0, seriousCount: 0 };
+  let screenshotCaptured = false;
+  try {
+    await page.addInitScript((savedTheme) => {
+      localStorage.setItem("limitless.site.theme", savedTheme);
+    }, theme);
+
+    try {
+      const response = await page.goto(target.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
+      if (!response?.ok()) failures.push("HTTP " + (response?.status() ?? "no response"));
+    } catch (error) {
+      failures.push("Navigation failed: " + error.message);
+    }
+
+    if (page.url() !== "about:blank") {
+      await page.waitForLoadState("networkidle", { timeout: 12000 }).catch(() => {});
+      await page.evaluate(() => document.fonts?.ready).catch(() => {});
+      await page.waitForTimeout(250);
+
+      rendered = await page.evaluate(() => ({
+        theme: document.documentElement.getAttribute("data-theme"),
+        storedTheme: (() => { try { return localStorage.getItem("limitless.site.theme"); } catch { return null; } })(),
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        bodyWidth: document.body?.scrollWidth ?? 0,
+        overflowingElements: Array.from(document.querySelectorAll("body *")).map((element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || "",
+            className: typeof element.className === "string" ? element.className : "",
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            width: Math.round(rect.width),
+            scrollWidth: element.scrollWidth,
+          };
+        }).filter((element) => element.width > 0 && (element.left < -1 || element.right > window.innerWidth + 1))
+          .slice(0, 12),
+        title: document.title,
+        readyState: document.readyState,
+      })).catch((error) => {
+        failures.push("Could not inspect rendered page: " + error.message);
+        return null;
+      });
+
+      if (rendered) {
+        if (rendered.theme !== theme) failures.push("Saved " + theme + " theme was not applied (data-theme=" + rendered.theme + ")");
+        if (rendered.storedTheme !== theme) failures.push("Theme preference was not persisted (stored=" + rendered.storedTheme + ")");
+        if (rendered.documentWidth > rendered.viewportWidth + 1 || rendered.bodyWidth > rendered.viewportWidth + 1) {
+          failures.push("Page-wide horizontal overflow (viewport=" + rendered.viewportWidth +
+            ", document=" + rendered.documentWidth + ", body=" + rendered.bodyWidth +
+            ", elements=" + JSON.stringify(rendered.overflowingElements) + ")");
+        }
+      }
+
+      if (pageErrors.length) failures.push("Uncaught browser errors: " + pageErrors.map((error) => error.message + (error.stack ? "\\n" + error.stack : "")).join(" | "));
+      if (failedLocalAssets.length) failures.push("Failed local CSS/JS/font/image requests: " + JSON.stringify(failedLocalAssets));
+
+      try {
+        await page.screenshot({ path: screenshot, fullPage: false, animations: "disabled" });
+        screenshotCaptured = true;
+      } catch (error) {
+        failures.push("Screenshot capture failed: " + error.message);
+      }
+
+      try {
+        await page.addScriptTag({ content: axe.source });
+        const axeResult = await page.evaluate(async () => {
+          const result = await window.axe.run(document, {
+            runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
+        });
+          return {
+            violations: result.violations.map((item) => ({
+              id: item.id,
+              impact: item.impact,
+              help: item.help,
+              nodes: item.nodes.slice(0, 8).map((node) => ({ target: node.target, summary: node.failureSummary })),
+              totalNodes: item.nodes.length,
+            })),
+            passes: result.passes.length,
+            incomplete: result.incomplete.map((item) => ({ id: item.id, nodes: item.nodes.length })),
+          };
+        });
+        const critical = axeResult.violations.filter((item) => item.impact === "critical");
+        const serious = axeResult.violations.filter((item) => item.impact === "serious");
+        accessibility = {
+          ...axeResult,
+          criticalCount: critical.reduce((sum, item) => sum + item.totalNodes, 0),
+          seriousCount: serious.reduce((sum, item) => sum + item.totalNodes, 0),
+        };
+      } catch (error) {
+        failures.push("axe audit failed: " + error.message);
+      }
+    } else {
+      failures.push("No document was available to inspect");
+    }
+
+    const critical = accessibility.criticalCount > 0;
+    const serious = accessibility.seriousCount > 0;
+    const status = critical ? "critical-accessibility-failure"
+      : failures.length ? "functional-or-layout-failure"
+      : serious ? "serious-findings" : "passed";
+    results.push({
+      route: route.path,
+      viewport: viewport.id,
+      viewportSize: { width: viewport.width, height: viewport.height },
+      theme,
+      title: rendered?.title ?? "",
+      themeApplied: rendered?.theme ?? null,
+      themePersisted: rendered?.storedTheme === theme,
+      overflow: failures.some((item) => item.includes("horizontal overflow")),
+      browserErrors: pageErrors,
+      consoleErrors,
+      missingLocalAssets: failedLocalAssets,
+      failures,
+      accessibility,
+      screenshot: screenshotCaptured ? path.relative(process.cwd(), screenshot) : null,
+      status,
+    });
+    console.log(status.toUpperCase() + " " + route.path + " | " + theme + " | " + viewport.id +
+      " | axe serious nodes: " + accessibility.seriousCount + " | failures: " + failures.length);
+  } finally {
+    await context.close();
+  }
+}
+
+const interactionResults = [];
+
+async function auditKeyboardThemeToggle() {
+  const check = { id: "home-theme-toggle-keyboard-and-persistence", failures: [], screenshots: [], status: "passed" };
+  const context = await browser.newContext({
+    viewport: { width: 1365, height: 900 },
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  async function openAppearanceMenu() {
+    const trigger = page.locator(".ll-profile-trigger");
+    if (await trigger.count() !== 1) throw new Error("Expected exactly one visible profile-menu trigger");
+    if (!(await trigger.isVisible()) || !(await trigger.isEnabled())) throw new Error("Profile-menu trigger is not visible and enabled");
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const appearance = page.locator(".ll-profile-menu [role='menuitem']").first();
+    await appearance.waitFor({ state: "visible" });
+    return appearance;
+  }
+  try {
+    await page.addInitScript(() => {
+      if (!localStorage.getItem("limitless.site.theme")) localStorage.setItem("limitless.site.theme", "dark");
+    });
+    const response = await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
+    if (!response?.ok()) throw new Error("Home route did not load (HTTP " + (response?.status() ?? "no response") + ")");
+    await page.waitForLoadState("networkidle", { timeout: 12000 }).catch(() => {});
+    const appearance = await openAppearanceMenu();
+    await appearance.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+    let state = await page.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      stored: localStorage.getItem("limitless.site.theme"),
+      expanded: document.querySelector(".ll-profile-trigger")?.getAttribute("aria-expanded"),
+      appearance: document.querySelector(".ll-profile-menu [role='menuitem']")?.textContent ?? "",
+    }));
+    if (state.stored !== "light" || state.expanded !== "true" || !state.appearance.includes("Appearance")) {
+      throw new Error("Enter did not apply and persist light mode through the Appearance menu: " + JSON.stringify(state));
+    }
+    const lightShot = path.join(outputDir, "home-light-theme-toggle-keyboard.png");
+    await page.screenshot({ path: lightShot, fullPage: false, animations: "disabled" });
+    check.screenshots.push(path.relative(process.cwd(), lightShot));
+
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+    const reloadedLight = await page.evaluate(() => localStorage.getItem("limitless.site.theme"));
+    if (reloadedLight !== "light") throw new Error("Light preference did not survive a page reload");
+
+    const darkAppearance = await openAppearanceMenu();
+    await darkAppearance.focus();
+    await page.keyboard.press("Space");
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+    state = await page.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      stored: localStorage.getItem("limitless.site.theme"),
+      expanded: document.querySelector(".ll-profile-trigger")?.getAttribute("aria-expanded"),
+      appearance: document.querySelector(".ll-profile-menu [role='menuitem']")?.textContent ?? "",
+    }));
+    if (state.stored !== "dark" || state.expanded !== "true" || !state.appearance.includes("Appearance")) {
+      throw new Error("Space did not apply and persist dark mode through the Appearance menu: " + JSON.stringify(state));
+    }
+    const darkShot = path.join(outputDir, "home-dark-theme-toggle-keyboard.png");
+    await page.screenshot({ path: darkShot, fullPage: false, animations: "disabled" });
+    check.screenshots.push(path.relative(process.cwd(), darkShot));
+
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+    check.persistence = { lightSurvivedReload: true, darkSurvivedReload: true };
+  } catch (error) {
+    check.status = "failed";
+    check.failures.push(error.message);
+  } finally {
+    await context.close();
+  }
+  interactionResults.push(check);
+  console.log(check.status.toUpperCase() + " " + check.id + " | failures: " + check.failures.length);
+}
+
+try {
+  await fs.mkdir(outputDir, { recursive: true });
+  for (const route of routes) {
+    for (const theme of themes) {
+      for (const viewport of viewports) {
+        try {
+          await auditPage(route, viewport, theme);
+        } catch (error) {
+          results.push({
+            route: route.path, viewport: viewport.id, theme,
+            viewportSize: { width: viewport.width, height: viewport.height },
+            failures: ["Unexpected audit exception: " + error.message],
+            accessibility: { violations: [], passes: 0, incomplete: [], criticalCount: 0, seriousCount: 0 },
+            screenshot: null, status: "audit-error",
+          });
+          console.error("ERROR " + route.path + " | " + theme + " | " + viewport.id + ": " + error.message);
+        }
+      }
+    }
+  }
+
+  await auditKeyboardThemeToggle();
+
+  const report = {
+    generatedAt: new Date().toISOString(),
+    baseUrl,
+    strict,
+    routeCount: routes.length,
+    viewportCount: viewports.length,
+    themeCount: themes.length,
+    caseCount: results.length,
+    interactionChecks: interactionResults,
+    failedCases: results.filter((item) => item.status !== "passed" && item.status !== "serious-findings").length + interactionResults.filter((item) => item.status !== "passed").length,
+    seriousFindings: results.reduce((sum, item) => sum + (item.accessibility?.seriousCount ?? 0), 0),
+    criticalFindings: results.reduce((sum, item) => sum + (item.accessibility?.criticalCount ?? 0), 0),
+    results,
+  };
+  await fs.writeFile(path.join(outputDir, "report.json"), JSON.stringify(report, null, 2) + "\n");
+  console.log(JSON.stringify({
+    routeCount: report.routeCount,
+    caseCount: report.caseCount,
+    interactionChecks: interactionResults.length,
+    failedCases: report.failedCases,
+    seriousFindings: report.seriousFindings,
+    criticalFindings: report.criticalFindings,
+    report: path.join(outputDir, "report.json"),
+  }, null, 2));
+
+  if (report.failedCases) process.exitCode = 1;
+  if (report.criticalFindings) process.exitCode = 1;
+  if (strict && report.seriousFindings) process.exitCode = 1;
+} finally {
+  await browser.close();
+}
