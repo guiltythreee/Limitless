@@ -2,7 +2,7 @@
 
 **Status:** foundation and contributor guardrails integrated on current mainline; rendered route acceptance and owner visual review remain open.  
 **Base:** `main` at `4cb552bda6c7b7cd9508b9b4d3dded5d902b9e9`.  
-**Current integration:** refreshed current-main integration branch `integration/visual-foundation-current-main-v2-20261224`; supersedes stale-base PR #1468.
+**Current integration:** [PR #1475](https://github.com/guiltythreee/Limitless/pull/1475), branch `integration/visual-foundation-current-main-v2-20261224`; supersedes stale-base PR #1468.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
 ## Outcome
@@ -16,8 +16,8 @@ The project covers semantic colour roles, typography, reading measure, spacing, 
 - `docs/STUDIES_VISUAL_SYSTEM.md` is the canonical Neon Nocturne guide for Studies & Disciplines. It protects the manually curated Metallurgy visual system and calls for incremental migration.
 - `docs/LEARNER_EXPERIENCE_RULEBOOK.md` defines study reading ergonomics, navigation, reduced motion, focus and responsive checks.
 - `docs/PRODUCT_EXPERIENCE_STANDARD.md` defines the overall user-outcome and accessibility acceptance gate.
-- Draft PR [#1406](https://github.com/guiltythreee/Limitless/pull/1406) supplied the first shared site-wide foundation. Its stale branch was not merged; its inspected changes were reapplied over current `main` in [PR #1468](https://github.com/guiltythreee/Limitless/pull/1468).
-- Draft PR [#1399](https://github.com/guiltythreee/Limitless/pull/1399) contains the separate visual-policy gate and contributor guidance. Those unique docs, tests and workflow are being reconciled into #1468 rather than merging the old branch wholesale.
+- Draft PR [#1406](https://github.com/guiltythreee/Limitless/pull/1406) supplied the first shared site-wide foundation. Its stale branch was not merged; its inspected changes were reapplied over current `main` in [PR #1475](https://github.com/guiltythreee/Limitless/pull/1475).
+- Draft PR [#1399](https://github.com/guiltythreee/Limitless/pull/1399) contains the separate visual-policy gate and contributor guidance. Those unique docs, tests and workflow were selectively reconciled into #1475 rather than merging the old branch wholesale.
 - Older Studies typography and Guided Studies work remains separate; retain compatible guidance without creating a second Studies component system.
 - The existing Studies gallery at `studies-design-system/` and shared files `shared/studies/tokens.css`, `shared/studies/components.css` and `shared/studies/neon-cyberpunk.css` remain canonical. Do not create a second Studies component system.
 
