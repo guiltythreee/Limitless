@@ -22,12 +22,6 @@ on:
       - "docs/PR_AUTOMATION.md"
       - ".github/dependabot.yml"
       - "docs/DEPENDENCY_SECURITY_AND_UPSTREAM_DRIFT.md"
-      - "chess-source/**"
-      - "tools/typing-next-source/e2e/chess.spec.ts"
-      - "tools/typing-next-source/playwright.chess.config.ts"
-      - "tooling/web-quality/audit-chess.mjs"
-      - "third-party-licenses/CHESS-LIBRARIES.txt"
-      - "docs/CHESS_*.md"
       - "**/package.json"
       - "**/package-lock.json"
       - "**/requirements*.txt"
@@ -35,6 +29,12 @@ on:
       - "**/uv.lock"
       - "**/poetry.lock"
       - "**/Pipfile.lock"
+      - "chess-source/**"
+      - "tools/typing-next-source/e2e/chess.spec.ts"
+      - "tools/typing-next-source/playwright.chess.config.ts"
+      - "tooling/web-quality/audit-chess.mjs"
+      - "third-party-licenses/CHESS-LIBRARIES.txt"
+      - "docs/CHESS_*.md"
   push:
     branches: [main]
     paths:
@@ -57,12 +57,6 @@ on:
       - "docs/PR_AUTOMATION.md"
       - ".github/dependabot.yml"
       - "docs/DEPENDENCY_SECURITY_AND_UPSTREAM_DRIFT.md"
-      - "chess-source/**"
-      - "tools/typing-next-source/e2e/chess.spec.ts"
-      - "tools/typing-next-source/playwright.chess.config.ts"
-      - "tooling/web-quality/audit-chess.mjs"
-      - "third-party-licenses/CHESS-LIBRARIES.txt"
-      - "docs/CHESS_*.md"
       - "**/package.json"
       - "**/package-lock.json"
       - "**/requirements*.txt"
@@ -70,6 +64,12 @@ on:
       - "**/uv.lock"
       - "**/poetry.lock"
       - "**/Pipfile.lock"
+      - "chess-source/**"
+      - "tools/typing-next-source/e2e/chess.spec.ts"
+      - "tools/typing-next-source/playwright.chess.config.ts"
+      - "tooling/web-quality/audit-chess.mjs"
+      - "third-party-licenses/CHESS-LIBRARIES.txt"
+      - "docs/CHESS_*.md"
   workflow_dispatch:
   schedule:
     - cron: "17 6 * * 1" # Weekly lightweight integration health checks
@@ -362,7 +362,7 @@ jobs:
       - name: Download and verify pinned EDRLab real-world EPUB fixture
         run: |
           set -euo pipefail
-          curl -fsSLo /tmp/edrlab-large-tables.epub https://raw.githubusercontent.com/edrlab/thorium-reader-epub-tests/c1be2e7bacb98befcbd1223fd7c9d37fbecf17c8/Rare_EPUB_test_suit/large-tables.epub
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 1 --retry-all-errors --retry-max-time 15 --connect-timeout 15 --max-time 120 -o /tmp/edrlab-large-tables.epub https://raw.githubusercontent.com/edrlab/thorium-reader-epub-tests/c1be2e7bacb98befcbd1223fd7c9d37fbecf17c8/Rare_EPUB_test_suit/large-tables.epub
           test "$(wc -c < /tmp/edrlab-large-tables.epub)" -eq 5801
           test "$(git hash-object /tmp/edrlab-large-tables.epub)" = "a2eccdbb92d02d38b18c5ce04016ea52663f0eb0"
       - name: Audit EDRLab rare EPUB with EPUBCheck and DAISY Ace
@@ -393,6 +393,8 @@ jobs:
         run: npm ci --prefix tooling/web-quality --no-audit --no-fund
       - name: Install Chromium for Playwright and Lighthouse
         run: tooling/web-quality/node_modules/.bin/playwright install chromium
+      - name: Test bounded retries for pinned upstream source fetches
+        run: node --test codeforces-red/wasm-prototype/tests/fetch-with-retry.test.mjs
       - name: Prepare pinned Clang 23 and WASI 33 assets for isolated prototype
         env:
           GITHUB_TOKEN: ${{ github.token }}
