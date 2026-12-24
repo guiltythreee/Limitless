@@ -6127,6 +6127,41 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "resolvedViaAlias": false
       }
     ],
+    "autonomous-dealer": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "conditional",
+        "label": "Conditional probability",
+        "purpose": "canonical",
+        "usageNote": "Conditional expectation and expected value support fair-value, quote and adverse-selection decisions.",
+        "route": "/probability/?lesson=conditional",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "expectation-variance",
+        "label": "Expectation and variance",
+        "purpose": "canonical",
+        "usageNote": "Conditional expectation and expected value support fair-value, quote and adverse-selection decisions.",
+        "route": "/probability/?lesson=expectation-variance",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "contextual",
+        "usageNote": "Matrix algebra supports multi-product covariance and portfolio-risk representation.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
     "execution-transaction-costs": [
       {
         "ownerDisciplineId": "calculus",
@@ -6283,40 +6318,6 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
       }
     ],
     "quant-careers-applications": [],
-    "autonomous-dealer": [
-      {
-        "ownerDisciplineId": "probability",
-        "ownerTitle": "Probability",
-        "canonicalContentId": "conditional",
-        "label": "Conditional probability",
-        "purpose": "canonical",
-        "usageNote": "Conditional expectation and expected value support fair-value, quote and adverse-selection decisions.",
-        "route": "/probability/?lesson=conditional",
-        "curriculumReadiness": "published",
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "probability",
-        "ownerTitle": "Probability",
-        "canonicalContentId": "expectation-variance",
-        "label": "Expectation and variance",
-        "purpose": "canonical",
-        "usageNote": "Conditional expectation and expected value support fair-value, quote and adverse-selection decisions.",
-        "route": "/probability/?lesson=expectation-variance",
-        "curriculumReadiness": "published",
-        "resolvedViaAlias": false
-      },
-      {
-        "ownerDisciplineId": "linear-algebra",
-        "ownerTitle": "Linear Algebra",
-        "canonicalContentId": "matrix-algebra",
-        "label": "Matrix algebra",
-        "purpose": "contextual",
-        "usageNote": "Matrix algebra supports multi-product covariance and portfolio-risk representation.",
-        "route": "/linear-algebra/?lesson=matrix-algebra",
-        "curriculumReadiness": "partial",
-        "resolvedViaAlias": false
-      }
-    ]
+
   }
 };
