@@ -139,6 +139,8 @@ test("interactive practice routes exist only for chapters with authored MCQ bank
 
 test("interactive MCQ practice reuses the shared player and browser-only progress contract", () => {
   assert.match(chapterPage, /Practice all MCQs/);
+  assert.match(practiceRoute, /<h1>Practice<\/h1>/, "the practice screen uses a compact task heading");
+  assert.doesNotMatch(practiceRoute, /statistics-practice-intro/, "a second long course introduction is not added above the question bank");
   assert.match(practiceRoute, /filter\(chapter => chapter\.practice\)/);
   assert.match(practiceRoute, /parseStatisticsMcqSource/);
   assert.match(practiceRoute, /mcq-easy\.md/);
