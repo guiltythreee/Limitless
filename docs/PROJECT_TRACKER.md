@@ -3,6 +3,7 @@
 ## Consistent study workspace — 24 December 2026
 
 - Expanded the existing Probability focused-study branch into a shared learner-experience and question-access correction for Probability, Linear Algebra and Logical Reasoning.
+- Removes repeated destinations across the study pages: duplicate Learn/Practice/Progress header shortcuts, the second Topic map chapter outline, the footer Browse course outline action and hero Experiments shortcuts. One Study mode tab row remains the canonical top-level switch; chapter navigation stays in one responsive navigator.
 - Course introductions and study landing heroes now use compact shared sizing across Probability, Linear Algebra and Logical Reasoning; Statistics' dedicated entry surface and the Mathematics hub are compacted through the shared stylesheet, and Calculus now loads that stylesheet for its existing compact study-hero treatment.
 - Topic-wise questions are now presented as ordered chapter lists grouped by sequence, with each chapter expanding into its question rows. Empty chapters remain visible and clearly show that no questions are available; selecting a question starts the complete chapter queue.
 - Root cause fixed in all three question workspaces: the player previously received only the filtered display list, so status/difficulty/topic filters made other questions unreachable in that practice session. The player now receives the complete selected chapter/scope queue while retaining the current starting question and sort order.
