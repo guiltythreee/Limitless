@@ -8,9 +8,7 @@ import Analysis from "./components/Analysis";
 import Test from "./components/Test";
 import TopicTree from "./components/TopicTree";
 import TruthTable from "./components/TruthTable";
-import { allQuestions } from "./lib/questions";
-import { latestByQuestion, markComplete, resetAll, useHydrated, useStore } from "./lib/store";
-import { goalInfo } from "./lib/stats";
+import { markComplete, resetAll, useHydrated, useStore } from "./lib/store";
 import { createStudyModeTabs } from "../../shared/studies/StudyModeTabs";
 
 // The site is served from /logical-reasoning/ when published, so image addresses need that prefix (same as backgrounds).
@@ -133,12 +131,6 @@ export default function Home() {
   }, [pathwayId]);
   const activeIndex = Math.max(0, visibleLessons.findIndex((lesson) => lesson.id === activeId));
   const activeLesson = visibleLessons[activeIndex] ?? lessons[0];
-  const completedCount = lessons.filter((lesson) => completed.includes(lesson.id)).length;
-  const progress = Math.round((completedCount / lessons.length) * 100);
-  const latest = useMemo(() => latestByQuestion(store.attempts), [store.attempts]);
-  const attempts = allQuestions.filter((q) => latest[q.key]).length;
-  const averageAccuracy = attempts ? Math.round((allQuestions.reduce((s, q) => s + (latest[q.key]?.score ?? 0), 0) / attempts) * 100) : 0;
-  const goal = goalInfo(store);
   function toggleTheme() {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -223,23 +215,7 @@ export default function Home() {
               <button onClick={() => { chooseLesson(visibleLessons.find(l => !completed.includes(l.id))?.id ?? visibleLessons[0]?.id ?? lessons[0].id); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/70 bg-gold px-5 py-3 text-xs font-bold uppercase tracking-[.15em] text-ongold transition hover:bg-goldhi">Continue learning <span className="ml-2">→</span></button>
             </div>
           </div>
-          <details className="learner-record"><summary>Study progress</summary>
-          <div className="reasoning-record-panel panel relative mx-auto w-full max-w-md p-6 md:p-8">
-            <div className="absolute right-6 top-5 text-3xl text-gold/70">☉</div>
-            <div className="eyebrow">Your record</div>
-            <div className="serif mt-5 text-3xl">{completedCount} <span className="text-lg text-dim">/ {lessons.length} lessons</span></div>
-            <div className="mt-4 h-1.5 overflow-hidden bg-track"><div className="h-full bg-gold transition-all" style={{ width: `${progress}%` }}/></div>
-            <div className="mt-2 flex justify-between text-[10px] uppercase tracking-[.12em] text-mutedgold"><span>Archive progress</span><span>{progress}%</span></div>
-            <div className="gold-rule my-6"/>
-            <div className="grid grid-cols-2 gap-4">
-              <div><div className="serif text-2xl">{attempts}</div><div className="mt-1 text-[10px] uppercase tracking-[.12em] text-dim">Questions attempted</div></div>
-              <div><div className="serif text-2xl">{averageAccuracy}%</div><div className="mt-1 text-[10px] uppercase tracking-[.12em] text-dim">Quiz accuracy</div></div>
-            </div>
-            <div className="gold-rule my-5"/>
-            <div className="flex items-center justify-between text-xs text-dim"><span>Today <strong className="text-gold">{hydrated ? goal.today : 0} / {goal.goal}</strong></span><span className="text-dim">🔥 {hydrated ? goal.streak : 0} day streak</span></div>
-            <p className="mt-4 text-xs leading-5 text-faint">Progress is saved on this browser. No account required.</p>
-          </div>
-          </details>
+
         </div>
       </section>
 
@@ -311,10 +287,7 @@ export default function Home() {
                 {completed.includes(activeLesson.id) ? <span className="self-center text-xs text-gold">✓ Chapter recorded</span> : <button onClick={() => markComplete(activeLesson.id)} className="border border-transparent px-4 py-2.5 text-xs uppercase tracking-[.12em] text-dim hover:text-parchment">Mark chapter complete</button>}
               </div>
 
-              <div className="mt-5 flex justify-between border-t border-gold/15 pt-5">
-                <button onClick={() => chooseLesson(visibleLessons[Math.max(0, activeIndex - 1)].id)} disabled={activeIndex === 0} className="text-xs uppercase tracking-[.12em] text-mutedgold hover:text-gold disabled:opacity-25">← Previous</button>
-                <button onClick={() => chooseLesson(visibleLessons[Math.min(visibleLessons.length - 1, activeIndex + 1)].id)} disabled={activeIndex === visibleLessons.length - 1} className="text-xs uppercase tracking-[.12em] text-gold hover:text-parchment disabled:opacity-25">Next chapter →</button>
-              </div>
+
             </article>
             )}
           </div>
