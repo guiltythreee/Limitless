@@ -128,6 +128,8 @@ try {
   const difficultyFilter = filterMenu.getByLabel("Difficulty");
   const sortFilter = filterMenu.getByLabel("Sort");
   assert.equal(await attemptFilter.isVisible(), false, "practice filters must be collapsed on entry");
+  assert.equal(await difficultyFilter.isVisible(), false, "difficulty starts inside the collapsed disclosure");
+  assert.equal(await sortFilter.isVisible(), false, "sorting starts inside the collapsed disclosure");
   await filterMenu.locator("summary").click();
   assert.equal(await filterMenu.locator("select").count(), 3, "status, difficulty and sorting stay available in one disclosure");
   await attemptFilter.selectOption("unattempted");
