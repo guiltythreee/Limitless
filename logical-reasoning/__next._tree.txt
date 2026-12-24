@@ -1,4 +1,4 @@
 :HL["/logical-reasoning/_next/static/chunks/3klgy7g4olg0j.css","style"]
 :HL["/logical-reasoning/_next/static/chunks/2pnw6rz8gjlvt.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"logical-reasoning-395c4d689f08647e61ff","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"logical-reasoning-c4a785d10b0336cae653","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
