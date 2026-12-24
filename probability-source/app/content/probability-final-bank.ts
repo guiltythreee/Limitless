@@ -2121,7 +2121,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.016356,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "1-(364·363·362)/(365^3)≈0.0164. Step 1: Find the complement: all four differ. Step 2: P(all distinct)=(365)/(365)·(364)/(365)·(363)/(365)·(362)/(365)≈0.9836. Step 3: P(match)=1-0.9836≈0.0164.",
       "difficulty": "medium",
@@ -2133,7 +2133,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.131687,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(2/3)^5=(32)/(243)≈0.1317. Step 1: Each ball avoids bin 1 with probability (2)/(3). Step 2: Balls act independently, so multiply: ((2)/(3))^5. Step 3: =(32)/(243)≈0.1317.",
       "difficulty": "medium",
@@ -2145,7 +2145,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 11.416667,
-        "tolerance": 0.001
+        "tolerance": 0.00005
       },
       "explanation": "5H_5=5·(137)/(60)=(137)/(12)≈11.4167. Step 1: E[T]=5(1+(1)/(2)+(1)/(3)+(1)/(4)+(1)/(5)). Step 2: The bracket is (137)/(60). Step 3: 5·(137)/(60)=(137)/(12)≈11.4167.",
       "difficulty": "medium",
@@ -2157,7 +2157,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.067379,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "10e^(-5)≈0.0674. Step 1: Substitute: 10 e^(-50/10)=10e^(-5). Step 2: e^(-5)≈0.006738. Step 3: 10e^(-5)≈0.0674 (a bound, not the exact probability).",
       "difficulty": "medium",
@@ -2246,7 +2246,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.617284,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(150)/(243)=(50)/(81)≈0.6173. Step 1: Count outcomes with no empty bin by inclusion–exclusion: 3^5-3·2^5+3·1^5=150. Step 2: Total outcomes: 3^5=243. Step 3: (150)/(243)=(50)/(81)≈0.6173.",
       "difficulty": "hard",
@@ -2258,7 +2258,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.518519,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(42)/(81)=(14)/(27)≈0.5185. Step 1: Choose the empty bin: 3 ways. Step 2: Put the 4 balls into the other two bins with neither empty: 2^4-2=14 ways. Step 3: Favourable: 3·14=42 of 3^4=81 outcomes. Step 4: Check: no empty (36) + one empty (42) + two empty (3) =81. Answer (42)/(81)≈0.5185.",
       "difficulty": "hard",
@@ -2288,7 +2288,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.777778,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "1-(2)/(9)=(7)/(9)≈0.7778. Step 1: By inclusion–exclusion, P(T>3)=3((2)/(3))^3-3((1)/(3))^3+0. Step 2: =(24)/(27)-(3)/(27)=(21)/(27). Step 3: Check with the complement: 1-(3!)/(27)=1-(2)/(9)=(7)/(9)≈0.7778.",
       "difficulty": "hard",
@@ -2300,7 +2300,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.90625,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "1-(4!)/(4^4)=(29)/(32)≈0.9063. Step 1: Four boxes complete the set only if they are all different: (4!)/(4^4)=(24)/(256). Step 2: So P(T>4)=1-(24)/(256)=(232)/(256)=(29)/(32). Step 3: Inclusion–exclusion agrees: 4((3)/(4))^4-6((1)/(2))^4+4((1)/(4))^4=(324-96+4)/(256).",
       "difficulty": "hard",
@@ -2370,7 +2370,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.166667,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(C(5,2) D_3)/(120)=(1)/(6)≈0.1667. Step 1: Choose the 2 fixed positions: C(5,2)=10. Step 2: Derange the other 3: D_3=2. Step 3: Favourable 10·2=20 of 120: (20)/(120)=(1)/(6).",
       "difficulty": "medium",
@@ -2426,7 +2426,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.055556,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(C(6,3) D_3)/(720)=(1)/(18)≈0.0556. Step 1: Choose the 3 fixed positions: C(6,3)=20. Step 2: The other 3 must be deranged: D_3=2. Step 3: (20·2)/(720)=(40)/(720)=(1)/(18)≈0.0556.",
       "difficulty": "hard",
@@ -2438,7 +2438,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.5,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "C(n,2)·(1)/(n(n-1))=(1)/(2). Step 1: For a fixed pair (i,j), the number of permutations with sigma(i)=j,sigma(j)=i is (n-2)!. Step 2: So the probability is ((n-2)!)/(n!)=(1)/(n(n-1)). Step 3: There are C(n,2) pairs; by linearity E=C(n,2)·(1)/(n(n-1))=(1)/(2), whatever n is.",
       "difficulty": "hard",
@@ -2581,7 +2581,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.571429,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(4)/(7)≈0.5714. Step 1: There are 8 equally likely outcomes; 7 have at least one girl (all but BBB). Step 2: At least two girls: GGG, GGB, GBG, BGG, i.e. 4 outcomes. Step 3: (4)/(7)≈0.5714.",
       "difficulty": "medium",
@@ -2593,7 +2593,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.533333,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(1)/(3)(0.2+0.5+0.9)≈0.5333. Step 1: Each bag has probability (1)/(3). Step 2: White probabilities: 0.2, 0.5, 0.9. Step 3: (1)/(3)(0.2+0.5+0.9)=(1.6)/(3)≈0.5333.",
       "difficulty": "medium",
@@ -2670,7 +2670,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.058824,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(3)/(51)=(1)/(17)≈0.0588. Step 1: P(A_1∩ A_2)=(4)/(52)·(3)/(51). Step 2: By symmetry P(A_2)=(4)/(52). Step 3: P(A_1| A_2)=((4/52)(3/51))/(4/52)=(3)/(51)=(1)/(17)≈0.0588. The order of dealing does not matter.",
       "difficulty": "hard",
@@ -2700,7 +2700,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.164062,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(1)/(6)Σ_(k=1)^6 2^(-k)=(21)/(128)≈0.1641. Step 1: Partition by the die result k, each with probability (1)/(6). Step 2: Given k, all heads has probability 2^(-k). Step 3: (1)/(6)((1)/(2)+(1)/(4)+(1)/(8)+(1)/(16)+(1)/(32)+(1)/(64))=(1)/(6)·(63)/(64)=(21)/(128)≈0.1641.",
       "difficulty": "hard",
@@ -2712,7 +2712,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.31,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(1)/(3)(0.04+0.25+0.64)=0.31. Step 1: Given the coin, flips are independent: p^2 for two heads. Step 2: Squares: 0.04, 0.25, 0.64. Step 3: Average: (0.93)/(3)=0.31. Note 0.31>0.25=P(H)^2, since the flips share the coin.",
       "difficulty": "hard",
@@ -2724,7 +2724,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.55,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "0.7·0.7+0.3·0.2=0.55. Step 1: Partition on Tuesday: rain (0.7) or sunny (0.3), given rain on Monday. Step 2: If Tuesday is rainy, Wednesday is rainy with 0.7; if sunny, with 0.2. Step 3: 0.7·0.7+0.3·0.2=0.49+0.06=0.55.",
       "difficulty": "hard",
@@ -2846,7 +2846,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.444444,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "3·(1)/(3)·((2)/(3))^2=(4)/(9)≈0.4444. Step 1: Choose which event occurs: 3 ways. Step 2: That event occurs ((1)/(3)) and the other two do not ((2)/(3) each). Step 3: 3·(1)/(3)·(4)/(9)=(4)/(9)≈0.4444.",
       "difficulty": "medium",
@@ -2884,7 +2884,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.642857,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(0.45)/(0.7)=(9)/(14)≈0.6429. Step 1: Bayes: P(biased| H_1)=(P(H_1|biased)P(biased))/(P(H_1)). Step 2: Numerator: 0.9×(1)/(2)=0.45. Denominator: P(H_1)=0.7. Step 3: (0.45)/(0.7)=(9)/(14)≈0.6429.",
       "difficulty": "medium",
@@ -2896,7 +2896,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.427,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(1)/(2)(0.125)+(1)/(2)(0.729)=0.427. Step 1: Fair coin: 0.5^3=0.125. Step 2: Biased coin: 0.9^3=0.729. Step 3: Total probability: (1)/(2)(0.125+0.729)=0.427.",
       "difficulty": "medium",
@@ -2926,7 +2926,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.289855,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(0.02)/(0.02+0.98·0.05)≈0.2899. Step 1: Numerator: P(+| D)P(D)=1×0.02=0.02. Step 2: Denominator: 0.02+0.98×0.05=0.069. Step 3: (0.02)/(0.069)≈0.2899. Low prevalence keeps the posterior small.",
       "difficulty": "medium",
@@ -2938,7 +2938,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.294118,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(0.005)/(0.017)=(5)/(17)≈0.2941. Step 1: Paths to defective: 0.006, 0.006, 0.005. Step 2: P(D)=0.017. Step 3: P(M_3| D)=(0.005)/(0.017)=(5)/(17)≈0.2941.",
       "difficulty": "medium",
@@ -2963,7 +2963,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.8,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(0.5)/(0.625)=0.8. Step 1: Two-headed: (1)/(2)·1=0.5. Step 2: Fair: (1)/(2)·(1)/(4)=0.125, so P(HH)=0.625. Step 3: (0.5)/(0.625)=0.8. Each extra head is more evidence.",
       "difficulty": "medium",
@@ -3001,7 +3001,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.846,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "0.9 (1-0.2·0.3)=0.846. Step 1: The parallel pair (2,3) works with probability 1-(0.2)(0.3)=0.94. Step 2: Component 1 is in series with that pair, so multiply by independence. Step 3: 0.9×0.94=0.846.",
       "difficulty": "hard",
@@ -3031,7 +3031,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.5,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(9/36)/(18/36)=(1)/(2). Step 1: P(C)=(18)/(36) (both odd or both even). Step 2: A∩ B∩ C=A∩ B (both even forces an even sum): (9)/(36). Step 3: P(A∩ B| C)=(9/36)/(18/36)=(1)/(2). Step 4: But P(A| C)P(B| C)=(1)/(2)·(1)/(2)=(1)/(4), so A,B are dependent given C although independent unconditionally.",
       "difficulty": "hard",
@@ -3043,7 +3043,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.45,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(0.0081)/(0.0081+0.0099)=0.45. Step 1: Numerator: P(D)·0.9^2=0.01×0.81=0.0081. Step 2: Healthy branch: P(D^c)·0.1^2=0.99×0.01=0.0099. Step 3: Posterior: (0.0081)/(0.0081+0.0099)=(0.0081)/(0.018)=0.45. Step 4: Odds check: prior 1:99, each positive multiplies by 9, so 81:99, i.e. 0.45.",
       "difficulty": "hard",
@@ -3055,7 +3055,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.526316,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(0.1)/(0.19)=(10)/(19)≈0.5263. Step 1: P(A)=1-P(B^c)P(E^c)=1-0.81=0.19. Step 2: B⊆ A, so P(B∩ A)=P(B)=0.1. Step 3: P(B| A)=(0.1)/(0.19)=(10)/(19)≈0.5263. Step 4: If you also learn E occurred, P(B| A∩ E)=P(B)=0.1: B,E are independent but dependent given A.",
       "difficulty": "hard",
@@ -3067,7 +3067,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.869565,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(0.2)/(0.2+0.03)≈0.8696. Step 1: Spam path: 0.4×0.5=0.20. Step 2: Non-spam path: 0.6×0.05=0.03. Step 3: (0.20)/(0.23)≈0.8696.",
       "difficulty": "hard",
@@ -3079,7 +3079,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.230769,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(0.6·0.2)/(0.6·0.2+0.4)≈0.2308. Step 1: Event N = search finds nothing. P(N| R_1)=0.2, P(N| R_2)=1. Step 2: P(N)=0.6×0.2+0.4×1=0.52. Step 3: P(R_1| N)=(0.12)/(0.52)≈0.2308 (down from the prior 0.6).",
       "difficulty": "hard",
@@ -3119,7 +3119,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.692308,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(1-ρ^2)/(1-ρ^4)=(9)/(13)≈0.6923 with ρ=(2)/(3). Step 1: ρ=(q)/(p)=(0.4)/(0.6)=(2)/(3). Step 2: r_2=(1-ρ^2)/(1-ρ^4)=(1-4/9)/(1-16/81)=(5/9)/(65/81). Step 3: =(5·9)/(65)=(9)/(13)≈0.6923. Also (1-ρ^2)/(1-ρ^4)=(1)/(1+ρ^2).",
       "difficulty": "medium",
@@ -3131,7 +3131,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.009901,
-        "tolerance": 0.0002
+        "tolerance": 0.00005
       },
       "explanation": "≈(1)/(101)≈0.0099. Step 1: Prior: P(G)=10^(-5). Step 2: P(match)=10^(-5)·1+(1-10^(-5))·10^(-3)≈1.01×10^(-3). Step 3: P(G|match)≈(10^(-5))/(1.01×10^(-3))≈0.0099: about 100 innocent people also match.",
       "difficulty": "medium",
@@ -3200,7 +3200,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.2683,
-        "tolerance": 0.002
+        "tolerance": 0.00005
       },
       "explanation": "ρ=(11)/(9), r_5=(1-ρ^5)/(1-ρ^(10))=(1)/(1+ρ^5)≈0.268. Step 1: ρ=(0.55)/(0.45)=(11)/(9)≈1.2222. Step 2: ρ^5≈2.727, since ρ^2≈1.494 and ρ^4≈2.232. Step 3: r_5=(1-ρ^5)/(1-ρ^(10))=(1)/(1+ρ^5)≈(1)/(3.727)≈0.268. A small house edge hurts a lot.",
       "difficulty": "hard",
@@ -3212,7 +3212,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.333333,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "1-(q)/(p)=1-(2)/(3)=(1)/(3). Step 1: Let the target N→∞: since ρ=(2)/(3)<1, ρ^N→0. Step 2: r_1=(1-ρ)/(1-ρ^N)→1-ρ. Step 3: 1-(2)/(3)=(1)/(3)≈0.3333.",
       "difficulty": "hard",
@@ -3224,7 +3224,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "numericAnswer": {
         "value": 0.090909,
-        "tolerance": 0.0005
+        "tolerance": 0.00005
       },
       "explanation": "(10^(-6))/(10^(-6)+10^(-5))≈(1)/(11)≈0.0909. Step 1: Prior odds of guilt ≈10^(-6):1. Step 2: Likelihood ratio: (1)/(10^(-5))=10^5. Step 3: Posterior odds ≈10^(-6)×10^5=0.1:1, so P≈(0.1)/(1.1)=(1)/(11)≈0.0909. About 10 innocent people also match.",
       "difficulty": "hard",
