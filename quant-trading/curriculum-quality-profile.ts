@@ -175,7 +175,7 @@ export const AUTONOMOUS_DEALER_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProf
   },
   prerequisites: [
     { ownerDisciplineId: "quant-trading", contentId: "python", reason: "Basic Python functions, dictionaries, loops and classes are assumed." },
-    { ownerDisciplineId: "mathematics", contentId: "probability", reason: "Elementary probability, expectation and variance are assumed; review the canonical Mathematics material where needed." }
+    { ownerDisciplineId: "probability", contentId: "expectation-variance", reason: "Elementary probability, expectation and variance are assumed; review the canonical Probability lesson where needed." }
   ],
   prerequisiteReviewStatus: "pending",
   references: [
