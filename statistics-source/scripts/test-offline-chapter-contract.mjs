@@ -3,6 +3,7 @@ import test from "node:test";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { chapterSections, statisticsChapters } from "../app/content/chapters.ts";
+import { parseStatisticsMcqSource } from "../app/content/question-bank.ts";
 
 const root = process.cwd();
 const contentRoot = path.join(root, "content", "chapters");
@@ -38,6 +39,39 @@ test("every chapter exports all available Markdown sections and answer reveals",
       chapter.id + " should preserve all available MCQ answer/explanation blocks");
   }
   assert.ok(totalBytes < 1024 * 1024, "the five chapter sources should remain a compact, self-contained content set");
+});
+
+test("the authored Statistics MCQ banks parse into a complete, stable practice catalogue", () => {
+  const ids = new Set();
+  let total = 0;
+  for (const chapter of statisticsChapters) {
+    const mcqSections = chapterSections(chapter).filter(section => section.id.startsWith("mcq-"));
+    if (!chapter.practice) {
+      assert.equal(mcqSections.length, 0, chapter.id + " must not expose a question bank without a practice contract");
+      continue;
+    }
+    assert.deepEqual(mcqSections.map(section => section.id), ["mcq-easy", "mcq-medium-hard"]);
+    for (const section of mcqSections) {
+      const source = readFileSync(path.join(contentRoot, chapter.id + "-" + section.id + ".md"), "utf8");
+      const questions = parseStatisticsMcqSource(source, { chapterId: chapter.id, sectionId: section.id });
+      assert.equal(questions.length, section.id === "mcq-easy" ? 100 : 65,
+        chapter.id + "/" + section.id + " authored question count");
+      for (const question of questions) {
+        assert.ok(!ids.has(question.id), "question IDs remain unique across the Statistics curriculum: " + question.id);
+        ids.add(question.id);
+        assert.equal(question.chapterId, chapter.id);
+        assert.equal(question.sectionId, section.id);
+        assert.ok(question.promptMarkdown.length > 0, question.id + " has a prompt");
+        assert.deepEqual(question.options.map(option => option.id), ["A", "B", "C", "D"], question.id + " has four canonical options");
+        assert.ok(question.options.some(option => option.id === question.correctOptionId), question.id + " answer points to a real option");
+        assert.ok(question.explanationMarkdown.includes("Why the others are wrong"), question.id + " preserves distractor reasoning");
+        assert.match(question.explanationMarkdown, /^\\*\\*Answer:/, question.id + " reveals the source-authored answer only after submission");
+        assert.ok(["easy", "medium", "hard"].includes(question.difficulty));
+      }
+      total += questions.length;
+    }
+  }
+  assert.equal(total, 660, "the four published practice chapters expose all 660 authored MCQs");
 });
 
 test("Statistics Studies presents one compact, learner-facing entry", () => {
