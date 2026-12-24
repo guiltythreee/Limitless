@@ -109,7 +109,7 @@ try {
   uiPage.on("pageerror", (error) => pageErrors.push(error.message));
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
   await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
-  // The topic map must open an actual published lesson in another stage.
+  // The chapter navigator must open a published lesson in another sequence.
   const other = lessons.find((item) => item.rank !== lesson.rank);
   assert.ok(other, "the course must have another stage to navigate to");
   const courseNavigation = uiPage.locator('nav[data-study-topic-tree="true"]:visible');
