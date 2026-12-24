@@ -5,9 +5,12 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { createStudyWorkspaceScreenshotter, setStudyWorkspaceScreenshotTheme } from "./study-workspace-screenshots.mjs";
 import { createOfflineQuestionSetHtml } from "../../../logical-reasoning-source/app/lib/offline-export.ts";
 import { allQuestions, grade } from "../../../logical-reasoning-source/app/lib/questions.ts";
 import { lessons } from "../../../logical-reasoning-source/app/content/index.ts";
+
+const captureScreenshot = createStudyWorkspaceScreenshotter("logical-reasoning");
 
 async function assertCompactIntro(page, selector, label, { maxHeadingPx, maxPaddingPx }) {
   const metrics = await page.locator(selector).evaluate((element) => {
@@ -140,16 +143,26 @@ try {
   await uiPage.goto(origin + "/logical-reasoning/");
   await uiPage.getByRole("heading", { name: lessons[0].title, exact: true }).waitFor();
   await assertCompactIntro(uiPage, ".reasoning-hero-inner", "Logical Reasoning desktop course intro", { maxHeadingPx: 56, maxPaddingPx: 30 });
+  await captureScreenshot(uiPage, "course-desktop-dark");
   await uiPage.goto(origin + "/logical-reasoning/studies/");
   await uiPage.getByRole("heading", { name: "Logical Reasoning", exact: true }).waitFor();
   await assertCompactIntro(uiPage, ".reasoning-studies-hero", "Logical Reasoning desktop Studies intro", { maxHeadingPx: 48, maxPaddingPx: 26 });
+  await captureScreenshot(uiPage, "studies-desktop-dark", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(uiPage, "light");
+  await captureScreenshot(uiPage, "studies-desktop-light", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(uiPage, "dark");
   await uiPage.setViewportSize({ width: 390, height: 844 });
   await uiPage.goto(origin + "/logical-reasoning/");
   await uiPage.getByRole("heading", { name: lessons[0].title, exact: true }).waitFor();
   await assertCompactIntro(uiPage, ".reasoning-hero-inner", "Logical Reasoning mobile course intro", { maxHeadingPx: 42, maxPaddingPx: 18 });
+  await captureScreenshot(uiPage, "course-mobile-dark");
   await uiPage.goto(origin + "/logical-reasoning/studies/");
   await uiPage.getByRole("heading", { name: "Logical Reasoning", exact: true }).waitFor();
   await assertCompactIntro(uiPage, ".reasoning-studies-hero", "Logical Reasoning mobile Studies intro", { maxHeadingPx: 40, maxPaddingPx: 18 });
+  await captureScreenshot(uiPage, "studies-mobile-dark", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(uiPage, "light");
+  await captureScreenshot(uiPage, "studies-mobile-light", { fullPage: true });
+  await setStudyWorkspaceScreenshotTheme(uiPage, "dark");
   await uiPage.setViewportSize({ width: 1280, height: 900 });
   await uiPage.goto(origin + "/logical-reasoning/");
   await uiPage.getByRole("heading", { name: lessons[0].title, exact: true }).waitFor();
@@ -169,10 +182,15 @@ try {
   const attemptFilter = filterMenu.getByLabel("Attempt status");
   const difficultyFilter = filterMenu.getByLabel("Difficulty");
   const sortFilter = filterMenu.getByLabel("Sort");
+  await captureScreenshot(uiPage, "practice-desktop-dark", { fullPage: true });
   assert.equal(await attemptFilter.isVisible(), false, "practice filters must be collapsed on entry");
   assert.equal(await difficultyFilter.isVisible(), false, "difficulty starts inside the collapsed disclosure");
   assert.equal(await sortFilter.isVisible(), false, "sorting starts inside the collapsed disclosure");
   await filterMenu.locator("summary").click();
+  await captureScreenshot(uiPage, "practice-filter-desktop-dark");
+  await setStudyWorkspaceScreenshotTheme(uiPage, "light");
+  await captureScreenshot(uiPage, "practice-filter-desktop-light");
+  await setStudyWorkspaceScreenshotTheme(uiPage, "dark");
   assert.equal(await filterMenu.locator("select").count(), 3, "status, difficulty and sorting stay available in one disclosure");
   const initialRows = uiPage.locator(".study-utility-list .study-utility-row--question");
   assert.equal(await initialRows.count(), firstLessonQuestions.length, "the first chapter starts with its complete question list");
@@ -192,6 +210,7 @@ try {
   assert.equal(await filteredQueue.count(), firstLessonQuestions.length, "opening a filtered row keeps the complete selected chapter queue");
   let activeQueueItem = uiPage.locator('[data-learning-player-palette] button[aria-current="step"]');
   assert.equal(await activeQueueItem.getAttribute("aria-label"), "Question 2, unattempted", "the first visible row opens at its position in the full sorted queue");
+  await captureScreenshot(uiPage, "practice-question-desktop-dark", { fullPage: true });
   await filteredQueue.last().click();
   assert.equal(await activeQueueItem.getAttribute("aria-label"), `Question ${firstLessonQuestions.length}, unattempted`, "the final chapter question remains directly reachable from the player palette");
   const playerPosition = await uiPage.locator(".learning-player-meta > div").first().innerText();
@@ -201,6 +220,7 @@ try {
   await uiPage.getByRole("button", { name: "Browse chapters" }).click();
   const chapterSummary = uiPage.locator('[aria-label="Questions by chapter"] summary').filter({ hasText: firstLesson.title }).first();
   await chapterSummary.click();
+  await captureScreenshot(uiPage, "practice-chapters-desktop-dark", { fullPage: true });
   const chapterRows = chapterSummary.locator("xpath=..").locator("ol button");
   assert.equal(await chapterRows.count(), firstLessonQuestions.length, "the chapter list exposes every question in the selected chapter");
   await chapterRows.first().click();
@@ -213,6 +233,7 @@ try {
   // Check the practice list, chapter browser, filter overlay and player at phone width.
   await uiPage.setViewportSize({ width: 390, height: 844 });
   await assertNoHorizontalOverflow(uiPage, "Logical Reasoning mobile question player");
+  await captureScreenshot(uiPage, "practice-question-mobile-dark");
   await uiPage.getByRole("button", { name: "Back to the list" }).click();
   const mobileChapterSummary = uiPage.locator('[aria-label="Questions by chapter"] summary').filter({ hasText: firstLesson.title }).first();
   if (!(await mobileChapterSummary.evaluate((summary) => summary.parentElement?.hasAttribute("open")))) {
@@ -221,6 +242,7 @@ try {
   const mobileChapterRows = mobileChapterSummary.locator("xpath=..").locator("ol button");
   assert.equal(await mobileChapterRows.count(), firstLessonQuestions.length, "mobile chapter browsing exposes every Logical Reasoning question");
   await assertNoHorizontalOverflow(uiPage, "Logical Reasoning mobile chapter list");
+  await captureScreenshot(uiPage, "practice-chapters-mobile-dark", { fullPage: true });
   await mobileChapterRows.last().click();
   const mobileTopicQueue = uiPage.locator('[data-learning-player-palette] button[aria-label^="Question "]');
   assert.equal(await mobileTopicQueue.count(), firstLessonQuestions.length, "mobile topic practice keeps the complete chapter queue");
@@ -234,6 +256,10 @@ try {
   const mobileFilterMenu = uiPage.locator('[data-study-filter-menu="true"]');
   await mobileFilterMenu.locator("summary").click();
   assert.equal(await mobileFilterMenu.locator("select").count(), 3, "mobile filter disclosure retains all three controls");
+  await captureScreenshot(uiPage, "practice-filter-mobile-dark");
+  await setStudyWorkspaceScreenshotTheme(uiPage, "light");
+  await captureScreenshot(uiPage, "practice-filter-mobile-light");
+  await setStudyWorkspaceScreenshotTheme(uiPage, "dark");
   const mobileFilterBounds = await mobileFilterMenu.locator(":scope > div").boundingBox();
   assert.ok(mobileFilterBounds, "mobile filter disclosure panel is rendered");
   assert.ok(mobileFilterBounds.x >= 0 && mobileFilterBounds.x + mobileFilterBounds.width <= 390,
