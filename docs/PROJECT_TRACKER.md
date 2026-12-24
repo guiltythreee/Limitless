@@ -3738,3 +3738,14 @@ Branch `claude/book-exercise-topics`. All 506 Book 02 end-of-chapter exercises a
 # Published-source check and lesson 09.1 practice — 24 December 2026
 
 Expected value trial: the interview and hard answers agree with published sources (MIT 18.310 quicksort notes; arXiv 1910.02515 boarding pass; cut-the-knot first ace and runs; futilitycloset red card; mathwithbaddrawings even rolls; Nagy dice collection; quantinterview ant on a cube; UNK coin patterns). Sources confirm answers, not difficulty labels. Lesson 09.1 gained 8 practice problems (3 warm-up, 4 interview, 1 hard), and every textbook "Problem" solution in the Probability lessons is now hidden until opened. The other lessons are not yet rewritten to the rulebook.
+
+
+## Visual foundation integration — 24 December 2026
+
+- Reconciled the shared visual foundation work from PR #1406 onto current mainline; prior branch heads are preserved in visual-foundation backup branches.
+- Shared semantic dark/light roles are loaded globally and mapped into the canonical Studies tokens.
+- Home, Mathematics, Competition and shared Studies components use semantic-role adapters; Competition's dashboard stylesheet retains cascade ownership.
+- Competition and Lectern offline manifests include the imported foundation stylesheet. Their service-worker cache versions and Lectern allowlist were updated so the dependency is available offline.
+- The Content Processing Engine workflow runs deterministic palette contrast and visual-foundation integration checks.
+- Browser-rendered route/theme/responsive/accessibility acceptance remains separate; token checks are not a substitute for screenshots and real-route review.
+- No production deployment or learner-data changes were made.
