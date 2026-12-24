@@ -8,7 +8,6 @@ import Practice from "./components/Practice";
 import Analysis from "./components/Analysis";
 import Test from "./components/Test";
 import TopicTree from "./components/TopicTree";
-import { createLessonOutline } from "../../shared/studies/lesson-outline";
 import MatrixLab from "./components/MatrixLab";
 import { allQuestions } from "./lib/questions";
 import { latestByQuestion, markComplete, resetAll, useHydrated, useStore } from "./lib/store";
@@ -42,7 +41,7 @@ export default function Home() {
   // No topic is shown until the reader picks one. (activeId still needs a lesson so the page always has data to work with.)
   const [opened, setOpened] = useState(true);
   const [section, setSection] = useState<Section>("theory");
-  const [tab, setTab] = useState<"archive" | "analysis" | "experiment" | "coverage">("archive");
+  const [tab, setTab] = useState<"archive" | "analysis" | "experiment">("archive");
   const [pathwayId, setPathwayId] = useState<string>("all");
   const [practiceView, setPracticeView] = useState<"overview" | "all" | "topics" | "saved" | "mistakes" | "history">("overview");
   const [practiceDifficulty, setPracticeDifficulty] = useState<Difficulty | "all">("all");
@@ -204,22 +203,11 @@ export default function Home() {
               <div className="eyebrow mt-1 text-[8px]! tracking-[.2em]!">The Algebra Archive</div>
             </div>
           </button>
-          <nav aria-label="Linear Algebra page navigation" className="hidden items-center gap-7 text-xs uppercase tracking-[.15em] text-dim md:flex">
-            <button type="button" aria-current={tab === "archive" && section !== "practice" ? "page" : undefined} onClick={() => { setTab("archive"); setSection("theory"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "archive" && section !== "practice" ? "text-gold" : "hover:text-parchment"}>Learn</button>
-            <button type="button" aria-current={tab === "archive" && section === "practice" ? "page" : undefined} onClick={openPractice} className={tab === "archive" && section === "practice" ? "text-gold" : "hover:text-parchment"}>Practice</button>
-            <button type="button" aria-current={tab === "analysis" ? "page" : undefined} onClick={() => { setTab("analysis"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "analysis" ? "text-gold" : "hover:text-parchment"}>Progress</button>
-            <a href="/meta/" className="hover:text-parchment">Meta</a>
-          </nav>
           <div className="flex items-center gap-2">
             <button onClick={toggleTheme} aria-label="Switch between dark and light theme" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
             <a href="/" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">↖ Limitless</a>
           </div>
         </div>
-        <nav aria-label="Linear Algebra page navigation" className="mx-auto flex max-w-[1440px] items-center justify-around border-t border-gold/10 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-dim md:hidden">
-          <button type="button" onClick={() => { setTab("archive"); setSection("theory"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "archive" && section !== "practice" ? "text-gold" : "hover:text-parchment"}>Learn</button>
-          <button type="button" onClick={openPractice} className={tab === "archive" && section === "practice" ? "text-gold" : "hover:text-parchment"}>Practice</button>
-          <button type="button" onClick={() => { setTab("analysis"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "analysis" ? "text-gold" : "hover:text-parchment"}>Progress</button>
-        </nav>
       </header>
 
       <section className="algebra-hero relative overflow-hidden border-b border-gold/10">
@@ -233,7 +221,6 @@ export default function Home() {
             <p className="mt-6 max-w-xl text-sm leading-7 text-dim md:text-base">Enter the archive of linear algebra. Begin with vectors and linear systems, build through matrices, subspaces, orthogonality and eigenvalues, and finish with the singular value decomposition and its applications to regression, covariance and Markov chains.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button onClick={() => { chooseLesson(visibleLessons.find(l => !completed.includes(l.id))?.id ?? visibleLessons[0]?.id ?? lessons[0].id); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/70 bg-gold px-5 py-3 text-xs font-bold uppercase tracking-[.15em] text-ongold transition hover:bg-goldhi">Continue learning <span className="ml-2">→</span></button>
-              <button onClick={() => { setTab("experiment"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/25 bg-ink/55 px-5 py-3 text-xs uppercase tracking-[.15em] text-gold transition hover:bg-gold/10">Explore a 2×2 matrix</button>
             </div>
           </div>
           <details className="learner-record"><summary>Study progress</summary>
@@ -249,7 +236,7 @@ export default function Home() {
               <div><div className="serif text-2xl">{averageAccuracy}%</div><div className="mt-1 text-[10px] uppercase tracking-[.12em] text-dim">Quiz accuracy</div></div>
             </div>
             <div className="gold-rule my-5"/>
-            <div className="flex items-center justify-between text-xs text-dim"><span>Today <strong className="text-gold">{hydrated ? goal.today : 0} / {goal.goal}</strong></span><button onClick={() => setTab("analysis")} className="text-gold hover:underline">🔥 {hydrated ? goal.streak : 0} day streak</button></div>
+            <div className="flex items-center justify-between text-xs text-dim"><span>Today <strong className="text-gold">{hydrated ? goal.today : 0} / {goal.goal}</strong></span><span className="text-dim">🔥 {hydrated ? goal.streak : 0} day streak</span></div>
             <p className="mt-4 text-xs leading-5 text-faint">Progress is saved on this browser. No account required.</p>
           </div>
           </details>
@@ -264,10 +251,9 @@ export default function Home() {
               { id: "archive", label: "Lessons" },
               { id: "analysis", label: "Progress" },
               { id: "experiment", label: "Experiments" },
-              { id: "coverage", label: "Topic map" },
             ],
             activeId: tab,
-            onSelect: (id) => setTab(id as "archive" | "analysis" | "experiment" | "coverage"),
+            onSelect: (id) => setTab(id as "archive" | "analysis" | "experiment"),
             className: "algebra-section-tabs flex max-w-full flex-wrap border border-gold/20 bg-ink/70 p-1",
             itemClassName: "px-4 py-2 text-xs uppercase tracking-[.12em]",
             activeClassName: "bg-gold text-ongold",
@@ -278,8 +264,6 @@ export default function Home() {
 
         {tab === "analysis" ? (
           <Analysis />
-        ) : tab === "coverage" ? (
-          createLessonOutline(createElement, { lessons: visibleLessons, ranks, activeId, completed, onChoose: (id) => { chooseLesson(id); document.getElementById("study")?.scrollIntoView({ block: "start" }); } })
         ) : tab === "archive" ? (
           <div className="algebra-learning-grid grid grid-cols-1 gap-6 md:grid-cols-[270px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
             <TopicPicker activeId={opened ? activeId : ""} completed={completed} onChoose={chooseLesson} title={opened ? activeLesson.title : "Choose a topic"} unit={opened ? unitOf[activeLesson.id] : ""} pathwayId={pathwayId} onPathwayChange={changePathway} />
@@ -351,9 +335,6 @@ export default function Home() {
         )}
       </section>
 
-      <section id="path" className="mx-auto max-w-[1440px] px-5 py-8 md:px-10">
-        <button type="button" className="learner-navigation px-4" onClick={() => { setTab("coverage"); document.getElementById("study")?.scrollIntoView({ block: "start" }); }}>Browse course outline</button>
-      </section>
 
       <footer className="art-text mx-auto flex max-w-[1440px] flex-col justify-between gap-3 px-5 py-8 text-xs text-faint md:flex-row md:px-10"><span className="serif text-sm tracking-wide text-mutedgold">THE ALGEBRA ARCHIVE</span><span>Every hard problem becomes easier once the structure is visible.</span></footer>
     </main>
