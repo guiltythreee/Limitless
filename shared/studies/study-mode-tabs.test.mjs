@@ -244,5 +244,7 @@ assert.ok(!calculusAudit.includes('page.locator("#calculus-next")') && !calculus
 
 
 const mathematicsHub = readFileSync(resolve(root, "mathematics/index.html"), "utf8");
-assert.ok(!mathematicsHub.includes("mathematics-breadcrumb"), "Mathematics does not repeat Home/Study destinations in a breadcrumb below the global header");
+assert.ok(mathematicsHub.includes("<!-- academic-breadcrumb:start -->") && mathematicsHub.includes("<!-- academic-breadcrumb:end -->"), "Mathematics preserves its generated academic-navigation contract");
+const learnerExperience = readFileSync(resolve(root, "shared/studies/learner-experience.css"), "utf8");
+assert.match(learnerExperience, /\.mathematics-page \.mathematics-breadcrumb\s*\{\s*display:\s*none/s, "Mathematics suppresses the redundant breadcrumb visually while preserving the generated route contract");
 assert.ok(!mathematicsHub.includes('href="../#continue-learning">← Back to Studies &amp; Disciplines</a>'), "Mathematics does not repeat the global Study destination in its footer");
