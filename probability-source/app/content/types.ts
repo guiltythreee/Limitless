@@ -26,6 +26,25 @@ export type Example = {
 
 export type Formula = { label: string; text: string };
 
+export type LessonResource =
+  | {
+      id: string;
+      kind: "video";
+      title: string;
+      description: string;
+      src: string;
+      poster: string;
+      caption: string;
+    }
+  | {
+      id: string;
+      kind: "interactive";
+      title: string;
+      description: string;
+      href: string;
+      actionLabel: string;
+    };
+
 export type Lesson = {
   id: string;
   rank: number; // 9 down to 0, as in the product specification
@@ -37,6 +56,7 @@ export type Lesson = {
   formulas: Formula[];
   examples: Example[];
   quiz: QuizItem[];
+  resources?: LessonResource[];
   figure?: "two-heads-states";
 };
 

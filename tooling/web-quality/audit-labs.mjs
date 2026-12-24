@@ -36,7 +36,7 @@ try {
             board.querySelectorAll("svg path").length >= 2);
         }, null, { timeout: 30000 });
         const renderedPaths = await page.locator("#board svg path").count();
-        if (renderedPaths < 2) throw new Error(`The JSXGraph board did not render its function and tangent paths (found ${renderedPaths}).`);
+        if (renderedPaths < 3) throw new Error(`The JSXGraph board did not render the curve, secant and tangent paths (found ${renderedPaths}).`);
         const point = page.locator("#point");
         const initialPoint = await point.inputValue();
         await point.focus();
@@ -45,13 +45,36 @@ try {
         if (keyboardPoint === initialPoint) throw new Error("The JSXGraph point control did not respond to keyboard ArrowRight.");
         const keyboardReadout = await page.locator("#readout").textContent();
         if (!keyboardReadout?.includes(keyboardPoint)) throw new Error("The JSXGraph derivative readout did not update after keyboard input.");
-        const before = keyboardReadout;
+        const delta = page.locator("#delta");
+        const initialDelta = await delta.inputValue();
+        await delta.focus();
+        await page.keyboard.press("ArrowRight");
+        const keyboardDelta = await delta.inputValue();
+        if (keyboardDelta === initialDelta) throw new Error("The JSXGraph secant-distance control did not respond to keyboard ArrowRight.");
+        const keyboardDeltaReadout = await page.locator("#readout").textContent();
+        if (!keyboardDeltaReadout?.includes(`Δx = ${Number(keyboardDelta).toFixed(1)}`)) {
+          throw new Error("The JSXGraph secant-distance readout did not update after keyboard input.");
+        }
         await point.evaluate((element) => {
           element.value = "-2";
           element.dispatchEvent(new Event("input", { bubbles: true }));
         });
-        const after = await page.locator("#readout").textContent();
-        if (before === after || !after?.includes("-2.0")) throw new Error("The JSXGraph slider did not update its derivative readout.");
+        await delta.evaluate((element) => {
+          element.value = "0.1";
+          element.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        const nearTangent = await page.locator("#readout").textContent();
+        if (!nearTangent?.includes("secant slope = -1.95") || !nearTangent?.includes("f′(a) = -2.00")) {
+          throw new Error("The JSXGraph secant slope did not approach the derivative as Δx approached zero.");
+        }
+        await delta.evaluate((element) => {
+          element.value = "2";
+          element.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        const widerSecant = await page.locator("#readout").textContent();
+        if (!widerSecant?.includes("secant slope = -1.00")) {
+          throw new Error("The JSXGraph secant slope did not respond to a wider Δx.");
+        }
       } else {
         const initialStatus = await page.locator("#status").textContent();
         if (!initialStatus?.includes("loads when you run the simulation")) {

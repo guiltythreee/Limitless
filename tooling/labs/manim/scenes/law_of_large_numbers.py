@@ -1,9 +1,9 @@
-"""Original Limitless scene: a sample mean approaches its population mean."""
+"""Original Limitless scene: one seeded sample mean approaches its population mean."""
 from __future__ import annotations
 
 import random
 
-from manim import Axes, Create, Dot, FadeIn, Line, Scene, Text, VGroup, Wait
+from manim import Axes, Create, FadeIn, Scene, Text, VMobject, Wait
 
 
 class LawOfLargeNumbers(Scene):
@@ -24,21 +24,31 @@ class LawOfLargeNumbers(Scene):
         target_label = Text("Population mean = 0.6", font_size=19, color="#16a34a")
         target_label.move_to(axes.c2p(720, 0.68))
 
+        # Plot every running mean, not a handful of selected snapshots. This
+        # makes the early volatility and later stabilization visible.
         rng = random.Random(2026)
         total = 0
-        samples = []
+        running_means = []
         for n in range(1, 1001):
             total += int(rng.random() < 0.6)
-            if n in {1, 2, 3, 5, 10, 20, 50, 100, 200, 400, 600, 800, 1000}:
-                samples.append((n, total / n))
-        points = [axes.c2p(n, mean) for n, mean in samples]
-        dots = VGroup(*[Dot(point, radius=0.035, color="#0284c7") for point in points])
-        segments = VGroup(*[
-            Line(points[index], points[index + 1], stroke_width=2.5, color="#0284c7")
-            for index in range(len(points) - 1)
-        ])
+            running_means.append(total / n)
+
+        points = [axes.c2p(n, mean) for n, mean in enumerate(running_means, start=1)]
+        running_mean_path = (
+            VMobject()
+            .set_points_as_corners(points)
+            .set_stroke(color="#0284c7", width=2.5)
+        )
+        final_mean = running_means[-1]
+        result = Text(
+            f"One seeded simulation — not a proof • final mean = {final_mean:.3f}",
+            font_size=16,
+            color="#64748b",
+        ).next_to(subtitle, [0, -1, 0], buff=0.08)
+
         self.play(FadeIn(title), FadeIn(subtitle))
         self.play(Create(axes), FadeIn(labels))
         self.play(Create(target), FadeIn(target_label))
-        self.play(Create(segments), FadeIn(dots, lag_ratio=0.04), run_time=4)
+        self.play(Create(running_mean_path), run_time=5)
+        self.play(FadeIn(result))
         self.play(Wait(2))

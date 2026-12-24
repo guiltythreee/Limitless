@@ -102,6 +102,7 @@ const mime = {
   ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon",
+  ".mp4": "video/mp4", ".wasm": "application/wasm", ".mjs": "text/javascript; charset=utf-8",
   ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf",
 };
 const server = createServer((request, response) => {
@@ -152,6 +153,29 @@ try {
   await uiPage.setViewportSize({ width: 1280, height: 900 });
   await uiPage.goto(origin + basePath + "?lesson=" + encodeURIComponent(lessonId));
   await uiPage.getByRole("heading", { name: lesson.title }).waitFor();
+  if (lesson.resources?.length) {
+    const resourceRegion = uiPage.getByRole("region", { name: "Supplementary learning tools" });
+    await resourceRegion.waitFor();
+    const cards = uiPage.locator("[data-lesson-resource]");
+    assert.equal(await cards.count(), lesson.resources.length, "every lesson resource should render exactly once");
+    for (const resource of lesson.resources) {
+      const card = uiPage.locator('[data-lesson-resource="' + resource.id + '"]');
+      assert.equal(await card.count(), 1, "missing resource card: " + resource.id);
+      if (resource.kind === "video") {
+        assert.equal(await card.locator("video").getAttribute("poster"), resource.poster);
+        assert.equal(await card.locator("video source").getAttribute("src"), resource.src);
+        const media = await uiPage.request.get(origin + resource.src);
+        assert.equal(media.status(), 200, "published lesson video must be reachable");
+        assert.match(media.headers()["content-type"] || "", /video\/mp4/i);
+        const poster = await uiPage.request.get(origin + resource.poster);
+        assert.equal(poster.status(), 200, "published lesson video poster must be reachable");
+      } else {
+        const action = card.locator("[data-resource-action]");
+        assert.equal(await action.getAttribute("href"), resource.href);
+        assert.equal(await action.getAttribute("target"), "_blank");
+      }
+    }
+  }
   await assertCompactIntro(uiPage, config.courseHero, moduleName + " desktop course intro", { maxHeadingPx: 56, maxPaddingPx: 30 });
   await captureScreenshot(uiPage, "course-desktop-dark");
   await setStudyWorkspaceScreenshotTheme(uiPage, "light");

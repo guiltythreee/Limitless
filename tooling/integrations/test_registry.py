@@ -38,6 +38,21 @@ class IntegrationRegistryTests(unittest.TestCase):
         broken["integrations"][0]["contract_test_paths"][0] = "tooling/missing/not-a-test.py"
         self.assertTrue(any("path does not exist" in error for error in validate(broken)))
 
+    def test_registry_paths_cannot_escape_repository(self):
+        for unsafe_path in ("../../outside.txt", "/etc/passwd", "C:\\Windows\\win.ini"):
+            with self.subTest(path=unsafe_path):
+                broken = copy.deepcopy(self.data)
+                broken["integrations"][0]["components"][0]["version_sources"][0]["path"] = unsafe_path
+                self.assertTrue(any("must stay inside the repository" in error for error in validate(broken)))
+
+    def test_malformed_registry_paths_fail_validation_without_type_errors(self):
+        broken = copy.deepcopy(self.data)
+        broken["integrations"][0]["components"][0]["version_sources"][0]["path"] = None
+        broken["integrations"][1]["owner_paths"] = "not-an-array"
+        errors = validate(broken)
+        self.assertTrue(any("path must be a non-empty repository-relative string" in error for error in errors))
+        self.assertTrue(any("owner_paths must be a non-empty array" in error for error in errors))
+
     def test_adopted_integrations_wait_for_first_scheduled_health_run(self):
         adopted = [item for item in self.data["integrations"] if item["id"] != "lean-formal-verification"]
         self.assertEqual(len(adopted), 11)
@@ -54,11 +69,15 @@ class IntegrationRegistryTests(unittest.TestCase):
         broken["integrations"][0]["components"][0]["update_monitor"] = "automatic_merge"
         self.assertTrue(any("update_monitor is invalid" in error for error in validate(broken)))
 
-    def test_lean_is_recorded_as_unmerged_not_active(self):
+    def test_lean_is_recorded_as_merged_active_pilot(self):
         lean = next(item for item in self.data["integrations"] if item["id"] == "lean-formal-verification")
-        self.assertEqual(lean["lifecycle_status"], "pilot_unmerged")
+        self.assertEqual(lean["lifecycle_status"], "active")
         self.assertEqual(lean["health"]["status"], "awaiting_expert_review")
-
+        self.assertTrue(all(not path.startswith("PR #") for path in lean["owner_paths"]))
+        self.assertTrue(all(not path.startswith("PR #") for path in lean["contract_test_paths"]))
+        for component in lean["components"]:
+            for source in component.get("version_sources", []):
+                self.assertFalse(source["path"].startswith("PR #"))
 
     def test_reader_runtime_versions_and_local_sources_are_registered(self):
         reader = next(item for item in self.data["integrations"] if item["id"] == "reader-runtime-assets")
