@@ -1,8 +1,8 @@
 # Limitless visual quality assurance roadmap
 
-**Status:** fresh-export baseline executed; shared hydration defect and contrast findings are being remediated before strict adoption.  
+**Status:** exact-source 72-case audit implemented; strict mode is enabled on this branch. Merge remains blocked until the corrected source passes with zero serious or critical accessibility findings and zero functional failures.  
 **Related foundation:** [PR #1499 — Shared visual foundation](https://github.com/guiltythreee/Limitless/pull/1499); [PR #1501 — Post-hydration account script](https://github.com/guiltythreee/Limitless/pull/1501).  
-**Working branch:** project/site-visual-quality-audit-current-main-20261225.  
+**Working branch:** qa/site-visual-quality-strict-20261225.  
 **Purpose:** make visual quality a continuously verified property of the product, not a one-time redesign or a reviewer memory test.
 
 This is an internal engineering plan. It does not introduce a learner-facing dashboard, a second design system, or a blanket reskin.
@@ -63,7 +63,7 @@ Checks:
 - The saved theme is applied and remains the authoritative theme.
 - No page-wide horizontal overflow.
 - Run axe against WCAG A/AA, WCAG 2.1/2.2 AA and best-practice rules.
-- Record all findings across every route even when one case fails; always write the JSON report and capture screenshots where a page rendered. Route, browser, asset, overflow, audit errors and critical violations fail CI. During initial baseline adoption, serious violations are reported for triage. After the existing baseline is measured and remediated, enable strict mode so serious violations fail too.
+- Record all findings across every route even when one case fails; always write the JSON report and capture screenshots where a page rendered. Route, browser, asset, overflow, audit errors and critical violations fail CI. This branch sets `VISUAL_QUALITY_STRICT=1`: serious violations also fail. Do not merge the gate until the combined source passes with zero serious findings; do not lower thresholds to obtain a pass.
 - Save desktop/mobile screenshots for both themes to a CI artifact.
 
 **Important:** axe does not prove every visual requirement. Canvas, image-backed text, dynamic states and subject-specific interactions need explicit tests and human review.
@@ -123,8 +123,8 @@ A private developer-facing view may summarise route/theme coverage, unresolved a
 | Stage | Scope | Merge behaviour |
 |---|---|---|
 | 0 — Foundation | Shared tokens and changed-line CSS policy | Existing checks; visual foundation PR must be reconciled and validated |
-| 1 — Browser baseline | Representative routes, themes, viewports, axe and screenshots | Critical accessibility, JS errors, route failures and page overflow fail; serious findings reported |
-| 2 — Baseline cleanup | Triage serious violations and known route-specific exceptions | Enable strict serious-violation failure after measured baseline is clean enough |
+| 1 — Browser baseline | Representative routes, themes, viewports, axe and screenshots | Exact-source 72-case report and screenshots are produced; critical accessibility, JS errors, route failures and page overflow fail |
+| 2 — Baseline cleanup | Triage serious violations and known route-specific exceptions | Strict mode is enabled in this branch; merge is blocked until serious findings are zero or individually justified by a documented, reviewed exception |
 | 3 — Visual regression | Human-approved screenshot baselines | Unexpected diffs require review; intentional changes require approved baseline update |
 | 4 — Full acceptance | More routes, content states, zoom, keyboard and domain-specific interactions | Required checks for all affected routes/components |
 | 5 — Production feedback | Post-deploy smoke and quality trend | Detect and report regressions; no automatic production mutation |
@@ -148,7 +148,7 @@ The required check names must be added to main branch protection/rulesets by an 
 - [x] Add a pull-request workflow using the existing static test server.
 - [x] Upload screenshots and machine-readable audit results for review.
 - [ ] Validate exact-head CI and tune only evidenced failures.
-- [ ] After PR #1468 is merged, link the canonical visual standard and make the browser gate part of its ongoing enforcement.
+- [ ] After PRs #1499 and #1501 are merged and this strict audit is green, link the canonical visual standard and request the exact browser-quality check be made required in repository branch protection. This last administrative action is not claimed complete until verified.
 
 ## 7. Explicitly out of scope for the first pass
 
