@@ -50,7 +50,10 @@ export function simulateAutonomousDealer(options = {}) {
     mid += (random() - 0.5) * 0.12;
     const side = random() < 0.5 ? "BUY" : "SELL";
     const quantity = 1 + Math.floor(random() * 4);
-    const customerTolerance = 0.08 + random() * 0.62;
+    // The archived challenge statement illustrates a hidden tolerance up to 15.8% of X.
+    // Uniform sampling is a teaching assumption, not a claim about the organiser's distribution.
+    const customerToleranceFraction = random() * 0.158;
+    const customerTolerance = mid * customerToleranceFraction;
     // This one-step teaching model matches immediately at the current mid.
     // The real challenge evaluates the hidden distance against the exchange price at match time.
     const customerLimit = side === "BUY" ? mid + customerTolerance : mid - customerTolerance;
@@ -101,6 +104,8 @@ export function simulateAutonomousDealer(options = {}) {
         quantity,
         quote: Number(quote.toFixed(4)),
         rivalQuote: Number(rivalQuote.toFixed(4)),
+        midAtMatch: Number(mid.toFixed(4)),
+        customerToleranceFraction: Number(customerToleranceFraction.toFixed(6)),
         customerLimit: Number(customerLimit.toFixed(4)),
         eligible,
         rivalEligible,
