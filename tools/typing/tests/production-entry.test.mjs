@@ -48,6 +48,12 @@ test("Bookkeys' inline EPUB parser matches the shared parser used by Lectern", (
   assert.equal(inlineEpubParser, sharedEpubParser, "Bookkeys and Lectern share one tested EPUB parser implementation");
 });
 
+test("Bookkeys shell reserves a visible account row above the reader iframe", () => {
+  assert.match(shell, /<div class="topbar-actions" aria-label="Account"><\/div>/);
+  assert.match(shell, /\.navbar \{[\s\S]*?display: flex;[\s\S]*?height: 44px;/);
+  assert.match(shell, /\.navbar \.nav-links \{ display: none; \}/);
+});
+
 test("production shell opens the preserved standalone Bookkeys implementation", () => {
   assert.match(shell, /<iframe[^>]+src=["']bookkeys-legacy\.html["']/i);
   assert.doesNotMatch(shell, /<iframe[^>]+src=["']bookkeys-app\//i);

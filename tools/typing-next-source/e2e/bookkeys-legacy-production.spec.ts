@@ -3,10 +3,17 @@ import { expect, test } from "@playwright/test";
 test("the deployed Bookkeys shell loads the working legacy reader and its core controls", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  const cspErrors: string[] = [];
+  page.on("console", message => {
+    if (message.type() === "error" && /Content Security Policy directive.*img-src/.test(message.text()) && /themes\/shared\//.test(message.text())) {
+      cspErrors.push(message.text());
+    }
+  });
 
   const response = await page.goto("/tools/typing/", { waitUntil: "domcontentloaded" });
   expect(response?.ok(), "the production Bookkeys shell must return a successful response").toBeTruthy();
 
+  await expect(page.locator(".navbar .ll-account")).toBeVisible();
   const iframe = page.locator('iframe[title="Bookkeys — Typing Trainer"]');
   await expect(iframe).toHaveAttribute("src", "bookkeys-legacy.html");
   const reader = page.frameLocator('iframe[title="Bookkeys — Typing Trainer"]');
@@ -37,6 +44,7 @@ test("the deployed Bookkeys shell loads the working legacy reader and its core c
   await expect(reader.locator("#loader")).toBeHidden();
 
   expect(pageErrors, "the shell and embedded reader must not throw uncaught browser exceptions").toEqual([]);
+  expect(cspErrors, "same-origin Bookkeys theme images must be permitted by the reader CSP").toEqual([]);
 });
 
 test("the old Bookkeys URL resolves to the preserved standalone reader", async ({ page }) => {
@@ -45,7 +53,7 @@ test("the old Bookkeys URL resolves to the preserved standalone reader", async (
 
   const response = await page.goto("/tools/typing/bookkeys.html", { waitUntil: "domcontentloaded" });
   expect(response?.ok()).toBeTruthy();
-  await expect(page).toHaveURL(/\/tools\/typing\/bookkeys-legacy\.html(?:[?#].*)?$/);
+  await expect(page).toHaveURL(/\/tools\/typing\/bookkeys-legacy(?:\.html)?(?:[?#].*)?$/);
   await expect(page.locator("#app")).toBeVisible();
   await expect(page.locator("#openLoader")).toBeVisible();
   await expect(page.locator("#openSettings")).toBeVisible();

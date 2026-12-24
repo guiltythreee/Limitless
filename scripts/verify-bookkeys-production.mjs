@@ -44,9 +44,11 @@ const legacyUrl = new URL("/tools/typing/bookkeys-legacy.html", origin);
 const legacyResponse = await fetchWithRetry(legacyUrl);
 assert.match(legacyResponse.headers.get("content-type") || "", /text\/html/i);
 const legacyHtml = await legacyResponse.text();
-for (const id of ["app", "openLibrary", "openLoader", "openSettings", "shelfTabs", "pdfInput", "bookText"]) {
+for (const id of ["app", "openLibrary", "openLoader", "openSettings", "closeSettings", "shelfTabs", "pdfInput", "bookText"]) {
   assert.match(legacyHtml, new RegExp(`id=["']${id}["']`), `the deployed reader must include #${id}`);
 }
+assert.match(legacyHtml, /img-src 'self' data: blob:/i,
+  "the preserved reader CSP must permit same-origin theme images");
 assert.match(legacyHtml, /<script\b/i, "the preserved reader must include its standalone runtime");
 
 const localAssets = new Set();
