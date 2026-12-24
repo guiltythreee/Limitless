@@ -138,6 +138,13 @@ assert.deepEqual(keyboardSelections, ["four", "one", "one", "four"], "keyboard n
 console.log("Shared study mode tabs: 35 assertions passed");
 
 for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
+  const coursePage = readFileSync(resolve(root, app, "app/page.tsx"), "utf8");
+  const heroDescription = coursePage.match(/<p className="mt-6 max-w-xl text-sm leading-7 text-dim md:text-base">([^<]+)<\/p>/);
+  assert.ok(heroDescription, `${app} keeps its course introduction in the shared compact paragraph slot`);
+  assert.ok(heroDescription[1].trim().length <= 100, `${app} course introduction stays under 100 characters so the Study workspace enters the first screen sooner`);
+}
+
+for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
   const practice = readFileSync(resolve(root, app, "app/components/Practice.tsx"), "utf8");
   assert.ok(practice.includes('data-study-review-menu="true"'), `${app} groups secondary review destinations in one disclosure`);
   assert.ok(practice.includes("Browse chapters"), `${app} keeps chapter browsing reachable without a peer navigation row`);
