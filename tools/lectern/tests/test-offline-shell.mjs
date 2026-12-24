@@ -52,7 +52,7 @@ assert.equal((worker.match(/"\/site-theme\.js"/g) || []).length, 2, "offline wor
 assert.match(worker, /limitless-lectern-app-v5/, "the expanded runtime asset set must use a new cache version");
 assert.match(client, /limitless-lectern-app-v5/, "offline client and worker cache versions must match");
 assert.ok(included.has("/shared/visual/foundation.css"), "shared visual foundation must be part of the offline app shell");
-assert.equal((worker.match(/"\\/shared\\/visual\\/foundation\\.css"/g) || []).length, 2, "offline worker must allowlist and serve the shared visual foundation");
+assert.equal((worker.match(/"\/shared\/visual\/foundation\.css"/g) || []).length, 2, "offline worker must allowlist and serve the shared visual foundation");
 assert.ok(included.has("/tools/lectern/offline.js"));
 for (const match of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)=["']([^"']+)["'][^>]*>/gi)) {
   const value = match[1];
