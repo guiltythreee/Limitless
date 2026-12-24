@@ -206,7 +206,7 @@ export default function Home() {
         <div className="subtle-grid absolute inset-0 opacity-50" />
         <div className="pointer-events-none absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full border border-gold/10" />
         <div className="pointer-events-none absolute -right-12 -top-20 h-[320px] w-[320px] rounded-full border border-gold/10" />
-        <div className="algebra-hero-inner relative mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-[1.3fr_.7fr] md:items-center md:px-10 md:py-20">
+        <div className="algebra-hero-inner relative mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-1 md:items-center md:px-10 md:py-20">
           <div className="art-text">
             <div className="eyebrow mb-5">A chamber of linear thought</div>
             <h1 className="serif max-w-3xl text-4xl leading-[1.1] text-parchment sm:text-5xl md:text-7xl">Learn the language<br/><span className="italic text-gold">of linear maps.</span></h1>
