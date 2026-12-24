@@ -1,4 +1,4 @@
-:HL["/logical-reasoning/_next/static/chunks/109q2937lgw-d.css","style"]
-:HL["/logical-reasoning/_next/static/chunks/3sove8wwcqxpp.css","style"]
+:HL["/logical-reasoning/_next/static/chunks/3klgy7g4olg0j.css","style"]
+:HL["/logical-reasoning/_next/static/chunks/2pnw6rz8gjlvt.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"logical-reasoning-b057b0d9f93656baf3d4","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"logical-reasoning-f2b022eac3ef8538d7f0","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
