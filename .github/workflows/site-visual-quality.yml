@@ -43,6 +43,7 @@ jobs:
   # This is a local build-only artifact; the reusable workflow has no deploy action.
   stage-static-exports:
     name: Build and stage all five exact-source exports (non-production)
+    # actionlint 1.7.12 cannot parse GitHub's $/ self-repository form yet; keep ./ for full reusable-workflow input/secret validation.
     uses: ./.github/workflows/build-and-stage-static-exports.yml # zizmor: ignore[self-repository]
     permissions:
       contents: read
