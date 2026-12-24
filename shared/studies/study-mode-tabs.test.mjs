@@ -335,6 +335,12 @@ for (const [app, auditPath] of visualReviewAudits) {
   assert.ok(audit.includes('"studies-desktop-dark"') && audit.includes('"studies-mobile-dark"'), `${app} captures the Studies page at desktop and mobile widths`);
   assert.ok(audit.includes('"studies-desktop-light"') && audit.includes('"studies-mobile-light"'), `${app} captures the Studies page in both themes`);
   assert.ok(audit.includes('"course-desktop-dark"') && audit.includes('"course-mobile-dark"'), `${app} captures its main learning page at desktop and mobile widths`);
+  if (app === "statistics-source") {
+    assert.ok(audit.includes('"chapter-desktop-dark"') && audit.includes('"chapter-mobile-dark"'), "Statistics includes rendered chapter-reader screenshots");
+  } else {
+    assert.ok(audit.includes('"practice-desktop-dark"') && audit.includes('"practice-question-mobile-dark"'), `${app} includes the actual Practice workspace and mobile question player`);
+    assert.ok(audit.includes('"practice-filter-desktop-light"') && audit.includes('"practice-filter-mobile-light"'), `${app} captures Filter & sort in the light theme at both viewport sizes`);
+  }
 }
 for (const [app, workflowPath] of [
   ["probability", ".github/workflows/build-probability.yml"],
