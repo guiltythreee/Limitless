@@ -76,7 +76,11 @@ def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
                 f"JupyterLite contains a {size}-byte file above the per-file budget: "
                 f"{path.relative_to(root)}"
             )
-        input_total_bytes += size
+        # Source maps are removed before publication and are not part of the
+        # learner-facing asset budget. Keep the per-file and file-count guards
+        # above, but budget only bytes that survive distribution preparation.
+        if path.suffix.lower() != ".map":
+            input_total_bytes += size
         if input_total_bytes > MAX_DISTRIBUTION_BYTES:
             raise ValueError(
                 f"JupyterLite distribution is {input_total_bytes} bytes; budget is {MAX_DISTRIBUTION_BYTES}"
