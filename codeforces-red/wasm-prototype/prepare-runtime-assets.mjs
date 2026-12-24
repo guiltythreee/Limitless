@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { fetchWithRetry } from "./fetch-with-retry.mjs";
 
 const PROTOTYPE_ROOT = resolve("codeforces-red/wasm-prototype");
 const RUNTIME_ROOT = join(PROTOTYPE_ROOT, "runtime");
@@ -23,13 +24,12 @@ function sha256(bytes) {
 
 async function fetchPinnedText(repository, ref, path, expectedSha1) {
   const url = `https://raw.githubusercontent.com/${repository}/${ref}/${path}`;
-  const response = await fetch(url, {
+  const response = await fetchWithRetry(url, {
     headers: {
       "User-Agent": "Limitless-WASM-prototype-build",
       "Accept-Encoding": "identity",
     },
-    signal: AbortSignal.timeout(120000),
-  });
+  }, { failureLabel: "Pinned source fetch", timeoutMs: 120000 });
   if (!response.ok) throw new Error(`Pinned source fetch failed (${response.status}): ${url}`);
   const bytes = Buffer.from(await response.arrayBuffer());
   const actual = gitBlobSha1(bytes);
@@ -47,9 +47,9 @@ async function fetchPinnedJson(url) {
   // workflow's read-only token to avoid anonymous API rate limits on shared
   // GitHub-hosted runners; no token is needed for raw pinned asset downloads.
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const response = await fetch(url, {
-    headers,
-    signal: AbortSignal.timeout(120000),
+  const response = await fetchWithRetry(url, { headers }, {
+    failureLabel: "Pinned metadata fetch",
+    timeoutMs: 120000,
   });
   if (!response.ok) throw new Error(`Pinned metadata fetch failed (${response.status}): ${url}`);
   return response.json();
