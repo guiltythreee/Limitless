@@ -144,3 +144,95 @@ test("chapter export reuses the shared standalone packager without shipping the 
   assert.match(readerCss, /\.statistics-offline-controls/);
   assert.match(readerCss, /\.statistics-offline-cta/);
 });
+
+
+function installFakePracticeWindow(initial = {}, failWrites = 0) {
+  const values = new Map(Object.entries(initial));
+  const previousDescriptor = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const storage = {
+    getItem(key) {
+      return values.has(key) ? values.get(key) : null;
+    },
+    setItem(key, value) {
+      if (failWrites > 0) {
+        failWrites -= 1;
+        throw new Error("synthetic quota failure");
+      }
+      values.set(key, String(value));
+    },
+  };
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    writable: true,
+    value: { localStorage: storage },
+  });
+  return {
+    getItem: key => values.get(key) ?? null,
+    restore() {
+      if (previousDescriptor) Object.defineProperty(globalThis, "window", previousDescriptor);
+      else delete globalThis.window;
+    },
+  };
+}
+
+const sampleStatisticsAttempt = {
+  id: "test-attempt",
+  questionId: "chapter-01:E001",
+  optionId: "C",
+  correct: true,
+  elapsedMs: 1200,
+  submittedAt: 1_800_000_000_000,
+};
+
+test("Statistics practice refuses to replace malformed saved progress during retry", async () => {
+  const key = "limitless.statistics.practice.v1";
+  const fake = installFakePracticeWindow({ [key]: "{not valid JSON" });
+  try {
+    const store = await import("../app/practice/store.ts?malformed-retry-regression");
+    assert.equal(store.recordStatisticsPracticeAttempt(sampleStatisticsAttempt), false);
+    assert.equal(store.retryStatisticsPracticeSave(), false,
+      "retry must re-parse the saved record rather than enabling writes around the parser");
+    assert.equal(fake.getItem(key), "{not valid JSON",
+      "the corrupt record remains intact until the learner explicitly resolves it");
+  } finally {
+    fake.restore();
+  }
+});
+
+test("Statistics practice retries a transient write only against the verified storage baseline", async () => {
+  const key = "limitless.statistics.practice.v1";
+  const fake = installFakePracticeWindow({}, 1);
+  try {
+    const store = await import("../app/practice/store.ts?transient-write-regression");
+    assert.equal(store.recordStatisticsPracticeAttempt(sampleStatisticsAttempt), false,
+      "the first synthetic write fails");
+    assert.equal(fake.getItem(key), null, "a failed write must not publish a partial record");
+    assert.equal(store.retryStatisticsPracticeSave(), true,
+      "retry succeeds after the same record baseline remains available");
+    const saved = JSON.parse(fake.getItem(key));
+    assert.deepEqual(saved.attempts, [sampleStatisticsAttempt]);
+  } finally {
+    fake.restore();
+  }
+});
+
+test("Statistics practice preserves unknown root fields in an existing progress record", async () => {
+  const key = "limitless.statistics.practice.v1";
+  const initial = JSON.stringify({
+    attempts: [],
+    bookmarks: [],
+    drafts: {},
+    futureExtension: { retained: true },
+  });
+  const fake = installFakePracticeWindow({ [key]: initial });
+  try {
+    const store = await import("../app/practice/store.ts?extension-preservation-regression");
+    assert.equal(store.recordStatisticsPracticeAttempt(sampleStatisticsAttempt), true);
+    const saved = JSON.parse(fake.getItem(key));
+    assert.deepEqual(saved.futureExtension, { retained: true });
+    assert.deepEqual(saved.attempts, [sampleStatisticsAttempt]);
+  } finally {
+    fake.restore();
+  }
+});
+
