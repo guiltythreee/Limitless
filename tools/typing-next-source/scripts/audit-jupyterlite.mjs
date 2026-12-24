@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream, readdirSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
@@ -185,6 +185,12 @@ try {
         notebookPanelCount: document.querySelectorAll(".jp-NotebookPanel").length,
         codeCellCount: document.querySelectorAll(".jp-CodeCell").length,
       }));
+      let buildDirectoryFiles = [];
+      try {
+        buildDirectoryFiles = readdirSync(path.join(exportRoot, "jupyterlite", "build")).slice(0, 100);
+      } catch (directoryError) {
+        buildDirectoryFiles = [String(directoryError)];
+      }
       console.error("[JupyterLite browser diagnostics]", JSON.stringify({
         stage,
         pageState,
@@ -192,6 +198,7 @@ try {
         consoleErrors: consoleErrors.slice(-80),
         failedRequests: failedRequests.slice(-80),
         badResponses: badResponses.slice(-80),
+        buildDirectoryFiles,
       }, null, 2));
       throw error;
     }
