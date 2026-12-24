@@ -1,6 +1,8 @@
 // Deterministic teaching simulator for RFQ quote economics.
-// It is intentionally simpler than the 2026 competition runner: it models one product,
-// hidden customer limits, a single rival, informed-flow markouts and a costly final hedge.
+// It is intentionally simpler than the 2026 competition runner: one product, one rival,
+// hidden customer limits, informed-flow markouts and an aggregate final hedge-cost model.
+// Customer fills are allowed to breach position limits, as in the published challenge;
+// this toy model charges an explicitly illustrative penalty at each interval and settlement.
 function mulberry32(seed) {
   let state = seed >>> 0;
   return function random() {
@@ -29,6 +31,7 @@ export function simulateAutonomousDealer(options = {}) {
   const informedFlow = finite(options.informedFlow ?? 0.20, "informedFlow", 0, 0.60);
   const hedgeCostPerUnit = finite(options.hedgeCostPerUnit ?? 0.025, "hedgeCostPerUnit", 0, 1);
   const positionLimit = finite(options.positionLimit ?? 40, "positionLimit", 1, 500);
+  const limitPenaltyPerUnit = finite(options.limitPenaltyPerUnit ?? 0.025, "limitPenaltyPerUnit", 0, 1);
   const random = mulberry32(seed);
 
   let mid = 100;
@@ -38,6 +41,9 @@ export function simulateAutonomousDealer(options = {}) {
   let customerNotional = 0;
   let absoluteInventoryTotal = 0;
   let maximumAbsoluteInventory = 0;
+  let positionLimitPenalty = 0;
+  let breachIntervals = 0;
+  let maximumBreachUnits = 0;
   const ledger = [];
 
   for (let index = 0; index < rfqCount; index += 1) {
@@ -45,6 +51,8 @@ export function simulateAutonomousDealer(options = {}) {
     const side = random() < 0.5 ? "BUY" : "SELL";
     const quantity = 1 + Math.floor(random() * 4);
     const customerTolerance = 0.08 + random() * 0.62;
+    // This one-step teaching model matches immediately at the current mid.
+    // The real challenge evaluates the hidden distance against the exchange price at match time.
     const customerLimit = side === "BUY" ? mid + customerTolerance : mid - customerTolerance;
     const rivalHalfSpread = 0.04 + random() * 0.42;
     const rivalQuote = side === "BUY" ? mid + rivalHalfSpread : mid - rivalHalfSpread;
@@ -53,10 +61,10 @@ export function simulateAutonomousDealer(options = {}) {
     const eligible = side === "BUY" ? quote <= customerLimit : quote >= customerLimit;
     const rivalEligible = side === "BUY" ? rivalQuote <= customerLimit : rivalQuote >= customerLimit;
     const best = !rivalEligible || (side === "BUY" ? quote < rivalQuote : quote > rivalQuote);
-    const nextInventory = inventory + (side === "BUY" ? -quantity : quantity);
-    const withinLimit = Math.abs(nextInventory) <= positionLimit;
-    const filled = eligible && best && withinLimit;
 
+    // Customer fills can breach a limit. Do not silently reject them: the challenge
+    // penalises excess inventory at interval boundaries and again at settlement.
+    const filled = eligible && best;
     if (filled) {
       if (side === "BUY") {
         cash += quantity * quote;
@@ -68,6 +76,12 @@ export function simulateAutonomousDealer(options = {}) {
       filledOrders += 1;
       customerNotional += quantity * quote;
     }
+
+    const breachUnits = Math.max(0, Math.abs(inventory) - positionLimit);
+    const intervalPenalty = breachUnits * limitPenaltyPerUnit;
+    if (breachUnits > 0) breachIntervals += 1;
+    positionLimitPenalty += intervalPenalty;
+    maximumBreachUnits = Math.max(maximumBreachUnits, breachUnits);
 
     const informed = random() < informedFlow;
     const randomMove = (random() - 0.5) * 0.16;
@@ -91,8 +105,9 @@ export function simulateAutonomousDealer(options = {}) {
         eligible,
         rivalEligible,
         best,
-        withinLimit,
         filled,
+        breachUnits,
+        intervalPenalty: Number(intervalPenalty.toFixed(4)),
         informed,
         inventoryAfterFill: inventory,
         midAfter: Number(mid.toFixed(4))
@@ -102,7 +117,10 @@ export function simulateAutonomousDealer(options = {}) {
 
   const markedPnlBeforeHedge = cash + inventory * mid;
   const hedgeCost = Math.abs(inventory) * hedgeCostPerUnit + Math.pow(Math.abs(inventory), 2) * 0.001;
-  const netPnl = markedPnlBeforeHedge - hedgeCost;
+  const settlementBreachUnits = Math.max(0, Math.abs(inventory) - positionLimit);
+  const settlementPenalty = settlementBreachUnits * limitPenaltyPerUnit;
+  positionLimitPenalty += settlementPenalty;
+  const netPnl = markedPnlBeforeHedge - hedgeCost - positionLimitPenalty;
   const fillRate = filledOrders / rfqCount;
 
   return {
@@ -113,6 +131,13 @@ export function simulateAutonomousDealer(options = {}) {
     fillRate: Number(fillRate.toFixed(4)),
     markedPnlBeforeHedge: Number(markedPnlBeforeHedge.toFixed(4)),
     hedgeCost: Number(hedgeCost.toFixed(4)),
+    positionLimit,
+    limitPenaltyPerUnit,
+    breachIntervals,
+    maximumBreachUnits,
+    settlementBreachUnits,
+    settlementPenalty: Number(settlementPenalty.toFixed(4)),
+    positionLimitPenalty: Number(positionLimitPenalty.toFixed(4)),
     netPnl: Number(netPnl.toFixed(4)),
     inventoryBeforeHedge: inventory,
     finalInventoryAfterHedge: 0,
