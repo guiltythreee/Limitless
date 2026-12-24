@@ -256,8 +256,13 @@ try {
   const mobilePromptBounds = await uiPage.locator('[data-learning-player-content="true"] .qtext').first().boundingBox();
   assert.ok(mobileActionBounds && mobilePromptBounds && mobileActionBounds.y >= mobilePromptBounds.y + mobilePromptBounds.height,
     "the mobile action bar must sit below the question prompt rather than cover it");
+  const disabledCheckAnswer = mobileActionBar.getByRole("button", { name: "Check Answer" });
+  assert.equal(await disabledCheckAnswer.evaluate(element => getComputedStyle(element).opacity), "0.82",
+    "the disabled mobile Check Answer control retains readable opacity before an answer is selected");
   await captureScreenshot(uiPage, "practice-question-mobile-dark");
   await setStudyWorkspaceScreenshotTheme(uiPage, "light");
+  assert.equal(await disabledCheckAnswer.evaluate(element => getComputedStyle(element).opacity), "0.82",
+    "light theme keeps the same readable disabled-action opacity");
   await captureScreenshot(uiPage, "practice-question-mobile-light");
   await setStudyWorkspaceScreenshotTheme(uiPage, "dark");
   await uiPage.getByRole("button", { name: "Back to the list" }).click();
