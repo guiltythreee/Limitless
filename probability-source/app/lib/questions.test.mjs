@@ -34,7 +34,7 @@ test("the seven numeric items without explicit precision retain their exact inde
   const expected = [
     ["divisible by none of 2, 3, 5", 26],
     ["divisible by 3, 5 or 7", 543],
-    ["no bin is empty", 150],
+    ["In how many outcomes is no bin empty?", 150],
     ["coprime to 60", 16],
     ["expected number of further boxes", 9],
     ["D_6", 265],

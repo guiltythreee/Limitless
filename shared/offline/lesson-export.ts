@@ -34,7 +34,16 @@ export const OFFLINE_LESSON_EXPORT_VERSION = 1;
 export function gradeOfflineAnswer(item: OfflineQuizItem, picked: number[]) {
   if (item.numericAnswer) {
     const valid = picked.length === 1 && Number.isFinite(picked[0]);
-    const correct = valid && Math.abs(picked[0] - item.numericAnswer.value) <= item.numericAnswer.tolerance;
+    // Match the workspace grader: when the prompt requests decimal places,
+    // accept only the unambiguous rounding interval, not the wider bank tolerance.
+    const precision = item.question.match(/\\bto\\s+(\\d+)\\s+decimal\\s+places?\\b/i);
+    const places = precision ? Math.min(15, Number(precision[1])) : undefined;
+    const target = places === undefined ? item.numericAnswer.value : Number(item.numericAnswer.value.toFixed(places));
+    const requestedTolerance = places === undefined ? Number.POSITIVE_INFINITY : 0.5 * 10 ** -places;
+    const tolerance = Math.min(item.numericAnswer.tolerance, requestedTolerance);
+    const roundingSlack = Number.EPSILON * Math.max(1, Math.abs(target)) * 4;
+    const distance = valid ? Math.abs(picked[0] - target) : Number.POSITIVE_INFINITY;
+    const correct = valid && (distance === 0 || distance < tolerance - roundingSlack);
     return { score: correct ? 1 : 0, status: correct ? "correct" : "incorrect" };
   }
   const right = item.answers ?? [item.answer];
