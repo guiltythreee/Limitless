@@ -23,6 +23,7 @@ export function createStudyWorkspaceScreenshotter(scope) {
 
 /** Apply the same persisted theme contract used by the study app headers. */
 export async function setStudyWorkspaceScreenshotTheme(page, theme) {
+  if (!process.env.STUDY_WORKSPACE_SCREENSHOT_DIR) return;
   if (theme !== "dark" && theme !== "light") throw new TypeError("Unknown study theme: " + theme);
   await page.evaluate((nextTheme) => {
     document.documentElement.dataset.theme = nextTheme;
