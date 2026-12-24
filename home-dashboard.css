@@ -935,3 +935,8 @@ html[data-theme="light"] .learning-pulse-details>summary span:last-child { color
   gap: 12px;
   padding: 0 14px 14px;
 }
+
+
+/* Light-theme labels must retain readable contrast on pale dashboard surfaces. */
+html[data-theme="light"] .global-search kbd { color:#4f657b; }
+html[data-theme="light"] .learning-pulse-details>summary span:last-child { color:#4c647a; }
