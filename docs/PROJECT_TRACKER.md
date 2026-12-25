@@ -1,6 +1,14 @@
 # Current PR reconciliation checkpoint — 25 December 2026
 
-**Verified main:** `7415663e2da2918cdca30126f124fc9fa65b43c0`. This supersedes the older 24 December release checkpoint below for PR reconciliation; historical production evidence remains historical unless rerun.
+**Verified main:** `945097dc870a4420055899194aef0eb81ea6a5c6`. The five academic exports and freshness-gated Cloudflare deployment passed on this commit; historical production evidence remains historical unless rerun.
+
+## Visual development — 25 December 2026
+
+- Recovered the visual foundation and strict site-quality work from draft PR #1505 onto current main without wholesale-merging its stale branch. The new integration branch is `integration/visual-foundation-mainline-945097-20261225`, based on `945097dc870a4420055899194aef0eb81ea6a5c6`.
+- Reused the existing global theme runtime, Studies tokens/components, Playwright + axe installation and discipline-owned layouts. Added semantic palette foundations, route adapters, offline cache updates, changed-line visual policy and the strict 12-route × 2-theme × 3-viewport browser audit.
+- Preserved the original #1505 branch and draft PR for provenance. Did not copy its unrelated rewrite of the prototype static-export workflow. The two true mainline overlaps were reconciled rather than overwritten.
+- Exact-head CI, the strict 72-case audit and screenshot review remain pending. Do not merge or deploy until functional/layout failures and serious/critical axe findings are resolved; keep Metallurgy's manually curated design protected.
+- #1514 study practice-control redesign is merged separately; the visual foundation work must retain its new learner-experience CSS and the latest discipline page changes.
 
 ## Completed during reconciliation
 
