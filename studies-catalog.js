@@ -213,7 +213,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "probability-topic-random-walks-and-gambler-s-ruin",
         "kind": "topic",
-        "title": "Random walks and gambler’s ruin",
+        "title": "Absorbing random walks and boundary hitting",
         "description": "expanded · elective",
         "parentId": "probability-course"
       },
@@ -472,8 +472,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "gamblers-ruin",
         "kind": "lesson",
-        "title": "First-Step Analysis & Gambler's Ruin",
-        "description": "Use first-step analysis to solve a classic random-walk problem.",
+        "title": "Absorbing Random Walks & Boundary Hitting",
+        "description": "Use first-step equations to analyze finite-state hitting probabilities and absorption times.",
         "route": "/probability/?lesson=gamblers-ruin",
         "parentId": "probability-topic-random-walks-and-gambler-s-ruin"
       },

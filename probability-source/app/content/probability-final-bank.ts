@@ -2,10 +2,10 @@ import type { QuizItem } from "./types";
 
 /**
  * Reviewed quant-prep question bank (MCQ-QS). Replaces every earlier quiz source for the lessons it covers.
- * 567 questions across 57 lessons: every answer re-derived by code or by hand, one correct option, three tagged wrong options,
- * an explanation for every wrong option, and answer positions balanced across A to D.
+ * 597 questions across 57 lessons: every answer re-derived by code or by hand, one correct option, three tagged wrong options,
+ * an explanation for every wrong option, and answer positions distributed across A to D.
  */
-export const finalQuizBank: Record<string, QuizItem[]> = {
+export const finalQuizBank: Record<string, QuizItem[]>{
   "axioms": [
     {
       "question": "Which of the following probability assignments is impossible?",
@@ -3309,176 +3309,103 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
   ],
   "gamblers-ruin": [
     {
-      "question": "A player starts with 1 unit, the target is 3 units, and p = 0.6. What is the probability of reaching the target before ruin?",
+      "question": "For a finite Markov chain, let hᵢ be the probability of reaching absorbing set U before absorbing set L. What equation follows by conditioning on the next state?",
       "options": [
-        "1/3",
-        "0.6",
-        "9/19",
-        "10/19"
+        "hᵢ = 1 + Σⱼ Pᵢⱼhⱼ",
+        "hᵢ = Σⱼ Pᵢⱼhⱼ",
+        "hᵢ = P(i∈U)",
+        "hᵢ = Σⱼ Pⱼᵢhⱼ"
       ],
-      "answer": 2,
-      "explanation": "Answer (C). Here q = 0.4 and ρ = q/p = 2/3. Thus r₁ = (1 − 2/3)/(1 − (2/3)³) = (1/3)/(19/27) = 9/19 ≈ 0.474. Why the others are wrong: (A) 1/3 = i/N is the fair-game answer. The bias p = 0.6 raises the chance above 1/3. (B) 0.6 is the single-bet win probability. Reaching 3 needs a run of wins. (D) 10/19 = 1 − 9/19 is the probability of ruin, not of reaching the target.",
+      "answer": 1,
+      "explanation": "The Markov property and the law of total probability give hᵢ=ΣⱼPᵢⱼhⱼ, with the absorbing boundary values included. The added 1 belongs to expected time; P(i∈U) is not a hitting probability from a transient state; the final expression uses incoming rather than outgoing transition probabilities.",
       "difficulty": "medium",
       "source": "legacy-325"
     },
     {
-      "question": "You win each bet with probability p=0.6. Start with USD 2, target USD 4. Find the probability of reaching USD 4 before USD 0. Give your answer to 4 decimal places.",
+      "question": "A chain has absorbing states L,U and transient states A,B. From A it moves to L or B with probability 1/2 each; from B it moves to A or U with probability 1/2 each. What is P_A(T_U<T_L)? Give four decimal places.",
       "options": [],
       "answer": 0,
       "numericAnswer": {
-        "value": 0.692308,
+        "value": 0.3333333333333333,
         "tolerance": 0.00005
       },
-      "explanation": "(1-ρ^2)/(1-ρ^4)=(9)/(13)≈0.6923 with ρ=(2)/(3). Step 1: ρ=(q)/(p)=(0.4)/(0.6)=(2)/(3). Step 2: r_2=(1-ρ^2)/(1-ρ^4)=(1-4/9)/(1-16/81)=(5/9)/(65/81). Step 3: =(5·9)/(65)=(9)/(13)≈0.6923. Also (1-ρ^2)/(1-ρ^4)=(1)/(1+ρ^2).",
+      "explanation": "Let h_A,h_B be the hitting probabilities. The first-step equations are h_A=h_B/2 and h_B=h_A/2+1/2. Substitution gives h_B=2/3 and h_A=1/3≈0.3333.",
       "difficulty": "medium",
       "source": "gamblers-ruin-b05"
     },
     {
-      "question": "A city has 100,000 people, one of whom is guilty. A test always matches the guilty person and falsely matches an innocent one with probability (1)/(1000). A randomly chosen person matches. What is the probability they are guilty? Give your answer to 4 decimal places.",
-      "options": [],
-      "answer": 0,
-      "numericAnswer": {
-        "value": 0.009901,
-        "tolerance": 0.00005
-      },
-      "explanation": "≈(1)/(101)≈0.0099. Step 1: Prior: P(G)=10^(-5). Step 2: P(match)=10^(-5)·1+(1-10^(-5))·10^(-3)≈1.01×10^(-3). Step 3: P(G|match)≈(10^(-5))/(1.01×10^(-3))≈0.0099: about 100 innocent people also match.",
-      "difficulty": "medium",
-      "source": "simpson-prosecutor-b05"
-    },
-    {
-      "question": "Which statements about Simpson's paradox are true? Select all that apply.",
+      "question": "For hᵢ=Pᵢ(T_U<T_L), what boundary values must be imposed?",
       "options": [
-        "The overall success rate is a weighted average of the subgroup rates.",
-        "It can occur even when every calculation is correct.",
-        "It proves that the data must have been recorded wrongly.",
-        "When the confounder is a genuine cause, comparing within its levels is usually the fair comparison."
+        "h=1 on L and h=0 on U",
+        "h=0 on both L and U",
+        "h=0 on L and h=1 on U",
+        "h=1 on both L and U"
       ],
-      "answer": 0,
-      "answers": [
-        0,
-        1,
-        3
-      ],
-      "explanation": "Answer (A, B, D). A, B, D true; C false. Step 1: A is total probability. Step 2: B: the kidney-stone numbers are a real example. Step 3: C is false: the paradox is a feature of weighted averages, not a data error. Step 4: D: it compares like with like.",
-      "difficulty": "medium",
-      "source": "simpson-prosecutor-b06"
-    },
-    {
-      "question": "A gambler wins each 1-unit bet with probability 2/3 and loses with probability 1/3. Starting with 2 units, what is the probability of reaching 5 units before going broke?",
-      "options": [
-        "3/31",
-        "2/3",
-        "2/5",
-        "24/31"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). With ρ = q/p = 1/2, P = (1 − ρ²)/(1 − ρ⁵) = (3/4)/(31/32) = 24/31 ≈ 0.774. Solving the first-step equations r(k) = (2/3) r(k+1) + (1/3) r(k−1) with r(0) = 0, r(5) = 1 gives the same value. Why the others are wrong: (A) Uses ρ = p/q instead of q/p in the formula. This gives the answer for a gambler with the losing odds. (B) Reads the single-bet win probability as the answer. Reaching 5 needs a run of several wins. (C) Uses i/N, which is only valid when the game is fair (p = 1/2).",
+      "answer": 2,
+      "explanation": "Starting in L means the target U has not been reached first, so h=0; starting in U means the target has already been reached, so h=1. The other options reverse or erase the boundary conditions.",
       "difficulty": "medium",
       "source": "new-P10"
     },
     {
-      "question": "A fair ±1 random walk starts at 3 and stops as soon as it reaches 0 or 10. What is the expected number of steps until it stops?",
+      "question": "Let Q be the transient-to-transient transition matrix and rᵢ the one-step probability of entering U. Which system determines the hitting probabilities?",
       "options": [
-        "30",
-        "10",
-        "21",
-        "9"
+        "(I+Q)h=r",
+        "Qh=r",
+        "(I−Qᵀ)h=r",
+        "(I−Q)h=r"
       ],
-      "answer": 2,
-      "explanation": "Answer (C). For a fair ±1 walk, S² − n is a martingale. Stopping at 0 or 10 starting from 3: E[S_T²] = E[T] + 3². The walk ends at 10 with probability 3/10 and at 0 with probability 7/10, so E[S_T²] = 100 × 3/10 = 30. Then E[T] = 30 − 9 = 21 = 3 × 7. Why the others are wrong: (A) Multiplies the start by the target (3 × 10). The formula uses the distances to the two barriers: 3 and 7. (B) Takes the distance between the barriers as the step count. (D) Uses 3² = 9, which would only be right for a walk with just ONE barrier at distance 3 AND a fixed step budget, not for two barriers.",
+      "answer": 3,
+      "explanation": "The first-step equations are h=Qh+r. Rearranging gives (I−Q)h=r. The other options do not represent the stated outgoing-transition convention.",
       "difficulty": "medium",
       "source": "new-N23"
     },
     {
-      "question": "A and B take turns shooting at each other, with A shooting first. A hits with probability 0.4 on each shot and B with probability 0.5, independently. The duel ends as soon as someone is hit. What is the probability that A wins?",
+      "question": "Why does hᵢ=ΣⱼPᵢⱼhⱼ hold at a transient state?",
       "options": [
-        "0.571",
-        "0.400",
-        "0.444",
-        "0.500"
+        "It partitions outcomes by the next state and uses the Markov property",
+        "It assumes the transition matrix is symmetric",
+        "It assumes every state has the same stationary probability",
+        "It follows from independence of all states"
       ],
       "answer": 0,
-      "explanation": "Answer (A). A wins on shot 1 with probability 0.4. Otherwise both miss with probability 0.6 × 0.5 = 0.3 and the duel restarts. So P = 0.4 + 0.3 P, which gives P = 0.4/0.7 = 4/7 ≈ 0.571. Why the others are wrong: (B) This is A’s chance of winning on the first shot. A also wins on later rounds. (C) Uses p/(p + q), the answer if both shot at the same time. Here A shoots first, which helps A. (D) Assumes even chances, ignoring A’s lower accuracy and first shot.",
+      "explanation": "The next state partitions the possible paths, and the Markov property makes the future hitting probability depend on that next state. Symmetry and a uniform stationary law are unnecessary; states in a Markov chain are generally dependent.",
       "difficulty": "medium",
       "source": "new-F16"
     },
     {
-      "question": "You win each bet with probability p=0.45. Start with USD 5, target USD 10. Find the probability of reaching USD 10 before USD 0. Give your answer to 4 decimal places.",
+      "question": "A finite chain has absorbing states L,U and transient states A,B. From A it moves to L with probability 1/4 and to B with 3/4. From B it moves to A or U with probability 1/2 each. Find P_A(T_U<T_L). Give four decimal places.",
       "options": [],
       "answer": 0,
       "numericAnswer": {
-        "value": 0.2683,
+        "value": 0.6,
         "tolerance": 0.00005
       },
-      "explanation": "ρ=(11)/(9), r_5=(1-ρ^5)/(1-ρ^(10))=(1)/(1+ρ^5)≈0.268. Step 1: ρ=(0.55)/(0.45)=(11)/(9)≈1.2222. Step 2: ρ^5≈2.727, since ρ^2≈1.494 and ρ^4≈2.232. Step 3: r_5=(1-ρ^5)/(1-ρ^(10))=(1)/(1+ρ^5)≈(1)/(3.727)≈0.268. A small house edge hurts a lot.",
+      "explanation": "The first-step equations are h_A=(3/4)h_B and h_B=(1/2)h_A+1/2. Substitution gives h_A=(3/8)h_A+3/8, hence h_A=3/5=0.6000.",
       "difficulty": "hard",
       "source": "gamblers-ruin-b07"
     },
     {
-      "question": "You win each bet with probability p=0.6 and start with USD 1 with no upper target (play forever). What is the probability you are never ruined? Give your answer to 4 decimal places.",
+      "question": "For the chain with A→L or B equally likely and B→A or U equally likely, what is the expected number of transitions to absorption from A? Give the exact value.",
       "options": [],
       "answer": 0,
       "numericAnswer": {
-        "value": 0.333333,
-        "tolerance": 0.00005
+        "value": 2,
+        "tolerance": 0
       },
-      "explanation": "1-(q)/(p)=1-(2)/(3)=(1)/(3). Step 1: Let the target N→∞: since ρ=(2)/(3)<1, ρ^N→0. Step 2: r_1=(1-ρ)/(1-ρ^N)→1-ρ. Step 3: 1-(2)/(3)=(1)/(3)≈0.3333.",
+      "explanation": "Let t_A,t_B be expected remaining transitions. Then t_A=1+t_B/2 and t_B=1+t_A/2. Solving gives t_A=2 and t_B=2.",
       "difficulty": "hard",
       "source": "gamblers-ruin-b09"
     },
     {
-      "question": "A town has 1,000,000 people, one guilty. A test always matches the guilty and falsely matches an innocent person with probability 10^(-5). A random suspect matches. Find the probability of guilt. Give your answer to 4 decimal places.",
-      "options": [],
-      "answer": 0,
-      "numericAnswer": {
-        "value": 0.090909,
-        "tolerance": 0.00005
-      },
-      "explanation": "(10^(-6))/(10^(-6)+10^(-5))≈(1)/(11)≈0.0909. Step 1: Prior odds of guilt ≈10^(-6):1. Step 2: Likelihood ratio: (1)/(10^(-5))=10^5. Step 3: Posterior odds ≈10^(-6)×10^5=0.1:1, so P≈(0.1)/(1.1)=(1)/(11)≈0.0909. About 10 innocent people also match.",
-      "difficulty": "hard",
-      "source": "simpson-prosecutor-b07"
-    },
-    {
-      "question": "Treatments A and B are given to groups with identical proportions of easy and hard cases. If A has the higher success rate in both groups, what can be said about the overall rates?",
+      "question": "Which condition ensures eventual absorption with probability one from every transient state in a finite chain?",
       "options": [
-        "A reversal of the ranking is still possible",
-        "A’s overall rate must also be higher",
-        "B’s overall rate must end up higher",
-        "Nothing can be said about the overall rates"
-      ],
-      "answer": 1,
-      "explanation": "Answer (B). Equal weights remove the paradox. Step 1: With equal weights w_c: overall =Σ_cw_cP(S| T,c) for each treatment. Step 2: If every term for A exceeds the matching term for B, then the weighted sum for A also exceeds B's. Step 3: So a reversal needs different weights (unbalanced allocation). Why the others are wrong: (A) With identical proportions in both groups, each overall rate is the same weighted average, so the ranking cannot flip. (C) B wins neither group, so it cannot win a weighted average of the group rates. (D) The weights are fully known (identical for both treatments), so the comparison is determined.",
-      "difficulty": "hard",
-      "source": "simpson-prosecutor-b08"
-    },
-    {
-      "question": "Which of these are probabilistic fallacies? Select all that apply.",
-      "options": [
-        "The match probability for an innocent person is 1/10^6, so the suspect is innocent with probability 1/10^6.",
-        "In a city of 10 million, 10 innocent people would match, so the match is worthless.",
-        "The evidence multiplies the prior odds by a likelihood ratio.",
-        "The test is 99% accurate, so a positive result means 99% chance of disease, whatever the prevalence."
+        "There is no closed communicating class outside the absorbing sets",
+        "Every row of the transition matrix sums to one",
+        "At least one absorbing state exists",
+        "The transition matrix is symmetric"
       ],
       "answer": 0,
-      "answers": [
-        0,
-        1,
-        3
-      ],
-      "explanation": "Answer (A, B, D). C is correct Bayesian reasoning; the others are fallacies. Step 1: A is the prosecutor's fallacy. Step 2: B is the defence attorney's fallacy: the match still sharply raises the odds of guilt (from 1:10^7 to about 1:10). Step 3: C is the odds form of Bayes' rule, which is valid. Step 4: D ignores the base rate.",
-      "difficulty": "hard",
-      "source": "simpson-prosecutor-b09"
-    },
-    {
-      "question": "A gambler starts with $100 and bets $1 per round on a game that he wins with probability 0.49 (win $1, or lose $1). What is the probability that he reaches $200 before going broke?",
-      "options": [
-        "0.401",
-        "0.490",
-        "0.018",
-        "0.500"
-      ],
-      "answer": 2,
-      "explanation": "Answer (C). With ρ = q/p = 0.51/0.49 ≈ 1.0408, the chance of reaching N = 200 from i = 100 is (1 − ρ¹⁰⁰)/(1 − ρ²⁰⁰) = 1/(1 + ρ¹⁰⁰) ≈ 1/(1 + 54.6) ≈ 0.018. A tiny house edge makes a long run of small bets almost hopeless. Why the others are wrong: (A) This is the answer for $10 bets (10 units to 20 units). The question has $1 bets, which means 100 rounds of “almost fair” losses accumulate. (B) This is the chance of winning one bet. Reaching $200 needs a net lead of 100 wins. (D) Assumes a fair game, where the chance would be 100/200. A small edge against the gambler compounds over 100 steps.",
+      "explanation": "If no closed class can trap the process outside the absorbing sets, every transient state eventually reaches an absorbing set with probability one. Row sums are required for any transition matrix but do not ensure absorption; an absorbing state may be unreachable; symmetry is irrelevant.",
       "difficulty": "hard",
       "source": "new-F40"
     }
@@ -3639,6 +3566,79 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "The aggregate rate is a weighted average. To assess confounding by group composition, inspect the stratum-specific rates and the treatment-specific weights in each stratum. The overall total alone cannot reveal a reversal.",
       "difficulty": "medium",
       "source": "priority-simpson-04"
+    },
+    {
+      "question": "A city has 100,000 people, one of whom is guilty. A test always matches the guilty person and falsely matches an innocent one with probability (1)/(1000). A randomly chosen person matches. What is the probability they are guilty? Give your answer to 4 decimal places.",
+      "options": [],
+      "answer": 0,
+      "numericAnswer": {
+        "value": 0.009901,
+        "tolerance": 0.00005
+      },
+      "explanation": "≈(1)/(101)≈0.0099. Step 1: Prior: P(G)=10^(-5). Step 2: P(match)=10^(-5)·1+(1-10^(-5))·10^(-3)≈1.01×10^(-3). Step 3: P(G|match)≈(10^(-5))/(1.01×10^(-3))≈0.0099: about 100 innocent people also match.",
+      "difficulty": "medium",
+      "source": "simpson-prosecutor-b05"
+    },
+    {
+      "question": "Which statements about Simpson's paradox are true? Select all that apply.",
+      "options": [
+        "The overall success rate is a weighted average of the subgroup rates.",
+        "It can occur even when every calculation is correct.",
+        "It proves that the data must have been recorded wrongly.",
+        "When the confounder is a genuine cause, comparing within its levels is usually the fair comparison."
+      ],
+      "answer": 0,
+      "answers": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Answer (A, B, D). A, B, D true; C false. Step 1: A is total probability. Step 2: B: the kidney-stone numbers are a real example. Step 3: C is false: the paradox is a feature of weighted averages, not a data error. Step 4: D: it compares like with like.",
+      "difficulty": "medium",
+      "source": "simpson-prosecutor-b06"
+    },
+    {
+      "question": "A town has 1,000,000 people, one guilty. A test always matches the guilty and falsely matches an innocent person with probability 10^(-5). A random suspect matches. Find the probability of guilt. Give your answer to 4 decimal places.",
+      "options": [],
+      "answer": 0,
+      "numericAnswer": {
+        "value": 0.090909,
+        "tolerance": 0.00005
+      },
+      "explanation": "(10^(-6))/(10^(-6)+10^(-5))≈(1)/(11)≈0.0909. Step 1: Prior odds of guilt ≈10^(-6):1. Step 2: Likelihood ratio: (1)/(10^(-5))=10^5. Step 3: Posterior odds ≈10^(-6)×10^5=0.1:1, so P≈(0.1)/(1.1)=(1)/(11)≈0.0909. About 10 innocent people also match.",
+      "difficulty": "hard",
+      "source": "simpson-prosecutor-b07"
+    },
+    {
+      "question": "Treatments A and B are given to groups with identical proportions of easy and hard cases. If A has the higher success rate in both groups, what can be said about the overall rates?",
+      "options": [
+        "A reversal of the ranking is still possible",
+        "A’s overall rate must also be higher",
+        "B’s overall rate must end up higher",
+        "Nothing can be said about the overall rates"
+      ],
+      "answer": 1,
+      "explanation": "Answer (B). Equal weights remove the paradox. Step 1: With equal weights w_c: overall =Σ_cw_cP(S| T,c) for each treatment. Step 2: If every term for A exceeds the matching term for B, then the weighted sum for A also exceeds B's. Step 3: So a reversal needs different weights (unbalanced allocation). Why the others are wrong: (A) With identical proportions in both groups, each overall rate is the same weighted average, so the ranking cannot flip. (C) B wins neither group, so it cannot win a weighted average of the group rates. (D) The weights are fully known (identical for both treatments), so the comparison is determined.",
+      "difficulty": "hard",
+      "source": "simpson-prosecutor-b08"
+    },
+    {
+      "question": "Which of these are probabilistic fallacies? Select all that apply.",
+      "options": [
+        "The match probability for an innocent person is 1/10^6, so the suspect is innocent with probability 1/10^6.",
+        "In a city of 10 million, 10 innocent people would match, so the match is worthless.",
+        "The evidence multiplies the prior odds by a likelihood ratio.",
+        "The test is 99% accurate, so a positive result means 99% chance of disease, whatever the prevalence."
+      ],
+      "answer": 0,
+      "answers": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Answer (A, B, D). C is correct Bayesian reasoning; the others are fallacies. Step 1: A is the prosecutor's fallacy. Step 2: B is the defence attorney's fallacy: the match still sharply raises the odds of guilt (from 1:10^7 to about 1:10). Step 3: C is the odds form of Bayes' rule, which is valid. Step 4: D ignores the base rate.",
+      "difficulty": "hard",
+      "source": "simpson-prosecutor-b09"
     }
   ],
   "total-probability": [
@@ -7884,4 +7884,5 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "new-M14"
     }
   ]
+}]
 };

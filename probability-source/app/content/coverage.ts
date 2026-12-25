@@ -174,7 +174,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["expectation-variance","generating-functions","limit-theorems"],
     assessmentLessonIds: ["chernoff-hoeffding","concentration-inequalities"]
   },
-  { area: "Random walks and gambler’s ruin", id: "random-walks-and-gambler-s-ruin", blitzsteinHwang: "Random walks and first-step arguments", ross: "Discrete Markov chains and hitting probabilities", pathways: ["Stochastic", "Quant Finance", "Computation"], status: "expanded", acceptance: "First-step equations, fair hitting probabilities, absorption times and biased-walk caveats." ,
+  { area: "Absorbing random walks and boundary hitting", id: "random-walks-and-gambler-s-ruin", blitzsteinHwang: "Random walks and first-step arguments", ross: "Discrete Markov chains and hitting probabilities", pathways: ["Stochastic", "Quant Finance", "Computation"], status: "expanded", acceptance: "Finite-state hitting probabilities via first-step equations; absorbing boundary conditions; transient-state linear systems; expected absorption times; conditions for almost-sure absorption." ,
     scope: "elective",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 11","Ross (10e), ch. 9"],
     lessonIds: ["random-walks","gamblers-ruin"],
