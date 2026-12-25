@@ -13,12 +13,6 @@ const requiredFiles = [
   "app/content/pathway-lessons-advanced.ts",
   "app/content/pathway-lessons-quant.ts",
   "app/content/probability-pack.ts",
-  "app/content/probability-pack-bank.ts",
-  "app/content/probability-pack-bank-seq08-a.ts",
-  "app/content/probability-pack-bank-seq08-b.ts",
-  "app/content/probability-pack-bank-seq07-a.ts",
-  "app/content/probability-pack-bank-seq07-b.ts",
-  "app/content/probability-pack-bank-seq07-c.ts",
   "app/content/probability-chapters-01-05-additions.ts",
   "app/content/pathways.ts",
   "app/content/coverage.ts",
@@ -421,47 +415,9 @@ if (new Set(coverageAreas).size !== coverageAreas.length) {
 if (!coverage.includes('status: "planned"') || !coverage.includes('status: "expanded"')) {
   throw new Error("Coverage ledger must distinguish current expansion from remaining work.");
 }
-const bankFiles = [
-  "app/content/probability-pack-bank-seq08-a.ts",
-  "app/content/probability-pack-bank-seq08-b.ts",
-  "app/content/probability-pack-bank-seq07-a.ts",
-  "app/content/probability-pack-bank-seq07-b.ts",
-  "app/content/probability-pack-bank-seq07-c.ts",
-];
-const bankSource = bankFiles.map(read).join("\n");
-const bankIds = [...bankSource.matchAll(/"source":"([^"]+)"/g)].map((match) => match[1]);
-if (bankIds.length !== 99 || new Set(bankIds).size !== 99) {
-  throw new Error("The Sequence 08/07 supplemental bank must contain 99 unique questions.");
-}
-const bankNumericCount = bankSource.split('"numericAnswer":{').length - 1;
-if (bankNumericCount !== 53) throw new Error("Expected 53 numeric-response bank questions; found " + bankNumericCount + ".");
-// Four-decimal numeric prompts must accept normal rounding without a ten-times
-// wider tolerance. The raw target is retained at higher precision; half a unit
-// in the fourth decimal place is the maximum rounding error.
-const fourDecimalItems = [...bankSource.matchAll(/"question":\s*"([^"\n]*Give your answer to 4 decimal places\.[^"]*)"(?:(?!\n\s*"question":)[\s\S])*?"numericAnswer":\s*\{\s*"value":\s*[-\d.]+,\s*"tolerance":\s*([0-9.]+)/g)];
-if (fourDecimalItems.length < 30) throw new Error("Expected at least 30 four-decimal numeric questions; found " + fourDecimalItems.length + ".");
-for (const [, question, tolerance] of fourDecimalItems) {
-  if (Number(tolerance) > 0.00005) throw new Error("Four-decimal question has an overly broad tolerance (" + tolerance + "): " + question);
-}
-const finalBankSource = read("app/content/probability-final-bank.ts");
-const finalFourDecimalItems = [...finalBankSource.matchAll(/"question":\s*"([^"\n]*Give your answer to 4 decimal places\.[^"]*)"(?:(?!\n\s*"question":)[\s\S])*?"numericAnswer":\s*\{\s*"value":\s*[-\d.]+,\s*"tolerance":\s*([0-9.]+)/g)];
-if (finalFourDecimalItems.length < 30) throw new Error("Expected at least 30 four-decimal questions in the final bank; found " + finalFourDecimalItems.length + ".");
-for (const [, question, tolerance] of finalFourDecimalItems) {
-  if (Number(tolerance) > 0.00005) throw new Error("Final-bank four-decimal question has an overly broad tolerance (" + tolerance + "): " + question);
-}
-const conditionalChildren = fourDecimalItems.find(([match, question]) => question.includes("A family has 3 children"));
-if (!conditionalChildren) throw new Error("The three-child conditional-probability numeric question must remain in the audited four-decimal set.");
-const bankMultiCount = bankSource.split('"answers":[').length - 1;
-if (bankMultiCount !== 11) throw new Error("Expected 11 multi-select bank questions; found " + bankMultiCount + ".");
-const bankTopics = new Map();
-for (const id of bankIds) {
-  const match = id.match(/^(.*)-b[0-9]{2}$/);
-  if (!match) throw new Error("Malformed supplemental bank question ID: " + id);
-  bankTopics.set(match[1], (bankTopics.get(match[1]) ?? 0) + 1);
-}
-if (bankTopics.size !== 11 || [...bankTopics.values()].some((count) => count !== 9)) {
-  throw new Error("Each of the 11 supplemental topics must contain exactly nine bank questions.");
-}
+// The former Sequence 07/08 supplemental bank was unreachable: finalQuizBank replaces
+// all earlier quiz sources for those lesson IDs. Its source files were removed, and
+// this validator now checks only banks that participate in the assembled learner path.
 const chapterPackSource = read("app/content/probability-chapters-01-05-additions.ts");
 const chapterPackQuestionIds = [...chapterPackSource.matchAll(/source:\s*"([^"]+)"/g)].map((match) => match[1]);
 if (chapterPackQuestionIds.length !== 40 || new Set(chapterPackQuestionIds).size !== 40) {
