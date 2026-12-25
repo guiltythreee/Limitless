@@ -63,6 +63,9 @@ try {
     return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ status: 'OK', result: [] }) });
   });
   await page.goto(target, { waitUntil: 'domcontentloaded' });
+  const explorer = page.locator('#codeforces-problems');
+  if (await explorer.getAttribute('open') !== null) fail('the problem explorer should start collapsed');
+  await explorer.locator('summary').click();
   await page.waitForFunction(() => document.querySelectorAll('#cf-problem-list .cf-problem-card').length === 6, null, { timeout: 30000 });
   await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('Full submission history'), null, { timeout: 30000 });
 
