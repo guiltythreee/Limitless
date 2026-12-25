@@ -1,5 +1,5 @@
-:HL["/probability/_next/static/chunks/3fqp146x9-6d-.css","style"]
+:HL["/probability/_next/static/chunks/3hn3t3bkcekmc.css","style"]
 :HL["/probability/_next/static/chunks/2pnw6rz8gjlvt.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"practice","h":96,"c":"$Q2"}]]
-0:{"b":"probability-9d52bab4f312af2839bb","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"probability-76af38adf8097569775d","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

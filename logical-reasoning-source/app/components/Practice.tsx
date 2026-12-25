@@ -631,23 +631,22 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
       )}
 
       {mine.length > 0 && (
-        <div className="mt-5 text-[11px] text-faint">
-          <span className="mr-2 uppercase tracking-widest">Attempts</span>
+        <div className="learning-player-attempts" role="group" aria-label="Recent attempts">
+          <span className="learning-player-attempts__label">Attempts</span>
           {mine.slice(-6).map((a, i, arr) => (
-            <span key={a.id} className="mr-3 inline-block">#{mine.length - arr.length + i + 1} <span className={MARKCLS[a.status]}>{MARK[a.status]}</span> {a.ms ? fmtTime(a.ms) : "–"}</span>
+            <span key={a.id} className="learning-player-attempts__item">#{mine.length - arr.length + i + 1} <span className={MARKCLS[a.status]}>{MARK[a.status]}</span> <span>{a.ms ? fmtTime(a.ms) : "–"}</span></span>
           ))}
         </div>
       )}
 
       <div className="learning-player-actions actionbar">
-        <button className="btn-side" disabled={index === 0} onClick={() => onGo(index - 1)}>Previous</button>
+        <button className="btn-side actionbar__side" disabled={index === 0} onClick={() => onGo(index - 1)}>Previous</button>
         {phase === "answering"
-          ? <button className="btn-main" disabled={picked.length === 0} onClick={check}>Check Answer</button>
-          : <button className="btn-main" onClick={retry} aria-label="Retry · new attempt, timer from 0" title="Start a new attempt; timer resets to zero.">
-              <span className="hidden sm:inline">Retry · new attempt, timer from 0</span>
-              <span className="sm:hidden">Retry</span>
+          ? <button className="btn-main actionbar__primary" disabled={picked.length === 0} onClick={check}>Check Answer</button>
+          : <button className="btn-main actionbar__primary" onClick={retry} aria-label="Retry question" title="Start a new attempt; timer resets to zero.">
+              Retry
             </button>}
-        <button className="btn-side" disabled={index >= queue.length - 1} onClick={() => onGo(index + 1)}>Next</button>
+        <button className="btn-side actionbar__side" disabled={index >= queue.length - 1} onClick={() => onGo(index + 1)}>Next</button>
       </div>
     </LearningPlayerShell>
   );
