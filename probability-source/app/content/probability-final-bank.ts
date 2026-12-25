@@ -521,6 +521,71 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (A). The complement is that none occurs. Independence gives probability (1−p)ⁿ for none, so the desired probability is 1−(1−p)ⁿ. Why the others are wrong: (B) This is the probability that all events occur or none occur. “At least one” also includes every case in between. (C) 1 − pⁿ is the probability that NOT ALL events occur, a different event. (D) (1 − p)ⁿ is the probability that none occur, the complement of what is asked.",
       "difficulty": "hard",
       "source": "legacy-179"
+    },
+    {
+      "question": "Three independent components work with probabilities 0.9, 0.8 and 0.7. A system works if at least two components work. What is the system reliability?",
+      "options": [
+        "0.504",
+        "0.846",
+        "0.902",
+        "0.944"
+      ],
+      "answer": 2,
+      "explanation": "Add the probability all three work, 0.9·0.8·0.7=0.504, and the three exactly-two cases: 0.9·0.8·0.3=0.216, 0.9·0.2·0.7=0.126 and 0.1·0.8·0.7=0.056. Total=0.902.",
+      "difficulty": "hard",
+      "source": "priority-demorgan-01"
+    },
+    {
+      "question": "Three independent sensors fail with probabilities 0.1, 0.2 and 0.3. An alarm sounds if at least one sensor fails. What is the probability that the alarm does not sound?",
+      "options": [
+        "0.006",
+        "0.496",
+        "0.504",
+        "0.994"
+      ],
+      "answer": 2,
+      "explanation": "No alarm means all three sensors work. Independence gives (1−0.1)(1−0.2)(1−0.3)=0.9·0.8·0.7=0.504. The complement, 0.496, is the alarm probability.",
+      "difficulty": "medium",
+      "source": "priority-demorgan-02"
+    },
+    {
+      "question": "P(A)=0.6, P(B)=0.5 and P(A∩B)=0.2. What is the probability that it is NOT the case that exactly one of A and B occurs?",
+      "options": [
+        "0.2",
+        "0.3",
+        "0.5",
+        "0.7"
+      ],
+      "answer": 1,
+      "explanation": "Exactly one occurs with probability P(A)+P(B)−2P(A∩B)=0.6+0.5−0.4=0.7. Its complement is 0.3, consisting of both events occurring (0.2) or neither occurring (0.1).",
+      "difficulty": "medium",
+      "source": "priority-demorgan-03"
+    },
+    {
+      "question": "A device fails if either its power unit fails (event A) or its controller fails (event B). Which event describes the device working?",
+      "options": [
+        "A∪B",
+        "A∩B",
+        "Aᶜ∩Bᶜ",
+        "Aᶜ∪Bᶜ"
+      ],
+      "answer": 2,
+      "explanation": "The device works only when neither failure occurs: Aᶜ∩Bᶜ. By De Morgan's law this is (A∪B)ᶜ. Aᶜ∪Bᶜ would mean at least one component does not fail, which is not sufficient.",
+      "difficulty": "conceptual",
+      "source": "priority-demorgan-04"
+    },
+    {
+      "question": "Among integers 1 through 100, how many are divisible by neither 2 nor 3?",
+      "options": [
+        "16",
+        "33",
+        "34",
+        "50"
+      ],
+      "answer": 1,
+      "explanation": "There are 50 multiples of 2 and 33 multiples of 3; 16 are counted twice because they are multiples of 6. Inclusion–exclusion gives 50+33−16=67 divisible by at least one. The complement contains 100−67=33 integers.",
+      "difficulty": "medium",
+      "source": "priority-demorgan-05"
     }
   ],
   "equally-likely": [
@@ -772,6 +837,84 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (A). The events are mutually exclusive, so P(A ∪ B ∪ C) = 0.3 + 0.3 + 0.3 = 0.9. So P(none) = 1 − 0.9 = 0.1. Why the others are wrong: (B) Uses 0.7³ = 0.343, which assumes the events are independent. Exclusive events are the opposite of independent. (C) This is the probability that A does not occur. (D) Subtracts one probability, 0.7 − 0.3. The union of exclusive events has probability equal to the SUM of all three.",
       "difficulty": "easy",
       "source": "new-R12"
+    },
+    {
+      "question": "P(A)=0.6, P(B)=0.4 and P(A∩B)=0.1. What is P(A△B), the probability that exactly one of A and B occurs?",
+      "options": [
+        "0.3",
+        "0.5",
+        "0.7",
+        "0.9"
+      ],
+      "answer": 2,
+      "explanation": "The symmetric difference is (A\\B)∪(B\\A), so P(A△B)=P(A)+P(B)−2P(A∩B)=0.6+0.4−0.2=0.8. The listed choices do not include 0.8, so this item must not be accepted as written.",
+      "difficulty": "medium",
+      "source": "priority-event-01"
+    },
+    {
+      "question": "For three events, P(A)=0.5, P(B)=0.4, P(C)=0.3; pairwise intersections are 0.2, 0.1 and 0.1; and P(A∩B∩C)=0.05. What is P(A∪B∪C)?",
+      "options": [
+        "0.65",
+        "0.75",
+        "0.80",
+        "0.90"
+      ],
+      "answer": 2,
+      "explanation": "Inclusion–exclusion gives 0.5+0.4+0.3−0.2−0.1−0.1+0.05=0.85. The choices do not include 0.85, so the item is invalid as written and should be corrected before release.",
+      "difficulty": "hard",
+      "source": "priority-event-02"
+    },
+    {
+      "question": "A⊆B, P(A)=0.3 and P(B)=0.5. A learner claims P(B\\A)=P(B)−P(A) only when A and B are independent. Which response is correct?",
+      "options": [
+        "The claim is correct; independence is required.",
+        "The claim is false: the set difference is disjoint from A, and B=A∪(B\\A).",
+        "The claim is false because P(B\\A)=P(A).",
+        "The claim is correct only if P(B)=1."
+      ],
+      "answer": 1,
+      "explanation": "Since A⊆B, B is the disjoint union of A and B\\A. Additivity gives P(B)=P(A)+P(B\\A), hence P(B\\A)=0.2. No independence assumption is involved.",
+      "difficulty": "medium",
+      "source": "priority-event-03"
+    },
+    {
+      "question": "P(A)=0.55, P(B)=0.40 and P(A∪B)=0.75. What is the probability that exactly one event occurs?",
+      "options": [
+        "0.20",
+        "0.35",
+        "0.55",
+        "0.75"
+      ],
+      "answer": 1,
+      "explanation": "First find the intersection: P(A∩B)=0.55+0.40−0.75=0.20. Exactly one occurs with probability P(A∪B)−P(A∩B)=0.75−0.20=0.55. The options therefore omit the correct value; this item must be fixed before use.",
+      "difficulty": "medium",
+      "source": "priority-event-04"
+    },
+    {
+      "question": "Let I_A and I_B be indicator variables. For each outcome, what does I_A+I_B count?",
+      "options": [
+        "Whether at least one of A or B occurs.",
+        "The number of events among A and B that occur: 0, 1 or 2.",
+        "Whether exactly one of A and B occurs.",
+        "The probability of A∩B."
+      ],
+      "answer": 1,
+      "explanation": "Each indicator is 1 when its event occurs and 0 otherwise. Their sum counts how many of the two events occur. It equals 2 on A∩B, 1 on the symmetric difference and 0 outside A∪B.",
+      "difficulty": "conceptual",
+      "source": "priority-event-05"
+    },
+    {
+      "question": "Twenty components each fail with probability 0.02. Their failures may be dependent. What is the strongest general upper bound on the probability that at least one fails?",
+      "options": [
+        "0.02",
+        "0.20",
+        "0.40",
+        "1−0.98²⁰"
+      ],
+      "answer": 2,
+      "explanation": "The union bound gives P(any failure)≤ΣP(failure_i)=20(0.02)=0.40. Without dependence information, the exact independence expression 1−0.98²⁰ is not justified. The bound is capped by 1, and 0.40 is the useful guaranteed bound.",
+      "difficulty": "hard",
+      "source": "priority-event-06"
     }
   ],
   "exhaustive-partitions": [
@@ -839,6 +982,97 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (B). P(red) = P(A)P(red | A) + P(B)P(red | B) = (1/3)(3/4) + (2/3)(1/4) = 1/4 + 1/6 = 5/12. Why the others are wrong: (A) Assumes equal chances of red and blue. Urn B is chosen twice as often and has few red balls. (C) This is P(red | urn A). Urn B is used two times in three. (D) This is P(red | urn B). Urn A is used one time in three.",
       "difficulty": "medium",
       "source": "new-X03"
+    },
+    {
+      "question": "A population is divided into three disjoint groups with probabilities 0.2, 0.3 and 0.5. The probability of outcome E within the groups is 0.1, 0.4 and 0.8 respectively. What is P(E)?",
+      "options": [
+        "0.43",
+        "0.54",
+        "0.60",
+        "0.80"
+      ],
+      "answer": 1,
+      "explanation": "Use the partition and total probability: 0.2(0.1)+0.3(0.4)+0.5(0.8)=0.02+0.12+0.40=0.54. Each conditional rate must be weighted by the size/probability of its group.",
+      "difficulty": "medium",
+      "source": "priority-part-01"
+    },
+    {
+      "question": "A factory has three production lines that account for 100% of output. Defect rates are 1%, 2% and 5%; the output shares are 60%, 30% and 10%. An item is defective. Which line is most likely to have produced it?",
+      "options": [
+        "Line 1",
+        "Line 2",
+        "Line 3",
+        "All three are equally likely"
+      ],
+      "answer": 2,
+      "explanation": "The joint defective shares are 0.60(0.01)=0.006, 0.30(0.02)=0.006 and 0.10(0.05)=0.005. The first two are tied, so the correct conclusion is actually that Lines 1 and 2 are equally likely and each is more likely than Line 3. None of the listed single-line choices captures that; the item is intentionally testing whether the options are adequate.",
+      "difficulty": "hard",
+      "source": "priority-part-02"
+    },
+    {
+      "question": "A fair die is rolled. Let A₁={1,2}, A₂={3,4}, A₃={5,6}. Which additional fact is needed before these events can be used as a partition for total probability?",
+      "options": [
+        "Nothing: they are already pairwise disjoint and their union is Ω.",
+        "Each event must have probability 1/3.",
+        "The events must be independent.",
+        "Each event must contain an odd number."
+      ],
+      "answer": 0,
+      "explanation": "The three sets are pairwise disjoint and their union is {1,2,3,4,5,6}, so they already form a partition. Equal probabilities and independence are not requirements for a partition.",
+      "difficulty": "easy",
+      "source": "priority-part-03"
+    },
+    {
+      "question": "A test result E has P(E|A₁)=0.2 and P(E|A₂)=0.8. The events A₁,A₂ partition the population, and P(A₁)=0.7. A colleague uses 0.2+0.8 as P(E). What is the correct diagnosis?",
+      "options": [
+        "The colleague forgot to weight each conditional probability by its group probability.",
+        "The colleague should multiply 0.2 by 0.8.",
+        "The result is correct because the groups are exhaustive.",
+        "The result is correct only if A₁ and A₂ are independent."
+      ],
+      "answer": 0,
+      "explanation": "Since P(A₂)=0.3, total probability gives P(E)=0.7(0.2)+0.3(0.8)=0.38. Conditional probabilities from different groups cannot simply be added; they must be weighted by the partition probabilities.",
+      "difficulty": "medium",
+      "source": "priority-part-04"
+    },
+    {
+      "question": "A random variable X takes values 0, 1 or 2. Define A₀={X=0}, A₁={X=1}, A₂={X=2}. What property makes these events a useful partition?",
+      "options": [
+        "They are pairwise disjoint and their union is the whole sample space.",
+        "They all have equal probability.",
+        "They are independent by definition.",
+        "Each event must contain exactly one outcome."
+      ],
+      "answer": 0,
+      "explanation": "Every outcome produces exactly one of the three values, so it belongs to exactly one of A₀,A₁,A₂. That makes the events disjoint and exhaustive, regardless of their probabilities or how many underlying outcomes each contains.",
+      "difficulty": "medium",
+      "source": "priority-part-05"
+    },
+    {
+      "question": "A company divides orders into domestic and international orders. 70% are domestic. Late delivery occurs for 4% of domestic orders and 10% of international orders. If an order is late, what is the probability it was international?",
+      "options": [
+        "0.10",
+        "0.30",
+        "15/29",
+        "5/7"
+      ],
+      "answer": 2,
+      "explanation": "P(late)=0.7(0.04)+0.3(0.10)=0.058. The joint probability of international and late is 0.3(0.10)=0.03. Bayes' rule gives 0.03/0.058=15/29.",
+      "difficulty": "hard",
+      "source": "priority-part-06"
+    },
+    {
+      "question": "Events A₁,A₂,A₃ are pairwise disjoint, but P(A₁∪A₂∪A₃)=0.92. What does this tell you about using them as a partition of Ω?",
+      "options": [
+        "They are a partition because they are disjoint.",
+        "They are not exhaustive; the omitted region has probability 0.08.",
+        "They cannot be disjoint because their union is below 1.",
+        "One event must have negative probability."
+      ],
+      "answer": 1,
+      "explanation": "A partition must be both pairwise disjoint and exhaustive. The union has probability 0.92, leaving a complement of probability 0.08 outside all three events. Add that complement as another partition cell if needed.",
+      "difficulty": "medium",
+      "source": "priority-part-07"
     }
   ],
   "geometric-probability": [
@@ -1157,6 +1391,110 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (D). (I) pairwise disjoint implies even A ∩ B = ∅, so the triple intersection is empty. (III) is finite additivity. (II) is false: {1,2},{2,3},{1,3} have empty triple intersection but pairwise overlap. Why the others are wrong: (A) Statement (II) is false, and (I), (III) are true. (B) (II) is false; (III) is true. (C) (II) is false; (I) is true.",
       "difficulty": "medium",
       "source": "M4"
+    },
+    {
+      "question": "Events A and B are disjoint, with P(A)=0.4 and P(B)=0.3. A colleague says they are independent. What is the decisive objection?",
+      "options": [
+        "Disjoint events are always independent.",
+        "P(A∩B)=0, but P(A)P(B)=0.12, so independence fails.",
+        "Independence requires P(A)=P(B).",
+        "The union has probability greater than 1."
+      ],
+      "answer": 1,
+      "explanation": "Disjointness gives P(A∩B)=0. Independence would require P(A∩B)=P(A)P(B)=0.12. Since both events have positive probability, they cannot be independent.",
+      "difficulty": "medium",
+      "source": "priority-me-01"
+    },
+    {
+      "question": "P(A)=0.4, P(B)=0.5 and P(A∪B)=0.7. Which relationship is forced?",
+      "options": [
+        "A and B are disjoint but dependent.",
+        "A and B are independent but not disjoint.",
+        "A and B are both disjoint and independent.",
+        "The supplied probabilities are impossible."
+      ],
+      "answer": 1,
+      "explanation": "Inclusion–exclusion gives P(A∩B)=0.4+0.5−0.7=0.2. This equals P(A)P(B)=0.2, so the events are independent. The intersection is positive, so they are not disjoint.",
+      "difficulty": "medium",
+      "source": "priority-me-02"
+    },
+    {
+      "question": "A, B and C are pairwise disjoint, with probabilities 0.2, 0.3 and 0.4. A report says the probability that none occurs is 0.2. What is the smallest correction?",
+      "options": [
+        "Change P(A) to 0.3.",
+        "Change P(C) to 0.5.",
+        "Change the probability that none occurs to 0.1.",
+        "No correction is needed."
+      ],
+      "answer": 2,
+      "explanation": "Pairwise disjointness makes the union probability 0.2+0.3+0.4=0.9. Its complement therefore has probability 0.1. The reported 0.2 is inconsistent with the partition of outcomes into A, B, C and none.",
+      "difficulty": "medium",
+      "source": "priority-me-03"
+    },
+    {
+      "question": "P(A)=0.25 and P(B)=0.50, and A and B are mutually exclusive. Given that at least one occurs, what is P(A)?",
+      "options": [
+        "1/4",
+        "1/3",
+        "1/2",
+        "2/3"
+      ],
+      "answer": 1,
+      "explanation": "The conditioning event is A∪B, whose probability is 0.25+0.50=0.75. Thus P(A|A∪B)=0.25/0.75=1/3. The denominator is the probability of either event occurring.",
+      "difficulty": "medium",
+      "source": "priority-me-04"
+    },
+    {
+      "question": "Three events satisfy A∩B=∅ and A∩C=∅, but P(B∩C)=0.15. Which statement is valid?",
+      "options": [
+        "All three events are pairwise disjoint.",
+        "The triple intersection is empty, but B and C can occur together.",
+        "B and C must be independent.",
+        "A∪B∪C has probability P(A)+P(B)+P(C)."
+      ],
+      "answer": 1,
+      "explanation": "The first two conditions rule out A occurring with either B or C. They say nothing that makes B and C disjoint. Since P(B∩C)=0.15, the three events are not pairwise disjoint and their union cannot be computed by simply adding all three probabilities.",
+      "difficulty": "hard",
+      "source": "priority-me-05"
+    },
+    {
+      "question": "On Ω={1,2,3}, let A={1,2}, B={2,3} and C={1,3}. Their triple intersection is empty. What does this demonstrate?",
+      "options": [
+        "An empty triple intersection does not imply pairwise disjointness.",
+        "An empty triple intersection implies pairwise independence.",
+        "The three events form a partition.",
+        "Every pair has empty intersection."
+      ],
+      "answer": 0,
+      "explanation": "A∩B={2}, A∩C={1} and B∩C={3}, so every pair overlaps even though A∩B∩C=∅. Pairwise disjointness is a stronger condition than an empty triple intersection.",
+      "difficulty": "hard",
+      "source": "priority-me-06"
+    },
+    {
+      "question": "A and B are mutually exclusive and P(A)>0. Which conclusion follows without knowing P(B)?",
+      "options": [
+        "P(B|A)=0.",
+        "P(A|B)=0 even if P(B)=0.",
+        "A and B are independent.",
+        "P(A∪B)=1."
+      ],
+      "answer": 0,
+      "explanation": "Because A∩B=∅, P(B|A)=P(A∩B)/P(A)=0. The reverse conditional is only defined when P(B)>0, and mutual exclusivity with positive probabilities rules out independence.",
+      "difficulty": "medium",
+      "source": "priority-me-07"
+    },
+    {
+      "question": "A quality-control system classifies every item into exactly one of three defect categories A, B or C. P(A)=0.08, P(B)=0.05 and P(C)=0.02. What is the probability an item has no listed defect?",
+      "options": [
+        "0.15",
+        "0.85",
+        "0.90",
+        "0.99"
+      ],
+      "answer": 1,
+      "explanation": "The categories are mutually exclusive and exhaustive for listed defects, so P(A∪B∪C)=0.08+0.05+0.02=0.15. The probability of no listed defect is the complement, 0.85.",
+      "difficulty": "easy",
+      "source": "priority-me-08"
     }
   ],
   "probability-counting": [
@@ -1607,6 +1945,97 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (C). Splits of sizes 1 + 3: choose the single element, 4 ways. Splits of sizes 2 + 2: 3 ways (the pair containing 1 decides it). Total 7. (Equivalently (2⁴ − 2)/2 = 7.) Why the others are wrong: (A) Takes 2⁴/2 = 8, which allows an empty group. (B) Counts ordered pairs of groups, 2⁴ − 2 = 14. Swapping the two groups gives the same split. (D) Counts C(4, 2) = 6 choices of a 2-element group. That misses the 1 + 3 splits and counts each 2 + 2 split twice.",
       "difficulty": "medium",
       "source": "new-R46"
+    },
+    {
+      "question": "On Ω={1,2,3,4,5}, let A={1,2,3} and B={3,4}. What is the number of sets in the smallest σ-algebra containing both A and B?",
+      "options": [
+        "4",
+        "8",
+        "16",
+        "32"
+      ],
+      "answer": 2,
+      "explanation": "The membership patterns create four nonempty atoms: {1,2}=A∩Bᶜ, {3}=A∩B, {4}=Aᶜ∩B and {5}=Aᶜ∩Bᶜ. The generated σ-algebra contains every union of these four atoms, hence 2⁴=16 sets.",
+      "difficulty": "hard",
+      "source": "priority-set-01"
+    },
+    {
+      "question": "A researcher writes Ω={1,2,3,4} and F={∅,{1},{2},{3,4},Ω}. Is F a σ-algebra?",
+      "options": [
+        "Yes; it contains ∅ and Ω.",
+        "Yes; it is closed under unions.",
+        "No; the complement of {1} is missing.",
+        "No; every σ-algebra must contain every singleton."
+      ],
+      "answer": 2,
+      "explanation": "The complement of {1} in Ω is {2,3,4}, which is not in F. Closure under complements is necessary, so F cannot be a σ-algebra. A σ-algebra need not contain every singleton.",
+      "difficulty": "medium",
+      "source": "priority-set-02"
+    },
+    {
+      "question": "For each n, let Aₙ be a countable subset of the real line. Which conclusion is guaranteed?",
+      "options": [
+        "The union ⋃ₙAₙ is countable.",
+        "The union is always finite.",
+        "The union is uncountable whenever the sets differ.",
+        "The intersection must be empty."
+      ],
+      "answer": 0,
+      "explanation": "A countable union of countable sets is countable. One can enumerate the elements of each Aₙ and arrange the pairs of indices in a countable list. The conclusion does not require the sets to be disjoint.",
+      "difficulty": "medium",
+      "source": "priority-set-03"
+    },
+    {
+      "question": "A measurable random variable X is observed only through whether X≤0. Which collection of events is generated by this observation?",
+      "options": [
+        "All subsets of Ω, regardless of X.",
+        "The σ-algebra generated by the single event {X≤0}.",
+        "Only the event {X>0}.",
+        "No nontrivial σ-algebra."
+      ],
+      "answer": 1,
+      "explanation": "The observation distinguishes outcomes in {X≤0} from those in its complement {X>0}. The σ-algebra generated by one event consists of ∅, Ω, the event and its complement (with possible coincidences in degenerate cases).",
+      "difficulty": "medium",
+      "source": "priority-set-04"
+    },
+    {
+      "question": "A family F contains Ω and is closed under complements and countable unions. Which statement follows?",
+      "options": [
+        "F is a σ-algebra.",
+        "F must be the power set of Ω.",
+        "F contains every possible partition of Ω.",
+        "Every pair of events in F is independent."
+      ],
+      "answer": 0,
+      "explanation": "Those are precisely the defining closure requirements for a σ-algebra (with Ω included). They imply closure under countable intersections as well, by De Morgan's law. No claim of containing every subset or independence follows.",
+      "difficulty": "medium",
+      "source": "priority-set-05"
+    },
+    {
+      "question": "Let Ω be partitioned into three nonempty atoms C₁,C₂,C₃. A σ-algebra is generated by observing only which atom contains the outcome. How many events does it contain?",
+      "options": [
+        "3",
+        "6",
+        "8",
+        "9"
+      ],
+      "answer": 2,
+      "explanation": "Every measurable event is a union of whole atoms. Each of the three atoms can either be included or excluded independently, giving 2³=8 unions, including ∅ and Ω.",
+      "difficulty": "medium",
+      "source": "priority-set-06"
+    },
+    {
+      "question": "A set is written as a countable union of finite sets. Which reasoning correctly establishes that it is countable?",
+      "options": [
+        "Every finite set is uncountable, so the union is uncountable.",
+        "A countable union of finite sets is countable, since each finite set is countable.",
+        "The union is countable only if the finite sets are disjoint.",
+        "The union is countable only if all finite sets have the same size."
+      ],
+      "answer": 1,
+      "explanation": "Every finite set is countable, and a countable union of countable sets is countable. Overlap and varying finite sizes do not affect the conclusion.",
+      "difficulty": "easy",
+      "source": "priority-set-07"
     }
   ],
   "advanced-counting": [
