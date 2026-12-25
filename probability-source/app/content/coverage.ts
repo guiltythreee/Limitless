@@ -255,7 +255,7 @@ export const coverageAreas: CoverageArea[] = [
     scope: "enrichment",
     referenceSections: ["Blitzstein & Hwang (2e), beyond stated scope (advanced extension)","Ross (10e), beyond stated scope (advanced extension)"],
     lessonIds: ["generating-functions","limit-theorems-deep"],
-    prerequisiteLessonIds: ["generating-functions","limit-theorems"],
+    prerequisiteLessonIds: ["limit-theorems"],
     assessmentLessonIds: ["generating-functions","limit-theorems-deep"]
   },
   { area: "Gaussian processes and mean-reverting models", id: "gaussian-processes-and-mean-reverting-models", blitzsteinHwang: "Beyond the textbook scope (quant extension)", ross: "Beyond the textbook scope (quant extension)", pathways: ["Stochastic", "Quant Finance"], status: "expanded", acceptance: "Gaussian-process definition and covariance kernels; Brownian covariance; OU SDE solution, conditional Gaussian transitions, stationary law/covariance and mean-reversion half-life." ,
