@@ -76,7 +76,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["random-variables","expectation-variance"],
     assessmentLessonIds: ["generating-functions"]
   },
-  { area: "Inequalities, LLN, CLT and convergence", id: "inequalities-lln-clt-and-convergence", blitzsteinHwang: "Limit theorems and concentration techniques", ross: "Chebyshev, LLN, CLT and approximations", pathways: ["Statistics", "Quant Finance", "Stochastic", "Computation"], status: "expanded", acceptance: "Hypotheses, standardization, error scaling, bounds versus estimates." ,
+  { area: "Inequalities, LLN, CLT and convergence", id: "inequalities-lln-clt-and-convergence", blitzsteinHwang: "Limit theorems and concentration techniques", ross: "Chebyshev, LLN, CLT and approximations", pathways: ["Statistics", "Quant Finance", "Stochastic", "Computation"], status: "expanded", acceptance: "Distinguish almost-sure, probability and distributional convergence; state IID moment assumptions for WLLN/SLLN/CLT; derive Chebyshev WLLN; standardize CLT correctly; separate bounds from finite-sample approximations." ,
     scope: "core",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 10","Ross (10e), ch. 8"],
     lessonIds: ["limit-theorems","limit-theorems-deep"],
@@ -97,7 +97,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["axioms","continuity","limit-theorems"],
     assessmentLessonIds: ["borel-cantelli"]
   },
-  { area: "Markov chains and random walks", id: "markov-chains-and-random-walks", blitzsteinHwang: "Markov chains and random walks", ross: "Markov chains, stationary behaviour and absorption", pathways: ["Stochastic", "Quant Finance", "Computation"], status: "expanded", acceptance: "Transitions, stationary equations, convergence assumptions, hitting and absorption." ,
+  { area: "Markov chains and random walks", id: "markov-chains-and-random-walks", blitzsteinHwang: "Markov chains and random walks", ross: "Markov chains, stationary behaviour and absorption", pathways: ["Stochastic", "Quant Finance", "Computation"], status: "expanded", acceptance: "Transition and first-step equations with boundary conditions; stationary versus limiting distributions; irreducibility/aperiodicity; periodic counterexample; detailed balance as sufficient, not necessary." ,
     scope: "elective",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 11","Ross (10e), ch. 9"],
     lessonIds: ["markov","markov-chain-analysis"],
@@ -111,14 +111,14 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["discrete-distributions","continuous-rv"],
     assessmentLessonIds: ["poisson-processes"]
   },
-  { area: "Martingales and stopping times", id: "martingales-and-stopping-times", blitzsteinHwang: "Martingales and stopping-time methods", ross: "Selected stochastic-process extensions", pathways: ["Stochastic", "Quant Finance"], status: "expanded", acceptance: "Filtrations, adaptedness, martingale/submartingale conditions, stopping-time measurability, bounded optional stopping and a counterexample to careless unbounded stopping." ,
+  { area: "Martingales and stopping times", id: "martingales-and-stopping-times", blitzsteinHwang: "Martingales and stopping-time methods", ross: "Selected stochastic-process extensions", pathways: ["Stochastic", "Quant Finance"], status: "expanded", acceptance: "Full adapted/integrable/conditional-mean definition; Doob martingale from conditional forecasts; stopping-time measurability; proof of bounded optional stopping; explicit additional hypotheses for unbounded stopping." ,
     scope: "enrichment",
     referenceSections: ["Blitzstein & Hwang (2e), beyond core ch. 11–13 coverage","Ross (10e), beyond first-course scope"],
     lessonIds: ["martingales"],
     prerequisiteLessonIds: ["conditional-expectation","markov-chain-analysis"],
     assessmentLessonIds: ["martingales"]
   },
-  { area: "Monte Carlo and MCMC", id: "monte-carlo-and-mcmc", blitzsteinHwang: "Simulation and computational probability extensions", ross: "Simulation methods and stochastic-process applications", pathways: ["Computation", "Quant Finance", "Stochastic"], status: "expanded", acceptance: "Estimator, simulation error, variance reduction, MH acceptance and dependence." ,
+  { area: "Monte Carlo and MCMC", id: "monte-carlo-and-mcmc", blitzsteinHwang: "Simulation and computational probability extensions", ross: "Simulation methods and stochastic-process applications", pathways: ["Computation", "Quant Finance", "Stochastic"], status: "expanded", acceptance: "Unbiased estimator and standard error under IID finite variance; 1/√n scaling; derive optimal control variate; antithetic/common-random-number conditions; MH detailed balance, convergence conditions and ESS/autocorrelation caveats." ,
     scope: "elective",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 12 and computational appendix","Ross (10e), ch. 10"],
     lessonIds: ["monte-carlo","mcmc"],
@@ -153,7 +153,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["joint-distributions","continuous-rv"],
     assessmentLessonIds: ["sums-convolution","order-statistics"]
   },
-  { area: "Bayesian updating and posterior prediction", id: "bayesian-updating-and-posterior-prediction", blitzsteinHwang: "Bayesian probability and prior/posterior reasoning", ross: "Bayesian methods and conditional probability", pathways: ["Statistics", "Quant Finance", "Computation"], status: "expanded", acceptance: "Conjugate Beta–Binomial update, posterior mean, multi-trial Beta-binomial predictive PMF, predictive moments and parameter-uncertainty distinction." ,
+  { area: "Bayesian updating and posterior prediction", id: "bayesian-updating-and-posterior-prediction", blitzsteinHwang: "Bayesian probability and prior/posterior reasoning", ross: "Bayesian methods and conditional probability", pathways: ["Statistics", "Quant Finance", "Computation"], status: "expanded", acceptance: "Derive the Beta–Binomial posterior from prior × likelihood; sequential updating; posterior mean; integrate the multi-trial predictive PMF; derive predictive moments by total variance; explain induced dependence between future indicators." ,
     scope: "core",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 2","Ross (10e), ch. 3"],
     lessonIds: ["bayes","bayesian-inference","simpson-prosecutor"],
@@ -188,7 +188,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["discrete-distributions","markov-chain-analysis"],
     assessmentLessonIds: ["branching-processes","renewal-queueing","reliability-hazards"]
   },
-  { area: "Advanced measure-theoretic probability", id: "advanced-measure-theoretic-probability", blitzsteinHwang: "Measure and rigorous probability foundations where relevant", ross: "Advanced theoretical extensions beyond a first course", pathways: ["Stochastic", "Quant Finance"], status: "expanded", acceptance: "Sigma-algebras, measures, convergence modes, rigorous conditional expectation and limit results." ,
+  { area: "Advanced measure-theoretic probability", id: "advanced-measure-theoretic-probability", blitzsteinHwang: "Measure and rigorous probability foundations where relevant", ross: "Advanced theoretical extensions beyond a first course", pathways: ["Stochastic", "Quant Finance"], status: "expanded", acceptance: "Countable additivity and continuity; measurability and integrability; distinguish convergence modes; state and apply MCT/DCT/Fatou; explain uniform integrability and conditional expectation relative to σ-algebras." ,
     scope: "enrichment",
     referenceSections: ["Blitzstein & Hwang (2e), beyond first-course measure-theory scope","Ross (10e), beyond first-course measure-theory scope"],
     lessonIds: ["measure-theoretic-foundations"],
