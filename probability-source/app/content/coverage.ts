@@ -251,12 +251,12 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["likelihood-estimation","limit-theorems"],
     assessmentLessonIds: ["confidence-hypothesis-tests"]
   },
-  { area: "Characteristic functions and the proof of the CLT", id: "characteristic-functions-and-the-proof-of-the-clt", blitzsteinHwang: "Beyond the textbook scope (advanced extension)", ross: "Beyond the textbook scope (advanced extension)", pathways: ["Statistics", "Stochastic"], status: "planned", acceptance: "Characteristic functions, uniqueness and continuity theorems, and a proof of the central limit theorem." ,
-    scope: "planned",
+  { area: "Characteristic functions and the proof of the CLT", id: "characteristic-functions-and-the-proof-of-the-clt", blitzsteinHwang: "Beyond the textbook scope (advanced extension)", ross: "Beyond the textbook scope (advanced extension)", pathways: ["Statistics", "Stochastic"], status: "expanded", acceptance: "Characteristic functions always exist and uniquely determine laws; independent sums multiply; Lévy continuity theorem; characteristic-function derivation of the IID finite-variance CLT." ,
+    scope: "enrichment",
     referenceSections: ["Blitzstein & Hwang (2e), beyond stated scope (advanced extension)","Ross (10e), beyond stated scope (advanced extension)"],
-    lessonIds: [],
+    lessonIds: ["generating-functions","limit-theorems-deep"],
     prerequisiteLessonIds: ["generating-functions","limit-theorems"],
-    assessmentLessonIds: []
+    assessmentLessonIds: ["generating-functions","limit-theorems-deep"]
   },
   { area: "Gaussian processes and mean-reverting models", id: "gaussian-processes-and-mean-reverting-models", blitzsteinHwang: "Beyond the textbook scope (quant extension)", ross: "Beyond the textbook scope (quant extension)", pathways: ["Stochastic", "Quant Finance"], status: "planned", acceptance: "Gaussian process covariance, Ornstein–Uhlenbeck dynamics, stationarity and half-life of mean reversion." ,
     scope: "planned",
