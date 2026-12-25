@@ -44,7 +44,6 @@ export const rank04: Lesson[] = [
     quiz: [
       { question: "What is det [[3, 2], [1, 4]]?", options: ["14", "−10", "10", "2"], answer: 2, difficulty: "easy", explanation: "ad − bc = 3·4 − 2·1 = 12 − 2 = 10." },
       { question: "A square matrix A is invertible exactly when…", options: ["det A = 0", "det A ≠ 0", "det A = 1", "all entries are nonzero"], answer: 1, difficulty: "easy", explanation: "A nonzero determinant means every pivot is nonzero, so A is invertible. A zero determinant means a dependent row or column." },
-      { question: "Swapping two rows of a matrix multiplies its determinant by…", options: ["−1", "0", "2", "1"], answer: 0, difficulty: "medium", explanation: "A row swap flips the sign of the determinant. This is one of the defining properties." },
       { question: "A is 3 × 3 with det A = 4. What is det(2A)?", options: ["32", "8", "16", "12"], answer: 0, difficulty: "medium", explanation: "Each of the three rows is multiplied by 2, so the determinant is multiplied by 2³ = 8, giving 32." },
       { question: "Elimination on a 3 × 3 matrix uses one row swap and produces pivots 2, −1, 3. What is det A?", options: ["−6", "4", "6", "−4"], answer: 2, difficulty: "hard", explanation: "The product of the pivots is 2·(−1)·3 = −6, and one swap multiplies by (−1)¹, so det A = 6." },
       { question: "det A = −3 for a 2 × 2 matrix. What does x ↦ Ax do to the unit square?", options: ["Sends it to a parallelogram of area −3", "Sends it to a parallelogram of area 3 with orientation reversed", "Sends it to a parallelogram of area 3 with orientation preserved", "Sends it to a parallelogram of area 1/3"], answer: 1, difficulty: "hard", explanation: "The area scale factor is |det A| = 3. The negative sign means orientation is reversed, as with a reflection." }
@@ -88,8 +87,6 @@ export const rank04: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "The cofactor Cᵢⱼ equals…", options: ["the minor Mᵢⱼ with no sign", "aᵢⱼ times the determinant", "the determinant of the whole matrix", "(−1)^(i+j) times the minor Mᵢⱼ"], answer: 3, difficulty: "easy", explanation: "A cofactor is the minor with the checkerboard sign (−1)^(i+j) attached." },
-      { question: "Cofactor expansion of det A can be done along…", options: ["only the first row", "any row or any column", "only the first column", "only the diagonal"], answer: 1, difficulty: "easy", explanation: "Expanding along any row or any column gives the same determinant. Choosing one with many zeros saves work." },
       { question: "What is det [[1, 2, 0], [3, 0, 4], [0, 5, 6]]?", options: ["56", "−20", "−56", "38"], answer: 2, difficulty: "medium", explanation: "Expand along row 1: 1·(0·6 − 4·5) − 2·(3·6 − 4·0) + 0 = −20 − 36 = −56." },
       { question: "Solve [[1, 2], [3, 4]]x = (5, 6) with Cramer's rule. What is x₁?", options: ["4", "−4", "8", "−2"], answer: 1, difficulty: "medium", explanation: "det A = 4 − 6 = −2. Replacing column 1 by b gives det [[5, 2], [6, 4]] = 20 − 12 = 8, so x₁ = 8/(−2) = −4." },
       { question: "What is the area of the triangle with vertices (0, 0), (4, 1) and (2, 3)?", options: ["10", "5", "12", "7"], answer: 1, difficulty: "hard", explanation: "Area = ½|det [[4, 2], [1, 3]]| = ½|12 − 2| = 5. The full parallelogram would have area 10." },
@@ -140,11 +137,7 @@ export const rank04: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "Gram–Schmidt takes independent vectors and produces…", options: ["a single unit vector along the first input", "the inverse of the matrix of input vectors", "orthonormal vectors that span the same space at each stage", "a basis for the null space of the inputs"], answer: 2, difficulty: "easy", explanation: "The output q₁, …, q_k are orthonormal, and the first j of them span the same space as the first j inputs." },
-      { question: "In A = QR, the matrix R is…", options: ["lower triangular", "orthogonal", "upper triangular", "diagonal"], answer: 2, difficulty: "easy", explanation: "Each column aⱼ is a combination of only q₁, …, qⱼ, so R has zeros below its diagonal." },
-      { question: "What is the first Gram–Schmidt vector q₁ for a₁ = (3, 4)?", options: ["(3, 4)", "(1, 1)", "(4/5, 3/5)", "(3/5, 4/5)"], answer: 3, difficulty: "medium", explanation: "‖a₁‖ = 5, so q₁ = a₁/5 = (3/5, 4/5), a unit vector in the same direction." },
       { question: "With q₁ = (1, 0) and a₂ = (2, 3), what is v₂ = a₂ − (a₂ · q₁)q₁?", options: ["(2, 0)", "(0, 3)", "(2, 3)", "(0, 1)"], answer: 1, difficulty: "medium", explanation: "a₂ · q₁ = 2, so v₂ = (2, 3) − 2(1, 0) = (0, 3). Normalising then gives q₂ = (0, 1)." },
-      { question: "In A = QR with columns a₁, a₂, the entry r₁₂ equals…", options: ["a₁ · a₂", "q₁ · a₂", "‖a₂‖", "q₂ · a₁"], answer: 1, difficulty: "hard", explanation: "r₁₂ is the component of a₂ along q₁, namely q₁ · a₂. The entry q₂ · a₁ is 0 because a₁ is a multiple of q₁, which is perpendicular to q₂." },
       { question: "Why is solving Rx̂ = Qᵀb preferred to solving AᵀAx̂ = Aᵀb for least squares?", options: ["AᵀA is always singular, so the normal equations fail", "QR gives a different, better-fitting least-squares answer", "R is always the identity, so no solving is needed", "It avoids forming AᵀA, which squares the sensitivity to rounding error"], answer: 3, difficulty: "hard", explanation: "Both give the same x̂ in exact arithmetic. QR is numerically more accurate and the triangular system is solved by simple back-substitution." }
     ]
   }
