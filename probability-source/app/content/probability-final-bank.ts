@@ -5210,6 +5210,19 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (C). P(N = n and all rolls even) = (1/3)^(n−1) × (1/6), because each roll before the six must be a 2 or a 4 (probability 2/6 = 1/3). The total over n is 1/4, so P(N = n | all even) = (2/3)(1/3)^(n−1): geometric with success probability 2/3. Its mean is 3/2. Why the others are wrong: (A) Treats the die as if it only had the faces 2, 4, 6 (re-rolling any odd result), so each roll is a six with probability 1/3. Conditioning on “all rolls even” instead throws away every game that contains an odd roll, which favours short games. (B) Conditions only the first roll on being even and lets later rolls be unrestricted. (D) This is the expected number of rolls with no conditioning.",
       "difficulty": "hard",
       "source": "new-K33"
+    },
+    {
+      "question": "Let X∈L², Z=E[X|G], and U∈L²(G). Which identity gives the extra mean-square error from using U instead of the conditional expectation Z?",
+      "options": [
+        "E[(X−U)²]=E[(X−Z)²]−E[(Z−U)²]",
+        "E[(X−U)²]=E[(X−Z)²]+E[(Z−U)²]",
+        "E[(X−U)²]=E[(X−Z)²]+2E[(X−Z)(Z−U)]",
+        "E[(X−U)²]=E[(Z−U)²]"
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-L2-01",
+      "explanation": "Because Z is the L² projection of X onto the G-measurable subspace, X−Z is orthogonal to every G-measurable square-integrable variable, including Z−U. Expand X−U=(X−Z)+(Z−U), square and take expectations; the cross term vanishes. Thus using U incurs exactly E[(Z−U)²] additional mean-square error. (A) has the wrong sign; (C) retains a cross term that is zero; (D) omits the irreducible residual error E[(X−Z)²]."
     }
   ],
   "generating-functions": [

@@ -37,7 +37,7 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       },
       {
         title: "A conditional expectation from a signal",
-        problem: "Suppose X=Y+ε, where ε is square-integrable and E[ε|Y]=0. Determine the best mean-square predictor of X using only Y.",
+        problem: "Let X and Y be square-integrable, and write X=Y+ε where E[ε|Y]=0. Determine the best mean-square predictor of X using only Y.",
         steps: [
           "By linearity, E[X|Y]=E[Y+ε|Y]=E[Y|Y]+E[ε|Y].",
           "Because Y is measurable with respect to σ(Y), E[Y|Y]=Y; the assumed conditional mean of ε is zero.",
