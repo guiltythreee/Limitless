@@ -213,7 +213,7 @@ test("independently verify the latest advanced probability assessments", () => {
 
   // Fatou/UI: choose n>K for X_n=n·1_(0,1/n); its tail expectation is exactly one.
   const K = 100, n = 101;
-  assert.equal(n * (1 / n), 1);
+  assert.ok(Math.abs(n * (1 / n) - 1) < 1e-12);
   assert.ok(n > K);
 
   // For standard jointly normal X,Y with correlation 0.6:
