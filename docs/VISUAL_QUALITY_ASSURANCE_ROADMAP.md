@@ -1,8 +1,8 @@
 # Limitless visual quality assurance roadmap
 
-**Status:** first exact-source 72-case run completed with zero functional/layout failures and zero critical findings, but 21 serious light-theme contrast nodes. Targeted fixes for Competition, Game Theory and Lectern are committed; the exact-head rerun must reach zero serious/critical findings before merge. Manual review of screenshots remains mandatory.
+**Status:** the foundation PR's first 72-case run completed with zero functional/layout failures and zero critical findings, but 21 serious light-theme contrast nodes. Targeted fixes are committed. The dependent discipline-adoption branch extends coverage to 13 routes × 2 themes × 3 viewports (78 cases); its exact-head run must reach zero serious/critical findings. Manual screenshot review remains mandatory.
 **Related foundation:** [PR #1499 — Shared visual foundation](https://github.com/guiltythreee/Limitless/pull/1499); [PR #1501 — Post-hydration account script](https://github.com/guiltythreee/Limitless/pull/1501).  
-**Working branch:** `integration/visual-foundation-mainline-945097-20261225` (PR #1526).
+**Foundation branch:** `integration/visual-foundation-mainline-945097-20261225` (PR #1526). **Follow-up:** `feat/visual-adopt-statistics-quant-trading-20261225`.
 **Purpose:** make visual quality a continuously verified property of the product, not a one-time redesign or a reviewer memory test.
 
 This is an internal engineering plan. It does not introduce a learner-facing dashboard, a second design system, or a blanket reskin.
@@ -123,7 +123,7 @@ A private developer-facing view may summarise route/theme coverage, unresolved a
 | Stage | Scope | Merge behaviour |
 |---|---|---|
 | 0 — Foundation | Shared tokens and changed-line CSS policy | Existing checks; visual foundation PR must be reconciled and validated |
-| 1 — Browser baseline | Representative routes, themes, viewports, axe and screenshots | Exact-source 72-case report and screenshots are produced; critical accessibility, JS errors, route failures and page overflow fail |
+| 1 — Browser baseline | Representative routes, themes, viewports, axe and screenshots | Exact-source 78-case report and screenshots are produced; critical/serious accessibility findings, JS errors, route failures and page overflow fail |
 | 2 — Baseline cleanup | Triage serious violations and known route-specific exceptions | Strict mode is enabled in this branch; merge is blocked until serious findings are zero or individually justified by a documented, reviewed exception |
 | 3 — Visual regression | Human-approved screenshot baselines | Unexpected diffs require review; intentional changes require approved baseline update |
 | 4 — Full acceptance | More routes, content states, zoom, keyboard and domain-specific interactions | Required checks for all affected routes/components |
