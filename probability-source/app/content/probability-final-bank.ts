@@ -7951,6 +7951,45 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
   ],
   "brownian-motion": [
     {
+      "question": "What is Cov(Wₛ,Wₜ) for standard Brownian motion when s<t?",
+      "options": [
+        "s",
+        "t",
+        "t−s",
+        "0"
+      ],
+      "answer": 0,
+      "difficulty": "easy",
+      "source": "brownian-core-01",
+      "explanation": "Wₜ=Wₛ+(Wₜ−Wₛ), and the increment is independent of Wₛ. Thus Cov(Wₛ,Wₜ)=Var(Wₛ)=s=min(s,t)."
+    },
+    {
+      "question": "A standard Brownian motion runs for time 4. What is P(max₀≤u≤4 Wᵤ ≥ 2)?",
+      "options": [
+        "0.1587",
+        "0.3173",
+        "0.0455",
+        "0.5"
+      ],
+      "answer": 1,
+      "difficulty": "medium",
+      "source": "brownian-core-02",
+      "explanation": "The reflection principle gives P(max≥a)=2(1−Φ(a/√t)). Here a/√t=2/2=1, so the probability is 2(1−Φ(1))≈0.3173."
+    },
+    {
+      "question": "For geometric Brownian motion, why is E[Sₜ]=S₀e^(μt) even though the median is S₀e^((μ−σ²/2)t)?",
+      "options": [
+        "The lognormal mean exceeds its median by a factor e^(σ²t/2)",
+        "The mean and median are always equal",
+        "The drift is μ−σ²/2",
+        "σ does not affect the distribution"
+      ],
+      "answer": 0,
+      "difficulty": "hard",
+      "source": "brownian-core-03",
+      "explanation": "For a lognormal variable, mean = median × e^(σ²t/2). This factor cancels the −σ²t/2 in the median exponent, leaving mean growth at rate μ."
+    },
+    {
       "question": "For an OU process dXₜ=κ(θ−Xₜ)dt+σdWₜ with κ>0, what is E[Xₜ|Fₛ] for t≥s?",
       "options": [
         "θ+(Xₛ−θ)e^(−κ(t−s))",
