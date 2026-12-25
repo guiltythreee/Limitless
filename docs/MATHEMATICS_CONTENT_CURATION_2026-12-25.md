@@ -13,7 +13,7 @@ This is a first curation pass, not a completed semantic review of every mathemat
 
 | Subject / source | Before | After | Removed | Notes |
 |---|---:|---:|---:|---|
-| Probability final bank | 567 | 598 | 35 removed; 66 new reasoning items added | Removed weak/repetitive items, added distinct higher-demand items, corrected newly introduced answer-choice errors, removed five unreachable supplemental-bank source files and their dead integration. The composed bank has 598 questions across 57 lesson keys. |
+| Probability final bank | 567 | 602 | 35 removed; 70 new reasoning items added | Removed weak/repetitive items, added distinct higher-demand items, corrected newly introduced answer-choice errors, removed five unreachable supplemental-bank source files and their dead integration. The composed bank has 602 questions across 57 lesson keys. |
 | Linear Algebra rank banks | 180 | 94 | 86 | Removed formula/definition recall and repetitive direct applications from all ten rank files. All 30 lesson records and their stable IDs remain. |
 | Logical Reasoning rank banks | 180 | 100 | 80 | Removed bare rule/definition recall and low-value one-step exercises from all ten rank files. All 30 lesson records and their stable IDs remain. |
 | Combinatorics published bank | 27 | 10 | 17 | Removed repeated formula lookups and routine count substitutions. All nine lesson records remain. |
@@ -28,7 +28,7 @@ The validator changes preserve the existing lesson, pathway and coverage checks.
 
 ## Structural findings
 
-- Probability's 598-item final bank has 57 lesson keys, unique source IDs, no exact normalized stem duplicates, and no missing required fields or malformed answer/options shapes in the structural pass performed for this tranche. This does not establish mathematical correctness or cognitive-demand compliance for all 597 items.
+- Probability's 602-item final bank has 57 lesson keys, unique source IDs, no exact normalized stem duplicates, and no missing required fields or malformed answer/options shapes in the structural pass performed for this tranche. This does not establish mathematical correctness or cognitive-demand compliance for all 597 items.
 - The Probability validator and Content Processing Engine registration no longer require or index the deleted unreachable Sequence 07/08 supplemental bank. Its dead integration and obsolete 99-item validation quota have been removed.
 - Linear Algebra retains 94 quiz records across 30 lessons. Eleven lessons have fewer than three retained questions; ols-regression currently has none. The existing theory and worked-example material remains, but independent assessment coverage is an open gap.
 - Logical Reasoning retains 100 quiz records across 30 lessons. Eleven lessons have fewer than three retained questions; sequences-patterns currently has none. This is a deliberate removal of weak assessment items, not a claim that those topics no longer need assessment.
@@ -118,7 +118,7 @@ This is a targeted six-item improvement, not a complete mathematical audit of ei
 
 A further content and verification tranche is now in the same PR:
 
-- The composed final bank is now **598 questions across 57 lesson keys**. The latest structural scan found unique source IDs, no exact normalized stem duplicates, no missing explanations, no malformed MCQ answer/options records, and no restricted betting/gambling framing. Numeric-answer records intentionally use an empty options array and a separate numeric-answer schema.
+- The composed final bank is now **602 questions across 57 lesson keys**. The latest structural scan found unique source IDs, no exact normalized stem duplicates, no missing explanations, no malformed MCQ answer/options records, and no restricted betting/gambling framing. Numeric-answer records intentionally use an empty options array and a separate numeric-answer schema.
 - Conditional expectation now develops the σ-algebra definition, finite-partition calculations, nested tower property, the (L^2) projection theorem, its least-squares decomposition, integrability conditions for pull-out, conditional Jensen, and total variance. A new hard assessment item tests the exact excess mean-square error from using a suboptimal information-measurable predictor.
 - Joint distributions now cover support-aware conditional densities, convolution and change of variables, including transformed support and covariance-versus-independence counterexamples.
 - Order statistics now include the general (k)-th order-statistic CDF/density, the Beta transform for continuous parent laws, uniform spacings, and the expected maximum of exponential samples.
@@ -128,3 +128,5 @@ A further content and verification tranche is now in the same PR:
 - Source reuse is limited to explicitly licensed references; the optional Poisson lab is independently written, with the MIT attribution and licence notice retained.
 
 This follow-up is still not a complete cold-solve audit of all 598 questions. The latest Probability build and mathematics/tooling regressions have been triggered for the current branch head; only completed runs should be treated as evidence.
+
+- Characteristic functions are now taught alongside PGFs/MGFs: existence for all real arguments, uniqueness, independent-sum products, Lévy continuity, and the characteristic-function derivation of the IID finite-variance CLT. The coverage ledger now marks this advanced extension as expanded; the separate Gaussian-process/Ornstein–Uhlenbeck extension remains explicitly planned.

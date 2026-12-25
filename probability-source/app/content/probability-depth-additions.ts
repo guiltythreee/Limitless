@@ -542,16 +542,16 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
 
   "generating-functions": {
     body: [
-      "The characteristic function φX(t)=E[e^(itX)] exists for every real t for every real-valued random variable X, because |e^(itX)|=1. Unlike an MGF, it never requires an exponential moment. It uniquely determines the probability distribution, including for heavy-tailed variables whose MGF is infinite away from zero.",
-      "Independence turns sums into products: if X and Y are independent, φX+Y(t)=φX(t)φY(t). This is the Fourier-transform analogue of the MGF and PGF product rules. It also explains why characteristic functions are useful for sums even when no density or MGF is available.",
-      "Lévy's continuity theorem connects characteristic functions to convergence in distribution. If φXₙ(t) converges pointwise to φ(t) for every t and φ is continuous at zero, then φ is a characteristic function and Xₙ converges in distribution to the law it determines. Conversely, convergence in distribution implies pointwise convergence of characteristic functions.",
-      "Characteristic functions also give a concise proof of the IID central limit theorem. For centered, variance-one X, finite second moment yields φX(u)=1−u²/2+o(u²) as u→0. For Sₙ=X₁+···+Xₙ, independence gives φSₙ/√n(t)=[φX(t/√n)]ⁿ→e^(−t²/2), the standard-normal characteristic function. Lévy's theorem then gives Sₙ/√n⇒N(0,1)."
+      "The characteristic function φ_X(t)=E[e^(itX)] exists for every real t for every real-valued random variable X, because |e^(itX)|=1. Unlike an MGF, it never requires an exponential moment. It uniquely determines the probability distribution, including for heavy-tailed variables whose MGF is infinite away from zero.",
+      "Independence turns sums into products: if X and Y are independent, φ_{X+Y}(t)=φ_X(t)φ_Y(t). This is the Fourier-transform analogue of the MGF and PGF product rules. It also explains why characteristic functions are useful for sums even when no density or MGF is available.",
+      "Lévy's continuity theorem connects characteristic functions to convergence in distribution. If φ_{Xₙ}(t) converges pointwise to φ(t) for every t and φ is continuous at zero, then φ is a characteristic function and Xₙ converges in distribution to the law it determines. Conversely, convergence in distribution implies pointwise convergence of characteristic functions.",
+      "Characteristic functions also give a concise proof of the IID central limit theorem. For centered, variance-one X, finite second moment yields φ_X(u)=1−u²/2+o(u²) as u→0. For Sₙ=X₁+···+Xₙ, independence gives φ_{Sₙ/√n}(t)=[φ_X(t/√n)]ⁿ→e^(−t²/2), the standard-normal characteristic function. Lévy's theorem then gives Sₙ/√n⇒N(0,1)."
     ],
     formulas: [
-      { label: "Characteristic function", text: "φX(t)=E[e^(itX)], |φX(t)|≤1" },
-      { label: "Independent sum", text: "X ⟂ Y ⇒ φX+Y(t)=φX(t)φY(t)" },
-      { label: "Lévy continuity theorem", text: "φXₙ(t)→φ(t) ∀t and φ continuous at 0 ⇒ Xₙ⇒X" },
-      { label: "IID CLT characteristic-function limit", text: "[φX(t/√n)]ⁿ→e^(−t²/2), for E[X]=0 and Var(X)=1" }
+      { label: "Characteristic function", text: "φ_X(t)=E[e^(itX)], |φ_X(t)|≤1" },
+      { label: "Independent sum", text: "X ⟂ Y ⇒ φ_{X+Y}(t)=φ_X(t)φ_Y(t)" },
+      { label: "Lévy continuity theorem", text: "φ_{Xₙ}(t)→φ(t) ∀t and φ continuous at 0 ⇒ Xₙ⇒X" },
+      { label: "IID CLT characteristic-function limit", text: "[φ_X(t/√n)]ⁿ→e^(−t²/2), for E[X]=0 and Var(X)=1" }
     ],
     examples: [
       {
@@ -559,7 +559,7 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
         problem: "Let X₁,X₂,… be IID with mean 0 and variance 1. If φ is their common characteristic function, show that the characteristic function of Sₙ/√n converges to e^(−t²/2).",
         steps: [
           "The finite second moment gives the expansion φ(u)=1−u²/2+o(u²) as u→0; the linear term vanishes because E[X]=0.",
-          "Independence gives φSₙ/√n(t)=[φ(t/√n)]ⁿ=[1−t²/(2n)+o(1/n)]ⁿ.",
+          "Independence gives φ_{Sₙ/√n}(t)=[φ(t/√n)]ⁿ=[1−t²/(2n)+o(1/n)]ⁿ.",
           "Taking the limit gives exp(−t²/2), the characteristic function of N(0,1). It is continuous at zero, so Lévy's continuity theorem yields Sₙ/√n⇒N(0,1)."
         ]
       }
@@ -572,7 +572,7 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       "The final step is not merely pointwise algebra: Lévy's continuity theorem is what converts convergence of characteristic functions to convergence in distribution. The limiting function e^(−t²/2) is continuous at zero and is the characteristic function of the standard normal law."
     ],
     formulas: [
-      { label: "Characteristic-function CLT", text: "E[X]=0, Var(X)=1 ⇒ [φX(t/√n)]ⁿ→e^(−t²/2)" }
+      { label: "Characteristic-function CLT", text: "E[X]=0, Var(X)=1 ⇒ [φ_X(t/√n)]ⁿ→e^(−t²/2)" }
     ],
     examples: [
       {
