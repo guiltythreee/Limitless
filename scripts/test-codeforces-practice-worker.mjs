@@ -166,6 +166,14 @@ await test("polls only a validated Judge0 token and returns the bounded result f
   assert.equal(Object.hasOwn(body, "source_code"), false, "the proxy never returns submitted source code");
 });
 
+await test("rejects requests without a same-origin browser context", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response("{}"); };
+  const result = await worker.fetch(new Request("https://limitless.example/api/code-execution/submissions/abc-123"), {});
+  assert.equal(result.status, 403);
+  assert.equal(calls, 0);
+});
+
 await test("rejects cross-origin execution requests before contacting Judge0", async () => {
   let calls = 0;
   globalThis.fetch = async () => { calls++; return new Response("{}"); };
