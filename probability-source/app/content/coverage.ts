@@ -62,7 +62,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["random-variables"],
     assessmentLessonIds: ["continuous-rv"]
   },
-  { area: "Joint laws, covariance, conditional expectation", id: "joint-laws-covariance-conditional-expectation", blitzsteinHwang: "Joint distributions, covariance, conditional expectation", ross: "Multivariate distributions and conditional expectation", pathways: ["Statistics", "Quant Finance", "Stochastic"], status: "expanded", acceptance: "Marginals and factorisation; covariance limits; conditional expectation defined relative to information σ-algebras; finite-partition calculations; nested tower property; L² projection/least-squares interpretation under square-integrability; conditional and total variance with derivation; zero-probability conditioning handled via regular conditional laws." ,
+  { area: "Joint laws, covariance, conditional expectation", id: "joint-laws-covariance-conditional-expectation", blitzsteinHwang: "Joint distributions, covariance, conditional expectation", ross: "Multivariate distributions and conditional expectation", pathways: ["Statistics", "Quant Finance", "Stochastic"], status: "expanded", acceptance: "Marginalization and factorisation; conditional densities; support-aware convolution; differentiable change of variables with Jacobian and transformed support; covariance-versus-dependence counterexamples; conditional expectation relative to information σ-algebras; L² projection and total variance." ,
     scope: "core",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 7 and 9","Ross (10e), ch. 6–7"],
     lessonIds: ["expectation-variance","joint-distributions","conditional-expectation"],
@@ -104,7 +104,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["conditional","conditional-independence","discrete-distributions"],
     assessmentLessonIds: ["markov","markov-chain-analysis"]
   },
-  { area: "Poisson processes and waiting times", id: "poisson-processes-and-waiting-times", blitzsteinHwang: "Poisson process and continuous-time models", ross: "Poisson processes, exponential interarrival times", pathways: ["Stochastic", "Quant Finance"], status: "expanded", acceptance: "Counts, increments, waiting times, thinning, superposition, assumptions." ,
+  { area: "Poisson processes and waiting times", id: "poisson-processes-and-waiting-times", blitzsteinHwang: "Poisson process and continuous-time models", ross: "Poisson processes, exponential interarrival times", pathways: ["Stochastic", "Quant Finance"], status: "expanded", acceptance: "Independent stationary increments and count law; exponential inter-arrivals; Gamma k-th arrival; conditional uniformity given the count; thinning/superposition; compound Poisson moments; model assumptions." ,
     scope: "elective",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 13","Ross (10e), ch. 9"],
     lessonIds: ["poisson-processes"],
@@ -146,7 +146,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["continuous-rv","expectation-variance"],
     assessmentLessonIds: ["normal-distribution","gamma-beta-distributions"]
   },
-  { area: "Sums, convolution and order statistics", id: "sums-convolution-and-order-statistics", blitzsteinHwang: "Sums of random variables and extrema", ross: "Convolutions, sample maxima/minima and order statistics", pathways: ["Statistics", "Quant Finance", "Stochastic", "Computation"], status: "expanded", acceptance: "Discrete and continuous convolution, support, extrema CDFs and uniform order-statistic means." ,
+  { area: "Sums, convolution and order statistics", id: "sums-convolution-and-order-statistics", blitzsteinHwang: "Sums of random variables and extrema", ross: "Convolutions, sample maxima/minima and order statistics", pathways: ["Statistics", "Quant Finance", "Stochastic", "Computation"], status: "expanded", acceptance: "Support-aware extrema CDFs; k-th order-statistic CDF/density; Beta law and moments for uniform samples; Dirichlet spacings; expected maxima for exponential samples." ,
     scope: "elective",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 7–8","Ross (10e), ch. 6"],
     lessonIds: ["sums-convolution","order-statistics"],

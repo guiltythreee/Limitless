@@ -492,4 +492,121 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       }
     ]
   },
+  "poisson-processes": {
+    body: [
+      "A homogeneous Poisson process has N(0)=0, independent stationary increments, and P(N(t+h)−N(t)=1)=λh+o(h) as h→0, while the probability of two or more events is o(h). These local properties lead to the Poisson count law P(N(t)=k)=e^(−λt)(λt)^k/k!.",
+      "The first arrival time T₁ has survival probability P(T₁>t)=P(N(t)=0)=e^(−λt), so T₁ is exponential with rate λ. Independent increments imply that successive inter-arrival times are IID exponential; the memoryless property is a consequence, not a separate assumption.",
+      "The k-th arrival time T_k is the sum of k IID exponential waiting times, hence has a Gamma/Erlang distribution with shape k and rate λ. Its mean is k/λ and variance is k/λ². Equivalently, P(T_k≤t)=P(N(t)≥k), which connects arrival-time calculations to Poisson tails.",
+      "Conditional on N(T)=n, the n unordered arrival times are IID Uniform(0,T); when ordered, they have the joint law of uniform order statistics. This is a powerful simulation and derivation result: the unconditional process is Poisson, but conditioning on the total count makes the event locations uniform over the observation interval.",
+      "Independent Poisson processes superpose to a Poisson process whose rate is the sum of the component rates. Independent thinning with retention probability p produces independent retained and discarded Poisson processes with rates pλ and (1−p)λ. Both results rely on independent increments and independent marking/retention.",
+      "For a compound Poisson sum S(t)=Σᵢ₌₁ᴺ⁽ᵗ⁾Yᵢ with IID jumps independent of N, E[S(t)]=λtE[Y] and Var(S(t))=λtE[Y²], assuming the second moment exists. The variance uses the second raw moment, not merely Var(Y), because the random event count contributes additional variation."
+    ],
+    formulas: [
+      { label: "Poisson count", text: "P(N(t)=k)=e^(−λt)(λt)^k/k!" },
+      { label: "First arrival", text: "P(T₁>t)=e^(−λt), T₁∼Exp(λ)" },
+      { label: "k-th arrival", text: "T_k∼Gamma(k,λ), E[T_k]=k/λ, Var(T_k)=k/λ²" },
+      { label: "Conditional arrival times", text: "N(T)=n ⇒ unordered event times are IID Uniform(0,T)" },
+      { label: "Compound Poisson moments", text: "E[S(t)]=λtE[Y]; Var(S(t))=λtE[Y²]" }
+    ],
+    examples: [
+      {
+        title: "The third arrival time",
+        problem: "Events follow a homogeneous Poisson process at rate 2 per hour. Find the probability that the third event occurs within 2 hours.",
+        steps: [
+          "The third arrival occurs by time 2 exactly when N(2)≥3, and N(2) is Poisson with mean 4.",
+          "Use the complement: P(N(2)≥3)=1−P(N=0)−P(N=1)−P(N=2).",
+          "The result is 1−e^(−4)(1+4+8)=1−13e^(−4)≈0.7619."
+        ]
+      },
+      {
+        title: "Arrival locations given the count",
+        problem: "Given exactly two events in an interval of length 12, find the expected earlier and later event times measured from the start.",
+        steps: [
+          "Conditional on the count being two, the unordered event times are IID Uniform(0,12).",
+          "The earlier and later times are the minimum and maximum of two uniform observations.",
+          "Their expectations are 12/3=4 and 2·12/3=8, respectively."
+        ]
+      },
+      {
+        title: "Compound Poisson variance",
+        problem: "Events arrive at rate 3 per hour. Each event contributes an independent jump Y with E[Y]=2 and Var(Y)=4. Find the mean and variance of the total contribution over one hour.",
+        steps: [
+          "The second raw jump moment is E[Y²]=Var(Y)+E[Y]²=4+4=8.",
+          "For a compound Poisson sum, E[S(1)]=λE[Y]=3·2=6.",
+          "Its variance is λE[Y²]=3·8=24. Using λVar(Y) alone would omit the variability caused by the random event count."
+        ]
+      }
+    ]
+  },
+
+  "joint-distributions": {
+    body: [
+      "A joint density fX,Y must be nonnegative, integrate to one over its support, and determine every marginal by integration. The support matters: an integral over the whole plane can be wrong when the density is defined only on a triangle, wedge or other constrained region.",
+      "Conditional densities are normalized slices of the joint density: fX|Y(x|y)=fX,Y(x,y)/fY(y) where fY(y)>0. Integrating the conditional density over x must give one for almost every y under the marginal law. Conditioning at a point with zero marginal density requires a regular conditional distribution rather than a naive ratio.",
+      "For independent continuous variables, the density of their sum is the convolution fX+Y(s)=∫fX(x)fY(s−x)dx. The integration limits are determined by the support constraints. A common error is to use fixed limits that ignore where both density factors are nonzero.",
+      "For a differentiable one-to-one transformation (U,V)=g(X,Y), the transformed density is the original density evaluated at the inverse map multiplied by the absolute Jacobian determinant of that inverse. The transformed support must also be mapped correctly; the Jacobian alone does not determine the new domain.",
+      "Covariance and correlation describe linear association, not the full joint law. Independence implies zero covariance when moments exist, but zero covariance does not generally imply independence. The joint density or a stronger structural condition is needed to establish independence."
+    ],
+    formulas: [
+      { label: "Conditional density", text: "fX|Y(x|y)=fX,Y(x,y)/fY(y), where fY(y)>0" },
+      { label: "Convolution", text: "fX+Y(s)=∫fX(x)fY(s−x)dx for independent X,Y" },
+      { label: "Change of variables", text: "fU,V(u,v)=fX,Y(x(u,v),y(u,v))·|det Dg⁻¹(u,v)|" }
+    ],
+    examples: [
+      {
+        title: "Convolution of two uniform variables",
+        problem: "Let X and Y be independent Uniform(0,1) variables. Derive the density of S=X+Y.",
+        steps: [
+          "The convolution is fS(s)=∫fX(x)fY(s−x)dx. Both factors equal one only when 0≤x≤1 and 0≤s−x≤1.",
+          "For 0≤s≤1, the valid x interval is [0,s], so fS(s)=s.",
+          "For 1<s≤2, the valid interval is [s−1,1], so fS(s)=2−s. The density is zero outside [0,2]."
+        ]
+      },
+      {
+        title: "A transformation that creates independence",
+        problem: "Let X,Y be independent Exp(1) variables. Set S=X+Y and R=X/(X+Y). Find the joint density of (S,R) and identify the marginal laws.",
+        steps: [
+          "The inverse transformation is x=sr, y=s(1−r), with s>0 and 0<r<1. The absolute Jacobian determinant is s.",
+          "The original joint density is e^(−x−y)=e^(−s), so fS,R(s,r)=s e^(−s) on the transformed support.",
+          "This factors as [s e^(−s)]·[1]. Therefore S∼Gamma(2,1), R∼Uniform(0,1), and S and R are independent."
+        ]
+      }
+    ]
+  },
+
+  "order-statistics": {
+    body: [
+      "For IID observations with CDF F, the event X_(k)≤x means at least k of the n observations are at most x. Thus the CDF of the k-th order statistic is a binomial tail with success probability F(x). Differentiating gives its density when F has density f.",
+      "For a continuous parent distribution, the probability integral transform sends each observation through F to a Uniform(0,1) variable. Consequently F(X_(k)) has a Beta(k,n−k+1) distribution. This reduces many order-statistic calculations to the uniform case.",
+      "For n IID Uniform(0,1) observations, E[X_(k)]=k/(n+1) and Var(X_(k))=k(n−k+1)/((n+1)²(n+2)). In particular, the minimum and maximum have means 1/(n+1) and n/(n+1).",
+      "The n+1 spacings formed by the ordered observations and the endpoints 0 and 1 have a Dirichlet(1,…,1) distribution. Each spacing has mean 1/(n+1), but the spacings are dependent because they sum to one. This is the basis for gap and coverage calculations.",
+      "Extremes are especially sensitive to sample size. For IID exponential observations with rate λ, the expected maximum is H_n/λ, where H_n=Σᵢ₌₁ⁿ1/i. The logarithmic growth in n contrasts with the linear growth of the maximum for bounded uniform samples."
+    ],
+    formulas: [
+      { label: "k-th order statistic CDF", text: "F_(k)(x)=Σⱼ₌ₖⁿ C(n,j)F(x)^j(1−F(x))^(n−j)" },
+      { label: "k-th order statistic density", text: "f_(k)(x)=n!/[ (k−1)!(n−k)! ]·F(x)^(k−1)(1−F(x))^(n−k)f(x)" },
+      { label: "Uniform order statistic", text: "X_(k)∼Beta(k,n−k+1), E[X_(k)]=k/(n+1)" },
+      { label: "Expected exponential maximum", text: "E[max(X₁,…,Xₙ)]=Hₙ/λ for IID Exp(λ)" }
+    ],
+    examples: [
+      {
+        title: "The median of five uniforms",
+        problem: "Five IID Uniform(0,1) observations are ordered. Find the mean and variance of the third order statistic.",
+        steps: [
+          "The third order statistic has distribution Beta(3,3).",
+          "Its mean is 3/(5+1)=1/2.",
+          "Its variance is 3·3/(6²·7)=1/28."
+        ]
+      },
+      {
+        title: "Maximum of exponential observations",
+        problem: "Four IID exponential waiting times have rate λ. Find the expected maximum.",
+        steps: [
+          "For independent exponentials, P(max≤t)=(1−e^(−λt))⁴.",
+          "Using E[M]=∫₀∞P(M>t)dt and expanding the binomial gives E[M]=(1/λ)(1−1/2+1/3−1/4+… with the corresponding alternating terms).",
+          "Equivalently, integrating the survival function yields H₄/λ=(1+1/2+1/3+1/4)/λ=25/(12λ)."
+        ]
+      }
+    ]
+  },
 };
