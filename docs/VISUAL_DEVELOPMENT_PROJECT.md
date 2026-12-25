@@ -84,7 +84,7 @@ The standard is also referenced from `AGENTS.md`, so future contributors and age
 1. **Foundation and standards:** semantic roles, measurable palette tests, repository guidance and a durable audit. Implemented in #1505; exact-head CI and strict rendered audit pending.
 2. **Shared components:** Studies primitives and shared controls consume semantic roles; initial token and reading-role integration is implemented. Remaining controls and legacy markup need rendered review.
 3. **Core surfaces:** shared-role adapters are added to Home, Mathematics, Competition and Studies. Strict browser acceptance must verify both themes and expose any remaining contrast or layout defects.
-4. **Representative discipline pages:** inspect Probability, Statistics, Linear Algebra, Game Theory and Quant Trading. Metallurgy receives a separate protected side-by-side review.
+4. **Representative discipline pages:** Probability, Linear Algebra, Game Theory, Statistics and Quant Trading are now covered by shared visual tokens or surface-level adapters. Metallurgy receives a separate protected side-by-side review.
 5. **Interactive tools and reading:** forms, tables, code/editor surfaces, charts, reader and long-form text.
 6. **Acceptance:** browser checks for both themes, desktop/mobile, keyboard, 200% zoom, reduced motion, forced colours and exact routes; contrast measurements on representative real surfaces.
 
@@ -144,3 +144,10 @@ The current visual candidate also extracts the safe, independent pieces of the c
 - Lectern: the persistent-storage warning used a pale red on the light page. Added a theme-aware semantic warning token and applied it to the message.
 - Added contrast/selector regression assertions. A separate Lectern corpus test had applied synthetic `chapter-one.xhtml`/`chapter-two.xhtml` NCX expectations to the real Gutenberg EPUB; the hard-coded pruning check is now restricted to the synthetic EPUB2 fixture, while Gutenberg still validates NCX manifest/spine structure.
 - The rerun must report zero serious/critical findings before merge. The 12-route baseline currently omits Quant Trading; add it in the next discipline-adoption pass rather than silently treating the current audit as complete site coverage.
+## Statistics and Quant Trading adoption — 25 December 2026
+
+- Statistics now imports the shared Studies component layer and presents its existing chapter list in the shared hero/card hierarchy. Chapter names, IDs, links and course content are unchanged; the first chapter is a clearly labelled primary entry point.
+- Quant Trading keeps its gold/blue subject identity but maps page/surface/text/line/shadow roles to the shared theme foundation. Light-theme gold is darkened through a shared gold token for readable small labels and primary actions; reading copy uses a 16 px baseline with 1.7 line-height.
+- Added Quant Trading to the browser audit. The exact-source matrix now runs 13 routes × 2 themes × 3 viewport widths = 78 cases.
+- Added regression assertions for Statistics component reuse, Quant Trading semantic token consumption, readable text scale and audit route coverage. No course content, calculation, trading model, learner progress or persistence behavior changed.
+- This branch depends on PR #1526 and must be rebased/revalidated if the foundation branch changes.
