@@ -1,8 +1,8 @@
 # Limitless visual development project
 
-**Status:** shared visual foundation PR #1526 is merged as `aca41e1b3785390a7395a700d1c52dd67c1ee43c`. Exact-head 72-case browser acceptance, strict axe checks, theme persistence, Lectern browser tests and five non-production export builds passed; production deploy was skipped. Statistics + Quant Trading adoption is being rebased onto current main in PR #1528's replacement branch.
+**Status:** foundation PR #1526 is merged as `aca41e1b3785390a7395a700d1c52dd67c1ee43c`. Follow-up PR #1528 is rebased directly onto that mainline and has passed exact-head CI, all five academic exports and the strict 96-case browser acceptance: 0 functional/layout failures, 0 serious findings and 0 critical findings. Theme persistence passed; desktop, 683 px reflow and mobile screenshots were reviewed in both themes. Production deployment was skipped.
 **Base:** current foundation merge commit `aca41e1b3785390a7395a700d1c52dd67c1ee43c`.
-**Current follow-up branch:** `feat/visual-adopt-statistics-quant-trading-mainline-20261225`. Original source work remains preserved in the old #1505 branch; #1505 is closed as superseded.
+**Current follow-up branch:** `feat/visual-adopt-statistics-quant-trading-20261225` / PR #1528 (ready to merge). Original source work remains preserved in the old #1505 branch; #1505 is closed as superseded.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
 ## Outcome
@@ -149,5 +149,8 @@ The current visual candidate also extracts the safe, independent pieces of the c
 
 - Statistics landing now reuses the shared Studies hero, section heading, chip, primary button and responsive card primitives. The first chapter is a clear entry action; all chapters remain available as cards. Existing chapter names, IDs, URLs and content are preserved.
 - Quant Trading keeps its gold/blue identity while mapping page, surface, text, border and shadow roles to shared semantic tokens. Added contrast-checked light/dark gold roles and a 16 px / 1.7 line-height reading baseline.
-- Browser QA now covers Quant Trading plus answered-question, retry and attempt-history states in Probability, Linear Algebra and Logical Reasoning: 16 routes × 2 themes × 3 viewports = 96 cases.
+- Browser QA now covers Quant Trading plus answered-question, retry and attempt-history states in Probability, Linear Algebra and Logical Reasoning: 16 routes × 2 themes × 3 viewports = 96 cases. Exact-head run #51806718851 passed with zero failed cases, serious findings or critical findings.
 - No new dependency, hosted service, datastore or parallel design system. No change to practice grading, timers, persistence, learner data, course content or Metallurgy's manually curated design.
+
+- The first 96-case run exposed two real issues: Statistics chapter links used an aria-label that omitted the visible ordinal, and Quant Trading's global navigation overflowed at the 683 px reflow width. Removed the redundant aria-label and added a two-row tablet header. The rerun passed all 96 cases.
+- Importing the shared Studies component layer exposed an orphaned duplicate declaration in `shared/studies/tokens.css`; removed the invalid fragment. Statistics' primary action also needed an explicit button-text override because the legacy generic link selector applied an underline and low-contrast colour; fixed and regression-tested.
