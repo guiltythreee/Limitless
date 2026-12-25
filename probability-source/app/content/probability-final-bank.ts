@@ -515,8 +515,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "5/7",
         "3/4"
       ],
-      "answer": 2,
-      "explanation": "There are C(8,3)=56 committees. Those containing neither A nor B are chosen from the other 6: C(6,3)=20. Thus the probability of at least one is 1−20/56=36/56=9/14. The correct option is (B), not (C).",
+      "answer": 1,
+      "explanation": "There are C(8,3)=56 committees. Those containing neither A nor B are chosen from the other 6: C(6,3)=20. Thus the probability of at least one is 1−20/56=36/56=9/14.",
       "difficulty": "medium",
       "source": "priority-count-03"
     },
@@ -528,8 +528,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "1/3",
         "1/2"
       ],
-      "answer": 2,
-      "explanation": "Once the first L is fixed, the remaining letters are L,E,E,V. Each of the four remaining positions is equally likely to contain the other L, so the probability it is last is 1/4. The correct option is (B), not (C).",
+      "answer": 1,
+      "explanation": "Once the first L is fixed, the remaining letters are L,E,E,V. Each of the four remaining positions is equally likely to contain the other L, so the probability it is last is 1/4.",
       "difficulty": "medium",
       "source": "priority-count-04"
     }
@@ -1714,8 +1714,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "10/16",
         "13/16"
       ],
-      "answer": 2,
-      "explanation": "There are 16 equally likely strings. The valid strings with no adjacent heads are TTTT, HTTT, THTT, TTHT, TTTH, H T H T, H T T H, T H T H, T H T T, and T T H T: 10 strings. Hence the probability is 10/16=5/8.",
+      "answer": 1,
+      "explanation": "There are 8 length-four strings with no adjacent heads: TTTT, HTTT, THTT, TTHT, TTTH, HTHT, HTTH and THTH. Hence the probability is 8/16=1/2.",
       "difficulty": "medium",
       "source": "priority-pcount-01"
     },
@@ -1736,12 +1736,12 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "question": "Two fair dice are rolled repeatedly until the sum is either 7 or 11. What is the probability that 7 appears first?",
       "options": [
         "5/7",
-        "6/11",
+        "3/4",
         "5/11",
         "1/2"
       ],
-      "answer": 0,
-      "explanation": "On each roll, 7 occurs in 6 outcomes and 11 in 2 outcomes. Other sums simply restart the same situation. Conditioning on the first decisive roll gives 6/(6+2)=3/4, so the correct option should be 3/4; none of the listed options is correct.",
+      "answer": 1,
+      "explanation": "On each roll, 7 occurs in 6 outcomes and 11 in 2 outcomes. Other sums restart the same situation. Conditioning on the first decisive roll gives 6/(6+2)=3/4.",
       "difficulty": "hard",
       "source": "priority-pcount-03"
     },
@@ -3611,7 +3611,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       ],
       "answer": 0,
       "explanation": "A can be used disproportionately in the harder stratum while B is used more in the easier stratum. Different group weights can reverse the aggregate comparison even when A wins within every stratum; this is Simpson's paradox.",
-      "difficulty": "conceptual",
+      "difficulty": "medium",
       "source": "priority-simpson-02"
     },
     {
@@ -4243,8 +4243,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "8",
         "10"
       ],
-      "answer": 3,
-      "explanation": "Use total variance: E[Var(X|J)]+Var(E[X|J]) = (2+6)/2 + Var(2,6) = 4+4=8. The correct option is (C), not (D).",
+      "answer": 2,
+      "explanation": "Use total variance: E[Var(X|J)]+Var(E[X|J]) = (2+6)/2 + Var(2,6) = 4+4=8.",
       "difficulty": "hard",
       "source": "priority-dist-01"
     },
@@ -4256,8 +4256,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "p(1−p)²",
         "1−(1−p)³"
       ],
-      "answer": 1,
-      "explanation": "The event requires the next two trials to fail before a success can occur on the third trial or later. By the memoryless property, its probability is (1−p)². The correct option is (A), not (B).",
+      "answer": 0,
+      "explanation": "The event requires the next two trials to fail before a success can occur on the third trial or later. By the memoryless property, its probability is (1−p)².",
       "difficulty": "medium",
       "source": "priority-dist-02"
     },
@@ -4427,8 +4427,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "8",
         "10"
       ],
-      "answer": 3,
-      "explanation": "After four tails, the process still needs three heads. The expected additional waiting time for three successes with p=1/2 is 3/(1/2)=6, not 10. The correct option is (A).",
+      "answer": 0,
+      "explanation": "After four tails, the process still needs three heads. The expected additional waiting time for three successes with p=1/2 is 3/(1/2)=6.",
       "difficulty": "hard",
       "source": "priority-negbin-03"
     },
@@ -4442,7 +4442,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       ],
       "answer": 1,
       "explanation": "Concatenating two independent waiting periods to a success gives the waiting time until the second success. This is a negative-binomial waiting time, with support starting at 2.",
-      "difficulty": "conceptual",
+      "difficulty": "medium",
       "source": "priority-negbin-04"
     }
   ],
@@ -5364,8 +5364,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "5/8",
         "3/4"
       ],
-      "answer": 3,
-      "explanation": "G(−1)=0, so P(X even)=(1+0)/2=1/2. The correct option is (B), not (D).",
+      "answer": 1,
+      "explanation": "G(−1)=0, so P(X even)=(1+G(−1))/2=1/2.",
       "difficulty": "medium",
       "source": "priority-gf-04"
     }
@@ -5743,12 +5743,12 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "question": "Four independent Uniform(0,1) values are sampled. What is the probability that the maximum is below 0.5 while the minimum is above 0.2?",
       "options": [
         "0.0016",
-        "0.0256",
+        "0.0081",
         "0.0625",
         "0.1296"
       ],
       "answer": 1,
-      "explanation": "All four values must lie in (0.2,0.5), an interval of length 0.3. The probability is 0.3⁴=0.0081. None of the listed options is correct; the item needs the correct value added.",
+      "explanation": "All four values must lie in (0.2,0.5), an interval of length 0.3. Independence gives 0.3⁴=0.0081.",
       "difficulty": "hard",
       "source": "priority-order-03"
     },
