@@ -7948,5 +7948,59 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "difficulty": "hard",
       "source": "new-M14"
     }
+  ],
+  "brownian-motion": [
+    {
+      "question": "For an OU process dXₜ=κ(θ−Xₜ)dt+σdWₜ with κ>0, what is E[Xₜ|Fₛ] for t≥s?",
+      "options": [
+        "θ+(Xₛ−θ)e^(−κ(t−s))",
+        "Xₛ+κ(θ−Xₛ)(t−s)",
+        "θ+(Xₛ−θ)e^(κ(t−s))",
+        "θ"
+      ],
+      "answer": 0,
+      "difficulty": "medium",
+      "source": "new-OU-01",
+      "explanation": "The OU solution decays exponentially toward θ. Conditional on the information at s, the stochastic integral over (s,t] has mean zero, leaving θ+(Xₛ−θ)e^(−κ(t−s))."
+    },
+    {
+      "question": "For the same OU process, what is Var(Xₜ|Fₛ)?",
+      "options": [
+        "σ²(t−s)",
+        "σ²(1−e^(−2κ(t−s)))/(2κ)",
+        "σ²e^(−κ(t−s))",
+        "σ²/(2κ) for every t=s"
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-OU-02",
+      "explanation": "The future noise term is σ∫ₛᵗe^(−κ(t−u))dWᵤ. Its variance is σ²∫ₛᵗe^(−2κ(t−u))du=σ²(1−e^(−2κ(t−s)))/(2κ). It is zero at t=s and approaches the stationary variance as the gap grows."
+    },
+    {
+      "question": "An OU process has mean-reversion speed κ=0.4 per year. What is the half-life of a deviation from its long-run mean?",
+      "options": [
+        "0.693 years",
+        "1.733 years",
+        "2.500 years",
+        "4.000 years"
+      ],
+      "answer": 1,
+      "difficulty": "medium",
+      "source": "new-OU-03",
+      "explanation": "The expected deviation decays as e^(−κt). Solving e^(−κh)=1/2 gives h=ln(2)/κ=0.693147/0.4≈1.733 years."
+    },
+    {
+      "question": "A stationary OU process has κ=1.5 and σ=2. What is its covariance at a time lag of 0.4?",
+      "options": [
+        "1.333",
+        "0.732",
+        "0.549",
+        "0.400"
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-OU-04",
+      "explanation": "The stationary covariance kernel is σ²/(2κ)e^(−κ|t−s|). Here it is (4/3)e^(−0.6)≈0.7317, which rounds to 0.732."
+    }
   ]
 };
