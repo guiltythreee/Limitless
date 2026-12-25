@@ -1,8 +1,8 @@
 # Limitless visual development project
 
-**Status:** recovered and reconciled from #1505 onto current `main` (`52f044c818366fbe3e35552de6f3748652b0334f`). Shared semantic foundation, theme adapters, Lectern offline-cache integration and strict 72-case browser QA are now on `integration/visual-foundation-mainline-945097-20261225`. Exact-head CI, strict rendered audit and human screenshot review remain required before merge.
+**Status:** foundation PR #1526 passed exact-head CI and the strict 72-case audit with zero functional/layout failures and zero serious/critical findings. Follow-up PR #1528 adopts the shared Studies experience in Statistics and Quant Trading and extends acceptance to 16 routes × 2 themes × 3 viewports (96 cases), including real answered-question/retry states.
 **Base:** the integration branch started at `52f044c818366fbe3e35552de6f3748652b0334f`; current main has advanced only through generated export refreshes since then.
-**Current integration:** `integration/visual-foundation-mainline-945097-20261225` / PR #1526. Original source work remains preserved in the old #1505 branch; #1505 is closed as superseded.
+**Current foundation:** `integration/visual-foundation-mainline-945097-20261225` / PR #1526. **Current follow-up:** `feat/visual-adopt-statistics-quant-trading-20261225` / PR #1528. Original source work remains preserved in the old #1505 branch; #1505 is closed as superseded.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
 ## Outcome
@@ -143,7 +143,7 @@ The current visual candidate also extracts the safe, independent pieces of the c
 - Game Theory: the dark header used the light-theme ink token, while the breadcrumb, overview kicker and intro used low-contrast legacy colors on the light content surface. Added explicit per-surface light-theme roles while retaining the dark navigation and gold subject accent.
 - Lectern: the persistent-storage warning used a pale red on the light page. Added a theme-aware semantic warning token and applied it to the message.
 - Added contrast/selector regression assertions. A separate Lectern corpus test had applied synthetic `chapter-one.xhtml`/`chapter-two.xhtml` NCX expectations to the real Gutenberg EPUB; the hard-coded pruning check is now restricted to the synthetic EPUB2 fixture, while Gutenberg still validates NCX manifest/spine structure.
-- The rerun must report zero serious/critical findings before merge. The 12-route baseline currently omits Quant Trading; add it in the next discipline-adoption pass rather than silently treating the current audit as complete site coverage.
+- Foundation acceptance passed with zero serious/critical findings. Follow-up PR #1528 adds Quant Trading and all three Practice review states to the 12-route baseline, expanding it to 16 routes / 96 cases.
 ## Statistics and Quant Trading adoption — 25 December 2026
 
 - Statistics now imports the shared Studies component layer and presents its existing chapter list in the shared hero/card hierarchy. Chapter names, IDs, links and course content are unchanged; the first chapter is a clearly labelled primary entry point.
