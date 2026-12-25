@@ -170,13 +170,19 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       "A real-valued random variable is measurable when {X≤x} belongs to F for every real x. It is enough to check this family of half-lines because they generate the Borel σ-algebra on ℝ. Measurability is what makes events such as {X≤x}, limits of random variables and expectations mathematically well-defined; it is not a claim that X is continuous or that every subset of Ω must be observable.",
       "For a nonnegative random variable, expectation is defined by approximating it from below with nonnegative simple functions and taking the supremum of their expectations. For a signed variable, integrability means E[|X|]<∞ and then E[X]=E[X⁺]−E[X⁻]. This distinction matters: a formal difference of two infinite quantities is not an expectation.",
       "The convergence modes answer different questions. Almost-sure convergence says paths converge outside a null event; convergence in probability controls the probability of a fixed-size deviation; convergence in distribution concerns CDFs at continuity points and is sufficient for many asymptotic distributional approximations. Almost-sure convergence implies convergence in probability, which implies convergence in distribution, but the reverse implications generally fail.",
-      "Dominated convergence is one reliable route for exchanging limit and expectation. Uniform integrability is another useful principle: if Xₙ converges in probability to X and the family {Xₙ} is uniformly integrable, then E[|Xₙ−X|]→0. Uniform integrability rules out probability mass escaping into rarer but larger values, precisely the pathology in examples where Xₙ→0 almost surely while E[Xₙ] stays positive."
+      "Three limit theorems give different controls over expectations. If 0≤Xₙ↑X almost surely, the monotone convergence theorem gives E[Xₙ]↑E[X], even when the limit is infinite. Fatou's lemma gives E[lim inf Xₙ]≤lim inf E[Xₙ] for nonnegative Xₙ; it is an inequality, not an equality, and it remains useful when no dominating function exists.",
+      "The dominated convergence theorem is stronger but needs a genuine common bound: if Xₙ→X almost surely and |Xₙ|≤Y for every n with E[Y]<∞, then E[|Xₙ−X|]→0 and hence E[Xₙ]→E[X]. Pointwise convergence alone is insufficient. On (0,1), Xₙ(x)=n·1_(0,1/n)(x) converges to zero almost everywhere, while E[Xₙ]=1 for every n; Fatou's inequality is strict here, and no integrable dominator exists.",
+      "Uniform integrability is the right replacement for domination in many convergence-in-probability arguments. If Xₙ→X in probability and {Xₙ} is uniformly integrable, then E[|Xₙ−X|]→0 (Vitali's convergence theorem). Uniform integrability controls the tails of the family, preventing rare but increasingly large values from carrying a fixed amount of expectation. The spike sequence above is not uniformly integrable."
     ],
     formulas: [
       { label: "Continuity from below", text: "Aₙ ↑ A ⇒ P(Aₙ) ↑ P(A)" },
       { label: "Continuity from above", text: "Aₙ ↓ A ⇒ P(Aₙ) ↓ P(A)" },
       { label: "Integrability", text: "E[|X|] < ∞" },
-      { label: "Convergence hierarchy", text: "Xₙ → X a.s. ⇒ Xₙ → X in probability ⇒ Xₙ ⇒ X" }
+      { label: "Convergence hierarchy", text: "Xₙ → X a.s. ⇒ Xₙ → X in probability ⇒ Xₙ ⇒ X" },
+      { label: "Monotone convergence", text: "0 ≤ Xₙ ↑ X a.s. ⇒ E[Xₙ] ↑ E[X]" },
+      { label: "Fatou's lemma", text: "E[lim inf Xₙ] ≤ lim inf E[Xₙ], for Xₙ ≥ 0" },
+      { label: "Dominated convergence", text: "Xₙ → X a.s., |Xₙ| ≤ Y, E[Y] < ∞ ⇒ E[|Xₙ−X|] → 0" },
+      { label: "Vitali convergence", text: "Xₙ → X in probability + uniform integrability ⇒ E[|Xₙ−X|] → 0" },
     ],
     examples: [
       {
