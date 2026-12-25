@@ -131,7 +131,7 @@ export const quantExtensionLessons: Lesson[] = [
   },
   {
     id: "brownian-motion", rank: 1, title: "Brownian Motion, GBM & Ornstein–Uhlenbeck Processes", minutes: 36,
-    description: "Define Brownian motion as the continuous-time limit of a random walk and use its covariance, reflection principle and exponential form.",
+    description: "Model Brownian motion as a Gaussian process, apply reflection and GBM results, and derive mean-reverting OU transitions, stationarity and half-life.",
     objective: "Compute Brownian covariances and hitting probabilities, derive GBM moments, and analyze Gaussian mean-reverting OU transitions, stationarity and half-life.",
     body: [
       "Brownian motion is the limit of a random walk run quickly and with small steps. Take steps of size ±√Δ every Δ time units; by the central limit theorem, the position at time t converges in law to N(0,t). The limit process W has four defining features: W₀=0; increments over disjoint intervals are independent; W_t−W_s~N(0,t−s) for s<t; and its paths are continuous. From these, Var(W_t)=t and Cov(W_s,W_t)=min(s,t). For example Cov(W₁,W₃)=1, so corr(W₁,W₃)=1/√3=0.577, and Var(W₃−W₁)=2.",
