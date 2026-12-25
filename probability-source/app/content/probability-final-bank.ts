@@ -5381,6 +5381,45 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "G(−1)=0, so P(X even)=(1+G(−1))/2=1/2.",
       "difficulty": "medium",
       "source": "priority-gf-04"
+    },
+    {
+      "question": "Why does the characteristic function φX(t)=E[e^(itX)] exist for every real t, even when the moment-generating function may not exist near zero?",
+      "options": [
+        "Because |e^(itX)|=1, so the integrand is bounded",
+        "Because every random variable has finite moments of all orders",
+        "Because e^(itX) is real and nonnegative",
+        "Because an MGF always exists"
+      ],
+      "answer": 0,
+      "difficulty": "medium",
+      "source": "new-CF-01",
+      "explanation": "The complex exponential has modulus one for real t and X, so it is bounded and its expectation always exists. An MGF involves e^(tX), which can have infinite expectation for heavy-tailed laws."
+    },
+    {
+      "question": "If X and Y are independent, what is the characteristic function of X+Y?",
+      "options": [
+        "φX(t)+φY(t)",
+        "φX(t)φY(t)",
+        "φX(t)/φY(t)",
+        "φX(t)φY(−t)"
+      ],
+      "answer": 1,
+      "difficulty": "medium",
+      "source": "new-CF-02",
+      "explanation": "φ_{X+Y}(t)=E[e^(itX)e^(itY)]. Independence factors this expectation into E[e^(itX)]E[e^(itY)], the product of the two characteristic functions."
+    },
+    {
+      "question": "Suppose φXₙ(t) converges pointwise to φ(t) for every real t, and φ is continuous at zero. What does Lévy's continuity theorem imply?",
+      "options": [
+        "Xₙ converges almost surely",
+        "Xₙ converges in probability",
+        "Xₙ converges in distribution to the law with characteristic function φ",
+        "The expectations E[Xₙ] necessarily converge"
+      ],
+      "answer": 2,
+      "difficulty": "hard",
+      "source": "new-CF-03",
+      "explanation": "Lévy's continuity theorem turns pointwise convergence of characteristic functions to a function continuous at zero into convergence in distribution to the uniquely determined limiting law. It does not imply almost-sure or probability convergence, nor convergence of expectations."
     }
   ],
   "joint-distributions": [
@@ -6638,6 +6677,19 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (A). For normal data the sample median has asymptotic variance (π/2)/n, so its standard deviation is √(π/2)/√100 ≈ 1.2533/10 ≈ 0.125. It is about 25% larger than the sample mean’s 0.1. Why the others are wrong: (B) This is the standard deviation of the sample mean. For normal data the median is less efficient (larger spread). (C) Divides by √(π/2) instead of multiplying. The median is LESS precise than the mean for normal data, so its spread is larger. (D) Doubles the mean’s spread. The factor is √(π/2) ≈ 1.25, not 2.",
       "difficulty": "hard",
       "source": "new-W05"
+    },
+    {
+      "question": "Let X₁,X₂,… be IID with mean 0 and variance 1, and let φ be their common characteristic function. What is the limit of the characteristic function of (X₁+···+Xₙ)/√n?",
+      "options": [
+        "e^(−t²)",
+        "e^(−t²/2)",
+        "(1−t²/2)ⁿ",
+        "φ(t)"
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-CLT-CF-01",
+      "explanation": "Finite variance gives φ(u)=1−u²/2+o(u²) near zero. Independence gives [φ(t/√n)]ⁿ=[1−t²/(2n)+o(1/n)]ⁿ→e^(−t²/2), the standard-normal characteristic function. Lévy's continuity theorem then yields the CLT."
     }
   ],
   "branching-processes": [
