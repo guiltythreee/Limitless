@@ -1,8 +1,8 @@
 # Limitless visual development project
 
-**Status:** the shared visual foundation, contrast corrections, Lectern offline-cache integration and strict 72-case browser gate are consolidated in [PR #1505](https://github.com/guiltythreee/Limitless/pull/1505). The hydration fix is merged in #1501. PR #1505 remains blocked on exact-head CI, a zero-finding strict browser audit and owner screenshot review.  
-**Base:** `main` at `99e656cc27457984cf12f9c8b3235d5b91367b88`.  
-**Current integration:** [PR #1505](https://github.com/guiltythreee/Limitless/pull/1505), branch `qa/visual-foundation-strict-audit-20261225`; consolidates the reconciled visual work from #1499 and strict audit work from #1495.
+**Status:** recovered and reconciled from #1505 onto current `main` (`945097dc870a4420055899194aef0eb81ea6a5c6`). Shared semantic foundation, theme adapters, Lectern offline-cache integration and strict 72-case browser QA are now on `integration/visual-foundation-mainline-945097-20261225`. Exact-head CI, strict rendered audit and human screenshot review remain required before merge.
+**Base:** `main` at `945097dc870a4420055899194aef0eb81ea6a5c6`.
+**Current integration:** `integration/visual-foundation-mainline-945097-20261225`; source work preserved in draft [PR #1505](https://github.com/guiltythreee/Limitless/pull/1505) and its original branch.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
 ## Outcome
