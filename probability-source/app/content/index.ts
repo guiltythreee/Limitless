@@ -21,6 +21,7 @@ import { chapter1Worked } from "./chapter1-worked";
 import { chapter1Derivations, chapter1Figures, isRepeatedParagraph } from "./chapter1-derivations";
 import { finalQuizBank } from "./probability-final-bank";
 import { expectedValueBody, expectedValueFormulas, expectedValueProblems, expectedValueWorked } from "./expected-value";
+import { probabilityDepthAdditions } from "./probability-depth-additions";
 
 export { pathways } from "./pathways";
 export { coverageAreas } from "./coverage";
@@ -69,22 +70,30 @@ for (const part of [problemsA, problemsB, problemsC]) {
 
 // Adds the textbook theory, the worked problems and the practice questions to each rank 09 lesson.
 const enrich = (l: Lesson): Lesson => {
-  const base: Lesson = l.rank === 9 ? (() => {
-    const add = theoryAdditions[l.id];
+  const depth = probabilityDepthAdditions[l.id];
+  const source: Lesson = depth ? {
+    ...l,
+    body: [...l.body, ...(depth.body ?? [])],
+    formulas: [...l.formulas, ...(depth.formulas ?? [])],
+    examples: [...l.examples, ...(depth.examples ?? [])],
+    quiz: [...l.quiz, ...(depth.quiz ?? [])],
+  } : l;
+  const base: Lesson = source.rank === 9 ? (() => {
+    const add = theoryAdditions[source.id];
     return {
-      ...l,
-      body: [...l.body, ...(add?.body ?? [])],
-      formulas: [...l.formulas, ...(add?.formulas ?? [])],
-      examples: [...l.examples, ...(add?.examples ?? []), ...(problems[l.id] ?? [])],
+      ...source,
+      body: [...source.body, ...(add?.body ?? [])],
+      formulas: [...source.formulas, ...(add?.formulas ?? [])],
+      examples: [...source.examples, ...(add?.examples ?? []), ...(problems[source.id] ?? [])],
       quiz: [
-        ...l.quiz.map((q) => ({ ...q, difficulty: q.difficulty ?? ("easy" as const) })),
-        ...(mcqByLesson[l.id] ?? []).map((q, i) => {
-          const source = mcqSources[l.id]?.[i];
-          return { ...q, source, difficulty: source?.startsWith("M") ? ("medium" as const) : ("easy" as const) };
+        ...source.quiz.map((q) => ({ ...q, difficulty: q.difficulty ?? ("easy" as const) })),
+        ...(mcqByLesson[source.id] ?? []).map((q, i) => {
+          const sourceId = mcqSources[source.id]?.[i];
+          return { ...q, source: sourceId, difficulty: sourceId?.startsWith("M") ? ("medium" as const) : ("easy" as const) };
         }),
       ],
     };
-  })() : l;
+  })() : source;
   const packParts = [probabilityPackAdditions[base.id], chapterPackAdditions[base.id]].filter(Boolean);
   if (packParts.length === 0) return base;
   return {
