@@ -18,10 +18,13 @@ assert.match(milestones, /role="region"/, "milestones must be an accessible regi
 assert.match(milestones, /aria-label="Codeforces rating milestones"/);
 assert.match(milestones, /tabindex="0"/, "milestones must be keyboard focusable");
 
-const explorer = html.match(/<details class="cf-explorer-disclosure" id="codeforces-problems">([\\s\\S]*?)<\\/details>/);
-assert.ok(explorer, "the problem explorer must be a native disclosure");
-assert.match(explorer[0], /<summary class="cf-explorer-summary">/, "the collapsed explorer needs a clear, keyboard-operable entry point");
-assert.doesNotMatch(explorer[0].slice(0, explorer[0].indexOf("</summary>")), /<button|<a\\b/, "the summary must not nest interactive controls");
+const explorerStart = html.indexOf('<details class="cf-explorer-disclosure" id="codeforces-problems">');
+const explorerEnd = html.indexOf("</details>", explorerStart);
+assert.ok(explorerStart >= 0 && explorerEnd > explorerStart, "the problem explorer must be a native disclosure");
+const explorerHtml = html.slice(explorerStart, explorerEnd);
+assert.ok(explorerHtml.includes('<summary class="cf-explorer-summary">'), "the collapsed explorer needs a clear, keyboard-operable entry point");
+const explorerSummary = explorerHtml.slice(0, explorerHtml.indexOf("</summary>"));
+assert.ok(!explorerSummary.includes("<button") && !explorerSummary.includes("<a "), "the summary must not nest interactive controls");
 const problemScript = readFileSync(new URL("./codeforces-problems.js", import.meta.url), "utf8");
 assert.ok(problemScript.includes("window.location.hash === '#codeforces-problems'"), "direct links to the explorer must reveal it");
 const results = extractElement("cf-problem-list");
