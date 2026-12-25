@@ -64,6 +64,8 @@ const statisticsPage = readFileSync(new URL("../statistics-source/app/page.tsx",
 const statisticsLayout = readFileSync(new URL("../statistics-source/app/layout.tsx", import.meta.url), "utf8");
 assert.ok(statisticsPage.includes('className="study-hero statistics-hero"') && statisticsPage.includes('className="study-grid statistics-chapter-grid"'), "Statistics landing must reuse shared Study hero and card components");
 assert.ok(statisticsLayout.includes("shared/studies/components.css"), "Statistics must import the shared Studies component layer");
+const statisticsStyles = readFileSync(new URL("../statistics-source/app/statistics-reader.css", import.meta.url), "utf8");
+assert.match(statisticsStyles, /\.statistics-workspace a\.study-button-primary\s*\{[^}]*color:\s*var\(--study-accent-contrast\)[^}]*text-decoration:\s*none/s, "Statistics primary chapter action must override generic link styling with accessible button text and no underline");
 const quantTrading = readFileSync(new URL("../quant-trading/quant-trading.css", import.meta.url), "utf8");
 assert.ok(quantTrading.includes("--q-bg: var(--ll-bg)") && quantTrading.includes("--q-panel: var(--ll-surface)") && quantTrading.includes("--q-gold: var(--ll-gold)"), "Quant Trading must map its existing identity to shared semantic theme roles");
 assert.ok(quantTrading.includes("font-size: 1rem") && quantTrading.includes("line-height: 1.7"), "Quant Trading reading copy must use the shared readable type scale");
