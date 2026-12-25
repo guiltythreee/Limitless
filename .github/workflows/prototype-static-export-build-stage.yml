@@ -283,9 +283,12 @@ jobs:
           pattern: "*-export-${{ github.sha }}"
           path: ${{ runner.temp }}/module-exports
           merge-multiple: false
-      - name: Regenerate Studies catalogue and verify root navigation
+      - name: Regenerate canonical Studies and academic directory projections
         run: |
+          node scripts/render-academic-directories.mjs
+          node scripts/render-academic-navigation.mjs
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs --write
+          node scripts/generate-parity-matrix.mjs
           node scripts/sync-site-nav.mjs --check
       - name: Verify static-export asset-retention contract
         run: node --test .github/scripts/test-static-export-publisher.cjs
@@ -306,6 +309,7 @@ jobs:
             --exclude='statistics-source/' \
             --exclude='linear-algebra-source/' \
             --exclude='metallurgy-source/' \
+            --exclude='chess-source/' \
             --exclude='tools/typing-next-source/' \
             --exclude='tools/typing/' \
             --exclude='tools/typing-next-preview/' \

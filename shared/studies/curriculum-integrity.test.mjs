@@ -186,6 +186,49 @@ assert.equal(JSON.stringify(clean), JSON.stringify(buildCurriculumIntegrityRepor
 assert.doesNotThrow(() => JSON.stringify(clean));
 assert.equal(clean.policy.progressInspection, "prohibited");
 
+// A first-class planned learning domain must be catalogued without pretending
+// its unpublished route already has public content-registry documents.
+const plannedChess = fixture();
+plannedChess.registrations.push({
+  descriptor: {
+    id: "chess", kind: "learning-domain", title: "Chess",
+    description: "Games & Strategy learning domain", route: "/chess/",
+    status: "planned", capabilities: ["practice"],
+  },
+  content: [{ id: "chess-course", disciplineId: "chess", kind: "course", title: "Chess Trainer" }],
+  pathways: [],
+});
+plannedChess.taxonomy.directories.push({
+  id: "games-strategy",
+  title: "Games & Strategy",
+  items: [{
+    id: "chess", title: "Chess", registrationId: "chess", route: "chess/",
+    status: "planned", curriculumReadiness: "partial",
+  }],
+});
+plannedChess.studyCatalog.push({
+  id: "chess", title: "Chess", href: "chess/", courses: [{ id: "chess-course" }],
+});
+const plannedChessReport = buildCurriculumIntegrityReport(plannedChess);
+const plannedChessSection = plannedChessReport.sections.find((section) => section.id === "chess");
+assert.equal(plannedChessReport.summary.errorCount, 0,
+  "an intentionally unpublished learning-domain route must not fail the public content-index audit");
+assert.equal(plannedChessSection.indexedDocumentCount, 0);
+assert.equal(plannedChessSection.indexedRouteDocument, false);
+assert.ok(plannedChessSection.missingItems.includes("remaining curriculum coverage"));
+assert.ok(!plannedChessSection.missingItems.some((item) => item.startsWith("indexed ")));
+assert.ok(plannedChessReport.findings.some((finding) =>
+  finding.code === "planned-route-not-published" && finding.sectionId === "chess"));
+assert.ok(!plannedChessReport.findings.some((finding) =>
+  finding.code === "registered-route-missing" && finding.sectionId === "chess"));
+
+const plannedStatusMismatch = fixture();
+plannedStatusMismatch.registrations[0].descriptor.status = "planned";
+const plannedStatusMismatchReport = buildCurriculumIntegrityReport(plannedStatusMismatch);
+assert.ok(plannedStatusMismatchReport.findings.some((finding) =>
+  finding.code === "taxonomy-registration-status-mismatch" && finding.sectionId === "mathematics"),
+  "a planned registration must not silently disagree with an available taxonomy route");
+
 const emptyDestination = fixture();
 emptyDestination.taxonomy.directories[0].items[0].curriculumReadiness = "empty";
 emptyDestination.registrations[0].content = [

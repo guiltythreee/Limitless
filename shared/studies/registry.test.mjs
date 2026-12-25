@@ -465,4 +465,19 @@ const parentCycle = {
 assert.ok(validateStudyRegistration(parentCycle)
   .some((error) => error.includes("parent cycle")));
 
+
+const learningDomainRegistration = {
+  ...mathematics,
+  descriptor: { ...mathematics.descriptor, kind: "learning-domain" },
+};
+assert.deepEqual(validateStudyRegistration(learningDomainRegistration), [],
+  "Learning domains must use the shared Studies registration contract");
+const invalidDomainKind = {
+  ...mathematics,
+  descriptor: { ...mathematics.descriptor, kind: "tool" },
+};
+assert.ok(validateStudyRegistration(invalidDomainKind)
+  .some((error) => error.includes("descriptor.kind must be discipline or learning-domain")),
+  "Unknown registration kinds must fail closed");
+
 console.log("Studies registry contract: existing and cross-discipline checks passed");
