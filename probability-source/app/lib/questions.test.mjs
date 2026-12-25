@@ -127,3 +127,39 @@ test("every bank question that requests decimal places accepts its rounded targe
     assert.deepEqual(grade(item, [outside]), { score: 0, status: "incorrect" }, item.question);
   }
 });
+
+
+test("Gaussian and OU extensions retain their independently derived keys", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const keyedAnswers = [
+    ["new-CF-01", 0],
+    ["new-CF-02", 1],
+    ["new-CF-03", 2],
+    ["new-CLT-CF-01", 1],
+    ["new-L2-01", 1],
+    ["new-GP-01", 1],
+    ["brownian-core-01", 0],
+    ["brownian-core-02", 1],
+    ["brownian-core-03", 0],
+    ["new-OU-01", 0],
+    ["new-OU-02", 1],
+    ["new-OU-03", 1],
+    ["new-OU-04", 1],
+  ];
+  for (const [source, answer] of keyedAnswers) {
+    const item = bySource.get(source);
+    assert.ok(item, "missing assessment source " + source);
+    assert.equal(item.answer, answer, source);
+  }
+
+  const kappa = 2, theta = 10, sigma = 3, current = 14, delta = 0.5;
+  const conditionalMean = theta + (current - theta) * Math.exp(-kappa * delta);
+  const conditionalVariance = sigma ** 2 * (1 - Math.exp(-2 * kappa * delta)) / (2 * kappa);
+  assert.ok(Math.abs(conditionalMean - 11.4715177647) < 1e-9);
+  assert.ok(Math.abs(conditionalVariance - 1.9454956989) < 1e-9);
+
+  const halfLife = Math.log(2) / 0.4;
+  assert.ok(Math.abs(halfLife - 1.7328679514) < 1e-9);
+  const stationaryCovariance = (2 ** 2 / (2 * 1.5)) * Math.exp(-1.5 * 0.4);
+  assert.ok(Math.abs(stationaryCovariance - 0.731743) < 1e-5);
+});
