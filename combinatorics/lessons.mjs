@@ -35,7 +35,7 @@ counting: { html: r`
 <h3>Common mistakes</h3>
 <p>Adding when you should multiply. Forgetting that a later choice may depend on an earlier one. Counting a case twice because the "or" ways overlap.</p>`,
 quiz: [
-[r`A code has 2 letters (A–Z) followed by 3 digits (0–9). How many codes?`,[r`\(26^2\cdot10^3\)`,r`\(26\cdot2+10\cdot3\)`,r`\(26^3\cdot10^2\)`,r`\(36^5\)`],0,r`Five stages: \(26\cdot26\cdot10\cdot10\cdot10\).`],
+[r`A code has 2 letters (A–Z) followed by 3 digits (0–9). How many codes?`,[r`\(26^2\cdot10^3\)`,r`\(26\cdot2+10\cdot3\)`,r`\(26^3\cdot10^2\)`,r`\(36^5\)`],0,r`Five stages: \(26\cdot26\cdot10\cdot10\cdot10\).`]]},
 
 permutations: { html: r`
 <h3>1. Order matters</h3>
@@ -72,7 +72,7 @@ permutations: { html: r`
 <p>Four-digit numbers from 1, 2, 3, 4, 5 with no repeats: \(P(5,4)=120\). Of these, the even ones: last digit 2 or 4 (2 ways), then arrange 3 of the other 4 digits: \(2\times P(4,3)=2\times24=48\).</p>
 <h3>Common mistakes</h3>
 <p>Using \(n!\) when objects repeat. Treating a block as one position and forgetting to arrange within it. Using \(n!\) for a circle.</p>`,
-quiz: [
+quiz: [] },
 
 combinations: { html: r`
 <h3>1. Order does not matter</h3>
@@ -105,7 +105,7 @@ combinations: { html: r`
 <h3>Common mistakes</h3>
 <p>Using \(P(n,r)\) for a committee. Forgetting to divide when groups are identical. Adding instead of multiplying the independent choices.</p>`,
 quiz: [
-[r`A committee of 3 men and 2 women is chosen from 6 men and 5 women. How many committees?`,["50","120","200","330"],2,r`\(\binom63\binom52=20\cdot10\).`],
+[r`A committee of 3 men and 2 women is chosen from 6 men and 5 women. How many committees?`,["50","120","200","330"],2,r`\(\binom63\binom52=20\cdot10\).`]]},
 
 binomial: { html: r`
 <h3>1. Expanding powers</h3>
@@ -320,7 +320,7 @@ recurrence: { html: r`
 <details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>The characteristic equation is \(r^2-6r+9=0\). Count its roots.</li><li>For a repeated root \(r\) use \(a_n=(A+Bn)r^n\).</li><li>Use \(a_0=1\) to find \(A\), then \(a_1=9\) to find \(B\).</li></ol></div></details>
 <details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">\((r-3)^2=0\), so \(r=3\) is a double root and \(a_n=(A+Bn)3^n\). \(a_0=1\) gives \(A=1\), and \(a_1=9\) gives \(3(1+B)=9\), so \(B=2\). Therefore \(a_n=(1+2n)3^n\). <b>Check:</b> the recurrence gives \(a_2=6\cdot9-9\cdot1=45\) and \(a_3=6\cdot45-9\cdot9=189\), matching \(5\cdot9=45\) and \(7\cdot27=189\).</div></details>`,
 quiz: [
-[r`How many binary strings of length 6 have no two consecutive 1s?`,["13","21","34","32"],1,r`With \(b_n=b_{n-1}+b_{n-2}\), \(b_1=2\), \(b_2=3\): 2, 3, 5, 8, 13, 21, so \(b_6=21\).`],
+[r`How many binary strings of length 6 have no two consecutive 1s?`,["13","21","34","32"],1,r`With \(b_n=b_{n-1}+b_{n-2}\), \(b_1=2\), \(b_2=3\): 2, 3, 5, 8, 13, 21, so \(b_6=21\).`]]},
 
 pigeonhole: { html: r`
 <p><b>In this lesson</b> you will learn to prove that some repetition, coincidence or crowded group <i>must</i> exist, by choosing suitable objects and boxes.</p>
