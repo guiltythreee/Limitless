@@ -1,8 +1,8 @@
 # Limitless visual development project
 
 **Status:** recovered and reconciled from #1505 onto current `main` (`52f044c818366fbe3e35552de6f3748652b0334f`). Shared semantic foundation, theme adapters, Lectern offline-cache integration and strict 72-case browser QA are now on `integration/visual-foundation-mainline-945097-20261225`. Exact-head CI, strict rendered audit and human screenshot review remain required before merge.
-**Base:** `main` at `52f044c818366fbe3e35552de6f3748652b0334f`.
-**Current integration:** `integration/visual-foundation-mainline-945097-20261225`; source work preserved in draft [PR #1505](https://github.com/guiltythreee/Limitless/pull/1505) and its original branch.
+**Base:** the integration branch started at `52f044c818366fbe3e35552de6f3748652b0334f`; current main has advanced only through generated export refreshes since then.
+**Current integration:** `integration/visual-foundation-mainline-945097-20261225` / PR #1526. Original source work remains preserved in the old #1505 branch; #1505 is closed as superseded.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
 ## Outcome
@@ -135,3 +135,12 @@ The visual integration candidate #1505 includes the light-theme contrast fixes, 
 
 
 The current visual candidate also extracts the safe, independent pieces of the closed, unmerged #1450: light-theme accent corrections for the three Probability-family landing pages; Mathematics/legacy Studies reading-scale rules; global saved-theme and keyboard-accessibility behavior for the Studies Design System; Codeforces action/list semantics; and Competition status contrast. The proposed Home primary-action replacement and Learning Pulse relocation from #1450 were intentionally excluded to preserve the established “Continue learning” primary action and existing Learning Pulse placement.
+
+## Exact-source audit findings — 25 December 2026
+
+- First run: 12 routes × 2 themes × 3 viewports = 72 cases; 0 functional/layout failures; 0 critical findings; 21 serious axe findings.
+- Competition: the `#next-session` START HERE label inherited a light-blue color on a light surface. Added a scoped light-theme semantic accent.
+- Game Theory: the dark header used the light-theme ink token, while the breadcrumb, overview kicker and intro used low-contrast legacy colors on the light content surface. Added explicit per-surface light-theme roles while retaining the dark navigation and gold subject accent.
+- Lectern: the persistent-storage warning used a pale red on the light page. Added a theme-aware semantic warning token and applied it to the message.
+- Added contrast/selector regression assertions. A separate Lectern corpus test had applied synthetic `chapter-one.xhtml`/`chapter-two.xhtml` NCX expectations to the real Gutenberg EPUB; the hard-coded pruning check is now restricted to the synthetic EPUB2 fixture, while Gutenberg still validates NCX manifest/spine structure.
+- The rerun must report zero serious/critical findings before merge. The 12-route baseline currently omits Quant Trading; add it in the next discipline-adoption pass rather than silently treating the current audit as complete site coverage.
