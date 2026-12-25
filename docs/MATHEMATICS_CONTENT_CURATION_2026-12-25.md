@@ -28,7 +28,7 @@ The validator changes preserve the existing lesson, pathway and coverage checks.
 
 ## Structural findings
 
-- Probability's 631-item final bank has 58 lesson keys, unique source IDs, no exact normalized stem duplicates, and no missing required fields or malformed answer/options shapes in the structural pass performed for this tranche. This does not establish mathematical correctness or cognitive-demand compliance for all 631 items.
+- Probability's 631-item final bank has 63 lesson keys, unique source IDs, no exact normalized stem duplicates, and no missing required fields or malformed answer/options shapes in the structural pass performed for this tranche. This does not establish mathematical correctness or cognitive-demand compliance for all 631 items.
 - The Probability validator and Content Processing Engine registration no longer require or index the deleted unreachable Sequence 07/08 supplemental bank. Its dead integration and obsolete 99-item validation quota have been removed.
 - Linear Algebra retains 94 quiz records across 30 lessons. Eleven lessons have fewer than three retained questions; ols-regression currently has none. The existing theory and worked-example material remains, but independent assessment coverage is an open gap.
 - Logical Reasoning retains 100 quiz records across 30 lessons. Eleven lessons have fewer than three retained questions; sequences-patterns currently has none. This is a deliberate removal of weak assessment items, not a claim that those topics no longer need assessment.
