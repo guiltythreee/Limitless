@@ -131,8 +131,9 @@ def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
         # literals with the text "/*# sourceMappingURL=... */" embedded in a
         # string. A DOTALL or unanchored block-comment regex corrupts that
         # executable chunk by deleting the remainder of the JavaScript. Only
-        # strip standalone source-map comments from JS; CSS has no JS strings,
-        # so its single-line trailing block comment can be removed in place.
+        # strip standalone //# or //@ source-map lines from JS. Do not strip
+        # block-comment-looking text from JS: it may be CSS inside a template
+        # literal. CSS has no JS strings, so its trailing block comment is safe.
         if path.suffix.lower() == ".css":
             cleaned = SOURCE_MAP_CSS.sub("", source)
             source_map_pattern = SOURCE_MAP_CSS
