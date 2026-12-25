@@ -1,6 +1,6 @@
 # Limitless visual quality assurance roadmap
 
-**Status:** the foundation PR's first 72-case run completed with zero functional/layout failures and zero critical findings, but 21 serious light-theme contrast nodes. Targeted fixes are committed. The dependent discipline-adoption branch extends coverage to 16 routes × 2 themes × 3 viewports (96 cases); its exact-head run must reach zero serious/critical findings. Manual screenshot review remains mandatory.
+**Status:** foundation PR #1526 passed its exact-head 72-case audit with zero functional/layout failures and zero serious/critical findings. Follow-up PR #1528 expands the audit to 16 routes × 2 themes × 3 viewports (96 cases), including Quant Trading and answered-question/retry states in all three study Practice workspaces. The exact-head 96-case run and screenshot review remain mandatory.
 **Related foundation:** [PR #1499 — Shared visual foundation](https://github.com/guiltythreee/Limitless/pull/1499); [PR #1501 — Post-hydration account script](https://github.com/guiltythreee/Limitless/pull/1501).  
 **Foundation branch:** `integration/visual-foundation-mainline-945097-20261225` (PR #1526). **Follow-up:** `feat/visual-adopt-statistics-quant-trading-20261225`.
 **Purpose:** make visual quality a continuously verified property of the product, not a one-time redesign or a reviewer memory test.
@@ -41,21 +41,25 @@ The canonical visual foundation and component systems remain the owners of visua
 
 Use the already-installed Playwright and axe-core dependencies in tooling/web-quality/package.json; do not add another browser runner or accessibility engine.
 
-Initial representative routes:
+Current representative routes:
 - Home (/)
 - Mathematics (/mathematics/)
 - Probability (/probability/)
+- Probability answered-question review (/probability/?mode=practice&lesson=sample-space)
 - Statistics (/statistics/)
 - Linear Algebra (/linear-algebra/)
+- Linear Algebra answered-question review (/linear-algebra/?mode=practice&lesson=vectors-linear-combinations)
 - Logical Reasoning (/logical-reasoning/)
+- Logical Reasoning answered-question review (/logical-reasoning/?mode=practice&lesson=statements-connectives)
 - Competition (/competition/)
 - Studies design-system gallery (/studies-design-system/)
 - Game Theory (/game-theory/)
+- Quant Trading (/quant-trading/)
 - Codeforces practice (/codeforces-red/)
 - Metallurgy (/metallurgy/)
 - Lectern (/tools/lectern/)
 
-For each route, exercise saved light/dark preference at desktop (1365 px), a 683 px desktop reflow viewport (a practical proxy for 200% zoom at a 1365 px desktop width), and mobile (390 px). This produces 72 route/theme/viewport cases. The 683 px viewport is explicitly a reflow proxy, not an actual browser zoom operation. Capture screenshots as CI artifacts for human review; these are evidence, not yet an automatically approved screenshot baseline.
+For each route, exercise saved light/dark preference at desktop (1365 px), a 683 px desktop reflow viewport (a practical proxy for 200% zoom at a 1365 px desktop width), and mobile (390 px). This produces 96 route/theme/viewport cases. The 683 px viewport is explicitly a reflow proxy, not an actual browser zoom operation. Capture screenshots as CI artifacts for human review; these are evidence, not yet an automatically approved screenshot baseline.
 
 Checks:
 - Route responds successfully and the page reaches a stable loaded state.
