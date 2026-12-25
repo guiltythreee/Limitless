@@ -49,3 +49,18 @@ The following are not yet certified against the new standard:
 ## Preservation
 
 No curriculum route, lesson ID, question schema, progress store, grading contract, learner record or course ownership was intentionally migrated by this curation. The only validator policy change removes arbitrary per-lesson question-count and difficulty quotas. Future additions must be authored in the existing subject owner and meet the permanent Mathematics Content Standard before they enter the core bank.
+
+
+## Quant Trading — Calculus foundations pass (in progress)
+
+The Quant Trading single-variable Calculus course has now received a focused mathematical-rigor pass. This is not yet a complete audit of all Quant Trading modules or the full Calculus learner path.
+
+- Qualified the compounding limit with a fixed real rate and the eventual positivity condition on the per-period gross factor.
+- Clarified the interior/differentiability assumptions for Fermat's theorem and the strict second-derivative test, including why a zero second derivative is inconclusive.
+- Stated the local convergence conditions and non-guarantee for Newton's method.
+- Distinguished Taylor-polynomial matching from convergence of a Taylor series; added a usable remainder bound and removed the false general rule that the first omitted term automatically bounds the error.
+- Added the domain for the gamma integral and derived the Gaussian normalising integral rather than asking learners to accept it.
+- Tightened the Jensen/Kelly explanation with positivity and integrability assumptions and removed an unsupported variance-only claim.
+- Added three multi-step applications: a non-even-odds expected-log optimisation with a strict-concavity proof; an integral proof bounding simple-return/log-return approximation error; and a growing-perpetuity derivation with the exact convergence condition.
+
+The new problems are intended to add derivation, proof and market-transfer demand while retaining necessary foundational fluency. The full Quant Trading question bank, projects, checkpoints and the remaining Calculus extensions still require semantic review and independent answer verification.
