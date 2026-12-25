@@ -2,6 +2,10 @@ import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 const paletteSource = (path) => path === "shared/visual/foundation.css";
+// These directories are generated deployment exports, not authored component CSS.
+// Their compiled/minified CSS may contain palette literals from upstream build output;
+// enforce the policy on the source styles instead of re-linting compiler output.
+const generatedStaticExport = (path) => /^(?:probability|logical-reasoning|statistics|linear-algebra|metallurgy)\//.test(path);
 const ignoredColourValues = /^(?:transparent|currentcolor|inherit|initial|unset|revert|none)$/i;
 const colourProperty = /^(?:color|background(?:-color|-image)?|border(?:-[a-z-]+)?|outline(?:-color)?|box-shadow|text-shadow|text-decoration-color|text-emphasis-color|caret-color|accent-color|column-rule-color|scrollbar-color|fill|stroke)$/i;
 const literalColour = /#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\s*\(|\b(?:red|blue|green|black|white|gray|grey|orange|purple|yellow|pink)\b/i;
@@ -18,7 +22,7 @@ export function inspectAddedCssLines(diff) {
     }
     if (!line.startsWith("+") || line.startsWith("+++")) continue;
     const source = line.slice(1);
-    if (paletteSource(file)) continue;
+    if (paletteSource(file) || generatedStaticExport(file)) continue;
     if (/visual-exception:\s*\S/i.test(source)) pendingException = true;
     const declarationText = source.includes("{") ? source.slice(source.indexOf("{") + 1) : source;
     for (const rawDeclaration of declarationText.split(";")) {
