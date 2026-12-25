@@ -127,9 +127,9 @@ export const quantExtensionLessons: Lesson[] = [
     ]
   },
   {
-    id: "brownian-motion", rank: 1, title: "Brownian Motion & Geometric Brownian Motion", minutes: 28,
+    id: "brownian-motion", rank: 1, title: "Brownian Motion, GBM & Ornstein–Uhlenbeck Processes", minutes: 36,
     description: "Define Brownian motion as the continuous-time limit of a random walk and use its covariance, reflection principle and exponential form.",
-    objective: "Compute with Brownian increments, apply the reflection principle for the running maximum, and derive the mean, median and probabilities of geometric Brownian motion.",
+    objective: "Compute Brownian covariances and hitting probabilities, derive GBM moments, and analyze Gaussian mean-reverting OU transitions, stationarity and half-life.",
     body: [
       "Brownian motion is the limit of a random walk run quickly and with small steps. Take steps of size ±√Δ every Δ time units; by the central limit theorem, the position at time t converges in law to N(0,t). The limit process W has four defining features: W₀=0; increments over disjoint intervals are independent; W_t−W_s~N(0,t−s) for s<t; and its paths are continuous. From these, Var(W_t)=t and Cov(W_s,W_t)=min(s,t). For example Cov(W₁,W₃)=1, so corr(W₁,W₃)=1/√3=0.577, and Var(W₃−W₁)=2.",
       "Two martingales come from the definition. W_t itself is a martingale, because future increments have mean zero given the past. W_t²−t is also a martingale, which reflects that the variance grows linearly in time. Brownian paths are continuous but nowhere differentiable, and they have infinite total variation. Their quadratic variation is finite: over a partition of [0,T] with mesh going to zero, Σ(ΔW)² converges to T. This single fact is the source of the extra correction term in Itô's formula, and the reason ordinary calculus rules change.",
