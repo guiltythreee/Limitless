@@ -5173,7 +5173,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "new-H01"
     },
     {
-      "question": "The number of customers N is Poisson with mean 3, and each customer independently spends an amount uniform on (0, 20). Let S be the total spent. What is Var(S)?",
+      "question": "The number of customers N is Poisson with mean 3. Independently of N and of one another, each customer spends an amount uniform on (0, 20). Let S be the total spent. What is Var(S)?",
       "options": [
         "100",
         "400",
@@ -6575,7 +6575,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "new-M09"
     },
     {
-      "question": "A sample of n = 1,000 independent observations has unknown mean μ and unknown variance. T = (X̄ − μ)/(S/√n), with S the sample standard deviation. Approximately, what is P(|T| > 1.96)?",
+      "question": "An IID sample of n = 1,000 observations has finite, positive but unknown variance and unknown mean μ. Let T = (X̄ − μ)/(S/√n), with S the sample standard deviation. Approximately, what is P(|T| > 1.96)?",
       "options": [
         "0.050",
         "0.025",
@@ -6583,7 +6583,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "0.320"
       ],
       "answer": 0,
-      "explanation": "Answer (A). For large n, S is very close to σ and T is approximately standard normal (Slutsky’s theorem plus the CLT). P(|Z| > 1.96) = 0.05. Why the others are wrong: (B) This is the probability for one tail only. |T| > 1.96 includes both tails. (C) Doubles the correct value, as if the cutoff were 1.645 in both tails. (D) This is P(|Z| > 1), the probability beyond one standard deviation.",
+      "explanation": "For IID observations with finite positive variance, the CLT gives √n(X̄−μ)/σ⇒N(0,1), and S→σ in probability. Slutsky's theorem therefore gives T⇒N(0,1), so P(|T|>1.96)≈0.05. The approximation is asymptotic, not an exact finite-sample Student-t result unless additional distributional assumptions hold.",
       "difficulty": "medium",
       "source": "new-W01"
     },
@@ -6640,7 +6640,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "new-V22"
     },
     {
-      "question": "X̄ is the mean of n = 100 observations with mean 4 and standard deviation 2, so X̄ is approximately normal with mean 4 and variance 0.04. Using the delta method, what is the approximate variance of √X̄?",
+      "question": "For 100 IID observations with population mean 4 and standard deviation 2, the sample mean X̄ is approximately normal with mean 4 and variance 0.04. Using the delta method, what is the approximate variance of √X̄?",
       "options": [
         "0.0400",
         "0.0100",
@@ -6648,7 +6648,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "0.0006"
       ],
       "answer": 2,
-      "explanation": "Answer (C). The delta method gives Var(g(X̄)) ≈ g′(μ)² Var(X̄). For g(x) = √x, g′(4) = 1/(2√4) = 1/4. So the variance is (1/4)² × 0.04 = 0.0025. Why the others are wrong: (A) This is Var(X̄) itself. Taking the square root changes the spread. (B) Multiplies by g′(μ) = 1/4 but forgets to square it. The variance scales with g′(μ)². (D) Uses g′(x) = 1/(2x) = 1/8 instead of 1/(2√x) = 1/4, then squares it.",
+      "explanation": "For IID observations with finite variance, Var(X̄)=4/100=0.04 and the CLT gives the approximate normal law stated. The delta method gives Var(g(X̄))≈g′(μ)²Var(X̄). For g(x)=√x, g′(4)=1/(2√4)=1/4, so the variance is (1/4)²×0.04=0.0025.",
       "difficulty": "hard",
       "source": "new-W02"
     },
