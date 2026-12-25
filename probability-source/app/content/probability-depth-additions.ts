@@ -164,4 +164,196 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       }
     ]
   }
+  "measure-theoretic-foundations": {
+    body: [
+      "Countable additivity is the property that makes probability compatible with limits. If Aₙ increases to A, then P(Aₙ) increases to P(A); if Aₙ decreases to A, then P(Aₙ) decreases to P(A) because P(A₁)≤1. These continuity properties follow from countable additivity and are used in limit events, distribution functions and convergence theorems. Finite additivity alone does not provide the same control over infinite unions.",
+      "A real-valued random variable is measurable when {X≤x} belongs to F for every real x. It is enough to check this family of half-lines because they generate the Borel σ-algebra on ℝ. Measurability is what makes events such as {X≤x}, limits of random variables and expectations mathematically well-defined; it is not a claim that X is continuous or that every subset of Ω must be observable.",
+      "For a nonnegative random variable, expectation is defined by approximating it from below with nonnegative simple functions and taking the supremum of their expectations. For a signed variable, integrability means E[|X|]<∞ and then E[X]=E[X⁺]−E[X⁻]. This distinction matters: a formal difference of two infinite quantities is not an expectation.",
+      "The convergence modes answer different questions. Almost-sure convergence says paths converge outside a null event; convergence in probability controls the probability of a fixed-size deviation; convergence in distribution concerns CDFs at continuity points and is sufficient for many asymptotic distributional approximations. Almost-sure convergence implies convergence in probability, which implies convergence in distribution, but the reverse implications generally fail.",
+      "Dominated convergence is one reliable route for exchanging limit and expectation. Uniform integrability is another useful principle: if Xₙ converges in probability to X and the family {Xₙ} is uniformly integrable, then E[|Xₙ−X|]→0. Uniform integrability rules out probability mass escaping into rarer but larger values, precisely the pathology in examples where Xₙ→0 almost surely while E[Xₙ] stays positive."
+    ],
+    formulas: [
+      { label: "Continuity from below", text: "Aₙ ↑ A ⇒ P(Aₙ) ↑ P(A)" },
+      { label: "Continuity from above", text: "Aₙ ↓ A ⇒ P(Aₙ) ↓ P(A)" },
+      { label: "Integrability", text: "E[|X|] < ∞" },
+      { label: "Convergence hierarchy", text: "Xₙ → X a.s. ⇒ Xₙ → X in probability ⇒ Xₙ ⇒ X" }
+    ],
+    examples: [
+      {
+        title: "Use continuity from below",
+        problem: "Let Aₙ={U≤1−1/n} for U Uniform(0,1). Find the increasing limit of Aₙ and the limit of P(Aₙ).",
+        steps: [
+          "The events increase with n because the threshold 1−1/n increases to 1.",
+          "Their union is {U<1}; the endpoint U=1 is outside every Aₙ but has probability zero.",
+          "P(Aₙ)=1−1/n tends to 1, which equals P(∪ₙAₙ). This is continuity from below."
+        ]
+      },
+      {
+        title: "Convergence in probability without almost-sure convergence",
+        problem: "Let Xₙ be independent Bernoulli variables with P(Xₙ=1)=1/n. Show Xₙ→0 in probability, and explain why almost-sure convergence does not follow.",
+        steps: [
+          "For any ε with 0<ε≤1, P(|Xₙ|>ε)=1/n→0, so Xₙ converges in probability to zero.",
+          "The events {Xₙ=1} are independent and their probabilities have divergent sum Σ1/n.",
+          "By the second Borel–Cantelli lemma, Xₙ=1 infinitely often with probability one. Thus Xₙ does not converge to zero almost surely."
+        ]
+      }
+    ]
+  },
+
+  "bayesian-inference": {
+    body: [
+      "The Beta–Binomial update follows by multiplying densities, not by memorising a parameter rule. A Beta(α,β) prior has density proportional to p^(α−1)(1−p)^(β−1). For s successes and f failures in IID Bernoulli observations, the likelihood is proportional to p^s(1−p)^f. Their product is proportional to p^(α+s−1)(1−p)^(β+f−1), the kernel of Beta(α+s,β+f).",
+      "Sequential updating is associative: after one data batch, the posterior becomes the prior for the next batch, and the final parameters depend only on the total success and failure counts. This does not mean the prior is literal historical data; α and β encode the chosen prior distribution and its concentration.",
+      "The Beta–Binomial predictive variance can be derived by conditioning on p. For K future successes in m trials, Var(K|data)=E[Var(K|p,data)|data]+Var(E[K|p,data]|data). The first term is expected binomial sampling variance; the second is uncertainty in the unknown success probability. This decomposition explains why integrating over p produces more variance than plugging in a fixed posterior mean.",
+      "The future indicators are conditionally independent given p but positively dependent after p is integrated out. For two distinct future trials I₁ and I₂, Cov(I₁,I₂|data)=Var(p|data). Observing one future success therefore changes the predictive probability of another through shared parameter uncertainty, even though the trials are independent conditional on p."
+    ],
+    formulas: [
+      { label: "Beta–Binomial posterior kernel", text: "p^(α−1)(1−p)^(β−1) × pˢ(1−p)ᶠ ∝ p^(α+s−1)(1−p)^(β+f−1)" },
+      { label: "Total predictive variance", text: "Var(K|D)=E[Var(K|p,D)|D]+Var(E[K|p,D]|D)" },
+      { label: "Predictive indicator covariance", text: "Cov(I₁,I₂|D)=Var(p|D), for distinct future trials" }
+    ],
+    examples: [
+      {
+        title: "Derive the conjugate update",
+        problem: "A Beta(3,4) prior is updated with 5 successes and 2 failures from IID Bernoulli observations. Derive the posterior density up to its normalising constant.",
+        steps: [
+          "The prior kernel is p²(1−p)³.",
+          "The likelihood kernel is p⁵(1−p)².",
+          "Multiplication gives p⁷(1−p)⁵, so the posterior is Beta(8,6)."
+        ]
+      },
+      {
+        title: "Quantify dependence from parameter uncertainty",
+        problem: "After observing data, p has posterior Beta(9,5). Find the covariance of two distinct future success indicators.",
+        steps: [
+          "Conditional on p, the two future indicators are independent, so their conditional covariance is zero.",
+          "Their conditional means are both p. The law of total covariance therefore gives Cov(I₁,I₂|data)=Var(p|data).",
+          "For Beta(9,5), Var(p)=9·5/((14)²·15)=3/196. The positive covariance is induced by uncertainty about the shared p."
+        ]
+      }
+    ]
+  },
+
+  "expectation-variance": {
+    body: [
+      "For square-integrable X and Y, the covariance identity follows by expanding the square: Var(X+Y)=E[((X−E[X])+(Y−E[Y]))²]=Var(X)+Var(Y)+2Cov(X,Y). For a sum of n variables, every pair contributes: Var(ΣXᵢ)=ΣVar(Xᵢ)+2Σᵢ<ⱼCov(Xᵢ,Xⱼ). Independence is sufficient to remove the cross terms, but it is not required for the formula.",
+      "Indicators make dependence visible. Cov(1_A,1_B)=P(A∩B)−P(A)P(B). Disjoint events with positive probabilities have negative covariance; independent events have zero covariance. This is often a cleaner way to reason about counts, overlaps and collision events than manipulating the count distribution directly.",
+      "Cauchy–Schwarz gives |Cov(X,Y)|≤√(Var(X)Var(Y)), so correlation lies in [−1,1] when both variances are positive. Equality in absolute value occurs exactly when the centred variables are linearly dependent almost surely. Correlation measures linear association; even zero correlation does not generally imply independence."
+    ],
+    formulas: [
+      { label: "Variance of a sum", text: "Var(ΣᵢXᵢ)=ΣᵢVar(Xᵢ)+2Σᵢ<ⱼCov(Xᵢ,Xⱼ)" },
+      { label: "Indicator covariance", text: "Cov(1_A,1_B)=P(A∩B)−P(A)P(B)" },
+      { label: "Cauchy–Schwarz covariance bound", text: "|Cov(X,Y)| ≤ √(Var(X)Var(Y))" }
+    ],
+    examples: [
+      {
+        title: "Variance of a correlated sum",
+        problem: "Three variables each have variance 4, and every pair has covariance 1. Find the variance of their sum.",
+        steps: [
+          "The sum of the individual variances is 3·4=12.",
+          "There are three distinct pairs, and each covariance appears twice in the expansion, contributing 2·3·1=6.",
+          "The variance of the sum is 12+6=18. Treating the variables as independent would incorrectly give 12."
+        ]
+      },
+      {
+        title: "Covariance of overlapping events",
+        problem: "Events A and B have probabilities 0.4 and 0.5, with P(A∩B)=0.1. Find Cov(1_A,1_B) and interpret its sign.",
+        steps: [
+          "Use Cov(1_A,1_B)=P(A∩B)−P(A)P(B).",
+          "The covariance is 0.1−(0.4)(0.5)=−0.1.",
+          "The negative value records that the events overlap less often than they would under independence; it does not mean either event has negative probability."
+        ]
+      }
+    ]
+  },
+
+  "continuous-rv": {
+    body: [
+      "For any nonnegative random variable X, Tonelli's theorem gives the tail-integral identity E[X]=∫₀∞P(X>t)dt. Pointwise, X can be written as ∫₀∞1_{X>t}dt; taking expectations and interchanging the nonnegative integral yields the formula. It is useful when the survival function is simpler than the density.",
+      "The probability integral transform connects distributions to simulation. If F is a continuous CDF and U is Uniform(0,1), then F⁻¹(U) has CDF F, where F⁻¹(u)=inf{x:F(x)≥u}. For non-continuous CDFs the generalized inverse still gives the correct distribution. This is the basis of inverse-transform sampling.",
+      "A hazard rate is the instantaneous event rate conditional on survival to time t: h(t)=f(t)/(1−F(t)) where the survival probability is positive. For an absolutely continuous distribution, S(t)=exp(−∫₀ᵗh(u)du). A constant hazard λ gives the exponential survival e^(−λt); non-constant hazards describe changing conditional event intensity."
+    ],
+    formulas: [
+      { label: "Tail-integral expectation", text: "E[X]=∫₀∞P(X>t)dt, for X≥0" },
+      { label: "Inverse-transform sampling", text: "U∼Uniform(0,1) ⇒ F⁻¹(U)∼F" },
+      { label: "Hazard and survival", text: "h(t)=f(t)/S(t); S(t)=exp(−∫₀ᵗh(u)du)" }
+    ],
+    examples: [
+      {
+        title: "Expectation from the survival function",
+        problem: "A nonnegative waiting time has survival function P(X>t)=e^(−3t) for t≥0. Find E[X] without integrating its density.",
+        steps: [
+          "Use the tail-integral identity E[X]=∫₀∞P(X>t)dt.",
+          "Substitute the survival function: E[X]=∫₀∞e^(−3t)dt.",
+          "The integral is 1/3. The answer has units of time when the rate 3 has units of inverse time."
+        ]
+      },
+      {
+        title: "Recover a distribution by inverse transform",
+        problem: "Let U be Uniform(0,1) and define X=−ln(U)/λ for λ>0. Find the CDF of X.",
+        steps: [
+          "For x<0, P(X≤x)=0 because −ln(U)/λ is nonnegative.",
+          "For x≥0, P(X≤x)=P(U≥e^(−λx))=1−e^(−λx).",
+          "Thus X is exponential with rate λ. The inverse transform converts a uniform random number into the desired distribution."
+        ]
+      }
+    ]
+  },
+
+  "monte-carlo": {
+    body: [
+      "A control variate uses a correlated variable C with known expectation to reduce estimator variance. For target μ=E[Y], define Y_cv=Y−β(C−E[C]); this remains unbiased for every fixed β. Its variance is Var(Y)+β²Var(C)−2βCov(Y,C), minimized at β*=Cov(Y,C)/Var(C) when Var(C)>0. The optimal coefficient is usually estimated from a pilot sample or jointly from the simulation, with care taken if finite-sample bias matters.",
+      "Antithetic sampling pairs U with 1−U. If g is increasing, g(U) and g(1−U) are negatively associated under the uniform coupling, so averaging the pair can reduce variance. The method does not guarantee improvement for every non-monotone payoff; the covariance of the paired outputs determines whether it helps.",
+      "Common random numbers compare two model outputs using the same underlying random inputs. For a difference estimator Y−Z, Var(Y−Z)=Var(Y)+Var(Z)−2Cov(Y,Z). When the shared inputs induce positive covariance, the comparison is more precise than using independent simulations. This improves a comparison, not the accuracy of either model in absolute terms."
+    ],
+    formulas: [
+      { label: "Control variate estimator", text: "Y_cv=Y−β(C−E[C])" },
+      { label: "Optimal control coefficient", text: "β*=Cov(Y,C)/Var(C)" },
+      { label: "Variance of paired difference", text: "Var(Y−Z)=Var(Y)+Var(Z)−2Cov(Y,Z)" }
+    ],
+    examples: [
+      {
+        title: "Calculate a control variate improvement",
+        problem: "Let U be Uniform(0,1). Estimate E[U²] using C=U, whose expectation is known. Find the optimal coefficient and compare the variances of U² and the optimally controlled variable.",
+        steps: [
+          "E[U²]=1/3, E[U]=1/2, Var(U)=1/12 and Cov(U²,U)=E[U³]−E[U²]E[U]=1/4−1/6=1/12.",
+          "Thus β*=Cov(U²,U)/Var(U)=1. The controlled variable is U²−(U−1/2), which remains unbiased for 1/3.",
+          "Var(U²)=1/5−1/9=4/45, while the controlled variance is 1/180. The variance is reduced by a factor of 16 in this example."
+        ]
+      },
+      {
+        title: "Decide whether common random numbers help",
+        problem: "Two estimators have variances 9 and 16. When generated with shared random inputs their covariance is 6. Find the variance of their difference and compare it with independent simulation.",
+        steps: [
+          "With shared inputs, Var(Y−Z)=9+16−2·6=13.",
+          "With independent inputs, covariance is zero and the difference variance is 9+16=25.",
+          "The shared-input comparison is more precise because the induced covariance is positive. The result says nothing about model bias."
+        ]
+      }
+    ]
+  },
+
+  "mcmc": {
+    body: [
+      "Detailed balance is a sufficient condition for stationarity. If a transition kernel satisfies π(x)P(x,y)=π(y)P(y,x), summing over x gives Σₓπ(x)P(x,y)=π(y)ΣₓP(y,x)=π(y). The last equality uses the row sum of the transition matrix at state y. Metropolis–Hastings is constructed to satisfy this balance condition, which is why its target distribution is stationary.",
+      "Stationarity is not the same as convergence from an arbitrary starting point. For a finite-state chain, irreducibility and aperiodicity are standard sufficient conditions for convergence to the unique stationary distribution. In general state spaces, additional recurrence and regularity conditions are needed. A chain can have the correct stationary distribution and still mix so slowly that a finite run is a poor approximation.",
+      "For a stationary chain with summable autocorrelations, the variance of a sample average is inflated by the integrated autocorrelation time τ_int≈1+2Σₖ≥1ρₖ. The corresponding effective sample size is approximately n/τ_int. This is an approximation whose accuracy depends on stationarity, chain length and reliable estimation of the autocorrelation tail; it is not simply the number of iterations after discarding burn-in."
+    ],
+    formulas: [
+      { label: "Detailed balance", text: "π(x)P(x,y)=π(y)P(y,x) ⇒ πP=π" },
+      { label: "Integrated autocorrelation time", text: "τ_int≈1+2Σₖ≥1ρₖ" },
+      { label: "Effective sample size", text: "ESS≈n/τ_int" }
+    ],
+    examples: [
+      {
+        title: "Verify a two-state Metropolis chain",
+        problem: "A target distribution on states A and B is π=(0.7,0.3). A symmetric proposal switches states with probability 1/2. Find the acceptance probabilities and verify detailed balance.",
+        steps: [
+          "From A to B, the Metropolis acceptance probability is min(1,0.3/0.7)=3/7. From B to A it is min(1,0.7/0.3)=1.",
+          "The transition probabilities are P(A,B)=(1/2)(3/7)=3/14 and P(B,A)=1/2.",
+          "The probability flows agree: 0.7·3/14=0.15=0.3·1/2. Detailed balance holds, so π is stationary."
+        ]
+      }
+    ]
+  },
 };
