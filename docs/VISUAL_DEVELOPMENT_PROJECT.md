@@ -143,7 +143,7 @@ The current visual candidate also extracts the safe, independent pieces of the c
 - Game Theory: the dark header used the light-theme ink token, while the breadcrumb, overview kicker and intro used low-contrast legacy colors on the light content surface. Added explicit per-surface light-theme roles while retaining the dark navigation and gold subject accent.
 - Lectern: the persistent-storage warning used a pale red on the light page. Added a theme-aware semantic warning token and applied it to the message.
 - Added contrast/selector regression assertions. A separate Lectern corpus test had applied synthetic `chapter-one.xhtml`/`chapter-two.xhtml` NCX expectations to the real Gutenberg EPUB; the hard-coded pruning check is now restricted to the synthetic EPUB2 fixture, while Gutenberg still validates NCX manifest/spine structure.
-- The exact-head rerun passed with zero serious/critical findings. The 12-route baseline is the foundation baseline; dependent PR #1528 adds Quant Trading and extends coverage to 13 routes / 78 cases.
+- The exact-head foundation rerun passed with zero serious/critical findings. Follow-up PR #1528 adds Quant Trading and the Probability, Linear Algebra and Logical Reasoning answered-question review states, extending the baseline to 16 routes / 96 cases.
 
 ## Statistics and Quant Trading adoption — 25 December 2026
 
