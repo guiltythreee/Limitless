@@ -106,3 +106,12 @@ const competitionDashboard = readFileSync(new URL("../competition/competition-da
 assert.match(competitionDashboard, /html\[data-theme="light"\] #next-session \.section-heading-row \.card-label\s*\{\s*color:\s*var\(--ll-light-accent\)/, "Competition next-session label must use the accessible light accent");
 const lecternStyles = readFileSync(new URL("../tools/lectern/lectern.css", import.meta.url), "utf8");
 assert.match(lecternStyles, /\.bt-message\s*\{\s*color:\s*var\(--ll-warning\)/, "Lectern storage notices must use the theme-aware warning role");
+const statisticsPage = readFileSync(new URL("../statistics-source/app/page.tsx", import.meta.url), "utf8");
+const statisticsLayout = readFileSync(new URL("../statistics-source/app/layout.tsx", import.meta.url), "utf8");
+assert.ok(statisticsPage.includes('className="study-hero statistics-hero"') && statisticsPage.includes('className="study-grid statistics-chapter-grid"'), "Statistics landing must reuse shared Study hero and card components");
+assert.ok(statisticsLayout.includes("shared/studies/components.css"), "Statistics must import the shared Studies component layer");
+const quantTrading = readFileSync(new URL("../quant-trading/quant-trading.css", import.meta.url), "utf8");
+assert.ok(quantTrading.includes("--q-bg: var(--ll-bg)") && quantTrading.includes("--q-panel: var(--ll-surface)") && quantTrading.includes("--q-gold: var(--ll-gold)"), "Quant Trading must map its existing identity to shared semantic theme roles");
+assert.ok(quantTrading.includes("font-size: 1rem") && quantTrading.includes("line-height: 1.7"), "Quant Trading reading copy must use the shared readable type scale");
+const visualAudit = readFileSync(new URL("../tooling/web-quality/audit-site-visual-quality.mjs", import.meta.url), "utf8");
+assert.ok(visualAudit.includes('{ id: "quant-trading", path: "/quant-trading/" }'), "Quant Trading must be covered by the site-wide visual audit");
