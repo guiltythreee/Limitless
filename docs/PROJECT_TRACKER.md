@@ -1,3 +1,31 @@
+# Current PR reconciliation checkpoint — 25 December 2026
+
+**Verified main:** `7415663e2da2918cdca30126f124fc9fa65b43c0`. This supersedes the older 24 December release checkpoint below for PR reconciliation; historical production evidence remains historical unless rerun.
+
+## Completed during reconciliation
+
+- [PR #1444](https://github.com/guiltythreee/Limitless/pull/1444) is merged as `4aa6bd162bb79d8551ddec4e92ef0979e5feb716`. It correctly reconciles the Bookkeys IndexedDB late-success fix to the already-merged runtime fix in #1396. No duplicate runtime change or database migration is needed.
+- Independent failure analysis has been recorded directly on #1442, #1495, #1371 and #1281 so their owners have exact evidence and next actions.
+
+## Open PR decisions
+
+- **#1442 — Open-source course labs:** keep Draft. Current head `100e0ed1f5c7b2cf44f1caf98d2bdd44f0dd9629` built the JupyterLite distribution, Manim video, static Probability export and offline lesson checks successfully. It fails only at notebook browser startup: `Unexpected token ')'`, failed load of JupyterLite chunk `8068.e565cfb.js`, then `RangeError: Maximum call stack size exceeded`. The associated run used an old merge base (`a50f62d7...`), while current main is `7415663e2da2918cdca30126f124fc9fa65b43c0`; reconcile before final exact-head validation. Owner visual review of notebook/video and manual accessibility review remain mandatory.
+- **#1495 — Site-wide visual QA:** keep Draft. Five exact-source static exports and isolated asset-tree assembly passed. The 72-case browser matrix failed 24 cases (57 serious axe findings, zero critical). Probability, Linear Algebra and Logical Reasoning show React hydration error #418 in all theme/viewport combinations, which also causes saved-theme assertions to fail; Metallurgy shows the same hydration error and missing `data-theme`. This is a shared hydration/theme initialization issue, not 24 independent layout defects. Do not weaken the audit. Artifact: [run #51648641626](https://github.com/guiltythreee/Limitless/actions/runs/51648641626), artifact ID `17793393542`.
+- **#1499 — Shared visual foundation:** current base is exactly `7415663e2da2918cdca30126f124fc9fa65b43c0`; checks were still running at this checkpoint. Keep Draft until exact-head checks and visual review pass. It preserves the current Lectern offline/theme implementation and avoids blanket Metallurgy reskinning.
+- **#1493 / #1494 — Linear Algebra / Probability generated exports:** based on current main, but publisher/staging checks were still queued. Do not merge until exact-source publication validation completes. They are not authorization to deploy.
+- **#1500 — Autonomous Dealer study course:** keep Draft. Curriculum quality, subject-matter review, blind-solvability and accessibility evidence remain incomplete; no claim of human review or mastery certification.
+- **#1502 — Probability Chapter 1 content:** keep open for exact-head checks and independent subject-matter review. The PR explicitly states that published-source comparison and blind-solve review have not been done.
+- **#1371 — Lectern EPUB corpus:** keep open. Its failing test is isolated to the Gutenberg Sherlock Holmes NCX selected-chapter target assertion; preceding PDF importer tests pass. Verify the actual NCX target against navigation/spine references before changing importer or expectation. Base is stale.
+- **#1281 — Cross-device CAS:** preserve branch, do not merge. The local rollback regression fails because prior account progress is not restored after outbox persistence failure (`null` vs expected prior progress). Its base is stale and GitHub reports it non-mergeable. Browser acceptance passing does not override this data-restoration defect.
+- **#1448 — Chess trainer:** preserve Draft pending current-main reconciliation, implementation review, reusable-component/license evidence and functional validation.
+- **#1180, #1200, #1385, #775 and older curriculum/visual branches:** preserve pending exact diff review and current-main reconciliation. Do not bulk-merge stale branches based on historical checks.
+
+## Release decision
+
+**No production deployment initiated.** The visual integration, Probability lab runtime and export freshness are not yet cleared. Once the shared build-ID/lab work is accepted, refresh all five academic exports from the exact same main SHA, pass the protected freshness and production-acceptance gates, and only then consider deployment. Human visual and subject-matter approvals remain human-review gates, not actions to automate.
+
+---
+
 # Current verified release checkpoint — 24 December 2026
 
 **Current main:** `fa08104632351cd4e5f5529cb80a61d2a430c3d6` (includes the Guesstimation/Game Theory corrections from PR #1436).  
@@ -3766,6 +3794,9 @@ Branch `claude/book-exercise-topics`. All 506 Book 02 end-of-chapter exercises a
 
 Expected value trial: the interview and hard answers agree with published sources (MIT 18.310 quicksort notes; arXiv 1910.02515 boarding pass; cut-the-knot first ace and runs; futilitycloset red card; mathwithbaddrawings even rolls; Nagy dice collection; quantinterview ant on a cube; UNK coin patterns). Sources confirm answers, not difficulty labels. Lesson 09.1 gained 8 practice problems (3 warm-up, 4 interview, 1 hard), and every textbook "Problem" solution in the Probability lessons is now hidden until opened. The other lessons are not yet rewritten to the rulebook.
 
+# Probability Chapter 1 study aids — 25 December 2026
+
+Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an opening problem (solved at the end) and a failure case; all 50 textbook problems gained a level (11 warm-up, 34 interview, 5 hard), three hints and a common mistake. Numeric answers rechecked by code. Not compared with published sources, not blind-solved, not reviewed by a person. Open: some problems use ideas from later lessons (1.6, 1.19, 1.26, 1.27, 1.34, 1.36; flagged in hint 1); Buffon and Bertrand are explained twice.
 ---
 
 # Mathematics correctness merge checkpoint — 24 December 2026

@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 26
       - name: Every page's global links match shared/site-nav.mjs
         run: node scripts/sync-site-nav.mjs --check
       - name: Shared Downloads adapter contract tests

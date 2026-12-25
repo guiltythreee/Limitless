@@ -328,7 +328,7 @@ try {
   await uiPage.setViewportSize({ width: 1280, height: 900 });
 
   await uiPage.getByRole("tab", { name: /^Learn/ }).click();
-  const downloadButton = uiPage.getByRole("button", { name: "Download current lesson for offline study" });
+  const downloadButton = uiPage.getByRole("button", { name: "Download offline lesson for the current chapter" });
   await downloadButton.waitFor();
   const [download] = await Promise.all([uiPage.waitForEvent("download"), downloadButton.click()]);
   const downloadedFile = path.join(directory, "from-" + moduleName + "-ui.html");

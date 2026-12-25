@@ -37,7 +37,10 @@ export type Lesson = {
   formulas: Formula[];
   examples: Example[];
   quiz: QuizItem[];
-  figure?: "two-heads-states";
+  figure?: "two-heads-states" | "parabola-region" | "turn-cycle" | "three-sets" | "choice-tree";
+  /** Worked examples and the paragraphs that follow them (failure case, opening solution). */
+  worked?: Example[];
+  closing?: string[];
 };
 
 export type Rank = { num: number; name: string; detail: string };

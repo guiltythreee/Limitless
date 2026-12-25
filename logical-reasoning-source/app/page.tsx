@@ -189,7 +189,7 @@ export default function Home() {
       {bgStyle && <div key={bgId} className="bg-layer" style={bgStyle} aria-hidden="true" />}
       <header className="reasoning-app-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-4 lg:px-10">
-          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Home" title="Back to the top of Logical Reasoning" className="flex items-center gap-3 text-left">
+          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} title="Back to the top of Logical Reasoning" className="flex items-center gap-3 text-left">
             <div aria-hidden="true" className="brand-icon h-12 w-12 flex-none" style={{ "--brand-dark": `url(${BASE}/brand-icon-dark.webp)`, "--brand-light": `url(${BASE}/brand-icon-light.webp)` } as CSSProperties} />
             <div>
               <div className="serif text-lg leading-tight tracking-wide text-parchment">Home</div>
@@ -197,7 +197,7 @@ export default function Home() {
             </div>
           </button>
           <div className="flex items-center gap-2">
-            <button onClick={toggleTheme} aria-label="Switch between dark and light theme" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
+            <button onClick={toggleTheme} aria-label={theme === "dark" ? "☀ Light theme" : "☾ Dark theme"} className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
             <a href="/" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">↖ Limitless</a>
           </div>
         </div>
@@ -241,14 +241,14 @@ export default function Home() {
               <article ref={articleRef} className="reasoning-lesson-panel panel flex min-h-[320px] min-w-0 scroll-mt-24 items-center justify-center p-8 text-center">
                 <div>
                   <div className="eyebrow mb-3">The Archive</div>
-                  <h3 className="serif text-2xl md:text-3xl">Choose a chapter to begin</h3>
+                  <h2 className="serif text-2xl md:text-3xl">Choose a chapter to begin</h2>
                   <p className="mt-3 text-sm leading-6 text-dim">Open a sequence in the chapters list, then pick a topic.</p>
                 </div>
               </article>
             ) : (
             <article ref={articleRef} className="reasoning-lesson-panel panel min-w-0 scroll-mt-24 p-5 sm:p-8 md:p-10">
               <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {unitOf[activeLesson.id]}</span><span className="text-faint">·</span><span className="text-xs text-dim">Sequence {pad2(activeLesson.rank)} · {rankName(activeLesson.rank)}</span><span className="ml-auto text-xs text-dim">{activeLesson.minutes} minute read</span></div>
-              <h3 className="serif mt-4 text-3xl leading-tight md:text-4xl">{activeLesson.title}</h3>
+              <h2 className="serif mt-4 text-3xl leading-tight md:text-4xl">{activeLesson.title}</h2>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-dim">{activeLesson.description}</p>
 
               {createStudyModeTabs(createElement, {
@@ -272,8 +272,10 @@ export default function Home() {
                 {section === "illustration" && <Illustration lesson={activeLesson} />}
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-3 border-t border-gold/15 pt-5">
-                {completed.includes(activeLesson.id) ? <span className="self-center text-xs text-gold">✓ Chapter recorded</span> : <button onClick={() => markComplete(activeLesson.id)} className="border border-transparent px-4 py-2.5 text-xs uppercase tracking-[.12em] text-dim hover:text-parchment">Mark chapter complete</button>}
+              <div className="chapter-completion" role="group" aria-label="Chapter completion">
+                {completed.includes(activeLesson.id)
+                  ? <span className="chapter-completion__status" role="status"><span aria-hidden="true">✓</span> Chapter completed</span>
+                  : <button type="button" onClick={() => markComplete(activeLesson.id)} className="chapter-completion__button"><span aria-hidden="true">✓</span> Mark chapter complete</button>}
               </div>
 
 
