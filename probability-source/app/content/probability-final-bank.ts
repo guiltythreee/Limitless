@@ -5,7 +5,7 @@ import type { QuizItem } from "./types";
  * 597 questions across 57 lessons: every answer re-derived by code or by hand, one correct option, three tagged wrong options,
  * an explanation for every wrong option, and answer positions distributed across A to D.
  */
-export const finalQuizBank: Record<string, QuizItem[]>{
+export const finalQuizBank: Record<string, QuizItem[]> = {
   "axioms": [
     {
       "question": "Which of the following probability assignments is impossible?",
@@ -7884,5 +7884,4 @@ export const finalQuizBank: Record<string, QuizItem[]>{
       "source": "new-M14"
     }
   ]
-}]
 };
