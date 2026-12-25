@@ -59,7 +59,7 @@ The visual standard is checked on every pull request that changes CSS/SCSS:
 - Do not remove focus outlines with `outline: none` / `outline: 0`.
 - Avoid broad `transition: all`; specify the properties that actually change.
 - A deliberate brand/subject exception must have a nearby CSS comment in the form `/* visual-exception: reason */`. Exceptions are visible in review and should be rare.
-- The gate analyses added CSS lines in the pull-request diff, so it does not force an unrelated cleanup of legacy styles. New/modified declarations are held to the standard.
+- The gate analyses added authored CSS/SCSS lines in the pull-request diff, so it does not force an unrelated cleanup of legacy styles. Generated deployment output under `probability/`, `logical-reasoning/`, `statistics/`, `linear-algebra/` and `metallurgy/` is excluded because compiled/minified CSS is not the authored source of styling; source styles remain checked.
 - The executable policy lives in `scripts/check-visual-guidelines.mjs`, its rule tests in `scripts/test-visual-guidelines.mjs`, and the pull-request workflow in `.github/workflows/visual-guidelines.yml`.
 
 This is an automated baseline, not a claim that visual quality can be reduced to static lint. Reviewers must still check both themes, responsive states, focus, actual rendered contrast and subject identity. The check must be made a required status check in repository branch protection if merges are to be technically blocked when it fails.
