@@ -586,6 +586,54 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       }
     ]
   },
+
+  "brownian-motion": {
+    body: [
+      "A Gaussian process is a collection of random variables for which every finite linear combination is normally distributed. Its law is determined by its mean function m(t) and covariance kernel K(s,t). Brownian motion is a centered Gaussian process with K(s,t)=min(s,t); the covariance kernel encodes the dependence across time, not just the one-time marginal distributions.",
+      "The Ornstein–Uhlenbeck process is the basic continuous-time mean-reverting Gaussian model. For dXₜ=κ(θ−Xₜ)dt+σdWₜ with κ>0, θ is the long-run level, κ controls the speed of reversion and σ controls the noise scale. Solving the linear SDE gives Xₜ=θ+(X₀−θ)e^(−κt)+σ∫₀ᵗe^(−κ(t−u))dWᵤ.",
+      "Conditioning at time s gives a Gaussian transition law: E[Xₜ|Fₛ]=θ+(Xₛ−θ)e^(−κ(t−s)} and Var(Xₜ|Fₛ)=σ²(1−e^(−2κ(t−s)))/(2κ), for t≥s. The conditional mean pulls the current state exponentially toward θ, while the conditional variance grows from zero toward the stationary variance.",
+      "The stationary law is Normal(θ,σ²/(2κ)); its covariance is K(s,t)=σ²/(2κ)e^(−κ|t−s|). The autocorrelation therefore decays exponentially. A deviation from θ is halved after the half-life h=ln(2)/κ. Stability requires κ>0; κ=0 removes mean reversion, while κ<0 makes deviations grow rather than decay.",
+      "The OU process is Gaussian and Markov, but its stationary increments are not independent and its variance does not grow linearly in time. Do not confuse it with Brownian motion: Brownian motion has independent stationary increments and no stationary level distribution, whereas a stationary OU process has a finite long-run variance and mean reversion."
+    ],
+    formulas: [
+      { label: "Gaussian process", text: "Every finite linear combination is normal; law determined by m(t), K(s,t)" },
+      { label: "Brownian covariance", text: "K(s,t)=min(s,t)" },
+      { label: "OU conditional mean", text: "E[Xₜ|Fₛ]=θ+(Xₛ−θ)e^(−κ(t−s))" },
+      { label: "OU conditional variance", text: "Var(Xₜ|Fₛ)=σ²(1−e^(−2κ(t−s)))/(2κ)" },
+      { label: "OU stationary covariance", text: "K(s,t)=σ²/(2κ)e^(−κ|t−s|)" },
+      { label: "Mean-reversion half-life", text: "h=ln(2)/κ, κ>0" }
+    ],
+    examples: [
+      {
+        title: "An OU conditional distribution",
+        problem: "An OU process has κ=2, θ=10, σ=3 and Xₛ=14. Find the conditional mean and variance after 0.5 time units.",
+        steps: [
+          "The time gap is Δ=0.5, so e^(−κΔ)=e^(−1).",
+          "The conditional mean is 10+(14−10)e^(−1)≈11.4715.",
+          "The conditional variance is 9(1−e^(−2))/(4)≈1.9456. The conditional law is normal with these parameters."
+        ]
+      },
+      {
+        title: "Mean-reversion half-life",
+        problem: "A mean-reverting process has κ=0.4 per year. How long does it take the expected deviation from its long-run mean to halve?",
+        steps: [
+          "The conditional expected deviation decays as e^(−κt).",
+          "Set e^(−κh)=1/2 and take logarithms: κh=ln 2.",
+          "Thus h=ln(2)/0.4≈1.733 years."
+        ]
+      },
+      {
+        title: "Stationary OU covariance",
+        problem: "A stationary OU process has κ=1.5 and σ=2. Find its variance and covariance at times separated by 0.4 units.",
+        steps: [
+          "The stationary variance is σ²/(2κ)=4/3.",
+          "The covariance at lag 0.4 is (4/3)e^(−1.5·0.4).",
+          "This is approximately 0.7317. The covariance decays with the time separation."
+        ]
+      }
+    ]
+  },
+
   "joint-distributions": {
     body: [
       "A joint density fX,Y must be nonnegative, integrate to one over its support, and determine every marginal by integration. The support matters: an integral over the whole plane can be wrong when the density is defined only on a triangle, wedge or other constrained region.",
