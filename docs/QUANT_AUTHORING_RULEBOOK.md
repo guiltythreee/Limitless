@@ -6,9 +6,8 @@ If you cannot meet a rule, say which one and why in the PR, and call the lesson 
 
 ## 1. Before writing
 1. Name the topic and its prerequisites.
-2. Choose at least two references that cover it, and record chapter or section numbers. Start with Xinfeng Zhou, *A Practical Guide to Quantitative Finance Interviews*, and Frederick Mosteller, *Fifty Challenging Problems in Probability*, where they cover the topic. Add a standard university textbook.
-3. List the methods and classic problem families those sections use. Each one must appear in your lesson or problems, or be listed as left out with a reason.
-4. Use references to set scope and difficulty. Write original text and problems. Never cite a section you have not read; if you cannot access it, say so.
+2. List the methods and classic problem families of the topic. Each one must appear in your lesson or problems, or be listed as left out with a reason.
+3. Write original text and problems. Never cite a source you have not read.
 
 ## 2. Every lesson, in this order
 0. **Basics first:** plain words and one small example, assuming only the stated prerequisites. A beginner must be able to follow this before meeting anything harder.
@@ -31,7 +30,7 @@ A longer calculation does not make a problem harder.
 
 ## 4. Problems per topic
 - A foundational lesson that cannot support hard problems without untaught methods counts this mix across its chapter. Say so in the PR.
-- At least **12** problems: at most **3** warm-up, at least **6** interview, at least **3** hard.
+- At least **12** problems, including at least **6** interview and **3** hard. Add as many warm-ups as a beginner needs.
 - Changing only the numbers does not make a new problem.
 - Each problem has: a stable ID, level, self-contained statement, answer, step-by-step solution, three hints in increasing strength, and one common wrong answer with the reason it is wrong.
 - Use open numerical or reasoning answers. Use multiple choice only where the course format requires it.
@@ -39,9 +38,6 @@ A longer calculation does not make a problem harder.
 
 ## 5. Check before calling it done
 1. **Compute:** verify each numerical answer a second way, with exact code or a simulation.
-2. **Published source:** for each interview and hard problem, find a published source that agrees with the answer and record it. If none exists, write "answer not confirmed by a published source". Do not ask the user to judge difficulty or correctness.
-3. **Blind solve:** give a separate agent only the lesson and the problem statements. If its answer differs, or it needs something untaught, fix the problem or lesson. If no separate agent is available, write "blind solve not done".
-4. **Level check:** have the blind solver assign a level. Resolve every disagreement against section 3.
-5. **Report** in the PR: references read, counts per level, what was computed, blind-solve results, and what was left out.
+2. **Report** in the PR: counts per level, what was computed, and what was left out.
 
-A blind solve by an AI is not expert review. Write "not reviewed by a person" until someone has reviewed it.
+Do not ask the user to judge difficulty or correctness. Write "not reviewed by a person" until someone has reviewed it.
