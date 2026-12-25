@@ -904,3 +904,22 @@ html[data-theme="light"] .cf-chip.unknown { color:#405a73; }
 @media (max-width: 850px) {
   #cf-home-view { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* The official catalogue is a task surface, not a permanent dashboard block. */
+.cf-explorer-disclosure{margin-top:18px;border:1px solid var(--ll-line);border-radius:14px;background:var(--ll-surface);overflow:clip}
+.cf-explorer-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 16px;padding:15px 18px;cursor:pointer;list-style:none}
+.cf-explorer-summary::-webkit-details-marker{display:none}
+.cf-explorer-summary::marker{content:""}
+.cf-explorer-summary .cr-eyebrow{grid-column:1/-1;margin:0;color:var(--ll-accent);font-size:12px;letter-spacing:.16em}
+.cf-explorer-summary strong{color:var(--comp-ink);font:600 17px/1.3 Arial,sans-serif}
+.cf-explorer-summary-copy{grid-column:1;color:var(--comp-muted);font:12px/1.5 Arial,sans-serif}
+.cf-explorer-summary-action{grid-column:2;grid-row:2/4;align-self:center;display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--ll-line);border-radius:8px;background:var(--ll-surface-raised);color:var(--ll-ink);font:600 12px Arial,sans-serif;white-space:nowrap}
+.cf-explorer-summary:hover{background:var(--ll-surface-raised)}
+.cf-explorer-summary:focus-visible{outline:2px solid var(--ll-focus);outline-offset:-3px}
+.cf-explorer-disclosure[open]>.cf-explorer-summary{border-bottom:1px solid var(--ll-line);background:var(--ll-surface-raised)}
+.cf-explorer-disclosure>.cr-problem-explorer-section{margin:0;border:0;border-radius:0}
+html[data-theme="light"] .cf-explorer-disclosure{background:var(--ll-surface-raised);border-color:var(--ll-line)}
+html[data-theme="light"] .cf-explorer-summary strong{color:var(--ll-ink)}
+html[data-theme="light"] .cf-explorer-summary-copy{color:var(--ll-muted)}
+@media(max-width:560px){.cf-explorer-summary{grid-template-columns:minmax(0,1fr);padding:13px}.cf-explorer-summary .cr-eyebrow,.cf-explorer-summary-copy,.cf-explorer-summary-action{grid-column:1;grid-row:auto}.cf-explorer-summary strong{font-size:15px}.cf-explorer-summary-action{justify-self:start;margin-top:5px}}

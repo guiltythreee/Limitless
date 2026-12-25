@@ -322,6 +322,9 @@ try {
   });
 
   const response = await page.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
+  const explorer = page.locator("#codeforces-problems");
+  if (await explorer.getAttribute("open") !== null) fail("the problem explorer should start collapsed");
+  await explorer.locator(".cf-explorer-summary").click();
   await page.waitForFunction(() => typeof window.LimitlessCodeforcesOffline?.createDraftVersion === "function"
     && typeof window.LimitlessCodeforcesPractice?.openOffline === "function", null, { timeout: 15000 });
   await page.evaluate(() => {
@@ -519,6 +522,9 @@ try {
   if (conflictCheck.status !== "conflict" || !conflictCheck.currentSource.includes("a+b") || !conflictCheck.conflictSource.includes("conflicting tab")) fail("a stale concurrent edit overwrote the current draft instead of preserving both copies");
   const revisionBeforeConflictReload = await page.evaluate(async () => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.revision);
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  const explorerAfterReload = page.locator("#codeforces-problems");
+  if (await explorerAfterReload.getAttribute("open") !== null) fail("the problem explorer should remain collapsed after a fresh navigation");
+  await explorerAfterReload.locator(".cf-explorer-summary").click();
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
   await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 15000 });
@@ -558,6 +564,8 @@ try {
   }));
   if (interruptedState.current?.sourceCode !== code || interruptedState.mirror?.sourceCode !== interruptedCode) fail("an interrupted draft transaction replaced the last good record or lost its browser recovery copy");
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  if (await page.locator("#codeforces-problems").getAttribute("open") !== null) fail("the explorer should be collapsed after a fresh page load");
+  await page.locator("#codeforces-problems .cf-explorer-summary").click();
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
   await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, interruptedCode, { timeout: 15000 });
@@ -582,6 +590,8 @@ try {
   }));
   if (quotaState.current?.sourceCode !== interruptedCode || quotaState.mirror?.sourceCode !== quotaCode) fail("a quota failure replaced the last good draft or lost its recovery copy");
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  if (await page.locator("#codeforces-problems").getAttribute("open") !== null) fail("the explorer should be collapsed after a fresh page load");
+  await page.locator("#codeforces-problems .cf-explorer-summary").click();
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
   await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, quotaCode, { timeout: 15000 });
@@ -813,6 +823,8 @@ try {
   await page.evaluate((id) => window.LimitlessCodeforcesOffline.removeCustomTest(id), stressCounterexample.id);
 
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  if (await page.locator("#codeforces-problems").getAttribute("open") !== null) fail("the explorer should be collapsed after a fresh page load");
+  await page.locator("#codeforces-problems .cf-explorer-summary").click();
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
   await page.waitForFunction(
@@ -1724,6 +1736,9 @@ try {
     await restartPage.waitForFunction(() => document.querySelector('#cf-problem-list [data-practice-key="2000-A"]'), null, { timeout: 20000 });
     await restartPage.waitForFunction(async () => { await navigator.serviceWorker?.ready; return Boolean(navigator.serviceWorker?.controller); }, null, { timeout: 20000 });
     await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v10"), null, { timeout: 15000 });
+    const restartExplorer = restartPage.locator("#codeforces-problems");
+    if (await restartExplorer.getAttribute("open") !== null) fail("the problem explorer should start collapsed after a browser-process restart");
+    await restartExplorer.locator(".cf-explorer-summary").click();
     await restartPage.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
     await restartPage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
     const restartDraft = code + "\n// restored after browser process restart";
