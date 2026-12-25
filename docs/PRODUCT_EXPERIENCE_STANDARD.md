@@ -99,3 +99,7 @@ These examples are illustrative, not a requirement to turn every section into a 
 Keep architecture and implementation planning in internal documents, issues, PR descriptions, and agent context. Translate each plan into user outcomes, interaction flows, real content, and testable acceptance criteria before implementation. Do not simply paste plan text into the interface.
 
 A requested planning deliverable is legitimate in its own right; it must simply remain clearly distinguished from a shipped product experience.
+
+## Guided studies and visual experience
+
+Limitless should prepare a manageable next study session from selected coursework and pathways. Keep planning optional for learners, respect their attention and allow changes to recommendations. Preserve upcoming mathematics topics in discovery even when lessons are empty. The continuing [project plan](GUIDED_STUDIES_AND_VISUAL_EXPERIENCE_PROJECT.md) covers the visual system and study planning milestones.
