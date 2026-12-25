@@ -3,8 +3,8 @@ import type { Lesson } from "./types";
 // These original Limitless expansions use the L²-projection, conditional-expectation,
 // filtration and optional-stopping sequence in zcoderz/quant-finance-practice-and-theory
 // (MIT; Chapters 4–6) as a licensed reference. The explanations and examples below
-// are newly written for Limitless; see ../THIRD_PARTY_ZCODERZ_MIT_LICENSE.txt and
-// ../EXTERNAL_SOURCE_ATTRIBUTIONS.md for the required notice and source record.
+// are newly written for Limitless; see ../../THIRD_PARTY_ZCODERZ_MIT_LICENSE.txt and
+// ../../EXTERNAL_SOURCE_ATTRIBUTIONS.md for the required notice and source record.
 
 export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
   "conditional-expectation": {
