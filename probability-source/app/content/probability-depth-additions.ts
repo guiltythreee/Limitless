@@ -163,7 +163,7 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
         ]
       }
     ]
-  }
+  },
   "measure-theoretic-foundations": {
     body: [
       "Countable additivity is the property that makes probability compatible with limits. If Aₙ increases to A, then P(Aₙ) increases to P(A); if Aₙ decreases to A, then P(Aₙ) decreases to P(A) because P(A₁)≤1. These continuity properties follow from countable additivity and are used in limit events, distribution functions and convergence theorems. Finite additivity alone does not provide the same control over infinite unions.",
