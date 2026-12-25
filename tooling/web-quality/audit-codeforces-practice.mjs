@@ -236,23 +236,13 @@ try {
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "Unknown audit problem" }) });
   });
 
-  const corsHeaders = {
-    "Access-Control-Allow-Origin": new URL(base).origin,
-    "Access-Control-Allow-Headers": "content-type,accept",
-    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-    "Access-Control-Max-Age": "600",
-  };
-  await page.route("https://ce.judge0.com/**", async (route) => {
+  await page.route("**/api/code-execution/submissions**", async (route) => {
     const request = route.request();
-    if (request.method() === "OPTIONS") {
-      return route.fulfill({ status: 204, headers: corsHeaders });
-    }
     if (request.method() === "POST") {
       judgeRequests.push(JSON.parse(request.postData() || "{}"));
       return route.fulfill({
         status: 201,
         contentType: "application/json",
-        headers: corsHeaders,
         body: JSON.stringify({ token: "practice-audit-token" }),
       });
     }
@@ -267,15 +257,14 @@ try {
         signalHeldPoll();
         await new Promise((resolve) => { releaseHeldPoll = resolve; });
       }
-      const submittedInput = String(judgeRequests[judgeRequests.length - 1]?.stdin || "1 2").trim().split(/\s+/).map(Number);
+      const submittedInput = String(judgeRequests[judgeRequests.length - 1]?.stdin || "1 2").trim().split(/\\s+/).map(Number);
       const output = submittedInput.length >= 2 && submittedInput.slice(0, 2).every(Number.isFinite)
-        ? String(submittedInput[0] + submittedInput[1]) + "\n"
-        : "3\n";
+        ? String(submittedInput[0] + submittedInput[1]) + "\\n"
+        : "3\\n";
       try {
         return await route.fulfill({
           status: 200,
           contentType: "application/json",
-          headers: corsHeaders,
           body: JSON.stringify({
             token: "practice-audit-token",
             status: { id: 3, description: "Accepted" },
@@ -291,8 +280,9 @@ try {
         throw error;
       }
     }
-    return route.fulfill({ status: 405, headers: corsHeaders, body: "Method not allowed" });
+    return route.fulfill({ status: 405, body: "Method not allowed" });
   });
+  await page.route("https://ce.judge0.com/**", (route) => route.abort());
 
   await page.route("**/__offline-migration-seed__", (route) => route.fulfill({
     status: 200,
