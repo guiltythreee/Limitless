@@ -70,6 +70,7 @@ assert.match(statisticsStyles, /\.statistics-workspace a\.study-button-primary\s
 const quantTrading = readFileSync(new URL("../quant-trading/quant-trading.css", import.meta.url), "utf8");
 assert.ok(quantTrading.includes("--q-bg: var(--ll-bg)") && quantTrading.includes("--q-panel: var(--ll-surface)") && quantTrading.includes("--q-gold: var(--ll-gold)"), "Quant Trading must map its existing identity to shared semantic theme roles");
 assert.ok(quantTrading.includes("font-size: 1rem") && quantTrading.includes("line-height: 1.7"), "Quant Trading reading copy must use the shared readable type scale");
+assert.ok(quantTrading.includes("@media (min-width: 651px) and (max-width: 760px)") && quantTrading.includes("white-space: normal"), "Quant Trading global navigation must reflow at the 200% zoom proxy width");
 const visualAudit = readFileSync(new URL("../tooling/web-quality/audit-site-visual-quality.mjs", import.meta.url), "utf8");
 assert.ok(visualAudit.includes('{ id: "quant-trading", path: "/quant-trading/" }'), "Quant Trading must be covered by the site-wide visual audit");
 for (const routeId of ["probability-practice", "linear-algebra-practice", "logical-reasoning-practice"]) {
