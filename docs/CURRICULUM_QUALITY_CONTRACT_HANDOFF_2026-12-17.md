@@ -168,3 +168,35 @@ A maintainer-facing controlled authoring gate is now documented in [CURRICULUM_P
 - Independent subject-owner review, source/edition approval, answer/solution verification, accessibility review and Core cold-solvability remain human acceptance gates.
 
 No course is certified and issue #535 remains open. The next implementation step is a narrowly scoped reference-freshness design/validator, followed by controlled discipline-owned evidence population. Do not expand course profiles by inventing evidence or approving unreviewed scope.
+
+
+---
+
+## Reference baseline drift guard — current-main checkpoint (17 December 2026)
+
+**Base:** `1069cfeddc84c4e5503f8d1fa191599c37442452`.  
+**Branch:** `feat/curriculum-reference-drift-guard-current`.  
+**Governing issue:** [#535](https://github.com/guiltythreee/Limitless/issues/535).
+
+### Reuse decision
+
+**Borrow the existing reference dependency model.** `shared/studies/curriculum-quality-dependencies.mjs` already creates stable reference nodes and `diffCurriculumQualityDependencyGraphs` invalidates changed reference nodes and dependent profile evidence. No new registry, database, fetch client or test framework is justified.
+
+### Implemented in the branch
+
+- `shared/studies/curriculum-quality-reference-drift.mjs`: deterministic metadata completeness/freshness assessment, HTTPS URL validation (rejects credentials and common local/private destinations), SHA-256/hash-scope validation, explicit human authority-review metadata, and stable-ID baseline comparison.
+- `shared/studies/curriculum-quality-reference-drift.test.mjs`: fixtures for current metadata, stale verification, invalid schemes/credentials/private IPv4 URL, malformed hash, missing hash scope, pending/stale/future authority review, future verification dates, edition/revision/issuer/hash drift, additions/removals and dependency-graph invalidation.
+- `.github/workflows/test-content-engine.yml`: syntax and test execution wired into the existing Content Processing Engine.
+- `docs/CURRICULUM_PROFILE_AUTHORING_GATE.md` and `docs/PROJECT_TRACKER.md`: updated scope, limitations and next steps.
+
+### Deliberate limitation
+
+This is a **metadata baseline drift guard**, not live remote-content monitoring. It makes no network requests. `metadata-current` only means the record is complete and its declared verification/authority review is recent; it does not certify that the reference is academically correct or authoritative. Remote polling must be a separate security-reviewed step with host allowlists, safe redirects, SSRF protections and bounded responses.
+
+### Preservation and validation
+
+No live profile metadata, course content, question/lesson IDs, learner progress, routes, exports, Supabase data or Cloudflare settings were changed. The new deterministic fixture passed in Content Processing Engine [run #50089892437](https://github.com/guiltythreee/Limitless/actions/runs/50089892437) on exact head `c198c63cb510792384fb7ec7f07c91cc783aebbc`. Shared Studies #50089892410, Metallurgy #50089892548, P6 #50089892425, Bookkeys #50089892420, Probability #50089892397, Linear Algebra #50089892641, Statistics #50089892427, Open Source tooling #50089892400 and Agent PR evidence #50090117833 also passed on that head. The first Agent evidence run failed because required headings were absent; the PR body was corrected and the rerun passed. The documentation-only follow-up commit will receive a fresh exact-head validation.
+
+### Next action
+
+Review PR [#655](https://github.com/guiltythreee/Limitless/pull/655) on its final exact head and confirm the regenerated CI checks; then leave it for owner review. Do not merge without explicit approval. Keep all five profiles in draft and issue #535 open.
