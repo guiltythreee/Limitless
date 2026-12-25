@@ -43,7 +43,7 @@ export default function SiteHeader({
 }) {
   const { theme, toggle } = useSiteTheme();
   const globalNav = buildGlobalNav(SITE_NAV, hrefFor, root);
-  const localLinks = current === "studies" ? [] : LOCAL_LINKS;
+  const localLinks = current === "practice" ? LOCAL_LINKS : [];
   const localNav = buildLocalNav(localLinks, current);
   return (
     <header className="probability-app-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">

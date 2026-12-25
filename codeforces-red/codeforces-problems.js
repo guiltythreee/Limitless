@@ -878,6 +878,12 @@
     });
   }
   function init() {
+    const explorerDisclosure = $('codeforces-problems');
+    const revealExplorerForHash = () => {
+      if (window.location.hash === '#codeforces-problems' && explorerDisclosure) explorerDisclosure.open = true;
+    };
+    window.addEventListener('hashchange', revealExplorerForHash);
+    revealExplorerForHash();
     readSaved(); readMistakeTags(); readNotes(); $('cf-rating-preset').value = '800-899'; $('cf-rating-min').value = '800'; $('cf-rating-max').value = '899';
     // Supabase hydrates localStorage a moment after the page starts (and again after sign-in
     // or when the tab returns to the foreground). Re-read everything we keep in memory, so a

@@ -370,12 +370,18 @@ sort(a.begin(), a.end());</code></pre></div>
     </section>
 
     <section id="cf-problems-view">
-    <section class="cr-problem-explorer-section" id="codeforces-problems">
-      <div class="cr-section-head">
-        <div><div class="cr-eyebrow">OFFICIAL PROBLEMSET</div><h2>Codeforces problem explorer</h2></div>
-        <a class="cf-workspace-link" href="./workspace.html" target="_blank" rel="noopener">Open coding workspace ↗</a>
-        
-      </div>
+    <details class="cf-explorer-disclosure" id="codeforces-problems">
+      <summary class="cf-explorer-summary">
+        <span class="cr-eyebrow">OFFICIAL PROBLEMSET</span>
+        <strong>Codeforces problem explorer</strong>
+        <span class="cf-explorer-summary-copy">Search the live catalogue, filter by rating, and open a problem when you are ready.</span>
+        <span class="cf-explorer-summary-action">Browse problems <span aria-hidden="true">↓</span></span>
+      </summary>
+      <section class="cr-problem-explorer-section">
+        <div class="cr-section-head">
+          <div><div class="cr-eyebrow">OFFICIAL PROBLEMSET</div><h2>Codeforces problem explorer</h2></div>
+          <a class="cf-workspace-link" href="./workspace.html" target="_blank" rel="noopener">Open coding workspace ↗</a>
+        </div>
       <div class="cf-explorer">
         <div class="cf-explorer-toolbar">
           <p id="cf-problem-status" role="status">Connecting to the Codeforces API…</p>
@@ -423,7 +429,8 @@ sort(a.begin(), a.end());</code></pre></div>
         <div class="cf-offline-bulk-toolbar"><span>Select problems on this page to download together.</span><button id="cf-offline-download-selected" type="button">↓ Download selected</button></div><div id="cf-problem-list" class="cf-problem-list" role="region" aria-label="Codeforces problem search results" tabindex="0"><p class="cf-empty">The official problem catalogue will appear here.</p></div>
         <div class="cf-pagination"><button id="cf-prev-page" type="button" disabled>Previous</button><span id="cf-page-label">Page 1</span><button id="cf-next-page" type="button" disabled>Next</button></div>
       </div>
-    </section>
+      </section>
+    </details>
 
       <section id="cf-practice-workspace" class="cf-practice-workspace" hidden aria-labelledby="cf-practice-title">
         <header class="cf-practice-header">

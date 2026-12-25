@@ -63,6 +63,9 @@ try {
     return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ status: 'OK', result: [] }) });
   });
   await page.goto(target, { waitUntil: 'domcontentloaded' });
+  const explorer = page.locator('#codeforces-problems');
+  if (await explorer.getAttribute('open') !== null) fail('the problem explorer should start collapsed');
+  await explorer.locator('.cf-explorer-summary').click();
   await page.waitForFunction(() => document.querySelectorAll('#cf-problem-list .cf-problem-card').length === 6, null, { timeout: 30000 });
   await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('Full submission history'), null, { timeout: 30000 });
 
@@ -107,6 +110,8 @@ try {
   await waitForKeys(page, ['99999-D']);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('Full submission history'), null, { timeout: 30000 });
+  if (await page.locator('#codeforces-problems').getAttribute('open') !== null) fail('the explorer should remain collapsed after the revisit reload');
+  await page.locator('#codeforces-problems .cf-explorer-summary').click();
   await page.locator('[data-cf-status-tab="revisit"]').click();
   await waitForKeys(page, ['99999-D']);
 
@@ -114,6 +119,8 @@ try {
   await page.evaluate(() => localStorage.removeItem('limitless.competition.linked-accounts.v1'));
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('Link a Codeforces handle'), null, { timeout: 30000 });
+  if (await page.locator('#codeforces-problems').getAttribute('open') !== null) fail('the explorer should remain collapsed after the signed-out reload');
+  await page.locator('#codeforces-problems .cf-explorer-summary').click();
   if (await page.locator('[data-cf-status-tab="unsolved"]').isEnabled()) fail('Unsubmitted remained enabled without a linked account');
   if (await page.locator('[data-cf-status-tab="attempted"]').isEnabled() || await page.locator('[data-cf-status-tab="solved"]').isEnabled()) fail('account-derived filters remained enabled without any linked history');
   if (!(await page.locator('[data-problem-key="99999-D"]').textContent()).includes('Unknown')) fail('a signed-out problem was falsely labelled Unsubmitted');
@@ -129,6 +136,8 @@ try {
   allowLinkedHistory = false;
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('partial'), null, { timeout: 30000 });
+  if (await page.locator('#codeforces-problems').getAttribute('open') !== null) fail('the explorer should remain collapsed after the partial-history reload');
+  await page.locator('#codeforces-problems .cf-explorer-summary').click();
   if (await page.locator('[data-cf-status-tab="unsolved"]').isEnabled()) fail('a legacy partial snapshot incorrectly enabled Unsubmitted');
   if (!(await page.locator('[data-cf-status-tab="attempted"]').isEnabled()) || !(await page.locator('[data-cf-status-tab="solved"]').isEnabled())) fail('known positive states were hidden with a partial snapshot');
   if (!(await page.locator('[data-problem-key="99999-D"]').textContent()).includes('Unknown')) fail('a problem absent from a partial snapshot was falsely labelled Unsubmitted');
@@ -145,6 +154,8 @@ try {
   allowLinkedHistory = false;
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('last complete'), null, { timeout: 30000 });
+  if (await page.locator('#codeforces-problems').getAttribute('open') !== null) fail('the explorer should remain collapsed after the stale-history reload');
+  await page.locator('#codeforces-problems .cf-explorer-summary').click();
   if (!(await page.locator('[data-cf-status-tab="unsolved"]').isEnabled())) fail('a complete stale snapshot was not usable offline');
 
   if (pageErrors.length) fail('page errors: ' + pageErrors.join(' | '));
