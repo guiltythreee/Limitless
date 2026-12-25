@@ -119,6 +119,7 @@ This is a targeted six-item improvement, not a complete mathematical audit of ei
 A further content and verification tranche is now in the same PR:
 
 - The composed final bank is now **610 questions across 58 lesson keys**. The latest structural scan found unique source IDs, no exact normalized stem duplicates, no missing explanations, no malformed MCQ answer/options records, and no restricted betting/gambling framing. Numeric-answer records intentionally use an empty options array and a separate numeric-answer schema.
+- The complete 63-lesson course currently exposes **631 active quiz questions**: the 610 curated final-bank items plus 21 source-quiz items retained in five lessons that do not use a final-bank override.
 - Conditional expectation now develops the σ-algebra definition, finite-partition calculations, nested tower property, the (L^2) projection theorem, its least-squares decomposition, integrability conditions for pull-out, conditional Jensen, and total variance. A new hard assessment item tests the exact excess mean-square error from using a suboptimal information-measurable predictor.
 - Joint distributions now cover support-aware conditional densities, convolution and change of variables, including transformed support and covariance-versus-independence counterexamples.
 - Order statistics now include the general (k)-th order-statistic CDF/density, the Beta transform for continuous parent laws, uniform spacings, and the expected maximum of exponential samples.
