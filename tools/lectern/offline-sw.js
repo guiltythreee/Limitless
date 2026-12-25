@@ -1,7 +1,7 @@
 'use strict';
 // Bump the version whenever the reviewed asset set or worker behavior changes.
 // Only application/runtime files belong here; learner documents stay in Lectern IndexedDB.
-const CACHE_NAME = "limitless-lectern-app-v4";
+const CACHE_NAME = "limitless-lectern-app-v5";
 const CACHE_PREFIX = "limitless-lectern-app-";
 const SCOPE_URL = self.registration.scope;
 const MANIFEST_URL = new URL("offline-manifest.json", SCOPE_URL).href;
@@ -14,7 +14,7 @@ function validateManifest(manifest) {
     if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) throw new Error("Lectern offline app manifest contains an invalid path.");
     const url = new URL(value, self.location.origin);
     if (url.origin !== self.location.origin || url.search || url.hash) throw new Error("Lectern offline app assets must be same-origin paths without query strings.");
-    const allowedShared = ["/theme.css", "/theme-backgrounds.css", "/site-header.css", "/site-theme.js", "/compass-favicon.png"].includes(url.pathname) ||
+    const allowedShared = ["/theme.css", "/theme-backgrounds.css", "/site-header.css", "/site-theme.js", "/compass-favicon.png", "/shared/visual/foundation.css"].includes(url.pathname) ||
       url.pathname.startsWith("/themes/shared/") || url.pathname.startsWith("/shared/pdf/") || url.pathname.startsWith("/shared/epub/");
     if (!url.pathname.startsWith("/tools/lectern/") && !allowedShared) {
       throw new Error("Lectern offline app asset is outside its reviewed runtime allowlist: " + url.pathname);
@@ -76,7 +76,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   const isLecternNavigation = request.mode === "navigate" && (url.pathname === "/tools/lectern/" || url.pathname === "/tools/lectern/index.html");
-  const candidate = url.pathname.startsWith("/tools/lectern/") || url.pathname.startsWith("/shared/pdf/") || url.pathname.startsWith("/shared/epub/") || ["/theme.css", "/theme-backgrounds.css", "/site-header.css", "/site-theme.js", "/compass-favicon.png"].includes(url.pathname) || url.pathname.startsWith("/themes/shared/");
+  const candidate = url.pathname.startsWith("/tools/lectern/") || url.pathname.startsWith("/shared/pdf/") || url.pathname.startsWith("/shared/epub/") || ["/theme.css", "/theme-backgrounds.css", "/site-header.css", "/site-theme.js", "/compass-favicon.png", "/shared/visual/foundation.css"].includes(url.pathname) || url.pathname.startsWith("/themes/shared/");
   if (!isLecternNavigation && !candidate) return;
   event.respondWith((async () => {
     const paths = await getAllowedPaths();
