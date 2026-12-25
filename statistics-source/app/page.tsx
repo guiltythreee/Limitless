@@ -15,7 +15,6 @@ export default function StatisticsWorkspacePage() {
         <p>Study statistical reasoning, from describing data to estimation.</p>
         <div className="study-meta">
           <span>{statisticsChapters.length} chapters</span>
-          <span>Data analysis · probability · estimation</span>
         </div>
         {firstChapter ? <div className="statistics-primary-action">
           <Link className="study-button study-button-primary" href={`/chapters/${firstChapter.id}/`}>
