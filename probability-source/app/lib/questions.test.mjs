@@ -96,6 +96,12 @@ test("all 34 precision-labelled numeric answer keys match independent calculatio
     ["From A it moves to L or B with probability 1/2 each", 1 / 3],
     ["From A it moves to L with probability 1/4", 0.6],
     ["expected number of transitions to absorption from A", 2],
+    ["How many integers from 1 to 100 are divisible by none of 2, 3, 5?", 26],
+    ["How many integers from 1 to 1000 are divisible by 3, 5 or 7?", 543],
+    ["Five distinguishable balls are placed in three bins. In how many outcomes is no bin empty?", 150],
+    ["Using inclusion–exclusion, how many integers from 1 to 60 are coprime to 60 (no common factor with 60)?", 16],
+    ["There are 6 coupon types and you already hold 4 different ones. What is the expected number of further boxes to complete the set?", 9],
+    ["Find D_6, the number of derangements of 6 objects.", 265],
   ];
   const numeric = allQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
   for (const [fragment, answer] of expected) {
@@ -104,7 +110,7 @@ test("all 34 precision-labelled numeric answer keys match independent calculatio
     assert.ok(Math.abs(item.numericAnswer.value - answer) < 0.00003,
       `${fragment}: stored ${item.numericAnswer.value}, independently calculated ${answer}`);
   }
-  assert.equal(expected.length, 34);
+  assert.equal(expected.length, 40);
 });
 
 test("every bank question that requests decimal places accepts its rounded target", () => {
