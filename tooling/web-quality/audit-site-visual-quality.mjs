@@ -16,6 +16,7 @@ const routes = [
   { id: "competition", path: "/competition/" },
   { id: "studies-gallery", path: "/studies-design-system/", themeAttribute: "data-study-theme", persistTheme: false, themeControl: "#theme-toggle" },
   { id: "game-theory", path: "/game-theory/" },
+  { id: "quant-trading", path: "/quant-trading/" },
   { id: "codeforces", path: "/codeforces-red/" },
   { id: "metallurgy", path: "/metallurgy/" },
   { id: "lectern", path: "/tools/lectern/" },
