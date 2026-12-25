@@ -126,11 +126,22 @@ def prepare_distribution(root: Path, base_url: str) -> dict[str, Any]:
         if not path.is_file() or path.suffix.lower() not in {".js", ".mjs", ".css"}:
             continue
         source = path.read_text(encoding="utf-8")
-        cleaned = SOURCE_MAP_LINE.sub("", source)
+        # JupyterLab's JavaScript bundles can contain CSS loader template
+        # literals with the text "/*# sourceMappingURL=... */" embedded in a
+        # string. A DOTALL or unanchored block-comment regex corrupts that
+        # executable chunk by deleting the remainder of the JavaScript. Only
+        # strip standalone source-map comments from JS; CSS has no JS strings,
+        # so its single-line trailing block comment can be removed in place.
+        if path.suffix.lower() == ".css":
+            cleaned = SOURCE_MAP_CSS.sub("", source)
+            source_map_pattern = SOURCE_MAP_CSS
+        else:
+            cleaned = SOURCE_MAP_JS_LINE.sub("", source)
+            source_map_pattern = SOURCE_MAP_JS_LINE
         if cleaned != source:
             path.write_text(cleaned, encoding="utf-8")
             rewritten += 1
-        if SOURCE_MAP_LINE.search(cleaned):
+        if source_map_pattern.search(cleaned):
             raise ValueError("source-map reference remains in " + str(path.relative_to(root)))
 
     if "01-probability-monte-carlo.ipynb" not in (root / "api" / "contents" / "all.json").read_text(encoding="utf-8"):
