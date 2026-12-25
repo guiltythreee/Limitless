@@ -17,7 +17,7 @@ This is a first curation pass, not a completed semantic review of every mathemat
 | Linear Algebra rank banks | 180 | 94 | 86 | Removed formula/definition recall and repetitive direct applications from all ten rank files. All 30 lesson records and their stable IDs remain. |
 | Logical Reasoning rank banks | 180 | 100 | 80 | Removed bare rule/definition recall and low-value one-step exercises from all ten rank files. All 30 lesson records and their stable IDs remain. |
 | Combinatorics published bank | 27 | 10 | 17 | Removed repeated formula lookups and routine count substitutions. All nine lesson records remain. |
-| Game Theory lessons and checkpoints | 191 | 175 | 16 | Removed bare definition/statement recall from exercises and checkpoints; retained applied strategic reasoning. All five topic IDs and three stages remain. |
+| Game Theory lessons and checkpoints | 191 | 175 | 16 | Removed bare definition/statement recall from exercises and checkpoints; retained applied strategic reasoning. All five topic IDs and three stages remain. |\n| Calculus core quiz layer | 12 | 4 | 8 | Removed routine substitutions and bare classification items from the four core quiz blocks. Kept a rationalisation limit, an IVT application, an implicit-derivative application and a closed-interval extremum check. The extension/depth modules still need review. |
 
 ## Assessment-validator alignment
 
@@ -37,7 +37,7 @@ The validator changes preserve the existing lesson, pathway and coverage checks.
 The following are not yet certified against the new standard:
 
 1. Complete the semantic review of all retained Probability items, including mathematical answer verification, explanation quality, transfer demand and proof/counterexample coverage.
-2. Audit Calculus core quizzes and all depth/extension modules; inspect the complete assembled learner-facing question set before removing anything.
+2. Audit all Calculus depth/extension modules and the complete assembled learner-facing practice path. The four core quiz blocks now retain four items after eight routine/recall items were removed; this is not a certification of the 13-topic Calculus curriculum.
 3. Complete the semantic review of the 175 retained Game Theory exercises and checkpoints, including strategic-model assumptions, derivations and repeated templates. The first pass removed 16 recall-only items; it is not a full correctness audit.
 4. Audit Quant Trading's mathematical foundations, applications, interview-practice layer, projects and checkpoints. Keep general foundations with their canonical Mathematics owners and market-specific material in Quant Trading.
 5. Statistics currently has no substantive lesson bank to curate. Do not report it as compliant merely because there are no questions to remove.
