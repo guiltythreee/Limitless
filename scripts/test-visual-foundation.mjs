@@ -54,6 +54,8 @@ assert.match(css, /\[data-study-theme="light"\]/, "explicit Studies light theme 
 assert.match(css, /forced-colors: active/, "forced-colour focus treatment must remain available");
 atLeast("--ll-dark-warning", "--ll-dark-surface", 4.5, "dark warning text on surface");
 atLeast("--ll-light-warning", "--ll-light-bg", 4.5, "light warning text on page background");
+atLeast("--ll-dark-gold", "--ll-dark-surface", 4.5, "dark gold subject accent on surface");
+atLeast("--ll-light-gold", "--ll-light-surface-raised", 4.5, "light gold subject accent on raised surface");
 assert.match(css, /--ll-warning:\s*var\(--ll-light-warning\)/, "light theme must select the readable warning role");
 assert.match(css, /--ll-warning:\s*var\(--ll-dark-warning\)/, "dark theme must select the readable warning role");
 console.log("Visual foundation contrast checks passed.");
