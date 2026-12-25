@@ -1,21 +1,28 @@
 # Current verified checkpoint — 25 December 2026 (evening)
 
-**Verified main:** `af6256d0105d5c36eb0999896fc62e1f292a93d5`. This is the current operational checkpoint; historical checkpoints are retained below for provenance.
+**Verified main:** `dca5f2dfc11fff0473f5be21cf7e45085b3484c5` (Probability export merge commit). The five generated academic exports are merged and deployed to Cloudflare.
 
-## Generated academic export reconciliation
+## Generated academic export reconciliation — closed
 
-- **Merged:** [PR #1533](https://github.com/guiltythreee/Limitless/pull/1533) Linear Algebra (`ba1e41490231e454fee915e0074359162c7d8516`), [PR #1534](https://github.com/guiltythreee/Limitless/pull/1534) Logical Reasoning (`6390426eb3cb830dc9fae336c88587f054b689fb`), and [PR #1532](https://github.com/guiltythreee/Limitless/pull/1532) Statistics (`af6256d0105d5c36eb0999896fc62e1f292a93d5`). Metallurgy export [PR #1537](https://github.com/guiltythreee/Limitless/pull/1537) was already merged.
-- **Remaining:** [PR #1535](https://github.com/guiltythreee/Limitless/pull/1535) Probability is regenerated from source commit `e1118583d7547b7227de002da9ea2c312a3f283b`. All exact-head checks passed, including five module builds, deterministic rebuilds, isolated asset-tree/Wrangler dry-run, Content Processing Engine, visual policy, guideline, PR evidence and route/theme/responsive/accessibility acceptance. It remains Draft and carries `requires-user-acceptance`.
-- **Root cause fixed:** the visual-guidelines checker treated compiled/minified CSS under generated static-export directories as authored component CSS. [PR #1539](https://github.com/guiltythreee/Limitless/pull/1539) merged as `8af80d99da4929ebd7d135b06b8fee3d1fd3ad12`. The existing checker now excludes only the five generated output roots; root, shared and `*-source/` styles remain checked. Regression tests cover all five generated roots and a source CSS violation.
-- Exact source freshness: current main contains no source-workspace changes after `e1118583d7547b7227de002da9ea2c312a3f283b`; the remaining Probability PR is the only unpublished generated export.
+- **Merged and published:** [PR #1537](https://github.com/guiltythreee/Limitless/pull/1537) Metallurgy, [PR #1533](https://github.com/guiltythreee/Limitless/pull/1533) Linear Algebra, [PR #1534](https://github.com/guiltythreee/Limitless/pull/1534) Logical Reasoning, [PR #1532](https://github.com/guiltythreee/Limitless/pull/1532) Statistics, and [PR #1535](https://github.com/guiltythreee/Limitless/pull/1535) Probability.
+- Probability was regenerated from source commit `e1118583d7547b7227de002da9ea2c312a3f283b`. Its exact-head validation passed before merge. The repository owner approved the merge and its automatic production release on 25 December 2026.
+- **Root cause fixed:** the visual-guidelines checker treated compiled/minified CSS under generated static-export directories as authored component CSS. [PR #1539](https://github.com/guiltythreee/Limitless/pull/1539) merged as `8af80d99da4929ebd7d135b06b8fee3d1fd3ad12`. The checker excludes only the five generated output roots; root, shared and `*-source/` styles remain checked. Regression tests cover all five generated roots and a source CSS violation.
 
-## Release boundary
+## Production release verification
 
-**No production deployment performed.** The freshness-gated release [#51821455971](https://github.com/guiltythreee/Limitless/actions/runs/51821455971) completed its freshness check and skipped Worker/static-asset deployment because Probability remains stale on main. Statistics, Logical Reasoning, Linear Algebra and Metallurgy all match their source inputs. Merging #1535 would make all five exports fresh and trigger the automatic Cloudflare production release, so it is intentionally held until the repository owner explicitly approves that release.
+- Cloudflare deployment [run #2906](https://github.com/guiltythreee/Limitless/actions/runs/51824732660) completed successfully for main commit `dca5f2dfc11fff0473f5be21cf7e45085b3484c5`.
+- Deployed Worker version: `c53ccf10-e5dd-4cd2-b056-e25a0c0dbf50`.
+- The release freshness gate confirmed that all five exports match their source inputs, including Probability's source commit and deterministic build ID `probability-fbdc36e365fba8bd3e2d`.
+- Production checks passed: static-asset verification (root homepage, five homepage scripts, 19 routes, anonymous dashboard denial and 14 excluded paths); seven open-source tooling routes/assets; Bookkeys production smoke plus two browser tests; Maths Trainer production acceptance (10 tests); and production search-index verification.
+- The release job and its live-site status marker both completed successfully. No production deployment failure remains for this export reconciliation.
+- **Residual test observation:** the Maths Trainer browser run logged failed requests for optional Supabase config/client/cloud-sync/auth scripts while its offline runtime initialized, the primary action remained enabled, no page errors occurred, and all 10 tests passed. This is not a release blocker, but should remain visible for a separate online-auth/cloud-sync investigation if those scripts are expected to load in that test environment.
 
-A pre-checkpoint backup of main is preserved at `backup/main-before-generated-export-reconciliation-20261225`; the current post-merge main is preserved at `backup/main-after-three-export-merges-20261225`.
+## Backups and provenance
 
----
+- Pre-reconciliation main backup: `backup/main-before-generated-export-reconciliation-20261225`.
+- Intermediate post-merge backup: `backup/main-after-three-export-merges-20261225`.
+- The latest verified main is `dca5f2dfc11fff0473f5be21cf7e45085b3484c5`; do not treat the earlier backup as containing the final Probability merge.
+
 
 # Current PR reconciliation checkpoint — 25 December 2026
 
