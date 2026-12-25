@@ -759,7 +759,7 @@ main :where(input, select, textarea):focus-visible {
   --pa-glow: rgba(64, 143, 218, .16);
 }
 :root[data-theme="light"] .reasoning-app {
-  --pa-blue: #176fbd;
+  --pa-blue: #145b96;
   --pa-blue-strong: #0b79d8;
   --pa-blue-soft: rgba(35, 123, 203, .09);
   --pa-surface: rgba(249, 250, 248, .94);
