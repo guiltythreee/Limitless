@@ -1,12 +1,12 @@
 # Current PR reconciliation checkpoint — 25 December 2026
 
-**Verified main:** `92a3d32e29f50c666b4a9641ea8e8a1bec7dad35` after merging visual foundation PR #1526 and subsequent mainline updates. The foundation's strict 72-case browser run passed; follow-up #1528 adds the Statistics/Quant Trading adoption and 96-case learner-state audit.
+**Verified main:** `e1118583d7547b7227de002da9ea2c312a3f283b`, which includes merged visual foundation PR #1526 and merged Statistics/Quant Trading adoption PR #1528. The follow-up passed the strict 96-case learner-state audit.
 
 ## Visual development — 25 December 2026
 
 - **Foundation merged:** [PR #1526](https://github.com/guiltythreee/Limitless/pull/1526), merge commit `aca41e1b3785390a7395a700d1c52dd67c1ee43c`. It reuses the existing global theme runtime, Studies components, Playwright + axe tooling and discipline-owned layouts; includes semantic visual tokens, route adapters, offline cache updates, changed-line policy and strict 72-case browser QA.
 - Exact-head foundation checks passed: 0 functional/layout failures, 0 serious axe findings and 0 critical findings. Theme persistence checks passed. Lectern EPUB/PDF browser acceptance and all five static export builds passed. Wrangler staging was non-production; the deployment job was skipped.
-- **Statistics + Quant Trading follow-up:** being applied directly to current main in `feat/visual-adopt-statistics-quant-trading-final-20261225`. Statistics adopts shared Studies hero/cards without changing chapter content or URLs; Quant Trading adopts shared theme roles while retaining gold/blue identity.
+- **Statistics + Quant Trading follow-up merged:** [PR #1528](https://github.com/guiltythreee/Limitless/pull/1528), merge commit `e1118583d7547b7227de002da9ea2c312a3f283b`. Statistics adopts shared Studies hero/cards without changing chapter content or URLs; Quant Trading adopts shared theme roles while retaining gold/blue identity.
 - Follow-up [PR #1528](https://github.com/guiltythreee/Limitless/pull/1528) is rebased directly onto current main. Exact-head CI passed: all five academic exports, deterministic rebuilds, type checks, offline/content tests, shared-engine tests and the strict 96-case browser audit. Workflow [#51808916416](https://github.com/guiltythreee/Limitless/actions/runs/51808916416) reports 0 failed cases, 0 serious findings and 0 critical findings; theme persistence passed after reload. Statistics, Quant Trading and Practice screenshots were reviewed in both themes at desktop, 683 px reflow and mobile widths. Production deployment was not performed.
 - Preserve the original #1505 branch for provenance. Do not blanket-reskin Metallurgy or alter learner data/content.
 
