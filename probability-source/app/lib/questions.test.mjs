@@ -162,4 +162,16 @@ test("Gaussian and OU extensions retain their independently derived keys", () =>
   assert.ok(Math.abs(halfLife - 1.7328679514) < 1e-9);
   const stationaryCovariance = (2 ** 2 / (2 * 1.5)) * Math.exp(-1.5 * 0.4);
   assert.ok(Math.abs(stationaryCovariance - 0.7317488481253684) < 1e-9);
+
+  const sourceQuizAnswers = [
+    ["standard jointly normal with correlation 0.6", 0],
+    ["sharp Fréchet–Hoeffding bounds", 1],
+    ["IID Pareto observations", 1],
+    ["two states have probabilities 1/4 and 3/4", 2],
+  ];
+  for (const [fragment, answer] of sourceQuizAnswers) {
+    const item = allQuestions.map(({ item }) => item).find((candidate) => candidate.question.includes(fragment));
+    assert.ok(item, "missing quant-extension assessment " + fragment);
+    assert.equal(item.answer, answer, fragment);
+  }
 });
