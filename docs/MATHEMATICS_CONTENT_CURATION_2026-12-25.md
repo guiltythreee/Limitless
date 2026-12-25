@@ -24,11 +24,12 @@ This is a first curation pass, not a completed semantic review of every mathemat
 
 The Linear Algebra and Logical Reasoning validators previously required at least six quiz items per lesson and at least two items at each of three difficulty labels. Those quotas incentivised keeping weak material and confused difficulty with quality. They now validate every retained question's declared difficulty, four-option structure, answer index and explanation, but do not fail a lesson for having fewer questions or an uneven per-lesson difficulty count. Lessons with fewer than three retained quiz items are reported as assessment-coverage gaps, not padded or silently certified.
 
-The validator changes preserve the existing lesson, pathway and coverage checks. A low question count is an explicit gap to address with a genuinely distinct problem later; it is not evidence of completion.
+The validator changes preserve the existing lesson, pathway and coverage checks. A low question count is an explicit gap to address with a genuinely distinct problem later; it is not evidence of completion. The shared Mathematics correctness regression also no longer imposes a three-question minimum on every Combinatorics topic; it validates the structure of each retained item and reports thin topics as coverage gaps.
 
 ## Structural findings
 
 - Probability's 597-item final bank has 57 lesson keys, unique source IDs, no exact normalized stem duplicates, and no missing required fields or malformed answer/options shapes in the structural pass performed for this tranche. This does not establish mathematical correctness or cognitive-demand compliance for all 597 items.
+- The Probability validator and Content Processing Engine registration no longer require or index the deleted unreachable Sequence 07/08 supplemental bank. Its dead integration and obsolete 99-item validation quota have been removed.
 - Linear Algebra retains 94 quiz records across 30 lessons. Eleven lessons have fewer than three retained questions; ols-regression currently has none. The existing theory and worked-example material remains, but independent assessment coverage is an open gap.
 - Logical Reasoning retains 100 quiz records across 30 lessons. Eleven lessons have fewer than three retained questions; sequences-patterns currently has none. This is a deliberate removal of weak assessment items, not a claim that those topics no longer need assessment.
 - Combinatorics retains 10 quiz records across nine topics. Several topics now have no quiz item; their practice and assessment coverage needs a later, quality-led review.
