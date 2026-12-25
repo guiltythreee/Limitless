@@ -18,6 +18,8 @@ import { probabilityPackBank } from "./probability-pack-bank";
 import { chapterPackAdditions } from "./probability-chapters-01-05-additions";
 import { sampleSpacePractice } from "./lesson-09-1-practice";
 import { chapter1LessonAids, chapter1ProblemAids } from "./chapter1-study";
+import { chapter1Worked } from "./chapter1-worked";
+import { chapter1Derivations, chapter1Figures, isRepeatedParagraph } from "./chapter1-derivations";
 import { finalQuizBank } from "./probability-final-bank";
 import { expectedValueBody, expectedValueFormulas, expectedValueProblems, expectedValueWorked } from "./expected-value";
 
@@ -105,11 +107,16 @@ const withChapter1Aids = (l: Lesson): Lesson => {
   const aid = chapter1LessonAids[l.id];
   if (!aid) return l;
   // Basics first: the opening problem goes after the plain introduction, before the first formal statement.
-  const formal = l.body.findIndex((t) => /^(Definition|Theorem)|§/.test(t));
-  const cut = formal > 0 ? formal : l.body.length;
+  const theory = [...l.body.filter((t) => !isRepeatedParagraph(t)), ...(chapter1Derivations[l.id] ?? [])];
+  const formal = theory.findIndex((t) => /^(Definition|Theorem)|§/.test(t));
+  const cut = formal > 0 ? formal : theory.length;
   return {
     ...l,
-    body: [...l.body.slice(0, cut), "Opening problem. " + aid.opening, ...l.body.slice(cut), "Where it goes wrong. " + aid.trap, "Solving the opening problem. " + aid.openingSolution],
+    figure: chapter1Figures[l.id],
+    body: [...theory.slice(0, cut), "Opening problem. " + aid.opening, ...theory.slice(cut)],
+    // Shown after the worked examples, so the order is: examples, failure case, opening solution.
+    closing: ["Where it goes wrong. " + aid.trap, "Solving the opening problem. " + aid.openingSolution],
+    worked: chapter1Worked[l.id],
     examples: l.examples.map((e) => {
       const number = e.title.match(/^Problem (\d+\.\d+)/)?.[1];
       return number && chapter1ProblemAids[number] ? { ...e, ...chapter1ProblemAids[number] } : e;
