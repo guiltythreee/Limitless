@@ -1,8 +1,8 @@
 # Limitless visual development project
 
-**Status:** foundation PR #1526 is merged as `aca41e1b3785390a7395a700d1c52dd67c1ee43c`. Follow-up PR #1528 is rebased directly onto current main and has passed exact-head CI, all five academic exports and strict 96-case browser acceptance: 0 functional/layout failures, 0 serious findings and 0 critical findings. Theme persistence passed; Statistics, Quant Trading and Practice screenshots were reviewed in both themes at desktop, 683 px reflow and mobile widths. Production deployment was skipped.
+**Status:** foundation PR #1526 is merged as `aca41e1b3785390a7395a700d1c52dd67c1ee43c`. Follow-up PR #1528 is merged as `e1118583d7547b7227de002da9ea2c312a3f283b`. It passed exact-head CI, all five academic exports and strict 96-case browser acceptance: 0 functional/layout failures, 0 serious findings and 0 critical findings. Theme persistence passed; Statistics, Quant Trading and Practice screenshots were reviewed in both themes at desktop, 683 px reflow and mobile widths. Production deployment was skipped.
 **Base:** current mainline `92a3d32e29f50c666b4a9641ea8e8a1bec7dad35`.
-**Current follow-up branch:** `feat/visual-adopt-statistics-quant-trading-20261225` / PR #1528 (ready to merge). Original source work remains preserved in the old #1505 branch; #1505 is closed as superseded.
+**Merged follow-up:** PR #1528 / `feat/visual-adopt-statistics-quant-trading-20261225`; passing source backup: `backup/visual-adoption-clean-mainline-96case-passing-20261225`. Original source work remains preserved in the old #1505 branch; #1505 is closed as superseded.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
 ## Outcome
