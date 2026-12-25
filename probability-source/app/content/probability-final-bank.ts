@@ -3322,7 +3322,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "legacy-325"
     },
     {
-      "question": "A chain has absorbing states L,U and transient states A,B. From A it moves to L or B with probability 1/2 each; from B it moves to A or U with probability 1/2 each. What is P_A(T_U<T_L)? Give four decimal places.",
+      "question": "A chain has absorbing states L,U and transient states A,B. From A it moves to L or B with probability 1/2 each; from B it moves to A or U with probability 1/2 each. What is P_A(T_U<T_L)? Give your answer to 4 decimal places.",
       "options": [],
       "answer": 0,
       "numericAnswer": {
@@ -3373,7 +3373,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "new-F16"
     },
     {
-      "question": "A finite chain has absorbing states L,U and transient states A,B. From A it moves to L with probability 1/4 and to B with 3/4. From B it moves to A or U with probability 1/2 each. Find P_A(T_U<T_L). Give four decimal places.",
+      "question": "A finite chain has absorbing states L,U and transient states A,B. From A it moves to L with probability 1/4 and to B with 3/4. From B it moves to A or U with probability 1/2 each. Find P_A(T_U<T_L). Give your answer to 4 decimal places.",
       "options": [],
       "answer": 0,
       "numericAnswer": {
@@ -3385,12 +3385,12 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "gamblers-ruin-b07"
     },
     {
-      "question": "For the chain with A→L or B equally likely and B→A or U equally likely, what is the expected number of transitions to absorption from A? Give the exact value.",
+      "question": "For the chain with A→L or B equally likely and B→A or U equally likely, what is the expected number of transitions to absorption from A? Give your answer to 2 decimal places.",
       "options": [],
       "answer": 0,
       "numericAnswer": {
         "value": 2,
-        "tolerance": 0
+        "tolerance": 0.005
       },
       "explanation": "Let t_A,t_B be expected remaining transitions. Then t_A=1+t_B/2 and t_B=1+t_A/2. Solving gives t_A=2 and t_B=2.",
       "difficulty": "hard",

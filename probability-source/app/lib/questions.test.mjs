@@ -91,11 +91,11 @@ test("all 34 precision-labelled numeric answer keys match independent calculatio
     ["Find P(B| A)", 0.1 / (0.1 + 0.1 * 0.9)],
     ["Find the probability it is spam", 0.2 / (0.2 + 0.6 * 0.05)],
     ["search finds nothing", (0.6 * 0.2) / (0.6 * 0.2 + 0.4)],
-    ["reaching USD 4 before USD 0", 9 / 13],
     ["one of whom is guilty", 0.00001 / (0.00001 + 0.99999 * 0.001)],
-    ["target USD 10", 1 / (1 + (0.55 / 0.45) ** 5)],
-    ["probability you are never ruined", 1 - 0.4 / 0.6],
     ["one guilty. A test always matches", 0.000001 / (0.000001 + 0.999999 * 0.00001)],
+    ["From A it moves to L or B with probability 1/2 each", 1 / 3],
+    ["From A it moves to L with probability 1/4", 0.6],
+    ["expected number of transitions to absorption from A", 2],
   ];
   const numeric = allQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
   for (const [fragment, answer] of expected) {
