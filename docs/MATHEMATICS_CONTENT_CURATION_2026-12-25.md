@@ -64,3 +64,10 @@ The Quant Trading single-variable Calculus course has now received a focused mat
 - Added three multi-step applications: a non-even-odds expected-log optimisation with a strict-concavity proof; an integral proof bounding simple-return/log-return approximation error; and a growing-perpetuity derivation with the exact convergence condition.
 
 The new problems are intended to add derivation, proof and market-transfer demand while retaining necessary foundational fluency. The full Quant Trading question bank, projects, checkpoints and the remaining Calculus extensions still require semantic review and independent answer verification.
+
+
+### Calculus extension quiz curation
+
+The nine published Calculus extension modules (integrals, integration techniques, integral applications, sequences and series, Taylor series, partial derivatives, multiple integrals, vector calculus and ODEs) each retain three quiz records, with stable lesson IDs and the existing four-option answer schema. Across these 27 slots, 17 recall-heavy or one-step prompts were replaced with reasoning-led checks. New material includes variable-limit differentiation, improper integration by parts, an exponential-distribution call-payoff expectation, limit comparison and conditional convergence, a Taylor-series error bracket, constrained optimisation, order reversal in a double integral, path-independent line integration, and mean-reverting dynamics. Ten existing questions were retained where they still served a useful conceptual or foundational role.
+
+A focused structural pass parsed all nine authored extension modules and confirmed that each still has three questions, four options per question, an in-range integer answer index and a non-empty explanation. This structural check does not replace independent mathematical verification of every retained and newly authored answer, nor does it certify the full teaching text in all nine extensions.
