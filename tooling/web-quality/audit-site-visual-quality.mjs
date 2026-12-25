@@ -13,6 +13,9 @@ const routes = [
   { id: "statistics", path: "/statistics/" },
   { id: "linear-algebra", path: "/linear-algebra/" },
   { id: "logical-reasoning", path: "/logical-reasoning/" },
+  { id: "probability-practice", path: "/probability/?mode=practice&lesson=sample-space", preparePracticeReview: true },
+  { id: "linear-algebra-practice", path: "/linear-algebra/?mode=practice&lesson=vectors-linear-combinations", preparePracticeReview: true },
+  { id: "logical-reasoning-practice", path: "/logical-reasoning/?mode=practice&lesson=statements-connectives", preparePracticeReview: true },
   { id: "competition", path: "/competition/" },
   { id: "studies-gallery", path: "/studies-design-system/", themeAttribute: "data-study-theme", persistTheme: false, themeControl: "#theme-toggle" },
   { id: "game-theory", path: "/game-theory/" },
@@ -94,6 +97,22 @@ async function auditPage(route, viewport, theme) {
       await page.waitForLoadState("networkidle", { timeout: 12000 }).catch(() => {});
       await page.evaluate(() => document.fonts?.ready).catch(() => {});
       await page.waitForTimeout(250);
+      if (route.preparePracticeReview) {
+        try {
+          const firstQuestion = page.locator("button.rowq").first();
+          await firstQuestion.waitFor({ state: "visible", timeout: 15000 });
+          await firstQuestion.click();
+          const firstOption = page.locator(".learning-player-option").first();
+          await firstOption.waitFor({ state: "visible", timeout: 10000 });
+          await firstOption.click();
+          const checkAnswer = page.getByRole("button", { name: "Check Answer" });
+          await checkAnswer.waitFor({ state: "visible", timeout: 10000 });
+          await checkAnswer.click();
+          await page.getByRole("button", { name: "Retry question" }).waitFor({ state: "visible", timeout: 10000 });
+        } catch (error) {
+          failures.push("Practice review preparation failed: " + error.message);
+        }
+      }
 
       rendered = await page.evaluate(({ themeAttribute, storageKey }) => ({
         theme: document.documentElement.getAttribute(themeAttribute),
