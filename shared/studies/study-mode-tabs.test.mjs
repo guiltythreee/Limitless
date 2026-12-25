@@ -135,6 +135,14 @@ assert.deepEqual(pressTab(0, "End"), { focused: 3, defaultPrevented: true }, "En
 assert.deepEqual(pressTab(1, "Escape"), { focused: -1, defaultPrevented: false }, "unrelated keys are not intercepted");
 assert.deepEqual(keyboardSelections, ["four", "one", "one", "four"], "keyboard navigation selects each focused tab");
 
+const learnerCss = readFileSync(resolve(root, "shared/studies/learner-experience.css"), "utf8");
+for (const selector of [
+  ".learning-player-actions.actionbar", ".actionbar__side", ".actionbar__primary",
+  ".learning-player-attempts__item", ".chapter-completion__button",
+]) assert.ok(learnerCss.includes(selector), "shared learner styles include " + selector);
+assert.ok(learnerCss.includes("grid-template-columns:minmax(0,1fr) minmax(180px,1.2fr) minmax(0,1fr)"), "question navigation keeps Previous, primary action and Next proportionate");
+assert.ok(learnerCss.includes("@media (max-width:480px)"), "question navigation has a dedicated narrow-screen layout");
+
 console.log("Shared study mode tabs: 35 assertions passed");
 
 for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
