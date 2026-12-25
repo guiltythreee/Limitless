@@ -18,6 +18,12 @@ assert.match(milestones, /role="region"/, "milestones must be an accessible regi
 assert.match(milestones, /aria-label="Codeforces rating milestones"/);
 assert.match(milestones, /tabindex="0"/, "milestones must be keyboard focusable");
 
+const explorer = html.match(/<details class="cf-explorer-disclosure" id="codeforces-problems">([\\s\\S]*?)<\\/details>/);
+assert.ok(explorer, "the problem explorer must be a native disclosure");
+assert.match(explorer[0], /<summary class="cf-explorer-summary">/, "the collapsed explorer needs a clear, keyboard-operable entry point");
+assert.doesNotMatch(explorer[0].slice(0, explorer[0].indexOf("</summary>")), /<button|<a\\b/, "the summary must not nest interactive controls");
+const problemScript = readFileSync(new URL("./codeforces-problems.js", import.meta.url), "utf8");
+assert.ok(problemScript.includes("window.location.hash === '#codeforces-problems'"), "direct links to the explorer must reveal it");
 const results = extractElement("cf-problem-list");
 assert.match(results, /role="region"/, "problem results must be an accessible region");
 assert.match(results, /aria-label="Codeforces problem search results"/);
