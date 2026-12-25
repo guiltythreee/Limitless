@@ -1,0 +1,48 @@
+# Mathematics Content Curation — 25 December 2026
+
+**Status:** In progress; this is a curation record, not a certification of the Mathematics curriculum.  
+**Governing standard:** [Mathematics Content Standard](MATHEMATICS_CONTENT_STANDARD.md).
+
+## Scope and method
+
+This tranche applies the permanent Mathematics Content Standard to authored Mathematics problem banks. The review prioritises removal of definition/formula recall, direct one-step substitution, repeated templates and low-value routine items. It preserves the owning course's lesson IDs, source files, routes, answer schemas and progression architecture.
+
+This is a first curation pass, not a completed semantic review of every mathematical exercise, worked example, proof, extension module or Quant Trading assessment. The counts below describe source records inspected in this tranche. They do not imply that the retained banks already meet the six-category cognitive-demand targets.
+
+## Changes made
+
+| Subject / source | Before | After | Removed | Notes |
+|---|---:|---:|---:|---|
+| Probability final bank | 567 | 597 | 35 removed; 65 new reasoning items added | Removed weak/repetitive items, added distinct higher-demand items, corrected newly introduced answer-choice errors, removed five unreachable supplemental-bank source files and their dead integration. The composed bank has 597 questions across 57 lesson keys. |
+| Linear Algebra rank banks | 180 | 94 | 86 | Removed formula/definition recall and repetitive direct applications from all ten rank files. All 30 lesson records and their stable IDs remain. |
+| Logical Reasoning rank banks | 180 | 100 | 80 | Removed bare rule/definition recall and low-value one-step exercises from all ten rank files. All 30 lesson records and their stable IDs remain. |
+| Combinatorics published bank | 27 | 10 | 17 | Removed repeated formula lookups and routine count substitutions. All nine lesson records remain. |
+
+## Assessment-validator alignment
+
+The Linear Algebra and Logical Reasoning validators previously required at least six quiz items per lesson and at least two items at each of three difficulty labels. Those quotas incentivised keeping weak material and confused difficulty with quality. They now validate every retained question's declared difficulty, four-option structure, answer index and explanation, but do not fail a lesson for having fewer questions or an uneven per-lesson difficulty count. Lessons with fewer than three retained quiz items are reported as assessment-coverage gaps, not padded or silently certified.
+
+The validator changes preserve the existing lesson, pathway and coverage checks. A low question count is an explicit gap to address with a genuinely distinct problem later; it is not evidence of completion.
+
+## Structural findings
+
+- Probability's 597-item final bank has 57 lesson keys, unique source IDs, no exact normalized stem duplicates, and no missing required fields or malformed answer/options shapes in the structural pass performed for this tranche. This does not establish mathematical correctness or cognitive-demand compliance for all 597 items.
+- Linear Algebra retains 94 quiz records across 30 lessons. Eleven lessons have fewer than three retained questions; ols-regression currently has none. The existing theory and worked-example material remains, but independent assessment coverage is an open gap.
+- Logical Reasoning retains 100 quiz records across 30 lessons. Eleven lessons have fewer than three retained questions; sequences-patterns currently has none. This is a deliberate removal of weak assessment items, not a claim that those topics no longer need assessment.
+- Combinatorics retains 10 quiz records across nine topics. Several topics now have no quiz item; their practice and assessment coverage needs a later, quality-led review.
+
+## Remaining curriculum-wide work
+
+The following are not yet certified against the new standard:
+
+1. Complete the semantic review of all retained Probability items, including mathematical answer verification, explanation quality, transfer demand and proof/counterexample coverage.
+2. Audit Calculus core quizzes and all depth/extension modules; inspect the complete assembled learner-facing question set before removing anything.
+3. Audit Game Theory's exercises and checkpoints, preserving its existing partial-course status and source ownership.
+4. Audit Quant Trading's mathematical foundations, applications, interview-practice layer, projects and checkpoints. Keep general foundations with their canonical Mathematics owners and market-specific material in Quant Trading.
+5. Statistics currently has no substantive lesson bank to curate. Do not report it as compliant merely because there are no questions to remove.
+6. Review planned Mathematics branches only when actual authored content exists; planned taxonomy entries are not published courses.
+7. For each remaining bank, classify retained questions by the six primary cognitive-demand categories, report the actual distribution separately from difficulty, independently verify answers and document gaps. The percentages are targets, never quotas.
+
+## Preservation
+
+No curriculum route, lesson ID, question schema, progress store, grading contract, learner record or course ownership was intentionally migrated by this curation. The only validator policy change removes arbitrary per-lesson question-count and difficulty quotas. Future additions must be authored in the existing subject owner and meet the permanent Mathematics Content Standard before they enter the core bank.
