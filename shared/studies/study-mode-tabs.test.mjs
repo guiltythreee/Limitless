@@ -176,7 +176,11 @@ for (const app of ["probability-source", "linear-algebra-source", "logical-reaso
   assert.ok(practice.includes("const queuePool = pool;"), `${app} player queue uses the full selected scope after topic dropdown removal`);
   assert.ok(practice.includes('data-study-filter-menu="true"'), `${app} tucks secondary filters and sorting into one disclosure`);
   assert.ok(practice.includes("Filter &amp; sort"), `${app} exposes one compact filter action`);
-  assert.ok(practice.includes('aria-label="Retry · new attempt, timer from 0"') && practice.includes('className="sm:hidden">Retry</span>'), `${app} keeps the retry action compact on mobile without changing its accessible name`);
+  assert.ok(practice.includes('aria-label="Retry question"') && practice.includes('actionbar__primary'), `${app} keeps retry visually concise with an explicit accessible name`);
+  assert.ok(practice.includes('className="learning-player-attempts"') && practice.includes('learning-player-attempts__item'), `${app} presents attempt history as compact metadata`);
+  assert.ok(practice.includes('actionbar__side') && practice.includes('actionbar__primary'), `${app} separates secondary navigation from the primary action`);
+  const chapterPage = readFileSync(resolve(root, app, "app/page.tsx"), "utf8");
+  assert.ok(chapterPage.includes('className="chapter-completion"') && chapterPage.includes('chapter-completion__button'), `${app} renders chapter completion as a compact action`);
   assert.ok(practice.includes('w-72 max-w-[calc(100vw-2rem)]'), `${app} keeps the filter disclosure within narrow viewports`);
   const filterDisclosureStart = practice.indexOf('data-study-filter-menu="true"');
   const filterDisclosureEnd = practice.indexOf("</details>", filterDisclosureStart);
