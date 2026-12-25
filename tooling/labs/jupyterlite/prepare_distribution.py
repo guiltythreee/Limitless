@@ -9,7 +9,8 @@ import re
 from pathlib import Path
 from typing import Any
 
-SOURCE_MAP_LINE = re.compile(r"//[#@]\s*sourceMappingURL=[^\r\n]*|/\*[#@]\s*sourceMappingURL=.*?\*/", re.DOTALL)
+SOURCE_MAP_JS_LINE = re.compile(r"^[ \t]*//[#@]\s*sourceMappingURL=[^\r\n]*$|^[ \t]*/\*[#@]\s*sourceMappingURL=[^\r\n]*?\*/[ \t]*$", re.MULTILINE)
+SOURCE_MAP_CSS = re.compile(r"/\*[#@]\s*sourceMappingURL=[^\r\n]*?\*/")
 MAX_DISTRIBUTION_BYTES = 28 * 1024 * 1024
 MAX_FILE_BYTES = 18 * 1024 * 1024
 MAX_FILE_COUNT = 700
