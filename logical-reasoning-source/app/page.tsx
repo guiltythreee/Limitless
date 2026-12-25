@@ -272,7 +272,7 @@ export default function Home() {
                 {section === "illustration" && <Illustration lesson={activeLesson} />}
               </div>
 
-              <div className="chapter-completion" aria-label="Chapter completion">
+              <div className="chapter-completion" role="group" aria-label="Chapter completion">
                 {completed.includes(activeLesson.id)
                   ? <span className="chapter-completion__status" role="status"><span aria-hidden="true">✓</span> Chapter completed</span>
                   : <button type="button" onClick={() => markComplete(activeLesson.id)} className="chapter-completion__button"><span aria-hidden="true">✓</span> Mark chapter complete</button>}
