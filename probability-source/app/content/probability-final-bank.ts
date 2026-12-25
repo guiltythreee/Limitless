@@ -8040,6 +8040,19 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "difficulty": "hard",
       "source": "new-OU-04",
       "explanation": "The stationary covariance kernel is σ²/(2κ)e^(−κ|t−s|). Here it is (4/3)e^(−0.6)≈0.7317, which rounds to 0.732."
+    },
+    {
+      "question": "Which property defines a Gaussian process {Xₜ}?",
+      "options": [
+        "Each Xₜ is normally distributed, with no condition on joint laws",
+        "Every finite linear combination of its coordinates is normally distributed",
+        "Its increments are independent and stationary",
+        "Its sample paths are continuous"
+      ],
+      "answer": 1,
+      "difficulty": "medium",
+      "source": "new-GP-01",
+      "explanation": "A process is Gaussian when every finite vector of its values has a multivariate normal distribution, equivalently every finite linear combination is normal. Normal one-time marginals alone do not guarantee a Gaussian process; independent stationary increments and continuous paths are additional properties of Brownian motion, not the general definition."
     }
   ]
 };
