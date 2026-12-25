@@ -1,82 +1,109 @@
-# Quant authoring rulebook: exactly what to write
+# Quant Authoring Rulebook
 
-**Applies to:** lessons and problems in quant trading, interview preparation, probability, statistics, linear algebra, calculus, logical reasoning and guesstimation.
-These are minimums, added to the [Curriculum Design Standard](CURRICULUM_DESIGN_STANDARD.md).
-If you cannot meet a rule, say which one and why in the PR, and call the lesson partial.
+**Status:** Mandatory Quant Trading application standard  
+**Applies to:** Quant Trading lessons, mathematical applications, interview practice, projects, worked market-data examples and assessments.
 
-## 1. Before writing
-1. Name the topic and its prerequisites.
-2. List the methods and classic problem families of the topic. Each one must appear in your lesson or problems, or be listed as left out with a reason.
-3. Write original text and problems. Never cite a source you have not read.
+This is an application-specific supplement to the [Mathematics Content Standard](MATHEMATICS_CONTENT_STANDARD.md), the [Curriculum Design Standard](CURRICULUM_DESIGN_STANDARD.md), the [Curriculum Quality Parameter Contract](CURRICULUM_QUALITY_PARAMETER_CONTRACT.md) and the [Question Authoring Standard](../QUESTION_AUTHORING_STANDARD.md). The Mathematics Content Standard governs the quality and cognitive-demand mix of mathematical material. This document governs how those foundations are contextualized and applied in Quant Trading.
 
-## 2. Every lesson, in this order
-0. **Basics first:** plain words and one small example, assuming only the stated prerequisites. A beginner must be able to follow this before meeting anything harder.
-1. **Opening problem** at interview level that the learner cannot yet solve comfortably.
-2. **Definitions** with every symbol defined and every assumption stated.
-3. **Derivation** of each result used, with no skipped algebra or unexplained "so".
-4. **Figure** (tree, state diagram, plot or table) when the method has states, branches or geometry.
-5. **Three worked examples:** one warm-up, one interview, one hard. For the hard one, show the failed first approach and what suggests the better idea.
-6. **Failure case:** a concrete example where the method gives a wrong answer because an assumption is broken.
-7. **Solution of the opening problem.**
+## 1. Purpose and boundaries
 
-## 3. Difficulty levels
-| Level | A problem is this level when | Example (expected value) |
-|---|---|---|
-| Warm-up | One step, and the method is obvious from the lesson | You are paid the face of one fair die roll. What is a fair price? **3.5** |
-| Interview | The solver must choose the method and link two or more steps | Toss a fair coin until two heads in a row. Expected number of tosses? Uses states. **6** |
-| Hard | Direct calculation is impractical; it needs an idea the question does not point to | 100 strings; join random pairs of free ends until none remain. Expected number of loops? Uses indicators. **1 + 1/3 + ... + 1/199, about 3.28** |
+Prepare learners to use mathematics rigorously in quantitative research and trading, including the kinds of modelling, probability, combinatorics, estimation, optimization and rapid reasoning associated with Jane Street, Optiver, IMC and SIG interviews.
 
-A longer calculation does not make a problem harder.
+Do not turn the course into a list of interview puzzles. It must teach durable foundations, then show how those foundations support market and trading decisions.
 
-### 3.1 Cognitive-demand priorities (mandatory for Probability)
+Keep ownership clear:
+- General probability, statistics, linear algebra, calculus, combinatorics, logic and game-theoretic foundations belong to their canonical Mathematics owners.
+- Quant Trading owns financial interpretation, market-specific assumptions, trading decisions, projects, market data and interview-oriented applications.
+- Reuse and link to real published Mathematics lessons. Do not treat a planned, empty or partial destination as equivalent to a complete course.
+- Do not duplicate an entire general Mathematics lesson inside Quant Trading merely to add a market story.
 
-Probability assessment must reward modelling, judgement and reasoning—not recognition of familiar wording. Across the retained core question bank, target this distribution:
+## 2. Before authoring a module
 
-| Demand | Target | What qualifies |
-|---|---:|---|
-| Conceptual understanding | 10% | Explain why a claim holds or fails, identify assumptions, interpret a result, or distinguish close concepts. Not bare definition recall. |
-| Routine application | 10% | A short application that checks essential fluency. Keep only where it is a necessary prerequisite or diagnostic; do not let routine substitution dominate. |
-| Multi-step reasoning | 25% | Select and connect at least two ideas, stages, cases or representations. |
-| Unfamiliar transfer | 25% | Apply known ideas in a new setting, with no obvious template or signposted formula. |
-| Proofs and counterexamples | 15% | Establish a claim, find a counterexample, test necessity/sufficiency, or expose a hidden assumption. |
-| Mixed advanced reasoning | 15% | Combine topics, compare competing models, optimize/derive, or reason under constraints. |
+1. Identify the learning outcome, intended learner and prerequisites.
+2. Check the canonical Mathematics owner and actual published coverage for every general mathematical prerequisite.
+3. State what is uniquely financial or market-specific in this module.
+4. Identify the relevant market mechanism, data source, assumptions, constraints and failure modes.
+5. Map each outcome to theory, a worked application, independent practice and (where appropriate) a project or checkpoint.
+6. Record any missing mathematical foundation as a dependency or curriculum gap; do not hide it inside an unexplained solution.
 
-Treat these percentages as targets for the retained bank as a whole, not quotas that justify weak questions in every lesson. Report actual counts and percentages after curation. A lesson may concentrate on the demand its topic naturally supports, provided the full Probability bank meets the overall balance.
+## 3. Teaching sequence
 
-**Keep** a problem when the learner must make a meaningful modelling choice, identify a hidden constraint, compare plausible approaches, derive a result, explain a counterexample, or combine concepts. A concise problem can be demanding; a long arithmetic exercise can be trivial.
+Build each module around the reasoning the learner must perform:
 
-**Delete rather than cosmetically rewrite** a problem when it is definition-only, formula-name/identity recall, direct substitution into a just-stated formula, a duplicate or near-duplicate of a stronger item, a routine calculation repeated without a new decision, ambiguous/underspecified, or dependent on an untaught trick. Preserve only the minimum routine practice needed to establish prerequisite fluency.
+1. **Context:** describe the trading or research decision and why it matters.
+2. **Model:** define the objects, variables, units, data, time horizon and assumptions.
+3. **Mathematical foundation:** link to or briefly establish the required result without duplicating the canonical course.
+4. **Derivation:** derive the financial or market-specific relationship and explain every consequential step.
+5. **Worked application:** use a realistic, reproducible example with explicit inputs and intermediate calculations.
+6. **Interpretation:** explain what the result means for the decision and what it does not establish.
+7. **Stress and failure cases:** vary assumptions, test boundary cases and identify where the model breaks.
+8. **Independent work:** ask the learner to formulate, calculate, compare, diagnose or defend a decision without a worked template.
+9. **Project/checkpoint:** where useful, require reproducible analysis, data validation, sensitivity checks and a written conclusion.
 
-For every candidate, ask:
-1. What decision or inference must the learner make before calculating?
-2. Could the answer be obtained by matching a keyword to a memorised formula?
-3. Does it test a distinct skill or merely repeat another item with changed numbers?
-4. Is the intended method available from the lesson and its prerequisites?
-5. Does the explanation justify the reasoning and address the tempting wrong approach?
+An interview-style puzzle may be used as a later application or optional timed exercise. It must not replace the foundational explanation or be a surprise prerequisite for progression.
 
-If questions 1 and 5 have no substantive answer, the item does not qualify for the core bank. If question 2 is yes and no further reasoning is required, keep it only when it is essential foundational fluency and within the routine-practice budget.
+## 4. Trading-specific quality requirements
 
-### 3.2 Avoid false difficulty
+When relevant, address:
+- Bid/ask, spread, tick size, queue priority, order types and execution uncertainty.
+- Inventory, exposure, hedging, adverse selection and risk constraints.
+- Conditional probabilities, base rates, Bayesian updates and dependence.
+- Auctions, strategic interaction, incentives and information asymmetry.
+- Sampling, estimation error, multiple testing, selection bias, leakage and out-of-sample validation.
+- Portfolio constraints, covariance assumptions, optimization objectives and sensitivity.
+- Stochastic models, discretization, calibration, simulation error and model risk.
+- Transaction costs, latency, liquidity, market impact and operational constraints.
 
-- Difficulty labels describe the reasoning required, not the size of the numbers or length of arithmetic.
-- A “hard” item must require a non-obvious idea, model choice, proof, counterexample or synthesis; a complicated substitution is not hard.
-- A “medium” item must require a method choice or linked reasoning; a one-line formula application is normally warm-up.
-- A “select all that apply” format is not automatically conceptual. The statements must require genuine reasoning and avoid testing obscure wording.
-- Do not label an item “unfamiliar transfer” merely because its story is unusual. The mathematical structure must require transfer rather than disguise a routine template.
+These are not a checklist to force into every lesson. Include the factors that materially affect the stated model or decision. Never present a simplified model as a literal description of live markets without stating its limitations.
 
-## 4. Problems per topic
-- A foundational lesson that cannot support hard problems without untaught methods counts this mix across its chapter. Say so in the PR.
-- At least **12** retained problems per topic where the topic's declared scope supports that volume. A foundational lesson may contribute to a chapter-level bank; document that decision rather than padding it.
-- Across Probability, meet the cognitive-demand mix in §3.1. At topic level, include enough independent multi-step and transfer practice to show the lesson outcome can be used without a template.
-- Changing only numbers, names or surface context does not make a new problem. Near-duplicates count as one skill and the weaker version is removed.
-- Before adding a problem, compare it with the existing bank for overlap in the actual reasoning move, not just exact wording.
-- A problem that fails the quality gate is removed from the core bank; do not retain it merely to meet a count. Record any resulting coverage gap and fill it with a genuinely distinct, higher-quality problem before calling the topic complete.
-- Each worked problem has: a stable ID, level, self-contained statement, answer, step-by-step solution, three hints in increasing strength, and one common wrong answer with the reason it is wrong. Each graded quiz item has a stable source ID, a self-contained statement, an independently checked answer, and an explanation that shows the decisive reasoning and diagnoses plausible distractors; use the owning course's existing response/grading schema.
-- Use open numerical or reasoning answers. Use multiple choice only where the course format requires it.
-- Hard problems may use only what the lesson and prerequisites teach. If one needs a new idea, teach it first or mark the problem optional.
+For data-based work, identify the dataset or provide reproducible synthetic data, define fields and units, explain cleaning/exclusion choices, and separate in-sample evidence from out-of-sample evaluation. Do not use a backtest result as proof of future profitability.
 
-## 5. Check before calling it done
-1. **Compute:** verify each numerical answer a second way, with exact code or a simulation.
-2. **Report** in the PR: counts per level, what was computed, and what was left out.
+## 5. Problem-bank standard
 
-Do not ask the user to judge difficulty or correctness. Write "not reviewed by a person" until someone has reviewed it.
+All Quant mathematical problem banks inherit the six cognitive-demand categories and target distribution in the [Mathematics Content Standard](MATHEMATICS_CONTENT_STANDARD.md). These are targets, not quotas. Delete recall-only, repetitive, direct-substitution, ambiguous, invalid or untaught problems rather than rewriting them cosmetically or retaining them to hit a count.
+
+Prefer tasks that require the learner to:
+- formulate the probability or market model before calculating;
+- identify hidden assumptions and relevant dependence;
+- choose between competing methods or models;
+- derive and interpret a result;
+- reason about bounds, edge cases and sensitivity;
+- explain why an intuitive answer fails;
+- evaluate data quality or a trading conclusion;
+- combine mathematical foundations with market-specific constraints.
+
+Keep a separate optional interview-practice layer for concise/timed questions. It should test rapid but sound modelling and explanation, not memorized question patterns. Report its relationship to the taught prerequisites.
+
+Use the response format that measures the intended skill. Proofs, derivations, estimation arguments, model critique and open-ended trading decisions should not be forced into MCQs. Follow the owning course schema and the Question Authoring Standard for all graded items.
+
+## 6. Projects and worked data examples
+
+A project must require substantive learner work, not merely reproduce a supplied answer. Include:
+- a clear objective and bounded scope;
+- source data or a reproducible data-generation method;
+- assumptions, definitions and units;
+- a baseline method and a reason for selecting it;
+- validation, sensitivity or stress checks;
+- an interpretation that distinguishes evidence from speculation;
+- a clear deliverable and assessment rubric.
+
+A project is not complete because its notebook runs. Check whether the result is mathematically justified, data handling is sound, leakage is controlled and the conclusion follows from the analysis.
+
+## 7. Verification and acceptance
+
+Before a module or problem batch is accepted:
+1. Independently verify every mathematical answer and important derivation.
+2. Check financial formulas, sign conventions, units, timing assumptions and market mechanics.
+3. Check that all prerequisites are taught or linked to an actual available lesson.
+4. Check distractors for plausible misconceptions and exactly one defensible key where single-correct MCQ is used.
+5. Detect exact and semantic duplicates by the reasoning move, not just the wording.
+6. Confirm that the solution explains the model choice and decisive reasoning.
+7. Record what was checked, what was removed, what remains uncertain and what requires human subject-matter review.
+
+Use alternative derivations, independent recomputation, exhaustive enumeration or a separately written calculation/simulation as appropriate. A successful build or notebook execution does not establish mathematical correctness.
+
+## 8. Preserve project priorities and architecture
+
+Use the existing Quant Trading source modules, topic IDs, project structures, resource links, registrations and progress contracts. Use the existing Mathematics owner for general foundations. Do not introduce parallel course engines, question schemas, navigation systems or progress stores. Do not remove Quant material while its canonical Mathematics destination is empty, partial or not equivalent.
+
+This rulebook is permanent for future Quant Trading authoring. Any exception must identify its scope, reason, owner and review date.
