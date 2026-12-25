@@ -15,19 +15,13 @@ function loadExecution(origin) {
   runInNewContext(source, { window, URL, Set, Object, String, Number, Boolean, Error, TypeError, DOMException, Promise });
   return { execution: window.LimitlessCodeforcesExecution, calls };
 }
-test("confirmed production CORS failure disables remote provider selection before source submission", () => {
-  const { execution, calls } = loadExecution("https://limitless.beyondthelimits.workers.dev");
-  const availability = execution.getJudge0Availability();
-  assert.equal(availability.available, false);
-  assert.match(availability.reason, /CORS/);
-  assert.match(availability.reason, /No source code or test input will be sent/);
-  assert.equal(execution.selectProvider({ language: "cpp17", sourceCode: "int main(){}" }), null);
-  assert.equal(calls.length, 0);
-});
-test("other origins retain the existing optional Judge0 provider", () => {
-  const { execution, calls } = loadExecution("http://127.0.0.1:4173");
-  assert.equal(execution.getJudge0Availability().available, true);
-  assert.equal(execution.selectProvider({ language: "cpp17" })?.id, "judge0-ce");
-  assert.equal(execution.selectProvider({ language: "python" }), null);
-  assert.equal(calls.length, 0, "provider discovery must not submit source code");
+test("Judge0 uses the same-origin execution proxy on production and preview origins", () => {
+  for (const origin of ["https://limitless.beyondthelimits.workers.dev", "https://limitless.example", "http://127.0.0.1:4173"]) {
+    const { execution, calls } = loadExecution(origin);
+    assert.equal(execution.getJudge0Availability().available, true);
+    assert.equal(execution.getJudge0Endpoint(), origin + "/api/code-execution/submissions");
+    assert.equal(execution.selectProvider({ language: "cpp17" })?.id, "judge0-ce");
+    assert.equal(execution.selectProvider({ language: "python" }), null);
+    assert.equal(calls.length, 0, "provider discovery must not submit source code");
+  }
 });
