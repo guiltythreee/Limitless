@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" font-family="system-ui,sans-serif" font-size="14">
+<title>Hardness indenters</title><desc>Brinell ball, Vickers square pyramid at 136 degrees, Knoop elongated rhombus, Rockwell C cone at 120 degrees, with what is measured.</desc>
+<rect width="640" height="240" fill="#fff"/>
+<text x="80.0" y="25.0" fill="#1a1a1a" text-anchor="middle" font-size="15">Brinell</text>
+<line x1="15.0" y1="110.0" x2="145.0" y2="110.0" stroke="#8a8a8a" stroke-width="1"/>
+<circle cx="80.0" cy="78.0" r="40.0" fill="#eef4fd" stroke="#1f5fbf" stroke-width="1.5"/>
+<circle cx="80.0" cy="175.0" r="30.0" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+<text x="80.0" y="232.0" fill="#1a1a1a" text-anchor="middle" font-size="14">read: diameter d</text>
+<text x="240.0" y="25.0" fill="#1a1a1a" text-anchor="middle" font-size="15">Vickers 136°</text>
+<line x1="175.0" y1="110.0" x2="305.0" y2="110.0" stroke="#8a8a8a" stroke-width="1"/>
+<path d="M190.0 90.0 L240.0 112.0 L290.0 90.0 L190.0 90.0" fill="#eef4fd" stroke="#1f5fbf" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M240.0 143.0 L272.0 175.0 L240.0 207.0 L208.0 175.0 L240.0 143.0" fill="none" stroke="#c0392b" stroke-width="2" stroke-linejoin="round"/>
+<text x="240.0" y="232.0" fill="#1a1a1a" text-anchor="middle" font-size="14">read: mean diagonal d</text>
+<text x="400.0" y="25.0" fill="#1a1a1a" text-anchor="middle" font-size="15">Knoop</text>
+<line x1="335.0" y1="110.0" x2="465.0" y2="110.0" stroke="#8a8a8a" stroke-width="1"/>
+<path d="M340.0 98.0 L400.0 112.0 L460.0 98.0 L340.0 98.0" fill="#eef4fd" stroke="#1f5fbf" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M340.0 175.0 L400.0 164.0 L460.0 175.0 L400.0 186.0 L340.0 175.0" fill="none" stroke="#c0392b" stroke-width="2" stroke-linejoin="round"/>
+<text x="400.0" y="232.0" fill="#1a1a1a" text-anchor="middle" font-size="14">read: long diagonal L</text>
+<text x="560.0" y="25.0" fill="#1a1a1a" text-anchor="middle" font-size="15">Rockwell C 120°</text>
+<line x1="495.0" y1="110.0" x2="625.0" y2="110.0" stroke="#8a8a8a" stroke-width="1"/>
+<path d="M525.0 60.0 L560.0 118.0 L595.0 60.0 L525.0 60.0" fill="#eef4fd" stroke="#1f5fbf" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="560.0" cy="175.0" r="18.0" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+<text x="560.0" y="232.0" fill="#1a1a1a" text-anchor="middle" font-size="14">read: depth e</text>
+</svg>

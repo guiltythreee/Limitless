@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" font-family="system-ui,sans-serif" font-size="14">
+<title>Charpy energy against temperature</title><desc>BCC steel shows a sharp transition; FCC metal stays tough. Points are the worked data set.</desc>
+<rect width="640" height="400" fill="#fff"/>
+<line x1="70.0" y1="340.0" x2="610.0" y2="340.0" stroke="#1a1a1a" stroke-width="1.5"/>
+<line x1="70.0" y1="340.0" x2="70.0" y2="25.0" stroke="#1a1a1a" stroke-width="1.5"/>
+<path d="M602.0 336.0 L610.0 340.0 L602.0 344.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M66.0 33.0 L70.0 25.0 L74.0 33.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="610.0" y="382.0" fill="#1a1a1a" text-anchor="end" font-size="14">temperature (°C)</text>
+<text x="24.0" y="25.0" fill="#1a1a1a" text-anchor="end" font-size="14" transform="rotate(-90 24 25)">absorbed energy (J)</text>
+<path d="M135.0 330.6 L265.0 306.2 L330.0 255.6 L395.0 180.6 L460.0 143.1 L525.0 137.5" fill="none" stroke="#1f5fbf" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="135.0" cy="330.6" r="4.0" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.5"/>
+<circle cx="265.0" cy="306.2" r="4.0" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.5"/>
+<circle cx="330.0" cy="255.6" r="4.0" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.5"/>
+<circle cx="395.0" cy="180.6" r="4.0" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.5"/>
+<circle cx="460.0" cy="143.1" r="4.0" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.5"/>
+<circle cx="525.0" cy="137.5" r="4.0" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.5"/>
+<path d="M135.0 100.0 L525.0 68.1" fill="none" stroke="#1e7d46" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="167.5" y="71.9" fill="#1e7d46" text-anchor="start" font-size="14">FCC (austenitic)</text>
+<line x1="70.0" y1="289.4" x2="287.8" y2="289.4" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="5 4"/>
+<line x1="287.8" y1="289.4" x2="287.8" y2="340.0" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="78.0" y="283.4" fill="#c0392b" text-anchor="start" font-size="14">27 J criterion</text>
+<text x="135.0" y="358.0" fill="#1a1a1a" text-anchor="middle" font-size="12">-80</text>
+<text x="265.0" y="358.0" fill="#1a1a1a" text-anchor="middle" font-size="12">-40</text>
+<text x="395.0" y="358.0" fill="#1a1a1a" text-anchor="middle" font-size="12">0</text>
+<text x="525.0" y="358.0" fill="#1a1a1a" text-anchor="middle" font-size="12">40</text>
+<text x="62.0" y="251.2" fill="#1a1a1a" text-anchor="end" font-size="12">50</text>
+<text x="62.0" y="157.5" fill="#1a1a1a" text-anchor="end" font-size="12">100</text>
+<text x="62.0" y="63.8" fill="#1a1a1a" text-anchor="end" font-size="12">150</text>
+<text x="401.5" y="227.5" fill="#1f5fbf" text-anchor="start" font-size="14">BCC (ferritic steel)</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" font-family="system-ui,sans-serif" font-size="14">
+<title>Elastic shear stress in a shaft</title><desc>Shear stress rises linearly from zero at the axis to a maximum at the surface.</desc>
+<rect width="640" height="300" fill="#fff"/>
+<circle cx="170.0" cy="150.0" r="110.0" fill="#eef4fd" stroke="#1f5fbf" stroke-width="1.5"/>
+<circle cx="170.0" cy="150.0" r="4.0" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1.5"/>
+<line x1="170.0" y1="150.0" x2="170.0" y2="40.0" stroke="#1a1a1a" stroke-width="1"/>
+<line x1="170.0" y1="40.0" x2="250.0" y2="40.0" stroke="#c0392b" stroke-width="2"/>
+<line x1="170.0" y1="150.0" x2="250.0" y2="40.0" stroke="#c0392b" stroke-width="2"/>
+<line x1="170.0" y1="122.5" x2="190.0" y2="122.5" stroke="#c0392b" stroke-width="1.5"/>
+<line x1="170.0" y1="95.0" x2="210.0" y2="95.0" stroke="#c0392b" stroke-width="1.5"/>
+<line x1="170.0" y1="67.5" x2="230.0" y2="67.5" stroke="#c0392b" stroke-width="1.5"/>
+<line x1="170.0" y1="40.0" x2="250.0" y2="40.0" stroke="#c0392b" stroke-width="1.5"/>
+<text x="258.0" y="45.0" fill="#c0392b" text-anchor="start" font-size="14">τ_max = Tr/J</text>
+<text x="170.0" y="172.0" fill="#1a1a1a" text-anchor="middle" font-size="14">τ = 0 on axis</text>
+<text x="170.0" y="285.0" fill="#1a1a1a" text-anchor="middle" font-size="14">cross-section</text>
+<rect x="390.0" y="60.0" width="200.0" height="60.0" fill="#eef4fd" stroke="#1f5fbf" stroke-width="1.5"/>
+<line x1="470.0" y1="120.0" x2="530.0" y2="60.0" stroke="#c0392b" stroke-width="2.5"/>
+<text x="490.0" y="145.0" fill="#1a1a1a" text-anchor="middle" font-size="14">brittle: 45° helix (tension)</text>
+<rect x="390.0" y="180.0" width="200.0" height="60.0" fill="#eef4fd" stroke="#1f5fbf" stroke-width="1.5"/>
+<line x1="490.0" y1="180.0" x2="490.0" y2="240.0" stroke="#c0392b" stroke-width="2.5"/>
+<text x="490.0" y="265.0" fill="#1a1a1a" text-anchor="middle" font-size="14">ductile: flat cut (shear)</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 190" role="img" font-family="system-ui,sans-serif" font-size="14">
+<title>Levels of structure</title><desc>Five levels of structure from atoms to whole engineering structures, with typical size.</desc>
+<rect width="640" height="190" fill="#fff"/>
+<rect x="10.0" y="40.0" width="112.0" height="100.0" fill="#eef4fd" stroke="#1f5fbf" stroke-width="1.5"/>
+<text x="66.0" y="72.0" fill="#1a1a1a" text-anchor="middle" font-size="16">Atomic</text>
+<text x="66.0" y="98.0" fill="#1a1a1a" text-anchor="middle" font-size="14">0.1 nm</text>
+<text x="66.0" y="122.0" fill="#8a8a8a" text-anchor="middle" font-size="13">bonding</text>
+<path d="M124.0 84.0 L134.0 90.0 L124.0 96.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="136.0" y="40.0" width="112.0" height="100.0" fill="#eef4fd" stroke="#1f5fbf" stroke-width="1.5"/>
+<text x="192.0" y="72.0" fill="#1a1a1a" text-anchor="middle" font-size="16">Crystal</text>
+<text x="192.0" y="98.0" fill="#1a1a1a" text-anchor="middle" font-size="14">0.3–1 nm</text>
+<text x="192.0" y="122.0" fill="#8a8a8a" text-anchor="middle" font-size="13">unit cell</text>
+<path d="M250.0 84.0 L260.0 90.0 L250.0 96.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="262.0" y="40.0" width="112.0" height="100.0" fill="#eef4fd" stroke="#1f5fbf" stroke-width="1.5"/>
+<text x="318.0" y="72.0" fill="#1a1a1a" text-anchor="middle" font-size="16">Micro</text>
+<text x="318.0" y="98.0" fill="#1a1a1a" text-anchor="middle" font-size="14">1–100 µm</text>
+<text x="318.0" y="122.0" fill="#8a8a8a" text-anchor="middle" font-size="13">grains, phases</text>
+<path d="M376.0 84.0 L386.0 90.0 L376.0 96.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="388.0" y="40.0" width="112.0" height="100.0" fill="#eef4fd" stroke="#1f5fbf" stroke-width="1.5"/>
+<text x="444.0" y="72.0" fill="#1a1a1a" text-anchor="middle" font-size="16">Macro</text>
+<text x="444.0" y="98.0" fill="#1a1a1a" text-anchor="middle" font-size="14">&gt; 0.1 mm</text>
+<text x="444.0" y="122.0" fill="#8a8a8a" text-anchor="middle" font-size="13">pores, cracks</text>
+<path d="M502.0 84.0 L512.0 90.0 L502.0 96.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="514.0" y="40.0" width="112.0" height="100.0" fill="#eef4fd" stroke="#1f5fbf" stroke-width="1.5"/>
+<text x="570.0" y="72.0" fill="#1a1a1a" text-anchor="middle" font-size="16">Mega</text>
+<text x="570.0" y="98.0" fill="#1a1a1a" text-anchor="middle" font-size="14">metres</text>
+<text x="570.0" y="122.0" fill="#8a8a8a" text-anchor="middle" font-size="13">bridge, ship</text>
+<text x="320.0" y="176.0" fill="#8a8a8a" text-anchor="middle" font-size="14">size increases →</text>
+</svg>

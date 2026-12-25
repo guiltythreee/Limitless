@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" font-family="system-ui,sans-serif" font-size="14">
+<title>Creep curve</title><desc>Strain against time at constant load: instantaneous strain, then primary, secondary and tertiary stages ending in rupture.</desc>
+<rect width="640" height="400" fill="#fff"/>
+<line x1="70.0" y1="340.0" x2="610.0" y2="340.0" stroke="#1a1a1a" stroke-width="1.5"/>
+<line x1="70.0" y1="340.0" x2="70.0" y2="25.0" stroke="#1a1a1a" stroke-width="1.5"/>
+<path d="M602.0 336.0 L610.0 340.0 L602.0 344.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M66.0 33.0 L70.0 25.0 L74.0 33.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="610.0" y="362.0" fill="#1a1a1a" text-anchor="end" font-size="14">time</text>
+<text x="56.0" y="25.0" fill="#1a1a1a" text-anchor="end" font-size="14" transform="rotate(-90 56 25)">creep strain</text>
+<path d="M70.0 340.0 L70.0 310.0 L75.0 302.7 L80.0 296.0 L85.0 289.7 L90.0 283.9 L95.0 278.5 L100.0 273.5 L105.0 268.8 L110.0 264.5 L115.0 260.4 L120.0 256.6 L125.0 253.1 L130.0 249.8 L135.0 246.6 L140.0 243.7 L145.0 241.0 L150.0 238.4 L155.0 236.0 L160.0 233.8 L165.0 231.6 L170.0 229.6 L175.0 227.7 L180.0 225.8 L185.0 224.1 L190.0 222.5 L195.0 220.9 L200.0 219.4 L205.0 218.0 L210.0 216.6 L215.0 215.3 L220.0 214.0 L225.0 212.8 L230.0 211.6 L235.0 210.5 L240.0 209.4 L245.0 208.3 L250.0 207.3 L255.0 206.3 L260.0 205.3 L265.0 204.4 L270.0 203.4 L275.0 202.5 L280.0 201.6 L285.0 200.8 L290.0 199.9 L295.0 199.1 L300.0 198.2 L305.0 197.4 L310.0 196.6 L315.0 195.8 L320.0 195.0 L325.0 194.3 L330.0 193.5 L335.0 192.7 L340.0 192.0 L345.0 191.2 L350.0 190.5 L355.0 189.7 L360.0 189.0 L365.0 188.3 L370.0 187.6 L375.0 186.8 L380.0 186.1 L385.0 185.4 L390.0 184.7 L395.0 184.0 L400.0 183.3 L405.0 182.6 L410.0 181.8 L415.0 181.0 L420.0 180.2 L425.0 179.2 L430.0 178.2 L435.0 177.1 L440.0 175.8 L445.0 174.4 L450.0 172.9 L455.0 171.1 L460.0 169.2 L465.0 167.1 L470.0 164.7 L475.0 162.2 L480.0 159.3 L485.0 156.3 L490.0 152.9 L495.0 149.2 L500.0 145.2 L505.0 140.9 L510.0 136.2 L515.0 131.2 L520.0 125.8 L525.0 120.0 L530.0 113.8 L535.0 107.2 L540.0 100.1 L545.0 92.6 L550.0 84.6 L555.0 76.1 L560.0 67.1 L565.0 57.6 L570.0 47.5" fill="none" stroke="#1f5fbf" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="210.0" y1="340.0" x2="210.0" y2="40.0" stroke="#8a8a8a" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="410.0" y1="340.0" x2="410.0" y2="40.0" stroke="#8a8a8a" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="140.0" y="60.0" fill="#1a1a1a" text-anchor="middle" font-size="14">primary</text>
+<text x="140.0" y="78.0" fill="#8a8a8a" text-anchor="middle" font-size="12">rate falls</text>
+<text x="310.0" y="60.0" fill="#1a1a1a" text-anchor="middle" font-size="14">secondary</text>
+<text x="310.0" y="78.0" fill="#8a8a8a" text-anchor="middle" font-size="12">steady minimum rate</text>
+<text x="490.0" y="60.0" fill="#1a1a1a" text-anchor="middle" font-size="14">tertiary</text>
+<text x="490.0" y="78.0" fill="#8a8a8a" text-anchor="middle" font-size="12">rate rises</text>
+<circle cx="570.0" cy="47.5" r="4.0" fill="#c0392b" stroke="#c0392b" stroke-width="1.5"/>
+<text x="562.0" y="39.5" fill="#c0392b" text-anchor="end" font-size="14">rupture</text>
+<text x="78.0" y="325.0" fill="#1a1a1a" text-anchor="start" font-size="12">instant strain</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" font-family="system-ui,sans-serif" font-size="14">
+<title>0.2 percent offset yield strength</title><desc>A line parallel to the elastic slope, starting at 0.002 strain, meets the curve at the offset yield strength.</desc>
+<rect width="640" height="400" fill="#fff"/>
+<line x1="70.0" y1="340.0" x2="610.0" y2="340.0" stroke="#1a1a1a" stroke-width="1.5"/>
+<line x1="70.0" y1="340.0" x2="70.0" y2="25.0" stroke="#1a1a1a" stroke-width="1.5"/>
+<path d="M602.0 336.0 L610.0 340.0 L602.0 344.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M66.0 33.0 L70.0 25.0 L74.0 33.0" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="610.0" y="362.0" fill="#1a1a1a" text-anchor="end" font-size="14">strain</text>
+<text x="56.0" y="25.0" fill="#1a1a1a" text-anchor="end" font-size="14" transform="rotate(-90 56 25)">stress</text>
+<path d="M70.0 340.0 L70.6 338.3 L71.3 336.7 L71.9 335.0 L72.5 333.3 L73.1 331.7 L73.8 330.0 L74.4 328.3 L75.0 326.7 L75.6 325.0 L76.3 323.3 L76.9 321.7 L77.5 320.0 L78.1 318.3 L78.8 316.7 L79.4 315.0 L80.0 313.3 L80.6 311.7 L81.3 310.0 L81.9 308.3 L82.5 306.7 L83.1 305.0 L83.8 303.3 L84.4 301.7 L85.0 300.0 L85.6 298.3 L86.3 296.7 L86.9 295.0 L87.5 293.3 L88.1 291.7 L88.8 290.0 L89.4 288.3 L90.0 286.7 L90.6 285.0 L91.3 283.3 L91.9 281.7 L92.5 280.0 L93.1 278.3 L93.8 276.7 L94.4 275.0 L95.0 273.3 L95.6 271.7 L96.3 270.0 L96.9 268.3 L97.5 266.7 L98.1 265.0 L98.8 263.3 L99.4 261.7 L100.0 260.0 L100.6 258.3 L101.3 256.7 L101.9 255.0 L102.5 253.3 L103.2 251.7 L103.8 250.0 L104.4 248.3 L105.0 246.7 L105.7 245.0 L106.3 243.3 L106.9 241.7 L107.6 240.0 L108.2 238.3 L108.9 236.7 L109.5 235.0 L110.1 233.3 L110.8 231.7 L111.4 230.0 L112.1 228.3 L112.7 226.7 L113.4 225.0 L114.0 223.3 L114.7 221.7 L115.4 220.0 L116.0 218.3 L116.7 216.7 L117.4 215.0 L118.0 213.3 L118.7 211.7 L119.4 210.0 L120.1 208.3 L120.8 206.7 L121.5 205.0 L122.2 203.3 L123.0 201.7 L123.7 200.0 L124.5 198.3 L125.2 196.7 L126.0 195.0 L126.8 193.3 L127.5 191.7 L128.3 190.0 L129.2 188.3 L130.0 186.7 L130.9 185.0 L131.7 183.3 L132.6 181.7 L133.5 180.0 L134.4 178.3 L135.4 176.7 L136.4 175.0 L137.4 173.3 L138.4 171.7 L139.5 170.0 L140.6 168.3 L141.7 166.7 L142.8 165.0 L144.0 163.3 L145.3 161.7 L146.5 160.0 L147.8 158.3 L149.2 156.7 L150.6 155.0 L152.1 153.3 L153.6 151.7 L155.2 150.0 L156.8 148.3 L158.5 146.7 L160.3 145.0 L162.1 143.3 L164.0 141.7 L166.0 140.0 L168.0 138.3 L170.2 136.7 L172.4 135.0 L174.8 133.3 L177.2 131.7 L179.7 130.0 L182.4 128.3 L185.1 126.7 L188.0 125.0 L191.0 123.3 L194.2 121.7 L197.5 120.0 L200.9 118.3 L204.5 116.7 L208.2 115.0 L212.1 113.3 L216.2 111.7 L220.4 110.0 L224.8 108.3 L229.5 106.7 L234.3 105.0 L239.4 103.3 L244.7 101.7 L250.2 100.0 L255.9 98.3 L261.9 96.7 L268.2 95.0 L274.8 93.3 L281.6 91.7 L288.8 90.0 L296.2 88.3 L304.0 86.7 L312.1 85.0 L320.5 83.3 L329.4 81.7 L338.6 80.0 L348.2 78.3 L358.2 76.7 L368.6 75.0 L379.5 73.3 L390.8 71.7 L402.6 70.0 L414.9 68.3 L427.7 66.7 L441.1 65.0 L455.0 63.3 L469.4 61.7 L484.5 60.0 L500.2 58.3 L516.5 56.7 L533.4 55.0 L551.1 53.3" fill="none" stroke="#1f5fbf" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M195.0 340.0 L298.1 65.0" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<circle cx="288.8" cy="90.0" r="4.0" fill="#c0392b" stroke="#c0392b" stroke-width="1.5"/>
+<line x1="70.0" y1="90.0" x2="288.8" y2="90.0" stroke="#8a8a8a" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="64.0" y="95.0" fill="#1a1a1a" text-anchor="end" font-size="14">σ_y</text>
+<text x="195.0" y="358.0" fill="#1a1a1a" text-anchor="middle" font-size="14">0.002</text>
+<line x1="288.8" y1="90.0" x2="288.8" y2="340.0" stroke="#8a8a8a" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="292.8" y="358.0" fill="#1a1a1a" text-anchor="start" font-size="14">0.0035</text>
+<text x="263.8" y="240.0" fill="#c0392b" text-anchor="start" font-size="14">offset line, same slope E</text>
+<text x="351.2" y="52.5" fill="#1f5fbf" text-anchor="start" font-size="14">material curve</text>
+</svg>
