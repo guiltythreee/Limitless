@@ -341,3 +341,76 @@ html[data-theme="light"] body.study-neon .statistics-practice-option.is-selected
   width: 0;
   min-width: 0;
 }
+
+
+/* Statistics landing surface: use the shared Studies cards and theme tokens. */
+.statistics-workspace {
+  width: min(100% - 40px, 1180px);
+  max-width: 1180px;
+  padding: clamp(20px, 4vw, 48px) 0 4rem;
+}
+.statistics-workspace .statistics-breadcrumb {
+  margin-bottom: 16px;
+}
+.statistics-workspace .statistics-hero {
+  min-height: 0;
+  align-items: center;
+}
+.statistics-workspace .statistics-hero h1 {
+  margin: 10px 0;
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+}
+.statistics-workspace .statistics-hero p {
+  max-width: 72ch;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.statistics-hero-copy { position: relative; z-index: 1; min-width: 0; }
+.statistics-hero-mark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: clamp(88px, 12vw, 148px);
+  aspect-ratio: 1;
+  border: 1px solid var(--study-border-strong);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--study-accent) 7%, transparent);
+  color: var(--study-accent);
+  font: 400 clamp(3rem, 6vw, 5rem)/1 Georgia, serif;
+}
+.statistics-primary-action { margin-top: 20px; }
+.statistics-workspace .statistics-chapter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.statistics-workspace .statistics-chapter-card {
+  min-height: 168px;
+  color: var(--study-text);
+  text-decoration: none;
+}
+.statistics-chapter-index {
+  color: var(--study-accent);
+  font-size: .78rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+.statistics-workspace .statistics-chapter-card h3 {
+  margin: 12px 0;
+  font: 400 1.2rem/1.35 var(--study-font-display);
+}
+.statistics-chapter-open {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: auto;
+  color: var(--study-accent);
+  font-size: .9rem;
+  font-weight: 650;
+}
+@media (max-width: 900px) {
+  .statistics-workspace .statistics-chapter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .statistics-workspace { width: min(100% - 24px, 1180px); padding-top: 16px; }
+  .statistics-workspace .statistics-hero { align-items: flex-start; }
+  .statistics-hero-mark { width: 64px; }
+  .statistics-workspace .statistics-chapter-grid { grid-template-columns: 1fr; }
+  .statistics-workspace .statistics-chapter-card { min-height: 132px; }
+}
