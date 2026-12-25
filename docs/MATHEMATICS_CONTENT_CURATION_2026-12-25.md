@@ -101,3 +101,15 @@ Two additional Quant Trading foundation modules received focused assumption chec
 - Options & Derivatives now states the non-dividend-paying underlying and carry assumptions behind the simple forward-price formula, scopes put-call parity to European options, and makes the frictionless/no-dividend assumptions of the basic Black–Scholes model explicit. The European-call lower-bound statement is correspondingly qualified.
 
 These changes tighten the models under which the formulas are valid; they do not constitute a full answer-key or numerical audit of the stochastic-process or derivatives question banks.
+
+
+## Quant Trading — Statistics and Market Microstructure problem-bank pass
+
+The Statistics and Market Microstructure exercise banks received a targeted quality pass. Six low-demand prompts were replaced rather than retained as count padding:
+
+- Statistics: replaced a square-root scaling recall item with an AR(1)-style effective-sample-size calculation, a p-value definition check with a gross-versus-net edge inference problem, and a Type I error definition check with an explicit 40-test family-wise selection calculation.
+- Market Microstructure: replaced an imbalance-range recall item with a cancellation-driven queue-imbalance calculation, a positive-markout definition with a two-horizon signed-markout comparison, and a directional inventory prompt with a quantitative reservation-price sensitivity problem.
+
+The new questions require multi-step calculation and interpretation, and their answers state the approximations or limitations needed to avoid treating model outputs as guarantees. The AR(1) effective-sample-size expression is explicitly labelled an approximation for a stationary AR(1)-like dependence structure; the inventory reservation-price calculation remains scoped as a stylised model.
+
+This is a targeted six-item improvement, not a complete mathematical audit of either course's remaining worked examples, exercises, checkpoint or project.
