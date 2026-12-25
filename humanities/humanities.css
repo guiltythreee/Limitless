@@ -30,3 +30,11 @@ body.humanities{min-height:100vh;background:radial-gradient(ellipse at 78% 0%,rg
 .hm-empty-state{padding:clamp(24px,4vw,42px);border:1px solid var(--hm-line);background:var(--hm-panel)}
 .hm-empty-state h2{font:400 27px Georgia,serif;margin:0 0 8px}
 .hm-empty-state .hm-intro{margin:0}
+
+
+/* Improve heading contrast, link discoverability and keyboard/touch navigation. */
+.hm-hero h1{color:var(--hm-text)}
+.hm-global a{display:inline-flex;align-items:center;min-height:32px;padding:4px 3px;color:var(--hm-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.hm-global a:focus-visible,.hm-brand:focus-visible,.hm-top .back:focus-visible,.hm-crumb a:focus-visible{outline:2px solid var(--hm-gold);outline-offset:3px}
+.hm-brand{display:inline-flex;align-items:center;min-height:40px;padding:4px 2px}
+@media(max-width:620px){.hm-top .back{min-width:40px;min-height:40px}}
