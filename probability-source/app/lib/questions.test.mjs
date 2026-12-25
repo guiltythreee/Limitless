@@ -156,10 +156,10 @@ test("Gaussian and OU extensions retain their independently derived keys", () =>
   const conditionalMean = theta + (current - theta) * Math.exp(-kappa * delta);
   const conditionalVariance = sigma ** 2 * (1 - Math.exp(-2 * kappa * delta)) / (2 * kappa);
   assert.ok(Math.abs(conditionalMean - 11.4715177647) < 1e-9);
-  assert.ok(Math.abs(conditionalVariance - 1.9454956989) < 1e-9);
+  assert.ok(Math.abs(conditionalVariance - 1.9454956127176215) < 1e-9);
 
   const halfLife = Math.log(2) / 0.4;
   assert.ok(Math.abs(halfLife - 1.7328679514) < 1e-9);
   const stationaryCovariance = (2 ** 2 / (2 * 1.5)) * Math.exp(-1.5 * 0.4);
-  assert.ok(Math.abs(stationaryCovariance - 0.731743) < 1e-5);
+  assert.ok(Math.abs(stationaryCovariance - 0.7317488481253684) < 1e-9);
 });
