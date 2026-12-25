@@ -42,7 +42,6 @@ export const rank03: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "An eigenvector of a matrix A is…", options: ["any vector in the null space of A", "a nonzero vector v with Av = λv for some number λ", "a vector of length one in any direction", "a vector perpendicular to every row of A"], answer: 1, difficulty: "easy", explanation: "An eigenvector keeps its direction under A and is only scaled by the eigenvalue λ. It must be nonzero." },
       { question: "What are the eigenvalues of [[3, 0], [0, −2]]?", options: ["3 and −2", "3 and 2", "0 and 1", "1 and −1"], answer: 0, difficulty: "easy", explanation: "A diagonal (or triangular) matrix has its diagonal entries as eigenvalues." },
       { question: "What is the characteristic polynomial of A = [[4, 1], [2, 3]]?", options: ["λ² − 7λ + 10", "λ² + 7λ + 10", "λ² − 7λ + 14", "λ² − 10λ + 7"], answer: 0, difficulty: "medium", explanation: "For 2 × 2 it is λ² − (tr A)λ + det A, with tr A = 7 and det A = 12 − 2 = 10." },
       { question: "A 2 × 2 matrix has trace 5 and determinant 6. What are its eigenvalues?", options: ["1 and 6", "−2 and −3", "2 and 3", "5 and 6"], answer: 2, difficulty: "medium", explanation: "They must add to 5 and multiply to 6. Solving λ² − 5λ + 6 = 0 gives λ = 2 and λ = 3." },
@@ -87,12 +86,8 @@ export const rank03: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "If A = PDP⁻¹ with D diagonal, the columns of P are…", options: ["the rows of A", "eigenvectors of A", "the eigenvalues of A", "the null space of A"], answer: 1, difficulty: "easy", explanation: "AP = PD says column j of P satisfies A pⱼ = λⱼ pⱼ, so the columns are eigenvectors, and D holds their eigenvalues." },
-      { question: "A 3 × 3 matrix has three distinct eigenvalues. Then A is…", options: ["singular", "symmetric", "not diagonalizable", "diagonalizable"], answer: 3, difficulty: "easy", explanation: "Eigenvectors for distinct eigenvalues are independent, so three distinct eigenvalues give three independent eigenvectors." },
-      { question: "A = PDP⁻¹ with D = diag(2, 3). What is A²?", options: ["P diag(4, 6) P⁻¹", "P diag(2, 3) P⁻¹", "diag(4, 9)", "P diag(4, 9) P⁻¹"], answer: 3, difficulty: "medium", explanation: "A² = PDP⁻¹PDP⁻¹ = PD²P⁻¹, and D² squares each diagonal entry." },
       { question: "Which of these matrices is defective, with too few independent eigenvectors?", options: ["[[2, 0], [0, 3]]", "[[1, 0], [0, 1]]", "[[1, 1], [0, 1]]", "[[0, 1], [1, 0]]"], answer: 2, difficulty: "medium", explanation: "[[1, 1], [0, 1]] has the repeated eigenvalue 1 but only one independent eigenvector. The others have n independent eigenvectors (the last has eigenvalues 1 and −1)." },
       { question: "A 3 × 3 matrix has eigenvalue 2 with algebraic multiplicity 3 but dim E₂ = 2. Is it diagonalizable?", options: ["No, because it has only 2 independent eigenvectors", "Yes, because it has three eigenvalues counted with multiplicity", "Yes, because the eigenvalue 2 is a real number", "Only if the matrix is also symmetric"], answer: 0, difficulty: "hard", explanation: "Diagonalisation needs 3 independent eigenvectors in total. Here all eigenvectors lie in a 2-dimensional eigenspace, so there are only 2." },
-      { question: "B = P⁻¹AP. Which property generally changes when A is replaced by B?", options: ["The eigenvalues", "The trace", "The eigenvectors", "The determinant"], answer: 2, difficulty: "hard", explanation: "Similar matrices share eigenvalues, trace and determinant, but their eigenvectors differ by the change of basis P." }
     ]
   },
   {
@@ -135,9 +130,7 @@ export const rank03: Lesson[] = [
       { question: "If u₀ = c₁v₁ + c₂v₂ with Avᵢ = λᵢvᵢ, then Aᵏu₀ equals…", options: ["c₁λ₁v₁ + c₂λ₂v₂", "c₁λ₁ᵏv₁ + c₂λ₂ᵏv₂", "(c₁ + c₂)(λ₁ + λ₂)ᵏ", "c₁v₁ᵏ + c₂v₂ᵏ"], answer: 1, difficulty: "easy", explanation: "Applying A k times multiplies each eigenvector component by its eigenvalue k times." },
       { question: "uₖ = Aᵏu₀ tends to 0 for every starting vector exactly when…", options: ["every eigenvalue is a positive number", "the determinant of A equals zero", "the matrix A is symmetric", "every eigenvalue satisfies |λ| < 1"], answer: 3, difficulty: "easy", explanation: "Each component decays like |λ|ᵏ, so everything vanishes only if all eigenvalues have magnitude below 1." },
       { question: "A has eigenvalues 0.9 and −0.5. What happens to uₖ = Aᵏu₀?", options: ["It blows up, dominated by the 0.9 component", "It oscillates forever at constant size because of −0.5", "It tends to 0, dominated by the 0.9 component", "It stays equal to u₀ since 0.9 is close to 1"], answer: 2, difficulty: "medium", explanation: "Both |0.9| and |−0.5| are below 1, so everything decays. The 0.9 component decays more slowly and dominates the long run." },
-      { question: "Which matrix is a valid transition matrix with columns summing to 1?", options: ["[[0.7, 0.3], [0.2, 0.8]]", "[[0.5, 0.5], [0.5, 0.6]]", "[[0.7, 0.2], [0.3, 0.8]]", "[[1, 1], [0, 1]]"], answer: 2, difficulty: "medium", explanation: "The columns of the first sum to 0.7 + 0.3 = 1 and 0.2 + 0.8 = 1. The second has rows (not columns) summing to 1." },
       { question: "For P = [[0.9, 0.5], [0.1, 0.5]], what is the steady state?", options: ["(1/2, 1/2)", "(0.9, 0.1)", "(1/6, 5/6)", "(5/6, 1/6)"], answer: 3, difficulty: "hard", explanation: "Pπ = π gives π₁ = 5π₂, and π₁ + π₂ = 1 gives π = (5/6, 1/6). Check: 0.9·(5/6) + 0.5·(1/6) = 5/6." },
-      { question: "The ratio Fₖ₊₁/Fₖ of consecutive Fibonacci numbers tends to…", options: ["1", "2", "(√5 − 1)/2", "(1 + √5)/2"], answer: 3, difficulty: "hard", explanation: "It tends to the dominant eigenvalue φ = (1 + √5)/2 ≈ 1.618 of [[1, 1], [1, 0]]. The value (√5 − 1)/2 is its reciprocal." }
     ]
   }
 ];
