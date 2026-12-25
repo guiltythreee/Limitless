@@ -1,7 +1,7 @@
 # Limitless visual development project
 
-**Status:** recovered and reconciled from #1505 onto current `main` (`945097dc870a4420055899194aef0eb81ea6a5c6`). Shared semantic foundation, theme adapters, Lectern offline-cache integration and strict 72-case browser QA are now on `integration/visual-foundation-mainline-945097-20261225`. Exact-head CI, strict rendered audit and human screenshot review remain required before merge.
-**Base:** `main` at `945097dc870a4420055899194aef0eb81ea6a5c6`.
+**Status:** recovered and reconciled from #1505 onto current `main` (`52f044c818366fbe3e35552de6f3748652b0334f`). Shared semantic foundation, theme adapters, Lectern offline-cache integration and strict 72-case browser QA are now on `integration/visual-foundation-mainline-945097-20261225`. Exact-head CI, strict rendered audit and human screenshot review remain required before merge.
+**Base:** `main` at `52f044c818366fbe3e35552de6f3748652b0334f`.
 **Current integration:** `integration/visual-foundation-mainline-945097-20261225`; source work preserved in draft [PR #1505](https://github.com/guiltythreee/Limitless/pull/1505) and its original branch.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
