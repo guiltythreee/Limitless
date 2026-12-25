@@ -1,8 +1,8 @@
 # Limitless visual quality assurance roadmap
 
-**Status:** recovered and reconciled onto current main in `integration/visual-foundation-mainline-945097-20261225`. Exact-source 72-case audit must pass with zero functional failures and zero serious or critical accessibility findings; manual review of generated screenshots remains mandatory.
+**Status:** first exact-source 72-case run completed with zero functional/layout failures and zero critical findings, but 21 serious light-theme contrast nodes. Targeted fixes for Competition, Game Theory and Lectern are committed; the exact-head rerun must reach zero serious/critical findings before merge. Manual review of screenshots remains mandatory.
 **Related foundation:** [PR #1499 — Shared visual foundation](https://github.com/guiltythreee/Limitless/pull/1499); [PR #1501 — Post-hydration account script](https://github.com/guiltythreee/Limitless/pull/1501).  
-**Working branch:** `integration/visual-foundation-mainline-945097-20261225`.
+**Working branch:** `integration/visual-foundation-mainline-945097-20261225` (PR #1526).
 **Purpose:** make visual quality a continuously verified property of the product, not a one-time redesign or a reviewer memory test.
 
 This is an internal engineering plan. It does not introduce a learner-facing dashboard, a second design system, or a blanket reskin.
