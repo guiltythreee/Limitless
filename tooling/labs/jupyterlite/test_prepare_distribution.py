@@ -91,6 +91,25 @@ class PrepareDistributionTests(unittest.TestCase):
             self.assertEqual(report["source_maps_removed"], 3)
             self.assertFalse(list(root.rglob("*.map")))
 
+    def test_preserves_source_map_text_inside_javascript_template_literals(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_distribution(root)
+            embedded_css = (
+                "const styles = `/*! Font Awesome\\n"
+                "/*# sourceMappingURL=data:application/json;base64,AAAA */\\n"
+                ".fa{display:inline-block}`;"
+            )
+            original = embedded_css + "\\n//# sourceMappingURL=bundle.js.map\\n"
+            (root / "bundle.js").write_text(original, encoding="utf-8")
+
+            prepare_distribution.prepare_distribution(root, "/probability/jupyterlite/")
+
+            cleaned = (root / "bundle.js").read_text(encoding="utf-8")
+            self.assertIn("/*# sourceMappingURL=data:application/json;base64,AAAA */", cleaned)
+            self.assertIn(".fa{display:inline-block}", cleaned)
+            self.assertNotIn("bundle.js.map", cleaned)
+
     def test_rejects_relative_base_url(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
