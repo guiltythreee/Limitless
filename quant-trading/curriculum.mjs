@@ -102,7 +102,8 @@ export const QUANT_CURRICULUM = {
           { q: "Minimise A/x + Bx for x > 0. Then evaluate it for A = 100, B = 0.04.", a: "Derivative: −A/x² + B = 0, so x = √(A/B), and the minimum value is 2√(AB). With A = 100, B = 0.04: x = 50 and the minimum is 4. (This is the shape of the cost trade-off in trade execution: a cost that falls with x plus one that rises with x.)" },
           { q: "A fund's return is +50% or −50% with equal probability each period. What is the average return, and what is the typical compounded growth per period?", a: "The average return is 0. The expected log growth is ½ ln(1.5) + ½ ln(0.5) = ½ ln(0.75) = −0.1438, so the typical growth factor is e^(−0.1438) = √0.75 = 0.866, a loss of 13.4% per period. This is Jensen's inequality at work: E[ln X] = −0.1438 < ln E[X] = 0." },
           { q: "Use Newton's method on f(x) = x² − 5, starting at x₀ = 2, for three steps.", a: "xₙ₊₁ = xₙ − (xₙ² − 5)/(2xₙ). x₁ = 2.25, x₂ = 2.236111, x₃ = 2.236068, which is √5 to six decimals." },
-          { q: "Show that ln x is concave and explain in one sentence what that says about E[ln X] and ln E[X].", a: "(ln x)'' = −1/x² < 0, so ln is concave. A concave function lies above its chords, so the average of the function values is below the function of the average: E[ln X] ≤ ln E[X]." }
+          { q: "Show that ln x is concave and explain in one sentence what that says about E[ln X] and ln E[X].", a: "(ln x)'' = −1/x² < 0, so ln is concave. A concave function lies above its chords, so the average of the function values is below the function of the average: E[ln X] ≤ ln E[X]." },
+          { q: "A strategy has gross factor 1 + 2f with probability 0.4 and 1 − f with probability 0.6, where 0 ≤ f < 1. Derive the fraction f that maximises expected log growth, and justify that it is the global maximum.", a: "g(f) = 0.4 ln(1 + 2f) + 0.6 ln(1 − f). Then g'(f) = 0.8/(1 + 2f) − 0.6/(1 − f). Setting this to zero gives 0.8(1 − f) = 0.6(1 + 2f), hence f = 0.1. Also g''(f) = −1.6/(1 + 2f)² − 0.6/(1 − f)² < 0 throughout the domain, so g is strictly concave and this stationary point is the unique global maximiser." }
         ]
       },
       {
@@ -124,7 +125,8 @@ export const QUANT_CURRICULUM = {
           { q: "A 10% simple return corresponds to what log return? How far is the quick estimate r − r²/2 from it?", a: "ln 1.1 = 0.09531. The estimate 0.10 − 0.005 = 0.095, so the estimate is within 0.0003." },
           { q: "Use 1/(1 − x) = 1 + x + x² + ... to sum 1 + 0.9 + 0.9² + ...", a: "With x = 0.9: 1/(1 − 0.9) = 10." },
           { q: "Use the binomial series (1 + x)^(1/2) = 1 + x/2 − x²/8 + ... to estimate √1.1.", a: "With x = 0.1: 1 + 0.05 − 0.00125 = 1.04875. The exact value is 1.0488088." },
-          { q: "Explain why e^x ≥ 1 + x for all x, using the series for x ≥ 0 and the idea of convexity for x < 0.", a: "For x ≥ 0 every term of the series is non-negative, so e^x ≥ 1 + x. For any x, e^x is convex and 1 + x is its tangent line at 0, and a convex function lies above its tangent lines, so the inequality holds for negative x too." }
+          { q: "Explain why e^x ≥ 1 + x for all x, using the series for x ≥ 0 and the idea of convexity for x < 0.", a: "For x ≥ 0 every term of the series is non-negative, so e^x ≥ 1 + x. For any x, e^x is convex and 1 + x is its tangent line at 0, and a convex function lies above its tangent lines, so the inequality holds for negative x too." },
+          { q: "For 0 ≤ r ≤ a, prove that r − ln(1 + r) lies between r²/[2(1 + a)] and r²/2. Use the result to bound the error in replacing a simple return of 10% by its log return.", a: "Since r − ln(1 + r) = ∫₀ʳ t/(1 + t) dt and 1/(1 + a) ≤ 1/(1 + t) ≤ 1 on 0 ≤ t ≤ r, integration gives r²/[2(1 + a)] ≤ r − ln(1 + r) ≤ r²/2. With r = a = 0.1, the gap lies between 0.01/2.2 ≈ 0.004545 and 0.005. The exact gap is 0.1 − ln(1.1) ≈ 0.004690." }
         ]
       },
       {
@@ -191,7 +193,8 @@ export const QUANT_CURRICULUM = {
           { q: "Find the radius of convergence of Σ k xᵏ using the ratio test, and the sum at x = 0.5.", a: "|aₖ₊₁/aₖ| = (k + 1)|x|/k → |x|, so it converges for |x| < 1: radius 1. Differentiating 1/(1 − x) gives Σ k xᵏ⁻¹ = 1/(1 − x)², so Σ k xᵏ = x/(1 − x)². At x = 0.5 this is 0.5/0.25 = 2." },
           { q: "A growing perpetuity pays 10 next year and grows 4% a year. At a 9% discount rate, what is it worth?", a: "C/(r − g) = 10/(0.09 − 0.04) = 200." },
           { q: "Find Σ from k = 1 to ∞ of k/2ᵏ.", a: "This is Σ k (1/2)ᵏ = x/(1 − x)² at x = 1/2, which equals 2." },
-          { q: "A fair coin is tossed until the first head. What is the expected number of tosses?", a: "The number of tosses is k with probability (1/2)ᵏ, so the mean is Σ k (1/2)ᵏ = 2." }
+          { q: "A fair coin is tossed until the first head. What is the expected number of tosses?", a: "The number of tosses is k with probability (1/2)ᵏ, so the mean is Σ k (1/2)ᵏ = 2." },
+          { q: "A growing perpetuity pays C at the end of year 1 and grows at rate g each year. Derive its present value at discount rate r, and state exactly when the infinite sum is finite (assume C > 0 and r, g > −1).", a: "The value is Σ from k = 1 to ∞ of C(1 + g)^(k−1)/(1 + r)^k. This is geometric with first term C/(1 + r) and ratio q = (1 + g)/(1 + r). It converges exactly when |q| < 1; under r, g > −1 the ratio is positive, so this is equivalent to g < r. Summing gives [C/(1 + r)]/[1 − (1 + g)/(1 + r)] = C/(r − g). If g ≥ r, the positive payment series does not converge." }
         ]
       }
     ],
