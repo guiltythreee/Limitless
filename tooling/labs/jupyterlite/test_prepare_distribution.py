@@ -96,11 +96,11 @@ class PrepareDistributionTests(unittest.TestCase):
             root = Path(directory)
             self.make_distribution(root)
             embedded_css = (
-                "const styles = `/*! Font Awesome\\n"
-                "/*# sourceMappingURL=data:application/json;base64,AAAA */\\n"
+                "const styles = `/*! Font Awesome\n"
+                "/*# sourceMappingURL=data:application/json;base64,AAAA */\n"
                 ".fa{display:inline-block}`;"
             )
-            original = embedded_css + "\\n//# sourceMappingURL=bundle.js.map\\n"
+            original = embedded_css + "\n//# sourceMappingURL=bundle.js.map\n"
             (root / "bundle.js").write_text(original, encoding="utf-8")
 
             prepare_distribution.prepare_distribution(root, "/probability/jupyterlite/")
