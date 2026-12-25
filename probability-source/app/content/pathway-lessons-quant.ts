@@ -43,7 +43,8 @@ export const quantExtensionLessons: Lesson[] = [
     quiz: [
       { question: "X is multivariate normal and a is a fixed vector. What is the distribution of aᵀX?", options: ["A one-dimensional normal", "A chi-square", "A uniform", "It depends on the correlations only"], answer: 0, difficulty: "easy", explanation: "Linear combinations of a Gaussian vector are normal, with mean aᵀμ and variance aᵀΣa." },
       { question: "Two assets each have volatility 10%, correlation 0.2, and weights 50/50. What is the portfolio volatility?", options: ["10.00%", "7.75%", "5.00%", "12.00%"], answer: 1, difficulty: "medium", explanation: "Variance = 0.25(0.01)+0.25(0.01)+2(0.25)(0.2)(0.01)=0.005+0.001=0.006, and √0.006=7.75%." },
-      { question: "X and Y are standard normals with correlation 0.8. What is the law of Y given X=−1?", options: ["N(−0.8, 0.36)", "N(−1, 1)", "N(−0.8, 0.64)", "N(0, 0.36)"], answer: 0, difficulty: "hard", explanation: "Mean = ρx = −0.8 and variance = 1−ρ² = 1−0.64 = 0.36, a standard deviation of 0.6." }
+      { question: "X and Y are standard normals with correlation 0.8. What is the law of Y given X=−1?", options: ["N(−0.8, 0.36)", "N(−1, 1)", "N(−0.8, 0.64)", "N(0, 0.36)"], answer: 0, difficulty: "hard", explanation: "Mean = ρx = −0.8 and variance = 1−ρ² = 1−0.64 = 0.36, a standard deviation of 0.6." },
+      { question: "Let X and Y be standard jointly normal with correlation 0.6. Set U=X+Y and V=X−Y. Which statement is correct?", options: ["Cov(U,V)=0 and U,V are independent", "Cov(U,V)=0 but U,V are dependent", "Cov(U,V)=0.6 and U,V are independent", "Cov(U,V)=1.2 and U,V are dependent"], answer: 0, difficulty: "hard", explanation: "Cov(U,V)=Cov(X+Y,X−Y)=Var(X)−Var(Y)+Cov(Y,X)−Cov(X,Y)=1−1+0=0. Since (U,V) is jointly normal, zero covariance implies independence; that implication would not hold for arbitrary variables." }
     ]
   },
   {
@@ -83,7 +84,8 @@ export const quantExtensionLessons: Lesson[] = [
     quiz: [
       { question: "What does a copula describe?", options: ["The marginal distributions only", "The dependence between variables apart from their margins", "The mean vector", "The sample size"], answer: 1, difficulty: "easy", explanation: "By Sklar's theorem, a copula carries the dependence structure, and the margins are specified separately." },
       { question: "U and V are uniform on [0,1] with V=1−U. What is P(U≤0.5, V≤0.5)?", options: ["0.25", "0.5", "0", "1"], answer: 2, difficulty: "medium", explanation: "If U≤0.5 then V=1−U≥0.5, so both can be at most 0.5 only on a set of probability zero. This equals max(0.5+0.5−1,0)=0." },
-      { question: "A Gaussian copula has parameter ρ=0.5. What is Kendall's τ?", options: ["0.5", "1/3", "0.483", "0.25"], answer: 1, difficulty: "hard", explanation: "τ=(2/π)arcsin(0.5)=(2/π)(π/6)=1/3. The value 0.483 is Spearman's ρₛ, not τ." }
+      { question: "A Gaussian copula has parameter ρ=0.5. What is Kendall's τ?", options: ["0.5", "1/3", "0.483", "0.25"], answer: 1, difficulty: "hard", explanation: "τ=(2/π)arcsin(0.5)=(2/π)(π/6)=1/3. The value 0.483 is Spearman's ρₛ, not τ." },
+      { question: "U and V have Uniform(0,1) margins and copula C. At u=0.8 and v=0.7, what are the sharp Fréchet–Hoeffding bounds for C(u,v)?", options: ["0.56 ≤ C(0.8,0.7) ≤ 0.7", "0.5 ≤ C(0.8,0.7) ≤ 0.7", "0.5 ≤ C(0.8,0.7) ≤ 0.8", "0 ≤ C(0.8,0.7) ≤ 0.56"], answer: 1, difficulty: "hard", explanation: "The lower bound is max(u+v−1,0)=max(0.5,0)=0.5 and the upper bound is min(u,v)=0.7. The product 0.56 is the independence copula value, not a universal lower bound." }
     ]
   },
   {
@@ -123,7 +125,8 @@ export const quantExtensionLessons: Lesson[] = [
     quiz: [
       { question: "For a Pareto law with tail index α=1.5, which statement is correct?", options: ["Mean and variance are both finite", "The mean is finite but the variance is infinite", "The mean is infinite", "All moments are finite"], answer: 1, difficulty: "easy", explanation: "E[Xᵏ] is finite only for k<α, so with α=1.5 the mean (k=1) is finite and the variance (k=2) is infinite." },
       { question: "X is Pareto with x_m=2 and α=4. Find P(X>6).", options: ["1/3", "1/81", "1/12", "1/64"], answer: 1, difficulty: "medium", explanation: "P(X>x)=(x_m/x)^α=(2/6)⁴=(1/3)⁴=1/81." },
-      { question: "Why is a normal model risky for tail events in returns?", options: ["It has too many parameters", "Its tail falls much faster than observed return tails, so extreme moves are understated", "It cannot have a mean", "It is always skewed"], answer: 1, difficulty: "hard", explanation: "Observed returns often have heavier tails. A normal model assigns tiny probabilities to moves that happen regularly, understating risk." }
+      { question: "Why is a normal model risky for tail events in returns?", options: ["It has too many parameters", "Its tail falls much faster than observed return tails, so extreme moves are understated", "It cannot have a mean", "It is always skewed"], answer: 1, difficulty: "hard", explanation: "Observed returns often have heavier tails. A normal model assigns tiny probabilities to moves that happen regularly, understating risk." },
+      { question: "IID Pareto observations have tail P(X>x)=(2/x)^3 for x≥2. For 100 observations, which expression gives the exact probability that their maximum exceeds 10?", options: ["100·(2/10)^3", "1−(1−(2/10)^3)^100", "(1−(2/10)^3)^100", "1−(2/10)^3"], answer: 1, difficulty: "hard", explanation: "A single observation exceeds 10 with probability 0.008. Independence gives P(max≤10)=(1−0.008)^100, so the exceedance probability is its complement. The first option is only a union-bound approximation." }
     ]
   },
   {
@@ -203,7 +206,8 @@ export const quantExtensionLessons: Lesson[] = [
     quiz: [
       { question: "What is E_P[dQ/dP] for a likelihood ratio between two probability measures?", options: ["0", "1", "It depends on Q", "Undefined"], answer: 1, difficulty: "easy", explanation: "E_P[dQ/dP]=Q(Ω)=1, because Q is a probability measure." },
       { question: "A stock at 100 moves to 110 or 95. The gross riskless return is 1.02. What is the risk-neutral probability of the up move?", options: ["0.4667", "0.5", "0.4", "0.6"], answer: 0, difficulty: "medium", explanation: "q=(1.02×100−95)/(110−95)=(102−95)/15=7/15=0.4667." },
-      { question: "A stock has drift 8%, the riskless rate is 2% and volatility is 20%. What is the market price of risk, and what drift does the stock have under the risk-neutral measure?", options: ["θ=0.3 and drift 2%", "θ=0.4 and drift 8%", "θ=0.3 and drift 8%", "θ=0.06 and drift 2%"], answer: 0, difficulty: "hard", explanation: "θ=(μ−r)/σ=0.06/0.2=0.3. Under Q the drift becomes r=2%; the volatility stays 20%." }
+      { question: "A stock has drift 8%, the riskless rate is 2% and volatility is 20%. What is the market price of risk, and what drift does the stock have under the risk-neutral measure?", options: ["θ=0.3 and drift 2%", "θ=0.4 and drift 8%", "θ=0.3 and drift 8%", "θ=0.06 and drift 2%"], answer: 0, difficulty: "hard", explanation: "θ=(μ−r)/σ=0.06/0.2=0.3. Under Q the drift becomes r=2%; the volatility stays 20%." },
+      { question: "Under P, two states have probabilities 1/4 and 3/4. The likelihood ratio Z=dQ/dP is 2 and 2/3 in those states, and payoff X is 10 and 4. What is E_Q[X]?", options: ["5", "6", "7", "8"], answer: 2, difficulty: "hard", explanation: "First verify E_P[Z]=(1/4)·2+(3/4)·(2/3)=1. Then E_Q[X]=E_P[ZX]=(1/4)·2·10+(3/4)·(2/3)·4=5+2=7." }
     ]
   },
   {
