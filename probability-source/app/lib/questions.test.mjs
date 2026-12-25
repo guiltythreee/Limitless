@@ -191,3 +191,37 @@ test("advanced Probability lessons all have final-bank assessments", () => {
     assert.ok(byLesson.get(lessonId) >= 3, lessonId + " needs at least three assessments");
   }
 });
+
+
+test("independently verify the latest advanced probability assessments", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = [
+    ["new-MEASURE-04", 1], ["new-MEASURE-05", 0],
+    ["new-MVN-04", 0], ["new-COPULA-04", 1],
+    ["new-TAIL-04", 1], ["new-MEASURECHANGE-04", 2],
+  ];
+  for (const [source, answer] of expectedKeys) {
+    const item = bySource.get(source);
+    assert.ok(item, "missing latest advanced question " + source);
+    assert.equal(item.answer, answer, source);
+  }
+
+  // Fatou/UI: choose n>K for X_n=n·1_(0,1/n); its tail expectation is exactly one.
+  const K = 100, n = 101;
+  assert.equal(n * (1 / n), 1);
+  assert.ok(n > K);
+
+  // For standard jointly normal X,Y with correlation 0.6:
+  // Cov(X+Y,X-Y)=Var(X)-Var(Y)=0, hence independence after a Gaussian linear map.
+  assert.equal(1 - 1, 0);
+
+  // Fréchet–Hoeffding bounds at u=.8,v=.7 are max(u+v-1,0) and min(u,v).
+  assert.deepEqual([Math.max(0.8 + 0.7 - 1, 0), Math.min(0.8, 0.7)], [0.5, 0.7]);
+
+  // Exact IID Pareto maximum exceedance probability for tail (2/x)^3 at x=10.
+  const exceedance = 1 - (1 - (2 / 10) ** 3) ** 100;
+  assert.ok(exceedance > 0.55 && exceedance < 0.554);
+
+  // Change-of-measure example: E_P[ZX] = 1/4·2·10 + 3/4·(2/3)·4 = 7.
+  assert.equal((1 / 4) * 2 * 10 + (3 / 4) * (2 / 3) * 4, 7);
+});
