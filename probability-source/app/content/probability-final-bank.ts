@@ -844,10 +844,10 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "0.3",
         "0.5",
         "0.7",
-        "0.9"
+        "0.8"
       ],
-      "answer": 2,
-      "explanation": "The symmetric difference is (A\\B)∪(B\\A), so P(A△B)=P(A)+P(B)−2P(A∩B)=0.6+0.4−0.2=0.8. The listed choices do not include 0.8, so this item must not be accepted as written.",
+      "answer": 3,
+      "explanation": "The symmetric difference is (A\\B)∪(B\\A), so P(A△B)=P(A)+P(B)−2P(A∩B)=0.6+0.4−0.2=0.8.",
       "difficulty": "medium",
       "source": "priority-event-01"
     },
@@ -856,11 +856,11 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "options": [
         "0.65",
         "0.75",
-        "0.80",
+        "0.85",
         "0.90"
       ],
       "answer": 2,
-      "explanation": "Inclusion–exclusion gives 0.5+0.4+0.3−0.2−0.1−0.1+0.05=0.85. The choices do not include 0.85, so the item is invalid as written and should be corrected before release.",
+      "explanation": "Inclusion–exclusion gives 0.5+0.4+0.3−0.2−0.1−0.1+0.05=0.85.",
       "difficulty": "hard",
       "source": "priority-event-02"
     },
@@ -885,8 +885,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "0.55",
         "0.75"
       ],
-      "answer": 1,
-      "explanation": "First find the intersection: P(A∩B)=0.55+0.40−0.75=0.20. Exactly one occurs with probability P(A∪B)−P(A∩B)=0.75−0.20=0.55. The options therefore omit the correct value; this item must be fixed before use.",
+      "answer": 2,
+      "explanation": "First find the intersection: P(A∩B)=0.55+0.40−0.75=0.20. Exactly one occurs with probability P(A∪B)−P(A∩B)=0.75−0.20=0.55.",
       "difficulty": "medium",
       "source": "priority-event-04"
     },
@@ -1002,10 +1002,10 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "Line 1",
         "Line 2",
         "Line 3",
-        "All three are equally likely"
+        "Lines 1 and 2 tie for the highest probability"
       ],
-      "answer": 2,
-      "explanation": "The joint defective shares are 0.60(0.01)=0.006, 0.30(0.02)=0.006 and 0.10(0.05)=0.005. The first two are tied, so the correct conclusion is actually that Lines 1 and 2 are equally likely and each is more likely than Line 3. None of the listed single-line choices captures that; the item is intentionally testing whether the options are adequate.",
+      "answer": 3,
+      "explanation": "The joint probabilities of being defective and coming from each line are 0.60(0.01)=0.006, 0.30(0.02)=0.006 and 0.10(0.05)=0.005. Normalising by their sum 0.017 gives posterior probabilities 6/17, 6/17 and 5/17. Lines 1 and 2 tie for the highest probability.",
       "difficulty": "hard",
       "source": "priority-part-02"
     },
