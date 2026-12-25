@@ -40,6 +40,10 @@ for (const directory of publishedDirectories) {
 }
 console.log(`Static asset exclusion policy passed (${requiredExclusions.length} exclusions; ${publishedDirectories.length} published route roots retained).`);
 
+// A bare "worker.js" also hides the offline compiler's worker.js, which breaks its download.
+assert.ok(ignoreEntries.has("/worker.js") && !ignoreEntries.has("worker.js"),
+  ".assetsignore must exclude only the root worker.js");
+
 if (process.argv.includes("--check-config")) process.exit(0);
 
 assert.match(

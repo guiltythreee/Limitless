@@ -42,7 +42,7 @@ supabase/schema.sql
 **/test-*.mjs
 
 # Worker and Wrangler implementation/configuration are not public site assets.
-worker.js
+/worker.js
 wrangler.jsonc
 
 # Mainline release automation waits until all five validated exports match their source commits.
