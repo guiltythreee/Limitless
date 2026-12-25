@@ -1,31 +1,36 @@
-# Current verified checkpoint — 26 December 2026
+# Current verified checkpoint — 26 December 2026 (visual validation complete)
 
-**Verified main:** `c99f9c8ce0f507e89f32b6bbd7784e1b6a5224a9`. The generated academic export reconciliation remains closed and deployed. The JupyterLite source-map fix and quantitative-finance mathematics reference audit have since merged.
+**Verified main:** `bcda0f1bd80f59c8a764787a511b65b8ca492f41`. The generated academic export reconciliation remains closed and deployed. The JupyterLite source-map fix, quantitative-finance mathematics repository audit and documentation checkpoint have merged.
 
-## Recently merged
+## Recently merged and verified
 
 - [PR #1550](https://github.com/guiltythreee/Limitless/pull/1550) merged as `a72c6428b0ba2379d14d5cd6c011e3c92bbf91c0`: preserves embedded JupyterLite source-map text.
-- [PR #1545](https://github.com/guiltythreee/Limitless/pull/1545) merged as `c99f9c8ce0f507e89f32b6bbd7784e1b6a5224a9`: adds the dated quantitative-finance mathematics GitHub repository audit. Its PR evidence gate passed after the Reuse Decision record was made explicit. The audit distinguishes pinned/licensed references from research-only repositories and does not copy unlicensed expressive content.
-- Post-merge Guideline checks for `c99f9c8ce0f507e89f32b6bbd7784e1b6a5224a9` passed (workflow run [#51837314011](https://github.com/guiltythreee/Limitless/actions/runs/51837314011)). No production deployment was requested by the documentation-only merge.
+- [PR #1545](https://github.com/guiltythreee/Limitless/pull/1545) merged as `c99f9c8ce0f507e89f32b6bbd7784e1b6a5224a9`: dated quantitative-finance mathematics GitHub repository audit.
+- [PR #1552](https://github.com/guiltythreee/Limitless/pull/1552) merged as `bcda0f1bd80f59c8a764787a511b65b8ca492f41`: records the validated visual work and current Mathematics curation hold. Its post-merge Guideline checks and dashboard security/contract tests passed (runs [#51841830210](https://github.com/guiltythreee/Limitless/actions/runs/51841830210), [#51841830356](https://github.com/guiltythreee/Limitless/actions/runs/51841830356)). The dispatcher ignores `docs/**`; no production deployment was triggered.
 
-## Visual accessibility and route-audit reconciliation — validated; merge approval pending
+## Visual accessibility and route audit — validated on current main; release approval pending
 
-- [PR #1553](https://github.com/guiltythreee/Limitless/pull/1553) is the consolidated current-main implementation for discipline accessibility/theme fixes and the 21-route visual audit. Exact head: `4e8761709edd5dbc4cf26fd52936f6827814f8e7`, based on main `c99f9c8ce0f507e89f32b6bbd7784e1b6a5224a9`.
-- Exact-head Site Visual Quality Acceptance [run #51837831428](https://github.com/guiltythreee/Limitless/actions/runs/51837831428) passed all 126 route/theme/viewport cases across 21 routes: zero failed cases, zero serious axe findings and zero critical findings. The artifact contains the machine-readable report and 130 screenshots.
-- Exact-head open-source tooling validation [run #51837831561](https://github.com/guiltythreee/Limitless/actions/runs/51837831561) passed. Five academic exports and isolated Cloudflare asset-tree assembly passed. Guideline, navigation, content-processing, offline acceptance and PR evidence checks passed.
-- Reviewed the four changed discipline routes (Combinatorics, Guesstimation, Humanities and Computer Science) in light/dark desktop, 200% reflow and mobile screenshots. No clipping, horizontal overflow, broken visual hierarchy or theme regression was observed.
-- The Cloudflare deployment workflow's PR validation job `validate-static-asset-policy` passed, while its production `deploy` and live-site marker jobs were skipped as intended for a pull-request event. A merge to main may invoke the trusted release dispatcher; **do not merge #1553 until the repository owner approves that main-branch merge/release boundary.**
-- Earlier overlapping PRs [#1543](https://github.com/guiltythreee/Limitless/pull/1543), [#1549](https://github.com/guiltythreee/Limitless/pull/1549) and [#1551](https://github.com/guiltythreee/Limitless/pull/1551) were closed as superseded by #1553. Their branches remain preserved for provenance and recovery; no source work was discarded.
+- [PR #1554](https://github.com/guiltythreee/Limitless/pull/1554) is the consolidated six-file implementation for Combinatorics, Guesstimation, Humanities and Computer Science accessibility/theme fixes plus the 21-route site audit. Exact head: `70304a15a2175e2f1e8df6407dc3f21c511d4ab6`, based directly on main `bcda0f1bd80f59c8a764787a511b65b8ca492f41`; six commits ahead, zero behind.
+- Exact-head Site Visual Quality Acceptance [run #51841972995](https://github.com/guiltythreee/Limitless/actions/runs/51841972995) passed 126 route/theme/viewport cases across 21 routes: **zero failed cases, zero serious axe findings and zero critical findings**. Screenshot/report artifact: [#17870262197](https://github.com/guiltythreee/Limitless/actions/runs/51841972995).
+- Exact-head Open-source tooling validation [run #51841973428](https://github.com/guiltythreee/Limitless/actions/runs/51841973428), all five academic export builds, isolated asset-tree assembly, Content Processing Engine, Standalone Offline Export Acceptance, P6 learning-player contracts, navigation, search, Visual Guidelines Gate, Guideline checks and Cloudflare static-asset policy checks passed.
+- Reviewed the four changed routes in light/dark desktop, 200% reflow and mobile screenshots. No clipping, horizontal overflow, broken hierarchy or theme regression observed.
+- Cloudflare PR validation's `validate-static-asset-policy` passed; its production `deploy` job was skipped for the pull-request event. **Do not merge #1554 until the repository owner approves the main-branch merge/release boundary**, because a main push may invoke the trusted freshness-gated release dispatcher.
+- Earlier overlapping PRs [#1543](https://github.com/guiltythreee/Limitless/pull/1543), [#1549](https://github.com/guiltythreee/Limitless/pull/1549), [#1551](https://github.com/guiltythreee/Limitless/pull/1551) and the previously validated but stale-base [#1553](https://github.com/guiltythreee/Limitless/pull/1553) are closed as superseded. Their branches remain preserved for provenance and recovery.
+
+## Dependency upgrade hold
+
+- [PR #692](https://github.com/guiltythreee/Limitless/pull/692), TypeScript 5.9.3 to 7.0.2 for `metallurgy-source`, is Draft on current main after Dependabot rebased it to head `b76333de33583b4acd871533544d7e88a0d97e58`.
+- Three exact-head jobs fail with the same root cause: the installed TypeScript package does not expose `transpileModule` (Metallurgy regression, Metallurgy question-quality and shared study-engine tests). Keep the upgrade blocked until all consumers are migrated to a supported transpilation boundary or the version is held. No dependency change was merged.
 
 ## Mathematics content standard and curation — held for review
 
-- [PR #1542](https://github.com/guiltythreee/Limitless/pull/1542) proposes the permanent Mathematics Content Standard and a broad first curation tranche. It currently changes 78 files and is 158 commits ahead of its base; GitHub reports it non-mergeable against current main.
-- Its own `docs/MATHEMATICS_CONTENT_CURATION_2026-12-25.md` explicitly says the work is a first pass, not a semantic certification. Independent verification of retained/new mathematical answers and full curriculum coverage remains incomplete; multiple thin/empty lesson banks are recorded as open gaps.
-- Do not merge this branch wholesale or treat the structural validators as proof of mathematical correctness. Preserve the existing branch and resolve its base/conflicts separately, then complete independent subject-matter verification before accepting the affected question-bank changes.
+- [PR #1542](https://github.com/guiltythreee/Limitless/pull/1542) proposes the permanent Mathematics Content Standard and a broad first curation tranche. It changes 78 files and is non-mergeable against its stale base.
+- Its own `docs/MATHEMATICS_CONTENT_CURATION_2026-12-25.md` labels the work a first pass, not a semantic certification. Independent verification of retained/new mathematical answers, full curriculum coverage and thin/empty assessment banks remains incomplete.
+- Do not merge the branch wholesale or treat structural validators as proof of mathematical correctness. Preserve its work and reconcile it separately before accepting affected question-bank changes.
 
 ## Release boundary
 
-No production deployment was triggered by the documentation-only PR #1545. The five-export production release remains the deployment recorded below in the historical checkpoint. The visual PR #1551 has its deploy job skipped in PR validation; any main-branch release remains subject to the repository's freshness/release gate.
+The latest production deployment remains the previously verified five-export release recorded below. PR #1554 has passed non-production validation only; no new production deployment was performed or requested.
 
 ---
 
