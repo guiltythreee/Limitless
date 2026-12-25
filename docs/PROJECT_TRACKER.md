@@ -3794,6 +3794,9 @@ Branch `claude/book-exercise-topics`. All 506 Book 02 end-of-chapter exercises a
 
 Expected value trial: the interview and hard answers agree with published sources (MIT 18.310 quicksort notes; arXiv 1910.02515 boarding pass; cut-the-knot first ace and runs; futilitycloset red card; mathwithbaddrawings even rolls; Nagy dice collection; quantinterview ant on a cube; UNK coin patterns). Sources confirm answers, not difficulty labels. Lesson 09.1 gained 8 practice problems (3 warm-up, 4 interview, 1 hard), and every textbook "Problem" solution in the Probability lessons is now hidden until opened. The other lessons are not yet rewritten to the rulebook.
 
+# Probability Chapter 1 study aids — 25 December 2026
+
+Branch `claude/probability-chapter-1`. All 15 sequence 09 lessons gained an opening problem (solved at the end) and a failure case; all 50 textbook problems gained a level (11 warm-up, 34 interview, 5 hard), three hints and a common mistake. Numeric answers rechecked by code. Not compared with published sources, not blind-solved, not reviewed by a person. Open: some problems use ideas from later lessons (1.6, 1.19, 1.26, 1.27, 1.34, 1.36; flagged in hint 1); Buffon and Bertrand are explained twice.
 ---
 
 # Mathematics correctness merge checkpoint — 24 December 2026
