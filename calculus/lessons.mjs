@@ -87,7 +87,7 @@ applications: { html: r`
 <p>Name the variable, write the quantity, use the constraint to leave one variable, differentiate, check.</p>
 <p><b>Example.</b> Rectangle with perimeter 20: \(A=x(10-x)\), \(A'=10-2x=0\), so \(x=5\) and \(A=25\).</p>`,
 quiz: [
-[r`Maximum of \(x^2\) on \([-1,3]\)`,["0","1","9","3"],2,"Compare −1, 0 and 3: values 1, 0, 9."],
+[r`Maximum of \(x^2\) on \([-1,3]\)`,["0","1","9","3"],2,"Compare −1, 0 and 3: values 1, 0, 9."]]},
 };
 
 // Publish only the reviewed extensions supplied for the Calculus section.
