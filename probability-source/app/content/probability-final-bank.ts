@@ -1103,10 +1103,10 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
     {
       "question": "A factory has three production lines that account for 100% of output. Defect rates are 1%, 2% and 5%; the output shares are 60%, 30% and 10%. An item is defective. Which line is most likely to have produced it?",
       "options": [
-        "Line 1",
-        "Line 2",
-        "Line 3",
-        "Lines 1 and 2 tie for the highest probability"
+        "Line 1 only",
+        "Line 2 only",
+        "Line 3 only",
+        "Lines 1 and 2 tie"
       ],
       "answer": 3,
       "explanation": "The joint probabilities of being defective and coming from each line are 0.60(0.01)=0.006, 0.30(0.02)=0.006 and 0.10(0.05)=0.005. Normalising by their sum 0.017 gives posterior probabilities 6/17, 6/17 and 5/17. Lines 1 and 2 tie for the highest probability.",
@@ -3218,10 +3218,10 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
     {
       "question": "Which statements about independence are true? Select all that apply.",
       "options": [
-        "Mutual independence of n events requires the product rule for all 2^n-n-1 sub-collections of size at least 2.",
-        "Pairwise independence implies mutual independence.",
-        "If P(A)=0, then A is independent of every event.",
-        "If P(A)=1, then A is independent of every event."
+        "The product rule holds for every subcollection of size at least two.",
+        "Pairwise independence guarantees independence of the full family.",
+        "A null event is independent of every event.",
+        "A probability-one event is independent of every event."
       ],
       "answer": 0,
       "answers": [
