@@ -40,7 +40,13 @@ const generatedExport = [
   "+++ b/statistics/_next/static/chunks/compiled.css",
   "+ .compiled { color: #fff; background: linear-gradient(90deg, #000, #fff); font-size: 10px; }",
   "+++ b/probability/_next/static/chunks/compiled.css",
-  "+ .compiled { outline: none; transition: all .2s ease; }"
+  "+ .compiled { outline: none; transition: all .2s ease; }",
+  "+++ b/logical-reasoning/_next/static/chunks/compiled.css",
+  "+ .compiled { color: red; }",
+  "+++ b/linear-algebra/_next/static/chunks/compiled.css",
+  "+ .compiled { font-size: 8px; }",
+  "+++ b/metallurgy/_next/static/chunks/compiled.css",
+  "+ .compiled { outline: 0; }"
 ].join("\n");
 assert.deepEqual(inspectAddedCssLines(generatedExport), []);
 
