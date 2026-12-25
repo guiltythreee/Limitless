@@ -8094,6 +8094,32 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "difficulty": "medium",
       "source": "new-MEASURE-03",
       "explanation": "The dominated convergence theorem applies because there is pointwise a.s. convergence and one integrable dominating variable Y. It yields E[|Xₙ−X|]→0 and hence E[Xₙ]→E[X]."
+    },
+    {
+      "question": "If Xₙ≥0, which inequality is guaranteed by Fatou's lemma?",
+      "options": [
+        "lim inf E[Xₙ] ≤ E[lim inf Xₙ]",
+        "E[lim inf Xₙ] ≤ lim inf E[Xₙ]",
+        "E[Xₙ] must converge to E[X]",
+        "E[sup Xₙ] = sup E[Xₙ]"
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-MEASURE-04",
+      "explanation": "Fatou's lemma gives E[lim inf Xₙ]≤lim inf E[Xₙ] for nonnegative measurable random variables. It is a one-sided inequality; equality or interchange of limit and expectation needs stronger hypotheses."
+    },
+    {
+      "question": "Let U be Uniform(0,1) and Xₙ=n·1{U<1/n}. Although Xₙ→0 almost surely and E[Xₙ]=1 for every n, which condition explains why expectation convergence fails?",
+      "options": [
+        "The family is not uniformly integrable: for every K, supₙ E[|Xₙ|1{|Xₙ|>K}]=1",
+        "The sequence is not integrable",
+        "Bounded expectations imply uniform integrability",
+        "The sequence does not converge almost surely"
+      ],
+      "answer": 0,
+      "difficulty": "hard",
+      "source": "new-MEASURE-05",
+      "explanation": "For any K choose n>K. Then Xₙ=n on an event of probability 1/n, so E[|Xₙ|1{|Xₙ|>K}]=1. The tail expectation does not vanish uniformly, hence the family is not uniformly integrable; bounded first moments alone are insufficient."
     }
   ],
   "multivariate-normal": [
@@ -8135,6 +8161,19 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "difficulty": "hard",
       "source": "new-MVN-03",
       "explanation": "For a bivariate normal, Var(Y|X=x)=σY²(1−ρ²)=9(1−0.25)=6.75, independent of x."
+    },
+    {
+      "question": "Let X and Y be standard jointly normal with correlation 0.6. Set U=X+Y and V=X−Y. Which statement is correct?",
+      "options": [
+        "Cov(U,V)=0 and U,V are independent",
+        "Cov(U,V)=0 but U,V are dependent",
+        "Cov(U,V)=0.6 and U,V are independent",
+        "Cov(U,V)=1.2 and U,V are dependent"
+      ],
+      "answer": 0,
+      "difficulty": "hard",
+      "source": "new-MVN-04",
+      "explanation": "Cov(U,V)=Cov(X+Y,X−Y)=Var(X)−Var(Y)+Cov(Y,X)−Cov(X,Y)=1−1+0=0. Since (U,V) is jointly normal, zero covariance implies independence; that implication is not true for arbitrary variables."
     }
   ],
   "copulas-dependence": [
@@ -8152,7 +8191,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Sklar's theorem represents a joint distribution through its marginal CDFs and a copula that captures dependence. For continuous margins the copula is unique."
     },
     {
-      "question": "For a Gaussian copula with correlation parameter ρ strictly below 1, what is its asymptotic upper-tail dependence coefficient?",
+      "question": "For a Gaussian copula with |ρ|<1, what is its asymptotic upper-tail dependence coefficient?",
       "options": [
         "1",
         "ρ",
@@ -8176,11 +8215,24 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "difficulty": "hard",
       "source": "new-COPULA-03",
       "explanation": "For a Gaussian copula, τ=(2/π)arcsin(ρ). With ρ=0.5, arcsin(0.5)=π/6, so τ=1/3."
+    },
+    {
+      "question": "U and V have Uniform(0,1) margins and copula C. At u=0.8 and v=0.7, what are the sharp Fréchet–Hoeffding bounds for C(u,v)?",
+      "options": [
+        "0.56 ≤ C(0.8,0.7) ≤ 0.7",
+        "0.5 ≤ C(0.8,0.7) ≤ 0.7",
+        "0.5 ≤ C(0.8,0.7) ≤ 0.8",
+        "0 ≤ C(0.8,0.7) ≤ 0.56"
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-COPULA-04",
+      "explanation": "The lower bound is max(u+v−1,0)=0.5 and the upper bound is min(u,v)=0.7. The product 0.56 is the independence-copula value, not a universal lower bound."
     }
   ],
   "heavy-tails-extremes": [
     {
-      "question": "For a Pareto distribution with tail P(X>x)=(xₘ/x)^α for x≥xₘ, when is E[Xᵏ] finite?",
+      "question": "For a Pareto distribution with tail P(X>x)=(xₘ/x)^α for x≥xₘ and positive k, when is E[Xᵏ] finite?",
       "options": [
         "Exactly when k>α",
         "Exactly when k<α",
@@ -8190,7 +8242,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "medium",
       "source": "new-TAIL-01",
-      "explanation": "The Pareto k-th moment exists precisely for k<α. In particular the mean is finite for α>1 and the variance is finite for α>2."
+      "explanation": "For positive k, the Pareto k-th moment exists precisely when k<α. In particular the mean is finite for α>1 and the variance is finite for α>2."
     },
     {
       "question": "If IID Pareto observations have tail index α, what is the typical order of the sample maximum Mₙ?",
@@ -8217,6 +8269,19 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "difficulty": "hard",
       "source": "new-TAIL-03",
       "explanation": "For 1<α<2 the first moment exists but the second does not. The sample mean can still converge to the finite expectation under the usual IID integrability conditions, but its fluctuations are not governed by the classical finite-variance Gaussian CLT."
+    },
+    {
+      "question": "IID Pareto observations have tail P(X>x)=(2/x)^3 for x≥2. For 100 observations, which expression gives the exact probability that their maximum exceeds 10?",
+      "options": [
+        "100·(2/10)^3",
+        "1−(1−(2/10)^3)^100",
+        "(1−(2/10)^3)^100",
+        "1−(2/10)^3"
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-TAIL-04",
+      "explanation": "A single observation exceeds 10 with probability (2/10)^3=0.008. Independence gives P(max≤10)=(1−0.008)^100, so the exceedance probability is its complement. The first option is only a union-bound approximation."
     }
   ],
   "change-of-measure": [
@@ -8258,6 +8323,19 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "difficulty": "medium",
       "source": "new-MEASURECHANGE-03",
       "explanation": "A risk-neutral measure is a pricing measure under which discounted traded prices are martingales. It is not generally the physical forecasting distribution, and it does not eliminate risk."
+    },
+    {
+      "question": "Under P, two states have probabilities 1/4 and 3/4. The likelihood ratio Z=dQ/dP is 2 and 2/3 in those states, and payoff X is 10 and 4. What is E_Q[X]?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "answer": 2,
+      "difficulty": "hard",
+      "source": "new-MEASURECHANGE-04",
+      "explanation": "First verify E_P[Z]=(1/4)·2+(3/4)·(2/3)=1. Then E_Q[X]=E_P[ZX]=(1/4)·2·10+(3/4)·(2/3)·4=5+2=7."
     }
   ]
 };
