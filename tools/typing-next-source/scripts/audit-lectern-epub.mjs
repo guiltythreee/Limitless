@@ -717,10 +717,24 @@ try {
         assert.ok(packageZip.file(ncxPath), fixture.key + " output must retain its EPUB2 NCX when declared");
         if (fixture.expectNcxChapterPruning) {
           const ncxText = await packageZip.file(ncxPath).async("string");
-          const selectedHref = index === 0 ? "chapter-one.xhtml" : "chapter-two.xhtml";
-          const excludedHref = index === 0 ? "chapter-two.xhtml" : "chapter-one.xhtml";
-          assert.ok(ncxText.includes(selectedHref), fixture.key + " NCX must retain the selected chapter target");
-          assert.ok(!ncxText.includes(excludedHref), fixture.key + " NCX must prune the unselected chapter target; index=" + index + "; expected spine=" + expectedSpineIds.join(",") + "; actual spine=" + actualSpineIds.join(",") + "; NCX=" + ncxText.slice(0, 1200));
+          const selectedArchivePaths = new Set(actualSpineIds.map(id => {
+            const item = packageManifest.get(id);
+            assert.ok(item?.href, fixture.key + " selected spine item must have a manifest href");
+            const href = decodeURIComponent(item.href.split(/[?#]/, 1)[0]);
+            return path.posix.normalize(href.startsWith("/")
+              ? href.replace(/^\\/+/, "")
+              : path.posix.join(path.posix.dirname(packageOpfPath), href));
+          }));
+          const ncxTargets = [...ncxText.matchAll(/<content\\b[^>]*\\bsrc=["']([^"']+)["']/gi)].map(match => {
+            const href = decodeURIComponent(match[1].split(/[?#]/, 1)[0]);
+            return path.posix.normalize(href.startsWith("/")
+              ? href.replace(/^\\/+/, "")
+              : path.posix.join(path.posix.dirname(ncxPath), href));
+          });
+          assert.ok(ncxTargets.some(target => selectedArchivePaths.has(target)),
+            fixture.key + " NCX must retain a target in the selected spine; selected=" + [...selectedArchivePaths].join(",") + "; targets=" + ncxTargets.join(","));
+          assert.ok(ncxTargets.every(target => selectedArchivePaths.has(target)),
+            fixture.key + " NCX must prune targets outside the selected spine; selected=" + [...selectedArchivePaths].join(",") + "; targets=" + ncxTargets.join(","));
         }
       }
     }
