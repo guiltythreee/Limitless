@@ -115,3 +115,7 @@ assert.ok(quantTrading.includes("--q-bg: var(--ll-bg)") && quantTrading.includes
 assert.ok(quantTrading.includes("font-size: 1rem") && quantTrading.includes("line-height: 1.7"), "Quant Trading reading copy must use the shared readable type scale");
 const visualAudit = readFileSync(new URL("../tooling/web-quality/audit-site-visual-quality.mjs", import.meta.url), "utf8");
 assert.ok(visualAudit.includes('{ id: "quant-trading", path: "/quant-trading/" }'), "Quant Trading must be covered by the site-wide visual audit");
+for (const routeId of ["probability-practice", "linear-algebra-practice", "logical-reasoning-practice"]) {
+  assert.ok(visualAudit.includes(`id: "${routeId}"`) && visualAudit.includes("preparePracticeReview: true"), `${routeId} must be audited in the answered-question review state`);
+}
+assert.ok(visualAudit.includes('page.locator("button.rowq").first()') && visualAudit.includes('page.getByRole("button", { name: "Retry question" })'), "Practice audit must reach the real retry state, not only the landing view");
