@@ -14,6 +14,7 @@ const requiredFiles = [
   "app/content/pathway-lessons-quant.ts",
   "app/content/probability-pack.ts",
   "app/content/probability-chapters-01-05-additions.ts",
+  "app/content/probability-depth-additions.ts",
   "app/content/pathways.ts",
   "app/content/coverage.ts",
 ];
