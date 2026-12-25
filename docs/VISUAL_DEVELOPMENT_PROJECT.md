@@ -1,7 +1,7 @@
 # Limitless visual development project
 
-**Status:** foundation PR #1526, Statistics/Quant Trading adoption PR #1528, generated-export policy correction PR #1539, and the Statistics, Linear Algebra and Logical Reasoning exports (#1532–#1534) are merged. The #1528 96-case browser audit and the exact-head export/browser checks passed. Probability export PR #1535 is validated but intentionally held as Draft pending approval for the automatic production release.
-**Base:** current mainline `af6256d0105d5c36eb0999896fc62e1f292a93d5`.
+**Status:** foundation PR #1526, Statistics/Quant Trading adoption PR #1528, generated-export policy correction PR #1539, and all five generated academic exports (#1532–#1535 and #1537) are merged. The #1528 96-case browser audit and exact-head export/browser checks passed. Probability PR #1535 was approved and merged; Cloudflare deployment #2906 completed successfully and production route/browser/search checks passed.
+**Base:** verified mainline `dca5f2dfc11fff0473f5be21cf7e45085b3484c5`.
 **Merged follow-up:** PR #1528 / `feat/visual-adopt-statistics-quant-trading-20261225`; passing source backup: `backup/visual-adoption-clean-mainline-96case-passing-20261225`. Original source work remains preserved in the old #1505 branch; #1505 is closed as superseded.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
