@@ -118,4 +118,4 @@ assert.ok(visualAudit.includes('{ id: "quant-trading", path: "/quant-trading/" }
 for (const routeId of ["probability-practice", "linear-algebra-practice", "logical-reasoning-practice"]) {
   assert.ok(visualAudit.includes(`id: "${routeId}"`) && visualAudit.includes("preparePracticeReview: true"), `${routeId} must be audited in the answered-question review state`);
 }
-assert.ok(visualAudit.includes('page.locator("button.rowq").first()') && visualAudit.includes('page.getByRole("button", { name: "Retry question" })'), "Practice audit must reach the real retry state, not only the landing view");
+assert.ok(visualAudit.includes('page.locator("button.rowq").first()') && visualAudit.includes('page.getByRole("button", { name: "Retry question" })') && visualAudit.includes('page.locator(".learning-player-attempts__item").first()'), "Practice audit must reach the real retry state and attempt history, not only the landing view");
