@@ -564,6 +564,7 @@ try {
   }));
   if (interruptedState.current?.sourceCode !== code || interruptedState.mirror?.sourceCode !== interruptedCode) fail("an interrupted draft transaction replaced the last good record or lost its browser recovery copy");
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  if (await page.locator("#codeforces-problems").getAttribute("open") !== null) fail("the explorer should be collapsed after a fresh page load");
   await page.locator("#codeforces-problems .cf-explorer-summary").click();
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
@@ -589,6 +590,7 @@ try {
   }));
   if (quotaState.current?.sourceCode !== interruptedCode || quotaState.mirror?.sourceCode !== quotaCode) fail("a quota failure replaced the last good draft or lost its recovery copy");
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  if (await page.locator("#codeforces-problems").getAttribute("open") !== null) fail("the explorer should be collapsed after a fresh page load");
   await page.locator("#codeforces-problems .cf-explorer-summary").click();
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
@@ -821,6 +823,7 @@ try {
   await page.evaluate((id) => window.LimitlessCodeforcesOffline.removeCustomTest(id), stressCounterexample.id);
 
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  if (await page.locator("#codeforces-problems").getAttribute("open") !== null) fail("the explorer should be collapsed after a fresh page load");
   await page.locator("#codeforces-problems .cf-explorer-summary").click();
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
