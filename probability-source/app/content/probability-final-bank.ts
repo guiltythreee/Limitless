@@ -2270,15 +2270,15 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "inclusion-exclusion-b09"
     },
     {
-      "question": "A 5-card poker hand is dealt from a standard deck. What is the probability that it contains at least one card of each of the four suits?",
+      "question": "A database has 100 records. 60 contain field A, 45 contain field B, 35 contain field C, 25 contain both A and B, 15 contain both A and C, 20 contain both B and C, and 10 contain all three. How many records contain none of the fields?",
       "options": [
-        "0.105",
-        "0.114",
-        "0.264",
-        "0.527"
+        "20",
+        "10",
+        "5",
+        "0"
       ],
-      "answer": 2,
-      "explanation": "Answer (C). All four suits in 5 cards means exactly one suit appears twice. Choose that suit (4 ways), its two cards (C(13,2) = 78), and one card from each other suit (13³): 4 × 78 × 2197 = 685,464 hands out of C(52,5) = 2,598,960, so P ≈ 0.264. Why the others are wrong: (A) Requires the FIRST four cards to be of four different suits. The fifth card can complete the set in other orders too. (B) Takes 1 − 4·P(a given suit is missing) and stops, forgetting the overlap terms of inclusion-exclusion. (D) Chooses one card from each suit (13⁴) and then any fifth card (48). Each hand is counted twice, once for each of the two cards in the repeated suit.",
+      "answer": 1,
+      "explanation": "By inclusion–exclusion, the union has 60+45+35−25−15−20+10=90 records, so 100−90=10 contain none. (A) omits the triple-overlap correction; (C) overcorrects the triple overlap; (D) incorrectly treats the union as all 100 records.",
       "difficulty": "hard",
       "source": "new-N41"
     },
@@ -2952,15 +2952,15 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "new-P01"
     },
     {
-      "question": "A 5-card poker hand is dealt from a standard 52-card deck. Given that the hand contains at least one ace, what is the probability that it contains at least two aces?",
+      "question": "Two suppliers provide 70% and 30% of a factory's components. Their defect rates are 2% and 6%, respectively. Given that a component is defective, what is the probability it came from the second supplier?",
       "options": [
-        "0.221",
-        "0.042",
-        "0.122",
-        "0.341"
+        "0.3000",
+        "0.4375",
+        "0.5625",
+        "0.7000"
       ],
       "answer": 2,
-      "explanation": "Answer (C). P(no ace) = C(48,5)/C(52,5) = 0.6588, so P(≥1 ace) = 0.3412. P(exactly one ace) = 4·C(48,4)/C(52,5) = 0.2995, so P(≥2 aces) = 1 − 0.6588 − 0.2995 = 0.0417. Conditional probability = 0.0417 / 0.3412 ≈ 0.122. Why the others are wrong: (A) This is the answer if you are told the hand holds a particular ace (say the ace of spades). “At least one ace” is a weaker piece of information. (B) This is P(at least two aces) with no conditioning at all. (D) This is P(at least one ace), the denominator, reported as the answer.",
+      "explanation": "The joint probability of supplier 2 and a defect is 0.30·0.06=0.018. The total defect probability is 0.70·0.02+0.30·0.06=0.032. The posterior is 0.018/0.032=0.5625. (A) is the prior supplier share; (B) is the complementary posterior; (D) is neither the prior nor the posterior.",
       "difficulty": "hard",
       "source": "new-P11"
     },
@@ -4487,15 +4487,15 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "new-N36"
     },
     {
-      "question": "You can repeatedly bet any fraction of your current wealth on a coin that pays even money (win +1 per 1 bet, lose the stake) and lands in your favour with probability 0.6. Which fraction maximises the long-run growth rate of your wealth?",
+      "question": "A discrete random variable X takes values 0, 1 and 2 with probabilities 0.2, 0.5 and 0.3. What is E[X]?",
       "options": [
-        "20%",
-        "60%",
-        "100%",
-        "40%"
+        "1.1",
+        "1.0",
+        "1.3",
+        "0.8"
       ],
       "answer": 0,
-      "explanation": "Answer (A). Growth rate per bet g(f) = 0.6 ln(1 + f) + 0.4 ln(1 − f). Setting g′(f) = 0.6/(1+f) − 0.4/(1−f) = 0 gives f = 0.6 − 0.4 = 0.2. For even-money bets the Kelly fraction is p − q. Why the others are wrong: (B) Bets 60%, the win probability. That bets too much, and large swings eat the growth rate. (C) Maximises expected wealth after one bet by betting everything. A single loss would wipe you out. (D) Uses 2(p − q) = 0.4. The edge is p − q = 0.2.",
+      "explanation": "E[X]=0·0.2+1·0.5+2·0.3=1.1. (B) omits the contribution from X=2; (C) overweights the largest value; (D) treats the probability at X=0 as if it contributed a positive value.",
       "difficulty": "medium",
       "source": "new-N37"
     },
@@ -4526,15 +4526,15 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "new-N38"
     },
     {
-      "question": "In chuck-a-luck you bet $1 on one number, then three fair dice are rolled. For each die that shows your number you win $1 and keep your $1 stake. If no die shows your number you lose your $1. What is your expected profit per game, in dollars?",
+      "question": "A random variable X takes values −1, 0 and 2 with probabilities 0.2, 0.5 and 0.3. What is Var(X)?",
       "options": [
-        "-0.167",
-        "0.000",
-        "-0.079",
-        "+0.079"
+        "0.84",
+        "1.40",
+        "1.24",
+        "0.96"
       ],
       "answer": 2,
-      "explanation": "Answer (C). Number of matches k ~ Binomial(3, 1/6). P(0) = 125/216 (lose $1), P(1) = 75/216 (win $1), P(2) = 15/216 (win $2), P(3) = 1/216 (win $3). E = (−125 + 75 + 30 + 3)/216 = −17/216 ≈ −0.079. Why the others are wrong: (A) This would be the loss rate of a single-die game with these stakes. Three dice change the payouts and the chance of winning. (B) The expected number of matches is 3 × 1/6 = 1/2, which can look like a fair 50-50 bet. But a loss costs $1 with probability 125/216, and a win pays only $1 per match. (D) Has the right size but the wrong sign. The gambler loses on average.",
+      "explanation": "E[X]=−0.2+0+0.6=0.4 and E[X²]=0.2+0+1.2=1.4. Therefore Var(X)=E[X²]−E[X]²=1.4−0.16=1.24. (B) is the second moment before subtracting the squared mean; the other values use an incorrect mean or second-moment calculation.",
       "difficulty": "hard",
       "source": "new-F14"
     },
@@ -7449,15 +7449,15 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
   ],
   "martingales": [
     {
-      "question": "You bet $1 on a fair coin. After each loss you double the bet. You stop at your first win, or after 5 losses in a row (having lost 1 + 2 + 4 + 8 + 16 = $31). What is your expected net profit?",
+      "question": "Let X be integrable and let (Fₙ) be an increasing sequence of information σ-algebras. Define Mₙ=E[X|Fₙ]. Which identity establishes that (Mₙ) is a martingale?",
       "options": [
-        "+$1",
-        "+$0.97",
-        "−$1",
-        "$0"
+        "E[Mₙ₊₁|Fₙ]=E[X|Fₙ₊₁]",
+        "Mₙ₊₁=Mₙ almost surely",
+        "E[Mₙ|Fₙ₊₁]=Mₙ₊₁",
+        "E[Mₙ₊₁|Fₙ]=Mₙ"
       ],
       "answer": 3,
-      "explanation": "Answer (D). You win $1 with probability 1 − 1/32 = 31/32, and lose $31 with probability 1/32. E = 31/32 − 31/32 = 0. No betting system turns a fair game into a favourable one. Why the others are wrong: (A) This is the profit when you win, which happens with probability 31/32. It ignores the 1/32 chance of losing $31. (B) Takes 31/32 × $1 and forgets to subtract the loss 1/32 × $31 ≈ $0.97. (C) Takes the profit as −$1, as if every round were lost. You win 31 times in 32.",
+      "explanation": "By the tower property, E[Mₙ₊₁|Fₙ]=E[E[X|Fₙ₊₁]|Fₙ]=E[X|Fₙ]=Mₙ. The first option omits the outer conditioning; the second claims pathwise constancy; the third is not the martingale condition.",
       "difficulty": "medium",
       "source": "new-J16"
     },
