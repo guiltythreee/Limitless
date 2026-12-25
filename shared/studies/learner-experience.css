@@ -754,3 +754,61 @@ html body.mathematics-page .mathematics-main .mathematics-meta {
 .mathematics-page .mathematics-breadcrumb {
   display: none !important;
 }
+
+/* Compact, balanced controls for the focused question player. */
+.study-neon .learning-player-frame .learning-player-actions.actionbar {
+ display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,1.2fr) minmax(0,1fr);
+ align-items:center; gap:12px; padding:16px 0 0; margin-top:22px; border-top:1px solid var(--le-line);
+}
+.study-neon .learning-player-frame .actionbar > .actionbar__side {
+ min-width:0; min-height:44px; justify-self:start; padding:9px 16px; border:1px solid var(--le-line);
+ border-radius:10px; background:transparent; color:var(--le-muted); font:inherit; font-size:.9rem;
+ font-weight:600; transition:border-color .16s ease,background .16s ease,color .16s ease;
+}
+.study-neon .learning-player-frame .actionbar > .actionbar__side:last-child { justify-self:end; }
+.study-neon .learning-player-frame .actionbar > .actionbar__side:hover:not(:disabled) {
+ border-color:var(--le-cyan); background:var(--le-active); color:var(--le-ink);
+}
+.study-neon .learning-player-frame .actionbar > .actionbar__side:disabled { opacity:.38; }
+.study-neon .learning-player-frame .actionbar > .actionbar__primary {
+ width:min(100%,280px); min-width:0; min-height:46px; justify-self:center; padding:10px 20px;
+ border-radius:11px; font-size:.94rem; font-weight:750; letter-spacing:.01em;
+}
+.study-neon .learning-player-attempts {
+ display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:18px; padding-top:12px;
+ border-top:1px solid var(--le-line);
+}
+.study-neon .learning-player-attempts__label {
+ margin-right:4px; color:var(--le-muted); font-size:.68rem; font-weight:700;
+ letter-spacing:.09em; text-transform:uppercase;
+}
+.study-neon .learning-player-attempts__item {
+ display:inline-flex; align-items:center; gap:5px; min-height:26px; padding:3px 8px;
+ border:1px solid var(--le-line); border-radius:7px; color:var(--le-muted);
+ font-size:.72rem; font-variant-numeric:tabular-nums;
+}
+.study-neon .chapter-completion {
+ display:flex; align-items:center; margin-top:22px; padding-top:14px; border-top:1px solid var(--le-line);
+}
+.study-neon .chapter-completion__button {
+ display:inline-flex; align-items:center; gap:9px; min-height:42px; padding:9px 14px;
+ border:1px solid var(--le-line); border-radius:10px; background:var(--le-active);
+ color:var(--le-ink); font:inherit; font-size:.88rem; font-weight:650; cursor:pointer;
+ transition:border-color .16s ease,background .16s ease;
+}
+.study-neon .chapter-completion__button:hover { border-color:var(--le-cyan); background:var(--le-glow); }
+.study-neon .chapter-completion__button > span:first-child { color:var(--le-cyan); font-size:1rem; }
+.study-neon .chapter-completion__status {
+ display:inline-flex; align-items:center; gap:8px; color:var(--le-cyan); font-size:.86rem; font-weight:650;
+}
+@media (max-width:480px) {
+ .study-neon .learning-player-frame .learning-player-actions.actionbar {
+  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr); gap:8px; padding-top:12px; margin-top:18px;
+ }
+ .study-neon .learning-player-frame .actionbar > .actionbar__side { width:100%; padding-inline:7px; font-size:.82rem; }
+ .study-neon .learning-player-frame .actionbar > .actionbar__primary { padding-inline:8px; font-size:.86rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .study-neon .learning-player-frame .actionbar > :where(.actionbar__side,.actionbar__primary),
+ .study-neon .chapter-completion__button { transition:none; }
+}
