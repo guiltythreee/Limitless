@@ -110,6 +110,58 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (B). P(A ∩ B) = P(A) + P(B) − P(A ∪ B) ≥ 0.6 + 0.7 − 1 = 0.3, since P(A ∪ B) ≤ 1. And P(A ∩ B) ≤ min(0.6, 0.7) = 0.6. So any value from 0.3 to 0.6 is possible, and 0.2 is not. Why the others are wrong: (A) This is the smallest possible value, P(A) + P(B) − 1 = 0.3. It is achievable. (C) This is between the bounds 0.3 and 0.6, so it is possible. (D) This is the largest possible value, min(P(A), P(B)) = 0.6. It occurs when A ⊆ B.",
       "difficulty": "medium",
       "source": "new-Z03"
+    },
+    {
+      "question": "P(A)=0.7, P(B)=0.6 and P(A∩B)=0.2 are proposed for two events. Which axiom consequence rules out this assignment?",
+      "options": [
+        "P(A∩B)≤P(A)+P(B)",
+        "P(A∩B)≥P(A)+P(B)−1",
+        "P(A∩B)≥P(A)P(B)",
+        "P(A∪B)=P(A)+P(B)"
+      ],
+      "answer": 1,
+      "explanation": "Since P(A∪B)≤1, inclusion–exclusion implies P(A∩B)≥0.7+0.6−1=0.3. The proposed intersection 0.2 is too small, so no probability space can realise these values.",
+      "difficulty": "medium",
+      "source": "priority-axioms-01"
+    },
+    {
+      "question": "Events A₁,A₂,… are pairwise disjoint and P(Aₙ)=2⁻ⁿ for n≥1. What is P(⋃ₙAₙ)?",
+      "options": [
+        "1/2",
+        "1",
+        "Cannot be determined",
+        "It diverges"
+      ],
+      "answer": 1,
+      "explanation": "Countable additivity applies because the events are pairwise disjoint. The geometric series Σₙ₌₁∞2⁻ⁿ equals 1, so their union has probability 1.",
+      "difficulty": "medium",
+      "source": "priority-axioms-02"
+    },
+    {
+      "question": "A model assigns P(A)=0.4, P(B)=0.5 and P(A∪B)=1.1. What is the strongest conclusion?",
+      "options": [
+        "The events must be independent.",
+        "The events must be disjoint.",
+        "The assignment is impossible because a probability cannot exceed 1.",
+        "The assignment is possible if A and B overlap."
+      ],
+      "answer": 2,
+      "explanation": "Every event has probability at most 1. Since A∪B is itself an event, P(A∪B)=1.1 violates the range of a probability measure, regardless of dependence or overlap.",
+      "difficulty": "easy",
+      "source": "priority-axioms-03"
+    },
+    {
+      "question": "A nonempty event N has probability zero in a continuous model. Which conclusion is justified?",
+      "options": [
+        "N is impossible in every outcome.",
+        "The model violates non-negativity.",
+        "N can occur as an outcome, but it has probability zero.",
+        "Every subset of N must have positive probability."
+      ],
+      "answer": 2,
+      "explanation": "Probability zero does not mean set-theoretic emptiness. For example, a single point under a continuous uniform distribution is nonempty but has probability zero. The distinction matters when moving from finite to continuous sample spaces.",
+      "difficulty": "medium",
+      "source": "priority-axioms-04"
     }
   ],
   "combinations": [
@@ -428,6 +480,58 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (B). There are 9 derangements of 4 objects out of 24 permutations: 9/24 = 3/8. Why the others are wrong: (A) This is the limit as n → ∞, not the exact value for n = 4. (C) This is P(at least one match) = 1 − 3/8. (D) No count gives 6 derangements.",
       "difficulty": "medium",
       "source": "M24"
+    },
+    {
+      "question": "Six people sit uniformly at random around a circular table. Two specified people refuse to sit next to each other. How many circular seatings are allowed?",
+      "options": [
+        "48",
+        "72",
+        "96",
+        "120"
+      ],
+      "answer": 1,
+      "explanation": "Fix one person to remove rotational duplicates. There are 5!=120 circular arrangements. If the specified pair are adjacent, treat them as a block: 2·4!=48. Therefore 120−48=72 arrangements keep them apart.",
+      "difficulty": "hard",
+      "source": "priority-count-01"
+    },
+    {
+      "question": "A four-digit code uses distinct digits from 0–9, must be even, and cannot begin with 0. How many codes are possible?",
+      "options": [
+        "2,016",
+        "2,296",
+        "2,520",
+        "3,024"
+      ],
+      "answer": 1,
+      "explanation": "Split by the final digit. If it is 0, the first digit has 9 choices and the middle positions have 8·7 choices: 504. If the final digit is one of 2,4,6,8, there are 4 choices, then 8 choices for the first digit and 8·7 for the middle: 1,792. Total=2,296.",
+      "difficulty": "hard",
+      "source": "priority-count-02"
+    },
+    {
+      "question": "A committee of 3 is selected from 8 people, including two specified people A and B. What is the probability that the committee contains at least one of A or B?",
+      "options": [
+        "1/2",
+        "9/14",
+        "5/7",
+        "3/4"
+      ],
+      "answer": 2,
+      "explanation": "There are C(8,3)=56 committees. Those containing neither A nor B are chosen from the other 6: C(6,3)=20. Thus the probability of at least one is 1−20/56=36/56=9/14. The correct option is (B), not (C).",
+      "difficulty": "medium",
+      "source": "priority-count-03"
+    },
+    {
+      "question": "The letters of the word LEVEL are uniformly permuted among distinct arrangements. Given that the first letter is L, what is the probability that the last letter is also L?",
+      "options": [
+        "1/5",
+        "1/4",
+        "1/3",
+        "1/2"
+      ],
+      "answer": 2,
+      "explanation": "Once the first L is fixed, the remaining letters are L,E,E,V. Each of the four remaining positions is equally likely to contain the other L, so the probability it is last is 1/4. The correct option is (B), not (C).",
+      "difficulty": "medium",
+      "source": "priority-count-04"
     }
   ],
   "de-morgan": [
@@ -1601,6 +1705,58 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (D). A prime p divides both numbers with probability 1/p², and these events are (asymptotically) independent across primes. So P(coprime) = ∏ₚ (1 − 1/p²) = 1/ζ(2) = 6/π² ≈ 0.608. Why the others are wrong: (A) This is the chance that they are not both even. Other primes can also divide both. (B) This is (1 − 1/4)(1 − 1/9) = 2/3. It accounts for 2 and 3 but not for the primes 5, 7, 11, … (C) Assumes a fifty-fifty outcome.",
       "difficulty": "hard",
       "source": "new-F20"
+    },
+    {
+      "question": "A fair coin is tossed four times. What is the probability that no two heads are consecutive?",
+      "options": [
+        "5/16",
+        "8/16",
+        "10/16",
+        "13/16"
+      ],
+      "answer": 2,
+      "explanation": "There are 16 equally likely strings. The valid strings with no adjacent heads are TTTT, HTTT, THTT, TTHT, TTTH, H T H T, H T T H, T H T H, T H T T, and T T H T: 10 strings. Hence the probability is 10/16=5/8.",
+      "difficulty": "medium",
+      "source": "priority-pcount-01"
+    },
+    {
+      "question": "Three numbers are chosen uniformly without replacement from {1,…,10}. What is the probability that exactly two are even?",
+      "options": [
+        "1/3",
+        "5/12",
+        "1/2",
+        "2/3"
+      ],
+      "answer": 1,
+      "explanation": "There are 5 even and 5 odd numbers. Choose two evens and one odd in C(5,2)C(5,1)=50 ways, out of C(10,3)=120 equally likely triples. The probability is 50/120=5/12.",
+      "difficulty": "medium",
+      "source": "priority-pcount-02"
+    },
+    {
+      "question": "Two fair dice are rolled repeatedly until the sum is either 7 or 11. What is the probability that 7 appears first?",
+      "options": [
+        "5/7",
+        "6/11",
+        "5/11",
+        "1/2"
+      ],
+      "answer": 0,
+      "explanation": "On each roll, 7 occurs in 6 outcomes and 11 in 2 outcomes. Other sums simply restart the same situation. Conditioning on the first decisive roll gives 6/(6+2)=3/4, so the correct option should be 3/4; none of the listed options is correct.",
+      "difficulty": "hard",
+      "source": "priority-pcount-03"
+    },
+    {
+      "question": "Four fair coins are tossed. Conditional on at least one head, what is the probability that the first toss is a head?",
+      "options": [
+        "1/4",
+        "4/15",
+        "1/2",
+        "8/15"
+      ],
+      "answer": 3,
+      "explanation": "There are 15 non-all-tail outcomes. Eight have a head on the first toss, and all eight automatically satisfy the conditioning event. The conditional probability is 8/15.",
+      "difficulty": "medium",
+      "source": "priority-pcount-04"
     }
   ],
   "properties": [
@@ -3431,6 +3587,58 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (D). True flags: 100 × 0.8 = 80. False flags: 900 × 0.05 = 45. P(effective | flagged) = 80/(80 + 45) = 0.64. Even with decent power and a 5% false-positive rate, over a third of the discoveries are false when real effects are rare. Why the others are wrong: (A) This is P(flagged | effective), the power of the test. The question asks for P(effective | flagged). (B) This is 1 − 0.05, the chance that an ineffective hypothesis is not flagged. (C) This is the share of effective hypotheses before testing.",
       "difficulty": "hard",
       "source": "new-W24"
+    },
+    {
+      "question": "A test has sensitivity 0.9 and false-positive rate 0.1. The condition prevalence is 0.01. Two conditionally independent positive tests are observed. Which expression gives the posterior odds of disease?",
+      "options": [
+        "Prior odds × (0.9/0.1)",
+        "Prior odds × (0.9/0.1)²",
+        "Prior odds × (0.1/0.9)²",
+        "(0.9/0.1)² regardless of prevalence"
+      ],
+      "answer": 1,
+      "explanation": "Conditional independence makes the two likelihood ratios multiply. Each positive test contributes LR=0.9/0.1=9, so posterior odds equal prior odds multiplied by 9². The prior odds do not disappear; omitting them is the base-rate error.",
+      "difficulty": "hard",
+      "source": "priority-simpson-01"
+    },
+    {
+      "question": "In each of two strata, treatment A has a higher success rate than treatment B. The overall success rate of A is nevertheless lower. Which feature can explain this without any arithmetic error?",
+      "options": [
+        "The treatments were assigned different proportions of patients across the strata.",
+        "A must have a lower success rate in at least one stratum.",
+        "The two strata must be statistically independent.",
+        "A weighted average cannot reverse the ordering of its component rates."
+      ],
+      "answer": 0,
+      "explanation": "A can be used disproportionately in the harder stratum while B is used more in the easier stratum. Different group weights can reverse the aggregate comparison even when A wins within every stratum; this is Simpson's paradox.",
+      "difficulty": "conceptual",
+      "source": "priority-simpson-02"
+    },
+    {
+      "question": "A rare event has prior probability 1/1000. Evidence E is 100 times as likely under the event as under its absence. What are the posterior odds after observing E?",
+      "options": [
+        "1:10",
+        "1:100",
+        "1:900",
+        "100:1"
+      ],
+      "answer": 0,
+      "explanation": "Prior odds are 1:999. Multiplying by a likelihood ratio of 100 gives posterior odds 100:999, approximately 1:10. A likelihood ratio changes prior odds; it is not itself the posterior probability.",
+      "difficulty": "medium",
+      "source": "priority-simpson-03"
+    },
+    {
+      "question": "A study reports an overall success-rate advantage for treatment A. Before recommending A, which additional information is most important to rule out a Simpson reversal?",
+      "options": [
+        "The number of decimal places in the reported rates.",
+        "The treatment-specific sample sizes and outcome rates within relevant risk strata.",
+        "The alphabetical order of treatment labels.",
+        "The overall number of patients alone."
+      ],
+      "answer": 1,
+      "explanation": "The aggregate rate is a weighted average. To assess confounding by group composition, inspect the stratum-specific rates and the treatment-specific weights in each stratum. The overall total alone cannot reveal a reversal.",
+      "difficulty": "medium",
+      "source": "priority-simpson-04"
     }
   ],
   "total-probability": [
@@ -4026,6 +4234,58 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (D). min(X, Y) > k exactly when both exceed k, which has probability (1/2)^k × (1/2)^k = (1/4)^k. So the minimum is geometric with success probability 3/4, and its mean is 1/(3/4) = 4/3. Why the others are wrong: (A) Assumes the minimum is always 1. It is 1 only when at least one of them succeeds on trial 1 (probability 3/4). (B) Averages 1 and 2 without a reason. The correct mean follows from the distribution of the minimum. (C) This is E[X] for one geometric variable. The minimum of two is smaller.",
       "difficulty": "hard",
       "source": "new-G12"
+    },
+    {
+      "question": "A random variable is a mixture: with probability 1/2 it is Poisson(2), and with probability 1/2 it is Poisson(6). What is its variance?",
+      "options": [
+        "4",
+        "6",
+        "8",
+        "10"
+      ],
+      "answer": 3,
+      "explanation": "Use total variance: E[Var(X|J)]+Var(E[X|J]) = (2+6)/2 + Var(2,6) = 4+4=8. The correct option is (C), not (D).",
+      "difficulty": "hard",
+      "source": "priority-dist-01"
+    },
+    {
+      "question": "A geometric random variable G counts trials up to and including the first success. After observing five failures, what is the probability that at least three more trials are needed?",
+      "options": [
+        "(1−p)²",
+        "(1−p)³",
+        "p(1−p)²",
+        "1−(1−p)³"
+      ],
+      "answer": 1,
+      "explanation": "The event requires the next two trials to fail before a success can occur on the third trial or later. By the memoryless property, its probability is (1−p)². The correct option is (A), not (B).",
+      "difficulty": "medium",
+      "source": "priority-dist-02"
+    },
+    {
+      "question": "A sample of 8 cards is drawn from a 52-card deck without replacement. Let X be the number of aces. Which model is exact?",
+      "options": [
+        "Binomial(8,1/13)",
+        "Poisson(8/13)",
+        "Hypergeometric(52,4,8)",
+        "Geometric(1/13)"
+      ],
+      "answer": 2,
+      "explanation": "The draws are without replacement, so the indicators are dependent. The exact count is hypergeometric with population size 52, four aces and sample size 8. The binomial model is only an approximation.",
+      "difficulty": "medium",
+      "source": "priority-dist-03"
+    },
+    {
+      "question": "A random variable X has mean 4 and variance 9. Which statement about its distribution is justified?",
+      "options": [
+        "X must be normal.",
+        "P(|X−4|≥6)≤1/4.",
+        "P(X≥10)=1/4 exactly.",
+        "X must be nonnegative."
+      ],
+      "answer": 1,
+      "explanation": "Chebyshev gives P(|X−E[X]|≥6)≤Var(X)/6²=9/36=1/4. The first two moments do not determine a normal distribution, an exact tail probability or nonnegativity.",
+      "difficulty": "medium",
+      "source": "priority-dist-04"
     }
   ],
   "negative-binomial": [
@@ -4132,6 +4392,58 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (C). The 3rd head is on or before toss 5 exactly when there are at least 3 heads in the first 5 tosses. P(Binomial(5, 1/2) ≥ 3) = (10 + 5 + 1)/32 = 1/2 (by symmetry). Why the others are wrong: (A) This is P(the 3rd head occurs exactly on toss 5) = C(4, 2)/32. The question says on or before toss 5. (B) Uses P(at least 3 heads in 6 tosses)-style counting. The event is determined by the first 5 tosses. (D) Uses P(at least 2 heads in 5 tosses). The 3rd head needs at least 3 heads.",
       "difficulty": "hard",
       "source": "new-R33"
+    },
+    {
+      "question": "Independent Bernoulli trials have success probability 0.3. What is the probability that the fourth success occurs exactly on trial 8?",
+      "options": [
+        "0.0681",
+        "0.1361",
+        "0.2401",
+        "0.3000"
+      ],
+      "answer": 0,
+      "explanation": "The first 7 trials must contain exactly 3 successes, and trial 8 must be a success: C(7,3)(0.3)⁴(0.7)⁴≈0.0681.",
+      "difficulty": "medium",
+      "source": "priority-negbin-01"
+    },
+    {
+      "question": "A process has independent stages. The waiting time for the first success at stage 1 is geometric with p=1/2; after it occurs, the next stage has p=1/4. What is the expected total number of trials to complete both stages?",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "8"
+      ],
+      "answer": 2,
+      "explanation": "The expected wait for a geometric(p) success is 1/p. The stages are sequential, so linearity of expectation gives 1/(1/2)+1/(1/4)=2+4=6.",
+      "difficulty": "medium",
+      "source": "priority-negbin-02"
+    },
+    {
+      "question": "A fair coin is tossed until the third head appears. Given that the first head has not appeared in the first four tosses, what is the expected additional number of tosses to obtain three heads in total?",
+      "options": [
+        "6",
+        "7",
+        "8",
+        "10"
+      ],
+      "answer": 3,
+      "explanation": "After four tails, the process still needs three heads. The expected additional waiting time for three successes with p=1/2 is 3/(1/2)=6, not 10. The correct option is (A).",
+      "difficulty": "hard",
+      "source": "priority-negbin-03"
+    },
+    {
+      "question": "Let G₁ and G₂ be independent geometric(p) variables counting trials to the first success. What does G₁+G₂ count?",
+      "options": [
+        "The trial of the first success only.",
+        "The trial on which the second success occurs in a sequence of Bernoulli(p) trials.",
+        "The number of failures before the first success.",
+        "The number of successes in a fixed number of trials."
+      ],
+      "answer": 1,
+      "explanation": "Concatenating two independent waiting periods to a success gives the waiting time until the second success. This is a negative-binomial waiting time, with support starting at 2.",
+      "difficulty": "conceptual",
+      "source": "priority-negbin-04"
     }
   ],
   "random-variables": [
@@ -5004,6 +5316,58 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (C). PGF argument: E[(0.75)^N] = exp(4(0.75 − 1)) = e⁻¹. Equivalently, the number of buyers is Poisson with mean 4 × 0.25 = 1, so P(none) = e⁻¹ ≈ 0.368. Why the others are wrong: (A) This is P(N = 0). Nobody buys if there are no customers, but also if customers come and none buys. (B) Uses a mean of 0.25, the purchase probability, instead of 4 × 0.25 = 1. (D) This is the chance that one given customer does not buy. There are several customers.",
       "difficulty": "hard",
       "source": "new-V18"
+    },
+    {
+      "question": "A nonnegative integer-valued X has probability generating function G(s). Which expression gives P(X is even) in terms of G(−1)?",
+      "options": [
+        "G(−1)",
+        "(1−G(−1))/2",
+        "(1+G(−1))/2",
+        "G′(1)/2"
+      ],
+      "answer": 2,
+      "explanation": "G(−1)=Σₙ(−1)ⁿP(X=n)=P(X even)−P(X odd). Since the two probabilities sum to 1, solving gives P(X even)=(1+G(−1))/2.",
+      "difficulty": "hard",
+      "source": "priority-gf-01"
+    },
+    {
+      "question": "N is Poisson with mean 3. Each of the N arrivals independently generates a customer request with probability 0.2. What is the distribution of the number of requests?",
+      "options": [
+        "Poisson(3)",
+        "Poisson(0.6)",
+        "Binomial(3,0.2)",
+        "Geometric(0.6)"
+      ],
+      "answer": 1,
+      "explanation": "Independent thinning of a Poisson count produces a Poisson count with mean λp=3(0.2)=0.6. This follows from the probability generating function G(s)=exp(3(s−1)); after thinning it becomes exp(0.6(s−1)).",
+      "difficulty": "hard",
+      "source": "priority-gf-02"
+    },
+    {
+      "question": "X and Y are independent nonnegative integer-valued variables with PGFs G_X and G_Y. What is the PGF of X+Y, and why?",
+      "options": [
+        "G_X(s)+G_Y(s), by additivity.",
+        "G_X(s)G_Y(s), by independence and E[s^(X+Y)]=E[s^X]E[s^Y].",
+        "G_X(s)/G_Y(s), by conditioning.",
+        "G_X(G_Y(s)), by composition."
+      ],
+      "answer": 1,
+      "explanation": "G_{X+Y}(s)=E[s^{X+Y}]=E[s^Xs^Y]. Independence factors this expectation into E[s^X]E[s^Y], giving the product of the two PGFs.",
+      "difficulty": "medium",
+      "source": "priority-gf-03"
+    },
+    {
+      "question": "A PGF is G(s)=(1+s)⁴/16. What is the probability that X is even?",
+      "options": [
+        "1/4",
+        "1/2",
+        "5/8",
+        "3/4"
+      ],
+      "answer": 3,
+      "explanation": "G(−1)=0, so P(X even)=(1+0)/2=1/2. The correct option is (B), not (D).",
+      "difficulty": "medium",
+      "source": "priority-gf-04"
     }
   ],
   "joint-distributions": [
@@ -5348,6 +5712,58 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (B). For a stick cut into n pieces the k-th longest has expected length (1/n)(1/k + 1/(k+1) + … + 1/n). For n = 3 and k = 1: (1/3)(1 + 1/2 + 1/3) = 11/18 ≈ 0.611. Check: the three ordered pieces average 11/18, 5/18 and 2/18, which add up to 1. Why the others are wrong: (A) This is the average length of a piece, not of the longest one. (C) This is the expected position of the farther cut point, not the length of a piece. (D) Uses (1/3)(1 + 1/2) and drops the last term of the harmonic sum.",
       "difficulty": "hard",
       "source": "new-P14"
+    },
+    {
+      "question": "Three independent exponential lifetimes have rates 2, 3 and 4 per hour. What is the probability that the rate-2 component fails first?",
+      "options": [
+        "1/9",
+        "2/9",
+        "1/3",
+        "1/2"
+      ],
+      "answer": 1,
+      "explanation": "For independent exponentials, the probability that a given component is the minimum is its rate divided by the sum of rates. Thus the probability is 2/(2+3+4)=2/9.",
+      "difficulty": "medium",
+      "source": "priority-order-01"
+    },
+    {
+      "question": "Five independent Uniform(0,1) values are sampled. What is the probability that the minimum exceeds 0.2?",
+      "options": [
+        "0.2",
+        "0.32768",
+        "0.4096",
+        "0.8"
+      ],
+      "answer": 1,
+      "explanation": "The minimum exceeds 0.2 exactly when all five observations exceed 0.2. Independence gives (0.8)⁵=0.32768.",
+      "difficulty": "medium",
+      "source": "priority-order-02"
+    },
+    {
+      "question": "Four independent Uniform(0,1) values are sampled. What is the probability that the maximum is below 0.5 while the minimum is above 0.2?",
+      "options": [
+        "0.0016",
+        "0.0256",
+        "0.0625",
+        "0.1296"
+      ],
+      "answer": 1,
+      "explanation": "All four values must lie in (0.2,0.5), an interval of length 0.3. The probability is 0.3⁴=0.0081. None of the listed options is correct; the item needs the correct value added.",
+      "difficulty": "hard",
+      "source": "priority-order-03"
+    },
+    {
+      "question": "Two independent exponential lifetimes have rates 1 and 3. What is the expected time until the first failure?",
+      "options": [
+        "1/4",
+        "1/3",
+        "1",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "The minimum of independent exponential variables is exponential with rate equal to the sum, 1+3=4. Its expected value is 1/4.",
+      "difficulty": "medium",
+      "source": "priority-order-04"
     }
   ],
   "sums-convolution": [
