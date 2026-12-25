@@ -35,6 +35,7 @@ npm run build
 - `scripts/curriculum-evidence.mjs`: deterministic checks that every published lesson maps to a declared outcome area and has source-backed teaching and assessment structures; validates reference editions, unresolved links and prerequisite cycles; Core scope also requires two worked examples with solution steps and an answer plus explanation for every assessment question.
 - `scripts/test-curriculum-evidence.mjs`: regression tests for missing references, missing assessments, unresolved prerequisites and cyclic dependencies.
 - `app/content/pathway-lessons.ts`: 30 original expanded lessons with 60 worked examples and 90 graded questions at easy, medium, and hard levels.
+- Current assessment baseline: 63 published lesson IDs, all covered by the curated final bank of 631 questions; the topic coverage ledger has 35 expanded areas. Lesson-local quiz arrays remain fallback definitions for the curated final bank.
 - `app/components/TopicTree.tsx`: pathway selector and route-specific chapter navigation.
 - `app/components/Test.tsx`: cumulative tests restricted to the selected route unless the full archive is active.
 - `app/lib/store.ts`: browser-local progress, attempts, and an additive `rewardLedger` persisted with the same write as each rewarded action.
