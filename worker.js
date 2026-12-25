@@ -722,7 +722,6 @@ async function codeforcesProblemAsset(request, url) {
 }
 
 
-const CODE_EXECUTION_PREFIX = "/api/code-execution/submissions";
 const JUDGE0_UPSTREAM = "https://ce.judge0.com";
 const MAX_CODE_BYTES = 100_000;
 const MAX_STDIN_BYTES = 1_000_000;
