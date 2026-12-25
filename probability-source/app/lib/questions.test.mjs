@@ -149,7 +149,9 @@ test("Gaussian and OU extensions retain their independently derived keys", () =>
     ["new-MVN-01", 0], ["new-MVN-02", 1], ["new-MVN-03", 1],
     ["new-COPULA-01", 1], ["new-COPULA-02", 2], ["new-COPULA-03", 1],
     ["new-TAIL-01", 1], ["new-TAIL-02", 2], ["new-TAIL-03", 1],
-    ["new-MEASURECHANGE-01", 1], ["new-MEASURECHANGE-02", 1], ["new-MEASURECHANGE-03", 1],
+    ["new-MEASURECHANGE-01", 1], ["new-MEASURECHANGE-02", 1], ["new-MEASURECHANGE-03", 1], ["new-MEASURE-04", 1], ["new-MEASURE-05", 0],
+    ["new-MVN-04", 0], ["new-COPULA-04", 1],
+    ["new-TAIL-04", 1], ["new-MEASURECHANGE-04", 2],
   ];
   for (const [source, answer] of keyedAnswers) {
     const item = bySource.get(source);
