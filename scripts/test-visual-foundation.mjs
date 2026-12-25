@@ -63,6 +63,7 @@ assert.match(css, /--ll-gold:\s*var\(--ll-dark-gold\)/, "dark themes must select
 const statisticsPage = readFileSync(new URL("../statistics-source/app/page.tsx", import.meta.url), "utf8");
 const statisticsLayout = readFileSync(new URL("../statistics-source/app/layout.tsx", import.meta.url), "utf8");
 assert.ok(statisticsPage.includes('className="study-hero statistics-hero"') && statisticsPage.includes('className="study-grid statistics-chapter-grid"'), "Statistics landing must reuse shared Study hero and card components");
+assert.ok(!statisticsPage.includes("aria-label={`Open chapter"), "Statistics chapter cards must use visible text as their accessible names");
 assert.ok(statisticsLayout.includes("shared/studies/components.css"), "Statistics must import the shared Studies component layer");
 const statisticsStyles = readFileSync(new URL("../statistics-source/app/statistics-reader.css", import.meta.url), "utf8");
 assert.match(statisticsStyles, /\.statistics-workspace a\.study-button-primary\s*\{[^}]*color:\s*var\(--study-accent-contrast\)[^}]*text-decoration:\s*none/s, "Statistics primary chapter action must override generic link styling with accessible button text and no underline");
