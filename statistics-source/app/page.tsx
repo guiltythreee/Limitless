@@ -38,7 +38,6 @@ export default function StatisticsWorkspacePage() {
             key={chapter.id}
             className="study-card statistics-chapter-card"
             href={`/chapters/${chapter.id}/`}
-            aria-label={`Open chapter ${index + 1}: ${chapter.title}`}
           >
             <span className="statistics-chapter-index">{String(index + 1).padStart(2, "0")}</span>
             <h3>{chapter.title}</h3>
