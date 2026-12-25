@@ -129,6 +129,11 @@ test("every bank question that requests decimal places accepts its rounded targe
 });
 
 
+test("the curated final bank covers every Probability lesson", () => {
+  assert.equal(allQuestions.length, 631);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 631);
+});
+
 test("Gaussian and OU extensions retain their independently derived keys", () => {
   const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
   const keyedAnswers = [
