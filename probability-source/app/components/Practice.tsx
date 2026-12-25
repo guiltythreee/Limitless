@@ -640,7 +640,7 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
       )}
 
       {mine.length > 0 && (
-        <div className="learning-player-attempts" aria-label="Recent attempts">
+        <div className="learning-player-attempts" role="group" aria-label="Recent attempts">
           <span className="learning-player-attempts__label">Attempts</span>
           {mine.slice(-6).map((a, i, arr) => (
             <span key={a.id} className="learning-player-attempts__item">#{mine.length - arr.length + i + 1} <span className={MARKCLS[a.status]}>{MARK[a.status]}</span> <span>{a.ms ? fmtTime(a.ms) : "–"}</span></span>
