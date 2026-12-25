@@ -37,9 +37,6 @@ export const rank01: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "What is the main goal of a Fermi estimate?", options: ["The exact value", "The right order of magnitude", "A lower bound only", "A proof"], answer: 1, difficulty: "easy", explanation: "A Fermi estimate is judged on its power of ten and on the soundness of its steps." },
-      { question: "(3 × 10⁴) × (2 × 10³) =", options: ["6 × 10⁷", "6 × 10¹²", "5 × 10⁷", "6 × 10⁶"], answer: 0, difficulty: "easy", explanation: "Multiply the coefficients (3 × 2 = 6) and add the exponents (4 + 3 = 7)." },
-      { question: "About how many seconds are there in one year?", options: ["3 × 10⁵", "3 × 10⁶", "3 × 10⁷", "3 × 10⁹"], answer: 2, difficulty: "medium", explanation: "365 × 24 × 3600 = 31,536,000, which is about 3 × 10⁷." },
       { question: "Four independent factors are each uncertain by up to a factor of 2. The worst-case uncertainty of their product is…", options: ["×4", "×8", "×16", "×32"], answer: 2, difficulty: "medium", explanation: "Worst-case errors multiply: 2 × 2 × 2 × 2 = 16." },
       { question: "Estimate the number of heartbeats in 70 years at 70 beats per minute.", options: ["2.6 × 10⁷", "2.6 × 10⁸", "2.6 × 10⁹", "2.6 × 10¹¹"], answer: 2, difficulty: "hard", explanation: "70 years ≈ 70 × 525,600 ≈ 3.7 × 10⁷ minutes. Multiplying by 70 gives about 2.6 × 10⁹ beats." },
       { question: "A city has 2 × 10⁶ people with 2.5 people per household. If 1 household in 50 owns a piano, about how many pianos are there?", options: ["1.6 × 10³", "1.6 × 10⁴", "1.6 × 10⁵", "1.6 × 10⁶"], answer: 1, difficulty: "hard", explanation: "There are 2 × 10⁶ / 2.5 = 8 × 10⁵ households, and 8 × 10⁵ / 50 = 1.6 × 10⁴ pianos." }
@@ -81,10 +78,6 @@ export const rank01: Lesson[] = [
     ],
     quiz: [
       { question: "A quantity is at least 100 and at most 10,000. What is the geometric-mean point estimate?", options: ["100", "1,000", "5,050", "10,000"], answer: 1, difficulty: "easy", explanation: "√(100 × 10,000) = √(10⁶) = 1,000." },
-      { question: "A car travels at 60 km/h for 2.5 hours. How far does it go?", options: ["24 km", "120 km", "150 km", "1,500 km"], answer: 2, difficulty: "easy", explanation: "Distance = rate × time = 60 × 2.5 = 150 km." },
-      { question: "How many seconds are there in one day?", options: ["3,600", "86,400", "1,440", "360,000"], answer: 1, difficulty: "medium", explanation: "24 hours × 60 minutes × 60 seconds = 86,400." },
-      { question: "Which value is impossible as the average of 12, 18, 25 and 30?", options: ["20", "21", "31", "25"], answer: 2, difficulty: "medium", explanation: "An average cannot exceed the largest value. 31 is larger than 30, so it cannot be an average of these numbers." },
-      { question: "A pipe delivers 12 litres per minute. How long does it take to fill a 2,160-litre tank?", options: ["3 hours", "18 hours", "180 hours", "30 hours"], answer: 0, difficulty: "hard", explanation: "2,160 L ÷ 12 L/min = 180 min, which is 3 hours." },
       { question: "A formula for tiling a rectangular floor of sides a and b metres at c dollars per square metre is claimed to be C = c(a + b). What does a unit check show?", options: ["It gives dollars, so it is correct", "It gives dollars per metre, so it is wrong; it should be c × a × b", "It gives square metres, so it is wrong", "Units cannot be checked here"], answer: 1, difficulty: "hard", explanation: "c(a + b) has units (dollars/m²) × m = dollars per metre. The area must be a × b, so the cost is c × a × b, which has units of dollars." }
     ]
   },
@@ -123,8 +116,6 @@ export const rank01: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "If every length of a cube is doubled, its volume becomes…", options: ["2 times", "4 times", "8 times", "16 times"], answer: 2, difficulty: "easy", explanation: "Volume scales as k³, so doubling gives 2³ = 8 times." },
-      { question: "Which formula gives mass?", options: ["density × area", "density × volume", "volume / density", "rate × time"], answer: 1, difficulty: "easy", explanation: "Mass equals density times volume." },
       { question: "A balloon’s radius grows from 10 cm to 30 cm. By what factor does its surface area grow?", options: ["3", "6", "9", "27"], answer: 2, difficulty: "medium", explanation: "Lengths grow by k = 3, so areas grow by k² = 9." },
       { question: "At 12% growth per period, about how many periods does it take to double (rule of 72)?", options: ["3", "6", "9", "12"], answer: 1, difficulty: "medium", explanation: "By the rule of 72, doubling takes 72 divided by the growth rate of 12, which is 6 periods." },
       { question: "A solid statue 2 m tall weighs 100 kg. A similar statue of the same material that is 6 m tall weighs about…", options: ["300 kg", "900 kg", "2,700 kg", "8,100 kg"], answer: 2, difficulty: "hard", explanation: "Lengths grow by k = 3, so the mass grows by k³ = 27, and 100 × 27 = 2,700 kg." },
