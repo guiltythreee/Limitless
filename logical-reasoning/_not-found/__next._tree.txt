@@ -1,5 +1,5 @@
-:HL["/logical-reasoning/_next/static/chunks/3zjxixebamurr.css","style"]
-:HL["/logical-reasoning/_next/static/chunks/40tkww1fov4x4.css","style"]
+:HL["/logical-reasoning/_next/static/chunks/2g9oehr4feuwz.css","style"]
+:HL["/logical-reasoning/_next/static/chunks/18piz7cokm46s.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"logical-reasoning-af1794200e7c08dad890","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"logical-reasoning-9694718ea023aed5cbcf","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
