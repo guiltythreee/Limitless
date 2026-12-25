@@ -730,7 +730,9 @@ const MAX_EXECUTION_REQUEST_BYTES = MAX_CODE_BYTES + MAX_STDIN_BYTES + 4096;
 
 function sameOriginExecutionRequest(request, url) {
   const origin = request.headers.get("Origin");
-  return (!origin || origin === url.origin) && request.headers.get("Sec-Fetch-Site") !== "cross-site";
+  const fetchSite = request.headers.get("Sec-Fetch-Site");
+  return (origin === url.origin || (!origin && fetchSite === "same-origin"))
+    && fetchSite !== "cross-site";
 }
 
 async function codeExecution(request, url, match) {
