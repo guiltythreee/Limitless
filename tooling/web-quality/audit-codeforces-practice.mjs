@@ -257,10 +257,10 @@ try {
         signalHeldPoll();
         await new Promise((resolve) => { releaseHeldPoll = resolve; });
       }
-      const submittedInput = String(judgeRequests[judgeRequests.length - 1]?.stdin || "1 2").trim().split(/\\s+/).map(Number);
+      const submittedInput = String(judgeRequests[judgeRequests.length - 1]?.stdin || "1 2").trim().split(/\s+/).map(Number);
       const output = submittedInput.length >= 2 && submittedInput.slice(0, 2).every(Number.isFinite)
-        ? String(submittedInput[0] + submittedInput[1]) + "\\n"
-        : "3\\n";
+        ? String(submittedInput[0] + submittedInput[1]) + "\n"
+        : "3\n";
       try {
         return await route.fulfill({
           status: 200,
