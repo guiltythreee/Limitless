@@ -522,6 +522,9 @@ try {
   if (conflictCheck.status !== "conflict" || !conflictCheck.currentSource.includes("a+b") || !conflictCheck.conflictSource.includes("conflicting tab")) fail("a stale concurrent edit overwrote the current draft instead of preserving both copies");
   const revisionBeforeConflictReload = await page.evaluate(async () => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.revision);
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  const explorerAfterReload = page.locator("#codeforces-problems");
+  if (await explorerAfterReload.getAttribute("open") !== null) fail("the problem explorer should remain collapsed after a fresh navigation");
+  await explorerAfterReload.locator(".cf-explorer-summary").click();
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
   await page.waitForFunction(() => !document.getElementById("cf-practice-draft-conflict")?.hidden, null, { timeout: 15000 });
