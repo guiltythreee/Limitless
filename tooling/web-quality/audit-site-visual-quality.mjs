@@ -9,6 +9,11 @@ const strict = process.env.VISUAL_QUALITY_STRICT === "1";
 const routes = [
   { id: "home", path: "/" },
   { id: "mathematics", path: "/mathematics/" },
+  { id: "calculus", path: "/calculus/" },
+  { id: "combinatorics", path: "/combinatorics/" },
+  { id: "guesstimation", path: "/guesstimation/" },
+  { id: "humanities", path: "/humanities/" },
+  { id: "computer-science", path: "/computer-science/" },
   { id: "probability", path: "/probability/" },
   { id: "statistics", path: "/statistics/" },
   { id: "linear-algebra", path: "/linear-algebra/" },
