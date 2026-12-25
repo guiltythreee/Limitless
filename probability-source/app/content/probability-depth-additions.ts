@@ -183,6 +183,7 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       { label: "Fatou's lemma", text: "E[lim inf Xₙ] ≤ lim inf E[Xₙ], for Xₙ ≥ 0" },
       { label: "Dominated convergence", text: "Xₙ → X a.s., |Xₙ| ≤ Y, E[Y] < ∞ ⇒ E[|Xₙ−X|] → 0" },
       { label: "Vitali convergence", text: "Xₙ → X in probability + uniform integrability ⇒ E[|Xₙ−X|] → 0" },
+      { label: "Uniform integrability", text: "lim(K→∞) supₙ E[|Xₙ| 1{|Xₙ|>K}] = 0" },
     ],
     examples: [
       {
