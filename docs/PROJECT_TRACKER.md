@@ -10,6 +10,14 @@
 - Initial exact-source 72-case audit completed with 0 functional/layout failures, 0 critical findings and 21 serious contrast nodes across Competition, Game Theory and Lectern light themes. Targeted semantic-token fixes and regression assertions are now on the branch; exact-head audit and screenshot review are rerunning. Do not merge or deploy until the rerun reports 0 serious/critical findings; keep Metallurgy's manually curated design protected.
 - #1514 study practice-control redesign is merged separately; the visual foundation work must retain its new learner-experience CSS and the latest discipline page changes.
 
+## Visual adoption follow-up — 25 December 2026
+
+- Stacked `feat/visual-adopt-statistics-quant-trading-20261225` on foundation PR #1526 rather than duplicating the shared palette, component system or browser runner.
+- Statistics landing now reuses shared Studies hero/card components; chapter titles, IDs, routes and lesson content are unchanged.
+- Quant Trading preserves its gold/blue identity while mapping surfaces, text, borders and shadows to shared theme roles. Added a contrast-safe gold token and a 16 px / 1.7 line-height reading baseline.
+- Added `/quant-trading/` to the exact-source visual audit: 13 routes × 2 themes × 3 viewports = 78 cases. Added source assertions for component reuse, semantic token use, reading scale and route coverage.
+- Exact-head builds, strict 78-case audit and human screenshot review remain pending. Do not merge this stacked PR before foundation PR #1526 is merged and the dependent branch is rebased onto its final mainline commit.
+
 ## Completed during reconciliation
 
 - [PR #1444](https://github.com/guiltythreee/Limitless/pull/1444) is merged as `4aa6bd162bb79d8551ddec4e92ef0979e5feb716`. It correctly reconciles the Bookkeys IndexedDB late-success fix to the already-merged runtime fix in #1396. No duplicate runtime change or database migration is needed.
