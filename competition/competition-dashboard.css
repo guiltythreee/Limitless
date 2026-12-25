@@ -1361,3 +1361,9 @@ html[data-theme="light"] #next-session .section-heading-row p { color:var(--ll-m
 html[data-theme="dark"] #next-session .section-heading-row p { color:var(--ll-muted); }
 html[data-theme="light"] .overview-card .card-label, html[data-theme="light"] .overview-syllabus-summary .card-label { color:var(--ll-muted); }
 html[data-theme="light"] .syllabus-summary-action { color:var(--ll-accent); }
+
+
+/* The next-session label sits outside the legacy overview-card selectors. */
+html[data-theme="light"] #next-session .section-heading-row .card-label {
+  color: var(--ll-light-accent);
+}
