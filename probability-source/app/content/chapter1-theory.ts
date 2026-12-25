@@ -124,7 +124,7 @@ export const theoryAdditions: Record<string, Addition> = {
       "When is “equally likely” justified? By symmetry: a fair coin, a well-shuffled deck, a fair die, a uniformly chosen committee. The theorem says nothing about whether a model is equally likely. That is an assumption about the physical or logical situation.",
       "The fine print: choose Ω so that outcomes really are symmetric. Two dice, sum ∈ {2, …, 12}: these 11 sums are not equally likely. The 36 ordered pairs are, and P(sum = 7) = 6/36 while P(sum = 12) = 1/36 (Leibniz’s error). Two fair coins: P(two heads) = 1/4, not 1/3 for “0, 1 or 2 heads”. Treat the coins as labelled: {HH, HT, TH, TT} (d’Alembert’s error).",
       "Trick: even when objects are physically identical, label them to restore symmetry, count, and ignore the labels at the end.",
-      "On an infinite Ω there is no uniform distribution over countably many points. On an uncountable Ω, “uniformly at random” is ambiguous unless the parametrisation is stated (Bertrand’s paradox, in the geometric probability lesson).",
+      "A countably infinite Ω has no uniform distribution. On an uncountable Ω, “uniformly at random” is ambiguous unless the parametrisation is stated (Bertrand’s paradox, in the geometric probability lesson).",
     ],
     formulas: [
       { label: "Probability of one outcome", text: "P({ω}) = 1 / |Ω|" },

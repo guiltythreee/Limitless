@@ -17,6 +17,7 @@ import { probabilityPackAdditions } from "./probability-pack-additions";
 import { probabilityPackBank } from "./probability-pack-bank";
 import { chapterPackAdditions } from "./probability-chapters-01-05-additions";
 import { sampleSpacePractice } from "./lesson-09-1-practice";
+import { chapter1LessonAids, chapter1ProblemAids } from "./chapter1-study";
 import { finalQuizBank } from "./probability-final-bank";
 import { expectedValueBody, expectedValueFormulas, expectedValueProblems, expectedValueWorked } from "./expected-value";
 
@@ -100,6 +101,19 @@ const withFinalQuiz = (l: Lesson): Lesson => (finalQuizBank[l.id] ? { ...l, quiz
 
 const withSampleSpacePractice = (l: Lesson): Lesson => (l.id === "sample-space" ? { ...l, examples: [...l.examples, ...sampleSpacePractice] } : l);
 
+const withChapter1Aids = (l: Lesson): Lesson => {
+  const aid = chapter1LessonAids[l.id];
+  if (!aid) return l;
+  return {
+    ...l,
+    body: ["Opening problem. " + aid.opening, ...l.body, "Where it goes wrong. " + aid.trap, "Solving the opening problem. " + aid.openingSolution],
+    examples: l.examples.map((e) => {
+      const number = e.title.match(/^Problem (\d+\.\d+)/)?.[1];
+      return number && chapter1ProblemAids[number] ? { ...e, ...chapter1ProblemAids[number] } : e;
+    }),
+  };
+};
+
 const withExpectedValue = (l: Lesson): Lesson => (l.id === "expectation-variance" ? {
   ...l,
   figure: "two-heads-states",
@@ -113,6 +127,7 @@ export const lessons: Lesson[] = [...rank09, ...rank09Extra, geometricProbabilit
   .map(enrich)
   .map(withFinalQuiz)
   .map(withExpectedValue)
+  .map(withChapter1Aids)
   .map(withSampleSpacePractice)
   .sort((a, b) => b.rank - a.rank || position(a) - position(b));
 
