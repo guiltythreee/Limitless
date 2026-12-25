@@ -1,8 +1,8 @@
 # Limitless visual quality assurance roadmap
 
-**Status:** foundation PR #1526 is merged and passed exact-head 72-case acceptance. Follow-up PR #1528 passed exact-head 96-case acceptance with zero functional/layout failures, zero serious findings and zero critical findings. Theme persistence passed after reload; Statistics, Quant Trading and Practice screenshots were reviewed in both themes at desktop, 683 px reflow and mobile widths.
+**Status:** foundation PR #1526 is merged and passed exact-head 72-case acceptance. Follow-up PR #1528 is merged and passed exact-head 96-case acceptance with zero functional/layout failures, zero serious findings and zero critical findings. Theme persistence passed after reload; Statistics, Quant Trading and Practice screenshots were reviewed in both themes at desktop, 683 px reflow and mobile widths.
 **Related foundation:** [PR #1499 — Shared visual foundation](https://github.com/guiltythreee/Limitless/pull/1499); [PR #1501 — Post-hydration account script](https://github.com/guiltythreee/Limitless/pull/1501).  
-**Merged foundation:** `integration/visual-foundation-mainline-945097-20261225` / PR #1526. **Current follow-up:** `feat/visual-adopt-statistics-quant-trading-20261225` / PR #1528 (ready to merge).
+**Merged foundation:** `integration/visual-foundation-mainline-945097-20261225` / PR #1526. **Merged follow-up:** `feat/visual-adopt-statistics-quant-trading-20261225` / PR #1528, merge commit `e1118583d7547b7227de002da9ea2c312a3f283b`.
 **Purpose:** make visual quality a continuously verified property of the product, not a one-time redesign or a reviewer memory test.
 
 This is an internal engineering plan. It does not introduce a learner-facing dashboard, a second design system, or a blanket reskin.
