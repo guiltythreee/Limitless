@@ -603,7 +603,7 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
         problem: "Four IID exponential waiting times have rate λ. Find the expected maximum.",
         steps: [
           "For independent exponentials, P(max≤t)=(1−e^(−λt))⁴.",
-          "Using E[M]=∫₀∞P(M>t)dt and expanding the binomial gives E[M]=(1/λ)(1−1/2+1/3−1/4+… with the corresponding alternating terms).",
+          "Using E[M]=∫₀∞P(M>t)dt, expand the survival function to obtain E[M]=(1/λ)(4−6/2+4/3−1/4).",
           "Equivalently, integrating the survival function yields H₄/λ=(1+1/2+1/3+1/4)/λ=25/(12λ)."
         ]
       }
