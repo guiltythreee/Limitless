@@ -356,4 +356,140 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
       }
     ]
   },
+  "conditional": {
+    body: [
+      "Conditioning on an event B with P(B)>0 creates a new probability measure P_B(A)=P(A|B). It restricts attention to outcomes in B and renormalizes their probabilities to sum to one. This viewpoint makes clear why conditioning is directional: P(A|B) and P(B|A) use different normalizing events and are generally unequal.",
+      "The chain rule is repeated conditioning, not an independence assumption. For events A₁,…,Aₙ with the relevant conditioning probabilities defined, P(∩ᵢAᵢ)=P(A₁)P(A₂|A₁)…P(Aₙ|A₁∩…∩Aₙ₋₁). Independence is a special case in which the conditional factors simplify; without independence, the conditional terms must remain.",
+      "A partition {Bᵢ} splits an event into disjoint cases. Since A=∪ᵢ(A∩Bᵢ), countable additivity gives P(A)=ΣᵢP(A|Bᵢ)P(Bᵢ). Bayes' formula reverses the conditioning by dividing one joint probability by the total probability of the evidence.",
+      "When building a probability tree, multiply along a path and add disjoint paths that lead to the same event. The tree is a bookkeeping device for the chain rule and total probability; it does not make branches independent. Each branch probability must be conditioned on the history represented by the path."
+    ],
+    formulas: [
+      { label: "Conditional probability", text: "P(A|B)=P(A∩B)/P(B), for P(B)>0" },
+      { label: "Chain rule", text: "P(A∩B∩C)=P(A)P(B|A)P(C|A∩B)" },
+      { label: "Total probability over a partition", text: "P(A)=ΣᵢP(A|Bᵢ)P(Bᵢ)" }
+    ],
+    examples: [
+      {
+        title: "Apply the chain rule without assuming independence",
+        problem: "A three-stage system succeeds at stage 1 with probability 0.9, succeeds at stage 2 with probability 0.8 conditional on stage 1 succeeding, and succeeds at stage 3 with probability 0.75 conditional on the first two succeeding. Find the probability that all three stages succeed.",
+        steps: [
+          "Let A₁,A₂,A₃ denote success at the three stages. The chain rule gives P(A₁∩A₂∩A₃)=P(A₁)P(A₂|A₁)P(A₃|A₁∩A₂).",
+          "Substitute the stated conditional probabilities: 0.9·0.8·0.75.",
+          "The joint success probability is 0.54. Multiplication is justified by the chain rule, not by assuming the stages are independent."
+        ]
+      },
+      {
+        title: "Conditioning changes the sample space",
+        problem: "Two production lines are selected with equal probability. Their defect rates are 1% and 4%. Given that a part is defective, what is the probability it came from the second line?",
+        steps: [
+          "The joint probability of selecting line 2 and obtaining a defect is 0.5·0.04=0.02.",
+          "The total defect probability is 0.5·0.01+0.5·0.04=0.025.",
+          "Therefore P(line 2|defect)=0.02/0.025=0.8. The posterior probability is not the original 0.5 selection probability."
+        ]
+      }
+    ]
+  },
+
+  "conditional-independence": {
+    body: [
+      "Events A and B are conditionally independent given C when P(A∩B|C)=P(A|C)P(B|C), assuming P(C)>0. The definition says that after C is known, learning A supplies no additional information about B. It is a statement about a specified conditioning event or σ-algebra, not a vague claim that two mechanisms are unrelated.",
+      "Conditional independence does not imply marginal independence. If two sensors respond independently once the underlying machine state is known, their outputs can still be correlated before that state is observed: both outputs carry information about the same latent state. This is a common-source dependence mechanism.",
+      "The reverse implication also fails: marginal independence need not survive conditioning. Conditioning on a common effect can create dependence between causes. A compact counterexample uses independent fair Bernoulli variables X,Y and conditions on C={X≠Y}; given C, Y is determined by X, even though X and Y were independent before conditioning.",
+      "For multiple evidence sources, multiplying likelihoods is justified only when the evidence variables are conditionally independent under each hypothesis being compared. Independence under the hypothesis alone is insufficient; the corresponding assumption under its complement must also be checked.",
+      "Simpson's paradox is a related warning about aggregation. A pooled rate is a weighted average of subgroup rates, with weights determined by each group's representation in the compared populations. Different weights can reverse a pooled comparison even when every within-group comparison points the other way. The reversal is an arithmetic consequence of conditioning and mixture weights, not proof of a causal effect."
+    ],
+    formulas: [
+      { label: "Conditional independence", text: "A ⟂ B | C ⇔ P(A∩B|C)=P(A|C)P(B|C)" },
+      { label: "Latent-state mixture", text: "P(A∩B)=Σ_z P(A∩B|Z=z)P(Z=z)" },
+      { label: "Conditional covariance", text: "A ⟂ B | C ⇒ Cov(1_A,1_B|C)=0" }
+    ],
+    examples: [
+      {
+        title: "Conditionally independent sensors can be dependent overall",
+        problem: "A machine is equally likely to be in state G or F. Two sensors are conditionally independent given the state. Each reports positive with probability 0.9 in state G and 0.1 in state F. Find the marginal probability both are positive and compare it with the product of their marginal positive probabilities.",
+        steps: [
+          "Each sensor is positive with marginal probability 0.5·0.9+0.5·0.1=0.5.",
+          "Conditional independence gives P(A=1,B=1)=0.5·0.9²+0.5·0.1²=0.41.",
+          "The product of the marginal probabilities is 0.25, not 0.41. The sensors are independent conditional on the machine state but positively dependent marginally."
+        ]
+      },
+      {
+        title: "Conditioning can create dependence",
+        problem: "Let X,Y be independent fair Bernoulli variables and let C be the event X≠Y. Find P(X=1,Y=1|C) and explain what it says about conditional independence.",
+        steps: [
+          "On C, the only possible pairs are (0,1) and (1,0). The pair (1,1) is excluded.",
+          "Thus P(X=1,Y=1|C)=0, while P(X=1|C)=P(Y=1|C)=1/2.",
+          "The product of the conditional marginals is 1/4, not zero. Hence X and Y are dependent after conditioning on C, despite being independent originally."
+        ]
+      }
+    ]
+  },
+
+  "total-probability": {
+    body: [
+      "The law of total probability is a direct consequence of a partition. If {Bᵢ} are disjoint, cover the sample space and have positive probabilities, then A is the disjoint union of A∩Bᵢ. Applying additivity and the conditional-probability definition yields P(A)=ΣᵢP(A|Bᵢ)P(Bᵢ).",
+      "The weights P(Bᵢ) are essential. An unweighted average of conditional probabilities is correct only when all partition cells have equal probability. In mixture models, the weights represent how often each component occurs in the population or process.",
+      "The law is useful in sequential systems: condition on the first state, first observation or latent class, then average the conditional result over that partition. It is also the denominator in Bayes' formula, ensuring that the posterior probabilities across hypotheses sum to one.",
+      "For countable partitions, the same sum applies by countable additivity. For continuous latent variables, the corresponding statement is an integral over the conditioning variable, provided the relevant conditional distribution is defined."
+    ],
+    formulas: [
+      { label: "Discrete partition", text: "P(A)=ΣᵢP(A|Bᵢ)P(Bᵢ)" },
+      { label: "Bayes from a partition", text: "P(Bₖ|A)=P(A|Bₖ)P(Bₖ)/ΣᵢP(A|Bᵢ)P(Bᵢ)" }
+    ],
+    examples: [
+      {
+        title: "Weight a mixture correctly",
+        problem: "Three suppliers provide 50%, 30% and 20% of a factory's parts. Their defect rates are 2%, 4% and 8%. Find the overall defect probability.",
+        steps: [
+          "The supplier identity forms a partition of the source of a randomly selected part.",
+          "Total probability gives 0.5·0.02+0.3·0.04+0.2·0.08.",
+          "The overall defect probability is 0.038. An unweighted average of the three rates would use the wrong mixture weights."
+        ]
+      },
+      {
+        title: "Find the source after observing an outcome",
+        problem: "Using the same suppliers, a defective part is observed. What is the probability it came from supplier 3?",
+        steps: [
+          "The joint probability of supplier 3 and a defect is 0.2·0.08=0.016.",
+          "The total defect probability is 0.038.",
+          "Bayes' formula gives 0.016/0.038=8/19≈0.4211."
+        ]
+      }
+    ]
+  },
+
+  "bayes": {
+    body: [
+      "Bayes' formula is a normalization identity for joint probabilities: P(H|E)=P(E|H)P(H)/P(E). The prior P(H) describes uncertainty before the evidence; the likelihood P(E|H) describes how compatible the evidence is with the hypothesis; the denominator P(E) sums the evidence probability over all hypotheses in a partition.",
+      "Odds form separates prior information from evidence. Posterior odds equal prior odds multiplied by the likelihood ratio P(E|H)/P(E|not H). A likelihood ratio above one favours H; below one favours its complement. This form is especially useful for sequential evidence because likelihood ratios multiply when observations are conditionally independent under both hypotheses.",
+      "Base rates cannot be discarded. A highly sensitive detector can still produce a modest posterior probability when the underlying condition is rare and false positives are not negligible. Sensitivity P(E|H) is not the posterior P(H|E); the base rate and false-positive rate determine the denominator.",
+      "With several hypotheses H₁,…,Hₖ forming a partition, Bayes' formula gives P(Hⱼ|E)=P(E|Hⱼ)P(Hⱼ)/ΣᵢP(E|Hᵢ)P(Hᵢ). The posterior probabilities must sum to one. This is a useful consistency check and prevents confusing a likelihood with a posterior.",
+      "If E₁ and E₂ are conditionally independent given H and also conditionally independent given not H, the combined likelihood ratio is the product of the two individual likelihood ratios. If either independence assumption fails, the joint likelihood must be modelled directly; multiplying marginal likelihood ratios would double-count or misstate evidence."
+    ],
+    formulas: [
+      { label: "Bayes' formula", text: "P(H|E)=P(E|H)P(H)/P(E)" },
+      { label: "Posterior odds", text: "O(H|E)=O(H)×P(E|H)/P(E|not H)" },
+      { label: "Multiple hypotheses", text: "P(Hⱼ|E)=P(E|Hⱼ)P(Hⱼ)/ΣᵢP(E|Hᵢ)P(Hᵢ)" }
+    ],
+    examples: [
+      {
+        title: "A rare-condition detector",
+        problem: "A condition affects 2% of items. A detector reports positive for 95% of affected items and for 4% of unaffected items. Given a positive result, find the probability the item is affected.",
+        steps: [
+          "The joint probability of affected and positive is 0.02·0.95=0.019.",
+          "The false-positive contribution is 0.98·0.04=0.0392, so P(positive)=0.019+0.0392=0.0582.",
+          "The posterior is 0.019/0.0582≈0.3265. The answer is far below the detector's 95% sensitivity because unaffected items are much more common."
+        ]
+      },
+      {
+        title: "Update odds with two independent signals",
+        problem: "A hypothesis has prior odds 1:9. Two signals are conditionally independent under the hypothesis and its complement; each has likelihood ratio 5. Find the posterior probability after both signals.",
+        steps: [
+          "The prior odds are 1/9. Conditional independence makes the combined likelihood ratio 5·5=25.",
+          "Posterior odds are (1/9)·25=25/9.",
+          "Convert odds to probability: 25/(25+9)=25/34≈0.7353."
+        ]
+      }
+    ]
+  },
 };

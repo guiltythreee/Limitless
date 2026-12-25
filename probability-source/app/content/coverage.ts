@@ -41,7 +41,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["counting","combinations"],
     assessmentLessonIds: ["occupancy-coupon"]
   },
-  { area: "Conditional probability, independence, Bayes", id: "conditional-probability-independence-bayes", blitzsteinHwang: "Conditioning, independence, total probability, Bayes", ross: "Conditional probability and Bayes' formula", pathways: ["Foundations", "Statistics", "Quant Finance", "Stochastic"], status: "expanded", acceptance: "Base-rate reasoning, partitions, conditional independence, diagnostic traps." ,
+  { area: "Conditional probability, independence, Bayes", id: "conditional-probability-independence-bayes", blitzsteinHwang: "Conditioning, independence, total probability, Bayes", ross: "Conditional probability and Bayes' formula", pathways: ["Foundations", "Statistics", "Quant Finance", "Stochastic"], status: "expanded", acceptance: "Conditional probability as a renormalized measure; chain rule without independence assumptions; weighted partition law; Bayes and posterior odds/likelihood ratios; conditional versus marginal independence; latent-variable and collider counterexamples; mixture-weight reversals." ,
     scope: "core",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 2","Ross (10e), ch. 3"],
     lessonIds: ["conditional","conditional-independence","total-probability"],

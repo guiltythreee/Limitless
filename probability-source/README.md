@@ -30,7 +30,7 @@ npm run build
 - `app/content/index.ts`: canonical shared lesson catalogue and stable lesson IDs.
 - `app/content/pathways.ts`: overlapping, ordered routes over the same lessons; the full archive remains available.
 - `app/content/coverage.ts`: owning topic-by-topic coverage ledger. Each area records core/elective/enrichment/planned scope, chapter-level reference crosswalks, stable lesson IDs, prerequisite links and the lesson IDs that contain its assessments.
-- `app/content/probability-depth-additions.ts`: additive deepening for conditional expectation, Markov-chain convergence, martingales/optional stopping and LLN/CLT; integrated into the canonical lesson catalogue without changing stable IDs.
+- `app/content/probability-depth-additions.ts`: additive deepening for conditional probability/independence/Bayes, conditional expectation, measure theory, Markov chains, martingales/optional stopping, LLN/CLT, continuous distributions, Monte Carlo and MCMC; integrated into the canonical lesson catalogue without changing stable IDs.
 - `EXTERNAL_SOURCE_ATTRIBUTIONS.md` and `THIRD_PARTY_ZCODERZ_MIT_LICENSE.txt`: source-level reuse and licence record for licensed and reference-only external material.
 - `scripts/curriculum-evidence.mjs`: deterministic checks that every published lesson maps to a declared outcome area and has source-backed teaching and assessment structures; validates reference editions, unresolved links and prerequisite cycles; Core scope also requires two worked examples with solution steps and an answer plus explanation for every assessment question.
 - `scripts/test-curriculum-evidence.mjs`: regression tests for missing references, missing assessments, unresolved prerequisites and cyclic dependencies.
