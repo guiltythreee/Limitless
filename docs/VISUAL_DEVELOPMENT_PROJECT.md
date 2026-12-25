@@ -1,8 +1,8 @@
 # Limitless visual development project
 
-**Status:** recovered and reconciled from #1505 onto current `main` (`52f044c818366fbe3e35552de6f3748652b0334f`). Shared semantic foundation, theme adapters, Lectern offline-cache integration and strict 72-case browser QA are now on `integration/visual-foundation-mainline-945097-20261225`. Exact-head CI, strict rendered audit and human screenshot review remain required before merge.
-**Base:** the integration branch started at `52f044c818366fbe3e35552de6f3748652b0334f`; current main has advanced only through generated export refreshes since then.
-**Current integration:** `integration/visual-foundation-mainline-945097-20261225` / PR #1526. Original source work remains preserved in the old #1505 branch; #1505 is closed as superseded.
+**Status:** visual foundation PR #1526, progressive-disclosure PR #1527 and compiler-asset PR #1530 are merged. Main is `d692415926dc31a5c0165522e0073ff2e5c313e5`. Follow-up PR #1528 passed its exact-head 96-case browser acceptance on the foundation base: 0 functional/layout failures, 0 serious findings and 0 critical findings. Theme persistence passed; desktop, 683 px reflow and mobile screenshots were reviewed in both themes. It is now being integrated with the latest main for a final exact-head rerun. The freshness-gated release skipped production deployment because all five academic exports were stale.
+**Base:** current main `d692415926dc31a5c0165522e0073ff2e5c313e5`.
+**Current follow-up branch:** `feat/visual-adopt-statistics-quant-trading-20261225` / PR #1528. Original source work remains preserved in the old #1505 branch; #1505 is closed as superseded.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
 ## Outcome
@@ -84,7 +84,7 @@ The standard is also referenced from `AGENTS.md`, so future contributors and age
 1. **Foundation and standards:** semantic roles, measurable palette tests, repository guidance and a durable audit. Implemented in #1505; exact-head CI and strict rendered audit pending.
 2. **Shared components:** Studies primitives and shared controls consume semantic roles; initial token and reading-role integration is implemented. Remaining controls and legacy markup need rendered review.
 3. **Core surfaces:** shared-role adapters are added to Home, Mathematics, Competition and Studies. Strict browser acceptance must verify both themes and expose any remaining contrast or layout defects.
-4. **Representative discipline pages:** inspect Probability, Statistics, Linear Algebra, Game Theory and Quant Trading. Metallurgy receives a separate protected side-by-side review.
+4. **Representative discipline pages:** Probability, Linear Algebra, Game Theory and core shared surfaces are covered by the foundation; Statistics and Quant Trading are the current adoption pass. Metallurgy receives a separate protected side-by-side review.
 5. **Interactive tools and reading:** forms, tables, code/editor surfaces, charts, reader and long-form text.
 6. **Acceptance:** browser checks for both themes, desktop/mobile, keyboard, 200% zoom, reduced motion, forced colours and exact routes; contrast measurements on representative real surfaces.
 
@@ -143,4 +143,14 @@ The current visual candidate also extracts the safe, independent pieces of the c
 - Game Theory: the dark header used the light-theme ink token, while the breadcrumb, overview kicker and intro used low-contrast legacy colors on the light content surface. Added explicit per-surface light-theme roles while retaining the dark navigation and gold subject accent.
 - Lectern: the persistent-storage warning used a pale red on the light page. Added a theme-aware semantic warning token and applied it to the message.
 - Added contrast/selector regression assertions. A separate Lectern corpus test had applied synthetic `chapter-one.xhtml`/`chapter-two.xhtml` NCX expectations to the real Gutenberg EPUB; the hard-coded pruning check is now restricted to the synthetic EPUB2 fixture, while Gutenberg still validates NCX manifest/spine structure.
-- The exact-head rerun passed with zero serious/critical findings. The 12-route baseline is the foundation baseline; dependent PR #1528 adds Quant Trading and extends coverage to 13 routes / 78 cases.
+- The exact-head foundation rerun passed with zero serious/critical findings. Follow-up PR #1528 adds Quant Trading and the Probability, Linear Algebra and Logical Reasoning answered-question review states, extending the baseline to 16 routes / 96 cases.
+
+## Statistics and Quant Trading adoption — 25 December 2026
+
+- Statistics landing now reuses the shared Studies hero, section heading, chip, primary button and responsive card primitives. The first chapter is a clear entry action; all chapters remain available as cards. Existing chapter names, IDs, URLs and content are preserved.
+- Quant Trading keeps its gold/blue identity while mapping page, surface, text, border and shadow roles to shared semantic tokens. Added contrast-checked light/dark gold roles and a 16 px / 1.7 line-height reading baseline.
+- Browser QA now covers Quant Trading plus answered-question, retry and attempt-history states in Probability, Linear Algebra and Logical Reasoning: 16 routes × 2 themes × 3 viewports = 96 cases. Exact-head run #51806718851 passed with zero failed cases, serious findings or critical findings.
+- No new dependency, hosted service, datastore or parallel design system. No change to practice grading, timers, persistence, learner data, course content or Metallurgy's manually curated design.
+
+- The first 96-case run exposed two real issues: Statistics chapter links used an aria-label that omitted the visible ordinal, and Quant Trading's global navigation overflowed at the 683 px reflow width. Removed the redundant aria-label and added a two-row tablet header. The rerun passed all 96 cases.
+- Importing the shared Studies component layer exposed an orphaned duplicate declaration in `shared/studies/tokens.css`; removed the invalid fragment. Statistics' primary action also needed an explicit button-text override because the legacy generic link selector applied an underline and low-contrast colour; fixed and regression-tested.

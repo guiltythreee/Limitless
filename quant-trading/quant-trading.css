@@ -225,3 +225,76 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 .quant-breadcrumb > a:first-child + span {
   display: none;
 }
+
+
+/* Quant Trading keeps its gold/blue identity while consuming shared theme roles. */
+body.quant-page {
+  --q-bg: var(--ll-bg);
+  --q-panel: var(--ll-surface);
+  --q-panel-2: var(--ll-surface-raised);
+  --q-line: var(--ll-line);
+  --q-text: var(--ll-ink);
+  --q-muted: var(--ll-muted);
+  --q-dim: var(--ll-subtle);
+  --q-gold: var(--ll-gold);
+  --q-shadow: 0 24px 70px color-mix(in srgb, var(--ll-ink) 10%, transparent);
+  font-family: var(--ll-font-ui);
+}
+html[data-theme="light"] body.quant-page :is(.quant-primary, .quant-career-stage-action) {
+  color: var(--ll-light-accent-ink);
+}
+body.quant-page .quant-detail-card--accent {
+  border-color: var(--ll-line);
+  background: color-mix(in srgb, var(--q-accent) 8%, var(--ll-surface-raised));
+}
+body.quant-page :is(
+  .quant-career-heading p,
+  .quant-career-start p,
+  .quant-career-sequence > p,
+  .quant-overview-intro,
+  .quant-topic-summary,
+  .quant-objective p,
+  .quant-detail-card p,
+  .quant-detail-card li,
+  .quant-resource-use,
+  .quant-prereq p,
+  .quant-career-note,
+  .quant-stage-topic span
+) {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+
+/* At the 200% reflow width, keep the global header inside the viewport.
+   Put the navigation on its own row rather than forcing the full link set
+   into a single unbreakable line. */
+@media (min-width: 651px) and (max-width: 760px) {
+  .quant-topbar {
+    height: auto;
+    min-height: 68px;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 12px 16px;
+  }
+  .quant-topbar-title {
+    display: none;
+  }
+  .quant-theme-toggle {
+    order: 2;
+    margin-left: auto;
+  }
+  .quant-topbar > .ll-account {
+    order: 3;
+    margin-left: 0;
+  }
+  .quant-global-nav {
+    order: 4;
+    flex: 1 0 100%;
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: wrap;
+    white-space: normal;
+    gap: 8px 14px;
+  }
+}

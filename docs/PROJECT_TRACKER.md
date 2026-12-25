@@ -1,14 +1,15 @@
 # Current PR reconciliation checkpoint — 25 December 2026
 
-**Verified main:** `4ceea59a2760db11134bc6f9076e269f97cb7cab`. The five academic exports and freshness-gated Cloudflare deployment passed on this commit; later mainline advances are export-only refreshes unless otherwise stated.
+**Verified main:** `d692415926dc31a5c0165522e0073ff2e5c313e5` after merging visual foundation PR #1526, progressive-disclosure PR #1527 and compiler-asset PR #1530. #1527 passed exact-head Codeforces browser acceptance and the 96-case site visual audit; #1530 passed combined Codeforces, compiler/offline, static-asset and site visual checks. The trusted freshness-gated release correctly skipped production deployment because all five academic exports were stale. PR #1528 has passed its own 96-case audit.
 
 ## Visual development — 25 December 2026
 
-- Recovered the visual foundation and strict site-quality work from draft PR #1505 onto current main without wholesale-merging its stale branch. The new integration branch is `integration/visual-foundation-mainline-945097-20261225`, based on `945097dc870a4420055899194aef0eb81ea6a5c6`.
-- Reused the existing global theme runtime, Studies tokens/components, Playwright + axe installation and discipline-owned layouts. Added semantic palette foundations, route adapters, offline cache updates, changed-line visual policy and the strict 12-route × 2-theme × 3-viewport browser audit.
-- Preserved the original #1505 branch and draft PR for provenance. Did not copy its unrelated rewrite of the prototype static-export workflow. The content-engine workflow and tracker were reconciled rather than overwritten. The duplicated 413-line prototype export workflow was replaced with a thin call to the existing shared non-production staging workflow; the shared workflow retains all five module builds, regression suites, deterministic repeat-build checks, isolated asset assembly and Wrangler dry-run, with no deploy action.
-- Exact-source 72-case rerun passed: 0 functional/layout failures, 0 serious findings, 0 critical findings. Theme persistence interaction checks passed after reload. Desktop and mobile light/dark contact sheets were reviewed; Competition, Game Theory and Lectern contrast fixes are visually verified. Keep Metallurgy's manually curated design protected.
-- #1514 study practice-control redesign is merged separately; the visual foundation work must retain its new learner-experience CSS and the latest discipline page changes.
+- **Foundation merged:** [PR #1526](https://github.com/guiltythreee/Limitless/pull/1526), merge commit `aca41e1b3785390a7395a700d1c52dd67c1ee43c`. It reuses the existing global theme runtime, Studies components, Playwright + axe tooling and discipline-owned layouts; includes semantic visual tokens, route adapters, offline cache updates, changed-line policy and strict 72-case browser QA.
+- Exact-head foundation checks passed: 0 functional/layout failures, 0 serious axe findings and 0 critical findings. Theme persistence checks passed. Lectern EPUB/PDF browser acceptance and all five static export builds passed. Wrangler staging was non-production; the deployment job was skipped.
+- **Statistics + Quant Trading follow-up:** PR #1528 branch `feat/visual-adopt-statistics-quant-trading-20261225` is being integrated with current main `d692415926dc31a5c0165522e0073ff2e5c313e5`. Statistics adopts shared Studies hero/cards without changing chapter content or URLs; Quant Trading adopts shared theme roles while retaining gold/blue identity.
+- Follow-up [PR #1528](https://github.com/guiltythreee/Limitless/pull/1528) passed exact-head CI on the foundation base: all five academic exports, deterministic rebuilds, type checks, offline/content tests, shared-engine tests and the strict 96-case browser audit. The audit reports 0 failed cases, 0 serious findings and 0 critical findings; screenshots were reviewed in both themes and at desktop, 683 px reflow and mobile widths. It is now being integrated with the latest main before final exact-head rerun; production deployment remains gated.
+- Preserve the original #1505 branch for provenance. Do not blanket-reskin Metallurgy or alter learner data/content.
+
 
 ## Completed during reconciliation
 
