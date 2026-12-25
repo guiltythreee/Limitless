@@ -17,6 +17,7 @@ This is a first curation pass, not a completed semantic review of every mathemat
 | Linear Algebra rank banks | 180 | 94 | 86 | Removed formula/definition recall and repetitive direct applications from all ten rank files. All 30 lesson records and their stable IDs remain. |
 | Logical Reasoning rank banks | 180 | 100 | 80 | Removed bare rule/definition recall and low-value one-step exercises from all ten rank files. All 30 lesson records and their stable IDs remain. |
 | Combinatorics published bank | 27 | 10 | 17 | Removed repeated formula lookups and routine count substitutions. All nine lesson records remain. |
+| Game Theory lessons and checkpoints | 191 | 175 | 16 | Removed bare definition/statement recall from exercises and checkpoints; retained applied strategic reasoning. All five topic IDs and three stages remain. |
 
 ## Assessment-validator alignment
 
@@ -37,7 +38,7 @@ The following are not yet certified against the new standard:
 
 1. Complete the semantic review of all retained Probability items, including mathematical answer verification, explanation quality, transfer demand and proof/counterexample coverage.
 2. Audit Calculus core quizzes and all depth/extension modules; inspect the complete assembled learner-facing question set before removing anything.
-3. Audit Game Theory's exercises and checkpoints, preserving its existing partial-course status and source ownership.
+3. Complete the semantic review of the 175 retained Game Theory exercises and checkpoints, including strategic-model assumptions, derivations and repeated templates. The first pass removed 16 recall-only items; it is not a full correctness audit.
 4. Audit Quant Trading's mathematical foundations, applications, interview-practice layer, projects and checkpoints. Keep general foundations with their canonical Mathematics owners and market-specific material in Quant Trading.
 5. Statistics currently has no substantive lesson bank to curate. Do not report it as compliant merely because there are no questions to remove.
 6. Review planned Mathematics branches only when actual authored content exists; planned taxonomy entries are not published courses.
