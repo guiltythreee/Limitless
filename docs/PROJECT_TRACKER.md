@@ -1,6 +1,6 @@
 # Current verified checkpoint — 25 December 2026 (evening)
 
-**Verified main:** `af6256d0105d5c36eb0999896fc62e1f292a93d5`.
+**Verified main:** `af6256d0105d5c36eb0999896fc62e1f292a93d5`. This is the current operational checkpoint; historical checkpoints are retained below for provenance.
 
 ## Generated academic export reconciliation
 
