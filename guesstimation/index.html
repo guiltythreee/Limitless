@@ -35,6 +35,12 @@
       --study-accent-secondary: #59e7f5;
       --study-accent-tertiary: #d77be9;
     }
+    html[data-theme="light"] .guesstimation-page {
+      --study-accent: var(--ll-accent);
+      --study-accent-strong: var(--ll-accent);
+      --study-accent-secondary: var(--ll-secondary);
+      --study-accent-tertiary: var(--ll-secondary);
+    }
     .guesstimation-topbar-title {
       display: flex;
       flex-direction: column;
@@ -384,6 +390,11 @@ IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
     function renderMath(root) {
       if (typeof window.renderMathInElement === "function") {
         window.renderMathInElement(root, { delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }] });
+        root.querySelectorAll(".katex-display").forEach((expression) => {
+          expression.tabIndex = 0;
+          expression.setAttribute("role", "region");
+          expression.setAttribute("aria-label", "Scrollable mathematical expression");
+        });
       }
     }
 
