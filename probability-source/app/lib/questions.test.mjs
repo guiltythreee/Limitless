@@ -145,6 +145,11 @@ test("Gaussian and OU extensions retain their independently derived keys", () =>
     ["new-OU-02", 1],
     ["new-OU-03", 1],
     ["new-OU-04", 1],
+    ["new-MEASURE-01", 1], ["new-MEASURE-02", 1], ["new-MEASURE-03", 0],
+    ["new-MVN-01", 0], ["new-MVN-02", 1], ["new-MVN-03", 1],
+    ["new-COPULA-01", 1], ["new-COPULA-02", 2], ["new-COPULA-03", 1],
+    ["new-TAIL-01", 1], ["new-TAIL-02", 2], ["new-TAIL-03", 1],
+    ["new-MEASURECHANGE-01", 1], ["new-MEASURECHANGE-02", 1], ["new-MEASURECHANGE-03", 1],
   ];
   for (const [source, answer] of keyedAnswers) {
     const item = bySource.get(source);
@@ -173,5 +178,14 @@ test("Gaussian and OU extensions retain their independently derived keys", () =>
     const item = allQuestions.map(({ item }) => item).find((candidate) => candidate.question.includes(fragment));
     assert.ok(item, "missing quant-extension assessment " + fragment);
     assert.equal(item.answer, answer, fragment);
+  }
+});
+
+
+test("advanced Probability lessons all have final-bank assessments", () => {
+  const byLesson = new Map();
+  for (const { lessonId } of allQuestions) byLesson.set(lessonId, (byLesson.get(lessonId) ?? 0) + 1);
+  for (const lessonId of ["measure-theoretic-foundations","multivariate-normal","copulas-dependence","heavy-tails-extremes","change-of-measure"]) {
+    assert.ok(byLesson.get(lessonId) >= 3, lessonId + " needs at least three assessments");
   }
 });
