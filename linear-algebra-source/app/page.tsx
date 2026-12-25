@@ -284,8 +284,10 @@ export default function Home() {
                 {section === "illustration" && <Illustration lesson={activeLesson} />}
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-3 border-t border-gold/15 pt-5">
-                {completed.includes(activeLesson.id) ? <span className="self-center text-xs text-gold">✓ Chapter recorded</span> : <button onClick={() => markComplete(activeLesson.id)} className="border border-transparent px-4 py-2.5 text-xs uppercase tracking-[.12em] text-dim hover:text-parchment">Mark chapter complete</button>}
+              <div className="chapter-completion" aria-label="Chapter completion">
+                {completed.includes(activeLesson.id)
+                  ? <span className="chapter-completion__status" role="status"><span aria-hidden="true">✓</span> Chapter completed</span>
+                  : <button type="button" onClick={() => markComplete(activeLesson.id)} className="chapter-completion__button"><span aria-hidden="true">✓</span> Mark chapter complete</button>}
               </div>
 
 
