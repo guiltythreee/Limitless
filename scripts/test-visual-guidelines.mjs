@@ -41,13 +41,13 @@ const generatedExport = [
   "+ .compiled { color: #fff; background: linear-gradient(90deg, #000, #fff); font-size: 10px; }",
   "+++ b/probability/_next/static/chunks/compiled.css",
   "+ .compiled { outline: none; transition: all .2s ease; }"
-].join("\\n");
+].join("\n");
 assert.deepEqual(inspectAddedCssLines(generatedExport), []);
 
 const sourceStylesRemainChecked = [
   "+++ b/statistics-source/app/globals.css",
   "+ .authored { color: #fff; }"
-].join("\\n");
+].join("\n");
 assert.equal(inspectAddedCssLines(sourceStylesRemainChecked).length, 1);
 
 const subjectToken = [
