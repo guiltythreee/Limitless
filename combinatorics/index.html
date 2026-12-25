@@ -326,6 +326,9 @@
           button.type = "button";
           button.className = "combinatorics-answer";
           button.innerHTML = option;
+          const optionLabel = document.createElement("span");
+          optionLabel.innerHTML = option;
+          button.setAttribute("aria-label", optionLabel.textContent.trim() || ("Option " + (optionIndex + 1)));
           button.addEventListener("click", () => {
             if (optionIndex === correctIndex) {
               feedback.innerHTML = "Correct. " + explanation;
