@@ -17,7 +17,8 @@ This is a first curation pass, not a completed semantic review of every mathemat
 | Linear Algebra rank banks | 180 | 94 | 86 | Removed formula/definition recall and repetitive direct applications from all ten rank files. All 30 lesson records and their stable IDs remain. |
 | Logical Reasoning rank banks | 180 | 100 | 80 | Removed bare rule/definition recall and low-value one-step exercises from all ten rank files. All 30 lesson records and their stable IDs remain. |
 | Combinatorics published bank | 27 | 10 | 17 | Removed repeated formula lookups and routine count substitutions. All nine lesson records remain. |
-| Game Theory lessons and checkpoints | 191 | 175 | 16 | Removed bare definition/statement recall from exercises and checkpoints; retained applied strategic reasoning. All five topic IDs and three stages remain. |\n| Calculus core quiz layer | 12 | 4 | 8 | Removed routine substitutions and bare classification items from the four core quiz blocks. Kept a rationalisation limit, an IVT application, an implicit-derivative application and a closed-interval extremum check. The extension/depth modules still need review. |
+| Game Theory lessons and checkpoints | 191 | 175 | 16 | Removed bare definition/statement recall from exercises and checkpoints; retained applied strategic reasoning. All five topic IDs and three stages remain. |
+| Calculus core quiz layer | 12 | 4 | 8 | Removed routine substitutions and bare classification items from the four core quiz blocks. Kept a rationalisation limit, an IVT application, an implicit-derivative application and a closed-interval extremum check. The extension/depth modules still need review. |
 
 ## Assessment-validator alignment
 
