@@ -35,3 +35,14 @@ The MIT licence permits use, copying, modification, distribution and sublicensin
 ## Review rule
 
 For any future source, record its exact repository, author, source path, revision, licence, reused files/sections and required notices before copying. If no licence or explicit permission is available, do not copy or adapt expressive text, code, notebooks, figures, PDFs or exercises. Mathematical facts and independently derived results may be taught in original wording, with attribution where useful.
+
+
+### shreejitverma/The-Quant-Prep
+
+- Repository: https://github.com/shreejitverma/The-Quant-Prep
+- Source revision reviewed: `2df12ba64e4a280e75793216a9dc883a783a9355`
+- Author/copyright notice: Copyright (c) 2022 Shreejit Verma
+- Licence: MIT; the complete upstream licence text is preserved in `THIRD_PARTY_THE_QUANT_PREP_MIT_LICENSE.txt`.
+- Source file consulted: `01-Probability/code/prob_13_poisson_processes.py`, specifically its homogeneous Poisson inter-arrival simulation approach.
+- Limitless use: `computational-labs/poisson_process_lab.py` is an independently written implementation of the same standard simulation method, with explicit RNG injection, input validation, variable-length paths, and reproducible demonstrations. No source code, prose or exercise text is copied verbatim.
+- Only the cited Poisson-process material is used; other repository material is not part of this integration.

@@ -60,3 +60,8 @@ A lesson should not be treated as complete merely because it has a title or a la
 ## Deployment
 
 The GitHub Actions workflow builds a static export into `probability/` when changes reach `main`. Pull-request builds validate and build the app without modifying deployed files.
+
+## Optional computational lab
+
+- `computational-labs/poisson_process_lab.py`: standalone NumPy simulation for exponential inter-arrival times, Poisson counts, thinning, superposition and conditional arrival-time order statistics. It is an optional companion to the Poisson-process lessons and is not required by the web app build.
+- Install its dependency from `computational-labs/requirements.txt` and run `python computational-labs/poisson_process_lab.py`.
