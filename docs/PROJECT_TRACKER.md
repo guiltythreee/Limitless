@@ -15,7 +15,7 @@
 - Stacked `feat/visual-adopt-statistics-quant-trading-20261225` on foundation PR #1526 rather than duplicating the shared palette, component system or browser runner.
 - Statistics landing now reuses shared Studies hero/card components; chapter titles, IDs, routes and lesson content are unchanged.
 - Quant Trading preserves its gold/blue identity while mapping surfaces, text, borders and shadows to shared theme roles. Added a contrast-safe gold token and a 16 px / 1.7 line-height reading baseline.
-- Added `/quant-trading/` to the exact-source visual audit: 13 routes × 2 themes × 3 viewports = 78 cases. Added source assertions for component reuse, semantic token use, reading scale and route coverage.
+- Added `/quant-trading/` plus the Probability, Linear Algebra and Logical Reasoning answered-question review states to the exact-source visual audit: 16 routes × 2 themes × 3 viewports = 96 cases. Added source assertions for component reuse, semantic token use, reading scale and route coverage.
 - Exact-head builds, strict 78-case audit and human screenshot review remain pending. Do not merge this stacked PR before foundation PR #1526 is merged and the dependent branch is rebased onto its final mainline commit.
 
 ## Completed during reconciliation
