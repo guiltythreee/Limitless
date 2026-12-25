@@ -105,7 +105,6 @@ export const GAME_THEORY_TOPICS = [
         { q: "u = √w. A gamble pays 16 or 64 with equal probability. Find the CE.", a: "E[u] = 0.5 × 4 + 0.5 × 8 = 6, so CE = 36 (EV is 40, risk premium 4)." },
         { q: "u = ln w. Wealth is 100 and a 50/50 bet adds 50 or subtracts 20. Accept?", a: "Final wealth 150 or 80. Geometric mean √(150 × 80) = √12,000 = 109.5 > 100, so she accepts; the bet is worth about 9.5 to her." },
         { q: "Why do we say a maximiser of expected log wealth is a Kelly bettor?", a: "The Kelly criterion chooses the bet size that maximises the expected logarithm of wealth after each bet, which is exactly the expected-utility problem for u = ln w." },
-        { q: "Name two changes to a utility function that leave all choices unchanged.", a: "Adding a constant and multiplying by a positive constant (u → a·u + b with a > 0)." }
       ]
     }
   },
@@ -135,7 +134,6 @@ export const GAME_THEORY_TOPICS = [
           { q: "Payoffs (T, L) = (3,3), (T, R) = (0,4), (B, L) = (4,0), (B, R) = (1,1). Find any dominant strategies and the outcome.", a: "Row: B beats T against L (4 > 3) and against R (1 > 0), so B is strictly dominant. By symmetry R is dominant for the column player. The outcome is (B, R) with payoffs (1, 1)." },
           { q: "In the coordination game (A, A) = (2,2), (A, B) = (0,0), (B, A) = (0,0), (B, B) = (1,1), does either player have a dominant strategy?", a: "No. Against A the best reply is A, but against B the best reply is B, so neither strategy is dominant." },
           { q: "A has payoffs (3, 0), B has (0, 3) and M has (1, 1) against the opponent's two choices. Show that M is dominated.", a: "Mix A and B with probability 1/2 each. Against the first choice the mixture pays 0.5 × 3 + 0.5 × 0 = 1.5 > 1, and against the second 0.5 × 0 + 0.5 × 3 = 1.5 > 1. So the mixture strictly dominates M." },
-          { q: "Three players each choose one of two strategies. How many cells (strategy profiles) does the game have?", a: "2 × 2 × 2 = 8 profiles." },
           { q: "In the Prisoner's Dilemma above, how much does a player gain by deviating from (C, C), and why does this make (C, C) unstable?", a: "Deviating to D raises the deviator's payoff from −1 to 0, a gain of 1, while the other player falls to −3. Since each player gains by deviating whatever the other does, mutual cooperation cannot hold." },
           { q: "Two market makers choose Tight or Wide. Payoffs: (Wide, Wide) = (3,3), (Tight, Wide) = (5,0), (Wide, Tight) = (0,5), (Tight, Tight) = (1,1). What happens, and how much is lost compared with cooperation?", a: "Tight beats Wide against Wide (5 > 3) and against Tight (1 > 0), so Tight is dominant for both. The outcome is (Tight, Tight) = (1, 1), instead of (3, 3), so each loses 2." }
         ]
@@ -166,8 +164,6 @@ export const GAME_THEORY_TOPICS = [
     checkpoint: {
       title: "Checkpoint: normal-form games and Nash equilibrium",
       questions: [
-        { q: "Define a strictly dominant strategy and say what a rational player does with one.", a: "A strategy that gives a strictly higher payoff than every other strategy against every choice of the opponent. A rational player plays it." },
-        { q: "Define a Nash equilibrium in one sentence.", a: "A profile of strategies in which each player's strategy is a best response to the others', so no player can gain by changing only their own strategy." },
         { q: "Find the pure equilibria of the coordination game (A, A) = (2,2), (A, B) = (0,0), (B, A) = (0,0), (B, B) = (1,1).", a: "(A, A) and (B, B). Both are stable; (A, A) pays more to both." },
         { q: "Rows T, B; columns L, R. Payoffs (T, L) = (2,1), (T, R) = (0,0), (B, L) = (3,0), (B, R) = (1,2). Solve by dominance, then state the outcome.", a: "For row, B beats T against L (3 > 2) and against R (1 > 0), so delete T. Column then picks R (2 > 0). The outcome is (B, R) = (1, 2)." },
         { q: "Why does iterated elimination of strictly dominated strategies not depend on the order?", a: "Deleting a strictly dominated strategy never removes a strategy that could be part of an equilibrium, so whatever order you use, the same set of strategies survives." },
@@ -234,11 +230,9 @@ export const GAME_THEORY_TOPICS = [
     checkpoint: {
       title: "Checkpoint: mixed strategies and zero-sum games",
       questions: [
-        { q: "State the indifference principle in one sentence.", a: "In a mixed equilibrium each player chooses their probabilities so that the opponent is indifferent among the pure strategies the opponent mixes over." },
         { q: "Find the mixed equilibrium of matching pennies and the value.", a: "Each player plays Heads and Tails with probability 1/2, and the value is 0." },
         { q: "Solve [[3, 1], [2, 0]]. What is the value and the equilibrium?", a: "Saddle point at (row 1, column 2), value 1 (maximin = minimax = 1)." },
         { q: "Solve [[3, −1], [−2, 1]]: row mix and value.", a: "Row plays row 1 with probability 3/7, column plays column 1 with probability 2/7, value 1/7." },
-        { q: "What does the minimax theorem say?", a: "In a finite two-player zero-sum game, with mixed strategies the largest guaranteed payoff of the row player equals the smallest worst-case loss of the column player; this common number is the value." },
         { q: "In Battle of the Sexes, what are the mixed-equilibrium probabilities and each player's expected payoff?", a: "Row plays O with probability 2/3, column plays O with probability 1/3, and each player expects 2/3." },
         { q: "Why does a fixed trading pattern lose money against a watchful opponent, in game-theory terms?", a: "A pure, predictable strategy is exploitable: the opponent can play a best reply to it. Only a mix that makes the opponent indifferent leaves nothing to exploit." },
         { q: "When is a 2×2 zero-sum game solved by a saddle point and when by the mixing formula?", a: "If maximin equals minimax there is a saddle point and both players use pure strategies. If not, there is no saddle, the denominator a − b − c + d is non-zero, and the formula for the mix and the value applies." }
@@ -324,7 +318,6 @@ export const GAME_THEORY_TOPICS = [
     checkpoint: {
       title: "Checkpoint: sequential games, commitment and bargaining",
       questions: [
-        { q: "What is a strategy in a game tree?", a: "A complete plan naming an action at every node where the player might move, including nodes that are never reached." },
         { q: "What does backward induction produce, and why is it better than just finding a Nash equilibrium?", a: "A subgame-perfect equilibrium, where every player's plan is optimal at every node. It removes equilibria that rely on non-credible threats." },
         { q: "Entry game: Out (0, 4), In-Fight (−1, 0), In-Accommodate (2, 2). Give the SPE and payoffs.", a: "The Incumbent accommodates (2 > 0) and the Entrant enters (2 > 0), so (In, Accommodate) with payoffs (2, 2)." },
         { q: "Stackelberg with P = 100 − q₁ − q₂ and cost 10: leader quantity and profit?", a: "q₁ = 45 and profit 45 × 22.5 = 1,012.5 (follower q₂ = 22.5, profit 506.25)." },
@@ -393,13 +386,9 @@ export const GAME_THEORY_TOPICS = [
       title: "Checkpoint: repeated games and cooperation",
       questions: [
         { q: "Why does a finitely repeated Prisoner's Dilemma end in constant defection?", a: "Defection is dominant in the last round, and backward induction removes any reason to cooperate in each earlier round." },
-        { q: "State the grim-trigger condition for T, R, P.", a: "δ ≥ (T − R)/(T − P)." },
         { q: "T = 6, R = 4, P = 2: threshold δ?", a: "(6 − 4)/(6 − 2) = 0.5." },
-        { q: "What does the folk theorem say, in one sentence?", a: "In an infinitely repeated game with patient players, any feasible payoff above each player's minmax payoff can be sustained as a subgame-perfect equilibrium." },
-        { q: "What is a one-shot deviation check?", a: "Comparing the payoff from deviating once and then being punished with the payoff from continuing to follow the strategy." },
         { q: "A duopoly collusion threshold is 0.529. Can it be sustained if δ = 0.5? If δ = 0.6?", a: "No at 0.5 (below 0.529); yes at 0.6." },
         { q: "Tit-for-tat against Always-defect for 5 rounds: payoffs with T = 5, R = 3, P = 1, S = 0?", a: "Tit-for-tat 4, Always-defect 9." },
-        { q: "Name two things that make tacit collusion harder to sustain.", a: "More firms, a lower discount factor (impatience or a likely end), a bigger temptation to undercut, a weaker punishment, or slow detection of cheating." }
       ]
     }
   },
@@ -452,7 +441,6 @@ export const GAME_THEORY_TOPICS = [
           { q: "Quality is uniform on [0, 1], sellers value at q and buyers at 3q. Does the market clear?", a: "At price p the offered cars average p/2, and buyers value them at 3 × p/2 = 1.5p, above p. Buyers gain at any price, so trade occurs; at p = 1 every car is sold." },
           { q: "Buyers value at 2q instead. What happens?", a: "The pool is worth 2 × p/2 = p at price p, exactly break-even for buyers at every price: a knife-edge case where the market just survives." },
           { q: "An insurer covers a population in which 70% have expected claims of 1,000 and 30% have 5,000. What premium breaks even if everyone buys? What happens if the low-risk people will pay at most 1,200?", a: "Break-even is 0.7 × 1,000 + 0.3 × 5,000 = 2,200. The low-risk people value cover at only 1,200, so they leave, the pool becomes the high-risk group, and the break-even premium rises to 5,000. That is the adverse-selection spiral." },
-          { q: "Name two remedies for adverse selection in a used-car market.", a: "Warranties (the seller bears the risk of a bad car) and independent inspections or certification (which reveal quality to the buyer)." },
           { q: "Explain how adverse selection hits a market maker.", a: "Traders who know the price is about to move are more likely to hit a quote, so fills are biased towards trades that lose money. The market maker must widen the spread to cover those losses." }
         ]
       },
@@ -482,8 +470,6 @@ export const GAME_THEORY_TOPICS = [
     checkpoint: {
       title: "Checkpoint: incomplete information and adverse selection",
       questions: [
-        { q: "What is a type, and what is a strategy in a Bayesian game?", a: "A type is a piece of private information. A strategy gives an action for each type." },
-        { q: "Define a Bayesian Nash equilibrium.", a: "Strategies for every type of every player such that each type maximises expected payoff given the others' strategies and the beliefs about types." },
         { q: "Why does adverse selection make good cars leave the used-car market?", a: "Buyers pay for average quality, which is below what owners of good cars need, so good cars withdraw, lowering average quality further." },
         { q: "In the car market with buyer values 12,000 and 5,000 and seller values 10,000 and 4,000, what share of good cars is needed for good cars to trade at one price?", a: "At least 5/7 = 0.714." },
         { q: "Glosten–Milgrom with μ = 0.3: bid, ask and spread?", a: "Ask = 0.65, bid = 0.35, spread 0.3." },
@@ -541,7 +527,6 @@ export const GAME_THEORY_TOPICS = [
           { q: "Expected seller revenue with five bidders, uniform values?", a: "(n − 1)/(n + 1) = 4/6 = 2/3." },
           { q: "Why do bids get closer to values as the number of bidders grows?", a: "With more rivals, a low bid is very likely to lose, so the gain from shading is outweighed by the loss in win probability and bidders shade less." },
           { q: "Two bidders, uniform values. What bid and win probability does value 0.5 have, and the expected surplus?", a: "Bid 0.25, win probability 0.5, expected surplus (0.5 − 0.25) × 0.5 = 0.125." },
-          { q: "Give two conditions under which revenue equivalence can fail.", a: "Risk-averse bidders, correlated values, a reserve price, or collusion among bidders." },
           { q: "Two bidders, uniform values. Show the expected revenue is the same in the first-price and the second-price auction.", a: "First-price: the winner bids half the higher value, and the expected higher value is 2/3, so the revenue is 1/3. Second-price: the price is the lower value, whose expectation is 1/3. Both equal 1/3." }
         ]
       },
@@ -576,7 +561,6 @@ export const GAME_THEORY_TOPICS = [
         { q: "Two bidders, uniform values, first-price: equilibrium bid for value 0.6?", a: "0.3 (half the value)." },
         { q: "Four bidders, uniform values: first-price equilibrium bid for value 0.8?", a: "(n − 1)v/n = 0.75 × 0.8 = 0.6." },
         { q: "Expected revenue with four bidders in either standard auction?", a: "(n − 1)/(n + 1) = 3/5 = 0.6." },
-        { q: "What is the winner's curse?", a: "In a common-value auction the winner tends to be the bidder with the most optimistic estimate, so bidding your unadjusted estimate leads to overpaying on average." },
         { q: "Eight bidders, errors uniform on [−10, 10]: expected winner's error?", a: "10 × 7/9 = 7.78." },
         { q: "How should a bidder in a common-value auction adjust?", a: "Shade the bid down by about the expected size of the winner's error, bidding as if conditional on winning." }
       ]
