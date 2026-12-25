@@ -28,11 +28,50 @@ If you cannot meet a rule, say which one and why in the PR, and call the lesson 
 
 A longer calculation does not make a problem harder.
 
+### 3.1 Cognitive-demand priorities (mandatory for Probability)
+
+Probability assessment must reward modelling, judgement and reasoning—not recognition of familiar wording. Across the retained core question bank, target this distribution:
+
+| Demand | Target | What qualifies |
+|---|---:|---|
+| Conceptual understanding | 10% | Explain why a claim holds or fails, identify assumptions, interpret a result, or distinguish close concepts. Not bare definition recall. |
+| Routine application | 10% | A short application that checks essential fluency. Keep only where it is a necessary prerequisite or diagnostic; do not let routine substitution dominate. |
+| Multi-step reasoning | 25% | Select and connect at least two ideas, stages, cases or representations. |
+| Unfamiliar transfer | 25% | Apply known ideas in a new setting, with no obvious template or signposted formula. |
+| Proofs and counterexamples | 15% | Establish a claim, find a counterexample, test necessity/sufficiency, or expose a hidden assumption. |
+| Mixed advanced reasoning | 15% | Combine topics, compare competing models, optimize/derive, or reason under constraints. |
+
+Treat these percentages as targets for the retained bank as a whole, not quotas that justify weak questions in every lesson. Report actual counts and percentages after curation. A lesson may concentrate on the demand its topic naturally supports, provided the full Probability bank meets the overall balance.
+
+**Keep** a problem when the learner must make a meaningful modelling choice, identify a hidden constraint, compare plausible approaches, derive a result, explain a counterexample, or combine concepts. A concise problem can be demanding; a long arithmetic exercise can be trivial.
+
+**Delete rather than cosmetically rewrite** a problem when it is definition-only, formula-name/identity recall, direct substitution into a just-stated formula, a duplicate or near-duplicate of a stronger item, a routine calculation repeated without a new decision, ambiguous/underspecified, or dependent on an untaught trick. Preserve only the minimum routine practice needed to establish prerequisite fluency.
+
+For every candidate, ask:
+1. What decision or inference must the learner make before calculating?
+2. Could the answer be obtained by matching a keyword to a memorised formula?
+3. Does it test a distinct skill or merely repeat another item with changed numbers?
+4. Is the intended method available from the lesson and its prerequisites?
+5. Does the explanation justify the reasoning and address the tempting wrong approach?
+
+If questions 1 and 5 have no substantive answer, the item does not qualify for the core bank. If question 2 is yes and no further reasoning is required, keep it only when it is essential foundational fluency and within the routine-practice budget.
+
+### 3.2 Avoid false difficulty
+
+- Difficulty labels describe the reasoning required, not the size of the numbers or length of arithmetic.
+- A “hard” item must require a non-obvious idea, model choice, proof, counterexample or synthesis; a complicated substitution is not hard.
+- A “medium” item must require a method choice or linked reasoning; a one-line formula application is normally warm-up.
+- A “select all that apply” format is not automatically conceptual. The statements must require genuine reasoning and avoid testing obscure wording.
+- Do not label an item “unfamiliar transfer” merely because its story is unusual. The mathematical structure must require transfer rather than disguise a routine template.
+
 ## 4. Problems per topic
 - A foundational lesson that cannot support hard problems without untaught methods counts this mix across its chapter. Say so in the PR.
-- At least **12** problems, including at least **6** interview and **3** hard. Add as many warm-ups as a beginner needs.
-- Changing only the numbers does not make a new problem.
-- Each problem has: a stable ID, level, self-contained statement, answer, step-by-step solution, three hints in increasing strength, and one common wrong answer with the reason it is wrong.
+- At least **12** retained problems per topic where the topic's declared scope supports that volume. A foundational lesson may contribute to a chapter-level bank; document that decision rather than padding it.
+- Across Probability, meet the cognitive-demand mix in §3.1. At topic level, include enough independent multi-step and transfer practice to show the lesson outcome can be used without a template.
+- Changing only numbers, names or surface context does not make a new problem. Near-duplicates count as one skill and the weaker version is removed.
+- Before adding a problem, compare it with the existing bank for overlap in the actual reasoning move, not just exact wording.
+- A problem that fails the quality gate is removed from the core bank; do not retain it merely to meet a count. Record any resulting coverage gap and fill it with a genuinely distinct, higher-quality problem before calling the topic complete.
+- Each worked problem has: a stable ID, level, self-contained statement, answer, step-by-step solution, three hints in increasing strength, and one common wrong answer with the reason it is wrong. Each graded quiz item has a stable source ID, a self-contained statement, an independently checked answer, and an explanation that shows the decisive reasoning and diagnoses plausible distractors; use the owning course's existing response/grading schema.
 - Use open numerical or reasoning answers. Use multiple choice only where the course format requires it.
 - Hard problems may use only what the lesson and prerequisites teach. If one needs a new idea, teach it first or mark the problem optional.
 
