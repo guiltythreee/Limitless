@@ -62,7 +62,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["random-variables"],
     assessmentLessonIds: ["continuous-rv"]
   },
-  { area: "Joint laws, covariance, conditional expectation", id: "joint-laws-covariance-conditional-expectation", blitzsteinHwang: "Joint distributions, covariance, conditional expectation", ross: "Multivariate distributions and conditional expectation", pathways: ["Statistics", "Quant Finance", "Stochastic"], status: "expanded", acceptance: "Marginals, independence, covariance, tower property and total variance." ,
+  { area: "Joint laws, covariance, conditional expectation", id: "joint-laws-covariance-conditional-expectation", blitzsteinHwang: "Joint distributions, covariance, conditional expectation", ross: "Multivariate distributions and conditional expectation", pathways: ["Statistics", "Quant Finance", "Stochastic"], status: "expanded", acceptance: "Marginals and factorisation; covariance limits; conditional expectation defined relative to information σ-algebras; finite-partition calculations; nested tower property; L² projection/least-squares interpretation under square-integrability; conditional and total variance with derivation; zero-probability conditioning handled via regular conditional laws." ,
     scope: "core",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 7 and 9","Ross (10e), ch. 6–7"],
     lessonIds: ["expectation-variance","joint-distributions","conditional-expectation"],
