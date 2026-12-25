@@ -1297,6 +1297,49 @@ html[data-theme="light"] .roadmap-sequence-day{color:#227b6b}
   .next-session-track i,.syllabus-summary-action b{transition:none}
 }
 
+/* Shared semantic roles are applied last because this dashboard stylesheet is loaded after competition.css. */
+.competition-page {
+  --comp-panel: var(--ll-surface);
+  --comp-border: var(--ll-line);
+  --comp-muted: var(--ll-muted);
+  --comp-ink: var(--ll-ink);
+  --comp-accent: var(--ll-accent);
+  color: var(--ll-ink);
+  font-family: var(--ll-font-ui);
+}
+.competition-page::after {
+  background: color-mix(in srgb, var(--ll-bg) 84%, transparent) !important;
+}
+.competition-page :is(.safety-panel, .subject-card, .week-card, .data-section, .mock-form, .resource-card, .volume-card, .rating-panel, .settings-card, .today-panel, .recent-activity, .entry-drawer, .overview-syllabus, .mastery-guide-details, .optional-review, .roadmap-insights) {
+  border-color: var(--ll-line);
+}
+.competition-page :is(.safety-panel, .subject-card, .week-card, .data-section, .mock-form, .resource-card, .volume-card, .rating-panel, .settings-card, .today-panel, .recent-activity, .entry-drawer, .overview-syllabus, .mastery-guide-details, .optional-review, .roadmap-insights) {
+  background-color: var(--ll-surface);
+}
+.competition-page :is(input, select, textarea) {
+  color: var(--ll-ink);
+  background: var(--ll-surface-raised);
+  border-color: var(--ll-line-strong);
+  color-scheme: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+.competition-page :is(p, .metric-line span, .overview-card p, .focus-task-intro, .optional-review > summary, .roadmap-insights > summary) {
+  color: var(--ll-muted);
+}
+.competition-page :is(.campaign-meta label, .safety-controls label, .mock-form label, .problem-form label, .daily-plan-navigation label) {
+  color: var(--ll-muted);
+  font-size: .8125rem;
+}
+.competition-page :is(button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--ll-focus);
+  outline-offset: 3px;
+}
+
+.competition-page .safety-copy p,
+.competition-page .competition-lede { font-size: 1rem; line-height: 1.65; }
+.competition-page .safety-result span { font-size: .875rem; line-height: 1.5; }
+
 
 /* Keep the qualification safety panel readable after the compact dashboard overrides. */
 .safety-copy>p { font:16px/1.65 Arial,sans-serif; }
@@ -1308,3 +1351,19 @@ html[data-theme="light"] .competition-page {
   --comp-accent:#276da9;
 }
 html[data-theme="light"] .safety-panel { border-color:#326996; }
+
+
+/* Keep compact status and summary labels readable in both saved themes. */
+html[data-theme="light"] .competition-page { --comp-muted:#40566c; }
+html[data-theme="light"] #competition-offline-status { background:var(--ll-surface-raised) !important; color:var(--ll-muted) !important; border-color:var(--ll-line) !important; }
+html[data-theme="light"] #next-session .section-heading-row h2 { color:var(--ll-ink); }
+html[data-theme="light"] #next-session .section-heading-row p { color:var(--ll-muted); }
+html[data-theme="dark"] #next-session .section-heading-row p { color:var(--ll-muted); }
+html[data-theme="light"] .overview-card .card-label, html[data-theme="light"] .overview-syllabus-summary .card-label { color:var(--ll-muted); }
+html[data-theme="light"] .syllabus-summary-action { color:var(--ll-accent); }
+
+
+/* The next-session label sits outside the legacy overview-card selectors. */
+html[data-theme="light"] #next-session .section-heading-row .card-label {
+  color: var(--ll-light-accent);
+}

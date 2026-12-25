@@ -185,19 +185,30 @@ test("static export merge supports a first publication with no previous asset di
   }
 });
 
-test("all production export publishers and the shared non-production staging workflow use the compatibility merge helper", () => {
-  const workflows = [
+test("production publishers and shared staging wrappers retain prior hashed assets", () => {
+  const publishers = [
     ".github/workflows/publish-static-export.yml",
     ".github/workflows/build-probability.yml",
     ".github/workflows/build-linear-algebra.yml",
     ".github/workflows/build-logical-reasoning.yml",
     ".github/workflows/test-metallurgy.yml",
-    ".github/workflows/build-and-stage-static-exports.yml",
   ];
-  for (const workflowPath of workflows) {
+  for (const workflowPath of publishers) {
     const workflow = readFileSync(workflowPath, "utf8");
     assert.ok(workflow.includes("merge-static-export-assets.cjs"), workflowPath + " must retain prior hashed assets");
   }
+
+  const staging = readFileSync(".github/workflows/build-and-stage-static-exports.yml", "utf8");
+  assert.ok(staging.includes("merge-static-export-assets.cjs"), "the reusable staging workflow must retain prior hashed assets");
+
+  for (const wrapperPath of [
+    ".github/workflows/prototype-static-export-build-stage.yml",
+    ".github/workflows/site-visual-quality.yml",
+  ]) {
+    const wrapper = readFileSync(wrapperPath, "utf8");
+    assert.ok(wrapper.includes("uses: ./.github/workflows/build-and-stage-static-exports.yml"), wrapperPath + " must call the shared staging workflow");
+  }
+
   assert.ok(statistics.includes(".github/scripts/merge-static-export-assets.cjs"), "Statistics source freshness includes the helper");
 });
 

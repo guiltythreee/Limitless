@@ -58,3 +58,8 @@ Use the common cyan base, then choose one restrained secondary accent per discip
 
 The gallery is the design reference; the shared token and component files are the implementation contract. Existing pages are not automatically converted merely by importing the stylesheet. Migrate page structure deliberately, verify all routes and interactions, and preserve local functionality. Metallurgy is excluded until the owner explicitly approves a side-by-side redesign.
 
+
+
+## Site-wide visual quality and theme parity
+
+The site-wide [Visual Development Standard](VISUAL_DEVELOPMENT_STANDARD.md) applies to Studies alongside this Neon Nocturne guide. The current [Visual Development Project](VISUAL_DEVELOPMENT_PROJECT.md) records the shared light/dark audit and staged work. Neon Nocturne remains the dark-mode signature; the light palette is a first-class alternative, not a reduced-contrast translation. Both modes must meet the documented text and non-text contrast thresholds. Prefer shared semantic roles and the existing Studies tokens/components over new local palettes. Keep the manually curated Metallurgy design protected and require side-by-side evidence before changing it.

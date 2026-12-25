@@ -3,6 +3,7 @@
 **These instructions are mandatory for every AI agent and every substantial contribution.** Read this file before acting, then read:
 - [ChatGPT session instructions](CHATGPT.md) when using ChatGPT or ChatGPT Work; this explains context loading and the persistent ChatGPT workflow.
 - [Product Experience Standard](docs/PRODUCT_EXPERIENCE_STANDARD.md)
+- [Visual Development Standard](docs/VISUAL_DEVELOPMENT_STANDARD.md) and [current visual development project/audit](docs/VISUAL_DEVELOPMENT_PROJECT.md)
 - [Engineering Operating System](docs/ENGINEERING_OPERATING_SYSTEM.md)
 - [Project Tracker](docs/PROJECT_TRACKER.md)
 - The current handoff for the target project, if one exists.
@@ -77,6 +78,10 @@ Never restart a project merely because its branch is behind `main`. Never assume
 Before adding, moving or splitting a course, topic or lesson, read [the content placement policy](docs/CONTENT_PLACEMENT.md). Use the existing academic taxonomy and discipline-owned source registries. General mathematical/statistical theory belongs in its canonical discipline; Quant Trading owns financial applications and concise links to shared foundations. Never overwrite existing agent instructions, duplicate a curriculum registry, or remove content/IDs/progress before the destination and migration are validated.
 
 Before authoring, extending, reviewing or auditing any curriculum, lesson sequence, worked example, illustration, problem set or assessment, read and apply the mandatory [Curriculum Design Standard](docs/CURRICULUM_DESIGN_STANDARD.md). A curriculum PR must show how applicable external frameworks and discipline references informed scope and outcomes, then link each essential outcome to actual teaching, examples, practice and mastery evidence in the existing discipline-owned coverage ledger. Require deterministic checks for traceability/structure plus independent subject-matter review and cold-solvability evidence for Core problems. A document, checklist, green route validator or question count alone does not establish compliance. Standard/famous problem families must be represented within the declared scope; contrived brainstorming challenges must be clearly marked as non-gating enrichment. Preserve existing content, question and progress architecture.
+
+## Visual development requirements
+
+Before adding or changing UI styling, read [the Visual Development Standard](docs/VISUAL_DEVELOPMENT_STANDARD.md). Use shared semantic theme tokens for component colours, keep normal reading copy at 16 CSS px, preserve visible keyboard focus, and support both light and dark themes. Do not add local hard-coded palette values. A genuine subject/brand exception requires a nearby `/* visual-exception: reason */` comment and review. The `Visual Guidelines Gate` CI workflow checks added CSS/SCSS declarations for hard-coded colours, text below 12 CSS px, removed focus outlines and broad `transition: all`. This static check complements—not replaces—rendered browser review in both themes. Do not blanket-reskin protected designs such as Metallurgy.
 
 ## Pull request acceptance gate
 

@@ -14,7 +14,7 @@
 .bt-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.25rem 0 .5rem; }
 .bt-tabs .is-active { background: var(--gold); color: #120d08; }
 
-.bt-message { color: #f0a3a3; margin: .75rem 0; }
+.bt-message { color: var(--ll-warning); margin: .75rem 0; }
 .bt-hint { opacity: .75; line-height: 1.6; }
 .bt-outline {
   width: 100%; box-sizing: border-box; padding: .8rem; font: .9rem/1.5 ui-monospace, monospace;

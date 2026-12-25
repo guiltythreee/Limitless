@@ -1,6 +1,14 @@
 # Current PR reconciliation checkpoint — 25 December 2026
 
-**Verified main:** `7415663e2da2918cdca30126f124fc9fa65b43c0`. This supersedes the older 24 December release checkpoint below for PR reconciliation; historical production evidence remains historical unless rerun.
+**Verified main:** `4ceea59a2760db11134bc6f9076e269f97cb7cab`. The five academic exports and freshness-gated Cloudflare deployment passed on this commit; later mainline advances are export-only refreshes unless otherwise stated.
+
+## Visual development — 25 December 2026
+
+- Recovered the visual foundation and strict site-quality work from draft PR #1505 onto current main without wholesale-merging its stale branch. The new integration branch is `integration/visual-foundation-mainline-945097-20261225`, based on `945097dc870a4420055899194aef0eb81ea6a5c6`.
+- Reused the existing global theme runtime, Studies tokens/components, Playwright + axe installation and discipline-owned layouts. Added semantic palette foundations, route adapters, offline cache updates, changed-line visual policy and the strict 12-route × 2-theme × 3-viewport browser audit.
+- Preserved the original #1505 branch and draft PR for provenance. Did not copy its unrelated rewrite of the prototype static-export workflow. The content-engine workflow and tracker were reconciled rather than overwritten. The duplicated 413-line prototype export workflow was replaced with a thin call to the existing shared non-production staging workflow; the shared workflow retains all five module builds, regression suites, deterministic repeat-build checks, isolated asset assembly and Wrangler dry-run, with no deploy action.
+- Exact-source 72-case rerun passed: 0 functional/layout failures, 0 serious findings, 0 critical findings. Theme persistence interaction checks passed after reload. Desktop and mobile light/dark contact sheets were reviewed; Competition, Game Theory and Lectern contrast fixes are visually verified. Keep Metallurgy's manually curated design protected.
+- #1514 study practice-control redesign is merged separately; the visual foundation work must retain its new learner-experience CSS and the latest discipline page changes.
 
 ## Completed during reconciliation
 
