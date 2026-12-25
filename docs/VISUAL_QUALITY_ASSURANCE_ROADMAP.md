@@ -1,8 +1,8 @@
 # Limitless visual quality assurance roadmap
 
-**Status:** exact-head foundation 72-case acceptance passed with zero functional/layout failures, zero serious findings and zero critical findings. Theme persistence checks passed; desktop/mobile screenshots in both themes were reviewed. Dependent PR #1528 expands the matrix to 13 routes / 78 cases.
+**Status:** foundation PR #1526 is merged and passed exact-head 72-case acceptance with zero functional/layout failures, zero serious findings and zero critical findings. Theme persistence checks passed; desktop/mobile screenshots in both themes were reviewed. The Statistics + Quant Trading follow-up expands the matrix to 16 routes / 96 cases.
 **Related foundation:** [PR #1499 — Shared visual foundation](https://github.com/guiltythreee/Limitless/pull/1499); [PR #1501 — Post-hydration account script](https://github.com/guiltythreee/Limitless/pull/1501).  
-**Working branch:** `integration/visual-foundation-mainline-945097-20261225` (PR #1526).
+**Merged foundation:** `integration/visual-foundation-mainline-945097-20261225` / PR #1526. **Current follow-up:** `feat/visual-adopt-statistics-quant-trading-mainline-20261225`.
 **Purpose:** make visual quality a continuously verified property of the product, not a one-time redesign or a reviewer memory test.
 
 This is an internal engineering plan. It does not introduce a learner-facing dashboard, a second design system, or a blanket reskin.
@@ -41,21 +41,25 @@ The canonical visual foundation and component systems remain the owners of visua
 
 Use the already-installed Playwright and axe-core dependencies in tooling/web-quality/package.json; do not add another browser runner or accessibility engine.
 
-Initial representative routes:
+Current representative routes:
 - Home (/)
 - Mathematics (/mathematics/)
 - Probability (/probability/)
 - Statistics (/statistics/)
 - Linear Algebra (/linear-algebra/)
 - Logical Reasoning (/logical-reasoning/)
+- Probability answered-question review (/probability/?mode=practice&lesson=sample-space)
+- Linear Algebra answered-question review (/linear-algebra/?mode=practice&lesson=vectors-linear-combinations)
+- Logical Reasoning answered-question review (/logical-reasoning/?mode=practice&lesson=statements-connectives)
 - Competition (/competition/)
 - Studies design-system gallery (/studies-design-system/)
 - Game Theory (/game-theory/)
+- Quant Trading (/quant-trading/)
 - Codeforces practice (/codeforces-red/)
 - Metallurgy (/metallurgy/)
 - Lectern (/tools/lectern/)
 
-For each route, exercise saved light/dark preference at desktop (1365 px), a 683 px desktop reflow viewport (a practical proxy for 200% zoom at a 1365 px desktop width), and mobile (390 px). This produces 72 route/theme/viewport cases. The 683 px viewport is explicitly a reflow proxy, not an actual browser zoom operation. Capture screenshots as CI artifacts for human review; these are evidence, not yet an automatically approved screenshot baseline.
+For each route, exercise saved light/dark preference at desktop (1365 px), a 683 px desktop reflow viewport (a practical proxy for 200% zoom at a 1365 px desktop width), and mobile (390 px). This produces 96 route/theme/viewport cases. The 683 px viewport is explicitly a reflow proxy, not an actual browser zoom operation. Capture screenshots as CI artifacts for human review; these are evidence, not yet an automatically approved screenshot baseline.
 
 Checks:
 - Route responds successfully and the page reaches a stable loaded state.
@@ -123,7 +127,7 @@ A private developer-facing view may summarise route/theme coverage, unresolved a
 | Stage | Scope | Merge behaviour |
 |---|---|---|
 | 0 — Foundation | Shared tokens and changed-line CSS policy | Existing checks; visual foundation PR must be reconciled and validated |
-| 1 — Browser baseline | Representative routes, themes, viewports, axe and screenshots | Exact-source 72-case report and screenshots are produced; critical accessibility, JS errors, route failures and page overflow fail |
+| 1 — Browser baseline | Representative routes, themes, viewports, axe and screenshots | Exact-source 96-case report and screenshots are produced; critical accessibility, JS errors, route failures and page overflow fail |
 | 2 — Baseline cleanup | Triage serious violations and known route-specific exceptions | Strict mode is enabled in this branch; merge is blocked until serious findings are zero or individually justified by a documented, reviewed exception |
 | 3 — Visual regression | Human-approved screenshot baselines | Unexpected diffs require review; intentional changes require approved baseline update |
 | 4 — Full acceptance | More routes, content states, zoom, keyboard and domain-specific interactions | Required checks for all affected routes/components |
