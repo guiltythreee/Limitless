@@ -258,11 +258,11 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["generating-functions","limit-theorems"],
     assessmentLessonIds: ["generating-functions","limit-theorems-deep"]
   },
-  { area: "Gaussian processes and mean-reverting models", id: "gaussian-processes-and-mean-reverting-models", blitzsteinHwang: "Beyond the textbook scope (quant extension)", ross: "Beyond the textbook scope (quant extension)", pathways: ["Stochastic", "Quant Finance"], status: "planned", acceptance: "Gaussian process covariance, Ornstein–Uhlenbeck dynamics, stationarity and half-life of mean reversion." ,
-    scope: "planned",
+  { area: "Gaussian processes and mean-reverting models", id: "gaussian-processes-and-mean-reverting-models", blitzsteinHwang: "Beyond the textbook scope (quant extension)", ross: "Beyond the textbook scope (quant extension)", pathways: ["Stochastic", "Quant Finance"], status: "expanded", acceptance: "Gaussian-process definition and covariance kernels; Brownian covariance; OU SDE solution, conditional Gaussian transitions, stationary law/covariance and mean-reversion half-life." ,
+    scope: "enrichment",
     referenceSections: ["Blitzstein & Hwang (2e), beyond stated scope (advanced extension)","Ross (10e), beyond stated scope (advanced extension)"],
-    lessonIds: [],
-    prerequisiteLessonIds: ["multivariate-normal","brownian-motion"],
-    assessmentLessonIds: []
+    lessonIds: ["brownian-motion"],
+    prerequisiteLessonIds: ["multivariate-normal"],
+    assessmentLessonIds: ["brownian-motion"]
   },
 ];
