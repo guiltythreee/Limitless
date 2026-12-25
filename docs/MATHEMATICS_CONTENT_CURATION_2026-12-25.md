@@ -91,3 +91,13 @@ This is a focused model-assumption correction, not a full independent audit of t
 ## Validator alignment after Calculus pruning
 
 The learner-facing curriculum boundary test no longer requires exactly three quiz questions in every Calculus or Combinatorics lesson. It validates the retained item schemas and reports thin assessment coverage as a warning, consistent with the permanent standard's rule against count quotas and weak-item padding. The separate Mathematics correctness regression now checks the updated Calculus extension answer keys; it passed on commit 1294a52108aea6720fee1b4b009baa55314264e3.
+
+
+## Quant Trading — Stochastic and derivatives assumptions (in progress)
+
+Two additional Quant Trading foundation modules received focused assumption checks:
+
+- Stochastic Processes now states that the standard Markov-chain convergence claim is for finite-state irreducible aperiodic chains, and defines a martingale using integrability, adaptation to the information available and the conditional-expectation property.
+- Options & Derivatives now states the non-dividend-paying underlying and carry assumptions behind the simple forward-price formula, scopes put-call parity to European options, and makes the frictionless/no-dividend assumptions of the basic Black–Scholes model explicit. The European-call lower-bound statement is correspondingly qualified.
+
+These changes tighten the models under which the formulas are valid; they do not constitute a full answer-key or numerical audit of the stochastic-process or derivatives question banks.
