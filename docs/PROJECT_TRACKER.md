@@ -1,3 +1,22 @@
+# Current verified checkpoint — 25 December 2026 (evening)
+
+**Verified main:** `af6256d0105d5c36eb0999896fc62e1f292a93d5`. This is the current operational checkpoint; historical checkpoints are retained below for provenance.
+
+## Generated academic export reconciliation
+
+- **Merged:** [PR #1533](https://github.com/guiltythreee/Limitless/pull/1533) Linear Algebra (`ba1e41490231e454fee915e0074359162c7d8516`), [PR #1534](https://github.com/guiltythreee/Limitless/pull/1534) Logical Reasoning (`6390426eb3cb830dc9fae336c88587f054b689fb`), and [PR #1532](https://github.com/guiltythreee/Limitless/pull/1532) Statistics (`af6256d0105d5c36eb0999896fc62e1f292a93d5`). Metallurgy export [PR #1537](https://github.com/guiltythreee/Limitless/pull/1537) was already merged.
+- **Remaining:** [PR #1535](https://github.com/guiltythreee/Limitless/pull/1535) Probability is regenerated from source commit `e1118583d7547b7227de002da9ea2c312a3f283b`. All exact-head checks passed, including five module builds, deterministic rebuilds, isolated asset-tree/Wrangler dry-run, Content Processing Engine, visual policy, guideline, PR evidence and route/theme/responsive/accessibility acceptance. It remains Draft and carries `requires-user-acceptance`.
+- **Root cause fixed:** the visual-guidelines checker treated compiled/minified CSS under generated static-export directories as authored component CSS. [PR #1539](https://github.com/guiltythreee/Limitless/pull/1539) merged as `8af80d99da4929ebd7d135b06b8fee3d1fd3ad12`. The existing checker now excludes only the five generated output roots; root, shared and `*-source/` styles remain checked. Regression tests cover all five generated roots and a source CSS violation.
+- Exact source freshness: current main contains no source-workspace changes after `e1118583d7547b7227de002da9ea2c312a3f283b`; the remaining Probability PR is the only unpublished generated export.
+
+## Release boundary
+
+**No production deployment performed.** The freshness-gated release [#51821455971](https://github.com/guiltythreee/Limitless/actions/runs/51821455971) completed its freshness check and skipped Worker/static-asset deployment because Probability remains stale on main. Statistics, Logical Reasoning, Linear Algebra and Metallurgy all match their source inputs. Merging #1535 would make all five exports fresh and trigger the automatic Cloudflare production release, so it is intentionally held until the repository owner explicitly approves that release.
+
+A pre-checkpoint backup of main is preserved at `backup/main-before-generated-export-reconciliation-20261225`; the current post-merge main is preserved at `backup/main-after-three-export-merges-20261225`.
+
+---
+
 # Current PR reconciliation checkpoint — 25 December 2026
 
 **Verified main:** `e1118583d7547b7227de002da9ea2c312a3f283b`, which includes merged visual foundation PR #1526 and merged Statistics/Quant Trading adoption PR #1528. The follow-up passed the strict 96-case learner-state audit.
