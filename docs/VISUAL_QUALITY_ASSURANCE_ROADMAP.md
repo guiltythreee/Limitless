@@ -1,8 +1,8 @@
 # Limitless visual quality assurance roadmap
 
-**Status:** shared visual foundation and post-hydration fixes are integrated in this candidate branch; exact-source 72-case audit runs in strict mode. Merge remains blocked until all CI and browser cases pass with zero serious or critical accessibility findings and zero functional failures.  
+**Status:** recovered and reconciled onto current main in `integration/visual-foundation-mainline-945097-20261225`. Exact-source 72-case audit must pass with zero functional failures and zero serious or critical accessibility findings; manual review of generated screenshots remains mandatory.
 **Related foundation:** [PR #1499 — Shared visual foundation](https://github.com/guiltythreee/Limitless/pull/1499); [PR #1501 — Post-hydration account script](https://github.com/guiltythreee/Limitless/pull/1501).  
-**Working branch:** qa/visual-foundation-strict-audit-20261225.  
+**Working branch:** `integration/visual-foundation-mainline-945097-20261225`.
 **Purpose:** make visual quality a continuously verified property of the product, not a one-time redesign or a reviewer memory test.
 
 This is an internal engineering plan. It does not introduce a learner-facing dashboard, a second design system, or a blanket reskin.
