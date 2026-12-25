@@ -1,0 +1,150 @@
+{
+ "title": "Tension and Compression Testing",
+ "aim": "Run and interpret tension and compression tests, and convert between engineering and true quantities.",
+ "sections": [
+  {
+   "heading": "The tensile test",
+   "body": "Pull a bar slowly and record load against extension. Dividing by the starting size removes the effect of specimen size:\n\n$$\\sigma_e=\\frac{P}{A_0},\\qquad e=\\frac{L-L_0}{L_0}$$\n\nThe specimen has a **reduced gauge section with fillets** so that failure happens where the stress is known and uniform. A standard such as **ASTM E8** fixes specimen geometry and procedure so that results from different laboratories compare.\n\nAn **extensometer** measures the change of the gauge length itself. **Crosshead movement** also includes the stretch of grips and machine, so strain is over-estimated and the apparent modulus comes out **too low**:\n\n$$\\frac1{K_{apparent}}=\\frac1{K_{specimen}}+\\frac1{K_{machine}},\\qquad K_{specimen}=\\frac{EA_0}{L_0}$$\n\n**Strain rate** must be controlled, because the flow stress of many metals changes with it."
+  },
+  {
+   "heading": "Reading the curve",
+   "body": "![Engineering and true stress-strain curves of a ductile metal](/data/mt200/figures/m2-stress-strain.svg)\n\n\nIn order of rising stress:\n\n1. **Proportional limit**: end of the straight line. The slope is Young's modulus $E=\\sigma/e$.\n2. **Elastic limit**: highest stress with full recovery on unloading.\n3. **Yield strength**: onset of permanent strain.\n4. **Ultimate tensile strength (UTS)**: the maximum engineering stress.\n5. **Fracture**.\n\nWithout a sharp yield point we use the **0.2% offset**.\n\n\n![0.2 percent offset construction on a stress-strain curve](/data/mt200/figures/m2-offset-yield.svg)\n\n\nThe total strain at that point is $\\sigma_y/E+0.002$. **Unloading** follows a line of slope $E$, so the strain left behind is $e_{total}-\\sigma/E$.\n\nLow-carbon steel shows a **sharp yield point and Lüders bands**: solute atoms pin dislocations until a higher stress frees them, and the yielded region then spreads as a band."
+  },
+  {
+   "heading": "Elastic constants and simple strains",
+   "body": "Stretch a rubber band and it gets thinner. **Poisson's ratio** is $\\nu=-e_{lateral}/e_{axial}$. For an isotropic elastic solid\n\n$$G=\\frac{E}{2(1+\\nu)},\\qquad K=\\frac{E}{3(1-2\\nu)}$$\n\n$\\nu=0.5$ means no volume change under stress ($K\\to\\infty$).\n\nStrain can also come from geometry alone:\n\n| Situation | Strain |\n|---|---|\n| Ring of bore $D_0$ forced onto a shaft of diameter $D$ | hoop $e=(D-D_0)/D_0$ |\n| Wire of diameter $t$ bent on a mandrel of diameter $D$ | outer fibre $e=t/(D+t)$ |\n| Bolt of pitch $p$, grip $L$, turned a fraction $f$ past snug, rigid plates | $e=fp/L$ |"
+  },
+  {
+   "heading": "True stress and true strain",
+   "body": "The bar gets thinner as you pull, so dividing by the old area understates the stress. **True** quantities use the current size:\n\n$$\\sigma=\\frac{P}{A},\\qquad \\varepsilon=\\ln\\frac{L}{L_0}=\\ln\\frac{A_0}{A}$$\n\nVolume is nearly constant in plastic flow ($AL=A_0L_0$), so **before necking**\n\n$$\\sigma=\\sigma_e(1+e),\\qquad \\varepsilon=\\ln(1+e)$$\n\nAfter necking the strain is not uniform along the gauge length, so these two conversions **fail**; use the neck area instead: $\\varepsilon_f=\\ln(A_0/A_f)=2\\ln(d_0/d_f)$ and $\\sigma_f=P_f/A_f$.\n\nTrue strains **add** from stage to stage; engineering strains do not. In compression both are negative, and for the same true strain the true stress is smaller in magnitude than the engineering stress, because the area grows. Halving a height gives $\\varepsilon=-0.693$; doubling a length gives $+0.693$."
+  },
+  {
+   "heading": "Necking and strain hardening",
+   "body": "Two things compete as you pull. Hardening makes the metal stronger; thinning makes the section weaker. While hardening wins, the bar stretches evenly. At **maximum load** thinning catches up and deformation piles into one place: a **neck**. Setting $dP=0$ with constant volume gives the **Considère condition**\n\n$$\\frac{d\\sigma}{d\\varepsilon}=\\sigma$$\n\nWith the **Hollomon** law $\\sigma=K\\varepsilon^n$ this gives $\\varepsilon_u=n$, and\n\n$$\\mathrm{UTS}=K\\left(\\frac{n}{e}\\right)^{n}\\qquad(e=2.718)$$\n\nFind $n$ from two flow points: $n=\\ln(\\sigma_2/\\sigma_1)/\\ln(\\varepsilon_2/\\varepsilon_1)$. A large $n$ means a long uniform stretch (good for forming sheet). Cold work already given uses up part of it: remaining uniform strain $=n-\\varepsilon_{prior}$.\n\nHardening happens because dislocations multiply and get in each other's way: more strength, less ductility left.\n\nWith the **Voce** law $\\sigma=\\sigma_s-(\\sigma_s-\\sigma_0)e^{-\\varepsilon/\\varepsilon_c}$ there is no shortcut: apply $d\\sigma/d\\varepsilon=\\sigma$ directly.\n\nInside a neck the stress is **triaxial**, which raises the axial stress needed to flow. The **Bridgman correction** removes this extra part."
+  },
+  {
+   "heading": "Ductility, fracture and toughness",
+   "body": "$$\\%\\,\\text{El}=\\frac{L_f-L_0}{L_0}\\times100,\\qquad \\%\\,\\text{RA}=\\frac{A_0-A_f}{A_0}\\times100$$\n\nElongation depends on gauge length, because the neck adds a fixed extra stretch that counts for more over a short length (**Barba's law** $e=e_u+\\beta\\sqrt{A_0}/L_0$). Reduction of area does not depend on the chosen gauge length, so it measures local ductility better. Always report the gauge length with %El.\n\n**Cup-and-cone** (ductile): voids form at the centre of the neck, join into a crack, and the rim shears at about 45°. A **flat break normal to the axis with no neck** is brittle and controlled by the largest tensile stress. A ductile part gives visible warning before it fails, which matters for a crane hook.\n\nToughness is the area under the curve. Estimates: nearly perfectly plastic metal $\\approx\\sigma_u\\varepsilon_f$; linear to fracture (brittle) $\\approx\\sigma_f^2/2E$."
+  },
+  {
+   "heading": "The compression test",
+   "body": "Squash a short cylinder. There is no necking, so large strains can be reached, but two problems appear.\n\n\n![A cylinder before compression and barrelled after compression](/data/mt200/figures/m2-barrelling.svg)\n\n\n- **Barrelling**: friction at the platens stops the end faces spreading, so the middle bulges. The bulged surface is in **hoop tension**, and cracks in ductile specimens start there. **Molybdenum disulphide** (or PTFE film) reduces friction.\n- **Buckling**: a long slender specimen bends sideways before the material is tested.\n\nFriction also raises the pressure needed (the **friction hill**):\n\n$$p_{avg}\\approx\\sigma_0\\left(1+\\frac{2\\mu a}{3h}\\right)$$\n\nso a small radius-to-height ratio and good lubrication keep it low. An uneven bulge or bent shape points to off-centre loading or end faces that are not parallel.\n\n**Brittle materials** such as cast iron are far stronger in compression: compression closes flaws, tension opens them."
+  }
+ ],
+ "formulas": [
+  {
+   "name": "Engineering stress and strain",
+   "expr": "\\sigma_e=P/A_0,\\quad e=\\Delta L/L_0",
+   "vars": [
+    "P — load",
+    "A₀, L₀ — initial area and gauge length"
+   ]
+  },
+  {
+   "name": "True from engineering",
+   "expr": "\\sigma=\\sigma_e(1+e),\\quad\\varepsilon=\\ln(1+e)",
+   "vars": [
+    "valid only before necking"
+   ]
+  },
+  {
+   "name": "Neck quantities",
+   "expr": "\\varepsilon_f=2\\ln(d_0/d_f),\\quad\\sigma_f=P_f/A_f",
+   "vars": [
+    "d_f — neck diameter"
+   ]
+  },
+  {
+   "name": "Elastic constants",
+   "expr": "G=\\frac{E}{2(1+\\nu)},\\quad K=\\frac{E}{3(1-2\\nu)}",
+   "vars": [
+    "ν — Poisson's ratio"
+   ]
+  },
+  {
+   "name": "Necking",
+   "expr": "\\frac{d\\sigma}{d\\varepsilon}=\\sigma;\\quad \\sigma=K\\varepsilon^n\\Rightarrow\\varepsilon_u=n",
+   "vars": [
+    "n — strain-hardening exponent"
+   ]
+  },
+  {
+   "name": "Machine compliance",
+   "expr": "\\frac1{K_{app}}=\\frac{L_0}{EA_0}+\\frac1{K_m}",
+   "vars": [
+    "K_m — machine stiffness",
+    "E_app = K_app L₀/A₀"
+   ]
+  },
+  {
+   "name": "Barba's law",
+   "expr": "e=e_u+\\beta\\sqrt{A_0}/L_0",
+   "vars": [
+    "e_u — uniform elongation",
+    "β — material constant"
+   ]
+  },
+  {
+   "name": "Friction hill",
+   "expr": "p_{avg}\\approx\\sigma_0\\left(1+\\frac{2\\mu a}{3h}\\right)",
+   "vars": [
+    "a — radius",
+    "h — height",
+    "μ — friction coefficient; small-friction estimate"
+   ]
+  }
+ ],
+ "examples": [
+  {
+   "title": "From test readings to strength and ductility",
+   "problem": "A 10 mm diameter, 50 mm gauge bar yields at 22 kN, peaks at 35 kN, ends 63 mm long with a 6.5 mm neck.",
+   "steps": [
+    "$A_0=\\pi(10)^2/4=78.54$ mm².",
+    "$\\sigma_y=22000/78.54=280$ MPa; UTS $=35000/78.54=446$ MPa.",
+    "%El $=(63-50)/50=26\\%$ (on 50 mm).",
+    "%RA $=1-(6.5/10)^2=57.8\\%$."
+   ]
+  },
+  {
+   "title": "True stress before necking",
+   "problem": "At e = 0.10 the engineering stress is 380 MPa.",
+   "steps": [
+    "$\\sigma=380(1.10)=418$ MPa.",
+    "$\\varepsilon=\\ln1.10=0.0953$."
+   ]
+  },
+  {
+   "title": "Necking strain and UTS",
+   "problem": "A metal follows σ = 500 ε^0.20 MPa (true).",
+   "steps": [
+    "Necking at $\\varepsilon_u=n=0.20$.",
+    "True stress there: $500(0.20)^{0.20}=362$ MPa.",
+    "Engineering stress: $362/e^{0.20}=297$ MPa. This is the UTS."
+   ]
+  },
+  {
+   "title": "Voce necking",
+   "problem": "σ = 500 − 300 exp(−ε/0.25) MPa.",
+   "steps": [
+    "$d\\sigma/d\\varepsilon=(300/0.25)e^{-\\varepsilon/0.25}=1200x$, with $x=e^{-\\varepsilon/0.25}$.",
+    "Considère: $1200x=500-300x$, so $x=1/3$.",
+    "$\\sigma=500-100=400$ MPa at $\\varepsilon=0.25\\ln3=0.275$."
+   ]
+  },
+  {
+   "title": "Permanent strain after unloading",
+   "problem": "Strained to 0.008 at 600 MPa, E = 200 GPa.",
+   "steps": [
+    "Elastic part $=600/200000=0.003$.",
+    "Permanent $=0.008-0.003=0.005$."
+   ]
+  }
+ ],
+ "memorise": [
+  "Extensometer for strain; crosshead movement makes E look too low.",
+  "σ = σe(1+e) and ε = ln(1+e) only before necking.",
+  "Necking: dσ/dε = σ; for Kεⁿ, ε = n.",
+  "Quote the gauge length with every elongation.",
+  "Compression: watch barrelling (friction) and buckling (slenderness)."
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "title": "Practical Exposure",
+ "aim": "Prepare specimens, check machines and report test results honestly.",
+ "sections": [
+  {
+   "heading": "Before the test",
+   "body": "A test cannot be repeated on a broken specimen, so record what you will need **before** loading it:\n\n- initial diameter (or width and thickness), measured at more than one place;\n- **gauge marks** and the gauge length;\n- material, heat treatment and **orientation** (along or across rolling);\n- for hardness: a surface that is flat, clean and square to the indenter.\n\nWithout the initial size and marks, stress and strain cannot be calculated afterwards."
+  },
+  {
+   "heading": "Checking the machine",
+   "body": "- **Hardness:** read a **certified test block** first; it confirms the machine and indenter.\n- **Impact:** swing the pendulum with no specimen and subtract that loss.\n- **Tension:** use an **extensometer** for modulus and yield. A modulus far below the handbook value from crosshead data is a measurement problem first.\n- **Compression:** centre the specimen, keep end faces parallel, lubricate. A lopsided bulge means the load was not aligned."
+  },
+  {
+   "heading": "Reporting results",
+   "body": "State the **method, scale and conditions** with every number: gauge length with elongation, scale with hardness, temperature with impact energy, orientation when properties differ with direction (report the sets separately, do not average them).\n\nReport the **mean** of repeated readings, and no more digits than the measurement supports. If the area is accurate and load is read to ±0.5 kN at 27.6 kN, the relative uncertainty is $0.5/27.6\\approx1.8\\%$, so 352.417 MPa is reported as about $352\\pm6$ MPa."
+  }
+ ],
+ "formulas": [
+  {
+   "name": "Mean",
+   "expr": "\\bar x=\\frac1N\\sum x_i",
+   "vars": [
+    "N — number of readings"
+   ]
+  },
+  {
+   "name": "Relative uncertainty of stress",
+   "expr": "\\frac{\\delta\\sigma}{\\sigma}\\approx\\frac{\\delta P}{P}",
+   "vars": [
+    "when the area error is negligible"
+   ]
+  }
+ ],
+ "examples": [
+  {
+   "title": "Hardness report",
+   "problem": "Readings on one plate: HRB 71, 73, 72, 70, 74.",
+   "steps": [
+    "Mean $=360/5=72$.",
+    "Report: 72 HRB, mean of 5, range 70–74, test block checked."
+   ]
+  },
+  {
+   "title": "Impact report",
+   "problem": "Free swing reads 2 J; the specimen test reads 61 J at −20 °C.",
+   "steps": [
+    "Absorbed energy $=61-2=59$ J.",
+    "Report with specimen type, notch and temperature: Charpy V, −20 °C, 59 J."
+   ]
+  }
+ ],
+ "memorise": [
+  "Measure and mark before you break.",
+  "Verify the machine: test block, free swing, extensometer.",
+  "A number without its conditions is not a result."
+ ]
+}

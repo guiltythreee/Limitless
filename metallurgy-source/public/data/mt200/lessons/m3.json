@@ -1,0 +1,115 @@
+{
+ "title": "Hardness Testing",
+ "aim": "Choose, perform and interpret scratch, rebound and indentation hardness tests.",
+ "sections": [
+  {
+   "heading": "What hardness means",
+   "body": "Press a sharp object into a surface and see how much it gives. **Hardness is resistance of a surface to local permanent deformation.** It is **not** a basic property like density: the number depends on the method, load and indenter, so always quote the scale.\n\n| Kind | Example | What is read |\n|---|---|---|\n| Scratch | Mohs | which mineral scratches which |\n| Indentation | Brinell, Vickers, Knoop, Rockwell | size or depth of the dent |\n| Rebound | Shore scleroscope | height a dropped hammer bounces |\n\n**Mohs** is a coarse ordinal scale (1 to 10), so it cannot separate engineering metals.\n\nIn a **Shore** test a harder surface spends less energy on plastic deformation, so the hammer rebounds higher. With no other losses, fraction dissipated $=1-h_{rebound}/h_{drop}$. Rebound also depends on elasticity, so rubber and steel numbers cannot be compared.\n\n\n![Brinell, Vickers, Knoop and Rockwell C indenters and the dimension read for each](/data/mt200/figures/m3-indenters.svg)"
+  },
+  {
+   "heading": "Brinell",
+   "body": "A hard ball, commonly **10 mm**, is pressed in and the impression diameter $d$ measured. Load is divided by the **curved** surface area:\n\n$$\\mathrm{BHN}=\\frac{2P}{\\pi D\\left(D-\\sqrt{D^2-d^2}\\right)}$$\n\n($P$ in kgf, $D$ and $d$ in mm.) Keep $d/D$ about **0.25 to 0.5**. To get the same number with another ball keep $P/D^2$ constant: 3000 kgf on 10 mm matches 750 kgf on 5 mm.\n\nThe large dent averages over coarse phases, which suits **grey cast iron**. It is unsuitable for very hard steels: the ball deforms and the dent is too shallow.\n\n**Meyer hardness** divides by the **projected** area, $H_M=4P/\\pi d^2$, and\n\n$$\\frac{\\mathrm{BHN}}{H_M}=\\tfrac12\\left(1+\\sqrt{1-(d/D)^2}\\right)$$\n\n**Meyer's law** $P=kd^m$ with $m\\approx 2+n$ links the dent to strain hardening: $m=2$ means essentially no hardening ($n=0$). From two loads, $m=\\ln(P_2/P_1)/\\ln(d_2/d_1)$."
+  },
+  {
+   "heading": "Why hardness tracks strength",
+   "body": "The metal under the indenter cannot flow freely: the elastic material around it holds it in. This **constraint** makes the dent resist at about three times the uniaxial flow stress:\n\n$$H\\approx3\\,\\sigma_{flow}$$\n\n(with $H$ in stress units). The material under the dent has already strained by roughly **8%**, so for a hardening metal $\\sigma_{flow}$ is the flow stress near that strain, not the first yield stress. This leads to the empirical rules $\\mathrm{UTS\\ (MPa)}\\approx 3.45\\times\\mathrm{BHN}$ for many steels and about $3.6\\times\\mathrm{HV}$ for some aluminium alloys.\n\nAn **annealed** metal tends to **sink in** around the dent; a heavily **cold-worked** one tends to **pile up**.\n\n:::warning\nThese ratios are fits for particular alloy families. For a strongly pre-worked alloy the indentation samples flow stress beyond the strain already built in, so a ratio taken from the annealed state fails.\n:::"
+  },
+  {
+   "heading": "Rockwell",
+   "body": "Rockwell reads the **permanent depth** directly, so it is fast and needs little operator judgement. That makes it popular in production.\n\n1. Apply the **minor load** (10 kgf) to seat the indenter and set a zero.\n2. Add the major load and allow the **dwell** time.\n3. Remove the major load, keep the minor load, read the depth $e$.\n\n| Scale | Indenter | Total load | Number | Use |\n|---|---|---|---|---|\n| A | 120° diamond cone | 60 kgf | $100-e/0.002$ | very hard, thin cases |\n| B | 1/16 in ball | 100 kgf | $130-e/0.002$ | soft steel, brass, aluminium |\n| C | 120° diamond cone | 150 kgf | $100-e/0.002$ | hardened steel |\n\n($e$ in mm.) The depth is subtracted from a constant, so **harder gives a higher number**.\n\nA dwell that is too short leaves plastic flow incomplete: the dent is shallow and the reading **too high**. A bright spot under a thin sheet shows the **anvil** affected the reading: use a lighter **superficial** scale."
+  },
+  {
+   "heading": "Vickers, Knoop and microhardness",
+   "body": "**Vickers** uses a square diamond pyramid with **136°** between faces:\n\n$$\\mathrm{HV}=1.8544\\,\\frac{P}{d^2}$$\n\n($P$ in kgf, $d$ = mean diagonal in mm.) All its impressions have the same shape at any load, so HV is nearly independent of load on a uniform material. Because $d$ is squared, a 1% error in $d$ gives about 2% in HV.\n\n**Knoop** has a long, shallow rhombic impression. It disturbs little depth and cracks brittle materials less, so it suits thin layers, coatings and ceramics.\n\nGood practice:\n\n- surface **flat and polished** for microhardness;\n- thickness at least $1.5d$ (for Vickers $d\\approx7h$, where $h$ is depth);\n- indents several diagonals apart, since each leaves a work-hardened zone;\n- a thin carburised layer is profiled with Vickers or Knoop on a **cross-section**.\n\nAt very low loads the hardness often **rises** as the dent gets shallower: the **indentation size effect**, caused largely by extra geometrically necessary dislocations.\n\n**Nanoindentation** records load against depth throughout; the **unloading slope** also gives the elastic modulus."
+  }
+ ],
+ "formulas": [
+  {
+   "name": "Brinell",
+   "expr": "\\mathrm{BHN}=\\frac{2P}{\\pi D(D-\\sqrt{D^2-d^2})}",
+   "vars": [
+    "P — kgf",
+    "D — ball diameter, mm",
+    "d — impression diameter, mm"
+   ]
+  },
+  {
+   "name": "Brinell to Meyer",
+   "expr": "\\mathrm{BHN}/H_M=\\tfrac12\\left(1+\\sqrt{1-(d/D)^2}\\right)",
+   "vars": [
+    "H_M — load over projected area"
+   ]
+  },
+  {
+   "name": "Meyer's law",
+   "expr": "P=kd^m,\\quad m\\approx 2+n",
+   "vars": [
+    "n — strain-hardening exponent"
+   ]
+  },
+  {
+   "name": "Vickers",
+   "expr": "\\mathrm{HV}=1.8544\\,P/d^2",
+   "vars": [
+    "P — kgf",
+    "d — mean diagonal, mm"
+   ]
+  },
+  {
+   "name": "Rockwell",
+   "expr": "\\mathrm{HRC}=100-e/0.002,\\quad\\mathrm{HRB}=130-e/0.002",
+   "vars": [
+    "e — permanent depth, mm"
+   ]
+  },
+  {
+   "name": "Strength estimate (steel)",
+   "expr": "\\mathrm{UTS\\ (MPa)}\\approx3.45\\times\\mathrm{BHN}",
+   "vars": [
+    "empirical; alloy dependent"
+   ]
+  }
+ ],
+ "examples": [
+  {
+   "title": "A Brinell reading",
+   "problem": "10 mm ball, 3000 kgf, impression diameter 4.0 mm.",
+   "steps": [
+    "$\\sqrt{10^2-4^2}=9.165$, so $D-\\sqrt{\\ }=0.835$ mm.",
+    "BHN $=6000/(\\pi\\times10\\times0.835)=229$.",
+    "Check $d/D=0.4$: within range. Estimated UTS $\\approx3.45\\times229=790$ MPa."
+   ]
+  },
+  {
+   "title": "A Vickers reading",
+   "problem": "Load 30 kgf, diagonals 0.530 and 0.540 mm.",
+   "steps": [
+    "Mean $d=0.535$ mm.",
+    "HV $=1.8544\\times30/0.535^2=194$."
+   ]
+  },
+  {
+   "title": "Rockwell depth",
+   "problem": "A steel reads HRC 40. How deep is the permanent impression?",
+   "steps": [
+    "$40=100-e/0.002$.",
+    "$e=60\\times0.002=0.120$ mm."
+   ]
+  },
+  {
+   "title": "Meyer index",
+   "problem": "d = 3.00 mm at 750 kgf and 4.20 mm at 1500 kgf.",
+   "steps": [
+    "$m=\\ln2/\\ln(4.20/3.00)=0.693/0.336=2.06$.",
+    "$n\\approx0.06$: little strain hardening left, as in a cold-worked metal."
+   ]
+  }
+ ],
+ "memorise": [
+  "Always quote the scale: hardness depends on the method.",
+  "Brinell: curved area; d/D 0.25–0.5; constant P/D².",
+  "Rockwell: depth; minor load first; harder reads higher.",
+  "HV = 1.8544 P/d²; 1% in d gives 2% in HV.",
+  "H ≈ 3 × flow stress because of constraint."
+ ]
+}
