@@ -57,6 +57,7 @@ const practiceLinks = $$('nav[aria-label="Probability navigation"] a');
 assert.deepEqual(practiceLinks.map((a) => a.textContent), ["Studies", "Question bank"]);
 assert.deepEqual(practiceLinks.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent), ["Question bank"]);
 await show(h(SiteHeader, { root: "../" }));
+assert.equal($$('nav[aria-label="Probability navigation"]').length, 0, "the course reader does not carry a persistent second navigation row");
 assert.equal($$('nav[aria-label="Probability navigation"] a[aria-current]').length, 0, "no current page means none is marked");
 
 // 3. a page's own controls are shown in the section row

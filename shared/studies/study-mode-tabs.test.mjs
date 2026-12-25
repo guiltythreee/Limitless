@@ -329,7 +329,7 @@ for (const app of ["linear-algebra-source", "logical-reasoning-source"]) {
 
 
 const probabilitySiteHeader = readFileSync(resolve(root, "probability-source/app/components/SiteHeader.tsx"), "utf8");
-assert.ok(probabilitySiteHeader.includes('current === "studies" ? [] : LOCAL_LINKS'), "Probability Studies removes its redundant local self-link destination");
+assert.ok(probabilitySiteHeader.includes('current === "practice" ? LOCAL_LINKS : []'), "Probability Studies removes its redundant local self-link destination");
 assert.ok(probabilitySiteHeader.includes("(localNav.length > 0 || children) &&"), "the Probability section row renders only when useful local destinations or page controls exist");
 assert.ok(probabilitySiteHeader.includes('{ id: "practice", label: "Question bank", href: "/practice/" }'), "Probability Question Bank retains its current-page local navigation on the Question Bank route");
 

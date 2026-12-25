@@ -322,6 +322,9 @@ try {
   });
 
   const response = await page.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
+  const explorer = page.locator("#codeforces-problems");
+  if (await explorer.getAttribute("open") !== null) fail("the problem explorer should start collapsed");
+  await explorer.locator(".cf-explorer-summary").click();
   await page.waitForFunction(() => typeof window.LimitlessCodeforcesOffline?.createDraftVersion === "function"
     && typeof window.LimitlessCodeforcesPractice?.openOffline === "function", null, { timeout: 15000 });
   await page.evaluate(() => {
