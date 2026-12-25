@@ -341,13 +341,12 @@
             .replace(/\\div/g, "÷")
             .replace(/\\pi/g, "π")
             .replace(/\\infty/g, "∞")
-            .replace(/\^\{2\}|\^2(?!\d)/g, "²")
-            .replace(/\^\{3\}|\^3(?!\d)/g, "³")
-            .replace(/\^\{([^}]+)\}|\^([0-9]+)/g, (_, braced, plain) => " to the power of " + (braced || plain))
+            .replace(/\^\{([0-9]+)\}|\^([0-9]+)/g, (_, braced, plain) => (braced || plain).replace(/[0-9]/g, digit => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(digit)]))
             .replace(/_([A-Za-z0-9]+)/g, " sub $1");
           const spokenOptionText = visibleOptionText
             .replace(/²/g, " squared")
             .replace(/³/g, " cubed")
+            .replace(/([⁰¹⁴⁵⁶⁷⁸⁹]+)/g, (_, digits) => " to the power of " + Array.from(digits, digit => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(digit)).join(""))
             .replace(/[·×]/g, " times ")
             .replace(/÷/g, " divided by ");
           button.setAttribute("aria-label", visibleOptionText
