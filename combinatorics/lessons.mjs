@@ -36,8 +36,6 @@ counting: { html: r`
 <p>Adding when you should multiply. Forgetting that a later choice may depend on an earlier one. Counting a case twice because the "or" ways overlap.</p>`,
 quiz: [
 [r`A code has 2 letters (A–Z) followed by 3 digits (0–9). How many codes?`,[r`\(26^2\cdot10^3\)`,r`\(26\cdot2+10\cdot3\)`,r`\(26^3\cdot10^2\)`,r`\(36^5\)`],0,r`Five stages: \(26\cdot26\cdot10\cdot10\cdot10\).`],
-[r`How many 4-digit numbers have all digits different?`,["5040","4536","9000","3024"],1,r`First digit 9 ways (not 0), then 9, 8, 7: \(9\cdot9\cdot8\cdot7=4536\).`],
-[r`How many positive divisors does \(72=2^3\cdot3^2\) have?`,["6","10","12","24"],2,r`\((3+1)(2+1)=12\).`]]},
 
 permutations: { html: r`
 <h3>1. Order matters</h3>
@@ -75,9 +73,6 @@ permutations: { html: r`
 <h3>Common mistakes</h3>
 <p>Using \(n!\) when objects repeat. Treating a block as one position and forgetting to arrange within it. Using \(n!\) for a circle.</p>`,
 quiz: [
-[r`How many ways can 5 people be arranged in a line?`,["25","60","120","720"],2,r`\(5!=120\).`],
-[r`How many distinct arrangements of the letters of LEVEL?`,["120","60","30","24"],2,r`5 letters with L twice and E twice: \(5!/(2!\,2!)=30\).`],
-[r`Six people sit at a round table. How many arrangements?`,["720","120","60","24"],1,r`Fix one person: \((6-1)!=120\).`]]},
 
 combinations: { html: r`
 <h3>1. Order does not matter</h3>
@@ -110,9 +105,7 @@ combinations: { html: r`
 <h3>Common mistakes</h3>
 <p>Using \(P(n,r)\) for a committee. Forgetting to divide when groups are identical. Adding instead of multiplying the independent choices.</p>`,
 quiz: [
-[r`Evaluate \(\binom{10}{3}\).`,["30","120","720","1000"],1,r`\(\frac{10\cdot9\cdot8}{3\cdot2\cdot1}=120\).`],
 [r`A committee of 3 men and 2 women is chosen from 6 men and 5 women. How many committees?`,["50","120","200","330"],2,r`\(\binom63\binom52=20\cdot10\).`],
-[r`How many diagonals does a hexagon have?`,["6","9","12","15"],1,r`\(\binom62-6=15-6=9\).`]]},
 
 binomial: { html: r`
 <h3>1. Expanding powers</h3>
@@ -143,8 +136,6 @@ binomial: { html: r`
 <h3>Common mistakes</h3>
 <p>Forgetting that \(y\) can carry a coefficient: the \(2\) in \(2x\) is also raised to a power. Sign errors in \((x-y)^n\). Counting from \(k=1\) instead of \(0\).</p>`,
 quiz: [
-[r`Coefficient of \(x^2\) in \((1+x)^6\)`,["6","12","15","20"],2,r`\(\binom62=15\).`],
-[r`How many subsets does a 5-element set have?`,["10","25","32","120"],2,r`\(\sum_k\binom5k=2^5\).`],
 [r`How many shortest paths go from corner to corner of a \(4\times4\) grid (right and up moves)?`,["16","56","70","256"],2,r`Choose 4 of the 8 steps to be right: \(\binom84=70\).`]]},
 
 "stars-bars": { html: r`
@@ -206,8 +197,6 @@ This counts the solutions of \(x_1+\dots+x_k=n\) in <i>positive</i> integers.</p
 <details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Write the \(n\) stars in a row. How many gaps lie <i>between</i> two stars?</li><li>A bar cannot go before the first star or after the last, and two bars cannot share a gap. Why?</li><li>You must choose \(k-1\) of the \(n-1\) gaps.</li></ol></div></details>
 <details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">In a row of \(n\) stars there are \(n-1\) gaps between neighbouring stars. If every box is non-empty, the first box starts at the first star, the last box ends at the last star, and no two bars are next to each other, so each bar sits in its own gap. A solution therefore corresponds exactly to a choice of \(k-1\) gaps out of \(n-1\), giving \(\binom{n-1}{k-1}\). For \(n=5\), \(k=3\): \(\binom42=6\), and the six solutions are \((1,1,3),(1,3,1),(3,1,1),(1,2,2),(2,1,2),(2,2,1)\).</div></details>`,
 quiz: [
-[r`How many ways are there to put 12 identical balls into 5 distinct boxes (empty boxes allowed)?`,["792","1820","4368","244140625"],1,r`\(n=12\), \(k=5\): \(\binom{12+5-1}{5-1}=\binom{16}{4}=1820\).`],
-[r`How many solutions does \(x_1+x_2+x_3=12\) have in positive integers?`,["66","91","55","220"],2,r`Give each variable 1 first, leaving 9 to share among 3: \(\binom{11}{2}=55\).`],
 [r`You choose 8 muffins from 3 kinds and take at least one of each kind. How many different boxes are possible?`,["21","45","28","36"],0,r`Take one of each kind, leaving 5 muffins to share among 3 kinds: \(\binom{5+3-1}{2}=\binom{7}{2}=21\).`]]},
 
 inclusion: { html: r`
@@ -269,8 +258,6 @@ inclusion: { html: r`
 <details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>The first part is the derangement number \(D_5\). Use \(D_n=n!\sum_{k=0}^n(-1)^k/k!\) or the table in this lesson.</li><li>For exactly one correct letter, first choose which letter is correct.</li><li>The other four letters must all be wrong: \(D_4\) ways.</li></ol></div></details>
 <details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">No letter correct: \(D_5=44\). Exactly one correct: choose the correct letter in 5 ways, then derange the remaining four in \(D_4=9\) ways, giving \(5\times9=45\). The remaining \(120-44-45=31\) arrangements have two or more letters in their own envelopes.</div></details>`,
 quiz: [
-[r`How many integers from 1 to 60 are divisible by 4 or by 6?`,["25","20","30","15"],1,r`Multiples of 4: 15. Multiples of 6: 10. Multiples of both are multiples of 12: 5. So \(15+10-5=20\).`],
-[r`How many derangements are there of 4 objects (arrangements with no object in its original place)?`,["12","9","15","24"],1,r`\(D_4=24-24+12-4+1=9\).`],
 [r`How many functions are there from a 4-element set onto a 2-element set?`,["8","16","14","6"],2,r`There are \(2^4=16\) functions, and 2 of them (the constant ones) miss a target: \(16-2=14\).`]]},
 
 recurrence: { html: r`
@@ -334,8 +321,6 @@ recurrence: { html: r`
 <details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">\((r-3)^2=0\), so \(r=3\) is a double root and \(a_n=(A+Bn)3^n\). \(a_0=1\) gives \(A=1\), and \(a_1=9\) gives \(3(1+B)=9\), so \(B=2\). Therefore \(a_n=(1+2n)3^n\). <b>Check:</b> the recurrence gives \(a_2=6\cdot9-9\cdot1=45\) and \(a_3=6\cdot45-9\cdot9=189\), matching \(5\cdot9=45\) and \(7\cdot27=189\).</div></details>`,
 quiz: [
 [r`How many binary strings of length 6 have no two consecutive 1s?`,["13","21","34","32"],1,r`With \(b_n=b_{n-1}+b_{n-2}\), \(b_1=2\), \(b_2=3\): 2, 3, 5, 8, 13, 21, so \(b_6=21\).`],
-[r`A sequence has \(a_0=2\), \(a_1=3\) and \(a_n=3a_{n-1}-2a_{n-2}\). What is \(a_5\)?`,["17","35","33","65"],2,r`The roots of \(r^2-3r+2=0\) are 1 and 2, so \(a_n=A+B2^n\). From \(A+B=2\) and \(A+2B=3\): \(A=B=1\), so \(a_n=1+2^n\) and \(a_5=33\). (Listing: 2, 3, 5, 9, 17, 33.)`],
-[r`What is the minimum number of moves to solve the Tower of Hanoi with 6 disks?`,["36","32","63","64"],2,r`\(h_n=2^n-1\), so \(h_6=64-1=63\).`]]},
 
 pigeonhole: { html: r`
 <p><b>In this lesson</b> you will learn to prove that some repetition, coincidence or crowded group <i>must</i> exist, by choosing suitable objects and boxes.</p>
@@ -393,7 +378,6 @@ pigeonhole: { html: r`
 <details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Cut the triangle into smaller triangles by joining the midpoints of its sides.</li><li>How many small triangles do you get, and what is their side length?</li><li>Two points in the same small triangle are at most one side length apart.</li></ol></div></details>
 <details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Joining the midpoints of the sides cuts the triangle into 4 equilateral triangles of side \(\tfrac12\). Five points in four small triangles put two in the same one (a point on a shared edge can be assigned to either). The largest distance between two points of an equilateral triangle is its side, so those two points are at distance at most \(\tfrac12\).</div></details>`,
 quiz: [
-[r`What is the smallest number of students that guarantees that at least 3 of them were born in the same month?`,["24","25","36","13"],1,r`Spread 2 students per month: \(2\times12=24\) students with no month holding 3. The 25th student forces 3 in some month, so 25.`],
 [r`What is the smallest \(n\) such that among any \(n\) integers there are two whose difference is divisible by 10?`,["10","20","11","9"],2,r`The boxes are the 10 remainders on division by 10, so 11 integers force two in the same box. Ten integers can avoid it (0 to 9).`],
 [r`A bag holds 8 red, 6 blue and 5 green balls. What is the least number of balls to draw to be sure of 4 of the same colour?`,["12","9","13","10"],3,r`The worst case is 3 balls of each colour (9 balls) with no 4 of a kind. The 10th ball must complete 4 of one colour.`]]},
 
@@ -459,6 +443,5 @@ generating: { html: r`
 <details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">The exponent of \(x\) is the total value. A nickel is worth 5, so the nickels contribute \(1+x^5+x^{10}+\cdots=\dfrac1{1-x^5}\), and the correct generating function is \(\dfrac1{(1-x)(1-x^5)}\). The student's expression would count 1-unit coins of two kinds. To pay 10: use 0, 1 or 2 nickels and fill the rest with pennies, giving 3 ways, the coefficient of \(x^{10}\) in the correct product.</div></details>`,
 quiz: [
 [r`In how many ways can three dice total 9?`,["21","25","27","28"],1,r`The coefficient of \(x^9\) in \((x+x^2+\dots+x^6)^3\) is 25. (A total of 10 can be made in 27 ways.)`],
-[r`What is the coefficient of \(x^6\) in \(\dfrac1{(1-x)^3}\)?`,["15","21","28","36"],2,r`The coefficient of \(x^n\) in \(1/(1-x)^k\) is \(\binom{n+k-1}{k-1}\), so here \(\binom82=28\).`],
 [r`In how many ways can a total of 12 be made from coins of value 1, 3 and 4, with any number of each and order ignored?`,["8","13","11","16"],2,r`It is the coefficient of \(x^{12}\) in \(\dfrac1{(1-x)(1-x^3)(1-x^4)}\), which is 11. (Counting by the number of 4-coins used gives the same total.)`]]},
 };
