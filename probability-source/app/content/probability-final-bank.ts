@@ -8054,5 +8054,210 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "new-GP-01",
       "explanation": "A process is Gaussian when every finite vector of its values has a multivariate normal distribution, equivalently every finite linear combination is normal. Normal one-time marginals alone do not guarantee a Gaussian process; independent stationary increments and continuous paths are additional properties of Brownian motion, not the general definition."
     }
+  ],
+  "measure-theoretic-foundations": [
+    {
+      "question": "Let Xₙ≥0 increase pointwise to X. Which conclusion does the monotone convergence theorem guarantee?",
+      "options": [
+        "E[Xₙ] decreases to E[X]",
+        "E[Xₙ] increases to E[X], allowing +∞",
+        "E[Xₙ] converges to E[X] only if X is bounded",
+        "E[Xₙ] is constant"
+      ],
+      "answer": 1,
+      "difficulty": "medium",
+      "source": "new-MEASURE-01",
+      "explanation": "For nonnegative measurable Xₙ↑X, monotone convergence gives E[Xₙ]↑E[X], including the possibility that the limit is infinite. No integrable dominating variable is required."
+    },
+    {
+      "question": "On (0,1) with Lebesgue measure, let Xₙ(x)=n·1_(0,1/n)(x). What happens to Xₙ almost everywhere and to E[Xₙ]?",
+      "options": [
+        "Xₙ→0 a.e. and E[Xₙ]→0",
+        "Xₙ→0 a.e. but E[Xₙ]=1 for every n",
+        "Xₙ→1 a.e. and E[Xₙ]=1",
+        "Xₙ does not converge in probability"
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-MEASURE-02",
+      "explanation": "For each fixed x>0, eventually x≥1/n, so Xₙ(x)=0 and Xₙ→0 a.e. Yet E[Xₙ]=n·(1/n)=1. The sequence has no common integrable dominating function; this is a standard warning against exchanging limits and expectations without a theorem."
+    },
+    {
+      "question": "Suppose Xₙ→X almost surely and |Xₙ|≤Y for every n, where E[Y]<∞. Which statement is justified?",
+      "options": [
+        "E[Xₙ]→E[X] by dominated convergence",
+        "Only E[Xₙ]≤E[Y] is known",
+        "E[Xₙ]→E[X] only when Xₙ are independent",
+        "E[Xₙ] must increase to E[X]"
+      ],
+      "answer": 0,
+      "difficulty": "medium",
+      "source": "new-MEASURE-03",
+      "explanation": "The dominated convergence theorem applies because there is pointwise a.s. convergence and one integrable dominating variable Y. It yields E[|Xₙ−X|]→0 and hence E[Xₙ]→E[X]."
+    }
+  ],
+  "multivariate-normal": [
+    {
+      "question": "If X has covariance matrix Σ and Y=AX+b, what is Cov(Y)?",
+      "options": [
+        "AΣAᵀ",
+        "AᵀΣA",
+        "AΣ+b",
+        "ΣAᵀA"
+      ],
+      "answer": 0,
+      "difficulty": "medium",
+      "source": "new-MVN-01",
+      "explanation": "Cov(AX+b)=A Cov(X) Aᵀ. The deterministic shift b has no effect on covariance. The matrix dimensions also determine the correct order."
+    },
+    {
+      "question": "For jointly Gaussian X and Y, what does Cov(X,Y)=0 imply?",
+      "options": [
+        "Only that their linear regression slope is zero",
+        "That X and Y are independent",
+        "That X and Y have identical distributions",
+        "That both variables are constants"
+      ],
+      "answer": 1,
+      "difficulty": "medium",
+      "source": "new-MVN-02",
+      "explanation": "For jointly Gaussian variables, zero covariance implies independence. This implication is special to joint normality and is false for general random variables."
+    },
+    {
+      "question": "A bivariate normal has σX=2, σY=3 and correlation ρ=0.5. What is Var(Y|X=x)?",
+      "options": [
+        "9",
+        "6.75",
+        "2.25",
+        "It depends on x"
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-MVN-03",
+      "explanation": "For a bivariate normal, Var(Y|X=x)=σY²(1−ρ²)=9(1−0.25)=6.75, independent of x."
+    }
+  ],
+  "copulas-dependence": [
+    {
+      "question": "What does Sklar's theorem separate in a joint distribution?",
+      "options": [
+        "Mean from variance",
+        "Marginal distributions from their dependence structure",
+        "Correlation from covariance",
+        "Discrete variables from continuous variables"
+      ],
+      "answer": 1,
+      "difficulty": "medium",
+      "source": "new-COPULA-01",
+      "explanation": "Sklar's theorem represents a joint distribution through its marginal CDFs and a copula that captures dependence. For continuous margins the copula is unique."
+    },
+    {
+      "question": "For a Gaussian copula with correlation parameter ρ strictly below 1, what is its asymptotic upper-tail dependence coefficient?",
+      "options": [
+        "1",
+        "ρ",
+        "0",
+        "It is always 1−ρ"
+      ],
+      "answer": 2,
+      "difficulty": "hard",
+      "source": "new-COPULA-02",
+      "explanation": "The Gaussian copula is asymptotically tail independent for every ρ<1, so its upper- and lower-tail dependence coefficients are zero. High finite-threshold co-movement can still occur."
+    },
+    {
+      "question": "For a Gaussian copula with parameter ρ=0.5, what is Kendall's τ?",
+      "options": [
+        "0.5",
+        "1/3",
+        "0.483",
+        "0.25"
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-COPULA-03",
+      "explanation": "For a Gaussian copula, τ=(2/π)arcsin(ρ). With ρ=0.5, arcsin(0.5)=π/6, so τ=1/3."
+    }
+  ],
+  "heavy-tails-extremes": [
+    {
+      "question": "For a Pareto distribution with tail P(X>x)=(xₘ/x)^α for x≥xₘ, when is E[Xᵏ] finite?",
+      "options": [
+        "Exactly when k>α",
+        "Exactly when k<α",
+        "For every k",
+        "Exactly when k=α"
+      ],
+      "answer": 1,
+      "difficulty": "medium",
+      "source": "new-TAIL-01",
+      "explanation": "The Pareto k-th moment exists precisely for k<α. In particular the mean is finite for α>1 and the variance is finite for α>2."
+    },
+    {
+      "question": "If IID Pareto observations have tail index α, what is the typical order of the sample maximum Mₙ?",
+      "options": [
+        "log n",
+        "√n",
+        "n^(1/α)",
+        "n"
+      ],
+      "answer": 2,
+      "difficulty": "hard",
+      "source": "new-TAIL-02",
+      "explanation": "Since P(X>x) is proportional to x^(−α), setting nP(X>x)≈1 gives x≈n^(1/α). This is the characteristic polynomial growth scale of the maximum."
+    },
+    {
+      "question": "A Pareto-tailed variable has 1<α<2. Which statement is correct?",
+      "options": [
+        "Its mean and variance are both finite and the classical finite-variance CLT applies",
+        "Its mean is finite but its variance is infinite, so the usual finite-variance CLT does not apply",
+        "Its mean is infinite but its variance is finite",
+        "The law of large numbers never applies"
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-TAIL-03",
+      "explanation": "For 1<α<2 the first moment exists but the second does not. The sample mean can still converge to the finite expectation under the usual IID integrability conditions, but its fluctuations are not governed by the classical finite-variance Gaussian CLT."
+    }
+  ],
+  "change-of-measure": [
+    {
+      "question": "If Q is absolutely continuous with respect to P and L=dQ/dP, how is E_Q[X] expressed under P?",
+      "options": [
+        "E_P[X/L]",
+        "E_P[XL]",
+        "E_P[X]E_P[L]",
+        "E_P[L/X]"
+      ],
+      "answer": 1,
+      "difficulty": "medium",
+      "source": "new-MEASURECHANGE-01",
+      "explanation": "The Radon–Nikodym change-of-measure identity is E_Q[X]=E_P[X(dQ/dP)]=E_P[XL], whenever the expectation is well-defined."
+    },
+    {
+      "question": "To estimate E_P[h(X)] by sampling X from Q, which likelihood weight gives an unbiased importance-sampling estimator?",
+      "options": [
+        "dQ/dP",
+        "dP/dQ",
+        "P(X)/Q(X) squared",
+        "No weight is needed"
+      ],
+      "answer": 1,
+      "difficulty": "hard",
+      "source": "new-MEASURECHANGE-02",
+      "explanation": "When P is absolutely continuous with respect to Q on the relevant support, E_P[h(X)]=E_Q[h(X)(dP/dQ)]. The weight changes sampled outcomes back to the target measure."
+    },
+    {
+      "question": "In a one-period arbitrage-free model, what is the role of a risk-neutral probability?",
+      "options": [
+        "It forecasts the most likely real-world outcome",
+        "It makes discounted traded asset prices martingales for pricing",
+        "It must equal the historical probability",
+        "It removes all market risk"
+      ],
+      "answer": 1,
+      "difficulty": "medium",
+      "source": "new-MEASURECHANGE-03",
+      "explanation": "A risk-neutral measure is a pricing measure under which discounted traded prices are martingales. It is not generally the physical forecasting distribution, and it does not eliminate risk."
+    }
   ]
 };
