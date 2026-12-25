@@ -1,0 +1,96 @@
+/* Limitless site-wide visual foundations. No network font or runtime dependency. */
+:root {
+  color-scheme: dark;
+  --ll-dark-bg: #080f1d;
+  --ll-dark-surface: #101e30;
+  --ll-dark-surface-raised: #172a40;
+  --ll-dark-ink: #edf5ff;
+  --ll-dark-muted: #b1c5da;
+  --ll-dark-subtle: #92a9c0;
+  --ll-dark-line: #627c95;
+  --ll-dark-line-strong: #718aa3;
+  --ll-dark-accent: #66e3ee;
+  --ll-dark-accent-ink: #08232c;
+  --ll-dark-secondary: #b59aff;
+  --ll-light-bg: #f2f6fb;
+  --ll-light-surface: #ffffff;
+  --ll-light-surface-raised: #e8f0f8;
+  --ll-light-ink: #17283b;
+  --ll-light-muted: #405a73;
+  --ll-light-subtle: #526f8a;
+  --ll-light-line: #718ba4;
+  --ll-light-line-strong: #526f8a;
+  --ll-light-accent: #086d83;
+  --ll-light-accent-ink: #ffffff;
+  --ll-light-secondary: #6445a5;
+  --ll-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ll-font-code: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --ll-font-reading: var(--ll-font-ui);
+  --ll-reading-leading: 1.7;
+  --ll-reading-width: 72ch;
+  --ll-radius: 14px;
+  --ll-bg: var(--ll-dark-bg);
+  --ll-surface: var(--ll-dark-surface);
+  --ll-surface-raised: var(--ll-dark-surface-raised);
+  --ll-ink: var(--ll-dark-ink);
+  --ll-muted: var(--ll-dark-muted);
+  --ll-subtle: var(--ll-dark-subtle);
+  --ll-line: var(--ll-dark-line);
+  --ll-line-strong: var(--ll-dark-line-strong);
+  --ll-accent: var(--ll-dark-accent);
+  --ll-accent-ink: var(--ll-dark-accent-ink);
+  --ll-secondary: var(--ll-dark-secondary);
+  --ll-focus: var(--ll-dark-accent);
+  --ll-control-bg: #0d1a2b;
+  --ll-control-border: var(--ll-dark-line-strong);
+}
+html[data-theme="light"], [data-study-theme="light"] {
+  color-scheme: light;
+  --ll-bg: var(--ll-light-bg);
+  --ll-surface: var(--ll-light-surface);
+  --ll-surface-raised: var(--ll-light-surface-raised);
+  --ll-ink: var(--ll-light-ink);
+  --ll-muted: var(--ll-light-muted);
+  --ll-subtle: var(--ll-light-subtle);
+  --ll-line: var(--ll-light-line);
+  --ll-line-strong: var(--ll-light-line-strong);
+  --ll-accent: var(--ll-light-accent);
+  --ll-accent-ink: var(--ll-light-accent-ink);
+  --ll-secondary: var(--ll-light-secondary);
+  --ll-focus: var(--ll-light-accent);
+  --ll-control-bg: #ffffff;
+  --ll-control-border: var(--ll-light-line);
+}
+:where(.home-dashboard-page, .study-ui, .study-neon, .competition-page, .cf-red-page) {
+  font-family: var(--ll-font-ui);
+}
+:where(.home-dashboard-page, .study-ui, .study-neon, .competition-page, .cf-red-page)
+  :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--ll-focus);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  :where(.home-dashboard-page, .study-ui, .study-neon, .competition-page, .cf-red-page)
+    :where(a, button, input, select, textarea, summary):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+:root[data-study-theme="dark"], [data-study-theme="dark"] {
+  color-scheme: dark;
+  --ll-bg: var(--ll-dark-bg);
+  --ll-surface: var(--ll-dark-surface);
+  --ll-surface-raised: var(--ll-dark-surface-raised);
+  --ll-ink: var(--ll-dark-ink);
+  --ll-muted: var(--ll-dark-muted);
+  --ll-subtle: var(--ll-dark-subtle);
+  --ll-line: var(--ll-dark-line);
+  --ll-line-strong: var(--ll-dark-line-strong);
+  --ll-accent: var(--ll-dark-accent);
+  --ll-accent-ink: var(--ll-dark-accent-ink);
+  --ll-secondary: var(--ll-dark-secondary);
+  --ll-focus: var(--ll-dark-accent);
+  --ll-control-bg: #0d1a2b;
+  --ll-control-border: var(--ll-dark-line-strong);
+}
+
