@@ -587,11 +587,20 @@ try {
   await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, quotaCode, { timeout: 15000 });
 
   await page.locator("#cf-practice-run").click();
-  await page.waitForFunction(
-    () => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"),
-    null,
-    { timeout: 25000 },
-  );
+  try {
+    await page.waitForFunction(
+      () => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"),
+      null,
+      { timeout: 25000 },
+    );
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => ({
+      status: document.getElementById("cf-practice-run-status")?.textContent,
+      endpoint: document.querySelector('meta[name="limitless-code-execution-base-url"]')?.content,
+      results: document.getElementById("cf-practice-results")?.innerText,
+    }));
+    throw new Error("Codeforces sample execution did not complete: " + JSON.stringify({ diagnostics, judgeRequests }) + "; " + error.message);
+  }
   if (judgeRequests.length !== 1) fail("the sample runner did not create exactly one Judge0 submission");
   if (judgeRequests[0].language_id !== 54 || judgeRequests[0].compiler_options !== "-std=gnu++17") {
     fail("the sample runner did not request the configured C++17 Judge0 runtime");
