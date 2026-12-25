@@ -1,3 +1,28 @@
+## Same-origin Judge0 gateway implementation — 25 December 2026
+
+- PR #1529: [Route Judge0 through the existing same-origin Cloudflare Worker](https://github.com/guiltythreee/Limitless/pull/1529).
+- Implementation branch: `fix/codeforces-judge0-same-origin-proxy-20261225`; current implementation checkpoint before this handoff update: `9566ec7a2ae3193f1ae7ae6385ee3fd4cf8440be`.
+- Confirmed root cause remains the historical production CORS failure on Judge0 `POST /submissions`. Both embedded and standalone Codeforces workspaces now target `/api/code-execution`; the Worker proxies the existing Judge0 CE provider server-to-server.
+- Worker request bounds: GNU++17 only (language ID 54), fixed `-std=gnu++17`, source ≤100,000 bytes, stdin ≤1,000,000 bytes, CPU 2 s + 1 s extra, memory 256,000 KB; upstream response ≤64 KiB and 15 s timeout. Same-origin browser context and token format are validated. No source, input, token or result persistence/cache.
+- Exact-head checks already passed: Codeforces practice browser acceptance (run #51768126678), P6 learning player contracts including Codeforces practice/offline contracts (run #51768126738), Content Processing Engine (run #51768126766), development dashboard security/contracts (run #51768126693), guideline checks (run #51768126659), and Site navigation contract (run #51768126698).
+- Remaining checks: Open-source tooling validation and non-production static export build are still running. Agent PR evidence gate needs a fresh exact-head run after its evidence-section formatting correction.
+- No production deployment or live Judge0 request has been made. Merge only after all required checks pass; then use the existing manual release gate and verify a real production sample/custom run.
+
+---
+
+## Judge0 browser CORS recovery — 25 December 2026
+
+- The learner-facing Codeforces workspace previously sent C++17 submissions directly from the browser to `https://ce.judge0.com`. The production integration history records that Judge0's `POST /submissions` response omitted `Access-Control-Allow-Origin`; the browser rejected the response as `Failed to fetch`, even though the upstream could have accepted the request.
+- The previous origin denylist covered only the `workers.dev` hostname, so a custom production hostname could still select the broken direct-browser route.
+- Recovery adapts the existing Cloudflare Worker and existing provider abstraction: both embedded and standalone workspaces now call the same-origin `/api/code-execution/submissions` route. The Worker makes the existing Judge0 CE request server-to-server and exposes only the token/result fields needed by the existing provider.
+- The proxy accepts only same-origin browser requests, GNU++17 language ID 54, bounded source/input sizes, fixed compiler options and server-enforced CPU/memory ceilings. It validates polling tokens, restricts upstream URLs to the fixed Judge0 CE host, bounds response size and timeout, and does not cache or persist source code, input, tokens or results.
+- No new hosted service, paid dependency, credential, database, execution provider, or compiler is introduced. Judge0 remains the existing optional online provider; the local compiler remains first priority when installed.
+- Reuse decision: **Borrow** the current Worker routing, bounded-response helper, provider registry and existing Codeforces worker test suite. No separate proxy service or new test runner.
+- Validation: added worker contract tests for submit/poll, same-origin enforcement, size/language/flag limits, method/token validation, fixed execution ceilings, rate-limit and upstream failure handling; updated provider and integrated workspace endpoint contracts. Exact-head CI and production route verification are required before deployment.
+- No production deployment initiated by this change.
+
+---
+
 ## Offline saved-read regression seam — 23 December 2026
 
 - The browser audit's delayed-read test patched the existing public `LimitlessCodeforcesOffline.get()` method, but the delegated click handler called the same private function directly. The production stale-read guard was present; the test could not reach it.

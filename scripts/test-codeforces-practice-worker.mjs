@@ -119,3 +119,121 @@ await test("does not follow redirects from Codeforces image hosts", async () => 
   const response = await worker.fetch(request("/api/codeforces-problem-asset?url=" + encodeURIComponent("https://codeforces.com/image.png")), {});
   assert.equal(response.status, 502);
 });
+
+
+await test("proxies bounded GNU++17 submissions through the same-origin Worker without browser CORS", async () => {
+  let called = "";
+  let init;
+  globalThis.fetch = async (url, options) => {
+    called = String(url);
+    init = options;
+    return new Response(JSON.stringify({ token: "abc-123" }), { status: 201, headers: { "Content-Type": "application/json" } });
+  };
+  const payload = { source_code: "int main(){return 0;}", language_id: 54, compiler_options: "-std=gnu++17", stdin: "42", cpu_time_limit: 99, memory_limit: 999999 };
+  const result = await worker.fetch(new Request("https://limitless.example/api/code-execution/submissions", {
+    method: "POST", headers: { Origin: "https://limitless.example", "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  }), {});
+  assert.equal(result.status, 201);
+  assert.deepEqual(await result.json(), { token: "abc-123" });
+  assert.equal(called, "https://ce.judge0.com/submissions?base64_encoded=false&wait=false");
+  assert.equal(init.method, "POST");
+  assert.deepEqual(JSON.parse(init.body), {
+    source_code: payload.source_code, language_id: 54, compiler_options: "-std=gnu++17", stdin: "42",
+    cpu_time_limit: 2, cpu_extra_time: 1, memory_limit: 256000,
+  }, "the Worker enforces server-owned execution limits rather than trusting browser-supplied limits");
+  assert.ok(init.signal instanceof AbortSignal, "upstream execution has a bounded timeout");
+});
+
+await test("polls only a validated Judge0 token and returns the bounded result fields", async () => {
+  let called = "";
+  globalThis.fetch = async (url, options) => {
+    called = String(url);
+    assert.equal(options.method, undefined);
+    return new Response(JSON.stringify({
+      token: "abc-123", stdout: "42\\n", stderr: "", compile_output: null,
+      status: { id: 3, description: "Accepted" }, exit_code: 0, time: "0.01", memory: 1024,
+      source_code: "must not be returned",
+    }), { headers: { "Content-Type": "application/json" } });
+  };
+  const result = await worker.fetch(new Request("https://limitless.example/api/code-execution/submissions/abc-123", {
+    headers: { "Sec-Fetch-Site": "same-origin" },
+  }), {});
+  assert.equal(result.status, 200);
+  assert.equal(called, "https://ce.judge0.com/submissions/abc-123?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory,token,exit_code");
+  const body = await result.json();
+  assert.equal(body.stdout, "42\\n");
+  assert.equal(body.status.description, "Accepted");
+  assert.equal(Object.hasOwn(body, "source_code"), false, "the proxy never returns submitted source code");
+});
+
+await test("rejects requests without a same-origin browser context", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response("{}"); };
+  const result = await worker.fetch(new Request("https://limitless.example/api/code-execution/submissions/abc-123"), {});
+  assert.equal(result.status, 403);
+  assert.equal(calls, 0);
+});
+
+await test("rejects cross-origin execution requests before contacting Judge0", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response("{}"); };
+  const result = await worker.fetch(new Request("https://limitless.example/api/code-execution/submissions", {
+    method: "POST", headers: { Origin: "https://attacker.example", "Content-Type": "application/json" },
+    body: JSON.stringify({ source_code: "int main(){}", language_id: 54 }),
+  }), {});
+  assert.equal(result.status, 403);
+  assert.equal(calls, 0);
+});
+
+await test("rejects unbounded or non-GNU++17 execution payloads before upstream submission", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response("{}"); };
+  const send = payload => worker.fetch(new Request("https://limitless.example/api/code-execution/submissions", {
+    method: "POST", headers: { Origin: "https://limitless.example", "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  }), {});
+  for (const payload of [
+    { source_code: "int main(){}", language_id: 71 },
+    { source_code: "int main(){}", language_id: 54, compiler_options: "-std=c++23" },
+    { source_code: "x".repeat(100_001), language_id: 54 },
+    { source_code: "int main(){}", language_id: 54, stdin: "x".repeat(1_000_001) },
+  ]) {
+    const result = await send(payload);
+    assert.equal(result.status, 400);
+  }
+  const wrongType = await worker.fetch(new Request("https://limitless.example/api/code-execution/submissions", {
+    method: "POST", headers: { Origin: "https://limitless.example", "Content-Type": "text/plain" }, body: "{}",
+  }), {});
+  assert.equal(wrongType.status, 415);
+  assert.equal(calls, 0);
+});
+
+await test("rejects invalid poll tokens and unsupported methods without upstream traffic", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response("{}"); };
+  const invalid = await worker.fetch(new Request("https://limitless.example/api/code-execution/submissions/not%2Fvalid", {
+    headers: { "Sec-Fetch-Site": "same-origin" },
+  }), {});
+  const method = await worker.fetch(new Request("https://limitless.example/api/code-execution/submissions", {
+    method: "GET", headers: { "Sec-Fetch-Site": "same-origin" },
+  }), {});
+  assert.equal(invalid.status, 404);
+  assert.equal(method.status, 405);
+  assert.equal(calls, 0);
+});
+
+await test("maps Judge0 upstream failures and network errors to safe same-origin responses", async () => {
+  globalThis.fetch = async () => new Response("rate limited", { status: 429 });
+  const limited = await worker.fetch(new Request("https://limitless.example/api/code-execution/submissions", {
+    method: "POST", headers: { Origin: "https://limitless.example", "Content-Type": "application/json" },
+    body: JSON.stringify({ source_code: "int main(){}", language_id: 54 }),
+  }), {});
+  assert.equal(limited.status, 429);
+  assert.match((await limited.json()).error, /rate-limiting/);
+  globalThis.fetch = async () => { throw new Error("upstream network detail"); };
+  const unavailable = await worker.fetch(new Request("https://limitless.example/api/code-execution/submissions", {
+    method: "POST", headers: { Origin: "https://limitless.example", "Content-Type": "application/json" },
+    body: JSON.stringify({ source_code: "int main(){}", language_id: 54 }),
+  }), {});
+  assert.equal(unavailable.status, 502);
+  assert.match((await unavailable.json()).error, /could not be reached/);
+});

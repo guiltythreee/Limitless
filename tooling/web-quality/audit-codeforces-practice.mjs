@@ -236,23 +236,13 @@ try {
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "Unknown audit problem" }) });
   });
 
-  const corsHeaders = {
-    "Access-Control-Allow-Origin": new URL(base).origin,
-    "Access-Control-Allow-Headers": "content-type,accept",
-    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-    "Access-Control-Max-Age": "600",
-  };
-  await page.route("https://ce.judge0.com/**", async (route) => {
+  await page.route("**/api/code-execution/submissions**", async (route) => {
     const request = route.request();
-    if (request.method() === "OPTIONS") {
-      return route.fulfill({ status: 204, headers: corsHeaders });
-    }
     if (request.method() === "POST") {
       judgeRequests.push(JSON.parse(request.postData() || "{}"));
       return route.fulfill({
         status: 201,
         contentType: "application/json",
-        headers: corsHeaders,
         body: JSON.stringify({ token: "practice-audit-token" }),
       });
     }
@@ -275,7 +265,6 @@ try {
         return await route.fulfill({
           status: 200,
           contentType: "application/json",
-          headers: corsHeaders,
           body: JSON.stringify({
             token: "practice-audit-token",
             status: { id: 3, description: "Accepted" },
@@ -291,8 +280,9 @@ try {
         throw error;
       }
     }
-    return route.fulfill({ status: 405, headers: corsHeaders, body: "Method not allowed" });
+    return route.fulfill({ status: 405, body: "Method not allowed" });
   });
+  await page.route("https://ce.judge0.com/**", (route) => route.abort());
 
   await page.route("**/__offline-migration-seed__", (route) => route.fulfill({
     status: 200,
@@ -597,11 +587,20 @@ try {
   await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, quotaCode, { timeout: 15000 });
 
   await page.locator("#cf-practice-run").click();
-  await page.waitForFunction(
-    () => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"),
-    null,
-    { timeout: 25000 },
-  );
+  try {
+    await page.waitForFunction(
+      () => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"),
+      null,
+      { timeout: 25000 },
+    );
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => ({
+      status: document.getElementById("cf-practice-run-status")?.textContent,
+      endpoint: document.querySelector('meta[name="limitless-code-execution-base-url"]')?.content,
+      results: document.getElementById("cf-practice-results")?.innerText,
+    }));
+    throw new Error("Codeforces sample execution did not complete: " + JSON.stringify({ diagnostics, judgeRequests }) + "; " + error.message);
+  }
   if (judgeRequests.length !== 1) fail("the sample runner did not create exactly one Judge0 submission");
   if (judgeRequests[0].language_id !== 54 || judgeRequests[0].compiler_options !== "-std=gnu++17") {
     fail("the sample runner did not request the configured C++17 Judge0 runtime");

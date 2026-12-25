@@ -233,7 +233,7 @@ function executionApi(configured) {
 assert.equal(executionApi("https://judge0.example").api.getJudge0Endpoint(), "https://judge0.example/submissions");
 assert.equal(executionApi("https://judge0.example/gateway/").api.getJudge0Endpoint("abc-123"), "https://judge0.example/gateway/submissions/abc-123");
 assert.equal(executionApi("/api/judge0").api.getJudge0Endpoint(), "https://limitless.example/api/judge0/submissions");
-assert.equal(executionApi("").api.getJudge0Endpoint(), "https://ce.judge0.com/submissions");
+assert.equal(executionApi("").api.getJudge0Endpoint(), "https://limitless.example/api/code-execution/submissions");
 assert.throws(() => executionApi("http://judge0.example").api.getJudge0Endpoint(), /HTTPS/);
 assert.throws(() => executionApi("https://user:pass@judge0.example").api.getJudge0Endpoint(), /credentials/);
 assert.throws(() => executionApi("https://judge0.example/?token=secret").api.getJudge0Endpoint(), /credentials/);
