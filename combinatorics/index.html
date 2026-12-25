@@ -335,15 +335,15 @@
           const optionLabel = document.createElement("span");
           optionLabel.innerHTML = option;
           const visibleOptionText = optionLabel.textContent.trim()
-            .replace(/\\\\\(|\\\\\)/g, "")
-            .replace(/\\\\cdot/g, "·")
-            .replace(/\\\\times/g, "×")
-            .replace(/\\\\div/g, "÷")
-            .replace(/\\\\pi/g, "π")
-            .replace(/\\\\infty/g, "∞")
-            .replace(/\\\\\^\{2\}|\\\\\^2(?!\d)/g, "²")
-            .replace(/\\\\\^\{3\}|\\\\\^3(?!\d)/g, "³")
-            .replace(/\\\\\^\{([^}]+)\}|\\\\\^([0-9]+)/g, (_, braced, plain) => " to the power of " + (braced || plain))
+            .replace(/\\\(|\\\)/g, "")
+            .replace(/\\cdot/g, "·")
+            .replace(/\\times/g, "×")
+            .replace(/\\div/g, "÷")
+            .replace(/\\pi/g, "π")
+            .replace(/\\infty/g, "∞")
+            .replace(/\^\{2\}|\^2(?!\d)/g, "²")
+            .replace(/\^\{3\}|\^3(?!\d)/g, "³")
+            .replace(/\^\{([^}]+)\}|\^([0-9]+)/g, (_, braced, plain) => " to the power of " + (braced || plain))
             .replace(/_([A-Za-z0-9]+)/g, " sub $1");
           const spokenOptionText = visibleOptionText
             .replace(/²/g, " squared")
