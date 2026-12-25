@@ -1,12 +1,12 @@
 # Current PR reconciliation checkpoint — 25 December 2026
 
-**Verified main:** `52f044c818366fbe3e35552de6f3748652b0334f`. The five academic exports and freshness-gated Cloudflare deployment passed on this commit; historical production evidence remains historical unless rerun.
+**Verified main:** `cc41db57a76920bc9ecb29f710900d0d7f92841f`. The five academic exports and freshness-gated Cloudflare deployment passed on this commit; historical production evidence remains historical unless rerun.
 
 ## Visual development — 25 December 2026
 
 - Recovered the visual foundation and strict site-quality work from draft PR #1505 onto current main without wholesale-merging its stale branch. The new integration branch is `integration/visual-foundation-mainline-945097-20261225`, based on `945097dc870a4420055899194aef0eb81ea6a5c6`.
 - Reused the existing global theme runtime, Studies tokens/components, Playwright + axe installation and discipline-owned layouts. Added semantic palette foundations, route adapters, offline cache updates, changed-line visual policy and the strict 12-route × 2-theme × 3-viewport browser audit.
-- Preserved the original #1505 branch and draft PR for provenance. Did not copy its unrelated rewrite of the prototype static-export workflow. The two true mainline overlaps were reconciled rather than overwritten.
+- Preserved the original #1505 branch and draft PR for provenance. Did not copy its unrelated rewrite of the prototype static-export workflow. The content-engine workflow and tracker were reconciled rather than overwritten. The duplicated 413-line prototype export workflow was replaced with a thin call to the existing shared non-production staging workflow; the shared workflow retains all five module builds, regression suites, deterministic repeat-build checks, isolated asset assembly and Wrangler dry-run, with no deploy action.
 - Exact-head CI, the strict 72-case audit and screenshot review remain pending. Do not merge or deploy until functional/layout failures and serious/critical axe findings are resolved; keep Metallurgy's manually curated design protected.
 - #1514 study practice-control redesign is merged separately; the visual foundation work must retain its new learner-experience CSS and the latest discipline page changes.
 
