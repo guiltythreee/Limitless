@@ -100,9 +100,9 @@ const Label = ({ x, y, children }: { x: number; y: number; children: React.React
 const figures: Record<NonNullable<Lesson["figure"]>, () => React.ReactNode> = {
   "two-heads-states": () => <TwoHeadsStates />,
   "three-sets": () => (
-    <Figure box="0 0 300 220" label="Three overlapping circles A, B and C. The regions that lie in an odd number of circles are marked with a dot." caption="Dots mark the outcomes in an odd number of the sets: that is A △ B △ C.">
+    <Figure box="0 0 300 232" label="Three overlapping circles A, B and C. The regions that lie in an odd number of circles are marked with a dot." caption="Dots mark the outcomes in an odd number of the sets: that is A △ B △ C.">
       <circle cx={115} cy={85} r={70} /><circle cx={185} cy={85} r={70} /><circle cx={150} cy={140} r={70} />
-      <Label x={48} y={38}>A</Label><Label x={252} y={38}>B</Label><Label x={150} y={218}>C</Label>
+      <Label x={48} y={38}>A</Label><Label x={252} y={38}>B</Label><Label x={150} y={227}>C</Label>
       <Label x={80} y={80}>•</Label><Label x={220} y={80}>•</Label><Label x={150} y={180}>•</Label><Label x={150} y={108}>•</Label>
     </Figure>
   ),
