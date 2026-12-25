@@ -1,7 +1,7 @@
 # Limitless visual development project
 
-**Status:** foundation PR #1526 is merged as `aca41e1b3785390a7395a700d1c52dd67c1ee43c`. Follow-up PR #1528 is merged as `e1118583d7547b7227de002da9ea2c312a3f283b`. It passed exact-head CI, all five academic exports and strict 96-case browser acceptance: 0 functional/layout failures, 0 serious findings and 0 critical findings. Theme persistence passed; Statistics, Quant Trading and Practice screenshots were reviewed in both themes at desktop, 683 px reflow and mobile widths. Production deployment was skipped.
-**Base:** current mainline `92a3d32e29f50c666b4a9641ea8e8a1bec7dad35`.
+**Status:** foundation PR #1526, Statistics/Quant Trading adoption PR #1528, generated-export policy correction PR #1539, and the Statistics, Linear Algebra and Logical Reasoning exports (#1532–#1534) are merged. The #1528 96-case browser audit and the exact-head export/browser checks passed. Probability export PR #1535 is validated but intentionally held as Draft pending approval for the automatic production release.
+**Base:** current mainline `af6256d0105d5c36eb0999896fc62e1f292a93d5`.
 **Merged follow-up:** PR #1528 / `feat/visual-adopt-statistics-quant-trading-20261225`; passing source backup: `backup/visual-adoption-clean-mainline-96case-passing-20261225`. Original source work remains preserved in the old #1505 branch; #1505 is closed as superseded.
 **Scope:** site-wide visual quality in both light and dark themes. This is a developer project record, not learner-facing copy.
 
