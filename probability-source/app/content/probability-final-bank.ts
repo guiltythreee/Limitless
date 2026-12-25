@@ -21,32 +21,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "E15"
     },
     {
-      "question": "Which of the following is not one of Kolmogorov’s axioms (it is instead a consequence of them)?",
-      "options": [
-        "P(A) ≥ 0 for every event A",
-        "P(Ω) = 1",
-        "Countable additivity for pairwise disjoint events",
-        "P(Aᶜ) = 1 − P(A)"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). The complement rule is derived: Ω = A ⊔ Aᶜ and additivity plus normalisation give 1 = P(A) + P(Aᶜ). Why the others are wrong: (A) This is axiom (A1), non-negativity. (B) This is axiom (A2), normalisation. (C) This is axiom (A3), countable additivity.",
-      "difficulty": "easy",
-      "source": "E26"
-    },
-    {
-      "question": "If P(A) = 0.3, then P(Aᶜ) =",
-      "options": [
-        "0.7",
-        "0.3",
-        "1.3",
-        "−0.3"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). Complement rule: 1 − 0.3 = 0.7. Why the others are wrong: (B) Confuses A with Aᶜ; they have different probabilities unless P(A) = 1/2. (C) Adds instead of subtracting; probabilities cannot exceed 1. (D) Probabilities are never negative.",
-      "difficulty": "easy",
-      "source": "E12"
-    },
-    {
       "question": "A sample space has three outcomes a, b, c. Which assignment is a valid probability distribution?",
       "options": [
         "P(a) = 0.6, P(b) = 0.3, P(c) = 0.1",
@@ -151,19 +125,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (C). Given the first card, 12 of the remaining 51 cards share its suit: 12/51 = 4/17. Why the others are wrong: (A) Would be correct with replacement, since then the suit would match with probability 1/4. (B) Same as 1/4; the probability for a single card to be of a given suit. (D) This is the probability of a pocket pair (same rank), not same suit.",
       "difficulty": "easy",
       "source": "E67"
-    },
-    {
-      "question": "How many different 5-card hands (order irrelevant) are there from a 52-card deck?",
-      "options": [
-        "52⁵",
-        "52 · 51 · 50 · 49 · 48 (₅₂)",
-        "5⁵⁵²",
-        "C(52, 5)"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). Unordered selections without replacement: C(52,5) = 2,598,960. Why the others are wrong: (A) Counts ordered selections with replacement. (B) Counts ordered selections without replacement; each hand is counted 5! = 120 times. (C) Reverses base and exponent; meaningless here.",
-      "difficulty": "easy",
-      "source": "E22"
     },
     {
       "question": "An urn has 3 red and 2 blue balls. Two are drawn without replacement. P(exactly one red) =",
@@ -272,32 +233,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
   ],
   "continuity": [
     {
-      "question": "Events B₁ ⊇ B₂ ⊇ · · · satisfy ⋂ₙ Bₙ = ∅. Then P(Bₙ)",
-      "options": [
-        "tends to 0",
-        "tends to 1",
-        "tends to 1/2",
-        "cannot be determined"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). Continuity from above: P(Bₙ) ↓ P(⋂Bₙ) = P(∅) = 0. Why the others are wrong: (B) A decreasing sequence cannot tend to 1 unless the intersection has probability 1. (C) No such general value exists. (D) It can be determined; continuity of probability applies to every decreasing sequence.",
-      "difficulty": "easy",
-      "source": "E50"
-    },
-    {
-      "question": "U is uniform on [0, 1] and Aₙ = {U ≤ 1 − 1/n } (n ≥ 2). Then limₙ P(Aₙ) =",
-      "options": [
-        "The limit is 0",
-        "The limit is 1/2",
-        "The limit does not exist",
-        "The limit is 1"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). P(Aₙ) = 1 − 1/n ↑ 1; also Aₙ ↑ {U < 1} whose probability is 1 (continuity). Why the others are wrong: (A) The probabilities increase from 1/2; they do not decrease to 0. (B) This is only the first value, at n = 2. (C) The sequence is increasing and bounded, so it converges.",
-      "difficulty": "easy",
-      "source": "E49"
-    },
-    {
       "question": "U is uniform on [0, 1]. Which statement is correct?",
       "options": [
         "P(U ∈ Q) = 0 even though Q ∩ [0, 1] is infinite",
@@ -335,19 +270,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (D). Continuity from above: P(⋂Bₙ) = limP(Bₙ) = 1/2. Why the others are wrong: (A) The probabilities do not decrease to 0. (B) The probabilities are decreasing, not approaching 1. (C) Continuity of probability determines the answer for every decreasing sequence.",
       "difficulty": "easy",
       "source": "M45"
-    },
-    {
-      "question": "If Bₙ decreases to B and P(B₁)<∞, then",
-      "options": [
-        "P(Bₙ)→1 always",
-        "P(B)=P(B₁)",
-        "P(Bₙ) must be constant",
-        "P(Bₙ)→P(B)"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). Continuity from above requires finite probability of the first set; this holds automatically on a probability space. Why the others are wrong: (A) The probabilities of a decreasing sequence of events cannot rise towards 1 unless every set already has probability 1. (B) P(B) = P(B₁) only if no probability is lost along the way. In general P(B) ≤ P(Bₙ). (C) A decreasing sequence can lose probability at every step, so P(Bₙ) is not constant.",
-      "difficulty": "easy",
-      "source": "legacy-183"
     },
     {
       "question": "Which statement is not justified by continuity from below/above alone?",
@@ -415,19 +337,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (D). |Ω| = 4³ = 64; all-different words: 4 · 3 · 2 = 24; 24/64 = 3/8. Why the others are wrong: (A) This is P(at least two letters equal) = 1 − 3/8. (B) Mixes an unordered count (4 sets) with an ordered sample space (64). (C) Treats “all different” and “not all different” as equally likely; they are not.",
       "difficulty": "easy",
       "source": "E24"
-    },
-    {
-      "question": "In how many different orders can 4 distinct books be arranged on a shelf?",
-      "options": [
-        "4",
-        "8",
-        "24",
-        "16"
-      ],
-      "answer": 2,
-      "explanation": "Answer (C). 4! = 24. Why the others are wrong: (A) Counts the books, not the arrangements. (B) 4 · 2 has no meaning here. (D) 4² or 2⁴: ignores that each book is used exactly once.",
-      "difficulty": "easy",
-      "source": "E68"
     },
     {
       "question": "A licence plate has 3 different letters followed by 2 different digits. How many such plates are possible?",
@@ -523,19 +432,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
   ],
   "de-morgan": [
     {
-      "question": "(A ∩ B)ᶜ equals",
-      "options": [
-        "Aᶜ ∪ Bᶜ",
-        "Aᶜ ∩ Bᶜ",
-        "A ∪ B",
-        "Aᶜ ∩ B"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). De Morgan: “not both” is “at least one fails”. Why the others are wrong: (B) Aᶜ ∩ Bᶜ = (A ∪ B)ᶜ is “neither”; it is the complement of the union. (C) A ∪ B is not related; e.g. if A = B = Ω then (A ∩ B)ᶜ = ∅ but A ∪ B = Ω. (D) Only one of the ways “not both” can happen.",
-      "difficulty": "easy",
-      "source": "E11"
-    },
-    {
       "question": "P(A) = 0.4, P(B) = 0.5 and P(A ∩ B) = 0.2. What is the probability that neither A nor B occurs?",
       "options": [
         "0.10",
@@ -586,19 +482,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (D). A ∪ B = {1, 2, 3, 4}, so (A ∪ B)ᶜ = {5, 6} and the probability is 2/6 = 1/3. Why the others are wrong: (A) This is the probability of one outcome. Both 5 and 6 satisfy “neither”. (B) This is P(Aᶜ) = 3/6. It does not remove B. (C) This is P(A ∪ B) = 4/6, the probability that at least one occurs.",
       "difficulty": "easy",
       "source": "new-W14"
-    },
-    {
-      "question": "Which expression equals the complement of “all three events A, B and C occur”?",
-      "options": [
-        "Aᶜ ∩ Bᶜ ∩ Cᶜ",
-        "Aᶜ ∪ Bᶜ ∪ Cᶜ",
-        "Aᶜ ∩ B ∩ C",
-        "(A ∪ B ∪ C)ᶜ"
-      ],
-      "answer": 1,
-      "explanation": "Answer (B). By De Morgan’s law, (A ∩ B ∩ C)ᶜ = Aᶜ ∪ Bᶜ ∪ Cᶜ: at least one of the events fails to occur. Why the others are wrong: (A) This says none of the three occurs, which is stronger than “not all three occur”. (C) This says only A fails. “Not all three” also includes B failing, C failing, or several failing. (D) This is the same as Aᶜ ∩ Bᶜ ∩ Cᶜ, which says that none occurs.",
-      "difficulty": "easy",
-      "source": "new-W15"
     },
     {
       "question": "A machine has three independent components, each of which works with probability 0.9. What is the probability that at least one component fails?",
@@ -826,45 +709,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "E6"
     },
     {
-      "question": "The indicator function of A ∩ B equals",
-      "options": [
-        "1_A · 1_B",
-        "1_A + 1_B",
-        "max(1_A, 1_B)",
-        "|1_A − 1_B|"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). The product is 1 exactly when both indicators are 1, i.e. when both events occur. Why the others are wrong: (B) The sum can equal 2; it is not an indicator. (C) The maximum is the indicator of A ∪ B. (D) This is the indicator of A △ B (exactly one occurs).",
-      "difficulty": "easy",
-      "source": "E25"
-    },
-    {
-      "question": "The indicator function of Aᶜ is",
-      "options": [
-        "1 − 1_A",
-        "1_A",
-        "1 + 1_A",
-        "−1_A"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). Where 1_A = 1 we need 0 and where 1_A = 0 we need 1: 1 − 1_A. Why the others are wrong: (B) This is the indicator of A itself, the opposite. (C) Takes the value 2 on A, which is not an indicator. (D) Takes values 0 and −1; not an indicator.",
-      "difficulty": "easy",
-      "source": "E70"
-    },
-    {
-      "question": "For events A and B, the event “A occurs but B does not” is",
-      "options": [
-        "A ∩ B",
-        "A ∪ Bᶜ",
-        "Aᶜ ∩ B",
-        "A \\ B"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). “A but not B” is A ∩ Bᶜ = A \\ B. Why the others are wrong: (A) A ∩ B_cmeans both occur. (B) A ∪ B occurs whenever A occurs or B fails; it includes outcomes where both occur. (C) This is “B occurs but A does not”, the roles are swapped.",
-      "difficulty": "easy",
-      "source": "E3"
-    },
-    {
       "question": "Of 100 students, 60 take mathematics, 50 take physics and 20 take both. How many take neither?",
       "options": [
         "20",
@@ -932,19 +776,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
   ],
   "exhaustive-partitions": [
     {
-      "question": "A partition of a sample space Ω is a collection of events that are",
-      "options": [
-        "pairwise disjoint",
-        "such that their union is Ω",
-        "pairwise disjoint and with union Ω",
-        "equally likely"
-      ],
-      "answer": 2,
-      "explanation": "Answer (C). “Exactly one occurs” requires both conditions: at most one (disjoint) and at least one (exhaustive). Why the others are wrong: (A) Disjointness alone allows gaps; some outcomes might lie in none of the events. (B) Exhaustiveness alone allows overlaps; an outcome might lie in several. (D) A partition need not have equal probabilities.",
-      "difficulty": "easy",
-      "source": "E10"
-    },
-    {
       "question": "A₁, A₂, A₃ partition Ω with probabilities 0.2, 0.5, 0.3. For an event B, P(B ∩ Aᵢ) = 0.1, 0.25, 0.15 respectively. Then P(B) =",
       "options": [
         "0.3",
@@ -958,19 +789,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "E53"
     },
     {
-      "question": "One die is rolled. Which collection of events is exhaustive but not mutually exclusive?",
-      "options": [
-        "{1, 2}, {3, 4}",
-        "{1, 2}, {3, 4}, {5, 6}",
-        "{1, 2, 3}, {3, 4, 5, 6}",
-        "“odd”, “even”"
-      ],
-      "answer": 2,
-      "explanation": "Answer (C). The union is {1,...,6} (exhaustive) but both events contain 3 (overlap). Why the others are wrong: (A) Not exhaustive: 5 and 6 are missing. (B) A partition: exhaustive and mutually exclusive. (D) Also a partition: exactly one of “odd”, “even” always occurs.",
-      "difficulty": "easy",
-      "source": "E9"
-    },
-    {
       "question": "A₁, A₂, A₃ partition Ω with P(A₁) = 0.2 and P(A₂) = 0.5. Then P(A₃) =",
       "options": [
         "0.7",
@@ -982,19 +800,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (C). Probabilities of a partition add to 1: 1 − 0.2 − 0.5 = 0.3. Why the others are wrong: (A) This is P(A₁) + P(A₂), not P(A₃). (B) Comes from 0.2 × 0.5; products play no role here. (D) Assumes A₃ has the same probability as A₁ with no justification.",
       "difficulty": "easy",
       "source": "E52"
-    },
-    {
-      "question": "Which of the following is a partition of Ω = {1, 2, 3, 4, 5, 6}?",
-      "options": [
-        "{1, 2}, {2, 3, 4}, {5, 6}",
-        "{1, 2}, {3, 4}, {5, 6}",
-        "{1, 2}, {3, 4}",
-        "{1, 2, 3}, {3, 4, 5}, {6}"
-      ],
-      "answer": 1,
-      "explanation": "Answer (B). The three sets are disjoint and their union is Ω. Why the others are wrong: (A) 2 belongs to two of the sets, so they are not disjoint. (C) Not exhaustive; 5 and 6 are in no set. (D) 3 belongs to two sets; not disjoint.",
-      "difficulty": "easy",
-      "source": "E51"
     },
     {
       "question": "A fair die is rolled. Which collection of events is a partition of the sample space?",
@@ -1248,19 +1053,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "new-W07"
     },
     {
-      "question": "What is the coefficient of x²y³z in the expansion of (x + y + z)⁶?",
-      "options": [
-        "720",
-        "60",
-        "120",
-        "20"
-      ],
-      "answer": 1,
-      "explanation": "Answer (B). The coefficient is the multinomial coefficient 6!/(2! 3! 1!) = 720/(2 × 6 × 1) = 60. Why the others are wrong: (A) This is 6!, treating the six factors as all different. (C) Divides by 3! but not by 2!. (D) This is C(6, 3). The three variables x, y, z all matter.",
-      "difficulty": "easy",
-      "source": "new-W09"
-    },
-    {
       "question": "The letters of BOOK are arranged in a uniformly random way among the distinct arrangements. P(the first letter is O) =",
       "options": [
         "1/4",
@@ -1315,19 +1107,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
   ],
   "mutually-exclusive": [
     {
-      "question": "Events A, B are mutually exclusive with positive probabilities. Which statement is guaranteed?",
-      "options": [
-        "A and B are independent",
-        "P(A ∪ B) = P(A) + P(B)",
-        "P(A ∩ B) = P(A)P(B)",
-        "A ⊆ B"
-      ],
-      "answer": 1,
-      "explanation": "Answer (B). Disjointness gives P(A ∩ B) = 0, so inclusion–exclusion reduces to simple addition. Why the others are wrong: (A) Disjoint events with positive probabilities are dependent: knowing A occurred rules out B. (C) Here P(A ∩ B) = 0 ≠ P(A)P(B) > 0. (D) Inclusion would force A ∩ B = A ≠ ∅, contradicting disjointness.",
-      "difficulty": "easy",
-      "source": "E33"
-    },
-    {
       "question": "A, B are mutually exclusive, P(A) = 0.5, P(B) = 0.4. P(neither occurs) =",
       "options": [
         "0.2",
@@ -1341,32 +1120,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "E31"
     },
     {
-      "question": "One die is rolled. Which pair of events is mutually exclusive?",
-      "options": [
-        "“less than 3” and “greater than 4”",
-        "“even” and “greater than 4”",
-        "“odd” and “prime”",
-        "“at most 3” and “at least 3”"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). {1,2} ∩ {5,6} = ∅. Why the others are wrong: (B) 6 is both even and greater than 4. (C) 3 and 5 are both odd and prime. (D) 3 satisfies both.",
-      "difficulty": "easy",
-      "source": "E8"
-    },
-    {
-      "question": "Events A, B are mutually exclusive with P(A) = 0.2 and P(B) = 0.5. Then P(A ∪ B) =",
-      "options": [
-        "0.7",
-        "0.1",
-        "0.3",
-        "0.5"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). For disjoint events probabilities add: 0.2 + 0.5 = 0.7. Why the others are wrong: (B) The product 0.2 × 0.5 applies to independent intersections, not to unions of disjoint events. (C) Subtracts; the subtraction in inclusion–exclusion removes P(A ∩ B), which is 0 here. (D) Takes only the larger one; ignores A.",
-      "difficulty": "easy",
-      "source": "E13"
-    },
-    {
       "question": "A and B are mutually exclusive events with P(A) = 0.3 and P(B) = 0.4. What is P(A | B)?",
       "options": [
         "0.30",
@@ -1378,19 +1131,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (B). If B occurs, A cannot occur, since they are mutually exclusive. So P(A | B) = P(A ∩ B)/P(B) = 0/0.4 = 0. Why the others are wrong: (A) This is P(A), the answer if A and B were independent. Exclusive events with positive probabilities are never independent. (C) This is P(A)/P(B). It does not use the fact that A and B cannot both occur. (D) This is P(B), not a conditional probability of A.",
       "difficulty": "easy",
       "source": "new-ME1"
-    },
-    {
-      "question": "A fair die is rolled. Which pair of events is mutually exclusive?",
-      "options": [
-        "“at most 2” and “at least 5”",
-        "“even” and “prime”",
-        "“odd” and “prime”",
-        "“even” and “greater than 3”"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). “At most 2” = {1, 2} and “at least 5” = {5, 6} share no outcome, so they cannot both occur. Why the others are wrong: (B) Both occur when the die shows 2. (C) Both occur when the die shows 3 or 5. (D) Both occur when the die shows 4 or 6.",
-      "difficulty": "easy",
-      "source": "new-ME2"
     },
     {
       "question": "P(A) = 0.5, P(B) = 0.3 and P(A ∪ B) = 0.8. Which statement is correct?",
@@ -1432,32 +1172,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (D). Complement: no six has probability (5/6)⁴. Why the others are wrong: (A) Adds four probabilities of 1/6; overlaps are double-counted, and the formula would exceed 1 for 7 rolls. (B) This is P(four sixes). (C) This is P(not four sixes), not “at least one six”.",
       "difficulty": "easy",
       "source": "E40"
-    },
-    {
-      "question": "A fair die is rolled three times. P(at least one six) =",
-      "options": [
-        "1/2",
-        "125/216",
-        "1/216",
-        "91/216"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). Complement trick: no six in three rolls has 5³ = 125 of 216 outcomes, so 1 − 125/216 = 91/216. Why the others are wrong: (A) 3 · 1/6 = 1/2 adds overlapping events (several sixes) without correcting. (B) This is P(no six). (C) This is P(three sixes).",
-      "difficulty": "easy",
-      "source": "E36"
-    },
-    {
-      "question": "A fair coin is tossed 5 times. P(at least one head) =",
-      "options": [
-        "31/32",
-        "1/32",
-        "5/32",
-        "1/2"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). Only TTTTT has no head: 1 − 1/32 = 31/32. Why the others are wrong: (B) This is the probability of no head. (C) This is P(exactly one head) = (5/1)/32, not “at least one”. (D) Looks at one toss only.",
-      "difficulty": "easy",
-      "source": "E41"
     },
     {
       "question": "Three fair dice are rolled. P(at least two show the same number) =",
@@ -1564,19 +1278,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (C). Union bound: 0.1 + 0.2 + 0.15 + 0.05 = 0.5. Why the others are wrong: (A) The product of the four probabilities (as if all occurred together); unrelated to a union. (B) The largest single probability is a lower bound for the union, not an upper bound. (D) Not the sum of the given numbers.",
       "difficulty": "easy",
       "source": "E73"
-    },
-    {
-      "question": "For any two events A, B, which statement is always true?",
-      "options": [
-        "P(A ∩ B) ≥ P(A)P(B)",
-        "P(A ∩ B) ≥ max(P(A), P(B))",
-        "P(A ∩ B) = P(A)P(B)",
-        "P(A ∩ B) ≤ min(P(A), P(B))"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). A ∩ B ⊆ A and A ∩ B ⊆ B, so monotonicity gives both bounds. Why the others are wrong: (A) False for disjoint events of positive probability: 0 < P(A)P(B). (B) Reversed: the intersection is at most the smaller of the two. (C) True only for independent events (Chapter 4), not in general.",
-      "difficulty": "easy",
-      "source": "E29"
     },
     {
       "question": "P(A) = 0.5, P(B) = 0.6, P(A ∪ B) = 0.8. The probability that exactly one of A, B occurs is",
@@ -1724,32 +1425,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
   ],
   "sample-space": [
     {
-      "question": "Two numbers are chosen from {1, 2, 3} without replacement and without regard to order. How many outcomes does the sample space have?",
-      "options": [
-        "6",
-        "9",
-        "4",
-        "3"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). C(3, 2) = 3: {1,2},{1,3},{2,3}. Why the others are wrong: (A) Counts ordered pairs (a,b) with a ≠ b. (B) Counts ordered pairs with replacement allowed. (C) No such count arises; the numbers selected are distinct.",
-      "difficulty": "easy",
-      "source": "E74"
-    },
-    {
-      "question": "A die is rolled and a coin is flipped. How many outcomes does the (ordered) sample space contain?",
-      "options": [
-        "8",
-        "12",
-        "36",
-        "6"
-      ],
-      "answer": 1,
-      "explanation": "Answer (B). The experiment has two stages with 6 and 2 possibilities, so by the rule of product |Ω| = 6·2 = 12. Why the others are wrong: (A) Adds 6 + 2; stages combine by multiplying, not adding. (C) This is 6², the size of the sample space for two dice, not a die and a coin. (D) Counts only the die and ignores the coin.",
-      "difficulty": "easy",
-      "source": "E1"
-    },
-    {
       "question": "Two fair coins are tossed, and the outcome is recorded as an unordered multiset {HH}, {HT}, {TT}. P({HT}) =",
       "options": [
         "1/2",
@@ -1868,58 +1543,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
     }
   ],
   "set-theory": [
-    {
-      "question": "Which of the following sets is countable? ({0, 1}^ℕ is the set of infinite sequences of coin tosses.)",
-      "options": [
-        "The set of rational numbers",
-        "The interval [0, 1]",
-        "The set of real numbers",
-        "The set {0, 1}^ℕ"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). The rationals can be listed as a sequence, so Q is countable. Why the others are wrong: (B) Intervals are uncountable (Cantor’s diagonal argument). (C) R is uncountable. (D) Infinite binary sequences correspond to binary expansions of points in [0,1]; uncountable.",
-      "difficulty": "easy",
-      "source": "E76"
-    },
-    {
-      "question": "How many subsets of {1, 2, 3, 4, 5} (including the empty set) have an even number of elements?",
-      "options": [
-        "10",
-        "32",
-        "16",
-        "15"
-      ],
-      "answer": 2,
-      "explanation": "Answer (C). Even sizes 0, 2, 4: C(5, 0) + C(5, 2) + C(5, 4) = 1 + 10 + 5 = 16. (Exactly half of the 32 subsets, by the identity Σ(−1)^k C(n, k) = 0.) Why the others are wrong: (A) Counts only subsets of size 2 (C(5, 2) = 10). (B) This is the total number of subsets, 2⁵. Half of them have an even size. (D) Counts sizes 2 and 4 only, 10 + 5 = 15, and leaves out the empty set.",
-      "difficulty": "easy",
-      "source": "new-T01"
-    },
-    {
-      "question": "How many subsets of {1, 2, 3, 4, 5, 6} contain both 1 and 2?",
-      "options": [
-        "64",
-        "15",
-        "4",
-        "16"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). Put 1 and 2 in the subset. Each of the other 4 elements is independently in or out: 2⁴ = 16 subsets. Why the others are wrong: (A) This is the total number of subsets, 2⁶. (B) This is C(6, 2), the number of ways to choose a 2-element subset. (C) This is the number of other elements. Each of them can be in or out.",
-      "difficulty": "easy",
-      "source": "new-T02"
-    },
-    {
-      "question": "A set has 4 elements. How many subsets does it have that are NOT the whole set?",
-      "options": [
-        "16",
-        "14",
-        "8",
-        "15"
-      ],
-      "answer": 3,
-      "explanation": "Answer (D). A 4-element set has 2⁴ = 16 subsets. Removing the whole set leaves 15. Why the others are wrong: (A) This counts the whole set as well. (B) Also removes the empty set. The empty set is a subset of the whole set that is not the whole set. (C) Uses 2³, as if one element were fixed.",
-      "difficulty": "easy",
-      "source": "new-T03"
-    },
     {
       "question": "How many subsets of {1, 2, 3, 4, 5} contain exactly one of the numbers 1 and 2 (that is, one but not both)?",
       "options": [
@@ -3978,19 +3601,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
   ],
   "negative-binomial": [
     {
-      "question": "Each trial succeeds with probability 0.4. What is the expected number of trials needed to get 5 successes?",
-      "options": [
-        "5.0",
-        "2.5",
-        "12.5",
-        "7.5"
-      ],
-      "answer": 2,
-      "explanation": "Answer (C). Each success takes 1/p = 2.5 trials on average. For 5 successes: 5 × 2.5 = 12.5. Why the others are wrong: (A) Assumes every trial succeeds. (B) This is 1/p, the expected wait for ONE success. (D) This is the expected number of FAILURES, r(1 − p)/p = 7.5, not the number of trials.",
-      "difficulty": "easy",
-      "source": "new-R34"
-    },
-    {
       "question": "Each trial succeeds with probability 0.4, independently. What is the probability that the third success occurs exactly on trial 7?",
       "options": [
         "0.124",
@@ -5605,19 +5215,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
   ],
   "concentration-inequalities": [
     {
-      "question": "X has mean 10 and standard deviation 2. What bound does Chebyshev’s inequality give for P(|X − 10| ≥ 6)?",
-      "options": [
-        "0.111",
-        "0.003",
-        "0.333",
-        "0.500"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). P(|X − μ| ≥ kσ) ≤ 1/k². Here 6 = 3σ, so the bound is 1/9 ≈ 0.111. Why the others are wrong: (B) This is the probability for a normal distribution (about 0.0027). Chebyshev’s bound holds for every distribution. (C) Uses σ/6 = 1/3. The bound is (σ/6)² = 1/9. (D) A guess with no calculation behind it.",
-      "difficulty": "easy",
-      "source": "new-W30"
-    },
-    {
       "question": "A variable has variance 9. Chebyshev bounds P(|X−E[X]|≥6) by",
       "options": [
         "3/2",
@@ -5842,19 +5439,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
     }
   ],
   "likelihood-estimation": [
-    {
-      "question": "The counts 2, 0, 3 and 1 are independent observations from a Poisson distribution. What is the maximum-likelihood estimate of its mean?",
-      "options": [
-        "6.000",
-        "0.667",
-        "1.500",
-        "2.000"
-      ],
-      "answer": 2,
-      "explanation": "Answer (C). The log-likelihood is Σxᵢ ln λ − nλ + constant, maximised at λ̂ = Σxᵢ/n = 6/4 = 1.5. Why the others are wrong: (A) This is the total count 6, not the mean. (B) This is 1/mean. For the Poisson, the MLE is the sample mean itself. (D) This is the largest value below the maximum, 2, with no basis as an estimate.",
-      "difficulty": "easy",
-      "source": "new-R21"
-    },
     {
       "question": "X₁, X₂, X₃, X₄ are independent with variance 8. The quantity S² = (1/4) Σ (Xᵢ − X̄)² divides by 4 instead of 3. What is E[S²]?",
       "options": [
@@ -6199,19 +5783,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
     }
   ],
   "branching-processes": [
-    {
-      "question": "In a branching process each individual has on average 1.5 children, and the process starts with one individual. What is the expected size of generation 3?",
-      "options": [
-        "4.500",
-        "3.375",
-        "2.250",
-        "8.125"
-      ],
-      "answer": 1,
-      "explanation": "Answer (B). E[Zₙ] = mⁿ. For m = 1.5 and n = 3: 1.5³ = 3.375. Why the others are wrong: (A) Takes 3 × 1.5. Generation sizes multiply by the mean at each step. (C) This is the expected size of generation 2. (D) This is the expected TOTAL number of individuals up to generation 3.",
-      "difficulty": "easy",
-      "source": "new-R08"
-    },
     {
       "question": "For G(s)=1/4+3s²/4, the extinction probability is",
       "options": [
@@ -6582,19 +6153,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
     }
   ],
   "poisson-processes": [
-    {
-      "question": "Customers arrive as a Poisson process at rate 2 per minute. What is the expected time until the 4th customer arrives?",
-      "options": [
-        "2.0",
-        "8.0",
-        "0.5",
-        "4.0"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). Each gap between arrivals is exponential with mean 1/2 minute. The 4th arrival comes after 4 gaps: 4 × 1/2 = 2 minutes. Why the others are wrong: (B) Multiplies 4 × 2. The expected time is the count divided by the rate. (C) This is the expected time to the FIRST arrival, 1/2. (D) This is the number of customers, not a time.",
-      "difficulty": "easy",
-      "source": "new-R37"
-    },
     {
       "question": "Customers arrive as a Poisson process at rate 4 per hour. What is the probability that no customer arrives in a given 15-minute period?",
       "options": [
@@ -7389,19 +6947,6 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
     }
   ],
   "renewal-queueing": [
-    {
-      "question": "A machine part’s lifetimes are independent and uniform on (1, 3) years, and each part is replaced as soon as it fails. In the long run, how many replacements per year are there?",
-      "options": [
-        "0.50",
-        "0.33",
-        "1.00",
-        "2.00"
-      ],
-      "answer": 0,
-      "explanation": "Answer (A). The long-run rate of renewals is 1/E[lifetime]. The mean of a uniform on (1, 3) is 2, so the rate is 1/2 per year. Why the others are wrong: (B) Uses 1/3, the reciprocal of the longest possible lifetime. (C) Uses 1/1, the reciprocal of the shortest lifetime. (D) This is the mean lifetime in years, not a rate.",
-      "difficulty": "easy",
-      "source": "new-R45"
-    },
     {
       "question": "Customers arrive at a single-server queue at rate 3 per minute, and service times are exponential with rate 4 per minute. In the long run, what is the probability that there are at least 2 customers in the system (waiting or in service)?",
       "options": [
