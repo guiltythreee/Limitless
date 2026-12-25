@@ -722,13 +722,13 @@ try {
             assert.ok(item?.href, fixture.key + " selected spine item must have a manifest href");
             const href = decodeURIComponent(item.href.split(/[?#]/, 1)[0]);
             return path.posix.normalize(href.startsWith("/")
-              ? href.replace(/^\\/+/, "")
+              ? href.replace(/^\/+/, "")
               : path.posix.join(path.posix.dirname(packageOpfPath), href));
           }));
-          const ncxTargets = [...ncxText.matchAll(/<content\\b[^>]*\\bsrc=["']([^"']+)["']/gi)].map(match => {
+          const ncxTargets = [...ncxText.matchAll(/<content\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(match => {
             const href = decodeURIComponent(match[1].split(/[?#]/, 1)[0]);
             return path.posix.normalize(href.startsWith("/")
-              ? href.replace(/^\\/+/, "")
+              ? href.replace(/^\/+/, "")
               : path.posix.join(path.posix.dirname(ncxPath), href));
           });
           assert.ok(ncxTargets.some(target => selectedArchivePaths.has(target)),
