@@ -254,6 +254,7 @@ pinnedCorpusFixtures.push({
   file: await makeEpub2(),
   source: "local generated EPUB 2.0 NCX navigation regression fixture",
   expectNcx: true,
+  expectNcxChapterPruning: true,
 });
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
@@ -714,7 +715,7 @@ try {
       if (ncxItem) {
         const ncxPath = path.posix.normalize(path.posix.join(path.posix.dirname(packageOpfPath), ncxItem.href));
         assert.ok(packageZip.file(ncxPath), fixture.key + " output must retain its EPUB2 NCX when declared");
-        if (fixture.expectNcx) {
+        if (fixture.expectNcxChapterPruning) {
           const ncxText = await packageZip.file(ncxPath).async("string");
           const selectedHref = index === 0 ? "chapter-one.xhtml" : "chapter-two.xhtml";
           const excludedHref = index === 0 ? "chapter-two.xhtml" : "chapter-one.xhtml";
