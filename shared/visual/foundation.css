@@ -46,7 +46,6 @@
   --ll-secondary: var(--ll-dark-secondary);
   --ll-warning: var(--ll-dark-warning);
   --ll-gold: var(--ll-dark-gold);
-  --ll-gold: var(--ll-dark-gold);
   --ll-focus: var(--ll-dark-accent);
   --ll-control-bg: #0d1a2b;
   --ll-control-border: var(--ll-dark-line-strong);
@@ -99,6 +98,7 @@ html[data-theme="light"], [data-study-theme="light"] {
   --ll-accent-ink: var(--ll-dark-accent-ink);
   --ll-secondary: var(--ll-dark-secondary);
   --ll-warning: var(--ll-dark-warning);
+  --ll-gold: var(--ll-dark-gold);
   --ll-focus: var(--ll-dark-accent);
   --ll-control-bg: #0d1a2b;
   --ll-control-border: var(--ll-dark-line-strong);
