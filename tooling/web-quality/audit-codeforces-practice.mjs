@@ -564,6 +564,7 @@ try {
   }));
   if (interruptedState.current?.sourceCode !== code || interruptedState.mirror?.sourceCode !== interruptedCode) fail("an interrupted draft transaction replaced the last good record or lost its browser recovery copy");
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator("#codeforces-problems .cf-explorer-summary").click();
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
   await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, interruptedCode, { timeout: 15000 });
@@ -588,6 +589,7 @@ try {
   }));
   if (quotaState.current?.sourceCode !== interruptedCode || quotaState.mirror?.sourceCode !== quotaCode) fail("a quota failure replaced the last good draft or lost its recovery copy");
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator("#codeforces-problems .cf-explorer-summary").click();
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
   await page.waitForFunction(async (expected) => (await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }))?.sourceCode === expected, quotaCode, { timeout: 15000 });
@@ -819,6 +821,7 @@ try {
   await page.evaluate((id) => window.LimitlessCodeforcesOffline.removeCustomTest(id), stressCounterexample.id);
 
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator("#codeforces-problems .cf-explorer-summary").click();
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
   await page.waitForFunction(
