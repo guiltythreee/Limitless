@@ -150,7 +150,7 @@ for (let i = 0; i < starts.length; i++) {
   if (worked < 2) throw new Error(id + " needs at least two worked examples.");
   if (!routeIds.has(id)) throw new Error("New lesson " + id + " is not assigned to a pathway.");
 }
-// Quant extension lessons must be fully taught: five-paragraph body, three worked examples and three graded questions.
+// Quant extension lessons must be fully taught: five-paragraph body, three worked examples and at least three graded questions spanning all difficulty levels.
 {
   const quantSource = read("app/content/pathway-lessons-quant.ts");
   const quantStarts = [...quantSource.matchAll(/\n  \{\n    id: "([^"]+)", rank: \d+/g)];
@@ -165,7 +165,7 @@ for (let i = 0; i < starts.length; i++) {
     const examples = [...block.matchAll(/\{\s*title:\s*"[^"]*",\s*problem:/g)].length;
     if (examples < 3) throw new Error(id + " needs at least three worked examples.");
     const questions = [...block.matchAll(/\{\s*question:\s*"[^"]*",\s*options:\s*\[((?:[^"\\\]]|"(?:\\.|[^"\\])*")*)\]\s*,\s*answer:\s*(\d+),\s*difficulty:\s*"(easy|medium|hard)",\s*explanation:/g)];
-    if (questions.length !== 3) throw new Error(id + " needs three structured graded questions.");
+    if (questions.length < 3) throw new Error(id + " needs at least three structured graded questions.");
     for (const level of ["easy", "medium", "hard"]) if (!questions.some((question) => question[3] === level)) throw new Error(id + " is missing a " + level + " question.");
     for (const question of questions) {
       const options = [...question[1].matchAll(/"(?:\\.|[^"\\])*"/g)];
