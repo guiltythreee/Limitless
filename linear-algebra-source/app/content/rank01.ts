@@ -48,12 +48,7 @@ export const rank01: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "The SVD writes a matrix A as…", options: ["LU with L lower triangular and U upper triangular", "PDP⁻¹ with P any invertible matrix and D diagonal", "UΣVᵀ with U and V orthogonal and Σ diagonal with nonnegative entries", "QR with Q orthogonal and R upper triangular"], answer: 2, difficulty: "easy", explanation: "The SVD A = UΣVᵀ exists for every matrix, with two orthogonal factors and a diagonal matrix of singular values." },
-      { question: "The rank of A equals…", options: ["the number of nonzero singular values", "the number of rows", "the largest singular value", "the sum of the singular values"], answer: 0, difficulty: "easy", explanation: "Each nonzero singular value contributes one independent rank-one piece, so the rank is how many there are." },
-      { question: "The singular values of A are the square roots of the eigenvalues of…", options: ["AᵀA", "A itself", "A + Aᵀ", "A⁻¹"], answer: 0, difficulty: "medium", explanation: "σᵢ² are the eigenvalues of the symmetric positive semidefinite matrix AᵀA." },
       { question: "A 2 × 2 matrix has singular values 6 and 2. What is |det A|?", options: ["8", "12", "4", "3"], answer: 1, difficulty: "medium", explanation: "|det A| is the product of the singular values: 6 · 2 = 12." },
-      { question: "‖A‖_F² (the sum of squared entries) equals…", options: ["the square of the largest singular value", "the determinant squared", "the sum of the squared singular values", "the trace of A"], answer: 2, difficulty: "hard", explanation: "‖A‖_F² = tr(AᵀA) = Σ λᵢ(AᵀA) = Σ σᵢ²." },
-      { question: "A has σ₁ = 10 and σₙ = 0.01. What is its condition number?", options: ["0.001", "10", "100", "1000"], answer: 3, difficulty: "hard", explanation: "κ = σ₁/σₙ = 10/0.01 = 1000, so relative errors can be amplified by up to about a thousand." }
     ]
   },
   {
@@ -92,11 +87,7 @@ export const rank01: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "The best rank-k approximation of A (Eckart–Young) keeps…", options: ["the terms with the k largest singular values", "the first k rows of A, in their given order", "the terms with the k smallest singular values", "the k largest entries of A, with the rest set to zero"], answer: 0, difficulty: "easy", explanation: "A_k = Σ_{i ≤ k} σᵢuᵢvᵢᵀ uses the k largest singular values and their singular vectors." },
-      { question: "Which formula gives the truncated SVD A_k?", options: ["σ_ku_kv_kᵀ, the k-th term alone", "UVᵀ, with the singular values removed", "σ₁u₁v₁ᵀ + … + σ_ku_kv_kᵀ", "AᵀA, the Gram matrix of A"], answer: 2, difficulty: "easy", explanation: "A_k is the sum of the first k rank-one terms of the SVD, ordered by decreasing singular value." },
       { question: "A has singular values 10, 4, 2. What fraction of the total squared size does rank 1 capture?", options: ["About 62%", "10%", "About 83%", "50%"], answer: 2, difficulty: "medium", explanation: "100/(100 + 16 + 4) = 100/120 ≈ 83%." },
-      { question: "How many numbers are needed to store a rank-5 approximation of a 100 × 50 matrix (5 vectors each side plus 5 singular values)?", options: ["250", "500", "5000", "755"], answer: 3, difficulty: "medium", explanation: "k(m + n + 1) = 5 · 151 = 755, compared with 5000 for the full matrix." },
-      { question: "In the spectral norm, ‖A − A_k‖₂ equals…", options: ["σ_k", "σ_{k+1}", "σ₁ + … + σ_k", "σ₁"], answer: 1, difficulty: "hard", explanation: "The spectral-norm error is exactly the first discarded singular value." },
       { question: "A has singular values 5, 3 and 1. What is ‖A − A₁‖_F?", options: ["3", "4", "√34", "√10"], answer: 3, difficulty: "hard", explanation: "The discarded values are 3 and 1, so the error is √(3² + 1²) = √10." }
     ]
   },
@@ -137,10 +128,7 @@ export const rank01: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "In PCA, the first principal component is…", options: ["the first column of the data matrix", "the direction of smallest variance in the data", "the direction of greatest variance in the data", "the mean vector of the data"], answer: 2, difficulty: "easy", explanation: "The first principal direction is the top right singular vector of the centred data, the direction along which the data varies most." },
-      { question: "Before computing PCA with the SVD you should…", options: ["sort each column in increasing order", "square every entry of the data matrix", "delete the observation with the largest value", "centre the data (subtract each column mean)"], answer: 3, difficulty: "easy", explanation: "The SVD of the uncentred matrix mixes the mean into the first component. Centring makes σⱼ²/(n − 1) the variances." },
       { question: "The singular values squared of centred data are 18 and 2. What fraction does the first component explain?", options: ["90%", "50%", "18%", "10%"], answer: 0, difficulty: "medium", explanation: "σ₁²/(σ₁² + σ₂²) = 18/20 = 90%." },
-      { question: "The pseudoinverse of A = UΣVᵀ is…", options: ["UΣ⁻¹Vᵀ for every A", "VΣ⁺Uᵀ", "AᵀA", "Σ⁺"], answer: 1, difficulty: "medium", explanation: "A⁺ = VΣ⁺Uᵀ, where Σ⁺ inverts the nonzero singular values. UΣ⁻¹Vᵀ would not even be defined when some σᵢ = 0." },
       { question: "A has dependent columns, so least squares has infinitely many solutions. What does x̂ = A⁺b give?", options: ["The least-squares solution of largest norm", "No solution, because A is rank deficient", "A solution with all entries equal", "The least-squares solution of smallest norm"], answer: 3, difficulty: "hard", explanation: "A⁺b minimises ‖Ax − b‖ and, among all minimisers, has the smallest length." },
       { question: "Component variances are 6, 2, 1, 1. What is the smallest number of components explaining at least 85% of the variance?", options: ["2", "4", "3", "1"], answer: 2, difficulty: "hard", explanation: "The cumulative shares are 60%, 80%, 90%, 100%. Two give only 80%, so three are needed." }
     ]
