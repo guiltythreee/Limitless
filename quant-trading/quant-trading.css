@@ -264,3 +264,37 @@ body.quant-page :is(
   font-size: 1rem;
   line-height: 1.7;
 }
+
+
+/* At the 200% reflow width, keep the global header inside the viewport.
+   Put the navigation on its own row rather than forcing the full link set
+   into a single unbreakable line. */
+@media (min-width: 651px) and (max-width: 760px) {
+  .quant-topbar {
+    height: auto;
+    min-height: 68px;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 12px 16px;
+  }
+  .quant-topbar-title {
+    display: none;
+  }
+  .quant-theme-toggle {
+    order: 2;
+    margin-left: auto;
+  }
+  .quant-topbar > .ll-account {
+    order: 3;
+    margin-left: 0;
+  }
+  .quant-global-nav {
+    order: 4;
+    flex: 1 0 100%;
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: wrap;
+    white-space: normal;
+    gap: 8px 14px;
+  }
+}
