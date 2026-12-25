@@ -1,6 +1,6 @@
 # Current PR reconciliation checkpoint — 25 December 2026
 
-**Verified main:** `945097dc870a4420055899194aef0eb81ea6a5c6`. The five academic exports and freshness-gated Cloudflare deployment passed on this commit; historical production evidence remains historical unless rerun.
+**Verified main:** `52f044c818366fbe3e35552de6f3748652b0334f`. The five academic exports and freshness-gated Cloudflare deployment passed on this commit; historical production evidence remains historical unless rerun.
 
 ## Visual development — 25 December 2026
 
