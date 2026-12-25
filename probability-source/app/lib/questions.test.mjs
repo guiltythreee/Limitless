@@ -230,3 +230,23 @@ test("independently verify the latest advanced probability assessments", () => {
   // Change-of-measure example: E_P[ZX] = 1/4·2·10 + 3/4·(2/3)·4 = 7.
   assert.equal((1 / 4) * 2 * 10 + (3 / 4) * (2 / 3) * 4, 7);
 });
+
+
+test("the active Probability bank retains valid, unique question structure", () => {
+  const normalized = allQuestions.map(({ item }) => item.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
+  assert.equal(new Set(normalized).size, normalized.length, "duplicate normalized question stems found");
+
+  for (const { item } of allQuestions) {
+    assert.ok(item.question.trim(), "question prompt must not be empty");
+    assert.ok(item.explanation.trim(), item.question);
+    if (item.numericAnswer) {
+      assert.equal(item.options.length, 0, item.question);
+      assert.ok(Number.isFinite(item.numericAnswer.value), item.question);
+      assert.ok(item.numericAnswer.tolerance >= 0, item.question);
+    } else {
+      assert.equal(item.options.length, 4, item.question);
+      assert.equal(new Set(item.options).size, 4, item.question);
+      assert.ok(Number.isInteger(item.answer) && item.answer >= 0 && item.answer < 4, item.question);
+    }
+  }
+});
