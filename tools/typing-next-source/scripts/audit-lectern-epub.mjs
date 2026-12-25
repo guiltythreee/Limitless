@@ -720,7 +720,7 @@ try {
           const selectedHref = index === 0 ? "chapter-one.xhtml" : "chapter-two.xhtml";
           const excludedHref = index === 0 ? "chapter-two.xhtml" : "chapter-one.xhtml";
           assert.ok(ncxText.includes(selectedHref), fixture.key + " NCX must retain the selected chapter target");
-          assert.ok(!ncxText.includes(excludedHref), fixture.key + " NCX must prune the unselected chapter target");
+          assert.ok(!ncxText.includes(excludedHref), fixture.key + " NCX must prune the unselected chapter target; index=" + index + "; expected spine=" + expectedSpineIds.join(",") + "; actual spine=" + actualSpineIds.join(",") + "; NCX=" + ncxText.slice(0, 1200));
         }
       }
     }
