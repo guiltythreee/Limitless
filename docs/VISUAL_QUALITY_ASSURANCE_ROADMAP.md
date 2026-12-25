@@ -1,8 +1,8 @@
 # Limitless visual quality assurance roadmap
 
-**Status:** foundation PR #1526 is merged and passed exact-head 72-case acceptance with zero functional/layout failures, zero serious findings and zero critical findings. Theme persistence checks passed; desktop/mobile screenshots in both themes were reviewed. The Statistics + Quant Trading follow-up expands the matrix to 16 routes / 96 cases.
+**Status:** foundation PR #1526 is merged and passed exact-head 72-case acceptance. Follow-up PR #1528 passed exact-head 96-case acceptance with zero functional/layout failures, zero serious findings and zero critical findings. Theme persistence checks passed; Statistics, Quant Trading and Practice review screenshots were inspected in both themes and at desktop, 683 px reflow and mobile widths.
 **Related foundation:** [PR #1499 — Shared visual foundation](https://github.com/guiltythreee/Limitless/pull/1499); [PR #1501 — Post-hydration account script](https://github.com/guiltythreee/Limitless/pull/1501).  
-**Merged foundation:** `integration/visual-foundation-mainline-945097-20261225` / PR #1526. **Current follow-up:** `feat/visual-adopt-statistics-quant-trading-mainline-20261225`.
+**Merged foundation:** `integration/visual-foundation-mainline-945097-20261225` / PR #1526. **Follow-up:** `feat/visual-adopt-statistics-quant-trading-20261225` / PR #1528 (ready to merge).
 **Purpose:** make visual quality a continuously verified property of the product, not a one-time redesign or a reviewer memory test.
 
 This is an internal engineering plan. It does not introduce a learner-facing dashboard, a second design system, or a blanket reskin.
@@ -212,3 +212,11 @@ The audit script now retains axe node HTML, failure summaries and check data (in
 The initial 72-case run used the checked-in root exports without rebuilding all five academic modules. That run exposed real production-output issues, but it did not validate the current source commit: the Probability, Linear Algebra and Logical Reasoning root exports still contained pre-#1469 auth script tags, and the Lectern shell had not yet received its shared theme wiring. The audit workflow now calls the existing reusable five-module build-and-stage pipeline and runs against its isolated staged root tree. The new exact-head report is authoritative; the earlier 34 functional failures are historical diagnostics, not the acceptance baseline.
 
 The visual audit never invokes the Cloudflare deployment action. It builds all five module exports from one exact source SHA, assembles a temporary root tree, and serves that tree locally for the 72 browser cases. The normal production freshness gate remains unchanged and must still pass separately before any release.
+
+## Latest exact-head acceptance — 25 December 2026
+
+- Workflow: [Site Visual Quality Acceptance #51806718851](https://github.com/guiltythreee/Limitless/actions/runs/51806718851).
+- Result: 16 routes × 2 themes × 3 viewports = 96 cases; 0 failed cases, 0 serious findings, 0 critical findings. Saved-theme persistence passed after reload.
+- Covered the three answered-question Practice states, including selecting an answer, checking it and capturing retry/attempt history; added Quant Trading and Statistics landing coverage.
+- First-run defects were fixed rather than waived: Statistics visible-link naming and Quant Trading 683 px header overflow. The final exact-head rerun passed.
+- Five academic exports were built and staged deterministically; the Wrangler bundle was dry-run only. No production deployment occurred.
