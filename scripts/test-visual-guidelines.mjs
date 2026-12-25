@@ -36,6 +36,26 @@ const exceptions = [
 ].join("\n");
 assert.deepEqual(inspectAddedCssLines(exceptions), []);
 
+const generatedExport = [
+  "+++ b/statistics/_next/static/chunks/compiled.css",
+  "+ .compiled { color: #fff; background: linear-gradient(90deg, #000, #fff); font-size: 10px; }",
+  "+++ b/probability/_next/static/chunks/compiled.css",
+  "+ .compiled { outline: none; transition: all .2s ease; }",
+  "+++ b/logical-reasoning/_next/static/chunks/compiled.css",
+  "+ .compiled { color: red; }",
+  "+++ b/linear-algebra/_next/static/chunks/compiled.css",
+  "+ .compiled { font-size: 8px; }",
+  "+++ b/metallurgy/_next/static/chunks/compiled.css",
+  "+ .compiled { outline: 0; }"
+].join("\n");
+assert.deepEqual(inspectAddedCssLines(generatedExport), []);
+
+const sourceStylesRemainChecked = [
+  "+++ b/statistics-source/app/globals.css",
+  "+ .authored { color: #fff; }"
+].join("\n");
+assert.equal(inspectAddedCssLines(sourceStylesRemainChecked).length, 1);
+
 const subjectToken = [
   "+++ b/studies.css",
   "+ .accent { color: var(--study-neon-cyan); }"
