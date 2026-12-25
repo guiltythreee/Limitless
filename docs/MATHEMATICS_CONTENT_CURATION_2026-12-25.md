@@ -138,3 +138,5 @@ This follow-up is still not a complete cold-solve audit of all 631 questions. Th
 - Added an initial three final-bank assessments for each of those five lessons, then added focused extensions: Fatou and uniform-integrability items for measure theory and one additional multi-step application each for multivariate normal vectors, copulas, heavy tails/extremes and change of measure. The final bank has 631 items across all 63 lesson keys.
 
 - The 590 four-option MCQs have answer positions distributed 148/179/141/122 across A–D; a distractor-length scan found no correct option more than twice as long as its longest distractor. Two obvious length cues were shortened.
+
+- A final high-risk wording pass made IID/finite-variance assumptions explicit for studentized CLT and delta-method items, and stated independence of the Poisson count and customer marks in the compound-sum variance question.
