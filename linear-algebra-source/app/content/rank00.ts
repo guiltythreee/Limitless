@@ -42,12 +42,6 @@ export const rank00: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "For a full-column-rank design matrix X, the OLS coefficient vector is…", options: ["(XXᵀ)⁻¹Xᵀy", "(XᵀX)Xᵀy, with no inverse", "X⁻¹y, by inverting X directly", "(XᵀX)⁻¹Xᵀy"], answer: 3, difficulty: "easy", explanation: "Full column rank makes XᵀX invertible, so the normal equations give β̂ = (XᵀX)⁻¹Xᵀy." },
-      { question: "R² is computed as…", options: ["SSR/SST", "1 − SSR/SST", "SSR − SST", "1 + SSR/SST"], answer: 1, difficulty: "easy", explanation: "R² compares the residual variation SSR with the total variation SST, so it is 1 when the fit is perfect." },
-      { question: "In an OLS fit with an intercept, the residuals sum to…", options: ["1", "n", "0", "SSR"], answer: 2, difficulty: "medium", explanation: "The residual vector is perpendicular to the all-ones intercept column, which means its entries sum to zero." },
-      { question: "The hat matrix H = X(XᵀX)⁻¹Xᵀ has trace equal to…", options: ["the number of observations n", "the number of fitted parameters p", "the coefficient of determination R²", "always 1, because H is a projection"], answer: 1, difficulty: "medium", explanation: "H is a projection onto a p-dimensional space, and the trace of a projection is its rank p." },
-      { question: "The ridge estimator is…", options: ["(XᵀX + λI)⁻¹Xᵀy", "(XᵀX − λI)⁻¹Xᵀy", "λ(XᵀX)⁻¹Xᵀy", "(XᵀX)⁻¹Xᵀy + λ"], answer: 0, difficulty: "hard", explanation: "Adding λI makes XᵀX + λI positive definite for λ > 0, so the system is always solvable and the coefficients shrink." },
-      { question: "Two predictors have correlation 0.99. About how large is the variance inflation factor?", options: ["About 2", "0.99", "1", "About 50"], answer: 3, difficulty: "hard", explanation: "VIF = 1/(1 − ρ²) = 1/(1 − 0.9801) ≈ 50." }
     ]
   },
   {
@@ -87,10 +81,6 @@ export const rank00: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "The minimum-variance portfolio weights are proportional to…", options: ["Σ1, the row sums of Σ", "Σ⁻¹1", "1ᵀΣ1, a single number", "Σ², the matrix squared"], answer: 1, difficulty: "easy", explanation: "The solution is w = Σ⁻¹1/(1ᵀΣ⁻¹1): solve Σx = 1 and normalise so the weights sum to 1." },
-      { question: "The correlation of two assets is…", options: ["σ₁₂ · σ₁σ₂", "σ₁² + σ₂²", "σ₁₂/(σ₁σ₂)", "σ₁₂/(σ₁ + σ₂)"], answer: 2, difficulty: "easy", explanation: "Correlation is the covariance divided by the product of the two volatilities." },
-      { question: "The sample covariance matrix of p assets estimated from n < p observations is…", options: ["singular (not invertible)", "always positive definite and invertible", "always diagonal, with no covariances", "always equal to the identity matrix"], answer: 0, difficulty: "medium", explanation: "Its rank is at most n − 1 < p, so it has zero eigenvalues and no inverse." },
-      { question: "If S has eigenvalue λ and we shrink toward the identity, Σ_shrunk = (1 − α)S + αI, that eigenvalue becomes…", options: ["αλ + (1 − α)", "(1 − α)λ + α", "λ + α²", "λ/α"], answer: 1, difficulty: "medium", explanation: "S and I share eigenvectors, so each eigenvalue λ of S maps to (1 − α)λ + α·1." },
       { question: "For the correlation matrix [[1, 0.6], [0.6, 1]], what share of variance does the first principal component explain?", options: ["60%", "80%", "50%", "40%"], answer: 1, difficulty: "hard", explanation: "The eigenvalues are 1.6 and 0.4, and the first share is 1.6/2 = 80%." },
       { question: "Why is the minimum-variance portfolio computed by solving Σx = 1 instead of forming Σ⁻¹?", options: ["Σ⁻¹ does not exist for any covariance matrix", "It gives different weights from the inverse formula", "Σ is always the identity matrix", "It is cheaper and numerically more stable"], answer: 3, difficulty: "hard", explanation: "Both give the same weights in exact arithmetic, but a factorisation and two triangular solves are faster and lose less accuracy than explicit inversion." }
     ]
