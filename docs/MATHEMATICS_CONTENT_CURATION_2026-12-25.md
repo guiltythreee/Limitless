@@ -73,3 +73,21 @@ The nine published Calculus extension modules (integrals, integration techniques
 A focused structural pass parsed all nine authored extension modules and confirmed that each still has three questions, four options per question, an in-range integer answer index and a non-empty explanation. This structural check does not replace independent mathematical verification of every retained and newly authored answer, nor does it certify the full teaching text in all nine extensions.
 
 The shared Mathematics correctness regression was updated to assert the new directional-derivative, constrained-minimum, Taylor-radius and alternating-series answer indices directly. The first run after quiz replacement correctly failed because its hard-coded indices still described the removed questions; the assertions were aligned to the new questions, with no coverage or validation threshold removed. The rerun on the current head is pending.
+
+
+## Quant Trading — Kelly model assumptions (in progress)
+
+A focused rigor pass has also been applied to the Position Sizing & Kelly module:
+
+- The discrete Kelly derivation now states the independent, identically distributed bet model and positive-wealth-factor constraint needed for the long-run log-growth expression.
+- The small-edge single-asset formula now distinguishes the exact second moment \(E[R^2]=\sigma^2+\mu^2\) from the common small-edge approximation that drops \(\mu^2\), and states that \(f^*\approx\mu/\sigma^2\) is not an exact identity for arbitrary discrete returns. The exact first-order condition is included.
+- The full-Kelly volatility/Sharpe identity is scoped to the constant-parameter single-asset diffusion model with unconstrained leverage and no trading costs.
+- The multi-asset inverse-covariance rule is scoped to its continuous-time diffusion assumptions and positive-definite covariance matrix.
+- The drawdown-hitting formula now states its geometric-Brownian-motion, constant-parameter, continuous-path assumptions and is explicitly not presented as a universal discrete/jump-process result.
+- The expected-wealth comparison now distinguishes positive-edge all-in betting from a non-positive-edge long-only decision, and Sharpe annualisation states the independent/stationary daily-return assumption.
+
+This is a focused model-assumption correction, not a full independent audit of the Kelly module's complete exercise bank, simulations or all numerical claims. The broader Quant Trading modules and their problem banks remain in scope.
+
+## Validator alignment after Calculus pruning
+
+The learner-facing curriculum boundary test no longer requires exactly three quiz questions in every Calculus or Combinatorics lesson. It validates the retained item schemas and reports thin assessment coverage as a warning, consistent with the permanent standard's rule against count quotas and weak-item padding. The separate Mathematics correctness regression now checks the updated Calculus extension answer keys; it passed on commit 1294a52108aea6720fee1b4b009baa55314264e3.
