@@ -1736,6 +1736,9 @@ try {
     await restartPage.waitForFunction(() => document.querySelector('#cf-problem-list [data-practice-key="2000-A"]'), null, { timeout: 20000 });
     await restartPage.waitForFunction(async () => { await navigator.serviceWorker?.ready; return Boolean(navigator.serviceWorker?.controller); }, null, { timeout: 20000 });
     await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v10"), null, { timeout: 15000 });
+    const restartExplorer = restartPage.locator("#codeforces-problems");
+    if (await restartExplorer.getAttribute("open") !== null) fail("the problem explorer should start collapsed after a browser-process restart");
+    await restartExplorer.locator(".cf-explorer-summary").click();
     await restartPage.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
     await restartPage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
     const restartDraft = code + "\n// restored after browser process restart";
