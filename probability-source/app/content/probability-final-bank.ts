@@ -571,7 +571,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       ],
       "answer": 2,
       "explanation": "The device works only when neither failure occurs: Aᶜ∩Bᶜ. By De Morgan's law this is (A∪B)ᶜ. Aᶜ∪Bᶜ would mean at least one component does not fail, which is not sufficient.",
-      "difficulty": "conceptual",
+      "difficulty": "medium",
       "source": "priority-demorgan-04"
     },
     {
@@ -900,7 +900,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       ],
       "answer": 1,
       "explanation": "Each indicator is 1 when its event occurs and 0 otherwise. Their sum counts how many of the two events occur. It equals 2 on A∩B, 1 on the symmetric difference and 0 outside A∪B.",
-      "difficulty": "conceptual",
+      "difficulty": "medium",
       "source": "priority-event-05"
     },
     {
