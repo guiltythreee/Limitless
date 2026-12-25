@@ -24,7 +24,7 @@ This is a first curation pass, not a completed semantic review of every mathemat
 
 The Linear Algebra and Logical Reasoning validators previously required at least six quiz items per lesson and at least two items at each of three difficulty labels. Those quotas incentivised keeping weak material and confused difficulty with quality. They now validate every retained question's declared difficulty, four-option structure, answer index and explanation, but do not fail a lesson for having fewer questions or an uneven per-lesson difficulty count. Lessons with fewer than three retained quiz items are reported as assessment-coverage gaps, not padded or silently certified.
 
-The validator changes preserve the existing lesson, pathway and coverage checks. A low question count is an explicit gap to address with a genuinely distinct problem later; it is not evidence of completion. The shared Mathematics correctness regression also no longer imposes a three-question minimum on every Combinatorics topic; it validates the structure of each retained item and reports thin topics as coverage gaps.
+The validator changes preserve the existing lesson, pathway and coverage checks. A low question count is an explicit gap to address with a genuinely distinct problem later; it is not evidence of completion. The shared Mathematics correctness regression no longer imposes a three-question minimum on every Combinatorics topic; it validates the structure of each retained item and reports thin topics as coverage gaps. The Game Theory test similarly validates each retained exercise/checkpoint record and reports thin coverage rather than enforcing five exercises and eight checkpoint questions per topic.
 
 ## Structural findings
 
