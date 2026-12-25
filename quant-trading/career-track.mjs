@@ -163,10 +163,11 @@ export const QUANT_CAREER_TRACK = {
     },
     {
       "id": "project",
-      "title": "Build a market-making research simulator",
-      "duration": "About 6–8 weeks after the first foundations",
-      "why": "A reproducible, technically honest project gives you something concrete to discuss in interviews and tests whether you enjoy the actual work.",
+      "title": "Build and research an autonomous dealer",
+      "duration": "About 8–12 weeks after the first foundations",
+      "why": "A multi-product RFQ dealer turns market microstructure, probability, risk and statistical research into one reproducible engineering project.",
       "topics": [
+        "autonomous-dealer",
         "market-making",
         "market-microstructure",
         "backtesting",
@@ -175,16 +176,16 @@ export const QUANT_CAREER_TRACK = {
       ],
       "study": [],
       "tasks": [
-        "Build an event-driven limit-order-book simulator with explicit order arrival, cancellation and fill assumptions.",
-        "Implement a simple market maker with bid/ask quotes, inventory limits and quote skew.",
-        "Track spread capture, fill rate, inventory P&L, adverse-selection markouts, fees, drawdown and turnover.",
-        "Compare a naive baseline with one improvement using chronological out-of-sample tests.",
-        "Stress test volatility, order-flow imbalance, latency, fees and fill assumptions; document where the model fails.",
-        "Publish clean code, reproducible experiments, plots and a concise technical report. Do not claim live profitability from a simulator."
+        "Complete the Autonomous Dealer course and derive the RFQ auction, hidden customer-limit, pricing and inventory mechanics before coding the strategy.",
+        "Build a baseline Dealer that quotes the correct opposite side, tracks cash and signed inventory, and obeys the documented tick, lot and runtime contract.",
+        "Add fair-value estimation, inventory-aware quotes, adverse-selection protection and selective hedging one component at a time.",
+        "Track customer fills and notional separately from net PnL, hedge costs, settlement exposure and position-limit penalties.",
+        "Compare baseline and candidate on paired seeds, use an untouched holdout, run ablations and stress relationship breaks, liquidity and market impact.",
+        "Publish reproducible code, experiment settings, failure analysis and a concise technical report. Do not claim live profitability from a simulator."
       ],
-      "gate": "Another person can reproduce the results from the repository; the report compares against a baseline, includes costs and out-of-sample results, and explains limitations.",
-      "topicAction": "market-microstructure",
-      "actionLabel": "Open the order-book and market-making simulator project"
+      "gate": "Another person can reproduce the results; the report explains the model, compares against a baseline, includes costs and out-of-sample results, reports failed experiments and states the conditions where the dealer should stop quoting.",
+      "topicAction": "autonomous-dealer",
+      "actionLabel": "Start the Autonomous Dealer project"
     },
     {
       "id": "interviews",

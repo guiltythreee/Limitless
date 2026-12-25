@@ -197,11 +197,11 @@ assert.ok(mt203.capabilities.includes("revision") && mt203.capabilities.includes
 assert.ok(!metallurgy.descriptor.capabilities.includes("theory"), "discipline-level capabilities must not overstate every course");
 
 const quantTrading = QUANT_TRADING_STUDIES_REGISTRATION;
-assert.equal(QUANT_TRADING_TOPICS.length, 48);
+assert.equal(QUANT_TRADING_TOPICS.length, 49);
 assert.equal(quantTrading.content.filter((item) => item.kind === "topic").length, QUANT_TRADING_TOPICS.length);
 const quantLessonModuleIds = new Set([
   "python", "market-microstructure", "market-making", "options-derivatives",
-  "position-sizing-kelly", "quant-interview-prep",
+  "position-sizing-kelly", "quant-interview-prep", "autonomous-dealer",
 ]);
 assert.equal(quantTrading.content.filter((item) => item.kind === "lesson").length,
   QUANT_TRADING_TOPICS.reduce((sum, topic) =>
