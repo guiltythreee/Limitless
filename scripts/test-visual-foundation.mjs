@@ -52,6 +52,10 @@ for (const theme of ["dark", "light"]) {
 assert.match(css, /html\[data-theme="light"\]/, "global light theme must select the light palette");
 assert.match(css, /\[data-study-theme="light"\]/, "explicit Studies light theme must select the light palette");
 assert.match(css, /forced-colors: active/, "forced-colour focus treatment must remain available");
+atLeast("--ll-dark-warning", "--ll-dark-surface", 4.5, "dark warning text on surface");
+atLeast("--ll-light-warning", "--ll-light-bg", 4.5, "light warning text on page background");
+assert.match(css, /--ll-warning:\s*var\(--ll-light-warning\)/, "light theme must select the readable warning role");
+assert.match(css, /--ll-warning:\s*var\(--ll-dark-warning\)/, "dark theme must select the readable warning role");
 console.log("Visual foundation contrast checks passed.");
 
 const theme = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
@@ -94,3 +98,9 @@ for (const path of ["probability-source/app/globals.css", "linear-algebra-source
 const gameTheory = readFileSync(new URL("../game-theory/index.html", import.meta.url), "utf8");
 assert.match(gameTheory, /--d:#9aaabd/, "Game Theory muted sidebar copy must meet contrast on its dark surface");
 assert.ok(ratio("#9aaabd", "#0c1422") >= 4.5, "Game Theory muted sidebar copy must meet WCAG AA");
+assert.match(gameTheory, /html\[data-theme="light"\] body\.gt \.top \.brand/, "Game Theory light mode must keep the dark header readable");
+assert.match(gameTheory, /html\[data-theme="light"\] body\.gt #overview > \.intro/, "Game Theory light mode must use readable main-surface body text");
+const competitionDashboard = readFileSync(new URL("../competition/competition-dashboard.css", import.meta.url), "utf8");
+assert.match(competitionDashboard, /html\[data-theme="light"\] #next-session \.section-heading-row \.card-label\s*\{\s*color:\s*var\(--ll-light-accent\)/, "Competition next-session label must use the accessible light accent");
+const lecternStyles = readFileSync(new URL("../tools/lectern/lectern.css", import.meta.url), "utf8");
+assert.match(lecternStyles, /\.bt-message\s*\{\s*color:\s*var\(--ll-warning\)/, "Lectern storage notices must use the theme-aware warning role");
