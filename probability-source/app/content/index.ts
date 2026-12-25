@@ -104,9 +104,12 @@ const withSampleSpacePractice = (l: Lesson): Lesson => (l.id === "sample-space" 
 const withChapter1Aids = (l: Lesson): Lesson => {
   const aid = chapter1LessonAids[l.id];
   if (!aid) return l;
+  // Basics first: the opening problem goes after the plain introduction, before the first formal statement.
+  const formal = l.body.findIndex((t) => /^(Definition|Theorem)|§/.test(t));
+  const cut = formal > 0 ? formal : l.body.length;
   return {
     ...l,
-    body: ["Opening problem. " + aid.opening, ...l.body, "Where it goes wrong. " + aid.trap, "Solving the opening problem. " + aid.openingSolution],
+    body: [...l.body.slice(0, cut), "Opening problem. " + aid.opening, ...l.body.slice(cut), "Where it goes wrong. " + aid.trap, "Solving the opening problem. " + aid.openingSolution],
     examples: l.examples.map((e) => {
       const number = e.title.match(/^Problem (\d+\.\d+)/)?.[1];
       return number && chapter1ProblemAids[number] ? { ...e, ...chapter1ProblemAids[number] } : e;
