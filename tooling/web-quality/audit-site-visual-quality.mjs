@@ -109,6 +109,7 @@ async function auditPage(route, viewport, theme) {
           await checkAnswer.waitFor({ state: "visible", timeout: 10000 });
           await checkAnswer.click();
           await page.getByRole("button", { name: "Retry question" }).waitFor({ state: "visible", timeout: 10000 });
+          await page.locator(".learning-player-attempts__item").first().waitFor({ state: "visible", timeout: 10000 });
         } catch (error) {
           failures.push("Practice review preparation failed: " + error.message);
         }
