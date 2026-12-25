@@ -14,7 +14,6 @@ import { advancedPathwayLessons } from "./pathway-lessons-advanced";
 import { quantExtensionLessons } from "./pathway-lessons-quant";
 import { probabilityPackLessons } from "./probability-pack";
 import { probabilityPackAdditions } from "./probability-pack-additions";
-import { probabilityPackBank } from "./probability-pack-bank";
 import { chapterPackAdditions } from "./probability-chapters-01-05-additions";
 import { sampleSpacePractice } from "./lesson-09-1-practice";
 import { chapter1LessonAids, chapter1ProblemAids } from "./chapter1-study";
@@ -87,14 +86,13 @@ const enrich = (l: Lesson): Lesson => {
     };
   })() : l;
   const packParts = [probabilityPackAdditions[base.id], chapterPackAdditions[base.id]].filter(Boolean);
-  const bank = probabilityPackBank[base.id] ?? [];
-  if (packParts.length === 0 && bank.length === 0) return base;
+  if (packParts.length === 0) return base;
   return {
     ...base,
     body: [...base.body, ...packParts.flatMap((part) => part?.body ?? [])],
     formulas: [...base.formulas, ...packParts.flatMap((part) => part?.formulas ?? [])],
     examples: [...base.examples, ...packParts.flatMap((part) => part?.examples ?? [])],
-    quiz: [...base.quiz, ...packParts.flatMap((part) => part?.quiz ?? []), ...bank],
+    quiz: [...base.quiz, ...packParts.flatMap((part) => part?.quiz ?? [])],
   };
 };
 
