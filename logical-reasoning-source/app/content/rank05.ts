@@ -37,10 +37,6 @@ export const rank05: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "A finished before B, and B finished before C. What must be true?", options: ["C finished before A", "A finished before C", "A and C tied", "Nothing can be said about A and C"], answer: 1, difficulty: "easy", explanation: "Strict comparisons are transitive: A before B and B before C force A before C." },
-      { question: "In how many different orders can 5 items be arranged?", options: ["25", "60", "120", "720"], answer: 2, difficulty: "easy", explanation: "The number of orders of 5 items is 5! = 5 × 4 × 3 × 2 × 1 = 120." },
-      { question: "Clues about heights: X > Y and Z > Y. Which statement is certain?", options: ["X > Z", "Z > X", "Y is the shortest of the three", "The order is X, Z, Y from tallest to shortest"], answer: 2, difficulty: "medium", explanation: "Y is shorter than both X and Z. The clues say nothing about how X and Z compare." },
-      { question: "Of the 6 orders of A, B and C, how many have A before B?", options: ["2", "3", "4", "6"], answer: 1, difficulty: "medium", explanation: "Reversing A and B pairs the orders up, so exactly half of the 6 orders, that is 3, have A before B." },
       { question: "Clues: A < B, C < B, C < D, A < D (smaller to larger). How many orders of the four items satisfy all of them?", options: ["2", "4", "6", "8"], answer: 1, difficulty: "hard", explanation: "A and C are each below both B and D, so A and C fill the bottom two places in either order and B and D fill the top two in either order. That gives 2 × 2 = 4 orders." },
       { question: "Which set of clues is inconsistent?", options: ["A < B, B < C, A < C", "A < B, C < B, C < A", "A < B, B < C, C < A", "A < B, A < C, B < C"], answer: 2, difficulty: "hard", explanation: "A < B, B < C and C < A form a cycle that would force A < A. The other sets can all be satisfied, for example by orders such as C, A, B or A, B, C." }
     ]
@@ -80,10 +76,6 @@ export const rank05: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "In a one-to-one matching grid, a row has a tick in a block. What should you do with the other cells of that row and column in the block?", options: ["Leave them blank", "Mark them all as ticks", "Cross them out", "Move the tick"], answer: 2, difficulty: "easy", explanation: "Each item is used exactly once, so no other cell in that row or column of the block can be true." },
-      { question: "Three people each own exactly one of a cat, a dog and a fish. Ann owns neither the dog nor the fish. What does Ann own?", options: ["The cat", "The dog", "The fish", "It cannot be determined"], answer: 0, difficulty: "easy", explanation: "Ann owns exactly one of the three pets, and the dog and the fish are ruled out, so she owns the cat." },
-      { question: "In a grid with 4 items per category, three of the four cells in a row of a block are crossed. What is the fourth cell?", options: ["A cross", "A tick", "Unknown", "A tick only if another row agrees"], answer: 1, difficulty: "medium", explanation: "Every row must contain exactly one tick, so the last remaining cell is forced to be a tick." },
-      { question: "Ann owns the dog, and the dog owner drinks tea. What follows?", options: ["Ann drinks tea", "Ann does not drink tea", "Everyone drinks tea", "Nothing follows"], answer: 0, difficulty: "medium", explanation: "The ticks chain across blocks: (Ann, dog) and (dog, tea) give (Ann, tea)." },
       { question: "P, Q and R each wear one of a red, green and blue hat. P wears neither red nor green. Q does not wear green. R does not wear blue. Which assignment is correct?", options: ["P red, Q green, R blue", "P blue, Q red, R green", "P blue, Q green, R red", "P green, Q red, R blue"], answer: 1, difficulty: "hard", explanation: "P is neither red nor green, so P is blue. Q is not green and blue is taken, so Q is red. That leaves green for R, which respects R not wearing blue." },
       { question: "Three people are matched one-to-one with three different pets, and Ann must not own the cat. How many matchings are possible?", options: ["2", "3", "4", "6"], answer: 2, difficulty: "hard", explanation: "There are 3! = 6 matchings in all. In 2 of them Ann owns the cat (the other two people can swap the other pets), so 6 − 2 = 4 remain." }
     ]
@@ -124,11 +116,8 @@ export const rank05: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "In how many ways can 4 different books be arranged on a shelf?", options: ["12", "16", "24", "64"], answer: 2, difficulty: "easy", explanation: "Four different books can be arranged in 4! = 4 × 3 × 2 × 1 = 24 ways." },
-      { question: "In how many ways can 5 people be seated around a round table, with rotations counted as the same?", options: ["24", "60", "120", "5"], answer: 0, difficulty: "easy", explanation: "Circular arrangements of n people number (n − 1)!, so (5 − 1)! = 24." },
       { question: "Four people stand in a line with A and B adjacent. How many arrangements are there?", options: ["6", "12", "18", "24"], answer: 1, difficulty: "medium", explanation: "Glue A and B: 3 objects give 3! = 6 arrangements, and the block can be ordered in 2 ways, so 12." },
       { question: "How many arrangements of 4 people in a line keep A and B apart?", options: ["8", "12", "16", "20"], answer: 1, difficulty: "medium", explanation: "There are 4! = 24 arrangements in all and 12 with A and B adjacent, so 24 − 12 = 12." },
-      { question: "How many distinct arrangements are there of the letters of LETTER?", options: ["120", "180", "360", "720"], answer: 1, difficulty: "hard", explanation: "There are 6 letters with E repeated twice and T repeated twice, so 6! / (2! · 2!) = 180." },
       { question: "Six people sit around a round table. In how many seatings (rotations the same) are A and B not next to each other?", options: ["48", "72", "96", "120"], answer: 1, difficulty: "hard", explanation: "There are 5! = 120 seatings in all. With A and B together there are 2 · 4! = 48, so 120 − 48 = 72." }
     ]
   }
