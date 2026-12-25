@@ -54,8 +54,25 @@ assert.match(css, /\[data-study-theme="light"\]/, "explicit Studies light theme 
 assert.match(css, /forced-colors: active/, "forced-colour focus treatment must remain available");
 atLeast("--ll-dark-warning", "--ll-dark-surface", 4.5, "dark warning text on surface");
 atLeast("--ll-light-warning", "--ll-light-bg", 4.5, "light warning text on page background");
+atLeast("--ll-dark-gold", "--ll-dark-surface", 4.5, "dark gold subject accent on surface");
+atLeast("--ll-light-gold", "--ll-light-surface-raised", 4.5, "light gold subject accent on raised surface");
 assert.match(css, /--ll-warning:\s*var\(--ll-light-warning\)/, "light theme must select the readable warning role");
 assert.match(css, /--ll-warning:\s*var\(--ll-dark-warning\)/, "dark theme must select the readable warning role");
+assert.match(css, /--ll-gold:\s*var\(--ll-light-gold\)/, "light theme must select the readable gold role");
+assert.match(css, /--ll-gold:\s*var\(--ll-dark-gold\)/, "dark themes must select the readable gold role");
+const statisticsPage = readFileSync(new URL("../statistics-source/app/page.tsx", import.meta.url), "utf8");
+const statisticsLayout = readFileSync(new URL("../statistics-source/app/layout.tsx", import.meta.url), "utf8");
+assert.ok(statisticsPage.includes('className="study-hero statistics-hero"') && statisticsPage.includes('className="study-grid statistics-chapter-grid"'), "Statistics landing must reuse shared Study hero and card components");
+assert.ok(statisticsLayout.includes("shared/studies/components.css"), "Statistics must import the shared Studies component layer");
+const quantTrading = readFileSync(new URL("../quant-trading/quant-trading.css", import.meta.url), "utf8");
+assert.ok(quantTrading.includes("--q-bg: var(--ll-bg)") && quantTrading.includes("--q-panel: var(--ll-surface)") && quantTrading.includes("--q-gold: var(--ll-gold)"), "Quant Trading must map its existing identity to shared semantic theme roles");
+assert.ok(quantTrading.includes("font-size: 1rem") && quantTrading.includes("line-height: 1.7"), "Quant Trading reading copy must use the shared readable type scale");
+const visualAudit = readFileSync(new URL("../tooling/web-quality/audit-site-visual-quality.mjs", import.meta.url), "utf8");
+assert.ok(visualAudit.includes('{ id: "quant-trading", path: "/quant-trading/" }'), "Quant Trading must be covered by the site-wide visual audit");
+for (const routeId of ["probability-practice", "linear-algebra-practice", "logical-reasoning-practice"]) {
+  assert.ok(visualAudit.includes(`id: "${routeId}"`) && visualAudit.includes("preparePracticeReview: true"), `${routeId} must be audited in the answered-question review state`);
+}
+assert.ok(visualAudit.includes('page.locator("button.rowq").first()') && visualAudit.includes('page.getByRole("button", { name: "Retry question" })') && visualAudit.includes('page.locator(".learning-player-attempts__item").first()'), "Practice audit must reach the real retry state and attempt history, not only the landing view");
 console.log("Visual foundation contrast checks passed.");
 
 const theme = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
