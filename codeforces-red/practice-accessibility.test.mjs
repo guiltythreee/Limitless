@@ -62,3 +62,18 @@ test("Codeforces Solve here accessible name includes its visible label", () => {
   const rendererSource = readFileSync(new URL("./codeforces-problems.js", import.meta.url), "utf8");
   assert.match(rendererSource, /aria-label="Solve here: ' \+ esc\(p\.name\) \+ ' in Limitless"/);
 });
+
+
+test("problem explorer keeps its first view compact while preserving every filter", () => {
+  const page = pages.find(item => item.name === "index.html");
+  const tags = tagsFor(page.html);
+  assert.match(page.html, /placeholder="Search problems…"/);
+  assert.match(element(tags, "cf-submission-status", "index.html"), /hidden/);
+  assert.match(page.html, /<summary>Learning analytics<\/summary>/);
+  assert.match(page.html, /data-cf-status-tab="noted"/);
+  assert.match(element(tags, "cf-status-filter", "index.html"), /hidden/);
+  for (const id of ["cf-category-filter", "cf-rating-min", "cf-rating-max", "cf-include-unrated", "cf-tag-filter", "cf-mistake-filter", "cf-sort"]) element(tags, id, "index.html");
+  assert.match(element(tags, "cf-offline-bulk-toolbar", "index.html"), /hidden/);
+  assert.doesNotMatch(page.html, /Within each rating bracket: Core/);
+  assert.doesNotMatch(page.html, /Select problems on this page to download together/);
+});
