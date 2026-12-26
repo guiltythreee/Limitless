@@ -771,10 +771,12 @@ async function codeExecution(request, url, env, match) {
       return json({ error: "The execution request exceeds the size limit." }, 413);
     }
     let raw;
-    try { raw = await request.text(); }
-    catch { return json({ error: "The execution request body could not be read." }, 400); }
-    if (new TextEncoder().encode(raw).byteLength > MAX_EXECUTION_REQUEST_BYTES) {
-      return json({ error: "The execution request exceeds the size limit." }, 413);
+    try { raw = await readBoundedText(request, MAX_EXECUTION_REQUEST_BYTES); }
+    catch (error) {
+      const tooLarge = String(error?.message || "").includes("size limit");
+      return json({
+        error: tooLarge ? "The execution request exceeds the size limit." : "The execution request body could not be read.",
+      }, tooLarge ? 413 : 400);
     }
     let payload;
     try { payload = JSON.parse(raw); }
