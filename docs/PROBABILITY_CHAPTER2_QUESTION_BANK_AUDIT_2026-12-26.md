@@ -2,7 +2,7 @@
 
 **Scope:** the four published Chapter 2 lesson banks in `probability-final-bank.ts` on branch `curriculum/probability-chapter2-conditional-bayes-batch-20261226`.
 
-**Status:** first-pass structural and duplicate-pattern triage. This is not yet a full independent cold-solve, distractor audit, or authorization to retire any item. No existing question has been removed, reordered, or rewritten in this pass.
+**Status:** the initial triage was non-destructive. Later phases independently checked all answer keys and safely retired two redundant items from active practice while preserving their original historical keys and adding two replacements. Full distractor-quality certification remains open.
 
 ## Preservation ledger
 
@@ -30,7 +30,7 @@ Other preserved work represented in the existing audit/handoff records includes 
 | `total-probability:2` | `legacy-319` | Two-supplier weighted defect-rate average | Strong retirement candidate if its solution/distractors add no distinct reasoning |
 | `total-probability:5` | `new-R02` | Posterior supplier probability after observing a defect | Retain provisionally; compare with the three-machine posterior below |
 | `total-probability:7` | `new-M02` | Posterior machine probability after observing a defect | Strong near-duplicate candidate; verify answer/distractor quality before deciding |
-| `conditional-independence:11` | `bayes-foundations-b06` | One fair coin plus one double-headed coin; one observed head | Exact-pattern duplicate of `bayes:0`; candidate to retire from this lesson if the other copy is retained |
+| `conditional-independence:11` | `bayes-foundations-b06` | One fair coin plus one double-headed coin; one observed head | **Retired from active practice**; canonical copy retained at `bayes:0` |
 | `bayes:0` | `repair-348` | Same fair/double-headed one-toss posterior | Retain provisionally as the canonical Bayes example |
 
 The supplier posterior items in `conditional:15`, `total-probability:5`, and `total-probability:7` also repeat the same prior-times-likelihood-over-evidence structure at different source counts. They are not automatically duplicates: the two-source and three-source versions may serve a deliberate progression. The full solution and distractor audit must determine whether each earns its place.
@@ -73,7 +73,7 @@ A safe retirement design must therefore separate **active practice membership** 
 
 ## Next audit phase
 
-Complete item-by-item cold-solving and distractor review for all 69 questions in these four lesson banks. For each candidate, record the exact source ID, mathematical issue or redundancy, cognitive-demand category, independent solution check, and final retain/replace/retire decision. No bank-wide cognitive-demand distribution claim is valid until all active questions have been classified.
+Answer-key cold-solving is complete for the 69 original items and two replacements (71/71). Continue with item-by-item distractor plausibility, wording, and pedagogical-value review. The remaining supplier/manufacturing posterior cluster needs a progression-aware keep/replace decision. Do not claim full distractor certification or extrapolate the Chapter 2 classification to the whole Probability bank.
 
 ## Detailed check of the first overlap candidates
 
@@ -319,3 +319,16 @@ while (P(A=1)P(D=1)=0.8(0.68)=0.544). Therefore (A\not\perp D\mid C), even thoug
 The active Chapter 2 count remains 69: 21 conditional, 25 conditional-independence, 11 total-probability, and 12 Bayes. The historical Chapter 2 catalogue now contains 71 entries, two of which are archived. The full Probability catalogue contains 641 entries, with 639 active.
 
 **Answer verification:** the 69 original items and both replacements have independently checked answers (71/71). The two retired items remain mathematically verified as historical questions; they are excluded from the active cognitive-demand distribution. The active Chapter 2 provisional classification is now 6 conceptual, 22 routine, 27 multi-step, 6 unfamiliar, 6 proof/counterexample, and 2 mixed-advanced items.
+
+
+## Reconciliation with the earlier Probability curation PR #1542
+
+I checked the open draft PR #1542 (`content/probability-priority-prune-20261225`) against the current `main` and this Chapter 2 branch so its previous Probability work would not be lost or duplicated.
+
+The following PR #1542 Probability artifacts are already present on `main` with matching content: the 631-source final bank (apart from one explanation improvement described below), the depth additions, the earlier guided-practice additions, coverage and pathway definitions, source attributions, third-party licences, the Poisson computational lab, curriculum validation script, question tests, and the handoff/guided-practice/targeted-cold-solve audit documents. The Chapter 2 branch starts from that current-main content and adds its eight guided exercises and tracked assessment companions.
+
+Two PR #1542 differences should **not** be copied back:
+- The current-main `new-W23` explanation is clearer about the distinction between a likelihood ratio and the city population; the PR branch's older distractor explanation is superseded.
+- Its `math-answer-expressions.json` contains an `M44` numeric-expression case even though M44 is a multiple-choice countable-additivity question, and its `new-W17` expression records the numerator 266 rather than the conditional probability (266/333). The current-main verification file has the corrected 19 cases.
+
+The PR #1542 branch also deletes the legacy `probability-pack-bank*.ts` files. Those files remain in current `main`, and the current content-engine configuration references them. Their deletion is therefore not imported into this branch without a separate configuration and usage audit. PR #1542 remains a stale, unmerged draft; no cherry-pick, rebase, or merge was performed.
