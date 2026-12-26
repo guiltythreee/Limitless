@@ -19,7 +19,8 @@ export default function Coverage() {
         {visible.map((area) => (
           <article key={area.area} className="panel p-5 sm:p-6">
             <h4 className="serif max-w-3xl text-xl text-parchment">{area.area}</h4>
-            <div className="mt-4 flex flex-wrap gap-1.5"><span className="border border-gold/15 px-2 py-1 text-[9px] uppercase tracking-[.09em] text-dim">{area.scope}</span><span className="border border-gold/15 px-2 py-1 text-[9px] uppercase tracking-[.09em] text-dim">{area.status}</span></div>
+            <p className="mt-3 text-sm leading-6 text-body">{area.acceptance}</p>
+            
           </article>
         ))}
       </div>
