@@ -331,6 +331,7 @@ test("defence-attorney likelihood-ratio question does not invent an unspecified 
   const item = allQuestions.find(({ item }) => item.source === "new-W23")?.item;
   assert.ok(item);
   assert.equal(item.answer, 1);
+  assert.ok(item.question.includes("matches the guilty person with probability 1"));
   assert.ok(item.explanation.includes("multiplies whatever prior odds apply by 1,000"));
   assert.ok(item.explanation.includes("a posterior probability cannot be calculated from the information given"));
   assert.ok(!item.explanation.includes("1 : 9,999"));

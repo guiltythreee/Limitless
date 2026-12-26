@@ -3492,7 +3492,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "source": "new-W22"
     },
     {
-      "question": "A DNA profile matches the suspect. The profile occurs in 1 in 1,000 innocent people. A defence lawyer says: “In a city of 10,000 people, about 10 innocent people would match too, so this match is worthless.” By what factor does the match multiply the odds that the suspect is guilty (the likelihood ratio)?",
+      "question": "A crime-scene DNA profile matches a suspect. Assume the test matches the guilty person with probability 1 and matches an innocent person with probability 1 in 1,000. A defence lawyer says: “In a city of 10,000 people, about 10 innocent people would match too, so this match is worthless.” By what factor does the match multiply the odds that the suspect is guilty (the likelihood ratio)?",
       "options": [
         "1",
         "1000",
