@@ -138,15 +138,7 @@ When \(\sigma_t\ne0\),
 \]
 This is only the formal candidate. It must be predictable, square-integrable enough to define the stochastic exponential, and the density must be shown to be a true martingale (for example by Novikov or another valid criterion). Strict positivity must also hold if equivalence is required.
 
-## 11. Why “Novikov fails, therefore Girsanov fails” is invalid
-
-The implication proved by Novikov is
-\[
-\text{Novikov condition}\ \Longrightarrow\ \text{true-martingale density}.
-\]
-It is not an equivalence. The logical negation of the sufficient condition is not the negation of the conclusion. Failure of Novikov means only that this test gives no conclusion; a different sufficient condition or direct proof may still establish \(E_P[Z_T]=1\). If no such proof is supplied, the density remains unverified, but that is not the same as proving Girsanov cannot apply.
-
-## 12. What changes under a measure change
+## 11. What changes under a measure change
 
 The sample space, filtration and coordinate paths are not physically modified by replacing \(P\) with \(Q\). What changes is the weighting assigned to events and hence probabilities, expectations and conditional distributions. A path that was already an element \(\omega\in\Omega\) remains the same path; it may become more or less likely under the new measure. The drift representation changes because the process is now decomposed relative to a Brownian motion under \(Q\), not because the sample path was edited.
 
