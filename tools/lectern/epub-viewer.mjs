@@ -50,15 +50,25 @@ function tocItemForLocation(toc, start, spine) {
   return toc.find(item => hrefMatches(item.href, start.href) || hrefMatches(item.href, spineHref)) || null;
 }
 
-function progressForLocation(start, spine) {
+function progressForLocation(start, spine, fallbackHref = '') {
   const reported = Number(start?.percentage);
   if (Number.isFinite(reported) && reported > 0) return Math.max(0, Math.min(1, reported));
   const spineItems = spine?.spineItems || [];
   const linearItems = spineItems.filter(item => item.linear !== false && !item.properties?.includes('nav'));
-  const currentHref = Number.isInteger(start?.index) ? spineItems[start.index]?.href : start?.href;
+  const currentHref = fallbackHref || (Number.isInteger(start?.index) ? spineItems[start.index]?.href : start?.href);
   const currentIndex = linearItems.findIndex(item => hrefMatches(item.href, currentHref) || hrefMatches(item.href, start?.href));
   if (currentIndex < 0 || !linearItems.length) return Number.isFinite(reported) ? Math.max(0, Math.min(1, reported)) : 0;
-  return Math.max(0, Math.min(1, currentIndex / linearItems.length));
+  return Math.max(0, Math.min(1, (currentIndex + 1) / linearItems.length));
+}
+
+function setReadingProgress(progress, percentage) {
+  const bounded = Math.max(0, Math.min(1, Number(percentage) || 0));
+  const percentLabel = Math.round(bounded * 100);
+  progress.value = percentLabel;
+  progress.setAttribute('aria-valuenow', String(percentLabel));
+  progress.setAttribute('aria-valuetext', percentLabel + '% read');
+  const label = progress.parentElement?.querySelector('.lc-epub-progress-label');
+  if (label) label.textContent = percentLabel + '%';
 }
 
 function highlightStyle(annotation) {
@@ -132,10 +142,11 @@ export async function openEpubViewer(host, {
       chapterSelect.value = item.href;
       await rendition.display(item.href);
       // epub.js can report a CFI location before its href is normalized to the
-      // navigation document. Keep the chapter label tied to the completed
-      // navigation request, then let subsequent relocations refine it.
+      // navigation document. Keep the chapter label and whole-book progress
+      // tied to the completed navigation request, then let relocations refine them.
       title.textContent = item.label;
       chapterSelect.value = item.href;
+      setReadingProgress(progress, progressForLocation(currentLocation(rendition), book.spine, item.href));
       if (workspaceKind === 'contents') await renderWorkspace();
     }
 
@@ -448,11 +459,7 @@ export async function openEpubViewer(host, {
       if (matching) chapterSelect.value = matching.href;
       if (workspaceKind === 'contents') void renderWorkspace();
       const percentage = progressForLocation(start, book.spine);
-      const percentLabel = Math.round(percentage * 100);
-      progress.value = percentLabel;
-      progressLabel.textContent = percentLabel + '%';
-      progress.setAttribute('aria-valuenow', String(percentLabel));
-      progress.setAttribute('aria-valuetext', percentLabel + '% read');
+      setReadingProgress(progress, percentage);
       const position = {
         format: 'epub',
         cfi: start.cfi,
