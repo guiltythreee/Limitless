@@ -237,3 +237,10 @@ These additions do not change the checkpoint count or its category labels. They 
 - Refreshed the audit's per-lesson coverage record to the current retained counts: 5, 6, 7, 10, 11, 10, 11, 12 and 10 (82 total). These counts indicate prompt/solution coverage, not universal second-method certification.
 - Lesson 7 remains at eleven prompts; no category labels or course totals change. No learner registration, route, progress, assessment bank, merge, rebase or deployment was changed.
 
+### Lesson 8 prompt/solution alignment correction (2026-12-26)
+
+- Reconciliation found the lesson draft had not received the earlier intended Problem 7 replacement: it still contained the near-tautological “agreement on every payoff” uniqueness proof, while the separate solution audit had already moved the robust three-state price-interval solution into Problem 7.
+- Replaced the stale draft Problem 7 with the audited robust price-interval application, and restored the distinct “completeness is relative to a claim space” checkpoint as Problem 12, matching the solution audit's scope.
+- Lesson 8 remains at twelve prompts and the course remains at 82. This is a prompt/solution numbering alignment, not an addition; no demand classification changes.
+- No learner registration, route, progress, assessment bank, merge, rebase or deployment was changed.
+
