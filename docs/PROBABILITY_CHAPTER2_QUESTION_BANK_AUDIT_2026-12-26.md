@@ -29,11 +29,11 @@ Other preserved work represented in the existing audit/handoff records includes 
 | `total-probability:0` | `new-R01` | Three-supplier weighted defect-rate average | Candidate canonical foundational example |
 | `total-probability:2` | `legacy-319` | Two-supplier weighted defect-rate average | Strong retirement candidate if its solution/distractors add no distinct reasoning |
 | `total-probability:5` | `new-R02` | Posterior supplier probability after observing a defect | Retain provisionally; compare with the three-machine posterior below |
-| `total-probability:7` | `new-M02` | Posterior machine probability after observing a defect | Strong near-duplicate candidate; verify answer/distractor quality before deciding |
+| `total-probability:7` | `new-M02` | Posterior machine probability after observing a defect | **Retired from active practice**; canonical machine posterior retained in Bayes foundations |
 | `conditional-independence:11` | `bayes-foundations-b06` | One fair coin plus one double-headed coin; one observed head | **Retired from active practice**; canonical copy retained at `bayes:0` |
 | `bayes:0` | `repair-348` | Same fair/double-headed one-toss posterior | Retain provisionally as the canonical Bayes example |
 
-The supplier posterior items in `conditional:15`, `total-probability:5`, and `total-probability:7` also repeat the same prior-times-likelihood-over-evidence structure at different source counts. They are not automatically duplicates: the two-source and three-source versions may serve a deliberate progression. The full solution and distractor audit must determine whether each earns its place.
+The supplier posterior items in `conditional:15` and `total-probability:5` still share the prior-times-likelihood-over-evidence structure at different source counts; they are retained provisionally as a two-to-three-source progression. The three-machine posterior at `total-probability:7` was subsequently retired in Phase 7 because it repeated that same three-source update without adding a new inference step.
 
 ## Repeated model cluster requiring deeper review
 
