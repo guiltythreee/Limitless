@@ -142,3 +142,12 @@ Use the existing Probability lessons on conditional expectation, martingales, Br
 ---
 
 **Publication gate:** Independently verify the theorem hypotheses, the chosen sign convention, all checkpoint solutions, and the measure-equivalence statements before converting this draft into registered course content.
+
+
+## Author verification note — primary Girsanov source
+
+Karatzas and Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., §3.5, was checked directly: Theorem 5.1 (pp. 191–193) assumes the stochastic exponential is a martingale and gives the Brownian shift; Corollary 5.2 states the progressively measurable version; Corollary 5.13 (p. 199) gives Novikov's sufficient condition. Their density convention uses
+\[
+\mathcal E\!\left(\int_0^\cdot X_s^\top dW_s\right)
+\]
+and the shifted Brownian motion \(W-\int X\,ds\). Setting \(X=-\theta\) gives this lesson's density \(\mathcal E(-\int\theta^\top dW)\) and shifted Brownian motion \(W+\int\theta\,ds\). The book also explicitly warns that the consistent finite-horizon measures need not extend to one measure on the full underlying sigma-field. The lesson's theorem assumptions and finite-horizon caveat match this source.
