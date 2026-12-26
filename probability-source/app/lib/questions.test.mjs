@@ -902,3 +902,25 @@ test("independent cold-solve audit covers all random-permutation assessments", (
     else assert.equal(items.get(source).answer, expected, source + " independently derived answer");
   }
 });
+
+
+test("independent cold-solve audit covers all De Morgan and complement assessments", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "new-D01": 3, "new-D02": 2, "new-D03": 2, "new-W14": 3,
+    "new-W16": 0, "new-W17": 0, "legacy-179": 0,
+    "priority-demorgan-01": 2, "priority-demorgan-02": 2,
+    "priority-demorgan-03": 1, "priority-demorgan-04": 2,
+    "priority-demorgan-05": 1
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(1 - (0.4 + 0.5 - 0.2), 0.3);
+  assert.equal(100 - (50 + 20 - 10), 40);
+  assert.equal(1 - 0.5 * 0.3, 0.85);
+  assert.equal(1 - 0.9 ** 3, 0.271);
+  assert.equal(0.9 * 0.8 * 0.7 + 0.9 * 0.8 * 0.3 + 0.9 * 0.2 * 0.7 + 0.1 * 0.8 * 0.7, 0.902);
+  assert.equal((1000 - 500 - 333 - 200 + 166 + 100 + 66 - 33) / (1000 - 500 - 333 + 166), 266 / 333);
+});
