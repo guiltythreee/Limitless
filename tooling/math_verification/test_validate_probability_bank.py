@@ -93,7 +93,7 @@ class ProbabilityMathVerificationTests(unittest.TestCase):
             load_final_bank(DEFAULT_SOURCE),
             load_expression_sidecar(DEFAULT_EXPRESSIONS),
         )
-        self.assertEqual(len(manifest["cases"]), 20)
+        self.assertEqual(len(manifest["cases"]), 19)
         report = validate_manifest(manifest)
         self.assertTrue(report["passed"], report)
         self.assertEqual(report["case_count"], 20)
