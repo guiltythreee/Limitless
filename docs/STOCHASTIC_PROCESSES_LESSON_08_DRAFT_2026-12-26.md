@@ -93,16 +93,33 @@ Do not state “one EMM implies completeness.” Existence gives no-arbitrage in
 
 ## 6. Continuous-time theorem: state the framework
 
-In continuous time, asset prices are commonly modelled as semimartingales, and trading strategies require admissibility conditions to prevent doubling strategies. The relevant no-arbitrage concept is **No Free Lunch with Vanishing Risk (NFLVR)**, not merely an informal assertion that no obvious arbitrage trade has been spotted.
+For this theorem, take the time interval to be \([0,\infty)\), and let the discounted price vector \(S\) be an \(\mathbb R^d\)-valued semimartingale on a filtered probability space. A trading strategy is a predictable, \(S\)-integrable process \(H\) with \(H_0=0\). For \(a\ge0\), call \(H\) \(a\)-admissible when
+\[
+(H\cdot S)_t>-a\quad\text{for every }t\ge0,
+\]
+and the terminal limit \((H\cdot S)_\infty\) exists almost surely. Call \(H\) admissible if it is \(a\)-admissible for some finite \(a\). This strict lower-bound convention follows the cited Delbaen–Schachermayer formulation. Because the admissible class is the union over all finite \(a\), replacing \(>-a\) by \(\ge-a\) does not change that union: a process bounded below by \(-a\) is strictly above \(-(a+1)\).
 
-A central fundamental theorem of asset pricing, in its standard semimartingale form, states that NFLVR is equivalent to existence of an equivalent sigma-martingale measure. Under an additional local-boundedness condition on the discounted price process, this can be expressed as existence of an equivalent local-martingale measure (ELMM).
+Define the set of terminal gains and the bounded free-lunch cone by
+\[
+K=\{(H\cdot S)_\infty:H\text{ admissible}\},\qquad
+C=(K-L_+^0)\cap L^\infty,
+\]
+where \(L_+^0\) denotes the almost-surely nonnegative finite random variables. In this formulation, **No Free Lunch with Vanishing Risk (NFLVR)** means
+\[
+\overline C^{\,\|\cdot\|_\infty}\cap L_+^\infty=\{0\}.
+\]
+The closure is in the \(L^\infty\)-norm topology; replacing it by an unspecified topology changes the theorem.
 
-The qualifications are not decorative:
-- The price process is assumed to be a semimartingale.
-- The class of admissible strategies and the topology used to define free lunches are part of the theorem.
-- In the locally bounded case, discounted asset prices are local martingales under the ELMM; they need not be true martingales.
-- A true-martingale expectation formula for a claim needs additional integrability and replication/admissibility arguments.
-- Existence of an ELMM characterizes no-arbitrage in this framework; uniqueness is associated with completeness only under a specified claim space and the corresponding theorem's hypotheses.
+The Delbaen–Schachermayer fundamental theorem has two forms that must not be conflated:
+
+- **General semimartingale form:** NFLVR is equivalent to existence of an equivalent probability measure \(Q\sim P\) under which \(S\) is a sigma-martingale.
+- **Locally bounded specialization:** if \(S\) is locally bounded, the equivalent measure can be chosen so that \(S\) is a local martingale (an ELMM).
+
+Without local boundedness, the general theorem cannot in full generality replace “sigma-martingale” by “local martingale.” The authors' 1998 paper gives an explicit example showing why this distinction matters.
+
+These statements use an infinite-horizon terminal-gain convention. A finite-horizon version must specify its horizon, admissibility class and terminal-gain cone rather than silently transplanting the infinite-horizon definition.
+
+The theorem is about the specified semimartingale and admissible strategy class. It does not by itself prove completeness or unique prices for every measurable payoff. Those conclusions require a specified claim space, attainability/replication conditions, and the corresponding second fundamental theorem hypotheses. In particular, an ELMM is generally a local martingale measure, not automatically a true martingale measure. A true-martingale expectation formula for a claim needs additional integrability and replication/admissibility arguments.
 
 The discrete-time finite-state theorem is the best place to learn the geometry first. The continuous-time theorem is deeper and should be studied as a theorem about semimartingale models and admissible trading, not as a slogan.
 
