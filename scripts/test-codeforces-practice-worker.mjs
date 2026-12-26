@@ -5,10 +5,11 @@ const originalFetch = globalThis.fetch;
 const originalCaches = globalThis.caches;
 const request = (path, method = "GET") => new Request("https://limitless.example" + path, { method });
 const executionRequest = (path, method = "GET", body = null, origin = "https://limitless.example") => {
-  const headers = { Origin: origin, "Sec-Fetch-Site": origin === "https://limitless.example" ? "same-origin" : "cross-site" };
+  const headers = { Origin: origin, "Sec-Fetch-Site": origin === "https://limitless.example" ? "same-origin" : "cross-site", "CF-Connecting-IP": "203.0.113.7" };
   if (body != null) headers["Content-Type"] = "application/json";
   return new Request("https://limitless.example" + path, { method, headers, ...(body == null ? {} : { body }) });
 }
+const executionEnv = (base, limiter = { limit: async () => ({ success: true }) }) => ({ JUDGE0_BASE_URL: base, CODE_EXECUTION_RATE_LIMITER: limiter });
 async function test(name, fn) {
   try { await fn(); process.stdout.write("PASS " + name + "\n"); }
   catch (error) { process.stderr.write("FAIL " + name + "\n" + (error.stack || error) + "\n"); process.exitCode = 1; }
@@ -146,7 +147,7 @@ await test("configured online execution proxies bounded GNU++17 source to the co
     return new Response(JSON.stringify({ token: "abc-123" }), { status: 201, headers: { "Content-Type": "application/json" } });
   };
   const payload = { source_code: "int main(){return 0;}", language_id: 54, compiler_options: "-std=gnu++17", stdin: "42", cpu_time_limit: 99, memory_limit: 999999 };
-  const response = await worker.fetch(executionRequest("/api/code-execution/submissions", "POST", JSON.stringify(payload)), { JUDGE0_BASE_URL: "https://judge0.example/api/v1" });
+  const response = await worker.fetch(executionRequest("/api/code-execution/submissions", "POST", JSON.stringify(payload)), executionEnv("https://judge0.example/api/v1"));
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), { token: "abc-123" });
   assert.equal(called, "https://judge0.example/api/v1/submissions?base64_encoded=false&wait=false");
@@ -170,6 +171,35 @@ await test("configured online execution polls only the token path and returns bo
   assert.equal(called, "https://judge0.example/api/v1/submissions/abc-123?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory,token,exit_code");
   assert.equal(init.redirect, "error");
   assert.deepEqual(await response.json(), { token: "abc-123", stdout: "42", stderr: "", compile_output: null, status: { id: 3, description: "Accepted" }, exit_code: 0, time: "0.01", memory: 1024 });
+});
+
+await test("online execution rate-limits by Cloudflare client IP and fails closed when protection is missing", async () => {
+  let upstreamCalls = 0;
+  const attempts = [];
+  globalThis.fetch = async () => {
+    upstreamCalls++;
+    return new Response(JSON.stringify({ token: "abc-123" }), { status: 201, headers: { "Content-Type": "application/json" } });
+  };
+  const limiter = { async limit(input) { attempts.push(input); return { success: attempts.length === 1 }; } };
+  const env = executionEnv("https://judge0.example", limiter);
+  const payload = JSON.stringify({ source_code: "int main(){}", language_id: 54, stdin: "" });
+  const first = await worker.fetch(executionRequest("/api/code-execution/submissions", "POST", payload), env);
+  assert.equal(first.status, 201);
+  assert.deepEqual(attempts[0], { key: "203.0.113.7", delta: 10 });
+  const limited = await worker.fetch(executionRequest("/api/code-execution/submissions", "POST", payload), env);
+  assert.equal(limited.status, 429);
+  assert.equal(upstreamCalls, 1, "a rate-limited request never reaches the upstream execution service");
+
+  const noBinding = await worker.fetch(executionRequest("/api/code-execution/submissions", "POST", payload), { JUDGE0_BASE_URL: "https://judge0.example" });
+  assert.equal(noBinding.status, 503);
+  const noIpRequest = new Request("https://limitless.example/api/code-execution/submissions", {
+    method: "POST",
+    headers: { Origin: "https://limitless.example", "Sec-Fetch-Site": "same-origin", "Content-Type": "application/json" },
+    body: payload,
+  });
+  const noIp = await worker.fetch(noIpRequest, env);
+  assert.equal(noIp.status, 503);
+  assert.equal(upstreamCalls, 1);
 });
 
 await test("online execution bounds streaming request bodies before buffering them", async () => {
@@ -200,7 +230,7 @@ await test("online execution bounds streaming request bodies before buffering th
     body,
     duplex: "half",
   });
-  const response = await worker.fetch(streamingRequest, { JUDGE0_BASE_URL: "https://judge0.example" });
+  const response = await worker.fetch(streamingRequest, executionEnv("https://judge0.example"));
   assert.equal(response.status, 413);
   assert.equal(calls, 0);
   assert.equal(cancelled, true);
@@ -210,7 +240,7 @@ await test("online execution bounds streaming request bodies before buffering th
 await test("online execution rejects cross-origin requests and unsupported languages before upstream access", async () => {
   let calls = 0;
   globalThis.fetch = async () => { calls++; return new Response("unexpected"); };
-  const env = { JUDGE0_BASE_URL: "https://judge0.example" };
+  const env = executionEnv("https://judge0.example");
   const payload = JSON.stringify({ source_code: "print(1)", language_id: 71, stdin: "" });
   const crossOrigin = await worker.fetch(executionRequest("/api/code-execution/submissions", "POST", payload, "https://evil.example"), env);
   assert.equal(crossOrigin.status, 403);
