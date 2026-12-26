@@ -337,6 +337,29 @@ export async function openEpubViewer(host, {
 
     async function renderWorkspace() {
       if (workspaceKind === 'read') { workspace.replaceChildren(); return; }
+      if (workspaceKind === 'contents') {
+        const heading = el('h2', { class: 'lc-epub-contents-heading' }, 'Book contents');
+        const list = el('nav', { class: 'lc-epub-contents-list', 'aria-label': 'Book contents' });
+        if (!toc.length) {
+          list.append(el('p', { class: 'lc-epub-empty' }, 'This book does not provide a table of contents.'));
+        } else {
+          for (const item of toc) {
+            const active = hrefMatches(item.href, currentLocation(rendition)?.href);
+            list.append(el('button', {
+              type: 'button',
+              class: 'lc-epub-contents-item' + (active ? ' is-current' : ''),
+              style: \`--toc-depth: \${Math.min(item.depth, 8)}\`,
+              ...(active ? { 'aria-current': 'location' } : {}),
+              onclick: async () => {
+                await rendition.display(item.href);
+                status.textContent = \`Opened \${item.label}.\`;
+              }
+            }, item.label));
+          }
+        }
+        workspace.replaceChildren(heading, list);
+        return;
+      }
       const kind = workspaceKind === 'highlights' ? 'highlight' : workspaceKind === 'markers' ? 'marker' : 'note';
       const items = annotations.filter(item => item.kind === kind).sort((a, b) => a.page - b.page || a.created - b.created);
       const list = el('div', { class: 'lc-epub-annotation-list' });
@@ -378,10 +401,11 @@ export async function openEpubViewer(host, {
       const start = location?.start;
       if (!start?.cfi) return;
       const matching = start.href
-        ? toc.find(item => item.href.split('#')[0] === start.href.split('#')[0])
+        ? toc.find(item => hrefMatches(item.href, start.href))
         : null;
       title.textContent = matching?.label || (start.href ? start.href.split('/').pop().split('#')[0] : 'Reading');
-      if (matching) chapterSelect.value = matching.href;\n      if (workspaceKind === 'contents') void renderWorkspace();
+      if (matching) chapterSelect.value = matching.href;
+      if (workspaceKind === 'contents') void renderWorkspace();
       const percentage = Number.isFinite(start.percentage)
         ? Math.max(0, Math.min(1, start.percentage))
         : 0;
