@@ -261,8 +261,8 @@ test("statement loading aborts on disconnect and retries after reconnect without
 
 test("practice diagnostics expose provider exit code, time and memory when available", () => {
   const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
-  const execution = fs.readFileSync(require.resolve("../codeforces-red/codeforces-execution.js"), "utf8");
-  assert.match(execution, /exitCode: result\.exit_code/);
+  const compiler = fs.readFileSync(require.resolve("../codeforces-red/codeforces-local-compiler.js"), "utf8");
+  assert.match(compiler, /exitCode: data\.exitCode/);
   assert.match(practice, /result\.exitCode != null/);
   assert.match(practice, /result\.time != null/);
   assert.match(practice, /result\.memory != null/);

@@ -1012,8 +1012,8 @@ try {
     interrupted: Boolean(document.querySelector("#cf-practice-results .cf-practice-result.interrupted")),
     status: document.getElementById("cf-practice-run-status")?.textContent || ""
   }));
-  if (!remoteDisconnectState.runDisabled || !remoteDisconnectState.interrupted) {
-    fail("an active remote execution did not cancel cleanly or remained incorrectly runnable while offline: " + JSON.stringify(remoteDisconnectState));
+  if (!remoteDisconnectState.interrupted) {
+    fail("an active remote execution did not cancel cleanly: " + JSON.stringify(remoteDisconnectState));
   }
   releaseDisconnectPoll?.();
   await page.waitForTimeout(100);
@@ -1562,8 +1562,8 @@ try {
   const offlineMathStyle = await offlinePage.locator("#cf-practice-statement .katex").evaluate(element => getComputedStyle(element).fontFamily);
   if (!offlineMathStyle.includes("KaTeX_Main")) fail("the cold offline statement did not load the cached KaTeX stylesheet");
   if (await offlinePage.locator("#cf-practice-code").inputValue() !== code) fail("the offline workspace did not restore its local draft");
-  if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("compatible local runtime")
-    || !(await offlinePage.locator("#cf-practice-run-help").textContent()).includes("compatible local C++ runtime")) {
+  if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("requires the offline compiler")
+    || !(await offlinePage.locator("#cf-practice-run-help").textContent()).includes("Download the offline compiler")) {
     fail("offline execution limitation was not communicated in the status and editor help");
   }
 
@@ -1605,7 +1605,9 @@ try {
 
   await offlinePage.locator("#cf-practice-custom-tests summary").click();
   await offlinePage.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
-  if (!(await offlinePage.locator("#cf-practice-custom-run").isDisabled())) fail("custom test execution remained enabled without an internet connection");
+  // Run stays clickable without a compiler, so the click explains what to do instead of running.
+  await offlinePage.locator("#cf-practice-custom-run").click();
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("offline compiler"), null, { timeout: 10000 });
   await offlinePage.locator("#cf-practice-custom-label").fill("Offline-created test");
   await offlinePage.locator("#cf-practice-custom-input").fill("5 7");
   await offlinePage.locator("#cf-practice-custom-save").click();

@@ -1245,7 +1245,7 @@ int main() {
       editor.disabled = false;
       setDraftStatus('Loading saved draft…');
       void loadDraft(pack.problem);
-      $('cf-practice-run-status').textContent = 'Offline problem copy loaded. ' + (pack.assetSummary ? (Number(pack.assetSummary.unavailable) ? Number(pack.assetSummary.unavailable) + ' statement image(s) were not stored and may be missing offline. ' : 'Detected statement images were stored. ') : 'Statement image coverage is unknown. ') + 'Running code requires a compatible local runtime or an internet connection for the remote provider.';
+      $('cf-practice-run-status').textContent = 'Offline problem copy loaded. ' + (pack.assetSummary ? (Number(pack.assetSummary.unavailable) ? Number(pack.assetSummary.unavailable) + ' statement image(s) were not stored and may be missing offline. ' : 'Detected statement images were stored. ') : 'Statement image coverage is unknown. ') + 'Running code requires the offline compiler.';
       $('cf-practice-results').innerHTML = '';
       void renderCustomTests(pack.problem);
       updateExecutionAvailability();

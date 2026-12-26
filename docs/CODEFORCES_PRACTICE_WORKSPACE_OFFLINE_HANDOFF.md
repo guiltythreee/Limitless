@@ -1415,3 +1415,7 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - Automated keyboard/accessibility assertions passed before merge. Manual screen-reader review is still outstanding and must be tracked separately; no screen-reader acceptance is claimed.
 - The merge freshness gate automatically dispatched the existing Cloudflare production release workflow. Deployment run [#1851](https://github.com/guiltythreee/Limitless/actions/runs/51288992648) completed successfully. Deployed Worker version: `a7589a95-1c16-4bfa-9261-a10794d3693d`. The deployment verified published Codeforces assets, study routes, production search, Maths Trainer and open-source tooling assets. Production stress execution remains disabled until the worker-backed provider safety requirements are met.
 - Older status notes in this handoff that say tests are pending or the PR remains draft are historical checkpoints; this section is authoritative for current merge status.
+
+## 2026-12-26: Judge0 removed
+
+Owner decision: the workspace no longer uses Judge0 or any remote runner. Sample, custom and stress tests run only through the on-device compiler (`codeforces-local-compiler.js`), and the Worker no longer exposes `/api/code-execution`. This supersedes earlier Judge0 notes in this document.
