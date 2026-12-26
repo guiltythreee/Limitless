@@ -8,6 +8,7 @@ import { clearDraft, latestByQuestion, recordAttempt, recordTest, saveDraft, tog
 import { MISTAKE_CATEGORIES, buildRevisionList, mistakeCategoryLabel, type MistakeCategory } from "../../../shared/studies/mistakes";
 import { analyzeProbabilityLearning } from "../lib/learning-intelligence";
 import { fmtTime } from "../lib/stats";
+import { summarizePracticeProgress } from "../lib/practice-progress";
 import {
   clearPlayerAnswer,
   createLearningPlayerSession,
@@ -62,15 +63,10 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
   // Count distinct questions with a saved submitted attempt, not raw retries.
   // This is the learner-visible progress measure for both All Questions and
   // chapter-scoped practice; it deliberately does not mark a lesson complete.
-  const practiceProgress = useMemo(() => {
-    const scopeKeys = new Set(pool.map((question) => question.key));
-    const scopedAttempts = store.attempts.filter((attempt) => scopeKeys.has(attempt.q));
-    return {
-      attempted: new Set(scopedAttempts.map((attempt) => attempt.q)).size,
-      submissions: scopedAttempts.length,
-      total: pool.length,
-    };
-  }, [pool, store.attempts]);
+  const practiceProgress = useMemo(
+    () => summarizePracticeProgress(pool.map((question) => question.key), store.attempts),
+    [pool, store.attempts],
+  );
   const practiceProgressPercent = practiceProgress.total
     ? Math.round((practiceProgress.attempted / practiceProgress.total) * 100)
     : 0;
