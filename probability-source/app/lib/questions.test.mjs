@@ -762,3 +762,48 @@ test("independent cold-solve checks for limit theorems and concentration bounds"
   nearOption("new-R25", 0.0142, 0.001, 3);
   nearOption("new-V20", 0.770, 0.001, 0);
 });
+
+
+test("independent cold-solve checks for conditioning, Bayes and base-rate reversals", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const key = (source, expectedIndex) => {
+    const item = bySource.get(source);
+    assert.ok(item, "missing reviewed question " + source);
+    assert.equal(item.answer, expectedIndex, source);
+    return item.options[item.answer];
+  };
+  const nearOption = (source, expected, tolerance, index) => {
+    const option = key(source, index).replaceAll(",", "").replace("%", "");
+    const fraction = option.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
+    const leadingNumber = option.match(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i);
+    const actual = fraction
+      ? Number(fraction[1]) / Number(fraction[2])
+      : leadingNumber
+        ? Number(leadingNumber[0])
+        : Number.NaN;
+    assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
+    assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
+  };
+
+  nearOption("new-P02", 0.5, 0, 0);
+  nearOption("new-N03", 7 / 11, 1e-12, 1);
+  nearOption("new-N05", 1 / 3, 1e-12, 2);
+  nearOption("new-N06", 0.5, 0, 1);
+  nearOption("new-P01", 13 / 27, 1e-12, 1);
+  nearOption("new-N01", 0.5, 0, 1);
+  nearOption("new-F10", 2 / 3, 1e-12, 0);
+  nearOption("new-P07", 128 / 227, 0.001, 0);
+  nearOption("new-N02", 0.729 / (0.008 + 0.125 + 0.729), 0.001, 3);
+  nearOption("new-F08", 12 / 29, 0.001, 0);
+  nearOption("new-G01", 0.18 / 0.25, 0, 0);
+  nearOption("new-G02", 0.8, 0, 1);
+  nearOption("new-G03", (0.7 ** 5 * 0.3) / (0.7 ** 5 * 0.3 + 0.5 ** 6), 0.001, 2);
+  nearOption("new-W23", 1000, 0, 1);
+  nearOption("new-W24", 80 / 125, 0, 3);
+  nearOption("new-SP1", (1 / 5000000) / (1 / 5000000 + (1 - 1 / 5000000) / 1000000), 0.001, 3);
+  key("new-W22", 2);
+  key("repair-345", 0);
+  nearOption("new-M15", 0.8 * (17 / 20) + 0.2 * (10 / 80), 0, 0);
+  nearOption("new-K28", 0.5, 0, 0);
+  nearOption("new-F07", 244 / 495, 0.001, 1);
+});
