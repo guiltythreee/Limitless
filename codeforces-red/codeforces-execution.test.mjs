@@ -4,9 +4,48 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const source = readFileSync(new URL("./codeforces-execution.js", import.meta.url), "utf8");
-test("no remote execution provider exists, so source code cannot leave the device", () => {
-  const window = { CustomEvent: class {}, dispatchEvent: () => true };
-  runInNewContext(source, { window });
-  assert.equal(window.LimitlessCodeforcesExecution.getProviders().length, 0);
-  assert.equal(window.LimitlessCodeforcesExecution.selectProvider({ language: "cpp17" }), null);
+
+function loadExecution(available) {
+  const calls = [];
+  class CustomEvent { constructor(type) { this.type = type; } }
+  const window = {
+    location: { origin: "https://limitless.example" },
+    document: { querySelector: () => null },
+    fetch: async (url, options) => {
+      calls.push({ url: String(url), options });
+      return { ok: true, json: async () => ({ available }) };
+    },
+    setTimeout, clearTimeout, CustomEvent, dispatchEvent: () => true, addEventListener: () => {}
+  };
+  runInNewContext(source, { window, URL, Set, Object, String, Number, Boolean, Error, TypeError, DOMException, Promise });
+  return { execution: window.LimitlessCodeforcesExecution, calls };
+}
+
+test("remote execution remains disabled when the Worker has no configured endpoint", async () => {
+  const { execution, calls } = loadExecution(false);
+  await execution.refreshJudge0Availability();
+  assert.equal(execution.getJudge0Availability().available, false);
+  assert.equal(execution.getProviders().length, 0);
+  assert.equal(execution.selectProvider({ language: "cpp17" }), null);
+  assert.ok(calls.length >= 1);
+  assert.ok(calls.every(call => call.url === "https://limitless.example/api/code-execution/config"));
+  assert.equal(calls.some(call => call.url.includes("/submissions")), false);
+});
+
+test("configured online execution is an explicit fallback behind the local provider", async () => {
+  const { execution, calls } = loadExecution(true);
+  await execution.refreshJudge0Availability();
+  assert.equal(execution.getJudge0Availability().available, true);
+  assert.equal(execution.getJudge0Endpoint(), "https://limitless.example/api/code-execution/submissions");
+  assert.equal(execution.selectProvider({ language: "cpp17" }), null, "the online provider is never selected implicitly");
+  assert.equal(execution.selectProvider({ language: "cpp17", providerId: "judge0-compatible" })?.id, "judge0-compatible");
+  assert.equal(execution.selectProvider({ language: "python" }), null);
+  const unregisterLocal = execution.registerProvider({
+    id: "local-test", label: "Local test", priority: 10, requiresNetwork: false,
+    canExecute: context => context.language === "cpp17", execute: async () => ({ status: "Accepted" })
+  });
+  assert.equal(execution.selectProvider({ language: "cpp17" })?.id, "local-test");
+  assert.equal(execution.selectProvider({ language: "cpp17", providerId: "judge0-compatible" })?.id, "judge0-compatible");
+  unregisterLocal();
+  assert.ok(calls.every(call => call.url === "https://limitless.example/api/code-execution/config"));
 });

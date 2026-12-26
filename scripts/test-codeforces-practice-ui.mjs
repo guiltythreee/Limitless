@@ -133,7 +133,7 @@ assert.ok(practice.includes("new BroadcastChannel('limitless-codeforces-drafts-v
 assert.ok(html.includes('id="cf-practice-draft-history"'), "the editor exposes saved draft history");
 assert.ok(html.includes('data-draft-conflict-choice="current"'), "the learner can choose the latest saved draft");
 assert.ok(html.includes('data-draft-conflict-choice="mine"'), "the learner can preserve and promote their own conflicting draft");
-assert.ok(serviceWorker.includes("limitless-codeforces-shell-v13"), "the offline shell version changes for durable draft UI");
+assert.ok(serviceWorker.includes("limitless-codeforces-shell-v14"), "the offline shell version changes for durable draft UI");
 assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalogue action opens the selected problem");
 assert.match(catalogue, /workspace\.html\?problem=' \+ encodeURIComponent\(String\(p\.contestId\) \+ String\(p\.index\)\)/, "catalogue action opens the selected problem in the workspace");
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
@@ -144,7 +144,7 @@ assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtSta
 assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
 assert.match(practice, /provider\.requiresNetwork/, "execution availability follows the selected provider network requirement");
 assert.match(practice, /executionProviderFor/, "sample and custom tests select a provider through the shared interface");
-assert.match(serviceWorker, /limitless-codeforces-shell-v13/, "offline shell cache version changes when cached practice assets change");
+assert.match(serviceWorker, /limitless-codeforces-shell-v14/, "offline shell cache version changes when cached practice assets change");
 assert.ok(serviceWorker.includes("const KATEX_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/'"), "the Codeforces offline shell pins the existing KaTeX release");
 assert.ok(serviceWorker.includes("const KATEX_SCRIPTS = [KATEX_BASE + 'katex.min.js', KATEX_BASE + 'contrib/auto-render.min.js']"), "the offline shell preloads both KaTeX renderer scripts");
 assert.match(serviceWorker, /katexCss\.matchAll/, "the offline shell discovers every font referenced by the KaTeX stylesheet");
@@ -167,9 +167,14 @@ assert.match(stressWorkbench, /listCustomTests/, "saved counterexamples reuse th
 assert.match(stressWorkbench, /AbortController/, "the learner can cancel an active stress run");
 assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded");
 assert.match(html, /codeforces-execution\.js/, "the provider registry loads before the practice controller");
-assert.match(execution, /registerProvider/, "local and remote execution adapters can register through one interface");
 assert.match(execution, /selectProvider/, "the workspace can select a compatible execution provider");
-assert.doesNotMatch(execution, /judge0/i, "no remote execution service is registered");
+assert.match(execution, /refreshJudge0Availability/, "the optional online provider is discovered through the Worker config endpoint");
+assert.match(execution, /judge0-compatible/, "the configured online provider has a stable registry identity");
+assert.ok(!execution.includes("https://ce.judge0.com"), "the public Judge0 service is not hard-coded");
+assert.match(practice, /Retry with online runner/, "local compilation errors offer an explicit online retry when configured");
+assert.match(practice, /Online retry sends your source code and test input/, "online retry discloses source/input transfer before the learner selects it");
+assert.match(practice, /Run with online runner/, "when no local compiler is ready, the online runner requires a separate learner action");
+assert.match(practice, /Do not continue if you do not want to share them/, "the online action discloses source and input transfer before consent");
 assert.ok(html.includes('katex.min.css') && html.includes('crossorigin="anonymous"'), 'Codeforces statement workspace loads the shared KaTeX stylesheet with CORS enabled for the service-worker cache');
 assert.ok(html.includes('auto-render.min.js') && html.includes('crossorigin="anonymous"'), 'Codeforces statement workspace loads KaTeX auto-render with CORS enabled for the service-worker cache');
 assert.ok(practice.includes('left: ' + String.fromCharCode(39) + String.fromCharCode(36).repeat(3) + String.fromCharCode(39)), 'Codeforces triple-dollar math delimiters are recognised');
@@ -222,13 +227,17 @@ function executionApi() {
   return { api: window.LimitlessCodeforcesExecution, events: window.events };
 }
 const { api: registry, events } = executionApi();
-assert.equal(registry.selectProvider({ language: "cpp17" }), null, "nothing runs until the offline compiler registers");
+assert.equal(registry.selectProvider({ language: "cpp17" }), null, "nothing runs until an available provider registers");
 const unregister = registry.registerProvider({ id: "local-test", label: "Local test", priority: 10, requiresNetwork: false, canExecute: (context) => context.language === "cpp17", execute: async () => ({ status: "Accepted", stdout: "" }) });
 assert.equal(registry.selectProvider({ language: "cpp17" })?.id, "local-test");
+const unregisterOnline = registry.registerProvider({ id: "judge0-compatible", label: "Configured online runner", priority: 100, requiresNetwork: true, canExecute: context => context.language === "cpp17", execute: async () => ({ status: "Accepted" }) });
+assert.equal(registry.selectProvider({ language: "cpp17" })?.id, "local-test");
+assert.equal(registry.selectProvider({ language: "cpp17", providerId: "judge0-compatible" })?.id, "judge0-compatible");
+unregisterOnline();
 assert.equal(registry.selectProvider({ language: "rust" }), null, "unsupported languages have no accidental provider");
 unregister();
 assert.equal(registry.selectProvider({ language: "cpp17" }), null, "provider unregister removes its adapter");
-assert.equal(events.filter((event) => event === "limitless:execution-providers-changed").length, 2, "registration and removal both notify the workspace");
+assert.equal(events.filter((event) => event === "limitless:execution-providers-changed").length, 4, "provider registration and removal both notify the workspace");
 
 process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
 
@@ -265,6 +274,8 @@ assert.match(practice, /function restoreWorkspaceReturnFocus\(\)/, "practice res
 assert.match(practice, /Array\.from\(fallbacks\)\.find\(element => !element\.closest\('\[hidden\]'\)\)/, "focus restoration skips catalogue targets hidden by the current view");
 assert.match(practice, /function draftStorageFailureMessage\(error, recoveryAvailable\)/, "draft quota failures explain whether the browser recovery copy is available");
 assert.match(practice, /function customTestStorageFailureMessage\(error, operation\)/, "custom-test quota failures preserve and explain the existing draft and tests");
+assert.match(practice, /function retryWithOnlineRunner\(button, testsToRun, suiteLabel\)/, "online retries update custom-test status through the explicit consent path");
+assert.match(practice, /setCustomStatus\(completed\s*\?\s*\'Custom test run finished/, "custom-test status reflects completion after an online retry");
 assert.match(browserAudit, /Quota-failed checkpoint/, "browser acceptance covers named-checkpoint quota failure without replacing prior versions");
 assert.match(browserAudit, /Quota-failed test/, "browser acceptance covers custom-test quota failure without changing saved tests or editor drafts");
 assert.match(browserAudit, /localExecutionAcrossDisconnect/, "browser acceptance proves local execution survives a network disconnect");
