@@ -168,13 +168,13 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 test("the curated final bank covers every Probability lesson", () => {
   assert.equal(activeQuestions.length, 639);
-  assert.equal(allQuestions.length, 645);
-  assert.equal(archivedQuestions.length, 6);
+  assert.equal(allQuestions.length, 646);
+  assert.equal(archivedQuestions.length, 7);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 639);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 645);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 646);
   assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 600);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 39);
-  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 604);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 605);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
@@ -1480,9 +1480,9 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   const chapter2 = activeQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
   const archivedChapter2 = archivedQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
   assert.equal(chapter2.length, 69);
-  assert.equal(archivedChapter2.length, 6);
+  assert.equal(archivedChapter2.length, 7);
   assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 2);
-  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 4);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 5);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 69);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
@@ -1496,6 +1496,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
     "ch2-total-probability-02": "total-probability:10",
     "ch2-total-probability-03": "total-probability:11",
     "ch2-total-probability-04": "total-probability:12",
+    "ch2-total-probability-05": "total-probability:13",
     "ch2-bayes-01": "bayes:10",
     "ch2-bayes-02": "bayes:11",
     "ch2-bayes-03": "bayes:12",
@@ -1505,7 +1506,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   }
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
-  for (const key of ["conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:7", "bayes:5"]) {
+  for (const key of ["conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "bayes:5"]) {
     assert.ok(retiredQuestionKeys.has(key));
     assert.equal(activeQuestions.some((question) => question.key === key), false);
     assert.equal(activeQuestionByKey[key], undefined);
@@ -1516,6 +1517,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(questionByKey["conditional-independence:10"].item.source, "bayes-foundations-b05");
   assert.equal(questionByKey["conditional-independence:11"].item.source, "bayes-foundations-b06");
   assert.equal(questionByKey["total-probability:2"].item.source, "legacy-319");
+  assert.equal(questionByKey["total-probability:6"].item.source, "legacy-320");
   assert.equal(questionByKey["bayes:5"].item.source, "new-N02");
   assert.equal(questionByKey["total-probability:7"].item.source, "new-M02");
   assert.match(questionByKey["total-probability:7"].item.question, /three machines/i);
@@ -1529,6 +1531,14 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.ok(covarianceIdentity.explanation.includes("p(1-p)(a₁-a₀)(b₁-b₀)"));
   const p = 0.5, a1 = 0.9, a0 = 0.1, b1 = 0.9, b0 = 0.1;
   assert.ok(Math.abs(p * (1 - p) * (a1 - a0) * (b1 - b0) - 0.16) < 1e-12);
+  const regimeMixture = questionByKey["total-probability:13"].item;
+  assert.equal(regimeMixture.source, "ch2-total-probability-05");
+  assert.equal(regimeMixture.answer, 0);
+  assert.ok(regimeMixture.explanation.includes("(2e⁻¹+e⁻³)/3"));
+  assert.ok(regimeMixture.explanation.includes("1/(2e²+1)"));
+  const quietProbability = (2 * Math.exp(-1) + Math.exp(-3)) / 3;
+  const turbulentQuietJoint = Math.exp(-3) / 3;
+  assert.ok(Math.abs(turbulentQuietJoint / quietProbability - 1 / (2 * Math.E ** 2 + 1)) < 1e-12);
   const predictive = questionByKey["bayes:12"].item;
   assert.equal(predictive.source, "ch2-bayes-03");
   assert.equal(predictive.answer, 0);
