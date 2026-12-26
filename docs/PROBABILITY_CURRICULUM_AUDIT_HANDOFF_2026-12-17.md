@@ -173,3 +173,57 @@ Validation boundary: the passing PR #580 workflow is historical implementation e
 - Reuse decision: **Borrow** the existing `StudyContentRef.kind` / `parentId` contract, shared registry validation, Worker nested-tree builder and dashboard recursive renderer. No new registry or dashboard UI was created.
 - Validation boundary: PR #825 exact-head CI and generated-catalogue freshness are pending. This integration exposes source-backed navigation structure only; it does not certify Probability curriculum quality or close any of issue #535's academic review gates.
 - Preservation: lesson/question IDs, routes, pathways, grading and progress storage contracts are unchanged.
+
+
+---
+
+## Probability content and audit refresh — 26 December 2026
+
+**Working PR:** [#1542](https://github.com/guiltythreee/Limitless/pull/1542)  
+**Verified source head:** `f1087dd956ed91019ee7ab8232a8846ff0829a2c`  
+**State:** Draft and unmerged. The Probability export workflow's publish job was skipped; no production deployment was initiated.
+
+### Current source inventory
+
+- Coverage ledger: **35 areas** — 10 Core, 17 Elective, 7 Enrichment and 1 Planned.
+- Canonical catalogue: **63 lessons** — 32 Core, 24 Elective and 7 Enrichment.
+- All 63 published lessons map to exactly one coverage area; no duplicate or unresolved lesson references remain.
+- Active assessment bank: **631 items across 63 lessons** — 590 multiple-choice items (including 9 multi-select items) and 41 numeric-response items.
+- Current difficulty labels: 68 Easy, 314 Medium and 249 Hard. These are difficulty labels, not cognitive-demand categories; they do **not** establish the requested conceptual / routine / multi-step / unfamiliar-application / proof-counterexample / mixed-advanced distribution.
+- Five learning pathways are defined over the shared lesson catalogue. A new regression test checks that every lesson assigned to a coverage area is present in each pathway named by that area. The audit found and corrected 15 omissions; the current mismatch count is zero.
+
+### Mathematical and assessment verification added
+
+The Probability test suite now contains 34 tests covering, among other things:
+
+- Numeric-response precision, rounding intervals and independently calculated numeric answer keys.
+- Multi-select answer sets, partial-credit grading, invalid/duplicate selections and printed answer labels.
+- Core and advanced cold-solve samples across counting, conditioning, Bayes, distributions, conditional expectation, order statistics, generating functions, stochastic processes, reliability, inference, Monte Carlo, Brownian motion, OU processes, copulas, heavy tails and MCMC.
+- Assumptions behind unbounded stopping-time identities and limiting arguments in optional-stopping examples.
+- The shrinking-interval Uniform(0,1) example's support boundary and continuity-from-above reasoning.
+- The distinction between mutually exclusive defect types and an exhaustive partition: an item may have none of the listed defect types.
+- Exact coverage-to-pathway alignment.
+
+These checks materially improve confidence, but they do not mean that every one of the 631 questions has been independently cold-solved. The six-category cognitive-demand mix also remains unmeasured because the bank currently records difficulty rather than those cognitive categories.
+
+### Scope boundary
+
+The remaining Planned area is **Stochastic calculus foundations**, explicitly outside the current Probability course's taught scope. It records future work on the Itô integral, quadratic variation, Itô's lemma, SDEs and theorem-level conditions for Girsanov changes of measure. Brownian motion and change of measure are already taught prerequisites; no lesson or assessment is falsely claimed for the planned material. Continuous-time pricing and hedging applications remain in Quant Trading rather than being duplicated in Probability.
+
+### Exact-head validation
+
+- [Build Probability — exact head](https://github.com/guiltythreee/Limitless/actions/runs/51917187607): **passed**, including the curriculum/question-quality checks, evidence tests, numeric precision tests, TypeScript, static build/export, and downloaded-lesson offline acceptance.
+- [Site navigation contract — exact head](https://github.com/guiltythreee/Limitless/actions/runs/51917187669): **passed**.
+- Probability export publishing was **skipped**. The validated export was uploaded as a workflow artifact only.
+
+The earlier 17 December source checkpoint above is historical. Its counts of 33 Core lessons and two Planned areas are superseded by this refresh: the current ledger has 32 Core lessons and one Planned area.
+
+### Remaining acceptance work
+
+1. Complete the full-bank independent cold-solve audit; the current automated checks cover explicit samples, not every item.
+2. Add or otherwise record the six cognitive-demand categories before claiming the requested problem-bank distribution.
+3. Complete accessibility and first-use review; the structural and browser build checks are not an accessibility certification.
+4. Keep scheduled spaced retrieval marked as not implemented unless a deliberate, tested review schedule is added.
+5. Keep Stochastic calculus foundations as a separate planned extension until its lessons, derivations and assessments are actually authored and verified.
+
+No lesson IDs, question IDs, pathways' stable IDs, grading semantics or learner progress records were reset. PR #1542 remains Draft and unmerged.
