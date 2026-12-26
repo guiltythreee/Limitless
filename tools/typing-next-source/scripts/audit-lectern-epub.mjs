@@ -523,6 +523,8 @@ try {
   assert.ok(Number(await progress.getAttribute("value")) > 0, "navigating to Chapter Two must advance whole-book reading progress");
   assert.ok(/^[0-9]+%$/.test(await page.locator(".lc-epub-progress-label").textContent()), "EPUB progress label must show the current reading percentage");
   await page.locator('select[aria-label="Text size"]').selectOption("140%");
+  await page.getByLabel("Reading font", { exact: true }).selectOption("Georgia, serif");
+  await page.getByLabel("Line spacing", { exact: true }).selectOption("1.55");
   await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
   const beforeReload = await page.evaluate(async () => {
@@ -570,6 +572,17 @@ try {
     "the service-worker cache must contain application assets, never learner book files");
   const restoredFrame = await frameContaining("#epub-two");
   await restoredFrame.locator("#epub-two").waitFor({ timeout: 20_000 });
+  assert.equal(await page.locator('select[aria-label="Text size"]').inputValue(), "140%",
+    "EPUB text size preference must survive an offline reload");
+  assert.equal(await page.getByLabel("Reading font", { exact: true }).inputValue(), "Georgia, serif",
+    "EPUB font preference must survive an offline reload");
+  assert.equal(await page.getByLabel("Line spacing", { exact: true }).inputValue(), "1.55",
+    "EPUB line-spacing preference must survive an offline reload");
+  await page.waitForFunction(() => {
+    const frame = [...document.querySelectorAll(".lc-epub-page iframe")].find(item => item.contentDocument?.body?.textContent?.includes("distinctive passage"));
+    return frame && getComputedStyle(frame.contentDocument.body).fontFamily.includes("Georgia") &&
+      getComputedStyle(frame.contentDocument.body).lineHeight !== "normal";
+  }, null, { timeout: 20_000 });
   await page.getByRole("button", { name: "Notes", exact: true }).click();
   await page.getByText("My EPUB note survives a reload.").waitFor();
   await page.getByRole("button", { name: "Highlights", exact: true }).click();
