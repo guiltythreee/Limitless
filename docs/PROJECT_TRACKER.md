@@ -8,7 +8,7 @@
 - Logical Reasoning export PR #1559 is merged.
 - Project tracker checkpoint PR #1564 is merged.
 - Probability curriculum and learner progress PR #1581 is merged as `36ffb74885a1babde6004d8c1ced0750735bc02a`; exact-head checks completed with 32 successes, 15 skips and no failures.
-- Probability static export refresh PR #1587 is merged as `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`; its freshness-gated Cloudflare deployment is being verified.
+- Probability static export refresh PR #1587 is merged as `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`; deployment [#51942724127](https://github.com/guiltythreee/Limitless/actions/runs/51942724127) succeeded with Worker version `c9ab899b-decc-4974-8772-70133d6fe1a5`. Production verification passed Bookkeys 2/2, Maths Trainer 10/10, and a 379-document search index with six CP/ICPC lessons.
 - Codeforces Problem Explorer deep-link PR #1585 is merged as `1e1bf92a39bee7cbe5b302f1e8f6f5dfb26bcbad`; its production deployment succeeded with Worker version `f96980fa-aa0d-45a4-9004-cb18f0a126cd` ([run #51941422691](https://github.com/guiltythreee/Limitless/actions/runs/51941422691)).
 - The release workflows for #1556 and #1559 passed static freshness validation. The actual Worker deployment and production smoke steps were skipped, and the live-site marker succeeded. No new Worker deployment/version was created for those merges.
 - #1564 changed only this tracker. No production release was triggered.
