@@ -1499,6 +1499,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   const archivedChapter2 = archivedQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
   assert.equal(chapter2.length, 68);
   assert.equal(archivedChapter2.length, 10);
+  assert.equal(chapter2.length + archivedChapter2.length, 78);
   assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 2);
   assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 8);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 68);
