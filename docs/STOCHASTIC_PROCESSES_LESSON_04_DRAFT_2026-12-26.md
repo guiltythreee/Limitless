@@ -91,6 +91,36 @@ The exact theorem can be stated in more general dimensions and with standard coe
 
 This is a sufficient condition, not a necessary condition. Failure of the condition does not prove that no solution exists or that uniqueness fails.
 
+### A one-dimensional modulus criterion for pathwise uniqueness
+
+The global Lipschitz theorem is not the only available uniqueness result. A useful scalar sufficient criterion is the Yamada–Watanabe modulus condition. Consider
+\[
+dX_t=b(t,X_t)dt+\sigma(t,X_t)dW_t.
+\]
+Assume the drift is Lipschitz in the state uniformly in time,
+\[
+|b(t,x)-b(t,y)|\leq L|x-y|,
+\]
+and there is a non-decreasing modulus \(\rho:[0,\infty)\to[0,\infty)\), positive on \((0,\infty)\), with \(\rho(0)=0\), such that
+\[
+|\sigma(t,x)-\sigma(t,y)|\leq \rho(|x-y|)
+\]
+and
+\[
+\boxed{\int_{0+}\frac{du}{\rho(u)^2}=\infty.}
+\]
+Under the standard scalar SDE setup and existence framework, this condition implies pathwise uniqueness. It is a sufficient criterion, not an if-and-only-if classification. Other versions permit different drift hypotheses, but their exact assumptions must be checked before use.
+
+For \(\sigma(x)=|x|^\alpha\), \(0<\alpha<1\), the inequality
+\[
+\big||x|^\alpha-|y|^\alpha\big|\leq |x-y|^\alpha
+\]
+allows \(\rho(u)=u^\alpha\). Then
+\[
+\int_0^1u^{-2\alpha}du
+\]
+diverges exactly when \(\alpha\geq\tfrac12\). Thus this criterion proves pathwise uniqueness in the range \(\alpha\geq\tfrac12\); when \(0<\alpha<\tfrac12\), it is inconclusive. Do not infer non-uniqueness from the failure of a sufficient test.
+
 ### Local Lipschitz and explosion
 
 Local Lipschitz continuity can give a unique solution up to an explosion time, but it does not by itself guarantee that the solution exists for every finite time.
@@ -232,5 +262,8 @@ The examples are mathematically distinct. GBM preserves positivity because its e
 - GBM: the explicit exponential candidate is strictly positive and Itô verification confirms the equation; standard theorem separately gives uniqueness.
 - OU: integrating factor is deterministic finite variation, so no quadratic covariation term is added; the stochastic integral has deterministic integrand and is Gaussian.
 - OU limiting law is invariant when the initial law is the invariant Gaussian; a fixed deterministic initial point gives convergence in distribution but not stationarity at finite times.
-- The sublinear-diffusion checkpoint deliberately requires theorem-level research/derivation; do not publish an answer until its exact uniqueness statement and hypotheses are independently checked.
+- The scalar Yamada–Watanabe modulus criterion is stated with a Lipschitz drift, a diffusion modulus \(\rho\), and the divergence condition \(\int_{0+}\rho(u)^{-2}du=\infty\). It is presented as sufficient, not necessary.
+- For \(\sigma(x)=|x|^\alpha\), the modulus integral diverges exactly when \(\alpha\geq1/2\); below that threshold the criterion is inconclusive and does not establish non-uniqueness.
+- The Yamada–Watanabe weak-existence/pathwise-uniqueness principle is kept distinct from the modulus criterion; its framework hypotheses must be checked.
+- No external text, exercises, solutions, code, or figures are copied.
 - No external text, exercises, solutions, code, or figures are copied.
