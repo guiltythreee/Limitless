@@ -563,3 +563,10 @@ The distinction is the host's information and selection rule, not merely the num
 - Active Chapter 2: **69 questions** — 21 Conditional, 25 Conditional Independence, 11 Total Probability, 12 Bayes.
 - Historical Chapter 2: **77 entries**, including eight archived questions.
 - Active Chapter 2 provisional primary-demand classification: 6 conceptual, 16 routine, 28 multi-step, 9 unfamiliar applications, 7 proofs/counterexamples, and 3 mixed-advanced. This remains a targeted classification rather than a full-bank certification.
+
+
+## Phase 15: make the dependent-signal Bayes distractor diagnostically meaningful
+
+The fourth option in `bayes:11` (`ch2-bayes-02`) was previously (4/13), with no clear derivation from a common reasoning error. It is replaced by (5/8), the exact joint likelihood ratio (P(E_1,E_2\mid H)/P(E_1,E_2\mid H^c)=0.25/0.4). The explanation now distinguishes that likelihood ratio from the posterior probability: equal prior odds convert likelihood ratio (5/8) into posterior probability (5/(5+8)=5/13).
+
+A regression assertion checks both the option and the distinction in its rationale. The correct answer, question key, priors, joint likelihoods and all learner records are unchanged.
