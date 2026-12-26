@@ -328,3 +328,12 @@ CI run [#51423381339](https://github.com/guiltythreee/Limitless/actions/runs/514
 External traffic-gate operation, Supabase-managed PITR/backup coverage and the
 live restore procedure remain unverified; independent human review is also
 required before production authorization.
+
+
+## Current-main safety correction — 26 December 2026
+
+- The restore-generation control row is now **disabled by default** in both the fresh-install schema and the ordered upgrade migration. Applying the migration does not activate cloud sync.
+- The disposable two-browser CI harness explicitly enables the fence only inside its ephemeral local Supabase database. The pgTAP fixture enables it only for the test transaction.
+- Production activation remains a separate operator action after backup/PITR restore evidence, a closed traffic-gate rehearsal, active-client compatibility review and explicit authorization. After any production restore, keep traffic closed, rotate the generation, verify the new generation, then enable the fence and reopen traffic.
+- Migration files use standard 14-digit Supabase timestamp prefixes. The upgrade order remains revision/CAS, allowlist/RLS, then restore-generation fencing.
+- Current reconciliation PR: #1614. Exact-head Node, disposable PostgreSQL/pgTAP, local two-browser acceptance and cross-workflow validation are pending. No production migration, database write, sync activation or deployment has occurred.
