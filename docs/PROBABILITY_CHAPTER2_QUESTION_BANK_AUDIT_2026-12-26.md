@@ -521,3 +521,13 @@ The question also tests the failure of a common shortcut: replacing a random reg
 - Active Chapter 2: **69 questions** — 21 Conditional, 25 Conditional Independence, 11 Total Probability, 12 Bayes.
 - Historical Chapter 2: **76 entries**, including seven archived questions.
 - Active Chapter 2 provisional primary-demand classification: 6 conceptual, 17 routine, 27 multi-step, 9 unfamiliar applications, 7 proofs/counterexamples, and 3 mixed-advanced. This is still a targeted classification, not a full-bank certification.
+
+
+## Phase 13: correct two Bayes distractor rationales
+
+A close distractor review found two explanation defects that a schema-only check would not detect:
+
+1. In `bayes:0` (`repair-348`), the option (1/4) was described incorrectly. It is the joint probability of choosing the fair coin and then observing heads, not a path involving the double-headed coin. The rationale now identifies the correct joint event.
+2. In `bayes:10` (`ch2-bayes-01`), the (4/53) distractor corresponds exactly to updating with only one of the two likelihood-ratio-4 signals. The previous explanation did not identify that error. The distractor (1/5) was also too arbitrary; it is replaced by (0.32), the result of incorrectly multiplying the prior probability (0.02) directly by the joint likelihood ratio (16). The revised explanation explicitly distinguishes prior odds from prior probability.
+
+Regression assertions now protect both rationales and the new option value. Correct answers and question keys are unchanged. This is a distractor/explanation correction, not a new question or retirement.
