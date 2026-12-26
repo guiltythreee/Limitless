@@ -539,8 +539,10 @@ try {
     ariaValueText: await progress.getAttribute("aria-valuetext"),
     label: await page.locator(".lc-epub-progress-label").textContent()
   }));
-  assert.match(await progress.getAttribute("aria-valuetext"), /^\d+% read$/, "EPUB progress must expose an accessible percentage");
-  assert.match(await page.locator(".lc-epub-progress-label").textContent(), /^\d+%$/, "EPUB progress label must show the current reading percentage");
+  const progressText = await progress.getAttribute("aria-valuetext");
+  assert.ok(/^[0-9]+% read$/.test(progressText || ""), "EPUB progress must expose an accessible percentage");
+  assert.ok(Number(await progress.getAttribute("value")) > 0, "navigating to Chapter Two must advance whole-book reading progress");
+  assert.ok(/^[0-9]+%$/.test(await page.locator(".lc-epub-progress-label").textContent()), "EPUB progress label must show the current reading percentage");
   await page.locator('select[aria-label="Text size"]').selectOption("140%");
   await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
