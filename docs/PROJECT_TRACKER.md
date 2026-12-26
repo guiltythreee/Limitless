@@ -3,6 +3,7 @@
 **Verified base:** `d5454b67cc694d6b51c55b3c20c298d95153ee43`.  
 **Draft branch:** `draft/metallurgy-semester-4-curriculum-20261226`.  
 **Draft commit:** `1468f1c7e55879b9b70e520130f2593483315af3`.
+**Review PR:** [#1586](https://github.com/guiltythreee/Limitless/pull/1586) (Draft; documentation-only). The target `main` advanced to `01b66409cc030ad7909cac7d5e64a288db5f3da8` while this draft was prepared; the PR diff contains only the curriculum draft and this tracker.
 
 ## Metallurgy Semester 4 curriculum — draft only
 
