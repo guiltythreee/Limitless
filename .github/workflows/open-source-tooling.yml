@@ -290,6 +290,10 @@ jobs:
           python tooling/math_verification/validate_manifest.py --manifest tooling/math_verification/fixtures/authoring-regression-cases.json
           python tooling/math_verification/test_validate_probability_bank.py
           python tooling/math_verification/validate_probability_bank.py
+      - name: Run optional Probability Poisson-process lab
+        run: |
+          python -m pip install -r probability-source/computational-labs/requirements.txt
+          python probability-source/computational-labs/poisson_process_lab.py
       - name: Test local document-ingestion and OpenRefine contracts
         run: |
           python tooling/document_ingestion/test_convert_document.py
