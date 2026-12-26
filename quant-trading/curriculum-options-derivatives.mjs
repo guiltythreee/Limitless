@@ -149,8 +149,7 @@ export const QUANT_CURRICULUM_OPTIONS_DERIVATIVES = {
           { q: "A trader buys an option at 20% implied and later sees realised volatility of 25%, with a dollar gamma ½ΓS² of 93.8. Estimate the profit per trading day and per year from the local formula.", a: "93.8 × (0.0625 − 0.04)/252 = 0.0084 a day, and 93.8 × 0.0225 = 2.11 a year. This is a local guide: the gamma changes as the stock moves and time passes." }
         ]
       }
-    ],
-
+      },
       {
         title: "Lesson 7. Volatility surfaces, calibration and static-arbitrage controls",
         time: "8 hours",
@@ -200,7 +199,8 @@ export const QUANT_CURRICULUM_OPTIONS_DERIVATIVES = {
           { id: "options-surface-local-vol", level: "hard", q: "A trader extracts local volatility from a surface with negative calendar slope at one point. Explain why local variance can become invalid and what must be fixed first.", a: "The total-variance Dupire relation divides the maturity derivative by the butterfly-density factor. If the numerator is negative while the denominator is positive, local variance is negative. Repair and revalidate the surface; do not simply clip the output.", hints: ["Recall sigma_loc^2=partial_T w/g(k).", "Check numerator and denominator signs.", "A negative numerator with positive g gives negative local variance."], commonWrong: "Clipping negative local variance without repairing the underlying surface." },
           { id: "options-surface-production-gate", level: "hard", q: "Candidate A has the lowest RMSE but prices outside bid-ask and fails butterfly checks. Candidate B has slightly higher RMSE, residuals inside bid-ask, stable parameters and passes calendar and butterfly checks. Which should the desk prefer, and what evidence should it retain?", a: "Prefer B. Lower RMSE does not compensate for prices outside executable quotes or static-arbitrage violations. Retain quote cleaning, forwards/discount inputs, bid-ask residuals, parameter moves, calendar/butterfly diagnostics, rejected quotes and calibration version.", hints: ["RMSE is only one fit statistic.", "Production fit must respect executable quotes and no-arbitrage.", "Choose the candidate passing both arbitrage and quote-quality gates."], commonWrong: "Selecting the lowest-RMSE fit while ignoring arbitrage and market quote quality." }
         ]
-      },
+      }
+    ],
     project: {
       title: "Project: an options pricing and hedging toolkit in Python",
       time: "8 hours",
