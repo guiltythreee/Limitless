@@ -130,11 +130,11 @@ These are targets, not quotas. Do not preserve a weak question to satisfy a perc
 | Scope boundaries with existing courses | Pass |
 | Checkpoint-solution coverage | Pass as internal audits; not expert/source certification |
 | CIR boundary derivation | Improved in this PR; specialist-source verification remains |
-| Generator/forward-equation prerequisite bridge | Needs explicit clarification |
+| Generator/forward-equation prerequisite bridge | Corrected in this PR; retain source/regularity review |
 | SDE theorem and Yamada–Watanabe source precision | Needs work |
 | Optional-sampling hypothesis precision | Needs tightening |
 | Continuous-time FTAP theorem specification | Publication blocker |
 | Numerical convergence/Feynman–Kac theorem precision | Publication blocker |
 | Problem-bank duplication and cognitive-demand audit | Publication blocker |
 
-**Decision:** retain the nine-unit architecture and continue technical corrections. Do not register or publish the subject yet. The next pass should complete the generator/forward-equation bridge, pin primary theorem statements for Lessons 4, 6, 8 and 9, then resolve the four duplicate problem pairs and classify the remaining prompts by actual reasoning demand. No taxonomy, learner route, assessment registration, progress record or production deployment is authorized by this review.
+**Decision:** retain the nine-unit architecture and continue technical corrections. Do not register or publish the subject yet. The next pass should pin primary theorem statements for Lessons 4, 6, 8 and 9, then resolve the four duplicate problem pairs and classify the remaining prompts by actual reasoning demand. No taxonomy, learner route, assessment registration, progress record or production deployment is authorized by this review.
