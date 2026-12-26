@@ -282,3 +282,72 @@ The current `quant-trading/math-links.mjs` entry for `stochastic-processes` poin
 - Quant's own finance-specific lessons remain in the Quant curriculum and are not replaced by a generic link.
 
 Do not change the current Quant reference map, taxonomy, or registration while the new Mathematics destination is still planned.
+
+## 12. Non-destructive integration and merge-preservation protocol
+
+This section is a mandatory procedure for any future integration of this proposal branch. It is not authorization to merge, rebase, publish, register the subject, or deploy anything. The procedure must be executed against the repository state that exists at integration time; historical base SHAs and earlier path-overlap reports are evidence only for the snapshots they describe.
+
+### 12.1 Establish a fresh integration baseline
+
+Before changing branch history or resolving conflicts:
+
+1. Fetch the latest `main` and the exact current PR head. Record both commit SHAs, the PR base SHA, and the merge-base SHA. Record whether the PR head is still the one that was reviewed.
+2. Compute ancestry in both directions and inspect the complete changed-path sets from the merge base to current `main` and from the merge base to the PR head. Do not rely on the PR's displayed ahead/behind counts or a previous zero-overlap report as a substitute.
+3. Identify generated files, repository-wide configuration, workflows, canonical standards, and any files that have changed on `main` since the last review. Re-read the current Mathematics Content Standard, Question Authoring Standard, and relevant repository contribution/build instructions.
+4. If the PR head or base changed during the review, restart the comparison against the new exact SHAs before proceeding.
+
+### 12.2 Resolve overlap semantically, never by blanket replacement
+
+For every path changed on both sides:
+
+- Compare the merge-base version, current-`main` version, and PR version. Reconcile the meaning and intent of each change, not just the text.
+- Preserve valid independent changes from both sides. In particular, manually combine any overlap in `docs/QUANT_AUTHORING_RULEBOOK.md`; neither branch's whole-file version is automatically authoritative.
+- Do not use blanket `ours`/`theirs` conflict resolution, wholesale file copies, mass resets, force-pushes, or scripted replacement of current-`main` files.
+- Treat generated academic exports and generated indexes as derived outputs: preserve the current canonical source and regenerate through the repository's established workflow where required. Do not resolve generated-file conflicts by copying stale output from this branch.
+- For a path changed only on current `main`, retain the mainline change. For a path changed only on this branch, verify that its assumptions still hold against current architecture and standards before retaining it.
+- Record each substantive conflict decision and the source version retained or combined. If a conflict cannot be reconciled confidently, stop and leave it unresolved rather than discarding either side.
+
+A zero-overlap path comparison reduces direct file-collision risk; it does not prove semantic compatibility, correct ancestry, or safe integration.
+
+### 12.3 Preserve existing curriculum and learner-data ownership
+
+The integration must be additive and must not migrate, rename, delete, or silently replace existing owners or learner records.
+
+- **Probability:** retain all existing lesson IDs, routes, registrations, question-bank entries, explanations, answer keys, prerequisites, and progress records. The new subject links to Probability foundations; it does not clone or take ownership of them.
+- **Quant Trading — Stochastic Processes:** retain its six applied lessons, IDs, ordering, random-walk/gambler's-ruin, Markov-chain, martingale/stopping, Poisson-arrival, Brownian/GBM, stationarity, financial interpretation, and simulation ownership.
+- **Quant Trading — Options & Derivatives:** retain instrument-specific payoffs, no-arbitrage arguments, binomial replication, Black–Scholes applications, Greeks, hedging, and implied-volatility content.
+- **Shared learner state:** preserve all existing question IDs, assessment-bank records, attempts, scores, completion state, bookmarks, notes, and progress data. Do not run data migrations or rewrite identifiers as part of this documentation/course-source integration.
+- **Taxonomy and routes:** use the planned `stochastic-processes` node only when the complete source, route, registration, and validation gates are satisfied. Until then, keep it planned and unpublished. Do not create placeholder learner routes or registrations merely to make the merge appear complete.
+- **New ownership:** the general mathematical theory belongs under the proposed root-level `stochastic-processes/` subject. Existing Probability and Quant Trading owners remain intact. Update cross-course links only after the destination has real registered lesson content and published IDs.
+
+Any proposed change that would alter an existing owner, stable ID, registration, learner record, or production route requires a separate explicit scope and migration review; it must not be smuggled into this merge.
+
+### 12.4 Integrate canonical sources before derived outputs
+
+1. Bring forward and reconcile canonical source documents and lesson sources first.
+2. Use the repository's established generation commands to rebuild only the derived exports/indexes affected by those canonical changes.
+3. Inspect generated diffs for unexpected deletions, reordered content, ID churn, stale output, or unrelated repository-wide changes.
+4. Never hand-edit a generated export to conceal a source conflict. Fix its canonical source and regenerate it.
+5. Keep the new subject's lessons as internal drafts until theorem/source verification, independent solution checks, cognitive-demand review, route/registration validation, and the required publication review are complete.
+
+### 12.5 Required pre-merge validation
+
+The exact PR head proposed for merge must pass all applicable checks on that head, not merely on an earlier commit:
+
+- All required GitHub Actions checks are present and green; investigate missing, skipped, cancelled, or stale runs rather than describing them as passing.
+- Repository build, type checks, lint, content/schema validation, and relevant unit/integration tests pass using the documented project commands.
+- Route and registration checks prove that no existing route or registration was displaced and that no new learner-facing destination is exposed prematurely.
+- Stable-ID and learner-state checks show no unexpected ID changes, missing records, resets, or reassignment of course ownership.
+- Question-bank checks cover schema validity, answer/solution consistency, duplicates, and cross-course duplication against the existing Probability and Quant Trading banks.
+- Generated outputs are reproducible from canonical sources and contain no unexplained changes.
+- Review the complete final diff against the exact merge base, including every deletion and rename. Confirm that unrelated mainline changes, current standards, workflows, exports, and documentation are retained.
+- Re-fetch the PR immediately before any merge decision and verify its head SHA, base SHA, changed files, review state, and check results have not changed.
+
+A green build alone is insufficient: the semantic ownership, stable-ID, learner-state, and final-diff checks are independent gates.
+
+### 12.6 Stop conditions and authorization
+
+Stop integration without merging if any of the following applies: the baseline is stale; branch ancestry is unclear; a conflict would discard an independent change; generated output cannot be reproduced; an existing ID, route, registration, or learner record changes unexpectedly; required checks are missing or failing; or the final diff contains unexplained deletions or unrelated changes.
+
+After validation, report the exact main, merge-base, and PR-head SHAs; all conflict decisions; preservation-check results; CI results; and remaining publication blockers. Keep the PR draft until the user explicitly authorizes a merge. This protocol itself grants no permission to merge, rebase, publish, register, migrate learner data, or deploy.
+
