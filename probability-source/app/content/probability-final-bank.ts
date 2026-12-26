@@ -1565,15 +1565,15 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "priority-me-05"
     },
     {
-      "question": "On Ω={1,2,3}, let A={1,2}, B={2,3} and C={1,3}. Their triple intersection is empty. What does this demonstrate?",
+      "question": "On the uniform sample space Ω={1,2,3,4}, let A={1,2}, B={2,3} and C={1,3}. What is P(A∪B∪C)?",
       "options": [
-        "An empty triple intersection does not imply pairwise disjointness.",
-        "An empty triple intersection implies pairwise independence.",
-        "The three events form a partition.",
-        "Every pair has empty intersection."
+        "1/2",
+        "3/4",
+        "1",
+        "5/8"
       ],
-      "answer": 0,
-      "explanation": "A∩B={2}, A∩C={1} and B∩C={3}, so every pair overlaps even though A∩B∩C=∅. Pairwise disjointness is a stronger condition than an empty triple intersection. Why the other options are wrong: (B) An empty triple intersection says nothing about pairwise independence. (C) The events are not disjoint, so they cannot form a partition. (D) Each pair has a nonempty intersection: {2}, {1} or {3}.",
+      "answer": 1,
+      "explanation": "Each event has probability 1/2, each pairwise intersection is a singleton with probability 1/4, and the triple intersection is empty. Three-event inclusion–exclusion gives P(A∪B∪C)=3(1/2)−3(1/4)+0=3/4. Equivalently, the union is {1,2,3}. Why the other options are wrong: (A) This is the probability of any one event, not their union. (C) Outcome 4 lies outside the union, so the union is not Ω. (D) No inclusion–exclusion count gives 5/8.",
       "difficulty": "hard",
       "source": "priority-me-06"
     },
