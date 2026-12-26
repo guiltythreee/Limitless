@@ -215,7 +215,7 @@ The examples are mathematically distinct. GBM preserves positivity because its e
 5. Derive the GBM solution using Itô's formula, then independently substitute the candidate into the differential using Itô's formula to verify it. Explain why the solution stays positive.
 6. Derive the OU solution using an integrating factor. Compute its mean and variance, and explain precisely when the limiting Gaussian law is also the process's stationary law.
 7. Suppose a proposed proof says: “The coefficients are continuous, so the SDE has a unique strong solution.” Identify the missing assumptions and give a counterexample to the conclusion as stated.
-8. Consider \(dX_t=|X_t|^\alpha dW_t\) with \(0<\alpha<1/2\) and \(X_0=0\). Explain why the global Lipschitz theorem cannot be invoked. Research or prove what can be said about uniqueness in this regime; clearly separate a theorem you can justify from a remembered claim.
+8. Consider \\(dX_t=|X_t|^\\alpha dW_t\\) with \\(0<\\alpha<1/2\\) and \\(X_0=0\\). Explain why the global Lipschitz theorem does not apply. Apply the Yamada–Watanabe modulus criterion to determine whether it proves pathwise uniqueness in this range; explain why failure of a sufficient criterion does not itself prove non-uniqueness. State what additional theorem or construction would be needed to settle the exact uniqueness question.
 9. For a linear SDE \(dX_t=(aX_t+c)dt+(bX_t+d)dW_t\), derive a variation-of-constants or integrating-factor representation. State any conditions needed for the stochastic exponential used in the derivation.
 10. A weak solution exists and pathwise uniqueness holds. State the Yamada–Watanabe conclusion, and explain why this is stronger than merely asserting uniqueness in law.
 
