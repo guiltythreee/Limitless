@@ -256,3 +256,8 @@ The lesson is not that every localization limit is harmless. This calculation wo
 - The lesson does not claim that every stopped process of every local martingale is a true martingale without checking integrability.
 - No finance-specific pricing application is introduced; those remain in Quant Trading.
 - No external text, exercises, solutions, code, or figures are copied.
+
+
+## Author verification note — optional sampling source
+
+Karatzas and Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed., §1.3, Theorem 3.22 (cited outside Chapter 1 as Theorem 1.3.22, p. 20), states optional sampling for a right-continuous submartingale with a last element and ordered optional times; equality holds for a martingale. Problem 3.23(i) separately records the bounded-stopping-time version. For the lesson's finite horizon, extend \(M\) constantly after \(T\); the resulting right-continuous martingale has last element \(M_T\), so the cited theorem applies. This source mapping does not weaken the lesson's warning that almost-sure finiteness of an unbounded stopping time is insufficient by itself.
