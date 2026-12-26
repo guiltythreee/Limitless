@@ -166,10 +166,10 @@ async function auditPage(route, viewport, theme) {
         if (rendered.theme !== theme) failures.push("Saved " + theme + " theme was not applied (data-theme=" + rendered.theme + ")");
         if (route.backgroundArt) {
           const artwork = rendered.backgroundArt;
-          const expectedAsset = theme === "light" ? "limitless-light-" : "limitless-dark-";
+          const expectedAssets = theme === "light" ? ["/themes/light/landscape.webp", "/themes/light/portrait.webp", "/themes/shared/limitless-light-desktop.webp", "/themes/shared/limitless-light-mobile.webp"] : ["/cathedral-hd.webp", "/themes/dark/portrait.webp", "/themes/shared/limitless-dark-desktop.webp", "/themes/shared/limitless-dark-mobile.webp"];
           if (!artwork) failures.push("Shared background artwork layer is missing");
           else {
-            if (!artwork.image.includes(expectedAsset)) failures.push("Expected " + theme + " background artwork, got " + artwork.image);
+            if (!expectedAssets.some((asset) => artwork.image.includes(asset))) failures.push("Expected " + theme + " background artwork, got " + artwork.image);
             if (artwork.opacity < 0.3) failures.push("Background artwork is too faint to be visible (opacity=" + artwork.opacity + ")");
             if (artwork.width < rendered.viewportWidth - 1 || artwork.height < rendered.viewportHeight - 1) failures.push("Background artwork does not cover the viewport");
             if (artwork.size !== "cover") failures.push("Background artwork must cover its page canvas (background-size=" + artwork.size + ")");
