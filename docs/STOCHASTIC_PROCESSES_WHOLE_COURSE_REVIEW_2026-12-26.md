@@ -172,3 +172,13 @@ The nine lesson checkpoint-solution audit documents contain worked derivations f
 | Problem-bank quality and demand balance | Duplicate prompts removed; several transfer/synthesis problems upgraded; all 82 prompts reclassified; unfamiliar-application gap remains |
 
 **Decision:** retain the nine-unit architecture and continue technical corrections. Do not register or publish the subject yet. The next pass should strengthen unfamiliar applications without padding, complete the primary-source checks for Lessons 4, 5, 8 and 9, and finish second-method solution verification. No taxonomy, learner route, assessment registration, progress record or production deployment is authorized by this review.
+
+
+## 7. Additional independent checks completed on 2026-12-26
+
+Two checkpoint-solution audits now contain independent calculations beyond the original direct derivations:
+
+- **Lesson 3, multidimensional Itô correction:** for \(a=\begin{psmallmatrix}4&1\\1&1\end{psmallmatrix}\) and \(f(x,y)=x^2y\), the direct Hessian contraction and a Cholesky/diffusion-direction decomposition both give \(4y+2x\). The covariance matrix is positive definite, and the two methods independently confirm the off-diagonal contribution is \(2x\).
+- **Lesson 9, Euler–Maruyama applied to GBM:** the one-step probability of a negative multiplier is derived exactly as a Gaussian tail. Independence across uniform-grid increments gives the finite-horizon probability \(1-(1-p_h)^{T/h}\). Mills' ratio shows this probability tends to zero as \(h\downarrow0\) on a fixed horizon, even though it is strictly positive on every fixed finite grid. This separates a finite-step positivity defect from the scheme's convergence-rate claim.
+
+These additions do not change the checkpoint count or its category labels. They strengthen two existing solution audits; they do not constitute a complete independent verification of every theorem or checkpoint in the course.
