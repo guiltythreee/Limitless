@@ -180,7 +180,7 @@ Validation boundary: the passing PR #580 workflow is historical implementation e
 ## Probability content and audit refresh — 26 December 2026
 
 **Working PR:** [#1542](https://github.com/guiltythreee/Limitless/pull/1542)  
-**Verified source head:** `4481f524d404870ad82b4144ceb0a0bd27657bb9`  
+**Verified source head:** `9119993e1a9d33271c6bf540221b5bd62acd520a`  
 **State:** Draft and unmerged. The Probability export workflow's publish job was skipped; no production deployment was initiated.
 
 ### Current source inventory
@@ -194,11 +194,11 @@ Validation boundary: the passing PR #580 workflow is historical implementation e
 
 ### Mathematical and assessment verification added
 
-The Probability question/grading test suite now contains 36 top-level tests covering, among other things:
+The Probability question/grading test suite now contains 37 top-level tests covering, among other things:
 
 - Numeric-response precision, rounding intervals and independently calculated numeric answer keys.
 - Multi-select answer sets, partial-credit grading, invalid/duplicate selections and printed answer labels.
-- 104 source-ID-pinned independent cold-solve MCQ checks across counting, conditioning, Bayes, distributions, conditional expectation, order statistics, generating functions, stochastic processes, reliability, inference, Monte Carlo, Brownian motion, OU processes, copulas, heavy tails, MCMC, limit theorems and concentration inequalities.
+- 123 unique MCQs across 125 source-ID-pinned independent cold-solve assertions across counting, conditioning, Bayes, distributions, conditional expectation, order statistics, generating functions, stochastic processes, reliability, inference, Monte Carlo, Brownian motion, OU processes, copulas, heavy tails, MCMC, limit theorems and concentration inequalities.
 - Independent calculations for all 41 numeric-response items and a cross-check of 479 printed answer labels against active answer keys, with no mismatches.
 - Assumptions behind unbounded stopping-time identities and limiting arguments in optional-stopping examples.
 - The shrinking-interval Uniform(0,1) example's support boundary and continuity-from-above reasoning.
@@ -213,8 +213,8 @@ The remaining Planned area is **Stochastic calculus foundations**, explicitly ou
 
 ### Exact-head validation
 
-- [Build Probability — exact head](https://github.com/guiltythreee/Limitless/actions/runs/51917944182): **passed**, including the curriculum/question-quality checks, evidence tests, numeric precision tests, TypeScript, static build/export, and downloaded-lesson offline acceptance.
-- [Site navigation contract — exact head](https://github.com/guiltythreee/Limitless/actions/runs/51917944202): **passed**.
+- [Build Probability — exact head](https://github.com/guiltythreee/Limitless/actions/runs/51918327066): **passed**, including the curriculum/question-quality checks, evidence tests, numeric precision tests, TypeScript, static build/export, and downloaded-lesson offline acceptance.
+- [Site navigation contract — exact head](https://github.com/guiltythreee/Limitless/actions/runs/51918327043): **passed**.
 - Probability export publishing was **skipped**. The validated export was uploaded as a workflow artifact only.
 
 The earlier 17 December source checkpoint above is historical. Its counts of 33 Core lessons and two Planned areas are superseded by this refresh: the current ledger has 32 Core lessons and one Planned area.
