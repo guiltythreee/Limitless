@@ -480,3 +480,17 @@ test('generated exports merge only from their own branch and folder', () => {
     assert.equal(policy.classifyPullRequest({ ...base, ...change }).autoMerge, false, JSON.stringify(change));
   }
 });
+
+test('protected automation policy and workflow changes always require human review', () => {
+  for (const file of [
+    '.github/scripts/pr-automerge-policy.cjs',
+    '.github/scripts/pr-automerge-policy.test.cjs',
+    '.github/workflows/dispatch-verified-pr-auto-merge.yml',
+    '.github/workflows/test-content-engine.yml',
+    '.github/workflows/test-dev-dashboard.yml',
+  ]) {
+    const result = classify([file]);
+    assert.equal(result.autoMerge, false, file);
+    assert.match(result.reason, /Infrastructure|protected|manual/i);
+  }
+});
