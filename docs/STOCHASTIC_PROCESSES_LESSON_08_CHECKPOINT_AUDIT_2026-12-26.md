@@ -295,3 +295,36 @@ The two portfolios attain the corresponding limiting bounds. The lower subhedge 
 \left(\frac{10}{7},\frac{40}{21}\right).
 \]
 This dual portfolio argument independently verifies both endpoints and explains why they are limits rather than admissible EMM prices. It does not replace the earlier direct solution of the EMM constraints.
+
+
+## Independent verification of Problem 12 by payoff-space duality
+
+Consider a one-period, three-state market with zero-interest cash payoff \(\mathbf 1=(1,1,1)\), initial risky-asset price \(S_0=1\), and terminal risky payoff
+\[
+u=(1/2,1,3/2).
+\]
+The attainable terminal-payoff space is
+\[
+\mathcal A=\operatorname{span}\{\mathbf 1,u\}
+=\{(\alpha+\tfrac12\beta,\alpha+\beta,\alpha+\tfrac32\beta):\alpha,\beta\in\mathbb R\},
+\]
+which has dimension two. If the declared claim space is \(\mathcal C=\mathcal A\), every claim in \(\mathcal C\) is attainable by construction, so the market is complete relative to that restricted claim space.
+
+For the full state-contingent claim space \(\mathbb R^3\), the claim \(H=(0,1,0)\) is not attainable. Indeed, the first and third coordinates of an affine payoff in \(u\) can both be zero only if \(\alpha=\beta=0\), which forces the middle coordinate to be zero as well. Thus the market is incomplete for \(\mathbb R^3\).
+
+The equivalent martingale-measure constraints are
+\[
+q_1+q_2+q_3=1,\qquad
+\tfrac12q_1+q_2+\tfrac32q_3=1,\qquad q_i>0.
+\]
+Subtracting the first equation from the second gives \(q_1=q_3\). Hence
+\[
+(q_1,q_2,q_3)=(t,1-2t,t),\qquad 0<t<\tfrac12,
+\]
+so there are infinitely many equivalent martingale measures. Nevertheless, every attainable claim \(X=\alpha\mathbf1+\beta u\) has the same discounted expectation under all of them:
+\[
+E_q[X]=\alpha+\beta E_q[u]=\alpha+\beta.
+\]
+This explicitly verifies that restricted-claim completeness does not imply uniqueness of the EMM.
+
+The dual linear-algebra explanation is that martingale measures are normalized positive linear functionals that annihilate zero-cost attainable gains. They agree on the attainable payoff subspace, while their differences lie in its orthogonal complement. When the attainable span is a proper subspace of \(\mathbb R^n\), that complement can support distinct EMMs even though all claims in a smaller declared claim space are replicable. In the finite-state full-claim model with a strictly positive EMM, completeness is equivalent to the attainable payoff matrix having full row rank, which is equivalent to uniqueness of the EMM. The example checks both directions of the lesson's claim-space qualification without treating a restricted claim space as the full state space.
