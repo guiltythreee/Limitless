@@ -398,7 +398,7 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
 // Rating preset boundaries: 100 points to 1200, 200-point steps from 1200–2000,
 // then 100-point steps above 2000.
 {
-  const match = html.match(/<select id="cf-rating-preset">([\s\S]*?)<\/select>/);
+  const match = html.match(/<select id="cf-rating-preset"[^>]*>([\s\S]*?)<\/select>/);
   assert.ok(match, "the Codeforces rating preset selector exists");
   const values = [...match[1].matchAll(/<option value="([^"]+)"/g)].map(item => item[1]);
   const expected = [
@@ -416,4 +416,12 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     "both the recent-priority and maximum-history windows roll forward with the live feed");
 }
 
-console.log("PASS Codeforces catalogue curation, rolling freshness, rating bands and exact-tag replacement contracts");
+const bulkToolbar = slice("  function updateBulkDownloadToolbar()", "  function render()");
+assert.ok(bulkToolbar.includes("const count = state.bulkSelected.size;"),
+  "the bulk toolbar counts selections across all catalogue pages");
+const bulkHandler = slice("    $('cf-offline-download-selected')?.addEventListener", "    bindFilters();");
+assert.ok(bulkHandler.includes("const selected = [...state.bulkSelected]"),
+  "bulk download resolves selected problem identities from canonical state, not the current page DOM");
+assert.ok(bulkHandler.includes("state.bulkSelected.delete(problemKey(problem))"),
+  "successful downloads clear their selection while failures remain retryable");
+console.log("PASS Codeforces catalogue curation, rolling freshness, rating bands and cross-page bulk selection contracts");

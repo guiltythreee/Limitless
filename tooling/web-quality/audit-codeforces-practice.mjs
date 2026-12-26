@@ -186,8 +186,24 @@ try {
         body: JSON.stringify({
           status: "OK",
           result: {
-            problems: [standardProblem],
-            problemStatistics: [{ contestId: 2000, index: "A", solvedCount: 0 }],
+            problems: [
+              standardProblem,
+              ...Array.from({ length: 60 }, (_, index) => ({
+                contestId: 2001 + index,
+                index: "A",
+                name: "Bulk selection fixture " + (index + 1),
+                rating: 800,
+                tags: ["implementation"],
+              })),
+            ],
+            problemStatistics: [
+              { contestId: 2000, index: "A", solvedCount: 1000000 },
+              ...Array.from({ length: 60 }, (_, index) => ({
+                contestId: 2001 + index,
+                index: "A",
+                solvedCount: 60 - index,
+              })),
+            ],
           },
         }),
       });
@@ -1234,8 +1250,18 @@ try {
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
   await page.waitForFunction(() => document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 20000 });
   await page.locator("#cf-practice-code").fill(code);
+  // Bulk download is a catalogue action. Close the practice workspace first so
+  // the test exercises the same visible path a learner uses from the problem list.
+  await page.locator("#cf-practice-close").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
   await page.locator('#cf-problem-list [data-problem-menu="2000-A"] > summary').click();
   await page.locator('#cf-problem-list [data-offline-select="2000-A"]').check();
+  await page.locator("#cf-next-page").click();
+  await page.waitForFunction(() => {
+    const toolbar = document.getElementById("cf-offline-bulk-toolbar");
+    const button = document.getElementById("cf-offline-download-selected");
+    return toolbar && !toolbar.hidden && button?.textContent?.includes("1 selected");
+  }, null, { timeout: 10000 });
   await page.locator("#cf-offline-download-selected").click();
   await page.waitForFunction(async () => {
     const request = indexedDB.open("limitless-codeforces-offline", 3);

@@ -371,42 +371,39 @@ sort(a.begin(), a.end());</code></pre></div>
     <section id="cf-problems-view">
     <details class="cf-explorer-disclosure" id="codeforces-problems">
       <summary class="cf-explorer-summary">
-        <span class="cr-eyebrow">OFFICIAL PROBLEMSET</span>
-        <strong>Codeforces problem explorer</strong>
-        <span class="cf-explorer-summary-copy">Search the live catalogue, filter by rating, and open a problem when you are ready.</span>
-        <span class="cf-explorer-summary-action">Browse problems <span aria-hidden="true">↓</span></span>
+        <strong>Problems</strong>
+        <span class="cf-explorer-summary-action">Browse <span aria-hidden="true">↓</span></span>
       </summary>
       <section class="cr-problem-explorer-section">
         <div class="cr-section-head">
-          <div><div class="cr-eyebrow">OFFICIAL PROBLEMSET</div><h2>Codeforces problem explorer</h2></div>
-          <a class="cf-workspace-link" href="./workspace.html" target="_blank" rel="noopener">Open coding workspace ↗</a>
+          <h2>Problems</h2>
+          <a class="cf-workspace-link" href="./workspace.html" target="_blank" rel="noopener">Coding workspace ↗</a>
         </div>
       <div class="cf-explorer">
         <div class="cf-explorer-toolbar">
           <p id="cf-problem-status" role="status">Connecting to the Codeforces API…</p>
           <div class="cf-explorer-actions">
-            <button id="cf-sync-codeforces" class="action-button cf-sync-button" type="button">
-              <span aria-hidden="true">↻</span> Sync with Codeforces
-            </button>
+            <button id="cf-sync-codeforces" class="action-button cf-sync-button" type="button" aria-label="Sync Codeforces submissions"><span aria-hidden="true">↻</span> Sync</button>
           </div>
         </div>
         <div class="cf-quick-toolbar">
           <label class="cf-search-field">Search<input id="cf-search" type="search" placeholder="Problem name or ID"></label>
-          <label>Rating<select id="cf-rating-preset"><option value="800-899">800–899</option><option value="900-999">900–999</option><option value="1000-1099">1000–1099</option><option value="1100-1199">1100–1199</option><option value="1200-1399">1200–1399</option><option value="1400-1599">1400–1599</option><option value="1600-1799">1600–1799</option><option value="1800-1999">1800–1999</option><option value="2000-2099">2000–2099</option><option value="2100-2199">2100–2199</option><option value="2200-2299">2200–2299</option><option value="2300-2399">2300–2399</option><option value="2400-2499">2400–2499</option><option value="2500-2599">2500–2599</option><option value="2600-2699">2600–2699</option><option value="2700-2799">2700–2799</option><option value="2800-2899">2800–2899</option><option value="2900-2999">2900–2999</option><option value="3000-3099">3000–3099</option><option value="3100-3199">3100–3199</option><option value="3200-3299">3200–3299</option><option value="3300-3399">3300–3399</option><option value="3400-3499">3400–3499</option><option value="3500-plus">3500+</option><option value="any">Any rating</option><option value="custom" disabled>Custom</option></select></label>
+          <label>Rating<select id="cf-rating-preset" aria-label="Filter by rating"><option value="800-899">800–899</option><option value="900-999">900–999</option><option value="1000-1099">1000–1099</option><option value="1100-1199">1100–1199</option><option value="1200-1399">1200–1399</option><option value="1400-1599">1400–1599</option><option value="1600-1799">1600–1799</option><option value="1800-1999">1800–1999</option><option value="2000-2099">2000–2099</option><option value="2100-2199">2100–2199</option><option value="2200-2299">2200–2299</option><option value="2300-2399">2300–2399</option><option value="2400-2499">2400–2499</option><option value="2500-2599">2500–2599</option><option value="2600-2699">2600–2699</option><option value="2700-2799">2700–2799</option><option value="2800-2899">2800–2899</option><option value="2900-2999">2900–2999</option><option value="3000-3099">3000–3099</option><option value="3100-3199">3100–3199</option><option value="3200-3299">3200–3299</option><option value="3300-3399">3300–3399</option><option value="3400-3499">3400–3499</option><option value="3500-plus">3500+</option><option value="any">Any rating</option><option value="custom" disabled>Custom</option></select></label>
         </div>
-        <nav class="cf-status-tabs" aria-label="Problem submission status">
+        <nav class="cf-status-tabs" aria-label="Problem status">
           <button type="button" data-cf-status-tab="all" aria-pressed="true">All <span data-status-count>0</span></button>
           <button type="button" data-cf-status-tab="unsolved" aria-pressed="false" disabled>Unsubmitted <span data-status-count>—</span></button>
           <button type="button" data-cf-status-tab="attempted" aria-pressed="false" disabled>Attempted <span data-status-count>—</span></button>
           <button type="button" data-cf-status-tab="solved" aria-pressed="false" disabled>Solved <span data-status-count>—</span></button>
           <button type="button" data-cf-status-tab="revisit" aria-pressed="false">Revisit <span data-status-count>0</span></button>
           <button type="button" data-cf-status-tab="saved" aria-pressed="false">Bookmarked <span data-status-count>0</span></button>
+          <button type="button" data-cf-status-tab="noted" aria-pressed="false">Has a note <span data-status-count>0</span></button>
         </nav>
-        <p id="cf-submission-status" class="cf-submission-status" role="status" aria-live="polite">Submission status is not available until a linked Codeforces account is synced.</p>
+        <p id="cf-submission-status" class="cf-submission-status" role="status" aria-live="polite" hidden></p>
         <details id="cf-learning-analytics" class="cf-learning-analytics">
-          <summary><span>Learning analytics</span><small>Official Codeforces history · read-only</small></summary>
+          <summary>Learning analytics</summary>
           <div id="cf-learning-analytics-content" aria-live="polite">
-            <p class="cf-analytics-empty">Open this panel after syncing a linked Codeforces account to inspect your submission history.</p>
+            <p class="cf-analytics-empty">Sync a linked Codeforces account to view history.</p>
           </div>
         </details>
 
@@ -418,14 +415,13 @@ sort(a.begin(), a.end());</code></pre></div>
             <label>Maximum rating<input id="cf-rating-max" type="number" min="800" max="3500" step="1" value="899"></label>
             <label class="cf-check-label"><span>Include unrated problems</span><input id="cf-include-unrated" type="checkbox"></label>
             <label class="cf-wide">Tags (Ctrl/Cmd-click to select multiple)<select id="cf-tag-filter" class="cf-tag-select" multiple></select></label>
-            <label>Problem status<select id="cf-status-filter"><option value="all">All problems</option><option value="unsolved">Unsubmitted (no submissions)</option><option value="attempted">Attempted / unsolved</option><option value="solved">Solved (official Accepted)</option><option value="revisit">Revisit</option><option value="saved">Bookmarked</option><option value="noted">Has a note</option></select></label>
+            <select id="cf-status-filter" hidden aria-hidden="true" tabindex="-1"><option value="all">All problems</option><option value="unsolved">Unsubmitted (no submissions)</option><option value="attempted">Attempted / unsolved</option><option value="solved">Solved (official Accepted)</option><option value="revisit">Revisit</option><option value="saved">Bookmarked</option><option value="noted">Has a note</option></select>
             <label>Mistake tag<select id="cf-mistake-filter"><option value="">All mistake tags</option><option value="conceptual">Conceptual error</option><option value="observation">Observation error</option><option value="mathematical">Mathematical error</option><option value="implementation">Implementation error</option><option value="syntax-gap">Syntax gap</option></select></label>
             <label>Sort by<select id="cf-sort"><option value="rating-asc">Rating: easiest first</option><option value="rating-desc">Rating: hardest first</option><option value="name">Problem name</option></select></label>
           </div>
         </details>
-        <div class="cf-filter-meta"><span id="cf-result-count">Waiting for catalogue…</span><button id="cf-clear-filters" class="action-button" type="button">Clear filters</button></div>
-        <p class="cf-curation-guide">Within each rating bracket: Core → Popular → Recent → Niche. Popularity uses current Codeforces solve counts; freshness follows the live problemset.</p>
-        <div class="cf-offline-bulk-toolbar"><span>Select problems on this page to download together.</span><button id="cf-offline-download-selected" type="button">↓ Download selected</button></div><div id="cf-problem-list" class="cf-problem-list" role="region" aria-label="Codeforces problem search results" tabindex="0"><p class="cf-empty">The official problem catalogue will appear here.</p></div>
+        <div class="cf-filter-meta"><span id="cf-result-count">Waiting for catalogue…</span><button id="cf-clear-filters" class="action-button" type="button">Clear</button></div>
+        <div class="cf-offline-bulk-toolbar" id="cf-offline-bulk-toolbar" hidden><button id="cf-offline-download-selected" type="button">↓ Download selected</button></div><div id="cf-problem-list" class="cf-problem-list" role="region" aria-label="Codeforces problem search results" tabindex="0"><p class="cf-empty">The official problem catalogue will appear here.</p></div>
         <div class="cf-pagination"><button id="cf-prev-page" type="button" disabled>Previous</button><span id="cf-page-label">Page 1</span><button id="cf-next-page" type="button" disabled>Next</button></div>
       </div>
       </section>
