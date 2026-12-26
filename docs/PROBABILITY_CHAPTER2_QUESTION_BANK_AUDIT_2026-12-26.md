@@ -212,10 +212,10 @@ A provisional primary-demand label was assigned to each of the 69 MCQ/numeric it
 | Primary demand | Count | Share |
 |---|---:|---:|
 | Conceptual understanding | 6 | 8.7% |
-| Routine foundations | 24 | 34.8% |
-| Multi-step reasoning | 26 | 37.7% |
+| Routine foundations | 22 | 31.9% |
+| Multi-step reasoning | 27 | 39.1% |
 | Unfamiliar applications | 6 | 8.7% |
-| Proofs and counterexamples | 5 | 7.2% |
+| Proofs and counterexamples | 6 | 8.7% |
 | Mixed advanced | 2 | 2.9% |
 | **Total** | **69** | **100%** |
 
@@ -283,11 +283,39 @@ The Studies registration now counts only active questions for current lesson act
 ### Updated counts
 
 - Active bank: **639 items** — 598 MCQ and 41 numeric-response.
-- Historical catalogue: **640 entries** — 599 MCQ and 41 numeric-response, including one archived MCQ.
-- Chapter 2: **69 active questions** across the four lessons, plus one archived historical entry.
+- Historical catalogue: **641 entries** — 600 MCQ and 41 numeric-response, including two archived MCQs.
+- Chapter 2: **69 active questions** across the four lessons, plus two archived historical entries.
 - Chapter 2 active lesson counts remain 21, 25, 11 and 12 respectively.
-- The new question is independently checked; the original 69 answer-key checks remain recorded above.
+- Both replacement questions are independently checked; the original 69 answer-key checks remain recorded above, for 71 verified catalogue entries.
 
 Regression coverage now checks active/archive counts, historical lookup for the retired key, absence from active practice, unique Chapter 2 source IDs, and unchanged keys for all prior additions. The Probability question test file remains at 67 top-level tests.
 
 **Still open:** the remaining supplier/manufacturing posterior near-duplicates have not been retired. They need a progression-aware decision and independently checked replacements. The full distractor and cognitive-demand review also remains open.
+
+
+## Phase 6: retire a misplaced duplicate posterior and add a non-transitivity counterexample
+
+A second routine item was removed from active practice: `conditional-independence:10` (`bayes-foundations-b05`). It asks for a three-machine posterior after observing a defect. The same manufacturing-posterior pattern is already taught in the total-probability and Bayes lessons, so this item did not test conditional independence and added little beyond another set of percentages.
+
+Its historical entry remains at index 10. The replacement was appended at `conditional-independence:26` (`ch2-independence-04`), and the previous Markov-chain replacement remains at index 25.
+
+The new counterexample uses (A=U), (B=V), (D=U\oplus N), with (U,V,N) mutually independent conditional on a binary state (C). Given (C=1), (P(U=1)=0.8), (P(V=1)=0.5), and (P(N=1)=0.2). Thus:
+[
+P(A=1)=0.8,quad P(D=1)=0.8(0.8)+0.2(0.2)=0.68,
+]
+[
+P(A=1,D=1)=P(U=1,N=0)=0.8(0.8)=0.64,
+]
+while (P(A=1)P(D=1)=0.8(0.68)=0.544). Therefore (A\not\perp D\mid C), even though (A\perp B\mid C) and (B\perp D\mid C). This is a non-transitivity counterexample, not another coin or supplier calculation.
+
+### Second retirement ledger
+
+- Retired historical key: `conditional-independence:10` (`bayes-foundations-b05`); its canonical machine-posterior practice remains in the total-probability/Bayes sequence.
+- Retired historical key: `conditional-independence:11` (`bayes-foundations-b06`); its canonical one-head double-headed-coin example remains at `bayes:0`.
+- Active replacements: `conditional-independence:25` (`ch2-independence-03`, Markov chain) and `conditional-independence:26` (`ch2-independence-04`, non-transitivity).
+- Both retired keys remain in `questionByKey` and `archivedQuestions`; neither appears in `activeQuestions` or `activeQuestionByKey`.
+- No existing lesson-local array position changed, and no attempt, bookmark, test record, or progress record was deleted or migrated.
+
+The active Chapter 2 count remains 69: 21 conditional, 25 conditional-independence, 11 total-probability, and 12 Bayes. The historical Chapter 2 catalogue now contains 71 entries, two of which are archived. The full Probability catalogue contains 641 entries, with 639 active.
+
+**Answer verification:** the 69 original items and both replacements have independently checked answers (71/71). The two retired items remain mathematically verified as historical questions; they are excluded from the active cognitive-demand distribution. The active Chapter 2 provisional classification is now 6 conceptual, 22 routine, 27 multi-step, 6 unfamiliar, 6 proof/counterexample, and 2 mixed-advanced items.
