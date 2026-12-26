@@ -248,3 +248,39 @@ A slope estimate near one is evidence that the experiment is consistent with ord
 - Verified heat-equation Fourier amplification factor and \(r\leq1/2\) stability condition.
 - Verified error-balance scaling \(M\asymp h^{-2}\) when weak bias is \(O(h)\).
 - No numerical experiment is presented as proof of convergence.
+
+
+## Exact probability of a negative Euler–Maruyama GBM step
+
+For geometric Brownian motion with \(\sigma>0\), one Euler–Maruyama multiplier over a step of length \(h\) is
+\[
+F_h=1+\mu h+\sigma\sqrt h\,Z,
+\qquad Z\sim N(0,1).
+\]
+Consequently, whenever the threshold is written in its usual form,
+\[
+p_h:=\mathbb P(F_h<0)
+=\Phi\!\left(-\frac{1+\mu h}{\sigma\sqrt h}\right)>0.
+\]
+The strict inequality holds for every fixed \(h>0\), because a non-degenerate normal variable has positive probability below every finite threshold. Thus exact GBM positivity does not imply positivity of its Euler approximation.
+
+For a uniform grid with \(N=T/h\) steps, the Brownian increments—and hence the multipliers—are independent. Therefore
+\[
+\mathbb P(\text{at least one negative multiplier})
+=1-(1-p_h)^N.
+\]
+This is positive for every fixed finite grid. It is nevertheless not bounded away from zero as the grid is refined. For sufficiently small \(h\), Mills' ratio gives
+\[
+p_h\sim
+\frac{\sigma\sqrt h}{\sqrt{2\pi}}
+\exp\!\left(
+-\frac{1}{2\sigma^2h}-\frac{\mu}{\sigma^2}
+\right),
+\]
+and hence \((T/h)p_h\to0\). Using
+\[
+1-(1-p_h)^{T/h}\le (T/h)p_h,
+\]
+the probability of at least one negative multiplier on the fixed horizon tends to zero as \(h\downarrow0\).
+
+The precise conclusion is therefore: negativity is possible with positive probability on every fixed grid, but this particular sign-failure probability vanishes under uniform refinement on a fixed finite horizon. It is a real finite-step defect, not evidence that the scheme fails to converge in its stated error norm.
