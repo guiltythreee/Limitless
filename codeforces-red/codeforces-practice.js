@@ -180,7 +180,9 @@
       runHelp.textContent = selectedProvider?.requiresNetwork === false
         ? "Local execution selected. Your source code and test input stay on this device."
         : window.LimitlessCodeforcesExecution?.getJudge0Availability?.().available
-          ? "No local compiler is ready. You can choose the online runner; source code and test input will be sent to that service."
+          ? navigator.onLine
+            ? "No local compiler is ready. You can choose the online runner; source code and test input will be sent to that service."
+            : "The configured online runner needs an internet connection. Download the offline compiler to run tests offline."
           : runHelp.dataset.defaultMessage;
     }
     // Run stays clickable without a compiler, so the click can say what to do.
