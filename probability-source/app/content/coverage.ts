@@ -260,7 +260,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["generating-functions","limit-theorems"],
     assessmentLessonIds: ["limit-theorems-deep"]
   },
-  { area: "Stochastic calculus and continuous-time pricing", id: "stochastic-calculus-and-continuous-time-pricing", blitzsteinHwang: "Beyond the textbook scope (future extension)", ross: "Beyond the textbook scope (future extension)", pathways: ["Stochastic", "Quant Finance"], status: "planned", acceptance: "Future extension: construct the Itô integral, establish quadratic variation and Itô's lemma, solve and interpret SDEs, and connect Girsanov changes of measure to risk-neutral pricing. These topics are not claimed as taught by the current Probability lessons.",
+  { area: "Stochastic calculus foundations", id: "stochastic-calculus-and-continuous-time-pricing", blitzsteinHwang: "Beyond the textbook scope (future extension)", ross: "Beyond the textbook scope (future extension)", pathways: ["Stochastic", "Quant Finance"], status: "planned", acceptance: "Future extension: construct the Itô integral, establish quadratic variation and Itô's lemma, solve and interpret SDEs, and state the theorem-level conditions for Girsanov changes of measure. These topics are not claimed as taught by the current Probability lessons. Continuous-time pricing and hedging applications remain in Quant Trading rather than being duplicated here.",
     scope: "planned",
     referenceSections: ["Blitzstein & Hwang (2e), beyond stated scope (future extension)","Ross (10e), beyond stated scope (future extension)"],
     lessonIds: [],
