@@ -180,6 +180,41 @@ await test("configured online execution polls only the token path and returns bo
   assert.deepEqual(await response.json(), { token: "abc-123", stdout: "42", stderr: "", compile_output: null, status: { id: 3, description: "Accepted" }, exit_code: 0, time: "0.01", memory: 1024 });
 });
 
+await test("online execution bounds streaming request bodies before buffering them", async () => {
+  let calls = 0;
+  let cancelled = false;
+  let secondChunkPulled = false;
+  globalThis.fetch = async () => { calls++; return new Response("unexpected"); };
+  const limit = 100_000 + 1_000_000 + 4096;
+  let chunks = 0;
+  const body = new ReadableStream({
+    pull(controller) {
+      if (chunks++ === 0) controller.enqueue(new Uint8Array(limit + 1));
+      else {
+        secondChunkPulled = true;
+        controller.enqueue(new Uint8Array(1));
+        controller.close();
+      }
+    },
+    cancel() { cancelled = true; },
+  }, { highWaterMark: 0 });
+  const streamingRequest = new Request("https://limitless.example/api/code-execution/submissions", {
+    method: "POST",
+    headers: {
+      Origin: "https://limitless.example",
+      "Sec-Fetch-Site": "same-origin",
+      "Content-Type": "application/json",
+    },
+    body,
+    duplex: "half",
+  });
+  const response = await worker.fetch(streamingRequest, { JUDGE0_BASE_URL: "https://judge0.example" });
+  assert.equal(response.status, 413);
+  assert.equal(calls, 0);
+  assert.equal(cancelled, true);
+  assert.equal(secondChunkPulled, false, "the oversized stream is cancelled before another chunk is read");
+});
+
 await test("online execution rejects cross-origin requests and unsupported languages before upstream access", async () => {
   let calls = 0;
   globalThis.fetch = async () => { calls++; return new Response("unexpected"); };
