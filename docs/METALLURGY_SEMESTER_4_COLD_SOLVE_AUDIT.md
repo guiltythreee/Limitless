@@ -62,9 +62,10 @@ Each row lists the six independently derived answers in lesson exercise order. Q
 1. **MT252 Lesson 4, exercise 1:** the original prompt named only a hypoeutectic alloy, which does not identify the primary phase without specifying the diagram and which side is hypoeutectic. The prompt is now constrained to an A-rich binary eutectic diagram with α on the A-rich side.
 2. **MT252 Lesson 6, exercise 6:** the original prompt named a generic hypereutectic alloy, while the answer relied on the Al–Si system. The prompt now explicitly asks about hypereutectic Al–Si; primary silicon is the expected answer.
 3. **MT256 Lesson 4, exercise 4:** torque assumes the stated 30° is the angle between the force vector and the lever arm. Retain that interpretation in the lesson explanation when this item is converted to an interactive question.
-4. **MT251 project briefs:** the new project data pack supplies synthetic differential-pressure readings for P1 and a time–temperature cooling curve for P4. P5 also now has a reproducible error-function concentration profile. These datasets are synthetic and are not NITK lab measurements.
+4. **MT251 project briefs:** the new project data pack supplies synthetic differential-pressure readings for P1 and a time–temperature cooling curve for P4. P5 also has a reproducible error-function concentration profile. These datasets are synthetic and are not NITK lab measurements.
 5. **Several instrument/characterisation projects:** the data pack supplies synthetic XRD peak lists, SEM/EDS text alternatives, TEM/SAED coordinates, TGA/DSC traces, FTIR bands, XPS summary values and AFM roughness values. Actual image-based assignments still require licensed/created micrographs and spectra with accessible text/table alternatives.
 6. **Several route-comparison projects:** the data pack now supplies illustrative partition assumptions, impurity assays, alternative-route comparison factors and nickel-feed screening factors. These are deliberately simplified teaching inputs, not plant design data.
+7. **MT256-P4 load-cell data:** the initial synthetic output table conflicted with the stated 3 mV V⁻¹ sensitivity at 5 V excitation. It has been corrected to a 15 mV full-scale output at 10 kN; the corrected readings now match the stated rating.
 
 ## What this audit establishes — and what it does not
 
