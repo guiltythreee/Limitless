@@ -224,4 +224,4 @@ create policy "Users can read their own progress" on public.user_progress
 -- browser execution boundary so reruns and manually-created installs agree.
 revoke all on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) from public;
 revoke all on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) from anon;
-grant execute on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) to authenticated;
+revoke all on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) from authenticated;
