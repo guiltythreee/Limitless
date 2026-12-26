@@ -34,6 +34,121 @@ export const probabilityPracticeAdditions: Record<string, Example[]> = {
       "Assuming pairwise independence lets probabilities factor for every intersection. It only guarantees factorisation for intersections involving at most two variables.",
     ),
   ],
+  "conditional-independence": [
+    practice(
+      "Derivation · A common cause creates marginal dependence",
+      "interview",
+      "Let S be Bernoulli(1/2). Conditional on S, let X and Y be independent Bernoulli variables with success probability 0.9 when S=1 and 0.1 when S=0. Compute P(X=1), P(Y=1), P(X=1,Y=1), and Cov(X,Y). Explain why conditional independence does not imply independence.",
+      [
+        "Condition on the two values of S and use the stated conditional independence.",
+        "Average each conditional success probability over S to obtain the marginal.",
+        "For the joint success probability, average the two conditional products; then subtract E[X]E[Y].",
+      ],
+      "P(X=1)=P(Y=1)=1/2, P(X=1,Y=1)=0.41, and Cov(X,Y)=0.41−0.25=0.16. Thus X and Y are conditionally independent given S but dependent marginally.",
+      [
+        "By total probability, P(X=1)=0.5(0.9)+0.5(0.1)=0.5; the same holds for Y.",
+        "Conditional independence gives P(X=1,Y=1|S=1)=0.9² and P(X=1,Y=1|S=0)=0.1².",
+        "Therefore P(X=1,Y=1)=0.5(0.81)+0.5(0.01)=0.41.",
+        "For Bernoulli variables, Cov(X,Y)=E[XY]−E[X]E[Y]=0.41−0.25=0.16>0. The shared latent state induces positive marginal dependence.",
+      ],
+      "Multiplying the marginal success probabilities assumes marginal independence. The factorisation is valid inside each S-case, not after mixing unless an additional equality happens to hold.",
+    ),
+    practice(
+      "Counterexample · Conditioning can destroy independence",
+      "hard",
+      "Let X and Y be independent Bernoulli(1/2) variables and condition on C={X≠Y}. Calculate P(X=1|C), P(Y=1|C), and P(X=1,Y=1|C). Use these values to decide whether X and Y remain independent given C.",
+      [
+        "List the outcomes in C and note that they are equally likely before conditioning.",
+        "Count the outcomes in C with X=1 and with Y=1.",
+        "Compare the conditional joint probability with the product of the conditional marginals.",
+      ],
+      "Both conditional marginals equal 1/2, but the conditional joint probability is 0 rather than 1/4. The variables are dependent given C.",
+      [
+        "The event C consists of exactly (0,1) and (1,0), each with conditional probability 1/2.",
+        "Exactly one of these outcomes has X=1, and exactly one has Y=1. Hence P(X=1|C)=P(Y=1|C)=1/2.",
+        "The outcome (1,1) is excluded by C, so P(X=1,Y=1|C)=0.",
+        "Conditional independence would require this joint probability to equal (1/2)(1/2)=1/4. It does not.",
+      ],
+      "Independence is not generally preserved under conditioning. Always test the factorisation in the conditional probability model rather than carrying over an unconditional conclusion.",
+    ),
+  ],
+  "total-probability": [
+    practice(
+      "Multi-stage reasoning · Recover a mixture and its posterior",
+      "interview",
+      "A randomly selected item comes from sources B₁, B₂, B₃ with probabilities 0.5, 0.3, 0.2. The probabilities of a defect conditional on the source are 0.1, 0.4, 0.8. Find (i) the overall defect probability and (ii) the probability that a defective item came from B₃. Verify that the posterior is consistent with the joint probability.",
+      [
+        "Use the source identity as a partition and weight each conditional defect rate by its source probability.",
+        "Compute the joint probability of source B₃ and a defect.",
+        "Divide the joint probability by the overall defect probability.",
+      ],
+      "P(D)=0.33 and P(B₃|D)=0.16/0.33=16/33. The joint probability P(B₃∩D)=0.16 is recovered by multiplying the posterior by P(D).",
+      [
+        "The source events form a partition, so P(D)=0.5(0.1)+0.3(0.4)+0.2(0.8)=0.05+0.12+0.16=0.33.",
+        "The joint probability of B₃ and D is P(B₃∩D)=P(D|B₃)P(B₃)=0.8(0.2)=0.16.",
+        "Bayes' theorem gives P(B₃|D)=0.16/0.33=16/33.",
+        "Check: P(B₃|D)P(D)=(16/33)(0.33)=0.16, the original joint probability.",
+      ],
+      "An unweighted average of 0.1, 0.4 and 0.8 ignores the source proportions. Bayes' denominator is the total probability across every partition cell.",
+    ),
+    practice(
+      "Proof · Posterior probabilities sum to one",
+      "hard",
+      "Let B₁,…,Bₙ be a finite partition with P(Bᵢ)>0, and let E have P(E)>0. Starting from Bayes' formula, prove that ΣᵢP(Bᵢ|E)=1. State precisely where the partition assumption is used.",
+      [
+        "Write each posterior as P(E|Bᵢ)P(Bᵢ)/P(E).",
+        "Sum the numerators and identify the law of total probability.",
+        "Explain why disjointness and exhaustiveness are both needed.",
+      ],
+      "The sum equals [ΣᵢP(E|Bᵢ)P(Bᵢ)]/P(E)=P(E)/P(E)=1. The partition property makes the events E∩Bᵢ a disjoint decomposition of E.",
+      [
+        "Bayes' formula gives ΣᵢP(Bᵢ|E)=Σᵢ[P(E|Bᵢ)P(Bᵢ)]/P(E).",
+        "Because the Bᵢ are disjoint and their union is Ω, the events E∩Bᵢ are disjoint and their union is E.",
+        "Finite additivity and conditional probability therefore give ΣᵢP(E|Bᵢ)P(Bᵢ)=ΣᵢP(E∩Bᵢ)=P(E).",
+        "Since P(E)>0, division yields a sum of one. Without exhaustiveness, the numerator omits possible ways E can occur; without disjointness, it can double-count.",
+      ],
+      "Bayes' numerators are not automatically a probability distribution. Their normalisation follows from the complete, non-overlapping partition and the total-probability denominator.",
+    ),
+  ],
+  "bayes": [
+    practice(
+      "Sequential evidence · When likelihood ratios may be multiplied",
+      "hard",
+      "A hypothesis H has prior probability 0.02. Two signals E₁ and E₂ each have likelihood ratio 4 in favour of H. Assume E₁ and E₂ are conditionally independent both given H and given Hᶜ. Find the posterior probability P(H|E₁∩E₂) using odds, and state why both conditional-independence assumptions matter.",
+      [
+        "Convert the prior probability into prior odds.",
+        "Use conditional independence under H and Hᶜ to obtain the joint likelihood ratio.",
+        "Multiply prior odds by the joint likelihood ratio, then convert back to probability.",
+      ],
+      "Prior odds are 1:49; the joint likelihood ratio is 16; posterior odds are 16:49, so P(H|E₁∩E₂)=16/65.",
+      [
+        "The prior odds are 0.02/0.98=1/49.",
+        "Under H, conditional independence gives P(E₁∩E₂|H)=P(E₁|H)P(E₂|H); the same factorisation under Hᶜ gives a joint likelihood ratio 4·4=16.",
+        "Posterior odds are (1/49)·16=16/49.",
+        "Odds a:b correspond to probability a/(a+b), so the posterior is 16/(16+49)=16/65.",
+        "If conditional independence fails under either H or Hᶜ, the joint likelihood ratio need not equal the product of the marginal likelihood ratios.",
+      ],
+      "Multiplying marginal likelihood ratios after checking independence under H alone is insufficient. The denominator likelihood under Hᶜ must factorise too.",
+    ),
+    practice(
+      "Counterexample · Independence under one hypothesis is not enough",
+      "hard",
+      "Let P(H)=1/2. Under H, E₁ and E₂ are independent with P(Eᵢ|H)=1/2. Under Hᶜ, let P(E₁=1,E₂=1|Hᶜ)=0.4, P(1,0|Hᶜ)=0.1, P(0,1|Hᶜ)=0.1, and P(0,0|Hᶜ)=0.4. After observing E₁=E₂=1, calculate P(H|E₁=1,E₂=1). Explain the error in multiplying the two marginal likelihood ratios.",
+      [
+        "Find the joint likelihood of the observation under H and under Hᶜ.",
+        "Apply Bayes' theorem with equal prior probabilities.",
+        "Compare the joint likelihood under Hᶜ with the product of its marginal likelihoods.",
+      ],
+      "The posterior is 0.25/(0.25+0.4)=5/13. Under Hᶜ each signal has marginal probability 1/2, but their joint probability is 0.4, not 1/4; they are dependent under Hᶜ.",
+      [
+        "Under H, independence gives P(E₁=1,E₂=1|H)=0.5·0.5=0.25.",
+        "Under Hᶜ, the specified joint probability is 0.4. The two marginal probabilities are each 0.4+0.1=0.5, so their product would incorrectly be 0.25.",
+        "With equal priors, Bayes' theorem gives P(H|E₁=E₂=1)=0.25(0.5)/[0.25(0.5)+0.4(0.5)]=0.25/0.65=5/13.",
+        "The signals are independent under H but not under Hᶜ. Their individual likelihood ratios therefore cannot be multiplied to obtain the joint likelihood ratio.",
+      ],
+      "Checking only one hypothesis' conditional law does not justify multiplying likelihood ratios. The joint likelihood under both H and its complement is required.",
+    ),
+  ],
   "continuous-rv": [
     practice(
       "Proof · Memorylessness characterises the exponential law",
