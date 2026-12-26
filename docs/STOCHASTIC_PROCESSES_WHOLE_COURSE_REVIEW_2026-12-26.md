@@ -223,3 +223,10 @@ These additions do not change the checkpoint count or its category labels. They 
 - The Lesson 5 draft remains at eleven prompts; course total remains 82. The existing ledger classifications are unchanged. This closes a solution-coverage gap; it does not by itself constitute a separate second-method verification of every CIR theorem.
 - No learner registration, route, progress, assessment bank, merge, rebase or deployment was changed.
 
+### Lesson 6 solution-audit synchronization (2026-12-26)
+
+- The Lesson 6 draft has ten retained checkpoints, but the worked-solution audit still contained the removed Problems 11 and 12. Deleted those stale duplicate solution sections; the first-passage tail calculation remains inside Problem 7, and the localization/UI distinction remains in Problem 9 and the lesson exposition.
+- Tightened the Problem 6 solution to the finite-horizon optional-sampling statement actually specified by the lesson: right-continuous true martingale, integrable terminal value, bounded stopping times, and the uniform-integrability argument from conditional expectations of \(M_T\).
+- Lesson 6 remains at ten prompts; the course remains at 82. No demand labels or aggregate counts change.
+- This corrects solution-audit synchronization and theorem hypotheses; it does not claim a separate second-method verification of every martingale result.
+
