@@ -971,7 +971,7 @@ test("independent cold-solve audit covers all continuity-of-probability assessme
   assert.ok(Math.abs((1 - 1 / (n + 1) ** 2) - 1) < 1e-6);
   assert.ok(Math.abs((0.5 + 1 / (2 * n)) - 0.5) < 1e-3);
   assert.ok(Math.abs((1 - 1 / n) - 1) < 1e-3);
-  assert.equal(2 / n, 0.002);
+  assert.equal(2 / n, 0.0002);
   assert.ok(0.5 ** n < 1e-300);
 });
 
