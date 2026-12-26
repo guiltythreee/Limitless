@@ -312,7 +312,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "M20"
     },
     {
-      "question": "B₁ ⊇ B₂ ⊇ ⋯ with P(Bₙ) = 1/2 + 1/n. Then P(⋂ₙ Bₙ)",
+      "question": "B₁ ⊇ B₂ ⊇ ⋯ with P(Bₙ) = 1/2 + 1/(2n). Then P(⋂ₙ Bₙ)",
       "options": [
         "equals zero",
         "equals one",
