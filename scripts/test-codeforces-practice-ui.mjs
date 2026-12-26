@@ -83,6 +83,7 @@ assert.match(storageHealthCore, /diagnostic: typeof input\.diagnostic === "strin
 assert.match(storageHealthCore, /function errorDetails\(error\)/, "storage diagnostics normalize browser Error and DOMException objects");
 assert.match(storageUi, /issue\.diagnostic/, "the storage banner renders captured technical diagnostics");
 assert.match(storageUi, /Technical details/, "technical diagnostics are available in a progressively disclosed section");
+assert.match(storageUi, /technical\.open = true/, "technical diagnostics are expanded automatically so the browser error is immediately visible");
 assert.match(storageUi, /cf-storage-health__diagnostic/, "technical diagnostics use a readable preformatted block");
 assert.match(storageHealthCss, /\.cf-storage-health__diagnostic/, "technical diagnostics remain readable and wrap long browser error messages");
 function storageHealthApi() {
