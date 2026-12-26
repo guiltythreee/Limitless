@@ -158,3 +158,29 @@ But \(M_0=1/x\). Its expectation strictly decreases, contradicting the constant-
 Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed., §1.3, Theorem 3.22 (cited outside Chapter 1 as Theorem 1.3.22, p. 20), states optional sampling for a right-continuous submartingale with a last element and ordered optional times; for a martingale the conditional inequality becomes equality. Problem 3.23(i) separately records the bounded-stopping-time version without requiring a last element.
 
 The Lesson 6 statement is a direct finite-horizon specialization: extend \(M\) after \(T\) by setting \(M_t=M_T\) for \(t\ge T\). The extension is a right-continuous martingale with last element \(M_T\), so Theorem 1.3.22 applies to \(\sigma\le\tau\le T\). The alternative uniform-integrability explanation is consistent: \(M_t=E[M_T\mid\mathcal F_t]\) on \([0,T]\), and conditional expectations of a fixed \(L^1\) random variable form a uniformly integrable family. This does not license optional sampling at an arbitrary almost-surely finite but unbounded stopping time without further hypotheses.
+
+
+## Independent verification of the infinite first-passage mean by Laplace transform
+
+For \(\tau_a=\inf\{t:W_t=a\}\), start Brownian motion at \(x<a\) and define
+\[
+u_\lambda(x)=\mathbb E_x[e^{-\lambda\tau_a}],\qquad \lambda>0.
+\]
+The one-dimensional Brownian hitting-time boundary-value problem is
+\[
+\tfrac12u_\lambda''=\lambda u_\lambda\quad(x<a),
+\qquad u_\lambda(a)=1,
+\qquad \lim_{x\to-\infty}u_\lambda(x)=0.
+\]
+Its bounded solution is \(u_\lambda(x)=e^{\sqrt{2\lambda}(x-a)}\). At \(x=0\),
+\[
+\mathbb E[e^{-\lambda\tau_a}]=e^{-a\sqrt{2\lambda}}.
+\]
+Therefore
+\[
+\mathbb E\!\left[\frac{1-e^{-\lambda\tau_a}}{\lambda}\right]
+=\frac{1-e^{-a\sqrt{2\lambda}}}{\lambda}
+\sim a\sqrt2\,\lambda^{-1/2}\longrightarrow\infty
+\quad(\lambda\downarrow0).
+\]
+Since \((1-e^{-\lambda t})/\lambda\uparrow t\) as \(\lambda\downarrow0\), monotone convergence gives \(\mathbb E[\tau_a]=\infty\). This verifies the infinite-mean conclusion independently of integrating the reflection-principle survival tail. It also separates almost-sure finiteness (the Laplace transform tends to one at zero) from integrability (the right derivative at zero is infinite).
