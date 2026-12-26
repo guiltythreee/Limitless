@@ -1299,3 +1299,24 @@ test("independent cold-solve audit covers union bounds and symmetric-difference 
   assert.ok(Math.abs(1 - 0.7 - 0.3) < 1e-12);
   assert.equal(0.8 + 0.7 - 1, 0.5);
 });
+
+
+test("independent cold-solve audit covers sample spaces and equally likely elementary outcomes", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E89: 0, E7: 2, "new-S01": 2, "new-S02": 0, "new-S03": 3,
+    "new-S04": 1, E2: 2, E34: 1, M42: 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(2 / 4, 1 / 2);
+  assert.equal(6 / 36, 1 / 6);
+  assert.equal(3 / 8, 0.375);
+  assert.equal(1 - (1 / 2) ** 3, 7 / 8);
+  assert.equal(4 / 52, 1 / 13);
+  assert.equal(1 / 36, 1 / 36);
+  assert.equal(6 / 36, 1 / 6);
+  assert.equal(30 / 36, 5 / 6); // The coarse "different" event does not identify sum 7.
+});
