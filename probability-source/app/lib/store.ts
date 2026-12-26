@@ -4,7 +4,7 @@ import { dayKey } from "../../../shared/studies/engine/time";
 import { useSyncExternalStore } from "react";
 import type { MistakeCategory } from "../../../shared/studies/mistakes";
 import { isMistakeCategory } from "../../../shared/studies/mistakes";
-import { activeQuestions, allQuestions, grade, questionByKey, type Status } from "./questions";
+import { activeQuestionByKey, activeQuestions, allQuestions, grade, questionByKey, type Status } from "./questions";
 import { pathways } from "../content";
 import { buildRewardRecords, dispatchRewardUpdate, sanitiseRewardRecords, CHECKPOINT_PASS_THRESHOLD, type DifficultyTier, type RewardRecord } from "../../../shared/rewards.mjs";
 
@@ -453,7 +453,7 @@ function prepareAttempts(inputs: AttemptInput[]) {
   const drafts = { ...state.drafts };
   const goalByDay = { ...state.goalByDay };
   for (const input of inputs) {
-    const question = questionByKey[input.q];
+    const question = activeQuestionByKey[input.q];
     if (!question || !Array.isArray(input.picked) || input.picked.length === 0) continue;
     const ts = Date.now();
     const g = grade(question.item, input.picked);
