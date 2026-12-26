@@ -199,6 +199,27 @@ binomial: { html: r`
 <p>For small \(h\), the first terms dominate: \((1+h)^n\approx1+nh+\binom n2h^2\). So \((1.02)^5\approx1+0.10+0.004=1.104\); the true value is 1.10408.</p>
 <h3>Illustration 8: middle term</h3>
 <p>\((x+y)^8\) has 9 terms, so the middle one is the 5th: \(\binom84x^4y^4=70x^4y^4\).</p>
+<h3>Practice</h3>
+<p>Use the general term with its index range stated explicitly. For coefficient problems, solve the exponent equation before substituting the index.</p>
+<p><b>Problem 1</b> <i>(coefficient with signs)</i>. Find the coefficient of \(x^4y^3\) in \((2x-3y)^7\).</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>In the general term, choose \(k\) copies of \(-3y\).</li><li>The power of \(y\) is \(k\), so set \(k=3\).</li><li>Keep the sign of \((-3)^3\).</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">The general term is \(\binom7k(2x)^{7-k}(-3y)^k\). To obtain \(x^4y^3\), take \(k=3\), giving coefficient \(\binom73 2^4(-3)^3=35\cdot16\cdot(-27)=-15120\).</div></details>
+<p><b>Problem 2</b> <i>(constant term)</i>. Find the constant term in \(\left(x^2-\frac2x\right)^9\).</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>The term indexed by \(k\) has power \(x^{2(9-k)-k}\).</li><li>Set this exponent equal to zero.</li><li>Only one integer index in the range \(0\le k\le9\) satisfies the equation.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">The general term is \(\binom9k(x^2)^{9-k}(-2/x)^k=\binom9k(-2)^k x^{18-3k}\). A constant term requires \(18-3k=0\), so \(k=6\). Its coefficient is \(\binom96(-2)^6=84\cdot64=5376\).</div></details>
+<p><b>Problem 3</b> <i>(coefficient convolution)</i>. Find the coefficient of \(x^5\) in \((1+x)^8(1+x)^7\), and explain why the answer can also be written as a single binomial coefficient.</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Combine the factors using the law of exponents.</li><li>Alternatively, multiply terms whose exponents add to 5.</li><li>Interpret the product as choosing 5 objects from two disjoint groups of sizes 8 and 7.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Since \((1+x)^8(1+x)^7=(1+x)^{15}\), the coefficient is \(\binom{15}{5}=3003\). Expanding the product separately gives \(\sum_{k=0}^{5}\binom8k\binom7{5-k}\). This is the same count: choose 5 objects from two disjoint groups of sizes 8 and 7, partitioned by the number \(k\) chosen from the first group.</div></details>
+<p><b>Problem 4</b> <i>(lattice paths)</i>. A path from \((0,0)\) to \((4,4)\) uses only unit steps right and up. How many such paths pass through \((2,1)\)?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Every path through the specified point splits uniquely into an initial and a final segment.</li><li>The first segment has 2 right steps and 1 up step.</li><li>The second has 2 right steps and 3 up steps.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">From \((0,0)\) to \((2,1)\), there are 3 steps with 1 up step, giving \(\binom31=3\) paths. From \((2,1)\) to \((4,4)\), there are 5 steps with 2 right steps, giving \(\binom52=10\) paths. Concatenation is a bijection between a pair of such segments and a full path through \((2,1)\), so the answer is \(3\cdot10=30\).</div></details>
+<p><b>Problem 5</b> <i>(combinatorial identity)</i>. Prove the hockey-stick identity
+\[
+\sum_{j=r}^{n}\binom jr=\binom{n+1}{r+1}
+\]
+for integers \(0\le r\le n\).</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Count subsets of size \(r+1\) from \(\{1,\ldots,n+1\}\).</li><li>Classify each subset by its largest element, say \(j+1\).</li><li>Once the largest element is fixed, choose the other \(r\) elements from the \(j\) smaller elements.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \(\binom{n+1}{r+1}\) subsets of size \(r+1\) from \(\{1,\ldots,n+1\}\). If the largest element is \(j+1\), then the remaining \(r\) elements must be chosen from \(\{1,\ldots,j\}\), giving \(\binom jr\) subsets. The possible largest elements correspond to \(j=r,\ldots,n\). These classes are disjoint and exhaustive, so summing their sizes proves the identity.</div></details>
 <h3>Common mistakes</h3>
 <p>Forgetting that \(y\) can carry a coefficient: the \(2\) in \(2x\) is also raised to a power. Sign errors in \((x-y)^n\). Counting from \(k=1\) instead of \(0\).</p>`,
 quiz: [
