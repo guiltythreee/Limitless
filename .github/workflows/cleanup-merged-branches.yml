@@ -1,0 +1,68 @@
+name: Clean merged branches
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Dry run lists eligible branches; apply deletes eligible branches"
+        type: choice
+        required: true
+        default: dry-run
+        options:
+          - dry-run
+          - apply
+      confirmation:
+        description: "For apply only, enter CLEAN-MERGED-BRANCHES"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: merged-branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Audit and optionally delete merged branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # pinned repository-approved revision
+        with:
+          python-version: "3.12"
+
+      - name: Run conservative cleanup
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          if [ "$MODE" = "apply" ]; then
+            if [ "$CONFIRMATION" != "CLEAN-MERGED-BRANCHES" ]; then
+              echo "::error::Apply requires the exact confirmation phrase."
+              exit 1
+            fi
+            python scripts/cleanup-merged-branches.py --apply --confirm "$CONFIRMATION"
+          else
+            python scripts/cleanup-merged-branches.py
+          fi
+
+      - name: Upload cleanup report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # pinned repository-approved revision
+        with:
+          name: merged-branch-cleanup-report
+          path: merged-branch-cleanup-report.json
+          if-no-files-found: ignore
+          retention-days: 30
