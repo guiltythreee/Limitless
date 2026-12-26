@@ -7536,7 +7536,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "1/6"
       ],
       "answer": 2,
-      "explanation": "Answer (C). The walk Sₙ is a martingale, so E[S_T] = 0. With p = P(stop at +4): 4p − 2(1 − p) = 0, giving p = 2/6 = 1/3. Why the others are wrong: (A) Uses 4/(2 + 4), the probability of stopping at −2. (B) Treats the two barriers as equally likely, although +4 is twice as far. (D) Takes 1/(2 + 4), forgetting to multiply by the distance 2 to the lower barrier.",
+      "explanation": "Answer (C). The walk stopped on leaving the finite interval [−2,4] exits almost surely. The stopped walk S_{T∧n} is bounded in [−2,4], so dominated convergence justifies passing from bounded stopping times and gives E[S_T] = 0. With p = P(stop at +4): 4p − 2(1 − p) = 0, giving p = 2/6 = 1/3. Why the others are wrong: (A) Uses 4/(2 + 4), the probability of stopping at −2. (B) Treats the two barriers as equally likely, although +4 is twice as far. (D) Takes 1/(2 + 4), forgetting to multiply by the distance 2 to the lower barrier.",
       "difficulty": "medium",
       "source": "new-J18"
     },
@@ -7601,7 +7601,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "7/15"
       ],
       "answer": 0,
-      "explanation": "Answer (A). (q/p)^S = (1/2)^S is a martingale. With p = P(reach +3 first): p(1/2)³ + (1 − p)(1/2)⁻¹ = (1/2)⁰ = 1, so p/8 + 2(1 − p) = 1, which gives p = 8/15 ≈ 0.533. Why the others are wrong: (B) Uses the fair-walk formula 1/(1 + 3). The upward drift raises the chance. (C) This is the probability of one up-step, not of reaching +3 before −1. (D) This is the probability of reaching −1 first.",
+      "explanation": "Answer (A). (q/p)^S = (1/2)^S is a martingale. Stop it when the walk first reaches −1 or +3; the stopped process is bounded between 1/8 and 2, and the exit time is almost surely finite, so dominated convergence justifies optional stopping. With p = P(reach +3 first): p(1/2)³ + (1 − p)(1/2)⁻¹ = (1/2)⁰ = 1, so p/8 + 2(1 − p) = 1, which gives p = 8/15 ≈ 0.533. Why the others are wrong: (B) Uses the fair-walk formula 1/(1 + 3). The upward drift raises the chance. (C) This is the probability of one up-step, not of reaching +3 before −1. (D) This is the probability of reaching −1 first.",
       "difficulty": "hard",
       "source": "new-J19"
     },
