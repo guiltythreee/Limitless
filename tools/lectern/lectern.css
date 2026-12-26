@@ -157,6 +157,13 @@
 body {
   background: transparent;
 }
+html:not([data-theme="light"]) body {
+  background:
+    radial-gradient(ellipse at 78% 18%, color-mix(in srgb, var(--ll-gold) 19%, transparent), transparent 34rem),
+    radial-gradient(ellipse at 12% 65%, color-mix(in srgb, var(--ll-accent) 24%, transparent), transparent 38rem),
+    linear-gradient(145deg, var(--ll-bg), var(--ll-surface) 48%, var(--ll-bg));
+  background-attachment: fixed;
+}
 html[data-theme="light"] body {
   background: transparent;
   color: var(--ll-ink);
