@@ -9,10 +9,10 @@
 create table if not exists public.cloud_sync_control (
   singleton boolean primary key default true check (singleton),
   generation uuid not null default gen_random_uuid(),
-  enabled boolean not null default true,
+  enabled boolean not null default false,
   rotated_at timestamptz not null default now()
 );
-insert into public.cloud_sync_control (singleton) values (true)
+insert into public.cloud_sync_control (singleton, enabled) values (true, false)
 on conflict (singleton) do nothing;
 revoke all on public.cloud_sync_control from public, anon, authenticated;
 
