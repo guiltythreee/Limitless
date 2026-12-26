@@ -1342,3 +1342,28 @@ test("independent cold-solve audit covers discrete distributions and stochastic 
   assert.equal((6 * 5 * 3) / 6 ** 3, 5 / 12);
   assert.equal((1 - 0.5) / 2 + 0.5 * 0.5, 0.5);
 });
+
+
+test("independent cold-solve audit covers common discrete distributions and mixture laws", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "new-G09": 1, "new-V06": 1, "new-V07": 0, "new-V08": 2,
+    "new-M03": 0, "new-G10": 3, "new-G11": 0, "new-G12": 3,
+    "priority-dist-01": 2, "priority-dist-02": 0,
+    "priority-dist-03": 2, "priority-dist-04": 1
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.ok(Math.abs(1 - 0.7 ** 10 - 10 * 0.3 * 0.7 ** 9 - 0.8506916544) < 1e-8);
+  assert.ok(Math.abs(Math.exp(-2) * 2 ** 3 / 6 - 0.1804470443) < 1e-9);
+  assert.ok(Math.abs(0.9 ** 10 - 0.3486784401) < 1e-10);
+  assert.ok(Math.abs(10 * 0.25 * 0.75 * 42 / 51 - 1.5441176471) < 1e-9);
+  assert.ok(Math.abs((Math.exp(-2) + Math.exp(-6)) / 2 - 0.068938) < 1e-5);
+  assert.equal((1 / 4) / (1 - 1 / 4), 1 / 3);
+  assert.equal(1 / (1 - 1 / 4), 4 / 3);
+  assert.equal(4 + 4, 8);
+  assert.ok(Math.abs(0.8 ** 8 / 0.8 ** 5 - 0.8 ** 3) < 1e-12);
+  assert.ok(Math.abs(1 - (4 * 9 / 36) - 0.25) < 1e-12);
+});
