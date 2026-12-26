@@ -3016,7 +3016,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "(0.06, 0.40)"
           ],
           "answer": 0,
-          "explanation": "Answer (A). The chain rule gives P(A∩B∩C)=0.6·0.5·0.2=0.06. Within A, B and Bᶜ form a partition, so P(C|A)=0.2·0.5+0.4·0.5=0.30. The chain rule and conditional total probability do not require independence.",
+          "explanation": "Answer (A). The chain rule gives P(A∩B∩C)=0.6·0.5·0.2=0.06. Within A, B and Bᶜ form a partition, so P(C|A)=0.2·0.5+0.4·0.5=0.30. The chain rule and conditional total probability do not require independence. Why the other options are wrong: (B) reports P(C|A∩B) as though it were the mixture P(C|A). (C) uses an incorrect chain-rule factor, producing 0.12 rather than 0.06. (D) uses the conditional rate on A∩Bᶜ alone and ignores the B-branch weight.",
           "difficulty": "hard",
           "source": "ch2-conditional-01"
     },
@@ -3029,7 +3029,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "Q(⋃Aᵢ)=P(⋃Aᵢ)/P(B)"
           ],
           "answer": 2,
-          "explanation": "Answer (C). The intersections Aᵢ∩B remain pairwise disjoint and their union is B∩(⋃Aᵢ). Countable additivity of P gives P(B∩(⋃Aᵢ))=ΣP(Aᵢ∩B); dividing by P(B) proves the identity. (A) and (D) omit the intersection with B; (B) reverses the required ratio.",
+          "explanation": "Answer (C). The intersections Aᵢ∩B remain pairwise disjoint and their union is B∩(⋃Aᵢ). Countable additivity of P gives P(B∩(⋃Aᵢ))=ΣP(Aᵢ∩B); dividing by P(B) proves the identity. (A) and (D) omit the intersection with B; (B) reverses the required ratio. (A) and (D) omit the intersection with B, so they do not represent Q. (B) reverses the numerator and denominator. Only (C) follows from countable additivity applied to the disjoint sets Aᵢ∩B.",
           "difficulty": "hard",
           "source": "ch2-conditional-02"
     }
@@ -3346,7 +3346,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "0.41"
           ],
           "answer": 1,
-          "explanation": "Answer (B). Each marginal success probability is 0.5(0.1)+0.5(0.9)=0.5. The joint success probability is 0.5(0.1²)+0.5(0.9²)=0.41. Hence Cov(X,Y)=E[XY]−E[X]E[Y]=0.41−0.25=0.16. Conditional independence given S does not imply marginal independence.",
+          "explanation": "Answer (B). Each marginal success probability is 0.5(0.1)+0.5(0.9)=0.5. The joint success probability is 0.5(0.1²)+0.5(0.9²)=0.41. Hence Cov(X,Y)=E[XY]−E[X]E[Y]=0.41−0.25=0.16. Conditional independence given S does not imply marginal independence. Why the other options are wrong: (A) assumes that conditional independence survives mixing over S. (C) is the product of the marginal means, not the covariance. (D) is the joint success probability E[XY], not Cov(X,Y); the product of means must be subtracted.",
           "difficulty": "hard",
           "source": "ch2-independence-01"
     },
@@ -3359,7 +3359,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "The conditional variables remain independent because they were independent before conditioning"
           ],
           "answer": 1,
-          "explanation": "Answer (B). Given C, the only possible outcomes are (0,1) and (1,0), each with probability 1/2. Both conditional marginals are 1/2, but the joint probability of (1,1) is zero. Thus conditioning has created dependence.",
+          "explanation": "Answer (B). Given C, the only possible outcomes are (0,1) and (1,0), each with probability 1/2. Both conditional marginals are 1/2, but the joint probability of (1,1) is zero. Thus conditioning has created dependence. Why the other options are wrong: (A) incorrectly retains the unconditional product probability after conditioning on an event that excludes (1,1). (C) confuses the conditional marginals with zero; each is 1/2. (D) assumes independence is preserved under arbitrary conditioning, which this collider event disproves.",
           "difficulty": "hard",
           "source": "ch2-independence-02"
     }
@@ -3826,7 +3826,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "(0.43, 8/43)"
           ],
           "answer": 2,
-          "explanation": "Answer (C). Total probability gives P(D)=0.5(0.1)+0.3(0.4)+0.2(0.8)=0.33. The joint probability P(B₃∩D)=0.2(0.8)=0.16, so Bayes gives P(B₃|D)=0.16/0.33=16/33. Multiplying the posterior by P(D) recovers 0.16.",
+          "explanation": "Answer (C). Total probability gives P(D)=0.5(0.1)+0.3(0.4)+0.2(0.8)=0.33. The joint probability P(B₃∩D)=0.2(0.8)=0.16, so Bayes gives P(B₃|D)=0.16/0.33=16/33. Multiplying the posterior by P(D) recovers 0.16. Why the other options are wrong: (A) miscomputes the weighted defect rate and posterior numerator. (B) uses 0.08 rather than the correct joint mass 0.16 for source B₃. (D) combines the incorrect total 0.43 with the incorrect numerator 0.08.",
           "difficulty": "hard",
           "source": "ch2-total-probability-01"
     },
@@ -3839,7 +3839,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "Each conditional probability P(E|Bᵢ) is greater than 1/2"
           ],
           "answer": 0,
-          "explanation": "Answer (A). Disjointness and exhaustiveness make E∩Bᵢ a disjoint decomposition of E. Therefore ΣP(E|Bᵢ)P(Bᵢ)=ΣP(E∩Bᵢ)=P(E), and division by P(E) gives a posterior sum of one. Independence and equal priors are unnecessary.",
+          "explanation": "Answer (A). Disjointness and exhaustiveness make E∩Bᵢ a disjoint decomposition of E. Therefore ΣP(E|Bᵢ)P(Bᵢ)=ΣP(E∩Bᵢ)=P(E), and division by P(E) gives a posterior sum of one. Independence and equal priors are unnecessary. Why the other options are wrong: (B) independence among partition cells is unnecessary; they are disjoint by definition. (C) prior probabilities need not be equal. (D) the conditional likelihoods may be any values in [0,1]; normalisation follows from the partition, not a lower bound on each likelihood.",
           "difficulty": "hard",
           "source": "ch2-total-probability-02"
     }
@@ -3985,7 +3985,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "1/5"
           ],
           "answer": 0,
-          "explanation": "Answer (A). Prior odds are 0.02/0.98=1/49. Conditional independence under both H and Hᶜ makes the joint likelihood ratio 4·4=16. Posterior odds are 16/49, which converts to probability 16/(16+49)=16/65.",
+          "explanation": "Answer (A). Prior odds are 0.02/0.98=1/49. Conditional independence under both H and Hᶜ makes the joint likelihood ratio 4·4=16. Posterior odds are 16/49, which converts to probability 16/(16+49)=16/65. Why the other options are wrong: (B) is the posterior odds, not the posterior probability. (C) does not apply the joint likelihood ratio to the prior odds correctly. (D) is a rough fraction unrelated to the exact odds update; converting 16:49 gives 16/65.",
           "difficulty": "hard",
           "source": "ch2-bayes-01"
     },
@@ -3998,7 +3998,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "4/13"
           ],
           "answer": 0,
-          "explanation": "Answer (A). With equal priors, Bayes gives 0.25·0.5/[0.25·0.5+0.4·0.5]=0.25/0.65=5/13. The signals are independent under H but not under Hᶜ, since 0.4≠0.5·0.5. Multiplying their marginal likelihood ratios is therefore invalid.",
+          "explanation": "Answer (A). With equal priors, Bayes gives 0.25·0.5/[0.25·0.5+0.4·0.5]=0.25/0.65=5/13. The signals are independent under H but not under Hᶜ, since 0.4≠0.5·0.5. Multiplying their marginal likelihood ratios is therefore invalid. Why the other options are wrong: (B) leaves the prior unchanged despite the unequal joint likelihoods. (C) uses only the likelihood under H and ignores the competing Hᶜ likelihood. (D) does not use the correct joint likelihood ratio 0.25/0.4=5/8 with equal prior odds.",
           "difficulty": "hard",
           "source": "ch2-bayes-02"
     }
