@@ -885,11 +885,18 @@ By continuity, the infimum over the compact interval can be computed as an infim
 
 ### Problem 6 — Bounded optional sampling
 
-For a right-continuous martingale \(M\) and stopping times \(\sigma\leq\tau\leq T\) bounded by deterministic \(T\), the bounded optional-sampling theorem gives
+Let \(M\) be a right-continuous true martingale on a finite horizon \([0,T]\), with \(M_T\in L^1\), and let \(\sigma\leq\tau\leq T\) be stopping times. Since
+\[
+M_t=\mathbb E[M_T\mid\mathcal F_t],\qquad 0\leq t\leq T,
+\]
+the family \(\{M_\rho:\rho\leq T\text{ a stopping time}\}\) is uniformly integrable (it is a family of conditional expectations of one integrable random variable). The bounded optional-sampling theorem therefore gives
 \[
 \mathbb E[M_\tau\mid\mathcal F_\sigma]=M_\sigma
+\quad\text{a.s.},
+\qquad
+\mathbb E[M_\tau]=\mathbb E[M_\sigma].
 \]
-under the stated usual conditions and integrability assumptions. Taking expectations yields \(\mathbb E[M_\tau]=\mathbb E[M_0]\) when \(\sigma=0\). The boundedness of the stopping times and path regularity are part of the theorem's hypotheses; almost-sure finiteness alone is not a replacement.
+The right-continuous path version and usual filtration conditions are part of the standard optional-sampling framework. Almost-sure finiteness of an unbounded stopping time does not make it bounded and does not, by itself, supply the uniform-integrability passage required for the unbounded-time theorem.
 
 ### Problem 7 — Brownian first passage
 
@@ -954,25 +961,6 @@ Consequently,
 \]
 So \(M\) is not a true martingale. It is a strict local martingale. This example demonstrates why a local-martingale conclusion cannot be upgraded without an integrability/uniform-integrability argument.
 
-### Problem 11 — Hitting time finite, mean infinite
-
-The reflection principle gives
-\[
-P(\tau_a\leq t)=2P(W_t\geq a)
-=2(1-\Phi(a/\sqrt t)).
-\]
-Thus \(\tau_a<\infty\) almost surely as \(t\to\infty\). For large \(t\), \(a/\sqrt t\to0\) and
-\[
-P(\tau_a>t)=2\Phi(a/\sqrt t)-1
-\sim\sqrt{2/\pi}\,a/\sqrt t.
-\]
-Using \(\mathbb E[\tau_a]=\int_0^\infty P(\tau_a>t)dt\), the tail behaves like a positive constant times \(t^{-1/2}\), whose integral diverges. Therefore the stopping time is finite almost surely but has infinite expectation.
-
-### Problem 12 — Localization versus uniform integrability
-
-Localization constructs stopped processes on which a calculation is valid, often by bounding the process or its coefficients. It is a local control device. It does not automatically justify a limit as the stopping levels tend to infinity.
-
-Uniform integrability controls the tails of the stopped random variables and, together with almost-sure convergence, gives \(L^1\) convergence. It can therefore justify passing expectations (and, with the appropriate conditions, conditional expectations) through the localization limit. The Brownian first-passage example has valid bounded truncations but no uniform-integrability bound, so the expectation identity does not survive the limit.
 
 ---
 
