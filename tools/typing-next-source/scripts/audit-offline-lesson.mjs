@@ -187,7 +187,7 @@ try {
   assert.ok(other, "the course must have another stage to navigate to");
   const courseNavigation = uiPage.locator('nav[data-study-topic-tree="true"]:visible');
   const otherChapter = courseNavigation.getByRole("button", {
-    name: new RegExp("^Chapter\\s+" + String(10 - other.rank) + "\\b"),
+    name: new RegExp("Chapter\\s+" + String(10 - other.rank) + "\\b"),
   });
   await otherChapter.click();
   await courseNavigation.getByRole("button", { name: other.title }).click();
