@@ -1,0 +1,237 @@
+name: Supabase Cloud Sync CAS Tests
+
+on:
+  pull_request:
+    paths:
+      - "supabase/auth.js"
+      - "supabase/cloud-sync.js"
+      - "supabase/cloud-sync.test.mjs"
+      - "supabase/config.toml"
+      - "supabase/migrations/**"
+      - "supabase/schema.sql"
+      - "supabase/tests/**"
+      - "scripts/test-supabase-cloud-sync-browser.mjs"
+      - "tooling/web-quality/package.json"
+      - "tooling/web-quality/package-lock.json"
+      - "docs/CLOUD_SYNC_STORAGE_REGISTRY.md"
+      - "docs/CROSS_DEVICE_SYNC_HANDOFF_2026-12-23.md"
+      - "docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md"
+      - ".github/workflows/test-supabase-cloud-sync.yml"
+  push:
+    # Feature branches are validated by pull_request; running both events
+    # in one concurrency group cancels the same-head run before it can finish.
+    branches: [main]
+    paths:
+      - "supabase/auth.js"
+      - "supabase/cloud-sync.js"
+      - "supabase/cloud-sync.test.mjs"
+      - "supabase/config.toml"
+      - "supabase/migrations/**"
+      - "supabase/schema.sql"
+      - "supabase/tests/**"
+      - "scripts/test-supabase-cloud-sync-browser.mjs"
+      - "tooling/web-quality/package.json"
+      - "tooling/web-quality/package-lock.json"
+      - "docs/CLOUD_SYNC_STORAGE_REGISTRY.md"
+      - "docs/CROSS_DEVICE_SYNC_HANDOFF_2026-12-23.md"
+      - "docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md"
+      - ".github/workflows/test-supabase-cloud-sync.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Keep only the newest PR-head run; the PR event itself triggers on branch updates.
+# This avoids a duplicate push run for the same commit and stale queued acceptance jobs.
+concurrency:
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Run Supabase cloud-sync revision CAS regression suite
+        run: node supabase/cloud-sync.test.mjs
+
+      - name: Start disposable Supabase PostgreSQL with pgTAP
+        run: |
+          docker run --detach --name limitless-cas-postgres \
+            --env POSTGRES_USER=supabase_admin \
+            --env POSTGRES_PASSWORD=postgres \
+            --publish 5432:5432 \
+            supabase/postgres:17.12.0.012 \
+            postgres -c config_file=/etc/postgresql/postgresql.conf
+          for _ in $(seq 1 60); do
+            echo "Checking PostgreSQL readiness (up to 60 attempts)"
+            if docker exec limitless-cas-postgres pg_isready -h 127.0.0.1 -U supabase_admin -d postgres; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs limitless-cas-postgres
+          exit 1
+
+      - name: Bootstrap isolated database fixture
+        run: |
+          docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
+            < supabase/tests/cloud_sync_cas_bootstrap.sql
+
+      - name: Apply revision migration to disposable database
+        run: |
+          docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
+            < supabase/migrations/20261219000000_user_progress_compare_and_set.sql
+
+      - name: Verify the intermediate migration state fails closed
+        run: |
+          rls_enabled="$(docker exec limitless-cas-postgres psql -h 127.0.0.1 -X -A -t -U supabase_admin -d postgres -c "SELECT relrowsecurity FROM pg_class WHERE oid = 'public.user_progress'::regclass")"
+          policy_count="$(docker exec limitless-cas-postgres psql -h 127.0.0.1 -X -A -t -U supabase_admin -d postgres -c "SELECT count(*) FROM pg_policies WHERE schemaname = 'public' AND tablename = 'user_progress'")"
+          rpc_executable="$(docker exec limitless-cas-postgres psql -h 127.0.0.1 -X -A -t -U supabase_admin -d postgres -c "SELECT has_function_privilege('authenticated', 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)', 'EXECUTE')")"
+          test "$rls_enabled" = "t"
+          test "$policy_count" = "0"
+          test "$rpc_executable" = "f"
+          echo "RLS is enabled, no legacy policy remains, and browser RPC execution stays revoked until allowlist installation."
+
+      - name: Apply storage allowlist migration to disposable database
+        run: |
+          docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
+            < supabase/migrations/20261223000000_enforce_cloud_sync_storage_allowlist.sql
+
+      - name: Apply restore-generation fence migration to disposable database
+        run: |
+          docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
+            < supabase/migrations/20261223201000_cloud_sync_restore_generation.sql
+
+      - name: Rehearse database rewind and post-restore generation rotation
+        shell: bash
+        run: |
+          set -euo pipefail
+          db=(docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -q -v ON_ERROR_STOP=1 -U supabase_admin -d postgres)
+          old_generation="00000000-0000-4000-8000-000000000071"
+          rotated_generation="00000000-0000-4000-8000-000000000072"
+          test_user="00000000-0000-0000-0000-000000000071"
+          "${db[@]}" <<SQL
+          UPDATE public.cloud_sync_control
+             SET generation = '$old_generation', enabled = true
+           WHERE singleton = true;
+          INSERT INTO public.user_progress (user_id, storage_key, value_text, is_deleted, revision)
+          VALUES ('$test_user', 'hc3-progress-v3', 'snapshot-value', false, 7)
+          ON CONFLICT (user_id, storage_key) DO UPDATE
+             SET value_text = EXCLUDED.value_text,
+                 is_deleted = EXCLUDED.is_deleted,
+                 revision = EXCLUDED.revision;
+          SQL
+          docker exec limitless-cas-postgres pg_dump -h 127.0.0.1 -U supabase_admin -d postgres \
+            --format=custom --data-only --table=public.user_progress --table=public.cloud_sync_control \
+            > "$RUNNER_TEMP/cloud-sync-restore-snapshot.dump"
+          "${db[@]}" <<SQL
+          UPDATE public.user_progress
+             SET value_text = 'post-snapshot-live-value', revision = 8
+           WHERE user_id = '$test_user' AND storage_key = 'hc3-progress-v3';
+          UPDATE public.cloud_sync_control
+             SET generation = '00000000-0000-4000-8000-000000000073'
+           WHERE singleton = true;
+          SQL
+          "${db[@]}" -c "TRUNCATE public.user_progress, public.cloud_sync_control"
+          docker exec -i limitless-cas-postgres pg_restore -h 127.0.0.1 -U supabase_admin -d postgres \
+            --data-only --disable-triggers --no-owner --no-privileges < "$RUNNER_TEMP/cloud-sync-restore-snapshot.dump"
+          # The dump restore rewinds both the row and its in-database generation.
+          restored="$("${db[@]}" -A -t -c "SELECT value_text || '|' || revision FROM public.user_progress WHERE user_id = '$test_user' AND storage_key = 'hc3-progress-v3'")"
+          restored_generation="$("${db[@]}" -A -t -c "SELECT generation FROM public.cloud_sync_control WHERE singleton = true")"
+          test "$restored" = "snapshot-value|7"
+          test "$restored_generation" = "$old_generation"
+          # Simulate the mandatory operator action while all test clients remain stopped.
+          "${db[@]}" -c "UPDATE public.cloud_sync_control SET generation = '$rotated_generation', enabled = true, rotated_at = now() WHERE singleton = true"
+          outcome="$("${db[@]}" -A -t <<SQL
+          BEGIN;
+          SET LOCAL ROLE authenticated;
+          SET LOCAL request.jwt.claim.sub = '$test_user';
+          SELECT outcome FROM public.compare_and_set_user_progress(
+            '$test_user', 'hc3-progress-v3', 'stale-pre-restore-outbox', false, 7, '$old_generation'
+          );
+          ROLLBACK;
+          SQL
+          )"
+          test "$outcome" = "generation-conflict"
+          echo "PASS: database restore rewound the row to revision 7; post-restore rotation rejected the old generation."
+          rm -f "$RUNNER_TEMP/cloud-sync-restore-snapshot.dump"
+
+      - name: Verify database grants, RLS and CAS behavior with pgTAP
+        run: |
+          output="$(docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -q -A -t -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - < supabase/tests/cloud_sync_cas.test.sql)"
+          printf '%s\n' "$output"
+          if printf '%s\n' "$output" | grep -Eq '^not ok '; then
+            echo "pgTAP reported one or more failed database assertions."
+            exit 1
+          fi
+          printf '%s\n' "$output" | grep -Fx '1..58'
+
+      - name: Stop disposable database
+        if: always()
+        run: docker rm -f limitless-cas-postgres || true
+
+  browser-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install pinned Supabase CLI
+        uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
+        with:
+          version: 2.84.2
+      - name: Install existing Playwright dependency
+        run: npm ci --prefix tooling/web-quality
+      - name: Install Chromium and system dependencies
+        run: node tooling/web-quality/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Start isolated local Supabase stack
+        shell: bash
+        run: |
+          # The CLI prints generated local credentials in its startup summary.
+          # Keep that output out of Actions logs; status exports are masked below.
+          if ! supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,postgres-meta,supavisor > "$RUNNER_TEMP/supabase-start.log" 2>&1; then
+            echo "Supabase startup failed; generated local credentials were withheld from the Actions log."
+            exit 1
+          fi
+      - name: Export local-only Supabase credentials
+        shell: bash
+        run: |
+          supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          set -a
+          source "$RUNNER_TEMP/supabase.env"
+          set +a
+          # These credentials are generated for the disposable local stack.
+          # Mask them before later Actions steps print their environment.
+          echo "::add-mask::$DB_URL"
+          echo "::add-mask::$PUBLISHABLE_KEY"
+          echo "::add-mask::$SECRET_KEY"
+          {
+            echo "SUPABASE_API_URL=$API_URL"
+            echo "SUPABASE_DB_URL=$DB_URL"
+            echo "SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
+          } >> "$GITHUB_ENV"
+      - name: Apply fresh-install schema to disposable local database
+        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Enable sync only in the disposable browser-test database
+        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "UPDATE public.cloud_sync_control SET enabled = true WHERE singleton = true"
+      - name: Run real two-browser, two-account sync acceptance
+        run: node scripts/test-supabase-cloud-sync-browser.mjs
+      - name: Stop isolated local Supabase stack
+        if: always()
+        run: supabase stop --no-backup || true
