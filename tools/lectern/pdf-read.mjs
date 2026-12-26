@@ -77,8 +77,12 @@ export async function readPdfOutline(doc) {
       for (const item of items || []) {
         const page = await resolvePage(item);
         const title = clean(item?.title || '');
-        if (page === null || !title) continue;
         const children = await readLevel(item.items);
+        if (page === null || !title) {
+          // A malformed parent destination must not hide valid child bookmarks.
+          resolved.push(...children);
+          continue;
+        }
         resolved.push({ p: page, title, ...(children.length ? { children } : {}) });
       }
       const seen = new Set();
