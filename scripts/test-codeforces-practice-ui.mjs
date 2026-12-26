@@ -15,6 +15,7 @@ const offline = readFileSync(new URL("../codeforces-red/codeforces-offline.js", 
 const css = readFileSync(new URL("../codeforces-red/codeforces-problems.css", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../codeforces-red/codeforces-offline-sw.js", import.meta.url), "utf8");
 const storageUi = readFileSync(new URL("../codeforces-red/storage-health-ui.js", import.meta.url), "utf8");
+const storageHealthCss = readFileSync(new URL("../codeforces-red/storage-health.css", import.meta.url), "utf8");
 const storageHealthCore = readFileSync(new URL("../codeforces-red/storage-health-core.js", import.meta.url), "utf8");
 const browserAudit = readFileSync(new URL("../tooling/web-quality/audit-codeforces-practice.mjs", import.meta.url), "utf8");
 const productionVerifier = readFileSync(new URL("../scripts/verify-static-assets-production.mjs", import.meta.url), "utf8");
@@ -77,6 +78,30 @@ assert.ok(practice.includes("sourceCode === draftSavedSource && draftLastSaveSta
 assert.ok(practice.includes("window.addEventListener('beforeunload'"), "the browser warns when neither durable storage nor a recovery copy is available");
 assert.ok(html.includes('id="cf-practice-draft-version-name"') && html.includes('id="cf-practice-draft-save-version"'), "named version controls are progressively disclosed in draft history");
 assert.ok(storageHealthCore.includes('typeof input.message === "string"'), "storage-health reports can explain when a local recovery copy exists");
+assert.match(storageHealthCore, /diagnostic: typeof input\.diagnostic === "string"[\s\S]*?errorDetails\(input\.error\)/,
+  "the shared storage-health core preserves the original browser error details");
+assert.match(storageHealthCore, /function errorDetails\(error\)/, "storage diagnostics normalize browser Error and DOMException objects");
+assert.match(storageUi, /issue\.diagnostic/, "the storage banner renders captured technical diagnostics");
+assert.match(storageUi, /Technical details/, "technical diagnostics are available in a progressively disclosed section");
+assert.match(storageUi, /technical\.open = true/, "technical diagnostics are expanded automatically so the browser error is immediately visible");
+assert.match(storageUi, /cf-storage-health__diagnostic/, "technical diagnostics use a readable preformatted block");
+assert.match(storageHealthCss, /\.cf-storage-health__diagnostic/, "technical diagnostics remain readable and wrap long browser error messages");
+function storageHealthApi() {
+  const window = {
+    events: [],
+    CustomEvent: class CustomEvent { constructor(type, options) { this.type = type; this.detail = options?.detail; } },
+    dispatchEvent(event) { this.events.push(event); }
+  };
+  runInNewContext(storageHealthCore, { window, CustomEvent: window.CustomEvent });
+  return window.LimitlessStorageHealth;
+}
+const storageHealth = storageHealthApi();
+storageHealth.reportFailure({ owner: "Codeforces offline library", key: "test-db", operation: "read", error: { name: "InvalidStateError", message: "The database connection is closing.", code: 11 } });
+assert.equal(storageHealth.getIssues()[0].diagnostic, "InvalidStateError: The database connection is closing. (code 11)",
+  "the storage-health core preserves browser exception name, message and numeric code");
+storageHealth.reportFailure({ owner: "Codeforces offline library", key: "test-db-2", operation: "read", error: "browser storage failure without a named exception" });
+assert.equal(storageHealth.getIssues()[1].diagnostic, "browser storage failure without a named exception",
+  "the storage-health core preserves string errors even when no exception name is available");
 assert.ok(browserAudit.includes("launchPersistentContext"), "browser acceptance simulates an actual browser-process restart");
 assert.ok(browserAudit.includes("reloadDraftDeadline"), "browser acceptance waits for IndexedDB draft hydration after a page reload");
 assert.ok(browserAudit.includes("restartContext.setOffline(true)"), "browser acceptance reopens the saved draft with networking disabled after restart");
@@ -110,6 +135,8 @@ assert.match(offline, /mode !== 'readonly' \|\| !retryClosedRead/, "automatic cl
 assert.match(offline, /Browser detail: ' \+ detail/, "read failures expose the browser diagnostic without weakening the no-overwrite guard");
 assert.ok(browserAudit.includes("simulated closed Codeforces database connection") && browserAudit.includes("this.close()"),
   "browser acceptance closes the cached IndexedDB connection and verifies that the offline library reopens it for a read");
+assert.ok(browserAudit.includes("simulated IndexedDB failure <img") && browserAudit.includes("storage-health banner did not expose the original browser error"),
+  "browser acceptance verifies real browser-error details are displayed as safe text in the storage banner");
 assert.match(offline, /retrySave\(pack\)/, "a retried package write refreshes the offline library and status");
 assert.match(offline, /Partial copy/, "packages with unavailable statement images are not presented as complete offline copies");
 assert.match(offline, /const DB_VERSION = 3/, "offline database adds durable drafts through an additive v3 schema migration");

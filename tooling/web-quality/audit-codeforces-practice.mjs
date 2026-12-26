@@ -1335,6 +1335,31 @@ try {
   }, null, { timeout: 15000 });
   await page.waitForFunction(() => !document.querySelector(".cf-storage-health"), null, { timeout: 10000 });
   if (!(await page.locator("#cf-offline-status").textContent()).includes("after browser storage recovered")) fail("successful storage retry did not update the download status");
+
+  await page.evaluate(() => {
+    window.LimitlessStorageHealth.reportFailure({
+      owner: "Codeforces offline library diagnostic test",
+      key: "diagnostic-display-test",
+      operation: "read",
+      error: new DOMException('simulated IndexedDB failure <img src=x onerror="alert(1)">', "InvalidStateError")
+    });
+  });
+  const diagnosticDisclosure = page.locator(".cf-storage-health__technical");
+  await diagnosticDisclosure.waitFor({ state: "visible", timeout: 10000 });
+  if (!(await diagnosticDisclosure.evaluate(element => element.open))) {
+    fail("technical browser diagnostics were hidden behind a collapsed disclosure");
+  }
+  const diagnosticText = await diagnosticDisclosure.locator("pre").textContent();
+  if (!diagnosticText.includes("InvalidStateError") || !diagnosticText.includes("simulated IndexedDB failure")) {
+    fail("the storage-health banner did not expose the original browser error name and message");
+  }
+  if (await diagnosticDisclosure.locator("img").count()) {
+    fail("browser error diagnostics were interpreted as HTML instead of rendered as text");
+  }
+  await page.evaluate(() => window.LimitlessStorageHealth.reportRecovered(
+    "Codeforces offline library diagnostic test", "diagnostic-display-test", "read"
+  ));
+  await page.waitForFunction(() => !document.querySelector(".cf-storage-health"), null, { timeout: 10000 });
   await page.locator("#cf-offline-refresh").click();
   if (!(await page.locator('[data-offline-id="2000-A"]').textContent()).includes("Statement images checked")) fail("a complete package was not identified as having its detected statement images stored");
 

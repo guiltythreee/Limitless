@@ -77,6 +77,13 @@
       issues.forEach((issue) => {
         const item = node("li", "cf-storage-health__item");
         item.appendChild(node("p", "", issue.owner + ": " + issue.message));
+        if (issue.diagnostic) {
+          const technical = node("details", "cf-storage-health__technical");
+          technical.open = true;
+          technical.appendChild(node("summary", "", "Technical details"));
+          technical.appendChild(node("pre", "cf-storage-health__diagnostic", issue.diagnostic));
+          item.appendChild(technical);
+        }
         if (issue.operation === "read") {
           item.appendChild(node("p", "cf-storage-health__hint", "Do not clear site data or assume new changes are saved. A failed read will not be replaced with empty defaults."));
         } else if (issue.operation === "write") {

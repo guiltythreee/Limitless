@@ -8,6 +8,16 @@
     window.dispatchEvent(new CustomEvent(eventName, { detail: Array.from(issues.values()) }));
   }
 
+  function errorDetails(error) {
+    if (error == null) return "";
+    if (typeof error === "string") return error.trim();
+    const name = typeof error.name === "string" ? error.name.trim() : "";
+    const message = typeof error.message === "string" ? error.message.trim() : "";
+    const code = typeof error.code === "number" || typeof error.code === "string" ? String(error.code) : "";
+    const summary = [name, message].filter(Boolean).join(": ") || String(error);
+    return code ? summary + " (code " + code + ")" : summary;
+  }
+
   function reportFailure(input) {
     const id = idFor(input.owner, input.key, input.operation);
     issues.set(id, {
@@ -20,6 +30,9 @@
         : input.operation === "read"
           ? "Saved progress could not be read safely. The existing record will not be replaced with defaults."
           : "The latest progress could not be saved to this browser. Keep this tab open and retry the save.",
+      diagnostic: typeof input.diagnostic === "string" && input.diagnostic.trim()
+        ? input.diagnostic.trim()
+        : errorDetails(input.error),
       retry: input.retry,
     });
     publish();

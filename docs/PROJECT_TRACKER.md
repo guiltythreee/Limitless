@@ -19,6 +19,7 @@
 - Before learner publication: finish source-to-outcome coverage mapping against the relevant NITK admission-batch syllabus; independently review metallurgical correctness; cold-solve core exercises without reading their solutions; validate any diagrams/datasets; then integrate lesson content into the existing course engine and run source, content-index, question-quality and browser checks.
 - No learner progress, attempts, XP, storage keys, production exports or deployment changed in this documentation branch.
 
+
 ---
 
 # Current verified checkpoint — 26 December 2026 (Probability progress and export merged; visual remediation in progress)
