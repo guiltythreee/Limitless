@@ -194,7 +194,7 @@ Validation boundary: the passing PR #580 workflow is historical implementation e
 
 ### Mathematical and assessment verification added
 
-The Probability question/grading test suite now contains 39 top-level tests covering, among other things:
+The Probability question/grading test suite now contains 66 top-level tests covering, among other things:
 
 - Numeric-response precision, rounding intervals and independently calculated numeric answer keys.
 - Multi-select answer sets, partial-credit grading, invalid/duplicate selections and printed answer labels.
@@ -239,7 +239,7 @@ No lesson IDs, question IDs, pathways' stable IDs, grading semantics or learner 
 
 - Targeted independent cold-solve audit now covers **136 questions across eleven complete lesson banks**. The lesson-by-lesson derivations are in `docs/PROBABILITY_TARGETED_COLD_SOLVE_AUDIT_2026-12-26.md`.
 - Repeated exercise patterns were diversified while preserving stable question IDs: conditional probability, covariance of indicators, conditional inclusion–exclusion, and permutation cycle-type counting replaced near-duplicate calculation variants.
-- The question/grading test file now has **52 top-level tests**.
+- The question/grading test file now has **66 top-level tests**.
 - This is not full-bank certification. The six-category cognitive-demand audit, full manual review of all remaining questions, accessibility/first-use review, and scheduled spaced retrieval remain outstanding.
 - Difficulty labels remain 68 Easy, 314 Medium and 249 Hard; they are not substitutes for the requested cognitive-demand classification.
 
