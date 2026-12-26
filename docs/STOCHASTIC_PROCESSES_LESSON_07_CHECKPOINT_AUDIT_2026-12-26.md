@@ -1,7 +1,7 @@
 # Stochastic Processes — Lesson 7 checkpoint solution audit
 
 **Status:** internal mathematical verification. These solutions are not registered, routed, published, or exposed to learners.  
-**Scope:** all twelve checkpoints in Lesson 7, “Change of Measure and Girsanov's Theorem”.
+**Scope:** all eleven retained checkpoints in Lesson 7, “Change of Measure and Girsanov's Theorem”.
 
 ---
 
