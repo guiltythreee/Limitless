@@ -10,7 +10,7 @@ This record distinguishes licensed references from research-only repositories. A
 - Reviewed revision: `2e3d11fb055d67411d49db2c3a5eb2e355d4afdb`
 - Author/copyright notice: Copyright (c) 2025 zcoderz
 - Licence: MIT; the complete upstream licence text is preserved in `THIRD_PARTY_ZCODERZ_MIT_LICENSE.txt`.
-- Source areas consulted: Chapters 4–6, especially `ch04_random_variables_conditional_expectation.md`, `ch05_filtrations_information_adapted_processes.md` and `ch06_martingales_fair_games.md`.
+- Source areas consulted: `chapters/ch04_random_variables_conditional_expectation.md`, `chapters/ch05_filtrations_information_adapted_processes.md` and `chapters/ch06_martingales_fair_games.md`.
 - Limitless use: the conditional-expectation, Markov-chain and martingale deepening additions use the source's mathematical scope and sequencing as a reference. Explanations, derivations, worked examples and assessments in Limitless are independently written; no chapter or exercise set is reproduced.
 
 ### shreejitverma/The-Quant-Prep
