@@ -66,8 +66,33 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
     getPageIndex: async ref => ref.num
   }));
   assert.deepEqual(result.outline, [
-    { p: 1, title: 'Chapter One' },
+    { p: 1, title: 'Chapter One', children: [{ p: 2, title: 'Section 1.1' }] },
     { p: 3, title: 'Chapter Two' }
+  ]);
+}
+
+
+ // Multi-chapter outlines retain section hierarchy and resolve each destination.
+{
+  const result = await readPdfPages(bytes, fakePdfjs({
+    numPages: 6,
+    getOutline: async () => [
+      { title: 'Chapter One', dest: [{ num: 0, gen: 0 }], items: [
+        { title: 'Section 1.1', dest: [{ num: 1, gen: 0 }], items: [
+          { title: 'Example 1.1.1', dest: [{ num: 2, gen: 0 }], items: [] }
+        ] }
+      ] },
+      { title: 'Chapter Two', dest: [{ num: 3, gen: 0 }], items: [
+        { title: 'Section 2.1', dest: [{ num: 4, gen: 0 }], items: [] }
+      ] }
+    ],
+    getPageIndex: async ref => ref.num
+  }));
+  assert.deepEqual(result.outline, [
+    { p: 0, title: 'Chapter One', children: [
+      { p: 1, title: 'Section 1.1', children: [{ p: 2, title: 'Example 1.1.1' }] }
+    ] },
+    { p: 3, title: 'Chapter Two', children: [{ p: 4, title: 'Section 2.1' }] }
   ]);
 }
 
