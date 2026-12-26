@@ -51,18 +51,14 @@ function renderHome() {
 function renderMathBranch(branch, index) {
   const meta = branches[branch.id];
   if (!meta) throw new Error("Missing Mathematics branch presentation metadata: " + branch.id);
-  const subjectCards = branch.subjects.map((subject) => {
-    const available = subject.status === "available";
-    const state = available ? "Study" : "Coming Soon";
-    const content = '<span class="math-subject-state">' + state + '</span><strong>' + esc(subject.title) + '</strong><small>' + esc(subject.description ?? "") + '</small>';
-    if (available) {
+  // Keep the full taxonomy as internal classification metadata. The learner-facing
+  // directory lists published courses only; it does not advertise future study plans.
+  const subjectCards = branch.subjects
+    .filter((subject) => subject.status === "available")
+    .map((subject) => {
+      const content = '<span class="math-subject-state">Course</span><strong>' + esc(subject.title) + '</strong><small>' + esc(subject.description ?? "") + '</small>';
       return '            <a class="math-subject-card math-subject-available" href="../' + esc(subject.route) + '">' + content + '</a>';
-    }
-    if (subject.status === "planned") {
-      return '            <div class="math-subject-card math-subject-planned" aria-label="' + esc(subject.title) + ', coming soon">' + content + '</div>';
-    }
-    throw new Error("Unsupported Mathematics subject status: " + subject.status);
-  }).join("\n");
+    }).join("\n");
   return '        <section class="math-branch" id="' + esc(branch.id) + '" aria-labelledby="' + esc(branch.id) + '-title">\n' +
     '          <header class="math-branch-header">\n' +
     '            <span class="math-branch-symbol" aria-hidden="true">' + meta + '</span>\n' +

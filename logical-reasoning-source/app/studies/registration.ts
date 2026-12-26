@@ -1,4 +1,4 @@
-import { lessons, pathways, coverageAreas } from "../content";
+import { lessons, coverageAreas } from "../content";
 import { allQuestions } from "../lib/questions";
 import { LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 import {
@@ -33,7 +33,7 @@ if (unmappedLessons.length) {
  * Logical Reasoning registration for the shared Studies directory.
  *
  * This is a read-only catalogue projection. Logical Reasoning continues to own its
- * lesson content, pathway definitions, question bank, grading and progress
+ * lesson content, question bank, grading and progress
  * store. Its optional progress projection reads the canonical payload directly
  * and never calls the store's mutating hydration path.
  */
@@ -92,22 +92,7 @@ export const LOGICAL_REASONING_STUDIES_REGISTRATION = {
       parentId: lessonTopicById.get(lesson.id)!,
     })),
   ],
-  pathways: pathways.map((pathway) => ({
-    id: pathway.id,
-    disciplineId: "logical-reasoning",
-    title: pathway.label,
-    description: pathway.description,
-    sequenceLabel: (() => {
-      const sequenceNumbers = [...new Set(
-        lessons.filter((lesson) => pathway.lessonIds.includes(lesson.id)).map((lesson) => lesson.rank),
-      )].sort((a, b) => b - a);
-      return sequenceNumbers.length
-        ? `Sequences ${sequenceNumbers.map((number) => String(number).padStart(2, "0")).join(", ")}`
-        : "No sequences assigned";
-    })(),
-    contentIds: [...pathway.lessonIds],
-  })),
-  curriculumQualityProfiles: [LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE],
+  pathways: [],
   /**
    * Read only the canonical v3 payload. In particular, do not call useStore():
    * its normal hydration path may initialise reward metadata or persist a
