@@ -209,17 +209,48 @@ u(t,x)=\mathbb E_{t,x}[g(X_T)],
 \]
 If the coefficients or terminal payoff are not smooth enough, a classical \(C^{1,2}\) solution may not exist. One may instead need a weak or viscosity solution and a corresponding uniqueness/comparison theorem in that solution class.
 
-## 9. Coupling coarse and fine Brownian paths
+## 9. Coupled refinement and strong-order estimation
 
-For a coarse step of length \(h\), split it into two fine steps of length \(h/2\). Generate independent
+For each coarse interval of length \(h\), generate independent
 \[
 \Delta W_1,\Delta W_2\sim N(0,h/2)
 \]
-and use
+and set
 \[
 \Delta W_{\mathrm{coarse}}=\Delta W_1+\Delta W_2.
 \]
-The sum is \(N(0,h)\), so it has the correct coarse Brownian increment and is exactly the increment accumulated by the two fine steps. Repeating this construction across coarse intervals couples the entire coarse and fine Brownian paths consistently. Independent coarse and fine paths would add unrelated path noise to \(X_T^{(h)}-X_T^{(h/2)}\), potentially obscuring the strong discretisation error being measured.
+The sum has law \(N(0,h)\) and is exactly the increment accumulated by the two fine steps. Repeating this construction couples the full coarse and fine Brownian paths.
+
+Define
+\[
+D_h=X_T^{(h)}-X_T^{(h/2)},\qquad
+E_h=\left(E|D_h|^2\right)^{1/2}.
+\]
+Under a strong-order-\(\gamma\) theorem, both approximations are driven by the same Brownian path and converge to the same exact solution, so the triangle inequality gives \(E_h=O(h^\gamma)\). In a regime where the leading error term does not cancel and the asymptotic ratio stabilizes, comparing \(E_h\) with \(E_{h/2}\) through
+\[
+\widehat\gamma_h=\log_2(E_h/E_{h/2})
+\]
+can estimate the observed order. This is an asymptotic diagnostic, not an identity: \(D_h\) is not the error against the exact solution, and accidental cancellation can make the difference unusually small.
+
+With \(M\) independent coupled replications, estimate
+\[
+\widehat E_h=
+\left(\frac1M\sum_{j=1}^M(D_h^{(j)})^2\right)^{1/2}.
+\]
+Quantify uncertainty by a replication-level bootstrap or a justified sampling approximation, and inspect stability across several refinements. Independent coarse and fine Brownian paths add unrelated path variation to the difference and can swamp the discretisation signal; coupling is essential for a useful strong-error comparison.
+
+## 10. Statistical audit of a Milstein order claim
+
+A defensible numerical audit must:
+- state the exact strong-error norm (for example terminal-time root-mean-square error) and match it to the theorem;
+- use the correct scalar Milstein update and nested Brownian paths at every resolution;
+- use enough independent replications to estimate RMS errors, with uncertainty intervals based on replications rather than treating time steps as independent samples;
+- use an exact solution or a demonstrably more accurate reference, and show its error is negligible relative to the measured error;
+- fit \(\log(\widehat E_h)\) against \(\log h\) over a justified asymptotic range, report slope uncertainty, and check sensitivity to removing coarse or finest points;
+- investigate pre-asymptotic behaviour, roundoff, payoff discontinuities, and any multiple-step-size selection that could bias the fitted slope;
+- verify coefficient regularity, growth, moment assumptions, initial-data assumptions and scalar-noise scope of the theorem independently of the numerical plot.
+
+A slope estimate near one is evidence that the experiment is consistent with order one for the tested SDE and norm. It is not a proof of the convergence theorem, nor does it establish the theorem's hypotheses.
 
 ## 10. What is needed before claiming an observed Milstein rate
 
