@@ -757,18 +757,85 @@ Thus one can use \(\rho(u)=\sigma\sqrt{u}\), for which
 \]
 Together with the Lipschitz drift, this gives the relevant pathwise-uniqueness criterion. Existence of the non-negative CIR strong solution is a separate specialised existence result; it does not follow from the global Lipschitz theorem.
 
-### Problem 9 — OU versus CIR
+### Problem 9 — Matched-moment OU–CIR comparison
 
-Both models have drift \(\kappa(\theta-x)\), but their diffusion coefficients differ:
+The OU invariant law is
 \[
-\text{OU: }\eta,\qquad
-\text{CIR: }\sigma\sqrt{x}.
+N\!\left(\theta,\frac{\eta^2}{2\kappa}\right),
 \]
-OU has additive Gaussian noise, support on the whole real line, and a Gaussian invariant law when \(\kappa>0\). CIR has state-dependent noise that vanishes at zero, remains non-negative, has a Feller boundary threshold, and (for \(\theta>0\)) a Gamma invariant law. Matching the drift and long-run mean does not make the processes' supports, boundary behaviour, variances or invariant distributions the same.
+while the CIR invariant law is Gamma with shape and rate
+\[
+\nu=\frac{2\kappa\theta}{\sigma^2},
+\qquad
+\beta=\frac{2\kappa}{\sigma^2}.
+\]
+The CIR mean and variance are
+\[
+\frac{\nu}{\beta}=\theta,\qquad
+\frac{\nu}{\beta^2}=\frac{\theta\sigma^2}{2\kappa}.
+\]
+The means already agree. Matching variances requires
+\[
+\frac{\eta^2}{2\kappa}
+=\frac{\theta\sigma^2}{2\kappa},
+\qquad\boxed{\eta^2=\theta\sigma^2}
+\]
+(or \(\eta=\sigma\sqrt{\theta}\) for positive diffusion scales).
+
+Let the common mean be \(m=\theta>0\) and common variance be \(v\). Then
+\[
+\nu=\frac{2\kappa\theta}{\sigma^2}
+=\frac{\theta^2}{v}=\frac{m^2}{v},
+\qquad
+\beta=\frac{\theta}{v}=\frac{m}{v}.
+\]
+Thus the matched CIR invariant law is
+\[
+\operatorname{Gamma}\!\left(\frac{m^2}{v},\frac{m}{v}\right)
+\]
+(shape, rate), whereas the matched OU invariant law remains \(N(m,v)\).
+
+They cannot be the same distribution: the Gaussian has support on all of \(\mathbb R\), while the non-degenerate CIR invariant law is supported on \((0,\infty)\). A further distributional distinction is skewness: the Gaussian skewness is zero, while the Gamma skewness is
+\[
+\frac{2}{\sqrt{\nu}}=\frac{2\sqrt v}{m}>0.
+\]
+Equal first and second moments therefore do not identify the law.
+
+The CIR Feller ratio is \(\nu=m^2/v\). For an interior start, zero is unattainable when \(\nu\geq1\), equivalently \(v\leq m^2\), and attainable when \(0<\nu<1\), equivalently \(v>m^2\). The OU process has no analogous zero-boundary classification: its state space is the whole real line and its non-degenerate additive Gaussian noise can cross zero without encountering a state-space boundary.
 
 ### Problem 10 — The degenerate case \(\theta=0\)
 
 When \(\theta=0\), the shape parameter \(\nu=2\kappa\theta/\sigma^2\) is zero, so the positive-shape Gamma density cannot be normalised and the preceding Gamma calculation is invalid. At \(X=0\), both the drift \(-\kappa X\) and diffusion coefficient \(\sigma\sqrt X\) vanish. Thus zero is absorbing: once the process reaches zero, it remains there. The invariant distribution concentrated at zero is \(\delta_0\), not a Gamma law with shape zero.
+
+
+### Problem 11 — Robust boundary classification under calibration uncertainty
+
+For positive independent parameter intervals, the Feller ratio
+\[
+\nu(\kappa,\theta,\sigma)=\frac{2\kappa\theta}{\sigma^2}
+\]
+is increasing in \(\kappa\) and \(\theta\), and decreasing in \(\sigma\). Its extrema on the rectangular box therefore occur at opposite corners:
+\[
+\nu_{\min}
+=\frac{2(1.8)(0.7)}{1.8^2}
+=\frac{2.52}{3.24}
+=\frac79\approx0.7778,
+\]
+\[
+\nu_{\max}
+=\frac{2(2.2)(0.9)}{1.5^2}
+=\frac{3.96}{2.25}
+=\frac{44}{25}=1.76.
+\]
+The interval straddles the threshold \(1\), so the classification depends on the admissible calibration. At \((1.8,0.7,1.8)\), \(\nu=7/9<1\) and zero is attainable from an interior start. At \((2.2,0.9,1.5)\), \(\nu=44/25>1\) and zero is unattainable. Both models remain non-negative.
+
+For a general positive rectangular calibration box:
+- \(\nu_{\min}\geq1\) certifies zero is unattainable for every admissible parameter triple (equality is included).
+- \(\nu_{\max}<1\) certifies zero is attainable for every admissible parameter triple.
+- If \(\nu_{\min}<1\leq\nu_{\max}\), the box contains both regimes or reaches the equality boundary; the classification is not uniformly one-sided. In the present box, the strict inequalities \(\nu_{\min}<1<\nu_{\max}\) exhibit both regimes explicitly.
+
+The extrema follow from monotonicity, not from a finite sample of parameter choices. Independence of the parameter intervals is what makes the two opposite corners admissible.
+
 
 ---
 
