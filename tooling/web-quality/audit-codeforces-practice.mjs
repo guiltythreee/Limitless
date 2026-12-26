@@ -92,7 +92,21 @@ function fail(message) {
 }
 
 async function confirmOnlineRun(expectedRequestCount) {
-  await page.waitForFunction(() => window.LimitlessCodeforcesExecution?.getJudge0Availability?.().available === true, null, { timeout: 10000 });
+  try {
+    await page.waitForFunction(() => window.LimitlessCodeforcesExecution?.getJudge0Availability?.().available === true, null, { timeout: 10000 });
+  } catch {
+    const diagnostics = await page.evaluate(async () => {
+      const sessionResult = await window.limitlessSupabase?.auth?.getSession?.().catch(() => null);
+      return {
+        hasSupabaseClient: Boolean(window.limitlessSupabase?.auth),
+        sessionUserId: sessionResult?.data?.session?.user?.id || null,
+        sessionAccessToken: Boolean(sessionResult?.data?.session?.access_token),
+        storageKeyPresent: Boolean(localStorage.getItem("sb-notieqsfakkrqgusnthb-auth-token")),
+        availability: window.LimitlessCodeforcesExecution?.getJudge0Availability?.() || null
+      };
+    });
+    fail("the signed-in online provider did not become available: " + JSON.stringify(diagnostics));
+  }
   const implicitProvider = await page.evaluate(() => window.LimitlessCodeforcesExecution?.selectProvider({
     language: "cpp17", sourceCode: document.getElementById("cf-practice-code")?.value || ""
   })?.id || null);
