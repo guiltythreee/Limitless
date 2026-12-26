@@ -256,6 +256,29 @@ test("Chapter 2 conditional probability and Bayes batch has eight unique, correc
   assert.equal(0.5 * 0.1 + 0.3 * 0.4 + 0.2 * 0.8, 0.33);
 });
 
+test("Chapter 2 guided open-response problems are published with hints and worked solutions", () => {
+  const expected = [
+    ["conditional", "Derivation · The chain rule without independence"],
+    ["conditional", "Proof · Conditional probability is a probability measure"],
+    ["conditional-independence", "Derivation · A common cause creates marginal dependence"],
+    ["conditional-independence", "Counterexample · Conditioning can destroy independence"],
+    ["total-probability", "Multi-stage reasoning · Recover a mixture and its posterior"],
+    ["total-probability", "Proof · Posterior probabilities sum to one"],
+    ["bayes", "Sequential evidence · When likelihood ratios may be multiplied"],
+    ["bayes", "Counterexample · Independence under one hypothesis is not enough"],
+  ];
+  for (const [lessonId, title] of expected) {
+    const lesson = lessons.find((candidate) => candidate.id === lessonId);
+    assert.ok(lesson, "missing lesson " + lessonId);
+    const exercise = lesson.examples.find((candidate) => candidate.title === title);
+    assert.ok(exercise, "missing guided problem " + title);
+    assert.ok(exercise.hints.length >= 2, title + " needs progressive hints");
+    assert.ok(exercise.answer.trim(), title + " needs a concise answer");
+    assert.ok(exercise.steps.length >= 3, title + " needs a worked derivation");
+    assert.ok(exercise.mistake.trim(), title + " needs a common-mistake explanation");
+  }
+});
+
 test("advanced Probability lessons all have final-bank assessments", () => {
   const byLesson = new Map();
   for (const { lessonId } of allQuestions) byLesson.set(lessonId, (byLesson.get(lessonId) ?? 0) + 1);
