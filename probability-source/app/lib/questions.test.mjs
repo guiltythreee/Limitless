@@ -825,3 +825,13 @@ test("the repeated exactly-one event exercise now tests covariance of indicators
   assert.equal(item.options[0], "−0.02");
   assert.match(item.explanation, /P\\(A∩B\\)−P\\(A\\)P\\(B\\)=0.20−\\(0.55\\)\\(0.40\\)=−0.02/);
 });
+
+
+test("the inclusion-exclusion assessment combines exact counting with conditioning", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-W17")?.item;
+  assert.ok(item);
+  assert.match(item.question, /conditional on it not being divisible by 2 or 3/);
+  assert.equal(item.answer, 0);
+  assert.equal(item.options[0], "266/333 ≈ 0.799");
+  assert.match(item.explanation, /P\\(not divisible by 5 \\| D\\) = \\|N\\|\\/\\|D\\| = 266\\/333/);
+});
