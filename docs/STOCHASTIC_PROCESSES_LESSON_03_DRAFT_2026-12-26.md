@@ -191,7 +191,7 @@ The coefficient of the mixed derivative is (a_{12}), because the double sum cont
 1. Starting from Itô's formula, derive \(\int_0^T W_s dW_s\) and explain exactly where the deterministic correction originates.
 2. Apply Itô's formula to (f(x)=x^6). Derive a recurrence or integral expression for \(\mathbb E[W_t^6]\), stating why the stochastic-integral expectation is legitimate.
 3. Let (X) solve (dX_t=\alpha X_tdt+\beta X_tdW_t), (X_0>0). Apply Itô's formula to \(\log X_t\), and state the interval on which the transformation is valid. Do not assume positivity without justifying it from the solution or a stopping argument.
-4. Let (X_t=W_t^1+W_t^2) and (Y_t=W_t^1-W_t^2), where the Brownian motions have instantaneous correlation \(\rho\). Compute \(d[X,Y]_t\). Explain why the answer changes with \(\rho\).
+4. Let (X_t=W_t^1+W_t^2) and (Y_t=W_t^1), where the Brownian motions have instantaneous correlation \(\rho\). Compute \(d[X,Y]_t\). Explain why the answer changes with \(\rho\).
 5. For (f(x,y)=x^2y) and a two-dimensional diffusion with covariance matrix (a_t), write the complete Itô drift correction, including the mixed derivative contribution.
 6. Give a counterexample to the claim that an Itô integral always has a Gaussian distribution. Your example must use a predictable square-integrable integrand and explain why the resulting random variable is not Gaussian.
 7. A proposed solution applies Itô's formula to (f(x)=1/x) for a process that may hit zero. Identify the logical gap and repair the argument using a suitable stopped process or a stronger pathwise condition.
