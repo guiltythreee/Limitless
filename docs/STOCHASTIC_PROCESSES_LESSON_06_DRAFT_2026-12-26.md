@@ -149,7 +149,12 @@ A tempting but invalid argument is:
 
 The conclusion contradicts \(W_{\tau_a}=a\), whose expectation is \(a\). The error is the missing hypothesis: \(\tau_a\) is unbounded, and the optional-sampling identity cannot be invoked on these facts alone.
 
-The failure can be seen through bounded truncations. For each deterministic \(n\),
+The failure can be seen through bounded truncations. In fact, the reflection principle gives
+\[
+\mathbb P(\tau_a>t)=2\Phi(a/\sqrt t)-1\sim \sqrt{\frac{2}{\pi}}\frac{a}{\sqrt t}
+\quad(t\to\infty),
+\]
+so the tail integral \(\mathbb E[\tau_a]=\int_0^\infty\mathbb P(\tau_a>t)dt\) diverges. Thus \(\tau_a\) is finite almost surely but has infinite expectation. For each deterministic \(n\),
 \[
 \tau_a\wedge n\leq n.
 \]
@@ -196,7 +201,13 @@ as a martingale. Therefore
 \mathbb E[W_{t\wedge\tau_R}^2]
 =\mathbb E[t\wedge\tau_R].
 \]
-As \(R\to\infty\), continuity of Brownian paths implies \(\tau_R\to\infty\) almost surely, so for fixed \(t\), eventually \(t\wedge\tau_R=t\) pathwise. The stopped variables converge to \(W_t\) and are bounded in absolute value by \(|W_t|\) only after identifying the pathwise limit; to pass second moments one can instead use the explicit stopped identity and standard integrability/localization arguments. The result is
+As \(R\to\infty\), continuity of Brownian paths implies \(W_{t\wedge\tau_R}\to W_t\) almost surely for fixed \(t\). Moreover,
+\[
+|W_{t\wedge\tau_R}|^2\leq\sup_{0\leq s\leq t}|W_s|^2,
+\qquad
+\mathbb E\left[\sup_{0\leq s\leq t}|W_s|^2\right]\leq4\mathbb E[|W_t|^2]=4t,
+\]
+where the inequality is Doob's \(L^2\) maximal inequality. Dominated convergence therefore justifies passing to second moments. The result is
 \[
 \mathbb E[W_t^2]=t.
 \]
