@@ -532,8 +532,15 @@ try {
   const progress = page.locator(".lc-epub-reading-progress");
   await progress.waitFor({ state: "visible" });
   assert.equal(await progress.getAttribute("max"), "100", "EPUB reading progress must use a bounded percentage scale");
-  assert.match(await progress.getAttribute("aria-valuetext"), /^\\d+% read$/, "EPUB progress must expose an accessible percentage");
-  assert.match(await page.locator(".lc-epub-progress-label").textContent(), /^\\d+%$/, "EPUB progress label must show the current reading percentage");
+  console.log("[Lectern EPUB relocation events]", browserConsole.join(" | "));
+  console.log("[Lectern EPUB progress]", JSON.stringify({
+    value: await progress.getAttribute("value"),
+    ariaValueNow: await progress.getAttribute("aria-valuenow"),
+    ariaValueText: await progress.getAttribute("aria-valuetext"),
+    label: await page.locator(".lc-epub-progress-label").textContent()
+  }));
+  assert.match(await progress.getAttribute("aria-valuetext"), /^\d+% read$/, "EPUB progress must expose an accessible percentage");
+  assert.match(await page.locator(".lc-epub-progress-label").textContent(), /^\d+%$/, "EPUB progress label must show the current reading percentage");
   await page.locator('select[aria-label="Text size"]').selectOption("140%");
   await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
