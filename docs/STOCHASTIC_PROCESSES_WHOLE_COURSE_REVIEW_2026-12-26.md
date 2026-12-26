@@ -119,8 +119,8 @@ All 82 retained prompts have now been reclassified by their **primary actual dem
 |---|---:|---:|---:|
 | Conceptual understanding (C) | 11 | 13.4% | 10% |
 | Routine foundations (R) | 8 | 9.8% | 10% |
-| Multi-step reasoning (M) | 19 | 23.2% | 25% |
-| Unfamiliar applications (U) | 14 | 17.1% | 25% |
+| Multi-step reasoning (M) | 18 | 22.0% | 25% |
+| Unfamiliar applications (U) | 15 | 18.3% | 25% |
 | Proofs and counterexamples (P) | 19 | 23.2% | 15% |
 | Mixed advanced synthesis (A) | 11 | 13.4% | 15% |
 | **Total** | **82** | **100%** | **100%** |
@@ -131,7 +131,7 @@ The ledger below records the primary classification for each problem number, in 
 |---|---|
 | 1 | P, M, U, M, U |
 | 2 | P, M, U, U, P, P |
-| 3 | M, M, M, U, M, P, P |
+| 3 | M, M, U, U, M, P, P |
 | 4 | R, C, R, P, M, A, P, P, M, C |
 | 5 | R, C, M, M, M, R, P, P, U, P, U |
 | 6 | C, P, R, R, C, C, M, P, P, U |
@@ -139,9 +139,9 @@ The ledger below records the primary classification for each problem number, in 
 | 8 | P, M, U, U, M, P, U, C, A, M, A, U |
 | 9 | R, C, U, P, A, A, A, A, A, A |
 
-**What changed in the bank:** the previous routine OU stability item became a stationary-law bias and experiment-design synthesis; the heat-equation item now derives the full centred advection–diffusion stability region; the Feynman–Kac item requires a localized proof and a valid expectation-limit condition; the OU lesson derives transition kernels and strict stationarity; the OU–CIR comparison matches moments before distinguishing laws; and Girsanov/numeraire/numerical-method prompts now require matrix range conditions, Bayes calculations, cost scaling and statistically defensible convergence diagnostics. Lesson 2 and Lesson 3 also gained joint-Gaussian and covariance-geometry transfer problems.
+**What changed in the bank:** the previous routine OU stability item became a stationary-law bias and experiment-design synthesis; the heat-equation item now derives the full centred advection–diffusion stability region; the Feynman–Kac item requires a localized proof and a valid expectation-limit condition; the OU lesson derives transition kernels and strict stationarity; the OU–CIR comparison matches moments before distinguishing laws; and Girsanov/numeraire/numerical-method prompts now require matrix range conditions, Bayes calculations, cost scaling and statistically defensible convergence diagnostics. Lesson 2 gained a constrained-noise calibration design problem; Lesson 3 now includes correlated relative-price dynamics and general linear-transform covariance geometry.
 
-**Remaining distribution gap:** unfamiliar applications are still below target (17.1% versus 25%), and proof/counterexample prompts remain above target (23.2% versus 15%). Mixed advanced synthesis is close to target (13.4% versus 15%). This is a real content gap, not a reason to relabel prompts. The next pass should identify genuinely new transfer contexts that follow from taught material, and replace redundant theorem-proof repetitions where they do not add a distinct skill. Do not add filler or alter labels merely to match percentages.
+**Remaining distribution gap:** unfamiliar applications remain below target (18.3% versus 25%), and proof/counterexample prompts remain above target (23.2% versus 15%). Mixed advanced synthesis is close to target (13.4% versus 15%). This is a real content gap, not a reason to relabel prompts. The next pass should identify genuinely new transfer contexts that follow from taught material, and replace redundant theorem-proof repetitions where they do not add a distinct skill. Do not add filler or alter labels merely to match percentages.
 
 ### Verification boundary
 
@@ -199,3 +199,12 @@ These additions do not change the checkpoint count or its category labels. They 
 - The independently derived solution uses the Itô isometry to identify the objective as the squared \\(L^2\\) norm, solves the Gram system \\(G\\lambda=c\\), proves global optimality and uniqueness by orthogonal decomposition, and gives the minimum variance \\(c^TG^{-1}c\\).
 - The solution also treats linearly dependent response templates: feasibility is equivalent to \\(c\\in\\operatorname{Range}(G)\\), and the Moore–Penrose inverse gives the unique minimum-norm profile even when coefficient representations are non-unique.
 - Lesson 2 remains at six prompts and the course total remains 82. Problem 3 remains classified as unfamiliar application; no demand count changes. This is a replacement, not a seventh prompt.
+
+### Lesson 3 checkpoint alignment and transfer upgrade (2026-12-26)
+
+- Corrected a stale solution-audit mismatch: the current Lesson 3 Problem 4 asks for arbitrary linear transforms of correlated Brownian drivers, while the audit still solved an earlier two-factor special case. The solution now derives both marginal quadratic variations, the full cross-variation, the exact zero-cross-variation condition, and the joint-Gaussian independence conclusion after normalization.
+- Replaced Lesson 3 Problem 3's log-GBM exercise, which substantially duplicated Lesson 4's GBM derivation, with an unfamiliar relative-price problem for two correlated geometric Brownian motions.
+- Independently derived the log-ratio drift and variance, the degenerate-variance case, the ratio SDE and the exact true-martingale condition. The solution explicitly distinguishes zero log drift from zero ratio drift because exponentiation contributes the variance correction.
+- Lesson 3 remains at seven prompts and the course remains at 82. The demand ledger changes Problem 3 from multi-step reasoning to unfamiliar application; aggregate counts are now M 18 (22.0%) and U 15 (18.3%). This is a replacement, not an added prompt.
+- No learner-facing route, registration, assessment bank, progress record, merge, rebase or deployment was changed.
+
