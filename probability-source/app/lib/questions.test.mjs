@@ -1560,6 +1560,8 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(questionByKey["conditional-independence:9"].item.numericAnswer.value, 0.289855);
   assert.match(questionByKey["conditional-independence:10"].item.question, /M_1.*M_2.*M_3/);
   assert.match(questionByKey["conditional-independence:11"].item.question, /two-headed/i);
+  assert.match(questionByKey["conditional-independence:2"].item.options[3], /0<P\(A\),P\(B\)<1/);
+  assert.match(questionByKey["conditional-independence:16"].item.options[0], /every finite subcollection/);
   const covarianceIdentity = questionByKey["conditional-independence:27"].item;
   assert.equal(covarianceIdentity.source, "ch2-independence-05");
   assert.equal(covarianceIdentity.answer, 0);
