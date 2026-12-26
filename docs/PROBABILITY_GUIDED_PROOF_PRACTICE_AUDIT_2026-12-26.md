@@ -1,10 +1,10 @@
 # Probability guided proof-practice audit
 
-**Status:** internal mathematical verification of the 13 new open-response practice items in probability-source/app/content/probability-practice-additions.ts. These are learner-facing practice examples once assembled by the Probability lesson registry; this audit is not learner-facing content.
+**Status:** internal mathematical verification of the 21 new open-response practice items in probability-source/app/content/probability-practice-additions.ts. These are learner-facing practice examples once assembled by the Probability lesson registry; this audit is not learner-facing content.
 
 ## Audit result
 
-All 13 problems and worked solutions were independently checked against their stated assumptions. No answer-key or derivation error was found in this set.
+All 21 problems and worked solutions were independently checked against their stated assumptions. No answer-key or derivation error was found in this set.
 
 | Lesson | Exercise | Independent verification |
 |---|---|---|
@@ -21,6 +21,21 @@ All 13 problems and worked solutions were independently checked against their st
 | Heavy tails | Pareto moments | Tail integration gives 1+k∫₁∞t^(k−1−α)dt = α/(α−k) for 0<k<α, with logarithmic divergence at k=α. |
 | Change of measure | Conditional Bayes formula | For Z=Eₚ[L given G], N=Eₚ[LX given G], the ratio N/Z satisfies the defining Q-conditional expectation identity on {Z>0}. |
 | Poisson processes | Independent thinning | The joint PGF factorises into exp(λtp(s−1)) exp(λt(1−p)(u−1)), proving independent Poisson counts with rates λp and λ(1−p). |
+
+## Chapter 2 additions independently checked
+
+The eight new open-response problems in the Chapter 2 batch were independently re-derived:
+
+| Lesson | Exercise | Independent verification |
+|---|---|---|
+| Conditional probability | Chain rule and conditional mixture | The chain rule gives 0.6·0.5·0.2=0.06. Inside A, B and Bᶜ form a partition, so P(C|A)=0.5·0.2+0.5·0.4=0.30; no independence is assumed. |
+| Conditional probability | Conditioning defines a probability measure | For disjoint Aᵢ, the sets Aᵢ∩B remain disjoint and union to B∩(⋃Aᵢ); countable additivity of P divided by P(B) proves countable additivity of Q. |
+| Conditional independence | Common-cause mixture | Marginals are 0.5; the joint success probability is 0.5(0.9²)+0.5(0.1²)=0.41, hence covariance 0.16. |
+| Conditional independence | Conditioning can destroy independence | Given X≠Y, the only outcomes are (0,1),(1,0); both conditional marginals are 0.5 but the joint success probability is 0, not 0.25. |
+| Total probability | Three-source mixture | P(D)=0.5(0.1)+0.3(0.4)+0.2(0.8)=0.33; P(B₃|D)=0.16/0.33=16/33. |
+| Total probability | Posterior normalisation | The partition makes E∩Bᵢ a disjoint decomposition of E, so ΣP(E|Bᵢ)P(Bᵢ)=P(E), and the posterior sum is one. |
+| Bayes | Sequential evidence | Prior odds 1:49 multiplied by joint likelihood ratio 4²=16 gives posterior odds 16:49 and probability 16/65. |
+| Bayes | Independence under only one hypothesis | The joint likelihoods are 0.25 under H and 0.4 under Hᶜ; equal priors give posterior 0.25/(0.25+0.4)=5/13. |
 
 ## Edge-case checks
 
