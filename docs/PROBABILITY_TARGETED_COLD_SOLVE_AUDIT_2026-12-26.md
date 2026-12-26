@@ -420,3 +420,23 @@ Both complete lesson banks were independently solved:
 | new-F50 | Comparing Ali's first ten tosses with Bob's ten gives symmetric lead/tie cases; Ali's eleventh toss converts half the tie cases to wins, yielding exactly 1/2. |
 
 **Updated targeted audit total: 247 questions across twenty-one complete lesson banks.** The new test pins all nine answer keys and checks the discrete hazard, stochastic-order and counting identities.
+
+
+## 21. Discrete distribution laws and mixtures — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| new-G09 | Geometric memorylessness after four failures leaves three independent future failures: 0.8³=0.512. |
+| new-V06 | Binomial tail: P(X≥2)=1−0.7¹⁰−10(0.3)(0.7⁹)≈0.8507. |
+| new-V07 | Poisson(λ=2) approximation gives P(N=3)=e⁻²2³/3!≈0.1804; exact binomial is about 0.1805. |
+| new-V08 | Ten failures in a row with failure probability 0.9: 0.9¹⁰≈0.3487. |
+| new-M03 | Hypergeometric variance: 10(1/4)(3/4)(42/51)≈1.5441. |
+| new-G10 | Poisson mixture zero mass: [e⁻²+e⁻⁶]/2≈0.068907; averaging the rates first would incorrectly give e⁻⁴. |
+| new-G11 | For independent Geom(1/2) variables, P(X=Y)=Σₖ≥1(1/4)ᵏ=1/3. |
+| new-G12 | P(min(X,Y)>k)=(1/4)ᵏ, so min is Geom(3/4) with mean 4/3. |
+| priority-dist-01 | Total variance of the Poisson(2)/Poisson(6) mixture is E[λ]+Var(λ)=4+4=8. |
+| priority-dist-02 | General memorylessness: P(G>m+n|G>m)=(1−p)ⁿ, obtained by dividing the geometric tail probabilities. This replaces a near-duplicate numeric memorylessness drill with the general identity. |
+| priority-dist-03 | Fixed-size sampling without replacement gives the exact Hypergeometric(52,4,8) model. |
+| priority-dist-04 | Chebyshev: P(|X−4|≥6)≤9/36=1/4; no normality or nonnegativity follows from the two moments. |
+
+**Updated targeted audit total: 259 questions across twenty-two complete lesson banks.** The geometric memoryless item was generalised to its conditional-tail identity; regression checks include mixture laws, hypergeometric variance and the key distributional calculations.
