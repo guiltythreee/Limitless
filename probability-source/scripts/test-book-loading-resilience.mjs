@@ -25,6 +25,9 @@ const { act, createElement: h } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const BookOne = (await import("../app/book-01/BookOne.tsx")).default;
 const BookTwo = (await import("../app/book-02/BookTwo.tsx")).default;
+const Practice = (await import("../app/components/Practice.tsx")).default;
+const { lessons } = await import("../app/content/index.ts");
+const { allQuestions } = await import("../app/lib/questions.ts");
 
 const settle = async () => act(async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -131,6 +134,48 @@ async function testBookOnePartialContentAndManualRetry() {
   await act(async () => root.unmount());
 }
 
+async function testAllQuestionsPracticeWritesVisibleProgress() {
+  document.body.innerHTML = '<div id="root"></div>';
+  localStorage.clear();
+  const firstQuestion = allQuestions[0];
+  const root = createRoot(document.getElementById("root"));
+
+  await act(async () => root.render(h(Practice, {
+    lessonId: lessons[0].id,
+    initialView: "all",
+    initialScope: "all",
+    standalone: true,
+  })));
+  await settle();
+
+  const progress = document.querySelector('[data-probability-practice-progress="true"]');
+  assert.ok(progress, "the All Questions workspace exposes a progress indicator");
+  assert.match(progress.textContent, new RegExp("0/" + allQuestions.length));
+
+  const firstRow = document.querySelector("button.rowq");
+  assert.ok(firstRow, "the All Questions list renders its first question");
+  await act(async () => firstRow.click());
+  await settle();
+
+  const firstOption = document.querySelector("button.optcard");
+  assert.ok(firstOption, "the question player renders selectable answers");
+  await act(async () => firstOption.click());
+  await settle();
+
+  await act(async () => button("Check Answer").click());
+  await settle();
+
+  const saved = JSON.parse(localStorage.getItem("hc3-progress-v3") || "{}");
+  assert.equal(saved.attempts?.length, 1, "submitting from All Questions writes a canonical attempt");
+  assert.equal(saved.attempts[0].q, firstQuestion.key, "the saved attempt retains the canonical question key");
+  assert.match(progress.textContent, new RegExp("1/" + allQuestions.length),
+    "the visible unique-question progress increments after submission");
+  assert.match(progress.textContent, /1 total submissions/,
+    "the progress indicator distinguishes distinct questions from retries");
+
+  await act(async () => root.unmount());
+}
+
 async function testBookTwoReconnectRetry() {
   document.body.innerHTML = '<div id="root"></div>';
   localStorage.clear();
@@ -171,6 +216,7 @@ async function testBookTwoReconnectRetry() {
 try {
   await testBookOneShowsLoadedQuestionsWhileSolutionsArePending();
   await testBookOnePartialContentAndManualRetry();
+  await testAllQuestionsPracticeWritesVisibleProgress();
   await testBookTwoReconnectRetry();
   console.log("Probability book loading resilience: partial content, manual retry and reconnect checks passed.");
 } finally {
