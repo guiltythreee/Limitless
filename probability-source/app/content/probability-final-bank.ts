@@ -2948,7 +2948,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "14/27"
       ],
       "answer": 1,
-      "explanation": "Answer (B). Each child is one of 14 equally likely types (boy/girl × 7 days), so there are 14×14 = 196 ordered pairs. Pairs with at least one boy-born-Tuesday: 196 − 13×13 = 27. Of those, both children are boys: 7×7 − 6×6 = 13. So P = 13/27. Why the others are wrong: (A) Uses only “at least one boy” and throws the Tuesday detail away. The extra detail makes the two children easier to tell apart, so it changes the answer. (C) Treats the other child as untouched by the information. That is only true if you were told about one specific child (e.g. the elder). (D) Right denominator, but counts the outcome (boy-Tuesday, boy-Tuesday) twice in the numerator.",
+      "explanation": "Answer (B). Each child is one of 14 equally likely types (boy/girl × 7 days), so there are 14×14 = 196 ordered pairs. Pairs with at least one boy-born-Tuesday: 196 − 13×13 = 27. Of those, both children are boys: 7×7 − 6×6 = 13. So P = 13/27. Why the others are wrong: (A) Uses only “at least one boy” and throws the Tuesday detail away. The Tuesday condition changes the set of outcomes being conditioned on; it cannot be discarded as irrelevant. (C) Treats the other child as untouched by the information. That is only true if you were told about one specific child (e.g. the elder). (D) Right denominator, but counts the outcome (boy-Tuesday, boy-Tuesday) twice in the numerator.",
       "difficulty": "hard",
       "source": "new-P01"
     },
