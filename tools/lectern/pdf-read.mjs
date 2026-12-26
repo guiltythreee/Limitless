@@ -89,8 +89,12 @@ export async function readPdfOutline(doc) {
       return resolved
         .sort((a, b) => a.p - b.p)
         .filter(item => {
-          if (seen.has(item.p)) return false;
-          seen.add(item.p);
+          // Distinct headings can legitimately begin on the same PDF page.
+          // Collapse only exact repeated page/title entries, not every heading
+          // sharing a page destination.
+          const key = item.p + "\u0000" + item.title.toLocaleLowerCase();
+          if (seen.has(key)) return false;
+          seen.add(key);
           return true;
         });
     }
