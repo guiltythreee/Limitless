@@ -97,12 +97,15 @@ Strong convergence compares simulated and exact paths using the same Brownian mo
 \[
 \left(\mathbb E|X_T-X_N|^p\right)^{1/p}\longrightarrow0.
 \]
-For Euler–Maruyama, if the coefficients are globally Lipschitz in the state, satisfy linear-growth bounds and suitable moment conditions, and have sufficient time regularity (for example, uniform Lipschitz or appropriate Hölder continuity in time), the usual strong order is \(1/2\):
+For a concrete sufficient theorem, first restrict to the autonomous scalar equation with globally Lipschitz drift and diffusion, linear growth (implied by global Lipschitz continuity), a deterministic initial value (or an independent square-integrable initial value), and a fixed finite horizon. Couple the numerical and exact solutions with the same Brownian motion. For the continuous interpolation
 \[
-\left(\mathbb E|X_T-X_N|^2\right)^{1/2}
-=O(\Delta t^{1/2}).
+\widetilde X_t=X_n+b(X_n)(t-t_n)+\sigma(X_n)(W_t-W_{t_n}),\qquad t_n\le t<t_{n+1},
 \]
-The precise theorem may state a supremum-in-time norm or a grid-point norm; those are not interchangeable without checking the theorem.
+one standard estimate is
+\[
+\mathbb E\!\left[\sup_{0\le t\le T}|X_t-\widetilde X_t|^2\right]\le C h.
+\]
+Consequently the root-mean-square supremum error is \(O(h^{1/2})\), and the same order follows for terminal-time and grid-point root-mean-square errors. The constant may depend on the horizon, coefficient bounds and initial second moment, but not on \(h\). This is a sufficient global-Lipschitz result, not a theorem for arbitrary locally Lipschitz coefficients. Time-inhomogeneous versions require their own time-regularity assumptions. The interpolation and norm are part of the theorem statement, not optional notation.
 
 ### Weak error
 
@@ -111,11 +114,11 @@ Weak convergence concerns expectations of test functions:
 \left|\mathbb E[\varphi(X_T)]-\mathbb E[\varphi(X_N)]\right|
 \longrightarrow0.
 \]
-For coefficients with the spatial and time regularity required by a weak-error theorem (typically bounded or controlled derivatives through the orders used in its expansion), and sufficiently smooth test functions with suitable growth/moment bounds, Euler–Maruyama has weak order \(1\):
+A concrete sufficient weak-order result is available on a compact one-dimensional state space (the torus): take autonomous smooth periodic drift, diffusion and test function, with the diffusion uniformly non-degenerate, \(|\sigma(x)|\ge c>0\). Then the Euler–Maruyama terminal expectation satisfies
 \[
-\left|\mathbb E[\varphi(X_T)]-\mathbb E[\varphi(X_N)]\right|
-=O(\Delta t).
+\left|\mathbb E[\varphi(X_T)]-\mathbb E[\varphi(X_N)]\right|\le C h.
 \]
+This compact, uniformly elliptic setting is deliberately restrictive; it makes the regularity route through the backward PDE explicit. On \(\mathbb R\), other sufficient hypotheses are possible, but the needed derivative, growth and moment assumptions must be stated for the particular theorem being used. Do not infer weak order one merely from the phrase “smooth coefficients”.
 
 A scheme can have different strong and weak orders. A weak-order statement for smooth \(\varphi\) should not be applied automatically to a discontinuous payoff such as \(\mathbf 1_{\{X_T>K\}}\). Such payoffs may need smoothing arguments or a separate theorem.
 
@@ -149,7 +152,13 @@ The additional term comes from retaining the second-order stochastic contributio
 \]
 the correction accounts for Brownian quadratic variation that Euler–Maruyama omits.
 
-For scalar equations with the required differentiability, growth and moment conditions, Milstein has strong order \(1\). This claim is not a universal guarantee for every SDE. In multidimensional non-commutative-noise systems, order-one schemes generally require simulation of Lévy areas or an appropriate alternative; the scalar formula cannot simply be copied coordinate by coordinate.
+For one explicit sufficient scalar theorem, take an autonomous scalar SDE with deterministic initial value, globally Lipschitz coefficients \(b,\sigma\), and \(b,\sigma\in C^3\) with bounded derivatives through order three. With the same Brownian motion driving the exact and numerical solutions and the scalar Milstein update above, the terminal-time estimate is
+\[
+\mathbb E|X_T-X_N^{\mathrm{Mil}}|^2\le C h^2,
+\qquad
+\big(\mathbb E|X_T-X_N^{\mathrm{Mil}}|^2\big)^{1/2}=O(h).
+\]
+This cited sufficient result is a terminal-time root-mean-square statement; it must not be silently upgraded to a path-supremum norm. Weaker coefficient assumptions may be available in other theorems, but must be checked rather than guessed. This claim is not a universal guarantee for every SDE. In multidimensional non-commutative-noise systems, order-one schemes generally require simulation of Lévy areas or an appropriate alternative; the scalar formula cannot simply be copied coordinate by coordinate.
 
 ### Example: GBM
 
@@ -240,7 +249,11 @@ and define, for a terminal function \(g\),
 \[
 u(t,x)=\mathbb E[g(X_T)\mid X_t=x].
 \]
-Under sufficient regularity, growth and integrability conditions for the diffusion and the solution, the Feynman–Kac/backward Kolmogorov equation is
+A precise classical sufficient formulation is: the diffusion is non-explosive; \(u\in C^{1,2}([0,T)\times\mathbb R)\) solves the backward equation with terminal condition \(u(T,x)=g(x)\) in the appropriate limiting sense; \(g(X_T)\) is integrable; and the stochastic integrand is square-integrable, for example
+\[
+\mathbb E\!\left[\int_t^T |\sigma(s,X_s)\,\partial_xu(s,X_s)|^2\,ds\right]<\infty.
+\]
+Then the Itô integral is a true martingale, and Itô's formula gives the conditional-expectation representation. More general growth conditions can replace this square-integrability condition if localization and a justified uniform-integrability or expectation-limit argument are supplied. A local-martingale term alone is not enough to take expectations without further justification. Under these conditions the Feynman–Kac/backward Kolmogorov equation is
 \[
 \boxed{
 \partial_tu(t,x)+b(t,x)\partial_xu(t,x)
@@ -326,7 +339,10 @@ Numerical evidence can reveal a bug or support a predicted rate. It cannot prove
 ## Author verification notes
 
 - Euler–Maruyama is derived by freezing the drift and diffusion at the left endpoint of the SDE integral equation.
-- The usual EM strong order \(1/2\) and weak order \(1\) are stated only with their regularity, growth, moment and test-function qualifications; neither is asserted universally.
+- The Euler–Maruyama strong-order statement is now tied to a globally Lipschitz sufficient theorem, a common Brownian driver, an explicit continuous interpolation and a root-mean-square supremum norm; other norms are not conflated.
+- The weak-order-one statement is tied to a deliberately restrictive smooth, uniformly elliptic compact-state theorem; it is not presented as automatic on the real line or for nonsmooth payoffs.
+- The scalar Milstein order-one statement is tied to a globally Lipschitz, \(C^3\)-bounded-derivative sufficient theorem and terminal-time \(L^2\) error; it is not promoted to a path-supremum or multidimensional theorem.
+- The Feynman–Kac expectation step now explicitly requires an integrable terminal value and a true-martingale justification for the Itô term (or a valid localization/UI replacement).
 - The scalar Milstein correction uses \(\frac12\sigma\sigma'((\Delta W)^2-\Delta t)\). Multidimensional non-commutative noise is explicitly excluded from this simplified formula.
 - The OU exact transition variance is \(\eta^2(1-e^{-2\kappa h})/(2\kappa)\); the EM deterministic stability factor is \(1-\kappa h\).
 - For the explicit heat-equation scheme, \(r=\nu\Delta t/(\Delta x)^2\le1/2\). This is not asserted for general parabolic PDEs.
