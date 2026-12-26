@@ -90,7 +90,7 @@ In several dimensions, if $W$ is a $d$-dimensional Brownian motion and $\theta$ 
 Z_t=\exp\!\left(-\int_0^t\theta_s^\top dW_s
 -\frac12\int_0^t\|\theta_s\|^2ds\right),
 \]
-and the shifted process $W_t^Q=W_t+\int_0^t\theta_sds$ is $d$-dimensional Brownian under $Q$, subject to the analogous true-martingale and equivalence conditions. For $dX=b,dt+\Sigma,dW$, the drift becomes $b-\Sigma\theta$.
+and the shifted process $W_t^Q=W_t+\int_0^t\theta_sds$ is $d$-dimensional Brownian under $Q$, subject to the analogous true-martingale and equivalence conditions. For $dX_t=b_t\,dt+\Sigma_t\,dW_t$, the drift becomes $b_t-\Sigma_t\theta_t$.
 
 ## 5. Worked example: constant drift shift
 
