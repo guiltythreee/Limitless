@@ -48,6 +48,24 @@ assert.deepEqual(
 );
 assert.ok(optionSurfaceLesson.surfaceFigure && optionSurfaceLesson.surfaceFigure.includes("forward log-moneyness"), "surface lesson must include an accessible geometry example");
 assert.ok(js.includes("Illustrative volatility-surface slice"), "curriculum renderer must display the authored surface geometry");
+
+const optionsMarketMakingLesson = QUANT_CURRICULUM["market-making"].lessons.find((lesson) => lesson.title.includes("Options market making"));
+assert.ok(optionsMarketMakingLesson, "Market Making course must include an options-specific market-making lesson");
+assert.equal(optionsMarketMakingLesson.exercises.length, 12, "options market-making lesson must include 12 exercises");
+assert.equal(optionsMarketMakingLesson.worked.length, 3, "options market-making lesson must include three worked examples");
+assert.equal(new Set(optionsMarketMakingLesson.exercises.map((problem) => problem.id)).size, 12, "options market-making exercise IDs must be unique");
+assert.ok(optionsMarketMakingLesson.exercises.every((problem) => problem.id && problem.q && problem.a && problem.hints?.length === 3 && problem.commonWrong),
+  "each options market-making exercise needs an ID, answer, three hints and a misconception check");
+assert.ok(optionsMarketMakingLesson.worked.every((problem) => problem.id && problem.hints?.length === 3 && problem.commonWrong),
+  "each options market-making worked example needs hints and misconception feedback");
+assert.deepEqual(
+  ["warm-up", "interview", "hard"].map((level) => optionsMarketMakingLesson.exercises.filter((problem) => problem.level === level).length),
+  [3, 6, 3],
+  "options market-making exercises must preserve the warm-up/interview/hard progression"
+);
+assert.ok(optionsMarketMakingLesson.openingProblem?.solution && optionsMarketMakingLesson.workflow?.length >= 5 && optionsMarketMakingLesson.failureCase?.text,
+  "options market-making lesson must include an opening problem, desk workflow and failure case");
+
 assert.ok(optionSurfaceLesson.openingProblem?.solution && optionSurfaceLesson.workflow?.length >= 5 && optionSurfaceLesson.failureCase?.text,
   "surface lesson must expose its opening problem, workflow and failure case");
 
