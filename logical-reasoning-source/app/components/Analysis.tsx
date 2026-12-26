@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { lessons, ranks, pad2 } from "../content";
+import { lessons, ranks } from "../content";
 import { allQuestions } from "../lib/questions";
 import type { Scope } from "../lib/stats";
 import { GoalCard, StatsPanel, StreakCard } from "./Dashboard";
@@ -18,10 +18,10 @@ export default function Analysis() {
     <div className="flex flex-wrap items-center gap-2">
       <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="pill" aria-label="Scope">
         <option value="all">Complete logical reasoning</option>
-        <option value="rank">One chapter (sequence)</option>
+        <option value="rank">One chapter</option>
         <option value="lesson">One topic</option>
       </select>
-      {kind === "rank" && <select value={rank} onChange={(e) => setRank(Number(e.target.value))} className="pill" aria-label="Sequence">{rankChoices.map((r) => <option key={r.num} value={r.num}>Sequence {pad2(r.num)} · {r.name}</option>)}</select>}
+      {kind === "rank" && <select value={rank} onChange={(e) => setRank(Number(e.target.value))} className="pill" aria-label="Chapter">{rankChoices.map((r) => <option key={r.num} value={r.num}>Chapter {10 - r.num}</option>)}</select>}
       {kind === "lesson" && <select value={lessonId} onChange={(e) => setLessonId(e.target.value)} className="pill max-w-[240px]" aria-label="Topic">{lessons.filter((l) => l.quiz.length).map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}</select>}
     </div>
   );
