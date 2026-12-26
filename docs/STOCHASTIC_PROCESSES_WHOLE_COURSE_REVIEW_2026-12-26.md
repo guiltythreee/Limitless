@@ -113,7 +113,7 @@ The prompt changes and their matching solution-audit changes were committed toge
 
 ### Cognitive-demand status — refreshed after prompt upgrades
 
-All 83 retained prompts have now been reclassified by their **primary actual demand**, after the latest transfer/synthesis upgrades. A prompt receives one category only; secondary skills are not double-counted.
+All 82 retained prompts have now been reclassified by their **primary actual demand**, after the latest transfer/synthesis upgrades. A prompt receives one category only; secondary skills are not double-counted.
 
 | Primary demand | Count | Share | Target |
 |---|---:|---:|---:|
