@@ -1184,7 +1184,7 @@ test("independent cold-solve audit covers exhaustive partitions and total probab
   assert.equal(0.1 + 0.25 + 0.15, 0.5);
   assert.ok(Math.abs(1 - 0.2 - 0.5 - 0.3) < 1e-12);
   assert.ok(Math.abs(0.5 * 0.2 + 0.3 * 0.5 + 0.2 * 0.9 - 0.43) < 1e-12);
-  assert.equal((1 / 3) * (3 / 4) + (2 / 3) * (1 / 4), 5 / 12);
+  assert.ok(Math.abs((1 / 3) * (3 / 4) + (2 / 3) * (1 / 4) - 5 / 12) < 1e-12);
   assert.equal(0.2 * 0.1 + 0.3 * 0.4 + 0.5 * 0.8, 0.54);
   assert.equal(0.6 * 0.01, 0.3 * 0.02);
   assert.ok(Math.abs((0.3 * 0.1) / (0.7 * 0.04 + 0.3 * 0.1) - 15 / 29) < 1e-12);
@@ -1206,7 +1206,7 @@ test("independent cold-solve audit covers mutual exclusivity and independence", 
   }
   assert.ok(Math.abs(1 - (0.5 + 0.4) - 0.1) < 1e-12);
   assert.equal(0.5 + 0.3 - 0.8, 0);
-  assert.equal(0.4 + 0.5 - 0.7, 0.2);
+  assert.ok(Math.abs(0.4 + 0.5 - 0.7 - 0.2) < 1e-12);
   assert.equal(0.4 * 0.5, 0.2);
   assert.ok(Math.abs(0.25 / (0.25 + 0.5) - 1 / 3) < 1e-12);
   assert.equal(3 * (1 / 2) - 3 * (1 / 4), 3 / 4);
