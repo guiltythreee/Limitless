@@ -173,6 +173,10 @@ test("the curated final bank covers every Probability lesson", () => {
   assert.equal(archivedQuestions.length, 4);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 639);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 643);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 600);
+  assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 39);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 602);
+  assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
 test("Gaussian and OU extensions retain their independently derived keys", () => {
@@ -1513,6 +1517,8 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(covarianceIdentity.answer, 0);
   assert.match(covarianceIdentity.explanation, /law of total covariance/i);
   assert.match(covarianceIdentity.explanation, /p\\(1-p\\)\\(a₁-a₀\\)\\(b₁-b₀\\)/);
+  const p = 0.5, a1 = 0.9, a0 = 0.1, b1 = 0.9, b0 = 0.1;
+  assert.ok(Math.abs(p * (1 - p) * (a1 - a0) * (b1 - b0) - 0.16) < 1e-12);
   const replacement = questionByKey["total-probability:11"].item;
   assert.equal(replacement.source, "ch2-total-probability-03");
   assert.equal(replacement.answer, 0);
