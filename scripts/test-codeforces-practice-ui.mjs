@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 const root = new URL("../", import.meta.url);
 const html = readFileSync(new URL("../codeforces-red/index.html", import.meta.url), "utf8");
+const dashboardCss = readFileSync(new URL("../codeforces-red/codeforces-red.css", import.meta.url), "utf8");
 const catalogue = readFileSync(new URL("../codeforces-red/codeforces-problems.js", import.meta.url), "utf8");
 const submissionState = readFileSync(new URL("../codeforces-red/codeforces-submission-state.mjs", import.meta.url), "utf8");
 const practice = readFileSync(new URL("../codeforces-red/codeforces-practice.js", import.meta.url), "utf8");
@@ -203,6 +204,7 @@ assert.match(css, /Integrated Codeforces practice session/, "workspace has dedic
 const practiceMarkup = html.indexOf('<section id="cf-practice-workspace"');
 const offlineLibraryMarkup = html.indexOf('<section id="cf-offline-library"');
 const workspacePage = readFileSync(new URL("../codeforces-red/workspace.html", import.meta.url), "utf8");
+assert.match(dashboardCss, /\.cr-training-launch\{[^}]*flex-wrap:wrap/, "the five CP workspace cards wrap instead of overflowing");
 assert.match(html, /class="cr-training-launch-tile cr-launch-catalogues" href="\.\/workspace\.html"/,
   "the CP dashboard exposes the Coding Workspace beside its four existing launch cards");
 assert.match(workspacePage, /class="cf-catalogue-hub"/, "the standalone Coding Workspace groups the available catalogues");
