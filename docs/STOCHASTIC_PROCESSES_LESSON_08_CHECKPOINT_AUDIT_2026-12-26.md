@@ -58,6 +58,21 @@ Under the physical probability \(p=0.7\), its expected payoff is \(10p=7\), and 
 
 The EMM probability \(q=0.5\) and the no-arbitrage price \(100/21\) do not change because \(S_0,u,d,R\) and the claim's state payoffs have not changed. The physical expectation changes because the real-world state probabilities changed. The discounted physical expectation is not generally the no-arbitrage price: pricing is determined by an equivalent martingale measure, not by simply discounting the physical expected payoff.
 
+### Independent replication check for Problem 4
+
+The digital claim's price can also be obtained without the EMM expectation. Let \(\Delta\) shares and \(b\) units of the risk-free asset replicate its payoffs:
+\[
+120\Delta+1.05b=10,\qquad 90\Delta+1.05b=0.
+\]
+Subtracting gives \(\Delta=1/3\), and then \(b=-200/7\). The initial cost is
+\[
+100\Delta+b=\frac{100}{3}-\frac{200}{7}
+=\frac{100}{21},
+\]
+which agrees with the EMM price. This is an independent finite-state replication verification and does not depend on the physical up probability.
+
+
+
 ## 5. Conditional pricing rule from a true-martingale wealth process
 
 Let a self-financing strategy replicate \(H\) at time \(T\), and write \(\widetilde V_t=V_t/B_t\) for its discounted wealth. If \(\widetilde V\) is a true \(Q\)-martingale, then
