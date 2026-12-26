@@ -219,3 +219,45 @@ Under the standard hypotheses of the Yamada–Watanabe theorem, weak existence t
 - The linear SDE representation includes the \(bd\,dt\) covariation term.
 - GBM positivity, OU stationary initialization and the distinction between weak/strong and pathwise/law uniqueness are checked.
 - No external text, exercises, solutions, code or figures are copied.
+
+## Independent verification of Problem 9 via the inverse fundamental solution
+
+The variation-of-constants representation in Problem 9 can be checked without defining the auxiliary process by its proposed SDE. Let
+\[
+\Phi_t=\exp\!\left((a-\tfrac12b^2)t+bW_t\right),
+\qquad
+d\Phi_t=a\Phi_tdt+b\Phi_tdW_t.
+\]
+Itô's formula applied to \(x\mapsto x^{-1}\) gives
+\[
+d(\Phi_t^{-1})
+=(b^2-a)\Phi_t^{-1}dt-b\Phi_t^{-1}dW_t.
+\]
+Now apply the product rule directly to \(\Phi_t^{-1}X_t\), using
+\[
+dX_t=(aX_t+c)dt+(bX_t+d)dW_t.
+\]
+The quadratic-covariation contribution is
+\[
+d[\Phi^{-1},X]_t=-b\Phi_t^{-1}(bX_t+d)dt.
+\]
+Collecting drift terms cancels the coefficients of \(X_t\):
+\[
+\begin{aligned}
+d(\Phi_t^{-1}X_t)
+&=\Phi_t^{-1}(aX_t+c)dt
+ +X_t(b^2-a)\Phi_t^{-1}dt
+ -b\Phi_t^{-1}(bX_t+d)dt\\
+&\quad+\Phi_t^{-1}(bX_t+d)dW_t
+ -bX_t\Phi_t^{-1}dW_t\\
+&=\Phi_t^{-1}(c-bd)dt+d\Phi_t^{-1}dW_t.
+\end{aligned}
+\]
+Integrating from zero and multiplying by \(\Phi_t\) reproduces exactly
+\[
+X_t=\Phi_t\left[
+x_0+\int_0^t\Phi_s^{-1}(c-bd)ds
++\int_0^t\Phi_s^{-1}d\,dW_s
+\right].
+\]
+This reverse-direction calculation verifies both the sign and the otherwise easy-to-miss \(-bd\) correction. It also confirms that the correction is forced by quadratic covariation, rather than being an arbitrary adjustment. The check is algebraically independent of the forward construction of the candidate solution, though it uses the same Itô product rule.
