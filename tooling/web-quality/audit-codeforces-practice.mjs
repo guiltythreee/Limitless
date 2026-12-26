@@ -112,6 +112,20 @@ async function confirmOnlineRun(expectedRequestCount) {
 try {
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.context().addInitScript(() => {
+    const now = Math.floor(Date.now() / 1000);
+    localStorage.setItem("sb-notieqsfakkrqgusnthb-auth-token", JSON.stringify({
+      access_token: "audit-access-token",
+      token_type: "bearer",
+      expires_in: 3600,
+      expires_at: now + 3600,
+      refresh_token: "audit-refresh-token",
+      user: {
+        id: "00000000-0000-4000-8000-000000000123",
+        aud: "authenticated",
+        role: "authenticated",
+        email: "practice-audit@limitless.test"
+      }
+    }));
     window.__openedUrls = [];
     window.open = (url) => {
       window.__openedUrls.push(String(url));
@@ -281,6 +295,9 @@ try {
 
   await page.route("**/api/code-execution/submissions**", async (route) => {
     const request = route.request();
+    if (request.headers()["authorization"] !== "Bearer audit-access-token") {
+      fail("the online runner did not send the signed-in learner's Supabase access token");
+    }
     if (request.method() === "POST") {
       judgeRequests.push(JSON.parse(request.postData() || "{}"));
       return route.fulfill({
