@@ -39,6 +39,10 @@ html[data-theme="light"] .cf-workspace-form :focus-visible,
 html[data-theme="light"] .cf-workspace-saved a:focus-visible {
   outline-color: var(--ll-focus);
 }
+html[data-theme="light"] .cf-workspace-picker > .cr-eyebrow {
+  color: var(--ll-accent);
+  font-size: 12px;
+}
 html[data-theme="light"] .cf-workspace-picker {
   border-color: var(--ll-line);
   background: var(--ll-surface);
