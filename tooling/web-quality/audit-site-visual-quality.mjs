@@ -126,6 +126,7 @@ async function auditPage(route, viewport, theme) {
         theme: document.documentElement.getAttribute(themeAttribute),
         storedTheme: storageKey ? (() => { try { return localStorage.getItem(storageKey); } catch { return null; } })() : null,
         viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
         documentWidth: document.documentElement.scrollWidth,
         bodyWidth: document.body?.scrollWidth ?? 0,
         title: document.title,
@@ -170,7 +171,7 @@ async function auditPage(route, viewport, theme) {
           else {
             if (!artwork.image.includes(expectedAsset)) failures.push("Expected " + theme + " background artwork, got " + artwork.image);
             if (artwork.opacity < 0.3) failures.push("Background artwork is too faint to be visible (opacity=" + artwork.opacity + ")");
-            if (artwork.width < rendered.viewportWidth - 1 || artwork.height < 1) failures.push("Background artwork does not cover the viewport");
+            if (artwork.width < rendered.viewportWidth - 1 || artwork.height < rendered.viewportHeight - 1) failures.push("Background artwork does not cover the viewport");
             if (artwork.size !== "cover") failures.push("Background artwork must cover its page canvas (background-size=" + artwork.size + ")");
           }
         }
@@ -263,6 +264,7 @@ async function auditPage(route, viewport, theme) {
       title: rendered?.title ?? "",
       themeApplied: rendered?.theme ?? null,
       themePersisted: rendered?.storedTheme === theme,
+      backgroundArt: rendered?.backgroundArt ?? null,
       overflow: failures.some((item) => item.includes("horizontal overflow")),
       overflowNodes: rendered?.overflowNodes ?? [],
       browserErrors: pageErrors,
