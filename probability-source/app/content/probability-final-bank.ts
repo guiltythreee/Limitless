@@ -1,9 +1,11 @@
 import type { QuizItem } from "./types";
 
 /**
- * Reviewed quant-prep question bank (MCQ-QS). Replaces every earlier quiz source for the lessons it covers.
- * 631 questions across 63 lessons: every answer re-derived by code or by hand, one correct option, three tagged wrong options,
- * an explanation for every wrong option, and answer positions distributed across A to D.
+ * Curated final question bank (MCQ-QS). Replaces earlier quiz sources for the lessons it covers.
+ * Structural checks cover 631 questions across 63 lessons, four options, valid answer indices,
+ * explanations and source IDs. Forty numeric answer keys have independent calculation fixtures,
+ * with additional targeted advanced-MCQ regression checks. This is not full mathematical certification:
+ * independent semantic and cold-solvability review of the complete bank remains outstanding.
  */
 export const finalQuizBank: Record<string, QuizItem[]> = {
   "axioms": [
