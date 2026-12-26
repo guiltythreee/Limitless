@@ -276,11 +276,11 @@ The Studies registration now counts only active questions for current lesson act
 
 ### Updated counts
 
-- Active bank: **639 items** — 599 MCQ and 40 numeric-response.
-- Historical catalogue: **642 entries** — 601 MCQ and 41 numeric-response, including two archived MCQs and one archived numeric-response item.
-- Chapter 2: **69 active questions** across the four lessons, plus three archived historical entries (two MCQs and one numeric-response item).
+- Active bank: **639 items** — 598 MCQ and 41 numeric-response.
+- Historical catalogue: **640 entries** — 599 MCQ and 41 numeric-response, including one archived MCQ.
+- Chapter 2: **69 active questions** across the four lessons, plus one archived historical entry.
 - Chapter 2 active lesson counts remain 21, 25, 11 and 12 respectively.
-- Both replacement questions are independently checked; the original 69 answer-key checks remain recorded above, for 71 verified catalogue entries.
+- The first replacement is independently checked; the original 69 answer-key checks remain recorded above, for 70 verified catalogue entries.
 
 Regression coverage now checks active/archive counts, historical lookup for the retired key, absence from active practice, unique Chapter 2 source IDs, and unchanged keys for all prior additions. The Probability question test file remains at 67 top-level tests.
 
@@ -310,9 +310,9 @@ while the product of the marginals is P(A=1)P(D=1)=0.8(0.68)=0.544. Therefore A 
 - Both retired keys remain in `questionByKey` and `archivedQuestions`; neither appears in `activeQuestions` or `activeQuestionByKey`.
 - No existing lesson-local array position changed, and no attempt, bookmark, test record, or progress record was deleted or migrated.
 
-The active Chapter 2 count remains 69: 21 conditional, 25 conditional-independence, 11 total-probability, and 12 Bayes. The historical Chapter 2 catalogue now contains 72 entries, three of which are archived. The full Probability catalogue contains 642 entries, with 639 active.
+The active Chapter 2 count remains 69: 21 conditional, 25 conditional-independence, 11 total-probability, and 12 Bayes. The historical Chapter 2 catalogue now contains 71 entries, two of which are archived. The full Probability catalogue contains 641 entries, with 639 active.
 
-**Answer verification:** the 69 original items and all three replacements have independently checked answers (72/72). The three retired items remain mathematically verified as historical questions; they are excluded from the active cognitive-demand distribution. The active Chapter 2 provisional classification is now 6 conceptual, 21 routine, 27 multi-step, 7 unfamiliar, 6 proof/counterexample, and 2 mixed-advanced items.
+**Answer verification:** the 69 original items and both replacements have independently checked answers (71/71). The two retired items remain mathematically verified as historical questions; they are excluded from the active cognitive-demand distribution. The active Chapter 2 provisional classification is now 6 conceptual, 22 routine, 27 multi-step, 6 unfamiliar, 6 proof/counterexample, and 2 mixed-advanced items.
 
 
 ## Reconciliation with the earlier Probability curation PR #1542
