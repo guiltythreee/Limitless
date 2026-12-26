@@ -143,4 +143,4 @@ Before learner-facing authoring begins:
 6. Independently verify every theorem statement, worked solution and numerical example.
 7. Only then create learner-facing lessons and assessments in the existing course architecture.
 
-**Current status:** proposal only. No taxonomy, registration, lesson, question-bank or learner-facing content has been changed.
+**Current status (2026-12-26):** the proposal and internal draft materials now exist. Lessons 1–7 have separate Markdown drafts; the checkpoint-solution audit has independently derived and checked Lessons 1–2 only. Lessons 8–9 (martingale pricing foundations and numerical SDE/PDE methods) have not yet been drafted. The original readiness gate has not been satisfied: these drafts are not registered, routed, published or counted as learner-facing readiness. No taxonomy, learner-facing course route, question-bank registration, progress record or production deployment has changed. Do not treat draft existence as approval to register or publish.
