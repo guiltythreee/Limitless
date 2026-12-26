@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 639 items across 63 lessons: 598 multiple-choice items (including 9 multi-select items) and 41 numeric-response items.
+ * 640 catalogue entries across 63 lessons: 599 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. One MCQ is retained in the historical catalogue but excluded from active practice; the active bank contains 639 items (598 multiple-choice and 41 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -3362,6 +3362,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
           "explanation": "Answer (B). Given C, the only possible outcomes are (0,1) and (1,0), each with probability 1/2. Both conditional marginals are 1/2, but the joint probability of (1,1) is zero. Thus conditioning has created dependence. Why the other options are wrong: (A) incorrectly retains the unconditional product probability after conditioning on an event that excludes (1,1). (C) confuses the conditional marginals with zero; each is 1/2. (D) assumes independence is preserved under arbitrary conditioning, which this collider event disproves.",
           "difficulty": "hard",
           "source": "ch2-independence-02"
+    },
+    {
+      "question": "A binary Markov chain has joint law P(X,Y,Z)=P(X)P(Y|X)P(Z|Y). Let P(X=1)=1/2, P(Y=1|X=1)=3/4, P(Y=1|X=0)=1/4, P(Z=1|Y=1)=4/5, and P(Z=1|Y=0)=1/5. Which ordered pair equals (P(X=1,Z=1|Y=1), P(X=1,Z=1))?",
+      "options": [
+        "(0.60, 0.25)",
+        "(0.60, 0.325)",
+        "(0.80, 0.60)",
+        "(0.325, 0.60)"
+      ],
+      "answer": 1,
+      "explanation": "Answer (B). The factorisation gives X independent of Z conditional on Y. First, P(Y=1)=1/2(3/4)+1/2(1/4)=1/2, so P(X=1|Y=1)=[(1/2)(3/4)]/(1/2)=3/4. Therefore P(X=1,Z=1|Y=1)=(3/4)(4/5)=0.60. Marginally, P(X=1,Z=1)=P(X=1)[P(Y=1|X=1)P(Z=1|Y=1)+P(Y=0|X=1)P(Z=1|Y=0)]=(1/2)[(3/4)(4/5)+(1/4)(1/5)]=0.325. Why the other options are wrong: (A) incorrectly assumes X and Z are marginally independent, giving 0.5·0.5=0.25. (C) reports P(Z=1|Y=1) rather than the joint conditional probability and also substitutes the wrong marginal. (D) reverses the two requested quantities.",
+      "difficulty": "hard",
+      "source": "ch2-independence-03"
     }
   ],
   "gamblers-ruin": [
