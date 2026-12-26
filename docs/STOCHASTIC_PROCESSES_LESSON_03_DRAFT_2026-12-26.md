@@ -13,6 +13,12 @@ By the end of this lesson, a learner should be able to:
 4. Apply the multidimensional formula using the covariance matrix rather than treating coordinates as independent.
 5. Distinguish a formal partition heuristic from a theorem-level application of Itô's formula.
 
+## Prerequisites and scope
+
+**Required:** Lessons 1–2; Probability: measure-theoretic-foundations, conditional-expectation, brownian-motion; Calculus: derivatives, taylor, integrals.
+
+The learner should already understand predictable Itô integrands and the Itô isometry. This lesson develops the change-of-variable and covariation rules; it does not re-prove the construction of the integral.
+
 ## 1. Why ordinary differential calculus changes
 
 Let (W) be a standard Brownian motion. Along a partition (0=t_0<\cdots<t_n=t), its increments satisfy
