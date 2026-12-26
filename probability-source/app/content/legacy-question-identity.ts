@@ -207,6 +207,7 @@ export const legacyQuestionKeyByFingerprint: Record<string, string> = {
   "d2758813": "conditional-independence:13",
   "d2a23b74": "conditional-independence:14",
   "481b9299": "conditional-independence:15",
+  "f62d424b": "conditional-independence:16",
   "3040a5c1": "conditional-independence:17",
   "52c68d5e": "conditional-independence:19",
   "115d1d6e": "conditional-independence:20",
@@ -528,7 +529,7 @@ export type LegacyArchivedQuestion = {
   item: QuizItem;
 };
 
-// Questions removed or materially changed by the curation remain addressable in attempt/test history.
+// Removed/replaced questions remain addressable in attempt/test history.
 export const legacyArchivedQuestions: LegacyArchivedQuestion[] = [
   {
     "key": "axioms:1",
@@ -1086,29 +1087,6 @@ export const legacyArchivedQuestions: LegacyArchivedQuestion[] = [
       "explanation": "Answer (C). P(no ace) = C(48,5)/C(52,5) = 0.6588, so P(≥1 ace) = 0.3412. P(exactly one ace) = 4·C(48,4)/C(52,5) = 0.2995, so P(≥2 aces) = 1 − 0.6588 − 0.2995 = 0.0417. Conditional probability = 0.0417 / 0.3412 ≈ 0.122. Why the others are wrong: (A) This is the answer if you are told the hand holds a particular ace (say the ace of spades). “At least one ace” is a weaker piece of information. (B) This is P(at least two aces) with no conditioning at all. (D) This is P(at least one ace), the denominator, reported as the answer.",
       "difficulty": "hard",
       "source": "new-P11"
-    }
-  },
-  {
-    "key": "conditional-independence:16",
-    "lessonId": "conditional-independence",
-    "index": 16,
-    "item": {
-      "question": "Which statements about independence are true? Select all that apply.",
-      "options": [
-        "Mutual independence of n events requires the product rule for all 2^n-n-1 sub-collections of size at least 2.",
-        "Pairwise independence implies mutual independence.",
-        "If P(A)=0, then A is independent of every event.",
-        "If P(A)=1, then A is independent of every event."
-      ],
-      "answer": 0,
-      "answers": [
-        0,
-        2,
-        3
-      ],
-      "explanation": "Answer (A, C, D). A, C, D true; B is false (two-dice example). Step 1: A: there are 2^n subsets, minus the empty set and the n singletons. Step 2: B is false: first die odd, second die odd, sum odd is pairwise but not mutually independent. Step 3: C: P(A∩ B)=0=0·P(B). Step 4: D: P(A^c)=0 forces P(B∩ A^c)=0, so P(A∩ B)=P(B)=1·P(B).",
-      "difficulty": "hard",
-      "source": "independence-b09"
     }
   },
   {
