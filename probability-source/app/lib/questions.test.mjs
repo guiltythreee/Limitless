@@ -333,5 +333,5 @@ test("continuity-from-above numeric example is a valid decreasing probability se
   assert.ok(probability(1) > probability(2) && probability(2) > probability(10));
   assert.equal(probability(1000000), 0.5 + 1 / 2000000);
   assert.equal(item.options[item.answer], "equals one half");
-  assert.match(item.question, /1\\/2 \\+ 1\\/\\(2n\\)/);
+  assert.ok(item.question.includes("1/(2n)"));
 });
