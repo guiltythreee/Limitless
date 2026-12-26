@@ -1527,6 +1527,10 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(sequentialSignals.options[3], "0.32");
   assert.ok(sequentialSignals.explanation.includes("uses only one signal"));
   assert.ok(sequentialSignals.explanation.includes("Likelihood ratios multiply prior odds, not prior probabilities"));
+  const dependentSignals = questionByKey["bayes:11"].item;
+  assert.equal(dependentSignals.options[3], "5/8");
+  assert.ok(dependentSignals.explanation.includes("joint likelihood ratio 0.25/0.4=5/8"));
+  assert.ok(dependentSignals.explanation.includes("posterior probability 5/13"));
   assert.equal(questionByKey["total-probability:7"].item.source, "new-M02");
   assert.match(questionByKey["total-probability:7"].item.question, /three machines/i);
   assert.match(questionByKey["conditional-independence:9"].item.question, /disease has prevalence 2%/i);
