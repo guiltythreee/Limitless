@@ -44,6 +44,8 @@ Every lesson should:
 
 Practice should progress through: direct concept checks; routine calculations; interpretation of real diagrams/data; multi-step engineering problems; and one unfamiliar transfer problem. Every exercise needs a checked key and a solution that teaches the method, not merely the final number. Numerical solutions must state units, significant figures and assumptions.
 
+The companion `METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md` now supplies synthetic starter datasets for several projects that previously depended on missing instructor tables, including pipe pressure drops, cooling curves, diffusion profiles, ternary tie-triangle compositions, extraction-route comparisons, XRD/SEM/TEM inputs, spectroscopy data and instrumentation response/calibration tables. It remains explicit about where real phase-diagram references, licensed images or laboratory validation are still required.
+
 ### Cold-solve audit status
 
 The 216 lesson-end practice prompts have undergone an author self-audit: prompts were extracted without their supplied solution lines, independently re-derived, and compared with the authored keys. Two phase-diagram prompts were narrowed to specify the diagram/system required by their answers. The detailed answer-check record and remaining project-data gaps are in `METALLURGY_SEMESTER_4_COLD_SOLVE_AUDIT.md`. This is not independent subject-matter certification; external academic review and admission-batch-specific syllabus confirmation remain required.
