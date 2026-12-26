@@ -974,3 +974,37 @@ test("independent cold-solve audit covers all continuity-of-probability assessme
   assert.equal(2 / n, 0.002);
   assert.ok(0.5 ** n < 1e-300);
 });
+
+
+test("independent cold-solve audit covers Bayes and Bayesian-inference lesson banks", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "repair-348": 0, "repair-349": 2, "bayes-foundations-q1": 0,
+    "bayes-foundations-q2": 3, "new-P07": 0, "new-N02": 3,
+    "new-F08": 0, "new-G01": 0, "new-G03": 2, "new-G02": 1,
+    "legacy-355": 3, "new-G05": 2, "new-R05": 0, "new-R06": 1,
+    "legacy-356": 3, "new-N04": 0, "new-K15": 1, "new-G06": 0,
+    "new-G07": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  const machine2 = 0.3 * 0.03 / (0.5 * 0.02 + 0.3 * 0.03 + 0.2 * 0.05);
+  assert.ok(Math.abs(machine2 - 9 / 29) < 1e-12);
+  assert.ok(Math.abs((0.8 * 0.3) / (0.8 * 0.3 + 0.2 * 0.7) - 12 / 19) < 1e-12);
+  assert.ok(Math.abs(128 / (128 + 99) - 0.564) < 0.001);
+  assert.ok(Math.abs(0.729 / (0.008 + 0.125 + 0.729) - 0.846) < 0.001);
+  assert.ok(Math.abs(0.12 / 0.29 - 12 / 29) < 1e-12);
+  assert.ok(Math.abs(0.18 / 0.25 - 0.72) < 1e-12);
+  assert.ok(Math.abs((0.7 ** 5 * 0.3) / (0.7 ** 5 * 0.3 + 0.5 ** 6) - 0.763) < 0.001);
+  assert.ok(Math.abs((0.2 * 0.8 ** 2) / (0.2 * 0.8 ** 2 + 0.8 * 0.2 ** 2) - 0.8) < 1e-12);
+  assert.equal(9 / 14, 0.6428571428571429);
+  assert.equal(6 / 10, 0.6);
+  assert.equal(1 / 7, 0.14285714285714285);
+  assert.equal(4 / 5, 0.8);
+  assert.ok(Math.abs(729 / (729 + 99) - 81 / 92) < 1e-12);
+  assert.equal(4 / 6, 2 / 3);
+  assert.equal((0.25 * 0 + 3) / 1.25, 2.4);
+  assert.equal(10 / 3, 3.3333333333333335);
+});
