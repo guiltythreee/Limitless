@@ -117,7 +117,21 @@ combinations: { html: r`
 <h3>Illustration 7: poker hands</h3>
 <p>A hand is 5 cards from 52, \(2{,}598{,}960\) in all. <b>Four of a kind:</b> choose the rank, then any fifth card: \(13\times48=624\). <b>Full house:</b> \(13\binom43\times12\binom42=3744\). <b>One pair:</b> \(13\binom42\binom{12}3\,4^3=1{,}098{,}240\).</p>
 <h3>Common mistakes</h3>
-<p>Using \(P(n,r)\) for a committee. Forgetting to divide when groups are identical. Adding instead of multiplying the independent choices.</p>`,
+<p>Using \(P(n,r)\) for a committee. Forgetting to divide when groups are identical. Adding instead of multiplying the independent choices.</p>
+<h3>Practice</h3>
+<p>Work out the cases before opening the solutions. These problems test constrained selection, card counting and partitions into indistinguishable groups.</p>
+<p><b>Problem 1</b> <i>(multi-step selection)</i>. A committee of 4 is chosen from 4 women and 6 men. How many committees contain at least 2 women?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Split into disjoint cases according to the number of women: 2, 3 or 4.</li><li>For each case, choose the women and men independently.</li><li>Add the three case counts.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">The cases are disjoint. With 2 women: \(\binom42\binom62=90\). With 3 women: \(\binom43\binom61=24\). With 4 women: \(\binom44\binom60=1\). Total \(90+24+1=115\).</div></details>
+<p><b>Problem 2</b> <i>(unfamiliar application)</i>. A standard 52-card deck is shuffled and a 4-card hand is dealt. How many hands contain exactly 2 hearts?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>A hand is an unordered selection, so use combinations.</li><li>Choose 2 of the 13 hearts and 2 of the 39 non-hearts.</li><li>Multiply the independent selections.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Choose the two hearts in \(\binom{13}{2}=78\) ways and the two non-hearts in \(\binom{39}{2}=741\) ways. Thus there are \(78\cdot741=57{,}798\) such hands.</div></details>
+<p><b>Problem 3</b> <i>(partition into unlabelled groups)</i>. In how many ways can 8 distinct people be split into 4 pairs, if the pairs have no names and the order within each pair does not matter?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Arrange all 8 people in a row, then group consecutive positions into pairs.</li><li>Each pairing is represented \(2^4\) times by swapping within pairs.</li><li>The four pairs can also be reordered in \(4!\) ways without changing the partition.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \(8!\) linear orders. Each unlabelled pairing is represented by \(2^4\) swaps within its pairs and \(4!\) reorderings of the pairs. Therefore the number is \(\frac{8!}{2^4\,4!}=105\).</div></details>
+<p><b>Problem 4</b> <i>(proof and generalisation)</i>. Prove that the number of ways to partition \(2n\) distinct people into \(n\) unlabelled pairs is \(\frac{(2n)!}{2^n n!}\).</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Begin with all \((2n)!\) orders of the people.</li><li>Within each pair, swapping its two members does not create a new pairing.</li><li>Permuting the \(n\) pairs also does not create a new pairing.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Take a linear ordering of all \(2n\) people and pair consecutive positions. For any fixed pairing, each pair can be internally swapped in \(2^n\) ways, and the \(n\) pairs can be ordered in \(n!\) ways. These are exactly the representations of the same pairing, so divide \((2n)!\) by \(2^n n!\). The result is \(\frac{(2n)!}{2^n n!}\).</div></details>`,
 quiz: [
 [r`A committee of 3 men and 2 women is chosen from 6 men and 5 women. How many committees?`,["50","120","200","330"],2,r`\(\binom63\binom52=20\cdot10\).`]]},
 
