@@ -453,6 +453,7 @@ function prepareAttempts(inputs: AttemptInput[]) {
   const drafts = { ...state.drafts };
   const goalByDay = { ...state.goalByDay };
   for (const input of inputs) {
+    // questionByKey includes archived items so previously persisted attempts remain valid and readable.
     const question = questionByKey[input.q];
     if (!question || !Array.isArray(input.picked) || input.picked.length === 0) continue;
     const ts = Date.now();
