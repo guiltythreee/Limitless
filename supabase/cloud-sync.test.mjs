@@ -1854,6 +1854,7 @@ assert.equal(pagedHydration.window.LimitlessCloudSync.getStatus(), "synced",
 
 /* A malformed or unordered server page must never be partially hydrated. */
 const malformedPage = await boot({ "limitless.cloud-sync.owner": USER_ID }, manyRemoteNotes, {
+  allowSyncError: true,
   transformPage(page) {
     page[1] = { ...page[1], storage_key: page[0].storage_key };
     return page;
