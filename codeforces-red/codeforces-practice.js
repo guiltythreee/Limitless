@@ -981,7 +981,7 @@
             const retry = document.createElement('button');
             retry.type = 'button'; retry.className = 'cf-practice-close'; retry.textContent = 'Retry with online runner';
             retry.setAttribute('aria-label', 'Retry this test suite with the configured online runner. Source code and test input will be sent to that service.');
-            retry.addEventListener('click', () => { retry.disabled = true; void runTestCases(testsToRun, suiteLabel, 'judge0-compatible').finally(() => { retry.disabled = false; }); });
+            retry.addEventListener('click', () => retryWithOnlineRunner(retry, testsToRun, suiteLabel));
             card.appendChild(notice); card.appendChild(retry);
           }
           break;
@@ -1006,7 +1006,7 @@
           const retry = document.createElement('button');
           retry.type = 'button'; retry.className = 'cf-practice-close'; retry.textContent = 'Run with online runner';
           retry.setAttribute('aria-label', 'Run this test suite with the online runner. This sends your source code and test input to the configured execution service.');
-          retry.addEventListener('click', () => { retry.disabled = true; void runTestCases(testsToRun, suiteLabel, 'judge0-compatible').finally(() => { retry.disabled = false; }); });
+          retry.addEventListener('click', () => retryWithOnlineRunner(retry, testsToRun, suiteLabel));
           card.append(notice, retry);
           $('cf-practice-results').appendChild(card);
         } else {
@@ -1025,6 +1025,19 @@
     }
     return completed;
   }
+  function retryWithOnlineRunner(button, testsToRun, suiteLabel) {
+    const problemAtStart = activeProblem;
+    const generationAtStart = executionGeneration;
+    button.disabled = true;
+    if (suiteLabel === 'Custom') setCustomStatus('Running custom tests with the online runner…');
+    void runTestCases(testsToRun, suiteLabel, 'judge0-compatible').then(completed => {
+      if (suiteLabel !== 'Custom' || activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return;
+      setCustomStatus(completed
+        ? 'Custom test run finished. See the execution results above.'
+        : 'Custom test execution did not complete. See the status above.');
+    }).finally(() => { button.disabled = false; });
+  }
+
   function runSamples() { return runTestCases(samples, 'Sample'); }
   async function runCustomTests() {
     if (!activeProblem || running) return;
