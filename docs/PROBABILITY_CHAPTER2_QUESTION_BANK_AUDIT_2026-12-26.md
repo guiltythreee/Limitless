@@ -439,3 +439,47 @@ The replacement tests the continuous law of total probability, a joint-event int
 - Active Chapter 2: **69 questions** — 21 Conditional, 25 Conditional Independence, 11 Total Probability, 12 Bayes.
 - Historical Chapter 2: **74 entries**, including five archived questions.
 - Active Chapter 2 provisional primary-demand classification: 6 conceptual, 19 routine, 27 multi-step, 8 unfamiliar applications, 7 proofs/counterexamples, and 2 mixed-advanced. This is a targeted classification; it does not yet meet the desired category distribution.
+
+
+## Phase 11: replace a repeated coin-posterior calculation with posterior prediction
+
+A sixth question is archived from active Bayes practice: `bayes:5` (`new-N02`). It asks for the posterior probability of a coin with success probability 0.9 after observing three heads, using three candidate coins with equal priors. The lesson already contains several coin-identification examples with repeated successes; this one repeats the same likelihood-weighting operation without adding a distinct inference principle.
+
+The historical question remains at index 5. Its replacement is appended at `bayes:12` (`ch2-bayes-03`), preserving every existing key.
+
+### Replacement: Bayesian posterior predictive probability
+
+The unknown Bernoulli parameter has prior density
+[
+f(\theta)=12\theta(1-\theta)^2,\qquad 0<\theta<1.
+]
+Given three successes and one failure, the likelihood is proportional to
+[
+L(\theta)=\theta^3(1-\theta).
+]
+The posterior density is therefore proportional to
+[
+\theta^4(1-\theta)^3,
+]
+which is a Beta(5,4) density. The next-trial predictive probability is the posterior mean:
+[
+P(X_5=1\mid X_1=X_2=X_3=1,X_4=0)
+=\frac{B(6,4)}{B(5,4)}=\frac59.
+]
+The distractors deliberately separate the empirical success fraction (3/4), prior mean (2/5), and posterior mode (4/7) from the posterior predictive mean (5/9).
+
+### Sixth retirement ledger
+
+- Retired historical key: `bayes:5` (`new-N02`), a repeated equal-prior multi-coin posterior calculation.
+- New active replacement: `bayes:12` (`ch2-bayes-03`).
+- The five earlier retired keys remain unchanged: `conditional-independence:9`, `conditional-independence:10`, `conditional-independence:11`, `total-probability:2`, and `total-probability:7`.
+- The old item remains resolvable through the historical question map and is excluded from active practice and progress denominators. No attempt, bookmark, draft, test record, or previous key was rewritten.
+- Regression coverage checks the new source and stable key, the Beta(5,4) posterior, and the exact beta-integral ratio (B(6,4)/B(5,4)=5/9).
+
+### Catalogue after Phase 11
+
+- Active Probability bank: **639 questions** — 600 MCQ and 39 numeric-response.
+- Historical Probability catalogue: **645 entries** — 604 MCQ and 41 numeric-response, including six archived items (four MCQs and two numeric-response items).
+- Active Chapter 2: **69 questions** — 21 Conditional, 25 Conditional Independence, 11 Total Probability, 12 Bayes.
+- Historical Chapter 2: **75 entries**, including six archived questions.
+- Active Chapter 2 provisional primary-demand classification: 6 conceptual, 18 routine, 27 multi-step, 8 unfamiliar applications, 7 proofs/counterexamples, and 3 mixed-advanced. This remains a targeted classification rather than a full-bank certification.
