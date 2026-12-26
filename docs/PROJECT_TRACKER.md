@@ -1,3 +1,22 @@
+# Current checkpoint — 26 December 2026 (Semester 4 curriculum draft isolated)
+
+**Verified main at branch creation:** `ade8e5c5fb467b253e9bc4eec74635ff3ea8bcd6`.
+**Clean review branch:** `docs/metallurgy-semester-4-clean-20261226`.
+**Purpose:** preserve the Semester 4 Metallurgy curriculum draft as a clean, documentation-only change set. The earlier PR #1586 contains unrelated changes in its branch diff; this branch intentionally carries only the eight curriculum documents and this tracker entry.
+
+## Semester 4 Metallurgy authoring
+
+- Six courses MT251–MT256 have six original lessons each: 36 lessons, 72 worked examples, 216 solved practice items and 36 lesson-end checkpoints.
+- The companion assessment/project brief adds 24 cumulative checkpoint questions and 36 detailed applied project/laboratory briefs. Total checkpoint questions: 60.
+- The curriculum blueprint records NITK course-source alignment, prerequisites, observable outcomes, a 16-week sequence, cross-course boundaries and framework-to-assessment traceability.
+- All numerical datasets in the project briefs are illustrative. They are not NITK laboratory measurements or approved laboratory procedures.
+- The documents are internal academic-review drafts. No Semester 4 lessons, assessments, routes or manifests have been published in the learner experience.
+- The existing Metallurgy course architecture is the canonical extension point: `app/courses/types.ts`, `registry.ts`, per-course manifests/entries, `app/platform/lesson-content.ts`, `course-lessons.ts`, and generated `content-index.ts`. Do not create a parallel course registry, question bank or progress store.
+- The current Semester 4 presentation list is already present in `metallurgy-source/app/semester-four-courses.ts`; it is explicitly a presentation list, not a content registry. The six courses have no native course entries or question banks yet.
+- Before learner publication: finish source-to-outcome coverage mapping against the relevant NITK admission-batch syllabus; independently review metallurgical correctness; cold-solve core exercises without reading their solutions; validate any diagrams/datasets; then integrate lesson content into the existing course engine and run source, content-index, question-quality and browser checks.
+- No learner progress, attempts, XP, storage keys, production exports or deployment changed in this documentation branch.
+
+---
 # Current verified checkpoint — 26 December 2026 (Probability CI complete; semantic audit still open)
 
 **Verified main before this checkpoint:** `1624e7d8f588e90e46b36d6380750e48cccde808`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
