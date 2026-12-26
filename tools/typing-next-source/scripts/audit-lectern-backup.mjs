@@ -456,7 +456,7 @@ try {
       toolbarScrollWidth: toolbar.scrollWidth,
       readerWidth: reader.getBoundingClientRect().width,
       buttonsInsideToolbar: buttons.length > 0 && buttons.every(button => inside(button, toolbar)),
-      modeButtonsInsideReader: modeButtons.length === 3 && modeButtons.every(button => inside(button, reader)),
+      modeButtonsInsideReader: modeButtons.length === 4 && modeButtons.every(button => inside(button, reader)),
       pageInputVisible: !!document.querySelector(".lc-page-input") &&
         document.querySelector(".lc-page-input").getBoundingClientRect().width > 0,
       annotationWorkspaceVisible: (() => {
