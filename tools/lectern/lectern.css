@@ -1065,3 +1065,27 @@ html[data-theme="light"] .bt-message {
     max-width: 9rem;
   }
 }
+
+
+/* Compact, accessible PDF page stepping stays grouped with the page field at every width. */
+.lc-page-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  flex: 0 0 auto;
+}
+#app .lc-page-nav .lc-page-step {
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: .2rem .45rem;
+  line-height: 1;
+}
+#app .lc-page-nav .lc-page-step:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+.lc-page-nav .lc-page-input { text-align: center; }
+@media (max-width: 560px) {
+  .lc-page-nav { gap: .15rem; }
+  #app .lc-page-nav .lc-page-step { min-width: 2.25rem; min-height: 2.25rem; }
+}
