@@ -29,7 +29,7 @@ export { coverageAreas } from "./coverage";
 export * from "./types";
 export * from "./backgrounds";
 
-// Explicit teaching order for sequences whose source files are assembled from multiple chapters.
+// Explicit teaching order within chapter groups assembled from multiple source files.
 const rank09Order = [
   "sample-space", "events-operations", "set-theory", "mutually-exclusive", "exhaustive-partitions",
   "counting", "combinations", "multinomials",
