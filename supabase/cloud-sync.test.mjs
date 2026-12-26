@@ -4,8 +4,8 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("./cloud-sync.js", import.meta.url), "utf8");
 const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
-const migration = readFileSync(new URL("./migrations/20261219_user_progress_compare_and_set.sql", import.meta.url), "utf8");
-const allowlistMigration = readFileSync(new URL("./migrations/20261223_enforce_cloud_sync_storage_allowlist.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("./migrations/20261219000000_user_progress_compare_and_set.sql", import.meta.url), "utf8");
+const allowlistMigration = readFileSync(new URL("./migrations/20261223000000_enforce_cloud_sync_storage_allowlist.sql", import.meta.url), "utf8");
 const restoreGenerationMigration = readFileSync(new URL("./migrations/20261223201000_cloud_sync_restore_generation.sql", import.meta.url), "utf8");
 
 for (const [label, sql] of [
