@@ -102,7 +102,7 @@ export default function TopicTree({
               >
                 <span className={`text-[10px] text-mutedgold transition-transform ${isOpen ? "rotate-90" : ""}`}>▶</span>
                 <span className="min-w-0 flex-1 text-[10px] font-bold uppercase tracking-[.16em] text-mutedgold">
-                  Sequence {pad2(rank.num)} · {rank.name}
+                  Chapter {10 - rank.num}
                 </span>
                 <span className="text-[10px] text-faint">{done}/{inRank.length}</span>
               </button>
