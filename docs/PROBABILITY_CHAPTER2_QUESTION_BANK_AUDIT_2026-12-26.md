@@ -623,3 +623,13 @@ A distractor audit found that two incorrect options in `conditional:20` (`ch2-co
 Option D now gives the ordinary probability (P(igcup_i A_i)) without the conditional normalisation, while option A still tests the separate error of replacing each intersection (A_i\cap B) with (A_i). The explanation distinguishes those errors. The correct answer, proof, key, and learner history are unchanged. A regression assertion pins the corrected option and rationale.
 
 This is a distractor-quality correction, not a new question or archive. It does not change the 638 active / 648 historical Probability counts or the 68 active Chapter 2 count.
+
+
+## Phase 21: make independence quantifiers and nondegeneracy conditions explicit
+
+A precision review found two wording ambiguities in active Conditional Independence questions:
+
+- `conditional-independence:16` referred to "every subcollection" of a mutually independent family. Independence is defined through finite subcollections; the option now says "every finite subcollection of size at least two."
+- `conditional-independence:2` used "when all probabilities are in (0,1)" to qualify the dependence of (A\cap B) and (A\cup B). The intended sufficient condition is now stated directly as (0<P(A),P(B)<1). Under independence this also ensures the intersection and union probabilities are strictly between zero and one.
+
+Both changes clarify assumptions without changing the keyed answers or mathematical conclusions. Regression assertions protect the wording.
