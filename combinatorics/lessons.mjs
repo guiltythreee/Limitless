@@ -169,7 +169,7 @@ This counts the solutions of \(x_1+\dots+x_k=n\) in <i>positive</i> integers.</p
 <h3>Illustration 4: a mixed box of fruit</h3>
 <p>Choose 5 pieces of fruit from 4 kinds, repeats allowed. The boxes are the kinds and the items are the 5 pieces: \(\binom{5+4-1}{4-1}=\binom{8}{3}=56\).</p>
 <h3>Illustration 5: counting terms</h3>
-<p>Each term of \((a+b+c+d)^6\) has the form \(a^ib^jc^kd^l\) with \(i+j+k+l=6\). Different exponent lists are different terms, so there are \(\binom{9}{3}=84\) terms before any coefficients are combined.</p>
+<p>Each term of \((a+b+c+d)^6\) has the form \(a^ib^jc^kd^l\) with \(i+j+k+l=6\). Different exponent lists give different monomials. After like monomials are collected, there are \(\binom{9}{3}=84\) distinct terms; the uncollected product has \\(4^6=4096\\) choice-terms.</p>
 <h3>Illustration 6: a check by listing</h3>
 <p>3 sweets for 2 children: the possibilities are \((0,3),(1,2),(2,1),(3,0)\), which is 4. The formula gives \(\binom{3+2-1}{1}=4\). Matching a case you can list is the quickest way to catch a slip in \(n+k-1\).</p>
 <h3>Illustration 7: an upper limit</h3>
