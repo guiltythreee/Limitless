@@ -90,6 +90,10 @@ html[data-theme="light"] .downloads-stat strong,
 html[data-theme="light"] .downloads-storage strong {
   color: var(--ll-ink);
 }
+html[data-theme="light"] .downloads-eyebrow {
+  color: var(--ll-accent);
+  font-size: 12px;
+}
 html[data-theme="light"] .downloads-nav,
 html[data-theme="light"] .downloads-intro,
 html[data-theme="light"] .downloads-muted,
