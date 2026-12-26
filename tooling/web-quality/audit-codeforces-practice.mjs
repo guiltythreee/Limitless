@@ -1225,6 +1225,12 @@ try {
   await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
   await page.locator('#cf-problem-list [data-problem-menu="2000-A"] > summary').click();
   await page.locator('#cf-problem-list [data-offline-select="2000-A"]').check();
+  await page.locator("#cf-next-page").click();
+  await page.waitForFunction(() => {
+    const toolbar = document.getElementById("cf-offline-bulk-toolbar");
+    const button = document.getElementById("cf-offline-download-selected");
+    return toolbar && !toolbar.hidden && button?.textContent?.includes("1 selected");
+  }, null, { timeout: 10000 });
   await page.locator("#cf-offline-download-selected").click();
   await page.waitForFunction(async () => {
     const request = indexedDB.open("limitless-codeforces-offline", 3);
