@@ -250,6 +250,11 @@ test("Chapter 2 conditional probability and Bayes batch has eight unique, correc
     assert.ok(item, "missing Chapter 2 assessment " + source);
     assert.equal(item.answer, answer, source);
     assert.equal(item.options.length, 4, source);
+    if (source === "ch2-conditional-02") {
+      assert.equal(item.options[3], "Q(⋃Aᵢ)=P(⋃Aᵢ)");
+      assert.notEqual(item.options[0], item.options[3]);
+      assert.match(item.explanation, /ordinary probability P\(⋃Aᵢ\)/);
+    }
     if (source === "ch2-total-probability-02") {
       assert.match(item.explanation, /even when some P\(Bᵢ\)=0/);
       assert.match(item.explanation, /E∩Bᵢ are pairwise disjoint and their union is E/);
