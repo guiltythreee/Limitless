@@ -5,7 +5,8 @@ import type { QuizItem } from "./types";
  * 631 questions across 63 lessons: every answer re-derived by code or by hand, one correct option, three tagged wrong options,
  * an explanation for every wrong option, and answer positions distributed across A to D.
  */
-export const finalQuizBank: Record<string, QuizItem[]> = {
+export const finalQuizBank: Record<string, QuizItem[]> =
+{
   "axioms": [
     {
       "question": "Which of the following probability assignments is impossible?",
@@ -120,7 +121,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "P(A∪B)=P(A)+P(B)"
       ],
       "answer": 1,
-      "explanation": "Since P(A∪B)≤1, inclusion–exclusion implies P(A∩B)≥0.7+0.6−1=0.3. The proposed intersection 0.2 is too small, so no probability space can realise these values.",
+      "explanation": "Since P(A∪B)≤1, inclusion–exclusion implies P(A∩B)≥0.7+0.6−1=0.3. The proposed intersection 0.2 is too small, so no probability space can realise these values. Why the other options are wrong: (A) This is a true but too-weak upper bound and does not rule out the proposed values. (C) The product lower bound is not valid for arbitrary dependent events. (D) The equality holds for disjoint events, not for all pairs.",
       "difficulty": "medium",
       "source": "priority-axioms-01"
     },
@@ -133,7 +134,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "It diverges"
       ],
       "answer": 1,
-      "explanation": "Countable additivity applies because the events are pairwise disjoint. The geometric series Σₙ₌₁∞2⁻ⁿ equals 1, so their union has probability 1.",
+      "explanation": "Countable additivity applies because the events are pairwise disjoint. The geometric series Σₙ₌₁∞2⁻ⁿ equals 1, so their union has probability 1. Why the other options are wrong: (A) This keeps only the first term and omits all later disjoint events. (C) The probabilities are specified and countable additivity determines the union. (D) The geometric series converges to 1; it does not diverge.",
       "difficulty": "medium",
       "source": "priority-axioms-02"
     },
@@ -146,7 +147,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "The assignment is possible if A and B overlap."
       ],
       "answer": 2,
-      "explanation": "Every event has probability at most 1. Since A∪B is itself an event, P(A∪B)=1.1 violates the range of a probability measure, regardless of dependence or overlap.",
+      "explanation": "Every event has probability at most 1. Since A∪B is itself an event, P(A∪B)=1.1 violates the range of a probability measure, regardless of dependence or overlap. Why the other options are wrong: (A) No independence conclusion follows from an impossible union probability. (B) Disjointness would make the union probability 0.9, not 1.1. (D) Overlap can reduce the union below the sum, but can never make a probability exceed 1.",
       "difficulty": "easy",
       "source": "priority-axioms-03"
     },
@@ -159,7 +160,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "Every subset of N must have positive probability."
       ],
       "answer": 2,
-      "explanation": "Probability zero does not mean set-theoretic emptiness. For example, a single point under a continuous uniform distribution is nonempty but has probability zero. The distinction matters when moving from finite to continuous sample spaces.",
+      "explanation": "Probability zero does not mean set-theoretic emptiness. For example, a single point under a continuous uniform distribution is nonempty but has probability zero. The distinction matters when moving from finite to continuous sample spaces. Why the other options are wrong: (A) Nonempty null events exist in continuous models. (B) Probability zero is allowed by non-negativity. (D) A subset of a null event is also null by monotonicity, not necessarily positive.",
       "difficulty": "medium",
       "source": "priority-axioms-04"
     }
@@ -490,7 +491,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "120"
       ],
       "answer": 1,
-      "explanation": "Fix one person to remove rotational duplicates. There are 5!=120 circular arrangements. If the specified pair are adjacent, treat them as a block: 2·4!=48. Therefore 120−48=72 arrangements keep them apart.",
+      "explanation": "Fix one person to remove rotational duplicates. There are 5!=120 circular arrangements. If the specified pair are adjacent, treat them as a block: 2·4!=48. Therefore 120−48=72 arrangements keep them apart. Why the other options are wrong: (A) This is the number of adjacent arrangements, which must be excluded. (C) It has no valid count from the block argument. (D) This is the total number before imposing the non-adjacency restriction.",
       "difficulty": "hard",
       "source": "priority-count-01"
     },
@@ -503,7 +504,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "3,024"
       ],
       "answer": 1,
-      "explanation": "Split by the final digit. If it is 0, the first digit has 9 choices and the middle positions have 8·7 choices: 504. If the final digit is one of 2,4,6,8, there are 4 choices, then 8 choices for the first digit and 8·7 for the middle: 1,792. Total=2,296.",
+      "explanation": "Split by the final digit. If it is 0, the first digit has 9 choices and the middle positions have 8·7 choices: 504. If the final digit is one of 2,4,6,8, there are 4 choices, then 8 choices for the first digit and 8·7 for the middle: 1,792. Total=2,296. Why the other options are wrong: (A) It omits valid cases or miscounts the final-zero case. (C) It overcounts by treating the leading digit choices as if the last digit restriction did not reduce them. (D) It uses too few choices for the remaining positions.",
       "difficulty": "hard",
       "source": "priority-count-02"
     },
@@ -516,7 +517,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "3/4"
       ],
       "answer": 1,
-      "explanation": "There are C(8,3)=56 committees. Those containing neither A nor B are chosen from the other 6: C(6,3)=20. Thus the probability of at least one is 1−20/56=36/56=9/14.",
+      "explanation": "There are C(8,3)=56 committees. Those containing neither A nor B are chosen from the other 6: C(6,3)=20. Thus the probability of at least one is 1−20/56=36/56=9/14. Why the other options are wrong: (A) This is too small; the complement event is 20/56, not 1/2. (C) This overstates the result by using an incorrect favourable count. (D) This does not match the complement count; the exact fraction is 9/14.",
       "difficulty": "medium",
       "source": "priority-count-03"
     },
@@ -529,7 +530,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "1/2"
       ],
       "answer": 1,
-      "explanation": "Once the first L is fixed, the remaining letters are L,E,E,V. Each of the four remaining positions is equally likely to contain the other L, so the probability it is last is 1/4.",
+      "explanation": "Once the first L is fixed, the remaining letters are L,E,E,V. Each of the four remaining positions is equally likely to contain the other L, so the probability it is last is 1/4. Why the other options are wrong: (A) The remaining L has four equally likely positions, not five. (C) It treats the three distinct remaining letter types as equally likely, ignoring that E occurs twice. (D) It incorrectly gives the remaining L the same chance as a uniformly selected one of two positions.",
       "difficulty": "medium",
       "source": "priority-count-04"
     }
@@ -635,7 +636,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "0.944"
       ],
       "answer": 2,
-      "explanation": "Add the probability all three work, 0.9·0.8·0.7=0.504, and the three exactly-two cases: 0.9·0.8·0.3=0.216, 0.9·0.2·0.7=0.126 and 0.1·0.8·0.7=0.056. Total=0.902.",
+      "explanation": "Add the probability all three work, 0.9·0.8·0.7=0.504, and the three exactly-two cases: 0.9·0.8·0.3=0.216, 0.9·0.2·0.7=0.126 and 0.1·0.8·0.7=0.056. Total=0.902. Why the other options are wrong: (A) This is the probability that all three components work, omitting the cases where exactly two work. (B) It omits the all-three-working case and one or more exactly-two cases. (D) It is too large and does not follow from the mutually exclusive success patterns.",
       "difficulty": "hard",
       "source": "priority-demorgan-01"
     },
@@ -648,7 +649,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "0.994"
       ],
       "answer": 2,
-      "explanation": "No alarm means all three sensors work. Independence gives (1−0.1)(1−0.2)(1−0.3)=0.9·0.8·0.7=0.504. The complement, 0.496, is the alarm probability.",
+      "explanation": "No alarm means all three sensors work. Independence gives (1−0.1)(1−0.2)(1−0.3)=0.9·0.8·0.7=0.504. The complement, 0.496, is the alarm probability. Why the other options are wrong: (A) This multiplies failure probabilities, giving the probability all three fail. (B) This is the probability that at least one sensor fails, the complement of no alarm. (D) This treats the event as though all three individual components had the same failure probability.",
       "difficulty": "medium",
       "source": "priority-demorgan-02"
     },
@@ -661,7 +662,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "0.7"
       ],
       "answer": 1,
-      "explanation": "Exactly one occurs with probability P(A)+P(B)−2P(A∩B)=0.6+0.5−0.4=0.7. Its complement is 0.3, consisting of both events occurring (0.2) or neither occurring (0.1).",
+      "explanation": "Exactly one occurs with probability P(A)+P(B)−2P(A∩B)=0.6+0.5−0.4=0.7. Its complement is 0.3, consisting of both events occurring (0.2) or neither occurring (0.1). Why the other options are wrong: (A) This is only the both-occurring part of the complement and omits the neither-occurring case. (C) It is neither the symmetric-difference probability nor its complement. (D) This is the probability exactly one occurs, not the probability that this does not happen.",
       "difficulty": "medium",
       "source": "priority-demorgan-03"
     },
@@ -674,7 +675,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "Aᶜ∪Bᶜ"
       ],
       "answer": 2,
-      "explanation": "The device works only when neither failure occurs: Aᶜ∩Bᶜ. By De Morgan's law this is (A∪B)ᶜ. Aᶜ∪Bᶜ would mean at least one component does not fail, which is not sufficient.",
+      "explanation": "The device works only when neither failure occurs: Aᶜ∩Bᶜ. By De Morgan's law this is (A∪B)ᶜ. Aᶜ∪Bᶜ would mean at least one component does not fail, which is not sufficient. Why the other options are wrong: (A) This is the failure event, not its complement. (B) This requires both components to fail, rather than both to work. (D) This says at least one component works; the device requires both to work.",
       "difficulty": "medium",
       "source": "priority-demorgan-04"
     },
@@ -687,7 +688,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "50"
       ],
       "answer": 1,
-      "explanation": "There are 50 multiples of 2 and 33 multiples of 3; 16 are counted twice because they are multiples of 6. Inclusion–exclusion gives 50+33−16=67 divisible by at least one. The complement contains 100−67=33 integers.",
+      "explanation": "There are 50 multiples of 2 and 33 multiples of 3; 16 are counted twice because they are multiples of 6. Inclusion–exclusion gives 50+33−16=67 divisible by at least one. The complement contains 100−67=33 integers. Why the other options are wrong: (A) This is the number divisible by both 2 and 3, not by neither. (C) This is the number divisible by neither 2 nor 3 only if the complement count were 34; the correct complement is 33. (D) This ignores multiples of 3 that are not even.",
       "difficulty": "medium",
       "source": "priority-demorgan-05"
     }
@@ -951,7 +952,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "0.8"
       ],
       "answer": 3,
-      "explanation": "The symmetric difference is (A\\B)∪(B\\A), so P(A△B)=P(A)+P(B)−2P(A∩B)=0.6+0.4−0.2=0.8.",
+      "explanation": "The symmetric difference is (A\\B)∪(B\\A), so P(A△B)=P(A)+P(B)−2P(A∩B)=0.6+0.4−0.2=0.8. Why the other options are wrong: (A) This subtracts the intersection once too many. (B) It subtracts the intersection only once, giving the union rather than the symmetric difference. (C) This omits the correction for outcomes in both events.",
       "difficulty": "medium",
       "source": "priority-event-01"
     },
@@ -964,7 +965,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "0.90"
       ],
       "answer": 2,
-      "explanation": "Inclusion–exclusion gives 0.5+0.4+0.3−0.2−0.1−0.1+0.05=0.85.",
+      "explanation": "Inclusion–exclusion gives 0.5+0.4+0.3−0.2−0.1−0.1+0.05=0.85. Why the other options are wrong: (A) It over-subtracts overlaps and omits the triple-intersection correction. (B) It subtracts only part of the pairwise overlap. (D) It does not apply inclusion–exclusion to the supplied values.",
       "difficulty": "hard",
       "source": "priority-event-02"
     },
@@ -977,7 +978,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "The claim is correct only if P(B)=1."
       ],
       "answer": 1,
-      "explanation": "Since A⊆B, B is the disjoint union of A and B\\A. Additivity gives P(B)=P(A)+P(B\\A), hence P(B\\A)=0.2. No independence assumption is involved.",
+      "explanation": "Since A⊆B, B is the disjoint union of A and B\\A. Additivity gives P(B)=P(A)+P(B\\A), hence P(B\\A)=0.2. No independence assumption is involved. Why the other options are wrong: (A) Independence is not needed for the disjoint decomposition of B. (C) The set difference has probability P(B)−P(A)=0.2, not P(A)=0.3. (D) The identity follows from A⊆B for any probability measure, not only when P(B)=1.",
       "difficulty": "medium",
       "source": "priority-event-03"
     },
@@ -990,7 +991,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "0.75"
       ],
       "answer": 2,
-      "explanation": "First find the intersection: P(A∩B)=0.55+0.40−0.75=0.20. Exactly one occurs with probability P(A∪B)−P(A∩B)=0.75−0.20=0.55.",
+      "explanation": "First find the intersection: P(A∩B)=0.55+0.40−0.75=0.20. Exactly one occurs with probability P(A∪B)−P(A∩B)=0.75−0.20=0.55. Why the other options are wrong: (A) This is the intersection, not exactly one. (B) This is the union minus the wrong amount. (D) This counts at least one event and includes the overlap.",
       "difficulty": "medium",
       "source": "priority-event-04"
     },
@@ -1003,7 +1004,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "The probability of A∩B."
       ],
       "answer": 1,
-      "explanation": "Each indicator is 1 when its event occurs and 0 otherwise. Their sum counts how many of the two events occur. It equals 2 on A∩B, 1 on the symmetric difference and 0 outside A∪B.",
+      "explanation": "Each indicator is 1 when its event occurs and 0 otherwise. Their sum counts how many of the two events occur. It equals 2 on A∩B, 1 on the symmetric difference and 0 outside A∪B. Why the other options are wrong: (A) It is false when both events occur, because the sum is then 2. (C) It is 1 when exactly one occurs, but also 0 or 2 in the other cases. (D) The sum is a random count, not a probability.",
       "difficulty": "medium",
       "source": "priority-event-05"
     },
@@ -1016,7 +1017,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "1−0.98²⁰"
       ],
       "answer": 2,
-      "explanation": "The union bound gives P(any failure)≤ΣP(failure_i)=20(0.02)=0.40. Without dependence information, the exact independence expression 1−0.98²⁰ is not justified. The bound is capped by 1, and 0.40 is the useful guaranteed bound.",
+      "explanation": "The union bound gives P(any failure)≤ΣP(failure_i)=20(0.02)=0.40. Without dependence information, the exact independence expression 1−0.98²⁰ is not justified. The bound is capped by 1, and 0.40 is the useful guaranteed bound. Why the other options are wrong: (A) The bound must account for failures of any of the 20 components. (B) It is too small: the union bound is 20×0.02=0.40. (D) This exact formula requires independence, which the question explicitly withholds.",
       "difficulty": "hard",
       "source": "priority-event-06"
     }
@@ -1096,7 +1097,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "0.80"
       ],
       "answer": 1,
-      "explanation": "Use the partition and total probability: 0.2(0.1)+0.3(0.4)+0.5(0.8)=0.02+0.12+0.40=0.54. Each conditional rate must be weighted by the size/probability of its group.",
+      "explanation": "Use the partition and total probability: 0.2(0.1)+0.3(0.4)+0.5(0.8)=0.02+0.12+0.40=0.54. Each conditional rate must be weighted by the size/probability of its group. Why the other options are wrong: (A) This is an arithmetic error in the weighted sum. (C) This omits the group weights and conditional rates. (D) This uses only the largest conditional probability, as if its group had probability one.",
       "difficulty": "medium",
       "source": "priority-part-01"
     },
@@ -1109,7 +1110,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "Lines 1 and 2 tie"
       ],
       "answer": 3,
-      "explanation": "The joint probabilities of being defective and coming from each line are 0.60(0.01)=0.006, 0.30(0.02)=0.006 and 0.10(0.05)=0.005. Normalising by their sum 0.017 gives posterior probabilities 6/17, 6/17 and 5/17. Lines 1 and 2 tie for the highest probability.",
+      "explanation": "The joint probabilities of being defective and coming from each line are 0.60(0.01)=0.006, 0.30(0.02)=0.006 and 0.10(0.05)=0.005. Normalising by their sum 0.017 gives posterior probabilities 6/17, 6/17 and 5/17. Lines 1 and 2 tie for the highest probability. Why the other options are wrong: (A) The posterior probability for line 1 is 6/17, tied with line 2 rather than uniquely largest. (B) Line 2 also has posterior 6/17, so it is not the unique most likely line. (C) Line 3 has posterior 5/17, which is smaller than 6/17.",
       "difficulty": "hard",
       "source": "priority-part-02"
     },
@@ -1122,7 +1123,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "Each event must contain an odd number."
       ],
       "answer": 0,
-      "explanation": "The three sets are pairwise disjoint and their union is {1,2,3,4,5,6}, so they already form a partition. Equal probabilities and independence are not requirements for a partition.",
+      "explanation": "The three sets are pairwise disjoint and their union is {1,2,3,4,5,6}, so they already form a partition. Equal probabilities and independence are not requirements for a partition. Why the other options are wrong: (B) Equal cell probabilities are not part of the definition of a partition. (C) Disjointness and exhaustiveness do not require independence. (D) The sizes of the sets are irrelevant to whether they partition the sample space.",
       "difficulty": "easy",
       "source": "priority-part-03"
     },
@@ -1135,7 +1136,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "The result is correct only if A₁ and A₂ are independent."
       ],
       "answer": 0,
-      "explanation": "Since P(A₂)=0.3, total probability gives P(E)=0.7(0.2)+0.3(0.8)=0.38. Conditional probabilities from different groups cannot simply be added; they must be weighted by the partition probabilities.",
+      "explanation": "Since P(A₂)=0.3, total probability gives P(E)=0.7(0.2)+0.3(0.8)=0.38. Conditional probabilities from different groups cannot simply be added; they must be weighted by the partition probabilities. Why the other options are wrong: (B) Multiplying the two conditional probabilities has no basis in the partition formula. (C) Exhaustiveness means the probabilities must be weighted and summed, not simply added. (D) Independence is not required for the law of total probability.",
       "difficulty": "medium",
       "source": "priority-part-04"
     },
@@ -1148,7 +1149,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "Each event must contain exactly one outcome."
       ],
       "answer": 0,
-      "explanation": "Every outcome produces exactly one of the three values, so it belongs to exactly one of A₀,A₁,A₂. That makes the events disjoint and exhaustive, regardless of their probabilities or how many underlying outcomes each contains.",
+      "explanation": "Every outcome produces exactly one of the three values, so it belongs to exactly one of A₀,A₁,A₂. That makes the events disjoint and exhaustive, regardless of their probabilities or how many underlying outcomes each contains. Why the other options are wrong: (B) The values need not have equal probabilities. (C) The events are generally not independent; they are disjoint. (D) Each event can contain many underlying outcomes, or none if a value is impossible.",
       "difficulty": "medium",
       "source": "priority-part-05"
     },
@@ -1161,7 +1162,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "5/7"
       ],
       "answer": 2,
-      "explanation": "P(late)=0.7(0.04)+0.3(0.10)=0.058. The joint probability of international and late is 0.3(0.10)=0.03. Bayes' rule gives 0.03/0.058=15/29.",
+      "explanation": "P(late)=0.7(0.04)+0.3(0.10)=0.058. The joint probability of international and late is 0.3(0.10)=0.03. Bayes' rule gives 0.03/0.058=15/29. Why the other options are wrong: (A) This is the prior probability of being late conditional on international origin, not the posterior probability of international origin given lateness. (B) This is the prior international share, ignoring the evidence of lateness. (D) This does not use the supplied domestic and international rates or the correct normalisation.",
       "difficulty": "hard",
       "source": "priority-part-06"
     },
@@ -1174,7 +1175,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "One event must have negative probability."
       ],
       "answer": 1,
-      "explanation": "A partition must be both pairwise disjoint and exhaustive. The union has probability 0.92, leaving a complement of probability 0.08 outside all three events. Add that complement as another partition cell if needed.",
+      "explanation": "A partition must be both pairwise disjoint and exhaustive. The union has probability 0.92, leaving a complement of probability 0.08 outside all three events. Add that complement as another partition cell if needed. Why the other options are wrong: (A) Disjointness alone is not enough; a partition must also cover the whole sample space. (C) Disjoint sets can have a union of probability below one. (D) No negative probability is needed; the missing 0.08 belongs to the complement.",
       "difficulty": "medium",
       "source": "priority-part-07"
     }
@@ -1505,7 +1506,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "The union has probability greater than 1."
       ],
       "answer": 1,
-      "explanation": "Disjointness gives P(A∩B)=0. Independence would require P(A∩B)=P(A)P(B)=0.12. Since both events have positive probability, they cannot be independent.",
+      "explanation": "Disjointness gives P(A∩B)=0. Independence would require P(A∩B)=P(A)P(B)=0.12. Since both events have positive probability, they cannot be independent. Why the other options are wrong: (A) Disjoint positive-probability events are dependent, not independent. (C) Independence does not require equal marginal probabilities. (D) Their union probability is 0.7, so it does not exceed one.",
       "difficulty": "medium",
       "source": "priority-me-01"
     },
@@ -1518,7 +1519,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "The supplied probabilities are impossible."
       ],
       "answer": 1,
-      "explanation": "Inclusion–exclusion gives P(A∩B)=0.4+0.5−0.7=0.2. This equals P(A)P(B)=0.2, so the events are independent. The intersection is positive, so they are not disjoint.",
+      "explanation": "Inclusion–exclusion gives P(A∩B)=0.4+0.5−0.7=0.2. This equals P(A)P(B)=0.2, so the events are independent. The intersection is positive, so they are not disjoint. Why the other options are wrong: (A) The intersection is 0.2, so the events are not disjoint. (C) Since the intersection is positive, they are not disjoint; positive-probability disjoint events cannot be independent. (D) The intersection value 0.2 is feasible and exactly equals the product of the marginals.",
       "difficulty": "medium",
       "source": "priority-me-02"
     },
@@ -1531,7 +1532,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "No correction is needed."
       ],
       "answer": 2,
-      "explanation": "Pairwise disjointness makes the union probability 0.2+0.3+0.4=0.9. Its complement therefore has probability 0.1. The reported 0.2 is inconsistent with the partition of outcomes into A, B, C and none.",
+      "explanation": "Pairwise disjointness makes the union probability 0.2+0.3+0.4=0.9. Its complement therefore has probability 0.1. The reported 0.2 is inconsistent with the partition of outcomes into A, B, C and none. Why the other options are wrong: (A) Changing P(A) would make the probabilities sum to 1.0, leaving no probability for the complement. (B) Changing P(C) to 0.5 would make the union probability exceed 1. (D) The complement probability must be 1−(0.2+0.3+0.4)=0.1, so the report is inconsistent.",
       "difficulty": "medium",
       "source": "priority-me-03"
     },
@@ -1544,7 +1545,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "2/3"
       ],
       "answer": 1,
-      "explanation": "The conditioning event is A∪B, whose probability is 0.25+0.50=0.75. Thus P(A|A∪B)=0.25/0.75=1/3. The denominator is the probability of either event occurring.",
+      "explanation": "The conditioning event is A∪B, whose probability is 0.25+0.50=0.75. Thus P(A|A∪B)=0.25/0.75=1/3. The denominator is the probability of either event occurring. Why the other options are wrong: (A) This is the unconditional probability P(A), not the probability after conditioning on A∪B. (C) This ignores the relative probabilities of A and B. (D) This is P(B|A∪B), the conditional probability of the other disjoint event.",
       "difficulty": "medium",
       "source": "priority-me-04"
     },
@@ -1557,7 +1558,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "A∪B∪C has probability P(A)+P(B)+P(C)."
       ],
       "answer": 1,
-      "explanation": "The first two conditions rule out A occurring with either B or C. They say nothing that makes B and C disjoint. Since P(B∩C)=0.15, the three events are not pairwise disjoint and their union cannot be computed by simply adding all three probabilities.",
+      "explanation": "The first two conditions rule out A occurring with either B or C. They say nothing that makes B and C disjoint. Since P(B∩C)=0.15, the three events are not pairwise disjoint and their union cannot be computed by simply adding all three probabilities. Why the other options are wrong: (A) B and C overlap with positive probability, so the three events are not pairwise disjoint. (C) A positive intersection does not imply independence; independence would require P(B∩C)=P(B)P(C). (D) The union formula needs a subtraction for the B∩C overlap.",
       "difficulty": "hard",
       "source": "priority-me-05"
     },
@@ -1570,7 +1571,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "Every pair has empty intersection."
       ],
       "answer": 0,
-      "explanation": "A∩B={2}, A∩C={1} and B∩C={3}, so every pair overlaps even though A∩B∩C=∅. Pairwise disjointness is a stronger condition than an empty triple intersection.",
+      "explanation": "A∩B={2}, A∩C={1} and B∩C={3}, so every pair overlaps even though A∩B∩C=∅. Pairwise disjointness is a stronger condition than an empty triple intersection. Why the other options are wrong: (B) An empty triple intersection says nothing about pairwise independence. (C) The events are not disjoint, so they cannot form a partition. (D) Each pair has a nonempty intersection: {2}, {1} or {3}.",
       "difficulty": "hard",
       "source": "priority-me-06"
     },
@@ -1583,7 +1584,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "P(A∪B)=1."
       ],
       "answer": 0,
-      "explanation": "Because A∩B=∅, P(B|A)=P(A∩B)/P(A)=0. The reverse conditional is only defined when P(B)>0, and mutual exclusivity with positive probabilities rules out independence.",
+      "explanation": "Because A∩B=∅, P(B|A)=P(A∩B)/P(A)=0. The reverse conditional is only defined when P(B)>0, and mutual exclusivity with positive probabilities rules out independence. Why the other options are wrong: (B) P(A|B) is undefined when P(B)=0; if P(B)>0 it is zero. (C) Since P(A)>0 and A,B are disjoint, their intersection probability is zero while P(A)P(B) is positive whenever P(B)>0. (D) Their union need not cover the sample space.",
       "difficulty": "medium",
       "source": "priority-me-07"
     },
@@ -1596,7 +1597,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "0.99"
       ],
       "answer": 1,
-      "explanation": "The categories are mutually exclusive and exhaustive for listed defects, so P(A∪B∪C)=0.08+0.05+0.02=0.15. The probability of no listed defect is the complement, 0.85.",
+      "explanation": "The categories are mutually exclusive and exhaustive for listed defects, so P(A∪B∪C)=0.08+0.05+0.02=0.15. The probability of no listed defect is the complement, 0.85. Why the other options are wrong: (A) This is the probability of at least one listed defect, not no listed defect. (C) It adds an unsupported extra 0.05. (D) It subtracts only one listed category and ignores the other two.",
       "difficulty": "easy",
       "source": "priority-me-08"
     }
@@ -5393,7 +5394,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "difficulty": "medium",
       "source": "new-CF-01",
-      "explanation": "The complex exponential has modulus one for real t and X, so it is bounded and its expectation always exists. An MGF involves e^(tX), which can have infinite expectation for heavy-tailed laws."
+      "explanation": "The complex exponential has modulus one for real t and X, so it is bounded and its expectation always exists. An MGF involves e^(tX), which can have infinite expectation for heavy-tailed laws. Why the other options are wrong: (B) A random variable need not have finite moments of every order; heavy-tailed variables are counterexamples. (C) The complex exponential is not generally real or nonnegative. (D) An MGF can be infinite for every positive t, or fail to exist on any neighbourhood of zero."
     },
     {
       "question": "If X and Y are independent, what is the characteristic function of X+Y?",
@@ -5406,7 +5407,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "medium",
       "source": "new-CF-02",
-      "explanation": "φ_{X+Y}(t)=E[e^(itX)e^(itY)]. Independence factors this expectation into E[e^(itX)]E[e^(itY)], the product of the two characteristic functions."
+      "explanation": "φ_{X+Y}(t)=E[e^(itX)e^(itY)]. Independence factors this expectation into E[e^(itX)]E[e^(itY)], the product of the two characteristic functions. Why the other options are wrong: (A) Characteristic functions multiply for independent sums; they do not add. (C) A quotient is not the transform of a sum. (D) The factor φY(−t) corresponds to the difference X−Y, not the sum X+Y."
     },
     {
       "question": "Suppose φXₙ(t) converges pointwise to φ(t) for every real t, and φ is continuous at zero. What does Lévy's continuity theorem imply?",
@@ -5419,7 +5420,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "difficulty": "hard",
       "source": "new-CF-03",
-      "explanation": "Lévy's continuity theorem turns pointwise convergence of characteristic functions to a function continuous at zero into convergence in distribution to the uniquely determined limiting law. It does not imply almost-sure or probability convergence, nor convergence of expectations."
+      "explanation": "Lévy's continuity theorem turns pointwise convergence of characteristic functions to a function continuous at zero into convergence in distribution to the uniquely determined limiting law. It does not imply almost-sure or probability convergence, nor convergence of expectations. Why the other options are wrong: (A) Pointwise characteristic-function convergence does not imply almost-sure convergence. (B) It does not imply convergence in probability either. (D) Expectations may fail to exist or converge even when distributions converge."
     }
   ],
   "joint-distributions": [
@@ -6689,7 +6690,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "hard",
       "source": "new-CLT-CF-01",
-      "explanation": "Finite variance gives φ(u)=1−u²/2+o(u²) near zero. Independence gives [φ(t/√n)]ⁿ=[1−t²/(2n)+o(1/n)]ⁿ→e^(−t²/2), the standard-normal characteristic function. Lévy's continuity theorem then yields the CLT."
+      "explanation": "Finite variance gives φ(u)=1−u²/2+o(u²) near zero. Independence gives [φ(t/√n)]ⁿ=[1−t²/(2n)+o(1/n)]ⁿ→e^(−t²/2), the standard-normal characteristic function. Lévy's continuity theorem then yields the CLT. Why the other options are wrong: (A) This is the characteristic function of a normal law with variance 2, not 1. (C) This expression does not take the correct small-argument limit; the limit is the exponential shown in (B). (D) It omits the n-fold product and the rescaling t/√n."
     }
   ],
   "branching-processes": [
@@ -7522,7 +7523,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "E[Mₙ₊₁|Fₙ]=Mₙ"
       ],
       "answer": 3,
-      "explanation": "By the tower property, E[Mₙ₊₁|Fₙ]=E[E[X|Fₙ₊₁]|Fₙ]=E[X|Fₙ]=Mₙ. The first option omits the outer conditioning; the second claims pathwise constancy; the third is not the martingale condition.",
+      "explanation": "By the tower property, E[Mₙ₊₁|Fₙ]=E[E[X|Fₙ₊₁]|Fₙ]=E[X|Fₙ]=Mₙ. The first option omits the outer conditioning; the second claims pathwise constancy; the third is not the martingale condition. Why the other options are wrong: (A) It omits the outer conditional expectation required by the tower property. (B) A conditional-expectation martingale need not be constant across time. (C) It conditions on the larger σ-algebra and does not express the martingale property.",
       "difficulty": "medium",
       "source": "new-J16"
     },
@@ -7961,7 +7962,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "difficulty": "easy",
       "source": "brownian-core-01",
-      "explanation": "Wₜ=Wₛ+(Wₜ−Wₛ), and the increment is independent of Wₛ. Thus Cov(Wₛ,Wₜ)=Var(Wₛ)=s=min(s,t)."
+      "explanation": "Wₜ=Wₛ+(Wₜ−Wₛ), and the increment is independent of Wₛ. Thus Cov(Wₛ,Wₜ)=Var(Wₛ)=s=min(s,t). Why the other options are wrong: (B) Var(Wₜ)=t, but the covariance with Wₛ is only the variance of the shared history up to s. (C) This is the variance of the independent increment Wₜ−Wₛ. (D) Brownian levels at different times are not independent; Wₜ contains Wₛ."
     },
     {
       "question": "A standard Brownian motion runs for time 4. What is P(max₀≤u≤4 Wᵤ ≥ 2)?",
@@ -7974,7 +7975,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "medium",
       "source": "brownian-core-02",
-      "explanation": "The reflection principle gives P(max≥a)=2(1−Φ(a/√t)). Here a/√t=2/2=1, so the probability is 2(1−Φ(1))≈0.3173."
+      "explanation": "The reflection principle gives P(max≥a)=2(1−Φ(a/√t)). Here a/√t=2/2=1, so the probability is 2(1−Φ(1))≈0.3173. Why the other options are wrong: (A) This is P(W₄≥2), the terminal-value tail, not the probability the path ever crosses 2. (C) This uses the wrong normalised threshold and does not apply the reflection factor. (D) It is not the reflection-principle value for this threshold and horizon."
     },
     {
       "question": "For geometric Brownian motion, why is E[Sₜ]=S₀e^(μt) even though the median is S₀e^((μ−σ²/2)t)?",
@@ -7987,7 +7988,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "difficulty": "hard",
       "source": "brownian-core-03",
-      "explanation": "For a lognormal variable, mean = median × e^(σ²t/2). This factor cancels the −σ²t/2 in the median exponent, leaving mean growth at rate μ."
+      "explanation": "For a lognormal variable, mean = median × e^(σ²t/2). This factor cancels the −σ²t/2 in the median exponent, leaving mean growth at rate μ. Why the other options are wrong: (B) A non-degenerate lognormal distribution has mean strictly greater than its median. (C) μ−σ²/2 is the drift of log Sₜ, not the expected proportional growth rate of Sₜ. (D) Volatility changes the distribution and the mean–median gap."
     },
     {
       "question": "For an OU process dXₜ=κ(θ−Xₜ)dt+σdWₜ with κ>0, what is E[Xₜ|Fₛ] for t≥s?",
@@ -8000,7 +8001,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "difficulty": "medium",
       "source": "new-OU-01",
-      "explanation": "The OU solution decays exponentially toward θ. Conditional on the information at s, the stochastic integral over (s,t] has mean zero, leaving θ+(Xₛ−θ)e^(−κ(t−s))."
+      "explanation": "The OU solution decays exponentially toward θ. Conditional on the information at s, the stochastic integral over (s,t] has mean zero, leaving θ+(Xₛ−θ)e^(−κ(t−s)). Why the other options are wrong: (B) This is an Euler-style linear approximation, not the exact conditional mean. (C) It makes deviations grow exponentially, contradicting κ>0 mean reversion. (D) The process approaches θ only asymptotically; at finite t its mean also depends on Xₛ."
     },
     {
       "question": "For the same OU process, what is Var(Xₜ|Fₛ)?",
@@ -8013,7 +8014,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "hard",
       "source": "new-OU-02",
-      "explanation": "The future noise term is σ∫ₛᵗe^(−κ(t−u))dWᵤ. Its variance is σ²∫ₛᵗe^(−2κ(t−u))du=σ²(1−e^(−2κ(t−s)))/(2κ). It is zero at t=s and approaches the stationary variance as the gap grows."
+      "explanation": "The future noise term is σ∫ₛᵗe^(−κ(t−u))dWᵤ. Its variance is σ²∫ₛᵗe^(−2κ(t−u))du=σ²(1−e^(−2κ(t−s)))/(2κ). It is zero at t=s and approaches the stationary variance as the gap grows. Why the other options are wrong: (A) This is the variance of a Brownian increment without mean reversion. (C) It has the wrong units and does not vanish at t=s. (D) σ²/(2κ) is the stationary variance, not the conditional variance at every time gap; at t=s the conditional variance is zero."
     },
     {
       "question": "An OU process has mean-reversion speed κ=0.4 per year. What is the half-life of a deviation from its long-run mean?",
@@ -8026,7 +8027,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "medium",
       "source": "new-OU-03",
-      "explanation": "The expected deviation decays as e^(−κt). Solving e^(−κh)=1/2 gives h=ln(2)/κ=0.693147/0.4≈1.733 years."
+      "explanation": "The expected deviation decays as e^(−κt). Solving e^(−κh)=1/2 gives h=ln(2)/κ=0.693147/0.4≈1.733 years. Why the other options are wrong: (A) This is ln 2 without dividing by κ. (C) This is 1/κ, the mean-reversion time scale, not the half-life. (D) It does not solve e^(−κh)=1/2 for κ=0.4."
     },
     {
       "question": "A stationary OU process has κ=1.5 and σ=2. What is its covariance at a time lag of 0.4?",
@@ -8039,7 +8040,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "hard",
       "source": "new-OU-04",
-      "explanation": "The stationary covariance kernel is σ²/(2κ)e^(−κ|t−s|). Here it is (4/3)e^(−0.6)≈0.7317, which rounds to 0.732."
+      "explanation": "The stationary covariance kernel is σ²/(2κ)e^(−κ|t−s|). Here it is (4/3)e^(−0.6)≈0.7317, which rounds to 0.732. Why the other options are wrong: (A) This is the stationary variance at zero lag, before applying the exponential covariance decay. (C) This is approximately e^(−0.6) alone and omits the stationary variance factor 4/3. (D) The covariance is not equal to the time lag."
     },
     {
       "question": "Which property defines a Gaussian process {Xₜ}?",
@@ -8052,7 +8053,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "medium",
       "source": "new-GP-01",
-      "explanation": "A process is Gaussian when every finite vector of its values has a multivariate normal distribution, equivalently every finite linear combination is normal. Normal one-time marginals alone do not guarantee a Gaussian process; independent stationary increments and continuous paths are additional properties of Brownian motion, not the general definition."
+      "explanation": "A process is Gaussian when every finite vector of its values has a multivariate normal distribution, equivalently every finite linear combination is normal. Normal one-time marginals alone do not guarantee a Gaussian process; independent stationary increments and continuous paths are additional properties of Brownian motion, not the general definition. Why the other options are wrong: (A) Normal one-dimensional marginals do not guarantee jointly Gaussian finite-dimensional distributions. (C) Independent stationary increments are a special process property, not the definition of every Gaussian process. (D) Sample-path continuity is not required for a process to be Gaussian."
     }
   ],
   "measure-theoretic-foundations": [
@@ -8067,7 +8068,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "medium",
       "source": "new-MEASURE-01",
-      "explanation": "For nonnegative measurable Xₙ↑X, monotone convergence gives E[Xₙ]↑E[X], including the possibility that the limit is infinite. No integrable dominating variable is required."
+      "explanation": "For nonnegative measurable Xₙ↑X, monotone convergence gives E[Xₙ]↑E[X], including the possibility that the limit is infinite. No integrable dominating variable is required. Why the other options are wrong: (A) Monotone convergence gives an increasing sequence of expectations, not a decreasing one. (C) Boundedness of X is not required; the limiting expectation may be infinite. (D) The expectations need not be constant as n changes."
     },
     {
       "question": "On (0,1) with Lebesgue measure, let Xₙ(x)=n·1_(0,1/n)(x). What happens to Xₙ almost everywhere and to E[Xₙ]?",
@@ -8080,7 +8081,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "hard",
       "source": "new-MEASURE-02",
-      "explanation": "For each fixed x>0, eventually x≥1/n, so Xₙ(x)=0 and Xₙ→0 a.e. Yet E[Xₙ]=n·(1/n)=1. The sequence has no common integrable dominating function; this is a standard warning against exchanging limits and expectations without a theorem."
+      "explanation": "For each fixed x>0, eventually x≥1/n, so Xₙ(x)=0 and Xₙ→0 a.e. Yet E[Xₙ]=n·(1/n)=1. The sequence has no common integrable dominating function; this is a standard warning against exchanging limits and expectations without a theorem. Why the other options are wrong: (A) Pointwise convergence to zero does not force expectations to converge without further hypotheses; here every expectation is 1. (C) For each fixed x>0, Xₙ(x) eventually equals zero, not one. (D) Almost-sure convergence implies convergence in probability on a probability space."
     },
     {
       "question": "Suppose Xₙ→X almost surely and |Xₙ|≤Y for every n, where E[Y]<∞. Which statement is justified?",
@@ -8093,7 +8094,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "difficulty": "medium",
       "source": "new-MEASURE-03",
-      "explanation": "The dominated convergence theorem applies because there is pointwise a.s. convergence and one integrable dominating variable Y. It yields E[|Xₙ−X|]→0 and hence E[Xₙ]→E[X]."
+      "explanation": "The dominated convergence theorem applies because there is pointwise a.s. convergence and one integrable dominating variable Y. It yields E[|Xₙ−X|]→0 and hence E[Xₙ]→E[X]. Why the other options are wrong: (B) The theorem gives convergence of expectations, not merely a uniform bound. (C) Independence is not part of the dominated convergence theorem. (D) The sequence need not be monotone; domination and almost-sure convergence suffice."
     },
     {
       "question": "If Xₙ≥0, which inequality is guaranteed by Fatou's lemma?",
@@ -8106,7 +8107,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "hard",
       "source": "new-MEASURE-04",
-      "explanation": "Fatou's lemma gives E[lim inf Xₙ]≤lim inf E[Xₙ] for nonnegative measurable random variables. It is a one-sided inequality; equality or interchange of limit and expectation needs stronger hypotheses."
+      "explanation": "Fatou's lemma gives E[lim inf Xₙ]≤lim inf E[Xₙ] for nonnegative measurable random variables. It is a one-sided inequality; equality or interchange of limit and expectation needs stronger hypotheses. Why the other options are wrong: (A) This reverses Fatou's inequality. (C) Fatou gives a one-sided bound, not convergence of expectations. (D) Expectation does not generally commute with a supremum; additional conditions are needed."
     },
     {
       "question": "Let U be Uniform(0,1) and Xₙ=n·1{U<1/n}. Although Xₙ→0 almost surely and E[Xₙ]=1 for every n, which condition explains why expectation convergence fails?",
@@ -8119,7 +8120,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "difficulty": "hard",
       "source": "new-MEASURE-05",
-      "explanation": "For any K choose n>K. Then Xₙ=n on an event of probability 1/n, so E[|Xₙ|1{|Xₙ|>K}]=1. The tail expectation does not vanish uniformly, hence the family is not uniformly integrable; bounded first moments alone are insufficient."
+      "explanation": "For any K choose n>K. Then Xₙ=n on an event of probability 1/n, so E[|Xₙ|1{|Xₙ|>K}]=1. The tail expectation does not vanish uniformly, hence the family is not uniformly integrable; bounded first moments alone are insufficient. Why the other options are wrong: (B) Each Xₙ is integrable because E[Xₙ]=1. (C) Bounded first moments do not imply uniform integrability, as this sequence demonstrates. (D) The sequence does converge almost surely to zero for every U>0."
     }
   ],
   "multivariate-normal": [
@@ -8134,7 +8135,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "difficulty": "medium",
       "source": "new-MVN-01",
-      "explanation": "Cov(AX+b)=A Cov(X) Aᵀ. The deterministic shift b has no effect on covariance. The matrix dimensions also determine the correct order."
+      "explanation": "Cov(AX+b)=A Cov(X) Aᵀ. The deterministic shift b has no effect on covariance. The matrix dimensions also determine the correct order. Why the other options are wrong: (B) This reverses the matrix order and is generally dimensionally or algebraically incorrect. (C) A deterministic shift does not add to covariance; covariance is unaffected by b. (D) This places the matrices in the wrong order and does not represent Cov(AX)."
     },
     {
       "question": "For jointly Gaussian X and Y, what does Cov(X,Y)=0 imply?",
@@ -8147,7 +8148,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "medium",
       "source": "new-MVN-02",
-      "explanation": "For jointly Gaussian variables, zero covariance implies independence. This implication is special to joint normality and is false for general random variables."
+      "explanation": "For jointly Gaussian variables, zero covariance implies independence. This implication is special to joint normality and is false for general random variables. Why the other options are wrong: (A) Zero covariance does imply a zero linear regression slope under the usual non-degenerate regression setup, but it is not the strongest conclusion under joint Gaussianity. (C) Independence does not require identical marginal distributions. (D) Independent jointly Gaussian variables can be non-degenerate; zero covariance does not force constants."
     },
     {
       "question": "A bivariate normal has σX=2, σY=3 and correlation ρ=0.5. What is Var(Y|X=x)?",
@@ -8160,7 +8161,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "hard",
       "source": "new-MVN-03",
-      "explanation": "For a bivariate normal, Var(Y|X=x)=σY²(1−ρ²)=9(1−0.25)=6.75, independent of x."
+      "explanation": "For a bivariate normal, Var(Y|X=x)=σY²(1−ρ²)=9(1−0.25)=6.75, independent of x. Why the other options are wrong: (A) This is the unconditional variance of Y, not its conditional variance given X. (C) This uses σX²(1−ρ²), rather than σY²(1−ρ²). (D) For a bivariate normal, the conditional variance is constant in x."
     },
     {
       "question": "Let X and Y be standard jointly normal with correlation 0.6. Set U=X+Y and V=X−Y. Which statement is correct?",
@@ -8173,7 +8174,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "difficulty": "hard",
       "source": "new-MVN-04",
-      "explanation": "Cov(U,V)=Cov(X+Y,X−Y)=Var(X)−Var(Y)+Cov(Y,X)−Cov(X,Y)=1−1+0=0. Since (U,V) is jointly normal, zero covariance implies independence; that implication is not true for arbitrary variables."
+      "explanation": "Cov(U,V)=Cov(X+Y,X−Y)=Var(X)−Var(Y)+Cov(Y,X)−Cov(X,Y)=1−1+0=0. Since (U,V) is jointly normal, zero covariance implies independence; that implication is not true for arbitrary variables. Why the other options are wrong: (B) Joint normality plus zero covariance implies independence, not dependence. (C) The covariance calculation cancels to zero because Var(X)=Var(Y). (D) It is neither 1.2 nor nonzero; the two transformed variables are independent."
     }
   ],
   "copulas-dependence": [
@@ -8188,7 +8189,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "medium",
       "source": "new-COPULA-01",
-      "explanation": "Sklar's theorem represents a joint distribution through its marginal CDFs and a copula that captures dependence. For continuous margins the copula is unique."
+      "explanation": "Sklar's theorem represents a joint distribution through its marginal CDFs and a copula that captures dependence. For continuous margins the copula is unique. Why the other options are wrong: (A) Sklar's theorem does not decompose a distribution into its mean and variance. (C) Correlation is only one dependence summary; it is not separated from covariance by the theorem. (D) The theorem applies to joint distributions generally and is not a discrete-versus-continuous split."
     },
     {
       "question": "For a Gaussian copula with |ρ|<1, what is its asymptotic upper-tail dependence coefficient?",
@@ -8201,7 +8202,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "difficulty": "hard",
       "source": "new-COPULA-02",
-      "explanation": "The Gaussian copula is asymptotically tail independent for every ρ<1, so its upper- and lower-tail dependence coefficients are zero. High finite-threshold co-movement can still occur."
+      "explanation": "The Gaussian copula is asymptotically tail independent for every ρ<1, so its upper- and lower-tail dependence coefficients are zero. High finite-threshold co-movement can still occur. Why the other options are wrong: (A) A coefficient of 1 describes perfect upper-tail dependence, not a Gaussian copula with |ρ|<1. (B) The correlation parameter is not the asymptotic tail-dependence coefficient. (D) The expression 1−ρ is not the Gaussian copula tail coefficient."
     },
     {
       "question": "For a Gaussian copula with parameter ρ=0.5, what is Kendall's τ?",
@@ -8214,7 +8215,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "hard",
       "source": "new-COPULA-03",
-      "explanation": "For a Gaussian copula, τ=(2/π)arcsin(ρ). With ρ=0.5, arcsin(0.5)=π/6, so τ=1/3."
+      "explanation": "For a Gaussian copula, τ=(2/π)arcsin(ρ). With ρ=0.5, arcsin(0.5)=π/6, so τ=1/3. Why the other options are wrong: (A) This is the Gaussian copula parameter ρ, not Kendall's τ. (C) This is not the value of (2/π)arcsin(0.5). (D) Squaring the correlation is not the Kendall rank-correlation formula."
     },
     {
       "question": "U and V have Uniform(0,1) margins and copula C. At u=0.8 and v=0.7, what are the sharp Fréchet–Hoeffding bounds for C(u,v)?",
@@ -8227,7 +8228,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "hard",
       "source": "new-COPULA-04",
-      "explanation": "The lower bound is max(u+v−1,0)=0.5 and the upper bound is min(u,v)=0.7. The product 0.56 is the independence-copula value, not a universal lower bound."
+      "explanation": "The lower bound is max(u+v−1,0)=0.5 and the upper bound is min(u,v)=0.7. The product 0.56 is the independence-copula value, not a universal lower bound. Why the other options are wrong: (A) The lower bound is not the independence value uv=0.56; it is max(u+v−1,0)=0.5. (C) The upper bound is min(u,v)=0.7, not u=0.8. (D) It gives a lower bound of zero and an upper bound below the attainable maximum, so it is not sharp."
     }
   ],
   "heavy-tails-extremes": [
@@ -8242,7 +8243,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "medium",
       "source": "new-TAIL-01",
-      "explanation": "For positive k, the Pareto k-th moment exists precisely when k<α. In particular the mean is finite for α>1 and the variance is finite for α>2."
+      "explanation": "For positive k, the Pareto k-th moment exists precisely when k<α. In particular the mean is finite for α>1 and the variance is finite for α>2. Why the other options are wrong: (A) Moments of order k>α diverge. (C) The tail is too heavy for every positive moment to exist. (D) At k=α the defining tail integral diverges logarithmically, so equality is not enough."
     },
     {
       "question": "If IID Pareto observations have tail index α, what is the typical order of the sample maximum Mₙ?",
@@ -8255,7 +8256,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "difficulty": "hard",
       "source": "new-TAIL-02",
-      "explanation": "Since P(X>x) is proportional to x^(−α), setting nP(X>x)≈1 gives x≈n^(1/α). This is the characteristic polynomial growth scale of the maximum."
+      "explanation": "Since P(X>x) is proportional to x^(−α), setting nP(X>x)≈1 gives x≈n^(1/α). This is the characteristic polynomial growth scale of the maximum. Why the other options are wrong: (A) Logarithmic growth is too slow for a polynomial tail. (B) The square-root scale applies only for the special tail index α=2, not in general. (D) Linear growth would correspond to α=1 and is not the general scale."
     },
     {
       "question": "A Pareto-tailed variable has 1<α<2. Which statement is correct?",
@@ -8268,7 +8269,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "hard",
       "source": "new-TAIL-03",
-      "explanation": "For 1<α<2 the first moment exists but the second does not. The sample mean can still converge to the finite expectation under the usual IID integrability conditions, but its fluctuations are not governed by the classical finite-variance Gaussian CLT."
+      "explanation": "For 1<α<2 the first moment exists but the second does not. The sample mean can still converge to the finite expectation under the usual IID integrability conditions, but its fluctuations are not governed by the classical finite-variance Gaussian CLT. Why the other options are wrong: (A) The variance is infinite when α<2, so the finite-variance CLT does not apply. (C) The moment conditions are reversed: the mean is finite for α>1, while the variance needs α>2. (D) The IID strong law still applies when E|X|<∞; infinite variance alone does not invalidate the law of large numbers."
     },
     {
       "question": "IID Pareto observations have tail P(X>x)=(2/x)^3 for x≥2. For 100 observations, which expression gives the exact probability that their maximum exceeds 10?",
@@ -8281,7 +8282,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "hard",
       "source": "new-TAIL-04",
-      "explanation": "A single observation exceeds 10 with probability (2/10)^3=0.008. Independence gives P(max≤10)=(1−0.008)^100, so the exceedance probability is its complement. The first option is only a union-bound approximation."
+      "explanation": "A single observation exceeds 10 with probability (2/10)^3=0.008. Independence gives P(max≤10)=(1−0.008)^100, so the exceedance probability is its complement. The first option is only a union-bound approximation. Why the other options are wrong: (A) This is the union-bound sum nP(X>10), not the exact probability of at least one exceedance. (C) This is the probability that every observation is at most 10. (D) This is the exceedance probability for one observation only, not for the maximum of 100 independent observations."
     }
   ],
   "change-of-measure": [
@@ -8296,7 +8297,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "medium",
       "source": "new-MEASURECHANGE-01",
-      "explanation": "The Radon–Nikodym change-of-measure identity is E_Q[X]=E_P[X(dQ/dP)]=E_P[XL], whenever the expectation is well-defined."
+      "explanation": "The Radon–Nikodym change-of-measure identity is E_Q[X]=E_P[X(dQ/dP)]=E_P[XL], whenever the expectation is well-defined. Why the other options are wrong: (A) This uses the reciprocal likelihood ratio and therefore changes in the wrong direction. (C) The expectation of a product is not generally the product of expectations, and this is not the change-of-measure identity. (D) Dividing by X is unrelated to the Radon–Nikodym derivative and may not even be defined."
     },
     {
       "question": "To estimate E_P[h(X)] by sampling X from Q, which likelihood weight gives an unbiased importance-sampling estimator?",
@@ -8309,7 +8310,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "hard",
       "source": "new-MEASURECHANGE-02",
-      "explanation": "When P is absolutely continuous with respect to Q on the relevant support, E_P[h(X)]=E_Q[h(X)(dP/dQ)]. The weight changes sampled outcomes back to the target measure."
+      "explanation": "When P is absolutely continuous with respect to Q on the relevant support, E_P[h(X)]=E_Q[h(X)(dP/dQ)]. The weight changes sampled outcomes back to the target measure. Why the other options are wrong: (A) dQ/dP is the inverse weight for changing from P to Q, not the target expectation under P estimated with Q samples. (C) Squaring a likelihood ratio changes the target expectation and introduces bias. (D) Without a weight, samples from Q estimate an expectation under Q, not generally under P."
     },
     {
       "question": "In a one-period arbitrage-free model, what is the role of a risk-neutral probability?",
@@ -8322,7 +8323,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "difficulty": "medium",
       "source": "new-MEASURECHANGE-03",
-      "explanation": "A risk-neutral measure is a pricing measure under which discounted traded prices are martingales. It is not generally the physical forecasting distribution, and it does not eliminate risk."
+      "explanation": "A risk-neutral measure is a pricing measure under which discounted traded prices are martingales. It is not generally the physical forecasting distribution, and it does not eliminate risk. Why the other options are wrong: (A) Risk-neutral probabilities are pricing devices, not necessarily real-world forecasts. (C) The pricing measure generally differs from the physical measure. (D) A change of measure changes pricing expectations; it does not remove uncertainty or market risk."
     },
     {
       "question": "Under P, two states have probabilities 1/4 and 3/4. The likelihood ratio Z=dQ/dP is 2 and 2/3 in those states, and payoff X is 10 and 4. What is E_Q[X]?",
@@ -8335,7 +8336,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "difficulty": "hard",
       "source": "new-MEASURECHANGE-04",
-      "explanation": "First verify E_P[Z]=(1/4)·2+(3/4)·(2/3)=1. Then E_Q[X]=E_P[ZX]=(1/4)·2·10+(3/4)·(2/3)·4=5+2=7."
+      "explanation": "First verify E_P[Z]=(1/4)·2+(3/4)·(2/3)=1. Then E_Q[X]=E_P[ZX]=(1/4)·2·10+(3/4)·(2/3)·4=5+2=7. Why the other options are wrong: (A) This omits the likelihood weighting of the second state's payoff. (B) This is not the expectation under Q; it does not weight both states by their Q probabilities. (D) It overstates the correctly weighted payoff expectation, which is 7."
     }
   ]
 };
