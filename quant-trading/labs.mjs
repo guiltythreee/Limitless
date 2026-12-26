@@ -289,8 +289,7 @@ export const QUANT_TOPIC_LABS = {
       "Apply a bounded expiry-specific volatility lean proportional to negative bucket vega. Check the sign: a short-vega bucket receives a positive volatility lean so option sellers are more likely to trade into the maker's bid."
     ],
     check: "For the supplied positions, portfolio delta is about −642.20 shares, so the local hedge is to buy 642 shares. Gamma is about −24.78 shares per dollar and vega is about −$144.44 per vol point, split into −$151.63 for three months and +$7.18 for nine months. A +1-point parallel volatility shock combined with a +$1 spot move gives a local gamma-plus-vega estimate near −$156.83 before theta and cross terms. A +2-point front / −1-point back shock gives about −$310.44. The front bucket should receive a positive lean; the back bucket a small negative lean."
-  }],
-    "market-making": [{
+  }, {
     title: "Options fills, skew exposure and adverse-selection attribution",
     solutionKey: "market-making-fills",
     time: "4–5 hours, Python 3 (numpy, scipy)",
