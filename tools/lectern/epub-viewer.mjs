@@ -71,6 +71,38 @@ function setReadingProgress(progress, percentage) {
   if (label) label.textContent = percentLabel + '%';
 }
 
+const EPUB_READING_PREFERENCES_KEY = 'lectern:epub-reading-preferences:v1';
+const EPUB_READING_PREFERENCE_DEFAULTS = Object.freeze({
+  fontSize: '100%',
+  font: 'publisher',
+  lineHeight: 'publisher'
+});
+const EPUB_READING_PREFERENCE_VALUES = Object.freeze({
+  fontSize: new Set(['90%', '100%', '110%', '120%', '140%', '160%']),
+  font: new Set(['publisher', 'Georgia, serif', 'Arial, sans-serif']),
+  lineHeight: new Set(['publisher', '1.55', '1.75'])
+});
+
+function loadEpubReadingPreferences() {
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(EPUB_READING_PREFERENCES_KEY) || '{}');
+    return Object.fromEntries(Object.entries(EPUB_READING_PREFERENCE_DEFAULTS).map(([key, fallback]) => [
+      key,
+      EPUB_READING_PREFERENCE_VALUES[key].has(stored?.[key]) ? stored[key] : fallback
+    ]));
+  } catch {
+    return { ...EPUB_READING_PREFERENCE_DEFAULTS };
+  }
+}
+
+function saveEpubReadingPreferences(preferences) {
+  try {
+    window.localStorage.setItem(EPUB_READING_PREFERENCES_KEY, JSON.stringify(preferences));
+  } catch {
+    // Reader preferences are an enhancement; storage restrictions must not block reading.
+  }
+}
+
 function highlightStyle(annotation) {
   return {
     fill: COLOR_HEX[annotation.color] || COLOR_HEX.yellow,
@@ -161,37 +193,49 @@ export async function openEpubViewer(host, {
       if (chapterSelect.value) void navigateToTocItem(chapterSelect.value);
     });
 
+    const readingPreferences = loadEpubReadingPreferences();
+    const textSizeSelect = el('select', {
+      'aria-label': 'Text size',
+      onchange: event => {
+        readingPreferences.fontSize = event.target.value;
+        rendition.themes.fontSize(readingPreferences.fontSize);
+        saveEpubReadingPreferences(readingPreferences);
+      }
+    }, ...['90%', '100%', '110%', '120%', '140%', '160%'].map(size =>
+      el('option', { value: size, selected: size === readingPreferences.fontSize }, size)));
+    const fontSelect = el('select', {
+      class: 'lc-epub-reading-setting',
+      'aria-label': 'Reading font',
+      onchange: event => {
+        readingPreferences.font = event.target.value;
+        if (readingPreferences.font === 'publisher') rendition.themes.removeOverride('font-family');
+        else rendition.themes.font(readingPreferences.font);
+        saveEpubReadingPreferences(readingPreferences);
+      }
+    },
+      el('option', { value: 'publisher', selected: readingPreferences.font === 'publisher' }, 'Publisher'),
+      el('option', { value: 'Georgia, serif', selected: readingPreferences.font === 'Georgia, serif' }, 'Serif'),
+      el('option', { value: 'Arial, sans-serif', selected: readingPreferences.font === 'Arial, sans-serif' }, 'Sans serif'));
+    const lineSpacingSelect = el('select', {
+      class: 'lc-epub-reading-setting',
+      'aria-label': 'Line spacing',
+      onchange: event => {
+        readingPreferences.lineHeight = event.target.value;
+        if (readingPreferences.lineHeight === 'publisher') rendition.themes.removeOverride('line-height');
+        else rendition.themes.override('line-height', readingPreferences.lineHeight, true);
+        saveEpubReadingPreferences(readingPreferences);
+      }
+    },
+      el('option', { value: 'publisher', selected: readingPreferences.lineHeight === 'publisher' }, 'Publisher'),
+      el('option', { value: '1.55', selected: readingPreferences.lineHeight === '1.55' }, 'Comfortable'),
+      el('option', { value: '1.75', selected: readingPreferences.lineHeight === '1.75' }, 'Relaxed'));
     const toolbar = el('div', { class: 'lc-epub-toolbar' },
       el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void rendition.prev() }, 'Previous'),
       chapterSelect,
       el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void rendition.next() }, 'Next'),
-      el('label', { class: 'lc-epub-setting-label' }, 'Text size',
-        el('select', { 'aria-label': 'Text size', onchange: event => rendition.themes.fontSize(event.target.value) },
-          ...['90%', '100%', '110%', '120%', '140%', '160%'].map(size => el('option', { value: size, selected: size === '100%' }, size)))),
-      el('label', { class: 'lc-epub-setting-label' }, 'Font',
-        el('select', {
-          class: 'lc-epub-reading-setting',
-          'aria-label': 'Reading font',
-          onchange: event => {
-            if (event.target.value === 'publisher') rendition.themes.removeOverride('font-family');
-            else rendition.themes.font(event.target.value);
-          }
-        },
-          el('option', { value: 'publisher', selected: true }, 'Publisher'),
-          el('option', { value: 'Georgia, serif' }, 'Serif'),
-          el('option', { value: 'Arial, sans-serif' }, 'Sans serif'))),
-      el('label', { class: 'lc-epub-setting-label' }, 'Line spacing',
-        el('select', {
-          class: 'lc-epub-reading-setting',
-          'aria-label': 'Line spacing',
-          onchange: event => {
-            if (event.target.value === 'publisher') rendition.themes.removeOverride('line-height');
-            else rendition.themes.override('line-height', event.target.value, true);
-          }
-        },
-          el('option', { value: 'publisher', selected: true }, 'Publisher'),
-          el('option', { value: '1.55' }, 'Comfortable'),
-          el('option', { value: '1.75' }, 'Relaxed'))),
+      el('label', { class: 'lc-epub-setting-label' }, 'Text size', textSizeSelect),
+      el('label', { class: 'lc-epub-setting-label' }, 'Font', fontSelect),
+      el('label', { class: 'lc-epub-setting-label' }, 'Line spacing', lineSpacingSelect),
       el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void addMarker() }, 'Add marker'));
     const tabs = el('div', { class: 'lc-epub-tabs' },
       el('button', { type: 'button', class: 'lc-epub-tab is-active', onclick: () => showWorkspace('read') }, 'Read'),
@@ -209,6 +253,11 @@ export async function openEpubViewer(host, {
       manager: 'continuous',
       spread: 'none'
     });
+    rendition.themes.fontSize(readingPreferences.fontSize);
+    if (readingPreferences.font !== 'publisher') rendition.themes.font(readingPreferences.font);
+    if (readingPreferences.lineHeight !== 'publisher') {
+      rendition.themes.override('line-height', readingPreferences.lineHeight, true);
+    }
 
     function showWorkspace(kind) {
       workspaceKind = kind;
