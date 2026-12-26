@@ -374,3 +374,10 @@ Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed.,
 
 - Re-derived the infinite mean of the level-hitting time using its Laplace transform, obtained from the Brownian boundary-value problem: \(E[e^{-\lambda\tau_a}]=e^{-a\sqrt{2\lambda}}\).
 - Monotone convergence applied to \((1-e^{-\lambda\tau_a})/\lambda\) gives \(E[\tau_a]=\infty\), independently of integrating the reflection-principle survival tail. The calculation also distinguishes almost-sure finiteness from finite expectation.
+
+
+### Lesson 3 Problem 3 audit alignment and independent quotient-rule check
+
+- Reconciled the solution audit with the current correlated-relative-price prompt. The former single-GBM logarithm solution was stale and has been replaced by the log-ratio law, degenerate-variance case, ratio SDE and exact finite-horizon true-martingale condition.
+- Independently derived the ratio SDE using the reciprocal process and Itô's product rule. The cross-variation \(d[S^1,(S^2)^{-1}]=-\rho\sigma_1\sigma_2 Zdt\) reproduces the drift \(\mu_1-\mu_2+\sigma_2^2-\rho\sigma_1\sigma_2\), confirming the log-ratio derivation.
+- The audit now matches the current prompt and has two derivations of the ratio dynamics. This verifies Problem 3, not every Lesson 3 checkpoint.
