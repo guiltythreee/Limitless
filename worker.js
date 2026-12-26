@@ -750,11 +750,11 @@ function sameOriginExecutionRequest(request, url) {
 
 async function authenticateCodeExecutionUser(request, env) {
   const authorization = request.headers.get("Authorization") || "";
-  const bearer = /^Bearer\\s+(.+)$/i.exec(authorization);
+  const bearer = /^Bearer\s+(.+)$/i.exec(authorization);
   const accessToken = bearer?.[1]?.trim() || "";
   if (!accessToken) return { ok: false, response: json({ error: "Sign in to use online execution." }, 401) };
 
-  const supabaseUrl = String(env.SUPABASE_URL || "").trim().replace(/\\/+$/, "");
+  const supabaseUrl = String(env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
   const publishableKey = String(env.SUPABASE_PUBLISHABLE_KEY || "").trim();
   if (!supabaseUrl || !publishableKey) {
     return { ok: false, response: json({ error: "Online execution authentication is not configured." }, 503) };
