@@ -952,6 +952,6 @@ test("independent cold-solve audit covers all conditioning and total-probability
   }
   assert.deepEqual(items.get("conditional-b09").answers, [0, 1, 3]);
   assert.equal((1 / 3) * (1 / 2) + (1 / 3) * 1, 1 / 2);
-  assert.equal((1 / 6) * (1 / 2) / (1 / 2), 1 / 6);
+  assert.equal(((1 / 3) * (1 / 2)) / (1 / 2), 1 / 3);
   assert.equal((0.7 ** 2) + (0.3 * 0.2), 0.55);
 });
