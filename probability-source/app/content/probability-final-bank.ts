@@ -3638,7 +3638,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         1,
         3
       ],
-      "explanation": "Answer (A, B, D). C is correct Bayesian reasoning; the others are fallacies. Step 1: A is the prosecutor's fallacy. Step 2: B is the defence attorney's fallacy: the match still sharply raises the odds of guilt (from 1:10^7 to about 1:10). Step 3: C is the odds form of Bayes' rule, which is valid. Step 4: D ignores the base rate.",
+      "explanation": "Answer (A, B, D). C is correct Bayesian reasoning; the others are fallacies. Step 1: A is the prosecutor's fallacy: it confuses P(match | innocent) with P(innocent | match). Step 2: B is the defence attorney's fallacy: counting possible innocent matches does not show that a match is worthless. Its evidential strength is determined by the likelihood ratio, and the posterior odds are obtained by multiplying the prior odds by that ratio; the prior is needed to calculate a posterior probability. Step 3: C is the odds form of Bayes' rule, which is valid. Step 4: D ignores the base rate.",
       "difficulty": "hard",
       "source": "simpson-prosecutor-b09"
     }

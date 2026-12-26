@@ -317,3 +317,12 @@ test("legacy geometric and continuity explanations preserve their boundary condi
   assert.ok(shrinking.explanation.includes("For n ≥ 2, P(Bₙ) = 2/n"));
   assert.ok(shrinking.explanation.includes("intersection"));
 });
+
+test("prosecutor and defence-attorney fallacy explanation separates likelihood ratio from prior odds", () => {
+  const item = allQuestions.find(({ item }) => item.source === "simpson-prosecutor-b09")?.item;
+  assert.ok(item);
+  assert.ok(item.explanation.includes("likelihood ratio"));
+  assert.ok(item.explanation.includes("prior odds"));
+  assert.ok(item.explanation.includes("prior is needed to calculate a posterior probability"));
+  assert.ok(!item.explanation.includes("from 1:10^7 to about 1:10"));
+});
