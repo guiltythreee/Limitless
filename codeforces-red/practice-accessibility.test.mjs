@@ -67,7 +67,7 @@ test("Codeforces Solve here accessible name includes its visible label", () => {
 test("problem explorer keeps its first view compact while preserving every filter", () => {
   const page = pages.find(item => item.name === "index.html");
   const tags = tagsFor(page.html);
-  assert.match(page.html, /placeholder="Search problems…"/);
+  assert.match(page.html, /id="cf-search" type="search" placeholder="Problem name or ID"/);
   assert.match(element(tags, "cf-submission-status", "index.html"), /hidden/);
   assert.match(page.html, /<summary>Learning analytics<\/summary>/);
   assert.match(page.html, /data-cf-status-tab="noted"/);
