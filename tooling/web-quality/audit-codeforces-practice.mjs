@@ -1219,6 +1219,10 @@ try {
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
   await page.waitForFunction(() => document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 20000 });
   await page.locator("#cf-practice-code").fill(code);
+  // Bulk download is a catalogue action. Close the practice workspace first so
+  // the test exercises the same visible path a learner uses from the problem list.
+  await page.locator("#cf-practice-close").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
   await page.locator('#cf-problem-list [data-problem-menu="2000-A"] > summary').click();
   await page.locator('#cf-problem-list [data-offline-select="2000-A"]').check();
   await page.locator("#cf-offline-download-selected").click();
