@@ -91,14 +91,15 @@ for (const manifest of manifests) {
         kind: "lesson",
         title: topic.title,
         parentId: topicContentId,
-        capabilities: ["theory"],
+        capabilities: ["theory", "formulas", "examples", "practice"],
       });
     }
   }
 }
 
-// Semester 4 is lesson-only at this stage: register its real course, topic and lesson
-// references without inventing question banks, progress records or assessment capabilities.
+// Semester 4 reuses authored lesson exercises through the shared practice workspace.
+// Register practice capability at course, topic and lesson level without inventing
+// a separate question bank, progress record or formal assessment capability.
 for (const course of SEMESTER_FOUR_COURSES) {
   const courseId = course.code.toLowerCase();
   content.push({
@@ -107,7 +108,7 @@ for (const course of SEMESTER_FOUR_COURSES) {
     kind: "course",
     title: `${course.code} — ${course.title}`,
     route: `/semester-four/${courseId}`,
-    capabilities: ["theory", "formulas", "examples"],
+    capabilities: ["theory", "formulas", "examples", "practice"],
   });
   for (const topic of course.topics) {
     const topicId = `${courseId}:${topic.id}`;
@@ -139,7 +140,7 @@ export const METALLURGY_STUDIES_REGISTRATION = {
   descriptor: {
     id: "metallurgy",
     title: "Metallurgy",
-    description: "Metallurgical and materials engineering programme courses, including the five existing learning spaces and six Semester 4 lesson-based courses.",
+    description: "Metallurgical and materials engineering programme courses, including five existing learning spaces and six Semester 4 lesson-and-practice courses.",
     route: "/metallurgy",
     status: "active",
     capabilities: sharedCapabilities,
