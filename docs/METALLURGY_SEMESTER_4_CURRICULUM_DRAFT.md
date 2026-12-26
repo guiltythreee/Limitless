@@ -7,6 +7,8 @@
 
 ## 1. Purpose and status
 
+**Authoring progress (26 December 2026):** two original foundation lessons have now been drafted for each of the six courses in `METALLURGY_SEMESTER_4_LESSON_DRAFTS.md` and `METALLURGY_SEMESTER_4_LESSON_DRAFTS_02.md`. That is 12 of 36 planned lessons, 24 worked examples, 72 solved practice items and 12 checkpoints. These remain review documents, not learner-facing course content or independently certified instruction.
+
 This draft turns the six Semester 4 course entries into a coherent undergraduate curriculum plan. It uses the published NITK course descriptions as the scope authority and triangulates them with established university teaching material, standard textbooks, professional/discipline references and appropriate scientific tools.
 
 It is a **curriculum blueprint**, not yet the six fully authored courses. The next authoring phase must produce the actual lessons, worked solutions, problem sets, assessment material and course-specific coverage evidence. A topic heading or resource link is not counted as taught content.
