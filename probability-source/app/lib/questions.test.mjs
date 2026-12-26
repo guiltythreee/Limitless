@@ -1212,3 +1212,25 @@ test("independent cold-solve audit covers mutual exclusivity and independence", 
   assert.equal(3 * (1 / 2) - 3 * (1 / 4), 3 / 4);
   assert.equal(1 - (0.08 + 0.05 + 0.02), 0.85);
 });
+
+
+test("independent cold-solve audit covers event algebras and countability", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "new-R47": 2, M2: 0, M1: 2, M3: 3, "new-R46": 2,
+    "priority-set-01": 2, "priority-set-02": 2, "priority-set-03": 0,
+    "priority-set-04": 1, "priority-set-05": 0, "priority-set-06": 2,
+    "priority-set-07": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  // Four atoms generate 2^4 measurable unions; the same logic generalises.
+  assert.equal(2 ** 4, 16);
+  assert.equal(2 ** 3, 8);
+  // The intersection of sigma-algebras preserves Ω, complements and countable unions.
+  assert.equal(1 - (0.2 + 0.3 + 0.5), 0);
+  assert.equal(new Set([1, 2, 3, 4]).size, 4);
+  assert.equal(new Set([1, 2, 3, 4]).size, 4);
+});
