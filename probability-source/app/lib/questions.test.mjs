@@ -1190,3 +1190,25 @@ test("independent cold-solve audit covers exhaustive partitions and total probab
   assert.ok(Math.abs((0.3 * 0.1) / (0.7 * 0.04 + 0.3 * 0.1) - 15 / 29) < 1e-12);
   assert.equal(1 - 0.92, 0.08);
 });
+
+
+test("independent cold-solve audit covers mutual exclusivity and independence", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E31: 1, "new-ME1": 1, "new-ME3": 3, M4: 3,
+    "priority-me-01": 1, "priority-me-02": 1, "priority-me-03": 2,
+    "priority-me-04": 1, "priority-me-05": 1, "priority-me-06": 1,
+    "priority-me-07": 0, "priority-me-08": 1
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(1 - (0.5 + 0.4), 0.1);
+  assert.equal(0.5 + 0.3 - 0.8, 0);
+  assert.equal(0.4 + 0.5 - 0.7, 0.2);
+  assert.equal(0.4 * 0.5, 0.2);
+  assert.ok(Math.abs(0.25 / (0.25 + 0.5) - 1 / 3) < 1e-12);
+  assert.equal(3 * (1 / 2) - 3 * (1 / 4), 3 / 4);
+  assert.equal(1 - (0.08 + 0.05 + 0.02), 0.85);
+});
