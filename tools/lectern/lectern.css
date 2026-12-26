@@ -1004,3 +1004,21 @@ html[data-theme="light"] .lc-note-error {
     border-top: 1px solid var(--ll-line);
   }
 }
+
+
+/* The storage and offline notices sit over changing artwork; keep their status text legible in both themes. */
+.lc-offline-status {
+  color: var(--ll-muted);
+  line-height: 1.5;
+}
+.bt-message {
+  color: var(--ll-ink);
+  font-size: .92rem;
+  line-height: 1.55;
+}
+html[data-theme="light"] .lc-offline-status {
+  color: var(--ll-muted);
+}
+html[data-theme="light"] .bt-message {
+  color: var(--ll-ink);
+}
