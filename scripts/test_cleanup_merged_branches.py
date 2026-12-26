@@ -31,7 +31,7 @@ class CleanupRetentionTests(unittest.TestCase):
     def test_protects_lectern_and_legacy_bookkeys_work(self):
         names = (
             "docs/lectern-checkpoint-final-20261223",
-            "feat/lectern-full-pdf-backup-atomic-restore-20261222",
+            "feat/lectern-separate-annotation-exports-mainline-20261222",
             "feature/home-lectern-visuals",
             "docs/bookkeys-production-source-handoff-20261214",
             "feature/book-tracker-pdf",
