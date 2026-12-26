@@ -827,15 +827,15 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "M39"
     },
     {
-      "question": "Two fair dice are rolled. P(the numbers differ by exactly 2) =",
+      "question": "Two fair dice are rolled. Given that the numbers are different, what is the probability that their absolute difference is exactly 2?",
       "options": [
-        "1/9",
-        "1/6",
-        "2/9",
-        "5/18"
+        "1/5",
+        "4/15",
+        "1/3",
+        "2/9"
       ],
-      "answer": 2,
-      "explanation": "Answer (C). Ordered pairs: (1,3),(2,4),(3,5),(4,6) and their reverses: 8 of 36: 2/9. Why the others are wrong: (A) Counts only the 4 unordered pairs and divides by 36 ordered outcomes. (B) This is the probability of a tie (difference 0). (D) This is the probability of a difference of exactly 1 (10 pairs).",
+      "answer": 1,
+      "explanation": "Answer (B). There are 36−6=30 ordered outcomes with different dice. Exactly eight have absolute difference 2: (1,3),(2,4),(3,5),(4,6) and their reverses. Thus the conditional probability is 8/30=4/15. Why the others are wrong: (A) 1/5 incorrectly uses 40 as the denominator. (C) 1/3 overcounts the favourable ordered pairs. (D) 2/9 is the unconditional probability 8/36; conditioning removes the six ties from the sample space.",
       "difficulty": "medium",
       "source": "M40"
     },
