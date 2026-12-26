@@ -1255,3 +1255,24 @@ test("independent cold-solve audit covers geometric probability and geometric pa
   assert.equal(3 / 2 ** 2, 3 / 4);
   assert.equal(5 / 2 ** 4, 5 / 16);
 });
+
+
+test("independent cold-solve audit covers multinomial coefficients and category covariance", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "new-U01": 3, "new-U03": 3, "new-W07": 1, M25: 3,
+    "new-U02": 1, "new-W06": 0, "new-W08": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  const factorial = n => n < 2 ? 1 : n * factorial(n - 1);
+  assert.equal(factorial(8) / (factorial(3) * factorial(3) * factorial(2)), 560);
+  assert.equal(factorial(10) / (factorial(2) * factorial(3) * factorial(5)), 2520);
+  assert.equal(factorial(11) / (factorial(4) * factorial(4) * factorial(2)), 34650);
+  assert.equal(factorial(6) / (factorial(2) * factorial(2) * factorial(2)), 90);
+  assert.equal(720 / 6 ** 6, 720 / 46656);
+  assert.equal(-12 * (1 / 6) * (1 / 6), -1 / 3);
+  assert.ok(Math.abs((90 * 4 ** 2) / 6 ** 6 - 0.030864197530864196) < 1e-12);
+});
