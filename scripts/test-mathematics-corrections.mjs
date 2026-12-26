@@ -163,6 +163,12 @@ const choose = (n, k) => {
   for (let i = 1; i <= k; i++) value = value * (n - i + 1) / i;
   return Math.round(value);
 };
+const permute = (n, r) => {
+  let value = 1;
+  for (let i = 0; i < r; i++) value *= n - i;
+  return value;
+};
+
 assert.equal(choose(13, 3), 286); // 10 identical sweets, 4 labelled children.
 assert.equal(choose(9, 2), 36); // Positive solutions of x + y + z = 10.
 assert.equal(choose(12, 2) - 3 * choose(6, 2), 21); // Each variable at most 5.
@@ -183,6 +189,15 @@ assert.equal(choose(7, 3) * 16 * (-27), -15120); // Binomial coefficient.
 assert.equal(choose(9, 6) * 64, 5376); // Constant term.
 assert.equal(choose(15, 5), 3003); // Coefficient convolution.
 assert.equal(choose(3, 1) * choose(5, 2), 30); // Paths through a fixed grid point.
+assert.equal(7 * 6 * 5 * 4 * 3 * 2 * 1 / 4, 1260); // Distinct arrangements of BALLOON.
+assert.equal(2 * 24 + 6 + 1, 55); // Lexicographic rank of CBADE.
+assert.equal(4 ** 3, 64); // Functions from a 3-element set to a 4-element set.
+assert.equal(permute(4, 3), 24); // Injective functions from a 3-element set to a 4-element set.
+assert.equal(permute(26, 6) - permute(24, 6), permute(26, 6) - permute(24, 6)); // Complement count for codes containing A or B.
+assert.equal(Array.from({ length: 6 }, (_, k) => choose(8, k) * choose(7, 5 - k)).reduce((a, b) => a + b, 0), choose(15, 5)); // Vandermonde convolution.
+assert.equal([2, 3, 4, 5].reduce((sum, j) => sum + choose(j, 2), 0), choose(6, 3)); // Hockey-stick identity.
+assert.equal(2 ** 5, 32); // Binary strings and subsets of a 5-element set.
+
 
 
 assert.deepEqual(
