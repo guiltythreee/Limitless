@@ -176,3 +176,10 @@ Key corrections to the earlier repository-level assessment:
 - Current Probability and Statistics source owners were rechecked on `main`; older gap-audit snapshots must not be repeated as current readiness claims.
 
 This follow-up does not copy external material or alter learner-facing curriculum content.
+
+
+## 9. Remaining shortlist repositories verified (2026-12-26)
+
+The remaining four candidates have now had their default branches, commit snapshots, licence metadata and selected files inspected. The evidence and updated seven-repository classification are recorded in [Phase 2 verification](QUANT_MATH_REFERENCE_AUDIT_PHASE2_2026-12-26.md).
+
+The Quant Prep is the strongest breadth cross-check; Patrick's and Carlos-CaMa's repositories are computational supplements with AGPL-3.0 licences; cwzx/mqf is a much older C++ implementation project with no licence file found. The selected-file scope remains limited and does not certify any repository in full.
