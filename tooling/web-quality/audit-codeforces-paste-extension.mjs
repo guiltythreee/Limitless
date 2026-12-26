@@ -42,6 +42,8 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.limitlessPaste === "ready");
   await page.evaluate(() => { document.getElementById("codeforces-problems").open = true; });
   await page.locator('[data-practice-key="2101-B"]').click();
+  await page.locator("#cf-paste-extension > summary").click();
+  assert.equal(await page.locator('#cf-paste-extension a[download]').getAttribute("href"), "./limitless-codeforces-paste.zip");
   const code = "#include <bits/stdc++.h>\nint main() { return 0; } // paste me";
   await page.locator("#cf-practice-code").fill(code);
   const before = context.pages().length;
