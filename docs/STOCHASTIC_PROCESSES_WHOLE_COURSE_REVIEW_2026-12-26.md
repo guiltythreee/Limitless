@@ -381,3 +381,10 @@ Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed.,
 - Reconciled the solution audit with the current correlated-relative-price prompt. The former single-GBM logarithm solution was stale and has been replaced by the log-ratio law, degenerate-variance case, ratio SDE and exact finite-horizon true-martingale condition.
 - Independently derived the ratio SDE using the reciprocal process and Itô's product rule. The cross-variation \(d[S^1,(S^2)^{-1}]=-\rho\sigma_1\sigma_2 Zdt\) reproduces the drift \(\mu_1-\mu_2+\sigma_2^2-\rho\sigma_1\sigma_2\), confirming the log-ratio derivation.
 - The audit now matches the current prompt and has two derivations of the ratio dynamics. This verifies Problem 3, not every Lesson 3 checkpoint.
+
+
+### Independent second-method check — Lesson 2 calibration problem (2026-12-26)
+
+- Re-derived the minimum-noise calibration solution by Hilbert-space Lagrange multipliers/KKT stationarity, independently of the existing orthogonal-projection perturbation proof.
+- Stationarity gives \(h=F\lambda\), the constraints give \(G\lambda=c\), and strict convexity on the affine feasible set proves the unique global minimum. The Moore–Penrose form and feasibility condition \(c\in\operatorname{Range}(G)\) are confirmed for dependent templates.
+- This independently verifies Lesson 2 Problem 3 only; it is not a second-method certification of the other Lesson 2 checkpoints or all 82 course checkpoints.
