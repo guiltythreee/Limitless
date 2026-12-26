@@ -1,12 +1,21 @@
-/* Limitless account-scoped localStorage cloud sync.
+/* Limitless account-scoped storage cloud sync.
  * The existing modules keep their storage formats and local-first APIs.
- * This adapter mirrors their first-party localStorage records to Supabase.
+ * This adapter mirrors their first-party storage records to Supabase.
  */
 (function () {
   "use strict";
 
   const client = window.limitlessSupabase;
-  if (!client || !window.localStorage) return;
+  let storage;
+  try {
+    // Accessing the Storage property itself can throw SecurityError in
+    // sandboxed/private contexts. Cloud sync is optional; local study stores
+    // retain ownership of their own recovery behavior.
+    storage = window.localStorage;
+  } catch {
+    return;
+  }
+  if (!client || !storage) return;
 
   const TABLE = "user_progress";
   const OWNER_KEY = "limitless.cloud-sync.owner";
@@ -34,7 +43,7 @@
   let pendingOwnerUserId = null;
   let guestChanges = new Map();
   let externalSignoutCleanup =
-    localStorage.getItem(SIGNOUT_START_KEY) !== localStorage.getItem(SIGNOUT_DONE_KEY);
+    storage.getItem(SIGNOUT_START_KEY) !== storage.getItem(SIGNOUT_DONE_KEY);
   let state = "signed-out";
   let lastRefreshAt = 0;
   let retryAttempt = 0;
@@ -66,7 +75,7 @@
     return PENDING_PREFIX + userId;
   }
 
-  // Keep a per-account outbox in localStorage. If the network is unavailable
+  // Keep a per-account outbox in storage. If the network is unavailable
   // or the browser closes before an upsert finishes, the next session can
   // replay these exact local writes after hydrating that same account.
   function persistPending(userId = activeUserId) {
@@ -74,9 +83,9 @@
     const key = pendingStorageKey(userId);
     try {
       if (pending.size) {
-        original.setItem.call(localStorage, key, JSON.stringify([...pending.values()]));
+        original.setItem.call(storage, key, JSON.stringify([...pending.values()]));
       } else {
-        original.removeItem.call(localStorage, key);
+        original.removeItem.call(storage, key);
       }
       return true;
     } catch (error) {
@@ -88,7 +97,7 @@
   function restorePending(userId) {
     pending.clear();
     try {
-      const raw = localStorage.getItem(pendingStorageKey(userId));
+      const raw = storage.getItem(pendingStorageKey(userId));
       const rows = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(rows)) return;
       for (const row of rows) {
@@ -108,11 +117,11 @@
   function persistGuest() {
     try {
       // Older releases may have moved local-only book records into the guest
-      // snapshot before clearing the active localStorage surface. Preserve
+      // snapshot before clearing the active storage surface. Preserve
       // those records even when syncable guest progress is imported/discarded.
       let preservedBookRows = [];
       try {
-        const raw = localStorage.getItem(GUEST_KEY);
+        const raw = storage.getItem(GUEST_KEY);
         const rows = raw ? JSON.parse(raw) : [];
         if (Array.isArray(rows)) {
           preservedBookRows = rows.filter(row =>
@@ -124,9 +133,9 @@
       } catch { /* Keep the in-memory guest map; malformed snapshots are not trusted. */ }
       const rows = [...preservedBookRows, ...guestChanges.values()];
       if (rows.length) {
-        original.setItem.call(localStorage, GUEST_KEY, JSON.stringify(rows));
+        original.setItem.call(storage, GUEST_KEY, JSON.stringify(rows));
       } else {
-        original.removeItem.call(localStorage, GUEST_KEY);
+        original.removeItem.call(storage, GUEST_KEY);
       }
       return true;
     } catch (error) {
@@ -137,7 +146,7 @@
 
   function restoreGuest() {
     try {
-      const raw = localStorage.getItem(GUEST_KEY);
+      const raw = storage.getItem(GUEST_KEY);
       const rows = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(rows)) return;
       for (const row of rows) {
@@ -146,9 +155,9 @@
         if (isLocalOnlyBookDataKey(row.storage_key)) {
           // Recover pre-boundary guest records locally if an older release
           // moved them out of the active storage surface. Never upload them.
-          if (!row.is_deleted && localStorage.getItem(row.storage_key) === null) {
+          if (!row.is_deleted && storage.getItem(row.storage_key) === null) {
             try {
-              original.setItem.call(localStorage, row.storage_key, row.value_text);
+              original.setItem.call(storage, row.storage_key, row.value_text);
             } catch (error) {
               console.warn("Local-only book data could not be restored from the guest snapshot:", error.message || error);
             }
@@ -171,7 +180,7 @@
     // Clear the retry-choice marker first. The durable guest snapshot is the
     // source of recovery and must remain intact if either removal fails.
     try {
-      original.removeItem.call(localStorage, GUEST_IMPORT_KEY);
+      original.removeItem.call(storage, GUEST_IMPORT_KEY);
     } catch (error) {
       console.warn("Limitless guest choice could not be cleared:", error.message || error);
       return false;
@@ -193,11 +202,11 @@
     }
 
     const rows = [...guestChanges.values()];
-    original.setItem.call(localStorage, GUEST_IMPORT_KEY, userId);
+    original.setItem.call(storage, GUEST_IMPORT_KEY, userId);
     suppress = true;
     for (const row of rows) {
-      if (row.is_deleted) original.removeItem.call(localStorage, row.storage_key);
-      else original.setItem.call(localStorage, row.storage_key, row.value_text);
+      if (row.is_deleted) original.removeItem.call(storage, row.storage_key);
+      else original.setItem.call(storage, row.storage_key, row.value_text);
       pending.set(row.storage_key, row);
     }
     suppress = false;
@@ -297,9 +306,9 @@
 
   function snapshotLocal() {
     const result = new Map();
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (isSyncable(key)) result.set(key, localStorage.getItem(key));
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (isSyncable(key)) result.set(key, storage.getItem(key));
     }
     return result;
   }
@@ -389,7 +398,7 @@
       // Rewrite the old outbox through the new allowlist, removing any
       // Bookkeys/Lectern entries left by an earlier adapter version.
       if (!persistPending(userId)) throw new Error("Pending cloud-sync records could not be safely updated locally.");
-      const previousOwner = localStorage.getItem(OWNER_KEY);
+      const previousOwner = storage.getItem(OWNER_KEY);
       // First account sign-in on this browser: preserve any pre-account local
       // progress as a guest snapshot before account hydration can replace it.
       if (!previousOwner) {
@@ -407,12 +416,12 @@
       if (guestChanges.size) {
         if (!persistGuest()) throw new Error("Guest progress could not be saved locally; account data was left untouched.");
         suppress = true;
-        for (const key of guestChanges.keys()) original.removeItem.call(localStorage, key);
+        for (const key of guestChanges.keys()) original.removeItem.call(storage, key);
         suppress = false;
       }
       suppress = true;
       if (previousOwner && previousOwner !== userId) {
-        for (const key of snapshotLocal().keys()) original.removeItem.call(localStorage, key);
+        for (const key of snapshotLocal().keys()) original.removeItem.call(storage, key);
       }
       suppress = false;
 
@@ -440,15 +449,15 @@
       suppress = true;
       for (const [key, row] of remote) {
         if (!isSyncable(key)) continue;
-        if (row.is_deleted) original.removeItem.call(localStorage, key);
-        else if (typeof row.value_text === "string") original.setItem.call(localStorage, key, row.value_text);
+        if (row.is_deleted) original.removeItem.call(storage, key);
+        else if (typeof row.value_text === "string") original.setItem.call(storage, key, row.value_text);
       }
 
       // A local edit made while the cloud read was in flight wins over the
       // snapshot being hydrated and is then uploaded as the newest change.
       for (const [key, row] of pending) {
-        if (row.is_deleted) original.removeItem.call(localStorage, key);
-        else original.setItem.call(localStorage, key, row.value_text);
+        if (row.is_deleted) original.removeItem.call(storage, key);
+        else original.setItem.call(storage, key, row.value_text);
       }
 
       // Upload local-only keys. Cloud values win unless a concurrent local
@@ -460,7 +469,7 @@
         });
       }
 
-      original.setItem.call(localStorage, OWNER_KEY, userId);
+      original.setItem.call(storage, OWNER_KEY, userId);
       suppress = false;
       ready = true;
       // A successful hydration ends the previous retry streak.
@@ -481,7 +490,7 @@
       if (guestChanges.size && activeUserId === userId) {
         // If the user previously chose import but the network failed, retry
         // that same account-scoped choice after the durable outbox replays.
-        const requestedImportFor = localStorage.getItem(GUEST_IMPORT_KEY);
+        const requestedImportFor = storage.getItem(GUEST_IMPORT_KEY);
         if (requestedImportFor === userId) {
           await resolveGuestProgress(true, userId);
         } else if (typeof window.confirm === "function") {
@@ -510,20 +519,20 @@
 
   Storage.prototype.setItem = function (key, value) {
     original.setItem.call(this, key, value);
-    if (this === localStorage) queueWrite(String(key), String(value), false);
+    if (this === storage) queueWrite(String(key), String(value), false);
   };
   Storage.prototype.removeItem = function (key) {
     original.removeItem.call(this, key);
-    if (this === localStorage) queueWrite(String(key), null, true);
+    if (this === storage) queueWrite(String(key), null, true);
   };
   Storage.prototype.clear = function () {
-    const keys = this === localStorage ? [...snapshotLocal().keys()] : [];
+    const keys = this === storage ? [...snapshotLocal().keys()] : [];
     original.clear.call(this);
-    if (this === localStorage) for (const key of keys) queueWrite(key, null, true);
+    if (this === storage) for (const key of keys) queueWrite(key, null, true);
   };
 
   window.addEventListener("storage", event => {
-    if (event.storageArea !== localStorage) return;
+    if (event.storageArea !== storage) return;
     if (event.key === SIGNOUT_START_KEY) {
       // Another tab signed out. Persist this tab's pending writes before
       // isolating it, then ignore the storage-removal events from that cleanup.
@@ -601,7 +610,7 @@
   });
 
   // Flush debounced progress when the page is backgrounded or closed. The
-  // localStorage write remains durable even if the browser cancels the request;
+  // storage write remains durable even if the browser cancels the request;
   // this is a best-effort attempt to finish the cloud mirror before teardown.
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") void flush();
@@ -630,7 +639,7 @@
       // A reload after a failed sign-out may have no active session while the
       // previous account owner marker and local records are still present.
       // Never interpret those account-owned records as disposable guest data.
-      if (!signedOutUserId && localStorage.getItem(OWNER_KEY)) {
+      if (!signedOutUserId && storage.getItem(OWNER_KEY)) {
         ready = false;
         setState("error", "Previous account data is still on this device; sign in again to sync or isolate it safely.");
         return;
@@ -651,13 +660,13 @@
       // account-scoped; subsequent guest writes are captured separately.
       suppress = true;
       const signoutToken = String(Date.now()) + ":" + String(Math.random());
-      original.setItem.call(localStorage, SIGNOUT_START_KEY, signoutToken);
-      for (const key of snapshotLocal().keys()) original.removeItem.call(localStorage, key);
+      original.setItem.call(storage, SIGNOUT_START_KEY, signoutToken);
+      for (const key of snapshotLocal().keys()) original.removeItem.call(storage, key);
       // A completed isolation no longer has an active local account owner.
       // Removing this marker lets a fresh signed-out tab treat later local
       // edits as guest progress instead of mistaking them for stale account data.
-      original.removeItem.call(localStorage, OWNER_KEY);
-      original.setItem.call(localStorage, SIGNOUT_DONE_KEY, signoutToken);
+      original.removeItem.call(storage, OWNER_KEY);
+      original.setItem.call(storage, SIGNOUT_DONE_KEY, signoutToken);
       suppress = false;
       activeUserId = null;
       ready = false;
