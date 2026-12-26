@@ -42,14 +42,14 @@ With suitable localization and regularity, the accumulated remainder tends to ze
 
 ## 2. Itô's formula for Brownian motion
 
-If (f\in C^2(\mathbb R)), then for Brownian motion,
+If (f\in C^2(\mathbb R)), then for Brownian motion the following identity holds as a continuous-semimartingale identity, with the stochastic integral understood locally:
 \[
 \boxed{
 f(W_t)=f(W_0)+\int_0^t f'(W_s)\,dW_s
 +\frac12\int_0^t f''(W_s)\,ds.
 }
 \]
-For a formula on a finite interval, the derivatives should be well-defined on the state region visited by the process. Local versions follow by stopping before leaving compact subsets of the domain.
+For a formula on a finite interval, the derivatives should be well-defined on the state region visited by the process. The stochastic integral is locally defined because a continuous Brownian path remains in a compact range on each finite interval; its expectation is zero only after the required integrability is checked. Local versions for functions defined on an open state domain follow by stopping before leaving compact subsets of that domain.
 
 The second derivative term is not optional: it records Brownian quadratic variation. Omitting it generally produces a wrong answer.
 
