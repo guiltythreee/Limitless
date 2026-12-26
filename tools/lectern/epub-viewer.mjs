@@ -24,6 +24,19 @@ function flattenToc(items, depth = 0, out = []) {
   return out;
 }
 
+function normalizedHref(value) {
+  if (!value) return '';
+  let href = String(value).split(/[?#]/, 1)[0].replace(/\\\\/g, '/');
+  try { href = decodeURIComponent(href); } catch {}
+  return href.replace(/^\\/+/, '').replace(/\\/+/g, '/').toLowerCase();
+}
+
+function hrefMatches(left, right) {
+  const a = normalizedHref(left);
+  const b = normalizedHref(right);
+  return Boolean(a && b && (a === b || a.endsWith('/' + b) || b.endsWith('/' + a)));
+}
+
 function currentLocation(rendition) {
   try { return rendition.currentLocation()?.start || null; }
   catch { return null; }
@@ -129,7 +142,7 @@ export async function openEpubViewer(host, {
       el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void addMarker() }, 'Add marker'));
     const tabs = el('div', { class: 'lc-epub-tabs' },
       el('button', { type: 'button', class: 'lc-epub-tab is-active', onclick: () => showWorkspace('read') }, 'Read'),
-      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('highlights') }, 'Highlights'),
+      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('contents') }, 'Contents'),\n      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('highlights') }, 'Highlights'),
       el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('notes') }, 'Notes'),
       el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('markers') }, 'Markers'));
     const layout = el('div', { class: 'lc-epub-layout' }, reader, workspace);
@@ -368,7 +381,7 @@ export async function openEpubViewer(host, {
         ? toc.find(item => item.href.split('#')[0] === start.href.split('#')[0])
         : null;
       title.textContent = matching?.label || (start.href ? start.href.split('/').pop().split('#')[0] : 'Reading');
-      if (matching) chapterSelect.value = matching.href;
+      if (matching) chapterSelect.value = matching.href;\n      if (workspaceKind === 'contents') void renderWorkspace();
       const percentage = Number.isFinite(start.percentage)
         ? Math.max(0, Math.min(1, start.percentage))
         : 0;
