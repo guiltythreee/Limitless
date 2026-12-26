@@ -86,7 +86,7 @@ permutations: { html: r`
 <p><b>Problem 4</b> <i>(proof and generalisation)</i>. For \(n\ge2\) distinct people arranged in a row, prove that the number of arrangements in which two specified people are not adjacent is \(n!-2(n-1)!\).</p>
 <details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Start with all \(n!\) linear arrangements.</li><li>For adjacent specified people, treat them as one block, leaving \(n-1\) objects.</li><li>There are two internal orders of the block. Use the complement.</li></ol></div></details>
 <details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \(n!\) unrestricted arrangements. In an arrangement where the specified pair is adjacent, collapse the pair into one block. The block and the remaining \(n-2\) people give \(n-1\) distinct objects, which can be arranged in \((n-1)!\) ways. The block has two internal orders, so exactly \(2(n-1)!\) arrangements are forbidden. Subtracting gives \(n!-2(n-1)!\). This is valid for every \(n\ge2\).</div></details>`,
-quiz: [[r`Eight distinct people sit around a round table. How many circular arrangements have two specified people adjacent?\`,["360","720","1440","5040"],2,r\`Treat the pair as one block: 7 objects around a circle give \(6!\) arrangements, with 2 internal orders, so \(2\cdot6!=1440\).`]] },
+quiz: [[r`Eight distinct people sit around a round table. How many circular arrangements have two specified people adjacent?`,["360","720","1440","5040"],2,r`Treat the pair as one block: 7 objects around a circle give \(6!\) arrangements, with 2 internal orders, so \(2\cdot6!=1440\).`]] },
 
 combinations: { html: r`
 <h3>1. Order does not matter</h3>
