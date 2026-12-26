@@ -144,7 +144,7 @@ export const probabilityPracticeAdditions: Record<string, Example[]> = {
       ],
       "E[M_t|F_s]≤M_s almost surely; nonnegative local martingales need not be true martingales.",
       [
-        "For every n, E[M_{t∧τ_n}|F_s]=M_{s∧τ_n] because the stopped process is a martingale.",
+        "For every n, E[M_{t∧τ_n}|F_s]=M_{s∧τ_n} because the stopped process is a martingale.",
         "Since M is nonnegative, conditional Fatou gives E[M_t|F_s]≤liminf_n E[M_{t∧τ_n}|F_s].",
         "The right side is liminf_n M_{s∧τ_n}=M_s almost surely. This proves the supermartingale inequality.",
       ],
