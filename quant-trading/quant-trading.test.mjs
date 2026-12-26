@@ -261,6 +261,16 @@ assert.ok(html.includes('id="career-start-diagnostic" class="quant-secondary"'))
 assert.ok(js.includes('if(stage.id!=="probability")'),"the first stage must not duplicate the hero's primary action");
 assert.ok(js.includes('supportingContent(mount,"Supplementary study notes")'));
 assert.ok(js.includes("Progressive hints") && js.includes("Common wrong turn"), "curriculum renderer must expose hints and misconception feedback when authored");
+
+const optionsMarketMakingLab = QUANT_TOPIC_LABS["market-making"].find((lab) => lab.solutionKey === "market-making-options");
+assert.ok(optionsMarketMakingLab, "Market Making must expose the options quote and expiry-risk lab");
+assert.ok(QUANT_LAB_SOLUTIONS[optionsMarketMakingLab.solutionKey]?.code.includes("call_value_greeks"),
+  "the options market-making lab must have a runnable worked solution");
+assert.ok(QUANT_LAB_SOLUTIONS[optionsMarketMakingLab.solutionKey].code.includes("vega_by_expiry"),
+  "the lab solution must preserve expiry-bucket risk rather than only net vega");
+assert.ok(js.includes('QUANT_LAB_SOLUTIONS[lab.solutionKey || (index===0?topicId:"")]'),
+  "the renderer must support an explicit solution key for additional labs");
+
 assert.ok(js.includes('supportingContent(mount,"Additional labs and problem sets")'));
 assert.ok(js.includes('supportingContent(mount,"External resources and how to use them")'));
 assert.ok(html.includes('../metallurgy/study-path/'),"the career track must preserve the parallel Metallurgy study path");
