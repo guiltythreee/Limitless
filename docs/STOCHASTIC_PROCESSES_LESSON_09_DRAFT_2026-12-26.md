@@ -245,10 +245,11 @@ Let \(X\) solve
 \[
 dX_s=b(s,X_s)ds+\sigma(s,X_s)dW_s,
 \]
-and define, for a terminal function \(g\),
+and define, for the diffusion restarted from state \(x\) at time \(t\),
 \[
-u(t,x)=\mathbb E[g(X_T)\mid X_t=x].
+u(t,x)=\mathbb E_{t,x}[g(X_T)].
 \]
+Here \(\mathbb E_{t,x}\) denotes expectation for that restarted process; it avoids treating the zero-probability event \(X_t=x\) as an ordinary conditioning event.
 A precise classical sufficient formulation is: the diffusion is non-explosive; \(u\in C^{1,2}([0,T)\times\mathbb R)\) solves the backward equation with terminal condition \(u(T,x)=g(x)\) in the appropriate limiting sense; \(g(X_T)\) is integrable; and the stochastic integrand is square-integrable, for example
 \[
 \mathbb E\!\left[\int_t^T |\sigma(s,X_s)\,\partial_xu(s,X_s)|^2\,ds\right]<\infty.
@@ -348,4 +349,6 @@ Numerical evidence can reveal a bug or support a predicted rate. It cannot prove
 - For the explicit heat-equation scheme, \(r=\nu\Delta t/(\Delta x)^2\le1/2\). This is not asserted for general parabolic PDEs.
 - The MSE decomposition separates Monte Carlo variance from squared discretisation bias.
 - The Feynman–Kac statement is qualified by classical-solution regularity and by the possibility of weak/viscosity formulations.
+- The Markov expectation is written as \(\mathbb E_{t,x}\), expectation for a process restarted from \(x\) at time \(t\), rather than as conditioning on a point event.
+- Numerical-order cross-checks: Andreas Eberle, *Stochastic Analysis* (2013), §3.4, Theorem 3.20, pp. 148–151; Urbain Vaes, *Strong and Weak Convergence of the Euler–Maruyama Method*, Theorems 1 and 4. These are independent lecture-note cross-checks, not a substitute for final verification against the selected primary textbook editions.
 - No external text, exercises, solutions, code or figures are copied.
