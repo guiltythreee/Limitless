@@ -405,6 +405,28 @@ try {
   if (!migration.hasCustomTests || !migration.indexPresent || !migration.hasDrafts || !migration.draftIndexPresent || !migration.preserved || !migration.customTestPreserved) fail("the v2-to-v3 IndexedDB migration did not create the draft store while preserving existing offline packages and custom tests");
   await page.evaluate(async () => { await window.LimitlessCodeforcesOffline.remove("1999-A"); await window.LimitlessCodeforcesOffline.removeCustomTest("1999-A:migration"); });
 
+  const closedConnectionRecovery = await page.evaluate(async () => {
+    const nativeTransaction = IDBDatabase.prototype.transaction;
+    let forcedClose = 0;
+    IDBDatabase.prototype.transaction = function (storeName, mode) {
+      if (!forcedClose && storeName === "problems" && mode === "readonly") {
+        forcedClose += 1;
+        this.close();
+        throw new DOMException("simulated closed Codeforces database connection", "InvalidStateError");
+      }
+      return nativeTransaction.apply(this, arguments);
+    };
+    try {
+      const records = await window.LimitlessCodeforcesOffline.list();
+      return { forcedClose, recordsReadable: Array.isArray(records) };
+    } finally {
+      IDBDatabase.prototype.transaction = nativeTransaction;
+    }
+  });
+  if (closedConnectionRecovery.forcedClose !== 1 || !closedConnectionRecovery.recordsReadable) {
+    fail("the offline library did not recover a read after its cached IndexedDB connection closed");
+  }
+
   const legacyDraft = "// legacy localStorage draft\nint main(){ return 0; }\n";
   await page.evaluate((source) => localStorage.setItem("limitless.codeforces.practice-draft.v1.2000-A", source), legacyDraft);
   const problemButton = page.locator('#cf-problem-list [data-practice-key="2000-A"]');

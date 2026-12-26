@@ -11,6 +11,8 @@
   const $ = id => document.getElementById(id);
   const STORAGE_OWNER = 'Codeforces offline library and drafts';
   let dbPromise;
+  let dbConnection;
+  const closedDatabases = new WeakSet();
   let offlineListRenderGeneration = 0;
   let offlineOpenGeneration = 0;
   const packageMutationChains = new Map();
@@ -32,7 +34,13 @@
     });
   }
   function reportStorageFailure(operation, error, retry, message) {
-    window.LimitlessStorageHealth?.reportFailure({ owner: STORAGE_OWNER, key: DB_NAME, operation, error, retry, message });
+    const detail = error?.name
+      ? error.name + (error.message ? ': ' + error.message : '')
+      : '';
+    const diagnostic = message || (operation === 'read' && detail
+      ? 'Saved progress could not be read safely. The existing record will not be replaced with defaults. Browser detail: ' + detail
+      : undefined);
+    window.LimitlessStorageHealth?.reportFailure({ owner: STORAGE_OWNER, key: DB_NAME, operation, error, retry, message: diagnostic });
   }
   function reportStorageRecovered(operation) {
     window.LimitlessStorageHealth?.reportRecovered(STORAGE_OWNER, DB_NAME, operation);
@@ -43,6 +51,7 @@
   }
   function openDb() {
     if (dbPromise) return dbPromise;
+    let connectionPromise;
     const pending = new Promise((resolve, reject) => {
       if (!('indexedDB' in window)) return reject(new Error('This browser does not support offline problem storage.'));
       let settled = false;
@@ -70,18 +79,36 @@
         const db = request.result;
         if (settled) { db.close(); return; }
         settled = true;
-        db.onversionchange = () => { db.close(); dbPromise = null; };
+        dbConnection = db;
+        db.onversionchange = () => {
+          db.close();
+          if (dbConnection === db) {
+            dbConnection = null;
+            if (dbPromise === connectionPromise) dbPromise = null;
+          }
+        };
+        db.onclose = () => {
+          closedDatabases.add(db);
+          if (dbConnection === db) {
+            dbConnection = null;
+            if (dbPromise === connectionPromise) dbPromise = null;
+          }
+        };
         resolve(db);
       };
       request.onerror = () => fail(request.error || new Error('Could not open offline storage.'));
       request.onblocked = () => fail(new Error('Offline storage upgrade is blocked by another open Limitless tab. Close older tabs and retry.'));
     });
-    dbPromise = pending.then(db => { reportStorageRecovered('read'); return db; }).catch(error => {
-      dbPromise = null;
+    connectionPromise = pending.then(db => { reportStorageRecovered('read'); return db; }).catch(error => {
+      if (dbPromise === connectionPromise) {
+        dbPromise = null;
+        dbConnection = null;
+      }
       reportStorageFailure('read', error, retryOpenDb);
       throw error;
     });
-    return dbPromise;
+    dbPromise = connectionPromise;
+    return connectionPromise;
   }
   function idFor(problem) { return String(problem.contestId) + '-' + String(problem.index).toUpperCase(); }
   function validatePackage(pack) {
@@ -112,16 +139,43 @@
     }
     return null;
   }
-  async function transactStore(storeName, mode, operation, guard) {
+  async function transactStore(storeName, mode, operation, guard, retryClosedRead = true) {
     const db = await openDb();
     if (guard && !guard()) return undefined;
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(storeName, mode);
+      const retryReadAfterClose = error => {
+        if (mode !== 'readonly' || !retryClosedRead) {
+          reject(error);
+          return;
+        }
+        if (dbConnection === db) {
+          dbConnection = null;
+          dbPromise = null;
+        }
+        openDb()
+          .then(() => transactStore(storeName, mode, operation, guard, false))
+          .then(resolve, reject);
+      };
+      let tx;
+      try {
+        tx = db.transaction(storeName, mode);
+      } catch (error) {
+        if (mode === 'readonly' && retryClosedRead && error?.name === 'InvalidStateError') {
+          retryReadAfterClose(error);
+          return;
+        }
+        reject(error);
+        return;
+      }
       const store = tx.objectStore(storeName);
       let result;
       tx.oncomplete = () => resolve(result && result.result !== undefined ? result.result : result);
       tx.onerror = () => reject(tx.error || new Error('Offline storage transaction failed.'));
-      tx.onabort = () => reject(tx.error || new Error('Offline storage transaction was interrupted.'));
+      tx.onabort = () => {
+        const error = tx.error || new Error('Offline storage transaction was interrupted.');
+        if (closedDatabases.has(db)) retryReadAfterClose(error);
+        else reject(error);
+      };
       try { result = operation(store); }
       catch (error) {
         try { tx.abort(); } catch { /* transaction may already be inactive */ }
