@@ -84,6 +84,22 @@ assert.match(storageUi, /issue\.diagnostic/, "the storage banner renders capture
 assert.match(storageUi, /Technical details/, "technical diagnostics are available in a progressively disclosed section");
 assert.match(storageUi, /cf-storage-health__diagnostic/, "technical diagnostics use a readable preformatted block");
 assert.match(css, /\.cf-storage-health__diagnostic/, "technical diagnostics remain readable and wrap long browser error messages");
+function storageHealthApi() {
+  const window = {
+    events: [],
+    CustomEvent: class CustomEvent { constructor(type, options) { this.type = type; this.detail = options?.detail; } },
+    dispatchEvent(event) { this.events.push(event); }
+  };
+  runInNewContext(storageHealthCore, { window });
+  return window.LimitlessStorageHealth;
+}
+const storageHealth = storageHealthApi();
+storageHealth.reportFailure({ owner: "Codeforces offline library", key: "test-db", operation: "read", error: { name: "InvalidStateError", message: "The database connection is closing.", code: 11 } });
+assert.equal(storageHealth.getIssues()[0].diagnostic, "InvalidStateError: The database connection is closing. (code 11)",
+  "the storage-health core preserves browser exception name, message and numeric code");
+storageHealth.reportFailure({ owner: "Codeforces offline library", key: "test-db-2", operation: "read", error: "browser storage failure without a named exception" });
+assert.equal(storageHealth.getIssues()[1].diagnostic, "browser storage failure without a named exception",
+  "the storage-health core preserves string errors even when no exception name is available");
 assert.ok(browserAudit.includes("launchPersistentContext"), "browser acceptance simulates an actual browser-process restart");
 assert.ok(browserAudit.includes("reloadDraftDeadline"), "browser acceptance waits for IndexedDB draft hydration after a page reload");
 assert.ok(browserAudit.includes("restartContext.setOffline(true)"), "browser acceptance reopens the saved draft with networking disabled after restart");
