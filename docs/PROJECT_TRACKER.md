@@ -1,8 +1,8 @@
-## Metallurgy Semester 4 curriculum — tranche 6 authored (26 December 2026)
+## Metallurgy Semester 4 curriculum — lesson and assessment draft authored (26 December 2026)
 
 - Draft branch: `draft/metallurgy-semester-4-curriculum-20261226`; continuation of curriculum PR #1586, rebuilt on current mainline after the base advanced.
-- Sixth and final planned lesson drafted for each of MT251–MT256 in `docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS_06.md`: 6 lessons, 12 worked examples, 36 solved practice items and 6 cumulative checkpoints. Each lesson contains four teaching sections, a formula sheet, two worked examples and six solved items.
-- Cumulative authored material: 36/36 lessons, 72/72 worked examples, 216/216 solved practice items and 36/36 lesson checkpoint sets. The blueprint target remains 10 cumulative checkpoint questions per course (60 total); lesson checkpoints are not a substitute for the complete assessment bank.
+- Sixth and final planned lesson drafted for each of MT251–MT256 in `docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS_06.md`: 6 lessons, 12 worked examples, 36 solved practice items and 6 lesson checkpoints. `docs/METALLURGY_SEMESTER_4_ASSESSMENT_AND_PROJECT_BRIEFS.md` adds 24 cumulative checkpoint questions (bringing each course to 10) and 36 detailed project/lab briefs.
+- Cumulative authored material: 36/36 lessons, 72/72 worked examples, 216/216 solved practice items, 60/60 checkpoint questions and 36/36 project/lab briefs. The blueprint target remains 10 cumulative checkpoint questions per course (60 total); lesson checkpoints are not a substitute for the complete assessment bank.
 - Numerical calculations and units were checked independently. Data are illustrative; no lab/plant data or independent subject-matter certification is claimed.
 - Reuse decision: **Borrow** the existing Metallurgy course engine, registry/manifests, lesson parser, question-quality system and canonical Studies registration for future native implementation. No parallel registry, schema, question bank or progress store. Documentation-only; no Semester 4 learner route or production deployment.
 - Mainline base at refresh: `36ffb74885a1babde6004d8c1ced0750735bc02a`. Prior PR branch remains preserved.
