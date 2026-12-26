@@ -329,9 +329,9 @@ Let (A\in\mathcal F_s) with (\mathbb P(A)=p), and define (H_t=\mathbf 1_A) on ((
 
 Suppose the squared predictable (L^2) approximation error is at most (C n^{-\alpha}), where (C,\alpha>0). Derive the corresponding mean-square and root-mean-square error bounds for the Itô integrals. For which (alpha) does the root-mean-square error decay faster than (n^{-1})?
 
-### Problem 4 — Deterministic integrand (distribution)
+### Problem 4 — Joint Gaussian structure of deterministic integrals (unfamiliar application)
 
-For a deterministic step function (h), prove that its Itô integral is normal and identify its variance. Explain how the result extends to deterministic (h\in L^2([0,T])).
+Let \(h_1,\ldots,h_k\in L^2([0,T])\) be deterministic and set \(I_j=\int_0^T h_j(t)\,dW_t\). Determine the joint law of \((I_1,\ldots,I_k)\) and derive its covariance matrix. Give a necessary and sufficient condition for two of these integrals to be independent. Explain how linear dependence among the functions appears as degeneracy of the Gaussian vector, and why the independence conclusion relies on joint Gaussianity rather than zero covariance alone.
 
 ### Problem 5 — Domain diagnosis (theorem hypotheses)
 
