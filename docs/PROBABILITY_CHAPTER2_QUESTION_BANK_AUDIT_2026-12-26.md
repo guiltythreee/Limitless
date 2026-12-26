@@ -570,3 +570,14 @@ The distinction is the host's information and selection rule, not merely the num
 The fourth option in `bayes:11` (`ch2-bayes-02`) was previously (4/13), with no clear derivation from a common reasoning error. It is replaced by (5/8), the exact joint likelihood ratio (P(E_1,E_2\mid H)/P(E_1,E_2\mid H^c)=0.25/0.4). The explanation now distinguishes that likelihood ratio from the posterior probability: equal prior odds convert likelihood ratio (5/8) into posterior probability (5/(5+8)=5/13).
 
 A regression assertion checks both the option and the distinction in its rationale. The correct answer, question key, priors, joint likelihoods and all learner records are unchanged.
+
+
+## Phase 16: state the Markov assumption in the weather-transition item
+
+A wording review found that the weather-transition calculation at `conditional:13` (`partitions-total-probability-b09`) used the first-order Markov property without stating it. The supplied one-day conditional probabilities alone do not determine the two-day conditional probability unless the process is Markov (and the same transition probabilities apply on each day).
+
+The prompt now explicitly says that daily weather follows a **time-homogeneous first-order Markov chain**. The original answer (0.55), worked calculation, source ID, question key, options, and all learner records remain unchanged.
+
+A regression assertion now requires the prompt to state the Markov assumption. This is a wording/assumption correction, not a new question or a change to the answer key.
+
+**Audit boundary:** the Chapter 2 answer-key cold-solve remains 72/72 for the 69 original active items plus three replacements. The item-by-item distractor-plausibility and pedagogical-value review is still in progress; this correction does not close that audit.
