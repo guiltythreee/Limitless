@@ -25,6 +25,9 @@ assert.match(submissionState, /submission\.verdict === 'OK'/, "the cached state 
 assert.match(catalogue, /data-offline-select/, "catalogue rows expose selectable offline-download checkboxes");
 assert.match(catalogue, /data-offline-download/, "catalogue rows expose individual offline-download buttons");
 assert.match(catalogue, /cf-offline-download-selected/, "the selected-problem bulk action is wired");
+assert.match(catalogue, /bulkSelected: new Set\(\)/, "bulk selections survive catalogue rerenders");
+assert.match(catalogue, /state\.bulkSelected\.has\(key\)/, "selected problems are restored after a catalogue rerender");
+assert.match(catalogue, /state\.bulkSelected\.add\(key\)/, "bulk selection changes are recorded independently of the rendered DOM");
 assert.match(catalogue, /catalogueTier/, "the catalogue labels each row's Core/Popular/Recent/Niche curation tier");
 assert.match(catalogue, /sortProblemRows\(rows, sort\)/, "default ordering retains curation priority instead of sorting ties alphabetically");
 assert.match(catalogue, /RECENT_CONTEST_WINDOW = 220/, "freshness follows a rolling contest window");
