@@ -15,6 +15,12 @@ By the end of this lesson, a learner should be able to:
 6. Analyse the Brownian first-passage example and identify exactly why a tempting optional-stopping argument fails.
 7. Apply localization safely, keeping track of what is proved before and after taking limits.
 
+## Prerequisites and scope
+
+**Required:** Lessons 1–3; Probability: conditional-expectation, martingales, measure-theoretic-foundations, limit-theorems.
+
+Learners should know discrete-time stopping times and uniform integrability. Lesson 4 is useful context but is not logically required for the martingale and optional-sampling results developed here.
+
 ## 1. Continuous-time martingales
 
 Let \((\Omega,\mathcal F,(\mathcal F_t)_{t\geq0},\mathbb P)\) be a filtered probability space. A real-valued adapted process \(M=(M_t)_{t\geq0}\) is a martingale if, for every \(t\geq0\),
