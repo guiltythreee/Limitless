@@ -169,7 +169,14 @@ assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded
 assert.match(html, /codeforces-execution\.js/, "the provider registry loads before the practice controller");
 assert.match(execution, /registerProvider/, "local and remote execution adapters can register through one interface");
 assert.match(execution, /selectProvider/, "the workspace can select a compatible execution provider");
-assert.doesNotMatch(execution, /judge0/i, "no remote execution service is registered");
+assert.match(execution, /refreshJudge0Availability/, "the optional online provider is discovered from the Worker configuration endpoint");
+assert.match(execution, /judge0-compatible/, "the optional online provider has a stable registry identity");
+assert.match(execution, /DEFAULT_JUDGE0_BASE_URL = "\/api\/code-execution"/, "the provider uses the same-origin Worker proxy rather than a public Judge0 endpoint");
+assert.ok(!execution.includes("https://ce.judge0.com"), "the public Judge0 service is not hard-coded");
+assert.match(practice, /Retry with online runner/, "a local compilation failure offers an explicit online retry when configured");
+assert.match(practice, /Online retry sends your source code and test input/, "the online retry discloses source and input transfer before the learner selects it");
+assert.match(stressWorkbench, /Remote stress execution is blocked/, "differential stress testing never uses a remote provider");
+assert.match(stressWorkbench, /provider\.requiresNetwork !== false/, "stress execution requires a local provider");
 assert.ok(html.includes('katex.min.css') && html.includes('crossorigin="anonymous"'), 'Codeforces statement workspace loads the shared KaTeX stylesheet with CORS enabled for the service-worker cache');
 assert.ok(html.includes('auto-render.min.js') && html.includes('crossorigin="anonymous"'), 'Codeforces statement workspace loads KaTeX auto-render with CORS enabled for the service-worker cache');
 assert.ok(practice.includes('left: ' + String.fromCharCode(39) + String.fromCharCode(36).repeat(3) + String.fromCharCode(39)), 'Codeforces triple-dollar math delimiters are recognised');
