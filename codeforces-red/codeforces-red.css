@@ -1609,3 +1609,47 @@ html[data-theme="light"] #cf-home-view .cr-launch-icpc .cr-launch-action{
   border-top-color:var(--ll-line);
   color:var(--ll-accent);
 }
+
+/* Reflow the Codeforces workspace header without page-wide horizontal overflow. */
+@media (max-width: 720px) {
+  .cr-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    gap: 8px 10px;
+    padding: 10px 12px;
+  }
+  .cr-topbar .cr-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .cr-topbar .theme-toggle {
+    flex: 0 0 auto;
+  }
+  .cr-topbar nav {
+    order: 3;
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    gap: 4px 6px;
+    overflow: visible;
+    white-space: normal;
+  }
+  .cr-topbar nav a {
+    flex: 0 0 auto;
+    padding: 6px 8px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
