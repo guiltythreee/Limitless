@@ -26,9 +26,9 @@ function flattenToc(items, depth = 0, out = []) {
 
 function normalizedHref(value) {
   if (!value) return '';
-  let href = String(value).split(/[?#]/, 1)[0].replace(/\\\\/g, '/');
+  let href = String(value).split(/[?#]/, 1)[0].replace(/\\/g, '/');
   try { href = decodeURIComponent(href); } catch {}
-  return href.replace(/^\\/+/, '').replace(/\\/+/g, '/').toLowerCase();
+  return href.replace(/^\/+/, '').replace(/\/+/g, '/').toLowerCase();
 }
 
 function hrefMatches(left, right) {
