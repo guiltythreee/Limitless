@@ -42,6 +42,14 @@ function currentLocation(rendition) {
   catch { return null; }
 }
 
+function tocItemForLocation(toc, start, spine) {
+  if (!start) return null;
+  const spineHref = Number.isInteger(start.index)
+    ? spine?.spineItems?.[start.index]?.href || ''
+    : '';
+  return toc.find(item => hrefMatches(item.href, start.href) || hrefMatches(item.href, spineHref)) || null;
+}
+
 function highlightStyle(annotation) {
   return {
     fill: COLOR_HEX[annotation.color] || COLOR_HEX.yellow,
@@ -345,13 +353,15 @@ export async function openEpubViewer(host, {
           list.append(el('p', { class: 'lc-epub-empty' }, 'This book does not provide a table of contents.'));
         } else {
           for (const item of toc) {
-            const active = hrefMatches(item.href, currentLocation(rendition)?.href);
+            const activeItem = tocItemForLocation(toc, currentLocation(rendition), book.spine);
+            const active = activeItem?.href === item.href;
             list.append(el('button', {
               type: 'button',
               class: 'lc-epub-contents-item' + (active ? ' is-current' : ''),
               style: '--toc-depth: ' + Math.min(item.depth, 8),
               ...(active ? { 'aria-current': 'location' } : {}),
               onclick: async () => {
+                chapterSelect.value = item.href;
                 await rendition.display(item.href);
                 status.textContent = 'Opened ' + item.label + '.';
               }
@@ -401,9 +411,7 @@ export async function openEpubViewer(host, {
     rendition.on('relocated', location => {
       const start = location?.start;
       if (!start?.cfi) return;
-      const matching = start.href
-        ? toc.find(item => hrefMatches(item.href, start.href))
-        : null;
+      const matching = tocItemForLocation(toc, start, book.spine);
       title.textContent = matching?.label || (start.href ? start.href.split('/').pop().split('#')[0] : 'Reading');
       if (matching) chapterSelect.value = matching.href;
       if (workspaceKind === 'contents') void renderWorkspace();
