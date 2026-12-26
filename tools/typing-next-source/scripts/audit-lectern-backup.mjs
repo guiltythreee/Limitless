@@ -410,6 +410,10 @@ try {
   // Read mode should use the full canvas; annotation modes should open a real side workspace.
   await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
   await resumePage.waitForFunction(() => document.querySelector(".lc-reader")?.classList.contains("has-workspace"));
+  const notePreview = resumePage.getByRole("button", { name: "Page 2. Resume alongside this note", exact: true });
+  await notePreview.waitFor({ state: "visible" });
+  assert.equal(await notePreview.locator(".lc-workspace-preview").textContent(), "Resume alongside this note",
+    "the notes workspace should show the full note preview");
   const desktopAnnotationLayout = await resumePage.evaluate(() => {
     const reader = document.querySelector(".lc-reader").getBoundingClientRect();
     const scroller = document.querySelector(".lc-scroll").getBoundingClientRect();
