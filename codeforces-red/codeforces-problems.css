@@ -964,9 +964,8 @@ html[data-theme="light"] .cf-explorer-summary-copy{color:var(--ll-muted)}
 .cf-offline-bulk-toolbar { display:flex; justify-content:flex-end; margin:8px 0; }
 .cf-offline-bulk-toolbar[hidden],.cf-submission-status[hidden] { display:none; }
 .cf-offline-select-page { display:inline-flex; align-items:center; gap:8px; margin-right:auto; min-height:40px; font-size:14px; color:var(--comp-ink); cursor:pointer; }
-.cf-offline-select-page input { width:18px; height:18px; accent-color:#42a6dc; }
+.cf-offline-select-page input { width:18px; height:18px; accent-color:var(--comp-accent, currentColor); }
 .cf-offline-bulk-toolbar .cf-offline-select-page span { color:inherit; font-size:14px; }
-html[data-theme="light"] .cf-offline-select-page { color:#34536f; }
 .cf-offline-bulk-toolbar button[hidden] { display:none; }
 .cf-offline-bulk-toolbar button { min-height:40px; padding:8px 12px; border:1px solid var(--comp-border); border-radius:8px; background:var(--comp-panel); color:var(--comp-ink); font-size:14px; cursor:pointer; }
 .cf-curation-guide { display:none; }
