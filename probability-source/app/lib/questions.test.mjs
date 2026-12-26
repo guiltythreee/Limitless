@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { activeQuestions, allQuestions, archivedQuestions, correctSet, grade, isMulti, questionByKey, retiredQuestionKeys } from "./questions.ts";
+import { activeQuestionByKey, activeQuestions, allQuestions, archivedQuestions, correctSet, grade, isMulti, questionByKey, retiredQuestionKeys } from "./questions.ts";
 import { lessons } from "../content/index.ts";
 import { coverageAreas } from "../content/coverage.ts";
 import { pathways } from "../content/pathways.ts";
@@ -169,10 +169,10 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 test("the curated final bank covers every Probability lesson", () => {
   assert.equal(activeQuestions.length, 639);
-  assert.equal(allQuestions.length, 640);
-  assert.equal(archivedQuestions.length, 1);
+  assert.equal(allQuestions.length, 641);
+  assert.equal(archivedQuestions.length, 2);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 639);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 640);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 641);
 });
 
 test("Gaussian and OU extensions retain their independently derived keys", () => {
@@ -1472,7 +1472,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   const chapter2 = activeQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
   const archivedChapter2 = archivedQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
   assert.equal(chapter2.length, 69);
-  assert.equal(archivedChapter2.length, 1);
+  assert.equal(archivedChapter2.length, 2);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 69);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
@@ -1480,6 +1480,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
     "ch2-independence-01": "conditional-independence:23",
     "ch2-independence-02": "conditional-independence:24",
     "ch2-independence-03": "conditional-independence:25",
+    "ch2-independence-04": "conditional-independence:26",
     "ch2-total-probability-01": "total-probability:9",
     "ch2-total-probability-02": "total-probability:10",
     "ch2-bayes-01": "bayes:10",
@@ -1490,8 +1491,13 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   }
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
-  assert.ok(retiredQuestionKeys.has("conditional-independence:11"));
-  assert.equal(activeQuestions.some((question) => question.key === "conditional-independence:11"), false);
+  for (const key of ["conditional-independence:10", "conditional-independence:11"]) {
+    assert.ok(retiredQuestionKeys.has(key));
+    assert.equal(activeQuestions.some((question) => question.key === key), false);
+    assert.equal(activeQuestionByKey[key], undefined);
+    assert.ok(questionByKey[key], key + " must remain resolvable from history");
+    assert.ok(archivedQuestions.some((question) => question.key === key));
+  }
+  assert.equal(questionByKey["conditional-independence:10"].item.source, "bayes-foundations-b05");
   assert.equal(questionByKey["conditional-independence:11"].item.source, "bayes-foundations-b06");
-  assert.equal(archivedQuestions[0].key, "conditional-independence:11");
 });
