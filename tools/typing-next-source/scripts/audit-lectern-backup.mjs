@@ -394,6 +394,11 @@ try {
   assert.ok(resumedFraction > 0.3 && resumedFraction < 0.5,
     `the reader should restore the position within page 2 (got ${resumedFraction})`);
 
+  // PDF Contents should expose publisher bookmarks when available and explain the fallback when absent.
+  await resumePage.getByRole("button", { name: "Contents", exact: true }).click();
+  await resumePage.getByText(/This PDF does not contain navigable bookmarks/).waitFor();
+  await resumePage.getByRole("button", { name: "Read", exact: true }).click();
+
   // Read mode should use the full canvas; annotation modes should open a real side workspace.
   await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
   await resumePage.waitForFunction(() => document.querySelector(".lc-reader")?.classList.contains("has-workspace"));
