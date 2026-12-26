@@ -234,3 +234,51 @@ The implementation PR must extend, not replace, the existing checks:
 6. Direct route/lesson entry and responsive/keyboard acceptance are recorded separately from structural CI.
 
 No source owner, route, taxonomy status, registration, assessment bank, learner progress or production deployment is changed by this proposal update. The course remains planned and unpublished until the implementation and academic acceptance gates are met.
+
+## 11. Verified overlap map: Probability and Quant Trading
+
+This map was checked against the current Probability coverage ledger and the actual six-lesson Quant Trading source `quant-trading/curriculum-stochastic-processes.mjs`. It prevents the new subject from becoming a re-authored copy of material that already exists.
+
+### Existing Probability coverage reused as prerequisites
+
+| Existing Probability coverage | Stable lesson IDs | Treatment in the new subject |
+|---|---|---|
+| Markov chains and random walks | `markov`, `markov-chain-analysis`, `random-walks` | Prerequisite/revision links. Do not reteach discrete chains or gambler's ruin as core Stochastic Processes lessons. |
+| Poisson processes and waiting times | `poisson-processes` | Prerequisite/revision link. The new core does not repeat elementary Poisson arrivals, thinning or superposition. |
+| Martingales and stopping times | `martingales` | Prerequisite. New Lesson 6 develops the continuous-time/local-martingale, localization, UI and optional-sampling theory that is not supplied by the introductory discrete lesson. |
+| Brownian motion and geometric Brownian motion | `brownian-motion` | Prerequisite/revision. New Lesson 1 supplies the rigorous filtered-space, measurability and quadratic-variation framework; Lessons 2–5 develop the Itô/SDE theory rather than repeating the Brownian introduction. |
+| Advanced measure-theoretic probability | `measure-theoretic-foundations` | Required prerequisite link. Do not duplicate the general measure foundations. |
+| Change of measure and importance sampling | `change-of-measure` | Prerequisite/bridge. New Lesson 7 treats the continuous-time density process and Girsanov theorem with its hypotheses; it must not repeat the one-period likelihood-ratio introduction. |
+| Joint laws, covariance and conditional expectation; limit theorems | `joint-distributions`, `conditional-expectation`, `multivariate-normal`, `limit-theorems`, `limit-theorems-deep` | Prerequisites for Gaussian drivers, conditional arguments and convergence. Reuse the stable IDs. |
+
+### Existing Quant Trading six-lesson course
+
+| Existing Quant lesson | Existing canonical overlap | What stays in Quant Trading | New Mathematics contribution |
+|---|---|---|---|
+| 1. Random walks and gambler's ruin | Probability `random-walks`; Markov prerequisites | Trader-capital framing and the existing applied exercises/project | No duplicate core lesson; link to Probability |
+| 2. Markov chains | Probability `markov`, `markov-chain-analysis` | Regime and credit-state examples, financial interpretation and project tasks | No duplicate discrete-chain course |
+| 3. Martingales and stopping times | Probability `martingales` | Fair-game interpretation and applied hitting-time examples | Lesson 6 adds continuous-time martingale/local-martingale theory and rigorous stopping hypotheses |
+| 4. Poisson processes and arrivals | Probability `poisson-processes` | Order-arrival, thinning, compound-size and market microstructure examples | No duplicate elementary Poisson course |
+| 5. Brownian motion and diffusion | Probability `brownian-motion` | Volatility scaling, GBM interpretation and trading examples | Lessons 1–5 add the rigorous filtered-space, Itô-integral, Itô-formula, SDE and diffusion-boundary layers |
+| 6. Stationarity, autocorrelation and ergodicity | Statistics/time-series learning; no direct replacement in this nine-unit sequence | AR(1), half-life, stationarity diagnostics and pairs-trading interpretation | Not transferred into this subject; keep as an applied time-series unit |
+
+### New units with no equivalent full lesson in the six-unit Quant course
+
+- Lesson 2 (Itô-integral construction and L² extension).
+- Lesson 3 (Itô formula, covariation and multidimensional correction).
+- Lesson 4 (SDE solution concepts and existence/uniqueness hypotheses).
+- Lesson 5 (CIR generator, invariant law and full scale/speed boundary classification).
+- Lesson 7 (continuous-time Girsanov density process and theorem conditions).
+- Lesson 8 (general EMM/completeness/FTAP mathematics, with no duplication of the Options & Derivatives teaching sequence).
+- Lesson 9 (general numerical SDE/PDE analysis, Feynman–Kac and stability/convergence).
+
+These are additions to the canonical Mathematics pathway, not evidence that any existing Quant lesson should be deleted. Lesson 8 must remain carefully scoped: the Mathematics unit teaches the general theorem and assumptions; instrument pricing, hedging, Greeks, volatility surfaces and options-specific replication remain in Quant Trading. Lesson 9 teaches numerical analysis; financial pricing/risk simulations and trading-specific implementation remain in Quant Trading.
+
+### Link updates after publication
+
+The current `quant-trading/math-links.mjs` entry for `stochastic-processes` points to Probability's `markov` lesson and a placeholder `stochastic-modelling` owner. After the new subject has real registered lesson content, update this existing reference map so:
+- discrete Markov/random-walk prerequisites still link to Probability;
+- continuous-time theory links to the new Stochastic Processes subject and its published lesson IDs;
+- Quant's own finance-specific lessons remain in the Quant curriculum and are not replaced by a generic link.
+
+Do not change the current Quant reference map, taxonomy, or registration while the new Mathematics destination is still planned.
