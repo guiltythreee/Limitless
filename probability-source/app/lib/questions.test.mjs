@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { allQuestions, correctSet, grade, isMulti } from "./questions.ts";
 import { lessons } from "../content/index.ts";
 import { coverageAreas } from "../content/coverage.ts";
+import { pathways } from "../content/pathways.ts";
 
 test("every published Probability lesson is represented exactly once in the coverage ledger", () => {
   const published = lessons.map((lesson) => lesson.id);
@@ -570,4 +571,25 @@ test("independent cold-solve checks for stochastic, reliability, inference and s
   nearOption("new-J23", 100 * Math.sqrt((1 - 0.00135) / (1000000 * 0.00135)), 0.1, 3);
   nearOption("new-V37", (1 - 0.00135) / (0.01 * 0.00135), 10, 1);
   nearOption("new-R30", 12 * (1 - (Math.E - 1) / 2), 0.001, 0);
+});
+
+
+test("every coverage area's declared pathways contain all of its mapped lessons", () => {
+  const byLabel = new Map(pathways.map((pathway) => [pathway.shortLabel, pathway]));
+  const published = new Set(lessons.map((lesson) => lesson.id));
+  for (const area of coverageAreas) {
+    for (const label of area.pathways) {
+      const pathway = byLabel.get(label);
+      assert.ok(pathway, area.id + ": unknown pathway " + label);
+      for (const lessonId of area.lessonIds) {
+        assert.ok(pathway.lessonIds.includes(lessonId), area.id + ": " + lessonId + " missing from " + label);
+      }
+    }
+  }
+  for (const pathway of pathways) {
+    assert.equal(new Set(pathway.lessonIds).size, pathway.lessonIds.length, pathway.id + ": duplicate lesson IDs");
+    for (const lessonId of pathway.lessonIds) {
+      assert.ok(published.has(lessonId), pathway.id + ": unpublished lesson " + lessonId);
+    }
+  }
 });
