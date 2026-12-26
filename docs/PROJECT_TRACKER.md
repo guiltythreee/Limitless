@@ -1,3 +1,26 @@
+# Current verified checkpoint — 26 December 2026 (Semester 4 authored lesson tranche)
+
+**Branch:** `draft/metallurgy-semester-4-curriculum-20261226`.  
+**Lesson tranche commit:** `75efb0de57e2903fa0d99051e0b0d1b1a799a130`.  
+**Review PR:** [#1586](https://github.com/guiltythreee/Limitless/pull/1586).
+
+## Authored teaching content added
+
+- Added `docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS.md`.
+- Contains one complete original foundation lesson for each of MT251, MT252, MT253, MT254, MT255 and MT256.
+- Each sample includes four teaching sections, a formula sheet, two worked examples with intermediate calculations and checks, six solved practice items and a cumulative checkpoint.
+- Numerical data are labelled illustrative; units, assumptions and method limitations are stated.
+- Corrected a wording issue so a non-zero accumulation example is not incorrectly described as steady-state.
+- The numerical audit record is included; this is an arithmetic/dimensional audit, not independent subject-matter certification.
+
+## Scope boundary
+
+These six sample lessons are an authored first tranche. The full target remains six lessons per course, plus 12 worked examples and 36 solved exercises per course. Native course manifests/routes and learner-facing content are still not implemented. Do not describe the Semester 4 courses as live or complete.
+
+No runtime files, learner progress, generated exports or production deployment were changed.
+
+---
+
 # Current verified checkpoint — 26 December 2026 (Semester 4 Metallurgy curriculum draft authored)
 
 **Verified base:** `d5454b67cc694d6b51c55b3c20c298d95153ee43`.  
