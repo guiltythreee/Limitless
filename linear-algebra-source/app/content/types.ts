@@ -23,7 +23,7 @@ export type Formula = { label: string; text: string };
 
 export type Lesson = {
   id: string;
-  rank: number; // 9 down to 0, as in the product specification
+  rank: number; // legacy internal chapter order: 9 is first, 0 is tenth
   title: string;
   minutes: number;
   description: string;
@@ -36,7 +36,7 @@ export type Lesson = {
 
 export type Rank = { num: number; name: string; detail: string };
 
-// The archive ranks descend from 09 to 00. A sequence with no lessons yet is shown as sealed.
+// Internal ordering metadata for the ten chapters; learners see ordinary chapter numbers.
 export const ranks: Rank[] = [
   { num: 9, name: "Initiate", detail: "Vectors, linear systems, elimination and row reduction" },
   { num: 8, name: "Observer", detail: "Matrix algebra, inverses and LU factorisation" },
