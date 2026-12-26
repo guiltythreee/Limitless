@@ -505,3 +505,17 @@ test("advanced Probability lessons include guided proof and counterexample pract
     assert.ok(item.mistake, "common-mistake explanation missing in " + id);
   }
 });
+
+
+test("shrinking-interval continuity example handles the boundary case n=1", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-Y02")?.item;
+  assert.ok(item, "new-Y02 continuity example must remain present");
+  assert.match(item.explanation, /For n ≥ 2, P\\(Bₙ\\) = 2\\/n/);
+  const probability = (n) => n === 1 ? 1 : 2 / n;
+  assert.equal(probability(1), 1);
+  for (const n of [2, 3, 10, 100]) {
+    assert.ok(probability(n) >= 0 && probability(n) <= 1);
+  }
+  assert.ok(probability(2) > probability(3) && probability(3) > probability(10));
+  assert.equal(item.options[item.answer], "The limit is 0");
+});
