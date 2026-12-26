@@ -88,7 +88,9 @@ The corresponding checkpoint audit now records the same derivation. The model-sp
 
 **Finding:** the draft distinguishes strong from weak error, warns that smooth-payoff weak-order results do not automatically cover discontinuous payoffs, and separates discretisation bias from Monte Carlo variance. The scalar Milstein formula is not incorrectly generalized to multidimensional non-commutative noise.
 
-**Required correction:** pin the precise theorem used for each stated order. State the norm (terminal-time versus supremum/grid norm), coefficient time/state regularity, growth and moment conditions, initial-data assumptions, and differentiability required by the scalar Milstein theorem. For Feynman–Kac, state the Markov setup, terminal/boundary conditions, growth/integrability conditions and the solution class (classical versus weak/viscosity). Numerical slopes remain evidence, not proof.
+**Correction made in this PR:** the Euler–Maruyama strong-order statement is tied to a globally Lipschitz sufficient theorem, a common Brownian driver, an explicit continuous interpolation and a root-mean-square supremum norm. The scalar Milstein order-one statement is tied to globally Lipschitz coefficients with \(C^3\) bounded derivatives and a terminal-time \(L^2\) norm; it is not promoted to a path-supremum result. The weak-order-one statement is tied to a deliberately restrictive smooth, uniformly elliptic compact-state theorem, not asserted automatically for arbitrary real-line models or nonsmooth payoffs. The Feynman–Kac expectation step now states an explicit square-integrability condition sufficient to make the Itô integral a true martingale, and explains the alternative localization/UI route.
+
+**Source status:** Kloeden–Platen, *Numerical Solution of Stochastic Differential Equations* (1995), Chapter 10, Theorems 10.2.2 and 10.6.3, now anchors the strong Euler/Milstein theorem family; Eberle's §3.4 Theorem 3.20 is an independent lecture-note cross-check. Vaes's Theorems 1, 2 and 4 provide an explicit strong-error/interpolation and compact-torus weak-order example. These references materially improve precision, but the chosen book edition and exact theorem hypotheses still need a final direct copy check before publication. Numerical slopes remain evidence, not proof.
 
 ### P2 — Lesson 2: density of elementary predictable processes
 
@@ -148,7 +150,7 @@ The nine lesson checkpoint-solution audit documents contain worked derivations f
 | SDE theorem and Yamada–Watanabe source precision | Needs work |
 | Optional-sampling hypothesis precision | Corrected in this PR |
 | Continuous-time FTAP theorem specification | Publication blocker |
-| Numerical convergence/Feynman–Kac theorem precision | Publication blocker |
+| Numerical convergence/Feynman–Kac theorem precision | Significantly tightened in this PR; final primary-copy and solution-verification checks remain |
 | Problem-bank duplication pass | Corrected in this PR; first-pass cognitive-demand classification completed, transfer/synthesis gap remains |
 
 **Decision:** retain the nine-unit architecture and continue technical corrections. Do not register or publish the subject yet. The next pass should pin primary theorem statements for Lessons 4, 6, 8 and 9, then classify the remaining prompts by actual reasoning demand and finish theorem-source verification. No taxonomy, learner route, assessment registration, progress record or production deployment is authorized by this review.
