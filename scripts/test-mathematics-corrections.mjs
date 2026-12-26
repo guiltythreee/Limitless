@@ -142,7 +142,7 @@ assert.match(combinatoricsLessons, /repeated non-zero root/);
 assert.match(combinatoricsLessons, /repeated zero root means/);
 assert.match(combinatoricsLessons, /formal power series/);
 assert.match(combinatoricsLessons, /coefficient extraction is algebraic/i);
-assert.match(combinatoricsLessons, /no other three points are collinear/i);
+assert.ok(combinatoricsLessons.includes("exactly 4 lie on one line, and no other three points are collinear."));
 assert.ok(combinatoricsLessons.includes("For integers \\(n\\ge0\\) and \\(k\\ge1\\)"));
 assert.ok(combinatoricsLessons.includes("if \\(n<k\\), there are no valid distributions"));
 assert.ok(combinatoricsLessons.includes("For integers \\(n\\ge0\\) and \\(0\\le r\\le n\\)"));
