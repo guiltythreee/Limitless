@@ -330,3 +330,24 @@ Both complete lesson banks were independently solved:
 | priority-set-07 | The uncountable union ⋃ₓ∈ℝ{x}=ℝ is uncountable; countability of a union requires a countable index set in the theorem used above. |
 
 **Updated targeted audit total: 197 questions across sixteen complete lesson banks.** Two repetitive patterns were diversified: counting unions of three atoms became the intersection theorem for σ-algebras, and a countable-union-of-finite-sets repetition became a counterexample showing why the index set must be countable.
+
+
+## 16. Geometric probability — 13/13
+
+| Source | Independent derivation / result |
+|---|---|
+| E81 | The diagonal x+y=1 bisects the unit square: probability 1/2. |
+| E82 | Area ratio for radius 1 inside radius 2: 1²/2²=1/4. |
+| E78 | Uniform interval probability is its length: 0.7−0.2=0.5. |
+| M9 | The complement is the central square of side 1/2 and area 1/4; boundary-strip probability is 3/4. |
+| M10 | The corner triangle for x+y>1.5 has legs 1/2, so area 1/8. |
+| M11 | Breakpoint U gives min(U,1−U)<1/4 iff U<1/4 or U>3/4, total probability 1/2. |
+| M12 | The three pieces form a triangle iff each is shorter than 1/2; the three disjoint failure regions each have probability 1/4, leaving 1/4. |
+| M21 | Under the stated uniform-midpoint model, chord length >√3 iff midpoint radius <1/2; area ratio 1/4. |
+| new-N30 | The two excluded corner triangles each have area (3/4)²/2; hence P(|X−Y|<1/4)=1−9/16=7/16. |
+| legacy-163 | Bertrand's paradox reflects different probability measures induced by different random-chord procedures. |
+| new-F01 | Buffon's needle: P(crossing)=2ℓ/(πd)=1/π≈0.3183 for ℓ=1,d=2. |
+| new-F09 | Three random circle points contain the centre unless all lie in a semicircle; miss probability 3/4, so contain probability 1/4. |
+| new-K32 | Five random circle points lie in some semicircle with probability n/2^(n−1)=5/16. |
+
+**Updated targeted audit total: 210 questions across seventeen complete lesson banks.** The new regression test pins all thirteen keys and checks the geometric areas and Buffon/circle formulas.
