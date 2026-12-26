@@ -519,8 +519,13 @@ test("independent cold-solve checks for stochastic, reliability, inference and s
   const nearOption = (source, expected, tolerance, index) => {
     const text = key(source, index);
     const cleaned = text.replaceAll(",", "").replace("%", "");
-    const [numerator, denominator] = cleaned.split("/");
-    const actual = denominator === undefined ? Number(numerator) : Number(numerator) / Number(denominator);
+    const fraction = cleaned.match(/^(-?\\d+(?:\\.\\d+)?)\\/(-?\\d+(?:\\.\\d+)?)/);
+    const leadingNumber = cleaned.match(/^-?\\d+(?:\\.\\d+)?/);
+    const actual = fraction
+      ? Number(fraction[1]) / Number(fraction[2])
+      : leadingNumber
+        ? Number(leadingNumber[0])
+        : Number.NaN;
     assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
     assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
   };
