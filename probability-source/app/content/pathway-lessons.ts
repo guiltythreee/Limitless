@@ -372,9 +372,9 @@ export const pathwayLessons: Lesson[] = [
     ]
   },
   {
-    id: "generating-functions", rank: 3, title: "Probability Generating Functions & MGFs", minutes: 24,
+    id: "generating-functions", rank: 3, title: "Probability Generating, Moment & Characteristic Functions", minutes: 30,
     description: "Encode a distribution in a function so sums and moments become easier.",
-    objective: "Use PGFs and moment-generating functions to obtain moments and distributions of independent sums.",
+    objective: "Use PGFs, MGFs and characteristic functions to derive moments, distributions of independent sums and the IID central limit theorem.",
     body: [
       "For nonnegative integer-valued X, its probability generating function is G_X(s)=E[s^X]=ΣₖP(X=k)sᵏ. Its coefficients encode the PMF; derivatives at s=1 give factorial moments when they exist.",
       "If X and Y are independent, G_{X+Y}(s)=G_X(s)G_Y(s). This multiplication rule can be simpler than convolving PMFs term by term.",
