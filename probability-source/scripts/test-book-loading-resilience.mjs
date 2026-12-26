@@ -18,6 +18,7 @@ globalThis.window = dom.window;
 globalThis.document = dom.window.document;
 globalThis.localStorage = dom.window.localStorage;
 globalThis.CustomEvent = dom.window.CustomEvent;
+globalThis.Event = dom.window.Event;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const originalFetch = globalThis.fetch;
