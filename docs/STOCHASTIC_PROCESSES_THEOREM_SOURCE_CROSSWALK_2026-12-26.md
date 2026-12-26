@@ -83,7 +83,10 @@ Mendoza-Arriaga and Linetsky, “Time-Changed CIR Default Intensities with Two-S
 - The same example cites Revuz and Yor (1999), Theorem IX.1.7, for the Yamada–Watanabe condition and Theorem IX.3.7 for the one-dimensional comparison result.
 - For the underlying Feller boundary classification, the paper points to Ethier and Kurtz (1986), pp. 366–367, and Borodin and Salminen (2002), Chapter II.
 
-Use this peer-reviewed article as a directly relevant CIR exposition and follow its citations to the underlying boundary-classification results. Before publication, verify the exact edition/page numbering of the cited books. Do not present the article's boundary summary as a substitute for deriving the scale/speed test in the lesson.
+The lesson now derives the relevant Feller integrals rather than inferring a boundary type from the scale integral alone: for (0<\nu<1), the accessibility integral is finite and the speed mass is finite (regular); for (\nu\ge1), the scale endpoint is infinite and the complementary entrance integral is finite (entrance); for (\nu=0), the scale endpoint is finite and the speed mass diverges while the accessibility integral is finite (exit). The endpoint asymptotics are shown explicitly, including the logarithmic (
+u=1) case.
+
+For the general classification after transformation to natural scale, see Kallenberg, *Foundations of Modern Probability*, Theorem 20.12 (Feller boundary behaviour). The CIR-specific extension is checked directly against Mendoza-Arriaga and Linetsky, Example 2.1, which states the same threshold and the standard instantaneously reflecting extension below it. Exact pagination should be aligned with the selected textbook editions before learner-facing publication; do not substitute the article's summary for the lesson's scale/speed derivation.
 
 ### 7. Continuous-time FTAP primary references
 
