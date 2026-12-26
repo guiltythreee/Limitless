@@ -24,6 +24,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "total-probability:2", // repetitive two-source weighted defect-rate average; replaced by a continuous-mixture application.
   "bayes:5", // repeated equal-prior coin likelihood calculation; replaced by posterior-predictive inference for an unknown Bernoulli parameter.
   "total-probability:6", // diagnostic-test posterior is Bayes inference, not a total-probability exercise; replaced by a regime-mixture arrival model.
+  "conditional:16", // repeats the ignorant-host Monty Hall protocol already tested at conditional:4; replaced by a distinct informed-host six-door protocol.
 ]);
 
 export const allQuestions: Q[] = lessons.flatMap((l) =>
