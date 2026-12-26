@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { lessons, ranks, pad2 } from "../content";
-import { allQuestions } from "../lib/questions";
+import { activeQuestions } from "../lib/questions";
 import type { Scope } from "../lib/stats";
 import { GoalCard, StatsPanel, StreakCard } from "./Dashboard";
 
@@ -11,8 +11,8 @@ export default function Analysis() {
   const [rank, setRank] = useState(9);
   const [lessonId, setLessonId] = useState(lessons[0].id);
   const scope: Scope = kind === "all" ? { kind: "all" } : kind === "rank" ? { kind: "rank", rank } : { kind: "lesson", id: lessonId };
-  const pool = allQuestions.filter((q) => kind === "all" || (kind === "rank" ? q.rank === rank : q.lessonId === lessonId)).length;
-  const rankChoices = ranks.filter((r) => allQuestions.some((q) => q.rank === r.num));
+  const pool = activeQuestions.filter((q) => kind === "all" || (kind === "rank" ? q.rank === rank : q.lessonId === lessonId)).length;
+  const rankChoices = ranks.filter((r) => activeQuestions.some((q) => q.rank === r.num));
 
   const control = (
     <div className="flex flex-wrap items-center gap-2">
