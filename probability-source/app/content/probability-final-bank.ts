@@ -1716,7 +1716,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "13/16"
       ],
       "answer": 1,
-      "explanation": "There are 8 length-four strings with no adjacent heads: TTTT, HTTT, THTT, TTHT, TTTH, HTHT, HTTH and THTH. Hence the probability is 8/16=1/2.",
+      "explanation": "There are 8 length-four strings with no adjacent heads: TTTT, HTTT, THTT, TTHT, TTTH, HTHT, HTTH and THTH. Hence the probability is 8/16=1/2. Why the other options are wrong: (A) This counts only five strings, missing three valid arrangements. (C) It counts too many strings by allowing at least one adjacent pair. (D) This is the complement count for at least one adjacent pair, not the requested event.",
       "difficulty": "medium",
       "source": "priority-pcount-01"
     },
@@ -1729,7 +1729,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "2/3"
       ],
       "answer": 1,
-      "explanation": "There are 5 even and 5 odd numbers. Choose two evens and one odd in C(5,2)C(5,1)=50 ways, out of C(10,3)=120 equally likely triples. The probability is 50/120=5/12.",
+      "explanation": "There are 5 even and 5 odd numbers. Choose two evens and one odd in C(5,2)C(5,1)=50 ways, out of C(10,3)=120 equally likely triples. The probability is 50/120=5/12. Why the other options are wrong: (A) This is the probability of drawing three even numbers. (C) It treats the even/odd composition as if the favourable and total counts had a different ratio. (D) This is too large and does not use the without-replacement hypergeometric count.",
       "difficulty": "medium",
       "source": "priority-pcount-02"
     },
@@ -1742,7 +1742,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "1/2"
       ],
       "answer": 1,
-      "explanation": "On each roll, 7 occurs in 6 outcomes and 11 in 2 outcomes. Other sums restart the same situation. Conditioning on the first decisive roll gives 6/(6+2)=3/4.",
+      "explanation": "On each roll, 7 occurs in 6 outcomes and 11 in 2 outcomes. Other sums restart the same situation. Conditioning on the first decisive roll gives 6/(6+2)=3/4. Why the other options are wrong: (A) It reverses the relative counts of 7 and 11. (C) It is not the ratio of the six outcomes giving 7 to the eight decisive outcomes. (D) It incorrectly treats the two sums as equally likely, despite 7 having six representations and 11 only two.",
       "difficulty": "hard",
       "source": "priority-pcount-03"
     },
@@ -1755,7 +1755,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "8/15"
       ],
       "answer": 3,
-      "explanation": "There are 15 non-all-tail outcomes. Eight have a head on the first toss, and all eight automatically satisfy the conditioning event. The conditional probability is 8/15.",
+      "explanation": "There are 15 non-all-tail outcomes. Eight have a head on the first toss, and all eight automatically satisfy the conditioning event. The conditional probability is 8/15. Why the other options are wrong: (A) This is the unconditional probability of a head on the first toss, not the conditional probability. (B) It undercounts the eight qualifying outcomes with a first-toss head. (C) It treats the first toss as equally likely to be a head among the 15 outcomes satisfying the condition, which is not the case.",
       "difficulty": "medium",
       "source": "priority-pcount-04"
     }
@@ -2112,7 +2112,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "32"
       ],
       "answer": 2,
-      "explanation": "The membership patterns create four nonempty atoms: {1,2}=A∩Bᶜ, {3}=A∩B, {4}=Aᶜ∩B and {5}=Aᶜ∩Bᶜ. The generated σ-algebra contains every union of these four atoms, hence 2⁴=16 sets.",
+      "explanation": "The membership patterns create four nonempty atoms: {1,2}=A∩Bᶜ, {3}=A∩B, {4}=Aᶜ∩B and {5}=Aᶜ∩Bᶜ. The generated σ-algebra contains every union of these four atoms, hence 2⁴=16 sets. Why the other options are wrong: (A) Four nonempty atoms generate 16 unions, not 4. (B) This omits some unions of the four atoms. (D) There are only four nonempty membership-pattern atoms, so the generated σ-algebra cannot have 32 members.",
       "difficulty": "hard",
       "source": "priority-set-01"
     },
@@ -2125,7 +2125,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "No; every σ-algebra must contain every singleton."
       ],
       "answer": 2,
-      "explanation": "The complement of {1} in Ω is {2,3,4}, which is not in F. Closure under complements is necessary, so F cannot be a σ-algebra. A σ-algebra need not contain every singleton.",
+      "explanation": "The complement of {1} in Ω is {2,3,4}, which is not in F. Closure under complements is necessary, so F cannot be a σ-algebra. A σ-algebra need not contain every singleton. Why the other options are wrong: (A) Containing ∅ and Ω is necessary but not sufficient. (B) Closure under unions alone does not establish closure under complements; here that closure already fails. (D) A σ-algebra need not contain every singleton, as finite partitions can generate coarser σ-algebras.",
       "difficulty": "medium",
       "source": "priority-set-02"
     },
@@ -2138,7 +2138,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "The intersection must be empty."
       ],
       "answer": 0,
-      "explanation": "A countable union of countable sets is countable. One can enumerate the elements of each Aₙ and arrange the pairs of indices in a countable list. The conclusion does not require the sets to be disjoint.",
+      "explanation": "A countable union of countable sets is countable. One can enumerate the elements of each Aₙ and arrange the pairs of indices in a countable list. The conclusion does not require the sets to be disjoint. Why the other options are wrong: (B) A countable union need not be finite. (C) The union may be countable even when the sets differ; for example, the union of all singleton sets {n} is countable. (D) Countability places no such restriction on the intersection.",
       "difficulty": "medium",
       "source": "priority-set-03"
     },
@@ -2151,7 +2151,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "No nontrivial σ-algebra."
       ],
       "answer": 1,
-      "explanation": "The observation distinguishes outcomes in {X≤0} from those in its complement {X>0}. The σ-algebra generated by one event consists of ∅, Ω, the event and its complement (with possible coincidences in degenerate cases).",
+      "explanation": "The observation distinguishes outcomes in {X≤0} from those in its complement {X>0}. The σ-algebra generated by one event consists of ∅, Ω, the event and its complement (with possible coincidences in degenerate cases). Why the other options are wrong: (A) An observation of one binary event cannot distinguish every outcome unless the event algebra happens to do so. (C) A σ-algebra must include the observed event as well as its complement. (D) The generated σ-algebra always contains at least ∅ and Ω and the event/complement pair, except in degenerate cases where some coincide.",
       "difficulty": "medium",
       "source": "priority-set-04"
     },
@@ -2164,7 +2164,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "Every pair of events in F is independent."
       ],
       "answer": 0,
-      "explanation": "Those are precisely the defining closure requirements for a σ-algebra (with Ω included). They imply closure under countable intersections as well, by De Morgan's law. No claim of containing every subset or independence follows.",
+      "explanation": "Those are precisely the defining closure requirements for a σ-algebra (with Ω included). They imply closure under countable intersections as well, by De Morgan's law. No claim of containing every subset or independence follows. Why the other options are wrong: (B) Closure does not force all subsets to belong to F. (C) An arbitrary partition may contain sets outside F. (D) Closure axioms say nothing about independence.",
       "difficulty": "medium",
       "source": "priority-set-05"
     },
@@ -2177,7 +2177,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "9"
       ],
       "answer": 2,
-      "explanation": "Every measurable event is a union of whole atoms. Each of the three atoms can either be included or excluded independently, giving 2³=8 unions, including ∅ and Ω.",
+      "explanation": "Every measurable event is a union of whole atoms. Each of the three atoms can either be included or excluded independently, giving 2³=8 unions, including ∅ and Ω. Why the other options are wrong: (A) The three atoms are generators, not the complete list of events. (B) It misses unions of two or more atoms. (D) It is not the count of subsets of a nine-element set; each of the three atoms is either included or excluded.",
       "difficulty": "medium",
       "source": "priority-set-06"
     },
@@ -2190,7 +2190,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "The union is countable only if all finite sets have the same size."
       ],
       "answer": 1,
-      "explanation": "Every finite set is countable, and a countable union of countable sets is countable. Overlap and varying finite sizes do not affect the conclusion.",
+      "explanation": "Every finite set is countable, and a countable union of countable sets is countable. Overlap and varying finite sizes do not affect the conclusion. Why the other options are wrong: (A) Finite sets are countable, not uncountable. (C) Disjointness is not needed for a union to be countable. (D) The finite sets may have different sizes; countability is preserved under a countable union.",
       "difficulty": "easy",
       "source": "priority-set-07"
     }
@@ -2487,7 +2487,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         2,
         3
       ],
-      "explanation": "Answer (A, C, D). A, C and D are true; B is false. Step 1: A: P(match)≈0.507 at n=23. Step 2: B is false: it confuses a match with a specific person's birthday. There are C(n,2) pairs, so far fewer people are needed. Step 3: C is the standard approximation ∏(1-k/365)≈ e^(-Σ k/365). Step 4: D is the pigeonhole principle: 366 people, 365 days.",
+      "explanation": "Answer (A, C, D). A, C and D are true; B is false. Step 1: A: P(match)≈0.507 at n=23. Step 2: B is false: it confuses a match with a specific person's birthday. There are C(n,2) pairs, so far fewer people are needed. Step 3: C is the standard approximation ∏(1-k/365)≈ e^(-Σ k/365). Step 4: D is the pigeonhole principle: 366 people, 365 days. The remaining option is wrong because (B) confuses a birthday shared by any pair with a match to one fixed person's birthday; the pairwise collision probability reaches about 0.507 at 23 people. (A), (C) and (D) are correct for the stated equal-day model.",
       "difficulty": "hard",
       "source": "occupancy-b09"
     },
@@ -2529,7 +2529,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         2,
         3
       ],
-      "explanation": "Answer (A, C, D). A, C and D are true; the growth is nln n, not linear. Step 1: A is the main result: sum the stage waits (n)/(n-i+1). Step 2: B is false: nH_n≈ nln n, which grows faster than linearly. Step 3: C: the last stage has i=n, so its expected wait is (n)/(n-n+1)=n. Step 4: D: as i grows the denominator n-i+1 shrinks, so the wait grows.",
+      "explanation": "Answer (A, C, D). A, C and D are true; the growth is nln n, not linear. Step 1: A is the main result: sum the stage waits (n)/(n-i+1). Step 2: B is false: nH_n≈ nln n, which grows faster than linearly. Step 3: C: the last stage has i=n, so its expected wait is (n)/(n-n+1)=n. Step 4: D: as i grows the denominator n-i+1 shrinks, so the wait grows. The remaining option is wrong because (B) ignores the harmonic factor H_n≈log n+γ; nH_n grows on the order of n log n, not linearly. (A), (C) and (D) follow by summing the geometric waiting times for each new type.",
       "difficulty": "hard",
       "source": "coupon-collector-b09"
     },
@@ -2599,7 +2599,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         1,
         3
       ],
-      "explanation": "Answer (A, B, D). A, B, D are true; D_n is only the integer nearest to n!/e. Step 1: A: check D_5=4(9+2)=44. Step 2: B: check D_4=4·2+1=9 and D_5=5·9-1=44. Step 3: C is false: n!/e is not an integer, e.g. 4!/e≈8.83. Step 4: D follows from D_n/n!=Σ_(k≤ n)(-1)^k/k!→ e^(-1).",
+      "explanation": "Answer (A, B, D). A, B, D are true; D_n is only the integer nearest to n!/e. Step 1: A: check D_5=4(9+2)=44. Step 2: B: check D_4=4·2+1=9 and D_5=5·9-1=44. Step 3: C is false: n!/e is not an integer, e.g. 4!/e≈8.83. Step 4: D follows from D_n/n!=Σ_(k≤ n)(-1)^k/k!→ e^(-1). The remaining option is wrong because (C) is not exact: D_n is the nearest integer to n!/e for n≥1, while D_n/n! approaches e^(−1). The recurrence and limit in (A), (B) and (D) are valid.",
       "difficulty": "medium",
       "source": "random-permutations-b06"
     },
@@ -2899,7 +2899,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         1,
         3
       ],
-      "explanation": "Answer (A, B, D). A, B, D are true; C reverses the conditional. Step 1: A: P(·| B) is a probability, so complements add to 1. Step 2: B: A∩ B∩ B=A∩ B, so both sides equal (P(A∩ B))/(P(B)). Step 3: C is false in general (the numerators agree but denominators P(B) and P(A) differ). Step 4: D: if A⊆ B then A∩ B=A.",
+      "explanation": "Answer (A, B, D). A, B, D are true; C reverses the conditional. Step 1: A: P(·| B) is a probability, so complements add to 1. Step 2: B: A∩ B∩ B=A∩ B, so both sides equal (P(A∩ B))/(P(B)). Step 3: C is false in general (the numerators agree but denominators P(B) and P(A) differ). Step 4: D: if A⊆ B then A∩ B=A. The remaining option is wrong because (C) reverses the conditioning event; P(A|B) and P(B|A) generally have different denominators. (A), (B) and (D) follow directly from conditional probability and A⊆B.",
       "difficulty": "hard",
       "source": "conditional-b09"
     },
@@ -2961,7 +2961,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "0.7000"
       ],
       "answer": 2,
-      "explanation": "The joint probability of supplier 2 and a defect is 0.30·0.06=0.018. The total defect probability is 0.70·0.02+0.30·0.06=0.032. The posterior is 0.018/0.032=0.5625. (A) is the prior supplier share; (B) is the complementary posterior; (D) is neither the prior nor the posterior.",
+      "explanation": "The joint probability of supplier 2 and a defect is 0.30·0.06=0.018. The total defect probability is 0.70·0.02+0.30·0.06=0.032. The posterior is 0.018/0.032=0.5625. (A) is the prior supplier share; (B) is the complementary posterior; (D) is neither the prior nor the posterior. Why the other options are wrong: (A) This is the prior probability of supplier 2, before observing a defect. (B) This is the posterior probability of supplier 1, the complementary event. (D) It is not obtained from either the prior or the correctly normalised joint defect probabilities.",
       "difficulty": "hard",
       "source": "new-P11"
     },
@@ -3045,7 +3045,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         0,
         1
       ],
-      "explanation": "Answer (A, B). Complements of independent events stay independent. Step 1: A: P(A∩ B^c)=P(A)-P(A∩ B)=P(A)(1-P(B))=P(A)P(B^c). Step 2: B: apply the same argument again to the pair (A,B^c). Step 3: C is false: P(A∩ A)=P(A)≠P(A)^2 unless P(A)∈(0,1). Step 4: D is false in general: A∩ B⊆ A∪ B, so the intersection is P(A∩ B), not the product.",
+      "explanation": "Answer (A, B). Complements of independent events stay independent. Step 1: A: P(A∩ B^c)=P(A)-P(A∩ B)=P(A)(1-P(B))=P(A)P(B^c). Step 2: B: apply the same argument again to the pair (A,B^c). Step 3: C is false: P(A∩ A)=P(A)≠P(A)^2 unless P(A)∈(0,1). Step 4: D is false in general: A∩ B⊆ A∪ B, so the intersection is P(A∩ B), not the product. The remaining option is wrong because (C) compares A with itself: P(A∩A)=P(A), which equals P(A)^2 only in the degenerate cases P(A)=0 or 1. The pair in (D) is also not independent in general because A∩B is contained in A∪B.",
       "difficulty": "medium",
       "source": "independence-b03"
     },
@@ -3125,7 +3125,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         2,
         3
       ],
-      "explanation": "Answer (A, C, D). A, C, D are true; B is false. Step 1: A holds by the definition of the experiment. Step 2: B is false: P(H_1∩ H_2)=0.53≠0.49=0.7·0.7. Step 3: C: P(H_2| H_1)=0.53/0.7≈0.757>0.7. Step 4: D: it rises from (1)/(2) to (9)/(14).",
+      "explanation": "Answer (A, C, D). A, C, D are true; B is false. Step 1: A holds by the definition of the experiment. Step 2: B is false: P(H_1∩ H_2)=0.53≠0.49=0.7·0.7. Step 3: C: P(H_2| H_1)=0.53/0.7≈0.757>0.7. Step 4: D: it rises from (1)/(2) to (9)/(14). The remaining option is wrong because (B) marginalising over the unknown coin creates dependence: observing a head makes the biased coin more likely, which raises the chance of another head. Conditional independence given the coin choice does not imply unconditional independence.",
       "difficulty": "medium",
       "source": "repair-305"
     },
@@ -3230,7 +3230,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         2,
         3
       ],
-      "explanation": "Answer (A, C, D). A, C, D true; B is false (two-dice example). Step 1: A: there are 2^n subsets, minus the empty set and the n singletons. Step 2: B is false: first die odd, second die odd, sum odd is pairwise but not mutually independent. Step 3: C: P(A∩ B)=0=0·P(B). Step 4: D: P(A^c)=0 forces P(B∩ A^c)=0, so P(A∩ B)=P(B)=1·P(B).",
+      "explanation": "Answer (A, C, D). A, C, D true; B is false (two-dice example). Step 1: A: there are 2^n subsets, minus the empty set and the n singletons. Step 2: B is false: first die odd, second die odd, sum odd is pairwise but not mutually independent. Step 3: C: P(A∩ B)=0=0·P(B). Step 4: D: P(A^c)=0 forces P(B∩ A^c)=0, so P(A∩ B)=P(B)=1·P(B). The remaining option is wrong because (B) pairwise independence does not imply mutual independence; the standard three-event parity construction is pairwise independent but not jointly independent. (A), (C) and (D) are true under the stated definitions.",
       "difficulty": "hard",
       "source": "independence-b09"
     },
@@ -3318,7 +3318,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "hᵢ = Σⱼ Pⱼᵢhⱼ"
       ],
       "answer": 1,
-      "explanation": "The Markov property and the law of total probability give hᵢ=ΣⱼPᵢⱼhⱼ, with the absorbing boundary values included. The added 1 belongs to expected time; P(i∈U) is not a hitting probability from a transient state; the final expression uses incoming rather than outgoing transition probabilities.",
+      "explanation": "The Markov property and the law of total probability give hᵢ=ΣⱼPᵢⱼhⱼ, with the absorbing boundary values included. The added 1 belongs to expected time; P(i∈U) is not a hitting probability from a transient state; the final expression uses incoming rather than outgoing transition probabilities. The other options are wrong because (A) adds the one-step cost used for expected hitting time, not a hitting probability. (C) is only the immediate-state indicator and ignores future paths. (D) uses incoming transition probabilities Pⱼᵢ rather than the outgoing row Pᵢⱼ.",
       "difficulty": "medium",
       "source": "legacy-325"
     },
@@ -3343,7 +3343,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "h=1 on both L and U"
       ],
       "answer": 2,
-      "explanation": "Starting in L means the target U has not been reached first, so h=0; starting in U means the target has already been reached, so h=1. The other options reverse or erase the boundary conditions.",
+      "explanation": "Starting in L means the target U has not been reached first, so h=0; starting in U means the target has already been reached, so h=1. The other options reverse or erase the boundary conditions. Why the other options are wrong: (A) reverses success and failure at both absorbing boundaries. (B) incorrectly assigns zero probability to starting in the target set U. (D) incorrectly assigns success probability one to starting in L.",
       "difficulty": "medium",
       "source": "new-P10"
     },
@@ -3356,7 +3356,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "(I−Q)h=r"
       ],
       "answer": 3,
-      "explanation": "The first-step equations are h=Qh+r. Rearranging gives (I−Q)h=r. The other options do not represent the stated outgoing-transition convention.",
+      "explanation": "The first-step equations are h=Qh+r. Rearranging gives (I−Q)h=r. The other options do not represent the stated outgoing-transition convention. Why the other options are wrong: (A) has the wrong sign when rearranging h=Qh+r. (B) omits the continuation term Qh. (C) transposes Q and therefore uses incoming rather than outgoing transition probabilities under the stated row convention.",
       "difficulty": "medium",
       "source": "new-N23"
     },
@@ -3369,7 +3369,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "It follows from independence of all states"
       ],
       "answer": 0,
-      "explanation": "The next state partitions the possible paths, and the Markov property makes the future hitting probability depend on that next state. Symmetry and a uniform stationary law are unnecessary; states in a Markov chain are generally dependent.",
+      "explanation": "The next state partitions the possible paths, and the Markov property makes the future hitting probability depend on that next state. Symmetry and a uniform stationary law are unnecessary; states in a Markov chain are generally dependent. Why the other options are wrong: (B) symmetry is not required for first-step analysis. (C) hitting probabilities do not depend on a stationary distribution being uniform. (D) Markov states are generally dependent; the Markov property is conditional dependence only on the current state.",
       "difficulty": "medium",
       "source": "new-F16"
     },
@@ -3406,7 +3406,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "The transition matrix is symmetric"
       ],
       "answer": 0,
-      "explanation": "If no closed class can trap the process outside the absorbing sets, every transient state eventually reaches an absorbing set with probability one. Row sums are required for any transition matrix but do not ensure absorption; an absorbing state may be unreachable; symmetry is irrelevant.",
+      "explanation": "If no closed class can trap the process outside the absorbing sets, every transient state eventually reaches an absorbing set with probability one. Row sums are required for any transition matrix but do not ensure absorption; an absorbing state may be unreachable; symmetry is irrelevant. Why the other options are wrong: (B) stochastic row sums are required but do not rule out a closed non-absorbing class. (C) an absorbing state may exist but be unreachable from some transient states. (D) symmetry does not rule out closed classes outside the target absorbing sets.",
       "difficulty": "hard",
       "source": "new-F40"
     }
@@ -3525,7 +3525,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "(0.9/0.1)² regardless of prevalence"
       ],
       "answer": 1,
-      "explanation": "Conditional independence makes the two likelihood ratios multiply. Each positive test contributes LR=0.9/0.1=9, so posterior odds equal prior odds multiplied by 9². The prior odds do not disappear; omitting them is the base-rate error.",
+      "explanation": "Conditional independence makes the two likelihood ratios multiply. Each positive test contributes LR=0.9/0.1=9, so posterior odds equal prior odds multiplied by 9². The prior odds do not disappear; omitting them is the base-rate error. Why the other options are wrong: (A) uses only one likelihood ratio even though there are two conditionally independent positive tests. (C) reverses the likelihood ratio and would reduce rather than increase the prior odds. (D) discards the prior odds, which are essential when the condition is rare.",
       "difficulty": "hard",
       "source": "priority-simpson-01"
     },
@@ -3538,7 +3538,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "A weighted average cannot reverse the ordering of its component rates."
       ],
       "answer": 0,
-      "explanation": "A can be used disproportionately in the harder stratum while B is used more in the easier stratum. Different group weights can reverse the aggregate comparison even when A wins within every stratum; this is Simpson's paradox.",
+      "explanation": "A can be used disproportionately in the harder stratum while B is used more in the easier stratum. Different group weights can reverse the aggregate comparison even when A wins within every stratum; this is Simpson's paradox. Why the other options are wrong: (B) contradicts the premise that A has a higher rate in both strata. (C) Independence of the strata is not required for a Simpson reversal. (D) A weighted average can reverse the ordering when the two treatments use different subgroup weights.",
       "difficulty": "medium",
       "source": "priority-simpson-02"
     },
@@ -3551,7 +3551,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "100:1"
       ],
       "answer": 0,
-      "explanation": "Prior odds are 1:999. Multiplying by a likelihood ratio of 100 gives posterior odds 100:999, approximately 1:10. A likelihood ratio changes prior odds; it is not itself the posterior probability.",
+      "explanation": "Prior odds are 1:999. Multiplying by a likelihood ratio of 100 gives posterior odds 100:999, approximately 1:10. A likelihood ratio changes prior odds; it is not itself the posterior probability. Why the other options are wrong: (B) is the likelihood ratio itself, not the posterior odds after accounting for prior odds. (C) ignores the evidence update. (D) confuses posterior odds with the likelihood ratio and omits the prior base rate.",
       "difficulty": "medium",
       "source": "priority-simpson-03"
     },
@@ -3564,7 +3564,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "The overall number of patients alone."
       ],
       "answer": 1,
-      "explanation": "The aggregate rate is a weighted average. To assess confounding by group composition, inspect the stratum-specific rates and the treatment-specific weights in each stratum. The overall total alone cannot reveal a reversal.",
+      "explanation": "The aggregate rate is a weighted average. To assess confounding by group composition, inspect the stratum-specific rates and the treatment-specific weights in each stratum. The overall total alone cannot reveal a reversal. Why the other options are wrong: (A) rounding precision does not reveal confounding by subgroup composition. (C) treatment labels have no probabilistic relevance. (D) an overall sample size alone does not reveal subgroup weights or within-stratum outcomes.",
       "difficulty": "medium",
       "source": "priority-simpson-04"
     },
@@ -3594,7 +3594,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         1,
         3
       ],
-      "explanation": "Answer (A, B, D). A, B, D true; C false. Step 1: A is total probability. Step 2: B: the kidney-stone numbers are a real example. Step 3: C is false: the paradox is a feature of weighted averages, not a data error. Step 4: D: it compares like with like.",
+      "explanation": "Answer (A, B, D). A, B, D true; C false. Step 1: A is total probability. Step 2: B: the kidney-stone numbers are a real example. Step 3: C is false: the paradox is a feature of weighted averages, not a data error. Step 4: D: it compares like with like. Why the other options are wrong: (C) a reversal does not imply recording error; it can arise from legitimate weighting. The other three statements describe the weighted-average mechanism and the need to compare like with like when the stratifying variable is a relevant cause.",
       "difficulty": "medium",
       "source": "simpson-prosecutor-b06"
     },
@@ -3637,7 +3637,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         1,
         3
       ],
-      "explanation": "Answer (A, B, D). C is correct Bayesian reasoning; the others are fallacies. Step 1: A is the prosecutor's fallacy. Step 2: B is the defence attorney's fallacy: the match still sharply raises the odds of guilt (from 1:10^7 to about 1:10). Step 3: C is the odds form of Bayes' rule, which is valid. Step 4: D ignores the base rate.",
+      "explanation": "Answer (A, B, D). C is correct Bayesian reasoning; the others are fallacies. Step 1: A is the prosecutor's fallacy. Step 2: B is the defence attorney's fallacy: the match still sharply raises the odds of guilt (from 1:10^7 to about 1:10). Step 3: C is the odds form of Bayes' rule, which is valid. Step 4: D ignores the base rate. The correct option is (C): multiplying prior odds by a likelihood ratio is exactly Bayes' rule in odds form. (A) confuses the probability of a match under innocence with the posterior probability of innocence. (B) ignores the probability of a match under guilt and the prior odds. (D) treats accuracy as a posterior probability while ignoring prevalence and the false-positive rate.",
       "difficulty": "hard",
       "source": "simpson-prosecutor-b09"
     }
@@ -4245,7 +4245,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "10"
       ],
       "answer": 2,
-      "explanation": "Use total variance: E[Var(X|J)]+Var(E[X|J]) = (2+6)/2 + Var(2,6) = 4+4=8.",
+      "explanation": "Use total variance: E[Var(X|J)]+Var(E[X|J]) = (2+6)/2 + Var(2,6) = 4+4=8. Why the other options are wrong: (A) is only E[Var(X|J)] and omits the between-component variance. (B) omits the between-component term and also miscalculates the conditional variance contribution. (D) overstates the sum of within- and between-component variation.",
       "difficulty": "hard",
       "source": "priority-dist-01"
     },
@@ -4258,7 +4258,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "1−(1−p)³"
       ],
       "answer": 0,
-      "explanation": "The event requires the next two trials to fail before a success can occur on the third trial or later. By the memoryless property, its probability is (1−p)².",
+      "explanation": "The event requires the next two trials to fail before a success can occur on the third trial or later. By the memoryless property, its probability is (1−p)². Why the other options are wrong: (B) requires three consecutive failures, not two. (C) requires two failures followed by a success, rather than at least three trials before the first success. (D) is the probability of at least one success within the first three trials, the complement of the event asked.",
       "difficulty": "medium",
       "source": "priority-dist-02"
     },
@@ -4271,7 +4271,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "Geometric(1/13)"
       ],
       "answer": 2,
-      "explanation": "The draws are without replacement, so the indicators are dependent. The exact count is hypergeometric with population size 52, four aces and sample size 8. The binomial model is only an approximation.",
+      "explanation": "The draws are without replacement, so the indicators are dependent. The exact count is hypergeometric with population size 52, four aces and sample size 8. The binomial model is only an approximation. Why the other options are wrong: (A) assumes independent draws with replacement. (B) is a Poisson approximation, not the exact finite-population model. (D) models the waiting time to a first success, not the number of aces in a fixed-size sample.",
       "difficulty": "medium",
       "source": "priority-dist-03"
     },
@@ -4284,7 +4284,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "X must be nonnegative."
       ],
       "answer": 1,
-      "explanation": "Chebyshev gives P(|X−E[X]|≥6)≤Var(X)/6²=9/36=1/4. The first two moments do not determine a normal distribution, an exact tail probability or nonnegativity.",
+      "explanation": "Chebyshev gives P(|X−E[X]|≥6)≤Var(X)/6²=9/36=1/4. The first two moments do not determine a normal distribution, an exact tail probability or nonnegativity. Why the other options are wrong: (A) the first two moments do not determine a normal law. (C) Chebyshev gives an upper bound, not an exact tail probability. (D) a variable with mean 4 and variance 9 can take negative values.",
       "difficulty": "medium",
       "source": "priority-dist-04"
     }
@@ -4403,7 +4403,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "0.3000"
       ],
       "answer": 0,
-      "explanation": "The first 7 trials must contain exactly 3 successes, and trial 8 must be a success: C(7,3)(0.3)⁴(0.7)⁴≈0.0681.",
+      "explanation": "The first 7 trials must contain exactly 3 successes, and trial 8 must be a success: C(7,3)(0.3)⁴(0.7)⁴≈0.0681. Why the other options are wrong: (B) omits the choice of which three of the first seven trials are successes. (C) counts the probability of four successes in a particular arrangement incorrectly. (D) is the success probability of a single trial, not the probability that the fourth success occurs on trial eight.",
       "difficulty": "medium",
       "source": "priority-negbin-01"
     },
@@ -4416,7 +4416,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "8"
       ],
       "answer": 2,
-      "explanation": "The expected wait for a geometric(p) success is 1/p. The stages are sequential, so linearity of expectation gives 1/(1/2)+1/(1/4)=2+4=6.",
+      "explanation": "The expected wait for a geometric(p) success is 1/p. The stages are sequential, so linearity of expectation gives 1/(1/2)+1/(1/4)=2+4=6. Why the other options are wrong: (A) counts only the first stage's expected wait. (B) undercounts the second stage's mean waiting time. (D) adds the two success probabilities' reciprocals incorrectly; the correct sum is 2+4=6.",
       "difficulty": "medium",
       "source": "priority-negbin-02"
     },
@@ -4429,7 +4429,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "10"
       ],
       "answer": 0,
-      "explanation": "After four tails, the process still needs three heads. The expected additional waiting time for three successes with p=1/2 is 3/(1/2)=6.",
+      "explanation": "After four tails, the process still needs three heads. The expected additional waiting time for three successes with p=1/2 is 3/(1/2)=6. Why the other options are wrong: (B) adds one unnecessary expected toss. (C) and (D) are larger than the negative-binomial mean 3/(1/2)=6 and do not follow from the memoryless property after four tails.",
       "difficulty": "hard",
       "source": "priority-negbin-03"
     },
@@ -4442,7 +4442,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "The number of successes in a fixed number of trials."
       ],
       "answer": 1,
-      "explanation": "Concatenating two independent waiting periods to a success gives the waiting time until the second success. This is a negative-binomial waiting time, with support starting at 2.",
+      "explanation": "Concatenating two independent waiting periods to a success gives the waiting time until the second success. This is a negative-binomial waiting time, with support starting at 2. Why the other options are wrong: (A) stops at the first success rather than the second. (C) counts failures before one success, not the total trials to two successes. (D) is a binomial count for a fixed number of trials, whereas this is a waiting time.",
       "difficulty": "medium",
       "source": "priority-negbin-04"
     }
@@ -4496,7 +4496,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "0.8"
       ],
       "answer": 0,
-      "explanation": "E[X]=0·0.2+1·0.5+2·0.3=1.1. (B) omits the contribution from X=2; (C) overweights the largest value; (D) treats the probability at X=0 as if it contributed a positive value.",
+      "explanation": "E[X]=0·0.2+1·0.5+2·0.3=1.1. (B) omits the contribution from X=2; (C) overweights the largest value; (D) treats the probability at X=0 as if it contributed a positive value. Why the other options are wrong: (B) omits the contribution 2(0.3)=0.6. (C) overweights the contribution from X=2. (D) does not apply E[X]=ΣxP(X=x) to the stated support and probabilities.",
       "difficulty": "medium",
       "source": "new-N37"
     },
@@ -4535,7 +4535,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "0.96"
       ],
       "answer": 2,
-      "explanation": "E[X]=−0.2+0+0.6=0.4 and E[X²]=0.2+0+1.2=1.4. Therefore Var(X)=E[X²]−E[X]²=1.4−0.16=1.24. (B) is the second moment before subtracting the squared mean; the other values use an incorrect mean or second-moment calculation.",
+      "explanation": "E[X]=−0.2+0+0.6=0.4 and E[X²]=0.2+0+1.2=1.4. Therefore Var(X)=E[X²]−E[X]²=1.4−0.16=1.24. (B) is the second moment before subtracting the squared mean; the other values use an incorrect mean or second-moment calculation. Why the other options are wrong: (A) subtracts an incorrect squared mean. (B) is E[X²], the second moment, before subtracting E[X]². (D) uses an incorrect second-moment calculation.",
       "difficulty": "hard",
       "source": "new-F14"
     },
@@ -5340,7 +5340,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "G′(1)/2"
       ],
       "answer": 2,
-      "explanation": "G(−1)=Σₙ(−1)ⁿP(X=n)=P(X even)−P(X odd). Since the two probabilities sum to 1, solving gives P(X even)=(1+G(−1))/2.",
+      "explanation": "G(−1)=Σₙ(−1)ⁿP(X=n)=P(X even)−P(X odd). Since the two probabilities sum to 1, solving gives P(X even)=(1+G(−1))/2. Why the other options are wrong: (A) is the difference between even and odd probabilities, not the even probability itself. (B) gives the odd probability. (D) is related to the mean E[X], not the parity probability.",
       "difficulty": "hard",
       "source": "priority-gf-01"
     },
@@ -5353,7 +5353,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "Geometric(0.6)"
       ],
       "answer": 1,
-      "explanation": "Independent thinning of a Poisson count produces a Poisson count with mean λp=3(0.2)=0.6. This follows from the probability generating function G(s)=exp(3(s−1)); after thinning it becomes exp(0.6(s−1)).",
+      "explanation": "Independent thinning of a Poisson count produces a Poisson count with mean λp=3(0.2)=0.6. This follows from the probability generating function G(s)=exp(3(s−1)); after thinning it becomes exp(0.6(s−1)). Why the other options are wrong: (A) thinning reduces the Poisson rate; it does not leave it unchanged. (C) treats the Poisson number of arrivals as a fixed number of Bernoulli trials. (D) is not the distribution produced by independent thinning.",
       "difficulty": "hard",
       "source": "priority-gf-02"
     },
@@ -5366,7 +5366,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "G_X(G_Y(s)), by composition."
       ],
       "answer": 1,
-      "explanation": "G_{X+Y}(s)=E[s^{X+Y}]=E[s^Xs^Y]. Independence factors this expectation into E[s^X]E[s^Y], giving the product of the two PGFs.",
+      "explanation": "G_{X+Y}(s)=E[s^{X+Y}]=E[s^Xs^Y]. Independence factors this expectation into E[s^X]E[s^Y], giving the product of the two PGFs. Why the other options are wrong: (A) independence factors the expectation of the product; it does not turn it into a sum. (C) a quotient is not the transform of a sum. (D) composition is not the operation for independent sums; multiplication is.",
       "difficulty": "medium",
       "source": "priority-gf-03"
     },
@@ -5379,7 +5379,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "3/4"
       ],
       "answer": 1,
-      "explanation": "G(−1)=0, so P(X even)=(1+G(−1))/2=1/2.",
+      "explanation": "G(−1)=0, so P(X even)=(1+G(−1))/2=1/2. Why the other options are wrong: (A), (C) and (D) do not equal (1+G(−1))/2 when G(−1)=0. The parity identity follows by separating even and odd terms in the PGF.",
       "difficulty": "medium",
       "source": "priority-gf-04"
     },
@@ -5775,7 +5775,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "1/2"
       ],
       "answer": 1,
-      "explanation": "For independent exponentials, the probability that a given component is the minimum is its rate divided by the sum of rates. Thus the probability is 2/(2+3+4)=2/9.",
+      "explanation": "For independent exponentials, the probability that a given component is the minimum is its rate divided by the sum of rates. Thus the probability is 2/(2+3+4)=2/9. Why the other options are wrong: (A) is the probability that the rate-1 component fails first. (C) ignores the total rate of all three components. (D) is not proportional to the rate-2 component's share of the total hazard.",
       "difficulty": "medium",
       "source": "priority-order-01"
     },
@@ -5788,7 +5788,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "0.8"
       ],
       "answer": 1,
-      "explanation": "The minimum exceeds 0.2 exactly when all five observations exceed 0.2. Independence gives (0.8)⁵=0.32768.",
+      "explanation": "The minimum exceeds 0.2 exactly when all five observations exceed 0.2. Independence gives (0.8)⁵=0.32768. Why the other options are wrong: (A) is the threshold itself, not the probability all five observations exceed it. (C) uses the wrong power. (D) is the probability one observation exceeds 0.2, not all five independently.",
       "difficulty": "medium",
       "source": "priority-order-02"
     },
@@ -5801,7 +5801,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "0.1296"
       ],
       "answer": 1,
-      "explanation": "All four values must lie in (0.2,0.5), an interval of length 0.3. Independence gives 0.3⁴=0.0081.",
+      "explanation": "All four values must lie in (0.2,0.5), an interval of length 0.3. Independence gives 0.3⁴=0.0081. Why the other options are wrong: (A) uses the wrong interval length and its fourth power. (C) uses interval length 0.5 rather than 0.3. (D) uses the complement interval length 0.6 rather than the required interval length 0.3.",
       "difficulty": "hard",
       "source": "priority-order-03"
     },
@@ -5814,7 +5814,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "4"
       ],
       "answer": 0,
-      "explanation": "The minimum of independent exponential variables is exponential with rate equal to the sum, 1+3=4. Its expected value is 1/4.",
+      "explanation": "The minimum of independent exponential variables is exponential with rate equal to the sum, 1+3=4. Its expected value is 1/4. Why the other options are wrong: (B) is not the mean of the minimum; the combined hazard rate is 4. (C) is the mean lifetime of the slower component alone. (D) is the combined rate, not its reciprocal waiting-time mean.",
       "difficulty": "medium",
       "source": "priority-order-04"
     }
@@ -6584,7 +6584,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "0.320"
       ],
       "answer": 0,
-      "explanation": "For IID observations with finite positive variance, the CLT gives √n(X̄−μ)/σ⇒N(0,1), and S→σ in probability. Slutsky's theorem therefore gives T⇒N(0,1), so P(|T|>1.96)≈0.05. The approximation is asymptotic, not an exact finite-sample Student-t result unless additional distributional assumptions hold.",
+      "explanation": "For IID observations with finite positive variance, the CLT gives √n(X̄−μ)/σ⇒N(0,1), and S→σ in probability. Slutsky's theorem therefore gives T⇒N(0,1), so P(|T|>1.96)≈0.05. The approximation is asymptotic, not an exact finite-sample Student-t result unless additional distributional assumptions hold. Why the other options are wrong: (B) is the one-sided tail probability, not the two-sided probability. (C) doubles the approximate two-sided tail. (D) is far too large for a standard-normal two-sided tail beyond 1.96.",
       "difficulty": "medium",
       "source": "new-W01"
     },
@@ -6649,7 +6649,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "0.0006"
       ],
       "answer": 2,
-      "explanation": "For IID observations with finite variance, Var(X̄)=4/100=0.04 and the CLT gives the approximate normal law stated. The delta method gives Var(g(X̄))≈g′(μ)²Var(X̄). For g(x)=√x, g′(4)=1/(2√4)=1/4, so the variance is (1/4)²×0.04=0.0025.",
+      "explanation": "For IID observations with finite variance, Var(X̄)=4/100=0.04 and the CLT gives the approximate normal law stated. The delta method gives Var(g(X̄))≈g′(μ)²Var(X̄). For g(x)=√x, g′(4)=1/(2√4)=1/4, so the variance is (1/4)²×0.04=0.0025. Why the other options are wrong: (A) leaves the variance unchanged instead of applying the derivative factor. (B) multiplies by the derivative rather than its square. (D) uses an incorrect derivative or scaling factor.",
       "difficulty": "hard",
       "source": "new-W02"
     },
