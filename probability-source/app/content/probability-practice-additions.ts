@@ -62,7 +62,16 @@ export const probabilityPracticeAdditions: Record<string, Example[]> = {
         "List the four equally likely values of (X,Y), then calculate Z.",
         "For each pair, check whether all four binary pairs occur with probability 1/4.",
         "Compare P(X=0,Y=0,Z=0) with P(X=0)P(Y=0)P(Z=0).",
-        practice(
+      ],
+      "Every pair is independent, but the triple is not: P(X=Y=Z=0)=1/4, whereas the product of the three marginal probabilities is 1/8.",
+      [
+        "The four equally likely triples are (0,0,0), (0,1,1), (1,0,1) and (1,1,0).",
+        "Projecting onto any two coordinates gives each of (0,0), (0,1), (1,0), (1,1) exactly once. Each pair therefore has the product Bernoulli(1/2) law.",
+        "The event {X=0,Y=0,Z=0} is the single outcome (0,0,0), so its probability is 1/4. Mutual independence would make it 1/8. Contradiction.",
+      ],
+      "Assuming pairwise independence lets probabilities factor for every intersection. It only guarantees factorisation for intersections involving at most two variables.",
+    ),
+    practice(
       "Derivation · A common cause creates marginal dependence",
       "interview",
       "Let S be Bernoulli(1/2). Conditional on S, let X and Y be independent Bernoulli variables with success probability 0.9 when S=1 and 0.1 when S=0. Compute P(X=1), P(Y=1), P(X=1,Y=1), and Cov(X,Y). Explain why conditional independence does not imply independence.",
@@ -97,16 +106,6 @@ export const probabilityPracticeAdditions: Record<string, Example[]> = {
         "Conditional independence would require this joint probability to equal (1/2)(1/2)=1/4. It does not.",
       ],
       "Independence is not generally preserved under conditioning. Always test the factorisation in the conditional probability model rather than carrying over an unconditional conclusion.",
-    ),
-
-  ],
-      "Every pair is independent, but the triple is not: P(X=Y=Z=0)=1/4, whereas the product of the three marginal probabilities is 1/8.",
-      [
-        "The four equally likely triples are (0,0,0), (0,1,1), (1,0,1) and (1,1,0).",
-        "Projecting onto any two coordinates gives each of (0,0), (0,1), (1,0), (1,1) exactly once. Each pair therefore has the product Bernoulli(1/2) law.",
-        "The event {X=0,Y=0,Z=0} is the single outcome (0,0,0), so its probability is 1/4. Mutual independence would make it 1/8. Contradiction.",
-      ],
-      "Assuming pairwise independence lets probabilities factor for every intersection. It only guarantees factorisation for intersections involving at most two variables.",
     ),
   ],
   "total-probability": [
