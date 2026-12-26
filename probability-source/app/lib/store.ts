@@ -517,7 +517,8 @@ function rewardAssessment(t: TestRecord, prior: RewardRecord[]) {
 export function recordAttemptsBatch(inputs: AttemptInput[], rewardActivity = true): Attempt[] {
   ensureLoaded();
   if (!Array.isArray(inputs) || !inputs.length) return [];
-  const prepared = prepareAttempts(inputs);
+  const activeInputs = inputs.filter((input) => !questionByKey[input.q]?.archived);
+  const prepared = prepareAttempts(activeInputs);
   if (!prepared.attempts.length) return [];
   const rewards: RewardRecord[] = [];
   if (rewardActivity) {
@@ -592,7 +593,9 @@ export function recordTestWithAttempts(t: TestRecord, inputs: AttemptInput[]): A
   // Repeated finish callbacks carrying the same assessment identity do not
   // append attempts, tests, or duplicate ledger rows.
   if (state.tests.some((existing) => existing.id === t.id)) return [];
-  const prepared = prepareAttempts(Array.isArray(inputs) ? inputs : []);
+  const activeInputs = (Array.isArray(inputs) ? inputs : []).filter((input) => !questionByKey[input.q]?.archived);
+  if (t.results.some((result) => questionByKey[result.q]?.archived)) return [];
+  const prepared = prepareAttempts(activeInputs);
   const rewards = rewardAssessment(t, [...state.rewardLedger]);
   rewards.push(...verifiedMasteryRewards(
     [...state.attempts, ...prepared.attempts],
@@ -617,6 +620,7 @@ export function recordTest(t: TestRecord) {
 /** Saves a half-finished question. Does not re-render anything; it only protects against refreshes. */
 export function saveDraft(q: string, draft: Draft) {
   ensureLoaded();
+  if (questionByKey[q]?.archived) return;
   state = { ...state, drafts: { ...state.drafts, [q]: draft } };
   persist();
 }
