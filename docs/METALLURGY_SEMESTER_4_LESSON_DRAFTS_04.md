@@ -1,0 +1,591 @@
+# Metallurgy Semester 4 — authored lesson samples, tranche 4
+
+**Status:** Draft teaching content for academic review.  
+**Companion documents:** `METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md` and lesson-draft tranches 1–3.  
+**Scope:** Lesson 4 for each of MT251–MT256. Each lesson contains four teaching sections, a formula sheet, two worked examples, six solved practice items and a cumulative checkpoint. Numerical values are illustrative, not NITK laboratory or plant data.
+
+---
+
+# MT251 — Transport Phenomena
+
+## Lesson 4: Heat transport — conduction, convection and radiation
+
+### 4.1 Heat flux and Fourier's law
+
+Heat transfer is energy transfer caused by a temperature difference. In a stationary solid, conduction transfers energy through microscopic interactions without bulk material motion. Fourier's law in one dimension is
+`q''_x=-k(dT/dx)`,
+where `q''` is heat flux in `W m⁻²`, `k` is thermal conductivity in `W m⁻¹ K⁻¹` and `dT/dx` is the temperature gradient. The negative sign means heat flows down the temperature gradient.
+
+For a plane wall of thickness `L`, constant conductivity and steady one-dimensional conduction with no internal generation, integration gives
+`Q̇=kA(T_1-T_2)/L`.
+This model assumes the area is constant and edge losses are negligible. For a composite wall, thermal resistances in series add: `R_cond=L/(kA)` and `Q̇=ΔT/R_total`. Contact resistance can matter when surfaces are rough or imperfectly joined.
+
+### 4.2 Cylindrical conduction and transient response
+
+A furnace wall, pipe insulation or cylindrical refractory lining has a changing area with radius. For steady radial conduction through a cylindrical layer,
+`Q̇=2πkL(T_i-T_o)/ln(r_o/r_i)`.
+The logarithm appears because the heat-flow area is `2πrL`, not a constant. For multiple concentric layers, the cylindrical resistances add in series. Always use radii, not diameters, in the logarithmic expression.
+
+Transient conduction occurs when temperature changes with time. The thermal diffusivity is `α_t=k/(ρc_p)`, with SI unit `m² s⁻¹`. A characteristic diffusion time over length `L_c` scales as `t_c≈L_c²/α_t`. The lumped-capacitance approximation treats a body as spatially uniform in temperature; it is usually defensible when the Biot number `Bi=hL_c/k_s` is small (a common screening threshold is `Bi<0.1`). A small Biot number means internal conduction is fast relative to surface convection.
+
+### 4.3 Convection and radiation
+
+Convection transfers heat between a surface and a moving fluid. Newton's cooling law is `Q̇=hA(T_s-T_∞)`, where `h` is the convective heat-transfer coefficient. Its value depends on geometry, flow regime, fluid properties and boundary conditions; it is not a universal material constant. Correlations often use Nusselt, Reynolds and Prandtl numbers to estimate `h`.
+
+Thermal radiation is electromagnetic energy emitted by matter. For a small grey surface exchanging radiation with a large isothermal enclosure,
+`Q̇=εσA(T_s⁴-T_sur⁴)`,
+where `ε` is emissivity and `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`. Absolute temperature in kelvin is required. Radiation rises strongly with temperature because of the fourth-power dependence. A real furnace may involve view factors, participating gases and multiple surfaces; the simple enclosure model is an estimate, not a full furnace radiation network.
+
+### 4.4 Metallurgical applications and model selection
+
+Heat-transfer models support furnace sizing, refractory selection, casting cooling estimates, heat treatment and thermal protection. The dominant mechanism changes with the process: conduction through a refractory, convection to a cooling fluid and radiation across a hot furnace chamber can act simultaneously. Build a resistance network only when the physical paths and boundary conditions justify it.
+
+For a casting, latent heat released during solidification changes the energy balance. A simple sensible-heat cooling calculation cannot predict a solidification plateau unless latent heat and phase-change behaviour are included. For refractory design, conductivity can vary with temperature and porosity; a constant-`k` model should be labelled as an approximation. Report whether temperatures are surface, bulk-fluid or furnace-gas values.
+
+### Formula sheet
+
+- Fourier's law: `q''=-k(dT/dx)`.
+- Plane-wall conduction: `Q̇=kAΔT/L`.
+- Plane conduction resistance: `R=L/(kA)`.
+- Cylindrical conduction: `Q̇=2πkLΔT/ln(r_o/r_i)`.
+- Thermal diffusivity: `α_t=k/(ρc_p)`.
+- Biot number: `Bi=hL_c/k_s`.
+- Convection: `Q̇=hA(T_s-T_∞)`.
+- Grey-surface radiation to a large enclosure: `Q̇=εσA(T_s⁴-T_sur⁴)`.
+
+### Worked example 1 — Heat loss through a cylindrical refractory
+
+**Problem.** A cylindrical furnace lining has inner radius `r_i=0.10 m`, outer radius `r_o=0.20 m`, length `L=2.0 m` and constant conductivity `k=1.5 W m⁻¹ K⁻¹`. The inner and outer surface temperatures are `800 °C` and `300 °C`. Estimate steady radial heat loss, neglecting end effects.
+
+**Solution.**
+
+The temperature difference is `ΔT=500 K`. Use the cylindrical expression:
+`Q̇=2π(1.5)(2.0)(500)/ln(0.20/0.10)`.
+
+Since `ln 2=0.6931`,
+`Q̇≈9424.8/0.6931≈13,600 W=13.6 kW`.
+
+The calculation assumes constant conductivity and fixed surface temperatures. It excludes external convection and radiation beyond the stated outer surface.
+
+### Worked example 2 — Radiation from a hot surface
+
+**Problem.** A surface of area `1.0 m²` and emissivity `0.80` is at `800 K` inside a large enclosure at `300 K`. Estimate net radiative heat transfer using `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`.
+
+**Solution.**
+
+`Q̇=εσA(T_s⁴-T_sur⁴)`.
+
+`800⁴=4.096×10¹¹ K⁴` and `300⁴=8.10×10⁹ K⁴`.
+
+Therefore
+`Q̇=0.80(5.670×10⁻⁸)(1.0)(4.015×10¹¹)`
+`≈18,230 W≈18.2 kW`.
+
+The fourth-power law requires kelvin. The result assumes a large enclosure and a suitable effective emissivity/view factor of one.
+
+### Solved practice
+
+1. **A plane wall has `k=10 W m⁻¹ K⁻¹`, area `2 m²`, thickness `0.10 m` and temperature difference `50 K`. Find heat rate.**  
+   `Q̇=kAΔT/L=10×2×50/0.10=10,000 W`.
+
+2. **A composite wall has two conduction resistances of `0.20 K W⁻¹` and `0.30 K W⁻¹`. At `100 K` total temperature difference, find heat rate.**  
+   `R_total=0.50 K W⁻¹`; `Q̇=100/0.50=200 W`.
+
+3. **A solid has `k=20 W m⁻¹ K⁻¹`, density `8000 kg m⁻³` and heat capacity `500 J kg⁻¹ K⁻¹`. Find thermal diffusivity.**  
+   `α_t=20/(8000×500)=5.0×10⁻⁶ m² s⁻¹`.
+
+4. **A surface at `500 K` exchanges heat with fluid at `400 K`; `h=30 W m⁻² K⁻¹` and `A=0.50 m²`. Find convective heat rate.**  
+   `Q̇=30×0.50×100=1500 W`.
+
+5. **Why must absolute temperature be used in the Stefan–Boltzmann equation?**  
+   The fourth-power radiation law is defined on the absolute thermodynamic temperature scale; Celsius raised to the fourth power has no physical meaning here.
+
+6. **A body has `Bi=0.04`. What does this suggest about a lumped-capacitance approximation?**  
+   Since `Bi<0.1`, internal temperature gradients are likely small enough for a first lumped estimate, subject to the geometry and boundary assumptions.
+
+### Checkpoint
+
+A steel casting cools in a mould while the mould loses heat to the surroundings. Draw the sequence of heat-transfer resistances and identify where latent heat enters the energy balance. State which data are needed before a cooling-time prediction can be trusted.
+
+---
+
+# MT252 — Phase Diagrams
+
+## Lesson 4: Non-equilibrium solidification and solid-state transformations
+
+### 4.1 Hypoeutectic and hypereutectic microstructures
+
+The eutectic composition separates hypoeutectic and hypereutectic alloys. On cooling a hypoeutectic alloy, primary α forms first; the remaining liquid becomes progressively richer in the other component until it reaches the eutectic composition and transforms to α+β. A hypereutectic alloy forms primary β before the residual liquid undergoes the eutectic reaction. The final structure therefore contains primary material plus a eutectic microconstituent.
+
+The lever rule immediately above the eutectic temperature gives the primary-solid fraction and remaining-liquid fraction. The liquid fraction becomes the eutectic microconstituent fraction when the eutectic reaction completes. This does not equal the final fraction of either α or β phase, because the eutectic microconstituent itself contains both phases. Always identify the temperature and the quantity requested.
+
+### 4.2 Eutectoid steels and proeutectoid phases
+
+In the metastable Fe–Fe₃C diagram, the eutectoid reaction is approximately `γ → α+Fe₃C` near `0.76 wt% C` and `727 °C`. A hypoeutectoid steel contains less carbon than the eutectoid composition. On slow cooling, proeutectoid ferrite forms before the remaining austenite transforms to pearlite. A hypereutectoid steel contains more carbon; proeutectoid cementite forms before the remaining austenite becomes pearlite.
+
+For a hypoeutectoid steel, the lever rule just above the eutectoid temperature estimates
+`f_{α,pro}=(C_e-C_0)/(C_e-C_{α,e})`.
+The remaining austenite fraction becomes pearlite. For a hypereutectoid steel,
+`f_{Fe₃C,pro}=(C_0-C_e)/(C_{Fe₃C}-C_e)`.
+These are equilibrium estimates using the metastable diagram. They do not predict pearlite spacing, hardness or transformation kinetics.
+
+### 4.3 Cooling rate, metastability and diffusion limits
+
+Equilibrium diagrams assume sufficient time for diffusion and equilibration. Real cooling may be too rapid for long-range diffusion. Solute can become trapped, phases can be retained metastably, and microstructures can depart from equilibrium. A cooling path on an equilibrium diagram therefore indicates thermodynamic possibilities, not the complete time-dependent transformation history.
+
+Coring occurs when a solid solution forms with a composition gradient because the solid/liquid interface moves faster than diffusion can homogenise the solid. Homogenisation heat treatment promotes diffusion and reduces that gradient, but it may also cause grain growth or incipient melting if the temperature is poorly selected. Rapid quenching can suppress diffusional transformations and retain metastable phases; subsequent ageing or tempering changes the microstructure through kinetics not represented by an equilibrium phase diagram alone.
+
+### 4.4 Miscibility gaps, spinodal decomposition and order–disorder
+
+A miscibility gap is a composition/temperature region where one homogeneous solution is unstable or metastable relative to two phases of different compositions. The common-tangent construction on Gibbs-energy curves identifies equilibrium phase compositions. Inside the spinodal region, the curvature of the free-energy curve with composition is negative (`∂²G/∂x²<0`), so small composition fluctuations lower the free energy and can grow spontaneously by spinodal decomposition.
+
+Between the binodal and spinodal boundaries, a homogeneous solution is metastable: a finite nucleation barrier must be overcome before decomposition proceeds. Order–disorder transformations involve atoms changing from a random distribution to preferred sublattice arrangements. These transformations alter the ordered state and may produce superlattice diffraction reflections. A phase diagram gives equilibrium boundaries, while the observed ordering and decomposition also depend on time, temperature and diffusion.
+
+### Formula sheet
+
+- Hypoeutectic primary α: `f_{α,primary}=(C_e-C_0)/(C_e-C_{α,e})`.
+- Hypoeutectic eutectic microconstituent: `f_{eutectic}=1-f_{α,primary}`.
+- Hypereutectic primary β: `f_{β,primary}=(C_0-C_e)/(C_{β,e}-C_e)`.
+- Hypoeutectoid proeutectoid ferrite: `f_{α,pro}=(C_e-C_0)/(C_e-C_{α,e})`.
+- Hypereutectoid proeutectoid cementite: `f_{Fe₃C,pro}=(C_0-C_e)/(C_{Fe₃C}-C_e)`.
+- Spinodal condition for a binary solution: `∂²G/∂x²<0`.
+
+### Worked example 1 — Proeutectoid ferrite and pearlite in a steel
+
+**Problem.** A slowly cooled hypoeutectoid steel contains `0.40 wt% C`. Use `C_e=0.76 wt% C` and ferrite composition at the eutectoid temperature `C_{α,e}=0.022 wt% C`. Estimate the proeutectoid ferrite fraction and the pearlite fraction.
+
+**Solution.**
+
+The proeutectoid ferrite fraction just above the eutectoid temperature is
+`f_{α,pro}=(0.76-0.40)/(0.76-0.022)=0.36/0.738=0.488`.
+
+The remaining austenite fraction is
+`f_γ=1-0.488=0.512`.
+On equilibrium completion of the eutectoid reaction, this remaining fraction becomes pearlite. Thus the estimated microconstituent fractions are approximately `48.8 wt%` proeutectoid ferrite and `51.2 wt%` pearlite. This does not mean pearlite is a single phase.
+
+### Worked example 2 — Proeutectoid cementite in a hypereutectoid steel
+
+**Problem.** A slowly cooled hypereutectoid steel contains `1.20 wt% C`. Use `C_e=0.76 wt% C` and cementite composition `C_{Fe₃C}=6.70 wt% C`. Estimate proeutectoid cementite and pearlite fractions.
+
+**Solution.**
+
+`f_{Fe₃C,pro}=(1.20-0.76)/(6.70-0.76)=0.44/5.94=0.0741`.
+
+The remaining austenite fraction is `1-0.0741=0.9259`, which transforms to pearlite under the stated equilibrium cooling assumption. Therefore the estimates are `7.41 wt%` proeutectoid cementite and `92.59 wt%` pearlite.
+
+### Solved practice
+
+1. **An alloy is hypoeutectic. Which phase forms first on cooling from the liquid field?**  
+   The primary α phase forms first; the remaining liquid approaches the eutectic composition.
+
+2. **A eutectic microconstituent contains α and β. Is it a single phase?**  
+   No. It is a microconstituent containing two distinct phases.
+
+3. **Why does rapid cooling promote coring?**  
+   The solidification front advances before diffusion can homogenise solute through the solid, leaving a composition gradient.
+
+4. **A homogeneous solution has `∂²G/∂x²<0`. What region does this indicate?**  
+   It indicates the spinodal region, where infinitesimal composition fluctuations can lower free energy.
+
+5. **Why can a quenched alloy contain phases not predicted by an equilibrium cooling path?**  
+   Diffusion may be too slow for equilibrium transformations; metastable phases can be retained.
+
+6. **What is the difference between a binodal and spinodal boundary?**  
+   The binodal marks equilibrium coexistence compositions; the spinodal marks loss of local stability of the homogeneous solution.
+
+### Checkpoint
+
+For a 0.40 wt% C hypoeutectoid steel, explain why the final structure contains proeutectoid ferrite plus pearlite. Calculate their approximate fractions and state which assumptions would fail during rapid quenching.
+
+---
+
+# MT253 — Principles of Extractive Metallurgy
+
+## Lesson 4: Major non-ferrous extraction routes — aluminium and copper
+
+### 4.1 Aluminium extraction begins with alumina purification
+
+Aluminium is highly reactive, so it is not extracted by ordinary carbon reduction of its oxide. The Bayer process first converts suitable bauxite into purified alumina. In simplified terms, aluminium-bearing minerals dissolve in hot concentrated caustic liquor; insoluble residue is separated; aluminium hydroxide is precipitated from the liquor; and the hydroxide is calcined to alumina (`Al₂O₃`). Actual bauxite mineralogy, silica content, digestion conditions and residue chemistry determine process performance.
+
+The Bayer process is a hydrometallurgical purification route followed by thermal calcination. It does not itself produce aluminium metal. Its material balance must distinguish bauxite feed, alumina content, extraction/recovery, residue and product purity. A high alumina recovery cannot be assumed from feed grade alone; it is an explicit process yield.
+
+### 4.2 Hall–Héroult electrolysis and Faraday's law
+
+Aluminium metal is produced by electrolytic reduction of alumina dissolved in a molten fluoride bath. The electrolyte lowers the operating temperature compared with melting pure alumina. Carbon anodes participate in the cell reaction and are consumed; the overall cell chemistry is more complex than simply depositing aluminium from an inert electrode.
+
+The cathode reaction is `Al³⁺+3e⁻→Al`. Faraday's law gives the theoretical deposited mass:
+`m = (MIt)/(nF)`,
+where `M` is molar mass, `I) current, `t` time, `n` electrons per ion and `F=96485 C mol⁻¹`. With current efficiency `η`, actual mass is `m_actual=ηMIt/(nF)`. Current efficiency accounts for side reactions and other losses; cell voltage and electrical energy must be considered separately.
+
+### 4.3 Copper matte smelting and converting
+
+Copper sulfide concentrates are commonly processed by smelting to produce a copper-rich matte and a slag. The matte contains copper and iron sulfides; flux and oxygen help transfer iron into slag and sulfur into process gas. Converting oxidises remaining iron sulfide and then copper sulfide to produce blister copper. Sulfur dioxide-rich off-gas can be captured for acid production. The exact reactions and furnace arrangement vary by process.
+
+A simplified reaction for converting iron sulfide is
+`2FeS+3O₂→2FeO+2SO₂`.
+Iron oxide reacts with silica flux to form an iron-silicate slag (simplified as `FeO+SiO₂→FeSiO₃`). The chemistry illustrates why oxygen and flux are introduced, but industrial slags are multicomponent liquids and should not be represented as a single pure compound in detailed design.
+
+### 4.4 Zinc, lead and magnesium: route comparison
+
+Zinc sulfide concentrates are commonly roasted to zinc oxide and then processed through hydrometallurgical leaching/purification/electrowinning or a pyrometallurgical reduction route. Lead sulfide concentrates can be sintered/roasted and smelted; lead bullion then undergoes refining to remove impurities. Magnesium can be produced by electrolytic or thermal routes depending on feedstock and energy economics.
+
+Route selection depends on ore mineralogy, impurity behaviour, energy availability, water, emissions, capital cost, metal recovery and by-product markets. The best route is not determined by reaction stoichiometry alone. A process comparison should use the same system boundary and include off-gas, slag, residue, recycle and product-quality requirements.
+
+### Formula sheet
+
+- Bayer alumina recovery: `m_{Al₂O₃,product}=m_{feed}×w_{Al₂O₃}×R`.
+- Aluminium metal from alumina: `Al₂O₃→2Al + 3/2 O₂` (formal stoichiometric relation).
+- Faraday's law: `m_actual=ηMIt/(nF)`.
+- Charge: `Q=It`.
+- Copper converting simplification: `2FeS+3O₂→2FeO+2SO₂`.
+- Slag formation illustration: `FeO+SiO₂→FeSiO₃`.
+
+### Worked example 1 — Alumina recovery from a bauxite feed
+
+**Problem.** A bauxite feed is `1000 kg` and contains `50 wt%` available alumina. Assume the Bayer circuit recovers `90%` of that alumina into product. Estimate the alumina product mass and the theoretical aluminium mass that this alumina could contain. Use `M_{Al₂O₃}=101.96 kg kmol⁻¹` and `M_{Al}=26.98 kg kmol⁻¹`.
+
+**Solution.**
+
+Available alumina is `1000×0.50=500 kg`. Recovered alumina is
+`m_{Al₂O₃}=500×0.90=450 kg`.
+
+One mole of alumina contains two moles of aluminium. The aluminium mass fraction in alumina is
+`(2×26.98)/101.96=0.5292`.
+
+The theoretical aluminium content is
+`450×0.5292≈238.1 kg Al`.
+This is a stoichiometric content, not the actual metal output of an electrolytic plant; current efficiency and process losses remain.
+
+### Worked example 2 — Aluminium production by Faraday's law
+
+**Problem.** An electrolytic cell operates at `I=10,000 A` for `t=3600 s`. Assume current efficiency `η=0.90`, `M_{Al}=26.98 g mol⁻¹`, `n=3) and `F=96485 C mol⁻¹`. Estimate aluminium produced.
+
+**Solution.**
+
+`m=ηMIt/(nF)`.
+
+`m=0.90×26.98×10,000×3600/(3×96485)` grams.
+
+`m≈3017 g≈3.02 kg`.
+
+The current efficiency reduces the theoretical deposition by 10%. The calculation does not estimate electrical energy because cell voltage was not supplied.
+
+### Solved practice
+
+1. **What is the role of the Bayer process in aluminium production?**  
+   It purifies aluminium-bearing bauxite into alumina; it does not produce aluminium metal.
+
+2. **How many electrons are required to reduce one `Al³⁺` ion to aluminium?**  
+   Three electrons.
+
+3. **A cell passes `1000 A` for `1 h`. Find charge in coulombs.**  
+   `Q=It=1000×3600=3.60×10⁶ C`.
+
+4. **Why are carbon anodes consumed in the Hall–Héroult cell?**  
+   Oxygen formed from alumina reacts with carbon anodes, producing carbon oxides; the anode is therefore not inert.
+
+5. **What are the main destinations of iron and sulfur during copper matte converting?**  
+   Iron is transferred largely to slag after oxidation; sulfur is oxidised to sulfur dioxide in the off-gas.
+
+6. **Why should a route comparison include residue and off-gas streams?**  
+   They contain unrecovered metal, impurities and emissions; ignoring them overstates recovery and hides environmental and economic burdens.
+
+### Checkpoint
+
+Compare the Bayer and Hall–Héroult stages by feed, driving force, product and major loss stream. Then explain how Faraday's law connects charge to metal production and why current efficiency must be included in an industrial estimate.
+
+---
+
+# MT254 — X-ray Diffraction & Electron Microscopy
+
+## Lesson 4: Phase identification, peak broadening, texture and residual stress
+
+### 4.1 From indexed peaks to phase identification
+
+Once diffraction peaks have been indexed, the set of peak positions and relative intensities can be compared with reference patterns to identify crystalline phases. A defensible identification uses several independent reflections, considers possible overlap and checks whether the proposed phases are chemically plausible for the specimen. A match on one strong peak is not sufficient because different phases can have peaks at similar positions.
+
+A multiphase specimen produces a superposition of patterns. Peak overlap, preferred orientation and absorption can change apparent intensities. Quantitative phase analysis requires an appropriate refinement or calibration method; raw peak heights are not directly equal to mass fractions. Amorphous material contributes diffuse scattering and may be underestimated by methods designed only for crystalline phases.
+
+### 4.2 Peak broadening and coherent diffraction-domain size
+
+Diffraction peaks have finite width. Instrumental resolution, coherent domain size, microstrain, defects and overlapping reflections can all contribute. The Scherrer equation estimates a mean coherent diffraction-domain size:
+`D=Kλ/(β cosθ)`,
+where `K` is a shape factor, `λ` is wavelength, `β` is the specimen broadening in radians of `2θ` after instrumental correction, and `θ` is the Bragg angle. The angle in the cosine is half the reported detector angle.
+
+A coherent diffraction domain is not necessarily the same as a particle or grain. One particle can contain several domains, and a grain can contain subgrain boundaries. The Scherrer estimate is most defensible when size broadening dominates. If microstrain is significant, use a method such as Williamson–Hall analysis or a suitable whole-pattern model rather than attributing all broadening to size.
+
+### 4.3 Texture and preferred orientation
+
+A randomly oriented powder contains crystallites with orientations distributed approximately uniformly. A rolled, drawn or directionally solidified metal may have preferred orientation, called texture. Texture changes relative diffraction intensities because some plane normals occur more frequently in the measurement geometry. A missing or weak reflection may therefore result from orientation, not necessarily from a forbidden lattice reflection or absence of a phase.
+
+Texture can be measured using pole figures or inferred using suitable diffraction methods. A simple texture coefficient compares a measured relative intensity with a reference intensity and normalises across selected reflections. This is a screening indicator, not a full orientation distribution function. Specimen preparation and measurement geometry must be reported.
+
+### 4.4 Residual stress and the limits of a peak shift
+
+Residual stress can change lattice spacing and therefore shift diffraction peaks. In a common sin²ψ method, the specimen is measured at several tilt angles `ψ`; the change in lattice spacing is related to elastic strain and, with appropriate diffraction elastic constants and geometry, to stress. A single peak shift is not enough to calculate a general stress state because zero shift, specimen displacement, temperature, composition and instrumental alignment can also move peaks.
+
+The diffraction method samples a near-surface volume whose depth depends on radiation and material absorption. It measures lattice strain in diffracting crystallites, not macroscopic force directly. Report the reflection, radiation, geometry, tilt range, elastic constants and stress convention. Texture, coarse grains and multiphase stress partitioning can complicate interpretation.
+
+### Formula sheet
+
+- Phase identification: compare multiple `d)-spacings and relative intensities with reference patterns.
+- Scherrer estimate: `D=Kλ/(β cosθ)`.
+- Convert peak width: `β_{rad}=β_{deg}π/180`.
+- Simple texture coefficient: `TC_i=(I_i/I_{ref,i})/[ (1/N)Σ_j(I_j/I_{ref,j}) ]`.
+- Small lattice strain: `ε_d≈Δd/d`.
+- Stress measurement: use a validated multi-tilt `sin²ψ` model with suitable diffraction elastic constants; do not infer stress from one uncorrected peak shift.
+
+### Worked example 1 — Coherent domain size from peak broadening
+
+**Problem.** A diffraction peak has specimen broadening `β=0.20°` in `2θ`, after instrumental broadening correction. Use `K=0.90`, `λ=0.15406 nm` and `θ=20°` to estimate the coherent domain size.
+
+**Solution.**
+
+Convert the breadth to radians:
+`β=0.20×π/180=0.003491 rad`.
+
+Then
+`D=0.90×0.15406/[0.003491×cos(20°)] nm`.
+
+Since `cos(20°)=0.9397`,
+`D≈0.13865/0.003281≈42.3 nm`.
+
+This is a coherent diffraction-domain estimate. It is not automatically a particle diameter or metallographic grain size, and microstrain must be negligible or separately accounted for.
+
+### Worked example 2 — A simple texture-coefficient comparison
+
+**Problem.** Two selected reflections have measured-to-reference intensity ratios of `2.0` and `1.0`. Using only these two reflections, calculate their normalised texture coefficients.
+
+**Solution.**
+
+The average ratio is `(2.0+1.0)/2=1.5`.
+
+For reflection 1:
+`TC_1=2.0/1.5=1.33`.
+
+For reflection 2:
+`TC_2=1.0/1.5=0.667`.
+
+The first reflection is enhanced relative to the two-reflection average and the second is suppressed. This small example illustrates normalisation only; a real texture analysis requires more reflections and a justified reference pattern.
+
+### Solved practice
+
+1. **Why is one diffraction peak insufficient for phase identification?**  
+   Different phases can have overlapping peaks; multiple reflections and chemical plausibility are needed.
+
+2. **A measured peak width is `0.10°`. Convert it to radians.**  
+   `β=0.10π/180=1.745×10⁻³ rad`.
+
+3. **Does Scherrer size necessarily equal particle diameter?**  
+   No. It estimates coherent diffraction-domain size; a particle may contain several domains.
+
+4. **What can cause a strong peak to become weak in a rolled specimen?**  
+   Preferred orientation/texture can change the number of crystallites satisfying the diffraction condition.
+
+5. **Why is a multi-tilt measurement used for residual stress?**  
+   It measures lattice-spacing changes with specimen tilt, allowing elastic strain to be separated and related to stress under a validated model.
+
+6. **Name two causes of peak-position shift other than residual stress.**  
+   Instrument zero error/specimen displacement and changes in composition or temperature are examples.
+
+### Checkpoint
+
+An XRD pattern from a rolled multiphase alloy shows overlapping peaks, strong intensity variation and broadening. Separate the possible evidence for phase identity, texture, coherent domain size and residual stress. State which additional measurement or correction is required for each claim.
+
+---
+
+# MT255 — Instrumental Methods of Analysis
+
+## Lesson 4: Atomic absorption spectroscopy and elemental concentration
+
+### 4.1 Atomic absorption measures element-specific light absorption
+
+Atomic absorption spectroscopy (AAS) determines an element's concentration by measuring absorption by free ground-state atoms. A line source emits radiation characteristic of the element; the atomiser converts the sample into free atoms; and the detector measures the reduction in transmitted intensity. The analytical wavelength is selected to match an atomic transition of the target element.
+
+For a simple absorbance measurement,
+`A=log₁₀(I₀/I)`,
+where `I₀` is incident intensity and `I` is transmitted intensity. The instrument response is calibrated against standards because atomisation efficiency, matrix composition and instrument conditions affect the signal. AAS is element-selective but generally measures one element at a time in conventional configurations.
+
+### 4.2 Flame and electrothermal atomisation
+
+In flame AAS, a liquid sample is nebulised into an aerosol and transported into a flame. The flame desolvates droplets, vaporises material and produces free atoms. The flame composition and temperature influence atomisation and chemical interference. Flame AAS is useful for routine concentrations but may be less sensitive than electrothermal graphite-furnace AAS for low-level analytes.
+
+In graphite-furnace AAS, a small sample is heated through programmed drying, ashing and atomisation stages. The longer residence time can improve sensitivity, but matrix effects and background correction are important. The method choice depends on concentration range, sample matrix, throughput, precision and available instrumentation. Instrument settings must follow validated method conditions rather than generic temperature values.
+
+### 4.3 Calibration, matrix effects and quality control
+
+A calibration curve relates absorbance to concentration over a validated range. Standards should bracket the expected sample concentration, and blanks reveal contamination or background signal. Replicates assess repeatability. A sample above the calibration range should be diluted and remeasured; extrapolating far beyond the standards is not defensible.
+
+Chemical interference occurs when the analyte forms a stable compound that atomises poorly. Ionisation interference changes the fraction of neutral ground-state atoms. Physical interference arises when viscosity, surface tension or dissolved solids alter nebulisation and transport. Matrix matching, releasing/protective agents, ionisation buffers, standard additions or an alternative atomisation method may help, but the remedy must be selected for the specific analyte and matrix.
+
+### 4.4 From a measured signal to a reported result
+
+The analytical result must include sample preparation and dilution. If a solid alloy is dissolved and diluted before analysis, convert the measured solution concentration back to the original sample mass using the final volume, dilution factor and sample mass. Include blank correction, calibration range, replicate variability and any recovery correction.
+
+A result is not automatically accurate because the instrument displays several decimal places. Accuracy depends on traceable standards, representative sampling, complete digestion, contamination control and matrix effects. A spike-recovery check can reveal losses or suppression: add a known amount of analyte to a sample and compare the measured increase with the amount added. Recovery close to 100% is supportive but does not prove all biases are absent.
+
+### Formula sheet
+
+- Absorbance: `A=log₁₀(I₀/I)`.
+- Linear calibration: `A=mc+b₀`.
+- Concentration from calibration: `c=(A-b₀)/m`.
+- Dilution factor: `DF=V_final/V_aliquot`.
+- Original solution concentration: `c_original=DF×c_measured`.
+- Spike recovery: `Recovery(%)=[(C_spiked-C_unspiked)/C_added]×100`.
+
+### Worked example 1 — Element concentration from an AAS calibration
+
+**Problem.** An AAS calibration for an element is `A=0.0100c+0.005`, with `c` in `mg L⁻¹`. A prepared sample gives `A=0.255`. Find the concentration in the measured solution.
+
+**Solution.**
+
+`c=(A-b₀)/m=(0.255-0.005)/0.0100`.
+
+`c=25.0 mg L⁻¹`.
+
+This result is valid only if the calibration is linear and the sample response lies within the validated standard range.
+
+### Worked example 2 — Correcting for dilution and sample mass
+
+**Problem.** A `0.500 g` alloy sample is digested and made up to `100.0 mL`. A `10.0 mL` aliquot is diluted to `50.0 mL`. AAS reports `4.00 mg L⁻¹` in the diluted solution. Find the analyte mass in the original alloy and its mass fraction in `mg kg⁻¹`.
+
+**Solution.**
+
+The dilution factor is `50.0/10.0=5.00`. The digest concentration is
+`c_digest=5.00×4.00=20.0 mg L⁻¹`.
+
+The digest volume is `0.1000 L`, so analyte mass is
+`m=20.0×0.1000=2.00 mg`.
+
+The original sample mass is `0.000500 kg`. Therefore
+`C=2.00/0.000500=4000 mg kg⁻¹`.
+
+The result assumes complete digestion, no contamination or analyte loss, and a valid matrix-matched calibration.
+
+### Solved practice
+
+1. **If `I₀=100` units and `I=10` units, find absorbance.**  
+   `A=log₁₀(100/10)=1.00`.
+
+2. **A calibration is `A=0.020c+0.010`; sample absorbance is `0.410`. Find concentration.**  
+   `c=(0.410-0.010)/0.020=20.0 mg L⁻¹`.
+
+3. **A `5 mL` aliquot is diluted to `25 mL`. Find dilution factor.**  
+   `DF=25/5=5`.
+
+4. **Why can high dissolved-solids content change a flame-AAS result?**  
+   It can alter viscosity, nebulisation and aerosol transport, causing physical matrix interference.
+
+5. **What does a spike-recovery test assess?**  
+   It checks whether a known added analyte amount is recovered through the sample preparation and measurement procedure.
+
+6. **Why should a sample outside the calibration range be diluted rather than extrapolated?**  
+   The response may no longer be linear or validated outside the standards; dilution returns the measurement to a supported range.
+
+### Checkpoint
+
+A steel sample is digested and analysed by flame AAS. Describe the calibration, blank, dilution and spike-recovery checks needed before reporting the element concentration. Identify one chemical and one physical matrix interference and a suitable way to investigate each.
+
+---
+
+# MT256 — Measurements and Control
+
+## Lesson 4: Force, torque, load cells and process-variable measurement
+
+### 4.1 Force and torque are inferred through calibrated mechanical elements
+
+A force transducer converts applied force into a measurable response, commonly strain in an elastic element. A load cell combines a mechanical structure, strain gauges and a bridge circuit. The elastic element deforms within its calibrated range; the bridge converts resistance changes into an electrical output. The output is related to force through a calibration curve, not by treating strain as force directly.
+
+Torque is a turning moment:
+`T=Fr_perp`,
+where `F) is force and `r_perp) is the perpendicular lever arm. In a shaft, torque produces shear stress and angular twist. A torque transducer may use strain gauges oriented to detect the relevant shear strain. Alignment, mounting, cross-axis sensitivity and temperature affect the result.
+
+### 4.2 Load-cell calibration and bridge output
+
+A common load-cell sensitivity is specified in millivolts per volt at rated load. If rated output is `S` mV/V and excitation is `V_ex`, full-scale output is `S V_ex` mV. For a linear calibration, the fraction of full-scale load is approximately measured output divided by full-scale output. This assumes the zero offset has been removed and the sensor is within its calibrated range.
+
+For example, a load cell rated at `2 mV/V` with `10 V` excitation has a nominal full-scale output of `20 mV`. A measured output of `12 mV` above zero corresponds to 60% of rated load. Real calibration includes zero, span, hysteresis, creep, repeatability and nonlinearity; the simple ratio is a first-order interpretation.
+
+### 4.3 Other process measurements
+
+Metallurgical processes may require measurement of level, density, specific gravity, viscosity, humidity, acceleration, speed and displacement. Each variable is inferred through a transducer or physical measurement principle. A level sensor may use hydrostatic pressure, radar or a float; density can be estimated from mass and volume or a calibrated instrument; viscosity depends on the measurement geometry and shear conditions.
+
+The method must match the material and operating environment. Slurries can foul probes; molten metals impose extreme temperature and chemical compatibility requirements; vibrating equipment can bias force measurements; and non-Newtonian fluids require a defined shear rate for viscosity. The instrument's range, response time, installation, calibration and uncertainty should be selected together.
+
+### 4.4 Calibration chain, traceability and uncertainty
+
+A calibration compares an instrument's indication with a reference standard of known uncertainty. Traceability requires an unbroken documented chain of calibrations to recognised standards, with uncertainty stated at each step. Calibration does not guarantee that the instrument remains correct indefinitely: drift, overload, thermal cycling, wear and maintenance can change its response.
+
+A measurement specification should state the measurand, range, units, reference, calibration relation, installation, environmental conditions, resolution, repeatability and uncertainty. A process-control system also needs a reliable signal path from sensor to transmitter, controller and final control element. A precise sensor is not useful if the mounting or signal conversion introduces a larger error.
+
+### Formula sheet
+
+- Torque: `T=Fr_⊥`.
+- Load-cell full-scale output: `V_FS=S V_ex` (consistent mV/V and mV units).
+- Linear load estimate: `F/F_rated≈V_out/V_FS` after zero correction.
+- Normalised measurement error: `e=(x_indicated-x_reference)`.
+- Relative error: `e_r=e/x_reference`.
+- Combined standard uncertainty for independent inputs: `u_c=√(u_1²+u_2²+…)`.
+
+### Worked example 1 — Load from a bridge-type load cell
+
+**Problem.** A load cell has rated capacity `5.0 kN` and rated output `2.0 mV/V`. Its excitation is `10.0 V`. After zero correction, the measured output is `12.0 mV`. Estimate the applied load using a linear calibration.
+
+**Solution.**
+
+Full-scale output is
+`V_FS=2.0 mV/V×10.0 V=20.0 mV`.
+
+The fraction of full scale is
+`12.0/20.0=0.60`.
+
+Applied load is
+`F=0.60×5.0=3.0 kN`.
+
+This is a linear estimate. A traceable calibration certificate is required for a defensible measurement uncertainty.
+
+### Worked example 2 — Torque from a lever arm
+
+**Problem.** A force of `50 N` acts perpendicular to a lever arm of `0.40 m`. Find the torque about the pivot.
+
+**Solution.**
+
+`T=Fr_⊥=50×0.40=20 N m`.
+
+If the force is not perpendicular, use the perpendicular component or `T=rF sinθ`. The sign depends on the chosen rotational convention.
+
+### Solved practice
+
+1. **A `3 mV/V` load cell is excited at `5 V`. Find full-scale output.**  
+   `V_FS=3×5=15 mV`.
+
+2. **A `10 kN` load cell has `20 mV` full-scale output. A zero-corrected output is `5 mV`. Estimate load.**  
+   `F=(5/20)×10=2.5 kN`.
+
+3. **A `100 N` force acts perpendicular to a `0.25 m` arm. Find torque.**  
+   `T=100×0.25=25 N m`.
+
+4. **The same force acts at `30°` to a `0.25 m` arm. Find torque magnitude.**  
+   `T=rF sinθ=0.25×100×0.5=12.5 N m`.
+
+5. **Why should a load cell be zeroed before applying a linear output-to-load ratio?**  
+   The unloaded output offset otherwise appears as a false applied load.
+
+6. **A sensor has good resolution but poor repeatability. Is it suitable for precise process monitoring?**  
+   Not without addressing repeatability; fine display increments do not compensate for inconsistent measurements.
+
+### Checkpoint
+
+Specify a measurement chain for monitoring force on a furnace charging mechanism. Identify the load cell, mechanical mounting, excitation/transmitter, calibration reference, likely environmental errors and the information needed to report a force with uncertainty.
+
+---
+
+## Tranche 4 numerical and dimensional audit
+
+- MT251 cylindrical conduction: `Q̇≈13.6 kW`; radiation example: `Q̇≈18.2 kW`.
+- MT252 Fe–C estimates: 0.40 wt% C steel gives `f_{α,pro}=0.488`, `f_{pearlite}=0.512`; 1.20 wt% C steel gives `f_{Fe₃C,pro}=0.0741`, `f_{pearlite}=0.9259`.
+- MT253 Bayer balance: 450 kg recovered Al₂O₃ contains approximately 238.1 kg Al theoretically; Hall–Héroult example gives approximately 3.02 kg Al at 90% current efficiency.
+- MT254 Scherrer estimate: `β=0.003491 rad`, `D≈42.3 nm`; two-reflection texture coefficients `1.33` and `0.667`.
+- MT255 AAS: measured solution `25.0 mg L⁻¹`; diluted digest example gives `4000 mg kg⁻¹` in the alloy.
+- MT256 load cell: full-scale output `20.0 mV`; 12.0 mV corresponds to `3.0 kN`; lever torque `20 N m`.
+
