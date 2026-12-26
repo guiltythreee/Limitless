@@ -3045,7 +3045,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (A). Your initial choice is wrong with probability 5/6. If it is wrong, the host has exactly four goat doors available among the other five and must open all four, so the remaining closed door contains the car. Switching therefore wins whenever the initial choice was wrong, with probability 5/6. Why the other options are wrong: (B) is the probability that your initial choice was already correct, which is when switching loses. (C) is the standard three-door result and does not account for five initial alternatives. (D) confuses the four opened goat doors with a probability of 4/5; the winning event is determined by whether the initial choice was correct.",
       "difficulty": "hard",
       "source": "ch2-conditional-03"
-    }
+    },
     {
       "question": "Let X and Y be independent Uniform(0,1) random variables. Given that X<Y, what is P(X<1/4)?",
       "options": [
