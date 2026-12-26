@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { createStudiesLanding } from "./StudiesLanding.ts";
 import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
+import { LINEAR_ALGEBRA_STUDIES_REGISTRATION } from "../../linear-algebra-source/app/studies/registration.ts";
+import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "../../logical-reasoning-source/app/studies/registration.ts";
+import { GAME_THEORY_STUDIES_REGISTRATION } from "../../game-theory/registration.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
 
 const createElement = (type, props, ...children) => ({
@@ -20,6 +23,9 @@ const probability = flatten(createStudiesLanding(createElement, "Link", {
 }));
 assert.ok(probability.some((node) => node.type === "h1" && node.children[0] === "Probability"));
 assert.deepEqual(PROBABILITY_STUDIES_REGISTRATION.pathways, [], "Probability exposes its complete subject content without learner-facing study plans");
+assert.deepEqual(LINEAR_ALGEBRA_STUDIES_REGISTRATION.pathways, [], "Linear Algebra exposes no learner-facing study plans");
+assert.deepEqual(LOGICAL_REASONING_STUDIES_REGISTRATION.pathways, [], "Logical Reasoning exposes no learner-facing study plans");
+assert.deepEqual(GAME_THEORY_STUDIES_REGISTRATION.pathways, [], "Game Theory exposes no learner-facing study plans");
 const pathwayCards = probability.filter((node) =>
   node.type === "Link" && String(node.props.className ?? "").split(/\s+/).includes("studies-landing__pathway")
 );
