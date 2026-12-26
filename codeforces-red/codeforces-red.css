@@ -628,7 +628,7 @@ html[data-theme="light"] .cr-training-page-title h1{color:#1c3d5c}
 .cr-training-launch-tile .cr-eyebrow{font-size:9px;letter-spacing:1.8px}
 .cr-training-launch-arrow{color:#82c5ff;font-size:25px}
 .cr-training-launch-tile:hover{transform:translateY(-3px);box-shadow:0 20px 38px rgba(12,64,115,.22)}
-html[data-theme="light"] .cf-red-page{--cf-panel:rgba(244,249,255,.84);--cf-panel-strong:rgba(249,252,255,.96);--cf-border:rgba(59,112,159,.22);--cf-ink:#1c3d5c;--cf-muted:#526d87}
+html[data-theme="light"] .cf-red-page{--cf-panel:rgba(244,249,255,.84);--cf-panel-strong:rgba(249,252,255,.96);--cf-border:rgba(59,112,159,.22);--cf-ink:#1c3d5c;--cf-muted:#526d87;background:transparent}
 html[data-theme="light"] .cr-topbar{background:rgba(244,249,255,.92);border-color:#c8d9e8}
 html[data-theme="light"] .cr-brand,html[data-theme="light"] .cr-topbar nav a{color:#244766}
 html[data-theme="light"] .cr-topbar nav a[href="../competition/"]{background:#e0eefb;color:#174d7c}
@@ -859,6 +859,34 @@ html[data-theme="light"] .cr-milestone.is-done{background:linear-gradient(120deg
 html[data-theme="light"] .cr-training-launch-tile{color:#fff}
 html[data-theme="light"] .cr-launch-training{background:linear-gradient(135deg,#1763a9,#247fc1)}
 html[data-theme="light"] .cr-launch-contests{background:linear-gradient(135deg,#51418e,#426da4)}
+
+html[data-theme="light"] #cf-home-view .cr-launch-icpc{
+  border-color:var(--ll-line);
+  background:linear-gradient(145deg,var(--ll-surface-raised),var(--ll-surface));
+  color:var(--ll-ink);
+}
+html[data-theme="light"] #cf-home-view .cr-launch-icpc::before{
+  border-color:var(--ll-line);
+  box-shadow:0 0 0 22px color-mix(in srgb,var(--ll-line) 30%,transparent),
+    0 0 0 48px color-mix(in srgb,var(--ll-line) 18%,transparent);
+}
+html[data-theme="light"] #cf-home-view .cr-launch-icpc .cr-launch-icon{
+  border-color:var(--ll-line);
+  background:color-mix(in srgb,var(--ll-accent) 10%,var(--ll-surface-raised));
+  color:var(--ll-accent);
+  box-shadow:none;
+}
+html[data-theme="light"] #cf-home-view .cr-launch-icpc .cr-eyebrow{
+  color:var(--ll-accent);
+  font-size:12px;
+  letter-spacing:1.2px;
+}
+html[data-theme="light"] #cf-home-view .cr-launch-icpc strong{color:var(--ll-ink)}
+html[data-theme="light"] #cf-home-view .cr-launch-icpc .cr-launch-copy{color:var(--ll-muted)}
+html[data-theme="light"] #cf-home-view .cr-launch-icpc .cr-launch-action{
+  border-top-color:var(--ll-line);
+  color:var(--ll-accent);
+}
 @media(max-width:650px){
   .cr-training-launch{grid-template-columns:1fr;gap:13px}
   .cr-training-launch-tile{min-height:205px;aspect-ratio:1.55 / 1;padding:21px}
