@@ -399,3 +399,43 @@ Because the (B_i) form a partition, the intersections (E\cap B_i) are pairwise d
 A regression assertion now checks that the published explanation explicitly covers zero-mass cells, invokes the disjoint decomposition, and does not reintroduce the undefined (P(E\mid B_i)) term.
 
 No question key, answer, option, active count, or saved learner record changed. This is a precision correction to the worked explanation, not a new assessment or retirement.
+
+
+## Phase 10: replace a repeated finite weighted-average exercise with a continuous mixture
+
+A fifth item is archived from active Chapter 2 practice: `total-probability:2` (`legacy-319`). It asks for the weighted average defect rate of two production sources. The lesson already has a three-source weighted defect-rate question (`total-probability:0`), so changing the source count from three to two does not add a new inference step.
+
+The original question remains at index 2 for historical review. Its replacement is appended at `total-probability:12` (`ch2-total-probability-04`); all existing keys remain fixed.
+
+### Replacement: continuous total probability and posterior inference
+
+Let (X\sim\operatorname{Uniform}(0,1)) be a latent quality parameter. Conditional on (X=x), an inspection succeeds with probability (x^2). For success event (E):
+[
+P(E)=\int_0^1 x^2\,dx=\frac13.
+]
+The joint probability of success and a high latent quality is
+[
+P(X>1/2,E)=\int_{1/2}^1x^2\,dx=\frac7{24}.
+]
+Therefore
+[
+P(X>1/2\mid E)=\frac{7/24}{1/3}=\frac78.
+]
+
+The replacement tests the continuous law of total probability, a joint-event integral, and posterior normalisation in one problem. The distractors distinguish a joint probability from its conditional version, (E[X^2]) from ((E[X])^2), and a posterior from the prior region probability.
+
+### Fifth retirement ledger
+
+- Retired historical key: `total-probability:2` (`legacy-319`), a repetitive two-source weighted defect-rate average.
+- New active replacement: `total-probability:12` (`ch2-total-probability-04`).
+- The four earlier retired keys remain unchanged: `conditional-independence:9`, `conditional-independence:10`, `conditional-independence:11`, and `total-probability:7`.
+- The archived item remains resolvable through the historical key map and is absent from active practice and progress denominators. No saved attempt, bookmark, test record, draft, or prior question key was rewritten.
+- A regression test checks the new source/key, answer index, integral values, and posterior (7/8).
+
+### Catalogue after Phase 10
+
+- Active Probability bank: **639 questions** — 600 MCQ and 39 numeric-response.
+- Historical Probability catalogue: **644 entries** — 603 MCQ and 41 numeric-response, including five archived questions (three MCQs and two numeric-response items).
+- Active Chapter 2: **69 questions** — 21 Conditional, 25 Conditional Independence, 11 Total Probability, 12 Bayes.
+- Historical Chapter 2: **74 entries**, including five archived questions.
+- Active Chapter 2 provisional primary-demand classification: 6 conceptual, 19 routine, 27 multi-step, 8 unfamiliar applications, 7 proofs/counterexamples, and 2 mixed-advanced. This is a targeted classification; it does not yet meet the desired category distribution.
