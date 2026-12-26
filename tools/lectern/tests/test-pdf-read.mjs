@@ -96,6 +96,25 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
   ]);
 }
 
+// Distinct sibling bookmarks may share a page; only exact duplicate entries collapse.
+{
+  const result = await readPdfPages(bytes, fakePdfjs({
+    numPages: 3,
+    getOutline: async () => [
+      { title: 'Preface', dest: [{ num: 0, gen: 0 }], items: [] },
+      { title: 'Introduction', dest: [{ num: 0, gen: 0 }], items: [] },
+      { title: 'Introduction', dest: [{ num: 0, gen: 0 }], items: [] },
+      { title: 'Chapter One', dest: [{ num: 1, gen: 0 }], items: [] }
+    ],
+    getPageIndex: async ref => ref.num
+  }));
+  assert.deepEqual(result.outline, [
+    { p: 0, title: 'Preface' },
+    { p: 0, title: 'Introduction' },
+    { p: 1, title: 'Chapter One' }
+  ]);
+}
+
 // Embedded page labels are returned for publisher DOI page-range mapping.
 {
   const result = await readPdfPages(bytes, fakePdfjs({
