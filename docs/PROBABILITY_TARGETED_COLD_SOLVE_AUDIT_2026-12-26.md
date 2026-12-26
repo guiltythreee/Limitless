@@ -116,3 +116,32 @@ A further complete lesson-bank cold solve covers all seven items:
 | new-Y03 | The finite all-tail events decrease with probability 2⁻ⁿ→0; the infinite all-tail event has probability zero. |
 
 **Updated targeted audit total: 65 questions across five complete lesson banks.** Source-ID regression tests now pin these answers as well as the 58 items in sections 1–4.
+
+
+## 6. Bayes and Bayesian inference — 19/19
+
+Both complete lesson banks were independently solved:
+
+| Source | Independent derivation / result |
+|---|---|
+| repair-348 | Posterior for double-headed coin after a head: (1/2)/(1/2+1/4)=2/3. |
+| repair-349 | Positive-test posterior: 0.8·0.1/[0.8·0.1+0.1·0.9]=8/17≈0.471. |
+| bayes-foundations-q1 | Machine 2 posterior: 0.3·0.03/(0.5·0.02+0.3·0.03+0.2·0.05)=9/29. |
+| bayes-foundations-q2 | P(A|B)=0.8·0.3/[0.8·0.3+0.2·0.7]=12/19. |
+| new-P07 | Two-headed posterior after seven heads: 128/(128+99)=128/227≈0.564. |
+| new-N02 | Posterior for the 0.9-coin after HHH: 0.9³/(0.2³+0.5³+0.9³)≈0.846. |
+| new-F08 | Taxi posterior: 0.15·0.8/(0.15·0.8+0.85·0.2)=12/29≈0.414. |
+| new-G01 | Spam posterior: 0.3·0.6/(0.3·0.6+0.7·0.1)=0.72. |
+| new-G03 | Biased-coin posterior: (0.7⁵·0.3)/(0.7⁵·0.3+0.5⁶)≈0.763. |
+| new-G02 | Two conditionally independent witnesses multiply prior odds 1:4 by 4², giving posterior 4/5. |
+| legacy-355 | Beta(9,5) predictive success probability is the posterior mean 9/14. |
+| new-G05 | Beta(2,3) prior plus four successes and one failure gives Beta(6,4), mean 0.6. |
+| new-R05 | Uniform prior plus five failures gives Beta(1,6), mean 1/7. |
+| new-R06 | Posterior precision 1/4+1 gives posterior variance 4/5=0.8. |
+| legacy-356 | Integrating over uncertain shared p induces positive predictive dependence and extra beta-binomial variance. |
+| new-N04 | Three positives multiply prior odds 1:99 by 9³; posterior is 729/828=81/92≈0.880. |
+| new-K15 | Beta(4,1) posterior gives two-step predictive probability E[p²]=4/6=2/3, not (E[p])². |
+| new-G06 | Normal posterior mean is (0·1/4+3·1)/(1/4+1)=2.4. |
+| new-G07 | Gamma(2,1) prior plus eight counts over two unit intervals gives Gamma(10,3), mean 10/3. |
+
+**Updated targeted audit total: 84 questions across seven complete lesson banks.** This is still not a full-bank cold-solve of all 631 items.
