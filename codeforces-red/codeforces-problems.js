@@ -754,7 +754,7 @@
     if (note) {
       note.textContent = state.badgeNote || (state.badgeState === 'fresh' ? 'Synced' : state.badgeState === 'stale' ? 'Saved history' : state.badgeState === 'loading' ? 'Syncing…' : '');
       note.dataset.state = state.badgeState;
-      note.hidden = !note.textContent;
+      note.hidden = !note.textContent || (!linkedHandle() && state.badgeState === 'unavailable');
     }
   }
 
