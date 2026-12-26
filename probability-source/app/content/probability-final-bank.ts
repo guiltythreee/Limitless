@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 641 catalogue entries across 63 lessons: 600 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Two entries are retained in the historical catalogue but excluded from active practice (one MCQ and one numeric-response item); the active bank contains 639 items (599 multiple-choice and 40 numeric-response).
+ * 642 catalogue entries across 63 lessons: 601 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Three entries are retained in the historical catalogue but excluded from active practice (two MCQs and one numeric-response item); the active bank contains 639 items (599 multiple-choice and 40 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -3868,6 +3868,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
           "explanation": "Answer (A). Disjointness and exhaustiveness make E∩Bᵢ a disjoint decomposition of E. Therefore ΣP(E|Bᵢ)P(Bᵢ)=ΣP(E∩Bᵢ)=P(E), and division by P(E) gives a posterior sum of one. Independence and equal priors are unnecessary. Why the other options are wrong: (B) independence among partition cells is unnecessary; they are disjoint by definition. (C) prior probabilities need not be equal. (D) the conditional likelihoods may be any values in [0,1]; normalisation follows from the partition, not a lower bound on each likelihood.",
           "difficulty": "hard",
           "source": "ch2-total-probability-02"
+    },
+    {
+      "question": "A system has three components. A hidden operating mode M is chosen with probabilities P(M=A)=1/2, P(M=B)=1/3 and P(M=C)=1/6. Conditional on the mode, component failures F₁,F₂,F₃ are independent. Their failure probabilities are (0.1,0.2,0.3) in mode A, (0.2,0.4,0.1) in mode B, and (0.5,0.1,0.2) in mode C. The system fails if at least two components fail. Which ordered pair equals (the true system-failure probability, the value obtained by incorrectly treating the three unconditional component failures as independent)?",
+      "options": [
+        "(0.1153, 0.1258)",
+        "(0.1258, 0.1153)",
+        "(0.1153, 0.1153)",
+        "(0.1500, 0.1258)"
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). In a mode with independent failure probabilities p₁,p₂,p₃, the probability of at least two failures is p₁p₂+p₁p₃+p₂p₃−2p₁p₂p₃. This gives 0.098 in mode A, 0.124 in mode B and 0.150 in mode C. Total probability therefore gives (1/2)(0.098)+(1/3)(0.124)+(1/6)(0.150)=173/1500≈0.1153. The unconditional failure marginals are P(F₁)=0.2, P(F₂)=0.25 and P(F₃)=13/60. If these were incorrectly treated as independent, the at-least-two formula would give 151/1200≈0.1258. The hidden common mode induces marginal dependence, so conditional independence cannot be carried across the mixture. Why the other options are wrong: (B) reverses the true and naive values. (C) incorrectly assumes mixing preserves independence. (D) uses the mode-C failure probability as the overall answer rather than weighting all modes.",
+      "difficulty": "hard",
+      "source": "ch2-total-probability-03"
     }
   ],
   "bayes": [
