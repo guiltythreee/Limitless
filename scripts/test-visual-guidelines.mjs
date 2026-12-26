@@ -105,11 +105,13 @@ assert.match(humanitiesHtml, /<div class="background-art" aria-hidden="true"><\/
 assert.match(humanitiesCss, /--hm-line:var\(--ll-line\).*--hm-text:var\(--ll-ink\)/);
 assert.match(humanitiesCss, /body\.humanities\{[^}]*background:transparent/);
 assert.match(humanitiesCss, /html\[data-theme="light"\] body\.humanities\{background:transparent\}/);
+assert.match(humanitiesCss, /html:not\(\[data-theme="light"\]\) body\.humanities\{background:radial-gradient/);
 assert.doesNotMatch(humanitiesCss, /font-size:\s*(?:[0-9]|1[01])px/);
 assert.match(lecternHtml, /<div class="background-art" aria-hidden="true"><\/div>/);
 assert.match(lecternCss, /html\[data-theme="light"\] body\s*\{\s*background: transparent;/);
 assert.match(lecternCss, /html\[data-theme="light"\] \.lc-masthead\s*\{/);
 assert.match(lecternCss, /html\[data-theme="light"\] \.lc-reader\s*\{/);
+assert.match(lecternCss, /html:not\(\[data-theme="light"\]\) body\s*\{[^}]*background:[\s\S]*linear-gradient/);
 assert.match(lecternWorker, /limitless-lectern-app-v6/);
 assert.match(lecternClient, /limitless-lectern-app-v6/);
 assert.match(codeforcesWorkspaceCss, /html\[data-theme="light"\] \.cf-workspace-picker\s*\{/);
@@ -118,5 +120,6 @@ assert.ok(downloadsHtml.includes("../theme.css") && downloadsHtml.includes("../s
 assert.match(downloadsHtml, /<div class="background-art" aria-hidden="true"><\/div>/);
 assert.match(downloadsHtml, /id="theme-toggle"/);
 assert.match(downloadsCss, /html\[data-theme="light"\] body\.downloads-page\s*\{\s*background: transparent;/);
+assert.match(downloadsCss, /html:not\(\[data-theme="light"\]\) body\.downloads-page\s*\{[^}]*background:[\s\S]*var\(--ll-bg\)/);
 assert.match(downloadsCss, /html\[data-theme="light"\] \.downloads-card\s*,/);
 console.log("Visual guidelines and light-artwork regression tests passed.");
