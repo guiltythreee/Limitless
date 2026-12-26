@@ -37,7 +37,7 @@ be a deterministic partition, and let (H_i) be a square-integrable, (mathcal F_{
 \[
 H_t=\sum_{i=0}^{n-1}H_i\mathbf 1_{(t_i,t_{i+1}]}(t),
 \]
-with the value at (t=0) chosen arbitrarily, since a single time has zero Lebesgue measure.
+Set \(H_0=0\), or choose any \(\mathcal F_0\)-measurable value at time zero. The choice has no effect on the \(dt\times d\mathbb P\) equivalence class or the integral, because a single time has zero Lebesgue measure.
 
 Such an (H) is an elementary predictable process. The key condition is (H_i\in\mathcal F_{t_i}): the coefficient used over the next interval is already known at its beginning. It cannot depend on the Brownian increment that occurs during that interval.
 
