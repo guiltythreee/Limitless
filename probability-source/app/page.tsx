@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
-import { lessons, pathways, ranks, unitOf, pad2, backgroundStyle, EXPERIMENT_BACKGROUND, type Difficulty } from "./content";
+import { lessons, pathways, unitOf, backgroundStyle, EXPERIMENT_BACKGROUND, type Difficulty } from "./content";
 import { Illustration, Theory } from "./components/Sections";
 import Practice from "./components/Practice";
 import Analysis from "./components/Analysis";
@@ -226,7 +226,7 @@ export default function Home() {
               </article>
             ) : (
             <article ref={articleRef} className="probability-lesson-panel panel min-w-0 scroll-mt-24 p-5 sm:p-8 md:p-10">
-              <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {unitOf[activeLesson.id]}</span><span className="text-faint">·</span><span className="text-xs text-dim">Sequence {pad2(activeLesson.rank)} · {rankName(activeLesson.rank)}</span><span className="text-xs text-dim">{activeLesson.minutes} minute read</span>
+              <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {unitOf[activeLesson.id]}</span><span className="text-xs text-dim">{activeLesson.minutes} minute read</span>
 {activeLesson.body.length > 0 && (
   <button
     type="button"
