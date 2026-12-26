@@ -243,8 +243,7 @@ The lesson is not that every localization limit is harmless. This calculation wo
 8. Give the definition of uniform integrability. Explain why uniform integrability plus almost-sure convergence (with the usual integrability of the limit) permits convergence of expectations, and why almost-sure convergence alone does not.
 9. A proof establishes that \(N^{\tau_n}\) is a martingale for every \(n\), where \(\tau_n\uparrow\infty\) almost surely. List the additional steps needed before concluding that \(N\) is a true martingale.
 10. Construct or analyse an example showing that a local martingale can fail to be a true martingale. State the exact theorem or argument supporting your example; do not rely only on a memorised label.
-11. Explain why the Brownian first-passage stopping time \(\tau_a\) is almost surely finite but has infinite expectation. Derive the tail or truncated-time argument you use.
-12. Compare the roles of localization and uniform integrability in a proof involving an unbounded stopping time. Which is a local control device, and which can justify a limiting expectation identity?
+11. Compare the roles of localization and uniform integrability in a proof involving an unbounded stopping time. Which is a local control device, and which can justify a limiting expectation identity?
 
 ## Author verification notes
 
