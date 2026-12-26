@@ -179,7 +179,6 @@ export async function openEpubViewer(host, {
       const item = toc.find(entry => entry.href === href);
       if (!item) return;
       requestedTocHref = item.href;
-      title.textContent = item.label;
       chapterSelect.value = item.href;
       await rendition.display(item.href);
       // Continuous epub.js views can be present in the document before their
