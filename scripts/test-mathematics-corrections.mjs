@@ -146,6 +146,13 @@ assert.ok(combinatoricsLessons.includes("exactly 4 lie on one line, and no other
 assert.ok(combinatoricsLessons.includes("For integers \\(n\\ge0\\) and \\(k\\ge1\\)"));
 assert.ok(combinatoricsLessons.includes("if \\(n<k\\), there are no valid distributions"));
 assert.ok(combinatoricsLessons.includes("For integers \\(n\\ge0\\) and \\(0\\le r\\le n\\)"));
+for (const id of ["counting", "permutations", "combinations", "binomial"]) {
+  const html = COMBINATORICS_LESSONS[id].html;
+  assert.equal((html.match(/<b>Problem \\d+<\\/b>/g) || []).length, 5, `${id} should contain five structured problems`);
+  assert.equal((html.match(/<summary>Hints<\\/summary>/g) || []).length, 5, `${id} should contain five hint sets`);
+  assert.equal((html.match(/<summary>Solution<\\/summary>/g) || []).length, 5, `${id} should contain five worked solutions`);
+}
+
 const zeroRootSequence = [2, 3];
 for (let n = 2; n < 6; n++) zeroRootSequence[n] = 0 * zeroRootSequence[n - 1] + 0 * zeroRootSequence[n - 2];
 assert.deepEqual(zeroRootSequence, [2, 3, 0, 0, 0, 0]);
@@ -165,6 +172,19 @@ assert.equal(1 + (5 * 6) / 2, 16); // Regions cut by 5 lines in general position
 let diceNines = 0;
 for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) for (let d = 1; d <= 6; d++) if (a + b + d === 9) diceNines++;
 assert.equal(diceNines, 25);
+assert.equal(9 * 8 * 7 * 6 + 4 * 8 * 8 * 7 * 6, 13776); // Five-digit even numbers with distinct digits.
+assert.equal(6 * 5 * 4 * 3 / 2, 180); // Intermediate factor for the 7-letter circular adjacency check.
+assert.equal(6 * 5 * 4 * 3 * 2, 720); // Circular arrangements of seven distinct people.
+assert.equal(720 - 2 * 120, 480); // Two specified people not adjacent around a 7-person table.
+assert.equal(choose(6, 4) * 120 * 24, 43200); // Five men and four women, no adjacent women.
+assert.equal(choose(6, 2) * choose(7, 3), 525); // Restricted committee.
+assert.equal(choose(8, 4) / 2, 35); // Two unlabelled groups of four.
+assert.equal(choose(4, 3) + choose(5, 4), 9); // Four non-adjacent seats on a 9-cycle.
+assert.equal(choose(7, 3) * 16 * (-27), -15120); // Binomial coefficient.
+assert.equal(choose(9, 6) * 64, 5376); // Constant term.
+assert.equal(choose(15, 5), 3003); // Coefficient convolution.
+assert.equal(choose(3, 1) * choose(5, 2), 30); // Paths through a fixed grid point.
+
 
 assert.deepEqual(
   COMBINATORICS_PUBLISHED_TOPICS.map(({ id }) => id).sort(),
