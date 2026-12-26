@@ -423,6 +423,7 @@ html[data-theme="dark"] .competition-page {
   --comp-ink:#e7f0f8;
   --comp-accent:#80bff0;
 }
+/* visual-exception: reduced dark veil intentionally reveals the shared background artwork; foreground panels retain readable contrast. */
 html[data-theme="dark"] .competition-page::after { background:rgba(3,9,17,.62) !important; }
 html[data-theme="dark"] .competition-page .background-art { opacity:.62 !important; filter:none; }
 html[data-theme="dark"] .competition-heading {
