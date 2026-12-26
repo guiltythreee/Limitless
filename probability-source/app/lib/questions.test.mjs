@@ -141,7 +141,7 @@ test("40 independently calculated numeric answer keys match the active bank", ()
     ["There are 6 coupon types and you already hold 4 different ones. What is the expected number of further boxes to complete the set?", 9],
     ["Find D_6, the number of derangements of 6 objects.", 265],
   ];
-  const numeric = allQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
+  const numeric = activeQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
   for (const [fragment, answer] of expected) {
     const item = numeric.find((candidate) => candidate.question.includes(fragment));
     assert.ok(item, `missing independently solved question: ${fragment}`);
