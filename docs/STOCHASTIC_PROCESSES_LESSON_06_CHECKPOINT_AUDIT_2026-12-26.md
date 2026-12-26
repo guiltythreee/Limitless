@@ -1,7 +1,7 @@
 # Stochastic Processes — Lesson 6 checkpoint solution audit
 
 **Status:** internal mathematical verification. These solutions are not registered, routed, published, or exposed to learners.  
-**Scope:** all twelve checkpoints in Lesson 6, “Continuous-time martingales, localization and stopping”.
+**Scope:** all eleven checkpoints in Lesson 6, “Continuous-time martingales, localization and stopping”.
 
 ---
 
