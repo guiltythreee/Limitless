@@ -374,3 +374,12 @@ test("the curated Probability bank has complete schemas and worked distractor ra
     }
   }
 });
+
+
+test("Bertrand chord explanation uses the same length threshold as its question", () => {
+  const item = allQuestions.find(({ item }) => item.source === "M21")?.item;
+  assert.ok(item, "M21 chord question must remain present");
+  assert.ok(item.question.includes("√3"));
+  assert.ok(item.explanation.includes("longer than √3"));
+  assert.ok(!item.explanation.includes("longer than 3 iff"));
+});
