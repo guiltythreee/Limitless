@@ -5,7 +5,7 @@
 
 **Purpose:** Build durable mathematical understanding and independent problem-solving ability. Quantitative-trading preparation—including mathematical interviews associated with Jane Street, Optiver, IMC and SIG—is an important application target, not a reason to replace a coherent mathematics curriculum with a catalogue of interview puzzles.
 
-This standard governs educational quality. It does not create a new curriculum registry, content schema, route, renderer, progress system or question bank. Existing discipline owners, stable IDs, pathways, grading and learner data remain authoritative.
+This standard governs educational quality. It does not create a new curriculum registry, content schema, route, renderer, progress system or question bank. Existing discipline owners, stable IDs, grading and learner data remain authoritative. Legacy pathway metadata may be preserved only where required for technical compatibility or historical progress; it is not a learner-facing curriculum artifact and must not drive study-plan navigation.
 
 ---
 
@@ -28,7 +28,7 @@ This standard governs educational quality. It does not create a new curriculum r
 Use the following elements in an order that suits the mathematical topic; this is a reasoning sequence, not a rigid page template:
 
 1. **Mathematical question and scope:** explain the question the topic answers, the mathematical objects under study and the scope of the treatment.
-2. **Prerequisites:** name and link the required prior ideas. Teach or bridge any prerequisite not already available in the learner's route.
+2. **Prerequisites:** name and link the required prior ideas. Teach or bridge any prerequisite not already taught in the learner's course or an explicitly linked subject.
 3. **Intuition and objects:** introduce the underlying idea with a concrete example, diagram, experiment, small finite model or geometric interpretation.
 4. **Definitions and notation:** state precise definitions, symbols, domains and conventions before relying on them.
 5. **Core results:** state the theorem, identity, algorithm, model or principle together with all hypotheses.
@@ -122,10 +122,10 @@ Do not call a bank complete because it meets a target percentage, item count or 
 
 Quantitative trading is a motivating application of relevant mathematics. It is not a separate mathematical foundation that should compete with the canonical Mathematics subjects.
 
-Build the mathematical foundations first and preserve the distinction between:
+Keep general mathematical foundations in their canonical subject owners and preserve the distinction between:
 - **General mathematics:** probability, statistics, combinatorics, linear algebra, calculus, optimization, stochastic processes, game theory and logical reasoning in their canonical subject owners.
 - **Trading applications:** market-making decisions, execution uncertainty, order books, adverse selection, inventory and risk, auctions, portfolio construction, model validation, backtesting, market microstructure and financial stochastic models in Quant Trading.
-- **Interview practice:** timed or compact problems that assess rapid modelling, probability, combinatorics, estimation and clear reasoning. These are a later application layer, not the whole course.
+- **Interview practice:** timed or compact problems that assess rapid modelling, probability, combinatorics, estimation and clear reasoning. These are an application context for mathematical reasoning that is taught in the canonical subject owners, not a substitute for that teaching.
 
 For interview-oriented material, prefer problems that reward setting up the model, stating assumptions, selecting a method, checking edge cases and explaining the result. Avoid trick questions, puzzle collections detached from taught foundations and memorised interview-question lists. Do not claim that any bank reproduces a firm's current interview process without verified evidence.
 
