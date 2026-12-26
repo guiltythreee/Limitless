@@ -119,16 +119,19 @@ For \(\sigma(x)=|x|^\alpha\), \(0<\alpha<1\), the inequality
 \[
 \big||x|^\alpha-|y|^\alpha\big|\leq |x-y|^\alpha
 \]
-holds. The Yamada–Watanabe modulus criterion uses a modulus \(\rho\) for which
+holds. For the scalar equation \(dX_t=b(t,X_t)dt+\sigma(t,X_t)dW_t\), the sufficient modulus criterion used in the lesson assumes that \(b\) is Lipschitz in the state uniformly in time and that
 \[
-\int_{0+}\frac{du}{\rho(u)^2}=\infty
+|\sigma(t,x)-\sigma(t,y)|\leq \rho(|x-y|),
+\qquad
+\int_{0+}\rho(u)^{-2}du=\infty,
 \]
-(to obtain pathwise uniqueness under the accompanying drift and setup hypotheses). Taking \(\rho(u)=u^\alpha\),
+where \(\rho\) is non-decreasing, vanishes at zero and is positive away from zero. Under the standard scalar setup, this implies pathwise uniqueness. It is not a necessary condition.
+
+For \(b=0\) and \(\sigma(x)=|x|^\alpha\), \(0<\alpha<1\), the Hölder inequality permits \(\rho(u)=u^\alpha\). Then
 \[
-\int_0^1u^{-2\alpha}du<\infty
-\quad\text{when }0<\alpha<\tfrac12.
+\int_0^1u^{-2\alpha}du
 \]
-Therefore this sufficient criterion does **not** prove pathwise uniqueness in the stated range. That failure is not itself a proof of non-uniqueness. To settle the exact equation, one needs a separate theorem with its exact hypotheses or an explicit construction of two distinct solutions on the same Brownian space. The draft deliberately does not infer non-uniqueness from failure of the criterion.
+diverges exactly when \(\alpha\geq\tfrac12\). Thus the criterion proves pathwise uniqueness for \(\alpha\geq\tfrac12\); for \(0<\alpha<\tfrac12\) it is inconclusive. That failure is not itself a proof of non-uniqueness. To settle the exact equation below the threshold, one needs a separate theorem with its exact hypotheses or an explicit construction of two distinct solutions on the same Brownian space. The draft deliberately does not infer non-uniqueness from failure of the criterion.
 
 ## 9. Linear SDE variation of constants
 
