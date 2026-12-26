@@ -63,6 +63,12 @@ assert.deepEqual(
   [3, 6, 3],
   "options market-making exercises must preserve the warm-up/interview/hard progression"
 );
+
+assert.ok(QUANT_CURRICULUM["market-making"].project.tasks.some((task) => task.includes("three expiries")));
+assert.ok(QUANT_CURRICULUM["market-making"].project.tasks.some((task) => task.includes("stale surface timestamp")));
+assert.equal(QUANT_CURRICULUM["market-making"].checkpoint.questions.length, 12,
+  "market-making checkpoint must assess the added options-risk material");
+
 assert.ok(optionsMarketMakingLesson.openingProblem?.solution && optionsMarketMakingLesson.workflow?.length >= 5 && optionsMarketMakingLesson.failureCase?.text,
   "options market-making lesson must include an opening problem, desk workflow and failure case");
 
