@@ -156,6 +156,35 @@ E\exp\left(\frac12\int_0^T\|\theta_t\|^2dt\right)
 \]
 Novikov's condition therefore holds, so the stochastic exponential is a true martingale on the finite horizon. Its strict positivity gives equivalence. Without such a condition or another valid martingale criterion, solving the linear system only produces a formal drift shift, not an established equivalent probability measure.
 
+### Independent finite-dimensional cross-check
+
+The range and null-space claims can be checked without stochastic calculus by taking constant coefficient matrices.
+
+**Unattainable target.** Let
+\[
+\Sigma=\begin{pmatrix}1\\1\end{pmatrix},\qquad
+b-\widetilde b=\begin{pmatrix}1\\0\end{pmatrix}.
+\]
+The column space of \(\Sigma\) is \(\{(r,r)^\top:r\in\mathbb R\}\), so the target vector is outside it. The two equations \(\theta=1\) and \(\theta=0\) are inconsistent. No Brownian drift shift can produce this target.
+
+**Attainable but non-unique target.** Let
+\[
+\Sigma=\begin{pmatrix}1&1\end{pmatrix},\qquad b-\widetilde b=1.
+\]
+The drift constraint is \(\theta_1+\theta_2=1\). The Moore–Penrose solution is
+\[
+\Sigma^+(b-\widetilde b)
+=\begin{pmatrix}1/2\\1/2\end{pmatrix},
+\]
+and the null space is spanned by \((1,-1)^\top\). Hence every solution is
+\[
+\theta=\begin{pmatrix}1/2\\1/2\end{pmatrix}
++r\begin{pmatrix}1\\-1\end{pmatrix}.
+\]
+Multiplication by \(\Sigma\) removes the null-space component, so every such choice produces the same target drift. The choice can nevertheless change the stochastic-exponential density and must still satisfy predictability and a valid martingale criterion.
+
+These examples independently verify both the range condition and the full affine solution family. They also show why solving for a drift is not the same as uniquely determining a change of measure.
+
 ## 11. What changes under a measure change
 
 The sample space, filtration and coordinate paths are not physically modified by replacing \(P\) with \(Q\). What changes is the weighting assigned to events and hence probabilities, expectations and conditional distributions. A path that was already an element \(\omega\in\Omega\) remains the same path; it may become more or less likely under the new measure. The drift representation changes because the process is now decomposed relative to a Brownian motion under \(Q\), not because the sample path was edited.
