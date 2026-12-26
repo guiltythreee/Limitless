@@ -517,3 +517,389 @@ For constant coefficients on a finite horizon, the stochastic integrand is squar
 ### Problem 10 — Yamada–Watanabe conclusion
 
 Under the standard SDE framework, weak existence together with pathwise uniqueness implies existence of a strong solution and uniqueness in law. This is stronger than merely saying all weak solutions have the same distribution: it also establishes that a solution can be constructed as an adapted functional of the specified Brownian motion and initial data, and that two solutions driven by that same noise coincide almost surely.
+
+
+---
+
+## Lesson 5 — CIR boundary behaviour and invariant law
+
+### Problem 1 — Model and parameters
+
+The CIR equation is
+\[
+dX_t=\kappa(\theta-X_t)dt+\sigma\sqrt{X_t}\,dW_t,
+\qquad X_0=x_0\geq0,
+\]
+with \(\kappa>0\), \(\theta\geq0\), and \(\sigma>0\). Its drift is \(b(x)=\kappa(\theta-x)\), and its instantaneous variance rate is \(a(x)=\sigma^2x\). The square-root coefficient is defined on the non-negative state space.
+
+### Problem 2 — Non-negativity and strict positivity
+
+Non-negativity means \(X_t\geq0\) for every \(t\geq0\), almost surely. Strict positivity from an interior start means \(X_t>0\) for every finite \(t\), almost surely, when \(X_0>0\). A process may remain non-negative and still hit zero. For CIR with \(\theta>0\), the parameter ratio determines whether zero is attainable; if it is attainable, the process does not cross into negative values.
+
+### Problem 3 — Feller classifications
+
+Use \(\nu=2\kappa\theta/\sigma^2\).
+- (a) \(\nu=2(2)(1)/2^2=1\). Equality is in the zero-unattainable regime.
+- (b) \(\nu=2(1)(1)/2^2=1/2\). Since \(0<\nu<1\), zero is attainable.
+- (c) \(\nu=2(3)(1)/(\sqrt6)^2=6/6=1\). Equality is again in the zero-unattainable regime.
+
+For all three parameter sets the standard CIR solution remains non-negative. Attainability concerns whether zero can be reached from the interior, not whether the process can become negative.
+
+### Problem 4 — Stationary density
+
+The generator is
+\[
+\mathcal Lf(x)=\kappa(\theta-x)f'(x)+\tfrac12\sigma^2x f''(x).
+\]
+A stationary density \(p\) satisfies
+\[
+0=-\frac{d}{dx}\{\kappa(\theta-x)p(x)\}
++\frac12\frac{d^2}{dx^2}\{\sigma^2xp(x)\}.
+\]
+For the invariant zero-current solution,
+\[
+\kappa(\theta-x)p(x)-\frac{\sigma^2}{2}(xp(x))'=0.
+\]
+Rearranging,
+\[
+\frac{(xp(x))'}{xp(x)}
+=\frac{2\kappa\theta}{\sigma^2x}-\frac{2\kappa}{\sigma^2}.
+\]
+Integrating gives
+\[
+p(x)=C x^{\nu-1}e^{-\beta x},
+\qquad
+\nu=\frac{2\kappa\theta}{\sigma^2},\quad
+\beta=\frac{2\kappa}{\sigma^2}.
+\]
+For \(\theta>0\), \(\nu>0\). Since
+\[
+\int_0^\infty x^{\nu-1}e^{-\beta x}dx
+=\frac{\Gamma(\nu)}{\beta^\nu},
+\]
+the normalising constant is \(C=\beta^\nu/\Gamma(\nu)\). This is Gamma(shape \(\nu\), rate \(\beta\)). The zero-current solution is the invariant-density calculation; it is not a generic boundary condition for every transient Fokker–Planck problem.
+
+### Problem 5 — Gamma moments
+
+For a Gamma distribution with shape \(\nu\) and rate \(\beta\),
+\[
+\mathbb E[X]=\frac{\nu}{\beta}
+=\frac{2\kappa\theta/\sigma^2}{2\kappa/\sigma^2}
+=\theta,
+\]
+and
+\[
+\operatorname{Var}(X)=\frac{\nu}{\beta^2}
+=\frac{2\kappa\theta}{\sigma^2}
+\frac{\sigma^4}{4\kappa^2}
+=\frac{\theta\sigma^2}{2\kappa}.
+\]
+These are invariant-law moments. They are not automatically the moments at every finite time from an arbitrary initial condition.
+
+### Problem 6 — First-moment ODE
+
+Write the integral equation:
+\[
+X_t=x_0+\kappa\int_0^t(\theta-X_s)ds
++\sigma\int_0^t\sqrt{X_s}\,dW_s.
+\]
+The stochastic integral has mean zero once
+\[
+\mathbb E\int_0^t\sigma^2X_sds<\infty
+\]
+is established. For the non-negative CIR solution, this finite first-moment bound can be obtained by stopping at upper levels, taking expectations in the stopped equation, using \(\kappa(\theta-X)\leq\kappa\theta\), and then applying Fatou to obtain \(\mathbb E[X_s]\leq x_0+\kappa\theta s\). Consequently the expected energy is finite on every finite horizon. Taking expectations is then justified and gives
+\[
+m(t)=x_0+\kappa\int_0^t(\theta-m(s))ds,
+\qquad m'(t)=\kappa(\theta-m(t)).
+\]
+Solving this linear ODE,
+\[
+\boxed{\mathbb E[X_t]=\theta+(x_0-\theta)e^{-\kappa t}.}
+\]
+
+### Problem 7 — Integrable density singularity
+
+Near zero the Gamma density is proportional to \(x^{\nu-1}\). For \(\nu>0\),
+\[
+\int_0^\varepsilon x^{\nu-1}dx=\frac{\varepsilon^\nu}{\nu}<\infty.
+\]
+When \(0<\nu<1\), the density diverges pointwise as \(x\downarrow0\), but its integral over \((0,\varepsilon)\) is finite and tends to zero with \(\varepsilon\). A density with respect to Lebesgue measure assigns zero mass to the singleton \(\{0\}\); an integrable density singularity is not an atom at zero.
+
+### Problem 8 — Why the global Lipschitz theorem is insufficient
+
+The map \(x\mapsto\sigma\sqrt{x}\) is not Lipschitz at zero, so the global Lipschitz existence/uniqueness theorem cannot be invoked. This does not imply non-existence or non-uniqueness.
+
+For pathwise uniqueness, the one-dimensional Yamada–Watanabe modulus criterion is relevant. For \(x,y\geq0\),
+\[
+|\sigma\sqrt{x}-\sigma\sqrt{y}|^2
+\leq\sigma^2|x-y|.
+\]
+Thus one can use \(\rho(u)=\sigma\sqrt{u}\), for which
+\[
+\int_{0+}\frac{du}{\rho(u)^2}
+=\frac1{\sigma^2}\int_{0+}\frac{du}{u}
+=\infty.
+\]
+Together with the Lipschitz drift, this gives the relevant pathwise-uniqueness criterion. Existence of the non-negative CIR strong solution is a separate specialised existence result; it does not follow from the global Lipschitz theorem.
+
+### Problem 9 — OU versus CIR
+
+Both models have drift \(\kappa(\theta-x)\), but their diffusion coefficients differ:
+\[
+\text{OU: }\eta,\qquad
+\text{CIR: }\sigma\sqrt{x}.
+\]
+OU has additive Gaussian noise, support on the whole real line, and a Gaussian invariant law when \(\kappa>0\). CIR has state-dependent noise that vanishes at zero, remains non-negative, has a Feller boundary threshold, and (for \(\theta>0\)) a Gamma invariant law. Matching the drift and long-run mean does not make the processes' supports, boundary behaviour, variances or invariant distributions the same.
+
+### Problem 10 — The degenerate case \(\theta=0\)
+
+When \(\theta=0\), the shape parameter \(\nu=2\kappa\theta/\sigma^2\) is zero, so the positive-shape Gamma density cannot be normalised and the preceding Gamma calculation is invalid. At \(X=0\), both the drift \(-\kappa X\) and diffusion coefficient \(\sigma\sqrt X\) vanish. Thus zero is absorbing: once the process reaches zero, it remains there. The invariant distribution concentrated at zero is \(\delta_0\), not a Gamma law with shape zero.
+
+---
+
+## Lesson 6 — Continuous-time martingales, localization and stopping
+
+### Problem 1 — Definition
+
+An adapted process \(M\) is a martingale if \(M_t\) is integrable for every \(t\) and
+\[
+\mathbb E[M_t\mid\mathcal F_s]=M_s
+\quad\text{a.s. for all }0\leq s\leq t.
+\]
+Adaptedness is a measurability requirement; integrability ensures the conditional expectation exists. Neither condition implies the other.
+
+### Problem 2 — Every martingale is local
+
+If \(M\) is a martingale on \([0,\infty)\), set \(\tau_n=n\). Each stopped process \(M^{\tau_n}\) is a martingale under the standard stopped-process theorem, and \(\tau_n\uparrow\infty\) almost surely. Hence \(M\) is a local martingale. The reverse implication is false: localization only gives martingale behaviour for stopped versions and does not automatically permit the limiting expectation or conditional-expectation passage.
+
+### Problem 3 — Square minus quadratic variation
+
+For a continuous local martingale \(M\), Itô's formula applied to \(f(x)=x^2\) gives
+\[
+d(M_t^2)=2M_t\,dM_t+d[M]_t.
+\]
+Therefore \(M_t^2-[M]_t\) is a local martingale. For Brownian motion, \([W]_t=t\), so \(W_t^2-t\) is a local martingale; it is in fact a true martingale on finite horizons because Brownian motion is square-integrable there.
+
+### Problem 4 — A square-integrable Itô martingale
+
+If \(H\) is predictable and
+\[
+\mathbb E\int_0^T H_s^2ds<\infty,
+\]
+then \(M_t=\int_0^tH_s\,dW_s\) is a square-integrable martingale on \([0,T]\), with
+\[
+[M]_t=\langle M\rangle_t=\int_0^tH_s^2ds.
+\]
+If only local square-integrability is known, the general conclusion is initially a continuous local martingale; a global expected-energy bound is a sufficient upgrade to a true square-integrable martingale.
+
+### Problem 5 — First hitting time of a closed set
+
+Let \(X\) be continuous and adapted, and let \(F\) be closed. Define \(\tau=\inf\{t\geq0:X_t\in F\}\). Then
+\[
+\{\tau\leq t\}
+=\left\{\inf_{0\leq s\leq t}\operatorname{dist}(X_s,F)=0\right\}.
+\]
+By continuity, the infimum over the compact interval can be computed as an infimum over a countable dense set of times (including the endpoint). Each \(X_q\), \(q\leq t\), is \(\mathcal F_t\)-measurable, so the displayed event belongs to \(\mathcal F_t\). Thus \(\tau\) is a stopping time. The usual filtration conditions ensure the standard hitting-time formulation.
+
+### Problem 6 — Bounded optional sampling
+
+For a right-continuous martingale \(M\) and stopping times \(\sigma\leq\tau\leq T\) bounded by deterministic \(T\), the bounded optional-sampling theorem gives
+\[
+\mathbb E[M_\tau\mid\mathcal F_\sigma]=M_\sigma
+\]
+under the stated usual conditions and integrability assumptions. Taking expectations yields \(\mathbb E[M_\tau]=\mathbb E[M_0]\) when \(\sigma=0\). The boundedness of the stopping times and path regularity are part of the theorem's hypotheses; almost-sure finiteness alone is not a replacement.
+
+### Problem 7 — Brownian first passage
+
+For \(\tau_a=\inf\{t:W_t=a\}\), Brownian recurrence gives \(\tau_a<\infty\) almost surely and continuity gives \(W_{\tau_a}=a\) almost surely. Hence \(\mathbb E[W_{\tau_a}]=a\). For each \(n\), \(\tau_a\wedge n\) is bounded, so
+\[
+\mathbb E[W_{\tau_a\wedge n}]=0.
+\]
+The reflection principle gives
+\[
+P(\tau_a>t)=2\Phi(a/\sqrt t)-1
+\sim \sqrt{2/\pi}\,a\,t^{-1/2}.
+\]
+Its integral over \(t\in(0,\infty)\) diverges, so \(\mathbb E[\tau_a]=\infty\). Although \(W_{\tau_a\wedge n}\to a\) almost surely, the stopped variables are not uniformly integrable; otherwise their expectations would converge to \(a\), contradicting the zero expectations. The failed step is passage of expectation through almost-sure convergence.
+
+### Problem 8 — Uniform integrability and limits
+
+A family \(\mathcal X\) is uniformly integrable if
+\[
+\lim_{K\to\infty}\sup_{X\in\mathcal X}
+\mathbb E[|X|\mathbf1_{\{|X|>K\}}]=0.
+\]
+If \(X_n\to X\) almost surely and \(\{X_n\}\) is uniformly integrable, then (with \(X\) integrable, as follows under the standard hypotheses) \(X_n\to X\) in \(L^1\), so \(\mathbb E[X_n]\to\mathbb E[X]\). Almost-sure convergence alone is insufficient: in Lesson 2's standard example \(X_n=n\mathbf1_{\{U<1/n\}}\), \(X_n\to0\) almost surely but \(\mathbb E[X_n]=1\) for all \(n\).
+
+### Problem 9 — Upgrading localized martingales
+
+For fixed \(s<t\), each localization gives
+\[
+\mathbb E[N_{t\wedge\tau_n}\mid\mathcal F_s]
+=N_{s\wedge\tau_n}.
+\]
+Since \(\tau_n\uparrow\infty\) almost surely, the stopped variables converge almost surely to \(N_t\) and \(N_s\). To pass to the limit, establish \(L^1\) convergence (for example, uniform integrability of the relevant stopped families or domination by integrable random variables). Then conditional expectation is continuous in \(L^1\), giving
+\[
+\mathbb E[N_t\mid\mathcal F_s]=N_s.
+\]
+One must also verify \(N_t\) is integrable for each \(t\), and retain adaptedness/path regularity. The fact that every localized process is a martingale is not, by itself, enough.
+
+### Problem 10 — A strict local martingale
+
+Let \(R\) be a three-dimensional Bessel process started at \(r>0\), satisfying
+\[
+dR_t=dB_t+\frac1{R_t}dt.
+\]
+It stays strictly positive. Apply Itô's formula to \(f(x)=1/x\):
+\[
+d(1/R_t)
+=-R_t^{-2}dB_t-\frac1{R_t^3}dt+\frac1{R_t^3}dt
+=-R_t^{-2}dB_t.
+\]
+Thus \(M_t=1/R_t\) is a positive local martingale. The BES(3) transition density is
+\[
+p_t(r,y)=\frac{y}{r\sqrt{2\pi t}}
+\left(e^{-(y-r)^2/(2t)}-e^{-(y+r)^2/(2t)}\right),\quad y>0.
+\]
+Consequently,
+\[
+\begin{aligned}
+\mathbb E[M_t]
+&=\int_0^\infty\frac1y p_t(r,y)dy\\
+&=\frac{2\Phi(r/\sqrt t)-1}{r}
+<\frac1r=M_0,\qquad t>0.
+\end{aligned}
+\]
+So \(M\) is not a true martingale. It is a strict local martingale. This example demonstrates why a local-martingale conclusion cannot be upgraded without an integrability/uniform-integrability argument.
+
+### Problem 11 — Hitting time finite, mean infinite
+
+The reflection principle gives
+\[
+P(\tau_a\leq t)=2P(W_t\geq a)
+=2(1-\Phi(a/\sqrt t)).
+\]
+Thus \(\tau_a<\infty\) almost surely as \(t\to\infty\). For large \(t\), \(a/\sqrt t\to0\) and
+\[
+P(\tau_a>t)=2\Phi(a/\sqrt t)-1
+\sim\sqrt{2/\pi}\,a/\sqrt t.
+\]
+Using \(\mathbb E[\tau_a]=\int_0^\infty P(\tau_a>t)dt\), the tail behaves like a positive constant times \(t^{-1/2}\), whose integral diverges. Therefore the stopping time is finite almost surely but has infinite expectation.
+
+### Problem 12 — Localization versus uniform integrability
+
+Localization constructs stopped processes on which a calculation is valid, often by bounding the process or its coefficients. It is a local control device. It does not automatically justify a limit as the stopping levels tend to infinity.
+
+Uniform integrability controls the tails of the stopped random variables and, together with almost-sure convergence, gives \(L^1\) convergence. It can therefore justify passing expectations (and, with the appropriate conditions, conditional expectations) through the localization limit. The Brownian first-passage example has valid bounded truncations but no uniform-integrability bound, so the expectation identity does not survive the limit.
+
+---
+
+## Lesson 7 — Change of measure and Girsanov
+
+### Problem 1 — Sign audit
+
+With
+\[
+Z_T=\mathcal E\left(-\int_0^\cdot\theta_s\,dW_s\right)_T,
+\]
+Girsanov's theorem gives \(W_t^Q=W_t+\int_0^t\theta_sds\) as Brownian under \(Q\). Hence \(dW_t=dW_t^Q-\theta_tdt\). Substituting into \(dX_t=\mu_tdt+\sigma_tdW_t\) yields
+\[
+dX_t=(\mu_t-\sigma_t\theta_t)dt+\sigma_tdW_t^Q.
+\]
+Changing only one sign would no longer match the density convention and the transformed Brownian process.
+
+### Problem 2 — Constant drift shift
+
+For \(\theta_t=c\),
+\[
+Z_t=e^{-cW_t-\frac12c^2t}.
+\]
+Since \(W_t\sim N(0,t)\) under \(P\),
+\[
+E_P[Z_t]=e^{-c^2t/2}E_P[e^{-cW_t}]
+=e^{-c^2t/2}e^{c^2t/2}=1.
+\]
+The positive local martingale \(Z\) has constant expectation, so it is a true martingale on each finite horizon. Under \(Q\), \(W_t^Q=W_t+ct\sim N(0,t)\), so \(W_t\sim N(-ct,t)\) under \(Q\).
+
+### Problem 3 — Absolute continuity without equivalence
+
+Let \(\Omega=\{a,b\}\), with \(P(a)=P(b)=1/2\) and \(Q(a)=1,Q(b)=0\). Then every \(P\)-null set is empty, so \(Q\ll P\). But \(Q(\{b\})=0\) while \(P(\{b\})=1/2\), so \(P\not\ll Q\). The density is \(L(a)=2,L(b)=0\); its zero on a set of positive \(P\)-probability prevents equivalence.
+
+### Problem 4 — What failure of Novikov means
+
+Novikov's condition is sufficient for the stochastic exponential to be a true martingale. If the condition fails (or cannot be verified), no conclusion follows from that test alone: it does not prove the exponential is a strict local martingale, nor does it prove that a measure change is impossible. One must establish the true-martingale property by another sufficient criterion or a direct argument. The logical error is treating failure of a sufficient condition as failure of the conclusion.
+
+### Problem 5 — Bounded integrand
+
+If \(|\theta_t|\leq K\) on \([0,T]\), then
+\[
+\int_0^T\theta_s^2ds\leq K^2T
+\]
+almost surely. Therefore
+\[
+\exp\left(\frac12\int_0^T\theta_s^2ds\right)
+\leq e^{K^2T/2},
+\]
+a deterministic finite bound. Taking expectations proves Novikov's condition.
+
+### Problem 6 — Vector drift shift
+
+For \(W\in\mathbb R^m\), \(\theta\in\mathbb R^m\), \(X\in\mathbb R^d\), and \(\Sigma\in\mathbb R^{d\times m}\), the Girsanov convention gives \(dW=dW^Q-\theta dt\). Hence
+\[
+dX=b\,dt+\Sigma\,dW
+=(b-\Sigma\theta)dt+\Sigma\,dW^Q.
+\]
+The dimensions are consistent: \(\Sigma\theta\in\mathbb R^d\), so it can be subtracted from \(b\in\mathbb R^d\).
+
+### Problem 7 — Density process martingale
+
+Let \(L_T=dQ/dP\) with \(E_P[L_T]=1\), and define \(Z_t=E_P[L_T\mid\mathcal F_t]\). For \(s\leq t\), the tower property gives
+\[
+E_P[Z_t\mid\mathcal F_s]
+=E_P[E_P[L_T\mid\mathcal F_t]\mid\mathcal F_s]
+=E_P[L_T\mid\mathcal F_s]
+=Z_s.
+\]
+Thus \(Z\) is a \(P\)-martingale. At time zero,
+\[
+Z_0=E_P[L_T\mid\mathcal F_0],
+\]
+which need not equal one if \(\mathcal F_0\) is nontrivial and the density changes the initial information law. For the stochastic exponential used in the stated Girsanov convention, \(Z_0=1\) by construction.
+
+### Problem 8 — Positive exponential is not enough
+
+A positive stochastic exponential is a positive local martingale and therefore a supermartingale. Its expectation can decrease: positivity does not force \(E_P[Z_T]=1\). To define \(Q\) by \(dQ=Z_TdP\), one must verify that \(Z_T\geq0\) and \(E_P[Z_T]=1\). A true-martingale criterion such as Novikov is one sufficient way to establish this. Without the normalisation, the proposed density has total mass different from one and does not define a probability measure.
+
+### Problem 9 — Finite versus infinite horizon
+
+A true-martingale density on each finite interval defines consistent finite-horizon measures, provided the density process is consistent. This does not by itself prove that a single equivalent measure exists on the sigma-algebra generated by the entire infinite path. One must establish an appropriate extension/consistency result and control equivalence on the infinite-horizon sigma-algebra; finite-horizon positivity and normalisation alone do not settle that question.
+
+### Problem 10 — Drift targeting
+
+The transformed drift is \(\mu_t-\sigma_t\theta_t\). To make it equal \(\widetilde\mu_t\), solve
+\[
+\boxed{\theta_t=\frac{\mu_t-\widetilde\mu_t}{\sigma_t}}
+\]
+where \(\sigma_t\ne0\). This is only the formal drift choice. One must still check predictability/local square-integrability and, crucially, that the resulting stochastic exponential is a true martingale (for example by Novikov) so it defines the desired measure.
+
+### Problem 11 — Novikov is sufficient, not necessary
+
+The implication is “Novikov holds \(\Rightarrow\) the stochastic exponential is a true martingale.” The converse is not part of the theorem. Therefore “Novikov fails \(\Rightarrow\) Girsanov fails” is an invalid reversal of implication. A different martingale criterion or a direct proof may still establish that the density has expectation one. Failure to verify one sufficient test is an inconclusive result, not a counterexample.
+
+### Problem 12 — What changes under a new measure
+
+The underlying sample space and pathwise random variables are unchanged. What changes is the probability measure used to assign weights to events and paths. Consequently, the same coordinate process can have a different distribution and a different drift representation under \(Q\) than under \(P\). Girsanov identifies a shifted process that is Brownian under \(Q\); it does not physically alter the sample paths of \(X\).
+
+---
+
+## Updated verification record
+
+- Lesson 1: 5/5 checkpoint solutions independently derived.
+- Lesson 2: 7/7 checkpoint solutions independently derived.
+- Lesson 3: 7/7 checkpoint solutions independently derived.
+- Lesson 4: 10/10 checkpoint solutions independently derived, with Problem 8 intentionally limited to what the Yamada–Watanabe sufficient criterion proves; it does not assert the exact uniqueness result for \(\alpha<1/2\).
+- Lesson 5: 10/10 checkpoint solutions independently derived; the CIR existence/pathwise-uniqueness result is kept distinct from the global Lipschitz theorem.
+- Lesson 6: 12/12 checkpoint solutions independently derived, including a strict-local-martingale counterexample.
+- Lesson 7: 12/12 checkpoint solutions independently derived, including the density normalisation and sign checks.
+
+**Publication status:** all seven lesson drafts and this solution-audit file remain internal, unregistered and unpublished. A separate technical review of the source theorem statements and assumptions is still required before learner-facing integration.
