@@ -1575,3 +1575,91 @@ body.cf-training-active .cr-topbar nav,body.cf-training-active .cr-main>.cr-back
 body.cf-learning-active .cr-topbar nav,body.cf-learning-active .cr-main>.cr-back,
 body:has(#cf-home-view.cf-explorer-only) .cr-topbar nav,
 body:has(#cf-home-view.cf-explorer-only) .cr-main>.cr-back{display:none!important}
+
+
+/* Light theme: reveal the existing landscape art without removing its ambient tint. */
+html[data-theme="light"] .cf-red-page {
+  background:
+    radial-gradient(ellipse at 10% 5%, color-mix(in srgb, var(--ll-accent) 12%, transparent), transparent 36%),
+    radial-gradient(ellipse at 90% 20%, color-mix(in srgb, var(--ll-secondary) 10%, transparent), transparent 32%);
+}
+html[data-theme="light"] .cf-red-page::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ll-surface) 12%, transparent),
+    color-mix(in srgb, var(--ll-surface) 8%, transparent) 55%,
+    color-mix(in srgb, var(--ll-surface) 18%, transparent)
+  );
+}
+
+html[data-theme="light"] #cf-home-view .cr-launch-icpc{
+  border-color:var(--ll-line);
+  background:linear-gradient(145deg,var(--ll-surface-raised),var(--ll-surface));
+  color:var(--ll-ink);
+}
+html[data-theme="light"] #cf-home-view .cr-launch-icpc::before{
+  border-color:var(--ll-line);
+  box-shadow:0 0 0 22px color-mix(in srgb,var(--ll-line) 30%,transparent),
+    0 0 0 48px color-mix(in srgb,var(--ll-line) 18%,transparent);
+}
+html[data-theme="light"] #cf-home-view .cr-launch-icpc .cr-launch-icon{
+  border-color:var(--ll-line);
+  background:color-mix(in srgb,var(--ll-accent) 10%,var(--ll-surface-raised));
+  color:var(--ll-accent);
+  box-shadow:none;
+}
+html[data-theme="light"] #cf-home-view .cr-launch-icpc .cr-eyebrow{
+  color:var(--ll-accent);
+  font-size:12px;
+  letter-spacing:1.2px;
+}
+html[data-theme="light"] #cf-home-view .cr-launch-icpc strong{color:var(--ll-ink)}
+html[data-theme="light"] #cf-home-view .cr-launch-icpc .cr-launch-copy{color:var(--ll-muted)}
+html[data-theme="light"] #cf-home-view .cr-launch-icpc .cr-launch-action{
+  border-top-color:var(--ll-line);
+  color:var(--ll-accent);
+}
+
+/* Reflow the Codeforces workspace header without page-wide horizontal overflow. */
+@media (max-width: 720px) {
+  .cr-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    gap: 8px 10px;
+    padding: 10px 12px;
+  }
+  .cr-topbar .cr-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .cr-topbar .theme-toggle {
+    flex: 0 0 auto;
+  }
+  .cr-topbar nav {
+    order: 3;
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    gap: 4px 6px;
+    overflow: visible;
+    white-space: normal;
+  }
+  .cr-topbar nav a {
+    flex: 0 0 auto;
+    padding: 6px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
