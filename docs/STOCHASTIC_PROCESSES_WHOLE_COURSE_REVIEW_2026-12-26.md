@@ -361,3 +361,10 @@ Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed.,
 - Constructed a three-state one-period market with attainable space \(\mathcal A=\operatorname{span}\{(1,1,1),(1/2,1,3/2)\}\). It is complete for the restricted claim space \(\mathcal C=\mathcal A\), but the payoff \((0,1,0)\) is not attainable in the full \(\mathbb R^3\) claim space.
 - Solved the EMM constraints independently: \(q=(t,1-2t,t)\), \(0<t<1/2\). Multiple EMMs agree on every attainable affine payoff, while differing on non-attainable state claims.
 - The payoff-space/orthogonal-complement argument independently explains why uniqueness of the EMM is equivalent to completeness only for the full finite-state claim space under the stated full-support assumptions. This verifies the scope distinction in Problem 12; it does not prove the continuous-time FTAP or certify all Lesson 8 checkpoints.
+
+
+### Independent Yamada–Watanabe implication check — Lesson 4 Problem 10
+
+- Tightened the prompt to fix the initial law and require the standard weak-solution compatibility assumptions.
+- Independently checked the conclusion by conditionally coupling two solution paths over the same Brownian driver. Pathwise uniqueness forces the conditional law given the driver to be Dirac, yielding a strong measurable solution; coupling two weak solution laws over the same input then gives uniqueness in law.
+- The argument explicitly records why compatibility is needed to preserve the Brownian property in the joint filtration, and how a random initial input must be included in the conditioning. This verifies the theorem's two-part conclusion for the stated framework; it does not replace the primary theorem citation.
