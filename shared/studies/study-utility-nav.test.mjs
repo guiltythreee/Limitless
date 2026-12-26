@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createStudyUtilityNav } from "./StudyUtilityNav.ts";
+import { createChapterNavigation } from "./ChapterNavigation.ts";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -94,7 +95,6 @@ assert.ok(probabilityPractice.includes('data-study-review-menu="true"'), "Probab
 assert.ok(!probabilityPractice.includes("createStudyUtilityNav"), "Probability practice avoids presenting secondary review destinations as peer tabs");
 
 for (const [appPath, marker] of [
-  ["probability-source/app/components/TopicTree.tsx", 'aria-current={activeId === lesson.id ? "location" : undefined}'],
   ["metallurgy-source/app/mt201/page.tsx", 'aria-current={activeCh === t.id ? "location" : undefined}'],
   ["metallurgy-source/app/mt202/page.tsx", 'aria-current={activeCh === t.id ? "location" : undefined}'],
   ["metallurgy-source/app/mt203/page.tsx", 'aria-current={activeTopic === t.id ? "location" : undefined}'],
@@ -112,13 +112,35 @@ for (const [appPath, label] of [
   assert.ok(source.includes(`aria-label="${label}"`), `${appPath} must label its course navigation landmark`);
 }
 const probabilityTree = readFileSync(resolve(root, "probability-source/app/components/TopicTree.tsx"), "utf8");
-assert.ok(probabilityTree.includes('<nav aria-label="Probability course navigation"'), "Probability topic tree must expose a labelled navigation landmark");
+const chapterNavigationSource = readFileSync(resolve(root, "shared/studies/ChapterNavigation.ts"), "utf8");
+assert.ok(probabilityTree.includes("createChapterNavigation"), "Probability delegates chapter presentation to the shared renderer");
+assert.ok(chapterNavigationSource.includes('"aria-label": navLabel'), "the shared chapter tree exposes its labelled navigation landmark");
+assert.ok(chapterNavigationSource.includes('"aria-current": activeId === lesson.id ? "location" : undefined'), "the shared chapter tree exposes the active lesson as the current location");
+assert.ok(chapterNavigationSource.includes('"aria-controls": topicsId'), "chapter disclosure identifies its topic panel");
+assert.ok(chapterNavigationSource.includes('"aria-expanded": isOpen'), "chapter disclosure exposes expanded state");
+assert.ok(chapterNavigationSource.includes('type: "button"'), "chapter navigation controls cannot submit an enclosing form");
+assert.ok(chapterNavigationSource.includes('hidden: !isOpen'), "chapter disclosure target remains mounted and hidden when collapsed");
 
-assert.ok(probabilityTree.includes("aria-controls={topicsId}"), "Probability sequence disclosure identifies its topic panel");
-assert.ok(probabilityTree.includes('<div id={topicsId}'), "Probability sequence topic panel exposes the controlled id");
-assert.ok(probabilityTree.includes("aria-expanded={isOpen}"), "Probability sequence disclosure exposes expanded state");
-assert.ok(probabilityTree.includes('type="button"'), "Probability topic navigation buttons cannot submit an enclosing form");
-assert.ok(probabilityTree.includes("hidden={!isOpen}"), "Probability disclosure target remains mounted and hidden when collapsed");
+const chapterNav = createChapterNavigation(h, {
+  navLabel: "Probability course navigation",
+  pathwayInputId: "probability-pathway",
+  idPrefix: "probability",
+  pathwayId: "all",
+  pathways: [],
+  lessons: [{ id: "sample", rank: 9, title: "Sample spaces", minutes: 12 }],
+  ranks: [{ num: 9 }],
+  activeId: "sample",
+  completed: [],
+  unitOf: { sample: "1.1" },
+  open: [9],
+  onSave: () => {},
+  onChoose: () => {},
+  onPathwayChange: () => {},
+});
+assert.equal(chapterNav.type, "nav");
+assert.equal(chapterNav.props["aria-label"], "Probability course navigation");
+assert.equal(chapterNav.children[2].children[0].children[1].children[0].props["aria-current"], "location",
+  "the rendered shared chapter navigation marks the active lesson as the current location");
 
 
 // Mathematics surfaces share the learner typography and compact entry treatment.
