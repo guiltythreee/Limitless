@@ -3,7 +3,7 @@
 import { createElement, useEffect, useMemo, useRef, useState } from "react";
 import { lessons, pathways, ranks, pad2, type Difficulty } from "../content";
 import { Rich } from "../lib/rich";
-import { allQuestions, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
+import { activeQuestions, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
 import { recordTestWithAttempts, useStore, type TestRecord } from "../lib/store";
 import { fmtTime } from "../lib/stats";
 import { Options } from "./Practice";
@@ -26,7 +26,7 @@ const LearningPlayerShell = (props: Parameters<typeof createLearningPlayerShell>
 const MARK: Record<Status, string> = { correct: "✓", incorrect: "×", partial: "◐", unattempted: "" };
 const MARKCLS: Record<Status, string> = { correct: "text-emerald-500", incorrect: "text-red-500", partial: "text-amber-500", unattempted: "" };
 
-const countOf = (lessonId: string) => allQuestions.filter((q) => q.lessonId === lessonId).length;
+const countOf = (lessonId: string) => activeQuestions.filter((q) => q.lessonId === lessonId).length;
 
 function Setup({ currentLessonId, pathwayId, onStart }: { currentLessonId: string; pathwayId: string; onStart: (p: Q[], label: string) => void }) {
   const store = useStore();
@@ -46,7 +46,7 @@ function Setup({ currentLessonId, pathwayId, onStart }: { currentLessonId: strin
   // Following the open topic: when you move to another topic the selection starts from it again.
   useEffect(() => { setChosen(new Set([currentLessonId])); }, [currentLessonId, pathwayId]);
 
-  const pool = useMemo(() => allQuestions.filter((q) => chosen.has(q.lessonId) && (diff === "all" || q.difficulty === diff)), [chosen, diff]);
+  const pool = useMemo(() => activeQuestions.filter((q) => chosen.has(q.lessonId) && (diff === "all" || q.difficulty === diff)), [chosen, diff]);
   const allIds = chapters.flatMap((c) => c.topics.map((t) => t.id));
   const toggle = (ids: string[]) => {
     const next = new Set(chosen);
