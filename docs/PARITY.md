@@ -9,24 +9,24 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 
 ## Declaration matrix
 
-| Capability | probability-course | statistics-course | reasoning-course | algebra-course | mt200 | wo200 | mt201 | mt202 | mt203 | quant-trading-course | game-theory-course | humanities-course | calculus-course | combinatorics-course | guesstimation-course | Courses declaring it |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| theory (content) | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 14/15 |
-| formulas (content) | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
-| examples (content) | ✅ | — | ✅ | ✅ | — | — | ✅ | — | — | — | — | — | — | — | — | 4/15 |
-| practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 9/15 |
-| assessment | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
-| answer-review | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 8/15 |
-| revision | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
-| subject-tools (content) | — | — | — | — | — | — | — | ✅ | — | — | — | — | — | — | — | 1/15 |
-| bookmarks | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
-| drafts | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 8/15 |
-| timers | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
-| attempt-history | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
-| analytics | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
-| goals | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
-| mastery | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
-| **All declared capabilities** | **14/15** | **2/15** | **14/15** | **14/15** | **11/15** | **5/15** | **14/15** | **14/15** | **13/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | |
+| Capability | probability-course | statistics-course | reasoning-course | algebra-course | mt200 | wo200 | mt201 | mt202 | mt203 | mt251 | mt252 | mt253 | mt254 | mt255 | mt256 | quant-trading-course | game-theory-course | humanities-course | calculus-course | combinatorics-course | guesstimation-course | Courses declaring it |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| theory (content) | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 20/21 |
+| formulas (content) | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 13/21 |
+| examples (content) | ✅ | — | ✅ | ✅ | — | — | ✅ | — | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 10/21 |
+| practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 9/21 |
+| assessment | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
+| answer-review | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 8/21 |
+| revision | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
+| subject-tools (content) | — | — | — | — | — | — | — | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | — | 1/21 |
+| bookmarks | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
+| drafts | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 8/21 |
+| timers | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
+| attempt-history | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
+| analytics | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
+| goals | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
+| mastery | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | — | 7/21 |
+| **All declared capabilities** | **14/15** | **2/15** | **14/15** | **14/15** | **11/15** | **5/15** | **14/15** | **14/15** | **13/15** | **3/15** | **3/15** | **3/15** | **3/15** | **3/15** | **3/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | |
 
 ## Undeclared capabilities requiring assessment
 
@@ -60,6 +60,30 @@ The lists below identify capabilities declared by at least one other course but 
 
 ### mt203 (Metallurgy · MT203 — Polymer Science and Technology)
 - **Content capabilities not declared (2; check authored content and route):** examples, subject-tools
+
+### mt251 (Metallurgy · MT251 — Transport Phenomena)
+- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Content capabilities not declared (1; check authored content and route):** subject-tools
+
+### mt252 (Metallurgy · MT252 — Phase Diagrams)
+- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Content capabilities not declared (1; check authored content and route):** subject-tools
+
+### mt253 (Metallurgy · MT253 — Principles of Extractive Metallurgy)
+- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Content capabilities not declared (1; check authored content and route):** subject-tools
+
+### mt254 (Metallurgy · MT254 — X-ray Diffraction & Electron Microscopy)
+- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Content capabilities not declared (1; check authored content and route):** subject-tools
+
+### mt255 (Metallurgy · MT255 — Instrumental Methods of Analysis)
+- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Content capabilities not declared (1; check authored content and route):** subject-tools
+
+### mt256 (Metallurgy · MT256 — Measurements and Control)
+- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Content capabilities not declared (1; check authored content and route):** subject-tools
 
 ### quant-trading-course (Quant Trading · Quant Trading Curriculum)
 - **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery

@@ -403,13 +403,13 @@
 
 .semester-four-card{display:block;color:inherit;text-decoration:none}
 .semester-four-card:hover{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 5%,var(--panel))}
-.semester-four-open{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line);color:var(--gold);font-size:.72rem;font-weight:700}
+.semester-four-open{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line);color:var(--gold);font-size:.75rem;font-weight:700}
 .semester-elective-details{margin-top:1.2rem;padding:1rem;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--panel) 85%,transparent)}
 .semester-elective-details summary{cursor:pointer;color:var(--paper);font-weight:650}
 .semester-elective-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:1rem}
 .semester-elective-grid>div{display:grid;gap:.2rem;padding:.7rem;border:1px solid var(--line);border-radius:8px;background:var(--inset)}
-.semester-elective-grid strong{color:var(--gold);font-size:.72rem}
+.semester-elective-grid strong{color:var(--gold);font-size:.75rem}
 .semester-elective-grid span{color:var(--body);font-size:.75rem}
-.semester-elective-grid small{color:var(--dim);font-size:.68rem}
+.semester-elective-grid small{color:var(--dim);font-size:.75rem}
 .semester-catalogue-only{cursor:default}
 @media(max-width:620px){.semester-elective-grid{grid-template-columns:1fr}}
