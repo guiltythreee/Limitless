@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 631 items across 63 lessons: 590 multiple-choice items (including 9 multi-select items) and 41 numeric-response items.
+ * 639 items across 63 lessons: 598 multiple-choice items (including 9 multi-select items) and 41 numeric-response items.
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -3006,6 +3006,33 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "difficulty": "hard",
       "source": "new-F07"
     }
+    ,
+    {
+          "question": "Given P(A)=0.6, P(B|A)=0.5, P(C|A∩B)=0.2 and P(C|A∩Bᶜ)=0.4, which ordered pair equals (P(A∩B∩C), P(C|A))?",
+          "options": [
+                "(0.06, 0.30)",
+                "(0.06, 0.20)",
+                "(0.12, 0.30)",
+                "(0.06, 0.40)"
+          ],
+          "answer": 0,
+          "explanation": "Answer (A). The chain rule gives P(A∩B∩C)=0.6·0.5·0.2=0.06. Within A, B and Bᶜ form a partition, so P(C|A)=0.2·0.5+0.4·0.5=0.30. The chain rule and conditional total probability do not require independence.",
+          "difficulty": "hard",
+          "source": "ch2-conditional-01"
+    },
+    {
+          "question": "Fix B with P(B)>0 and define Q(A)=P(A∩B)/P(B). For pairwise disjoint events A₁,A₂,…, which identity establishes countable additivity of Q?",
+          "options": [
+                "Q(⋃Aᵢ)=ΣP(Aᵢ)/P(B)",
+                "Q(⋃Aᵢ)=P(B)/ΣP(Aᵢ∩B)",
+                "Q(⋃Aᵢ)=ΣP(Aᵢ∩B)/P(B)",
+                "Q(⋃Aᵢ)=P(⋃Aᵢ)/P(B)"
+          ],
+          "answer": 2,
+          "explanation": "Answer (C). The intersections Aᵢ∩B remain pairwise disjoint and their union is B∩(⋃Aᵢ). Countable additivity of P gives P(B∩(⋃Aᵢ))=ΣP(Aᵢ∩B); dividing by P(B) proves the identity. (A) and (D) omit the intersection with B; (B) reverses the required ratio.",
+          "difficulty": "hard",
+          "source": "ch2-conditional-02"
+    }
   ],
   "conditional-independence": [
     {
@@ -3308,6 +3335,33 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (B). P(first positive) = 0.1(0.9) + 0.9(0.1) = 0.18. P(both positive) = 0.1(0.9²) + 0.9(0.1²) = 0.081 + 0.009 = 0.09. So P(second positive | first positive) = 0.09/0.18 = 0.5. This is much higher than 0.18 because a first positive raises the chance that the person has the condition. Why the others are wrong: (A) This is P(second test positive) with no knowledge of the first result. The two results are independent only GIVEN the true status, not marginally. (C) This is 0.9², the chance that a person WITH the condition tests positive twice. It assumes the person has the condition. (D) This is P(positive | condition). It assumes the first positive proves the person has the condition.",
       "difficulty": "hard",
       "source": "new-M01"
+    }
+    ,
+    {
+          "question": "A latent state S is equally likely to be 0 or 1. Given S, X and Y are independent Bernoulli variables with success probability 0.1 when S=0 and 0.9 when S=1. What is Cov(X,Y)?",
+          "options": [
+                "0",
+                "0.16",
+                "0.25",
+                "0.41"
+          ],
+          "answer": 1,
+          "explanation": "Answer (B). Each marginal success probability is 0.5(0.1)+0.5(0.9)=0.5. The joint success probability is 0.5(0.1²)+0.5(0.9²)=0.41. Hence Cov(X,Y)=E[XY]−E[X]E[Y]=0.41−0.25=0.16. Conditional independence given S does not imply marginal independence.",
+          "difficulty": "hard",
+          "source": "ch2-independence-01"
+    },
+    {
+          "question": "Let X and Y be independent fair Bernoulli variables and condition on C={X≠Y}. Which statement is correct?",
+          "options": [
+                "P(X=1,Y=1|C)=1/4 and the conditional variables are independent",
+                "P(X=1,Y=1|C)=0 while P(X=1|C)P(Y=1|C)=1/4",
+                "P(X=1|C)=P(Y=1|C)=0",
+                "The conditional variables remain independent because they were independent before conditioning"
+          ],
+          "answer": 1,
+          "explanation": "Answer (B). Given C, the only possible outcomes are (0,1) and (1,0), each with probability 1/2. Both conditional marginals are 1/2, but the joint probability of (1,1) is zero. Thus conditioning has created dependence.",
+          "difficulty": "hard",
+          "source": "ch2-independence-02"
     }
   ],
   "gamblers-ruin": [
@@ -3762,6 +3816,33 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "difficulty": "hard",
       "source": "new-V03"
     }
+    ,
+    {
+          "question": "Sources B₁,B₂,B₃ have probabilities 0.5, 0.3, 0.2 and conditional defect rates 0.1, 0.4, 0.8. Which pair equals (P(D), P(B₃|D))?",
+          "options": [
+                "(0.43, 16/43)",
+                "(0.33, 8/33)",
+                "(0.33, 16/33)",
+                "(0.43, 8/43)"
+          ],
+          "answer": 2,
+          "explanation": "Answer (C). Total probability gives P(D)=0.5(0.1)+0.3(0.4)+0.2(0.8)=0.33. The joint probability P(B₃∩D)=0.2(0.8)=0.16, so Bayes gives P(B₃|D)=0.16/0.33=16/33. Multiplying the posterior by P(D) recovers 0.16.",
+          "difficulty": "hard",
+          "source": "ch2-total-probability-01"
+    },
+    {
+          "question": "Let B₁,…,Bₙ be a finite partition and let P(E)>0. Which condition is essential for Bayes' posterior probabilities ΣᵢP(Bᵢ|E) to equal 1 by the law of total probability?",
+          "options": [
+                "The Bᵢ are pairwise disjoint and their union is Ω",
+                "The Bᵢ are mutually independent",
+                "All prior probabilities P(Bᵢ) are equal",
+                "Each conditional probability P(E|Bᵢ) is greater than 1/2"
+          ],
+          "answer": 0,
+          "explanation": "Answer (A). Disjointness and exhaustiveness make E∩Bᵢ a disjoint decomposition of E. Therefore ΣP(E|Bᵢ)P(Bᵢ)=ΣP(E∩Bᵢ)=P(E), and division by P(E) gives a posterior sum of one. Independence and equal priors are unnecessary.",
+          "difficulty": "hard",
+          "source": "ch2-total-probability-02"
+    }
   ],
   "bayes": [
     {
@@ -3893,6 +3974,33 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (B). Each “guilty” multiplies the odds by 0.8/0.2 = 4. Prior odds 1 : 4 become 1 × 16 : 4 = 4 : 1 after two witnesses, so P = 4/5 = 0.8. Why the others are wrong: (A) This is the prior. Two witnesses should move it. (C) This is the posterior after only ONE “guilty” (0.2·0.8)/(0.2·0.8 + 0.8·0.2). The second witness adds more evidence. (D) 0.8² is the chance that two witnesses both say “guilty” if the suspect IS guilty. It is not the probability of guilt.",
       "difficulty": "hard",
       "source": "new-G02"
+    }
+    ,
+    {
+          "question": "A hypothesis H has prior probability 0.02. Two signals each have likelihood ratio 4, and they are conditionally independent both given H and given Hᶜ. What is P(H|E₁∩E₂)?",
+          "options": [
+                "16/65",
+                "16/49",
+                "4/53",
+                "1/5"
+          ],
+          "answer": 0,
+          "explanation": "Answer (A). Prior odds are 0.02/0.98=1/49. Conditional independence under both H and Hᶜ makes the joint likelihood ratio 4·4=16. Posterior odds are 16/49, which converts to probability 16/(16+49)=16/65.",
+          "difficulty": "hard",
+          "source": "ch2-bayes-01"
+    },
+    {
+          "question": "Let P(H)=1/2. Under H, P(E₁=1,E₂=1|H)=0.25. Under Hᶜ, the joint probability is 0.4, while each marginal probability is 0.5. What is P(H|E₁=E₂=1)?",
+          "options": [
+                "5/13",
+                "1/2",
+                "1/4",
+                "4/13"
+          ],
+          "answer": 0,
+          "explanation": "Answer (A). With equal priors, Bayes gives 0.25·0.5/[0.25·0.5+0.4·0.5]=0.25/0.65=5/13. The signals are independent under H but not under Hᶜ, since 0.4≠0.5·0.5. Multiplying their marginal likelihood ratios is therefore invalid.",
+          "difficulty": "hard",
+          "source": "ch2-bayes-02"
     }
   ],
   "bayesian-inference": [
