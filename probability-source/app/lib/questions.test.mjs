@@ -321,3 +321,17 @@ test("multi-select grading rejects duplicate and invalid option indexes", () => 
   assert.deepEqual(grade(item, [0, 1, 2, -1]), { score: 0, status: "incorrect" });
   assert.deepEqual(grade(item, [0, 1, 2, 1.5]), { score: 0, status: "incorrect" });
 });
+
+
+test("continuity-from-above numeric example is a valid decreasing probability sequence", () => {
+  const item = allQuestions.find(({ item }) => item.source === "M45")?.item;
+  assert.ok(item, "M45 continuity example must remain present");
+  const probability = (n) => 0.5 + 1 / (2 * n);
+  for (const n of [1, 2, 10, 100]) {
+    assert.ok(probability(n) >= 0 && probability(n) <= 1, "P(B_n) must lie in [0, 1]");
+  }
+  assert.ok(probability(1) > probability(2) && probability(2) > probability(10));
+  assert.equal(probability(1000000), 0.5 + 1 / 2000000);
+  assert.equal(item.options[item.answer], "equals one half");
+  assert.match(item.question, /1\\/2 \\+ 1\\/\\(2n\\)/);
+});
