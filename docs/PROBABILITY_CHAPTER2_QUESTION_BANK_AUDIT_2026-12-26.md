@@ -276,9 +276,9 @@ The Studies registration now counts only active questions for current lesson act
 
 ### Updated counts
 
-- Active bank: **639 items** — 598 MCQ and 41 numeric-response.
-- Historical catalogue: **641 entries** — 600 MCQ and 41 numeric-response, including two archived MCQs.
-- Chapter 2: **69 active questions** across the four lessons, plus two archived historical entries.
+- Active bank: **639 items** — 599 MCQ and 40 numeric-response.
+- Historical catalogue: **641 entries** — 600 MCQ and 41 numeric-response, including one archived MCQ and one archived numeric-response item.
+- Chapter 2: **69 active questions** across the four lessons, plus two archived historical entries (one MCQ and one numeric-response item).
 - Chapter 2 active lesson counts remain 21, 25, 11 and 12 respectively.
 - Both replacement questions are independently checked; the original 69 answer-key checks remain recorded above, for 71 verified catalogue entries.
 
