@@ -5,16 +5,16 @@ import { runInNewContext } from "node:vm";
 
 const source = readFileSync(new URL("./codeforces-execution.js", import.meta.url), "utf8");
 
-function loadExecution(available) {
+function loadExecution(available, fetchOverride = null) {
   const calls = [];
   class CustomEvent { constructor(type) { this.type = type; } }
   const window = {
     location: { origin: "https://limitless.example" },
     document: { querySelector: () => null },
-    fetch: async (url, options) => {
+    fetch: fetchOverride || (async (url, options) => {
       calls.push({ url: String(url), options });
       return { ok: true, json: async () => ({ available }) };
-    },
+    }),
     setTimeout, clearTimeout, CustomEvent, dispatchEvent: () => true, addEventListener: () => {}
   };
   runInNewContext(source, { window, URL, Set, Object, String, Number, Boolean, Error, TypeError, DOMException, Promise });
@@ -48,4 +48,18 @@ test("configured online execution is an explicit fallback behind the local provi
   assert.equal(execution.selectProvider({ language: "cpp17", providerId: "judge0-compatible" })?.id, "judge0-compatible");
   unregisterLocal();
   assert.ok(calls.every(call => call.url === "https://limitless.example/api/code-execution/config"));
+});
+
+test("a failed Worker configuration lookup fails closed without registering an online provider", async () => {
+  const calls = [];
+  const { execution } = loadExecution(false, async (url, options) => {
+    calls.push({ url: String(url), options });
+    throw new Error("simulated Worker config outage");
+  });
+  await execution.refreshJudge0Availability();
+  assert.equal(execution.getJudge0Availability().available, false);
+  assert.equal(execution.getProviders().length, 0);
+  assert.equal(execution.selectProvider({ language: "cpp17" }), null);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://limitless.example/api/code-execution/config");
 });
