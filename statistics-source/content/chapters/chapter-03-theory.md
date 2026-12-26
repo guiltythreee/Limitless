@@ -83,7 +83,7 @@ whatever the shape of the original distribution. Equivalently, X̄ₙ ≈ N(μ, 
 **How large must n be?** The "n ≥ 30" rule is a rough guide.
 - For symmetric, light-tailed data (dice), n = 5 to 10 is often enough.
 - For skewed data, convergence is slower: the skewness of X̄ₙ is γ/√n (problem C04). Exponential data have γ = 2, so at n = 30 the skewness is still 0.37.
-- For heavy-tailed data, much larger n may be needed. If the variance is infinite (Cauchy), the CLT **fails** entirely.
+- For heavy-tailed data, much larger n may be needed. If the variance is infinite, the standard finite-variance \(\sqrt n\)-normal CLT does not apply; for example, a Cauchy sample mean remains Cauchy rather than becoming normal.
 
 **Normal approximation to discrete distributions.**
 - Binomial(n, p) ≈ N(np, np(1 − p)) when np and n(1 − p) are both at least about 10.
