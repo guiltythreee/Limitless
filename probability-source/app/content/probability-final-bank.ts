@@ -688,7 +688,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "50"
       ],
       "answer": 1,
-      "explanation": "There are 50 multiples of 2 and 33 multiples of 3; 16 are counted twice because they are multiples of 6. Inclusion–exclusion gives 50+33−16=67 divisible by at least one. The complement contains 100−67=33 integers. Why the other options are wrong: (A) This is the number divisible by both 2 and 3, not by neither. (C) This is the number divisible by neither 2 nor 3 only if the complement count were 34; the correct complement is 33. (D) This ignores multiples of 3 that are not even.",
+      "explanation": "There are 50 multiples of 2 and 33 multiples of 3; 16 are counted twice because they are multiples of 6. Inclusion–exclusion gives 50+33−16=67 divisible by at least one. The complement contains 100−67=33 integers. Why the other options are wrong: (A) 16 is the number divisible by both 2 and 3, not by neither. (C) 34 is not the complement count; inclusion–exclusion gives 67 divisible by at least one, leaving 33. (D) 50 counts the multiples of 2 alone and ignores the additional odd multiples of 3.",
       "difficulty": "medium",
       "source": "priority-demorgan-05"
     }
@@ -1532,7 +1532,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "No correction is needed."
       ],
       "answer": 2,
-      "explanation": "Pairwise disjointness makes the union probability 0.2+0.3+0.4=0.9. Its complement therefore has probability 0.1. The reported 0.2 is inconsistent with the partition of outcomes into A, B, C and none. Why the other options are wrong: (A) Changing P(A) would make the probabilities sum to 1.0, leaving no probability for the complement. (B) Changing P(C) to 0.5 would make the union probability exceed 1. (D) The complement probability must be 1−(0.2+0.3+0.4)=0.1, so the report is inconsistent.",
+      "explanation": "Pairwise disjointness makes the union probability 0.2+0.3+0.4=0.9. Its complement therefore has probability 0.1. The reported 0.2 is inconsistent with the partition of outcomes into A, B, C and none. Why the other options are wrong: (A) Changing P(A) to 0.3 makes the union probability 1, forcing the probability that none occurs to be 0, not 0.2. (B) Changing P(C) to 0.5 also makes the union probability 1 and the complement 0. (D) The current values already force the complement to be 0.1, so no correction is needed to the three event probabilities.",
       "difficulty": "medium",
       "source": "priority-me-03"
     },
@@ -4245,7 +4245,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "10"
       ],
       "answer": 2,
-      "explanation": "Use total variance: E[Var(X|J)]+Var(E[X|J]) = (2+6)/2 + Var(2,6) = 4+4=8. Why the other options are wrong: (A) is only E[Var(X|J)] and omits the between-component variance. (B) omits the between-component term and also miscalculates the conditional variance contribution. (D) overstates the sum of within- and between-component variation.",
+      "explanation": "Use total variance: E[Var(X|J)]+Var(E[X|J]) = (2+6)/2 + Var(2,6) = 4+4=8. Why the other options are wrong: (A) is only the within-component term E[Var(X|J)]=4 and omits variation between the component means. (B) adds an incorrect between-component variance of 2; the equally weighted means 2 and 6 have variance 4. (D) overstates the between-component contribution; total variance is 4+4=8.",
       "difficulty": "hard",
       "source": "priority-dist-01"
     },
