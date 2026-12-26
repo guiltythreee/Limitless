@@ -17,6 +17,7 @@ export type Q = {
  * Only activeQuestions may feed new practice, tests, mastery and progress totals.
  */
 export const retiredQuestionKeys: ReadonlySet<string> = new Set([
+  "conditional-independence:10", // repeated three-machine posterior; retained as a canonical task in the total-probability/Bayes sequence.
   "conditional-independence:11", // duplicate one-head double-headed-coin Bayes item; retained in Bayes lesson.
 ]);
 
