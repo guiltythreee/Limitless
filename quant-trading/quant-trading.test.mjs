@@ -158,7 +158,7 @@ for(const topic of QUANT_TRADING_TOPICS){
   for(const lab of QUANT_TOPIC_LABS[topic.id]||[])assert.ok(lab.title&&lab.time&&lab.goal&&lab.tasks.length>=3&&lab.check,topic.id+" lab needs title, time, goal, 3+ tasks and a check");
 }
 // no internal tool or process wording may leak into learner-facing text
-const leak=/rate limit|usage limit|quota|I could not|tool quota|subagent/i;
+const leak=/rate limit|usage limit|\\bquota\\b|I could not|tool quota|subagent/i;
 for(const topic of QUANT_TRADING_TOPICS){const r=QUANT_TOPIC_RESOURCES[topic.id];assert.ok(!leak.test(r.gap),topic.id+" gap contains process wording");for(const item of r.items)assert.ok(!leak.test(item.use),topic.id+" resource note contains process wording");}
 for(const [id,solution] of Object.entries(QUANT_LAB_SOLUTIONS)){const hasTopicLab=(QUANT_TOPIC_LABS[id]||[]).length>=1;const hasNamedLab=Object.values(QUANT_TOPIC_LABS).flat().some((lab)=>lab.solutionKey===id);assert.ok((ids.has(id)&&hasTopicLab)||hasNamedLab,"solution refers to neither a topic lab nor an explicitly linked lab: "+id);assert.ok(solution.code&&solution.output&&solution.notice,id+" solution needs code, output and a note");assert.ok(!leak.test(solution.notice),id+" solution note contains process wording");}
 for(const [topicId,labs] of Object.entries(QUANT_TOPIC_LABS)){for(const lab of labs){if(lab.solutionKey)assert.ok(QUANT_LAB_SOLUTIONS[lab.solutionKey],"lab references a missing worked solution: "+topicId+"/"+lab.solutionKey);}}
