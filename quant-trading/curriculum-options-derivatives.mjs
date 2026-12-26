@@ -175,6 +175,7 @@ export const QUANT_CURRICULUM_OPTIONS_DERIVATIVES = {
           "Check call-price monotonicity/convexity, Durrleman density factors and calendar total-variance monotonicity.",
           "Interpolate and extrapolate only under documented no-arbitrage controls; publish residuals, parameter moves and rejected-quote diagnostics."
         ],
+        surfaceFigure: "Illustrative one-year raw-SVI slice\nforward log-moneyness k | total variance w | implied volatility\n-0.20                    | 0.0562843          | 23.72%\n 0.00                    | 0.0400000          | 20.00%\n+0.20                    | 0.0402843          | 20.07%\n\nThe left wing is richer than the right: a downside skew.",
         failureCase: {
           title: "Failure case: a smooth fit that contains an arbitrage",
           text: "A raw SVI optimiser can return positive total variance and wing slopes below Lee's bound while still producing g(k) < 0 over an interior region. The fit may look smooth and have low RMSE, but its implied density is negative there. Parameter bounds are necessary safeguards, not a substitute for the butterfly check. Reject or refit the slice under an explicit density constraint; do not hide the negative region with a coarse plot."
