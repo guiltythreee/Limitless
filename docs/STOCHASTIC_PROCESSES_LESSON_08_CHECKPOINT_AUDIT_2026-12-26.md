@@ -116,11 +116,29 @@ An ELMM makes discounted traded prices local martingales, not necessarily true m
 \]
 is that \(\widetilde S\) is a true \(Q\)-martingale on the interval; uniform integrability/class-D conditions are a standard sufficient route for the relevant family. For a claim, one additionally needs an admissible replicating strategy and the corresponding discounted wealth process to be a true martingale. Local-martingale status alone is insufficient.
 
-## 9. Continuous-time FTAP scope
+## 9. Continuous-time FTAP hypotheses and NFLVR definition
 
-For a general semimartingale discounted-price model, the standard fundamental theorem states that NFLVR is equivalent to the existence of an equivalent sigma-martingale measure. If the discounted price process is locally bounded, the sigma-martingale measure can be expressed as an equivalent local-martingale measure. The local-boundedness qualification is what permits the stronger ELMM formulation in the standard theorem. The theorem also depends on the chosen admissible-strategy class and the topology used to define free lunches with vanishing risk; it is not a statement about arbitrary path processes or unrestricted doubling strategies.
+Let \(S\) be an \(\mathbb R^d\)-valued semimartingale on the time interval \([0,\infty)\). An \(a\)-admissible predictable strategy \(H\) is \(S\)-integrable, has \(H_0=0\), satisfies
+\[
+(H\cdot S)_t\ge -a\quad\text{for all }t,
+\]
+and has an almost-sure terminal limit \((H\cdot S)_\infty\). A strategy is admissible if it is \(a\)-admissible for some finite \(a\). Define
+\[
+K=\{(H\cdot S)_\infty:H\text{ admissible}\},
+\qquad
+C=(K-L_+^0)\cap L^\infty.
+\]
+In this formulation, NFLVR means
+\[
+\overline C^{\,\|\cdot\|_\infty}\cap L_+^\infty=\{0\}.
+\]
+The closure is in the \(L^\infty\) norm; replacing it by an unspecified topology changes the theorem.
 
-This audit states the theorem and its scope; it does not supply a full proof of the semimartingale separation theorem.
+The general Delbaen–Schachermayer theorem states that NFLVR is equivalent to existence of an equivalent probability measure \(Q\sim P\) under which \(S\) is a sigma-martingale. In the locally bounded semimartingale case, the equivalent measure can be chosen so that \(S\) is a local martingale. The locally bounded result is the stronger ELMM formulation; without local boundedness, the general theorem cannot be stated with an ELMM in place of an equivalent sigma-martingale measure in full generality.
+
+This theorem is about the specified semimartingale and admissible strategy class. It does not by itself prove completeness or unique prices for every measurable payoff. Those conclusions require a specified claim space, attainable/replicable claims, and the corresponding second fundamental theorem hypotheses. A finite-horizon version must state its terminal horizon and admissibility convention explicitly; the definition above is the cited infinite-horizon formulation.
+
+The theorem statement and scope are checked against Delbaen–Schachermayer's general unbounded-process theorem (Main Theorem 1.1) and their locally bounded result. This is not a full proof of the functional-analytic separation theorem.
 
 ## 10. Girsanov workflow before declaring an EMM
 
