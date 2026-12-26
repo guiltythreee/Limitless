@@ -2,7 +2,10 @@ import type { Lesson } from "./types";
 
 /**
  * Sequence 08 · Observer — matrix algebra, inverses and LU factorisation.
- * Original Limitless lessons; references guide topic selection only.
+ * Original Limitless lessons. Numerical conditioning/stability and solver-selection concepts were cross-checked
+ * against The Quant Prep, 03-Linear-Algebra-and-Optimization/06-Numerical-Linear-Algebra.md,
+ * pinned at 2df12ba64e4a280e75793216a9dc883a783a9355 (MIT). The worked example and exposition here
+ * are independently authored and derived; see docs/QUANT_MATH_SOURCE_INTEGRATION_LEDGER_2026-12-27.md.
  */
 export const rank08: Lesson[] = [
   {
@@ -130,7 +133,7 @@ export const rank08: Lesson[] = [
         "Forward substitution on Ly = b: y₁ = 3, then 3y₁ + y₂ = 14 gives y₂ = 5.",
         "Back substitution on Ux = y: 5x₂ = 5 gives x₂ = 1, and 2x₁ + x₂ = 3 gives x₁ = 1.",
         "Check: A(1, 1) = (2 + 1, 6 + 8) = (3, 14). The same L and U can now be reused for any other right-hand side."
-      ] }
+      ] },
       { title: "Conditioning versus residual size", problem: "Let A = diag(1, 10⁻⁸), b = (1, 10⁻⁸) and x = (1, 1), so Ax = b. A perturbed right-hand side is b̃ = (1, 2 × 10⁻⁸), and a solver returns x̃ = (1, 2). Explain why the zero residual for the perturbed system does not show that the computed answer is accurate for the original system.", steps: [
         "The singular values of A are 1 and 10⁻⁸, so κ₂(A) = 10⁸. The system is highly sensitive in the second coordinate.",
         "The perturbation is δb = (0, 10⁻⁸), with relative size ‖δb‖₂/‖b‖₂ = 10⁻⁸/√(1 + 10⁻¹⁶), approximately 10⁻⁸.",
