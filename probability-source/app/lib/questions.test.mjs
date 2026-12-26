@@ -168,13 +168,13 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 test("the curated final bank covers every Probability lesson", () => {
   assert.equal(activeQuestions.length, 639);
-  assert.equal(allQuestions.length, 647);
-  assert.equal(archivedQuestions.length, 8);
+  assert.equal(allQuestions.length, 648);
+  assert.equal(archivedQuestions.length, 9);
   assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 639);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 647);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 648);
   assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 600);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 39);
-  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 606);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 607);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
