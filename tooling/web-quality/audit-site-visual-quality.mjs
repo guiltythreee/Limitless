@@ -7,12 +7,13 @@ const baseUrl = (process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4174"
 const outputDir = path.resolve(process.env.VISUAL_QUALITY_OUTPUT_DIR || "artifacts/visual-quality");
 const strict = process.env.VISUAL_QUALITY_STRICT === "1";
 const routes = [
-  { id: "home", path: "/" },
+  { id: "home", path: "/" , backgroundArt: true},
+  { id: "downloads", path: "/downloads/" , backgroundArt: true},
   { id: "mathematics", path: "/mathematics/" },
   { id: "calculus", path: "/calculus/" },
   { id: "combinatorics", path: "/combinatorics/" },
   { id: "guesstimation", path: "/guesstimation/" },
-  { id: "humanities", path: "/humanities/" },
+  { id: "humanities", path: "/humanities/" , backgroundArt: true},
   { id: "computer-science", path: "/computer-science/" },
   { id: "probability", path: "/probability/" },
   { id: "statistics", path: "/statistics/" },
@@ -22,12 +23,13 @@ const routes = [
   { id: "linear-algebra-practice", path: "/linear-algebra/?mode=practice&lesson=vectors-linear-combinations", preparePracticeReview: true },
   { id: "logical-reasoning-practice", path: "/logical-reasoning/?mode=practice&lesson=statements-connectives", preparePracticeReview: true },
   { id: "quant-trading", path: "/quant-trading/" },
-  { id: "competition", path: "/competition/" },
+  { id: "competition", path: "/competition/" , backgroundArt: true},
   { id: "studies-gallery", path: "/studies-design-system/", themeAttribute: "data-study-theme", persistTheme: false, themeControl: "#theme-toggle" },
-  { id: "game-theory", path: "/game-theory/" },
-  { id: "codeforces", path: "/codeforces-red/" },
+  { id: "game-theory", path: "/game-theory/" , backgroundArt: true},
+  { id: "codeforces", path: "/codeforces-red/" , backgroundArt: true},
+  { id: "codeforces-workspace", path: "/codeforces-red/workspace.html" , backgroundArt: true},
   { id: "metallurgy", path: "/metallurgy/" },
-  { id: "lectern", path: "/tools/lectern/" },
+  { id: "lectern", path: "/tools/lectern/" , backgroundArt: true},
 ];
 const viewports = [
   { id: "desktop", width: 1365, height: 900 },
@@ -124,9 +126,23 @@ async function auditPage(route, viewport, theme) {
         theme: document.documentElement.getAttribute(themeAttribute),
         storedTheme: storageKey ? (() => { try { return localStorage.getItem(storageKey); } catch { return null; } })() : null,
         viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
         documentWidth: document.documentElement.scrollWidth,
         bodyWidth: document.body?.scrollWidth ?? 0,
         title: document.title,
+        backgroundArt: (() => {
+          const element = document.querySelector(".background-art");
+          if (!element) return null;
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return {
+            opacity: Number(style.opacity),
+            image: style.backgroundImage,
+            size: style.backgroundSize,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+          };
+        })(),
         overflowNodes: [...document.querySelectorAll("body *")].map((element) => {
           const rect = element.getBoundingClientRect();
           const style = getComputedStyle(element);
@@ -137,6 +153,7 @@ async function auditPage(route, viewport, theme) {
           };
         }).filter((element) => element.right > window.innerWidth + 1 || element.left < -1)
           .sort((a, b) => b.right - a.right).slice(0, 20),
+        horizontalOverflowCandidates: [...document.querySelectorAll("body *")].map((element) => { const style = getComputedStyle(element); return { selector: element.id ? "#" + element.id : element.tagName.toLowerCase() + "." + String(element.className || "").toString().trim().split(/\s+/).slice(0, 2).join("."), scrollWidth: element.scrollWidth, clientWidth: element.clientWidth, overflowX: style.overflowX, minWidth: style.minWidth, position: style.position }; }).filter((element) => element.scrollWidth > element.clientWidth + 1 && !["auto", "scroll", "hidden", "clip"].includes(element.overflowX)).sort((a, b) => b.scrollWidth - a.scrollWidth).slice(0, 12),
         readyState: document.readyState,
       }), {
         themeAttribute: route.themeAttribute || "data-theme",
@@ -148,6 +165,17 @@ async function auditPage(route, viewport, theme) {
 
       if (rendered) {
         if (rendered.theme !== theme) failures.push("Saved " + theme + " theme was not applied (data-theme=" + rendered.theme + ")");
+        if (route.backgroundArt) {
+          const artwork = rendered.backgroundArt;
+          const expectedAssets = theme === "light" ? ["/themes/light/landscape.webp", "/themes/light/portrait.webp", "/themes/shared/limitless-light-desktop.webp", "/themes/shared/limitless-light-mobile.webp"] : ["/cathedral-hd.webp", "/themes/dark/portrait.webp", "/themes/shared/limitless-dark-desktop.webp", "/themes/shared/limitless-dark-mobile.webp"];
+          if (!artwork) failures.push("Shared background artwork layer is missing");
+          else {
+            if (!expectedAssets.some((asset) => artwork.image.includes(asset))) failures.push("Expected " + theme + " background artwork, got " + artwork.image);
+            if (artwork.opacity < 0.3) failures.push("Background artwork is too faint to be visible (opacity=" + artwork.opacity + ")");
+            if (artwork.width < rendered.viewportWidth - 1 || artwork.height < rendered.viewportHeight - 1) failures.push("Background artwork does not cover the viewport");
+            if (artwork.size !== "cover") failures.push("Background artwork must cover its page canvas (background-size=" + artwork.size + ")");
+          }
+        }
         if (route.persistTheme !== false && rendered.storedTheme !== theme) failures.push("Theme preference was not persisted (stored=" + rendered.storedTheme + ")");
         if (rendered.documentWidth > rendered.viewportWidth + 1 || rendered.bodyWidth > rendered.viewportWidth + 1) {
           failures.push("Page-wide horizontal overflow (viewport=" + rendered.viewportWidth +
@@ -213,6 +241,22 @@ async function auditPage(route, viewport, theme) {
     const status = critical ? "critical-accessibility-failure"
       : failures.length ? "functional-or-layout-failure"
       : serious ? "serious-findings" : "passed";
+    if (critical || serious) {
+      console.error("ACCESSIBILITY_DETAILS " + JSON.stringify({
+        route: route.path,
+        theme,
+        viewport: viewport.id,
+        violations: accessibility.violations
+          .filter((item) => item.impact === "critical" || item.impact === "serious")
+          .map((item) => ({
+            id: item.id,
+            impact: item.impact,
+            help: item.help,
+            nodes: item.nodes,
+            totalNodes: item.totalNodes,
+          })),
+      }));
+    }
     results.push({
       route: route.path,
       viewport: viewport.id,
@@ -221,8 +265,10 @@ async function auditPage(route, viewport, theme) {
       title: rendered?.title ?? "",
       themeApplied: rendered?.theme ?? null,
       themePersisted: rendered?.storedTheme === theme,
+      backgroundArt: rendered?.backgroundArt ?? null,
       overflow: failures.some((item) => item.includes("horizontal overflow")),
       overflowNodes: rendered?.overflowNodes ?? [],
+      horizontalOverflowCandidates: rendered?.horizontalOverflowCandidates ?? [],
       browserErrors: pageErrors,
       browserErrorDetails: pageErrorDetails,
       consoleErrors,
