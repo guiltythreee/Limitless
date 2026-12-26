@@ -114,7 +114,7 @@ Weak convergence concerns expectations of test functions:
 \left|\mathbb E[\varphi(X_T)]-\mathbb E[\varphi(X_N)]\right|
 \longrightarrow0.
 \]
-A concrete sufficient weak-order result is available on a compact one-dimensional state space (the torus): take autonomous smooth periodic drift, diffusion and test function, with the diffusion uniformly non-degenerate, \(|\sigma(x)|\ge c>0\). Then the Euler–Maruyama terminal expectation satisfies
+A concrete sufficient weak-order result is available on a compact one-dimensional state space (the torus): take autonomous smooth periodic drift, diffusion and test function, with the diffusion uniformly bounded below by a positive constant, \(\sigma(x)\ge c>0\). Then the Euler–Maruyama terminal expectation satisfies
 \[
 \left|\mathbb E[\varphi(X_T)]-\mathbb E[\varphi(X_N)]\right|\le C h.
 \]
