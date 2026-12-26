@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { SEMESTER_FOUR_COURSES } from "../app/semester-four-courses.ts";
 import { DEGREE_COURSES, PROGRAMME_SEMESTER_PLAN } from "../app/degree-planner/catalog.ts";
 import { HUB_COURSES } from "../app/courses/hub-courses.ts";
+import { METALLURGY_STUDIES_REGISTRATION } from "../app/studies/registration.ts";
 import { parseLessonFile } from "../app/platform/lesson-content.ts";
 import { readFileSync as readSource } from "node:fs";
 
@@ -17,6 +18,21 @@ assert.equal(semester4.courseCodes.reduce((sum, code) => sum + (DEGREE_COURSES.f
 assert.deepEqual(HUB_COURSES.map((course) => course.code).sort(), ["MT200", "MT201", "MT202", "MT203", "WO200"].sort());
 assert.ok(HUB_COURSES.every((course) => course.capabilities.practice), "all five content-backed Semester 3 courses must retain their native practice capability");
 assert.ok(!HUB_COURSES.some((course) => course.code === "ME200"), "catalogue-only ME200 must not be registered as a content-backed course");
+const registeredSemesterFour = SEMESTER_FOUR_COURSES.map((course) => {
+  const courseId = course.code.toLowerCase();
+  const courseRef = METALLURGY_STUDIES_REGISTRATION.content.find((item) => item.id === courseId);
+  assert.ok(courseRef?.capabilities?.includes("practice"), course.code + " course must advertise its real practice workspace");
+  assert.ok(!courseRef.capabilities.includes("assessment"), course.code + " must not imply a formal assessment system");
+  for (const topic of course.topics) {
+    const topicId = courseId + ":" + topic.id;
+    const topicRef = METALLURGY_STUDIES_REGISTRATION.content.find((item) => item.id === topicId);
+    const lessonRef = METALLURGY_STUDIES_REGISTRATION.content.find((item) => item.id === topicId + ":lesson");
+    assert.ok(topicRef?.capabilities?.includes("practice"), topicId + " topic must advertise practice");
+    assert.ok(lessonRef?.capabilities?.includes("practice"), topicId + " lesson must advertise its authored exercises");
+  }
+  return courseId;
+});
+assert.equal(registeredSemesterFour.length, 6);
 const programmeLanding = readSource(new URL("../app/page.tsx", import.meta.url), "utf8");
 assert.ok(programmeLanding.includes("ME200 · SEMESTER 3") && programmeLanding.includes("semester-catalogue-only"), "ME200 must remain visible as a catalogue-only Semester 3 entry");
 
