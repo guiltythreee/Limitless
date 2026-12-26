@@ -257,7 +257,7 @@ dX_t=\sqrt{|X_t|}\,dt,\qquad X_0=0.
 Construct at least two distinct global solutions, including the family that waits at zero until an arbitrary deterministic time \(\tau\geq0\) and then departs. Verify each solution directly in the integral equation. Identify the regularity condition that fails and explain why this disproves uniqueness under continuity alone. Keep this non-uniqueness issue distinct from the finite-time explosion example in Problem 4.
 8. Consider \\(dX_t=|X_t|^\\alpha dW_t\\) with \\(0<\\alpha<1/2\\) and \\(X_0=0\\). Explain why the global Lipschitz theorem does not apply. Apply the Yamada–Watanabe modulus criterion to determine whether it proves pathwise uniqueness in this range; explain why failure of a sufficient criterion does not itself prove non-uniqueness. State what additional theorem or construction would be needed to settle the exact uniqueness question.
 9. For a linear SDE \(dX_t=(aX_t+c)dt+(bX_t+d)dW_t\), derive a variation-of-constants or integrating-factor representation. State any conditions needed for the stochastic exponential used in the derivation.
-10. A weak solution exists and pathwise uniqueness holds. State the Yamada–Watanabe conclusion, and explain why this is stronger than merely asserting uniqueness in law.
+10. Fix an initial law satisfying the standard weak-solution compatibility assumptions. Suppose a weak solution exists and pathwise uniqueness holds for that initial law. State the Yamada–Watanabe conclusion, and explain why it is stronger than merely asserting uniqueness in law.
 
 ## Author verification notes
 
