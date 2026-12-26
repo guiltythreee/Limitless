@@ -845,3 +845,13 @@ test("the permutation bank includes a distinct cycle-type counting problem", () 
   assert.match(item.explanation, /15·6=90/);
   assert.match(item.explanation, /\\(4−1\\)!/);
 });
+
+
+test("the event-union assessment conditions correctly on at least one event occurring", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-E02")?.item;
+  assert.ok(item);
+  assert.match(item.question, /Given that at least one of A and B occurs/);
+  assert.equal(item.answer, 0);
+  assert.equal(item.options[0], "5/6 ≈ 0.833");
+  assert.match(item.explanation, /0.5\\/0.6=5\\/6/);
+});
