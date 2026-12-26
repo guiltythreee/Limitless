@@ -325,9 +325,19 @@ For an elementary predictable process on a deterministic partition, derive the I
 
 Let (A\in\mathcal F_s) with (\mathbb P(A)=p), and define (H_t=\mathbf 1_A) on ((s,u]), zero elsewhere. Compute the integral, its expectation and its variance. Explain why the answer would not follow from treating (\mathbf 1_A) as independent of the increment without checking the information structure.
 
-### Problem 3 — Approximation rate (unfamiliar application)
+### Problem 3 — Minimum-noise calibration design (unfamiliar application)
 
-Suppose the squared predictable (L^2) approximation error is at most (C n^{-\alpha}), where (C,\alpha>0). Derive the corresponding mean-square and root-mean-square error bounds for the Itô integrals. For which (alpha) does the root-mean-square error decay faster than (n^{-1})?
+A sensor's deterministic sensitivity profile is a function \\(h\\in L^2([0,T])\\). Its accumulated Brownian measurement noise is
+\\[
+N(h)=\\int_0^T h(t)\\,dW_t.
+\\]
+Calibration requires the profile to satisfy \\(m\\) linear response constraints
+\\[
+\\int_0^T h(t)f_j(t)\\,dt=c_j,\\qquad j=1,\\ldots,m,
+\\]
+where the known response templates \\(f_1,\\ldots,f_m\\in L^2([0,T])\\) are linearly independent and the target vector \\(c\\in\\mathbb R^m\\) is fixed.
+
+Find the unique profile that minimizes the noise variance \\(\\operatorname{Var}(N(h))\\) subject to the calibration constraints. Express the answer using the Gram matrix \\(G_{ij}=\\int_0^T f_i(t)f_j(t)\\,dt\\), derive the minimum variance, and prove optimality against every feasible perturbation. Explain what changes if the response templates are linearly dependent, including the feasibility condition.
 
 ### Problem 4 — Joint Gaussian structure of deterministic integrals (unfamiliar application)
 
