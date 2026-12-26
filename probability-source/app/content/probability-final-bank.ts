@@ -1420,16 +1420,16 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "new-U02"
     },
     {
-      "question": "A fair die is rolled 12 times. What is the probability that each face appears exactly twice?",
+      "question": "A fair die is rolled 12 times. Let N₁ and N₂ be the numbers of 1s and 2s. What is Cov(N₁,N₂)?",
       "options": [
-        "0.2201",
-        "0.0154",
-        "0.0034",
-        "0.1100"
+        "−1/3",
+        "−2/3",
+        "0",
+        "1/3"
       ],
-      "answer": 2,
-      "explanation": "Answer (C). The number of sequences with each face twice is 12!/(2!)⁶ = 7,484,400, out of 6¹² = 2,176,782,336 equally likely sequences. P ≈ 0.0034. Why the others are wrong: (A) Uses 12!/6¹², counting all orderings of the 12 rolls as different. Equal faces are interchangeable, so divide by (2!)⁶. (B) This is 6!/6⁶, the probability that 6 rolls show each face once. (D) Divides by 2! only once, instead of once for each of the six faces.",
-      "difficulty": "medium",
+      "answer": 0,
+      "explanation": "Write N₁=Σᵢ Iᵢ and N₂=Σᵢ Jᵢ, where Iᵢ and Jᵢ indicate whether roll i is 1 or 2. Different rolls are independent, so only same-roll covariances contribute. For one roll, E[IᵢJᵢ]=0 and E[Iᵢ]E[Jᵢ]=(1/6)², hence Cov(Iᵢ,Jᵢ)=−1/36. Summing over 12 rolls gives Cov(N₁,N₂)=−12/36=−1/3. The negative covariance reflects competition between categories in a fixed number of trials. Why the other options are wrong: (B) Doubles the magnitude by using 24 rather than 12 trials. (C) Would incorrectly treat the two category counts as independent. (D) Gets the sign wrong; increasing one category's count leaves fewer trials available for the other.",
+      "difficulty": "hard",
       "source": "new-W06"
     },
     {
