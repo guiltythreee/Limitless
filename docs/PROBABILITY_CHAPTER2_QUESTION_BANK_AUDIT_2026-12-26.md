@@ -133,3 +133,73 @@ I independently recalculated the keyed results from the prompt data for all 11 `
 - `new-R02` and `new-M02` are both three-source posterior calculations. Their surface data differ, but the reasoning template is the same. `ch2-total-probability-01` also combines the total probability and posterior calculation, so this trio needs a progression-based keep/replace decision.
 - `new-V02` is a useful symmetry/invariance check: the second card's marginal probability is unchanged even though the first card is unobserved. Its explicit total-probability expansion supports the lesson.
 - The Bayes bank has varied settings (diagnostic testing, manufacturing, witness reliability, email evidence, repeated signals, and coin identification). Some are structurally standard Bayes calculations, but no additional exact duplicate was found in this 12-item subset.
+
+
+## Phase 3: independent cold-solve of Conditional probability and Conditional independence (46/46)
+
+I checked the remaining 46 Chapter 2 prompts against their keyed answers and worked explanations. The independently derived results agree with the answer keys in this pass.
+
+### Conditional probability — 21 items
+
+| Key / source | Independent result |
+|---|---|
+| `conditional:0` / `ch3-monty-hall` | Switch wins with probability (2/3) under the stated informed-host protocol. |
+| `conditional:1` / `ch3-polya-urn` | Second draw matches first with probability (2/3). |
+| `conditional:2` / `conditional-b06` | (4/7). |
+| `conditional:3` / `partitions-total-probability-b04` | ( (0.2+0.5+0.9)/3=8/15). |
+| `conditional:4` / `new-P02` | (1/2) under the explicitly uninformed random-host protocol. |
+| `conditional:5` / `new-N03` | (7/11). |
+| `conditional:6` / `new-N05` | (P(A	ext{ pardoned}mid	ext{guard says B})=1/3) under the stated guard rule. |
+| `conditional:7` / `new-N06` | (1/2) when a uniformly selected child opens the door and is a boy. |
+| `conditional:8` / `new-F10` | (2/3), by counting the three equally likely gold-coin faces. |
+| `conditional:9` / `conditional-b07` | (1/17). |
+| `conditional:10` / `conditional-b09` | Statements A, B and D. |
+| `conditional:11` / `partitions-total-probability-b07` | (21/128). |
+| `conditional:12` / `partitions-total-probability-b08` | (0.31). |
+| `conditional:13` / `partitions-total-probability-b09` | (0.55). |
+| `conditional:14` / `new-P01` | (13/27). |
+| `conditional:15` / `new-P11` | (0.5625). |
+| `conditional:16` / `new-N01` | (1/2) under the stated uninformed random-door selection rule. |
+| `conditional:17` / `new-K28` | (1/2), by exchangeability of the Pólya urn draws. |
+| `conditional:18` / `new-F07` | (244/495approx0.4929). |
+| `conditional:19` / `ch2-conditional-01` | ((0.06,0.30)). |
+| `conditional:20` / `ch2-conditional-02` | Countable additivity follows by intersecting the disjoint family with (B), then dividing by (P(B)>0). |
+
+### Conditional independence — 25 items
+
+| Key / source | Independent result |
+|---|---|
+| `conditional-independence:0` / `conditional-independence-q2` | Neither conditional-to-marginal nor marginal-to-conditional independence implication holds in general. |
+| `conditional-independence:1` / `conditional-independence-q3` | (0). |
+| `conditional-independence:2` / `independence-b03` | Statements A and B (complement closure). |
+| `conditional-independence:3` / `independence-b05` | (4/9). |
+| `conditional-independence:4` / `independence-b06` | Pairwise independent but not mutually independent. |
+| `conditional-independence:5` / `repair-302` | (0.9^2=0.81). |
+| `conditional-independence:6` / `repair-303` | (9/14approx0.6429). |
+| `conditional-independence:7` / `repair-304` | (0.427). |
+| `conditional-independence:8` / `repair-305` | Statements A, C and D. |
+| `conditional-independence:9` / `bayes-foundations-b04` | (0.02/(0.02+0.98(0.05))approx0.2899). |
+| `conditional-independence:10` / `bayes-foundations-b05` | (5/17approx0.2941). |
+| `conditional-independence:11` / `bayes-foundations-b06` | (2/3); same one-head double-headed-coin posterior as `bayes:0`. |
+| `conditional-independence:12` / `repair-315` | (0.8). |
+| `conditional-independence:13` / `repair-284` | (0.53/0.70approx0.7571). |
+| `conditional-independence:14` / `ch4-k-out-of-n` | (0.972). |
+| `conditional-independence:15` / `independence-b07` | (0.846). |
+| `conditional-independence:16` / `independence-b09` | Statements A, C and D, after the wording clarification below. |
+| `conditional-independence:17` / `conditional-independence-b07` | (1/2). |
+| `conditional-independence:18` / `conditional-independence-b08` | (0.45). |
+| `conditional-independence:19` / `conditional-independence-b09` | (10/19approx0.5263). |
+| `conditional-independence:20` / `bayes-foundations-b08` | (0.20/0.23approx0.8696). |
+| `conditional-independence:21` / `bayes-foundations-b09` | (0.12/0.52approx0.2308). |
+| `conditional-independence:22` / `new-M01` | (P(T_2^+mid T_1^+)=0.09/0.18=0.5). |
+| `conditional-independence:23` / `ch2-independence-01` | (operatorname{Cov}(X,Y)=0.41-0.25=0.16). |
+| `conditional-independence:24` / `ch2-independence-02` | Given (X
+e Y), (P(X=1,Y=1)=0) while both conditional marginals are (1/2); dependence is induced. |
+
+### Wording defect found and corrected
+
+The original first option in `independence-b09` asserted the product rule for every subcollection without stating the necessary mutual-independence premise. That made the option under-specified as a general statement. It now reads: **“For a mutually independent family, the product rule holds for every subcollection of size at least two.”** The answer set remains A, C and D; no key or index changed. A regression assertion now protects this qualifier.
+
+### Combined Chapter 2 answer-key result
+
+The 23 Total-probability/Bayes items and 46 Conditional/Conditional-independence items have now been independently recalculated: **69/69 answer keys agree**. This is an answer-key arithmetic/logical check, not yet a full quality certification: distractor validity, wording, cognitive demand, duplication, and suitability of every item still require review. The one wording defect above was fixed; no assessment item was removed or reordered.
