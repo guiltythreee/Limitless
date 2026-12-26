@@ -1,3 +1,26 @@
+# Current verified checkpoint — 26 December 2026 (Semester 4 Metallurgy curriculum draft authored)
+
+**Verified base:** `d5454b67cc694d6b51c55b3c20c298d95153ee43`.  
+**Draft branch:** `draft/metallurgy-semester-4-curriculum-20261226`.  
+**Draft commit:** `1468f1c7e55879b9b70e520130f2593483315af3`.
+
+## Metallurgy Semester 4 curriculum — draft only
+
+- Added `docs/METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md`, covering MT251–MT256.
+- Each course has a six-lesson sequence, learning outcomes, prerequisite bridge, 12 worked-example targets, 36 solved-practice targets, six project/lab briefs, and a curated resource library.
+- Includes course-boundary map, cross-course prerequisite map, 16-week suggested sequence, integrated Al–Si capstone, assessment architecture, source register and staged authoring/verification plan.
+- Targets 40–45 hours of supplementary guided learning per course; this does not replace NITK contact hours or official assessment.
+- The draft distinguishes NITK's course scope from enrichment and flags course-specific details requiring instructor/batch confirmation.
+- **Not implemented yet:** six native course manifests/routes, lessons, worked-example JSON, question banks, course-quality profiles or lab data. The Semester 4 catalogue currently contains presentation cards only; the existing course registry and progress system remain unchanged.
+- **No learner data or progress changed. No production deployment requested.**
+- Related current-main PR #1583 refreshes the Metallurgy static export; this documentation-only draft does not modify its generated export inputs.
+
+## Next action
+
+Review and correct the academic scope against the current admission-batch syllabus and course-owner guidance. Then implement the six courses using the existing Metallurgy course engine and content pipeline, preserving MT200–MT203 IDs and progress contracts. Require independent cold-solving and subject review before any course is described as complete.
+
+---
+
 # Current verified checkpoint — 26 December 2026 (Probability CI complete; semantic audit still open)
 
 **Verified main before this checkpoint:** `1624e7d8f588e90e46b36d6380750e48cccde808`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
