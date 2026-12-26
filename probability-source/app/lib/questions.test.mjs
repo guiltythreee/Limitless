@@ -1067,3 +1067,29 @@ test("independent cold-solve audit covers the counting and arrangement lesson", 
   assert.equal(2 * 24, 48);
   assert.equal(1 / (5 - 1), 0.25);
 });
+
+
+test("independent cold-solve audit covers the combinations and card-counting lesson", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E67: 2, E66: 2, "new-CB1": 3, M8: 0,
+    M32: 3, M33: 0, M37: 2, "new-CB2": 0, "new-CB3": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  const choose = (n, k) => {
+    let v = 1;
+    for (let i = 1; i <= k; i++) v = v * (n - i + 1) / i;
+    return v;
+  };
+  assert.ok(Math.abs(12 / 51 - 4 / 17) < 1e-12);
+  assert.equal(choose(3, 1) * choose(2, 1) / choose(5, 2), 3 / 5);
+  assert.ok(Math.abs(choose(4, 2) * choose(48, 3) / choose(52, 5) - 0.0399) < 0.0001);
+  assert.ok(Math.abs(choose(13, 5) * 4 ** 5 / choose(52, 5) - 0.5071) < 0.0001);
+  assert.ok(Math.abs(1 - choose(43, 6) / choose(49, 6) - 0.564) < 0.001);
+  assert.equal(choose(6, 3) / 6 ** 3, 5 / 54);
+  assert.ok(Math.abs(choose(13, 2) * choose(39, 3) / choose(52, 5) - 0.274) < 0.001);
+  assert.ok(Math.abs(13 ** 4 / choose(52, 4) - 0.1055) < 0.001);
+});
