@@ -1518,7 +1518,6 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(covarianceIdentity.source, "ch2-independence-05");
   assert.equal(covarianceIdentity.answer, 0);
   assert.ok(covarianceIdentity.explanation.includes("p(1-p)(a₁-a₀)(b₁-b₀)"));
-  assert.match(covarianceIdentity.explanation, /p\\(1-p\\)\\(a₁-a₀\\)\\(b₁-b₀\\)/);
   const p = 0.5, a1 = 0.9, a0 = 0.1, b1 = 0.9, b0 = 0.1;
   assert.ok(Math.abs(p * (1 - p) * (a1 - a0) * (b1 - b0) - 0.16) < 1e-12);
   const replacement = questionByKey["total-probability:11"].item;
