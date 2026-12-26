@@ -2930,7 +2930,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "partitions-total-probability-b08"
     },
     {
-      "question": "Each day is rainy or sunny. P(rain tomorrow|rain today)=0.7 and P(rain tomorrow|sunny today)=0.2. Monday is rainy. Find the probability Wednesday is rainy. Give your answer to 4 decimal places.",
+      "question": "Assume daily weather follows a time-homogeneous first-order Markov chain with states rainy and sunny. The transition probabilities are P(rain tomorrow|rain today)=0.7 and P(rain tomorrow|sunny today)=0.2. Monday is rainy. Find the probability Wednesday is rainy. Give your answer to 4 decimal places.",
       "options": [],
       "answer": 0,
       "numericAnswer": {
