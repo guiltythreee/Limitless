@@ -116,7 +116,7 @@ Learn this table; it is used in every later chapter.
  **Var(aX + bY) = a²Var(X) + b²Var(Y) + 2ab Cov(X, Y).**
 For many variables: Var(ΣXᵢ) = ΣVar(Xᵢ) + 2Σ_{i<j}Cov(Xᵢ, Xⱼ).
 
-**Uncorrelated is weaker than independent.** Independent ⇒ uncorrelated, but not the reverse. If X is symmetric about 0 and Y = X², then Cov(X, Y) = E[X³] = 0 although Y is a function of X (problem B11). (For **jointly normal** variables, uncorrelated *does* imply independent.)
+**Uncorrelated is weaker than independent.** Independent ⇒ uncorrelated, but not the reverse. If X is symmetric about 0 with a finite third moment and Y = X², then Cov(X, Y) = E[X³] = 0 although Y is a function of X (problem B11). (For **jointly normal** variables, uncorrelated *does* imply independent.)
 
 **Quant lens.** The portfolio variance formula above, with weights w and 1 − w, is the whole story of two-asset diversification (problem B18).
 
@@ -179,7 +179,7 @@ This is the population version of Chapter 1's "total = within + between" (§1.7)
 
 **Limitation.** The MGF may not exist for any t ≠ 0 when tails are heavy: the Cauchy has none, and the **lognormal's MGF is infinite for every t > 0** (problem C07). The **characteristic function** E[e^(itX)] always exists and plays the same role; the Cauchy's is e^(−|t|) (Chapter 1 problem C08).
 
-**Central limit theorem (idea).** For iid variables with mean μ and variance σ², the standardised sum Zₙ = (ΣXᵢ − nμ)/(σ√n) has MGF [M_Y(t/√n)]ⁿ, where Y = (X − μ)/σ has mean 0 and variance 1. Because M_Y(s) = 1 + s²/2 + (smaller terms), we get [1 + t²/(2n) + …]ⁿ → e^(t²/2), which is the standard normal's MGF. Hence Zₙ becomes approximately normal (problem C08). Chapter 3 uses this heavily.
+**Central limit theorem (idea).** For iid variables with mean μ and variance σ², the standardised sum Zₙ = (ΣXᵢ − nμ)/(σ√n) has MGF [M_Y(t/√n)]ⁿ, where Y = (X − μ)/σ has mean 0 and variance 1. If the standardised variable Y has an MGF finite in a neighbourhood of 0, then M_Y(s) = 1 + s²/2 + o(s²), so [M_Y(t/√n)]ⁿ → e^(t²/2), the standard normal's MGF. This gives an MGF-based proof under that extra condition. The finite-variance CLT itself does not require an MGF to exist (for example, a lognormal variable has finite variance but no MGF for positive t); its general proof uses characteristic functions or other methods (problem C08). Chapter 3 uses this heavily.
 
 ---
 
