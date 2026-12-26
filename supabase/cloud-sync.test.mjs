@@ -1206,11 +1206,9 @@ const guestImportOutboxFailure = await boot({
     },
   ]),
   [PROGRESS_KEY]: accountBeforeImport,
-  [PROFILE_KEY]: accountProfileBeforeImport,
   [DELETED_KEY]: accountDeletedKeyBeforeImport,
 }, [
   { storage_key: PROGRESS_KEY, value_text: accountBeforeImport, is_deleted: false },
-  { storage_key: PROFILE_KEY, value_text: accountProfileBeforeImport, is_deleted: false },
   { storage_key: DELETED_KEY, value_text: accountDeletedKeyBeforeImport, is_deleted: false },
 ], { disableGuestConfirm: true });
 guestImportOutboxFailure.storage.failSetKeys.add(OUTBOX_KEY);
@@ -1218,8 +1216,8 @@ assert.equal(await guestImportOutboxFailure.window.LimitlessCloudSync.resolveGue
   "a failed outbox write aborts guest import");
 assert.equal(guestImportOutboxFailure.storage.getItem(PROGRESS_KEY), accountBeforeImport,
   "the replaced account value is restored after outbox persistence fails");
-assert.equal(guestImportOutboxFailure.storage.getItem(PROFILE_KEY), accountProfileBeforeImport,
-  "a guest addition is removed again when its outbox cannot be persisted");
+assert.equal(guestImportOutboxFailure.storage.getItem(PROFILE_KEY), null,
+  "a newly added guest key is removed again when its outbox cannot be persisted");
 assert.equal(guestImportOutboxFailure.storage.getItem(DELETED_KEY), accountDeletedKeyBeforeImport,
   "a guest tombstone restores the previously existing account value on rollback");
 assert.ok(guestImportOutboxFailure.storage.getItem(GUEST_KEY),
