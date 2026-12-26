@@ -221,7 +221,7 @@
     run.disabled = !local;
     $("cf-stress-provider-note").textContent = local
       ? "Local provider available. Stress runs stay on this device."
-      : "No compatible local C++17 provider with worker, abort, output and memory safeguards is available. Judge0 is deliberately excluded from repeated stress runs.";
+      : "No compatible local C++17 provider with worker, abort, output and memory safeguards is available. Download the offline compiler first.";
   }
 
   function fieldVisible(types) {
@@ -469,7 +469,7 @@
     const provider = providerFor(candidateSource);
     if (!provider) { setStatus("No compatible C++17 execution provider is registered."); return; }
     if (provider.requiresNetwork !== false) {
-      setStatus("Stress runs require a local provider. Judge0 is not used for repeated candidate/reference execution; no code or input was sent.");
+      setStatus("Stress runs require the offline compiler. Download it first.");
       return;
     }
     let generateInput;

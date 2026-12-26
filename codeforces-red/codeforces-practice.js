@@ -165,8 +165,6 @@
     return Boolean(provider && (!provider.requiresNetwork || navigator.onLine));
   }
   function updateExecutionAvailability() {
-    const execution = window.LimitlessCodeforcesExecution;
-    const availability = execution?.getJudge0Availability?.();
     const sourceReady = Boolean($('cf-practice-code')?.value?.trim());
     const sampleProvider = samples.length ? executionProviderFor(samples[0], 'Sample') : null;
     const store = window.LimitlessCodeforcesOffline;
@@ -180,16 +178,13 @@
       if (!runHelp.dataset.defaultMessage) runHelp.dataset.defaultMessage = runHelp.textContent;
       runHelp.textContent = selectedProvider?.requiresNetwork === false
         ? "Local execution selected. Your source code and test input stay on this device."
-        : selectedProvider?.requiresNetwork && !navigator.onLine
-          ? "Offline execution requires a compatible local C++ runtime. None is currently available; reconnect to use Judge0 CE."
-          : !selectedProvider && availability && !availability.available
-            ? availability.reason
-            : runHelp.dataset.defaultMessage;
+        : runHelp.dataset.defaultMessage;
     }
-    const canRunSamples = !running && sourceReady && providerCanRun(sampleProvider);
+    // Run stays clickable without a compiler, so the click can say what to do.
+    const canRunSamples = !running && sourceReady && Boolean(samples.length);
     if ($('cf-practice-run')) $('cf-practice-run').disabled = !canRunSamples;
     if ($('cf-practice-custom-run')) {
-      $('cf-practice-custom-run').disabled = running || !sourceReady || !valid || !providerCanRun(customProvider);
+      $('cf-practice-custom-run').disabled = running || !sourceReady || !valid;
     }
   }
   function resetCustomTestForm() {
@@ -844,7 +839,7 @@
         '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong></div><div class="cf-sample-pair"><div><span>Input</span><pre>' + escapeHtml(sample.input) + '</pre></div><div><span>Expected output</span><pre>' + escapeHtml(sample.output) + '</pre></div></div></article>'
       ).join('') : '<p class="cf-empty">No sample tests were published in this statement.</p>';
       if (!navigator.onLine && !providerCanRun(executionProviderFor(samples[0], 'Sample'))) {
-        setStatus('Offline: this problem requires an execution runtime; no compatible local C++ runtime is currently available. Reconnect to use Judge0 CE.');
+        setStatus('Offline. Download the offline compiler first, using the Download compiler button under the editor.');
       } else {
         setStatus(samples.length ? 'Statement loaded · ' + samples.length + ' sample tests ready.' : 'Statement loaded · no sample tests were found.');
       }
@@ -925,10 +920,10 @@
         const expected = hasExpected ? normalizeOutput(testCase.output) : null;
         activeExecutionRequiresNetwork = false;
         const provider = executionProviderFor(testCase, suiteLabel, source);
-        if (!provider) throw new Error('No compatible C++17 execution provider is available for this test.');
+        if (!provider) throw new Error('Download the offline compiler first, using the Download compiler button under the editor.');
         activeExecutionRequiresNetwork = provider.requiresNetwork === true;
         if (provider.requiresNetwork && !navigator.onLine) {
-          throw new Error('No compatible local compiler is available offline. Connect to the internet to use Judge0 CE.');
+          throw new Error('This runner needs an internet connection. Download the offline compiler first, using the Download compiler button under the editor.');
         }
         const card = document.createElement('article');
         card.className = 'cf-practice-result';
@@ -1050,7 +1045,70 @@
       setStatus('Could not access the clipboard, so copy your code manually.' + nextSteps);
     }
   }
+  const CPP_TEMPLATE = String.raw`#include <bits/stdc++.h>
+
+using namespace std;
+
+template<typename A, typename B> ostream& operator<<(ostream &os, const pair<A, B> &p) { return os << '(' << p.first << ", " << p.second << ')'; }
+template<typename T_container, typename T = typename enable_if<!is_same<T_container, string>::value, typename T_container::value_type>::type> ostream& operator<<(ostream &os, const T_container &v) { os << '{'; string sep; for (const T &x : v) os << sep << x, sep = ", "; return os << '}'; }
+void dbg_out() { cerr << endl; }
+template<typename Head, typename... Tail> void dbg_out(Head H, Tail... T) { cerr << ' ' << H; dbg_out(T...); }
+#ifdef LOCAL
+#define dbg(...) cerr << "(" << #__VA_ARGS__ << "):", dbg_out(__VA_ARGS__)
+#else
+#define dbg(...)
+#endif
+
+#define ar array
+#define ll long long
+#define ld long double
+#define sza(x) ((int)x.size())
+#define all(a) (a).begin(), (a).end()
+
+const int MAX_N = 1e5 + 5;
+const ll MOD = 1e9 + 7;
+const ll INF = 1e9;
+const ld EPS = 1e-9;
+
+
+
+void solve() {
+    
+}
+
+int main() {
+    ios_base::sync_with_stdio(0);
+    cin.tie(0); cout.tie(0);
+    int tc = 1;
+    //cin >> tc;
+    for (int t = 1; t <= tc; t++) {
+        
+        solve();
+    }
+}
+`;
+  function insertTemplate() {
+    const editor = $('cf-practice-code');
+    if (!activeProblem || editor.disabled) return;
+    if (editor.value.trim() && editor.value !== CPP_TEMPLATE
+      && !window.confirm('Replace your current code with the C++ template?')) return;
+    editor.value = CPP_TEMPLATE;
+    saveDraft();
+    editor.focus();
+  }
+  async function copyTemplate(event) {
+    const button = event.currentTarget;
+    try {
+      await navigator.clipboard.writeText(CPP_TEMPLATE);
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Copy blocked: use Insert';
+    }
+    setTimeout(() => { button.textContent = 'Copy template'; }, 2000);
+  }
   function init() {
+    $('cf-practice-template-insert')?.addEventListener('click', insertTemplate);
+    $('cf-practice-template-copy')?.addEventListener('click', copyTemplate);
     $('cf-practice-close').addEventListener('click', close);
     $('cf-practice-code').addEventListener('input', saveDraft);
     $('cf-practice-draft-conflict')?.addEventListener('click', event => {
@@ -1121,7 +1179,7 @@
       } else if (statementNeedsRetry) {
         setStatus('Connection lost while loading the statement. It will retry when you reconnect.');
       } else if (activeProblem && !providerCanRun(executionProviderFor(samples[0], 'Sample'))) {
-        setStatus('Offline: this problem requires an execution runtime; no compatible local C++ runtime is currently available. Reconnect to use Judge0 CE.');
+        setStatus('Offline. Download the offline compiler first, using the Download compiler button under the editor.');
       }
       updateExecutionAvailability();
     });
@@ -1140,11 +1198,6 @@
       const loaded = await loadProblem(problem);
       if (!loaded || activeProblem !== problem || !$('cf-practice-statement').innerHTML.trim()) throw new Error('The problem statement could not be loaded for download.');
       return this.currentPackage();
-    },
-    executionEndpoint(token) {
-      const execution = window.LimitlessCodeforcesExecution;
-      if (!execution?.getJudge0Endpoint) throw new Error('The code-execution provider interface is unavailable.');
-      return execution.getJudge0Endpoint(token);
     },
     currentPackage() {
       if (!activeProblem || !$('cf-practice-statement').querySelector('.problem-statement')) throw new Error('Load a problem statement before downloading it.');
@@ -1192,7 +1245,7 @@
       editor.disabled = false;
       setDraftStatus('Loading saved draft…');
       void loadDraft(pack.problem);
-      $('cf-practice-run-status').textContent = 'Offline problem copy loaded. ' + (pack.assetSummary ? (Number(pack.assetSummary.unavailable) ? Number(pack.assetSummary.unavailable) + ' statement image(s) were not stored and may be missing offline. ' : 'Detected statement images were stored. ') : 'Statement image coverage is unknown. ') + 'Running code requires a compatible local runtime or an internet connection for the remote provider.';
+      $('cf-practice-run-status').textContent = 'Offline problem copy loaded. ' + (pack.assetSummary ? (Number(pack.assetSummary.unavailable) ? Number(pack.assetSummary.unavailable) + ' statement image(s) were not stored and may be missing offline. ' : 'Detected statement images were stored. ') : 'Statement image coverage is unknown. ') + 'Running code requires the offline compiler.';
       $('cf-practice-results').innerHTML = '';
       void renderCustomTests(pack.problem);
       updateExecutionAvailability();
