@@ -391,3 +391,10 @@ test("nested-event independence counterexample states the strict probability arg
   assert.ok(item.explanation.includes("P(Y)=P(A)+P(B)−P(A)P(B)<1"));
   assert.ok(item.explanation.includes("P(X∩Y)=P(X)≠P(X)P(Y)"));
 });
+
+
+test("Tuesday-birthday conditioning explanation identifies the conditioning event", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-P01")?.item;
+  assert.ok(item, "new-P01 must remain present");
+  assert.ok(item.explanation.includes("The Tuesday condition changes the set of outcomes being conditioned on"));
+});
