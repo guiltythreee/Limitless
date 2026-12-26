@@ -109,7 +109,7 @@ test("40 independently calculated numeric answer keys match the active bank", ()
     ["With 3 coupon types, find P(T>3)", 1 - 6 / 3 ** 3],
     ["With 4 coupon types, find P(T>4)", 1 - 24 / 4 ** 4],
     ["exactly 2 fixed points", choose(5, 2) * 2 / 120],
-    ["A random permutation of 6 objects", choose(6, 3) * 2 / 720],
+    ["cycle decomposition contains exactly one 2-cycle and one 4-cycle", choose(6, 2) * 6 / 720],
     ["expected number of swaps", 1 / 2],
     ["3 children", 4 / 7],
     ["Find P(white)", (0.2 + 0.5 + 0.9) / 3],
@@ -870,11 +870,11 @@ test("independent cold-solve audit covers all event-operation assessments", () =
     assert.equal(items.get(source).answer, answer, source + " independently derived answer");
   }
   const intersection = 0.3 + 0.4 - 0.6;
-  assert.equal(intersection, 0.1);
-  assert.equal((0.3 + 0.4 - 2 * intersection) / 0.6, 5 / 6);
-  assert.equal(0.2 - 0.55 * 0.4, -0.02);
-  assert.equal(0.5 + 0.4 + 0.3 - 0.2 - 0.1 - 0.1 + 0.05, 0.85);
-  assert.equal(20 * 0.02, 0.4);
+  assert.ok(Math.abs(intersection - 0.1) < 1e-12);
+  assert.ok(Math.abs((0.3 + 0.4 - 2 * intersection) / 0.6 - 5 / 6) < 1e-12);
+  assert.ok(Math.abs(0.2 - 0.55 * 0.4 + 0.02) < 1e-12);
+  assert.ok(Math.abs(0.5 + 0.4 + 0.3 - 0.2 - 0.1 - 0.1 + 0.05 - 0.85) < 1e-12);
+  assert.ok(Math.abs(20 * 0.02 - 0.4) < 1e-12);
 });
 
 test("independent cold-solve audit covers all random-permutation assessments", () => {
@@ -917,11 +917,11 @@ test("independent cold-solve audit covers all De Morgan and complement assessmen
     assert.ok(items.has(source), source + " must remain in the active bank");
     assert.equal(items.get(source).answer, answer, source + " independently derived answer");
   }
-  assert.equal(1 - (0.4 + 0.5 - 0.2), 0.3);
+  assert.ok(Math.abs(1 - (0.4 + 0.5 - 0.2) - 0.3) < 1e-12);
   assert.equal(100 - (50 + 20 - 10), 40);
-  assert.equal(1 - 0.5 * 0.3, 0.85);
-  assert.equal(1 - 0.9 ** 3, 0.271);
-  assert.equal(0.9 * 0.8 * 0.7 + 0.9 * 0.8 * 0.3 + 0.9 * 0.2 * 0.7 + 0.1 * 0.8 * 0.7, 0.902);
+  assert.ok(Math.abs(1 - 0.5 * 0.3 - 0.85) < 1e-12);
+  assert.ok(Math.abs(1 - 0.9 ** 3 - 0.271) < 1e-12);
+  assert.ok(Math.abs(0.9 * 0.8 * 0.7 + 0.9 * 0.8 * 0.3 + 0.9 * 0.2 * 0.7 + 0.1 * 0.8 * 0.7 - 0.902) < 1e-12);
   assert.equal((1000 - 500 - 333 - 200 + 166 + 100 + 66 - 33) / (1000 - 500 - 333 + 166), 266 / 333);
 });
 
@@ -953,5 +953,5 @@ test("independent cold-solve audit covers all conditioning and total-probability
   assert.deepEqual(items.get("conditional-b09").answers, [0, 1, 3]);
   assert.equal((1 / 3) * (1 / 2) + (1 / 3) * 1, 1 / 2);
   assert.equal(((1 / 3) * (1 / 2)) / (1 / 2), 1 / 3);
-  assert.equal((0.7 ** 2) + (0.3 * 0.2), 0.55);
+  assert.ok(Math.abs((0.7 ** 2) + (0.3 * 0.2) - 0.55) < 1e-12);
 });
