@@ -78,3 +78,30 @@
 @media(max-width:650px){.dp-hero{padding:1.1rem;align-items:flex-start}.dp-hero-mark{width:48px;height:48px;font-size:1.5rem}.dp-metrics{gap:.45rem}.dp-metric{padding:.7rem}.dp-panel{padding:1rem}.dp-panel-heading{align-items:flex-start}.dp-panel-heading h2{font-size:1.18rem}.dp-input-grid{grid-template-columns:1fr 1fr}.dp-input-grid .dp-field:last-child{grid-column:1/-1}.dp-plan-heading{flex-direction:column}.dp-hours-field{width:100%}.dp-semester-tabs{gap:.3rem}.dp-semester-tabs button{display:grid;padding:.5rem .3rem;text-align:center}.dp-semester-tabs button span{font-size:.55rem}.dp-semester-summary{grid-template-columns:1fr 1fr;row-gap:.8rem}.dp-add-title{display:grid;gap:.2rem}.dp-add-controls,.dp-custom-fields{grid-template-columns:1fr}.dp-course-controls{grid-template-columns:1fr 1fr}.dp-course-controls .dp-field:last-child{grid-column:1/-1}.dp-course-footer{flex-wrap:wrap}.dp-target-details{display:grid;grid-template-columns:1fr}.dp-save-status{flex-direction:column}.dp-save-status a{align-self:flex-start}}
 @media(max-width:400px){.dp-course-controls{grid-template-columns:1fr}.dp-course-controls .dp-field:last-child{grid-column:auto}.dp-semester-tabs button strong{font-size:.62rem}}
 @media(prefers-reduced-motion:reduce){.dp-semester-tabs button{transition:none}}
+
+
+/* Official NITK programme map — separate from the editable future-course plan. */
+.dp-programme-map{padding:0}
+.dp-programme-map details{padding:1.05rem 1.25rem}
+.dp-programme-map summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;list-style:none}
+.dp-programme-map summary::-webkit-details-marker{display:none}
+.dp-programme-map summary>span{display:grid;gap:.3rem}
+.dp-programme-map summary strong{color:var(--paper);font:500 1.15rem Georgia,serif}
+.dp-programme-map summary>small{color:var(--faint);font-size:.65rem}
+.dp-programme-years{display:grid;gap:1rem;margin-top:1rem}
+.dp-programme-year h3{margin:0 0 .5rem;color:var(--gold);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+.dp-programme-semesters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.dp-programme-semester{min-width:0;padding:.8rem;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--inset) 75%,transparent)}
+.dp-programme-semester-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding-bottom:.45rem;border-bottom:1px solid var(--line)}
+.dp-programme-semester-heading strong{color:var(--paper);font-size:.78rem}
+.dp-programme-semester-heading span{color:var(--gold);font-size:.63rem}
+.dp-programme-semester ul{display:grid;gap:.35rem;margin:.55rem 0 0;padding:0;list-style:none}
+.dp-programme-semester li{display:grid;gap:.1rem;min-width:0}
+.dp-programme-semester li>span{color:var(--body);font-size:.68rem;overflow-wrap:anywhere}
+.dp-programme-semester li b{color:var(--gold);font-size:.65rem}
+.dp-programme-semester li small{color:var(--faint);font-size:.58rem}
+.dp-elective-note,.dp-content-boundary{margin:.6rem 0 0;color:var(--faint);font-size:.63rem;line-height:1.5}
+.dp-elective-pool{margin-top:1rem;padding:.8rem;border:1px dashed var(--line);border-radius:8px}
+.dp-elective-pool strong{color:var(--paper);font-size:.7rem}
+.dp-elective-pool p{margin:.4rem 0 0;color:var(--dim);font-size:.62rem;line-height:1.65}
+@media(max-width:650px){.dp-programme-map details{padding:.9rem}.dp-programme-map summary{align-items:flex-start;flex-direction:column}.dp-programme-semesters{grid-template-columns:1fr}}
