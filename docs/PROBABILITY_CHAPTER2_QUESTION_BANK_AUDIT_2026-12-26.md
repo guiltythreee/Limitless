@@ -614,3 +614,12 @@ The item is retained at its original historical key and excluded from new practi
 A regression test now confirms that `total-probability:9` remains resolvable through historical lookup but is excluded from active practice and progress counts. This retirement is a quality-driven reduction; no replacement was added merely to preserve a target count.
 
 **Audit boundary:** the earlier 72/72 cold-solve record still does not certify the current 68 active Chapter 2 questions. The item-by-item cold-solve and distractor/cognitive-demand audit remains in progress.
+
+
+## Phase 20: repair equivalent distractors in the conditional-measure question
+
+A distractor audit found that two incorrect options in `conditional:20` (`ch2-conditional-02`) were mathematically equivalent: because the events (A_i) are pairwise disjoint, (sum_i P(A_i)=P(igcup_i A_i)). The previous options A and D therefore expressed the same error and did not provide four distinct diagnostic choices.
+
+Option D now gives the ordinary probability (P(igcup_i A_i)) without the conditional normalisation, while option A still tests the separate error of replacing each intersection (A_i\cap B) with (A_i). The explanation distinguishes those errors. The correct answer, proof, key, and learner history are unchanged. A regression assertion pins the corrected option and rationale.
+
+This is a distractor-quality correction, not a new question or archive. It does not change the 638 active / 648 historical Probability counts or the 68 active Chapter 2 count.
