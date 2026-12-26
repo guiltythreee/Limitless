@@ -1,0 +1,173 @@
+# Stochastic Processes — Lesson 5 checkpoint solution audit
+
+**Status:** internal mathematical verification. These solutions are not registered, routed, published, or exposed to learners.  
+**Scope:** all ten checkpoints in Lesson 5, “Nonlinear diffusions and boundary behaviour: the CIR process”.
+
+---
+
+## 1. Model and coefficients
+
+The CIR equation is
+\[
+dX_t=\kappa(\theta-X_t)dt+\sigma\sqrt{X_t}\,dW_t,
+\qquad X_0=x_0\geq0,
+\]
+with \(\kappa>0,\theta\geq0,\sigma>0\). Its drift is
+\[
+b(x)=\kappa(\theta-x),
+\]
+and its instantaneous variance coefficient is
+\[
+a(x)=\sigma^2x.
+\]
+The diffusion coefficient is \(\sigma\sqrt{x}\), whose square is \(a(x)\). These two coefficients must not be confused.
+
+## 2. Non-negativity and strict positivity
+
+Non-negativity means \(X_t\geq0\) for all \(t\geq0\), almost surely. Strict positivity from an interior initial state means \(X_t>0\) at every finite time almost surely when \(X_0>0\). A process may remain non-negative and nevertheless hit zero. The Feller threshold concerns attainability of the zero boundary from the interior; it is not the condition that makes the standard CIR process non-negative.
+
+## 3. Three Feller classifications
+
+Define
+\[
+\nu=\frac{2\kappa\theta}{\sigma^2}.
+\]
+For \(x_0>0,\theta>0\), zero is unattainable when \(\nu\geq1\), and attainable when \(0<\nu<1\). In all cases the standard CIR solution remains non-negative.
+
+- (a) \(\kappa=2,\theta=1,\sigma=2\): \(\nu=4/4=1\). Equality is included, so zero is unattainable.
+- (b) \(\kappa=1,\theta=1,\sigma=2\): \(\nu=2/4=1/2\). Zero is attainable, but the process does not cross into negative values.
+- (c) \(\kappa=3,\theta=1,\sigma=\sqrt6\): \(\nu=6/6=1\). Equality again makes zero unattainable.
+
+The classification uses \(2\kappa\theta\geq\sigma^2\), not a strict inequality.
+
+## 4. Stationary Fokker–Planck equation and Gamma density
+
+The generator is
+\[
+\mathcal Lf(x)=\kappa(\theta-x)f'(x)+\frac12\sigma^2xf''(x).
+\]
+For a stationary density \(p\), the forward equation is
+\[
+0=-\frac{d}{dx}\{\kappa(\theta-x)p(x)\}
++\frac12\frac{d^2}{dx^2}\{\sigma^2xp(x)\}.
+\]
+The probability current is constant. For the invariant non-flux solution on the positive half-line, set
+\[
+\kappa(\theta-x)p(x)-\frac{\sigma^2}{2}(xp(x))'=0.
+\]
+Then
+\[
+(xp(x))'=\frac{2\kappa}{\sigma^2}(\theta-x)p(x).
+\]
+With \(q(x)=xp(x)\),
+\[
+\frac{q'(x)}{q(x)}
+=\frac{2\kappa\theta}{\sigma^2x}-\frac{2\kappa}{\sigma^2}.
+\]
+Integrating gives
+\[
+q(x)=C x^\nu e^{-\beta x},
+\quad
+p(x)=C x^{\nu-1}e^{-\beta x},
+\quad
+\beta=\frac{2\kappa}{\sigma^2}.
+\]
+The normalisation integral is
+\[
+\int_0^\infty x^{\nu-1}e^{-\beta x}dx
+=\frac{\Gamma(\nu)}{\beta^\nu},
+\qquad \nu>0.
+\]
+Therefore
+\[
+p(x)=\frac{\beta^\nu}{\Gamma(\nu)}
+x^{\nu-1}e^{-\beta x},\qquad x>0.
+\]
+This is Gamma(shape \(\nu\), rate \(\beta\)). The zero-current choice is for the stationary invariant density; it is not a general condition for transient densities.
+
+## 5. Invariant-law moments
+
+For \(X\sim\mathrm{Gamma}(\nu,\text{rate }\beta)\),
+\[
+\mathbb E[X]=\frac{\nu}{\beta}
+=\frac{2\kappa\theta/\sigma^2}{2\kappa/\sigma^2}
+=\theta,
+\]
+and
+\[
+\operatorname{Var}(X)=\frac{\nu}{\beta^2}
+=\frac{2\kappa\theta/\sigma^2}{4\kappa^2/\sigma^4}
+=\frac{\theta\sigma^2}{2\kappa}.
+\]
+These are moments under the invariant distribution. A process started at a deterministic \(x_0\) is generally not stationary at finite times, so its finite-time moments need not equal these invariant moments.
+
+## 6. First-moment ODE
+
+Taking expectations in the SDE gives
+\[
+m(t)=x_0+\int_0^t\kappa(\theta-m(s))ds
+\]
+provided the stochastic integral has expectation zero. A sufficient justification is
+\[
+\mathbb E\int_0^T\sigma^2X_sds
+=\sigma^2\int_0^T\mathbb E[X_s]ds<\infty,
+\]
+which makes \(\int_0^t\sigma\sqrt{X_s}\,dW_s\) a square-integrable martingale. This finite first-moment bound follows from the standard nonnegative CIR solution's moment estimate; alternatively, first stop at \(X=R\), derive a uniform first-moment bound by Gronwall, and pass to the limit using non-negativity and localization. Then
+\[
+m'(t)=\kappa(\theta-m(t)),\quad m(0)=x_0,
+\]
+so
+\[
+\boxed{m(t)=\theta+(x_0-\theta)e^{-\kappa t}.}
+\]
+This establishes the first moment, not by itself convergence of the full law or stationarity.
+
+## 7. Integrable singularity is not an atom
+
+For \(0<\nu<1\), the Gamma density behaves near zero like a constant times \(x^{\nu-1}\), which diverges as \(x\downarrow0\). But
+\[
+\int_0^\varepsilon x^{\nu-1}dx
+=\frac{\varepsilon^\nu}{\nu}<\infty
+\quad\text{and}\quad
+\lim_{\varepsilon\downarrow0}\frac{\varepsilon^\nu}{\nu}=0.
+\]
+Thus the density is integrable near zero. Since the invariant law has a density with respect to Lebesgue measure, it assigns probability zero to the singleton \(\{0\}\); an integrable density singularity is not a point mass.
+
+## 8. Why the global Lipschitz theorem is not the CIR uniqueness theorem
+
+The coefficient \(x\mapsto\sigma\sqrt{x}\) is not Lipschitz at zero, so the global Lipschitz theorem from Lesson 4 does not apply. That only means one sufficient theorem is unavailable; it does not imply non-existence or non-uniqueness.
+
+On the nonnegative state space,
+\[
+|\sigma\sqrt{x}-\sigma\sqrt{y}|^2
+\leq \sigma^2|x-y|.
+\]
+This is the square-root modulus covered by the Yamada–Watanabe pathwise-uniqueness criterion for one-dimensional SDEs with the accompanying Lipschitz drift and standard setup. The relevant integral is of the form
+\[
+\int_{0+}\frac{du}{\sigma^2u}=\infty.
+\]
+Together with the standard existence result for the CIR equation, this yields a unique nonnegative strong solution. The argument is specialised; it is not an application of global Lipschitz continuity.
+
+## 9. OU and CIR with matching drift
+
+Both have drift \(\kappa(\theta-x)\), but their diffusion coefficients differ. OU has constant additive noise and state space \(\mathbb R\); it can cross below zero and has a Gaussian invariant law. CIR has square-root noise, state space \([0,\infty)\), and a boundary at zero whose attainability depends on the Feller ratio. For \(\theta>0\), its invariant law is Gamma. Equal drift and mean-reversion parameters therefore do not determine support, boundary classification or invariant distribution; the diffusion coefficient matters.
+
+## 10. Degenerate case \(\theta=0\)
+
+When \(\theta=0\), the shape parameter \(\nu=2\kappa\theta/\sigma^2\) is zero, so the Gamma normalising constant \(\Gamma(\nu)\) is not defined and the positive-shape Gamma density does not apply. At \(X_t=0\), both coefficients vanish:
+\[
+b(0)=0,\qquad \sigma\sqrt0=0.
+\]
+The standard nonnegative solution remains at zero after it reaches that state; zero is absorbing. The invariant law is the point mass \(\delta_0\), not a Gamma density with shape zero. This conclusion concerns behaviour after reaching zero and does not require an unproved assertion about the hitting time from every positive initial state.
+
+---
+
+## Verification record
+
+- All ten checkpoint problems independently derived.
+- The three parameter examples give \(\nu=1,1/2,1\), with equality correctly classified as unattainable.
+- Gamma normalisation, mean, variance and integrability at zero checked.
+- The first-moment calculation states the martingale-integrability requirement.
+- The CIR pathwise-uniqueness argument uses the square-root modulus criterion, not the global Lipschitz theorem.
+- The degenerate \(\theta=0\) case is separated from the positive-shape invariant law.
+- No external text, exercises, solutions, code or figures are copied.
