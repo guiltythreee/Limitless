@@ -543,6 +543,10 @@ html[data-theme="light"] .lc-epub-annotation {
   border-color: var(--ll-line);
   background: var(--ll-surface);
 }
+html[data-theme="light"] .bt-hint {
+  color: var(--ll-ink);
+  opacity: 1;
+}
 html[data-theme="light"] .lc-epub-note-quote {
   border-left-color: var(--ll-accent);
   background: color-mix(in srgb, var(--ll-accent) 8%, transparent);
