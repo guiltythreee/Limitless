@@ -484,6 +484,21 @@ try {
   await chapterTwoFrame.locator("#epub-two").waitFor({ timeout: 15_000 });
   await chapterTwoFrame.getByText(/reading-position persistence/).waitFor();
   await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two");
+  const contentsTab = page.getByRole("button", { name: "Contents", exact: true });
+  await contentsTab.click();
+  const contentsNav = page.getByRole("navigation", { name: "Book contents" });
+  await contentsNav.waitFor({ state: "visible" });
+  const activeChapter = contentsNav.locator('[aria-current="location"]');
+  await activeChapter.waitFor();
+  assert.equal(await activeChapter.textContent(), "Chapter Two", "EPUB contents must identify the current chapter");
+  await contentsNav.getByRole("button", { name: "Chapter One", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter One");
+  await contentsTab.click();
+  await contentsNav.locator('[aria-current="location"]').waitFor();
+  assert.equal(await contentsNav.locator('[aria-current="location"]').textContent(), "Chapter One",
+    "the active contents entry must follow CFI-based chapter relocation");
+  await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
+  await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two");
   const progress = page.locator(".lc-epub-reading-progress");
   await progress.waitFor({ state: "visible" });
   assert.equal(await progress.getAttribute("max"), "100", "EPUB reading progress must use a bounded percentage scale");
