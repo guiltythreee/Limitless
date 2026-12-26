@@ -228,3 +228,19 @@ The earlier 17 December source checkpoint above is historical. Its counts of 33 
 5. Keep Stochastic calculus foundations as a separate planned extension until its lessons, derivations and assessments are actually authored and verified.
 
 No lesson IDs, question IDs, pathways' stable IDs, grading semantics or learner progress records were reset. PR #1542 remains Draft and unmerged.
+
+
+---
+
+## Follow-on targeted cold-solve checkpoint — 26 December 2026
+
+**Latest verified Probability code commit:** `196457332f49e1423c814d2e13a03a4029a60468`  
+**Exact-head checks:** [Build Probability passed](https://github.com/guiltythreee/Limitless/actions/runs/51923029717); [Site navigation contract passed](https://github.com/guiltythreee/Limitless/actions/runs/51923029722). Publishing was skipped; no production deployment was initiated.
+
+- Targeted independent cold-solve audit now covers **136 questions across eleven complete lesson banks**. The lesson-by-lesson derivations are in `docs/PROBABILITY_TARGETED_COLD_SOLVE_AUDIT_2026-12-26.md`.
+- Repeated exercise patterns were diversified while preserving stable question IDs: conditional probability, covariance of indicators, conditional inclusion–exclusion, and permutation cycle-type counting replaced near-duplicate calculation variants.
+- The question/grading test file now has **52 top-level tests**.
+- This is not full-bank certification. The six-category cognitive-demand audit, full manual review of all remaining questions, accessibility/first-use review, and scheduled spaced retrieval remain outstanding.
+- Difficulty labels remain 68 Easy, 314 Medium and 249 Hard; they are not substitutes for the requested cognitive-demand classification.
+
+The older 17 December checkpoint and the earlier 26 December sections above are historical snapshots. The current working branch remains PR #1542, draft and unmerged.
