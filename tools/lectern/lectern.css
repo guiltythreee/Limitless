@@ -408,7 +408,7 @@ html[data-theme="light"] body {
 .lc-epub-page {
   box-sizing: border-box; width: 100%; height: min(76vh, 900px); min-height: 32rem;
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
-  border: 1px solid rgba(232, 203, 139, .25); border-radius: 7px;
+  border: 1px solid var(--ll-focus); border-radius: 7px;
   background: #f8f5ed; color: #242424;
 }
 .lc-epub-page .epub-container { width: 100% !important; }
