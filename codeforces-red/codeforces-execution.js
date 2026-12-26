@@ -4,7 +4,8 @@
   const DEFAULT_JUDGE0_BASE_URL = "/api/code-execution";
   let judge0Availability = Object.freeze({ available: false, reason: "No online execution endpoint is configured." });
   let unregisterJudge0Provider = null;
-  const providers = [];
+  const providerRegistryKey = "__limitlessCodeforcesExecutionProviders";
+  if (!Array.isArray(root[providerRegistryKey])) root[providerRegistryKey] = [];
 
   function getJudge0Availability() { return judge0Availability; }
 
@@ -108,22 +109,22 @@
       priority: Number.isFinite(provider.priority) ? provider.priority : 50,
       requiresNetwork: provider.requiresNetwork !== false
     });
-    const existing = providers.findIndex((item) => item.id === normalized.id);
-    if (existing >= 0) providers.splice(existing, 1, normalized);
-    else providers.push(normalized);
-    providers.sort((left, right) => Number(left.priority) - Number(right.priority));
+    const existing = root[providerRegistryKey].findIndex((item) => item.id === normalized.id);
+    if (existing >= 0) root[providerRegistryKey].splice(existing, 1, normalized);
+    else root[providerRegistryKey].push(normalized);
+    root[providerRegistryKey].sort((left, right) => Number(left.priority) - Number(right.priority));
     root.dispatchEvent(new root.CustomEvent("limitless:execution-providers-changed"));
     return () => {
-      const index = providers.findIndex((item) => item === normalized);
+      const index = root[providerRegistryKey].findIndex((item) => item === normalized);
       if (index >= 0) {
-        providers.splice(index, 1);
+        root[providerRegistryKey].splice(index, 1);
         root.dispatchEvent(new root.CustomEvent("limitless:execution-providers-changed"));
       }
     };
   }
 
   function selectProvider(context) {
-    const candidates = context?.providerId ? providers.filter(provider => provider.id === context.providerId) : providers;
+    const candidates = context?.providerId ? root[providerRegistryKey].filter(provider => provider.id === context.providerId) : providers;
     for (const provider of candidates) {
       try {
         if (provider.canExecute(context) === true) return provider;
@@ -154,7 +155,7 @@
     getJudge0Endpoint: judge0SubmissionsUrl,
     getJudge0Availability,
     refreshJudge0Availability,
-    getProviders: () => providers.map(({ id, label, priority }) => ({ id, label, priority }))
+    getProviders: () => root[providerRegistryKey].map(({ id, label, priority }) => ({ id, label, priority }))
   });
   if (typeof root.addEventListener === "function") root.addEventListener("online", refreshJudge0Availability);
   refreshJudge0Availability();
