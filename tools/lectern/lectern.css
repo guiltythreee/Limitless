@@ -213,7 +213,7 @@ html[data-theme="light"] body {
 .lc-eyebrow {
   margin: 0 0 .8rem;
   color: #c5a66b;
-  font: 600 .7rem/1.4 Arial, sans-serif;
+  font: 600 .75rem/1.4 Arial, sans-serif;
   letter-spacing: .24em;
 }
 .lc-mast-copy h1 {
@@ -573,7 +573,7 @@ html[data-theme="light"] .lc-note-error {
   border-radius: 16px;
   border-color: color-mix(in srgb, var(--ll-accent) 32%, var(--ll-line));
   box-shadow: 0 26px 72px color-mix(in srgb, var(--ll-ink) 18%, transparent),
-    inset 0 1px color-mix(in srgb, white 7%, transparent);
+    inset 0 1px color-mix(in srgb, var(--ll-ink) 7%, transparent);
 }
 .lc-masthead::before { right: 5%; top: -245px; }
 .lc-masthead::after { right: 9%; top: -198px; }
