@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 644 catalogue entries across 63 lessons: 603 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Five entries are retained in the historical catalogue but excluded from active practice (three MCQs and two numeric-response items); the active bank contains 639 items (600 multiple-choice and 39 numeric-response).
+ * 645 catalogue entries across 63 lessons: 604 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Six entries are retained in the historical catalogue but excluded from active practice (four MCQs and two numeric-response items); the active bank contains 639 items (600 multiple-choice and 39 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -4066,6 +4066,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
           "explanation": "Answer (A). With equal priors, Bayes gives 0.25·0.5/[0.25·0.5+0.4·0.5]=0.25/0.65=5/13. The signals are independent under H but not under Hᶜ, since 0.4≠0.5·0.5. Multiplying their marginal likelihood ratios is therefore invalid. Why the other options are wrong: (B) leaves the prior unchanged despite the unequal joint likelihoods. (C) uses only the likelihood under H and ignores the competing Hᶜ likelihood. (D) does not use the correct joint likelihood ratio 0.25/0.4=5/8 with equal prior odds.",
           "difficulty": "hard",
           "source": "ch2-bayes-02"
+    },
+    {
+      "question": "An unknown Bernoulli success probability θ has prior density f(θ)=12θ(1−θ)² on 0<θ<1. Conditional on θ, observations are independent Bernoulli(θ). You observe three successes and one failure. What is the posterior predictive probability that the next observation is a success?",
+      "options": [
+        "5/9",
+        "3/4",
+        "2/5",
+        "4/7"
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). The prior density is proportional to θ(1−θ)². The likelihood of three successes and one failure is proportional to θ³(1−θ), so the posterior density is proportional to θ⁴(1−θ)³, a Beta(5,4) density. The predictive probability is the posterior mean of θ, equivalently the ratio of the two beta integrals: ∫₀¹12θ⁵(1−θ)³dθ / ∫₀¹12θ⁴(1−θ)³dθ = B(6,4)/B(5,4)=5/9. Why the other options are wrong: (B) 3/4 is the observed fraction of successes; it ignores the prior and posterior uncertainty. (C) 2/5 is the prior mean, before seeing the four observations. (D) 4/7 is the posterior mode, not the posterior mean needed for a one-step predictive probability.",
+      "difficulty": "hard",
+      "source": "ch2-bayes-03"
     }
   ],
   "bayesian-inference": [
