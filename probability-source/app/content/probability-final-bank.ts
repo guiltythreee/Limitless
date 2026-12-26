@@ -3029,7 +3029,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "Q(⋃Aᵢ)=P(⋃Aᵢ)/P(B)"
           ],
           "answer": 2,
-          "explanation": "Answer (C). The intersections Aᵢ∩B remain pairwise disjoint and their union is B∩(⋃Aᵢ). Countable additivity of P gives P(B∩(⋃Aᵢ))=ΣP(Aᵢ∩B); dividing by P(B) proves the identity. (A) and (D) omit the intersection with B; (B) reverses the required ratio. (A) and (D) omit the intersection with B, so they do not represent Q. (B) reverses the numerator and denominator. Only (C) follows from countable additivity applied to the disjoint sets Aᵢ∩B.",
+          "explanation": "Answer (C). The intersections Aᵢ∩B remain pairwise disjoint and their union is B∩(⋃Aᵢ). Countable additivity of P gives P(B∩(⋃Aᵢ))=ΣP(Aᵢ∩B); dividing by P(B) proves the identity. Why the other options are wrong: (A) and (D) omit the intersection with B; (B) reverses the required ratio. (A) and (D) omit the intersection with B, so they do not represent Q. (B) reverses the numerator and denominator. Only (C) follows from countable additivity applied to the disjoint sets Aᵢ∩B.",
           "difficulty": "hard",
           "source": "ch2-conditional-02"
     }
