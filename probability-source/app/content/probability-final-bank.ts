@@ -1,9 +1,11 @@
 import type { QuizItem } from "./types";
 
 /**
- * Reviewed quant-prep question bank (MCQ-QS). Replaces every earlier quiz source for the lessons it covers.
- * 631 questions across 63 lessons: every answer re-derived by code or by hand, one correct option, three tagged wrong options,
- * an explanation for every wrong option, and answer positions distributed across A to D.
+ * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
+ * 631 items across 63 lessons: 590 multiple-choice items (including 9 multi-select items) and 41 numeric-response items.
+ * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
+ * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
+ * those targeted checks do not imply that every item has received a separate full cold-solve review.
  */
 export const finalQuizBank: Record<string, QuizItem[]> =
 {
