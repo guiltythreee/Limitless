@@ -531,3 +531,35 @@ A close distractor review found two explanation defects that a schema-only check
 2. In `bayes:10` (`ch2-bayes-01`), the (4/53) distractor corresponds exactly to updating with only one of the two likelihood-ratio-4 signals. The previous explanation did not identify that error. The distractor (1/5) was also too arbitrary; it is replaced by (0.32), the result of incorrectly multiplying the prior probability (0.02) directly by the joint likelihood ratio (16). The revised explanation explicitly distinguishes prior odds from prior probability.
 
 Regression assertions now protect both rationales and the new option value. Correct answers and question keys are unchanged. This is a distractor/explanation correction, not a new question or retirement.
+
+
+## Phase 14: preserve the host-protocol distinction and remove a same-protocol repeat
+
+The earlier six-door ignorant-host question at `conditional:16` (`new-N01`) used the same host protocol as the three-door ignorant-host question at `conditional:4` (`new-P02`): the host does not know the car location and opens a uniformly random subset of the other doors. The six-door version changed the number of doors but not the inference mechanism. It is archived from active practice while its historical key remains unchanged.
+
+The replacement is appended at `conditional:21` (`ch2-conditional-03`) and deliberately uses the *informed-host* protocol. With six doors, the initial choice is correct with probability (1/6). If it is wrong, there are exactly four goat doors among the other five, so a host who always opens four goats must leave the car door closed. Switching wins precisely when the initial choice was wrong, giving
+[
+P(\text{switch wins})=1-\frac16=\frac56.
+]
+
+This preserves three distinct protocol/scale cases in the lesson:
+- Standard three-door informed host: switch probability (2/3).
+- Three-door ignorant host: observing a randomly opened goat gives posterior (1/2).
+- Six-door informed host: opening four goats leaves the switch probability (5/6).
+
+The distinction is the host's information and selection rule, not merely the number of doors. The new test protects the archived old key, the appended replacement key and the (5/6) answer.
+
+### Eighth retirement ledger
+
+- Retired historical key: `conditional:16` (`new-N01`), the six-door ignorant-host version that repeats the same host protocol as the three-door ignorant-host question.
+- New active replacement: `conditional:21` (`ch2-conditional-03`), a six-door informed-host generalisation.
+- The seven earlier retired keys remain unchanged: `conditional-independence:9`, `conditional-independence:10`, `conditional-independence:11`, `total-probability:2`, `total-probability:6`, `total-probability:7`, and `bayes:5`.
+- The old question remains resolvable in history. No attempt, bookmark, draft, test record or prior key was deleted or reassigned.
+
+### Catalogue after Phase 14
+
+- Active Probability bank: **639 questions** — 600 MCQ and 39 numeric-response.
+- Historical Probability catalogue: **647 entries** — 606 MCQ and 41 numeric-response, including eight archived items (six MCQs and two numeric-response items).
+- Active Chapter 2: **69 questions** — 21 Conditional, 25 Conditional Independence, 11 Total Probability, 12 Bayes.
+- Historical Chapter 2: **77 entries**, including eight archived questions.
+- Active Chapter 2 provisional primary-demand classification: 6 conceptual, 16 routine, 28 multi-step, 9 unfamiliar applications, 7 proofs/counterexamples, and 3 mixed-advanced. This remains a targeted classification rather than a full-bank certification.
