@@ -1169,3 +1169,21 @@ html[data-theme="light"] .bt-message {
 @media (max-width: 560px) {
   .lc-epub-progress-row { padding-inline: .65rem; }
 }
+
+
+.lc-epub-contents-heading { margin: 0 0 .65rem; color: var(--gold-bright); font-size: 1rem; }
+.lc-epub-contents-list { display: grid; gap: .22rem; }
+.lc-epub-contents-item {
+  display: block; width: 100%; min-width: 0; padding: .55rem .65rem;
+  padding-inline-start: calc(.65rem + var(--toc-depth, 0) * 1rem);
+  border: 1px solid transparent; border-radius: 5px; color: var(--text);
+  background: transparent; text-align: left; font: inherit; line-height: 1.4;
+  overflow-wrap: anywhere; cursor: pointer;
+}
+.lc-epub-contents-item:hover, .lc-epub-contents-item:focus-visible {
+  border-color: rgba(232, 203, 139, .42); background: rgba(232, 203, 139, .08);
+}
+.lc-epub-contents-item.is-current {
+  border-color: rgba(232, 203, 139, .55); color: var(--gold-bright);
+  background: rgba(232, 203, 139, .12); font-weight: 650;
+}
