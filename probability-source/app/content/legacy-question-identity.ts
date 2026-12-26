@@ -1,5 +1,6 @@
 // Generated from the pre-curation Probability bank on main at 1624e7d8f588e90e46b36d6380750e48cccde808.
 // These identities preserve locally persisted lessonId:index question references.
+// The independence-b09 options were reworded without changing order, answer or meaning; its old key is explicitly retained.
 // Do not delete or regenerate from the curated bank; the source snapshot is the historical main bank.
 import type { QuizItem } from "./types";
 
