@@ -130,7 +130,7 @@ assert.ok(practice.includes("new BroadcastChannel('limitless-codeforces-drafts-v
 assert.ok(html.includes('id="cf-practice-draft-history"'), "the editor exposes saved draft history");
 assert.ok(html.includes('data-draft-conflict-choice="current"'), "the learner can choose the latest saved draft");
 assert.ok(html.includes('data-draft-conflict-choice="mine"'), "the learner can preserve and promote their own conflicting draft");
-assert.ok(serviceWorker.includes("limitless-codeforces-shell-v11"), "the offline shell version changes for durable draft UI");
+assert.ok(serviceWorker.includes("limitless-codeforces-shell-v13"), "the offline shell version changes for durable draft UI");
 assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalogue action opens the selected problem");
 assert.match(catalogue, /workspace\.html\?problem=' \+ encodeURIComponent\(String\(p\.contestId\) \+ String\(p\.index\)\)/, "catalogue action opens the selected problem in the workspace");
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
@@ -141,7 +141,7 @@ assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtSta
 assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
 assert.match(practice, /provider\.requiresNetwork/, "execution availability follows the selected provider network requirement");
 assert.match(practice, /executionProviderFor/, "sample and custom tests select a provider through the shared interface");
-assert.match(serviceWorker, /limitless-codeforces-shell-v11/, "offline shell cache version changes when cached practice assets change");
+assert.match(serviceWorker, /limitless-codeforces-shell-v13/, "offline shell cache version changes when cached practice assets change");
 assert.ok(serviceWorker.includes("const KATEX_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/'"), "the Codeforces offline shell pins the existing KaTeX release");
 assert.ok(serviceWorker.includes("const KATEX_SCRIPTS = [KATEX_BASE + 'katex.min.js', KATEX_BASE + 'contrib/auto-render.min.js']"), "the offline shell preloads both KaTeX renderer scripts");
 assert.match(serviceWorker, /katexCss\.matchAll/, "the offline shell discovers every font referenced by the KaTeX stylesheet");
@@ -166,8 +166,7 @@ assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded
 assert.match(html, /codeforces-execution\.js/, "the provider registry loads before the practice controller");
 assert.match(execution, /registerProvider/, "local and remote execution adapters can register through one interface");
 assert.match(execution, /selectProvider/, "the workspace can select a compatible execution provider");
-assert.match(execution, /id: "judge0-ce"/, "Judge0 remains the default remote provider");
-assert.match(execution, /requiresNetwork: true/, "the Judge0 adapter declares its network requirement");
+assert.doesNotMatch(execution, /judge0/i, "no remote execution service is registered");
 assert.ok(html.includes('katex.min.css') && html.includes('crossorigin="anonymous"'), 'Codeforces statement workspace loads the shared KaTeX stylesheet with CORS enabled for the service-worker cache');
 assert.ok(html.includes('auto-render.min.js') && html.includes('crossorigin="anonymous"'), 'Codeforces statement workspace loads KaTeX auto-render with CORS enabled for the service-worker cache');
 assert.ok(practice.includes('left: ' + String.fromCharCode(39) + String.fromCharCode(36).repeat(3) + String.fromCharCode(39)), 'Codeforces triple-dollar math delimiters are recognised');
@@ -207,48 +206,26 @@ assert.ok(workspaceClose > practiceMarkup && html.slice(workspaceClose + "</sect
 assert.ok(!html.includes('id="cf-vc-section"') && html.includes('./virtual-contests.html'), "virtual contests open on their own page");
 assert.ok(contestPage.includes('id="cf-vc-section"'), "the contest page contains the contest workspace");
 assert.ok(workspacePage.includes('id="cf-practice-workspace"') && workspacePage.includes('id="workspace-open-form"'), "the independent workspace can open a problem by ID");
-assert.match(html, /name="limitless-code-execution-base-url"/, "the execution provider is configurable without changing the editor");
 assert.ok(productionVerifier.includes('"/codeforces-red/"'), "the production smoke includes the Codeforces route");
 assert.ok(productionVerifier.includes("codeforces-practice.js"), "the production smoke checks the integrated practice controller asset");
 assert.ok(productionVerifier.includes("codeforces-execution.js"), "the production smoke checks the execution provider registry asset");
-function executionApi(configured) {
+function executionApi() {
   const window = {
-    location: { origin: "https://limitless.example" },
-    document: {
-      querySelector(selector) {
-        assert.equal(selector, 'meta[name="limitless-code-execution-base-url"]');
-        return configured == null ? null : { content: configured };
-      }
-    },
-    fetch: async () => { throw new Error("fetch should not run during endpoint tests"); },
     events: [],
     CustomEvent: class CustomEvent { constructor(type) { this.type = type; } },
-    dispatchEvent(event) { this.events.push(event.type); },
-    setTimeout,
-    clearTimeout
+    dispatchEvent(event) { this.events.push(event.type); }
   };
-  runInNewContext(execution, { window, URL, DOMException });
+  runInNewContext(execution, { window });
   return { api: window.LimitlessCodeforcesExecution, events: window.events };
 }
-assert.equal(executionApi("https://judge0.example").api.getJudge0Endpoint(), "https://judge0.example/submissions");
-assert.equal(executionApi("https://judge0.example/gateway/").api.getJudge0Endpoint("abc-123"), "https://judge0.example/gateway/submissions/abc-123");
-assert.equal(executionApi("/api/judge0").api.getJudge0Endpoint(), "https://limitless.example/api/judge0/submissions");
-assert.equal(executionApi("").api.getJudge0Endpoint(), "https://limitless.example/api/code-execution/submissions");
-assert.throws(() => executionApi("http://judge0.example").api.getJudge0Endpoint(), /HTTPS/);
-assert.throws(() => executionApi("https://user:pass@judge0.example").api.getJudge0Endpoint(), /credentials/);
-assert.throws(() => executionApi("https://judge0.example/?token=secret").api.getJudge0Endpoint(), /credentials/);
-const { api: registry, events } = executionApi("https://judge0.example");
-assert.equal(registry.selectProvider({ language: "cpp17" })?.id, "judge0-ce", "the default provider supports C++17");
-assert.equal(registry.selectProvider({ language: "cpp17" })?.requiresNetwork, true, "unknown providers default to network-required for safety");
+const { api: registry, events } = executionApi();
+assert.equal(registry.selectProvider({ language: "cpp17" }), null, "nothing runs until the offline compiler registers");
+const unregister = registry.registerProvider({ id: "local-test", label: "Local test", priority: 10, requiresNetwork: false, canExecute: (context) => context.language === "cpp17", execute: async () => ({ status: "Accepted", stdout: "" }) });
+assert.equal(registry.selectProvider({ language: "cpp17" })?.id, "local-test");
 assert.equal(registry.selectProvider({ language: "rust" }), null, "unsupported languages have no accidental provider");
-const unregister = registry.registerProvider({ id: "local-test", label: "Local test", priority: 10, requiresNetwork: false, canExecute: (context) => context.language === "cpp17" && context.sourceCode === "local", execute: async () => ({ status: "Accepted", stdout: "" }) });
-assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })?.id, "local-test", "higher-priority local providers take precedence");
-assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })?.requiresNetwork, false, "local providers must explicitly opt into offline execution");
-assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "remote" })?.id, "judge0-ce", "unsupported local source falls back to Judge0");
-assert.ok(events.includes("limitless:execution-providers-changed"), "provider registration notifies the workspace to refresh availability");
 unregister();
-assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })?.id, "judge0-ce", "provider unregister removes its adapter");
-assert.ok(events.filter((event) => event === "limitless:execution-providers-changed").length >= 3, "provider registration and removal both dispatch change notifications");
+assert.equal(registry.selectProvider({ language: "cpp17" }), null, "provider unregister removes its adapter");
+assert.equal(events.filter((event) => event === "limitless:execution-providers-changed").length, 2, "registration and removal both notify the workspace");
 
 process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
 

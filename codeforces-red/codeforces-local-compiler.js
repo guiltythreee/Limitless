@@ -25,6 +25,20 @@
     return response;
   }
 
+  async function readWithProgress(response, onBytes) {
+    if (!response.body) return response.arrayBuffer();
+    const reader = response.body.getReader();
+    const parts = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return new Blob(parts).arrayBuffer();
+      parts.push(value);
+      size += value.byteLength;
+      onBytes(size);
+    }
+  }
+
   async function isInstalled() {
     try {
       if (!(await root.caches.has(CACHE))) return false;
@@ -58,13 +72,13 @@
       for (const asset of manifest.assets) {
         const parts = [];
         for (const chunk of asset.chunks) {
-          const bytes = await (await fetchFresh(BASE + "runtime/" + chunk.path)).arrayBuffer();
+          const bytes = await readWithProgress(await fetchFresh(BASE + "runtime/" + chunk.path),
+            done => onProgress(received + done, manifest.totalBytes));
           if (bytes.byteLength !== chunk.size || (await sha256(bytes)) !== chunk.sha256) {
             throw new Error("Downloaded compiler file failed its integrity check. Retry the download.");
           }
           parts.push(bytes);
           received += bytes.byteLength;
-          onProgress(received, manifest.totalBytes);
         }
         const url = BASE + "runtime/" + asset.path;
         await cache.put(url, new Response(new Blob(parts), { headers: { "Content-Type": "application/gzip" } }));
@@ -177,7 +191,8 @@
         enforcesOutputLimit: true,
         enforcesMemoryLimit: true
       }),
-      canExecute: context => context?.language === "cpp17",
+      // Only the service worker can serve the assembled compiler files.
+      canExecute: context => context?.language === "cpp17" && Boolean(root.navigator.serviceWorker?.controller),
       prepare: context => send(context, true),
       execute: context => send(context, false)
     });
@@ -209,26 +224,36 @@
       installed = await isInstalled();
       if (installed) {
         register();
-        show("Offline C++ compiler is ready. Code runs on this device, with or without internet.", "Remove compiler");
+        show(root.navigator.serviceWorker.controller
+          ? "Offline C++ compiler is ready. Code runs on this device, with or without internet."
+          : "Compiler downloaded. Reload this page once to start using it.", "Remove compiler");
       } else {
         show("Offline C++ compiler is not downloaded (about 42 MB, one time).", "Download compiler");
       }
+    }
+    async function waitForControl() {
+      const workers = root.navigator.serviceWorker;
+      if (workers.controller) return;
+      text.textContent = "Downloaded. Finishing setup…";
+      let timer;
+      await new Promise(resolve => {
+        workers.addEventListener("controllerchange", resolve, { once: true });
+        timer = root.setTimeout(resolve, 60000);
+      });
+      root.clearTimeout(timer);
     }
     button.addEventListener("click", async () => {
       button.disabled = true;
       try {
         if (installed) await remove();
         else {
-          let timer;
-          await Promise.race([
-            root.navigator.serviceWorker.ready,
-            new Promise((_, reject) => {
-              timer = root.setTimeout(() => reject(new Error("Offline support did not finish setting up. Check your connection and reload the page.")), 60000);
-            })
-          ]).finally(() => root.clearTimeout(timer));
+          button.textContent = "Downloading…";
+          text.textContent = "Starting compiler download…";
           await download((done, total) => {
-            text.textContent = "Downloading compiler… " + Math.floor((done / total) * 100) + "%";
+            text.textContent = "Downloading compiler… " + Math.min(100, Math.floor((done / total) * 100)) + "% of " + Math.round(total / 1048576) + " MB";
           });
+          button.textContent = "Setting up…";
+          await waitForControl();
         }
         await refresh();
       } catch (error) {
