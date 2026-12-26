@@ -4397,16 +4397,16 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "new-R33"
     },
     {
-      "question": "Independent Bernoulli trials have success probability 0.3. What is the probability that the fourth success occurs exactly on trial 8?",
+      "question": "Independent Bernoulli trials have success probability 0.3. Let T₄ be the trial on which the fourth success occurs. Which expression equals P(T₄≤8)?",
       "options": [
-        "0.0681",
-        "0.1361",
-        "0.2401",
-        "0.3000"
+        "Σₖ₌₄⁸ C(8,k)(0.3)ᵏ(0.7)⁸⁻ᵏ",
+        "C(7,3)(0.3)⁴(0.7)⁴",
+        "Σₖ₌₀³ C(8,k)(0.3)ᵏ(0.7)⁸⁻ᵏ",
+        "C(8,4)(0.3)⁴(0.7)⁴"
       ],
       "answer": 0,
-      "explanation": "The first 7 trials must contain exactly 3 successes, and trial 8 must be a success: C(7,3)(0.3)⁴(0.7)⁴≈0.0681. Why the other options are wrong: (B) omits the choice of which three of the first seven trials are successes. (C) counts the probability of four successes in a particular arrangement incorrectly. (D) is the success probability of a single trial, not the probability that the fourth success occurs on trial eight.",
-      "difficulty": "medium",
+      "explanation": "T₄≤8 exactly when at least four successes occur among the first eight trials. Thus P(T₄≤8)=P(Binomial(8,0.3)≥4)=Σₖ₌₄⁸ C(8,k)(0.3)ᵏ(0.7)⁸⁻ᵏ. This is the negative-binomial/binomial CDF identity. Why the other options are wrong: (B) is the probability that the fourth success occurs exactly on trial 8. (C) is the complementary event T₄>8. (D) counts exactly four successes in eight trials, but T₄≤8 also allows five or more.",
+      "difficulty": "hard",
       "source": "priority-negbin-01"
     },
     {
