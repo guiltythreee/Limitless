@@ -1,7 +1,7 @@
 # Mathematics Content Standard
 
 **Status:** Mandatory, permanent authoring and curation standard  
-**Applies to:** Every existing and future Limitless Mathematics subject, lesson, derivation, proof, worked example, problem, quiz, assessment and mathematics component inside an interdisciplinary course. This includes Probability, Statistics, Linear Algebra, Calculus, Combinatorics, Logical Reasoning, Game Theory, and future Mathematics branches. Quant Trading follows this standard for its mathematical foundations and adds the application requirements in [the Quant Authoring Rulebook](QUANT_AUTHORING_RULEBOOK.md).
+**Applies to:** Every existing and future Limitless Mathematics subject, lesson, derivation, proof, worked example, problem, quiz, assessment and mathematics component inside an interdisciplinary course. This includes Probability, Statistics, Linear Algebra, Calculus, Combinatorics and Logical Reasoning, plus mathematical material within Game Theory and other interdisciplinary courses; future Mathematics subjects are also covered. Quant Trading follows this standard for its mathematical foundations and adds the application requirements in [the Quant Authoring Rulebook](QUANT_AUTHORING_RULEBOOK.md).
 
 **Purpose:** Build durable mathematical understanding and independent problem-solving ability. Quantitative-trading preparation—including mathematical interviews associated with Jane Street, Optiver, IMC and SIG—is an important application target, not a reason to replace a coherent mathematics curriculum with a catalogue of interview puzzles.
 
