@@ -164,3 +164,73 @@ Before any draft is converted into learner-facing lessons:
 **Whole-course review checkpoint (2026-12-26):** the nine drafts form a coherent dependency spine from filtered Brownian probability through integration, Itô calculus, SDEs, boundary behaviour, martingale theory, Girsanov, pricing foundations and numerical methods. The review found and corrected a scope inconsistency: the unit table had assigned Feynman–Kac to Lesson 8 even though the actual Lesson 8 draft had been narrowed to FTAP/EMM/completeness and Lesson 9 contains the PDE bridge. The unit table now assigns Feynman–Kac to Lesson 9. The review also makes explicit the missing prerequisite bridge for CIR boundary classification (scale/speed or equivalent Feller-boundary theory), and records lesson-by-lesson prerequisite dependencies. Remaining publication blockers are not checkpoint arithmetic: they are primary-source theorem verification, a fully explicit scale-and-speed boundary-classification justification for CIR (the current lesson derives the scale density but correctly warns that this alone is not the full test), and a final problem-bank cognitive-demand/duplication audit. Explicit local prerequisite sections have now been added to Lessons 3–6 and 9; Lessons 1–2 and 7–8 already state their prerequisite links. No learner-facing integration is implied.
 
 **Current status (2026-12-26):** all nine internal lesson drafts now exist. Independent checkpoint-solution audits cover Lessons 1–9: Lessons 1, 2 and 5–7 are in `STOCHASTIC_PROCESSES_CHECKPOINT_SOLUTIONS_AUDIT_2026-12-26.md`; Lesson 3, Lesson 4, Lesson 8 and Lesson 9 have separate audit files. The Lesson 4 sublinear-diffusion checkpoint deliberately verifies only what the Yamada–Watanabe sufficient criterion proves; it does not claim that criterion settles the exact uniqueness question. The Lesson 8 audit states the continuous-time FTAP with its standard semimartingale qualifications but does not attempt a full proof of that theorem. Lesson 8 has been narrowed to general EMM/completeness/FTAP theory and its binomial replication example was removed to avoid duplicating the Quant Trading Options & Derivatives course; Lesson 9 owns the Feynman–Kac/PDE bridge and numerical methods. Full source-by-source expert theorem review and the original readiness gate remain outstanding. These drafts are not registered, routed, published or counted as learner-facing readiness. The planned taxonomy node remains unchanged, and no learner-facing course route, question-bank registration, progress record or production deployment has changed. Do not treat draft existence or checkpoint solutions as approval to register or publish.
+
+## 10. Confirmed integration destination and repository contract
+
+The destination has now been checked against the current-main taxonomy, Studies registration architecture, content-placement policy and existing Quant source.
+
+### Canonical owner
+
+- **Academic subject ID:** `stochastic-processes`.
+- **Taxonomy location:** Mathematics → Probability and Stochastic Mathematics → Stochastic Processes. This is an existing planned subject node in `shared/studies/academic-taxonomy.json`; it is not a new Mathematics leaf.
+- **Current state:** planned, with no route or registration ID and no discipline-owned lesson source.
+- **Proposed source owner:** a new root-level `stochastic-processes/` subject project, following the existing small Mathematics subject pattern used by `combinatorics/` and `game-theory/`. The proposed learner route is `/stochastic-processes/`.
+- **Not the destination:** `probability-source/` remains the owner of Probability and its existing discrete-time/process coverage; `quant-trading/` remains the owner of the applied Quant Trading course.
+
+This distinction matters: the existing Quant Trading source `quant-trading/curriculum-stochastic-processes.mjs` already contains a six-lesson applied course (random walks/gambler's ruin, Markov chains, martingales/stopping, Poisson arrivals, Brownian/GBM, and stationarity). The nine new drafts are a separate general-theory course, not a replacement for that applied course.
+
+### Source-project shape
+
+When the academic content passes its review gates, implement it through the repository's existing discipline contracts rather than a new course engine:
+
+| New owner file / integration point | Responsibility |
+|---|---|
+| `stochastic-processes/index.html` | Learner-facing subject page and lesson navigation, using the established Mathematics subject page conventions |
+| `stochastic-processes/lessons.mjs` | Actual published lesson bodies and their supported teaching/practice structures; only reviewed lessons are exposed |
+| `stochastic-processes/published-topics.mjs` | Explicit allow-list of topics whose lesson content exists and is approved for exposure |
+| `stochastic-processes/curriculum-data.mjs` | Internal stage/topic outline only; never counted as published teaching |
+| `stochastic-processes/registration.ts` | Discipline registration and stable course/topic/lesson references |
+| `shared/studies/registrations.ts` | Import and aggregate the new registration, as it does for other root-level Mathematics owners |
+| `shared/studies/academic-taxonomy.json` | Promote the existing planned node only when the route and registration are real; set its route/registration ID and readiness to the level actually delivered |
+| Existing validation and navigation workflows | Add focused source/registration/boundary assertions and the new route to existing generated navigation/site-nav inputs where required; do not add a parallel workflow |
+
+The proposed registration ID is `stochastic-processes`; the proposed course root ID is `stochastic-processes-course`. Lesson and topic IDs must be finalised from the published-topic ledger before registration, and then treated as stable. Do not create progress or question-bank records in this drafting phase.
+
+### Nine-draft to subject map
+
+The existing nine-unit order is retained. Each draft becomes one authored unit in the new owner, subject to the same publication gate:
+
+| New subject unit | Draft source | Boundary |
+|---|---|---|
+| 1. Filtered spaces and continuous-time processes | `STOCHASTIC_PROCESSES_LESSON_01_DRAFT_2026-12-26.md` | General filtered-space, Brownian and quadratic-variation foundations |
+| 2. Construction of the Itô integral | `STOCHASTIC_PROCESSES_LESSON_02_DRAFT_2026-12-26.md` | General construction and isometry |
+| 3. Itô formula and stochastic calculus rules | `STOCHASTIC_PROCESSES_LESSON_03_DRAFT_2026-12-26.md` | General one-/multi-dimensional calculus |
+| 4. Stochastic differential equations | `STOCHASTIC_PROCESSES_LESSON_04_DRAFT_2026-12-26.md` | General solution concepts and theorem hypotheses |
+| 5. Nonlinear diffusions and boundary behaviour | `STOCHASTIC_PROCESSES_LESSON_05_DRAFT_2026-12-26.md` | General diffusion/generator/boundary theory |
+| 6. Continuous-time martingales and stopping | `STOCHASTIC_PROCESSES_LESSON_06_DRAFT_2026-12-26.md` | General continuous-time martingale theory |
+| 7. Change of measure and Girsanov | `STOCHASTIC_PROCESSES_LESSON_07_DRAFT_2026-12-26.md` | General measure-change theorem and admissibility |
+| 8. Martingale pricing foundations | `STOCHASTIC_PROCESSES_LESSON_08_DRAFT_2026-12-26.md` | General EMM/completeness/FTAP mathematics; no duplicate options course |
+| 9. Numerical SDE and PDE methods | `STOCHASTIC_PROCESSES_LESSON_09_DRAFT_2026-12-26.md` | General numerical SDE/PDE analysis and Feynman–Kac bridge |
+
+The corresponding checkpoint audits and theorem/source crosswalk remain internal verification artefacts. They inform the authored lessons and tests; they are not learner-facing lesson modules.
+
+### Cross-course link and retirement rule
+
+- Link Probability prerequisites by their existing stable lesson IDs; do not copy or rename Probability lessons.
+- Keep the existing Quant Trading six-lesson course, its project, labs, solutions, topic ID and progress contracts intact during this integration.
+- Once the Mathematics subject has real published lessons, add/verify the academic reference from Quant Trading through the existing `quant-trading/math-links.mjs` and generated reference projection.
+- Only after a lesson-by-lesson comparison proves equivalence may duplicated general teaching be retired from Quant Trading. Preserve market-arrival, regime, trading interpretation, calibration, pricing, hedging, project and implementation applications there.
+- Do not expose the planned route as a replacement before it contains substantive lessons. A taxonomy label or registration shell is not evidence of readiness.
+
+### Validation contract
+
+The implementation PR must extend, not replace, the existing checks:
+
+1. Source-level tests verify that every published topic has a real lesson and that internal outline topics are not accidentally exposed.
+2. Registration tests verify one stable owner for each topic/lesson and correct parent links.
+3. Learner-facing curriculum-boundary tests verify that draft/outline/checkpoint-audit files are not imported into the public page.
+4. Shared Studies, route, site-navigation, search/content-engine and static-export checks cover the new subject.
+5. Quant Trading regression tests verify that all existing topic IDs, six applied lessons, labs, solutions, resource entries and progress contracts remain intact.
+6. Direct route/lesson entry and responsive/keyboard acceptance are recorded separately from structural CI.
+
+No source owner, route, taxonomy status, registration, assessment bank, learner progress or production deployment is changed by this proposal update. The course remains planned and unpublished until the implementation and academic acceptance gates are met.
