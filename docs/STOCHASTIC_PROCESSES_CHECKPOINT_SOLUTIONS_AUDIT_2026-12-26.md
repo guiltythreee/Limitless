@@ -265,6 +265,18 @@ I_i\perp I_j
 \]
 Linear dependence of the functions in \(L^2\) makes the Gram matrix singular and produces a degenerate Gaussian vector; for example, if \(h_2=ah_1\) almost everywhere, then \(I_2=aI_1\) almost surely. Zero covariance implies independence here because the vector is jointly Gaussian. It does not imply independence for arbitrary non-Gaussian random variables.
 
+**Independent second-method verification — finite-dimensional characteristic functions.** Choose deterministic step functions \\(h_{j,n}\\) with \\(h_{j,n}\\to h_j\\) in \\(L^2([0,T])\\), simultaneously for \\(j=1,\\ldots,k\\). Set \\(I_{j,n}=\\int_0^T h_{j,n}(t)\\,dW_t\\). For each fixed \\(n\\), the vector \\(I_n=(I_{1,n},\\ldots,I_{k,n})\\) is a deterministic linear transformation of a finite vector of independent Gaussian Brownian increments, hence is multivariate Gaussian. Its covariance matrix is
+\\[
+(G_n)_{ij}=\\int_0^T h_{i,n}(t)h_{j,n}(t)dt.
+\\]
+The Itô isometry gives \\(I_{j,n}\\to I_j\\) in \\(L^2(\\Omega)\\), hence \\(I_n\\to I\\) in probability. Cauchy–Schwarz gives \\(G_n\\to G\\) entrywise, where \\(G_{ij}=\\langle h_i,h_j\\rangle_{L^2}\\). Therefore, for every \\(u\\in\\mathbb R^k\\), convergence of characteristic functions yields
+\\[
+\\mathbb E[e^{i u^T I}]
+=\\lim_n\\exp\\!\\left(-\\tfrac12u^TG_nu\\right)
+=\\exp\\!\\left(-\\tfrac12u^TGu\\right).
+\\]
+This is the characteristic function of the centred Gaussian law with covariance matrix \\(G\\), independently confirming joint Gaussianity and the Gram covariance formula without applying the scalar Cramér–Wold argument to the limiting integrals. For two components, the same characteristic function factorises into its marginals exactly when \\(G_{12}=0\\), proving the independence criterion. If \\(G\\) is singular, some nonzero \\(u\\) has \\(u^TGu=0\\); then \\(\\sum_j u_jh_j=0\\) in \\(L^2\\), and the corresponding integral combination is zero almost surely. This confirms the degeneracy statement as well.
+
 ### Problem 5 — Domain diagnosis
 
 The condition \(\mathbb E\int_0^T H_t^2dt<\infty\) is a norm bound, not a measurability statement. The construction in Lesson 2 completes elementary predictable processes in the predictable \(L^2(dt\times dP)\) space. If \(H\) is only known to be adapted, its joint/predictable measurability has not been established, so it has not been shown to be an element of that space.
