@@ -246,7 +246,7 @@ export default function Home() {
               </article>
             ) : (
             <article ref={articleRef} className="reasoning-lesson-panel panel min-w-0 scroll-mt-24 p-5 sm:p-8 md:p-10">
-              <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {unitOf[activeLesson.id]}</span><span className="ml-auto text-xs text-dim">{activeLesson.minutes} minute read</span></div>
+              <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {10 - activeLesson.rank}</span><span className="ml-auto text-xs text-dim">{activeLesson.minutes} minute read</span></div>
               <h2 className="serif mt-4 text-3xl leading-tight md:text-4xl">{activeLesson.title}</h2>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-dim">{activeLesson.description}</p>
 
