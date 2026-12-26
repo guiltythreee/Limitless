@@ -253,7 +253,7 @@ Thus the right-hand side is well-defined and polarization is legitimate.
 ## Verification record
 
 - Lesson 1: all five checkpoint problems independently derived.
-- Lesson 2: all seven checkpoint problems independently derived.
+- Lesson 2: all six retained checkpoint problems independently derived.
 - Key hypotheses checked: filtration-relative Brownian property, deterministic partitions, predictable measurability, expected square-integrability, and the exact convergence modes.
 - This is not yet a verification of Lessons 3–7, and it is not approval to register or publish any lesson.
 
