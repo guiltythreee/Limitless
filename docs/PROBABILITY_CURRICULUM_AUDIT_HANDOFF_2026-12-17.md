@@ -188,18 +188,18 @@ Validation boundary: the passing PR #580 workflow is historical implementation e
 - Coverage ledger: **35 areas** — 10 Core, 17 Elective, 7 Enrichment and 1 Planned.
 - Canonical catalogue: **63 lessons** — 32 Core, 24 Elective and 7 Enrichment.
 - All 63 published lessons map to exactly one coverage area; no duplicate or unresolved lesson references remain.
-- Active assessment bank: **639 items across 63 lessons** — 590 multiple-choice items (including 9 multi-select items) and 41 numeric-response items.
+- Active assessment bank: **639 items across 63 lessons** — 598 multiple-choice items (including 9 multi-select items) and 41 numeric-response items.
 - Current difficulty labels: 68 Easy, 314 Medium and 249 Hard. These are difficulty labels, not cognitive-demand categories; they do **not** establish the requested conceptual / routine / multi-step / unfamiliar-application / proof-counterexample / mixed-advanced distribution.
 - Five learning pathways are defined over the shared lesson catalogue. A new regression test checks that every lesson assigned to a coverage area is present in each pathway named by that area. The audit found and corrected 15 omissions; the current mismatch count is zero.
 
 ### Mathematical and assessment verification added
 
-The Probability question/grading test suite now contains 37 top-level tests covering, among other things:
+The Probability question/grading test suite now contains 39 top-level tests covering, among other things:
 
 - Numeric-response precision, rounding intervals and independently calculated numeric answer keys.
 - Multi-select answer sets, partial-credit grading, invalid/duplicate selections and printed answer labels.
-- 123 unique MCQs across 125 source-ID-pinned independent cold-solve assertions across counting, conditioning, Bayes, distributions, conditional expectation, order statistics, generating functions, stochastic processes, reliability, inference, Monte Carlo, Brownian motion, OU processes, copulas, heavy tails, MCMC, limit theorems and concentration inequalities.
-- Independent calculations for all 41 numeric-response items and a cross-check of 479 printed answer labels against active answer keys, with no mismatches.
+- 131 unique MCQs across 133 source-ID-pinned independent cold-solve assertions across counting, conditioning, Bayes, distributions, conditional expectation, order statistics, generating functions, stochastic processes, reliability, inference, Monte Carlo, Brownian motion, OU processes, copulas, heavy tails, MCMC, limit theorems and concentration inequalities.
+- Independent calculations for all 41 numeric-response items and a cross-check of 487 printed answer labels against active answer keys, with no mismatches.
 - Assumptions behind unbounded stopping-time identities and limiting arguments in optional-stopping examples.
 - The shrinking-interval Uniform(0,1) example's support boundary and continuity-from-above reasoning.
 - The distinction between mutually exclusive defect types and an exhaustive partition: an item may have none of the listed defect types.
