@@ -82,9 +82,9 @@ The corresponding checkpoint audit now records the same derivation. The model-sp
 
 ### P1 — Lesson 8: continuous-time FTAP
 
-**Finding:** the distinction between the general equivalent sigma-martingale measure formulation and the locally bounded equivalent local-martingale measure formulation is correctly preserved. The draft also correctly refuses to claim a full functional-analytic proof.
+**Correction made in this PR:** the checkpoint and its solution audit now define \(a\)-admissible predictable strategies (including \(S\)-integrability, zero initial position, a uniform lower bound on gains, and an almost-sure terminal limit), the terminal-gain cone \(K\), the dominated cone \(C=(K-L_+^0)\cap L^\infty\), and the NFLVR closure condition in the \(L^\infty\) norm. They state the general semimartingale theorem as existence of an equivalent sigma-martingale measure and the locally bounded specialization as existence of an ELMM.
 
-**Required correction:** before publication, specify the exact NFLVR definition, admissible-strategy class, semimartingale assumptions, local-boundedness condition, and claim-space assumptions used for completeness/uniqueness. The finite-state separation result is not a proof of the continuous-time theorem. Do not assign theorem numbers until checked against the selected edition.
+**Source status:** the statement is now anchored to Delbaen–Schachermayer (1994), *A General Version of the Fundamental Theorem of Asset Pricing*, for locally bounded semimartingales, and Delbaen–Schachermayer (1998), *The Fundamental Theorem of Asset Pricing for Unbounded Stochastic Processes*, Main Theorem 1.1, for the general sigma-martingale formulation. The lesson explicitly keeps the full functional-analytic proof outside its scope and does not infer completeness without a specified claim space and admissibility framework.
 
 ### P1 — Lesson 9: convergence-order hypotheses and PDE solution class
 
@@ -167,7 +167,7 @@ The nine lesson checkpoint-solution audit documents contain worked derivations f
 | Generator/forward-equation prerequisite bridge | Corrected in this PR; retain source/regularity review |
 | SDE theorem and Yamada–Watanabe source precision | Criterion hypotheses made explicit; exact primary-edition theorem numbering and broader classification remain open |
 | Optional-sampling hypothesis precision | Corrected in this PR |
-| Continuous-time FTAP theorem specification | Publication blocker |
+| Continuous-time FTAP theorem specification | Admissibility, NFLVR topology and sigma-/local-martingale distinction now stated and source-anchored; full proof remains out of scope |
 | Numerical convergence/Feynman–Kac theorem precision | Significantly tightened in this PR; final primary-copy and solution-verification checks remain |
 | Problem-bank quality and demand balance | Duplicate prompts removed; several transfer/synthesis problems upgraded; all 82 prompts reclassified; unfamiliar-application gap remains |
 
