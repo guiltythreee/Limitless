@@ -86,3 +86,50 @@ The source-level prompt, options, keyed answer, and explanation were inspected f
 - `new-P11` (two-source supplier posterior) is another Bayes calculation in a different lesson. It may serve as a two-source bridge to three-source examples, but the course should not keep multiple such items unless their learning progression is explicit.
 
 These are candidate decisions, not executed retirements. Before changing the arrays, inspect the full lesson sequence and the answer/distractor quality of every related item. No current key is changed by this audit.
+
+
+## Phase 2: independent cold-solve of Total probability and Bayes (23/23)
+
+I independently recalculated the keyed results from the prompt data for all 11 `total-probability` items and all 12 `bayes` items. No numerical answer-key mismatch was found in this pass.
+
+### Total probability — 11 items
+
+| Key / source | Independent result | Check |
+|---|---|---|
+| `total-probability:0` / `new-R01` | (0.6(0.01)+0.3(0.03)+0.1(0.10)=0.025) | Keyed 0.025 |
+| `total-probability:1` / `new-R03` | (0.3(0)+0.7(5)=3.5) minutes | Keyed 3.50 |
+| `total-probability:2` / `legacy-319` | (0.75(0.02)+0.25(0.06)=0.03) | Keyed 3% |
+| `total-probability:3` / `new-V01` | (rac12(3.5)+rac12(7)=5.25) | Keyed 5.25 |
+| `total-probability:4` / `new-V02` | By symmetry, second-card ace probability (4/52=1/13) | Keyed 1/13 |
+| `total-probability:5` / `new-R02` | (0.1(0.10)/0.025=0.4) | Keyed 0.400 |
+| `total-probability:6` / `legacy-320` | (0.009/(0.009+0.0495)=2/13approx0.1538) | Keyed 15.4% |
+| `total-probability:7` / `new-M02` | (0.2(0.05)/[0.5(0.01)+0.3(0.02)+0.2(0.05)]=10/21) | Keyed 0.476 |
+| `total-probability:8` / `new-V03` | (P(6	ext{-sided}mid5)=(1/6)/(1/6+1/12)=2/3) | Keyed 2/3 |
+| `total-probability:9` / `ch2-total-probability-01` | (P(D)=0.33), (P(B_3mid D)=0.16/0.33=16/33) | Keyed ((0.33,16/33)) |
+| `total-probability:10` / `ch2-total-probability-02` | Partition disjointness and exhaustiveness imply (sum_iP(B_imid E)=1) | Keyed partition condition |
+
+### Bayes — 12 items
+
+| Key / source | Independent result | Check |
+|---|---|---|
+| `bayes:0` / `repair-348` | ((1/2)/(1/2+1/4)=2/3) | Keyed 2/3 |
+| `bayes:1` / `repair-349` | (0.08/(0.08+0.09)=8/17approx0.471) | Keyed 0.471 |
+| `bayes:2` / `bayes-foundations-q1` | (0.3(0.03)/[0.5(0.02)+0.3(0.03)+0.2(0.05)]=9/29) | Keyed 9/29 |
+| `bayes:3` / `bayes-foundations-q2` | (0.3(0.8)/[0.3(0.8)+0.7(0.2)]=12/19) | Keyed 12/19 |
+| `bayes:4` / `new-P07` | (128/(128+99)=128/227approx0.564) | Keyed 0.564 |
+| `bayes:5` / `new-N02` | (0.9^3/(0.2^3+0.5^3+0.9^3)=0.729/0.862approx0.846) | Keyed 0.846 |
+| `bayes:6` / `new-F08` | (0.15(0.8)/[0.15(0.8)+0.85(0.2)]=12/29approx0.414) | Keyed 0.414 |
+| `bayes:7` / `new-G01` | (0.3(0.6)/[0.3(0.6)+0.7(0.1)]=0.72) | Keyed 0.720 |
+| `bayes:8` / `new-G03` | (0.7^5(0.3)/[0.7^5(0.3)+0.5^6]approx0.763) | Keyed 0.763 |
+| `bayes:9` / `new-G02` | Prior odds (1:4), two likelihood ratios (4^2), posterior (4/5=0.8) | Keyed 0.800 |
+| `bayes:10` / `ch2-bayes-01` | Prior odds (1:49), posterior odds (16:49), probability (16/65) | Keyed 16/65 |
+| `bayes:11` / `ch2-bayes-02` | Equal priors and joint likelihoods 0.25, 0.4 give (0.25/(0.25+0.4)=5/13) | Keyed 5/13 |
+
+**Result:** 23/23 numerical or logical answer keys agree with independent calculations. This does not certify distractor quality, pedagogical value, wording, or the remaining 46 questions.
+
+### Additional quality notes
+
+- `new-R01` and `legacy-319` are two routine weighted-average examples; their difference is the number of partition cells, not a new reasoning method.
+- `new-R02` and `new-M02` are both three-source posterior calculations. Their surface data differ, but the reasoning template is the same. `ch2-total-probability-01` also combines the total probability and posterior calculation, so this trio needs a progression-based keep/replace decision.
+- `new-V02` is a useful symmetry/invariance check: the second card's marginal probability is unchanged even though the first card is unobserved. Its explicit total-probability expansion supports the lesson.
+- The Bayes bank has varied settings (diagnostic testing, manufacturing, witness reliability, email evidence, repeated signals, and coin identification). Some are structurally standard Bayes calculations, but no additional exact duplicate was found in this 12-item subset.
