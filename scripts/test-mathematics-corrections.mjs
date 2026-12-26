@@ -145,6 +145,7 @@ assert.match(combinatoricsLessons, /coefficient extraction is algebraic/i);
 assert.match(combinatoricsLessons, /no other three points are collinear/i);
 assert.ok(combinatoricsLessons.includes("For integers \\(n\\ge0\\) and \\(k\\ge1\\)"));
 assert.ok(combinatoricsLessons.includes("if \\(n<k\\), there are no valid distributions"));
+assert.ok(combinatoricsLessons.includes("For integers \\(n\\ge0\\) and \\(0\\le r\\le n\\)"));
 const zeroRootSequence = [2, 3];
 for (let n = 2; n < 6; n++) zeroRootSequence[n] = 0 * zeroRootSequence[n - 1] + 0 * zeroRootSequence[n - 2];
 assert.deepEqual(zeroRootSequence, [2, 3, 0, 0, 0, 0]);
