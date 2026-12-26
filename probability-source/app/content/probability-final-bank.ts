@@ -3026,10 +3026,10 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "Q(⋃Aᵢ)=ΣP(Aᵢ)/P(B)",
                 "Q(⋃Aᵢ)=P(B)/ΣP(Aᵢ∩B)",
                 "Q(⋃Aᵢ)=ΣP(Aᵢ∩B)/P(B)",
-                "Q(⋃Aᵢ)=P(⋃Aᵢ)/P(B)"
+                "Q(⋃Aᵢ)=P(⋃Aᵢ)"
           ],
           "answer": 2,
-          "explanation": "Answer (C). The intersections Aᵢ∩B remain pairwise disjoint and their union is B∩(⋃Aᵢ). Countable additivity of P gives P(B∩(⋃Aᵢ))=ΣP(Aᵢ∩B); dividing by P(B) proves the identity. Why the other options are wrong: (A) and (D) omit the intersection with B; (B) reverses the required ratio. (A) and (D) omit the intersection with B, so they do not represent Q. (B) reverses the numerator and denominator. Only (C) follows from countable additivity applied to the disjoint sets Aᵢ∩B.",
+          "explanation": "Answer (C). The intersections Aᵢ∩B remain pairwise disjoint and their union is B∩(⋃Aᵢ). Countable additivity of P gives P(B∩(⋃Aᵢ))=ΣP(Aᵢ∩B); dividing by P(B) proves the identity. Why the other options are wrong: (A) replaces each intersection Aᵢ∩B with Aᵢ, so it omits the conditioning event. (B) reverses the numerator and denominator. (D) gives the ordinary probability P(⋃Aᵢ), not the conditional probability Q(⋃Aᵢ), because it omits division by P(B). Only (C) follows from countable additivity applied to the disjoint sets Aᵢ∩B.",
           "difficulty": "hard",
           "source": "ch2-conditional-02"
     },
