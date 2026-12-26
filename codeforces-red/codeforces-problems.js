@@ -778,7 +778,7 @@
     const toolbar = $('cf-offline-bulk-toolbar');
     const button = $('cf-offline-download-selected');
     if (!toolbar || !button) return;
-    const count = $('cf-problem-list').querySelectorAll('[data-offline-select]:checked').length;
+    const count = state.bulkSelected.size;
     toolbar.hidden = count === 0;
     button.textContent = count ? '↓ Download ' + count + ' selected' : '↓ Download selected';
   }
@@ -931,17 +931,26 @@
     });
     $('cf-offline-download-selected')?.addEventListener('click', async buttonEvent => {
       const button = buttonEvent.currentTarget;
-      const keys = [...$('cf-problem-list').querySelectorAll('[data-offline-select]:checked')].map(input => input.dataset.offlineSelect);
-      const selected = keys.map(key => state.problems.find(row => problemKey(row) === key)).filter(Boolean);
-      if (!selected.length) { const status = document.getElementById('cf-offline-status'); if (status) status.textContent = 'Select at least one problem on this page first.'; return; }
+      const selected = [...state.bulkSelected].map(key => {
+        const problem = state.problems.find(row => problemKey(row) === key);
+        if (!problem) state.bulkSelected.delete(key);
+        return problem;
+      }).filter(Boolean);
+      if (!selected.length) { const status = document.getElementById('cf-offline-status'); if (status) status.textContent = 'Select at least one problem for offline download first.'; updateBulkDownloadToolbar(); return; }
       if (!window.LimitlessCodeforcesOffline) return;
       button.disabled = true;
       let saved = 0, failed = 0;
       for (const problem of selected) {
         button.textContent = 'Saving ' + (saved + failed + 1) + '/' + selected.length + '…';
-        try { if (await window.LimitlessCodeforcesOffline.download(problem)) saved++; else failed++; } catch { failed++; }
+        try {
+          if (await window.LimitlessCodeforcesOffline.download(problem)) {
+            saved++;
+            state.bulkSelected.delete(problemKey(problem));
+          } else failed++;
+        } catch { failed++; }
       }
-      button.disabled = false; updateBulkDownloadToolbar();
+      button.disabled = false;
+      render();
       const status = document.getElementById('cf-offline-status');
       if (status) status.textContent = saved + ' problem(s) downloaded' + (failed ? '; ' + failed + ' failed. Retry those individually.' : '.');
     });
