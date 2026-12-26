@@ -1396,5 +1396,5 @@ test("independent cold-solve audit covers negative-binomial waiting times", () =
   assert.equal(3 * 0.5 / 0.5 ** 2, 6);
   assert.equal(3 * (5 / 6) / (1 / 6) ** 2, 90);
   assert.equal(4 / 2 ** 5, 1 / 8);
-  assert.equal(6 / 0.3 + 4, 24); // Sequential geometric stages: 2+4=6 is checked below instead.
+  assert.equal(2 + 4, 6); // Expected waits for the two sequential stages add.
 });
