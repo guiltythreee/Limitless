@@ -290,3 +290,23 @@ Both complete lesson banks were independently solved:
 | priority-part-07 | Disjointness without exhaustiveness leaves complement mass 1−0.92=0.08. |
 
 **Updated targeted audit total: 173 questions across fourteen complete lesson banks.** The new regression test pins all twelve keys and checks the weighted sums and posterior calculation.
+
+
+## 14. Mutually exclusive events and independence — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E31 | For disjoint A,B, P(neither)=1−P(A)−P(B)=0.1. |
+| new-ME1 | With P(B)>0, disjointness gives P(A|B)=P(A∩B)/P(B)=0. |
+| new-ME3 | P(A∩B)=0.5+0.3−0.8=0, so events are exclusive but not independent because P(A)P(B)=0.15. |
+| M4 | Pairwise disjointness implies empty triple intersection and finite additivity; empty triple intersection alone does not imply pairwise disjointness. |
+| priority-me-01 | Disjoint positive-probability events cannot be independent: 0=P(A∩B)≠P(A)P(B)=0.12. |
+| priority-me-02 | P(A∩B)=0.4+0.5−0.7=0.2=P(A)P(B), so events are independent but not disjoint. |
+| priority-me-03 | Disjointness makes the union probability 0.9; none occurs with probability 0.1. |
+| priority-me-04 | Conditional on A∪B, P(A)=0.25/0.75=1/3. |
+| priority-me-05 | A is disjoint from B and C, but B,C overlap; the triple intersection is empty, so inclusion–exclusion must subtract P(B∩C). |
+| priority-me-06 | Three-event inclusion–exclusion: 3(1/2)−3(1/4)+0=3/4. This replaces a repeated empty-triple-intersection conceptual check with a calculation that requires all pairwise corrections. |
+| priority-me-07 | Since P(A)>0 and A∩B=∅, P(B|A)=0. The reverse conditional may be undefined if P(B)=0. |
+| priority-me-08 | The defect categories are disjoint but not exhaustive; complement probability is 1−(0.08+0.05+0.02)=0.85. |
+
+**Updated targeted audit total: 185 questions across fifteen complete lesson banks.** A dedicated regression test pins all twelve answer keys and checks the independence, conditional-probability and inclusion–exclusion identities.
