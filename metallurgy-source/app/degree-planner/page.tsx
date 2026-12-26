@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import SiteHeader from "../platform/SiteHeader";
 import { loadTheme, saveTheme } from "../lib/progress";
-import { COURSE_CATEGORIES, DEGREE_COURSES, HONORS_REQUIREMENT_NOTE } from "./catalog";
+import { COURSE_CATEGORIES, DEGREE_COURSES, HONORS_REQUIREMENT_NOTE, PROGRAMME_ELECTIVE_POOL, PROGRAMME_SEMESTER_PLAN } from "./catalog";
+import { HUB_COURSES } from "../courses/hub-courses";
 import {
   calculateDegreePlanMetrics,
   calculateWeeklyAllocations,
@@ -199,6 +200,54 @@ export default function DegreePlannerPage() {
             <div className="dp-hero-mark" aria-hidden="true">∑</div>
           </section>
 
+          <section className="dp-panel dp-programme-map" aria-labelledby="dp-programme-map-title">
+            <details>
+              <summary id="dp-programme-map-title">
+                <span><span className="semester-eyebrow">OFFICIAL SUGGESTED PLAN</span><strong>View the full programme · Semesters 1–8</strong></span>
+                <small>Four years · eight actual semesters</small>
+              </summary>
+              <p className="dp-help">Semester placement follows the NITK 2025 suggested plan. The CGPA planner below remains focused on Semesters 4–8 because its starting CGPA should already include completed semesters. Confirm your actual registration against your admission-batch curriculum.</p>
+              <div className="dp-programme-years">
+                {[1, 2, 3, 4].map((year) => (
+                  <section className="dp-programme-year" key={year} aria-label={"Year " + year}>
+                    <h3>{"Year " + year}</h3>
+                    <div className="dp-programme-semesters">
+                      {PROGRAMME_SEMESTER_PLAN.filter((item) => item.year === year).map((item) => {
+                        const courses = item.courseCodes.map((code) => DEGREE_COURSES.find((course) => course.code === code)).filter((course) => course !== undefined);
+                        const credits = courses.reduce((sum, course) => sum + course.credits, 0);
+                        return (
+                          <article className="dp-programme-semester" key={item.semester}>
+                            <div className="dp-programme-semester-heading">
+                              <strong>{"Semester " + item.semester}</strong>
+                              <span>{credits} known credits</span>
+                            </div>
+                            <ul>
+                              {courses.map((course) => {
+                                const hasLearningContent = HUB_COURSES.some((manifest) => manifest.code === course.code);
+                                return (
+                                  <li key={course.code}>
+                                    <span><b>{course.code}</b> · {course.title}</span>
+                                    <small>{course.credits} cr · {hasLearningContent ? "Learning content available" : "Catalogue entry only"}</small>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                            {item.electiveNote && <p className="dp-elective-note">{item.electiveNote}</p>}
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))}
+              </div>
+              <div className="dp-elective-pool">
+                <strong>Programme-specific elective pool · not assigned to a semester</strong>
+                <p>{PROGRAMME_ELECTIVE_POOL.map((course) => course.code + " · " + course.title).join("  |  ")}</p>
+              </div>
+              <p className="dp-content-boundary">A course listed here is part of the programme catalogue. “Learning content available” is shown only when the course is present in the existing live course hub; catalogue-only entries do not imply lessons, exercises or assessments exist.</p>
+            </details>
+          </section>
+
           <section className="dp-metrics" aria-label="CGPA summary">
             <article className="dp-metric"><span>Current CGPA</span><strong>{currentCgpaLabel}</strong><small>From your latest grade card</small></article>
             <article className="dp-metric"><span>Provisional projection</span><strong>{projectionLabel}</strong><small>{metrics.assignedGradeCredits} future graded credits assigned</small></article>
@@ -363,7 +412,7 @@ export default function DegreePlannerPage() {
           <section className="dp-panel dp-notes">
             <div className="dp-panel-heading"><div><span className="semester-eyebrow">IMPORTANT NOTES</span><h2>Keep the calculation accurate</h2></div></div>
             <ul>
-              <li>The catalogue reproduces the course names and credit values from the curriculum you supplied. It does not assign courses to semesters; add only courses you actually register for.</li>
+              <li>The programme map shows the official suggested placement for Semesters 1–8. Programme-specific electives remain in an unassigned pool because the suggested plan does not place individual elective courses. For CGPA projections, add only courses from your actual registration.</li>
               <li>Mandatory Learning Courses are left unclassified for CGPA until you confirm whether your batch records them as graded or S / N. Check the transcript before selecting the treatment.</li>
               <li>Only one planned row per course code is allowed. For a permitted repeat already included in your starting CGPA, select “Repeat already in CGPA” and enter its previous grade point. The model applies the grade-point difference without adding the credits again; use this only if your batch regulations treat a repeat this way.</li>
               <li>Honors: {HONORS_REQUIREMENT_NOTE}</li>
