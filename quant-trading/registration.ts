@@ -73,7 +73,7 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
     disciplineId: "quant-trading",
     title: "Quant Trading Roadmap",
     description: "Move from mathematical and computational foundations into research methods and market applications.",
-    sequenceLabel: `5 learning stages · ${QUANT_TRADING_TOPICS.length} topics`,
+    summaryLabel: `5 learning stages · ${QUANT_TRADING_TOPICS.length} topics`,
     contentIds: QUANT_TRADING_TOPICS.map((topic) => topic.id),
   }],
 } satisfies StudyDisciplineRegistration;
