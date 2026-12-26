@@ -605,8 +605,13 @@ test("independent cold-solve checks cover core probability, order statistics and
   };
   const nearOption = (source, expected, tolerance, index) => {
     const option = key(source, index).replaceAll(",", "").replace("%", "");
-    const [numerator, denominator] = option.split("/");
-    const actual = denominator === undefined ? Number(numerator) : Number(numerator) / Number(denominator);
+    const fraction = option.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
+    const leadingNumber = option.match(/^-?\d+(?:\.\d+)?/);
+    const actual = fraction
+      ? Number(fraction[1]) / Number(fraction[2])
+      : leadingNumber
+        ? Number(leadingNumber[0])
+        : Number.NaN;
     assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
     assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
   };
