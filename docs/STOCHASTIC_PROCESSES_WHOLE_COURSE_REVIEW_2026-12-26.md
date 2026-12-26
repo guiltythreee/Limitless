@@ -368,3 +368,9 @@ Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed.,
 - Tightened the prompt to fix the initial law and require the standard weak-solution compatibility assumptions.
 - Independently checked the conclusion by conditionally coupling two solution paths over the same Brownian driver. Pathwise uniqueness forces the conditional law given the driver to be Dirac, yielding a strong measurable solution; coupling two weak solution laws over the same input then gives uniqueness in law.
 - The argument explicitly records why compatibility is needed to preserve the Brownian property in the joint filtration, and how a random initial input must be included in the conditioning. This verifies the theorem's two-part conclusion for the stated framework; it does not replace the primary theorem citation.
+
+
+### Independent Brownian first-passage check — Lesson 6 Problem 6
+
+- Re-derived the infinite mean of the level-hitting time using its Laplace transform, obtained from the Brownian boundary-value problem: \(E[e^{-\lambda\tau_a}]=e^{-a\sqrt{2\lambda}}\).
+- Monotone convergence applied to \((1-e^{-\lambda\tau_a})/\lambda\) gives \(E[\tau_a]=\infty\), independently of integrating the reflection-principle survival tail. The calculation also distinguishes almost-sure finiteness from finite expectation.
