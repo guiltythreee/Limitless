@@ -3,7 +3,7 @@
 import { createElement, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { lessons, pad2, type Difficulty } from "../content";
 import { Explanation, Rich } from "../lib/rich";
-import { allQuestions, correctSet, grade, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
+import { activeQuestions, allQuestions, archivedQuestions, correctSet, grade, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
 import { clearDraft, latestByQuestion, recordAttempt, recordTest, saveDraft, toggleBookmark, useStore, type Attempt, type TestRecord, classifyMistake, markMistakeReviewed } from "../lib/store";
 import { MISTAKE_CATEGORIES, buildRevisionList, mistakeCategoryLabel, type MistakeCategory } from "../../../shared/studies/mistakes";
 import { analyzeProbabilityLearning } from "../lib/learning-intelligence";
@@ -56,6 +56,10 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
 
   const statusOf = (k: string): Status => latest[k]?.status ?? "unattempted";
   const pool = useMemo(
+    () => activeQuestions.filter((q) => (scopeKind === "topic" ? q.lessonId === lessonId : scopeKind === "rank" ? q.rank === lesson.rank : true)),
+    [scopeKind, lessonId, lesson.rank],
+  );
+  const reviewPool = useMemo(
     () => allQuestions.filter((q) => (scopeKind === "topic" ? q.lessonId === lessonId : scopeKind === "rank" ? q.rank === lesson.rank : true)),
     [scopeKind, lessonId, lesson.rank],
   );
@@ -134,28 +138,36 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
 
       <div className="mt-3">
         {view === "all" && <QuestionList pool={pool} title={scopeLabel} initialDifficulty={initialDifficulty} onOpen={(k, i) => open(k, i, "all")} />}
-        {view === "saved" && <QuestionList pool={pool.filter((q) => store.bookmarks.includes(q.key))} title="Bookmarked questions" empty="Nothing saved yet. Tap ☆ on a question to keep it here." onOpen={(k, i) => open(k, i, "saved")} />}
-        {view === "mistakes" && <><MistakeRevisionPanel attempts={store.attempts} /><QuestionList pool={pool.filter((q) => ["incorrect", "partial"].includes(statusOf(q.key)))} title="My mistakes (latest attempt not fully correct)" empty="No mistakes right now. Keep going." onOpen={(k, i) => open(k, i, "mistakes")} /></>}
+        {view === "saved" && <QuestionList pool={reviewPool.filter((q) => store.bookmarks.includes(q.key))} title="Bookmarked questions" empty="Nothing saved yet. Tap ☆ on a question to keep it here." onOpen={(k, i) => open(k, i, "saved")} />}
+        {view === "mistakes" && <><MistakeRevisionPanel attempts={store.attempts} /><QuestionList pool={reviewPool.filter((q) => ["incorrect", "partial"].includes(statusOf(q.key)))} title="My mistakes (latest attempt not fully correct)" empty="No mistakes right now. Keep going." onOpen={(k, i) => open(k, i, "mistakes")} /></>}
 
         {view === "history" && (
-          <section className="study-utility-panel">
-            <header className="study-utility-panel__header"><div className="study-utility-panel__heading"><h2 className="study-utility-panel__title">Test History</h2><p className="study-utility-panel__description">Previous assessments saved in this Probability workspace.</p></div><span className="study-utility-panel__count">{store.tests.length} tests</span></header>
-            <div className="study-utility-panel__content">
-              {store.tests.length === 0 ? <p className="py-8 text-center text-sm text-dim">No completed tests yet. Your finished assessments will appear here.</p> : [...store.tests].sort((a, b) => b.ts - a.ts).map((test) => (
-                <div key={test.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-gold/10 py-4">
-                  <div><strong className="block text-sm text-parchment">{test.label}</strong><span className="mt-1 block text-[11px] text-dim">{new Date(test.ts).toLocaleString()} · {test.answered}/{test.total} answered</span></div>
-                  <div className="text-right"><strong className="serif text-xl text-gold">{test.score}/{test.total}</strong><span className="mt-1 block text-[10px] text-dim">{test.correct} fully correct</span></div>
-                </div>
-              ))}
-            </div>
-          </section>
+          <>
+            <section className="study-utility-panel">
+              <header className="study-utility-panel__header"><div className="study-utility-panel__heading"><h2 className="study-utility-panel__title">Test History</h2><p className="study-utility-panel__description">Previous assessments saved in this Probability workspace.</p></div><span className="study-utility-panel__count">{store.tests.length} tests</span></header>
+              <div className="study-utility-panel__content">
+                {store.tests.length === 0 ? <p className="py-8 text-center text-sm text-dim">No completed tests yet. Your finished assessments will appear here.</p> : [...store.tests].sort((a, b) => b.ts - a.ts).map((test) => (
+                  <div key={test.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-gold/10 py-4">
+                    <div><strong className="block text-sm text-parchment">{test.label}</strong><span className="mt-1 block text-[11px] text-dim">{new Date(test.ts).toLocaleString()} · {test.answered}/{test.total} answered</span></div>
+                    <div className="text-right"><strong className="serif text-xl text-gold">{test.score}/{test.total}</strong><span className="mt-1 block text-[10px] text-dim">{test.correct} fully correct</span></div>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <QuestionList
+              pool={archivedQuestions.filter((question) => store.bookmarks.includes(question.key) || store.attempts.some((attempt) => attempt.q === question.key))}
+              title="Archived question history"
+              empty="No archived questions have saved attempts or bookmarks."
+              onOpen={(keys, index) => open(keys, index, "history")}
+            />
+          </>
         )}
 
         {view === "topics" && (
           <div className="space-y-5" aria-label="Questions by chapter">
             {[...new Set(lessons.map((item) => item.rank))].sort((a, b) => a - b).map((rank) => {
               const chapters = lessons.filter((item) => item.rank === rank);
-              const chapterQuestionCount = chapters.reduce((sum, chapter) => sum + allQuestions.filter((question) => question.lessonId === chapter.id).length, 0);
+              const chapterQuestionCount = chapters.reduce((sum, chapter) => sum + activeQuestions.filter((question) => question.lessonId === chapter.id).length, 0);
               return (
                 <section key={rank} className="overflow-hidden rounded-xl border border-gold/15 bg-panel/50">
                   <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 px-4 py-3">
@@ -164,7 +176,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
                   </header>
                   <ol className="divide-y divide-gold/10">
                     {chapters.map((chapter) => {
-                      const questions = allQuestions.filter((question) => question.lessonId === chapter.id);
+                      const questions = activeQuestions.filter((question) => question.lessonId === chapter.id);
                       const completedQuestions = questions.filter((question) => statusOf(question.key) !== "unattempted").length;
                       const progress = questions.length ? Math.round((completedQuestions / questions.length) * 100) : 0;
                       return (
