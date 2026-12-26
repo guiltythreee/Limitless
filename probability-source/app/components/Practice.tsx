@@ -3,7 +3,7 @@
 import { createElement, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { lessons, pad2, type Difficulty } from "../content";
 import { Explanation, Rich } from "../lib/rich";
-import { activeQuestions, allQuestions, archivedQuestions, correctSet, grade, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
+import { activeQuestionByKey, activeQuestions, allQuestions, archivedQuestions, correctSet, grade, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
 import { clearDraft, latestByQuestion, recordAttempt, recordTest, saveDraft, toggleBookmark, useStore, type Attempt, type TestRecord, classifyMistake, markMistakeReviewed } from "../lib/store";
 import { MISTAKE_CATEGORIES, buildRevisionList, mistakeCategoryLabel, type MistakeCategory } from "../../../shared/studies/mistakes";
 import { analyzeProbabilityLearning } from "../lib/learning-intelligence";
@@ -507,7 +507,8 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
   const numeric = Boolean(q.item.numericAnswer);
   const latest = useMemo(() => latestByQuestion(store.attempts), [store.attempts]);
 
-  const [phase, setPhase] = useState<"answering" | "review">(last && !draft ? "review" : "answering");
+  const archived = !activeQuestionByKey[q.key];
+  const [phase, setPhase] = useState<"answering" | "review">(archived || (last && !draft) ? "review" : "answering");
   const [picked, setPicked] = useState<number[]>(draft?.picked ?? []);
   const [numericText, setNumericText] = useState(draft?.picked[0] !== undefined ? String(draft.picked[0]) : "");
   const [, tick] = useState(0);
@@ -573,6 +574,7 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
     flush();
   }
   function check() {
+    if (archived) return;
     pause();
     const answer: ProbabilityPlayerAnswer = numeric
       ? { kind: "numeric", value: picked[0], unit: q.item.numericAnswer?.unit }
@@ -624,6 +626,7 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
     tick((n) => n + 1);
   }
   function retry() {
+    if (archived) return;
     clearDraft(q.key);
     onSessionChange((current) => selectPlayerQuestion(current, index));
     acc.current = 0; t0.current = null;
@@ -633,6 +636,7 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
   }
 
   const reviewing = phase === "review" && !!last;
+  const showSolution = reviewing || archived;
   const st = last?.status;
   const bookmarked = store.bookmarks.includes(q.key);
 
@@ -654,7 +658,7 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
                 )}>
       <div className="learning-player-meta">
         <div>
-          <div className="text-sm text-body">Q {index + 1} <span className={`dbadge dbadge-${q.difficulty} ml-1`}>{DIFF_LABEL[q.difficulty]}</span></div>
+          <div className="text-sm text-body">Q {index + 1} <span className={`dbadge dbadge-${q.difficulty} ml-1`}>{DIFF_LABEL[q.difficulty]}</span>{archived && <span className="ml-2 text-xs text-dim">Archived · historical only</span>}</div>
           {showTopic && <div className="mt-1 text-xs text-dim">{lessonTitle(q.lessonId)}</div>}
         </div>
         <div className="flex flex-col items-center gap-1">
@@ -669,16 +673,19 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
       <h4 className="qtext mt-6 text-lg leading-8 text-parchment"><Rich text={q.item.question} /></h4>
       {multi && phase === "answering" && <div className="mt-1 text-xs text-mutedgold">Select all that apply. Partial credit is given.</div>}
 
-      <Options item={q.item} picked={phase === "review" ? last?.picked ?? [] : picked} onPick={choose} reveal={reviewing} disabled={phase === "review"} numericText={phase === "review" && last?.picked[0] !== undefined ? String(last.picked[0]) : numericText} onNumericChange={chooseNumeric} />
+      <Options item={q.item} picked={phase === "review" ? last?.picked ?? [] : picked} onPick={choose} reveal={showSolution} disabled={phase === "review" || archived} numericText={phase === "review" && last?.picked[0] !== undefined ? String(last.picked[0]) : numericText} onNumericChange={chooseNumeric} />
 
-      {reviewing && last && (
+      {showSolution && (
         <div className="mt-6 space-y-4 learning-player-review">
+          {archived && <p className="text-xs text-dim">This question has been retired from active practice. Its historical record is preserved; this view is read-only.</p>}
+          {reviewing && last && <>
           <div className={`learning-player-feedback flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border px-4 py-3 text-sm ${st === "correct" ? "border-emerald-700/50 bg-emerald-500/10 text-ok" : st === "partial" ? "border-amber-600/50 bg-amber-500/10 text-body" : "border-red-700/40 bg-red-500/10 text-body"}`}>
             <strong>{st === "correct" ? "Correct" : st === "partial" ? `Partly correct · ${Math.round(last.score * 100)}%` : "Incorrect"}</strong>
             <span className="text-dim">Time taken {fmtTime(last.ms)}</span>
           </div>
+          </>}
           <div className="learning-player-solution rounded-xl border border-gold/15 p-4"><Explanation text={q.item.explanation} /></div>
-          {last.status !== "correct" && (
+          {reviewing && last && last.status !== "correct" && (
             <section className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4" aria-label="Classify this mistake">
               <div className="text-sm font-semibold text-parchment">What caused this mistake?</div>
               <p className="mt-1 text-xs text-dim">Choose the main reason. You can change it later.</p>
