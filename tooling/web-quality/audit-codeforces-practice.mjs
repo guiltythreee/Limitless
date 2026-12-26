@@ -186,8 +186,24 @@ try {
         body: JSON.stringify({
           status: "OK",
           result: {
-            problems: [standardProblem],
-            problemStatistics: [{ contestId: 2000, index: "A", solvedCount: 0 }],
+            problems: [
+              standardProblem,
+              ...Array.from({ length: 60 }, (_, index) => ({
+                contestId: 3000 + index,
+                index: "A",
+                name: "Bulk selection fixture " + (index + 1),
+                rating: 800,
+                tags: ["implementation"],
+              })),
+            ],
+            problemStatistics: [
+              { contestId: 2000, index: "A", solvedCount: 1000000 },
+              ...Array.from({ length: 60 }, (_, index) => ({
+                contestId: 3000 + index,
+                index: "A",
+                solvedCount: 60 - index,
+              })),
+            ],
           },
         }),
       });
