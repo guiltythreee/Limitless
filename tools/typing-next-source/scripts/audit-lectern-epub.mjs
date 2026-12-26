@@ -268,7 +268,7 @@ try {
   const page = await context.newPage();
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("console", message => {
-    if (message.text().includes("[Lectern EPUB debug]")) browserConsole.push(message.text());
+    if (message.text().includes("[Lectern EPUB")) browserConsole.push(message.text());
   });
   page.on("request", request => {
     if (!request.url().startsWith(origin + "/") && !request.url().startsWith("blob:")) externalRequests.push(request.url());
