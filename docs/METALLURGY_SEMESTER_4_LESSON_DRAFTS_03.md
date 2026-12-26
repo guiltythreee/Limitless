@@ -1,0 +1,586 @@
+# Metallurgy Semester 4 — authored lesson samples, tranche 3
+
+**Status:** Draft teaching content for academic review.  
+**Companion documents:** `METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md`, `METALLURGY_SEMESTER_4_LESSON_DRAFTS.md` and `METALLURGY_SEMESTER_4_LESSON_DRAFTS_02.md`.  
+**Scope:** Lesson 3 for each of MT251–MT256. Each lesson contains four teaching sections, a formula sheet, two worked examples, six solved practice items and a cumulative checkpoint. Numerical values are illustrative, not NITK laboratory or plant data.
+
+---
+
+# MT251 — Transport Phenomena
+
+## Lesson 3: Engineering flow systems, friction losses and packed beds
+
+### 3.1 From a local velocity field to an engineering pressure-loss model
+
+The laminar pipe model from Lesson 2 is useful when viscous effects dominate and the flow is fully developed. Many metallurgical systems operate outside that regime: cooling-water lines, gas ducts, slurry circuits, packed columns and porous beds can have substantial inertial effects. An engineering calculation therefore starts by identifying the geometry, fluid properties, characteristic velocity and the physical mechanism that creates resistance.
+
+For a straight, constant-diameter pipe, the Darcy–Weisbach equation expresses the distributed pressure loss as
+`ΔP = f_D (L/D)(ρu²/2)`,
+where `f_D` is the Darcy friction factor, `L` is pipe length, `D` is internal diameter, `ρ` is density and `u` is mean velocity. The factor `ρu²/2` is dynamic pressure. The Darcy factor is not the Fanning factor: for the same flow, `f_D = 4 f_F`. Mixing these conventions creates a factor-of-four error.
+
+The friction factor depends on Reynolds number and relative roughness `ε_r/D`. In laminar circular-pipe flow, `f_D = 64/Re`. In turbulent flow it is obtained from a suitable correlation or Moody chart. A smooth-pipe approximation may be adequate in some ranges, but industrial pipe roughness, deposits, bends and valves can matter. The correlation must match the flow regime and geometry.
+
+### 3.2 Local losses and dimensional analysis
+
+Elbows, contractions, expansions, valves and entrances disturb the velocity field and dissipate mechanical energy. Their losses are commonly represented as
+`ΔP_local = K(ρu²/2)`,
+where `K` is a dimensionless loss coefficient referenced to a stated velocity. For a system with several fittings, sum the individual losses using consistent reference velocities. A pump calculation then includes both distributed and local losses, elevation change and any required process pressure difference.
+
+Dimensional analysis reduces the number of independent variables in a physical problem. The Buckingham π theorem states that a dimensionally homogeneous relationship involving `n` variables and `k` independent fundamental dimensions can be expressed using `n-k` independent dimensionless groups. Reynolds number compares inertia with viscosity; relative roughness describes wall geometry; and a pressure-loss coefficient normalises pressure drop by dynamic pressure. Similarity is useful only when the important dimensionless groups and boundary conditions are represented adequately.
+
+### 3.3 Flow through packed beds: the Ergun equation
+
+A packed bed contains interconnected void spaces between particles. Fluid passes through tortuous channels, so the pressure drop is larger than it would be in an empty vessel. The Ergun equation combines a viscous contribution and an inertial contribution:
+`ΔP/L = 150 μ(1-ε)²u/[ε³ d_p²] + 1.75ρ(1-ε)u²/[ε³ d_p]`,
+where `ε` is bed void fraction, `d_p` is an effective particle diameter and `u` is superficial velocity based on the empty column cross-sectional area. The first term scales linearly with velocity; the second scales with velocity squared.
+
+The equation is an engineering correlation for a packed bed of particles. Particle shape, size distribution, wall effects, channeling, bed compaction and non-uniform packing can cause departures. Do not substitute interstitial velocity for superficial velocity without changing the equation consistently. As flow increases, the pressure gradient rises until the bed weight per unit cross-sectional area is balanced by the fluid pressure force; this is the onset of fluidisation. The Ergun relation can support a first estimate, but a minimum-fluidisation calculation needs a force balance and a clearly stated bed condition.
+
+### 3.4 Metallurgical interpretation and equipment choices
+
+Packed beds appear in gas cleaning, filters, some reactors and heat-transfer equipment. Fluidised beds are used where particle–gas contact and mixing are valuable. A pressure-drop estimate helps select a blower or pump, size a line and detect operating changes such as plugging or loss of bed permeability. A rising pressure drop at fixed flow may indicate fouling, compaction or a change in particle distribution; it is not automatically evidence of a higher fluid viscosity.
+
+In a real plant, the measured pressure difference may include elevation head, acceleration, taps and instrument-line effects. Separate the process model from the measurement model. Record whether the pressure is gauge, absolute or differential, and whether the reported friction factor is Darcy or Fanning. A calculation is only as defensible as its conventions and boundary conditions.
+
+### Formula sheet
+
+- Reynolds number: `Re = ρuD/μ`.
+- Darcy–Weisbach: `ΔP = f_D(L/D)(ρu²/2)`.
+- Laminar circular-pipe Darcy factor: `f_D = 64/Re`.
+- Local fitting loss: `ΔP_local = K(ρu²/2)`.
+- Ergun equation: `ΔP/L = 150μ(1-ε)²u/(ε³d_p²) + 1.75ρ(1-ε)u²/(ε³d_p)`.
+- Superficial velocity: `u = Q/A_column`.
+
+### Worked example 1 — Pressure loss in a turbulent pipe
+
+**Problem.** Water of density `1000 kg m⁻³` flows at a mean velocity of `2.0 m s⁻¹` through a `0.10 m` diameter, `20 m` long pipe. Use a Darcy friction factor of `0.030` to estimate the distributed pressure loss. Ignore fittings and elevation.
+
+**Solution.**
+
+1. Dynamic pressure is `ρu²/2 = 1000(2.0)²/2 = 2000 Pa`.
+2. The length-to-diameter ratio is `L/D = 20/0.10 = 200`.
+3. Therefore `ΔP = 0.030(200)(2000) = 12,000 Pa = 12.0 kPa`.
+
+The result is a distributed loss only. A real system calculation would add fitting losses and elevation effects. The friction factor was supplied, so this example does not claim that it has been independently selected from a Moody chart.
+
+### Worked example 2 — Pressure gradient through a packed bed
+
+**Problem.** A gas with `ρ = 1.0 kg m⁻³` and `μ = 1.0×10⁻⁵ Pa s` passes through a bed with void fraction `ε = 0.40`, effective particle diameter `d_p = 5.0 mm` and superficial velocity `u = 0.20 m s⁻¹`. Estimate the pressure gradient using the Ergun equation.
+
+**Solution.**
+
+The viscous contribution is
+`150(1.0×10⁻⁵)(0.60)²(0.20)/[(0.40)³(0.005)²] = 16.9 Pa m⁻¹`.
+
+The inertial contribution is
+`1.75(1.0)(0.60)(0.20)²/[(0.40)³(0.005)] = 131.3 Pa m⁻¹`.
+
+Thus `ΔP/L ≈ 148 Pa m⁻¹`. For a uniform bed of length `2.0 m`, the predicted bed pressure drop is approximately `296 Pa`. The inertial term dominates for these inputs. The result assumes a uniformly packed bed and the superficial-velocity convention.
+
+### Solved practice
+
+1. **A pipe has `Re = 800`. Find the Darcy friction factor for fully developed laminar circular-pipe flow.**  
+   `f_D = 64/800 = 0.080`.
+
+2. **A turbulent pipe has `f_D=0.025`, `L/D=100` and dynamic pressure `1500 Pa`. Find the distributed loss.**  
+   `ΔP=0.025×100×1500=3750 Pa=3.75 kPa`.
+
+3. **A fitting has `K=2.0` and the reference dynamic pressure is `800 Pa`. Find its pressure loss.**  
+   `ΔP_local=2.0×800=1600 Pa`.
+
+4. **A packed-bed calculation uses `Q=0.012 m³ s⁻¹` and column area `0.060 m²`. Find superficial velocity.**  
+   `u=Q/A=0.012/0.060=0.20 m s⁻¹`.
+
+5. **Why must the Ergun equation use superficial velocity as defined?**  
+   Its empirical coefficients are tied to the empty-column area convention. Interstitial velocity is higher by a void-fraction factor and cannot be substituted without reformulating the expression.
+
+6. **At fixed properties and bed structure, which Ergun contribution grows faster with velocity?**  
+   The inertial term grows as `u²`, while the viscous term grows as `u`; therefore the inertial contribution becomes relatively more important as velocity rises.
+
+### Checkpoint
+
+A packed-bed filter shows a higher pressure drop than predicted at the same measured flow. Identify at least three physical or measurement causes, and state which additional observations would help distinguish plugging, compaction, channeling and a faulty pressure measurement.
+
+---
+
+# MT252 — Phase Diagrams
+
+## Lesson 3: Binary invariant reactions and microstructure formation
+
+### 3.1 What makes a reaction invariant?
+
+A binary phase diagram describes equilibrium among phases as temperature and composition vary at fixed pressure. At an invariant reaction, three phases coexist at a particular temperature and composition. The Gibbs phase rule for a condensed binary system at fixed pressure is
+`F = C - P + 1 = 2 - P + 1 = 3-P`.
+For three phases, `F=0`: temperature and phase compositions are fixed at equilibrium. This is why a three-phase reaction occurs at a horizontal isotherm in a conventional binary diagram.
+
+An invariant reaction is written with the phases on the two sides of the reaction. The notation is not merely a label: it records which phase disappears and which phases form. A eutectic reaction is `L → α + β`; a peritectic reaction is `L + α → β`; and a eutectoid reaction is `γ → α + β`. Monotectic and syntectic reactions involve liquid phases and have different reactant/product arrangements. Read the arrows before predicting a microstructure.
+
+### 3.2 Eutectic and eutectoid transformations
+
+At a eutectic composition and temperature, one liquid transforms into two solid phases. The two solids generally grow cooperatively because both must reject or absorb solute to maintain their compositions. The resulting eutectic microconstituent may be lamellar, rod-like or otherwise morphologically arranged; morphology depends on growth conditions and interfacial energies, not only on the equilibrium diagram.
+
+A eutectoid reaction has the same phase-count structure but occurs entirely in the solid state: one solid phase transforms into two different solid phases. In steels, the eutectoid transformation of austenite produces ferrite and cementite under the conditions represented by the metastable Fe–Fe₃C diagram. The product is pearlite, a two-phase microconstituent. Do not confuse a phase with a microconstituent: pearlite is not a single thermodynamic phase.
+
+### 3.3 Peritectic, monotectic and syntectic reactions
+
+A peritectic reaction occurs when liquid and one solid phase react to form a different solid phase. Because the product layer can separate the reactants, diffusion through that layer may limit completion in practical cooling. The equilibrium diagram predicts the reaction; kinetics determine how fully it proceeds in a real casting.
+
+A monotectic reaction has one liquid transforming into another liquid plus a solid, commonly written `L₁ → L₂ + α`. Liquid immiscibility is central to this reaction. A syntectic reaction combines two liquids to form one solid, `L₁ + L₂ → α`. These reactions are less common in introductory alloy examples than eutectic and peritectic reactions, but their notation and phase relationships must be recognised. The exact reaction direction is determined by the diagram and cooling/heating path.
+
+### 3.4 Tie lines, phase fractions and microconstituents
+
+At a temperature inside a two-phase field, a horizontal tie line gives the equilibrium composition of each phase at its boundary. The lever rule follows from conservation of total composition. For an `α+β` field with bulk composition `C₀`, phase compositions `C_α` and `C_β`, and mass fractions `f_α`, `f_β`:
+`f_α=(C_β-C₀)/(C_β-C_α)` and `f_β=(C₀-C_α)/(C_β-C_α)`.
+The fractions must sum to one. These are phase fractions at the selected temperature, not necessarily the fractions of named microconstituents formed earlier during cooling.
+
+For a hypoeutectic alloy, primary α forms before the eutectic temperature; the remaining liquid then forms the eutectic microconstituent. The fraction of eutectic microconstituent just below the eutectic temperature equals the liquid fraction just above it. A corresponding distinction applies to hypereutectic alloys. Always specify whether the question asks for phase fraction, primary constituent fraction or eutectic microconstituent fraction.
+
+### Formula sheet
+
+- Fixed-pressure condensed binary phase rule: `F=C-P+1=3-P`.
+- Eutectic: `L → α+β`.
+- Peritectic: `L+α → β`.
+- Eutectoid: `γ → α+β`.
+- Monotectic: `L₁ → L₂+α`.
+- Syntectic: `L₁+L₂ → α`.
+- Lever rule: `f_α=(C_β-C₀)/(C_β-C_α)`; `f_β=(C₀-C_α)/(C_β-C_α)`.
+
+### Worked example 1 — Phase fractions in a eutectic two-solid field
+
+**Problem.** Just below the eutectic temperature, an alloy has overall composition `C₀=40 wt% B`. The equilibrium compositions of α and β at that temperature are `C_α=20 wt% B` and `C_β=80 wt% B`. Find the mass fractions of α and β.
+
+**Solution.**
+
+`f_α=(80-40)/(80-20)=40/60=0.667`.
+
+`f_β=(40-20)/(80-20)=20/60=0.333`.
+
+The sum is `1.000`, satisfying the mass-fraction balance. The result gives phase fractions, not automatically the eutectic microconstituent fraction if primary solid formed before the eutectic reaction.
+
+### Worked example 2 — Primary solid and eutectic microconstituent
+
+**Problem.** A hypoeutectic alloy has `C₀=40 wt% B`. At the eutectic temperature, the α composition is `18 wt% B` and the eutectic liquid composition is `61 wt% B`. Estimate the primary α fraction formed before the eutectic reaction and the eutectic microconstituent fraction formed from the remaining liquid.
+
+**Solution.**
+
+Immediately above the eutectic temperature, the system is `α+L`. The lever rule gives the primary α fraction:
+`f_{α,primary}=(61-40)/(61-18)=21/43=0.488`.
+
+The liquid fraction is
+`f_L=(40-18)/(61-18)=22/43=0.512`.
+
+At the eutectic temperature, that remaining liquid transforms into the eutectic microconstituent. Therefore the eutectic microconstituent fraction is approximately `0.512` by mass, assuming equilibrium immediately before the reaction and no material loss.
+
+### Solved practice
+
+1. **For a condensed binary system at fixed pressure, find F when two phases coexist.**  
+   `F=3-2=1`; one independent intensive variable remains.
+
+2. **Write the eutectoid reaction in phase notation.**  
+   `γ → α+β`.
+
+3. **An alloy has `C₀=30`, `C_α=10` and `C_β=70 wt% B`. Find `f_α`.**  
+   `f_α=(70-30)/(70-10)=40/60=0.667`.
+
+4. **For the same alloy, find `f_β`.**  
+   `f_β=(30-10)/(70-10)=20/60=0.333`; the fractions sum to one.
+
+5. **Why is pearlite a microconstituent rather than a phase?**  
+   It contains two distinct phases, ferrite and cementite, arranged in a characteristic morphology.
+
+6. **A peritectic product forms around a primary solid. Why may the reaction be incomplete during practical cooling?**  
+   The product layer can separate liquid from the original solid, requiring diffusion through the product layer; finite time and cooling rate can prevent equilibrium completion.
+
+### Checkpoint
+
+For a hypoeutectic binary alloy, explain the sequence from liquid to primary α plus liquid and then to primary α plus eutectic microconstituent. Identify which lever-rule result gives the eutectic microconstituent fraction and why it is not the same as the final α phase fraction.
+
+---
+
+# MT253 — Principles of Extractive Metallurgy
+
+## Lesson 3: Pyrometallurgical foundations — combustion, roasting, calcination and smelting
+
+### 3.1 Why high-temperature extraction uses distinct unit operations
+
+Pyrometallurgy uses heat to drive chemical reactions and separate phases. The route may include drying, calcination, roasting, agglomeration, smelting, converting and refining. These operations are not interchangeable. Drying removes physically held moisture; calcination decomposes a compound by heating, often releasing a gas; roasting heats an ore in a controlled atmosphere to change its chemical state; smelting produces a molten phase separation, commonly metal or matte plus slag.
+
+A process flowsheet links the operations. For each stage, identify the feed, product, reaction, atmosphere, temperature range, heat source and material streams. The same metal may be extracted through different routes depending on mineralogy, grade, impurities, energy cost and environmental constraints. A balanced reaction is the starting point for a material balance, not a complete plant design.
+
+### 3.2 Combustion and theoretical oxygen
+
+Fuel combustion supplies heat and may also create a reducing atmosphere. For complete carbon combustion:
+`C + O₂ → CO₂`.
+For incomplete combustion:
+`2C + O₂ → 2CO`.
+Carbon monoxide can act as a reducing gas in a furnace. The oxygen requirement follows from reaction stoichiometry. Actual furnaces often use excess air to promote combustion, but excess air also heats additional nitrogen and residual oxygen, increasing flue-gas volume and potentially reducing thermal efficiency.
+
+For a fuel containing several combustible species, calculate the oxygen requirement for each reaction and sum the contributions. Convert air to oxygen using the stated dry-air composition assumption; a common first approximation is 21 mol% oxygen. Distinguish theoretical oxygen from actual supplied oxygen. If the excess-air ratio is `λ`, then actual air is `λ` times the stoichiometric air, where `λ>1` indicates excess air.
+
+### 3.3 Roasting and calcination: control the reaction atmosphere
+
+Sulfide roasting commonly uses oxygen to convert sulfide minerals into oxides while producing sulfur dioxide. For zinc sulfide:
+`ZnS + 3/2 O₂ → ZnO + SO₂`.
+The equation shows one mole of ZnS produces one mole each of ZnO and SO₂. Sulfur dioxide is an important emissions and process-gas stream; in industrial practice it may be captured and converted to sulfuric acid rather than released.
+
+Calcination can decompose carbonates. For limestone:
+`CaCO₃ → CaO + CO₂`.
+The reaction consumes heat and releases carbon dioxide. The calcined lime can serve as a flux in a later smelting stage. The temperature and gas partial pressure affect equilibrium and reaction rate. A balanced equation does not by itself establish the required residence time or furnace temperature.
+
+### 3.4 Smelting, slag and reduction
+
+Smelting uses high temperature to produce a liquid phase separation. A slag collects selected gangue and impurity oxides; a metal or matte phase concentrates valuable components. Fluxes are added to adjust slag chemistry and melting behaviour. Slag basicity is often expressed using a specified oxide ratio, but conventions differ by process; state the exact definition rather than using the word "basicity" without a formula.
+
+Reduction removes oxygen from a metal oxide. Carbon and carbon monoxide are common reducing agents in high-temperature processes. Whether reduction is thermodynamically favourable depends on temperature and gas composition; kinetics, contact and mass transfer also matter. Slag viscosity, density difference and settling time influence metal/slag separation. A good extraction calculation therefore tracks valuable metal, slag-forming oxides, gas products and unrecovered losses.
+
+### Formula sheet
+
+- Carbon complete combustion: `C+O₂→CO₂`.
+- Carbon incomplete combustion: `2C+O₂→2CO`.
+- Stoichiometric oxygen: sum the oxygen coefficients from balanced reactions on a consistent molar basis.
+- Excess-air ratio: `λ = actual air / stoichiometric air`.
+- Zinc sulfide roasting: `ZnS + 3/2 O₂ → ZnO + SO₂`.
+- Limestone calcination: `CaCO₃ → CaO + CO₂`.
+- Theoretical product mass: `m_product = m_feed × purity × (ν_product M_product)/(ν_feed M_feed)`.
+
+### Worked example 1 — Zinc sulfide roasting material balance
+
+**Problem.** A feed contains `1000 kg` of material at `90 wt%` ZnS. Assume complete roasting by `ZnS + 3/2 O₂ → ZnO + SO₂`. Estimate the theoretical ZnO produced and oxygen consumed. Use molar masses `M_ZnS=97.44 kg kmol⁻¹`, `M_ZnO=81.38 kg kmol⁻¹` and `M_O₂=32.00 kg kmol⁻¹`.
+
+**Solution.**
+
+1. Pure ZnS in the feed is `1000×0.90=900 kg`.
+2. ZnS amount is `900/97.44=9.236 kmol`.
+3. The reaction gives one mole ZnO per mole ZnS, so ZnO is `9.236×81.38=751.7 kg`.
+4. Oxygen requirement is `1.5×9.236=13.854 kmol`, or `13.854×32.00=443.3 kg O₂`.
+
+These are theoretical values for complete conversion. They exclude excess air, incomplete reaction, dust loss and downstream yield.
+
+### Worked example 2 — Theoretical air for carbon combustion
+
+**Problem.** A furnace burns `100 kg` of pure carbon completely to CO₂. Estimate the stoichiometric oxygen and dry air required. Use `M_C=12 kg kmol⁻¹` and assume dry air contains `21 mol%` O₂.
+
+**Solution.**
+
+1. Carbon amount is `100/12=8.333 kmol`.
+2. The reaction requires one mole O₂ per mole C, so oxygen required is `8.333 kmol`, or `266.7 kg O₂`.
+3. Dry air amount is `8.333/0.21=39.68 kmol air`.
+4. Using an average dry-air molar mass of approximately `28.97 kg kmol⁻¹`, air mass is `39.68×28.97≈1150 kg`.
+
+This is stoichiometric air, not a practical furnace setpoint. Real operation generally requires an excess-air or controlled-atmosphere specification.
+
+### Solved practice
+
+1. **Balance the calcination reaction for magnesium carbonate.**  
+   `MgCO₃ → MgO + CO₂` is already balanced 1:1:1.
+
+2. **How many kmol O₂ are needed to burn 2.0 kmol C completely to CO₂?**  
+   The ratio is 1:1, so `2.0 kmol O₂`.
+
+3. **For 10 kmol C, calculate stoichiometric dry air at 21 mol% O₂.**  
+   `n_air=10/0.21=47.62 kmol`.
+
+4. **A feed has 500 kg of ZnS at 80 wt% purity. Find pure ZnS mass.**  
+   `500×0.80=400 kg ZnS`.
+
+5. **Name the main gas product of ZnS oxidative roasting and one responsible process concern.**  
+   `SO₂`; it requires effective capture and treatment because of its environmental and health impacts.
+
+6. **Why is a balanced reduction reaction insufficient to guarantee high metal recovery?**  
+   Equilibrium, kinetics, gas/solid contact, slag chemistry, mass transfer, residence time and physical separation all affect actual conversion and recovery.
+
+### Checkpoint
+
+Compare roasting and calcination using one sulfide and one carbonate example. Then explain how the products of roasting enter a subsequent smelting or reduction stage, identifying at least one gas stream and one slag-forming stream that must be managed.
+
+---
+
+# MT254 — X-ray Diffraction & Electron Microscopy
+
+## Lesson 3: Powder diffraction, indexing and lattice parameters
+
+### 3.1 A diffraction peak is a geometric constraint
+
+In a crystalline solid, regularly spaced lattice planes scatter X-rays. Constructive interference occurs when the path difference between rays scattered by adjacent planes equals an integer number of wavelengths. For first-order diffraction:
+`λ = 2d sinθ`,
+where `λ` is the X-ray wavelength, `d` is interplanar spacing and `θ` is the Bragg angle. A powder diffractometer usually reports the detector angle `2θ`, so calculations must use half the displayed angle.
+
+Each peak therefore constrains a plane spacing. A pattern contains a set of peaks, and indexing assigns Miller indices `(hkl)` to them. A single peak rarely identifies a structure uniquely. Reliable identification uses several peaks, their relative positions and intensities, expected systematic absences, reference patterns and the possibility of overlapping phases.
+
+### 3.2 Cubic lattice geometry and systematic absences
+
+For a cubic crystal with lattice parameter `a`, the spacing of the `(hkl)` planes is
+`d_{hkl}=a/√(h²+k²+l²)`.
+Combining this with Bragg's law gives a relationship between measured peak position and the lattice parameter. For a cubic powder pattern, the sequence of `1/d²` values is proportional to `h²+k²+l²`. This helps identify candidate indexing sequences.
+
+The lattice type controls which reflections are allowed. For a body-centred cubic (BCC) lattice, reflections are allowed when `h+k+l` is even. For a face-centred cubic (FCC) lattice, allowed reflections have indices that are all odd or all even. These are systematic absences caused by the lattice structure factor. They are not random weak peaks. Real patterns can still contain extra peaks from another phase, impurities, texture, multiple diffraction or instrument artefacts.
+
+### 3.3 Structure factor and intensity
+
+Peak position primarily provides lattice-spacing information; peak intensity contains additional structural information. The structure factor is the complex sum of scattering amplitudes from atoms in the unit cell:
+`F_{hkl}=Σ_j f_j exp[2πi(hx_j+ky_j+lz_j)]`,
+where `f_j` is the atomic scattering factor and `(x_j,y_j,z_j)` is the fractional coordinate of atom `j`. The measured intensity is proportional to `|F_{hkl}|²` multiplied by geometric, multiplicity, Lorentz-polarisation, absorption and other factors.
+
+A reflection can be systematically absent when the structure-factor sum cancels. Relative intensities also depend on atomic species, thermal motion, preferred orientation, absorption and specimen preparation. Do not infer phase abundance directly from raw peak height without a suitable quantitative method and corrections.
+
+### 3.4 Indexing workflow and common errors
+
+A defensible introductory indexing workflow is: calibrate or verify the instrument; identify candidate peaks; convert `2θ` to `θ`; calculate `d) using Bragg's law; test candidate `hkl) sequences; estimate `a` from several reflections; check systematic absences; and compare all strong peaks against a reference pattern. Report the radiation wavelength and whether a correction for instrumental zero shift or specimen displacement was applied.
+
+Peak overlap, Kα doublets, residual stress, crystallite-size broadening and microstrain can complicate the pattern. A broad peak is not automatically evidence of a small particle: coherent diffraction-domain size, microstrain and instrumental broadening all contribute. Use multiple peaks and an appropriate model before drawing a microstructural conclusion.
+
+### Formula sheet
+
+- Bragg law: `nλ=2d sinθ` (usually use `n=1`).
+- Cubic spacing: `d_{hkl}=a/√(h²+k²+l²)`.
+- Cubic lattice parameter: `a=d_{hkl}√(h²+k²+l²)`.
+- BCC reflection condition: `h+k+l` even.
+- FCC reflection condition: `h,k,l` all odd or all even.
+- Structure factor: `F_{hkl}=Σ_j f_j exp[2πi(hx_j+ky_j+lz_j)]`; intensity contains `|F_{hkl}|²`.
+
+### Worked example 1 — Lattice parameter of a BCC metal
+
+**Problem.** A powder pattern collected using Cu Kα radiation (`λ=1.5406 Å`) has a peak at `2θ=44.70°`. Treat it as the BCC (110) reflection. Estimate the lattice parameter.
+
+**Solution.**
+
+1. Bragg angle is `θ=44.70°/2=22.35°`.
+2. For first order, `d=λ/(2 sinθ)=1.5406/[2 sin(22.35°)]≈2.026 Å`.
+3. For (110), `h²+k²+l²=1+1+0=2`.
+4. Therefore `a=d√2≈2.026×1.4142=2.865 Å`.
+
+The result is consistent with a BCC lattice parameter near `2.87 Å`. A real indexing result should use several peaks rather than one assumed assignment.
+
+### Worked example 2 — Interplanar spacing from a measured angle
+
+**Problem.** A first-order diffraction peak occurs at `2θ=30.00°` using radiation of wavelength `1.5406 Å`. Calculate the interplanar spacing.
+
+**Solution.**
+
+`θ=15.00°`.
+
+`d=λ/(2 sinθ)=1.5406/[2 sin(15.00°)]≈2.976 Å`.
+
+The detector angle is not substituted directly into the sine. Using `2θ` instead of `θ` would produce an incorrect spacing.
+
+### Solved practice
+
+1. **A peak is reported at `2θ=60°`. What Bragg angle is used in the first-order equation?**  
+   `θ=30°`.
+
+2. **For cubic (200), write `d) in terms of `a`.**  
+   `d_{200}=a/√4=a/2`.
+
+3. **Is the BCC (111) reflection allowed?**  
+   `1+1+1=3`, which is odd; it is systematically absent for an ideal BCC lattice.
+
+4. **Is the FCC (220) reflection allowed?**  
+   All indices are even, so it is allowed.
+
+5. **A cubic reflection has `d=1.50 Å` and indices (200). Find `a`.**  
+   `a=d√4=1.50×2=3.00 Å`.
+
+6. **Why should several peaks be used to estimate a lattice parameter?**  
+   Multiple reflections reveal indexing mistakes and reduce sensitivity to peak-position uncertainty, specimen displacement and zero shift.
+
+### Checkpoint
+
+Given a powder pattern with several measured `2θ` values, outline a reproducible indexing sequence for testing BCC and FCC candidates. Explain how systematic absences and a multi-peak lattice-parameter consistency check distinguish a plausible assignment from a coincidental match.
+
+---
+
+# MT255 — Instrumental Methods of Analysis
+
+## Lesson 3: Molecular spectroscopy — infrared and ultraviolet-visible methods
+
+### 3.1 Spectroscopy measures transitions between energy states
+
+Spectroscopy studies how matter interacts with electromagnetic radiation. A molecule can absorb radiation when the photon energy matches an allowed transition between molecular energy states. Infrared (IR) absorption commonly excites vibrational modes; ultraviolet-visible (UV–Vis) absorption commonly involves electronic transitions. The instrument records a response as a function of wavelength or wavenumber, and the pattern can reveal chemical bonds, chromophores or concentration.
+
+Photon energy is `E=hν=hc/λ`. Wavenumber is `ṽ=1/λ`, commonly expressed in `cm⁻¹` for IR spectroscopy. Shorter wavelength corresponds to higher photon energy. Keep wavelength and wavenumber units explicit; converting metres to centimetres incorrectly creates powers-of-ten errors.
+
+### 3.2 Infrared absorption and molecular vibrations
+
+A molecular vibration is IR-active when it produces a change in dipole moment. The vibrational frequency depends approximately on the bond's force constant and the reduced mass of the vibrating atoms. A simplified diatomic oscillator model gives
+`ν=(1/2π)√(k/μ_r)`,
+where `k` is the effective force constant and `μ_r` is reduced mass. Stronger bonds generally vibrate at higher frequency; heavier atoms generally lower the frequency for a comparable bond.
+
+An IR spectrum is often plotted as absorbance or transmittance versus wavenumber. Functional-group regions provide useful clues, while the fingerprint region contains many coupled vibrations that can help distinguish compounds. A peak should not be assigned from one number alone: compare the full pattern, sample state, reference spectrum and possible overlap. FTIR instruments use an interferometer and Fourier transformation to recover the spectrum; the transformation is a measurement-processing step, not a different molecular selection rule.
+
+### 3.3 UV–Visible absorption and Beer–Lambert law
+
+UV–Vis absorption is useful for species with electronic transitions in the measured spectral range. For a dilute absorbing solution under suitable conditions, the Beer–Lambert law is
+`A=εbc`,
+where `A` is absorbance, `ε` is molar absorptivity, `b` is optical path length and `c` is concentration. Absorbance is dimensionless; if `ε` is in `L mol⁻¹ cm⁻¹` and `b` is in cm, concentration is in `mol L⁻¹`.
+
+The law assumes a suitable monochromatic beam, a stable chemical species, a clear sample and a concentration range where the response is linear. Stray light, scattering, chemical equilibria, high concentration and dirty cuvettes can cause departures. Quantitative work should use a blank and a calibration curve over the relevant range. If a sample lies outside the calibrated range, dilute it and account for the dilution factor.
+
+### 3.4 Calibration, sample preparation and interpretation
+
+A calibration curve relates instrument response to known standards. For a linear calibration `A=mc+b_0`, the slope `m` is sensitivity and `b_0` is the intercept. The intercept should not be forced to zero unless the measurement design and residuals justify it. Use replicate standards and samples to assess repeatability; inspect residuals rather than relying only on a high coefficient of determination.
+
+Sample preparation can dominate analytical uncertainty. Solids may need dissolution, digestion, extraction or controlled surface preparation. For IR, sample thickness, contact and moisture affect the spectrum; for UV–Vis, path length, solvent, blank and turbidity matter. A reported concentration should include the calibration range, dilution, blank treatment and uncertainty where known. This course complements MT254: spectroscopy identifies molecular/electronic response and does not replace XRD or electron microscopy for crystal structure and morphology.
+
+### Formula sheet
+
+- Photon energy: `E=hν=hc/λ`.
+- Wavenumber: `ṽ=1/λ` (use consistent length units).
+- Approximate diatomic vibration: `ν=(1/2π)√(k/μ_r)`.
+- Beer–Lambert: `A=εbc`.
+- Linear calibration: `A=mc+b_0`.
+- Dilution: `C_1V_1=C_2V_2`.
+
+### Worked example 1 — Concentration from Beer–Lambert law
+
+**Problem.** A solution has absorbance `A=0.600` at the analytical wavelength. Its molar absorptivity is `ε=150 L mol⁻¹ cm⁻¹`, and the cuvette path length is `b=1.00 cm`. Estimate concentration.
+
+**Solution.**
+
+`c=A/(εb)=0.600/[150×1.00]=0.00400 mol L⁻¹`.
+
+Thus `c=4.00×10⁻³ mol L⁻¹`. The result assumes the sample lies in the linear Beer–Lambert range and the blank and wavelength are appropriate.
+
+### Worked example 2 — Concentration from a calibration line
+
+**Problem.** A UV–Vis calibration is `A=0.0250c+0.010`, where `c` is concentration in `mg L⁻¹`. A diluted sample gives `A=0.510`. The original sample was diluted by a factor of 5. Find the original concentration.
+
+**Solution.**
+
+For the diluted sample:
+`c_d=(A-0.010)/0.0250=(0.510-0.010)/0.0250=20.0 mg L⁻¹`.
+
+Undo the dilution:
+`c_original=5×20.0=100 mg L⁻¹`.
+
+The reported value is valid only if the diluted sample lies within the calibration range and the calibration matrix is appropriate.
+
+### Solved practice
+
+1. **A solution has `A=0.30`, `ε=100 L mol⁻¹ cm⁻¹` and `b=1.0 cm`. Find `c`.**  
+   `c=0.30/(100×1.0)=0.0030 mol L⁻¹`.
+
+2. **A cuvette path length doubles while concentration and absorptivity remain constant. What happens to absorbance in the Beer–Lambert range?**  
+   Absorbance doubles because `A∝b`.
+
+3. **A stock solution of `0.20 mol L⁻¹` is used to prepare `100 mL` of `0.050 mol L⁻¹` solution. Find stock volume.**  
+   `V_1=C_2V_2/C_1=(0.050×100)/0.20=25 mL`.
+
+4. **A sample has strong scattering/turbidity. Why can direct UV–Vis concentration measurement be biased?**  
+   Scattering removes light from the detector and can be interpreted as absorption, violating the simple Beer–Lambert model.
+
+5. **What molecular change is required for a vibration to be IR-active?**  
+   The vibration must produce a change in molecular dipole moment.
+
+6. **Why is a calibration intercept not automatically set to zero?**  
+   Blank offset, background signal and instrument response may produce a real intercept; forcing zero can bias the slope and inferred concentration.
+
+### Checkpoint
+
+A solid alloying additive is dissolved and analysed by UV–Vis using a coloured complex. Describe the calibration and sample-preparation steps needed for a defensible concentration result. Identify two ways the matrix could change the response and explain how you would detect or control them.
+
+---
+
+# MT256 — Measurements and Control
+
+## Lesson 3: Temperature and strain measurement in metallurgical systems
+
+### 3.1 Temperature is inferred from a calibrated physical response
+
+A sensor does not measure temperature in the abstract; it produces a physical response that is related to temperature through a calibration model. Thermocouples use the Seebeck effect: a voltage develops around a circuit made from dissimilar conductors when their junctions are at different temperatures. The measured voltage depends on both the measuring and reference junction temperatures, so cold-junction compensation is essential.
+
+For a limited temperature interval, a thermocouple may be approximated by `E≈S(T_h-T_c)`, where `S` is an average Seebeck coefficient. Real thermocouple response is nonlinear and type-specific; practical instruments use standard reference tables or calibrated polynomial functions. The simple linear approximation is useful for understanding, not for replacing the appropriate calibration.
+
+### 3.2 Resistance thermometers and thermistors
+
+A resistance temperature detector (RTD) uses the temperature dependence of electrical resistance, commonly in a platinum element. Over a limited range, a first-order approximation is
+`R_T=R_0[1+α(T-T_0)]`,
+where `R_0` is resistance at reference temperature `T_0` and `α` is the temperature coefficient. A Pt100 has nominal resistance `100 Ω` at `0 °C`. The linear equation is an approximation; standard RTD calibration curves include additional terms over wider ranges.
+
+Thermistors use semiconducting materials and can have a much larger, nonlinear resistance change with temperature. They are sensitive but may have a narrower useful range than industrial thermocouples or RTDs. Sensor selection depends on temperature range, response time, environment, accuracy, drift, mechanical robustness and installation. A furnace sensor also needs suitable protection from oxidation, slag attack, radiation and thermal shock.
+
+### 3.3 Non-contact temperature and measurement installation
+
+Optical and radiation pyrometers infer temperature from emitted thermal radiation. Their accuracy depends on emissivity, wavelength, optical path, target size, reflected background radiation and calibration. A shiny or changing surface can produce a large error if emissivity is assumed incorrectly. A two-colour pyrometer can reduce some emissivity sensitivity under particular assumptions, but it does not eliminate all optical and surface effects.
+
+Installation can matter as much as sensor choice. A thermocouple inserted too shallowly may measure a stem-conduction-biased temperature; poor contact creates lag; an RTD with unsuitable lead wiring can include lead resistance; and a pyrometer aimed at a reflected hot surface may not measure the target itself. A complete measurement specification states the sensor, range, calibration, mounting, response time, reference junction or wiring arrangement, uncertainty and maintenance interval.
+
+### 3.4 Strain gauges and mechanical measurement
+
+A bonded resistance strain gauge changes electrical resistance when stretched or compressed. Its gauge factor is
+`GF=(ΔR/R)/ε_s`,
+where `ε_s` is mechanical strain. Strain is dimensionless and is often reported in microstrain (`με`), where `1 με=10⁻⁶`). The bridge circuit converts the small resistance change into a measurable voltage. Temperature compensation, gauge alignment, bonding quality and lead-wire effects must be controlled.
+
+A strain gauge measures local strain, not force directly. Force or stress requires a mechanical model and suitable geometry/material properties. A load cell combines an elastic element and strain gauges with a calibration linking bridge output to force. In a hot metallurgical process, sensor placement and thermal protection are critical; a room-temperature calibration may not remain valid under severe thermal gradients.
+
+### Formula sheet
+
+- Linear thermocouple approximation: `E≈S(T_h-T_c)` (local approximation only).
+- First-order RTD model: `R_T=R_0[1+α(T-T_0)]`.
+- Gauge factor: `GF=(ΔR/R)/ε_s`.
+- Strain: `ε_s=ΔL/L`.
+- Microstrain: `1 με=10⁻⁶`.
+- Force from a calibrated load cell: use its stated calibration relation, not strain alone.
+
+### Worked example 1 — Pt100 resistance at elevated temperature
+
+**Problem.** A Pt100 RTD has `R_0=100.0 Ω` at `0 °C`. Use the first-order coefficient `α=0.00385 °C⁻¹` to estimate resistance at `150 °C`.
+
+**Solution.**
+
+`R_T=100.0[1+0.00385(150-0)]`.
+
+`R_T=100.0(1+0.5775)=157.75 Ω`.
+
+The value is a first-order estimate. A calibrated industrial measurement should use the appropriate RTD standard curve and account for lead-wire configuration.
+
+### Worked example 2 — Strain from a resistance-gauge measurement
+
+**Problem.** A strain gauge has gauge factor `GF=2.00`. Under load its resistance changes by `0.16 Ω` from an initial `200 Ω`. Estimate strain in microstrain.
+
+**Solution.**
+
+`ΔR/R=0.16/200=0.00080`.
+
+`ε_s=(ΔR/R)/GF=0.00080/2.00=0.00040`.
+
+In microstrain:
+`ε_s=0.00040×10⁶=400 με`.
+
+The sign (tension or compression) requires the direction of resistance change and gauge wiring convention; the calculation above gives the magnitude.
+
+### Solved practice
+
+1. **A thermocouple has local average sensitivity `40 μV °C⁻¹` and a junction temperature difference of `250 °C`. Estimate output.**  
+   `E≈40×250=10,000 μV=10.0 mV`.
+
+2. **A Pt100 has `R_0=100 Ω`, `α=0.00385 °C⁻¹`. Estimate resistance at `100 °C` using the linear model.**  
+   `R=100[1+0.00385×100]=138.5 Ω`.
+
+3. **A thermocouple reference junction is not compensated. What error can result?**  
+   The measured voltage reflects the temperature difference between both junctions; interpreting it as a hot-junction voltage relative to 0 °C gives a biased temperature.
+
+4. **A gauge with `GF=2` has `ΔR/R=0.0002`. Find strain.**  
+   `ε_s=0.0002/2=0.0001=100 με`.
+
+5. **Why can a pyrometer read a shiny metal surface incorrectly when emissivity is set too high or too low?**  
+   The instrument infers temperature from radiation intensity; incorrect emissivity changes the inferred temperature, and reflected surroundings can add radiance.
+
+6. **Why does a strain gauge not directly provide force?**  
+   It measures local strain. Force requires a calibrated load-cell relationship or a mechanical model linking strain to stress and geometry.
+
+### Checkpoint
+
+Choose between a thermocouple, Pt100 RTD and optical pyrometer for (a) a protected furnace thermowell, (b) a precision moderate-temperature bath and (c) a rapidly moving hot strip. Defend each choice using range, response, installation and dominant uncertainty. Then explain why a strain gauge on a load cell needs calibration.
+
+---
+
+## Tranche 3 numerical and dimensional audit
+
+- MT251 turbulent pipe: `0.030×(20/0.10)×[1000×(2.0)²/2] = 12.0 kPa`.
+- MT251 Ergun example: viscous term `16.9 Pa m⁻¹`; inertial term `131.3 Pa m⁻¹`; total `148 Pa m⁻¹`; 2.0 m bed drop `296 Pa`.
+- MT252 eutectic phases: `f_α=0.667`, `f_β=0.333`; hypoeutectic primary α `0.488`, eutectic microconstituent `0.512`.
+- MT253 roasting: 900 kg pure ZnS yields `751.7 kg ZnO` theoretically and consumes `443.3 kg O₂`; 100 kg carbon needs `266.7 kg O₂` and approximately `1150 kg` stoichiometric dry air.
+- MT254 Cu Kα at `2θ=44.70°`: `d≈2.026 Å`; BCC (110) gives `a≈2.865 Å`. At `2θ=30.00°`, `d≈2.976 Å`.
+- MT255 Beer–Lambert: `c=0.00400 mol L⁻¹`; calibration example gives `20.0 mg L⁻¹` diluted and `100 mg L⁻¹` original.
+- MT256 Pt100: `R(150 °C)=157.75 Ω`; strain-gauge example: `400 με`.
+
