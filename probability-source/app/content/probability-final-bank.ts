@@ -2279,7 +2279,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "0"
       ],
       "answer": 1,
-      "explanation": "By inclusion–exclusion, the union has 60+45+35−25−15−20+10=90 records, so 100−90=10 contain none. (A) omits the triple-overlap correction; (C) overcorrects the triple overlap; (D) incorrectly treats the union as all 100 records.",
+      "explanation": "By inclusion–exclusion, the union has 60+45+35−25−15−20+10=90 records, so 100−90=10 contain none. (A) omits the triple-overlap correction; (C) overcorrects the triple overlap; (D) incorrectly treats the union as all 100 records. Why the other options are wrong: (A) leaves out part of the overlap correction and therefore miscounts the complement. (C) subtracts the triple intersection incorrectly. (D) assumes the union covers all records, contradicting the inclusion–exclusion total of 90.",
       "difficulty": "hard",
       "source": "new-N41"
     },
@@ -3318,7 +3318,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "hᵢ = Σⱼ Pⱼᵢhⱼ"
       ],
       "answer": 1,
-      "explanation": "The Markov property and the law of total probability give hᵢ=ΣⱼPᵢⱼhⱼ, with the absorbing boundary values included. The added 1 belongs to expected time; P(i∈U) is not a hitting probability from a transient state; the final expression uses incoming rather than outgoing transition probabilities. The other options are wrong because (A) adds the one-step cost used for expected hitting time, not a hitting probability. (C) is only the immediate-state indicator and ignores future paths. (D) uses incoming transition probabilities Pⱼᵢ rather than the outgoing row Pᵢⱼ.",
+      "explanation": "The Markov property and the law of total probability give hᵢ=ΣⱼPᵢⱼhⱼ, with the absorbing boundary values included. The added 1 belongs to expected time; P(i∈U) is not a hitting probability from a transient state; the final expression uses incoming rather than outgoing transition probabilities. The other options are wrong because (A) adds the one-step cost used for expected hitting time, not a hitting probability. (C) is only the immediate-state indicator and ignores future paths. (D) uses incoming transition probabilities Pⱼᵢ rather than the outgoing row Pᵢⱼ. Why the other options are wrong: (A) adds a one-step cost and is the equation for expected time, not a hitting probability. (C) records only immediate membership in U and ignores future transitions. (D) uses incoming rather than outgoing transition probabilities.",
       "difficulty": "medium",
       "source": "legacy-325"
     },
@@ -5223,7 +5223,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "answer": 1,
       "difficulty": "hard",
       "source": "new-L2-01",
-      "explanation": "Because Z is the L² projection of X onto the G-measurable subspace, X−Z is orthogonal to every G-measurable square-integrable variable, including Z−U. Expand X−U=(X−Z)+(Z−U), square and take expectations; the cross term vanishes. Thus using U incurs exactly E[(Z−U)²] additional mean-square error. (A) has the wrong sign; (C) retains a cross term that is zero; (D) omits the irreducible residual error E[(X−Z)²]."
+      "explanation": "Because Z is the L² projection of X onto the G-measurable subspace, X−Z is orthogonal to every G-measurable square-integrable variable, including Z−U. Expand X−U=(X−Z)+(Z−U), square and take expectations; the cross term vanishes. Thus using U incurs exactly E[(Z−U)²] additional mean-square error. (A) has the wrong sign; (C) retains a cross term that is zero; (D) omits the irreducible residual error E[(X−Z)²]. Why the other options are wrong: (A) subtracts the projection error instead of adding it. (C) leaves a cross term that vanishes by orthogonality. (D) omits the irreducible residual error E[(X−Z)²]."
     }
   ],
   "generating-functions": [
