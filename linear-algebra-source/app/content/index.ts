@@ -39,7 +39,7 @@ const position = (l: Lesson) => {
 export const lessons: Lesson[] = [...rank09, ...rank08, ...rank07, ...rank06, ...rank05, ...rank04, ...rank03, ...rank02, ...rank01, ...rank00]
   .sort((a, b) => b.rank - a.rank || position(a) - position(b));
 
-// Chapter number shown in the interface, e.g. "09.1" is the first lesson of sequence 09.
+// Simple chapter-and-lesson label shown in the interface, e.g. "1.1".
 export const unitOf: Record<string, string> = {};
 {
   const seen: Record<number, number> = {};
