@@ -56,13 +56,26 @@ V_t=B_tE_Q[H/B_T\mid\mathcal F_t].
 \]
 Attainability is used to identify the terminal wealth with the claim. The true-martingale condition is used to invoke the conditional-expectation identity. A local-martingale property alone is not sufficient.
 
-## 6. A finite-state complete-market example
+## 6. A finite-state incomplete-market example
 
-Take three states, cash, and two risky assets. Let the cash payoff be \((1,1,1)\), the first risky payoff be \((1,0,0)\), and the second be \((0,1,0)\). Set their initial prices to \(1\), \(1/3\), and \(1/3\), respectively. The EMM constraints are
+Take three states, cash, and one risky asset with
 \[
-q_1+q_2+q_3=1,\qquad q_1=\frac13,\qquad q_2=\frac13,
+S_0=1,\qquad S_1=(1/2,1,3/2).
 \]
-so the unique solution is \(q=(1/3,1/3,1/3)\), which is strictly positive. The three payoff vectors span \(\mathbb R^3\). Indeed, any claim \(H=(h_1,h_2,h_3)\) is replicated by holding \(h_3\) units of cash, \(h_1-h_3\) units of asset 1, and \(h_2-h_3\) units of asset 2. This illustrates full-state completeness and uniqueness of the EMM.
+The EMM constraints are
+\[
+q_1+q_2+q_3=1,\qquad
+\tfrac12q_1+q_2+\tfrac32q_3=1.
+\]
+Subtracting gives \(q_1=q_3\), so
+\[
+(q_1,q_2,q_3)=(a,1-2a,a),\qquad 0<a<1/2.
+\]
+There are infinitely many strictly positive EMMs. For the nontraded payoff \(H=(1,0,0)\),
+\[
+E_Q[H]=q_1=a,
+\]
+which varies over \((0,1/2)\). The market is incomplete because cash and the one risky payoff do not span all three state-contingent payoffs.
 
 ## 7. Agreement on every state-contingent payoff forces equal EMMs
 
