@@ -89,7 +89,7 @@ Use these bulk compositions to solve the phase fractions and check closure:
 
 The expected phase fractions are not supplied in the student-facing dataset; derive them from the component balances.
 
-### MT252-P2 and P6 — Actual Cu–Ni / CALPHAD reference data gate
+### MT252-P2 and P6 — Reference data gate
 
 Do not substitute the hypothetical eutectic table above for Cu–Ni. These projects still require a cited Cu–Ni phase diagram or a permitted thermodynamic database plus the exact version, phase selection and composition basis. Archive the selected tie-line/transition coordinates and source metadata with the project before assigning it.
 
