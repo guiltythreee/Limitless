@@ -74,3 +74,15 @@ A safe retirement design must therefore separate **active practice membership** 
 ## Next audit phase
 
 Complete item-by-item cold-solving and distractor review for all 69 questions in these four lesson banks. For each candidate, record the exact source ID, mathematical issue or redundancy, cognitive-demand category, independent solution check, and final retain/replace/retire decision. No bank-wide cognitive-demand distribution claim is valid until all active questions have been classified.
+
+## Detailed check of the first overlap candidates
+
+The source-level prompt, options, keyed answer, and explanation were inspected for the first candidate set. This refines the initial pattern-only triage:
+
+- `new-R01` (three-supplier weighted defect rate) and `legacy-319` (two-supplier weighted defect rate) are genuinely close routine calculations. The second adds a two-branch special case but no new theorem or substantial reasoning. Keep both only if the two-branch version is intentionally used as a prerequisite scaffold; otherwise retire/replace one after the full lesson sequence is checked.
+- `new-R02` and `new-M02` both ask for a three-source posterior after observing a defect. The arithmetic data differ, but the operation and reasoning are nearly identical. Retain one as the canonical worked-level assessment and replace the other with a task that changes the reasoning, not merely the numbers.
+- `bayes-foundations-b06` and `repair-348` are the same one-head, fair-versus-double-headed-coin posterior exercise, with only wording and option ordering changed. Retain one copy in the Bayes lesson; the copy under conditional-independence is misplaced and is the clearest retirement candidate.
+- The fair/biased-coin cluster (`repair-302`, `repair-303`, `repair-304`, `repair-305`, `repair-284`) was checked at the level of the stated task and worked answer. These are **not duplicates**: they separately test conditional independence given the latent coin, posterior identification, a marginal mixture probability, conditional-versus-marginal independence, and posterior-predictive updating. Preserve them for now; improve any weak distractors or routine arithmetic only if the complete audit establishes a better replacement.
+- `new-P11` (two-source supplier posterior) is another Bayes calculation in a different lesson. It may serve as a two-source bridge to three-source examples, but the course should not keep multiple such items unless their learning progression is explicit.
+
+These are candidate decisions, not executed retirements. Before changing the arrays, inspect the full lesson sequence and the answer/distractor quality of every related item. No current key is changed by this audit.
