@@ -724,6 +724,7 @@ try {
     fail("custom test execution did not finish: " + JSON.stringify(state) + "; " + error.message);
   }
   if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing remote-provider execution path");
+  await page.waitForFunction(() => document.getElementById("cf-practice-custom-status")?.textContent?.includes("Custom test run finished"), null, { timeout: 10000 });
 
   if (!(await page.locator("#cf-stress-run").isDisabled())) fail("stress execution was enabled without a compatible local provider");
   await page.evaluate(() => {
