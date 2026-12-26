@@ -985,15 +985,15 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "priority-event-03"
     },
     {
-      "question": "P(A)=0.55, P(B)=0.40 and P(A∪B)=0.75. What is the probability that exactly one event occurs?",
+      "question": "P(A)=0.55, P(B)=0.40 and P(A∪B)=0.75. Let I_A and I_B be the indicator variables. What is Cov(I_A,I_B)?",
       "options": [
+        "−0.02",
         "0.20",
-        "0.35",
-        "0.55",
-        "0.75"
+        "0.22",
+        "0.55"
       ],
-      "answer": 2,
-      "explanation": "First find the intersection: P(A∩B)=0.55+0.40−0.75=0.20. Exactly one occurs with probability P(A∪B)−P(A∩B)=0.75−0.20=0.55. Why the other options are wrong: (A) This is the intersection, not exactly one. (B) This is the union minus the wrong amount. (D) This counts at least one event and includes the overlap.",
+      "answer": 0,
+      "explanation": "First recover the intersection: P(A∩B)=P(A)+P(B)−P(A∪B)=0.55+0.40−0.75=0.20. Since E[I_A]=P(A) and E[I_B]=P(B), Cov(I_A,I_B)=E[I_AI_B]−E[I_A]E[I_B]=P(A∩B)−P(A)P(B)=0.20−(0.55)(0.40)=−0.02. The negative covariance shows that these indicator variables are negatively correlated; in particular, A and B are not independent. Why the other options are wrong: (B) This is the intersection probability, not the covariance. (C) This is the product of the marginal probabilities. (D) This is P(A), not a joint-dependence measure.",
       "difficulty": "medium",
       "source": "priority-event-04"
     },
