@@ -446,8 +446,8 @@ test("the curated Probability bank has complete schemas and worked distractor ra
   assert.equal(activeQuestions.length, 639);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
-  assert.equal(numeric.length, 41);
-  assert.equal(multipleChoice.length, 598);
+  assert.equal(numeric.length, 40);
+  assert.equal(multipleChoice.length, 599);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
@@ -1500,6 +1500,6 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   }
   assert.equal(questionByKey["conditional-independence:10"].item.source, "bayes-foundations-b05");
   assert.equal(questionByKey["conditional-independence:11"].item.source, "bayes-foundations-b06");
-  assert.match(questionByKey["conditional-independence:10"].item.question, /M1.*M2.*M3/);
+  assert.match(questionByKey["conditional-independence:10"].item.question, /M_1.*M_2.*M_3/);
   assert.match(questionByKey["conditional-independence:11"].item.question, /double-headed/i);
 });
