@@ -296,11 +296,11 @@ Use a 10 kN load cell with 5 V excitation and nominal full-scale output 3 mV V‚Å
 | Applied load (kN) | Increasing output (mV) | Decreasing output (mV) |
 | ---: | ---: | ---: |
 | 0 | 0.01 | 0.00 |
-| 2 | 4.02 | 4.01 |
-| 4 | 8.00 | 8.01 |
-| 6 | 12.03 | 12.02 |
-| 8 | 16.02 | 16.01 |
-| 10 | 20.01 | 20.00 |
+| 2 | 3.02 | 3.01 |
+| 4 | 6.00 | 6.01 |
+| 6 | 9.03 | 9.02 |
+| 8 | 12.02 | 12.01 |
+| 10 | 15.01 | 15.00 |
 
 Correct zero offset before estimating sensitivity, nonlinearity, repeatability and hysteresis.
 
