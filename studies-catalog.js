@@ -297,7 +297,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "probability-topic-stochastic-calculus-and-continuous-time-pricing",
         "kind": "topic",
-        "title": "Stochastic calculus and continuous-time pricing",
+        "title": "Stochastic calculus foundations",
         "description": "planned · planned",
         "parentId": "probability-course"
       },
