@@ -406,3 +406,10 @@ A learner has completed this lesson when they can:
 - The difference identity proves both Cauchy convergence and independence from the chosen approximation.
 - For deterministic step (h), the integral is a linear combination of independent Gaussian increments. For general deterministic (h\in L^2), use (L^2) approximation and characteristic functions.
 - This is a reviewed mathematical draft, not a registered or published lesson. The next lesson should derive Itô's formula from partition expansions and quadratic variation, rather than quote the formula as a memorized rule.
+
+
+## Author verification note — predictable-process density
+
+The predictable sigma-algebra is generated, up to the time-zero slice, by rectangles \((s,t]\times A\) with \(A\in\mathcal F_s\). This generator is stated in Eberle, *Stochastic Analysis*, §2.5. Scheutzow, *Wahrscheinlichkeitstheorie III*, §2.1, Remark 2.6 and Proposition 2.7, independently establishes density of simple predictable processes in the integrand norm for continuous local martingales. For Brownian motion, \(d\langle W\rangle_t=dt\), so that norm is exactly \(\mathbb E\int_0^T H_t^2dt\). The monotone-class proof in Section 5 is self-contained for the finite-horizon Brownian \(L^2\) setting.
+
+Karatzas–Shreve's preface explicitly notes that its Chapter 3 construction avoids introducing predictability; use it for the Brownian integral/isometry construction, not as the source for the predictable-sigma-algebra density statement.
