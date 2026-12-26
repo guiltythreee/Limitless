@@ -1,7 +1,8 @@
 # Current verified checkpoint — 26 December 2026 (Semester 4 authored lesson tranche 2)
 
 **Branch:** `draft/metallurgy-semester-4-curriculum-20261226`.  
-**Lesson tranche commit:** `523ada0cb6ba16461bcb7d416166c3ef136c16db`.  
+**Lesson tranche commit:** `523ada0cb6ba16461bcb7d416166c3ef136c16db`.
+**Latest branch commit:** `3191dc01b3d71813972676721d583c993eebdc63` (blueprint updated with authored-content progress).  
 **Review PR:** [#1586](https://github.com/guiltythreee/Limitless/pull/1586).
 
 ## Authored teaching content added
