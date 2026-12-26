@@ -1,7 +1,7 @@
 # Stochastic Processes — checkpoint solution audit
 
 **Status:** internal mathematical verification only. These solutions are not registered, routed, published, or exposed to learners.  
-**Scope of this pass:** Lessons 1 and 2 (12 checkpoint problems).  
+**Scope of this pass:** Lessons 1 and 2 (11 checkpoint problems: 5 in Lesson 1 and 6 in Lesson 2).  
 **Source drafts:** `STOCHASTIC_PROCESSES_LESSON_01_DRAFT_2026-12-26.md` and `STOCHASTIC_PROCESSES_LESSON_02_DRAFT_2026-12-26.md`.  
 **Verification standard:** derive each result from the stated assumptions; distinguish pathwise, almost-sure, in-probability and \(L^2\) claims; do not use an Itô-integral theorem before its construction.
 
@@ -195,25 +195,41 @@ The isometry gives the same result:
 \]
 The independence used here is justified by \(A\in\mathcal F_s\) and the Brownian increment's independence of \(\mathcal F_s\); it is not an assumption about arbitrary random coefficients.
 
-### Problem 3 — Approximation rate
+### Problem 3 — Minimum-noise calibration design
 
-Suppose
-\[
-\mathbb E\int_0^T(H_t^{(n)}-H_t)^2dt
-\leq Cn^{-\alpha}.
-\]
-By the Itô isometry,
-\[
-\mathbb E\left[
-\left(I_T(H^{(n)})-I_T(H)\right)^2
-\right]
-\leq Cn^{-\alpha}.
-\]
-Thus the mean-square error is at most \(Cn^{-\alpha}\), and the root-mean-square error is at most
-\[
-\sqrt C\,n^{-\alpha/2}.
-\]
-This decays faster than \(n^{-1}\) exactly when \(\alpha/2>1\), i.e. \(\alpha>2\). At \(\alpha=2\) the bound is order \(n^{-1}\); for \(0<\alpha<2\) it decays more slowly.
+For deterministic \\(h\\in L^2([0,T])\\), the Itô isometry gives
+\\[
+\\operatorname{Var}(N(h))=\\mathbb E[N(h)^2]
+=\\int_0^T h(t)^2dt=\\|h\\|_2^2.
+\\]
+Let \\(F\\colon\\mathbb R^m\\to L^2([0,T])\\) map \\(\\lambda\\) to \\(\\sum_j\\lambda_jf_j\\). The Gram matrix is \\(G=F^*F\\). Linear independence makes \\(G\\) positive definite and invertible. Define
+\\[
+\\lambda=G^{-1}c,\\qquad
+h_*(t)=\\sum_{j=1}^m\\lambda_jf_j(t).
+\\]
+Then, for each \\(i\\),
+\\[
+\\int_0^T h_*(t)f_i(t)dt
+=\\sum_jG_{ij}\\lambda_j
+=(G\\lambda)_i=c_i,
+\\]
+so \\(h_*\\) is feasible.
+
+For any other feasible \\(h\\), put \\(r=h-h_*\\). The constraints imply \\(\\langle r,f_j\\rangle=0\\) for every \\(j\\), hence \\(r\\) is orthogonal to \\(h_*\\), which lies in the span of the templates. Therefore
+\\[
+\\|h\\|_2^2=\\|h_*+r\\|_2^2
+=\\|h_*\\|_2^2+\\|r\\|_2^2
+\\geq\\|h_*\\|_2^2,
+\\]
+with equality only when \\(r=0\\). This proves uniqueness of the minimizing profile. Its variance is
+\\[
+\\boxed{\\operatorname{Var}(N(h_*))
+=\\|h_*\\|_2^2
+=\\lambda^TG\\lambda
+=c^TG^{-1}c.}
+\\]
+
+If the templates are linearly dependent, \\(G\\) is positive semidefinite rather than invertible. The constraints are feasible exactly when \\(c\\) belongs to \\(\\operatorname{Range}(G)\\): every linear relation among the templates must also hold among the target responses. When feasible, the minimum-norm profile remains unique as an element of \\(L^2\\), lies in their span, and can be written using the Moore–Penrose inverse as \\(h_*=F G^+c\\); its minimum variance is \\(c^TG^+c\\). The coefficient vector may not be unique, even though the minimizing function is.
 
 ### Problem 4 — Joint Gaussian structure of deterministic integrals
 
@@ -910,7 +926,7 @@ The underlying sample space and pathwise random variables are unchanged. What ch
 ## Updated verification record
 
 - Lesson 1: 5/5 checkpoint solutions independently derived.
-- Lesson 2: 7/7 checkpoint solutions independently derived.
+- Lesson 2: 6/6 checkpoint solutions independently derived, including the Gram-matrix minimum-noise calibration problem.
 - Lesson 3: 7/7 checkpoint solutions independently derived.
 - Lesson 4: 10/10 checkpoint solutions independently derived, with Problem 8 intentionally limited to what the Yamada–Watanabe sufficient criterion proves; it does not assert the exact uniqueness result for \(\alpha<1/2\).
 - Lesson 5: 10/10 checkpoint solutions independently derived; the CIR existence/pathwise-uniqueness result is kept distinct from the global Lipschitz theorem.
