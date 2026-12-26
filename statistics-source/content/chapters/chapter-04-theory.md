@@ -98,7 +98,7 @@ This is why a pooled variance weights each sample by its degrees of freedom (pro
 | σ² (normal) | SS/n | −σ²/n | MSE (2n − 1)σ⁴/n² | biased, consistent |
 | σ² (normal) | SS/(n + 1) | −2σ²/(n + 1) | MSE 2σ⁴/(n + 1) | **smallest MSE** in the family SS/c |
 | p | X/n | 0 | p(1 − p)/n | unbiased |
-| p | (X + 1)/(n + 2) | (1 − 2p)/(n + 2) | np(1 − p)/(n + 2)² | shrunk toward ½ |
+| p | (X + 1)/(n + 2) | (1 − 2p)/(n + 2) | Var = np(1 − p)/(n + 2)²; MSE = [np(1 − p) + (1 − 2p)²]/(n + 2)² | shrunk toward ½ |
 | λ (Poisson) | X̄ | 0 | λ/n | |
 | θ (Uniform(0, θ)) | max M | −θ/(n + 1) | θ²n/((n + 1)²(n + 2)) | MSE 2θ²/((n + 1)(n + 2)) |
 | θ (Uniform(0, θ)) | (n + 1)M/n | 0 | θ²/(n(n + 2)) | unbiased, efficient |
