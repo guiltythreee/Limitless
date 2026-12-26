@@ -168,8 +168,8 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(allQuestions.length, 631);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 631);
+  assert.equal(allQuestions.length, 639);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 639);
 });
 
 test("Gaussian and OU extensions retain their independently derived keys", () => {
@@ -226,6 +226,35 @@ test("Gaussian and OU extensions retain their independently derived keys", () =>
   }
 });
 
+
+test("Chapter 2 conditional probability and Bayes batch has eight unique, correctly keyed assessments", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expected = [
+    ["ch2-conditional-01", 0],
+    ["ch2-conditional-02", 2],
+    ["ch2-independence-01", 1],
+    ["ch2-independence-02", 1],
+    ["ch2-total-probability-01", 2],
+    ["ch2-total-probability-02", 0],
+    ["ch2-bayes-01", 0],
+    ["ch2-bayes-02", 0],
+  ];
+  for (const [source, answer] of expected) {
+    const item = bySource.get(source);
+    assert.ok(item, "missing Chapter 2 assessment " + source);
+    assert.equal(item.answer, answer, source);
+    assert.equal(item.options.length, 4, source);
+    assert.deepEqual(grade(item, [answer]), { score: 1, status: "correct" }, source);
+    assert.deepEqual(grade(item, [(answer + 1) % 4]), { score: 0, status: "incorrect" }, source);
+  }
+
+  // Independent arithmetic checks for the new exact-answer models.
+  assert.equal(0.6 * 0.5 * 0.2, 0.06);
+  assert.equal(0.2 * 0.8 / 0.33, 16 / 33);
+  assert.equal(0.25 / (0.25 + 0.4), 5 / 13);
+  assert.equal(16 / (16 + 49), 16 / 65);
+  assert.equal(0.5 * 0.1 + 0.3 * 0.4 + 0.2 * 0.8, 0.33);
+});
 
 test("advanced Probability lessons all have final-bank assessments", () => {
   const byLesson = new Map();
