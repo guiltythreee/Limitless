@@ -1407,8 +1407,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "algebra-topic-lu-elementary",
         "kind": "topic",
-        "title": "Elementary matrices and LU factorization",
-        "description": "Row operations as matrices, A = LU, forward and back substitution, pivoting",
+        "title": "Elementary matrices, LU factorization and numerical stability",
+        "description": "Row operations as matrices, A = LU and PA = LU, forward/back substitution, partial pivoting, condition numbers, backward stability, residual versus forward error, and structure-aware solver choice",
         "parentId": "algebra-course"
       },
       {
