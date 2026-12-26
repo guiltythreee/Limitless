@@ -149,7 +149,7 @@ Localization is a local control device: stop the process before it leaves a cont
 
 ## Verification record
 
-- All twelve checkpoint solutions independently derived.
+- All eleven retained checkpoint solutions independently derived.
 - The first-passage tail and infinite expected hitting time checked using the reflection principle and tail-integral identity.
 - The strict-local-martingale example is derived from the inverse three-dimensional Bessel process; its expectation is explicitly shown to decrease.
 - Bounded optional sampling, localization and uniform-integrability roles are kept separate.
