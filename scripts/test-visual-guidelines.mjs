@@ -97,5 +97,6 @@ assert.match(codeforcesCss, /html\[data-theme="light"\] \.cf-red-page::after\s*\
 assert.match(humanitiesHtml, /<div class="background-art" aria-hidden="true"><\/div>/);
 assert.match(humanitiesCss, /--hm-line:var\(--ll-line\).*--hm-text:var\(--ll-ink\)/);
 assert.match(humanitiesCss, /body\.humanities\{[^}]*background:transparent/);
+assert.match(humanitiesCss, /html\[data-theme="light"\] body\.humanities\{background:transparent\}/);
 assert.doesNotMatch(humanitiesCss, /font-size:\s*(?:[0-9]|1[01])px/);
 console.log("Visual guidelines and light-artwork regression tests passed.");
