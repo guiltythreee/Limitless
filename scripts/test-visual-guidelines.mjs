@@ -93,6 +93,8 @@ const lecternCss = readFileSync(new URL("../tools/lectern/lectern.css", import.m
 const lecternWorker = readFileSync(new URL("../tools/lectern/offline-sw.js", import.meta.url), "utf8");
 const lecternClient = readFileSync(new URL("../tools/lectern/offline.js", import.meta.url), "utf8");
 const codeforcesWorkspaceCss = readFileSync(new URL("../codeforces-red/workspace-navigation.css", import.meta.url), "utf8");
+const downloadsHtml = readFileSync(new URL("../downloads/index.html", import.meta.url), "utf8");
+const downloadsCss = readFileSync(new URL("../downloads/downloads.css", import.meta.url), "utf8");
 assert.match(themeCss, /html\[data-theme="light"\] \.background-art\s*\{[^}]*opacity:\s*\.78/s);
 assert.match(themeCss, /html\[data-theme="light"\] body::after\s*\{[^}]*var\(--ll-bg\) 16%[^}]*var\(--ll-bg\) 10%[^}]*var\(--ll-bg\) 22%/s);
 assert.match(homeCss, /html\[data-theme="light"\] body\.home-dashboard-page::after\s*\{[^}]*var\(--ll-bg\) 18%[^}]*var\(--ll-bg\) 12%[^}]*var\(--ll-bg\) 24%/s);
@@ -112,4 +114,9 @@ assert.match(lecternWorker, /limitless-lectern-app-v6/);
 assert.match(lecternClient, /limitless-lectern-app-v6/);
 assert.match(codeforcesWorkspaceCss, /html\[data-theme="light"\] \.cf-workspace-picker\s*\{/);
 assert.match(codeforcesWorkspaceCss, /html\[data-theme="light"\] \.cf-workspace-form input\s*\{/);
+assert.ok(downloadsHtml.includes("../theme.css") && downloadsHtml.includes("../site-theme.js"), "Downloads must use the global theme runtime");
+assert.match(downloadsHtml, /<div class="background-art" aria-hidden="true"><\/div>/);
+assert.match(downloadsHtml, /id="theme-toggle"/);
+assert.match(downloadsCss, /html\[data-theme="light"\] body\.downloads-page\s*\{\s*background: transparent;/);
+assert.match(downloadsCss, /html\[data-theme="light"\] \.downloads-card\s*,/);
 console.log("Visual guidelines and light-artwork regression tests passed.");
