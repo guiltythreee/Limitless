@@ -542,8 +542,8 @@ try {
       })
     };
   })));
-  await page.waitForFunction(() => document.querySelector(".lc-epub-page")?.scrollTop > 0);
-  const readerScrollTop = await page.locator(".lc-epub-page").evaluate(node => node.scrollTop);
+  await page.waitForFunction(() => document.querySelector(".lc-epub-page .epub-container")?.scrollTop > 0);
+  const readerScrollTop = await page.locator(".lc-epub-page .epub-container").evaluate(node => node.scrollTop);
   assert.ok(readerScrollTop > 0, "EPUB chapter navigation must scroll the reading viewport to the selected chapter");
   const progress = page.locator(".lc-epub-reading-progress");
   await progress.waitFor({ state: "visible" });
