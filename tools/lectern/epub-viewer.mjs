@@ -112,8 +112,20 @@ export async function openEpubViewer(host, {
     const chapterSelect = el('select', { class: 'lc-epub-chapters', 'aria-label': 'Go to chapter' });
     chapterSelect.append(el('option', { value: '' }, 'Contents'));
     toc.forEach(item => chapterSelect.append(el('option', { value: item.href }, `${'— '.repeat(item.depth)}${item.label}`)));
+    async function navigateToTocItem(href) {
+      const item = toc.find(entry => entry.href === href);
+      if (!item) return;
+      await rendition.display(item.href);
+      // epub.js can report a CFI location before its href is normalized to the
+      // navigation document. Keep the chapter label tied to the completed
+      // navigation request, then let subsequent relocations refine it.
+      title.textContent = item.label;
+      chapterSelect.value = item.href;
+      if (workspaceKind === 'contents') await renderWorkspace();
+    }
+
     chapterSelect.addEventListener('change', () => {
-      if (chapterSelect.value) void rendition.display(chapterSelect.value);
+      if (chapterSelect.value) void navigateToTocItem(chapterSelect.value);
     });
 
     const toolbar = el('div', { class: 'lc-epub-toolbar' },
@@ -361,8 +373,7 @@ export async function openEpubViewer(host, {
               style: '--toc-depth: ' + Math.min(item.depth, 8),
               ...(active ? { 'aria-current': 'location' } : {}),
               onclick: async () => {
-                chapterSelect.value = item.href;
-                await rendition.display(item.href);
+                await navigateToTocItem(item.href);
                 status.textContent = 'Opened ' + item.label + '.';
               }
             }, item.label));
@@ -411,7 +422,8 @@ export async function openEpubViewer(host, {
     rendition.on('relocated', location => {
       const start = location?.start;
       if (!start?.cfi) return;
-      const matching = tocItemForLocation(toc, start, book.spine);
+      const matching = tocItemForLocation(toc, start, book.spine) ||
+        toc.find(item => item.href === chapterSelect.value) || null;
       title.textContent = matching?.label || (start.href ? start.href.split('/').pop().split('#')[0] : 'Reading');
       if (matching) chapterSelect.value = matching.href;
       if (workspaceKind === 'contents') void renderWorkspace();
