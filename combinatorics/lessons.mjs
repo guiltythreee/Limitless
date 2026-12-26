@@ -46,7 +46,7 @@ permutations: { html: r`
 <p>There are \(n\) choices for the first position, \(n-1\) for the second, and so on down to 1. By the product rule the total is the factorial:</p>\[n!=n(n-1)(n-2)\cdots2\cdot1,\qquad 0!=1\]
 <p>Why \(0!=1\)? There is exactly one way to arrange nothing: do nothing.</p>
 <h3>3. Arranging r of n objects</h3>
-<p>Fill only \(r\) positions from \(n\) objects: \(n(n-1)\cdots(n-r+1)\), which equals</p>\[P(n,r)=\frac{n!}{(n-r)!}\]
+<p>For integers \(n\ge0\) and \(0\le r\le n\), fill only \(r\) positions from \(n\) distinct objects: \(n(n-1)\cdots(n-r+1)\), which equals</p>\[P(n,r)=\frac{n!}{(n-r)!}\]
 <h3>Illustration 1: a race</h3>
 <p>Gold, silver and bronze among 8 runners: \(P(8,3)=8\cdot7\cdot6=336\).</p>
 <h3>4. Repeated objects</h3>
@@ -83,7 +83,7 @@ combinations: { html: r`
 <h3>1. Order does not matter</h3>
 <p>Choosing a committee of 3 from 5 people is different from arranging 3 of them in a row. {Ann, Bo, Cy} is the same committee however you list it. A <b>combination</b> is such a selection.</p>
 <h3>2. The formula, built from permutations</h3>
-<p>Count ordered selections first: \(P(n,r)\). Each unordered group has been counted \(r!\) times (once per ordering). So divide:</p>\[\binom nr=\frac{P(n,r)}{r!}=\frac{n!}{r!\,(n-r)!}\]
+<p>For integers \(n\ge0\) and \(0\le r\le n\), count ordered selections first: \(P(n,r)\). Each unordered group has been counted \(r!\) times (once per ordering). So divide:</p>\[\binom nr=\frac{P(n,r)}{r!}=\frac{n!}{r!\,(n-r)!}\]
 <p>Read \(\binom nr\) as "n choose r". Other notations: \(C(n,r)\), \({}^nC_r\).</p>
 <h3>3. Useful facts</h3>
 <p>\(\binom n0=\binom nn=1\), \(\binom n1=n\). <b>Symmetry:</b> \(\binom nr=\binom n{n-r}\), because choosing who is in is the same as choosing who is out.</p>
