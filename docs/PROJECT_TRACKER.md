@@ -1,3 +1,26 @@
+# Current verified checkpoint — 26 December 2026 (platform reliability and release pipeline)
+
+**Verified main:** `67fcc639c4422cc58f30db47b0cb3a8916833cc8`. This checkpoint supersedes the prior checkpoint below; historical records remain preserved.
+
+## Platform reliability and validation
+
+- PR #1602 is merged as `de70809881d008069fefce6c8d1512672fa76d49`. It removes Lectern from the shared 132-case visual audit route matrix; no Lectern application, storage, reader, or runtime files were changed by that PR.
+- Main-commit Open-source tooling validation [run #51950746914](https://github.com/guiltythreee/Limitless/actions/runs/51950746914) completed successfully. Workflow security, upstream drift, Python verifiers, EPUB validation, JupyterLite, OSV full scan, browser-quality and integration-health reporting all completed successfully. The browser-quality job includes the Codeforces workspace/offline recovery checks, GNU++17 compatibility and browser compiler checks, Pyodide/JSXGraph, Calculus accessibility and Lighthouse audits.
+- The generated integration-health report is deliberately conservative: 7 integrations Healthy, 1 Needs attention, 3 Not run. Local document extraction is Needs attention because its manual-heavy Docling/OCR job was skipped; Manim and OpenHands runtime were Not run; Lean 4 remains behind independent subject-expert review. Skipped checks are not counted as passes.
+- PR #1602's five export builds, isolated asset staging, Guideline checks, 132-case visual/accessibility audit and Agent evidence gate passed. No production Worker deployment was required for its test-inventory-only change.
+
+## Release pipeline state
+
+- Cloudflare dispatcher [run #51950746520](https://github.com/guiltythreee/Limitless/actions/runs/51950746520) and deployment workflow [run #51950770730](https://github.com/guiltythreee/Limitless/actions/runs/51950770730) completed. Static-export freshness validation passed, but Worker deployment/version capture and production smoke checks were skipped because the five-export freshness gate was not yet satisfied. The Live site marker correctly remains pending; no new Worker version was created.
+- Probability export PR #1606 is merged. Logical Reasoning export PR #1605 is the remaining generated-export update identified in the release gate. Its current head is `23f192f1046337fcc4a081a03c18161d20e3d6c3`, based directly on this main; its source marker advances from `84f6da8f2d628b0eddc49e748f2712ec39c7ed02` to `c04ca72b02ae0c3c55fa52be946f7d4847577bdd`. At this checkpoint its Content Processing Engine and Guideline checks are still running and Site Visual Quality Acceptance is queued. Do not merge or claim the export published until all exact-head checks pass and the merge/release workflow completes.
+- The other three export markers (Statistics, Linear Algebra and Metallurgy) have no newer changes in their respective source trees relative to their recorded source commits. The release gate should be re-evaluated after #1605 merges; do not bypass it or manually publish stale output.
+
+## Outstanding infrastructure release gates
+
+- Cross-device CAS PR #1281 remains Draft. Its current-head workflow was cancelled before completing the 58-assertion suite and browser acceptance; the branch is substantially divergent from main. Required before release: exact-head CI, independent SQL/RLS and recovery review, verified Supabase backup/PITR restore coverage, closed traffic gate through restore/generation rotation, active-client compatibility/cutover plan, and a safe reconciliation that does not import unrelated compiler/CP work. No production migration, sync activation or merge is authorized by the current evidence.
+- Trusted auto-merge policy PR #1200 remains open and requires independent human review because it changes protected `.github/**` automation policy. Its recorded successful runs are historical and do not validate the stale branch against current main. Do not enable auto-merge or merge it without current-main reconciliation and exact-head checks.
+- Optional Codeforces online execution PR #1568 remains Draft; the online endpoint is unset, provider use requires explicit learner consent, and no production endpoint configuration or hosted-service dependency is authorized.
+
 # Current verified checkpoint — 26 December 2026 (Probability progress and export merged; visual remediation in progress)
 
 **Verified main before this checkpoint:** `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
