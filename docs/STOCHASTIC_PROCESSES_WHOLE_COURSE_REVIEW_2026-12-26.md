@@ -13,6 +13,12 @@ The nine-unit sequence is logically coherent and the major theorem dependencies 
 
 This review does not register the subject, create learner-facing routes, publish assessments, change progress records, merge the PR, or deploy production content.
 
+### Standards and repository-state check
+
+The review was checked against the current-main Mathematics Content Standard, Quant Authoring Rulebook, and Question Authoring Standard. This proposed subject is the canonical Mathematics owner for general stochastic-process theory, so the Mathematics Content Standard governs its foundations; the Quant Authoring Rulebook remains the profile for Quant Trading's market-specific applications and interview practice. In particular, the Mathematics subject is not forced to use the Quant Trading rulebook's 12-problem minimum or opening interview puzzle.
+
+At the time of this review, the PR branch is 89 commits ahead of and 53 commits behind current main. The 53 mainline commits change 300 paths since the PR's merge base; a path-level comparison found **zero overlapping changed paths** with this PR's 25 files. No rebase or merge from main was performed in this pass. Reconcile the branch with current main before any merge decision, while preserving the current-main standards and generated exports.
+
 ## 1. Dependency and progression review
 
 | Unit | Dependency judgement | Review result |
