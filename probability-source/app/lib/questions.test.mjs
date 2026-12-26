@@ -1320,3 +1320,25 @@ test("independent cold-solve audit covers sample spaces and equally likely eleme
   assert.equal(6 / 36, 1 / 6);
   assert.equal(30 / 36, 5 / 6); // The coarse "different" event does not identify sum 7.
 });
+
+
+test("independent cold-solve audit covers discrete distributions and stochastic order", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "ch5-transform-many-to-one": 0, "new-K29": 3, "ch5-discrete-hazard": 2,
+    "ch5-var-quantile": 1, "ch5-stochastic-order": 3,
+    "ch5-uniform-residue": 2, "ch5-records": 3,
+    "ch5-distinct-dice": 1, "new-F50": 3
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(0.2 + 0.3, 0.5);
+  assert.ok(Math.abs((0.9 - 0.72) / 0.9 - 0.2) < 1e-12);
+  assert.ok(0.9 < 0.95 && 0.96 >= 0.95);
+  assert.equal(1 / 5, 0.2);
+  assert.equal(11 / 24, 11 / 24);
+  assert.equal((6 * 5 * 3) / 6 ** 3, 5 / 12);
+  assert.equal((1 - 0.5) / 2 + 0.5 * 0.5, 0.5);
+});
