@@ -13,7 +13,8 @@ assert.ok(page.includes('className="probability-studies-hero'), "hero has a dedi
 assert.ok(!page.includes("Active discipline") && !page.includes("learning route"), "the introduction omits non-learner route metadata");
 assert.ok(page.includes('className="probability-studies-progress'), "progress dashboard has a dedicated visual boundary");
 assert.ok(page.includes('className="probability-studies-grid'), "resource panels share a responsive grid");
-assert.equal((page.match(/className="probability-studies-card/g) ?? []).length, 4, "all four dashboard cards use the refreshed card system");
+assert.ok(!page.includes("pathways.map"), "Probability landing does not render a learner-facing study plan");
+assert.equal((page.match(/className="probability-studies-card/g) ?? []).length, 3, "the three substantive dashboard cards use the refreshed card system; no roadmap card is rendered");
 const practiceStart = page.indexOf('<article id="practice"');
 const practiceEnd = page.indexOf("</article>", practiceStart);
 const practiceCard = page.slice(practiceStart, practiceEnd);
@@ -34,7 +35,7 @@ for (const phrase of [
   'href="/?lesson=counting#study"',
   "Chapter 1 · Combinatorial Analysis",
   "allQuestions.length",
-  "pathways.map",
+
   'href="/practice/"',
   "Open question bank",
   'href="/book-01/"',
