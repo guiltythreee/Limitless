@@ -1,3 +1,32 @@
+# Current verified checkpoint — 26 December 2026 (Explorer deployed; Probability and execution work held for release decisions)
+
+**Verified main:** `abac54d3e096712d0c7546724764006948a46239` (includes merged PR #1567).  
+**Production deployment:** [Run #51916632841](https://github.com/guiltythreee/Limitless/actions/runs/51916632841) completed successfully. Worker/static assets deployed; production smoke checks and the live-site marker passed. This followed the repository's freshness-gated release dispatcher after the owner merged #1567; no manual deploy was triggered in this continuation.
+
+### Completed on main
+
+- **PR #1567 — Compact Codeforces Problem Explorer:** merged. The first view prioritizes problems and compact status chips; advanced filters are collapsed; sync messaging is contextual; selection/download appears only when needed. Cross-page bulk selection survives catalogue rerenders. Exact-head browser acceptance passed, as did the 126-case route/theme/responsive/accessibility audit. The merged version is live.
+- **PR #1566 — Local-first C++ workspace changes:** merged. The production deployment above includes the local compiler/workspace changes and the #1567 Explorer update.
+- **PR #1560 — Linear Algebra export:** merged. All five generated static exports are fresh.
+- Earlier foundations remain merged: discipline accessibility (#1554), Mathematics content standard (#1556), Logical Reasoning export (#1559), and tracker checkpoints (#1564/#1565).
+
+### Active and held work
+
+- **PR #1558 — Probability curation:** Draft/blocked; no merge or deployment authorization. Current head `7bf7b8ce25cdf06eac4a9f9abad2e3f355e5e167`, base `abac54d3e096712d0c7546724764006948a46239`. The bank contains 631 unique questions across 63 lessons: 516 retained legacy identities, 51 archived identities, and 115 new stems. The 516/516 legacy cold-solvability review is complete. Three explanation corrections cover the M21 chord factor, the shrinking-interval continuity boundary, and likelihood ratio versus prior/posterior odds. Compared with the last fully validated head `9e225f6cdaa5c5ce5a4c6aec5980346c105ac796`, current head `7bf7b8ce25cdf06eac4a9f9abad2e3f355e5e167` is 4 commits ahead/0 behind and changes 3 files: the W23 DNA likelihood-ratio question now explicitly specifies sensitivity 1 and false-positive probability 1/1,000, removes an unsupported prior/posterior estimate, and has a focused regression test; its new fingerprint `962d157c` maps to the preserved legacy key `simpson-prosecutor:6`. Recomputed inventory: 631 active questions across 63 lessons, 631 unique fingerprints, 516 retained legacy mappings, 115 new stems, zero unmatched legacy keys. The prior head passed Probability/content/shared-study/P6/navigation/guideline checks, all five export builds, isolated asset assembly, the 126-case route audit, open-source tooling and the NumPy-only Poisson-process lab. The current `7bf7b8c` head has only the site-navigation push check; full exact-head CI has not rerun because the PR is Draft. Keep Draft until current-head checks finish and the owner explicitly authorizes release.
+- **PR #1568 — Optional online execution fallback:** Draft. Current head `46c7cc96f5a27929e18a51fb1a66b89961995782`, base `abac54d3e096712d0c7546724764006948a46239`. Local WASM remains the default and stress testing stays local-only; online execution requires a separate learner action and source/input disclosure. The same-origin Worker proxy is disabled unless an operator separately configures `JUDGE0_BASE_URL`. The current exact-head Worker/UI, browser, five-export, asset-tree, 126-case visual and open-source tooling checks all passed. The Worker also enforces streaming request-body limits and cancels oversized bodies before upstream access. No endpoint/API key is configured by this PR or in the checked-in deploy configuration; no paid/hosted runner is authorized. Keep Draft; no merge, endpoint configuration or deployment authorization.
+- **PR #1569 — Offline compiler sysroot 404 fix:** ready for review. Head `1aa7e9f477545ed42917cad3c12f2355c6b8a26e`, base `abac54d3e096712d0c7546724764006948a46239`. The dedicated compiler worker now reads assembled runtime files directly from Cache Storage, avoiding the sysroot 404 when service-worker interception is absent; the shell cache version is bumped. Exact-head Chromium browser acceptance, all five export builds, isolated asset assembly, the 126-case visual audit and open-source tooling all passed. Firefox/Safari and owner-device validation remain unverified. Merging triggers the repository's automatic release workflow; no separate merge/deployment authorization has been given.
+- **PR #1557 — Stochastic Processes research:** remains Draft pending independent source and mathematical verification.
+- **PR #1542 — Broad Mathematics curation:** remains held; do not merge wholesale while independent subject review is incomplete.
+
+### Operating constraints
+
+- Keep the single canonical study-registration architecture; do not create parallel discipline registries.
+- Preserve learner attempts, bookmarks, drafts, submissions and offline packages during curation or identity changes.
+- Keep production deployment separate from CI/browser validation and require the release gate plus explicit authorization.
+- Prefer existing open-source components and local/offline execution; no new paid or hosted dependency without approval.
+
+---
+
 # Current verified checkpoint — 26 December 2026 (Probability CI complete; semantic audit still open)
 
 **Verified main before this checkpoint:** `1624e7d8f588e90e46b36d6380750e48cccde808`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
