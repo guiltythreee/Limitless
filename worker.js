@@ -748,10 +748,49 @@ function sameOriginExecutionRequest(request, url) {
     && fetchSite !== "cross-site";
 }
 
+async function authenticateCodeExecutionUser(request, env) {
+  const authorization = request.headers.get("Authorization") || "";
+  const bearer = /^Bearer\\s+(.+)$/i.exec(authorization);
+  const accessToken = bearer?.[1]?.trim() || "";
+  if (!accessToken) return { ok: false, response: json({ error: "Sign in to use online execution." }, 401) };
+
+  const supabaseUrl = String(env.SUPABASE_URL || "").trim().replace(/\\/+$/, "");
+  const publishableKey = String(env.SUPABASE_PUBLISHABLE_KEY || "").trim();
+  if (!supabaseUrl || !publishableKey) {
+    return { ok: false, response: json({ error: "Online execution authentication is not configured." }, 503) };
+  }
+
+  try {
+    const authResponse = await fetch(supabaseUrl + "/auth/v1/user", {
+      headers: {
+        apikey: publishableKey,
+        Authorization: "Bearer " + accessToken,
+        Accept: "application/json",
+      },
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!authResponse.ok) {
+      try { await authResponse.body?.cancel(); } catch { /* Release the auth response. */ }
+      const status = authResponse.status === 401 || authResponse.status === 403 ? 401 : 503;
+      return { ok: false, response: json({ error: status === 401 ? "Your session is invalid or expired. Sign in again." : "Online execution authentication is temporarily unavailable." }, status) };
+    }
+    const user = await authResponse.json();
+    if (!user || typeof user.id !== "string" || !user.id.trim()) {
+      return { ok: false, response: json({ error: "Your session is invalid. Sign in again." }, 401) };
+    }
+    return { ok: true, userId: user.id };
+  } catch {
+    return { ok: false, response: json({ error: "Online execution authentication is temporarily unavailable." }, 503) };
+  }
+}
+
 async function codeExecution(request, url, env, match) {
   if (!sameOriginExecutionRequest(request, url)) return json({ error: "Cross-origin code execution is not allowed." }, 403);
   const judge0Base = configuredJudge0BaseUrl(env);
   if (!judge0Base) return json({ error: "Online execution is not configured." }, 503);
+  const identity = await authenticateCodeExecutionUser(request, env);
+  if (!identity.ok) return identity.response;
   const token = match[1] || null;
   if (!token && request.method !== "POST") return json({ error: "Method not allowed." }, 405, { Allow: "POST" });
   if (token && request.method !== "GET") return json({ error: "Method not allowed." }, 405, { Allow: "GET" });
@@ -808,14 +847,13 @@ async function codeExecution(request, url, env, match) {
     };
   }
 
-  const clientIp = (request.headers.get("CF-Connecting-IP") || "").trim();
-  if (!clientIp) return json({ error: "The execution request could not be rate-limited." }, 503);
   if (typeof env.CODE_EXECUTION_RATE_LIMITER?.limit !== "function") {
     return json({ error: "Online execution rate limiting is not configured." }, 503);
   }
   try {
     const rate = await env.CODE_EXECUTION_RATE_LIMITER.limit({
-      key: clientIp,
+      // Share one allowance across a learner's devices; authenticated identity avoids penalizing shared IPs.
+      key: identity.userId,
       // Submission creation is more expensive than polling an existing token.
       delta: token ? 1 : 10,
     });
