@@ -407,10 +407,11 @@ html[data-theme="light"] body {
 .lc-epub-layout.is-read { grid-template-columns: minmax(0, 1fr); }
 .lc-epub-page {
   box-sizing: border-box; width: 100%; height: min(76vh, 900px); min-height: 32rem;
-  overflow: hidden; border: 1px solid rgba(232, 203, 139, .25); border-radius: 7px;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid var(--ll-focus); border-radius: 7px;
   background: #f8f5ed; color: #242424;
 }
-.lc-epub-page .epub-container, .lc-epub-page iframe { width: 100% !important; height: 100% !important; }
+.lc-epub-page .epub-container { width: 100% !important; }
 .lc-epub-workspace {
   box-sizing: border-box; max-height: min(76vh, 900px); overflow: auto; padding: .7rem;
   border: 1px solid rgba(232, 203, 139, .25); border-radius: 7px; background: rgba(8, 8, 14, .78);
@@ -1064,4 +1065,126 @@ html[data-theme="light"] .bt-message {
     flex: 1 1 auto;
     max-width: 9rem;
   }
+}
+
+
+/* Compact, accessible PDF page stepping stays grouped with the page field at every width. */
+.lc-page-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  flex: 0 0 auto;
+}
+#app .lc-page-nav .lc-page-step {
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: .2rem .45rem;
+  line-height: 1;
+}
+#app .lc-page-nav .lc-page-step:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+.lc-page-nav .lc-page-input { text-align: center; }
+@media (max-width: 560px) {
+  .lc-page-nav { gap: .15rem; }
+  #app .lc-page-nav .lc-page-step { min-width: 2.25rem; min-height: 2.25rem; }
+}
+
+
+/* Annotation workspace entries show readable context instead of truncating every item to one line. */
+#app .lc-workspace-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .55rem;
+  width: 100%;
+  min-width: 0;
+  padding: .6rem .7rem;
+  text-align: left;
+  white-space: normal;
+}
+.lc-workspace-page {
+  color: var(--gold-bright);
+  font-size: .76rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.lc-workspace-preview {
+  min-width: 0;
+  color: var(--text);
+  font-size: .82rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+#app .lc-workspace-item:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+
+/* EPUB reading position: a quiet, accessible progress indicator beneath the chapter title. */
+.lc-epub-progress-row {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  max-width: 52rem;
+  padding: 0 .85rem .45rem;
+}
+.lc-epub-reading-progress {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: .32rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  appearance: none;
+  background: var(--surface-raised);
+  color: var(--gold-bright);
+}
+.lc-epub-reading-progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--surface-raised);
+}
+.lc-epub-reading-progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--gold-bright);
+}
+.lc-epub-reading-progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--gold-bright);
+}
+.lc-epub-progress-label {
+  min-width: 2.8rem;
+  color: var(--text);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+@media (max-width: 560px) {
+  .lc-epub-progress-row { padding-inline: .65rem; }
+}
+
+
+.lc-epub-contents-heading { margin: 0 0 .65rem; color: var(--gold-bright); font-size: 1rem; }
+.lc-epub-contents-list { display: grid; gap: .22rem; }
+.lc-epub-contents-item {
+  display: block; width: 100%; min-width: 0; padding: .55rem .65rem;
+  padding-inline-start: calc(.65rem + var(--toc-depth, 0) * 1rem);
+  border: 1px solid transparent; border-radius: 5px; color: var(--text);
+  background: transparent; text-align: left; font: inherit; line-height: 1.4;
+  overflow-wrap: anywhere; cursor: pointer;
+}
+.lc-epub-contents-item:hover, .lc-epub-contents-item:focus-visible {
+  border-color: var(--ll-focus); background: var(--surface-raised);
+}
+.lc-epub-contents-item.is-current {
+  border-color: var(--ll-focus); color: var(--gold-bright);
+  background: var(--surface-raised); font-weight: 650;
 }

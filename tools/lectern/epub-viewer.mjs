@@ -24,9 +24,51 @@ function flattenToc(items, depth = 0, out = []) {
   return out;
 }
 
+function normalizedHref(value) {
+  if (!value) return '';
+  let href = String(value).split(/[?#]/, 1)[0].replace(/\\/g, '/');
+  try { href = decodeURIComponent(href); } catch {}
+  return href.replace(/^\/+/, '').replace(/\/+/g, '/').toLowerCase();
+}
+
+function hrefMatches(left, right) {
+  const a = normalizedHref(left);
+  const b = normalizedHref(right);
+  return Boolean(a && b && (a === b || a.endsWith('/' + b) || b.endsWith('/' + a)));
+}
+
 function currentLocation(rendition) {
   try { return rendition.currentLocation()?.start || null; }
   catch { return null; }
+}
+
+function tocItemForLocation(toc, start, spine) {
+  if (!start) return null;
+  const spineHref = Number.isInteger(start.index)
+    ? spine?.spineItems?.[start.index]?.href || ''
+    : '';
+  return toc.find(item => hrefMatches(item.href, start.href) || hrefMatches(item.href, spineHref)) || null;
+}
+
+function progressForLocation(start, spine, fallbackHref = '') {
+  const reported = Number(start?.percentage);
+  if (Number.isFinite(reported) && reported > 0) return Math.max(0, Math.min(1, reported));
+  const spineItems = spine?.spineItems || [];
+  const linearItems = spineItems.filter(item => item.linear !== false && item.linear !== 'no' && !item.properties?.includes('nav'));
+  const currentHref = fallbackHref || (Number.isInteger(start?.index) ? spineItems[start.index]?.href : start?.href);
+  const currentIndex = linearItems.findIndex(item => hrefMatches(item.href, currentHref) || (!fallbackHref && hrefMatches(item.href, start?.href)));
+  if (currentIndex < 0 || !linearItems.length) return Number.isFinite(reported) ? Math.max(0, Math.min(1, reported)) : 0;
+  return Math.max(0, Math.min(1, currentIndex / linearItems.length));
+}
+
+function setReadingProgress(progress, percentage) {
+  const bounded = Math.max(0, Math.min(1, Number(percentage) || 0));
+  const percentLabel = Math.round(bounded * 100);
+  progress.value = percentLabel;
+  progress.setAttribute('aria-valuenow', String(percentLabel));
+  progress.setAttribute('aria-valuetext', percentLabel + '% read');
+  const label = progress.parentElement?.querySelector('.lc-epub-progress-label');
+  if (label) label.textContent = percentLabel + '%';
 }
 
 function highlightStyle(annotation) {
@@ -77,12 +119,46 @@ export async function openEpubViewer(host, {
     const selectionActions = el('div', { class: 'lc-epub-selection', hidden: true });
     const status = el('p', { class: 'lc-epub-status', role: 'status', 'aria-live': 'polite' });
     const title = el('div', { class: 'lc-epub-chapter-title' }, 'Loading book…');
+    const progress = el('progress', {
+      class: 'lc-epub-reading-progress',
+      max: 100,
+      value: 0,
+      role: 'progressbar',
+      'aria-label': 'Book reading progress',
+      'aria-valuetext': '0% read'
+    });
+    const progressLabel = el('span', { class: 'lc-epub-progress-label' }, '0%');
+    const progressRow = el('div', { class: 'lc-epub-progress-row' }, progress, progressLabel);
 
+    let requestedTocHref = '';
     const chapterSelect = el('select', { class: 'lc-epub-chapters', 'aria-label': 'Go to chapter' });
     chapterSelect.append(el('option', { value: '' }, 'Contents'));
     toc.forEach(item => chapterSelect.append(el('option', { value: item.href }, `${'— '.repeat(item.depth)}${item.label}`)));
+    async function navigateToTocItem(href) {
+      const item = toc.find(entry => entry.href === href);
+      if (!item) return;
+      requestedTocHref = item.href;
+      title.textContent = item.label;
+      chapterSelect.value = item.href;
+      await rendition.display(item.href);
+      // Continuous epub.js views can be present in the document before their
+      // section becomes the visible reading position. Scroll the manager's
+      // actual container to the selected view after it has been rendered.
+      const targetView = rendition.views().find(view => hrefMatches(view.section?.href, item.href));
+      if (targetView && rendition.manager?.scrollTo) {
+        const offset = targetView.offset();
+        rendition.manager.scrollTo(offset.left, offset.top, true);
+      }
+      // Keep the chapter label and whole-book progress tied to the completed
+      // navigation request, then let relocations refine them.
+      title.textContent = item.label;
+      chapterSelect.value = item.href;
+      setReadingProgress(progress, progressForLocation(currentLocation(rendition), book.spine, item.href));
+      if (workspaceKind === 'contents') await renderWorkspace();
+    }
+
     chapterSelect.addEventListener('change', () => {
-      if (chapterSelect.value) void rendition.display(chapterSelect.value);
+      if (chapterSelect.value) void navigateToTocItem(chapterSelect.value);
     });
 
     const toolbar = el('div', { class: 'lc-epub-toolbar' },
@@ -119,11 +195,12 @@ export async function openEpubViewer(host, {
       el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void addMarker() }, 'Add marker'));
     const tabs = el('div', { class: 'lc-epub-tabs' },
       el('button', { type: 'button', class: 'lc-epub-tab is-active', onclick: () => showWorkspace('read') }, 'Read'),
+      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('contents') }, 'Contents'),
       el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('highlights') }, 'Highlights'),
       el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('notes') }, 'Notes'),
       el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('markers') }, 'Markers'));
     const layout = el('div', { class: 'lc-epub-layout' }, reader, workspace);
-    host.replaceChildren(toolbar, title, selectionActions, status, tabs, layout);
+    host.replaceChildren(toolbar, title, progressRow, selectionActions, status, tabs, layout);
 
     rendition = book.renderTo(reader, {
       width: '100%',
@@ -314,6 +391,32 @@ export async function openEpubViewer(host, {
 
     async function renderWorkspace() {
       if (workspaceKind === 'read') { workspace.replaceChildren(); return; }
+      if (workspaceKind === 'contents') {
+        const heading = el('h2', { class: 'lc-epub-contents-heading' }, 'Book contents');
+        const list = el('nav', { class: 'lc-epub-contents-list', 'aria-label': 'Book contents' });
+        if (!toc.length) {
+          list.append(el('p', { class: 'lc-epub-empty' }, 'This book does not provide a table of contents.'));
+        } else {
+          for (const item of toc) {
+            const activeItem = toc.find(entry => entry.href === requestedTocHref) ||
+              toc.find(entry => entry.href === chapterSelect.value) ||
+              tocItemForLocation(toc, currentLocation(rendition), book.spine);
+            const active = activeItem?.href === item.href;
+            list.append(el('button', {
+              type: 'button',
+              class: 'lc-epub-contents-item' + (active ? ' is-current' : ''),
+              style: '--toc-depth: ' + Math.min(item.depth, 8),
+              ...(active ? { 'aria-current': 'location' } : {}),
+              onclick: async () => {
+                await navigateToTocItem(item.href);
+                status.textContent = 'Opened ' + item.label + '.';
+              }
+            }, item.label));
+          }
+        }
+        workspace.replaceChildren(heading, list);
+        return;
+      }
       const kind = workspaceKind === 'highlights' ? 'highlight' : workspaceKind === 'markers' ? 'marker' : 'note';
       const items = annotations.filter(item => item.kind === kind).sort((a, b) => a.page - b.page || a.created - b.created);
       const list = el('div', { class: 'lc-epub-annotation-list' });
@@ -354,17 +457,22 @@ export async function openEpubViewer(host, {
     rendition.on('relocated', location => {
       const start = location?.start;
       if (!start?.cfi) return;
-      title.textContent = start.href ? start.href.split('/').pop().split('#')[0] : 'Reading';
-      if (start.href) {
-        const matching = toc.find(item => item.href.split('#')[0] === start.href.split('#')[0]);
-        if (matching) chapterSelect.value = matching.href;
-      }
+      const locationMatch = tocItemForLocation(toc, start, book.spine);
+      const requestedMatch = toc.find(item => item.href === requestedTocHref) || null;
+      const matching = requestedMatch || locationMatch ||
+        toc.find(item => item.href === chapterSelect.value) || null;
+      if (requestedMatch && locationMatch?.href === requestedMatch.href) requestedTocHref = '';
+      title.textContent = matching?.label || (start.href ? start.href.split('/').pop().split('#')[0] : 'Reading');
+      if (matching) chapterSelect.value = matching.href;
+      if (workspaceKind === 'contents') void renderWorkspace();
+      const percentage = progressForLocation(start, book.spine, requestedTocHref || chapterSelect.value);
+      setReadingProgress(progress, percentage);
       const position = {
         format: 'epub',
         cfi: start.cfi,
         href: start.href || '',
         spineIndex: Number.isInteger(start.index) ? start.index : 0,
-        percentage: Number.isFinite(start.percentage) ? start.percentage : 0
+        percentage
       };
       if (!saveReadingPosition(position)) status.textContent = 'Reading position could not be saved. Export a backup before closing this tab.';
     });

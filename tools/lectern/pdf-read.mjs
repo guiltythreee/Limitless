@@ -44,7 +44,7 @@ function fallbackFingerprint(bytes) {
   return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
 }
 
-async function readOutline(doc) {
+export async function readPdfOutline(doc) {
   if (typeof doc.getOutline !== 'function') return [];
   try {
     const tree = await doc.getOutline();
@@ -118,7 +118,7 @@ export async function readPdfPages(data, pdfjs, onProgress = () => {}) {
     let title = '';
     try { title = clean((await doc.getMetadata())?.info?.Title || ''); } catch { /* optional */ }
     const fingerprint = doc.fingerprints?.find(Boolean) || fallbackFingerprint(new Uint8Array(data));
-    const outline = await readOutline(doc);
+    const outline = await readPdfOutline(doc);
     let pageLabels = null;
     try {
       const labels = await doc.getPageLabels?.();
