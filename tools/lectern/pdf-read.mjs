@@ -65,28 +65,32 @@ export async function readPdfOutline(doc) {
       }
     }
 
-    // Prefer the chapter level. If the document has only one top-level section
-    // with nested bookmarks, use its direct children instead.
+    // Some PDFs wrap all chapters in one document-level bookmark. Keep the
+    // existing chapter-level convention, but retain deeper sections beneath it.
     let level = tree;
     if (tree.length === 1 && Array.isArray(tree[0]?.items) && tree[0].items.length > 1) {
       level = tree[0].items;
     }
-    const out = [];
-    for (const item of level) {
-      const page = await resolvePage(item);
-      if (page === null) continue;
-      const title = clean(item?.title || '');
-      if (!title) continue;
-      out.push({ p: page, title });
+
+    async function readLevel(items) {
+      const resolved = [];
+      for (const item of items || []) {
+        const page = await resolvePage(item);
+        const title = clean(item?.title || '');
+        if (page === null || !title) continue;
+        const children = await readLevel(item.items);
+        resolved.push({ p: page, title, ...(children.length ? { children } : {}) });
+      }
+      const seen = new Set();
+      return resolved
+        .sort((a, b) => a.p - b.p)
+        .filter(item => {
+          if (seen.has(item.p)) return false;
+          seen.add(item.p);
+          return true;
+        });
     }
-    const seen = new Set();
-    return out
-      .sort((a, b) => a.p - b.p)
-      .filter(item => {
-        if (seen.has(item.p)) return false;
-        seen.add(item.p);
-        return true;
-      });
+    return await readLevel(level);
   } catch {
     return [];
   }
