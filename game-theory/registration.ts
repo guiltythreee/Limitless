@@ -55,7 +55,7 @@ export const GAME_THEORY_STUDIES_REGISTRATION = {
     disciplineId: "game-theory",
     title: "Game Theory Curriculum",
     description: "An ordered pathway through the stages and topics in the canonical curriculum.",
-    sequenceLabel: GAME_THEORY_TOPICS.length + " topics",
+    summaryLabel: GAME_THEORY_TOPICS.length + " topics",
     contentIds: GAME_THEORY_TOPICS.map((topic) => topic.id),
   }],
 } satisfies StudyDisciplineRegistration;
