@@ -4,7 +4,7 @@ import { dayKey } from "../../../shared/studies/engine/time";
 import { useSyncExternalStore } from "react";
 import type { MistakeCategory } from "../../../shared/studies/mistakes";
 import { isMistakeCategory } from "../../../shared/studies/mistakes";
-import { allQuestions, grade, questionByKey, type Status } from "./questions";
+import { activeQuestions, allQuestions, grade, questionByKey, type Status } from "./questions";
 import { pathways } from "../content";
 import { buildRewardRecords, dispatchRewardUpdate, sanitiseRewardRecords, CHECKPOINT_PASS_THRESHOLD, type DifficultyTier, type RewardRecord } from "../../../shared/rewards.mjs";
 
@@ -350,7 +350,7 @@ type QuestionRecord = (typeof allQuestions)[number];
 
 // Index the canonical question bank by stable lesson ID for mastery checks.
 const QUESTIONS_BY_LESSON: Record<string, QuestionRecord[]> = {};
-for (const question of allQuestions) {
+for (const question of activeQuestions) {
   const group = QUESTIONS_BY_LESSON[question.lessonId] ?? [];
   group.push(question);
   QUESTIONS_BY_LESSON[question.lessonId] = group;
@@ -487,10 +487,10 @@ function rewardAssessment(t: TestRecord, prior: RewardRecord[]) {
   const meaningful = t.total >= 5 && t.answered >= 5;
   const completed = meaningful && t.total > 0 && t.answered === t.total;
   const quality = t.total > 0 ? Math.max(0, Math.min(1, t.score / t.total)) : 0;
-  const fullArchiveCheckpoint = t.label === "All of probability" && t.total === allQuestions.length;
+  const fullArchiveCheckpoint = t.label === "All of probability" && t.total === activeQuestions.length;
   const fullPathway = pathways.find((pathway) => `All of ${pathway.shortLabel}` === t.label);
   const fullPathwayQuestionCount = fullPathway
-    ? allQuestions.filter((question) => fullPathway.lessonIds.includes(question.lessonId)).length
+    ? activeQuestions.filter((question) => fullPathway.lessonIds.includes(question.lessonId)).length
     : 0;
   const fullPathwayCheckpoint = !!fullPathway && t.total === fullPathwayQuestionCount;
   const checkpointId = fullArchiveCheckpoint
@@ -657,4 +657,4 @@ export function latestByQuestion(attempts: Attempt[]): Record<string, Attempt> {
   }
   return out;
 }
-export const totalQuestions = allQuestions.length;
+export const totalQuestions = activeQuestions.length;
