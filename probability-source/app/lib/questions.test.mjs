@@ -505,3 +505,62 @@ test("advanced Probability lessons include guided proof and counterexample pract
     assert.ok(item.mistake, "common-mistake explanation missing in " + id);
   }
 });
+
+
+test("independent cold-solve checks for stochastic, reliability, inference and simulation assessments", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const key = (source, expectedIndex) => {
+    const item = bySource.get(source);
+    assert.ok(item, "missing reviewed question " + source);
+    assert.equal(item.answer, expectedIndex, source);
+    return item.options[item.answer];
+  };
+  const nearOption = (source, expected, tolerance, index) => {
+    const text = key(source, index);
+    const actual = Number(text.replaceAll(",", "").replace("%", ""));
+    assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
+    assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
+  };
+
+  // Branching-process extinction roots and generation probabilities.
+  nearOption("new-K08", 0.5, 1e-12, 2);
+  nearOption("new-J02", (Math.sqrt(2) - 1) / 2, 0.001, 0);
+  nearOption("new-J01", (() => {
+    let q = 0;
+    for (let i = 0; i < 200; i++) q = Math.exp(1.5 * (q - 1));
+    return q;
+  })(), 0.001, 3);
+  key("new-R07", 0);
+  assert.equal(key("new-K10", 2), "11/32");
+  nearOption("new-W29", Math.PI ** 2 / 6 - 1, 0.001, 3);
+  key("new-W28", 3);
+
+  // Queueing, renewal and reliability.
+  nearOption("new-J24", (3 / 4) ** 2, 1e-12, 0);
+  nearOption("new-R44", 1 / (4 - 3), 1e-12, 3);
+  nearOption("new-M13", (3 / 4) ** 2 / (1 - 3 / 4), 1e-12, 2);
+  nearOption("new-M14", (4 / 3) / (2 * 1), 0.001, 2);
+  nearOption("new-K11", Math.exp(-1), 0.001, 0);
+  nearOption("new-V36", 1 - (1 - Math.exp(-1)) ** 2, 0.001, 3);
+  nearOption("new-R43", 1 / 0.5 + 1 / 0.5 - 1 / 1, 1e-12, 1);
+  nearOption("new-K12", 1 / 3 + 1 / 2, 0.001, 0);
+
+  // Pattern waiting, random walks and ballot/reflection arguments.
+  key("new-P04", 1);
+  key("new-N17", 2);
+  nearOption("new-N20", 16, 0, 0);
+  nearOption("new-N22", 11 / 16, 1e-12, 1);
+  nearOption("new-N24", 2 / 5, 1e-12, 1);
+  nearOption("new-N25", 29 / 128, 1e-12, 1);
+  nearOption("new-N26", 11 / 16, 1e-12, 2);
+  nearOption("new-N27", (0.4 / 0.6) ** 2, 1e-12, 0);
+
+  // Frequentist power, exact binomial tails and simulation precision.
+  nearOption("new-H30", Math.ceil((1.96 * 2 / 0.1) ** 2), 0, 3);
+  nearOption("new-H32", 22 / 1024, 0.001, 1);
+  nearOption("new-H31", 0.912, 0.001, 2);
+  key("new-K14", 1);
+  nearOption("new-J23", 100 * Math.sqrt((1 - 0.00135) / (1000000 * 0.00135)), 0.1, 3);
+  nearOption("new-V37", (1 - 0.00135) / (0.01 * 0.00135), 10, 1);
+  nearOption("new-R30", 12 * (1 - (Math.E - 1) / 2), 0.001, 0);
+});
