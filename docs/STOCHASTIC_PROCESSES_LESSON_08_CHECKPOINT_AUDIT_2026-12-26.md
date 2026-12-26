@@ -133,18 +133,31 @@ A drift cancellation is only a formal candidate. The independent checks are:
 6. verify that every discounted traded asset is a local martingale under the resulting measure;
 7. for a claim, separately verify attainability/admissibility and any true-martingale condition needed for the expectation formula.
 
-## 11. What changes when the numeraire changes
+## 11. Change-of-numeraire density and Bayes calculation
 
-The martingale condition is imposed on prices measured in units of the chosen strictly positive numeraire \(N\):
+Let \(B,N\) be strictly positive numeraires and \(Q^B\) the measure associated with \(B\). Assume
 \[
-S_t/N_t.
+Z_t:=\frac{N_t/B_t}{N_0/B_0}
 \]
-Changing from numeraire \(B\) to \(N\) changes the discounted processes and generally changes the associated measure. Under standard numeraire-change conditions, if \(Q^B\) is the measure associated with \(B\), the density process for the \(N\)-numeraire measure has the form
+is a true \(Q^B\)-martingale with \(Z_0=1\). Define \(Q^N\) on each \(\mathcal F_t\) by
 \[
-\left.\frac{dQ^N}{dQ^B}\right|_{\mathcal F_t}
-=\frac{N_t/B_t}{N_0/B_0},
+\left.\frac{dQ^N}{dQ^B}\right|_{\mathcal F_t}=Z_t.
 \]
-provided the normalized relative-numeraire process is a true martingale under \(Q^B\). One must re-check positivity, martingale normalization and the new discounted-price martingale property. The underlying cash flows do not change; their units and probability representation do.
+The true-martingale property gives \(E_{Q^B}[Z_t]=1\) and consistency across times; strict positivity gives equivalence on each finite horizon.
+
+For a traded asset \(S\), suppose \(S/B\) is a true \(Q^B\)-martingale. Bayes' formula yields
+\[
+\begin{aligned}
+E_{Q^N}\!\left[\frac{S_T}{N_T}\middle|\mathcal F_t\right]
+&=\frac{E_{Q^B}[Z_T(S_T/N_T)\mid\mathcal F_t]}{Z_t}\\
+&=\frac{E_{Q^B}[(S_T/B_T)/(N_0/B_0)\mid\mathcal F_t]}
+{(N_t/B_t)/(N_0/B_0)}\\
+&=\frac{E_{Q^B}[S_T/B_T\mid\mathcal F_t]}{N_t/B_t}\\
+&=\frac{S_t/B_t}{N_t/B_t}
+=\frac{S_t}{N_t}.
+\end{aligned}
+\]
+Thus \(S/N\) is a true \(Q^N\)-martingale under the stated assumptions. The true-martingale property of \(N/B\) normalizes and consistently defines the new measure; strict positivity supplies equivalence; the true-martingale property of \(S/B\) supplies the conditional-expectation identity. If either process is only a local martingale, the Bayes calculation does not automatically give the required expectation identity or a probability density of mean one.
 
 ## 12. Completeness is relative to a claim space
 
