@@ -199,3 +199,16 @@ The sample space, filtration and coordinate paths are not physically modified by
 - Finite-horizon versus infinite-horizon equivalence is illustrated by the constant Brownian drift shift.
 - Novikov is treated as sufficient, not necessary.
 - No external text, exercises, solutions, code or figures are copied.
+
+
+## Primary-source verification — Girsanov and Novikov
+
+Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., §3.5, was checked directly.
+
+- Theorem 5.1 (pp. 191–193) assumes the stochastic exponential is a martingale and states that the corresponding shifted process is Brownian under each finite-horizon measure.
+- Corollary 5.2 gives the progressively measurable integrand formulation. The lesson's predictable integrand is a sufficient specialization under the usual filtration conditions.
+- Corollary 5.13 (p. 199) states Novikov's sufficient condition \(E\exp(\frac12\int_0^T\|X_s\|^2ds)<\infty\).
+- The source uses density \(\mathcal E(\int X^\top dW)\) and shift \(W-\int X\,ds\). Taking \(X=-\theta\) yields exactly the lesson's density \(\mathcal E(-\int\theta^\top dW)\) and shift \(W+\int\theta\,ds\).
+- The source explicitly distinguishes consistent finite-horizon measures from a single measure on the full sigma-field; it gives a constant-drift example where finite-horizon equivalence does not extend to infinite-horizon equivalence.
+
+The source hypotheses match the lesson's finite-horizon theorem. Novikov remains sufficient, not necessary; the lesson does not infer failure of the theorem from failure of Novikov.
