@@ -222,7 +222,7 @@ assert.equal(summary.unknown, probability.content.length, "registration must not
 const records = new Map([
   ["hc3-progress-v3", JSON.stringify({
     completed: ["sample-space"],
-    attempts: [{ q: "known-question", ts: 100 }, { q: "known-question", ts: 200 }],
+    attempts: [{ q: "sample-space:0", ts: 100 }, { q: "sample-space:0", ts: 200 }],
   })],
   ["mm-mt200-practice-v1", JSON.stringify({ "I:A1": "worked solution", "I:A2": "" })],
   ["mm-wo200-learn-v1", JSON.stringify({ "t1-01": { p: "a", c: true } })],
