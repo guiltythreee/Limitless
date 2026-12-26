@@ -72,29 +72,64 @@ dS_t=\mu S_tdt+\sigma S_tdW_t,
 \]
 so it is a global positive solution. The coefficients are globally Lipschitz with linear growth, hence the standard theorem gives pathwise uniqueness. The explicit verification establishes existence; the uniqueness theorem establishes that no other strong solution driven by the same Brownian motion differs from it.
 
-## 6. OU solution, moments and stationarity
+## 6. OU transition law, invariant distribution and stationarity
 
 For
 \[
-dX_t=\kappa(\theta-X_t)dt+\eta dW_t,
+dX_t=\kappa(\theta-X_t)dt+\eta dW_t,\qquad \kappa>0,
 \]
-multiply by \(e^{\kappa t}\). Since the integrating factor has finite variation, its quadratic covariation with \(X\) is zero:
+the integrating-factor solution is
 \[
-d(e^{\kappa t}X_t)=\kappa\theta e^{\kappa t}dt+\eta e^{\kappa t}dW_t.
+X_t=\theta+(X_0-\theta)e^{-\kappa t}
++\eta\int_0^t e^{-\kappa(t-r)}dW_r.
 \]
-Integration gives
+For \(s<t\), restart the solution at \(s\):
 \[
-X_t=\theta+(x_0-\theta)e^{-\kappa t}
-+\eta\int_0^t e^{-\kappa(t-s)}dW_s.
+X_t=\theta+(X_s-\theta)e^{-\kappa(t-s)}
++\eta\int_s^t e^{-\kappa(t-r)}dW_r.
 \]
-For \(\kappa>0\), the deterministic integral has mean zero and variance
+The final integral is independent of \(\mathcal F_s\), is Gaussian with mean zero, and has variance
 \[
-\eta^2\int_0^t e^{-2\kappa(t-s)}ds
-=\frac{\eta^2}{2\kappa}(1-e^{-2\kappa t}).
+\eta^2\int_s^t e^{-2\kappa(t-r)}dr
+=\frac{\eta^2}{2\kappa}\left(1-e^{-2\kappa(t-s)}\right).
 \]
-Thus the displayed Gaussian marginal in Lesson 4 follows. Its limit is \(N(\theta,\eta^2/(2\kappa))\). The process is stationary when it is initialized with this invariant Gaussian law, independently of future Brownian increments; a deterministic \(x_0\) gives convergence to that law but not stationarity at finite times. In stationarity, the covariance is
+Thus
 \[
-\operatorname{Cov}(X_s,X_t)=\frac{\eta^2}{2\kappa}e^{-\kappa|t-s|}.
+X_t\mid\mathcal F_s\sim
+N\!\left(
+\theta+(X_s-\theta)e^{-\kappa(t-s)},
+\frac{\eta^2}{2\kappa}(1-e^{-2\kappa(t-s)})
+\right).
+\]
+
+Set \(v=\eta^2/(2\kappa)\). If \(X_s\sim N(\theta,v)\) and the future Brownian increments are independent of \(X_s\), then \(X_t\) is Gaussian with mean \(\theta\) and variance
+\[
+e^{-2\kappa(t-s)}v+v(1-e^{-2\kappa(t-s)})=v.
+\]
+Hence \(N(\theta,v)\) is invariant. Starting the time-homogeneous Markov process with this invariant law, independently of future Brownian increments, makes all its finite-dimensional distributions invariant under time shifts; the process is strictly stationary.
+
+For a deterministic initial value \(x_0\), the one-time law is instead
+\[
+N\!\left(\theta+(x_0-\theta)e^{-\kappa t},
+v(1-e^{-2\kappa t})\right).
+\]
+It converges weakly to \(N(\theta,v)\), but is not that law at finite \(t\) unless initialized appropriately. Convergence of marginal distributions is not the same as stationarity of the process.
+
+In stationarity, for \(s\le t\), write
+\[
+X_t-\theta=e^{-\kappa(t-s)}(X_s-\theta)
++\eta\int_s^t e^{-\kappa(t-r)}dW_r.
+\]
+The second term is independent of \(X_s\), so
+\[
+\operatorname{Cov}(X_s,X_t)
+=e^{-\kappa(t-s)}\operatorname{Var}(X_s)
+=\frac{\eta^2}{2\kappa}e^{-\kappa(t-s)}.
+\]
+By symmetry,
+\[
+\boxed{\operatorname{Cov}(X_s,X_t)
+=\frac{\eta^2}{2\kappa}e^{-\kappa|t-s|}.}
 \]
 
 ## 7. Continuity of coefficients is not enough for uniqueness
