@@ -124,7 +124,7 @@
   }
 
   function selectProvider(context) {
-    const candidates = context?.providerId ? root[providerRegistryKey].filter(provider => provider.id === context.providerId) : providers;
+    const candidates = context?.providerId ? root[providerRegistryKey].filter(provider => provider.id === context.providerId) : root[providerRegistryKey];
     for (const provider of candidates) {
       try {
         if (provider.canExecute(context) === true) return provider;
