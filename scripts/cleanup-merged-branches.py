@@ -22,7 +22,7 @@ PROTECTED_NAMES = {"main", "master", "develop", "production", "staging", "releas
 BACKUP_TOKEN = re.compile(r"(?:^|[/_-])backup(?:$|[/_-])", re.IGNORECASE)
 # Bookkeys is the former name of Lectern; retain its historical work and handoffs too.
 LECTERN_TOKEN = re.compile(
-    r"(?:^|[/_-])(?:lectern|bookkeys|book-tracker|chapter-splitter)(?:$|[/_-])",
+    r"(?:^|[/_-])(?:lectern|bookkeys|book-tracker|chapter-splitter|docling-epub|epub-chapter|pdf-chapter|reader-navigation|reading-room)(?:$|[/_-])",
     re.IGNORECASE,
 )
 
