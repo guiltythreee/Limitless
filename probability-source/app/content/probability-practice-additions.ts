@@ -15,6 +15,44 @@ const practice = (
  * These are deliberately open-response exercises rather than more MCQs.
  */
 export const probabilityPracticeAdditions: Record<string, Example[]> = {
+  "conditional": [
+    practice(
+      "Derivation · The chain rule without independence",
+      "interview",
+      "Let A, B and C be events with P(A)=0.6, P(B|A)=0.5 and P(C|A∩B)=0.2. (i) Find P(A∩B∩C). (ii) If P(C|A∩Bᶜ)=0.4, find P(C|A). Explain why neither calculation requires independence.",
+      [
+        "Apply the chain rule to the three-way intersection.",
+        "For P(C|A), partition A into A∩B and A∩Bᶜ.",
+        "Use P(B|A) and its complement as the conditional mixture weights.",
+      ],
+      "P(A∩B∩C)=0.6·0.5·0.2=0.06, and P(C|A)=0.5·0.2+0.5·0.4=0.3.",
+      [
+        "The chain rule gives P(A∩B∩C)=P(A)P(B|A)P(C|A∩B)=0.6·0.5·0.2=0.06.",
+        "Within the conditional model given A, the events B and Bᶜ form a partition. Therefore P(C|A)=P(C|A∩B)P(B|A)+P(C|A∩Bᶜ)P(Bᶜ|A).",
+        "Substitute the values: 0.2(0.5)+0.4(1−0.5)=0.1+0.2=0.3.",
+        "The chain rule is an identity from repeated conditioning. The second calculation is total probability inside A. Independence is not assumed in either step.",
+      ],
+      "Multiplying P(A)P(B)P(C) would silently assume mutual independence. The correct factors are the conditional probabilities along the event history.",
+    ),
+    practice(
+      "Proof · Conditional probability is a probability measure",
+      "hard",
+      "Fix an event B with P(B)>0 and define Q(A)=P(A∩B)/P(B). Prove that Q is a probability measure on the original event σ-algebra. Identify where countable additivity of P is used.",
+      [
+        "Check non-negativity and Q(Ω)=1.",
+        "For pairwise disjoint A₁,A₂,…, intersect each set with B.",
+        "Show that the intersections remain disjoint and their union is B∩(⋃Aᵢ).",
+      ],
+      "Q is a probability measure: Q(Ω)=1, Q(A)≥0, and Q(⋃Aᵢ)=ΣQ(Aᵢ) for pairwise disjoint events. Countable additivity follows from that of P applied to Aᵢ∩B.",
+      [
+        "Since P(A∩B)≥0 and P(B)>0, Q(A)≥0. Also Q(Ω)=P(B)/P(B)=1.",
+        "If the Aᵢ are pairwise disjoint, then Aᵢ∩B are pairwise disjoint as well.",
+        "Their union is ⋃ᵢ(Aᵢ∩B)=B∩(⋃ᵢAᵢ). Countable additivity of P gives P(B∩(⋃ᵢAᵢ))=ΣᵢP(Aᵢ∩B).",
+        "Divide by P(B) to obtain Q(⋃ᵢAᵢ)=ΣᵢQ(Aᵢ). Thus Q satisfies all probability axioms.",
+      ],
+      "Checking only finite additivity is insufficient. A probability measure requires countable additivity, inherited here from P.",
+    ),
+  ],
   "conditional-independence": [
     practice(
       "Proof · Pairwise does not mean mutually independent",
