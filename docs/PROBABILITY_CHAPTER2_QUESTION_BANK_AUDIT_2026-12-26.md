@@ -483,3 +483,41 @@ The distractors deliberately separate the empirical success fraction (3/4), prio
 - Active Chapter 2: **69 questions** — 21 Conditional, 25 Conditional Independence, 11 Total Probability, 12 Bayes.
 - Historical Chapter 2: **75 entries**, including six archived questions.
 - Active Chapter 2 provisional primary-demand classification: 6 conceptual, 18 routine, 27 multi-step, 8 unfamiliar applications, 7 proofs/counterexamples, and 3 mixed-advanced. This remains a targeted classification rather than a full-bank certification.
+
+
+## Phase 12: remove a misplaced diagnostic posterior and add a count-mixture inference problem
+
+A seventh question is archived from active Total Probability practice: `total-probability:6` (`legacy-320`). It asks for the posterior probability of disease after a positive diagnostic test. That is a Bayes inference task, not a standalone total-probability assessment, and the Bayes lesson already contains diagnostic-test posterior practice. Keeping another base-rate calculation in this lesson did not add a distinct total-probability idea.
+
+The old question remains at its original index for historical review. Its replacement is appended at `total-probability:13` (`ch2-total-probability-05`).
+
+### Replacement: Poisson counts under a latent regime
+
+Let the calm regime have prior probability (2/3) and Poisson arrival rate (1) per hour; let the turbulent regime have prior probability (1/3) and rate (3) per hour. The regime is drawn once and remains fixed for the one-hour observation interval. Conditional on rate (lambda), the zero-arrival probability is (e^{-\lambda}). Thus
+[
+P(N=0)=\frac23e^{-1}+\frac13e^{-3}
+=\frac{2e^{-1}+e^{-3}}3.
+]
+Bayes' rule gives
+[
+P(\text{turbulent}\mid N=0)
+=\frac{(1/3)e^{-3}}{(2/3)e^{-1}+(1/3)e^{-3}}
+=\frac1{2e^2+1}.
+]
+The question also tests the failure of a common shortcut: replacing a random regime-specific rate by its mean (5/3) does not make the mixed-Poisson count a Poisson(5/3) variable.
+
+### Seventh retirement ledger
+
+- Retired historical key: `total-probability:6` (`legacy-320`), a diagnostic-test posterior misplaced in Total Probability.
+- New active replacement: `total-probability:13` (`ch2-total-probability-05`).
+- The six earlier retired keys remain unchanged: `conditional-independence:9`, `conditional-independence:10`, `conditional-independence:11`, `total-probability:2`, `total-probability:7`, and `bayes:5`.
+- The old key remains resolvable in historical review; no attempt, bookmark, draft, test record, or existing key was deleted or reindexed.
+- Regression coverage checks the appended source/key, correct answer, total probability expression and posterior ratio.
+
+### Catalogue after Phase 12
+
+- Active Probability bank: **639 questions** — 600 MCQ and 39 numeric-response.
+- Historical Probability catalogue: **646 entries** — 605 MCQ and 41 numeric-response, including seven archived items (five MCQs and two numeric-response items).
+- Active Chapter 2: **69 questions** — 21 Conditional, 25 Conditional Independence, 11 Total Probability, 12 Bayes.
+- Historical Chapter 2: **76 entries**, including seven archived questions.
+- Active Chapter 2 provisional primary-demand classification: 6 conceptual, 17 routine, 27 multi-step, 9 unfamiliar applications, 7 proofs/counterexamples, and 3 mixed-advanced. This is still a targeted classification, not a full-bank certification.
