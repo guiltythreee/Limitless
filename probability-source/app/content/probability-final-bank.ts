@@ -3058,7 +3058,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (C). By symmetry, P(X<Y)=1/2. The joint event has probability P(X<1/4, X<Y)=∫₀^(1/4)P(Y>x)dx=∫₀^(1/4)(1−x)dx=7/32. Therefore P(X<1/4|X<Y)=(7/32)/(1/2)=7/16. Why the other options are wrong: (A) is the joint probability before dividing by P(X<Y). (B) is the unconditional probability P(X<1/4), ignoring the information X<Y. (D) is the complementary conditional probability P(X≥1/4|X<Y).",
       "difficulty": "hard",
       "source": "ch2-conditional-04"
-    },
+    }
   ],
   "conditional-independence": [
     {
