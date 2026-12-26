@@ -46,7 +46,7 @@ permutations: { html: r`
 <p>There are \(n\) choices for the first position, \(n-1\) for the second, and so on down to 1. By the product rule the total is the factorial:</p>\[n!=n(n-1)(n-2)\cdots2\cdot1,\qquad 0!=1\]
 <p>Why \(0!=1\)? There is exactly one way to arrange nothing: do nothing.</p>
 <h3>3. Arranging r of n objects</h3>
-<p>Fill only \(r\) positions from \(n\) objects: \(n(n-1)\cdots(n-r+1)\), which equals</p>\[P(n,r)=\frac{n!}{(n-r)!}\]
+<p>For integers \(n\ge0\) and \(0\le r\le n\), fill only \(r\) positions from \(n\) distinct objects: \(n(n-1)\cdots(n-r+1)\), which equals</p>\[P(n,r)=\frac{n!}{(n-r)!}\]
 <h3>Illustration 1: a race</h3>
 <p>Gold, silver and bronze among 8 runners: \(P(8,3)=8\cdot7\cdot6=336\).</p>
 <h3>4. Repeated objects</h3>
@@ -83,7 +83,7 @@ combinations: { html: r`
 <h3>1. Order does not matter</h3>
 <p>Choosing a committee of 3 from 5 people is different from arranging 3 of them in a row. {Ann, Bo, Cy} is the same committee however you list it. A <b>combination</b> is such a selection.</p>
 <h3>2. The formula, built from permutations</h3>
-<p>Count ordered selections first: \(P(n,r)\). Each unordered group has been counted \(r!\) times (once per ordering). So divide:</p>\[\binom nr=\frac{P(n,r)}{r!}=\frac{n!}{r!\,(n-r)!}\]
+<p>For integers \(n\ge0\) and \(0\le r\le n\), count ordered selections first: \(P(n,r)\). Each unordered group has been counted \(r!\) times (once per ordering). So divide:</p>\[\binom nr=\frac{P(n,r)}{r!}=\frac{n!}{r!\,(n-r)!}\]
 <p>Read \(\binom nr\) as "n choose r". Other notations: \(C(n,r)\), \({}^nC_r\).</p>
 <h3>3. Useful facts</h3>
 <p>\(\binom n0=\binom nn=1\), \(\binom n1=n\). <b>Symmetry:</b> \(\binom nr=\binom n{n-r}\), because choosing who is in is the same as choosing who is out.</p>
@@ -104,7 +104,7 @@ combinations: { html: r`
 <h3>Illustration 5: rectangles on a chessboard</h3>
 <p>A rectangle is fixed by choosing 2 of the 9 vertical lines and 2 of the 9 horizontal lines: \(\binom92^2=36^2=1296\). Squares are counted by size: \(1^2+2^2+\dots+8^2=204\).</p>
 <h3>Illustration 6: triangles from points</h3>
-<p>10 points in a plane, of which 4 lie on one line. Any 3 points make a triangle unless they are all on the line: \(\binom{10}3-\binom43=120-4=116\).</p>
+<p>10 points in a plane, of which exactly 4 lie on one line, and no other three are collinear. Under this assumption, any 3 points make a triangle unless they are all on the line: \(\binom{10}3-\binom43=120-4=116\).</p>
 <h3>Illustration 7: poker hands</h3>
 <p>A hand is 5 cards from 52, \(2{,}598{,}960\) in all. <b>Four of a kind:</b> choose the rank, then any fifth card: \(13\times48=624\). <b>Full house:</b> \(13\binom43\times12\binom42=3744\). <b>One pair:</b> \(13\binom42\binom{12}3\,4^3=1{,}098{,}240\).</p>
 <h3>Common mistakes</h3>
@@ -157,14 +157,14 @@ quiz: [
 <p>Every share-out gives exactly one such row, and every row of 10 stars and 3 bars gives exactly one share-out. So counting share-outs is the same as counting rows.</p>
 <p>A row has \(10+3=13\) places. Choose which 3 places hold the bars and fill the rest with stars: \(\binom{13}{3}=286\).</p>
 <h3>3. The formula</h3>
-<p>The number of ways to put \(n\) identical items into \(k\) distinct boxes, empty boxes allowed, is
+<p>For integers \(n\ge0\) and \(k\ge1\), the number of ways to put \(n\) identical items into \(k\) distinct boxes, with empty boxes allowed, is
 \[\binom{n+k-1}{k-1}=\binom{n+k-1}{n}.\]
 This also counts the solutions of \(x_1+x_2+\dots+x_k=n\) in non-negative integers (where \(x_i\) is the amount in box \(i\)), and the ways to choose \(n\) objects from \(k\) types when repeats are allowed.</p>
 <h3>4. When every box must get something</h3>
-<p>If each box needs at least one item, hand one to every box first. That leaves \(n-k\) items to share freely among \(k\) boxes:
+<p>If each box needs at least one item, then \(n\ge k\) is necessary; if \(n<k\), there are no valid distributions. Hand one item to every box first. That leaves \(n-k\) items to share freely among \(k\) boxes:
 \[\binom{(n-k)+k-1}{k-1}=\binom{n-1}{k-1}.\]
 This counts the solutions of \(x_1+\dots+x_k=n\) in <i>positive</i> integers.</p>
-<p>The same trick handles any minimum amounts: set the required amounts aside, then share out what is left.</p>
+<p>The same trick handles any minimum amounts: set the required amounts aside, then share out what is left. If the required amounts already exceed \(n\), the count is zero.</p>
 <h3>5. A method</h3>
 <p><b>(1)</b> Name the boxes and say what is being shared. <b>(2)</b> Remove any guaranteed amounts so that what is left can be shared freely. <b>(3)</b> Apply \(\binom{n+k-1}{k-1}\) with the remaining \(n\). <b>(4)</b> Test the idea on a tiny case that you can list by hand.</p>
 <h3>6. When the formula does not apply</h3>
