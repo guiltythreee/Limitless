@@ -284,3 +284,14 @@ and hence \((T/h)p_h\to0\). Using
 the probability of at least one negative multiplier on the fixed horizon tends to zero as \(h\downarrow0\).
 
 The precise conclusion is therefore: negativity is possible with positive probability on every fixed grid, but this particular sign-failure probability vanishes under uniform refinement on a fixed finite horizon. It is a real finite-step defect, not evidence that the scheme fails to converge in its stated error norm.
+
+
+## Milstein theorem-hypothesis cross-check
+
+The scalar correction formula follows from the iterated Brownian integral, but the order-one convergence claim needs conditions on the derived coefficient as well as on the original drift and diffusion. In the autonomous scalar specialization of Kloeden–Platen, Theorem 10.3.5, write
+[
+c(x)=sigma(x)sigma'(x).
+]
+The theorem's coefficient conditions reduce to Lipschitz and linear-growth controls on (b), (sigma), and (c); its time-regularity conditions are automatic in the autonomous case. Under the corresponding finite-second-moment initial-data condition and common-Brownian coupling, the terminal-time RMS Milstein error is (O(h)). This is the precise scope now used in the Lesson 9 draft. A smoothness label such as “(C^3)” is not used as a substitute for checking the derived coefficient (c).
+
+The source's more general strong Itô–Taylor theorem (Theorem 10.6.3) imposes Lipschitz, smoothness and growth conditions on the associated coefficient functions in its index sets. The direct Milstein statement is therefore anchored to Theorem 10.3.5, with Theorem 10.6.3 as the general framework. The claim remains terminal-time (L^2); it is not upgraded to a multidimensional non-commutative-noise result.
