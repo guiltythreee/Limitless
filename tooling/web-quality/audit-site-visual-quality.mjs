@@ -7,13 +7,13 @@ const baseUrl = (process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4174"
 const outputDir = path.resolve(process.env.VISUAL_QUALITY_OUTPUT_DIR || "artifacts/visual-quality");
 const strict = process.env.VISUAL_QUALITY_STRICT === "1";
 const routes = [
-  { id: "home", path: "/" },
-  { id: "downloads", path: "/downloads/" },
+  { id: "home", path: "/" , backgroundArt: true},
+  { id: "downloads", path: "/downloads/" , backgroundArt: true},
   { id: "mathematics", path: "/mathematics/" },
   { id: "calculus", path: "/calculus/" },
   { id: "combinatorics", path: "/combinatorics/" },
   { id: "guesstimation", path: "/guesstimation/" },
-  { id: "humanities", path: "/humanities/" },
+  { id: "humanities", path: "/humanities/" , backgroundArt: true},
   { id: "computer-science", path: "/computer-science/" },
   { id: "probability", path: "/probability/" },
   { id: "statistics", path: "/statistics/" },
@@ -23,13 +23,13 @@ const routes = [
   { id: "linear-algebra-practice", path: "/linear-algebra/?mode=practice&lesson=vectors-linear-combinations", preparePracticeReview: true },
   { id: "logical-reasoning-practice", path: "/logical-reasoning/?mode=practice&lesson=statements-connectives", preparePracticeReview: true },
   { id: "quant-trading", path: "/quant-trading/" },
-  { id: "competition", path: "/competition/" },
+  { id: "competition", path: "/competition/" , backgroundArt: true},
   { id: "studies-gallery", path: "/studies-design-system/", themeAttribute: "data-study-theme", persistTheme: false, themeControl: "#theme-toggle" },
-  { id: "game-theory", path: "/game-theory/" },
-  { id: "codeforces", path: "/codeforces-red/" },
-  { id: "codeforces-workspace", path: "/codeforces-red/workspace.html" },
+  { id: "game-theory", path: "/game-theory/" , backgroundArt: true},
+  { id: "codeforces", path: "/codeforces-red/" , backgroundArt: true},
+  { id: "codeforces-workspace", path: "/codeforces-red/workspace.html" , backgroundArt: true},
   { id: "metallurgy", path: "/metallurgy/" },
-  { id: "lectern", path: "/tools/lectern/" },
+  { id: "lectern", path: "/tools/lectern/" , backgroundArt: true},
 ];
 const viewports = [
   { id: "desktop", width: 1365, height: 900 },
@@ -129,6 +129,19 @@ async function auditPage(route, viewport, theme) {
         documentWidth: document.documentElement.scrollWidth,
         bodyWidth: document.body?.scrollWidth ?? 0,
         title: document.title,
+        backgroundArt: (() => {
+          const element = document.querySelector(".background-art");
+          if (!element) return null;
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return {
+            opacity: Number(style.opacity),
+            image: style.backgroundImage,
+            size: style.backgroundSize,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+          };
+        })(),
         overflowNodes: [...document.querySelectorAll("body *")].map((element) => {
           const rect = element.getBoundingClientRect();
           const style = getComputedStyle(element);
@@ -150,6 +163,17 @@ async function auditPage(route, viewport, theme) {
 
       if (rendered) {
         if (rendered.theme !== theme) failures.push("Saved " + theme + " theme was not applied (data-theme=" + rendered.theme + ")");
+        if (route.backgroundArt) {
+          const artwork = rendered.backgroundArt;
+          const expectedAsset = theme === "light" ? "limitless-light-" : "limitless-dark-";
+          if (!artwork) failures.push("Shared background artwork layer is missing");
+          else {
+            if (!artwork.image.includes(expectedAsset)) failures.push("Expected " + theme + " background artwork, got " + artwork.image);
+            if (artwork.opacity < 0.3) failures.push("Background artwork is too faint to be visible (opacity=" + artwork.opacity + ")");
+            if (artwork.width < rendered.viewportWidth - 1 || artwork.height < 1) failures.push("Background artwork does not cover the viewport");
+            if (artwork.size !== "cover") failures.push("Background artwork must cover its page canvas (background-size=" + artwork.size + ")");
+          }
+        }
         if (route.persistTheme !== false && rendered.storedTheme !== theme) failures.push("Theme preference was not persisted (stored=" + rendered.storedTheme + ")");
         if (rendered.documentWidth > rendered.viewportWidth + 1 || rendered.bodyWidth > rendered.viewportWidth + 1) {
           failures.push("Page-wide horizontal overflow (viewport=" + rendered.viewportWidth +
