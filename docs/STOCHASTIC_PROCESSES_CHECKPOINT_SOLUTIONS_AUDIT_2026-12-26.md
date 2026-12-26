@@ -231,6 +231,14 @@ with equality only when \\(r=0\\). This proves uniqueness of the minimizing prof
 
 If the templates are linearly dependent, \\(G\\) is positive semidefinite rather than invertible. The constraints are feasible exactly when \\(c\\) belongs to \\(\\operatorname{Range}(G)\\): every linear relation among the templates must also hold among the target responses. When feasible, the minimum-norm profile remains unique as an element of \\(L^2\\), lies in their span, and can be written using the Moore–Penrose inverse as \\(h_*=F G^+c\\); its minimum variance is \\(c^TG^+c\\). The coefficient vector may not be unique, even though the minimizing function is.
 
+
+
+**Independent second-method verification — variational/KKT derivation.** The projection proof above is independently checked by the constrained quadratic minimisation problem in the Hilbert space \(L^2([0,T])\). With \(F:\mathbb R^m\to L^2\), the objective is \(J(h)=\frac12\|h\|_2^2\) and the constraint is \(F^*h=c\). The Lagrangian is
+\[
+\mathcal L(h,\lambda)=\frac12\langle h,h\rangle+\langle\lambda,c-F^*h\rangle.
+\]
+Stationarity in every direction \(g\in L^2\) gives \(\langle h-F\lambda,g\rangle=0\) for all \(g\), hence \(h=F\lambda\). The constraint then becomes \(G\lambda=c\). For independent templates, \(G\) is positive definite and the unique stationary point is \(\lambda=G^{-1}c\), reproducing \(h_*=FG^{-1}c\). The objective is strictly convex and the feasible set is affine, so this stationary point is the unique global minimizer. For dependent templates, feasibility is \(c\in\operatorname{Range}(F^*)=\operatorname{Range}(G)\); the minimum-norm multiplier \(G^+c\) yields \(h_*=FG^+c\). This second derivation independently confirms the profile and minimum variance; it does not rely on the Pythagorean perturbation argument.
+
 ### Problem 4 — Joint Gaussian structure of deterministic integrals
 
 For deterministic \(h_1,\ldots,h_k\in L^2([0,T])\), define
