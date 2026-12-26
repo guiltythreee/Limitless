@@ -228,11 +228,11 @@ await test("online execution rate-limits by authenticated learner and fails clos
   assert.equal(first.status, 201);
   assert.deepEqual(attempts[0], { key: TEST_USER_ID, delta: 10 });
   const poll = await worker.fetch(executionRequest("/api/code-execution/submissions/abc-123"), env);
-  assert.equal(poll.status, 201);
+  assert.equal(poll.status, 200);
   assert.deepEqual(attempts[1], { key: TEST_USER_ID, delta: 1 });
   const limited = await worker.fetch(executionRequest("/api/code-execution/submissions", "POST", payload), env);
   assert.equal(limited.status, 429);
-  assert.equal(upstreamCalls, 3, "a rate-limited request never reaches the upstream execution service");
+  assert.equal(upstreamCalls, 2, "a rate-limited request never reaches the upstream execution service");
 
   const noBinding = await worker.fetch(executionRequest("/api/code-execution/submissions", "POST", payload), {
     JUDGE0_BASE_URL: "https://judge0.example",
@@ -240,7 +240,7 @@ await test("online execution rate-limits by authenticated learner and fails clos
     SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test"
   });
   assert.equal(noBinding.status, 503);
-  assert.equal(upstreamCalls, 3);
+  assert.equal(upstreamCalls, 2);
 });
 
 await test("online execution bounds streaming request bodies before buffering them", async () => {
