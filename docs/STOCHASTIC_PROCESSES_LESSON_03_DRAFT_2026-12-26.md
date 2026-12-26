@@ -196,7 +196,12 @@ The coefficient of the mixed derivative is (a_{12}), because the double sum cont
 
 1. Starting from Itô's formula, derive \(\int_0^T W_s dW_s\) and explain exactly where the deterministic correction originates.
 2. Apply Itô's formula to (f(x)=x^6). Derive a recurrence or integral expression for \(\mathbb E[W_t^6]\), stating why the stochastic-integral expectation is legitimate.
-3. Let (X) solve (dX_t=\alpha X_tdt+\beta X_tdW_t), (X_0>0). Apply Itô's formula to \(\log X_t\), and state the interval on which the transformation is valid. Do not assume positivity without justifying it from the solution or a stopping argument.
+3. **Relative-price dynamics under correlated noise (unfamiliar application).** Let two positive processes satisfy
+\[
+dS_t^1=\mu_1S_t^1dt+\sigma_1S_t^1dW_t^1,\qquad
+dS_t^2=\mu_2S_t^2dt+\sigma_2S_t^2dW_t^2,
+\]
+where the Brownian drivers have constant correlation \(\rho\in[-1,1]\), and the initial values are positive. For \(R_t=\log(S_t^1/S_t^2)\) and \(Z_t=S_t^1/S_t^2\), derive both stochastic differentials, including the covariance term. Find the conditional law of \(R_t-R_s\), including the degenerate-variance case, and give the exact condition under which \(Z\) is a true martingale on every finite horizon. Explain why zero drift for \(R\) is not generally the martingale condition for \(Z\).
 4. **Linear transforms of correlated Brownian motion (unfamiliar application).** Let \(W^1,W^2\) be Brownian motions with instantaneous correlation \(\rho\), and define \(X_t=aW_t^1+bW_t^2\) and \(Y_t=cW_t^1+dW_t^2\). Compute \([X]_t\), \([Y]_t\), and \([X,Y]_t\). Give the exact algebraic condition for zero cross-variation. When both marginal variances are positive, explain why zero cross-variation makes the normalized processes independent Brownian motions in this jointly Gaussian setting, and why the same conclusion would not hold for arbitrary uncorrelated processes.
 5. For (f(x,y)=x^2y) and a two-dimensional diffusion with covariance matrix (a_t), write the complete Itô drift correction, including the mixed derivative contribution.
 6. Give a counterexample to the claim that an Itô integral always has a Gaussian distribution. Your example must use a predictable square-integrable integrand and explain why the resulting random variable is not Gaussian.
