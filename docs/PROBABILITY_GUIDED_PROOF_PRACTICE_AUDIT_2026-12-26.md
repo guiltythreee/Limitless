@@ -50,4 +50,4 @@ The eight new open-response problems in the Chapter 2 batch were independently r
 
 ## Scope limitation
 
-This audit verifies the 13 new guided proof exercises only. It does not certify the full 631-question Probability bank or replace the outstanding full-bank cold-solve and problem-type distribution review. Difficulty labels (easy/medium/hard) are not a substitute for classifying problem types such as routine foundations, multi-step reasoning, unfamiliar applications, proofs/counterexamples and mixed advanced problems.
+This audit verifies the 21 new guided proof exercises only. It does not certify the full 639-question Probability bank or replace the outstanding full-bank cold-solve and problem-type distribution review. Difficulty labels (easy/medium/hard) are not a substitute for classifying problem types such as routine foundations, multi-step reasoning, unfamiliar applications, proofs/counterexamples and mixed advanced problems.
