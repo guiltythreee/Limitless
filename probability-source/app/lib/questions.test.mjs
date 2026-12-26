@@ -815,3 +815,13 @@ test("importance-sampling question states the absolute-continuity support condit
   assert.match(item.question, /P is absolutely continuous with respect to Q/);
   assert.equal(item.answer, 1);
 });
+
+
+test("the repeated exactly-one event exercise now tests covariance of indicators", () => {
+  const item = allQuestions.find(({ item }) => item.source === "priority-event-04")?.item;
+  assert.ok(item);
+  assert.match(item.question, /Cov\\(I_A,I_B\\)/);
+  assert.equal(item.answer, 0);
+  assert.equal(item.options[0], "−0.02");
+  assert.match(item.explanation, /P\\(A∩B\\)−P\\(A\\)P\\(B\\)=0.20−\\(0.55\\)\\(0.40\\)=−0.02/);
+});
