@@ -207,7 +207,13 @@ The stochastic integral is well-defined locally; on finite horizons, the integra
 
 ## 10. Yamada–Watanabe conclusion
 
-Under the standard hypotheses of the Yamada–Watanabe theorem, weak existence together with pathwise uniqueness implies existence of a strong solution and uniqueness in law. This is stronger than uniqueness in law alone: it supplies a solution adapted to the originally specified Brownian driver, while also establishing that all weak solutions have the same distribution. The theorem's framework and compatibility hypotheses must be stated; the implication is not a definition.
+For the fixed initial law and the standard compatibility assumptions in the prompt, the Yamada–Watanabe theorem states
+\[
+\text{weak existence} + \text{pathwise uniqueness}
+\quad\Longrightarrow\quad
+\text{strong existence} + \text{uniqueness in law}.
+\]
+Strong existence means the solution can be realised as an adapted measurable functional of the prescribed initial input and Brownian driver; uniqueness in law says that any weak solution with the same initial law has the same process distribution. The conclusion is therefore stronger than uniqueness in law alone. The theorem's framework and compatibility hypotheses are part of the statement, not optional technical decoration.
 
 ---
 
@@ -261,3 +267,16 @@ x_0+\int_0^t\Phi_s^{-1}(c-bd)ds
 \right].
 \]
 This reverse-direction calculation verifies both the sign and the otherwise easy-to-miss \(-bd\) correction. It also confirms that the correction is forced by quadratic covariation, rather than being an arbitrary adjustment. The check is algebraically independent of the forward construction of the candidate solution, though it uses the same Itô product rule.
+
+
+## Independent verification of Problem 10 by conditional-law coupling
+
+The implication can be checked through the conditional distribution of a weak solution given its driving noise. Work first with deterministic initial value \(x_0\), and let \(\mu_w\) be a regular conditional law of the solution path \(X\) given the Brownian path \(W=w\). Under the standard compatibility condition for weak solutions, two copies \(X^1,X^2\) sampled conditionally independently from \(\mu_W\) can be placed on a common filtered space with the same Brownian driver; the compatibility condition is what preserves the Brownian property in the joint filtration.
+
+Both copies solve the same SDE with the same initial value and the same Brownian motion. Pathwise uniqueness therefore gives
+\[
+X^1=X^2\quad\text{almost surely}.
+\]
+Conditionally on \(W\), the two paths are independent with common law \(\mu_W\). A probability measure on a standard Borel path space whose two independent draws agree almost surely must be a point mass: for every measurable set \(A\), \(\mu_W(A)(1-\mu_W(A))=0\), so every such probability is either zero or one. Thus \(\mu_W\) is almost surely Dirac, and \(X\) is almost surely a measurable function of the prescribed Brownian path. This is strong existence.
+
+For two arbitrary weak solution laws with the same initial law, couple them conditionally over the same driving Brownian path (and the same initial input when it is random). The same pathwise-uniqueness argument forces the coupled solutions to agree, so their marginal path laws coincide. This gives uniqueness in law. For a random initial value, the conditioning and compatibility statement must include the initial input, with future Brownian increments independent of it. This conditional-law argument independently verifies why the theorem yields both strong existence and uniqueness in law, rather than only the latter.
