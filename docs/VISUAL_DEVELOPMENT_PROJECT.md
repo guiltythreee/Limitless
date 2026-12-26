@@ -153,3 +153,12 @@ The current visual candidate also extracts the safe, independent pieces of the c
 
 - The first 96-case run exposed two real issues: Statistics chapter links used an aria-label that omitted the visible ordinal, and Quant Trading's global navigation overflowed at the 683 px reflow width. Removed the redundant aria-label and added a two-row tablet header. The final exact-head rerun passed all 96 cases.
 - Importing the shared Studies component layer exposed an orphaned duplicate declaration in `shared/studies/tokens.css`; removed the invalid fragment. Statistics' primary action also needed an explicit button-text override because the legacy generic link selector applied an underline and low-contrast colour; fixed and regression-tested.
+
+## Cross-section light-theme and background remediation — 26 December 2026
+
+- Active implementation: [PR #1584](https://github.com/guiltythreee/Limitless/pull/1584), based directly on main `d5454b67cc694d6b51c55b3c20c298d95153ee43`. The rebase preserves the latest Codeforces catalogue/workspace work, the paste-extension download flow and Metallurgy Semester 4 additions.
+- Root causes: page-specific body backgrounds and pseudo-element veils obscured existing background artwork; Humanities, Downloads, Lectern and Game Theory lacked the shared artwork layer; Downloads lacked the global theme bootstrap/toggle; several local light-theme adapters retained dark-only text/surface roles.
+- The first rendered audit exposed five unique serious-contrast nodes across Downloads, Codeforces and Lectern. Screenshot review also identified the mixed dark/light Game Theory shell and the Codeforces background/ICPC launch-card defects. The current branch corrects those specific causes and adds detailed axe-node diagnostics to the route audit.
+- Scope: shared background visibility, Home, Humanities, Downloads, Lectern, Competition, Codeforces home/workspace and Game Theory. Dark gradients and protected Metallurgy design remain intact. Lectern's existing offline manifest is reused; the app-shell cache is bumped to v6 without changing learner documents or storage.
+- Route acceptance is expanded to 23 routes × 2 themes × 3 viewport classes = 138 rendered cases, including Downloads and the current-main Codeforces workspace route. Exact-head CI and screenshot review are pending on the rebased branch.
+- The previous-head desktop screenshots were manually inspected. No production deployment is requested or performed.

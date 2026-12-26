@@ -1,6 +1,6 @@
-# Current verified checkpoint — 26 December 2026 (Probability CI complete; semantic audit still open)
+# Current verified checkpoint — 26 December 2026 (visual remediation in progress; Probability semantic audit still open)
 
-**Verified main before this checkpoint:** `1624e7d8f588e90e46b36d6380750e48cccde808`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
+**Verified main before this checkpoint:** `d5454b67cc694d6b51c55b3c20c298d95153ee43`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
 
 ## Merged mainline
 
@@ -9,6 +9,15 @@
 - Project tracker checkpoint PR #1564 is merged.
 - The release workflows for #1556 and #1559 passed static freshness validation. The actual Worker deployment and production smoke steps were skipped, and the live-site marker succeeded. No new Worker deployment/version was created for those merges.
 - #1564 changed only this tracker. No production release was triggered.
+
+## Cross-section light-theme/background remediation — PR #1584
+
+- [PR #1584](https://github.com/guiltythreee/Limitless/pull/1584) is the current-main replacement for the earlier stale-base visual branch. It is based directly on `d5454b67cc694d6b51c55b3c20c298d95153ee43`, preserving the latest Codeforces catalogue/workspace updates, the paste-extension download flow and Metallurgy Semester 4 additions.
+- Root causes found by rendered inspection: opaque page backgrounds and stacked pseudo-element veils hid existing artwork; Humanities, Downloads, Lectern and Game Theory lacked the shared artwork layer; Downloads did not use the global theme runtime; Codeforces' ICPC launch tile retained white text on a light surface; and Lectern hint text fell below 4.5:1 contrast because of inherited opacity.
+- The implementation covers Home, Humanities, Downloads, Lectern, Competition, Codeforces home/workspace and Game Theory. It reuses the shared theme assets/tokens and Lectern's existing offline asset manifest. Dark gradients and the manually curated Metallurgy design are preserved.
+- The first rendered audit found five unique serious-contrast nodes across Downloads, Codeforces and Lectern. The desktop screenshots were inspected and exposed the Codeforces artwork and Game Theory mixed-mode defects; these are corrected in the current branch.
+- The exact-head Site Visual Quality audit now covers 23 routes × 2 themes × 3 viewport classes = 138 cases, including Downloads and the current-main Codeforces workspace. Detailed serious/critical axe nodes are emitted to the job log. Exact-head CI and screenshot review remain pending.
+- No production deployment is requested or performed.
 
 ## Probability curation — all structural/browser checks pass; deliberately blocked
 
