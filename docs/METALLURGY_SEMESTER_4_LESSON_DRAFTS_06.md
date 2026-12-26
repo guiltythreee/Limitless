@@ -185,7 +185,7 @@ The small difference is rounding. The reconstructed composition confirms the mas
 5. **Why is a calculated phase boundary not experimental proof?**  
    It depends on assessed thermodynamic descriptions and database scope; it must be validated against suitable experimental evidence.
 
-6. **An alloy is hypereutectic. Which constituent forms before the eutectic reaction?**  
+6. **For a hypereutectic Al–Si alloy, which primary phase forms before the eutectic reaction?**  
    The primary phase on the hypereutectic side forms first; in the Al–Si example, this is primary silicon.
 
 ### Checkpoint
