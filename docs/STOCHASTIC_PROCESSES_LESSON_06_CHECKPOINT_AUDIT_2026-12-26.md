@@ -1,0 +1,173 @@
+# Stochastic Processes — Lesson 6 checkpoint solution audit
+
+**Status:** internal mathematical verification. These solutions are not registered, routed, published, or exposed to learners.  
+**Scope:** all twelve checkpoints in Lesson 6, “Continuous-time martingales, localization and stopping”.
+
+---
+
+## 1. Continuous-time martingale definition
+
+A process \(M=(M_t)\) adapted to \((\mathcal F_t)\) is a martingale if:
+
+1. \(M_t\) is integrable for every \(t\), so \(\mathbb E|M_t|<\infty\);
+2. for every \(s\leq t\),
+   \[
+   \mathbb E[M_t\mid\mathcal F_s]=M_s\quad\text{a.s.}
+   \]
+
+Adaptedness is an information condition: \(M_t\) must be measurable using information available at time \(t\). Integrability is an expectation condition: conditional expectation must be well-defined. Neither follows from the other.
+
+## 2. Every martingale is a local martingale
+
+If \(M\) is a martingale, choose deterministic stopping times \(\tau_n=n\). Each stopped process \(M_{t\wedge n}\) is a martingale by optional sampling at bounded stopping times on every finite horizon. Since \(\tau_n\uparrow\infty\) almost surely, this is a localizing sequence. The converse is not part of the definition: localization controls each stopped process, but does not automatically give global integrability or preserve expectations in the limit.
+
+## 3. The square of a continuous local martingale
+
+For a continuous local martingale \(M\), Itô's formula gives
+\[
+d(M_t^2)=2M_t\,dM_t+d[M]_t.
+\]
+Therefore
+\[
+M_t^2-[M]_t
+\]
+is a local martingale (after the usual localization that makes the stochastic integral well-defined). In the continuous local-martingale setting, quadratic variation and predictable quadratic variation agree: \([M]=\langle M\rangle\). For Brownian motion, \([W]_t=t\), so \(W_t^2-t\) is a martingale.
+
+## 4. Square-integrable Itô integral
+
+If \(H\) is predictable and
+\[
+\mathbb E\int_0^T H_s^2ds<\infty,
+\]
+then
+\[
+M_t=\int_0^tH_s\,dW_s
+\]
+is a square-integrable martingale on \([0,T]\), with
+\[
+\mathbb E[M_t]=0,\qquad
+[M]_t=\langle M\rangle_t=\int_0^tH_s^2ds.
+\]
+The expected-energy condition is stronger than pathwise finite energy and is what gives the square-integrable martingale conclusion.
+
+## 5. First Brownian hitting time is a stopping time
+
+Let
+\[
+\tau_a=\inf\{t\geq0:W_t=a\},\qquad a>0.
+\]
+By continuity of Brownian paths,
+\[
+\{\tau_a\leq t\}=\left\{\sup_{0\leq s\leq t}W_s\geq a\right\}.
+\]
+The running supremum up to \(t\) is \(\mathcal F_t\)-measurable, so this event belongs to \(\mathcal F_t\) for every \(t\). Thus \(\tau_a\) is a stopping time.
+
+## 6. Bounded optional sampling
+
+If \(M\) is a right-continuous martingale and \(\sigma\leq\tau\leq T\) are stopping times bounded by a deterministic finite horizon, then, under the usual filtration and integrability hypotheses,
+\[
+\mathbb E[M_\tau\mid\mathcal F_\sigma]=M_\sigma.
+\]
+Boundedness is a substantive hypothesis. An almost-surely finite stopping time may be unbounded, and the limiting stopped variables may fail to be uniformly integrable.
+
+## 7. Brownian first-passage counterexample
+
+For \(\tau_a=\inf\{t:W_t=a\}\), the reflection principle gives
+\[
+\mathbb P(\tau_a\leq t)=2\left(1-\Phi(a/\sqrt t)\right).
+\]
+As \(t\to\infty\), this tends to one, so \(\tau_a<\infty\) almost surely. For each deterministic \(n\), bounded optional sampling gives
+\[
+\mathbb E[W_{\tau_a\wedge n}]=0.
+\]
+But continuity and almost-sure finiteness give
+\[
+W_{\tau_a\wedge n}\to W_{\tau_a}=a
+\quad\text{a.s.}
+\]
+The limit has expectation \(a\), not zero. The false inference is passing expectations through almost-sure convergence without uniform integrability or domination. In fact,
+\[
+\mathbb P(\tau_a>t)=2\Phi(a/\sqrt t)-1
+\sim \sqrt{\frac2\pi}\frac{a}{\sqrt t},
+\]
+so
+\[
+\mathbb E[\tau_a]=\int_0^\infty\mathbb P(\tau_a>t)dt=\infty.
+\]
+The stopping time is finite almost surely but has infinite mean.
+
+## 8. Uniform integrability and expectation convergence
+
+A family \(\mathcal X\) of integrable random variables is uniformly integrable if
+\[
+\lim_{K\to\infty}\sup_{X\in\mathcal X}
+\mathbb E[|X|\mathbf1_{\{|X|>K\}}]=0.
+\]
+If \(X_n\to X\) almost surely and \(\{X_n\}\) is uniformly integrable, then \(X\) is integrable and \(X_n\to X\) in \(L^1\). Consequently,
+\[
+\mathbb E[X_n]\to\mathbb E[X].
+\]
+Almost-sure convergence alone does not control the contribution from increasingly rare, increasingly large values; the Brownian first-passage stopped variables demonstrate this failure.
+
+## 9. What is needed after localizing a process
+
+From \(N^{\tau_n}\) being a martingale for each \(n\), one may conclude only a local-martingale statement. To upgrade it to a true martingale, one must:
+1. verify \(N\) is adapted and has the required path regularity;
+2. establish integrability at each fixed time;
+3. pass the stopped conditional-expectation identities to the limit;
+4. justify that passage using a valid condition, such as uniform integrability of the stopped family, domination, or a direct integrable bound.
+
+The fact that \(\tau_n\uparrow\infty\) almost surely supplies only almost-sure convergence of the stopping times. It does not supply the integrability needed in step 4.
+
+## 10. A strict local martingale: inverse three-dimensional Bessel process
+
+Let \(R_t=|x e_1+B_t|\), where \(x>0\), \(B\) is three-dimensional Brownian motion and \(e_1=(1,0,0)\). This is a three-dimensional Bessel process, which does not hit zero. Its radial SDE is
+\[
+dR_t=d\beta_t+\frac1{R_t}dt
+\]
+for a one-dimensional Brownian motion \(\beta\). Applying Itô to \(f(r)=1/r\),
+\[
+d(R_t^{-1})
+=-R_t^{-2}dR_t+R_t^{-3}dt
+=-R_t^{-2}d\beta_t.
+\]
+Thus \(M_t=1/R_t\) is a positive local martingale.
+
+It is not a true martingale. The Gaussian radial integral gives
+\[
+\mathbb E\left[\frac1{|xe_1+B_t|}\right]
+=\frac1x\left(2\Phi(x/\sqrt t)-1\right)
+<\frac1x,\qquad t>0.
+\]
+But \(M_0=1/x\). Its expectation strictly decreases, contradicting the constant-expectation property of a true martingale. This is a strict local martingale. The calculation also shows why positivity of a local martingale only gives a supermartingale conclusion, not a true-martingale conclusion.
+
+## 11. Almost-sure finiteness versus finite expected hitting time
+
+The reflection principle yields
+\[
+\mathbb P(\tau_a\leq t)=2(1-\Phi(a/\sqrt t)),
+\]
+which tends to one as \(t\to\infty\), proving \(\tau_a<\infty\) almost surely. Its survival tail is
+\[
+\mathbb P(\tau_a>t)=2\Phi(a/\sqrt t)-1
+\sim \sqrt{\frac2\pi}\frac{a}{\sqrt t}.
+\]
+The tail is asymptotic to a positive constant times \(t^{-1/2}\), whose integral diverges. By the tail-integral identity,
+\[
+\mathbb E[\tau_a]=\int_0^\infty\mathbb P(\tau_a>t)dt=\infty.
+\]
+Thus almost-sure finiteness and finite expectation are different properties.
+
+## 12. Localization versus uniform integrability
+
+Localization is a local control device: stop the process before it leaves a controlled region so that an identity can be proved for each stopped process. Uniform integrability is a limiting control condition: it prevents expectation from escaping into rare large values and permits expectation/conditional-expectation identities to pass to the limit. A localization argument without a limit theorem or uniform-integrability/dominating argument is incomplete.
+
+---
+
+## Verification record
+
+- All twelve checkpoint solutions independently derived.
+- The first-passage tail and infinite expected hitting time checked using the reflection principle and tail-integral identity.
+- The strict-local-martingale example is derived from the inverse three-dimensional Bessel process; its expectation is explicitly shown to decrease.
+- Bounded optional sampling, localization and uniform-integrability roles are kept separate.
+- No external text, exercises, solutions, code or figures are copied.
