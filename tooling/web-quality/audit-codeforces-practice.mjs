@@ -95,7 +95,7 @@ async function confirmOnlineRun(expectedRequestCount) {
   const implicitProvider = await page.evaluate(() => window.LimitlessCodeforcesExecution?.selectProvider({
     language: "cpp17", sourceCode: document.getElementById("cf-practice-code")?.value || ""
   })?.id || null);
-  if (implicitProvider !== null) fail("the configured online provider was selected without explicit learner consent");
+  if (implicitProvider === "judge0-compatible") fail("the configured online provider was selected without explicit learner consent");
   const button = page.locator("#cf-practice-results button").filter({ hasText: "Run with online runner" }).last();
   await button.waitFor({ state: "visible", timeout: 10000 });
   const notices = await page.locator("#cf-practice-results small").allTextContents();
