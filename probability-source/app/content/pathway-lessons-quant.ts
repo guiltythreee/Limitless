@@ -43,7 +43,8 @@ export const quantExtensionLessons: Lesson[] = [
     quiz: [
       { question: "X is multivariate normal and a is a fixed vector. What is the distribution of aᵀX?", options: ["A one-dimensional normal", "A chi-square", "A uniform", "It depends on the correlations only"], answer: 0, difficulty: "easy", explanation: "Linear combinations of a Gaussian vector are normal, with mean aᵀμ and variance aᵀΣa." },
       { question: "Two assets each have volatility 10%, correlation 0.2, and weights 50/50. What is the portfolio volatility?", options: ["10.00%", "7.75%", "5.00%", "12.00%"], answer: 1, difficulty: "medium", explanation: "Variance = 0.25(0.01)+0.25(0.01)+2(0.25)(0.2)(0.01)=0.005+0.001=0.006, and √0.006=7.75%." },
-      { question: "X and Y are standard normals with correlation 0.8. What is the law of Y given X=−1?", options: ["N(−0.8, 0.36)", "N(−1, 1)", "N(−0.8, 0.64)", "N(0, 0.36)"], answer: 0, difficulty: "hard", explanation: "Mean = ρx = −0.8 and variance = 1−ρ² = 1−0.64 = 0.36, a standard deviation of 0.6." }
+      { question: "X and Y are standard normals with correlation 0.8. What is the law of Y given X=−1?", options: ["N(−0.8, 0.36)", "N(−1, 1)", "N(−0.8, 0.64)", "N(0, 0.36)"], answer: 0, difficulty: "hard", explanation: "Mean = ρx = −0.8 and variance = 1−ρ² = 1−0.64 = 0.36, a standard deviation of 0.6." },
+      { question: "Let X and Y be standard jointly normal with correlation 0.6. Set U=X+Y and V=X−Y. Which statement is correct?", options: ["Cov(U,V)=0 and U,V are independent", "Cov(U,V)=0 but U,V are dependent", "Cov(U,V)=0.6 and U,V are independent", "Cov(U,V)=1.2 and U,V are dependent"], answer: 0, difficulty: "hard", explanation: "Cov(U,V)=Cov(X+Y,X−Y)=Var(X)−Var(Y)+Cov(Y,X)−Cov(X,Y)=1−1+0=0. Since (U,V) is jointly normal, zero covariance implies independence; that implication would not hold for arbitrary variables." }
     ]
   },
   {
@@ -83,7 +84,8 @@ export const quantExtensionLessons: Lesson[] = [
     quiz: [
       { question: "What does a copula describe?", options: ["The marginal distributions only", "The dependence between variables apart from their margins", "The mean vector", "The sample size"], answer: 1, difficulty: "easy", explanation: "By Sklar's theorem, a copula carries the dependence structure, and the margins are specified separately." },
       { question: "U and V are uniform on [0,1] with V=1−U. What is P(U≤0.5, V≤0.5)?", options: ["0.25", "0.5", "0", "1"], answer: 2, difficulty: "medium", explanation: "If U≤0.5 then V=1−U≥0.5, so both can be at most 0.5 only on a set of probability zero. This equals max(0.5+0.5−1,0)=0." },
-      { question: "A Gaussian copula has parameter ρ=0.5. What is Kendall's τ?", options: ["0.5", "1/3", "0.483", "0.25"], answer: 1, difficulty: "hard", explanation: "τ=(2/π)arcsin(0.5)=(2/π)(π/6)=1/3. The value 0.483 is Spearman's ρₛ, not τ." }
+      { question: "A Gaussian copula has parameter ρ=0.5. What is Kendall's τ?", options: ["0.5", "1/3", "0.483", "0.25"], answer: 1, difficulty: "hard", explanation: "τ=(2/π)arcsin(0.5)=(2/π)(π/6)=1/3. The value 0.483 is Spearman's ρₛ, not τ." },
+      { question: "U and V have Uniform(0,1) margins and copula C. At u=0.8 and v=0.7, what are the sharp Fréchet–Hoeffding bounds for C(u,v)?", options: ["0.56 ≤ C(0.8,0.7) ≤ 0.7", "0.5 ≤ C(0.8,0.7) ≤ 0.7", "0.5 ≤ C(0.8,0.7) ≤ 0.8", "0 ≤ C(0.8,0.7) ≤ 0.56"], answer: 1, difficulty: "hard", explanation: "The lower bound is max(u+v−1,0)=max(0.5,0)=0.5 and the upper bound is min(u,v)=0.7. The product 0.56 is the independence copula value, not a universal lower bound." }
     ]
   },
   {
@@ -123,13 +125,14 @@ export const quantExtensionLessons: Lesson[] = [
     quiz: [
       { question: "For a Pareto law with tail index α=1.5, which statement is correct?", options: ["Mean and variance are both finite", "The mean is finite but the variance is infinite", "The mean is infinite", "All moments are finite"], answer: 1, difficulty: "easy", explanation: "E[Xᵏ] is finite only for k<α, so with α=1.5 the mean (k=1) is finite and the variance (k=2) is infinite." },
       { question: "X is Pareto with x_m=2 and α=4. Find P(X>6).", options: ["1/3", "1/81", "1/12", "1/64"], answer: 1, difficulty: "medium", explanation: "P(X>x)=(x_m/x)^α=(2/6)⁴=(1/3)⁴=1/81." },
-      { question: "Why is a normal model risky for tail events in returns?", options: ["It has too many parameters", "Its tail falls much faster than observed return tails, so extreme moves are understated", "It cannot have a mean", "It is always skewed"], answer: 1, difficulty: "hard", explanation: "Observed returns often have heavier tails. A normal model assigns tiny probabilities to moves that happen regularly, understating risk." }
+      { question: "Why is a normal model risky for tail events in returns?", options: ["It has too many parameters", "Its tail falls much faster than observed return tails, so extreme moves are understated", "It cannot have a mean", "It is always skewed"], answer: 1, difficulty: "hard", explanation: "Observed returns often have heavier tails. A normal model assigns tiny probabilities to moves that happen regularly, understating risk." },
+      { question: "IID Pareto observations have tail P(X>x)=(2/x)^3 for x≥2. For 100 observations, which expression gives the exact probability that their maximum exceeds 10?", options: ["100·(2/10)^3", "1−(1−(2/10)^3)^100", "(1−(2/10)^3)^100", "1−(2/10)^3"], answer: 1, difficulty: "hard", explanation: "A single observation exceeds 10 with probability 0.008. Independence gives P(max≤10)=(1−0.008)^100, so the exceedance probability is its complement. The first option is only a union-bound approximation." }
     ]
   },
   {
-    id: "brownian-motion", rank: 1, title: "Brownian Motion & Geometric Brownian Motion", minutes: 28,
-    description: "Define Brownian motion as the continuous-time limit of a random walk and use its covariance, reflection principle and exponential form.",
-    objective: "Compute with Brownian increments, apply the reflection principle for the running maximum, and derive the mean, median and probabilities of geometric Brownian motion.",
+    id: "brownian-motion", rank: 1, title: "Brownian Motion, GBM & Ornstein–Uhlenbeck Processes", minutes: 36,
+    description: "Model Brownian motion as a Gaussian process, apply reflection and GBM results, and derive mean-reverting OU transitions, stationarity and half-life.",
+    objective: "Compute Brownian covariances and hitting probabilities, derive GBM moments, and analyze Gaussian mean-reverting OU transitions, stationarity and half-life.",
     body: [
       "Brownian motion is the limit of a random walk run quickly and with small steps. Take steps of size ±√Δ every Δ time units; by the central limit theorem, the position at time t converges in law to N(0,t). The limit process W has four defining features: W₀=0; increments over disjoint intervals are independent; W_t−W_s~N(0,t−s) for s<t; and its paths are continuous. From these, Var(W_t)=t and Cov(W_s,W_t)=min(s,t). For example Cov(W₁,W₃)=1, so corr(W₁,W₃)=1/√3=0.577, and Var(W₃−W₁)=2.",
       "Two martingales come from the definition. W_t itself is a martingale, because future increments have mean zero given the past. W_t²−t is also a martingale, which reflects that the variance grows linearly in time. Brownian paths are continuous but nowhere differentiable, and they have infinite total variation. Their quadratic variation is finite: over a partition of [0,T] with mesh going to zero, Σ(ΔW)² converges to T. This single fact is the source of the extra correction term in Itô's formula, and the reason ordinary calculus rules change.",
@@ -203,7 +206,8 @@ export const quantExtensionLessons: Lesson[] = [
     quiz: [
       { question: "What is E_P[dQ/dP] for a likelihood ratio between two probability measures?", options: ["0", "1", "It depends on Q", "Undefined"], answer: 1, difficulty: "easy", explanation: "E_P[dQ/dP]=Q(Ω)=1, because Q is a probability measure." },
       { question: "A stock at 100 moves to 110 or 95. The gross riskless return is 1.02. What is the risk-neutral probability of the up move?", options: ["0.4667", "0.5", "0.4", "0.6"], answer: 0, difficulty: "medium", explanation: "q=(1.02×100−95)/(110−95)=(102−95)/15=7/15=0.4667." },
-      { question: "A stock has drift 8%, the riskless rate is 2% and volatility is 20%. What is the market price of risk, and what drift does the stock have under the risk-neutral measure?", options: ["θ=0.3 and drift 2%", "θ=0.4 and drift 8%", "θ=0.3 and drift 8%", "θ=0.06 and drift 2%"], answer: 0, difficulty: "hard", explanation: "θ=(μ−r)/σ=0.06/0.2=0.3. Under Q the drift becomes r=2%; the volatility stays 20%." }
+      { question: "A stock has drift 8%, the riskless rate is 2% and volatility is 20%. What is the market price of risk, and what drift does the stock have under the risk-neutral measure?", options: ["θ=0.3 and drift 2%", "θ=0.4 and drift 8%", "θ=0.3 and drift 8%", "θ=0.06 and drift 2%"], answer: 0, difficulty: "hard", explanation: "θ=(μ−r)/σ=0.06/0.2=0.3. Under Q the drift becomes r=2%; the volatility stays 20%." },
+      { question: "Under P, two states have probabilities 1/4 and 3/4. The likelihood ratio Z=dQ/dP is 2 and 2/3 in those states, and payoff X is 10 and 4. What is E_Q[X]?", options: ["5", "6", "7", "8"], answer: 2, difficulty: "hard", explanation: "First verify E_P[Z]=(1/4)·2+(3/4)·(2/3)=1. Then E_Q[X]=E_P[ZX]=(1/4)·2·10+(3/4)·(2/3)·4=5+2=7." }
     ]
   },
   {
@@ -212,15 +216,20 @@ export const quantExtensionLessons: Lesson[] = [
     objective: "Build σ-algebras from partitions, state when limits and expectations can be exchanged, and compute conditional expectation given a σ-algebra.",
     body: [
       "A probability space is a triple (Ω,F,P). Ω is the set of outcomes. F is a σ-algebra, a collection of subsets of Ω that contains Ω, is closed under complements and is closed under countable unions. P is a measure on F with P(Ω)=1 and countable additivity: P(∪Aᵢ)=ΣP(Aᵢ) for disjoint events. Restricting to a σ-algebra is not pedantry: for the uniform distribution on [0,1] there are subsets to which no length can be assigned consistently, so not every set can be an event. The σ-algebra is the list of questions we are allowed to ask.",
-      "A σ-algebra also models information. Take Ω={1,2,3,4} and the partition {{1,2},{3,4}}. The σ-algebra it generates has 2²=4 sets: ∅, {1,2}, {3,4} and Ω. A partition into k blocks generates 2^k events. Knowing which block the outcome is in is exactly the information this σ-algebra carries. A filtration, a growing sequence of σ-algebras Fₜ, is therefore a precise way of saying how information accumulates over time, which is what the martingale lessons assumed.",
+      "A σ-algebra also models information. Take Ω={1,2,3,4} and the partition {{1,2},{3,4}}. The σ-algebra it generates has 2²=4 sets: ∅, {1,2}, {3,4} and Ω. A finite partition into k nonempty blocks generates 2^k events, one for each union of blocks. Knowing which block the outcome is in is exactly the information this σ-algebra carries. A filtration, a growing sequence of σ-algebras Fₜ, is therefore a precise way of saying how information accumulates over time, which is what the martingale lessons assumed.",
       "A random variable is a measurable function X:Ω→ℝ, meaning that {X≤x} is an event for every x. Expectation is the integral of X with respect to P. The three convergence theorems say when we can move a limit inside it. Monotone convergence: if 0≤Xₙ↑X, then E[Xₙ]↑E[X]. Dominated convergence: if Xₙ→X almost surely and |Xₙ|≤Y with E[Y]<∞, then E[Xₙ]→E[X]. Fatou's lemma: E[liminf Xₙ] ≤ liminf E[Xₙ] for Xₙ≥0. The word almost surely means outside an event of probability zero; changing a variable on such a set changes nothing about expectations.",
       "The hypotheses matter. Let U be uniform on (0,1) and Xₙ=n·1{U<1/n}. Then Xₙ→0 almost surely, since for any U>0 the indicator is eventually zero, yet E[Xₙ]=n×(1/n)=1 for every n. The expectations do not converge to E[0]=0. Dominated convergence fails because no integrable Y bounds all Xₙ: the smallest such bound is about 1/U, and E[1/U]=∫₀¹(1/u)du diverges. This is the same phenomenon as the unbounded optional-stopping example in the martingale lesson: a limit of means need not be the mean of the limit.",
+      "Uniform integrability controls tails uniformly: a family {Xᵢ} is UI when supᵢ E[|Xᵢ|·1{|Xᵢ|>K}]→0 as K→∞. If Xₙ→X in probability and {Xₙ} is UI, Vitali's theorem gives E[|Xₙ−X|]→0; almost-sure convergence is therefore enough when UI is available. Bounded expectations alone do not imply UI. In the preceding example, for every K choose n>K; then E[Xₙ·1{Xₙ>K}]=1, so the family is not UI.",
       "Conditional expectation is defined with respect to a σ-algebra G: E[X|G] is the G-measurable random variable whose average over every event in G matches that of X. When G is generated by a partition, E[X|G] is simply the block average on each block. Let Ω={1,2,3,4} be uniform and X=(1,5,2,6). Given the partition {{1,2},{3,4}}, E[X|G]=3 on {1,2} and 4 on {3,4}. The tower property holds: E[E[X|G]]=(3+4)/2=3.5=E[X]. This definition covers the continuous case too, where conditioning on an event of probability zero, such as {Y=y}, would otherwise be undefined."
     ],
     formulas: [
       { label: "σ-algebra", text: "Ω∈F; A∈F ⇒ Aᶜ∈F; A₁,A₂,…∈F ⇒ ∪Aᵢ∈F" },
       { label: "Countable additivity", text: "P(∪Aᵢ)=ΣP(Aᵢ) for disjoint Aᵢ" },
+      { label: "Monotone convergence", text: "0≤Xₙ↑X ⇒ E[Xₙ]↑E[X] (possibly +∞)" },
       { label: "Dominated convergence", text: "Xₙ→X a.s., |Xₙ|≤Y, E[Y]<∞ ⇒ E[Xₙ]→E[X]" },
+      { label: "Fatou", text: "Xₙ≥0 ⇒ E[lim inf Xₙ]≤lim inf E[Xₙ]" },
+      { label: "Uniform integrability", text: "supᵢ E[|Xᵢ|·1{|Xᵢ|>K}]→0 as K→∞" },
+      { label: "Vitali convergence", text: "Xₙ→X in probability and {Xₙ} UI ⇒ E[|Xₙ−X|]→0" },
       { label: "Tower property", text: "E[E[X|G]]=E[X]" }
     ],
     examples: [
@@ -232,7 +241,7 @@ export const quantExtensionLessons: Lesson[] = [
       { title: "When a limit cannot be exchanged", problem: "U is uniform on (0,1) and Xₙ=n·1{U<1/n}. Find lim Xₙ, E[Xₙ] and explain what fails.", steps: [
         "For any fixed U>0, Xₙ=0 once n>1/U, so Xₙ→0 almost surely.",
         "E[Xₙ]=n×P(U<1/n)=n×(1/n)=1 for all n, which does not tend to 0.",
-        "There is no integrable dominating variable: the smallest bound is about 1/U, and ∫₀¹(1/u)du diverges, so dominated convergence does not apply."
+        "There is no integrable dominating variable: the smallest bound is about 1/U, and ∫₀¹(1/u)du diverges, so dominated convergence does not apply. Fatou still gives the valid one-sided statement 0=E[lim inf Xₙ]≤lim inf E[Xₙ]=1; it does not permit equality."
       ] },
       { title: "Conditional expectation given a partition", problem: "Ω={1,2,3,4} is uniform, X=(1,5,2,6) and G is generated by {{1,2},{3,4}}. Find E[X|G] and check the tower property.", steps: [
         "On {1,2}: (1+5)/2=3. On {3,4}: (2+6)/2=4.",
@@ -243,7 +252,10 @@ export const quantExtensionLessons: Lesson[] = [
     quiz: [
       { question: "A partition of Ω into 3 blocks generates a σ-algebra with how many sets?", options: ["3", "6", "8", "9"], answer: 2, difficulty: "easy", explanation: "Each σ-algebra element is a union of blocks, and there are 2³=8 such unions (including the empty one)." },
       { question: "U is uniform on (0,1) and Xₙ=n·1{U<1/n}. What is lim E[Xₙ]?", options: ["0", "1", "∞", "1/2"], answer: 1, difficulty: "medium", explanation: "E[Xₙ]=n×(1/n)=1 for every n, even though Xₙ→0 almost surely." },
-      { question: "Why does dominated convergence fail for Xₙ=n·1{U<1/n}?", options: ["The Xₙ are not random variables", "Xₙ does not converge almost surely", "No integrable variable bounds every Xₙ", "E[Xₙ] is infinite"], answer: 2, difficulty: "hard", explanation: "The pointwise supremum behaves like 1/U, which has infinite expectation, so there is no integrable dominating variable." }
+      { question: "Why does dominated convergence fail for Xₙ=n·1{U<1/n}?", options: ["The Xₙ are not random variables", "Xₙ does not converge almost surely", "No integrable variable bounds every Xₙ", "E[Xₙ] is infinite"], answer: 2, difficulty: "hard", explanation: "The pointwise supremum behaves like 1/U, which has infinite expectation, so there is no integrable dominating variable." },
+      { question: "Let Xₙ≥0 increase pointwise to X. What does the monotone convergence theorem guarantee?", options: ["E[Xₙ] decreases to E[X]", "E[Xₙ] increases to E[X], possibly +∞", "E[Xₙ] converges only if X is bounded", "E[Xₙ] always equals E[X]"], answer: 1, difficulty: "medium", explanation: "Monotone convergence applies to a nondecreasing sequence of nonnegative measurable random variables and permits an infinite limiting expectation; no integrable dominating variable is required." },
+      { question: "If Xₙ≥0, which inequality is guaranteed by Fatou's lemma?", options: ["lim inf E[Xₙ] ≤ E[lim inf Xₙ]", "E[lim inf Xₙ] ≤ lim inf E[Xₙ]", "E[Xₙ] must converge to E[X]", "E[sup Xₙ] = sup E[Xₙ]"], answer: 1, difficulty: "hard", explanation: "Fatou gives a one-sided lower-semicontinuity inequality for nonnegative random variables. Equality or exchange of limit and expectation needs stronger hypotheses." },
+      { question: "Let U be Uniform(0,1) and Xₙ=n·1{U<1/n}. Although Xₙ→0 almost surely and E[Xₙ]=1 for every n, which condition explains why expectation convergence fails?", options: ["The family is not uniformly integrable: for every K, supₙ E[|Xₙ|1{|Xₙ|>K}]=1", "The sequence is monotone increasing", "Bounded expectations imply uniform integrability", "The sequence does not converge almost surely"], answer: 0, difficulty: "hard", explanation: "For any K choose n>K. Then Xₙ=n on an event of probability 1/n, so E[|Xₙ|1{|Xₙ|>K}]=1. The tail expectation does not vanish uniformly, hence the family is not UI; bounded first moments alone are insufficient." }
     ]
   }
 ];
