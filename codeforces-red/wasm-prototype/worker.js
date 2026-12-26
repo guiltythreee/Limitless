@@ -206,10 +206,19 @@ function clampCompilerMemory(bytes, moduleName) {
   return output;
 }
 
+// The assembled .gz files exist only in this browser's Cache Storage (the server
+// has chunks), so read them there. Some browsers do not route a nested worker's
+// requests through the service worker, which ended in HTTP 404.
+async function runtimeFile(url) {
+  const path = new URL(url, self.location.href).pathname;
+  const cached = await (await self.caches?.open('limitless-codeforces-compiler-v1'))?.match(path);
+  return cached || fetch(url);
+}
+
 async function getModule(name) {
   if (modules.has(name)) return modules.get(name);
   const promise = timed(`loading ${name}`, (async () => {
-    const response = await fetch(`${VENDOR}${name}.gz`);
+    const response = await runtimeFile(`${VENDOR}${name}.gz`);
     if (!response.ok) throw new Error(`cannot fetch ${name}.gz: HTTP ${response.status}`);
     const unpacked = await gunzip(await response.arrayBuffer());
     const bounded = name === 'clang.wasm' || name === 'wasm-ld.wasm'
@@ -225,7 +234,7 @@ async function loadSysroot() {
   if (fs) return fs;
   const next = new MemFS();
   await timed('unpacking sysroot', (async () => {
-    const response = await fetch(VENDOR + 'sysroot.tar.gz');
+    const response = await runtimeFile(VENDOR + 'sysroot.tar.gz');
     if (!response.ok) throw new Error(`cannot fetch sysroot: HTTP ${response.status}`);
     const tar = await gunzip(await response.arrayBuffer());
     untar(tar, (name, data) => {

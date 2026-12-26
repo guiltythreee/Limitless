@@ -39,6 +39,15 @@
     }
   }
 
+  // The small compiler scripts are cached with the 42 MB download. Refresh them
+  // while online so that fixes reach browsers that already downloaded it.
+  async function refreshScripts() {
+    try {
+      const cache = await root.caches.open(CACHE);
+      for (const name of FILES) await cache.put(BASE + name, await fetchFresh(BASE + name));
+    } catch { /* Offline: keep the saved copies. */ }
+  }
+
   async function isInstalled() {
     try {
       if (!(await root.caches.has(CACHE))) return false;
@@ -191,8 +200,7 @@
         enforcesOutputLimit: true,
         enforcesMemoryLimit: true
       }),
-      // Only the service worker can serve the assembled compiler files.
-      canExecute: context => context?.language === "cpp17" && Boolean(root.navigator.serviceWorker?.controller),
+      canExecute: context => context?.language === "cpp17",
       prepare: context => send(context, true),
       execute: context => send(context, false)
     });
@@ -223,10 +231,11 @@
     async function refresh() {
       installed = await isInstalled();
       if (installed) {
+        await refreshScripts();
         register();
         show(root.navigator.serviceWorker.controller
           ? "Offline C++ compiler is ready. Code runs on this device, with or without internet."
-          : "Compiler downloaded. Reload this page once to start using it.", "Remove compiler");
+          : "Offline C++ compiler is ready. Reload this page once before using it without internet.", "Remove compiler");
       } else {
         show("Offline C++ compiler is not downloaded (about 42 MB, one time).", "Download compiler");
       }
