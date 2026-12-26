@@ -270,9 +270,11 @@ assert.equal(sourceImpact.summary.requiresReview,true,
 // A shared contract or quality-engine change invalidates every declared
 // profile, even when no course-specific source file changed.
 const globalImpact = findChangedCurriculumQualityEvidence(graph, [
-  "shared/studies/curriculum-quality-parameters.json"
+  "shared/studies/curriculum-quality-parameters.json",
+  "docs/MATHEMATICS_CONTENT_STANDARD.md"
 ]);
 assert.ok(globalImpact.globalContractPaths.includes("shared/studies/curriculum-quality-parameters.json"));
+assert.ok(globalImpact.globalContractPaths.includes("docs/MATHEMATICS_CONTENT_STANDARD.md"));
 assert.ok(globalImpact.changedNodeIds.includes(profileNode));
 assert.ok(globalImpact.invalidatedNodeIds.includes(profileNode));
 assert.ok(globalImpact.invalidatedNodeIds.includes(outcomeNode),
