@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { assertCacheAssetClosure } from "../../shared/browser-acceptance/contracts.mjs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -1254,8 +1255,20 @@ try {
   // the test exercises the same visible path a learner uses from the problem list.
   await page.locator("#cf-practice-close").click();
   await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
+  // Select all on this page: ticks every row, keeps the count honest, and clears again.
+  const selectPage = page.locator("#cf-offline-select-page");
+  const rowBoxes = page.locator("#cf-problem-list [data-offline-select]");
+  const rowCount = await rowBoxes.count();
+  assert.ok(rowCount > 1, "select-all needs more than one visible problem");
+  await selectPage.check();
+  assert.equal(await page.locator("#cf-problem-list [data-offline-select]:checked").count(), rowCount);
+  assert.match(await page.locator("#cf-offline-download-selected").textContent(), new RegExp("Download " + rowCount + " selected"));
+  await selectPage.uncheck();
+  assert.equal(await page.locator("#cf-problem-list [data-offline-select]:checked").count(), 0);
+  assert.equal(await page.locator("#cf-offline-download-selected").isVisible(), false);
   await page.locator('#cf-problem-list [data-problem-menu="2000-A"] > summary').click();
   await page.locator('#cf-problem-list [data-offline-select="2000-A"]').check();
+  assert.equal(await selectPage.evaluate(box => box.indeterminate), true);
   await page.locator("#cf-next-page").click();
   await page.waitForFunction(() => {
     const toolbar = document.getElementById("cf-offline-bulk-toolbar");
