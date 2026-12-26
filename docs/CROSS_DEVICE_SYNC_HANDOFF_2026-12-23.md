@@ -284,3 +284,8 @@ production remains untouched. Compiler and CP development remain out of scope.
 - Migration filenames use standard 14-digit timestamps and are tested in the order revision/CAS → allowlist/RLS → restore-generation fence.
 - Exact-head tests are running. Independent SQL/RLS review, production backup/PITR restore evidence, closed traffic-gate rehearsal and active-client cutover review remain release gates.
 - Bookkeys and Lectern data remain device-local. No Lectern application or data files were changed.
+
+
+## Current-main correction — legacy CAS migration gap closed
+
+The earlier migration-boundary finding above is now closed in the current-main reconciliation. The allowlist migration no longer grants authenticated execution of the five-argument, unfenced RPC; it explicitly revokes that privilege. Only the third migration grants the six-argument generation-fenced RPC. The disposable PostgreSQL workflow now verifies the legacy RPC remains unavailable after migration two and that exactly one allowlisted authenticated SELECT policy exists before migration three. The Node regression suite also asserts that migration two cannot reintroduce the unfenced grant. This reduces the intermediate migration window to a fail-closed state even if the operator pauses between migrations two and three. It does not remove the requirement to keep the external traffic gate closed throughout the full sequence.
