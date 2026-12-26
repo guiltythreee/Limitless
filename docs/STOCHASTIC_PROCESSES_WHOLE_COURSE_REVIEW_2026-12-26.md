@@ -270,6 +270,6 @@ This pass independently rechecked representative derivations and theorem interfa
 3. Verify the exact Delbaen–Schachermayer NFLVR theorem formulation, admissibility convention, and finite/infinite-horizon scope against the source papers.
 4. Verify the selected Kloeden–Platen Milstein/Euler theorem hypotheses and the weak-order theorem's compact-state/smoothness assumptions against the exact edition used.
 5. Independently check every retained solution by a second method where appropriate; the representative checks above do not certify all 82 answers.
-6. Reconcile the PR branch with current main before any merge decision. GitHub currently reports the PR as not mergeable; no rebase or merge is authorized in this pass.
+6. Reconcile the PR branch with current main before any merge decision. The latest GitHub metadata snapshot now reports the PR as mergeable; this status is transient and does not authorize a rebase or merge.
 
 No taxonomy registration, route, learner-facing publication, assessment migration, learner-progress change, merge, rebase, or production deployment occurred.
