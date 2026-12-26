@@ -15,7 +15,95 @@ html[data-theme="light"] body.gt .crumb { color: var(--ll-light-subtle); }
 html[data-theme="light"] body.gt .crumb a { color: var(--ll-light-muted); }
 html[data-theme="light"] body.gt #overview > .kicker { color: color-mix(in srgb, var(--g) 45%, var(--ll-light-ink)); }
 html[data-theme="light"] body.gt #overview > .intro { color: var(--ll-light-muted); }
-</style></head><body class="gt study-neon"><header class="top"><a class="brand" href="../"><b>∞</b> LIMITLESS</a><div class="top-title"><small>STUDIES &amp; DISCIPLINES</small><strong>Game Theory</strong></div><nav class="global">      <!-- site-nav:start -->
+
+html[data-theme="light"] body.gt{
+  --l:var(--ll-line);
+  --p:color-mix(in srgb,var(--ll-surface) 94%,transparent);
+  --s:color-mix(in srgb,var(--ll-surface-raised) 94%,transparent);
+  --t:var(--ll-ink);
+  --m:var(--ll-muted);
+  --d:var(--ll-muted);
+  --g:var(--ll-gold);
+  --a:var(--ll-accent);
+  background:transparent;
+  color:var(--ll-ink);
+}
+html[data-theme="light"] body.gt .top{
+  border-color:var(--ll-line);
+  background:color-mix(in srgb,var(--ll-surface) 94%,transparent);
+}
+html[data-theme="light"] body.gt aside{
+  border-color:var(--ll-line);
+  background:color-mix(in srgb,var(--ll-surface) 94%,transparent);
+}
+html[data-theme="light"] body.gt .hero{
+  border-color:var(--ll-line);
+  background:linear-gradient(120deg,
+    color-mix(in srgb,var(--ll-surface) 94%,transparent),
+    color-mix(in srgb,var(--ll-surface-raised) 94%,transparent));
+}
+html[data-theme="light"] body.gt .stage-card,
+html[data-theme="light"] body.gt .stage-view,
+html[data-theme="light"] body.gt .topic-view,
+html[data-theme="light"] body.gt .stage-topic,
+html[data-theme="light"] body.gt .card,
+html[data-theme="light"] body.gt .resource,
+html[data-theme="light"] body.gt .lesson{
+  border-color:var(--ll-line);
+  background:var(--ll-surface);
+  color:var(--ll-ink);
+}
+html[data-theme="light"] body.gt .stage-topic,
+html[data-theme="light"] body.gt .objective{
+  background:var(--ll-surface-raised);
+}
+html[data-theme="light"] body.gt .topic-link:hover,
+html[data-theme="light"] body.gt .topic-link[aria-current="true"]{
+  border-color:var(--ll-line);
+  background:var(--ll-surface-raised);
+  color:var(--ll-ink);
+}
+html[data-theme="light"] body.gt .top-title small,
+html[data-theme="light"] body.gt .kicker,
+html[data-theme="light"] body.gt .side-label,
+html[data-theme="light"] body.gt .group-label,
+html[data-theme="light"] body.gt .stage-card small,
+html[data-theme="light"] body.gt .resource small,
+html[data-theme="light"] body.gt .lesson>h4,
+html[data-theme="light"] body.gt #overview>.kicker{
+  color:var(--ll-accent);
+}
+html[data-theme="light"] body.gt .meta span{
+  border-color:var(--ll-line);
+  color:var(--ll-muted);
+}
+html[data-theme="light"] body.gt .crumb{color:var(--ll-muted)}
+html[data-theme="light"] body.gt .crumb a,
+html[data-theme="light"] body.gt .resource a,
+html[data-theme="light"] body.gt .qa-a summary{color:var(--ll-accent)}
+html[data-theme="light"] body.gt #topic-search{
+  border-color:var(--ll-line);
+  background:var(--ll-surface-raised);
+  color:var(--ll-ink);
+}
+html[data-theme="light"] body.gt .controls button{
+  border-color:var(--ll-line);
+  color:var(--ll-ink);
+}
+html[data-theme="light"] body.gt .controls button:last-child{
+  background:var(--ll-accent);
+  color:var(--ll-accent-ink);
+}
+html[data-theme="light"] body.gt .footer{
+  border-color:var(--ll-line);
+  color:var(--ll-muted);
+}
+
+html[data-theme="light"] body.gt .brand,
+html[data-theme="light"] body.gt .top-title strong{
+  color:var(--ll-ink)!important;
+}
+</style></head><body class="gt study-neon"><div class="background-art" aria-hidden="true"></div><header class="top"><a class="brand" href="../"><b>∞</b> LIMITLESS</a><div class="top-title"><small>STUDIES &amp; DISCIPLINES</small><strong>Game Theory</strong></div><nav class="global">      <!-- site-nav:start -->
       <a href="../">Home</a>
       <a href="../#continue-learning" aria-current="page">Study</a>
       <a href="../downloads/">Downloads</a>

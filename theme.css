@@ -289,15 +289,16 @@ html[data-theme="light"] body {
   background: var(--ll-bg);
   color: var(--ll-ink);
 }
+/* Keep the dedicated light artwork visible; foreground surfaces own text contrast. */
 html[data-theme="light"] .background-art {
-  opacity: .12;
+  opacity: .78;
   animation: none;
 }
 html[data-theme="light"] body::after {
   background: linear-gradient(180deg,
-    color-mix(in srgb, var(--ll-bg) 88%, transparent) 0%,
-    color-mix(in srgb, var(--ll-bg) 82%, transparent) 55%,
-    color-mix(in srgb, var(--ll-bg) 94%, transparent) 100%);
+    color-mix(in srgb, var(--ll-bg) 16%, transparent) 0%,
+    color-mix(in srgb, var(--ll-bg) 10%, transparent) 55%,
+    color-mix(in srgb, var(--ll-bg) 22%, transparent) 100%);
 }
 html[data-theme="light"] .navbar {
   border-bottom-color: var(--ll-line);
