@@ -121,11 +121,15 @@ Stability requires \(|G(\xi)|\leq1\) for every frequency. Since \(\sin^2(\xi/2)\
 
 ## 8. Feynman–Kac conditions
 
-A classical Feynman–Kac interpretation needs a well-defined non-explosive diffusion, suitable measurability and growth/integrability controls, and enough regularity for \(u\) to be a classical \(C^{1,2}\) solution of
+A classical Feynman–Kac argument requires a non-explosive diffusion and a classical solution \(u\in C^{1,2}\) of
 \[
-u_t+\mathcal L_tu=0,\qquad u(T,x)=g(x).
+u_t+\mathcal L_tu=0,\qquad u(T,x)=g(x),
 \]
-Boundary conditions must also match the state space and the diffusion's behaviour at its boundaries. Under these conditions, Itô's formula applied to \(u(s,X_s)\), with localisation and the required expectation limit, yields
+with terminal/boundary conditions appropriate to the state space. It also requires \(g(X_T)\in L^1\) and a justification for taking expectations in Itô's formula. One transparent sufficient condition is
+\[
+\mathbb E\!\left[\int_t^T|\sigma(s,X_s)u_x(s,X_s)|^2ds\right]<\infty,
+\]
+which makes the stochastic integral a true square-integrable martingale. More general conditions can be used, but localization must be followed by a valid uniform-integrability or expectation-limit argument. A local martingale alone does not justify replacing its expectation by zero. Under these conditions,
 \[
 u(t,x)=\mathbb E[g(X_T)\mid X_t=x].
 \]
@@ -164,7 +168,8 @@ The experiment can support the predicted rate for the tested model. It cannot pr
 - All ten checkpoint solutions derived independently from the displayed schemes and assumptions.
 - Verified GBM Euler negativity probability is strictly positive for every fixed step when \(\sigma>0\).
 - Verified OU Euler stability factor and exact-transition variance.
-- Verified scalar Milstein iterated-integral correction.
+- Verified scalar Milstein iterated-integral correction; its order-one theorem must be read with its stated scalar, coefficient-regularity and terminal-time norm restrictions.
+- Verified that the classical Feynman–Kac expectation step needs a true-martingale or justified localization argument, not merely a local-martingale identity.
 - Verified heat-equation Fourier amplification factor and \(r\leq1/2\) stability condition.
 - Verified error-balance scaling \(M\asymp h^{-2}\) when weak bias is \(O(h)\).
 - No numerical experiment is presented as proof of convergence.
