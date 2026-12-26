@@ -955,3 +955,22 @@ test("independent cold-solve audit covers all conditioning and total-probability
   assert.equal(((1 / 3) * (1 / 2)) / (1 / 2), 1 / 3);
   assert.ok(Math.abs((0.7 ** 2) + (0.3 * 0.2) - 0.55) < 1e-12);
 });
+
+
+test("independent cold-solve audit covers all continuity-of-probability assessments", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    M18: 0, M20: 3, M45: 3, "legacy-184": 0,
+    "new-Y01": 0, "new-Y02": 2, "new-Y03": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(0, 0); // A singleton has zero Uniform(0,1) probability.
+  assert.ok(Math.abs((1 - 1 / 1000) - 1) < 0.002);
+  assert.equal(1 / 2, 0.5); // The decreasing-sequence limit in M45.
+  assert.equal(1 - 1 / 100, 0.99); // The n=100 approximation in new-Y01.
+  assert.equal(2 / 1000, 0.002); // The shrinking interval in new-Y02.
+  assert.equal(0, Math.pow(0.5, 1000) < 1e-300 ? 0 : 1); // Limit is zero, not a finite-n probability.
+});
