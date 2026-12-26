@@ -808,6 +808,23 @@ async function codeExecution(request, url, env, match) {
     };
   }
 
+  const clientIp = (request.headers.get("CF-Connecting-IP") || "").trim();
+  if (!clientIp) return json({ error: "The execution request could not be rate-limited." }, 503);
+  if (typeof env.CODE_EXECUTION_RATE_LIMITER?.limit !== "function") {
+    return json({ error: "Online execution rate limiting is not configured." }, 503);
+  }
+  try {
+    const rate = await env.CODE_EXECUTION_RATE_LIMITER.limit({
+      key: clientIp,
+      // Submission creation is more expensive than polling an existing token.
+      delta: token ? 1 : 10,
+    });
+    if (!rate?.success) return json({ error: "Online execution is temporarily rate-limited. Wait briefly and retry." }, 429);
+  } catch {
+    // Fail closed: never forward code to a paid upstream when the abuse guard is unavailable.
+    return json({ error: "Online execution protection is temporarily unavailable." }, 503);
+  }
+
   try {
     const upstream = await fetch(upstreamUrl, init);
     if (!upstream.ok) {
