@@ -459,7 +459,7 @@ export async function openEpubViewer(host, {
       title.textContent = matching?.label || (start.href ? start.href.split('/').pop().split('#')[0] : 'Reading');
       if (matching) chapterSelect.value = matching.href;
       if (workspaceKind === 'contents') void renderWorkspace();
-      const percentage = progressForLocation(start, book.spine);
+      const percentage = progressForLocation(start, book.spine, requestedTocHref || chapterSelect.value);
       setReadingProgress(progress, percentage);
       const position = {
         format: 'epub',
