@@ -4,6 +4,11 @@ import worker from "../worker.js";
 const originalFetch = globalThis.fetch;
 const originalCaches = globalThis.caches;
 const request = (path, method = "GET") => new Request("https://limitless.example" + path, { method });
+const executionRequest = (path, method = "GET", body = null, origin = "https://limitless.example") => {
+  const headers = { Origin: origin, "Sec-Fetch-Site": origin === "https://limitless.example" ? "same-origin" : "cross-site" };
+  if (body != null) headers["Content-Type"] = "application/json";
+  return new Request("https://limitless.example" + path, { method, headers, ...(body == null ? {} : { body }) });
+}
 async function test(name, fn) {
   try { await fn(); process.stdout.write("PASS " + name + "\n"); }
   catch (error) { process.stderr.write("FAIL " + name + "\n" + (error.stack || error) + "\n"); process.exitCode = 1; }
@@ -118,4 +123,71 @@ await test("does not follow redirects from Codeforces image hosts", async () => 
   };
   const response = await worker.fetch(request("/api/codeforces-problem-asset?url=" + encodeURIComponent("https://codeforces.com/image.png")), {});
   assert.equal(response.status, 502);
+});
+
+
+await test("online execution reports disabled until an owner-configured HTTPS endpoint exists", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response("unexpected"); };
+  const config = await worker.fetch(executionRequest("/api/code-execution/config"), {});
+  assert.deepEqual(await config.json(), { available: false });
+  const payload = JSON.stringify({ source_code: "int main(){}", language_id: 54, compiler_options: "-std=gnu++17", stdin: "" });
+  const submission = await worker.fetch(executionRequest("/api/code-execution/submissions", "POST", payload), {});
+  assert.equal(submission.status, 503);
+  assert.equal(calls, 0);
+});
+
+await test("online execution accepts only valid owner-configured HTTPS endpoint bases", async () => {
+  for (const invalid of ["http://judge0.example", "https://user:pass@judge0.example", "https://judge0.example/api?token=secret", "https://judge0.example/api#fragment"]) {
+    const response = await worker.fetch(executionRequest("/api/code-execution/config"), { JUDGE0_BASE_URL: invalid });
+    assert.deepEqual(await response.json(), { available: false }, invalid);
+  }
+  const valid = await worker.fetch(executionRequest("/api/code-execution/config"), { JUDGE0_BASE_URL: "https://judge0.example/api/v1/" });
+  assert.deepEqual(await valid.json(), { available: true });
+});
+
+await test("configured online execution proxies bounded GNU++17 source to the configured base URL", async () => {
+  let called = "";
+  let init;
+  globalThis.fetch = async (url, options) => {
+    called = String(url); init = options;
+    return new Response(JSON.stringify({ token: "abc-123" }), { status: 201, headers: { "Content-Type": "application/json" } });
+  };
+  const payload = { source_code: "int main(){return 0;}", language_id: 54, compiler_options: "-std=gnu++17", stdin: "42", cpu_time_limit: 99, memory_limit: 999999 };
+  const response = await worker.fetch(executionRequest("/api/code-execution/submissions", "POST", JSON.stringify(payload)), { JUDGE0_BASE_URL: "https://judge0.example/api/v1" });
+  assert.equal(response.status, 201);
+  assert.deepEqual(await response.json(), { token: "abc-123" });
+  assert.equal(called, "https://judge0.example/api/v1/submissions?base64_encoded=false&wait=false");
+  assert.equal(init.method, "POST");
+  assert.equal(init.redirect, "error");
+  assert.deepEqual(JSON.parse(init.body), {
+    source_code: payload.source_code, language_id: 54, compiler_options: "-std=gnu++17", stdin: "42",
+    cpu_time_limit: 2, cpu_extra_time: 1, memory_limit: 256000
+  });
+});
+
+await test("configured online execution polls only the token path and returns bounded result fields", async () => {
+  let called = "";
+  let init;
+  globalThis.fetch = async (url, options) => {
+    called = String(url); init = options;
+    return new Response(JSON.stringify({ token: "abc-123", stdout: "42", stderr: "", compile_output: null, status: { id: 3, description: "Accepted" }, exit_code: 0, time: "0.01", memory: 1024 }), { headers: { "Content-Type": "application/json" } });
+  };
+  const response = await worker.fetch(executionRequest("/api/code-execution/submissions/abc-123"), { JUDGE0_BASE_URL: "https://judge0.example/api/v1" });
+  assert.equal(response.status, 200);
+  assert.equal(called, "https://judge0.example/api/v1/submissions/abc-123?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory,token,exit_code");
+  assert.equal(init.redirect, "error");
+  assert.deepEqual(await response.json(), { token: "abc-123", stdout: "42", stderr: "", compile_output: null, status: { id: 3, description: "Accepted" }, exit_code: 0, time: "0.01", memory: 1024 });
+});
+
+await test("online execution rejects cross-origin requests and unsupported languages before upstream access", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response("unexpected"); };
+  const env = { JUDGE0_BASE_URL: "https://judge0.example" };
+  const payload = JSON.stringify({ source_code: "print(1)", language_id: 71, stdin: "" });
+  const crossOrigin = await worker.fetch(executionRequest("/api/code-execution/submissions", "POST", payload, "https://evil.example"), env);
+  assert.equal(crossOrigin.status, 403);
+  const unsupported = await worker.fetch(executionRequest("/api/code-execution/submissions", "POST", payload), env);
+  assert.equal(unsupported.status, 400);
+  assert.equal(calls, 0);
 });

@@ -1416,6 +1416,15 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - The merge freshness gate automatically dispatched the existing Cloudflare production release workflow. Deployment run [#1851](https://github.com/guiltythreee/Limitless/actions/runs/51288992648) completed successfully. Deployed Worker version: `a7589a95-1c16-4bfa-9261-a10794d3693d`. The deployment verified published Codeforces assets, study routes, production search, Maths Trainer and open-source tooling assets. Production stress execution remains disabled until the worker-backed provider safety requirements are met.
 - Older status notes in this handoff that say tests are pending or the PR remains draft are historical checkpoints; this section is authoritative for current merge status.
 
-## 2026-12-26: Judge0 removed
+## 2026-12-26: restore the optional online-provider boundary
 
-Owner decision: the workspace no longer uses Judge0 or any remote runner. Sample, custom and stress tests run only through the on-device compiler (`codeforces-local-compiler.js`), and the Worker no longer exposes `/api/code-execution`. This supersedes earlier Judge0 notes in this document.
+PR #1566 removed the built-in remote provider and Worker proxy. That removed more than the public Judge0 dependency and did not supersede the existing hybrid execution decision.
+
+- The browser-local compiler remains the preferred provider for offline practice and all stress testing.
+- A Judge0-compatible online provider is optional and registers only when the same-origin Worker config endpoint reports that an owner-configured endpoint is available.
+- The Worker reads `JUDGE0_BASE_URL` from its environment. It is unset by default; there is no hard-coded public Judge0 endpoint, no hosted service provisioned by this change, and no production environment setting is changed.
+- The configured base URL must be HTTPS and must not contain credentials, a query string or a fragment. The Worker bounds source/input sizes, fixes GNU++17 resource limits, rejects cross-origin browser requests and does not follow upstream redirects.
+- The local compiler stays first priority. If it returns a compilation error and an online endpoint is configured, the learner can explicitly retry the suite online. The UI states that source code and test input will be sent before the retry action.
+- Sample/custom tests can use the configured online provider when no local provider is available. Stress testing remains local-only and never sends repeated candidate/reference runs to the online service.
+
+Reuse: restore the existing provider adapter and bounded Worker proxy from the pre-#1566 implementation, adapting endpoint selection to an opt-in environment binding. No compiler implementation, new dependency, database, paid service or learner-data store is added.
