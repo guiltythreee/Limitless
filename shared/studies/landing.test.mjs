@@ -23,7 +23,7 @@ const probability = flatten(createStudiesLanding(createElement, "Link", {
 }));
 assert.ok(probability.some((node) => node.type === "h1" && node.children[0] === "Probability"));
 assert.deepEqual(PROBABILITY_STUDIES_REGISTRATION.pathways, [], "Probability exposes its complete subject content without learner-facing study plans");
-assert.ok(!probability.some((node) => node.children?.includes("learning route") || node.children?.includes("learning routes")), "the shared Mathematics landing names the actual course, not a prescribed route");
+assert.ok(!JSON.stringify(probability).includes("learning route"), "the shared Mathematics landing names the actual course, not a prescribed route");
 assert.deepEqual(LINEAR_ALGEBRA_STUDIES_REGISTRATION.pathways, [], "Linear Algebra exposes no learner-facing study plans");
 assert.deepEqual(LOGICAL_REASONING_STUDIES_REGISTRATION.pathways, [], "Logical Reasoning exposes no learner-facing study plans");
 assert.deepEqual(GAME_THEORY_STUDIES_REGISTRATION.pathways, [], "Game Theory exposes no learner-facing study plans");
