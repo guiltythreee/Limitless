@@ -75,6 +75,23 @@ No exact theorem number is assigned here until the edition and the relevant text
 
 ---
 
+### 6. CIR-specific boundary classification
+
+Mendoza-Arriaga and Linetsky, “Time-Changed CIR Default Intensities with Two-Sided Mean-Reverting Jumps,” *The Annals of Applied Probability* 24(2) (2014), 811–856, DOI: https://doi.org/10.1214/13-AAP936.
+
+- Section 2, Example 2.1 (pp. 5–6 of the article): states the CIR SDE, unique strong solution, non-negativity, and the Feller threshold (2\kappa\theta\geq\sigma^2) for zero to be unattainable from a positive start; below the threshold, zero is attainable and instantaneously reflecting.
+- The same example cites Revuz and Yor (1999), Theorem IX.1.7, for the Yamada–Watanabe condition and Theorem IX.3.7 for the one-dimensional comparison result.
+- For the underlying Feller boundary classification, the paper points to Ethier and Kurtz (1986), pp. 366–367, and Borodin and Salminen (2002), Chapter II.
+
+Use this peer-reviewed article as a directly relevant CIR exposition and follow its citations to the underlying boundary-classification results. Before publication, verify the exact edition/page numbering of the cited books. Do not present the article's boundary summary as a substitute for deriving the scale/speed test in the lesson.
+
+### 7. Continuous-time FTAP primary references
+
+- Delbaen and Schachermayer, “A General Version of the Fundamental Theorem of Asset Pricing,” *Mathematische Annalen* 300 (1994), 463–520.
+- Delbaen and Schachermayer, “The Fundamental Theorem of Asset Pricing for Unbounded Stochastic Processes,” *Mathematische Annalen* 312 (1998), 215–250, DOI: https://doi.org/10.1007/s002080050220.
+
+The authors' publication record explicitly distinguishes the locally bounded case, where NFLVR is equivalent to an equivalent local-martingale measure, from the unbounded case, where the correct general statement uses an equivalent sigma-martingale measure. Use the 1998 paper for the general unbounded-process formulation and the 1994 paper for the locally bounded version. Do not assign a theorem number until the chosen original text has been checked directly.
+
 ## Lesson-to-source map and acceptance checks
 
 | Lesson | Main theorem or technical claim | Primary source sections | Independent check still required |
@@ -103,5 +120,6 @@ No exact theorem number is assigned here until the edition and the relevant text
 
 - Lessons 1–9 and their checkpoint solution audits exist as internal drafts.
 - The source crosswalk identifies the main textbook chapters and section anchors for the core theory.
-- The CIR-specific boundary reference and the exact semimartingale FTAP theorem reference still need a reviewer to verify against the chosen editions.
+- CIR boundary claims are now cross-referenced to a peer-reviewed CIR exposition and its underlying Feller/Yamada–Watanabe sources; exact cited-book edition/page details still require confirmation.
+- The continuous-time FTAP is cross-referenced to Delbaen–Schachermayer (1994, locally bounded case) and (1998, unbounded sigma-martingale extension); theorem numbering is intentionally not guessed.
 - No taxonomy, course registration, route, learner-facing question bank, progress record or production deployment has been changed.
