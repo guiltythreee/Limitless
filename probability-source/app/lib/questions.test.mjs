@@ -273,9 +273,9 @@ test("defect-category complement question states that the categories are not exh
 
 
 test("curation preserves legacy question keys and archives removed question history", () => {
-  assert.equal(Object.keys(legacyQuestionKeyByFingerprint).length, 515);
-  assert.equal(legacyArchivedQuestions.length, 52);
-  assert.equal(new Set(Object.values(legacyQuestionKeyByFingerprint)).size, 515);
+  assert.equal(Object.keys(legacyQuestionKeyByFingerprint).length, 516);
+  assert.equal(legacyArchivedQuestions.length, 51);
+  assert.equal(new Set(Object.values(legacyQuestionKeyByFingerprint)).size, 516);
 
   const activeByKey = new Map(allQuestions.map((question) => [question.key, question]));
   for (const [fingerprint, legacyKey] of Object.entries(legacyQuestionKeyByFingerprint)) {
@@ -283,19 +283,22 @@ test("curation preserves legacy question keys and archives removed question hist
     assert.ok(question, `legacy key ${legacyKey} must resolve to an active question`);
     assert.equal(questionFingerprint(question.item), fingerprint);
   }
+  const rewordedIndependence = allQuestions.find((question) => question.item.source === "independence-b09");
+  assert.ok(rewordedIndependence);
+  assert.equal(rewordedIndependence.key, "conditional-independence:16");
 
   const archivedKeys = legacyArchivedQuestions.map((question) => question.key);
-  assert.equal(new Set(archivedKeys).size, 52);
+  assert.equal(new Set(archivedKeys).size, 51);
   assert.ok(archivedKeys.every((key) => questionByKey[key]?.archived));
   assert.ok(archivedKeys.every((key) => !activeByKey.has(key)));
-  assert.equal(Object.keys(questionByKey).length, 683);
+  assert.equal(Object.keys(questionByKey).length, 682);
 });
 
 test("new Probability question keys are stable and collision-free", () => {
   const keys = allQuestions.map((question) => question.key);
   assert.equal(new Set(keys).size, 631);
   const newQuestions = allQuestions.filter((question) => question.key.includes(":new:"));
-  assert.equal(newQuestions.length, 116);
+  assert.equal(newQuestions.length, 115);
   for (const question of newQuestions) {
     assert.equal(question.key, `${question.lessonId}:new:${questionFingerprint(question.item)}`);
   }
