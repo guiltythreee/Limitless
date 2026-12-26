@@ -560,9 +560,31 @@ Therefore
 \]
 The limiting marginal is \(N(\theta,\eta^2/(2\kappa))\). The process is stationary when \(X_0\) is drawn from this invariant Gaussian distribution and is independent of future Brownian increments; then its mean is constant and its covariance is \(\frac{\eta^2}{2\kappa}e^{-\kappa|t-s|}\), depending only on the lag. A deterministic initial point gives convergence to the invariant marginal but not stationarity at finite times.
 
-### Problem 7 — Continuity is not enough
+### Problem 7 — Continuity does not imply uniqueness
 
-Continuity of \(b,\sigma\) alone does not imply Lipschitz continuity, linear growth, uniqueness or non-explosion. For non-uniqueness, the deterministic equation \(x'=\sqrt{|x|}\), \(x(0)=0\), has both the zero solution and delayed solutions that remain zero until a chosen time and then leave; the coefficient is continuous but not locally Lipschitz at zero. For failure of global existence, \(x'=x^2\), \(x(0)>0\), has the finite-time explosion derived in Problem 4. Thus theorem hypotheses must be checked rather than inferred from continuity.
+For every deterministic delay \(\tau\geq0\), define
+\[
+X_t^{(\tau)}=
+\begin{cases}
+0,&0\leq t\leq\tau,\\[2mm]
+\dfrac{(t-\tau)^2}{4},&t>\tau.
+\end{cases}
+\]
+The zero path \(X_t^{(\infty)}\equiv0\) is also a solution. For \(t\leq\tau\), the integral equation is immediate. For \(t>\tau\),
+\[
+\int_0^t\sqrt{|X_s^{(\tau)}|}\,ds
+=\int_\tau^t\frac{s-\tau}{2}\,ds
+=\frac{(t-\tau)^2}{4}
+=X_t^{(\tau)}.
+\]
+Thus every delayed path is a global continuously differentiable solution, and different choices of \(\tau\) give distinct solutions on the same probability space (the diffusion coefficient is zero). In particular, pathwise uniqueness fails.
+
+The drift \(b(x)=\sqrt{|x|}\) is continuous but is not locally Lipschitz at zero: for \(x>0\),
+\[
+\frac{|b(x)-b(0)|}{|x-0|}=\frac1{\sqrt{x}}\longrightarrow\infty
+\quad\text{as }x\downarrow0.
+\]
+The standard global-Lipschitz theorem therefore does not apply, and continuity alone cannot replace its uniqueness hypothesis. This is a non-uniqueness counterexample, not an explosion example; finite-time explosion under a locally Lipschitz coefficient is treated separately in Problem 4.
 
 ### Problem 8 — The Yamada–Watanabe modulus criterion
 
