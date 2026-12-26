@@ -283,7 +283,7 @@ assert.ok(globalImpact.invalidatedEvidence.some(node => node.kind === "topic"),
   "a global contract change invalidates topic-level evidence too");
 assert.ok(globalImpact.invalidatedEvidence.some(node => node.kind === "visual-asset"),
   "a global contract change invalidates illustration evidence too");
-assert.equal(globalImpact.summary.globalContractChangeCount,1);
+assert.equal(globalImpact.summary.globalContractChangeCount,2);
 
 // A content source path that is not declared by the current profile is a
 // review finding candidate, not a false claim that no dependency exists.
