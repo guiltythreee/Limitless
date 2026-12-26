@@ -32,16 +32,9 @@ There are two linear equalities in three unknowns. Unless the second equation is
 
 With three states, two linearly independent risky payoff constraints in addition to the cash constraint are needed to pin down a unique probability vector. More generally, for \(n\) states the state-payoff constraints must have rank \(n\) when the cash constraint is included.
 
-## 3. Binomial boundary cases and arbitrage
+## 3. Why strict positivity is necessary
 
-Let \(0<d<u\), and let the risk-free account grow by \(R>0\).
-
-- If \(R=d\), buy one share and borrow \(S_0\). Initial cost is zero. The terminal payoff is \(S_0(u-d)>0\) in the up state and zero in the down state.
-- If \(R=u\), short one share and invest \(S_0\) in the risk-free account. Initial cost is zero. The terminal payoff is zero in the up state and \(S_0(u-d)>0\) in the down state.
-- If \(R<d\), buy one share and borrow \(S_0\). The terminal payoff is at least \(S_0(d-R)>0\) in both states.
-- If \(R>u\), short one share and invest \(S_0\). The terminal payoff is at least \(S_0(R-u)>0\) in both states.
-
-Thus the no-arbitrage condition is strict: \(d<R<u\). At either boundary, the formal martingale probability \(q=(R-d)/(u-d)\) is zero or one, so it is not equivalent to a full-support physical measure.
+Let \(\Omega=\{\omega_1,\omega_2\}\), with physical probabilities \(P(\omega_1)=P(\omega_2)=1/2\). Consider a traded claim with initial price zero and terminal payoff \(H=(0,1)\). The nonnegative state-price vector \(q=(1,0)\) gives \(E_Q[H]=0\), so the martingale-price equality holds under this candidate measure. But \(q\) is not equivalent to \(P\): it assigns zero weight to \(\omega_2\), which has positive physical probability. The claim is a zero-cost arbitrage under \(P\), because it never pays negatively and pays positively in \(\omega_2\). Thus a merely nonnegative state-price vector cannot rule out arbitrage; strict positivity is essential.
 
 ## 4. Physical versus pricing probability
 
@@ -51,53 +44,25 @@ S_0=\frac1R(q\,uS_0+(1-q)dS_0),
 \]
 which gives \(q=(R-d)/(u-d)\). The physical up probability \(p\) does not appear. Holding traded prices, up/down multipliers and the numeraire fixed while changing \(p\) therefore leaves \(q\) unchanged. What changes is the physical distribution of returns, real-world expected return, likelihoods of events and physical risk estimates. A pricing measure is constrained by the no-arbitrage price relations; it is not a forecast of the real-world frequency of up moves.
 
-## 5. Replication and the risk-neutral expectation
+## 5. Conditional pricing rule from a true-martingale wealth process
 
-Let \(\Delta\) shares and \(\beta\) units of the risk-free account replicate payoffs \(H_u,H_d\):
+Let a self-financing strategy replicate \(H\) at time \(T\), and write \(\widetilde V_t=V_t/B_t\) for its discounted wealth. If \(\widetilde V\) is a true \(Q\)-martingale, then
 \[
-\Delta uS_0+\beta R=H_u,\qquad
-\Delta dS_0+\beta R=H_d.
+\widetilde V_t=E_Q[\widetilde V_T\mid\mathcal F_t].
 \]
-Subtracting,
+Replication gives \(\widetilde V_T=H/B_T\), hence
 \[
-\Delta=\frac{H_u-H_d}{S_0(u-d)}.
+V_t=B_tE_Q[H/B_T\mid\mathcal F_t].
 \]
-Substitution gives
-\[
-\beta=\frac{uH_d-dH_u}{R(u-d)}.
-\]
-The initial replication cost is
-\[
-V_0=\Delta S_0+\beta
-=\frac{H_u-H_d}{u-d}
-+\frac{uH_d-dH_u}{R(u-d)}.
-\]
-Using \(q=(R-d)/(u-d)\), direct simplification yields
-\[
-V_0=\frac1R(qH_u+(1-q)H_d).
-\]
-Thus the discounted risk-neutral expectation is exactly the cost of the replicating portfolio. In a two-state one-stock model with \(u\ne d\), every pair \((H_u,H_d)\) can be replicated.
+Attainability is used to identify the terminal wealth with the claim. The true-martingale condition is used to invoke the conditional-expectation identity. A local-martingale property alone is not sufficient.
 
-## 6. A finite-state incomplete-market example
+## 6. A finite-state complete-market example
 
-Take three states, cash, and one risky asset with
+Take three states, cash, and two risky assets. Let the cash payoff be \((1,1,1)\), the first risky payoff be \((1,0,0)\), and the second be \((0,1,0)\). Set their initial prices to \(1\), \(1/3\), and \(1/3\), respectively. The EMM constraints are
 \[
-S_0=1,\qquad S_1=(1/2,1,3/2).
+q_1+q_2+q_3=1,\qquad q_1=\frac13,\qquad q_2=\frac13,
 \]
-The EMM constraints are
-\[
-q_1+q_2+q_3=1,\qquad
-\tfrac12q_1+q_2+\tfrac32q_3=1.
-\]
-Subtracting gives \(q_1=q_3\), so
-\[
-(q_1,q_2,q_3)=(a,1-2a,a),\qquad 0<a<1/2.
-\]
-There are infinitely many strictly positive EMMs. For the nontraded payoff \(H=(1,0,0)\),
-\[
-E_Q[H]=q_1=a,
-\]
-which varies over \((0,1/2)\). The claim therefore has different EMM expectations. The market is incomplete because cash and the one risky payoff do not span all three state-contingent payoffs.
+so the unique solution is \(q=(1/3,1/3,1/3)\), which is strictly positive. The three payoff vectors span \(\mathbb R^3\). Indeed, any claim \(H=(h_1,h_2,h_3)\) is replicated by holding \(h_3\) units of cash, \(h_1-h_3\) units of asset 1, and \(h_2-h_3\) units of asset 2. This illustrates full-state completeness and uniqueness of the EMM.
 
 ## 7. Agreement on every state-contingent payoff forces equal EMMs
 
