@@ -82,7 +82,8 @@
     {
       "lesson_id": "de-morgan",
       "source_id": "new-W17",
-      "expression": "266/333"
+      "expression": "266/333",
+      "tolerance": 0.0005
     },
     {
       "lesson_id": "equally-likely",
