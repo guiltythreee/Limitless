@@ -944,7 +944,10 @@ html[data-theme="light"] .lc-note-error {
   .bt-outline { min-height: 15rem; }
   .bt-head { align-items: flex-start; }
   .bt-head h1.lc-reader-title { max-width: 100%; white-space: normal; }
-  .lc-reader { height: calc(100dvh - 9rem); min-height: 25rem; }
+  .lc-reader {
+    height: calc(100dvh - 8rem);
+    min-height: min(25rem, calc(100dvh - 8rem));
+  }
   .lc-toolbar { gap: .35rem; padding: .5rem; }
   .lc-workspace { max-height: 11rem; }
   .lc-epub-toolbar, .lc-epub-tabs { padding: .5rem; }
@@ -971,7 +974,7 @@ html[data-theme="light"] .lc-note-error {
   min-height: 0;
 }
 .lc-reader.has-workspace {
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
 }
 .lc-reader.has-workspace .lc-scroll { grid-column: 1; }
 .lc-reader.has-workspace .lc-workspace {
@@ -1192,7 +1195,7 @@ html[data-theme="light"] .bt-message {
 /* ---- reading comfort: give the page and saved work room to breathe ---- */
 .lc-reader {
   min-height: 28rem;
-  height: min(78vh, 980px);
+  height: min(84dvh, 1080px);
   border-color: var(--ll-line);
   background-color: var(--ll-surface);
 }
@@ -1283,7 +1286,7 @@ html[data-theme="light"] .bt-message {
 }
 @media (max-width: 720px) {
   .lc-reader {
-    height: 78vh;
+    height: min(84dvh, 920px);
     min-height: 26rem;
   }
   .lc-workspace {
