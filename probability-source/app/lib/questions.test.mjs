@@ -116,12 +116,12 @@ test("40 independently calculated numeric answer keys match the active bank", ()
     ["second card is an ace", 3 / 51],
     ["all the coins show heads", dieAndCoins],
     ["Find P(two heads)", (0.2 ** 2 + 0.5 ** 2 + 0.8 ** 2) / 3],
+    ["shows a 5", 2 / 3],
     ["probability Wednesday is rainy", 0.7 ** 2 + 0.3 * 0.2],
     ["exactly one of them occurs", 3 * (1/3) * (2/3) ** 2],
     ["probability that the biased coin was chosen", 0.9 / (0.9 + 0.5)],
     ["probability of three heads", (0.5 ** 3 + 0.9 ** 3) / 2],
     ["probability they are sick", 0.02 / (0.02 + 0.98 * 0.05)],
-    ["probability it came from M_3", 0.005 / (0.006 + 0.006 + 0.005)],
     ["probability that it is the two-headed coin", 0.5 / (0.5 + 0.5 * 0.5 ** 2)],
     ["probability the system works", 0.9 * (1 - 0.2 * 0.3)],
     ["P(A∩ B| C)", 1 / 2],
@@ -1501,5 +1501,5 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(questionByKey["conditional-independence:10"].item.source, "bayes-foundations-b05");
   assert.equal(questionByKey["conditional-independence:11"].item.source, "bayes-foundations-b06");
   assert.match(questionByKey["conditional-independence:10"].item.question, /M_1.*M_2.*M_3/);
-  assert.match(questionByKey["conditional-independence:11"].item.question, /double-headed/i);
+  assert.match(questionByKey["conditional-independence:11"].item.question, /two-headed/i);
 });
