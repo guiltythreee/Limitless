@@ -337,7 +337,7 @@ async function boot(seed, remoteRows, options = {}) {
     },
     setTimeout(_callback, delay) { scheduledDelays.push(delay); return ++timerId; },
     clearTimeout() {},
-    console: { warn() {}, error() {} },
+    console: { warn(...args) { process.stderr.write("[cloud-sync test warning] " + args.map(String).join(" ") + "\\n"); }, error(...args) { process.stderr.write("[cloud-sync test error] " + args.map(String).join(" ") + "\\n"); } },
     Promise,
     Map,
     JSON,
