@@ -713,11 +713,11 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
 
       <div className="learning-player-actions actionbar">
         <button className="btn-side actionbar__side" disabled={index === 0} onClick={() => onGo(index - 1)}>Previous</button>
-        {phase === "answering"
-          ? <button className="btn-main actionbar__primary" disabled={picked.length === 0} onClick={check}>Check Answer</button>
-          : <button className="btn-main actionbar__primary" onClick={retry} aria-label="Retry question" title="Start a new attempt; timer resets to zero.">
-              Retry
-            </button>}
+        {archived
+          ? <span className="btn-main actionbar__primary opacity-60" aria-label="Archived question is read only">Archived · review only</span>
+          : phase === "answering"
+            ? <button className="btn-main actionbar__primary" disabled={picked.length === 0} onClick={check}>Check Answer</button>
+            : <button className="btn-main actionbar__primary" onClick={retry} aria-label="Retry question" title="Start a new attempt; timer resets to zero.">Retry</button>}
         <button className="btn-side actionbar__side" disabled={index >= queue.length - 1} onClick={() => onGo(index + 1)}>Next</button>
       </div>
     </LearningPlayerShell>
