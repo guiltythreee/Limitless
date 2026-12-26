@@ -56,7 +56,7 @@ Under this condition, $Z$ is a martingale on $[0,T]$ and $E_P[Z_T]=1$. Novikov's
 
 Assume:
 1. $W$ is a Brownian motion under $P$ with respect to the given filtration.
-2. $\theta$ is predictable and locally square-integrable.
+2. $\theta$ is predictable and $\int_0^T\theta_s^2ds<\infty$ almost surely, so the stochastic integral and exponential are defined on the stated horizon.
 3. The stochastic exponential $Z=\mathcal E(-\int\theta\,dW)$ is a true martingale on $[0,T]$ with $E_P[Z_T]=1$.
 4. For equivalence, $Z_T>0$ $P$-almost surely.
 
