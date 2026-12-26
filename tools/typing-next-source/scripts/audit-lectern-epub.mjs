@@ -266,6 +266,9 @@ try {
   const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => {
+    if (message.text().includes("[Lectern EPUB debug]")) browserConsole.push(message.text());
+  });
   page.on("request", request => {
     if (!request.url().startsWith(origin + "/") && !request.url().startsWith("blob:")) externalRequests.push(request.url());
   });
@@ -496,7 +499,21 @@ try {
       }))
     };
   })));
-  await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two");
+  try {
+    await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two", { timeout: 8_000 });
+  } catch (error) {
+    const snapshot = await page.evaluate(() => ({
+      title: document.querySelector(".lc-epub-chapter-title")?.textContent,
+      selectedChapter: document.querySelector('select[aria-label="Go to chapter"]')?.value,
+      frames: Array.from(document.querySelectorAll(".lc-epub-page iframe")).map(frame => ({
+        src: frame.getAttribute("src"),
+        text: frame.contentDocument?.body?.innerText?.slice(0, 260)
+      }))
+    }));
+    throw new Error("EPUB chapter title did not follow Chapter Two navigation. Snapshot: " +
+      JSON.stringify(snapshot) + "; EPUB events: " + browserConsole.join(" | ") +
+      "; browser errors: " + pageErrors.join(" | ") + "; " + error.message);
+  }
   const contentsTab = page.getByRole("button", { name: "Contents", exact: true });
   await contentsTab.click();
   const contentsNav = page.getByRole("navigation", { name: "Book contents" });
