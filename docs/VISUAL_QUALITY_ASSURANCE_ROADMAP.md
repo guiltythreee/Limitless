@@ -44,6 +44,11 @@ Use the already-installed Playwright and axe-core dependencies in tooling/web-qu
 Current representative routes:
 - Home (/)
 - Mathematics (/mathematics/)
+- Calculus (/calculus/)
+- Combinatorics (/combinatorics/)
+- Guesstimation (/guesstimation/)
+- Humanities (/humanities/)
+- Computer Science (/computer-science/)
 - Probability (/probability/)
 - Statistics (/statistics/)
 - Linear Algebra (/linear-algebra/)
@@ -59,7 +64,7 @@ Current representative routes:
 - Metallurgy (/metallurgy/)
 - Lectern (/tools/lectern/)
 
-For each route, exercise saved light/dark preference at desktop (1365 px), a 683 px desktop reflow viewport (a practical proxy for 200% zoom at a 1365 px desktop width), and mobile (390 px). This produces 96 route/theme/viewport cases. The 683 px viewport is explicitly a reflow proxy, not an actual browser zoom operation. Capture screenshots as CI artifacts for human review; these are evidence, not yet an automatically approved screenshot baseline.
+For each route, exercise saved light/dark preference at desktop (1365 px), a 683 px desktop reflow viewport (a practical proxy for 200% zoom at a 1365 px desktop width), and mobile (390 px). This produces 126 route/theme/viewport cases across the 21 representative routes. The 683 px viewport is explicitly a reflow proxy, not an actual browser zoom operation. Capture screenshots as CI artifacts for human review; these are evidence, not yet an automatically approved screenshot baseline.
 
 Checks:
 - Route responds successfully and the page reaches a stable loaded state.

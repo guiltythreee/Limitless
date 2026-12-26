@@ -1,3 +1,65 @@
+# Current verified checkpoint — 26 December 2026 (visual validation complete)
+
+**Verified main:** `bcda0f1bd80f59c8a764787a511b65b8ca492f41`. The generated academic export reconciliation remains closed and deployed. The JupyterLite source-map fix, quantitative-finance mathematics repository audit and documentation checkpoint have merged.
+
+## Recently merged and verified
+
+- [PR #1550](https://github.com/guiltythreee/Limitless/pull/1550) merged as `a72c6428b0ba2379d14d5cd6c011e3c92bbf91c0`: preserves embedded JupyterLite source-map text.
+- [PR #1545](https://github.com/guiltythreee/Limitless/pull/1545) merged as `c99f9c8ce0f507e89f32b6bbd7784e1b6a5224a9`: dated quantitative-finance mathematics GitHub repository audit.
+- [PR #1552](https://github.com/guiltythreee/Limitless/pull/1552) merged as `bcda0f1bd80f59c8a764787a511b65b8ca492f41`: records the validated visual work and current Mathematics curation hold. Its post-merge Guideline checks and dashboard security/contract tests passed (runs [#51841830210](https://github.com/guiltythreee/Limitless/actions/runs/51841830210), [#51841830356](https://github.com/guiltythreee/Limitless/actions/runs/51841830356)). The dispatcher ignores `docs/**`; no production deployment was triggered.
+
+## Visual accessibility and route audit — validated on current main; release approval pending
+
+- [PR #1554](https://github.com/guiltythreee/Limitless/pull/1554) is the consolidated six-file implementation for Combinatorics, Guesstimation, Humanities and Computer Science accessibility/theme fixes plus the 21-route site audit. Exact head: `70304a15a2175e2f1e8df6407dc3f21c511d4ab6`, based directly on main `bcda0f1bd80f59c8a764787a511b65b8ca492f41`; six commits ahead, zero behind.
+- Exact-head Site Visual Quality Acceptance [run #51841972995](https://github.com/guiltythreee/Limitless/actions/runs/51841972995) passed 126 route/theme/viewport cases across 21 routes: **zero failed cases, zero serious axe findings and zero critical findings**. Screenshot/report artifact: [#17870262197](https://github.com/guiltythreee/Limitless/actions/runs/51841972995).
+- Exact-head Open-source tooling validation [run #51841973428](https://github.com/guiltythreee/Limitless/actions/runs/51841973428), all five academic export builds, isolated asset-tree assembly, Content Processing Engine, Standalone Offline Export Acceptance, P6 learning-player contracts, navigation, search, Visual Guidelines Gate, Guideline checks and Cloudflare static-asset policy checks passed.
+- Reviewed the four changed routes in light/dark desktop, 200% reflow and mobile screenshots. No clipping, horizontal overflow, broken hierarchy or theme regression observed.
+- Cloudflare PR validation's `validate-static-asset-policy` passed; its production `deploy` job was skipped for the pull-request event. **Do not merge #1554 until the repository owner approves the main-branch merge/release boundary**, because a main push may invoke the trusted freshness-gated release dispatcher.
+- Earlier overlapping PRs [#1543](https://github.com/guiltythreee/Limitless/pull/1543), [#1549](https://github.com/guiltythreee/Limitless/pull/1549), [#1551](https://github.com/guiltythreee/Limitless/pull/1551) and the previously validated but stale-base [#1553](https://github.com/guiltythreee/Limitless/pull/1553) are closed as superseded. Their branches remain preserved for provenance and recovery.
+
+## Dependency upgrade hold
+
+- [PR #692](https://github.com/guiltythreee/Limitless/pull/692), TypeScript 5.9.3 to 7.0.2 for `metallurgy-source`, is Draft on current main after Dependabot rebased it to head `b76333de33583b4acd871533544d7e88a0d97e58`.
+- Three exact-head jobs fail with the same root cause: the installed TypeScript package does not expose `transpileModule` (Metallurgy regression, Metallurgy question-quality and shared study-engine tests). Keep the upgrade blocked until all consumers are migrated to a supported transpilation boundary or the version is held. No dependency change was merged.
+
+## Mathematics content standard and curation — held for review
+
+- [PR #1542](https://github.com/guiltythreee/Limitless/pull/1542) proposes the permanent Mathematics Content Standard and a broad first curation tranche. It changes 78 files and is non-mergeable against its stale base.
+- Its own `docs/MATHEMATICS_CONTENT_CURATION_2026-12-25.md` labels the work a first pass, not a semantic certification. Independent verification of retained/new mathematical answers, full curriculum coverage and thin/empty assessment banks remains incomplete.
+- Do not merge the branch wholesale or treat structural validators as proof of mathematical correctness. Preserve its work and reconcile it separately before accepting affected question-bank changes.
+
+## Release boundary
+
+The latest production deployment remains the previously verified five-export release recorded below. PR #1554 has passed non-production validation only; no new production deployment was performed or requested.
+
+---
+
+# Current verified checkpoint — 25 December 2026 (evening)
+
+**Verified main:** `dca5f2dfc11fff0473f5be21cf7e45085b3484c5` (Probability export merge commit). The five generated academic exports are merged and deployed to Cloudflare.
+
+## Generated academic export reconciliation — closed
+
+- **Merged and published:** [PR #1537](https://github.com/guiltythreee/Limitless/pull/1537) Metallurgy, [PR #1533](https://github.com/guiltythreee/Limitless/pull/1533) Linear Algebra, [PR #1534](https://github.com/guiltythreee/Limitless/pull/1534) Logical Reasoning, [PR #1532](https://github.com/guiltythreee/Limitless/pull/1532) Statistics, and [PR #1535](https://github.com/guiltythreee/Limitless/pull/1535) Probability.
+- Probability was regenerated from source commit `e1118583d7547b7227de002da9ea2c312a3f283b`. Its exact-head validation passed before merge. The repository owner approved the merge and its automatic production release on 25 December 2026.
+- **Root cause fixed:** the visual-guidelines checker treated compiled/minified CSS under generated static-export directories as authored component CSS. [PR #1539](https://github.com/guiltythreee/Limitless/pull/1539) merged as `8af80d99da4929ebd7d135b06b8fee3d1fd3ad12`. The checker excludes only the five generated output roots; root, shared and `*-source/` styles remain checked. Regression tests cover all five generated roots and a source CSS violation.
+
+## Production release verification
+
+- Cloudflare deployment [run #2906](https://github.com/guiltythreee/Limitless/actions/runs/51824732660) completed successfully for main commit `dca5f2dfc11fff0473f5be21cf7e45085b3484c5`.
+- Deployed Worker version: `c53ccf10-e5dd-4cd2-b056-e25a0c0dbf50`.
+- The release freshness gate confirmed that all five exports match their source inputs, including Probability's source commit and deterministic build ID `probability-fbdc36e365fba8bd3e2d`.
+- Production checks passed: static-asset verification (root homepage, five homepage scripts, 19 routes, anonymous dashboard denial and 14 excluded paths); seven open-source tooling routes/assets; Bookkeys production smoke plus two browser tests; Maths Trainer production acceptance (10 tests); and production search-index verification.
+- The release job and its live-site status marker both completed successfully. No production deployment failure remains for this export reconciliation.
+- **Residual test observation:** the Maths Trainer browser run logged failed requests for optional Supabase config/client/cloud-sync/auth scripts while its offline runtime initialized, the primary action remained enabled, no page errors occurred, and all 10 tests passed. This is not a release blocker, but should remain visible for a separate online-auth/cloud-sync investigation if those scripts are expected to load in that test environment.
+
+## Backups and provenance
+
+- Pre-reconciliation main backup: `backup/main-before-generated-export-reconciliation-20261225`.
+- Intermediate post-merge backup: `backup/main-after-three-export-merges-20261225`.
+- The latest verified main is `dca5f2dfc11fff0473f5be21cf7e45085b3484c5`; do not treat the earlier backup as containing the final Probability merge.
+
+
 # Current PR reconciliation checkpoint — 25 December 2026
 
 **Verified main:** `e1118583d7547b7227de002da9ea2c312a3f283b`, which includes merged visual foundation PR #1526 and merged Statistics/Quant Trading adoption PR #1528. The follow-up passed the strict 96-case learner-state audit.

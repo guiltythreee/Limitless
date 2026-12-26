@@ -35,6 +35,12 @@
       --study-accent-secondary: #59e7f5;
       --study-accent-tertiary: #d77be9;
     }
+    html[data-theme="light"] .combinatorics-page {
+      --study-accent: var(--ll-accent);
+      --study-accent-strong: var(--ll-accent);
+      --study-accent-secondary: var(--ll-secondary);
+      --study-accent-tertiary: var(--ll-secondary);
+    }
     .combinatorics-topbar-title {
       display: flex;
       flex-direction: column;
@@ -326,6 +332,26 @@
           button.type = "button";
           button.className = "combinatorics-answer";
           button.innerHTML = option;
+          const optionLabel = document.createElement("span");
+          optionLabel.innerHTML = option;
+          const visibleOptionText = optionLabel.textContent.trim()
+            .replace(/\\\(|\\\)/g, "")
+            .replace(/\\cdot/g, "·")
+            .replace(/\\times/g, "×")
+            .replace(/\\div/g, "÷")
+            .replace(/\\pi/g, "π")
+            .replace(/\\infty/g, "∞")
+            .replace(/\^\{([0-9]+)\}|\^([0-9]+)/g, (_, braced, plain) => (braced || plain).replace(/[0-9]/g, digit => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(digit)]))
+            .replace(/_([A-Za-z0-9]+)/g, " sub $1");
+          const spokenOptionText = visibleOptionText
+            .replace(/²/g, " squared")
+            .replace(/³/g, " cubed")
+            .replace(/([⁰¹⁴⁵⁶⁷⁸⁹]+)/g, (_, digits) => " to the power of " + Array.from(digits, digit => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(digit)).join(""))
+            .replace(/[·×]/g, " times ")
+            .replace(/÷/g, " divided by ");
+          button.setAttribute("aria-label", visibleOptionText
+            ? (visibleOptionText + (spokenOptionText !== visibleOptionText ? " — " + spokenOptionText : ""))
+            : ("Option " + (optionIndex + 1)));
           button.addEventListener("click", () => {
             if (optionIndex === correctIndex) {
               feedback.innerHTML = "Correct. " + explanation;

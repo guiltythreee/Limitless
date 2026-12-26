@@ -478,6 +478,10 @@ jobs:
         run: |
           python -m pip install -r tooling/labs/jupyterlite/requirements.txt
           jupyter lite build --lite-dir tooling/labs/jupyterlite --contents notebooks --output-dir /tmp/limitless-jupyterlite
+      - name: Validate and prepare bounded JupyterLite distribution
+        run: |
+          python -m unittest discover -s tooling/labs/jupyterlite -p "test_*.py"
+          python tooling/labs/jupyterlite/prepare_distribution.py /tmp/limitless-jupyterlite --base-url /probability/jupyterlite/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jupyterlite-probability-lab-${{ github.sha }}

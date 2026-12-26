@@ -3,7 +3,7 @@
 **Status:** Mandatory Quant Trading application standard  
 **Applies to:** Quant Trading lessons, mathematical applications, interview practice, projects, worked market-data examples and assessments.
 
-This is an application-specific supplement to the [Mathematics Content Standard](MATHEMATICS_CONTENT_STANDARD.md), the [Curriculum Design Standard](CURRICULUM_DESIGN_STANDARD.md), the [Curriculum Quality Parameter Contract](CURRICULUM_QUALITY_PARAMETER_CONTRACT.md) and the [Question Authoring Standard](../QUESTION_AUTHORING_STANDARD.md). The Mathematics Content Standard governs the quality and cognitive-demand mix of mathematical material. This document governs how those foundations are contextualized and applied in Quant Trading.
+This is an application-specific supplement to the [Mathematics Content Standard](MATHEMATICS_CONTENT_STANDARD.md), the [Curriculum Design Standard](CURRICULUM_DESIGN_STANDARD.md), the [Curriculum Quality Parameter Contract](CURRICULUM_QUALITY_PARAMETER_CONTRACT.md) and the [Question Authoring Standard](../QUESTION_AUTHORING_STANDARD.md). The Mathematics Content Standard governs the quality and cognitive-demand mix of mathematical material. This document governs how those foundations are contextualized and applied in Quant Trading. This is a mandatory Quant Trading authoring profile: it supplements and never weakens the Mathematics Content Standard or Question Authoring Standard. If a requirement cannot be met, identify it and the reason in the PR, and mark the affected lesson as partial.
 
 ## 1. Purpose and boundaries
 
@@ -28,7 +28,7 @@ Keep ownership clear:
 
 ## 3. Teaching sequence
 
-Build each module around the reasoning the learner must perform:
+Begin with a plain-language orientation and a small example that assumes only the stated prerequisites. Build each module around the reasoning the learner must perform:
 
 1. **Context:** describe the trading or research decision and why it matters.
 2. **Model:** define the objects, variables, units, data, time horizon and assumptions.

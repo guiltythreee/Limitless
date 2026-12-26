@@ -25,6 +25,7 @@ Before substantial work, load these files from the current `main` branch:
 - [Product Experience Standard](docs/PRODUCT_EXPERIENCE_STANDARD.md) — user-facing acceptance criteria.
 - [Engineering Operating System](docs/ENGINEERING_OPERATING_SYSTEM.md) — reconnaissance, reuse, salvage, integration and validation process.
 - [Curriculum Design Standard](docs/CURRICULUM_DESIGN_STANDARD.md) — mandatory educational-quality, canonical-coverage and learner-progression criteria whenever curriculum or assessment content is affected.
+- [Quant Authoring Rulebook](docs/QUANT_AUTHORING_RULEBOOK.md) — mandatory additional standard for Quant Trading content and shared mathematics explicitly authored for the quant-trading pathway.
 - [Project Tracker](docs/PROJECT_TRACKER.md) — cross-project status and next actions.
 - The target project's latest handoff and relevant source/tests.
 

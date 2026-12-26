@@ -1,6 +1,6 @@
-:HL["/probability/_next/static/chunks/0975otw_mm71c.css","style"]
-:HL["/probability/_next/static/chunks/40tkww1fov4x4.css","style"]
-:HL["/probability/_next/static/chunks/2-eoskmrsqrr3.css","style"]
+:HL["/probability/_next/static/chunks/2wi2x-6fzdj46.css","style"]
+:HL["/probability/_next/static/chunks/18piz7cokm46s.css","style"]
+:HL["/probability/_next/static/chunks/36jl-thk43g4a.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"studies","h":96,"c":"$Q2"}]]
-0:{"b":"probability-a951ce70c595be382cb5","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"probability-fbdc36e365fba8bd3e2d","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
