@@ -225,7 +225,7 @@ export default function Home() {
               </article>
             ) : (
             <article ref={articleRef} className="probability-lesson-panel panel min-w-0 scroll-mt-24 p-5 sm:p-8 md:p-10">
-              <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {unitOf[activeLesson.id]}</span><span className="text-xs text-dim">{activeLesson.minutes} minute read</span>
+              <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {10 - activeLesson.rank}</span><span className="text-xs text-dim">{activeLesson.minutes} minute read</span>
 {activeLesson.body.length > 0 && (
   <button
     type="button"
