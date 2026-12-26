@@ -133,8 +133,7 @@ The same random variable $X_t$ has a different drift description under the new m
 8. **Theorem diagnosis.** A proposed proof defines $Q$ using a positive stochastic exponential but never proves its expectation is one. Identify the missing step and explain why positivity alone is insufficient.
 9. **Finite horizon.** Explain why proving the density is a martingale on every finite interval does not, without further argument, settle equivalence on the infinite-horizon sigma-field.
 10. **Drift targeting.** Under the stated convention, what predictable $\theta$ would formally change a scalar diffusion drift $\mu_t$ to a target drift $\widetilde\mu_t$ when $\sigma_t\ne0$? State the additional theorem-level condition that must still be verified.
-11. **Counterexample reasoning.** Explain why the statement “Novikov fails, therefore Girsanov fails” is invalid. Your answer must distinguish a sufficient condition from a necessary one.
-12. **Measure interpretation.** Explain in precise terms why the paths of $X$ have not been physically changed when its drift representation changes from $P$ to $Q$.
+11. **Measure interpretation.** Explain in precise terms why the paths of $X$ have not been physically changed when its drift representation changes from $P$ to $Q$.
 
 ## 8. Prerequisite and scope links
 
