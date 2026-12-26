@@ -151,3 +151,10 @@ But \(M_0=1/x\). Its expectation strictly decreases, contradicting the constant-
 - The strict-local-martingale example is derived from the inverse three-dimensional Bessel process; its expectation is explicitly shown to decrease.
 - Bounded optional sampling, localization and uniform-integrability roles are kept separate.
 - No external text, exercises, solutions, code or figures are copied.
+
+
+## Primary-source verification — bounded optional sampling
+
+Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed., §1.3, Theorem 3.22 (cited outside Chapter 1 as Theorem 1.3.22, p. 20), states optional sampling for a right-continuous submartingale with a last element and ordered optional times; for a martingale the conditional inequality becomes equality. Problem 3.23(i) separately records the bounded-stopping-time version without requiring a last element.
+
+The Lesson 6 statement is a direct finite-horizon specialization: extend \(M\) after \(T\) by setting \(M_t=M_T\) for \(t\ge T\). The extension is a right-continuous martingale with last element \(M_T\), so Theorem 1.3.22 applies to \(\sigma\le\tau\le T\). The alternative uniform-integrability explanation is consistent: \(M_t=E[M_T\mid\mathcal F_t]\) on \([0,T]\), and conditional expectations of a fixed \(L^1\) random variable form a uniformly integrable family. This does not license optional sampling at an arbitrary almost-surely finite but unbounded stopping time without further hypotheses.
