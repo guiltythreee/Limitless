@@ -190,3 +190,10 @@ The Quant Prep is the strongest breadth cross-check; Patrick's and Carlos-CaMa's
 The source comparison has been mapped to current-main lesson owners and stable IDs in [the quant-mathematics gap register](QUANT_MATH_REFERENCE_GAP_REGISTER_2026-12-26.md). The highest-priority missing layer is a rigorous continuous-time stochastic-calculus progression: Itô integration/formula, SDE solution concepts, and theorem-level Girsanov/FTAP/Feynman–Kac assumptions. Existing Brownian motion, martingale, change-of-measure, Statistics and Linear Algebra material is explicitly classified so that future work does not duplicate owners or rely on stale “empty course” claims.
 
 This is a prioritized audit register, not an instruction to add all advanced topics immediately. Any additions must preserve current course ownership and pass the established mathematical quality standard.
+
+
+## 11. Stochastic-calculus deep audit (2026-12-26)
+
+Representative Itô-integral, Itô-formula, SDE and Girsanov statements have now been independently checked. The findings are in [the stochastic-calculus deep audit](QUANT_MATH_STOCHASTIC_CALCULUS_DEEP_AUDIT_2026-12-26.md).
+
+Important authoring correction: “adapted” alone is not a sufficient general measurability condition for an Itô integrand. State predictable/progressively measurable admissibility, distinguish expected square-integrability from pathwise finite energy, and distinguish a positive local martingale from a true martingale when defining a changed measure. The deep audit records the derivations and representative checks.
