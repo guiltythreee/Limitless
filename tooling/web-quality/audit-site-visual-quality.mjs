@@ -29,7 +29,7 @@ const routes = [
   { id: "codeforces", path: "/codeforces-red/" , backgroundArt: true},
   { id: "codeforces-workspace", path: "/codeforces-red/workspace.html" , backgroundArt: true},
   { id: "metallurgy", path: "/metallurgy/" },
-  { id: "lectern", path: "/tools/lectern/" , backgroundArt: true},
+  // Lectern is intentionally excluded from shared visual audits while it is maintained independently.
 ];
 const viewports = [
   { id: "desktop", width: 1365, height: 900 },
