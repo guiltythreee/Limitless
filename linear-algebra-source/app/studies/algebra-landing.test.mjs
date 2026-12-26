@@ -39,4 +39,9 @@ for (const token of [
   assert.ok(css.includes(token), `Linear Algebra visual layer includes ${token}`);
 }
 assert.ok(!css.includes("goldhi"), "the refreshed landing does not introduce gold hover styling");
+const coverage = readFileSync(resolve(root, "linear-algebra-source/app/components/Coverage.tsx"), "utf8");
+assert.ok(!coverage.includes("pathways"), "Linear Algebra coverage has no learner-facing route filters");
+assert.ok(!coverage.includes("area.status"), "Linear Algebra coverage does not expose internal readiness labels");
+assert.ok(coverage.includes("area.scope"), "Linear Algebra coverage retains substantive topic descriptions");
+
 console.log("Algebra Archive landing visual contract: all assertions passed");
