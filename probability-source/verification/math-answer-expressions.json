@@ -13,11 +13,6 @@
     },
     {
       "lesson_id": "axioms",
-      "source_id": "M44",
-      "expression": "(1/8)/(1 - 1/8)"
-    },
-    {
-      "lesson_id": "axioms",
       "source_id": "new-Z01",
       "expression": "(1/4)/(1 - 1/4)"
     },
@@ -87,7 +82,7 @@
     {
       "lesson_id": "de-morgan",
       "source_id": "new-W17",
-      "expression": "1000 - (500 + 333 + 200) + (166 + 100 + 66) - 33"
+      "expression": "266/333"
     },
     {
       "lesson_id": "equally-likely",
