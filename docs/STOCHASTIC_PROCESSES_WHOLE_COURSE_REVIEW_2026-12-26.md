@@ -70,7 +70,7 @@ The corresponding checkpoint audit now records the same derivation. The model-sp
 
 **Finding:** the result is mathematically standard and the checkpoint solution uses it consistently, but the lesson's phrase “usual conditions and required integrability assumptions” is less precise than the course's stated standard.
 
-**Required correction:** state the finite-horizon version in an auditable form: right-continuous martingale, bounded stopping times, and the finite-horizon martingale/integrability framework; explain why the bounded-horizon family is uniformly integrable (for example, \(M_t=E[M_T\mid\mathcal F_t]\) for \(t\leq T\)). Keep this separate from the stronger UI condition used for unbounded stopping times.
+**Correction made in this PR:** the lesson and checkpoint audit now state a right-continuous true martingale on a finite horizon with integrable terminal value, bounded stopping times, and the usual filtration conditions. They explain the finite-horizon uniform-integrability step via \(M_t=E[M_T\mid\mathcal F_t]\), and keep it separate from the additional UI condition used for unbounded stopping times.
 
 ### P1 — Lesson 8: continuous-time FTAP
 
@@ -132,7 +132,7 @@ These are targets, not quotas. Do not preserve a weak question to satisfy a perc
 | CIR boundary derivation | Improved in this PR; specialist-source verification remains |
 | Generator/forward-equation prerequisite bridge | Corrected in this PR; retain source/regularity review |
 | SDE theorem and Yamada–Watanabe source precision | Needs work |
-| Optional-sampling hypothesis precision | Needs tightening |
+| Optional-sampling hypothesis precision | Corrected in this PR |
 | Continuous-time FTAP theorem specification | Publication blocker |
 | Numerical convergence/Feynman–Kac theorem precision | Publication blocker |
 | Problem-bank duplication pass | Corrected in this PR; cognitive-demand classification remains outstanding |
