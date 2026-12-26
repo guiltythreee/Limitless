@@ -55,14 +55,7 @@ export default function ProbabilityStudiesLanding() {
           <div className="relative max-w-3xl">
             <h1 className="serif mt-3 text-5xl leading-none tracking-tight text-parchment md:text-7xl">Probability</h1>
             <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">From counting and probability rules to distributions, inference and stochastic processes.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/?lesson=sample-space#study" className="inline-flex items-center gap-3 border border-gold/70 bg-gold px-5 py-3 text-xs font-bold uppercase tracking-[.15em] text-ongold transition hover:bg-goldhi">
-                Start Chapter 1 · Sample Spaces &amp; Events <span aria-hidden="true">→</span>
-              </Link>
-              <Link href="/practice/" className="inline-flex items-center gap-2 border border-gold/30 px-5 py-3 text-xs uppercase tracking-[.12em] text-parchment transition hover:border-gold/70 hover:bg-gold/5">
-                All Questions <span aria-hidden="true" className="text-gold">→</span>
-              </Link>
-            </div>
+
           </div>
         </section>
 
