@@ -31,7 +31,10 @@ html[data-theme="light"] body.home-dashboard-page {
   color: #172f49;
 }
 html[data-theme="light"] body.home-dashboard-page::after {
-  background: linear-gradient(180deg,rgba(242,248,255,.48),rgba(238,246,255,.42) 60%,rgba(225,238,251,.56));
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--ll-bg) 18%, transparent),
+    color-mix(in srgb, var(--ll-bg) 12%, transparent) 60%,
+    color-mix(in srgb, var(--ll-bg) 24%, transparent));
 }
 html[data-theme="light"] .home-topbar {
   background: rgba(247,251,255,.97);
