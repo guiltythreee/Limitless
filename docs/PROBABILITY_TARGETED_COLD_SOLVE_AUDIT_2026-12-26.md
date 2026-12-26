@@ -172,3 +172,23 @@ Both complete lesson banks were independently solved:
 | new-K17 | Non-uniform coupon expectation by inclusion–exclusion: 2+3+6−6/5−3/2−2+1=7.3. |
 
 **Updated targeted audit total: 103 questions across eight complete lesson banks.** The new regression test independently checks the numeric targets, keyed choices, multi-select sets, the exact birthday collision-time expectation and the non-uniform coupon-collector expectation.
+
+
+## 8. Counting and arrangements — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E24 | Three distinct letters from four, with repetition otherwise allowed: 4·3·2/4³=3/8. |
+| new-C01 | Distinct letters followed by distinct digits: 26·25·24·10·9=1,404,000. |
+| new-C02 | Treat Ann and Bob as a block: 4!·2=48. |
+| new-C03 | Four-digit no-repeat PIN with nonzero first digit: 9·9·8·7=4,536. |
+| E69 | Two specified books adjacent in a row of four: 2/4=1/2. |
+| E45 | Symmetry between A ahead of B and B ahead of A gives 1/2. |
+| M23 | Two specified people adjacent at an eight-seat round table: 2/7. |
+| M24 | Four-hat derangement probability D₄/4!=9/24=3/8. |
+| priority-count-01 | Six-person circle, two specified not adjacent: (6−1)!−2(6−2)!=120−48=72. |
+| priority-count-02 | Four-digit even code: last digit 0 gives 9·8·7=504; last digit 2,4,6,8 gives 4·8·8·7=1,792; total 2,296. |
+| priority-count-03 | Committee includes A or B: 1−C(6,3)/C(8,3)=9/14. |
+| priority-count-04 | Given first letter L in LEVEL, the remaining L is equally likely in four positions; probability last is L equals 1/4. |
+
+**Updated targeted audit total: 115 questions across nine complete lesson banks.** The added source-ID regression test pins all 12 keys and the principal counting identities.
