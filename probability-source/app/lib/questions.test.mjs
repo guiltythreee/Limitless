@@ -416,3 +416,14 @@ test("shrinking-interval probability is clipped to the Uniform(0,1) support", ()
   assert.ok(item.explanation.includes("For n ≥ 2"));
   assert.ok(item.explanation.includes("single point"));
 });
+
+
+test("unbounded stopping-time examples state the conditions used by their identities", () => {
+  const wald = allQuestions.find(({ item }) => item.source === "new-K36")?.item;
+  const exit = allQuestions.find(({ item }) => item.source === "new-N44")?.item;
+  assert.ok(wald && exit, "both stopping-time examples must remain present");
+  assert.ok(wald.explanation.includes("finite expectation"));
+  assert.ok(wald.explanation.includes("Chernoff bound"));
+  assert.ok(exit.explanation.includes("finite expectation"));
+  assert.ok(exit.explanation.includes("dominated convergence"));
+});
