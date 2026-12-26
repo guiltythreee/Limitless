@@ -170,11 +170,11 @@ is that \(\widetilde S\) is a true \(Q\)-martingale on the interval; uniform int
 
 ## 9. Continuous-time FTAP hypotheses and NFLVR definition
 
-Let \(S\) be an \(\mathbb R^d\)-valued semimartingale on the time interval \([0,\infty)\). An \(a\)-admissible predictable strategy \(H\) is \(S\)-integrable, has \(H_0=0\), satisfies
+Let \(S\) be an \(\mathbb R^d\)-valued semimartingale on the time interval \([0,\infty)\). Since gains depend on \(dS\), take \(S_0=0\) without loss of generality. For \(a>0\), an \(a\)-admissible predictable strategy \(H\) is \(S\)-integrable, has \(H_0=0\), satisfies
 \[
-(H\cdot S)_t> -a\quad\text{for all }t,
+(H\cdot S)_t> -a\quad\text{for all }t\ge0,
 \]
-and has an almost-sure terminal limit \((H\cdot S)_\infty\). A strategy is admissible if it is \(a\)-admissible for some finite \(a\). Define
+and has an almost-sure terminal limit \((H\cdot S)_\infty\) that is finite almost surely. A strategy is admissible if it is \(a\)-admissible for some finite \(a>0\). Define
 \[
 K=\{(H\cdot S)_\infty:H\text{ admissible}\},
 \qquad
