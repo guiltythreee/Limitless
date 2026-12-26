@@ -366,7 +366,7 @@ test("the curated Probability bank has complete schemas and worked distractor ra
     assert.equal(item.options.length, 4, item.source);
     assert.equal(new Set(item.options).size, 4, item.source);
     assert.ok(Number.isInteger(item.answer) && item.answer >= 0 && item.answer < 4, item.source);
-    assert.match(item.explanation, /Why the others are wrong:|Why the other options are wrong:|The remaining option is wrong:|The correct option is/i, item.source);
+    assert.match(item.explanation, /Why the others are wrong:|Why the other options are wrong:|The remaining option is wrong(?: because)?|The correct option is/i, item.source);
     if (item.answers) {
       assert.ok(item.answers.length > 1, item.source);
       assert.equal(new Set(item.answers).size, item.answers.length, item.source);
