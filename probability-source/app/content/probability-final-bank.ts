@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 640 catalogue entries across 63 lessons: 599 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. One MCQ is retained in the historical catalogue but excluded from active practice; the active bank contains 639 items (598 multiple-choice and 41 numeric-response).
+ * 641 catalogue entries across 63 lessons: 600 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Two MCQs are retained in the historical catalogue but excluded from active practice; the active bank contains 639 items (598 multiple-choice and 41 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -3375,6 +3375,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (B). The factorisation gives X independent of Z conditional on Y. First, P(Y=1)=1/2(3/4)+1/2(1/4)=1/2, so P(X=1|Y=1)=[(1/2)(3/4)]/(1/2)=3/4. Therefore P(X=1,Z=1|Y=1)=(3/4)(4/5)=0.60. Marginally, P(X=1,Z=1)=P(X=1)[P(Y=1|X=1)P(Z=1|Y=1)+P(Y=0|X=1)P(Z=1|Y=0)]=(1/2)[(3/4)(4/5)+(1/4)(1/5)]=0.325. Why the other options are wrong: (A) incorrectly assumes X and Z are marginally independent, giving 0.5·0.5=0.25. (C) reports P(Z=1|Y=1) rather than the joint conditional probability and also substitutes the wrong marginal. (D) reverses the two requested quantities.",
       "difficulty": "hard",
       "source": "ch2-independence-03"
+    },
+    {
+      "question": "Let C be a fair Bernoulli variable. Conditional on C, U, V and N are mutually independent, with P(U=1|C=0)=0.2, P(U=1|C=1)=0.8, P(V=1|C)=1/2 and P(N=1|C)=0.2. Define A=U, B=V and D=U XOR N. Which statement is correct?",
+      "options": [
+        "A and B, and B and D, are conditionally independent given C, but A and D are not; when C=1, their joint probability is 0.64 while the product of their marginals is 0.544.",
+        "A and D are conditionally independent given C because N is independent of U.",
+        "A and B are conditionally dependent given C because both are defined using variables whose distributions depend on C.",
+        "B and D are conditionally dependent given C because D is constructed using U."
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). Given C, V is independent of (U,N), so B is independent of both A and D; hence A⊥B|C and B⊥D|C. But independent noise does not make a noisy copy independent of its source. When C=1, P(A=1)=0.8 and P(D=1)=0.8(0.8)+0.2(0.2)=0.68. Also P(A=1,D=1)=P(U=1,N=0)=0.8(0.8)=0.64, whereas the product of marginals is 0.8(0.68)=0.544. Thus A and D are dependent given C. Conditional independence is not transitive. Why the other options are wrong: (B) independent noise does not erase the dependence between U and U XOR N. (C) conditioning on C fixes the stratum, and U and V are explicitly independent within it. (D) B=V is independent of (U,N) given C, so it is independent of any function of U and N, including D.",
+      "difficulty": "hard",
+      "source": "ch2-independence-04"
     }
   ],
   "gamblers-ruin": [
