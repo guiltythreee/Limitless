@@ -151,7 +151,7 @@ export default function Landing() {
                 <div>
                   <div className="semester-eyebrow">YOUR REGISTERED COURSES</div>
                   <h1>Semester 4</h1>
-                  <p>Six programme courses. Select a course section to review its registered workload and credits.</p>
+                  <p>Review the six programme course sections, including their registered workload and credits.</p>
                 </div>
                 <div className="semester-title-symbol">⚗</div>
               </div>
