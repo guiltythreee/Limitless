@@ -194,7 +194,10 @@ export async function openEpubViewer(host, {
       // navigation request, then let relocations refine them.
       title.textContent = item.label;
       chapterSelect.value = item.href;
-      setReadingProgress(progress, progressForLocation(currentLocation(rendition), book.spine, item.href));
+      const locationProgress = progressForLocation(currentLocation(rendition), book.spine, item.href);
+      const tocIndex = toc.findIndex(entry => entry.href === item.href);
+      const tocProgress = tocIndex >= 0 && toc.length > 1 ? tocIndex / toc.length : 0;
+      setReadingProgress(progress, Math.max(locationProgress, tocProgress));
       if (workspaceKind === 'contents') await renderWorkspace();
     }
 
