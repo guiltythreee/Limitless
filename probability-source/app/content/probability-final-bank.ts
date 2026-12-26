@@ -1585,7 +1585,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
         "P(A∪B)=1."
       ],
       "answer": 0,
-      "explanation": "Because A∩B=∅, P(B|A)=P(A∩B)/P(A)=0. The reverse conditional is only defined when P(B)>0, and mutual exclusivity with positive probabilities rules out independence.",
+      "explanation": "Because A∩B=∅, P(B|A)=P(A∩B)/P(A)=0. The reverse conditional P(A|B) is defined only when P(B)>0. Independence cannot be decided without P(B): if P(B)>0 the events are dependent, while if P(B)=0 then B is null and the events are independent.",
       "difficulty": "medium",
       "source": "priority-me-07"
     },
