@@ -1020,6 +1020,21 @@
       if (activeProblem === problemAtStart && executionGeneration === generationAtStart) setCustomStatus(error.message || 'Custom tests could not be loaded.');
     }
   }
+  // Asks the optional "Limitless Codeforces Paste" extension to open the submit
+  // page with the code filled in. Resolves false if it is absent or silent.
+  function pasteWithExtension(url, code) {
+    if (document.documentElement.dataset.limitlessPaste !== 'ready') return Promise.resolve(false);
+    return new Promise(resolve => {
+      const id = String(Date.now()) + Math.random();
+      const done = opened => { clearTimeout(timer); window.removeEventListener('message', listen); resolve(opened); };
+      const listen = event => {
+        if (event.source === window && event.data?.type === 'limitless:codeforces-paste-opened' && event.data.id === id) done(true);
+      };
+      const timer = setTimeout(() => done(false), 1500);
+      window.addEventListener('message', listen);
+      window.postMessage({ type: 'limitless:codeforces-paste', id, url, code }, window.location.origin);
+    });
+  }
   async function submitToCodeforces() {
     if (!activeProblem) return;
     const problemAtStart = activeProblem;
@@ -1031,6 +1046,11 @@
     let copy;
     try { copy = navigator.clipboard.writeText(code); } catch (error) { copy = Promise.reject(error); }
     const destination = problemUrl(problemAtStart);
+    if (await pasteWithExtension(destination, code)) {
+      if (activeProblem !== problemAtStart || generationAtStart !== draftGeneration) return;
+      setStatus('Code pasted in the Codeforces tab. Check the language, pass the human check and press Submit.');
+      return;
+    }
     window.open(destination, '_blank', 'noopener');
     const problemCode = String(problemAtStart.contestId || '') + String(problemAtStart.index || '');
     // __int128 does not exist in the 32-bit G++17 compiler on Codeforces.

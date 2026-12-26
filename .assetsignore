@@ -54,3 +54,6 @@ codeforces-red/wasm-prototype/wasm-prototype-sw.js
 codeforces-red/wasm-prototype/prepare-runtime-assets.mjs
 codeforces-red/wasm-compat/
 tooling/web-quality/audit-codeforces-wasm-prototype.mjs
+
+# The browser extension is installed by hand, not served by the site.
+extensions/

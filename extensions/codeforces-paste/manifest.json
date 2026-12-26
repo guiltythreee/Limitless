@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Limitless Codeforces Paste",
+  "version": "1.0.0",
+  "description": "Puts your Limitless solution into the Codeforces submit box. You still press Submit.",
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://limitless.beyondthelimits.workers.dev/*"], "js": ["limitless.js"], "run_at": "document_idle" },
+    { "matches": ["https://codeforces.com/problemset/submit*", "https://codeforces.com/gym/*/submit*"], "js": ["codeforces.js"], "run_at": "document_idle" }
+  ]
+}
