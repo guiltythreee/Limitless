@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { createElement, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { lessons, pathways, ranks, unitOf, pad2, backgroundStyle, EXPERIMENT_BACKGROUND, type Difficulty } from "./content";
 import { Illustration, Theory } from "./components/Sections";
@@ -193,9 +192,6 @@ export default function Home() {
             <p className="mt-6 max-w-xl text-sm leading-7 text-dim md:text-base">From counting and Bayes' rule to random variables and limit theorems.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button onClick={() => { chooseLesson(visibleLessons.find(l => !completed.includes(l.id))?.id ?? visibleLessons[0]?.id ?? lessons[0].id); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/70 bg-gold px-5 py-3 text-xs font-bold uppercase tracking-[.15em] text-ongold transition hover:bg-goldhi">Continue learning <span className="ml-2">→</span></button>
-              <Link href="/?lesson=counting#study" className="border border-gold/35 px-5 py-3 text-xs font-bold uppercase tracking-[.12em] text-parchment transition hover:border-gold/70 hover:bg-gold/5">
-                Start Chapter 1 · Combinatorial Analysis <span className="ml-2 text-gold">→</span>
-              </Link>
             </div>
           </div>
 
