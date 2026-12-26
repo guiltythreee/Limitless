@@ -335,3 +335,15 @@ test("continuity-from-above numeric example is a valid decreasing probability se
   assert.equal(item.options[item.answer], "equals one half");
   assert.ok(item.question.includes("1/(2n)"));
 });
+
+
+test("shrinking Uniform(0,1) intervals handle the initial support truncation", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-Y02")?.item;
+  assert.ok(item, "new-Y02 continuity example must remain present");
+  const probability = (n) => Math.min(1, 2 / n);
+  assert.equal(probability(1), 1);
+  assert.equal(probability(2), 1);
+  assert.equal(probability(4), 0.5);
+  assert.equal(item.options[item.answer], "The limit is 0");
+  assert.ok(item.explanation.includes("For n ≥ 2"));
+});
