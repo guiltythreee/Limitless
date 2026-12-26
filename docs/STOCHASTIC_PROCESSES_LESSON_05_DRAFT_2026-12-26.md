@@ -163,7 +163,7 @@ is finite, but the speed mass \(\int_0^\varepsilon m(x)dx\) is infinite; this is
 | \(\nu\geq1\) | Entrance | Unattainable from an interior start |
 | \(\nu=0\) | Exit | Absorbing once reached |
 
-The scale/speed test is a standard one-dimensional diffusion theorem; the model-specific reflecting classification is cross-checked against Mendoza-Arriaga and Linetsky, “Time-Changed CIR Default Intensities with Two-Sided Mean-Reverting Jumps,” *Annals of Applied Probability* 24(2) (2014), Example 2.1, https://doi.org/10.1214/13-AAP936. This replaces the earlier incomplete scale-only explanation. The theorem's precise boundary conventions should still be checked against the selected specialist reference before learner-facing publication.
+The scale/speed test is a standard one-dimensional diffusion theorem. The regular/entrance/exit integrals are now displayed explicitly, including the logarithmic threshold case. The model-specific boundary behaviour is checked against Mendoza-Arriaga and Linetsky, “Time-Changed CIR Default Intensities with Two-Sided Mean-Reverting Jumps,” *Annals of Applied Probability* 24(2) (2014), Example 2.1, https://doi.org/10.1214/13-AAP936; the general entrance-boundary test is cross-checked against Kallenberg, *Foundations of Modern Probability*, Theorem 20.12. Final publication still requires consistent edition/page metadata in the bibliography.
 
 **Interpretation:** increasing \(\kappa\theta\) strengthens the upward drift near zero; increasing \(\sigma^2\) strengthens the local variance relative to that drift. The threshold compares these effects.
 
