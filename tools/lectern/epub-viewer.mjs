@@ -58,7 +58,7 @@ function progressForLocation(start, spine, fallbackHref = '') {
   const currentHref = fallbackHref || (Number.isInteger(start?.index) ? spineItems[start.index]?.href : start?.href);
   const currentIndex = linearItems.findIndex(item => hrefMatches(item.href, currentHref) || hrefMatches(item.href, start?.href));
   if (currentIndex < 0 || !linearItems.length) return Number.isFinite(reported) ? Math.max(0, Math.min(1, reported)) : 0;
-  return Math.max(0, Math.min(1, (currentIndex + 1) / linearItems.length));
+  return Math.max(0, Math.min(1, currentIndex / linearItems.length));
 }
 
 function setReadingProgress(progress, percentage) {
