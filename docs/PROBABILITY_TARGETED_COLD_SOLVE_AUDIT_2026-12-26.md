@@ -440,3 +440,23 @@ Both complete lesson banks were independently solved:
 | priority-dist-04 | Chebyshev: P(|X−4|≥6)≤9/36=1/4; no normality or nonnegativity follows from the two moments. |
 
 **Updated targeted audit total: 259 questions across twenty-two complete lesson banks.** The geometric memoryless item was generalised to its conditional-tail identity; regression checks include mixture laws, hypergeometric variance and the key distributional calculations.
+
+
+## 22. Negative-binomial waiting times — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| new-G13 | Third success on trial 7: C(6,2)(0.4)³(0.6)⁴≈0.124416. |
+| new-G14 | Expected failures before four successes at p=0.25: r(1−p)/p=12. |
+| new-G16 | Two independent Geom(1/2) waits sum to the second-success time; P(X+Y=5)=C(4,1)/2⁵=1/8. |
+| new-V09 | Second success on trial 6: C(5,1)(0.3)²(0.7)⁴≈0.108045. |
+| new-R32 | Variance of failures before three successes at p=1/2: r(1−p)/p²=6. |
+| legacy-395 | Second success on trial 4 at p=0.4: C(3,1)(0.4)²(0.6)²=0.1728. |
+| new-M04 | Waiting for three sixes is a sum of three Geom(1/6) variables; variance=3(5/6)/(1/6)²=90. |
+| new-R33 | Third head by toss 5 is Binomial(5,1/2)≥3, probability (10+5+1)/32=1/2. |
+| priority-negbin-01 | Replaced another exact-success-time drill with P(T₄≤8)=P(Binomial(8,0.3)≥4), the negative-binomial/binomial CDF identity. |
+| priority-negbin-02 | Sequential geometric stages have expected waits 2 and 4; total expected wait is 6 by linearity. |
+| priority-negbin-03 | After four tails, three heads remain; memorylessness gives expected additional wait 3/(1/2)=6. |
+| priority-negbin-04 | The sum of two independent Geom(p) waiting times is the waiting time to the second success, i.e. a negative-binomial variable. |
+
+**Updated targeted audit total: 271 questions across twenty-three complete lesson banks.** The priority-negbin-01 revision reduces repetition by testing the general binomial/negative-binomial event equivalence rather than another exact endpoint probability.
