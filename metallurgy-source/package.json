@@ -16,7 +16,8 @@
     "test:resilience": "node --import ./scripts/ts-resolve-hook.mjs scripts/test-course-loading-resilience.mjs",
     "test:degree-planner": "node --experimental-strip-types --import ./scripts/ts-resolve-hook.mjs scripts/test-degree-planner.mjs",
     "test:career-pathways": "node scripts/test-career-pathways.mjs",
-    "test:study-path": "node --experimental-strip-types --import ./scripts/ts-resolve-hook.mjs scripts/test-study-path.mjs"
+    "test:study-path": "node --experimental-strip-types --import ./scripts/ts-resolve-hook.mjs scripts/test-study-path.mjs",
+    "test:semester-four": "node --experimental-strip-types --import ./scripts/ts-resolve-hook.mjs scripts/test-semester-four.mjs"
   },
   "dependencies": {
     "katex": "^0.19.1",
