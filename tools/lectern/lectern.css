@@ -1089,3 +1089,39 @@ html[data-theme="light"] .bt-message {
   .lc-page-nav { gap: .15rem; }
   #app .lc-page-nav .lc-page-step { min-width: 2.25rem; min-height: 2.25rem; }
 }
+
+
+/* Annotation workspace entries show readable context instead of truncating every item to one line. */
+#app .lc-workspace-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .55rem;
+  width: 100%;
+  min-width: 0;
+  padding: .6rem .7rem;
+  text-align: left;
+  white-space: normal;
+}
+.lc-workspace-page {
+  color: var(--gold-bright);
+  font-size: .76rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.lc-workspace-preview {
+  min-width: 0;
+  color: var(--text);
+  font-size: .82rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+#app .lc-workspace-item:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
