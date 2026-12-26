@@ -126,17 +126,35 @@ is strictly positive and has expectation one, so the finite-horizon measures are
 \]
 whereas under the finite-horizon drift-shift laws, \(W_t^Q=W_t+ct\) has Brownian growth and \(W_t/t\to-c\) under the drift-shifted measure. For \(c\ne0\), these long-run events distinguish the measures, so the infinite-horizon laws are singular. A consistent family of finite-horizon densities therefore need not yield an equivalent measure on \(\mathcal F_\infty\). One needs an infinite-horizon extension and must check the limiting density, expectation-one property and strict positivity (uniform integrability of the density martingale is one relevant sufficient route to \(L^1\) convergence).
 
-## 10. Drift targeting
+## 10. Vector drift targeting and attainability
 
-To change \(\mu_t\) to a target drift \(\widetilde\mu_t\), solve
+Under the convention
 \[
-\mu_t-\sigma_t\theta_t=\widetilde\mu_t.
+W_t^Q=W_t+\int_0^t\theta_sds,
 \]
-When \(\sigma_t\ne0\),
+we have \(dW_t=dW_t^Q-\theta_tdt\). Therefore
 \[
-\boxed{\theta_t=\frac{\mu_t-\widetilde\mu_t}{\sigma_t}.}
+dX_t=(b_t-\Sigma_t\theta_t)dt+\Sigma_t dW_t^Q.
 \]
-This is only the formal candidate. It must be predictable, square-integrable enough to define the stochastic exponential, and the density must be shown to be a true martingale (for example by Novikov or another valid criterion). Strict positivity must also hold if equivalence is required.
+To obtain target drift \(\widetilde b_t\), solve the predictable linear system
+\[
+\Sigma_t\theta_t=b_t-\widetilde b_t.
+\]
+A solution exists at a given \((t,\omega)\) exactly when \(b_t-\widetilde b_t\) belongs to the column range of \(\Sigma_t\). If this range condition fails on a set of positive \(dt\times dP\) measure, the target drift cannot be produced by this Brownian change of measure.
+
+When a predictable Moore–Penrose pseudoinverse is available, all pointwise solutions can be written
+\[
+\theta_t=\Sigma_t^+(b_t-\widetilde b_t)
++(I_m-\Sigma_t^+\Sigma_t)z_t,
+\]
+where \(z_t\in\mathbb R^m\) is arbitrary and predictable. The second term lies in the null space of \(\Sigma_t\); it changes the density but not the target drift. A predictable solution must be selected, and its integrability must still be checked.
+
+If \(\|\theta_t\|\le K\) on \([0,T]\), then
+\[
+E\exp\left(\frac12\int_0^T\|\theta_t\|^2dt\right)
+\le \exp(K^2T/2)<\infty.
+\]
+Novikov's condition therefore holds, so the stochastic exponential is a true martingale on the finite horizon. Its strict positivity gives equivalence. Without such a condition or another valid martingale criterion, solving the linear system only produces a formal drift shift, not an established equivalent probability measure.
 
 ## 11. What changes under a measure change
 
