@@ -130,7 +130,30 @@ Near zero, the exponential factor tends to one, so the scale density behaves lik
 \end{cases}
 \]
 
-This is the source of the Feller threshold. A complete boundary classification uses the scale and speed tests together; the scale integral alone should not be presented as a universal boundary theorem. For the CIR coefficients, the full classification yields the attainability statements in the preceding section.
+The scale calculation identifies the threshold, but the boundary classification must also use the speed measure. With the standard speed-density convention
+\[
+m(x)=\frac{2}{a(x)s'(x)},
+\]
+the CIR speed density is, up to a positive constant,
+\[
+m(x)=C_2x^{\nu-1}\exp\left(-\frac{2\kappa}{\sigma^2}x\right).
+\]
+Thus near zero, \(m(x)\asymp x^{\nu-1}\). For \(0<\nu<1\), the scale function has a finite limit \(s(0)\), and
+\[
+(s(x)-s(0))m(x)\asymp
+x^{1-\nu}x^{\nu-1}=1.
+\]
+The Feller accessibility integral \(\int_0^\varepsilon(s(x)-s(0))m(x)\,dx\) is therefore finite: zero is accessible. The speed density is also integrable at zero when \(\nu>0\), so this is a regular boundary. For the standard nonnegative CIR solution, the boundary behaviour is instantaneously reflecting; it is not absorbing.
+
+For \(\nu\geq1\), the scale integral diverges, so zero is inaccessible from the interior. The speed density remains integrable near zero, giving the entrance classification. For \(\nu=0\), the scale integral is finite but \(m(x)\asymp x^{-1}\) is not integrable at zero; this is the exit/absorbing case, consistent with \(\theta=0\) and the fact that both coefficients vanish at zero.
+
+| Parameter regime | Scale/speed classification at zero | Behaviour for the standard CIR solution |
+|---|---|---|
+| \(0<\nu<1\) | Regular | Accessible; instantaneously reflecting |
+| \(\nu\geq1\) | Entrance | Unattainable from an interior start |
+| \(\nu=0\) | Exit | Absorbing once reached |
+
+The scale/speed test is a standard one-dimensional diffusion theorem; the model-specific reflecting classification is cross-checked against Mendoza-Arriaga and Linetsky, “Time-Changed CIR Default Intensities with Two-Sided Mean-Reverting Jumps,” *Annals of Applied Probability* 24(2) (2014), Example 2.1, https://doi.org/10.1214/13-AAP936. This replaces the earlier incomplete scale-only explanation. The theorem's precise boundary conventions should still be checked against the selected specialist reference before learner-facing publication.
 
 **Interpretation:** increasing \(\kappa\theta\) strengthens the upward drift near zero; increasing \(\sigma^2\) strengthens the local variance relative to that drift. The threshold compares these effects.
 
