@@ -1064,6 +1064,6 @@ test("independent cold-solve audit covers the counting and arrangement lesson", 
   assert.equal(26 * 25 * 24 * 10 * 9, 1404000);
   assert.equal(4 * 8 * 7 * 8 + 9 * 8 * 7, 2296);
   assert.ok(Math.abs(1 - (6 * 5 * 4) / (8 * 7 * 6) - 9 / 14) < 1e-12);
-  assert.equal(2 * 4!, 48);
+  assert.equal(2 * 24, 48);
   assert.equal(1 / (5 - 1), 0.25);
 });
