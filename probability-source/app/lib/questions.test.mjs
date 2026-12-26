@@ -501,6 +501,8 @@ test("nested-event independence counterexample states the strict probability arg
 test("Tuesday-birthday conditioning explanation identifies the conditioning event", () => {
   const item = allQuestions.find(({ item }) => item.source === "new-P01")?.item;
   assert.ok(item, "new-P01 must remain present");
+  assert.ok(item.question.includes("sex and day of birth are independent"));
+  assert.ok(item.question.includes("sex-and-weekday pairs are independent"));
   assert.ok(item.explanation.includes("The Tuesday condition changes the set of outcomes being conditioned on"));
 });
 
