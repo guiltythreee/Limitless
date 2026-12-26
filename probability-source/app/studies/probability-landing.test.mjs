@@ -54,4 +54,9 @@ for (const token of [
   assert.ok(css.includes(token), `Probability visual layer includes ${token}`);
 }
 assert.ok(!css.includes("goldhi"), "the refreshed landing does not introduce gold hover styling");
+const coverage = readFileSync(resolve(root, "probability-source/app/components/Coverage.tsx"), "utf8");
+assert.ok(!coverage.includes("pathways"), "Probability coverage has no learner-facing route filters");
+assert.ok(!coverage.includes("area.status"), "Probability coverage does not expose internal readiness labels");
+assert.ok(coverage.includes("area.acceptance"), "Probability coverage retains substantive topic descriptions");
+
 console.log("Probability Archive landing visual contract: 17 assertions passed");
