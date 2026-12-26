@@ -646,7 +646,7 @@ test("independent cold-solve checks cover core probability, order statistics and
 
   // Brownian motion, OU, copulas, heavy tails and MCMC.
   key("brownian-core-01", 0);
-  assert.match(key("new-OU-03", 1), /ln\s*2.*κ/i);
+  nearOption("new-OU-03", Math.log(2) / 0.4, 0.001, 1);
   nearOption("new-OU-04", (4 / 3) * Math.exp(-0.6), 0.001, 1);
   nearOption("new-COPULA-03", 1 / 3, 1e-12, 1);
   key("new-COPULA-04", 1);
