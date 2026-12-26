@@ -18,6 +18,8 @@ export type CoverageArea = {
  * Coverage ledger for original Limitless material. Textbooks are scope references;
  * Limitless does not reproduce their prose or problem statements. "Expanded" means
  * substantial authored lessons exist, not that either textbook has been exhausted.
+ * Every published lesson is assigned to exactly one authored area; planned rows carry
+ * no teaching or assessment evidence until their lessons are actually written.
  */
 export const coverageAreas: CoverageArea[] = [
   { area: "Sample spaces, events, axioms, set algebra", id: "sample-spaces-events-axioms-set-algebra", blitzsteinHwang: "Probability foundations and event algebra", ross: "Probability axioms and event operations", pathways: ["Foundations", "Statistics"], status: "expanded", acceptance: "Definitions, examples, set identities, event-modeling questions." ,
