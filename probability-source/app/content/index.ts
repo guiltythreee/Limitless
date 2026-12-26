@@ -22,6 +22,7 @@ import { chapter1Derivations, chapter1Figures, isRepeatedParagraph } from "./cha
 import { finalQuizBank } from "./probability-final-bank";
 import { expectedValueBody, expectedValueFormulas, expectedValueProblems, expectedValueWorked } from "./expected-value";
 import { probabilityDepthAdditions } from "./probability-depth-additions";
+import { probabilityPracticeAdditions } from "./probability-practice-additions";
 
 export { pathways } from "./pathways";
 export { coverageAreas } from "./coverage";
@@ -139,9 +140,15 @@ const withExpectedValue = (l: Lesson): Lesson => (l.id === "expectation-variance
   examples: [...expectedValueWorked, ...l.examples, ...expectedValueProblems],
 } : l);
 
+const withProbabilityPractice = (l: Lesson): Lesson => {
+  const additions = probabilityPracticeAdditions[l.id] ?? [];
+  return additions.length ? { ...l, examples: [...l.examples, ...additions] } : l;
+};
+
 // Lessons are listed from rank 09 down to rank 00, in teaching order.
 export const lessons: Lesson[] = [...rank09, ...rank09Extra, geometricProbability, borelCantelli, ...legacyLessons, ...pathwayLessons, ...advancedPathwayLessons, ...quantExtensionLessons, ...probabilityPackLessons]
   .map(enrich)
+  .map(withProbabilityPractice)
   .map(withFinalQuiz)
   .map(withExpectedValue)
   .map(withChapter1Aids)
