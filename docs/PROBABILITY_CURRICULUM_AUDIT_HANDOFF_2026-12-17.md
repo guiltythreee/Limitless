@@ -180,7 +180,7 @@ Validation boundary: the passing PR #580 workflow is historical implementation e
 ## Probability content and audit refresh — 26 December 2026
 
 **Working PR:** [#1542](https://github.com/guiltythreee/Limitless/pull/1542)  
-**Verified source head:** `f1087dd956ed91019ee7ab8232a8846ff0829a2c`  
+**Verified source head:** `59bbb8e42a5f6bb565be516144125282356e0f98`  
 **State:** Draft and unmerged. The Probability export workflow's publish job was skipped; no production deployment was initiated.
 
 ### Current source inventory
@@ -194,7 +194,7 @@ Validation boundary: the passing PR #580 workflow is historical implementation e
 
 ### Mathematical and assessment verification added
 
-The Probability test suite now contains 34 tests covering, among other things:
+The Probability test suite now contains 35 tests covering, among other things:
 
 - Numeric-response precision, rounding intervals and independently calculated numeric answer keys.
 - Multi-select answer sets, partial-credit grading, invalid/duplicate selections and printed answer labels.
@@ -212,8 +212,8 @@ The remaining Planned area is **Stochastic calculus foundations**, explicitly ou
 
 ### Exact-head validation
 
-- [Build Probability — exact head](https://github.com/guiltythreee/Limitless/actions/runs/51917187607): **passed**, including the curriculum/question-quality checks, evidence tests, numeric precision tests, TypeScript, static build/export, and downloaded-lesson offline acceptance.
-- [Site navigation contract — exact head](https://github.com/guiltythreee/Limitless/actions/runs/51917187669): **passed**.
+- [Build Probability — exact head](https://github.com/guiltythreee/Limitless/actions/runs/51917518357): **passed**, including the curriculum/question-quality checks, evidence tests, numeric precision tests, TypeScript, static build/export, and downloaded-lesson offline acceptance.
+- [Site navigation contract — exact head](https://github.com/guiltythreee/Limitless/actions/runs/51917518410): **passed**.
 - Probability export publishing was **skipped**. The validated export was uploaded as a workflow artifact only.
 
 The earlier 17 December source checkpoint above is historical. Its counts of 33 Core lessons and two Planned areas are superseded by this refresh: the current ledger has 32 Core lessons and one Planned area.
