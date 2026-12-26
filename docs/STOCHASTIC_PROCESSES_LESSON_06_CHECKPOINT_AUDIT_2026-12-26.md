@@ -1,7 +1,7 @@
 # Stochastic Processes — Lesson 6 checkpoint solution audit
 
 **Status:** internal mathematical verification. These solutions are not registered, routed, published, or exposed to learners.  
-**Scope:** all eleven checkpoints in Lesson 6, “Continuous-time martingales, localization and stopping”.
+**Scope:** all ten retained checkpoints in Lesson 6, “Continuous-time martingales, localization and stopping”.
 
 ---
 
@@ -141,15 +141,12 @@ It is not a true martingale. The Gaussian radial integral gives
 \]
 But \(M_0=1/x\). Its expectation strictly decreases, contradicting the constant-expectation property of a true martingale. This is a strict local martingale. The calculation also shows why positivity of a local martingale only gives a supermartingale conclusion, not a true-martingale conclusion.
 
-## 11. Localization versus uniform integrability
-
-Localization is a local control device: stop the process before it leaves a controlled region so that an identity can be proved for each stopped process. Uniform integrability is a limiting control condition: it prevents expectation from escaping into rare large values and permits expectation/conditional-expectation identities to pass to the limit. A localization argument without a limit theorem or uniform-integrability/dominating argument is incomplete.
 
 ---
 
 ## Verification record
 
-- All eleven retained checkpoint solutions independently derived.
+- All ten retained checkpoint solutions independently derived.
 - The first-passage tail and infinite expected hitting time checked using the reflection principle and tail-integral identity.
 - The strict-local-martingale example is derived from the inverse three-dimensional Bessel process; its expectation is explicitly shown to decrease.
 - Bounded optional sampling, localization and uniform-integrability roles are kept separate.
