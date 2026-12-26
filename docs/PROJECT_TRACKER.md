@@ -13,9 +13,9 @@
 - The release workflows for #1556 and #1559 passed static freshness validation. The actual Worker deployment and production smoke steps were skipped, and the live-site marker succeeded. No new Worker deployment/version was created for those merges.
 - #1564 changed only this tracker. No production release was triggered.
 
-## Cross-section light-theme/background remediation — PR #1584
+## Cross-section light-theme/background remediation — current-main branch
 
-- [PR #1584](https://github.com/guiltythreee/Limitless/pull/1584) is the current-main replacement for the earlier stale-base visual branch. It is reconciled with current main `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`; Probability curriculum/progress and export changes plus Codeforces explorer-link behavior are preserved.
+- Implementation branch: `fix/light-theme-background-visibility-rebased-20261226`, reconciled with current main `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`; Probability curriculum/progress and export changes plus Codeforces explorer-link behavior are preserved. The branch's mainline reconciliation is the first parent; the preserved visual implementation remains the second parent.
 - Root causes found by rendered inspection: opaque page backgrounds and stacked pseudo-element veils hid existing artwork; Humanities, Downloads, Lectern and Game Theory lacked the shared artwork layer; Downloads did not use the global theme runtime; Codeforces' ICPC launch tile retained white text on a light surface; and Lectern hint text fell below 4.5:1 contrast because of inherited opacity.
 - The implementation covers Home, Humanities, Downloads, Lectern, Competition, Codeforces home/workspace and Game Theory. It reuses the shared theme assets/tokens and Lectern's existing offline asset manifest. Dark gradients and the manually curated Metallurgy design are preserved.
 - The first rendered audit found five unique serious-contrast nodes across Downloads, Codeforces and Lectern. The desktop screenshots were inspected and exposed the Codeforces artwork and Game Theory mixed-mode defects; these are corrected in the current branch.
