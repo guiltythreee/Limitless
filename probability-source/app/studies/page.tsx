@@ -129,7 +129,7 @@ export default function ProbabilityStudiesLanding() {
               <h2 className="serif mt-3 text-2xl text-parchment">Practice</h2>
               <p className="mt-4 text-sm leading-6 text-dim">Use one workspace to browse chapters, practise questions, and review saved questions, mistakes and test history.</p>
               <div className="mt-5 flex items-center justify-between border-t border-gold/10 pt-4">
-                <span className="text-xs text-dim">{allQuestions.length} questions</span>
+                <span className="text-xs text-dim">{activeQuestions.length} questions</span>
                 <Link href="/practice/" className="inline-flex items-center gap-2 border border-gold/35 px-4 py-2 text-xs text-parchment transition hover:border-gold/70 hover:bg-gold/5">Open question bank <span className="text-gold">→</span></Link>
               </div>
             </article>
