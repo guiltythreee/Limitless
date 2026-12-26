@@ -1,3 +1,13 @@
+## Metallurgy Semester 4 curriculum — tranche 3 authored (26 December 2026)
+
+- Draft branch: `draft/metallurgy-semester-4-curriculum-refresh-20261226`; continuation of curriculum PR #1586, rebuilt on current mainline after the base advanced.
+- Third original lesson drafted for each of MT251–MT256 in `docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS_03.md`: 6 lessons, 12 worked examples, 36 solved practice items and 6 cumulative checkpoints. Each lesson contains four teaching sections, a formula sheet, two worked examples and six solved items.
+- Cumulative authored material: 18/36 lessons, 36/72 worked examples, 108/216 solved practice items and 18/36 lesson checkpoint sets. The blueprint target remains 10 cumulative checkpoint questions per course (60 total); lesson checkpoints are not a substitute for the complete assessment bank.
+- Numerical calculations and units were checked independently. Data are illustrative; no lab/plant data or independent subject-matter certification is claimed.
+- Reuse decision: **Borrow** the existing Metallurgy course engine, registry/manifests, lesson parser, question-quality system and canonical Studies registration for future native implementation. No parallel registry, schema, question bank or progress store. Documentation-only; no Semester 4 learner route or production deployment.
+- Mainline base at refresh: `36ffb74885a1babde6004d8c1ced0750735bc02a`. Prior PR branch remains preserved.
+
+---
 # Current verified checkpoint — 26 December 2026 (Probability CI complete; semantic audit still open)
 
 **Verified main before this checkpoint:** `1624e7d8f588e90e46b36d6380750e48cccde808`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
