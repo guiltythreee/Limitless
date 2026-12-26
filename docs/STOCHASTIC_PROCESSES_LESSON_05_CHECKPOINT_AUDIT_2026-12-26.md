@@ -1,7 +1,7 @@
 # Stochastic Processes — Lesson 5 checkpoint solution audit
 
 **Status:** internal mathematical verification. These solutions are not registered, routed, published, or exposed to learners.  
-**Scope:** all ten checkpoints in Lesson 5, “Nonlinear diffusions and boundary behaviour: the CIR process”.
+**Scope:** all eleven retained checkpoints in Lesson 5, “Nonlinear diffusions and boundary behaviour: the CIR process”.
 
 ---
 
