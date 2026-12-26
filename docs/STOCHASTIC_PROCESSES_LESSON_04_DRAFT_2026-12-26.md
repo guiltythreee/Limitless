@@ -263,6 +263,7 @@ The examples are mathematically distinct. GBM preserves positivity because its e
 - OU: integrating factor is deterministic finite variation, so no quadratic covariation term is added; the stochastic integral has deterministic integrand and is Gaussian.
 - OU limiting law is invariant when the initial law is the invariant Gaussian; a fixed deterministic initial point gives convergence in distribution but not stationarity at finite times.
 - The scalar Yamada–Watanabe modulus criterion is stated with a Lipschitz drift, a diffusion modulus \(\rho\), and the divergence condition \(\int_{0+}\rho(u)^{-2}du=\infty\). It is presented as sufficient, not necessary.
+- Primary-source check: Yamada and Watanabe (1971), Theorem 1, pp. 164–165, DOI 10.1215/kjm/1250523691, gives a more general scalar drift-modulus condition. The lesson's globally Lipschitz drift is its sufficient specialization \(\kappa(u)=Lu\), since \(\int_{0+}(Lu)^{-1}du=\infty\); the diffusion modulus condition matches the original theorem.
 - For \(\sigma(x)=|x|^\alpha\), the modulus integral diverges exactly when \(\alpha\geq1/2\); below that threshold the criterion is inconclusive and does not establish non-uniqueness.
 - The Yamada–Watanabe weak-existence/pathwise-uniqueness principle is kept distinct from the modulus criterion; its framework hypotheses must be checked.
 - No external text, exercises, solutions, code, or figures are copied.
