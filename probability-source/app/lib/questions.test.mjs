@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { allQuestions, correctSet, grade, isMulti } from "./questions.ts";
+import { lessons } from "../content/index.ts";
 
 const fourDecimalQuestion = {
   question: "Give your answer to 4 decimal places.",
@@ -437,4 +438,34 @@ test("bounded random-walk optional-stopping explanations justify the limiting st
   assert.ok(fairExit.explanation.includes("almost surely"));
   assert.ok(biasedExit.explanation.includes("stopped process is bounded"));
   assert.ok(biasedExit.explanation.includes("dominated convergence"));
+});
+
+
+test("advanced Probability lessons include guided proof and counterexample practice", () => {
+  const lessonIds = [
+    "conditional-independence",
+    "continuous-rv",
+    "conditional-expectation",
+    "joint-distributions",
+    "multivariate-normal",
+    "markov-chain-analysis",
+    "martingales",
+    "brownian-motion",
+    "mcmc",
+    "copulas-dependence",
+    "heavy-tails-extremes",
+    "change-of-measure",
+    "poisson-processes",
+  ];
+  for (const id of lessonIds) {
+    const lesson = lessons.find((candidate) => candidate.id === id);
+    assert.ok(lesson, "missing lesson " + id);
+    const item = lesson.examples.find((example) => /^(Proof|Counterexample)/.test(example.title));
+    assert.ok(item, "missing proof practice in " + id);
+    assert.ok(item.level, "practice difficulty missing in " + id);
+    assert.ok(item.hints && item.hints.length >= 3, "progressive hints missing in " + id);
+    assert.ok(item.answer, "worked answer missing in " + id);
+    assert.ok(item.steps.length >= 3, "worked reasoning missing in " + id);
+    assert.ok(item.mistake, "common-mistake explanation missing in " + id);
+  }
 });
