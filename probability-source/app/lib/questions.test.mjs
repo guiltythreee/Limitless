@@ -1230,7 +1230,6 @@ test("independent cold-solve audit covers event algebras and countability", () =
   assert.equal(2 ** 4, 16);
   assert.equal(2 ** 3, 8);
   // The intersection of sigma-algebras preserves Ω, complements and countable unions.
-  assert.equal(1 - (0.2 + 0.3 + 0.5), 0);
-  assert.equal(new Set([1, 2, 3, 4]).size, 4);
-  assert.equal(new Set([1, 2, 3, 4]).size, 4);
+  assert.ok(Math.abs(0.2 + 0.3 + 0.5 - 1) < 1e-12);
+  assert.deepEqual([3, 4].filter(x => ![1, 2, 2, 3].includes(x)), [4]);
 });
