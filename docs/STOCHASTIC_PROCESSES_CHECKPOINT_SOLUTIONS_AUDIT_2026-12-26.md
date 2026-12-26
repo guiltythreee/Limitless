@@ -333,18 +333,47 @@ It is therefore a mean-zero martingale. Using \(\mathbb E[W_s^4]=3s^2\),
 \]
 This derives the sixth moment from Itô's formula and the fourth moment rather than importing the Gaussian moment formula.
 
-### Problem 3 — Logarithm of geometric Brownian motion
+### Problem 3 — Relative-price dynamics under correlated noise
 
-For \(dX_t=\alpha X_tdt+\beta X_tdW_t\), stop first on compact subintervals of \((0,\infty)\) so that \(f(x)=\log x\) is legitimate. Since \(f'(x)=1/x\), \(f''(x)=-1/x^2\), and \(d[X]_t=\beta^2X_t^2dt\),
+Positivity follows from the explicit geometric-Brownian solutions
 \[
-d\log X_t
-=\left(\alpha-\frac12\beta^2\right)dt+\beta\,dW_t.
+S_t^i=S_0^i\exp\left((\mu_i-\tfrac12\sigma_i^2)t+\sigma_iW_t^i\right)>0,
 \]
-Integrating gives the candidate
+so both logarithms and the ratio are defined at every finite time. Applying one-dimensional Itô's formula to each logarithm and subtracting gives
 \[
-X_t=X_0\exp\left((\alpha-\tfrac12\beta^2)t+\beta W_t\right).
+dR_t=m\,dt+\sigma_1dW_t^1-\sigma_2dW_t^2,
+\qquad
+m=\mu_1-\mu_2-\tfrac12(\sigma_1^2-\sigma_2^2).
 \]
-The right-hand side is strictly positive for every finite \(t\), almost surely. Itô's formula applied to this candidate verifies the original SDE. This positivity proves that the logarithmic transformation remains valid on every finite time interval; it is not assumed in advance.
+The variance rate of the Brownian term is
+\[
+v=\sigma_1^2+\sigma_2^2-2\rho\sigma_1\sigma_2\geq0.
+\]
+Because the coefficients are constant and the driver is a two-dimensional Brownian motion, for \(s<t\)
+\[
+R_t-R_s\sim N(m(t-s),v(t-s)).
+\]
+When \(v=0\), the Gaussian law is degenerate: \(R_t-R_s=m(t-s)\) deterministically.
+
+Since \(Z_t=e^{R_t}\), Itô's formula gives
+\[
+\frac{dZ_t}{Z_t}
+=\left(m+\tfrac12v\right)dt+\sigma_1dW_t^1-\sigma_2dW_t^2
+=\gamma\,dt+\sigma_1dW_t^1-\sigma_2dW_t^2,
+\]
+where
+\[
+\boxed{\gamma=\mu_1-\mu_2+\sigma_2^2-\rho\sigma_1\sigma_2.}
+\]
+Equivalently,
+\[
+\mathbb E[Z_t\mid\mathcal F_s]=Z_s e^{\gamma(t-s)}.
+\]
+The conditional expectation is finite for every finite \(t\), including \(v=0\). Therefore \(Z\) is a true martingale on every finite horizon exactly when
+\[
+\boxed{\mu_1-\mu_2+\sigma_2^2-\rho\sigma_1\sigma_2=0.}
+\]
+The condition \(m=0\) only makes the log-ratio driftless. It does not in general make the ratio a martingale, because exponentiation contributes the variance correction \(v/2\). The ratio-martingale condition is \(m+v/2=0\), not \(m=0\).
 
 ### Problem 4 — Linear transforms of correlated Brownian motion
 
