@@ -239,3 +239,55 @@ A structural scan of the four Chapter 2 arrays found that:
 5. Preserve the fair/biased-coin sequence, Monty Hall host-protocol variants, and two-child information-mechanism variants unless a later item-level review finds a real flaw; their repeated settings currently serve distinct learning objectives.
 
 The classification and replacement list are audit evidence for the next editing pass, not a set of already-executed retirements.
+
+
+## Phase 5: safe retirement and replacement implemented
+
+The exact duplicate one-head double-headed-coin question has now been retired from active practice:
+
+- Historical key retained: `conditional-independence:11` (`bayes-foundations-b06`).
+- Canonical active copy retained: `bayes:0` (`repair-348`).
+- Replacement appended, not inserted: `conditional-independence:25` (`ch2-independence-03`).
+
+The replacement uses a binary Markov chain with factorisation (P(X,Y,Z)=P(X)P(Ymid X)P(Zmid Y)). It asks for both (P(X=1,Z=1mid Y=1)) and (P(X=1,Z=1)). The independent derivation is:
+[
+P(Y=1)=	frac12,qquad P(X=1mid Y=1)=	frac34,
+]
+[
+P(X=1,Z=1mid Y=1)=	frac34cdot	frac45=0.60,
+]
+[
+P(X=1,Z=1)=	frac12left(	frac34cdot	frac45+	frac14cdot	frac15ight)=0.325.
+]
+The pair is therefore ((0.60,0.325)). The item tests conditional independence from a Markov factorisation and distinguishes it from marginal dependence.
+
+### Catalogue and progress contract
+
+The source now explicitly separates:
+- `allQuestions`: the complete historical catalogue, including retired keys.
+- `activeQuestions`: new practice, tests, lesson counts, mastery and progress denominators.
+- `archivedQuestions`: retired entries available in saved/history review.
+- `questionByKey`: historical lookup, so old attempts and test results still render.
+- `activeQuestionByKey`: active-only lookup for current statistics and learning insights.
+
+The retired question remains at its original lesson-array index; the replacement is appended at index 25. No existing key is shifted or overwritten.
+
+The practice UI now:
+- excludes the retired key from All Questions, chapter practice, tests, active lesson counts, mastery pools, statistics and progress denominators;
+- retains the archived prompt in saved/mistake review when applicable;
+- exposes archived questions with saved attempts or bookmarks in the History view;
+- resolves historical test results through the unchanged historical key lookup.
+
+The Studies registration now counts only active questions for current lesson activity. The saved attempt payload itself is not migrated, rewritten, or deleted.
+
+### Updated counts
+
+- Active bank: **639 items** — 598 MCQ and 41 numeric-response.
+- Historical catalogue: **640 entries** — 599 MCQ and 41 numeric-response, including one archived MCQ.
+- Chapter 2: **69 active questions** across the four lessons, plus one archived historical entry.
+- Chapter 2 active lesson counts remain 21, 25, 11 and 12 respectively.
+- The new question is independently checked; the original 69 answer-key checks remain recorded above.
+
+Regression coverage now checks active/archive counts, historical lookup for the retired key, absence from active practice, unique Chapter 2 source IDs, and unchanged keys for all prior additions. The Probability question test file remains at 67 top-level tests.
+
+**Still open:** the remaining supplier/manufacturing posterior near-duplicates have not been retired. They need a progression-aware decision and independently checked replacements. The full distractor and cognitive-demand review also remains open.
