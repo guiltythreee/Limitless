@@ -104,7 +104,7 @@ combinations: { html: r`
 <h3>Illustration 5: rectangles on a chessboard</h3>
 <p>A rectangle is fixed by choosing 2 of the 9 vertical lines and 2 of the 9 horizontal lines: \(\binom92^2=36^2=1296\). Squares are counted by size: \(1^2+2^2+\dots+8^2=204\).</p>
 <h3>Illustration 6: triangles from points</h3>
-<p>10 points in a plane, of which 4 lie on one line. Any 3 points make a triangle unless they are all on the line: \(\binom{10}3-\binom43=120-4=116\).</p>
+<p>10 points in a plane, of which exactly 4 lie on one line, and no other three are collinear. Under this assumption, any 3 points make a triangle unless they are all on the line: \(\binom{10}3-\binom43=120-4=116\).</p>
 <h3>Illustration 7: poker hands</h3>
 <p>A hand is 5 cards from 52, \(2{,}598{,}960\) in all. <b>Four of a kind:</b> choose the rank, then any fifth card: \(13\times48=624\). <b>Full house:</b> \(13\binom43\times12\binom42=3744\). <b>One pair:</b> \(13\binom42\binom{12}3\,4^3=1{,}098{,}240\).</p>
 <h3>Common mistakes</h3>
