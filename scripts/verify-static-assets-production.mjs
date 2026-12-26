@@ -168,6 +168,9 @@ const codeforcesAssets = [
     { path: "/codeforces-red/codeforces-stress-generators.js", contentType: /(?:javascript|ecmascript)/i },
     { path: "/codeforces-red/codeforces-stress-workbench.js", contentType: /(?:javascript|ecmascript)/i },
   ] : []),
+  { path: "/codeforces-red/storage-health-core.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/storage-health-ui.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/storage-health.css", contentType: /text.*css/i },
   { path: "/codeforces-red/codeforces-offline.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-offline-sw.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-problems.css", contentType: /text.*css/i },
@@ -244,6 +247,8 @@ const expectedCodeforcesScripts = [
   "codeforces-practice.js",
   ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? ["codeforces-execution.js"] : []),
   ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_STRESS_WORKBENCH === "1" ? ["codeforces-stress.js", "codeforces-stress-generators.js", "codeforces-stress-workbench.js"] : []),
+  "storage-health-core.js",
+  "storage-health-ui.js",
   "codeforces-offline.js",
   "codeforces-problems.js",
   ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["codeforces-analytics-ui.js"]), // analytics.mjs is dynamically imported and verified as a standalone asset below.
