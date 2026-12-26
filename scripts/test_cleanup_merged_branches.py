@@ -36,6 +36,9 @@ class CleanupRetentionTests(unittest.TestCase):
             "docs/bookkeys-production-source-handoff-20261214",
             "feature/book-tracker-pdf",
             "docs/chapter-splitter-production-handoff-final-20261214",
+            "test/docling-epub-real-corpus-20261223",
+            "feat/shared-pdf-chapter-detection-20261214",
+            "feat/lectern-reader-navigation-typography-20261226",
         )
         for name in names:
             with self.subTest(name=name):
