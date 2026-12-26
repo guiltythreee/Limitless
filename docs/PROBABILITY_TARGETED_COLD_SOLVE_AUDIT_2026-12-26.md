@@ -366,3 +366,23 @@ Both complete lesson banks were independently solved:
 | new-W08 | Multinomial probability 6!/(2!2!2!)·(1/6)²(1/6)²(4/6)²=1,440/46,656≈0.03086. |
 
 **Updated targeted audit total: 217 questions across eighteen complete lesson banks.** The covariance replacement adds a genuinely different multinomial concept instead of repeating the equal-frequency count.
+
+
+## 18. Probability bounds and symmetric differences — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E73 | Union bound: P(⋃Aᵢ)≤ΣP(Aᵢ)=0.5. |
+| M16 | P(A∩B)=0.3; symmetric difference probability is P(A∪B)−P(A∩B)=0.5. |
+| E32 | Fréchet lower bound: P(A∩B)≥0.7+0.6−1=0.3. |
+| M5 | Three-event inclusion–exclusion gives 1.5−3(0.2)+0.1=1.0. |
+| M6 | Exactly one of three events: ΣP(Aᵢ)−2ΣP(Aᵢ∩Aⱼ)+3P(A∩B∩C)=1.5−1.2+0.3=0.6. |
+| M7 | Four events each have complement probability 0.05; P(⋂Aᵢ)≥1−4(0.05)=0.8, sharp when complements are disjoint. |
+| M28 | Union-bound equality holds iff pairwise intersections are null (equivalently, the events are pairwise disjoint almost surely). |
+| M30 | Second Bonferroni lower bound: 5(0.2)−10(0.02)=0.8. |
+| M31 | Replaced a duplicate Fréchet-intersection minimum drill: x=P(A∩B)∈[0.5,0.7], so P(A△B)=1.5−2x has sharp range [0.1,0.5]. |
+| M41 | For three events, P(⋂Aᵢ)≥1−ΣP(Aᵢᶜ)=2.3−2=0.3; the bound is sharp. |
+| M47 | P(A∪B) lies in [max(0.4,0.3),0.4+0.3]=[0.4,0.7], so 0.75 is impossible. |
+| M48 | All four universal statements are checked; (IV) fails, e.g. A=B with P(A)=1/2 gives 1/2≤1/4, false. |
+
+**Updated targeted audit total: 229 questions across nineteen complete lesson banks.** The M31 change removes a duplicated lower-bound exercise and adds the sharp symmetric-difference range, derived from the Fréchet bounds.
