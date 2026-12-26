@@ -5,6 +5,8 @@ import { GAME_THEORY_STUDIES_REGISTRATION } from "./registration.ts";
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 const ids = new Set(GAME_THEORY_TOPICS.map((topic) => topic.id));
 assert.equal(ids.size, GAME_THEORY_TOPICS.length, "topic ids must be unique");
+assert.deepEqual(GAME_THEORY_STUDIES_REGISTRATION.pathways, [],
+  "Game Theory is a mathematical reference, not a learner-facing roadmap or study plan");
 const registeredTopicIds = new Set(GAME_THEORY_STUDIES_REGISTRATION.content
   .filter((item) => item.kind === "topic")
   .map((item) => item.id));
