@@ -483,6 +483,16 @@ try {
   const chapterTwoFrame = await frameContaining("#epub-two");
   await chapterTwoFrame.locator("#epub-two").waitFor({ timeout: 15_000 });
   await chapterTwoFrame.getByText(/reading-position persistence/).waitFor();
+  console.log("[Lectern EPUB debug snapshot]", JSON.stringify(await page.evaluate(() => ({
+    title: document.querySelector(".lc-epub-chapter-title")?.textContent,
+    selectedChapter: document.querySelector('select[aria-label="Go to chapter"]')?.value,
+    chapterOptions: Array.from(document.querySelector('select[aria-label="Go to chapter"]')?.options || []).map(option => ({ label: option.textContent, value: option.value })),
+    frames: Array.from(document.querySelectorAll(".lc-epub-page iframe")).map(frame => ({
+      src: frame.getAttribute("src"),
+      title: frame.title,
+      text: frame.contentDocument?.body?.innerText?.slice(0, 220)
+    })))
+  }))));
   await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two");
   const contentsTab = page.getByRole("button", { name: "Contents", exact: true });
   await contentsTab.click();
