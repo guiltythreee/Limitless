@@ -131,7 +131,7 @@ with terminal/boundary conditions appropriate to the state space. It also requir
 \]
 which makes the stochastic integral a true square-integrable martingale. More general conditions can be used, but localization must be followed by a valid uniform-integrability or expectation-limit argument. A local martingale alone does not justify replacing its expectation by zero. Under these conditions,
 \[
-u(t,x)=\mathbb E[g(X_T)\mid X_t=x].
+u(t,x)=\mathbb E_{t,x}[g(X_T)],
 \]
 If the coefficients or terminal payoff are not smooth enough, a classical \(C^{1,2}\) solution may not exist. One may instead need a weak or viscosity solution and a corresponding uniqueness/comparison theorem in that solution class.
 
