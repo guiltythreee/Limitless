@@ -60,11 +60,13 @@ The corresponding checkpoint audit now records the same derivation. The model-sp
 
 **Source verification completed in this pass:** the lesson now evaluates the accessibility integral for the regular/exit cases and the complementary entrance integral for \\(\\nu\\ge1\\), including the logarithmic threshold case \\(\\nu=1\\). The classification is cross-checked against Kallenberg, *Foundations of Modern Probability*, Theorem 20.12, and Mendoza-Arriaga–Linetsky (2014), Example 2.1. The selected textbook edition/page citation still needs final bibliographic alignment, but the previous missing speed/entrance-integral derivation has been addressed.
 
-### P1 — Lesson 5: generator and forward-equation entry bridge
+### Closed — Lesson 5: generator and forward-equation entry bridge
 
-**Finding:** Lesson 5's prerequisite prose says learners should already understand generators, but Lessons 1–4 do not introduce the generator as a named object. Lesson 5 then defines the generator and uses the stationary Fokker–Planck equation to derive the Gamma law.
-
-**Required correction:** make this an explicit in-lesson bridge: derive \(\mathcal L f=bf'+\tfrac12af''\) from Itô's formula; explain that the forward operator is the adjoint in the density equation; distinguish a stationary zero-current solution from a general transient density. Do not silently list an unowned generator prerequisite.
+The current Lesson 5 draft resolves this earlier finding. Its prerequisite section explicitly says that the generator and forward equation are introduced in the lesson, rather than assumed from an unowned prerequisite. Section 5 derives
+\[
+\mathcal Lf=bf'+\tfrac12af''
+\]
+from Itô's formula, obtains the forward equation as the adjoint identity under stated density and boundary regularity, and distinguishes the stationary zero-current solution from a transient density or a boundary condition to impose indiscriminately. The zero-current reduction is then used to derive and normalise the CIR Gamma invariant density. This item is closed at the draft level; the general density-existence and boundary hypotheses remain explicit caveats.
 
 ### P1 — Lesson 4: Yamada–Watanabe and sublinear-diffusion checkpoint
 
@@ -317,3 +319,8 @@ These source checks close the previously listed FTAP-formulation and compact-sta
 - Cross-checked Lesson 4's finite-horizon strong-existence theorem against Glasserman, *Monte Carlo Methods in Financial Engineering*, Appendix B, Theorem B.2.1.
 - The source states the expected sufficient hypotheses: square-integrable initial data, global Lipschitz coefficients and linear growth uniformly over the horizon; it concludes strong existence, pathwise uniqueness and finite second moments, and points to Karatzas–Shreve and Øksendal for proofs.
 - Lesson 4's scalar time-measurable formulation includes the corresponding initial-condition/Brownian independence and moment assumptions. This is an independent textbook cross-check; exact K&S/Øksendal edition/page pinning remains separate.
+
+
+### Direct Girsanov source verification (2026-12-26)
+
+Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed., §3.5, was checked directly. Theorem 5.1 (pp. 191–193) assumes the stochastic exponential is a martingale; Corollary 5.2 gives the progressively measurable formulation; Corollary 5.13 (p. 199) gives Novikov's sufficient condition. The source's density and Brownian-shift signs match Lesson 7 after setting its integrand \(X=-\theta\). It also explicitly warns that consistent finite-horizon measures need not extend to a single measure on the full sigma-field. Lesson 7 and its solution audit now record this source mapping; the true-martingale, positivity/equivalence and finite/infinite-horizon distinctions remain explicit.
