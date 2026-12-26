@@ -254,10 +254,10 @@ The replacement uses a binary Markov chain with factorisation (P(X,Y,Z)=P(X)P(Ym
 P(Y=1)=	frac12,qquad P(X=1mid Y=1)=	frac34,
 ]
 [
-P(X=1,Z=1mid Y=1)=	frac34cdot	frac45=0.60,
+P(X=1,Z=1 | Y=1)=(3/4)(4/5)=0.60,
 ]
 [
-P(X=1,Z=1)=	frac12left(	frac34cdot	frac45+	frac14cdot	frac15ight)=0.325.
+P(X=1,Z=1)=0.5[(3/4)(4/5)+(1/4)(1/5)]=0.325.
 ]
 The pair is therefore ((0.60,0.325)). The item tests conditional independence from a Markov factorisation and distinguishes it from marginal dependence.
 
@@ -299,14 +299,14 @@ A second routine item was removed from active practice: `conditional-independenc
 
 Its historical entry remains at index 10. The replacement was appended at `conditional-independence:26` (`ch2-independence-04`), and the previous Markov-chain replacement remains at index 25.
 
-The new counterexample uses (A=U), (B=V), (D=U\oplus N), with (U,V,N) mutually independent conditional on a binary state (C). Given (C=1), (P(U=1)=0.8), (P(V=1)=0.5), and (P(N=1)=0.2). Thus:
+The new counterexample uses A=U, B=V and D=U XOR N, with U, V and N mutually independent conditional on the binary state C. Given C=1, P(U=1)=0.8, P(V=1)=0.5 and P(N=1)=0.2. Thus:
 [
 P(A=1)=0.8,quad P(D=1)=0.8(0.8)+0.2(0.2)=0.68,
 ]
 [
 P(A=1,D=1)=P(U=1,N=0)=0.8(0.8)=0.64,
 ]
-while (P(A=1)P(D=1)=0.8(0.68)=0.544). Therefore (A\not\perp D\mid C), even though (A\perp B\mid C) and (B\perp D\mid C). This is a non-transitivity counterexample, not another coin or supplier calculation.
+while the product of the marginals is P(A=1)P(D=1)=0.8(0.68)=0.544. Therefore A and D are not conditionally independent given C, even though A and B are conditionally independent given C, and B and D are conditionally independent given C. This is a non-transitivity counterexample, not another coin or supplier calculation.
 
 ### Second retirement ledger
 
