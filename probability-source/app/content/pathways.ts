@@ -70,7 +70,7 @@ export const pathways: Pathway[] = [
       "sample-space", "conditional", "conditional-independence", "total-probability", "gamblers-ruin", "bayesian-inference",
       "random-variables", "expectation-variance", "distributions", "discrete-distributions", "negative-binomial",
       "continuous-rv", "normal-distribution", "gamma-beta-distributions", "joint-distributions", "joint-transformations", "multivariate-normal", "sums-convolution", "order-statistics", "conditional-expectation", "generating-functions",
-      "limit-theorems", "limit-theorems-deep", "concentration-inequalities", "chernoff-hoeffding", "markov", "markov-chain-analysis", "random-walks", "brownian-motion", "branching-processes",
+      "limit-theorems", "limit-theorems-deep", "concentration-inequalities", "chernoff-hoeffding", "borel-cantelli", "markov", "markov-chain-analysis", "random-walks", "brownian-motion", "branching-processes",
       "poisson-processes", "renewal-queueing", "reliability-hazards", "martingales", "measure-theoretic-foundations", "change-of-measure", "monte-carlo", "mcmc"
     ]
   },
