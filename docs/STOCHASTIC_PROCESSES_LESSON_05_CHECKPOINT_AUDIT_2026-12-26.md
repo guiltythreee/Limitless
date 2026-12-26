@@ -226,9 +226,47 @@ The standard nonnegative solution remains at zero after it reaches that state; z
 
 ---
 
+## 11. Robust Feller classification under parameter uncertainty
+
+The Feller ratio is
+\[
+\nu(\kappa,\theta,\sigma)=\frac{2\kappa\theta}{\sigma^2}.
+\]
+On the positive parameter box, it is increasing in \(\kappa\) and \(\theta\), and decreasing in \(\sigma\). Therefore its extrema occur at opposite corners:
+\[
+\nu_{\min}
+=\frac{2(1.8)(0.7)}{(1.8)^2}
+=\frac{2.52}{3.24}
+=\frac79
+\approx0.7778,
+\]
+\[
+\nu_{\max}
+=\frac{2(2.2)(0.9)}{(1.5)^2}
+=\frac{3.96}{2.25}
+=1.76.
+\]
+Since \(\nu_{\min}<1<\nu_{\max}\), the uncertainty box does not certify a single boundary regime. For example:
+- \((\kappa,\theta,\sigma)=(1.8,0.7,1.8)\) gives \(\nu=7/9<1\), so zero is attainable.
+- \((\kappa,\theta,\sigma)=(2.2,0.9,1.5)\) gives \(\nu=1.76>1\), so zero is unattainable.
+
+For a general rectangular calibration set with positive independent parameter intervals, monotonicity gives
+\[
+\nu_{\min}=\frac{2\kappa_{\min}\theta_{\min}}{\sigma_{\max}^2},
+\qquad
+\nu_{\max}=\frac{2\kappa_{\max}\theta_{\max}}{\sigma_{\min}^2}.
+\]
+Thus \(\nu_{\min}\ge1\) certifies inaccessibility for every admissible model; \(\nu_{\max}<1\) certifies accessibility for every admissible model; and an interval straddling 1 leaves the classification parameter-dependent. Equality belongs to the inaccessible regime. The conclusion is a robust worst-case statement over the entire box, not a probability statement about parameter uncertainty; no distribution on the calibration parameters was supplied.
+
+The critical long-run level at fixed \((\kappa,\sigma)\) is
+\[
+\theta_c=\frac{\sigma^2}{2\kappa}.
+\]
+This gives an equivalent sensitivity interpretation, but the corner-extrema argument is what certifies the result over the full uncertainty set.
+
 ## Verification record
 
-- All ten checkpoint problems independently derived.
+- All eleven checkpoint problems independently derived.
 - The three parameter examples give \(\nu=1,1/2,1\), with equality correctly classified as unattainable.
 - Gamma normalisation, mean, variance and integrability at zero checked.
 - The first-moment calculation states the martingale-integrability requirement.
