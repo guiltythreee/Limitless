@@ -23,6 +23,10 @@ assert.deepEqual([...clientSyncKeys].sort(), [...registryKeys].sort(),
   "the browser exact-key registry must match the canonical documentation inventory");
 assert.deepEqual([...sqlSyncKeys].sort(), [...registryKeys].sort(),
   "the database exact-key allowlist must match the canonical documentation inventory");
+assert.match(storageRegistry, /Every Bookkeys key[\s\S]*?remain device-local/i,
+  "the canonical registry explicitly excludes all Bookkeys data from cloud sync");
+assert.match(storageRegistry, /all Lectern[\s\S]*?remain device-local/i,
+  "the canonical registry explicitly excludes all Lectern data from cloud sync");
 assert.match(storageRegistry, /limitless\.competition\.codeforces-note\.v1\.<problem-key>/,
   "the one documented dynamic Codeforces-note prefix remains explicit");
 assert.match(source, /key\.startsWith\("limitless\.competition\.codeforces-note\.v1\."\)[\s\S]*?key\.length > "limitless\.competition\.codeforces-note\.v1\."\.length/,
