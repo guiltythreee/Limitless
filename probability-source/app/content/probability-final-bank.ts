@@ -7562,7 +7562,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "34"
       ],
       "answer": 0,
-      "explanation": "Answer (A). S² − n is a martingale, so E[S_T²] = E[T]. The walk ends at +5 with probability 3/8 and at −3 with probability 5/8, so E[S_T²] = 25 × 3/8 + 9 × 5/8 = 75/8 + 45/8 = 15. Hence E[T] = 15 = 3 × 5. Why the others are wrong: (B) Takes the distance between the two barriers (3 + 5) as the step count. (C) Uses (3 + 5)²/4, the value for a walk started exactly in the middle. (D) Uses 3² + 5², dropping the probabilities of ending at each barrier.",
+      "explanation": "Answer (A). Sₙ²−n is a martingale. The exit time T from the finite interval [−3,5] has finite expectation, so optional stopping (or stopping at T∧n and passing to the limit by dominated convergence) gives E[S_T²]=E[T]. The walk ends at +5 with probability 3/8 and at −3 with probability 5/8, so E[S_T²]=25×3/8+9×5/8=15. Hence E[T]=15=3×5. Why the others are wrong: (B) Takes the distance between the two barriers (3 + 5) as the step count. (C) Uses (3 + 5)²/4, the value for a walk started exactly in the middle. (D) Uses 3² + 5², dropping the probabilities of ending at each barrier.",
       "difficulty": "hard",
       "source": "new-N44"
     },
@@ -7575,7 +7575,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "50"
       ],
       "answer": 2,
-      "explanation": "Answer (C). Each step has mean p − q = 0.2. By Wald’s identity, E[S_T] = E[T] × 0.2. The walk stops exactly when S_T = 5, so E[T] = 5/0.2 = 25. Why the others are wrong: (A) Assumes every step moves up. Down-steps have to be made up for, which takes more steps. (B) Divides 5 by 0.4 (the down-probability) instead of by the drift 0.6 − 0.4 = 0.2. (D) Divides 5 by a drift of 0.1. The drift is p − q = 0.2.",
+      "explanation": "Answer (C). Each step has mean p − q = 0.2. Because the drift is positive, the first-passage time T is almost surely finite and has finite expectation: T>n implies Sₙ<5, whose probability decays exponentially for large n by a Chernoff bound. Wald’s identity therefore applies: E[S_T]=E[T]×0.2. Since S_T=5, E[T]=5/0.2=25. Why the others are wrong: (A) Assumes every step moves up. Down-steps have to be made up for, which takes more steps. (B) Divides 5 by 0.4 (the down-probability) instead of by the drift 0.6 − 0.4 = 0.2. (D) Divides 5 by a drift of 0.1. The drift is p − q = 0.2.",
       "difficulty": "hard",
       "source": "new-K36"
     },
