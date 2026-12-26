@@ -123,24 +123,72 @@ h\asymp M^{-1/2},
 \]
 For example, halving \(h\) requires roughly four times as many independent paths to keep the sampling error at the same order as the discretisation bias. This is only an error-balance rule: constants, payoff regularity, variance reduction and computational cost affect the optimal allocation. If the weak order is not one, the scaling changes.
 
-## 7. Heat-equation finite difference and stability
+## 7. Advection–diffusion finite difference and exact von Neumann stability region
 
-Use
+For
 \[
-u_t=\nu u_{xx},\qquad
-u_{xx}(t_n,x_i)\approx
-\frac{u_{i+1}^n-2u_i^n+u_{i-1}^n}{\Delta x^2}
+u_t+v u_x=\nu u_{xx},\qquad \nu>0,
 \]
-and forward Euler in time. This gives
+use forward Euler in time, a centred first difference for \(u_x\), and a centred second difference for \(u_{xx}\) on a periodic grid:
 \[
-u_i^{n+1}=u_i^n+r(u_{i+1}^n-2u_i^n+u_{i-1}^n),
-\qquad r=\frac{\nu\Delta t}{\Delta x^2}.
+u_i^{n+1}=u_i^n-\frac c2(u_{i+1}^n-u_{i-1}^n)
++r(u_{i+1}^n-2u_i^n+u_{i-1}^n),
 \]
-For a Fourier mode \(e^{\mathrm i i\xi}\), the amplification factor is
+where
 \[
-G(\xi)=1-4r\sin^2(\xi/2).
+r=\frac{\nu\Delta t}{\Delta x^2},\qquad
+c=\frac{v\Delta t}{\Delta x}.
 \]
-Stability requires \(|G(\xi)|\leq1\) for every frequency. Since \(\sin^2(\xi/2)\in[0,1]\), this holds for \(0\leq r\leq1/2\). A drift term changes the amplification factor and may require an upwind or other stabilising discretisation. Variable coefficients, nonuniform grids and boundary closures also change the analysis; the heat-equation CFL condition cannot be copied unchanged.
+For a Fourier mode \(u_i^n=G(\xi)^n e^{\mathrm i i\xi}\), substitution gives
+\[
+G(\xi)=1-4r\sin^2(\xi/2)-\mathrm i c\sin\xi.
+\]
+Put \(y=\sin^2(\xi/2)\in[0,1]\), so \(\sin^2\xi=4y(1-y)\). Then
+\[
+|G(\xi)|^2-1
+=(-8r+4c^2)y+(16r^2-4c^2)y^2.
+\]
+For this expression to be nonpositive for every \(y\in[0,1]\), the linear factor after dividing by \(y\) must be nonpositive at both endpoints. This is equivalent to
+\[
+-8r+4c^2\le0,\qquad
+-8r+4c^2+16r^2-4c^2\le0.
+\]
+Since \(r>0\), these become
+\[
+\boxed{c^2\le2r,\qquad 0<r\le\tfrac12.}
+\]
+They are necessary and sufficient for this centred explicit scheme on the periodic grid. When \(v=0\), \(c=0\), and the heat-equation restriction \(0<r\le1/2\) is recovered. For nonzero advection, the additional \(c^2\le2r\) restriction is essential; satisfying the diffusion bound alone does not guarantee stability.
+
+## 8. Feynman–Kac proof audit
+
+A classical Feynman–Kac argument requires a non-explosive diffusion and a classical solution \(u\in C^{1,2}\) of
+\[
+u_t+\mathcal L_tu=0,\qquad u(T,x)=g(x),
+\]
+with terminal/boundary conditions appropriate to the state space. Also require \(g(X_T)\in L^1\).
+
+One direct sufficient route is
+\[
+\mathbb E\!\left[\int_t^T
+|\sigma(s,X_s)u_x(s,X_s)|^2ds\right]<\infty.
+\]
+Then the Itô integral in Itô's formula is a true square-integrable martingale, so its expectation is zero and the conditional-expectation representation follows.
+
+Alternatively, define exit times
+\[
+\tau_n=\inf\{s\ge t:|X_s|\ge n\}\wedge T.
+\]
+On each stopped compact region, continuity of the coefficients and derivatives makes the stopped stochastic integral square-integrable under the usual local boundedness assumptions. Itô's formula and the PDE give
+\[
+u(t,x)=\mathbb E_{t,x}[u(\tau_n,X_{\tau_n})].
+\]
+Non-explosion and path continuity imply \(\tau_n\uparrow T\) almost surely and, with continuity up to the terminal boundary,
+\[
+u(\tau_n,X_{\tau_n})\longrightarrow g(X_T)\quad\text{a.s.}
+\]
+To pass expectations to the limit, one still needs a valid condition, for example uniform integrability of the stopped terminal-value family or domination by an integrable random variable. Almost-sure convergence alone is insufficient. This is the localization route; it does not follow merely from the fact that each stopped stochastic integral is a martingale.
+
+If the coefficients or terminal payoff are not smooth enough, a classical \(C^{1,2}\) solution may not exist. A weak or viscosity solution may be appropriate, but its probabilistic representation requires the corresponding existence and uniqueness/comparison theorem in that solution class. A local-martingale term alone does not justify replacing its expectation by zero.
 
 ## 8. Feynman–Kac conditions
 
