@@ -290,7 +290,21 @@ export const QUANT_TOPIC_LABS = {
     ],
     check: "For the supplied positions, portfolio delta is about −642.20 shares, so the local hedge is to buy 642 shares. Gamma is about −24.78 shares per dollar and vega is about −$144.44 per vol point, split into −$151.63 for three months and +$7.18 for nine months. A +1-point parallel volatility shock combined with a +$1 spot move gives a local gamma-plus-vega estimate near −$156.83 before theta and cross terms. A +2-point front / −1-point back shock gives about −$310.44. The front bucket should receive a positive lean; the back bucket a small negative lean."
   }],
-  "execution-transaction-costs": [{
+    "market-making": [{
+    title: "Options fills, skew exposure and adverse-selection attribution",
+    solutionKey: "market-making-fills",
+    time: "4–5 hours, Python 3 (numpy, scipy)",
+    goal: "Simulate two option quotes under informed and uninformed flow, then reconcile spread capture, markout, fees and residual skew risk.",
+    tasks: [
+      "Model an at-the-money call and a downside-wing call on the same underlying. Let the wing volatility load on both a parallel volatility factor and a separate skew factor; keep the ATM option insensitive to the skew factor.",
+      "At every time step, calculate theoretical option values and quote around an inventory-adjusted reservation price. Use a fill intensity that decreases with the actual distance from the theoretical value, and permit partial fills.",
+      "Make a stated fraction of incoming flow informed: informed buyers arrive when the next theoretical option-value move is positive, and informed sellers when it is negative. Compare this with uninformed flow.",
+      "Track each fill's quote edge and its signed terminal markout. Deduct fees, then verify that spread capture + markout − fees equals terminal cash plus marked inventory, less fees.",
+      "Report final inventory, parallel-vega exposure and skew-vega exposure separately. Explain why a small net parallel vega does not imply small skew risk."
+    ],
+    check: "With seed 17 and the stated parameters, the reference run records 15 fill events and 32 contracts. Spread capture is about 3.345, signed terminal markout about −1.719, and fees 0.160, giving P&L about 1.466. The decomposition reconciles to numerical precision. The final book has −3 wing calls and +1 ATM call, with parallel-vega exposure about −25.20 and skew-vega exposure about −45.08 in the stated units. These are synthetic teaching results, not execution forecasts."
+  }, {
+"execution-transaction-costs": [{
     title: "Impact, TWAP and an Almgren–Chriss schedule",
     time: "4 hours, Python",
     goal: "Estimate execution cost and compare schedules under one model.",
