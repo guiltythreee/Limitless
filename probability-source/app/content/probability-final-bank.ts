@@ -1868,16 +1868,16 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "M30"
     },
     {
-      "question": "P(A) = 0.8, P(B) = 0.7. The smallest possible value of P(A ∩ B) is",
+      "question": "P(A) = 0.8 and P(B) = 0.7. What is the sharp range of P(A △ B)?",
       "options": [
-        "0.5",
-        "0.56",
-        "0.7",
-        "0.1"
+        "[0, 0.5]",
+        "[0.1, 0.5]",
+        "[0.1, 0.7]",
+        "[0.5, 0.8]"
       ],
-      "answer": 0,
-      "explanation": "Answer (A). P(A ∩ B) ≥ 0.8 + 0.7 − 1 = 0.5. Why the others are wrong: (B) The value if the events were independent; it is possible but not minimal. (C) This is the largest possible value (B ⊆ A). (D) Has no basis; the correct combination is 0.8 + 0.7 − 1.",
-      "difficulty": "medium",
+      "answer": 1,
+      "explanation": "Let x=P(A∩B). The Fréchet bounds give 0.5≤x≤0.7. Since P(A△B)=P(A)+P(B)−2P(A∩B)=1.5−2x, its sharp range is [0.1,0.5]. Both endpoints are attainable: x=0.7 when B⊆A, and x=0.5 when P(A∪B)=1. Why the other options are wrong: (A) Allows values below the unavoidable lower bound 0.1. (C) Extends above the maximum 0.5. (D) Does not follow from the symmetric-difference identity and the Fréchet bounds.",
+      "difficulty": "hard",
       "source": "M31"
     },
     {
