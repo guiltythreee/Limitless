@@ -277,8 +277,8 @@ The Studies registration now counts only active questions for current lesson act
 ### Updated counts
 
 - Active bank: **639 items** — 599 MCQ and 40 numeric-response.
-- Historical catalogue: **641 entries** — 600 MCQ and 41 numeric-response, including one archived MCQ and one archived numeric-response item.
-- Chapter 2: **69 active questions** across the four lessons, plus two archived historical entries (one MCQ and one numeric-response item).
+- Historical catalogue: **642 entries** — 601 MCQ and 41 numeric-response, including two archived MCQs and one archived numeric-response item.
+- Chapter 2: **69 active questions** across the four lessons, plus three archived historical entries (two MCQs and one numeric-response item).
 - Chapter 2 active lesson counts remain 21, 25, 11 and 12 respectively.
 - Both replacement questions are independently checked; the original 69 answer-key checks remain recorded above, for 71 verified catalogue entries.
 
@@ -310,9 +310,9 @@ while the product of the marginals is P(A=1)P(D=1)=0.8(0.68)=0.544. Therefore A 
 - Both retired keys remain in `questionByKey` and `archivedQuestions`; neither appears in `activeQuestions` or `activeQuestionByKey`.
 - No existing lesson-local array position changed, and no attempt, bookmark, test record, or progress record was deleted or migrated.
 
-The active Chapter 2 count remains 69: 21 conditional, 25 conditional-independence, 11 total-probability, and 12 Bayes. The historical Chapter 2 catalogue now contains 71 entries, two of which are archived. The full Probability catalogue contains 641 entries, with 639 active.
+The active Chapter 2 count remains 69: 21 conditional, 25 conditional-independence, 11 total-probability, and 12 Bayes. The historical Chapter 2 catalogue now contains 72 entries, three of which are archived. The full Probability catalogue contains 642 entries, with 639 active.
 
-**Answer verification:** the 69 original items and both replacements have independently checked answers (71/71). The two retired items remain mathematically verified as historical questions; they are excluded from the active cognitive-demand distribution. The active Chapter 2 provisional classification is now 6 conceptual, 22 routine, 27 multi-step, 6 unfamiliar, 6 proof/counterexample, and 2 mixed-advanced items.
+**Answer verification:** the 69 original items and all three replacements have independently checked answers (72/72). The three retired items remain mathematically verified as historical questions; they are excluded from the active cognitive-demand distribution. The active Chapter 2 provisional classification is now 6 conceptual, 21 routine, 27 multi-step, 7 unfamiliar, 6 proof/counterexample, and 2 mixed-advanced items.
 
 
 ## Reconciliation with the earlier Probability curation PR #1542
@@ -326,3 +326,31 @@ Two PR #1542 differences should **not** be copied back:
 - Its `math-answer-expressions.json` contains an `M44` numeric-expression case even though M44 is a multiple-choice countable-additivity question, and its `new-W17` expression records the numerator 266 rather than the conditional probability (266/333). The current-main verification file has the corrected 19 cases.
 
 The PR #1542 branch also deletes the legacy `probability-pack-bank*.ts` files. Those files remain in current `main`, and the current content-engine configuration references them. Their deletion is therefore not imported into this branch without a separate configuration and usage audit. PR #1542 remains a stale, unmerged draft; no cherry-pick, rebase, or merge was performed.
+
+
+## Phase 7: retire the repeated machine posterior and add a latent-mode reliability application
+
+A third routine item is now archived: `total-probability:7` (`new-M02`). It asks for a posterior machine identity after observing a defect. The same three-source posterior calculation is already represented by the supplier-posterior question in this lesson and by the machine-posterior question in the Bayes foundations lesson. Changing the production shares and defect rates did not introduce a different inference step.
+
+The original remains at index 7 for historical resolution. A new assessment was appended at `total-probability:11` (`ch2-total-probability-03`); no existing question key moved.
+
+The replacement models a three-component system with a hidden operating mode. Components are independent only conditional on that mode. For mode-specific failure probabilities (p_1,p_2,p_3), the probability of at least two failures is
+[
+p_1p_2+p_1p_3+p_2p_3-2p_1p_2p_3.
+]
+This yields mode-conditional failure probabilities (0.098,0.124,0.150). Weighting by mode probabilities (1/2,1/3,1/6) gives the true system-failure probability (173/1500approx0.1153).
+
+The unconditional component-failure marginals are (1/5,1/4,13/60). Incorrectly treating them as independent gives (151/1200approx0.1258), not the true value. The task therefore checks both total probability over a latent partition and the failure of conditional independence to survive marginalisation. It is classified as an unfamiliar application.
+
+### Third retirement ledger
+
+- Retired historical key: `total-probability:7` (`new-M02`); the canonical three-machine posterior remains covered in Bayes foundations, while the supplier posterior remains in this lesson.
+- New active replacement: `total-probability:11` (`ch2-total-probability-03`).
+- The three retired entries remain addressable through `questionByKey` and `archivedQuestions`, but not through `activeQuestions` or `activeQuestionByKey`.
+- Historical attempts, bookmarks, test-result keys and saved drafts are not deleted, rewritten, or reindexed.
+- Archived questions are now explicitly read-only in Practice: prior selections, feedback, explanations and bookmarks remain reviewable, but the UI does not allow a retry or a new submission. The store independently rejects attempts keyed to archived questions.
+- Current statistics, learning intelligence, Studies progress, lesson counts, tests and mastery pools use active question keys only.
+
+The active Chapter 2 count remains 69: 21 conditional, 25 conditional-independence, 11 total-probability and 12 Bayes. The historical Chapter 2 catalogue contains 72 entries, three archived. The full Probability catalogue contains 642 entries, with 639 active (599 MCQ and 40 numeric-response). Historical totals are 601 MCQ and 41 numeric-response.
+
+The active Chapter 2 provisional primary-demand classification is now 6 conceptual, 21 routine, 27 multi-step, 7 unfamiliar, 6 proof/counterexample and 2 mixed-advanced items. This is still far from the desired target distribution; the current pass is a targeted deduplication and replacement pass, not a claim that the entire bank is finished or fully compliant.
