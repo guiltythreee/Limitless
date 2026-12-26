@@ -303,3 +303,17 @@ test("new Probability question keys are stable and collision-free", () => {
     assert.equal(question.key, `${question.lessonId}:new:${questionFingerprint(question.item)}`);
   }
 });
+
+test("legacy geometric and continuity explanations preserve their boundary conditions", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const chord = bySource.get("M21");
+  assert.ok(chord, "the legacy Bertrand chord question remains active");
+  assert.ok(chord.explanation.includes("longer than √3"));
+  assert.ok(chord.explanation.includes("within distance 1/2"));
+  assert.ok(!chord.explanation.includes("longer than 3 iff"));
+
+  const shrinking = bySource.get("new-Y02");
+  assert.ok(shrinking, "the shrinking-interval continuity question remains active");
+  assert.ok(shrinking.explanation.includes("For n ≥ 2, P(Bₙ) = 2/n"));
+  assert.ok(shrinking.explanation.includes("intersection"));
+});
