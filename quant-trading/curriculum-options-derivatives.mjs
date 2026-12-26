@@ -148,7 +148,6 @@ export const QUANT_CURRICULUM_OPTIONS_DERIVATIVES = {
           { q: "Why does the implied volatility exist and is it unique for a European call?", a: "The call price increases strictly with σ (vega is positive) from the lower bound S − Ke^(−rT) at σ = 0 up towards S as σ grows. So any market price between those bounds matches exactly one σ." },
           { q: "A trader buys an option at 20% implied and later sees realised volatility of 25%, with a dollar gamma ½ΓS² of 93.8. Estimate the profit per trading day and per year from the local formula.", a: "93.8 × (0.0625 − 0.04)/252 = 0.0084 a day, and 93.8 × 0.0225 = 2.11 a year. This is a local guide: the gamma changes as the stock moves and time passes." }
         ]
-      }
       },
       {
         title: "Lesson 7. Volatility surfaces, calibration and static-arbitrage controls",
