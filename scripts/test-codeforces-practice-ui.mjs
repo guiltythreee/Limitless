@@ -108,6 +108,8 @@ assert.match(offline, /db\.onclose = \(\) => \{[\s\S]*?closedDatabases\.add\(db\
 assert.match(offline, /error\?\.name === 'InvalidStateError'/, "a closed-connection read retries once through a fresh IndexedDB connection");
 assert.match(offline, /mode !== 'readonly' \|\| !retryClosedRead/, "automatic closed-connection recovery never replays a write transaction");
 assert.match(offline, /Browser detail: ' \+ detail/, "read failures expose the browser diagnostic without weakening the no-overwrite guard");
+assert.ok(browserAudit.includes("simulated closed Codeforces database connection") && browserAudit.includes("this.close()"),
+  "browser acceptance closes the cached IndexedDB connection and verifies that the offline library reopens it for a read");
 assert.match(offline, /retrySave\(pack\)/, "a retried package write refreshes the offline library and status");
 assert.match(offline, /Partial copy/, "packages with unavailable statement images are not presented as complete offline copies");
 assert.match(offline, /const DB_VERSION = 3/, "offline database adds durable drafts through an additive v3 schema migration");
