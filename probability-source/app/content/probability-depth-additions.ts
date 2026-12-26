@@ -310,7 +310,7 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
   "monte-carlo": {
     body: [
       "A control variate uses a correlated variable C with known expectation to reduce estimator variance. For target μ=E[Y], define Y_cv=Y−β(C−E[C]); this remains unbiased for every fixed β. Its variance is Var(Y)+β²Var(C)−2βCov(Y,C), minimized at β*=Cov(Y,C)/Var(C) when Var(C)>0. The optimal coefficient is usually estimated from a pilot sample or jointly from the simulation, with care taken if finite-sample bias matters.",
-      "Antithetic sampling pairs U with 1−U. If g is increasing, g(U) and g(1−U) are negatively associated under the uniform coupling, so averaging the pair can reduce variance. The method does not guarantee improvement for every non-monotone payoff; the covariance of the paired outputs determines whether it helps.",
+      "Antithetic sampling pairs U with 1−U. If g is increasing, g(U) and g(1−U) are negatively correlated under the uniform coupling, so averaging the pair can reduce variance. The method does not guarantee improvement for every non-monotone payoff; the covariance of the paired outputs determines whether it helps.",
       "Common random numbers compare two model outputs using the same underlying random inputs. For a difference estimator Y−Z, Var(Y−Z)=Var(Y)+Var(Z)−2Cov(Y,Z). When the shared inputs induce positive covariance, the comparison is more precise than using independent simulations. This improves a comparison, not the accuracy of either model in absolute terms."
     ],
     formulas: [
