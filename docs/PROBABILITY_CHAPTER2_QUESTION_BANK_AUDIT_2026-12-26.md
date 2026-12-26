@@ -382,3 +382,20 @@ Thus marginal independence holds exactly when at least one event's conditional p
 - Active Chapter 2: **69 questions** — 21 Conditional, 25 Conditional Independence, 11 Total Probability, 12 Bayes.
 - Historical Chapter 2: **73 entries**, including four archived items.
 - The active Chapter 2 provisional primary-demand classification is now 6 conceptual, 20 routine, 27 multi-step, 7 unfamiliar applications, 7 proofs/counterexamples, and 2 mixed-advanced. This is an improvement in lesson alignment and the proof/counterexample share, but it remains materially short of the target distribution. The full distractor-plausibility and cold-solve audits remain open.
+
+
+## Phase 9: close a zero-mass partition edge case in posterior normalisation
+
+A focused mathematical review found an assumption gap in the explanation for `total-probability:10` (`ch2-total-probability-02`). The question itself is correct: for (P(E)>0) and a finite partition ((B_i)), the posterior probabilities (P(B_i\mid E)) sum to one. The earlier explanation, however, used the product (P(E\mid B_i)P(B_i)) without acknowledging that the elementary ratio definition of (P(E\mid B_i)) is unavailable when (P(B_i)=0).
+
+The explanation now uses the assumption-safe identity directly:
+[
+\sum_i P(B_i\mid E)
+=\frac{\sum_i P(E\cap B_i)}{P(E)}
+=\frac{P(E)}{P(E)}=1.
+]
+Because the (B_i) form a partition, the intersections (E\cap B_i) are pairwise disjoint and have union (E). This proof permits zero-probability partition cells and does not need to define conditional likelihoods on them.
+
+A regression assertion now checks that the published explanation explicitly covers zero-mass cells, invokes the disjoint decomposition, and does not reintroduce the undefined (P(E\mid B_i)) term.
+
+No question key, answer, option, active count, or saved learner record changed. This is a precision correction to the worked explanation, not a new assessment or retirement.
