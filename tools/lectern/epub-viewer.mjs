@@ -142,7 +142,8 @@ export async function openEpubViewer(host, {
       el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void addMarker() }, 'Add marker'));
     const tabs = el('div', { class: 'lc-epub-tabs' },
       el('button', { type: 'button', class: 'lc-epub-tab is-active', onclick: () => showWorkspace('read') }, 'Read'),
-      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('contents') }, 'Contents'),\n      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('highlights') }, 'Highlights'),
+      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('contents') }, 'Contents'),
+      el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('highlights') }, 'Highlights'),
       el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('notes') }, 'Notes'),
       el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('markers') }, 'Markers'));
     const layout = el('div', { class: 'lc-epub-layout' }, reader, workspace);
