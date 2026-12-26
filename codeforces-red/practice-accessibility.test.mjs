@@ -76,4 +76,6 @@ test("problem explorer keeps its first view compact while preserving every filte
   assert.match(element(tags, "cf-offline-bulk-toolbar", "index.html"), /hidden/);
   assert.doesNotMatch(page.html, /Within each rating bracket: Core/);
   assert.doesNotMatch(page.html, /Select problems on this page to download together/);
+  assert.doesNotMatch(page.html, /Search the live catalogue, filter by rating/);
+  assert.match(page.html, /Sync a linked Codeforces account to view history\./);
 });
