@@ -62,7 +62,8 @@ const archivedQuestions: Q[] = legacyArchivedQuestions.map((entry) => ({
 
 export const allQuestions: Q[] = activeQuestions;
 // Keep removed/replaced questions addressable so old attempts, test results, drafts and
-// bookmarks never resolve to a different question after a bank reorder.
+// bookmarks never resolve to a different question after a bank reorder. New questions use
+// content fingerprints rather than array positions, so future insertions cannot shift their keys.
 export const questionByKey: Record<string, Q> = Object.fromEntries(
   [...activeQuestions, ...archivedQuestions].map((question) => [question.key, question]),
 );
