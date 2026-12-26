@@ -15,6 +15,12 @@ By the end of this lesson, a learner should be able to:
 6. Derive and analyse an explicit finite-difference update for the heat equation.
 7. Separate discretisation bias from Monte Carlo sampling error and design a meaningful numerical validation.
 
+## Prerequisites and scope
+
+**Required:** Lessons 2–4; Calculus: derivatives, taylor, integrals, partials, odes; Linear Algebra: covariance-cholesky for multidimensional extensions. Lesson 6 is recommended for the martingale and conditional-expectation arguments behind Feynman–Kac.
+
+This lesson owns the Feynman–Kac/backward-PDE bridge and numerical SDE/PDE methods. It assumes the SDE and Itô-calculus foundations already developed; it does not replace a full numerical-analysis course or claim convergence from simulation alone.
+
 ## 1. Why numerical methods need their own error analysis
 
 Consider the Itô SDE
