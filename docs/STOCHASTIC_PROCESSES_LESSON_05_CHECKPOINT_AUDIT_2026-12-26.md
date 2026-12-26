@@ -273,3 +273,41 @@ This gives an equivalent sensitivity interpretation, but the corner-extrema argu
 - The CIR pathwise-uniqueness argument uses the square-root modulus criterion, not the global Lipschitz theorem.
 - The degenerate \(\theta=0\) case is separated from the positive-shape invariant law.
 - No external text, exercises, solutions, code or figures are copied.
+
+
+## Independent boundary-threshold cross-check via squared-Bessel time change
+
+The Feller threshold can be checked by a second route, independent of the scale/speed integrals. Start from
+\[
+dX_t=\kappa(\theta-X_t)\,dt+\sigma\sqrt{X_t}\,dW_t,
+\qquad \kappa,\theta,\sigma>0.
+\]
+Set
+\[
+Z_t=\frac{4}{\sigma^2}e^{\kappa t}X_t,
+\qquad
+u(t)=\frac{e^{\kappa t}-1}{\kappa}.
+\]
+Itô's product rule (the exponential factor has finite variation) gives
+\[
+dZ_t=\frac{4\kappa\theta}{\sigma^2}e^{\kappa t}\,dt
++2e^{\kappa t/2}\sqrt{Z_t}\,dW_t.
+\]
+The time-changed stochastic integral
+\[
+\widetilde B_{u(t)}=\int_0^t e^{\kappa s/2}\,dW_s
+\]
+has quadratic variation \(u(t)\), so it is Brownian motion under the deterministic time change. Consequently \(Y_u:=Z_{t(u)}\) satisfies
+\[
+dY_u=\delta\,du+2\sqrt{Y_u}\,d\widetilde B_u,
+\qquad
+\delta=\frac{4\kappa\theta}{\sigma^2}=2\nu.
+\]
+This is a squared-Bessel process of dimension \(\delta\).
+
+The standard squared-Bessel boundary classification gives:
+- \(\delta\ge2\): zero is unattainable from a positive start (and is entrance when started at zero);
+- \(0<\delta<2\): zero is attainable and instantaneously reflecting for the standard nonnegative solution;
+- \(\delta=0\): zero is absorbing.
+
+Since \(\delta\ge2\iff\nu\ge1\iff2\kappa\theta\ge\sigma^2\), this independently reproduces the scale/speed threshold, including equality and the degenerate \(\theta=0\) case. The deterministic time change is strictly increasing for \(\kappa>0\), and the multiplicative factor relating \(Z_t\) to \(X_t\) is strictly positive, so it preserves whether zero is hit. This is a threshold cross-check; the scale/speed derivation remains the lesson's explicit Feller classification proof.
