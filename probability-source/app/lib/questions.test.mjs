@@ -807,3 +807,11 @@ test("independent cold-solve checks for conditioning, Bayes and base-rate revers
   nearOption("new-K28", 0.5, 0, 0);
   nearOption("new-F07", 244 / 495, 0.001, 1);
 });
+
+
+test("importance-sampling question states the absolute-continuity support condition", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-MEASURECHANGE-02")?.item;
+  assert.ok(item);
+  assert.match(item.question, /P is absolutely continuous with respect to Q/);
+  assert.equal(item.answer, 1);
+});
