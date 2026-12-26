@@ -894,15 +894,15 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "new-E01"
     },
     {
-      "question": "P(A) = 0.3, P(B) = 0.4 and P(A ∪ B) = 0.6. What is the probability that exactly one of A and B occurs?",
+      "question": "P(A) = 0.3, P(B) = 0.4 and P(A ∪ B) = 0.6. Given that at least one of A and B occurs, what is the probability that exactly one occurs?",
       "options": [
+        "5/6 ≈ 0.833",
+        "1/6 ≈ 0.167",
         "0.50",
-        "0.60",
-        "0.10",
-        "0.70"
+        "0.60"
       ],
       "answer": 0,
-      "explanation": "Answer (A). P(A ∩ B) = 0.3 + 0.4 − 0.6 = 0.1. Exactly one occurs with probability (0.3 − 0.1) + (0.4 − 0.1) = 0.5, which also equals P(A ∪ B) − P(A ∩ B) = 0.6 − 0.1. Why the others are wrong: (B) This is P(A ∪ B), which includes the case where both occur. (C) This is P(A ∩ B) = 0.3 + 0.4 − 0.6, the probability that both occur. (D) This is P(A) + P(B), which counts the overlap twice.",
+      "explanation": "First recover the intersection: P(A∩B)=0.3+0.4−0.6=0.1. The event that exactly one occurs has probability P(A∪B)−P(A∩B)=0.6−0.1=0.5. The conditioning event is A∪B, so P(exactly one | A∪B)=0.5/0.6=5/6≈0.833. Why the others are wrong: (B) This is the conditional probability that both events occur, 0.1/0.6=1/6. (C) This is the unconditional probability that exactly one occurs; it omits the conditioning. (D) This is the probability of the conditioning event itself, not the requested conditional probability.",
       "difficulty": "easy",
       "source": "new-E02"
     },
