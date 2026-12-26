@@ -89,9 +89,33 @@ export async function openEpubViewer(host, {
       el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void rendition.prev() }, 'Previous'),
       chapterSelect,
       el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void rendition.next() }, 'Next'),
-      el('label', { class: 'lc-epub-font-label' }, 'Text size ',
+      el('label', { class: 'lc-epub-setting-label' }, 'Text size',
         el('select', { 'aria-label': 'Text size', onchange: event => rendition.themes.fontSize(event.target.value) },
           ...['90%', '100%', '110%', '120%', '140%', '160%'].map(size => el('option', { value: size, selected: size === '100%' }, size)))),
+      el('label', { class: 'lc-epub-setting-label' }, 'Font',
+        el('select', {
+          class: 'lc-epub-reading-setting',
+          'aria-label': 'Reading font',
+          onchange: event => {
+            if (event.target.value === 'publisher') rendition.themes.removeOverride('font-family');
+            else rendition.themes.font(event.target.value);
+          }
+        },
+          el('option', { value: 'publisher', selected: true }, 'Publisher'),
+          el('option', { value: 'Georgia, serif' }, 'Serif'),
+          el('option', { value: 'Arial, sans-serif' }, 'Sans serif'))),
+      el('label', { class: 'lc-epub-setting-label' }, 'Line spacing',
+        el('select', {
+          class: 'lc-epub-reading-setting',
+          'aria-label': 'Line spacing',
+          onchange: event => {
+            if (event.target.value === 'publisher') rendition.themes.removeOverride('line-height');
+            else rendition.themes.override('line-height', event.target.value, true);
+          }
+        },
+          el('option', { value: 'publisher', selected: true }, 'Publisher'),
+          el('option', { value: '1.55' }, 'Comfortable'),
+          el('option', { value: '1.75' }, 'Relaxed'))),
       el('button', { type: 'button', class: 'lc-epub-button', onclick: () => void addMarker() }, 'Add marker'));
     const tabs = el('div', { class: 'lc-epub-tabs' },
       el('button', { type: 'button', class: 'lc-epub-tab is-active', onclick: () => showWorkspace('read') }, 'Read'),
