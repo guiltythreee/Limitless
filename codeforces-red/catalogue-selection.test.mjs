@@ -398,7 +398,7 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
 // Rating preset boundaries: 100 points to 1200, 200-point steps from 1200–2000,
 // then 100-point steps above 2000.
 {
-  const match = html.match(/<select id="cf-rating-preset">([\s\S]*?)<\/select>/);
+  const match = html.match(/<select id="cf-rating-preset"[^>]*>([\s\S]*?)<\/select>/);
   assert.ok(match, "the Codeforces rating preset selector exists");
   const values = [...match[1].matchAll(/<option value="([^"]+)"/g)].map(item => item[1]);
   const expected = [
