@@ -337,7 +337,7 @@ async function boot(seed, remoteRows, options = {}) {
     },
     setTimeout(_callback, delay) { scheduledDelays.push(delay); return ++timerId; },
     clearTimeout() {},
-    console: { warn(...args) { process.stderr.write("[cloud-sync test warning] " + args.map(String).join(" ") + "\\n"); }, error(...args) { process.stderr.write("[cloud-sync test error] " + args.map(String).join(" ") + "\\n"); } },
+    console: { warn() {}, error() {} },
     Promise,
     Map,
     JSON,
@@ -1867,4 +1867,3 @@ assert.equal(malformedPage.window.LimitlessCloudSync.getStatus(), "error",
 
 console.log("Supabase cloud-sync: revision CAS, offline recovery, account isolation, explicit conflict resolution, tombstones, legacy outbox rejection and quota-failure guards passed.");
 
-console.log("Supabase cloud-sync: offline recovery, account isolation, explicit registry, guest-choice flows, account round-trips, tombstones, legacy migration and quota-failure guards passed.");
