@@ -155,11 +155,11 @@
 
 /* ---- Reading-room redesign: presentation layer only ---- */
 body {
-  background:
-    radial-gradient(ellipse at 78% 18%, rgba(113, 75, 35, .19), transparent 34rem),
-    radial-gradient(ellipse at 12% 65%, rgba(35, 57, 76, .24), transparent 38rem),
-    linear-gradient(145deg, #090d14 0%, #10131b 48%, #090b11 100%);
-  background-attachment: fixed;
+  background: transparent;
+}
+html[data-theme="light"] body {
+  background: transparent;
+  color: var(--ll-ink);
 }
 #app {
   position: relative;
@@ -428,4 +428,122 @@ body {
   .lc-epub-toolbar { padding: .4rem; }
   .lc-epub-chapters { flex: 1 1 10rem; max-width: 100%; }
   .lc-epub-font-label { flex: 1 1 auto; }
+}
+
+/* ---- Light theme: retain the Lectern reading-room identity on shared surfaces. ---- */
+html[data-theme="light"] #app::before {
+  opacity: .08;
+  background-image: radial-gradient(var(--ll-line) .65px, transparent .65px);
+}
+html[data-theme="light"] .lc-masthead {
+  border-color: var(--ll-line);
+  background: linear-gradient(105deg,
+    color-mix(in srgb, var(--ll-surface) 94%, transparent),
+    color-mix(in srgb, var(--ll-surface-raised) 92%, transparent) 54%,
+    color-mix(in srgb, var(--ll-surface) 90%, transparent));
+  box-shadow: 0 18px 48px color-mix(in srgb, var(--ll-ink) 8%, transparent);
+}
+html[data-theme="light"] .lc-mast-copy h1,
+html[data-theme="light"] .bt-form h2,
+html[data-theme="light"] .bt-summary h2,
+html[data-theme="light"] .bt-chapter .bt-title,
+html[data-theme="light"] .lc-workspace h2,
+html[data-theme="light"] .lc-epub-chapter-title {
+  color: var(--ll-ink);
+}
+html[data-theme="light"] .lc-deck,
+html[data-theme="light"] .lc-private-note,
+html[data-theme="light"] .bt-form > .bt-hint,
+html[data-theme="light"] .bt-next,
+html[data-theme="light"] .lc-library-tools .bt-small,
+html[data-theme="light"] .lc-workspace-help,
+html[data-theme="light"] .lc-workspace-empty,
+html[data-theme="light"] .lc-epub-status,
+html[data-theme="light"] .lc-epub-annotation-meta,
+html[data-theme="light"] .lc-epub-empty,
+html[data-theme="light"] .bt-reading-position {
+  color: var(--ll-muted);
+}
+html[data-theme="light"] .bt-form,
+html[data-theme="light"] .bt-summary,
+html[data-theme="light"] .bt-chapter,
+html[data-theme="light"] .bt-split-panel,
+html[data-theme="light"] .lc-workspace,
+html[data-theme="light"] .lc-epub-workspace {
+  border-color: var(--ll-line);
+  background: color-mix(in srgb, var(--ll-surface) 94%, transparent);
+  color: var(--ll-ink);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--ll-ink) 7%, transparent);
+}
+html[data-theme="light"] .lc-reader {
+  border-color: var(--ll-line);
+  background-color: var(--ll-surface);
+}
+html[data-theme="light"] .lc-scroll {
+  background: var(--ll-bg);
+}
+html[data-theme="light"] .lc-toolbar,
+html[data-theme="light"] .lc-modebar,
+html[data-theme="light"] .lc-epub-toolbar,
+html[data-theme="light"] .lc-epub-tabs,
+html[data-theme="light"] .lc-epub-selection {
+  border-color: var(--ll-line);
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+}
+html[data-theme="light"] #app button,
+html[data-theme="light"] .bt-button,
+html[data-theme="light"] #app .lc-library-tools button,
+html[data-theme="light"] #app .lc-library-tools .bt-button,
+html[data-theme="light"] #app .bt-form .bt-button,
+html[data-theme="light"] #app .bt-form button,
+html[data-theme="light"] #app .bt-tabs button,
+html[data-theme="light"] .lc-epub-button,
+html[data-theme="light"] .lc-epub-tab {
+  border-color: var(--ll-line);
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+}
+html[data-theme="light"] #app button.lc-primary,
+html[data-theme="light"] #app .bt-chip.is-done,
+html[data-theme="light"] #app .lc-btn[aria-pressed="true"],
+html[data-theme="light"] #app .lc-modebar .lc-btn[aria-pressed="true"],
+html[data-theme="light"] #app .bt-tabs button.is-active,
+html[data-theme="light"] .lc-epub-tab.is-active {
+  border-color: var(--ll-accent);
+  background: var(--ll-accent);
+  color: var(--ll-accent-ink);
+}
+html[data-theme="light"] .bt-outline,
+html[data-theme="light"] .lc-page-input,
+html[data-theme="light"] .bt-split-row input,
+html[data-theme="light"] .lc-epub-chapters,
+html[data-theme="light"] .lc-epub-font-label select,
+html[data-theme="light"] .lc-epub-problem-link,
+html[data-theme="light"] .lc-epub-note-body,
+html[data-theme="light"] .lc-popover input.lc-label {
+  border-color: var(--ll-line);
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+}
+html[data-theme="light"] .lc-popover {
+  border-color: var(--ll-line);
+  background: var(--ll-surface);
+  color: var(--ll-ink);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--ll-ink) 12%, transparent);
+}
+html[data-theme="light"] .lc-epub-annotation {
+  border-color: var(--ll-line);
+  background: var(--ll-surface);
+}
+html[data-theme="light"] .lc-epub-note-quote {
+  border-left-color: var(--ll-accent);
+  background: color-mix(in srgb, var(--ll-accent) 8%, transparent);
+  color: var(--ll-muted);
+}
+html[data-theme="light"] .bt-danger,
+html[data-theme="light"] .lc-epub-annotation-delete,
+html[data-theme="light"] .lc-epub-attachment button,
+html[data-theme="light"] .lc-note-error {
+  color: var(--ll-danger);
 }
