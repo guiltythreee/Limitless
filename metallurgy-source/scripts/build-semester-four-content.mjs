@@ -28,7 +28,7 @@ function parseTranche(markdown) {
       const body = courseBlock.slice(lessonHeads[li].index, lessonHeads[li + 1]?.index ?? courseBlock.length);
       const number = Number(lessonHeads[li][1]);
       const sectionHeads = [...body.matchAll(/^### (\d+\.\d+ .+)$/gm)];
-      const nonSectionBoundaries = [...body.matchAll(/^### (?:Formula sheet|Worked example \\d+|Solved practice|Checkpoint)\\s*$/gm)].map((match) => match.index);
+      const nonSectionBoundaries = [...body.matchAll(/^### (?:Formula sheet|Worked example \d+|Solved practice|Checkpoint)\s*$/gm)].map((match) => match.index);
       const sections = sectionHeads.map((head, index) => {
         const nextSection = sectionHeads[index + 1]?.index ?? body.length;
         const nextContentBlock = nonSectionBoundaries.find((position) => position > head.index) ?? body.length;

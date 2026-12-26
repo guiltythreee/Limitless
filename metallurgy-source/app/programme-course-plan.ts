@@ -79,7 +79,7 @@ export const PROGRAMME_SEMESTERS: readonly ProgrammeSemester[] = [
     ],
   },
   {
-    number: 6, year: 3, electiveSlots: 1,
+    number: 6, year: 3, electiveSlots: 2,
     courses: [
       c("SM300", "Engineering Economics", "3–0–0", 3, "HSC"),
       c("MT350", "Production of Steel", "3–0–0", 3, "PC"),
@@ -90,7 +90,7 @@ export const PROGRAMME_SEMESTERS: readonly ProgrammeSemester[] = [
     ],
   },
   {
-    number: 7, year: 4, electiveSlots: 1,
+    number: 7, year: 4, electiveSlots: 2,
     courses: [
       c("MT400", "Corrosion Engineering", "3–0–1", 4, "PC"),
       c("MT401", "Metal Forming", "2–0–1", 3, "PC"),

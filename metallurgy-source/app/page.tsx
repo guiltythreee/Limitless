@@ -161,7 +161,7 @@ export default function Landing() {
                 <div><strong>{SEMESTER_FOUR_COURSES.length}</strong><span>Courses</span></div>
                 <div><strong>{semesterCredits(PROGRAMME_SEMESTERS[3])}</strong><span>Credits</span></div>
                 <div><strong>18</strong><span>Lecture periods</span></div>
-                <div><strong>5 + 1</strong><span>Tutorial + practical periods</span></div>
+                <div><strong>4 + 1</strong><span>Tutorial + practical periods</span></div>
               </div>
             </div>
             <section className="semester-course-panel semester-four-panel" aria-label="Semester 4 course sections">

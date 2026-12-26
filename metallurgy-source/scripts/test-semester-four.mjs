@@ -17,7 +17,8 @@ assert.deepEqual(SEMESTER_FOUR_COURSES.map(({ code, title, contactHours, credits
 ]);
 assert.equal(SEMESTER_FOUR_COURSES.reduce((sum, course) => sum + course.credits, 0), 23);
 assert.equal(SEMESTER_FOUR_COURSES.reduce((sum, course) => sum + Number(course.contactHours.split("–")[0]), 0), 18);
-assert.equal(SEMESTER_FOUR_COURSES.reduce((sum, course) => sum + Number(course.contactHours.split("–")[1]) + Number(course.contactHours.split("–")[2]), 0), 5);
+assert.equal(SEMESTER_FOUR_COURSES.reduce((sum, course) => sum + Number(course.contactHours.split("–")[1]), 0), 4);
+assert.equal(SEMESTER_FOUR_COURSES.reduce((sum, course) => sum + Number(course.contactHours.split("–")[2]), 0), 1);
 assert.match(programme, /useState\("4"\)/, "Semester 4 should be the first visible semester");
 assert.match(programme, /SEMESTER_FOUR_COURSES\.map/, "the Semester 4 page must render every registered course");
 assert.match(programme, /semester-four-card/, "each course must render as a dedicated section");
@@ -29,7 +30,7 @@ assert.ok(PROGRAMME_SEMESTERS[1].courses.some((course) => course.code === "MT160
 assert.equal(semesterCredits(PROGRAMME_SEMESTERS[2]), 18);
 assert.ok(PROGRAMME_SEMESTERS[2].courses.some((course) => course.code === "ME200"));
 assert.equal(semesterCredits(PROGRAMME_SEMESTERS[3]), 23);
-assert.deepEqual(PROGRAMME_SEMESTERS.map((semester) => semester.electiveSlots), [0, 0, 0, 1, 1, 1, 1, 3]);
+assert.deepEqual(PROGRAMME_SEMESTERS.map((semester) => semester.electiveSlots), [0, 0, 0, 1, 1, 2, 2, 3]);
 assert.equal(PROGRAMME_ELECTIVE_POOL.length, 20);
 assert.ok(programme.includes("PROGRAMME_SEMESTERS"));
 assert.ok(programme.includes("/semester-four/"));
