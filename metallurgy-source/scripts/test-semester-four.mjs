@@ -29,8 +29,9 @@ assert.ok(PROGRAMME_SEMESTERS[1].courses.some((course) => course.code === "CY111
 assert.ok(PROGRAMME_SEMESTERS[1].courses.some((course) => course.code === "MT160"));
 assert.equal(semesterCredits(PROGRAMME_SEMESTERS[2]), 18);
 assert.ok(PROGRAMME_SEMESTERS[2].courses.some((course) => course.code === "ME200"));
+assert.ok(PROGRAMME_SEMESTERS[4].courses.some((course) => course.code === "MT305"));
 assert.equal(semesterCredits(PROGRAMME_SEMESTERS[3]), 23);
-assert.deepEqual(PROGRAMME_SEMESTERS.map((semester) => semester.electiveSlots), [0, 0, 0, 1, 1, 2, 2, 3]);
+assert.deepEqual(PROGRAMME_SEMESTERS.map((semester) => semester.electiveSlots), [0, 0, 0, 1, 0, 2, 2, 3]);
 assert.equal(PROGRAMME_ELECTIVE_POOL.length, 20);
 assert.ok(programme.includes("PROGRAMME_SEMESTERS"));
 assert.ok(programme.includes("/semester-four/"));

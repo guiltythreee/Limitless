@@ -67,7 +67,7 @@ export const PROGRAMME_SEMESTERS: readonly ProgrammeSemester[] = [
     courses: SEMESTER_FOUR_COURSES.map((course) => c(course.code, course.title, course.contactHours, course.credits, "PC")),
   },
   {
-    number: 5, year: 3, electiveSlots: 1,
+    number: 5, year: 3, electiveSlots: 0,
     courses: [
       c("SM302", "Principles of Management", "3–0–0", 3, "HSC"),
       c("MT300", "Production of Iron and Ferro Alloys", "3–0–0", 3, "PC"),
