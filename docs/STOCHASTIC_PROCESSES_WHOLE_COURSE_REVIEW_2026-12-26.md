@@ -230,3 +230,10 @@ These additions do not change the checkpoint count or its category labels. They 
 - Lesson 6 remains at ten prompts; the course remains at 82. No demand labels or aggregate counts change.
 - This corrects solution-audit synchronization and theorem hypotheses; it does not claim a separate second-method verification of every martingale result.
 
+### Lesson 7 checkpoint-audit synchronization (2026-12-26)
+
+- The current Lesson 7 draft has eleven prompts, while the solution audit still reflected the earlier twelve-prompt bank: the removed Novikov-logic duplicate remained, and the current vector drift-targeting prompt was still solved only in its scalar form.
+- Removed the stale duplicate solution, replaced the scalar drift-targeting solution with the matrix range condition and Moore–Penrose/null-space family, and aligned the measure-interpretation solution to current Problem 11.
+- Refreshed the audit's per-lesson coverage record to the current retained counts: 5, 6, 7, 10, 11, 10, 11, 12 and 10 (82 total). These counts indicate prompt/solution coverage, not universal second-method certification.
+- Lesson 7 remains at eleven prompts; no category labels or course totals change. No learner registration, route, progress, assessment bank, merge, rebase or deployment was changed.
+
