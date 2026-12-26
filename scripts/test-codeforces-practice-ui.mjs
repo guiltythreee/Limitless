@@ -274,6 +274,8 @@ assert.match(practice, /function restoreWorkspaceReturnFocus\(\)/, "practice res
 assert.match(practice, /Array\.from\(fallbacks\)\.find\(element => !element\.closest\('\[hidden\]'\)\)/, "focus restoration skips catalogue targets hidden by the current view");
 assert.match(practice, /function draftStorageFailureMessage\(error, recoveryAvailable\)/, "draft quota failures explain whether the browser recovery copy is available");
 assert.match(practice, /function customTestStorageFailureMessage\(error, operation\)/, "custom-test quota failures preserve and explain the existing draft and tests");
+assert.match(practice, /function retryWithOnlineRunner\(button, testsToRun, suiteLabel\)/, "online retries update custom-test status through the explicit consent path");
+assert.match(practice, /setCustomStatus\(completed\s*\?\s*\'Custom test run finished/, "custom-test status reflects completion after an online retry");
 assert.match(browserAudit, /Quota-failed checkpoint/, "browser acceptance covers named-checkpoint quota failure without replacing prior versions");
 assert.match(browserAudit, /Quota-failed test/, "browser acceptance covers custom-test quota failure without changing saved tests or editor drafts");
 assert.match(browserAudit, /localExecutionAcrossDisconnect/, "browser acceptance proves local execution survives a network disconnect");
