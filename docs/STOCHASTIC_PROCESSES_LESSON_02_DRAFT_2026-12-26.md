@@ -317,31 +317,27 @@ The root-mean-square error is at most (3/n). The approximation is useful because
 
 Full solutions should be independently derived and stored separately from learner prompts in the existing assessment architecture.
 
-### Problem 1 — Predictability audit (counterexample)
-
-Let (W) be Brownian relative to its natural filtration. For fixed (h>0), compare (H_t=W_t) and (G_t=W_{t+h}). Which is adapted? Which is predictable? Explain the role of path continuity and the filtration.
-
-### Problem 2 — Isometry from first principles (proof)
+### Problem 1 — Isometry from first principles (proof)
 
 For an elementary predictable process on a deterministic partition, derive the Itô isometry. Your proof must explicitly account for every cross term and identify the sigma-algebra with respect to which the later increment has conditional mean zero.
 
-### Problem 3 — Random coefficient (multi-step)
+### Problem 2 — Random coefficient (multi-step)
 
 Let (A\in\mathcal F_s) with (\mathbb P(A)=p), and define (H_t=\mathbf 1_A) on ((s,u]), zero elsewhere. Compute the integral, its expectation and its variance. Explain why the answer would not follow from treating (\mathbf 1_A) as independent of the increment without checking the information structure.
 
-### Problem 4 — Approximation rate (unfamiliar application)
+### Problem 3 — Approximation rate (unfamiliar application)
 
 Suppose the squared predictable (L^2) approximation error is at most (C n^{-\alpha}), where (C,\alpha>0). Derive the corresponding mean-square and root-mean-square error bounds for the Itô integrals. For which (alpha) does the root-mean-square error decay faster than (n^{-1})?
 
-### Problem 5 — Deterministic integrand (distribution)
+### Problem 4 — Deterministic integrand (distribution)
 
 For a deterministic step function (h), prove that its Itô integral is normal and identify its variance. Explain how the result extends to deterministic (h\in L^2([0,T])).
 
-### Problem 6 — Domain diagnosis (theorem hypotheses)
+### Problem 5 — Domain diagnosis (theorem hypotheses)
 
 A proposed integrand satisfies (\mathbb E\int_0^T H_t^2dt<\infty) and is adapted, but no joint or predictable measurability is given. Explain why the displayed integrability condition alone does not establish membership in the domain constructed in this lesson. State a sufficient condition.
 
-### Problem 7 — Covariance identity (extension)
+### Problem 6 — Covariance identity (extension)
 
 For square-integrable predictable (H,G), establish
 \[
