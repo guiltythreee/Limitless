@@ -157,7 +157,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
             <QuestionList
               pool={archivedQuestions.filter((question) => store.bookmarks.includes(question.key) || Boolean(store.drafts[question.key]) || store.attempts.some((attempt) => attempt.q === question.key))}
               title="Archived question history"
-              empty="No archived questions have saved attempts or bookmarks."
+              empty="No archived questions have saved attempts, drafts, or bookmarks."
               onOpen={(keys, index) => open(keys, index, "history")}
             />
           </>
@@ -418,6 +418,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
                   <span>{lessonTitle(q.lessonId)}</span>
                   <span className={`dbadge dbadge-${q.difficulty}`}>{DIFF_LABEL[q.difficulty]}</span>
                   {n > 0 && <span>{n} attempt{n > 1 ? "s" : ""}</span>}
+                  {store.drafts[q.key] && <span className="text-faint">draft saved</span>}
                   {store.bookmarks.includes(q.key) && <span className="text-gold">★ saved</span>}
                 </span>
               </span>
@@ -638,6 +639,8 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
   const reviewing = phase === "review" && !!last;
   const showSolution = reviewing || archived;
   const st = last?.status;
+  const historicalPicked = archived && draft ? draft.picked : last?.picked ?? [];
+  const historicalMs = archived && draft ? draft.ms : last?.ms ?? 0;
   const bookmarked = store.bookmarks.includes(q.key);
 
   return (
@@ -662,7 +665,7 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
           {showTopic && <div className="mt-1 text-xs text-dim">{lessonTitle(q.lessonId)}</div>}
         </div>
         <div className="flex flex-col items-center gap-1">
-          <div className="timerpill" aria-label="Time on this attempt">⏱ {fmtTime(phase === "review" ? last?.ms ?? 0 : elapsed()).padStart(5, "0")}</div>
+          <div className="timerpill" aria-label={archived && draft ? "Saved draft time" : "Time on this attempt"}>⏱ {fmtTime(phase === "review" ? historicalMs : elapsed()).padStart(5, "0")}</div>
           {phase === "answering" && <button onClick={resetTimer} className="text-[11px] text-faint underline-offset-2 hover:text-gold hover:underline">Reset timer</button>}
         </div>
         <div className="text-right">
@@ -673,11 +676,12 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
       <h4 className="qtext mt-6 text-lg leading-8 text-parchment"><Rich text={q.item.question} /></h4>
       {multi && phase === "answering" && <div className="mt-1 text-xs text-mutedgold">Select all that apply. Partial credit is given.</div>}
 
-      <Options item={q.item} picked={phase === "review" ? last?.picked ?? [] : picked} onPick={choose} reveal={showSolution} disabled={phase === "review" || archived} numericText={phase === "review" && last?.picked[0] !== undefined ? String(last.picked[0]) : numericText} onNumericChange={chooseNumeric} />
+      <Options item={q.item} picked={phase === "review" ? historicalPicked : picked} onPick={choose} reveal={showSolution} disabled={phase === "review" || archived} numericText={phase === "review" && historicalPicked[0] !== undefined ? String(historicalPicked[0]) : numericText} onNumericChange={chooseNumeric} />
 
       {showSolution && (
         <div className="mt-6 space-y-4 learning-player-review">
-          {archived && <p className="text-xs text-dim">This question has been retired from active practice. Its historical record is preserved; this view is read-only.</p>}
+          {archived && <p className="text-xs text-dim">This question has been retired from active practice. Its historical record is preserved; this view is read-only.</p>
+          {archived && draft && <p className="text-xs text-dim">Saved draft preserved ({fmtTime(draft.ms)} elapsed). Its unfinished selection is shown read-only.</p>}}
           {reviewing && last && <>
           <div className={`learning-player-feedback flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border px-4 py-3 text-sm ${st === "correct" ? "border-emerald-700/50 bg-emerald-500/10 text-ok" : st === "partial" ? "border-amber-600/50 bg-amber-500/10 text-body" : "border-red-700/40 bg-red-500/10 text-body"}`}>
             <strong>{st === "correct" ? "Correct" : st === "partial" ? `Partly correct · ${Math.round(last.score * 100)}%` : "Incorrect"}</strong>
