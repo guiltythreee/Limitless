@@ -346,3 +346,11 @@ Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed.,
 - The direct calculation cancels the state-dependent drift and recovers \(d(\Phi^{-1}X)=\Phi^{-1}(c-bd)dt+d\Phi^{-1}dW\), independently confirming the solution formula and the \(-bd\) covariation correction.
 - This verifies the specific variation-of-constants checkpoint by a second algebraic route. It does not constitute second-method verification of all ten Lesson 4 checkpoints or all 82 course checkpoints.
 - The audit remains internal and documentation-only; no learner-facing registration, route, assessment, progress record, merge, rebase or deployment occurred.
+
+### Independent incomplete-market price-bound verification — Lesson 8 Problem 7 (2026-12-26)
+
+- Added a second solution route using finite-state subhedging/superhedging duality for the three-state claim.
+- The affine subhedge \(10u-9\) has terminal values \((-1,1,4)\) and initial cost \(10/7\); the affine superhedge \(8u-6.4\) has values \((0,1.6,4)\) and initial cost \(40/21\).
+- Taking expectations under any EMM with \(E_q[u]=1.05\) bounds the claim price by these costs. Each bound is sharp only at a limiting measure that assigns zero probability to one state, so equivalence leaves the open interval \((10/7,40/21)\).
+- This independently verifies the direct EMM parameterisation and its endpoint interpretation. It does not certify every Lesson 8 checkpoint or the full continuous-time FTAP proof.
+- All work remains internal documentation; no learner-facing registration, route, assessment, progress record, merge, rebase or deployment occurred.
