@@ -100,7 +100,7 @@ The L2 predictable completion argument is structurally sound: the predictable si
 
 ## 3. Problem-bank audit
 
-There are **82 retained checkpoint prompts** across the nine drafts (5, 6, 7, 10, 10, 11, 11, 12 and 10 respectively). Independent solution audits exist for all nine lessons. This count establishes coverage, not quality or cognitive-demand balance.
+There are **83 retained checkpoint prompts** across the nine drafts (5, 6, 7, 10, 11, 11, 11, 12 and 10 respectively). Independent solution audits exist for all nine lessons. This count establishes coverage, not quality or cognitive-demand balance.
 
 ### Redundancy corrections made in this PR
 
@@ -113,17 +113,17 @@ The prompt changes and their matching solution-audit changes were committed toge
 
 ### Cognitive-demand status — refreshed after prompt upgrades
 
-All 82 retained prompts have now been reclassified by their **primary actual demand**, after the latest transfer/synthesis upgrades. A prompt receives one category only; secondary skills are not double-counted.
+All 83 retained prompts have now been reclassified by their **primary actual demand**, after the latest transfer/synthesis upgrades. A prompt receives one category only; secondary skills are not double-counted.
 
 | Primary demand | Count | Share | Target |
 |---|---:|---:|---:|
 | Conceptual understanding (C) | 11 | 13.4% | 10% |
 | Routine foundations (R) | 8 | 9.8% | 10% |
 | Multi-step reasoning (M) | 20 | 24.4% | 25% |
-| Unfamiliar applications (U) | 11 | 13.4% | 25% |
+| Unfamiliar applications (U) | 12 | 14.5% | 25% |
 | Proofs and counterexamples (P) | 21 | 25.6% | 15% |
 | Mixed advanced synthesis (A) | 11 | 13.4% | 15% |
-| **Total** | **82** | **100%** | **100%** |
+| **Total** | **83** | **100%** | **100%** |
 
 The ledger below records the primary classification for each problem number, in lesson order. These labels describe the work demanded by the current prompt, not the original author labels.
 
@@ -133,7 +133,7 @@ The ledger below records the primary classification for each problem number, in 
 | 2 | P, M, U, U, P, P |
 | 3 | M, M, M, U, M, P, P |
 | 4 | R, C, R, P, M, A, P, P, M, C |
-| 5 | R, C, M, M, M, R, P, P, U, P |
+| 5 | R, C, M, M, M, R, P, P, U, P, U |
 | 6 | C, P, R, R, C, C, M, P, P, U, M |
 | 7 | M, M, U, C, R, M, P, C, A, A, C |
 | 8 | P, M, U, U, M, P, P, C, A, M, A, U |
@@ -141,7 +141,7 @@ The ledger below records the primary classification for each problem number, in 
 
 **What changed in the bank:** the previous routine OU stability item became a stationary-law bias and experiment-design synthesis; the heat-equation item now derives the full centred advection–diffusion stability region; the Feynman–Kac item requires a localized proof and a valid expectation-limit condition; the OU lesson derives transition kernels and strict stationarity; the OU–CIR comparison matches moments before distinguishing laws; and Girsanov/numeraire/numerical-method prompts now require matrix range conditions, Bayes calculations, cost scaling and statistically defensible convergence diagnostics. Lesson 2 and Lesson 3 also gained joint-Gaussian and covariance-geometry transfer problems.
 
-**Remaining distribution gap:** unfamiliar applications are still materially below target (13.4% versus 25%), and proof/counterexample prompts remain above target (25.6% versus 15%). Mixed advanced synthesis is close to target (13.4% versus 15%). This is a real content gap, not a reason to relabel prompts. The next pass should identify genuinely new transfer contexts that follow from taught material, and replace redundant theorem-proof repetitions where they do not add a distinct skill. Do not add filler or alter labels merely to match percentages.
+**Remaining distribution gap:** unfamiliar applications are still materially below target (14.5% versus 25%), and proof/counterexample prompts remain above target (25.6% versus 15%). Mixed advanced synthesis is close to target (13.4% versus 15%). This is a real content gap, not a reason to relabel prompts. The next pass should identify genuinely new transfer contexts that follow from taught material, and replace redundant theorem-proof repetitions where they do not add a distinct skill. Do not add filler or alter labels merely to match percentages.
 
 ### Verification boundary
 
@@ -169,7 +169,7 @@ The nine lesson checkpoint-solution audit documents contain worked derivations f
 | Optional-sampling hypothesis precision | Corrected in this PR |
 | Continuous-time FTAP theorem specification | Admissibility, NFLVR topology and sigma-/local-martingale distinction now stated and source-anchored; full proof remains out of scope |
 | Numerical convergence/Feynman–Kac theorem precision | Significantly tightened in this PR; final primary-copy and solution-verification checks remain |
-| Problem-bank quality and demand balance | Duplicate prompts removed; several transfer/synthesis problems upgraded; all 82 prompts reclassified; unfamiliar-application gap remains |
+| Problem-bank quality and demand balance | Duplicate prompts removed; several transfer/synthesis problems upgraded; all 83 prompts reclassified; unfamiliar-application gap remains |
 
 **Decision:** retain the nine-unit architecture and continue technical corrections. Do not register or publish the subject yet. The next pass should strengthen unfamiliar applications without padding, complete the primary-source checks for Lessons 4, 5, 8 and 9, and finish second-method solution verification. No taxonomy, learner route, assessment registration, progress record or production deployment is authorized by this review.
 
