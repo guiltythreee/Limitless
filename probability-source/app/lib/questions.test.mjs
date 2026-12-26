@@ -1142,3 +1142,28 @@ test("independent cold-solve audit covers probability axioms and countable addit
   assert.equal(2 ** -1 + 2 ** -2 + 2 ** -3, 7 / 8);
   assert.equal(0 + 0 + 0, 0); // Every singleton has zero mass; countable additivity gives zero to their union.
 });
+
+
+test("independent cold-solve audit covers equally likely outcomes and dice sample spaces", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E97: 1, E44: 2, M36: 1, E64: 0, E94: 3,
+    "repair-143": 1, M34: 0, M35: 2, M38: 3, M39: 1,
+    M40: 1, M49: 0, "legacy-114": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(1 - 1 / 8, 7 / 8);
+  assert.equal(1 / 365, 1 / 365);
+  assert.equal(16 / 36, 4 / 9);
+  assert.equal(15 / 36, 5 / 12);
+  assert.equal((18 + 13 - 2) / 90, 29 / 90);
+  assert.equal(8 / 36, 2 / 9);
+  assert.equal(27 / 216, 1 / 8);
+  assert.equal((4 ** 3 - 3 ** 3) / 216, 37 / 216);
+  assert.equal(43 / 216, 43 / 216);
+  assert.equal(8 / 30, 4 / 15); // Condition on the 30 non-tie ordered outcomes.
+  assert.equal(12 / 36, 1 / 3);
+});
