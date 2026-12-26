@@ -175,7 +175,7 @@ The remaining austenite fraction is `1-0.0741=0.9259`, which transforms to pearl
 
 ### Solved practice
 
-1. **An alloy is hypoeutectic. Which phase forms first on cooling from the liquid field?**  
+1. **In a binary eutectic diagram with α on the A-rich side, which phase forms first when an A-rich hypoeutectic alloy cools from the liquid field?**  
    The primary α phase forms first; the remaining liquid approaches the eutectic composition.
 
 2. **A eutectic microconstituent contains α and β. Is it a single phase?**  
