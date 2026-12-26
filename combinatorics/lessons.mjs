@@ -141,6 +141,31 @@ combinations: { html: r`
 <p>10 points in a plane, of which exactly 4 lie on one line, and no other three are collinear. Under this assumption, any 3 points make a triangle unless they are all on the line: \(\binom{10}3-\binom43=120-4=116\).</p>
 <h3>Illustration 7: poker hands</h3>
 <p>A hand is 5 cards from 52, \(2{,}598{,}960\) in all. <b>Four of a kind:</b> choose the rank, then any fifth card: \(13\times48=624\). <b>Full house:</b> \(13\binom43\times12\binom42=3744\). <b>One pair:</b> \(13\binom42\binom{12}3\,4^3=1{,}098{,}240\).</p>
+<h3>Practice</h3>
+<p>For each selection, distinguish labelled roles or groups from interchangeable ones. When useful, count the same collection in two different ways.</p>
+<p><b>Problem 1</b> <i>(restricted committee)</i>. A committee of 5 is chosen from 7 men and 6 women. How many committees contain exactly 2 women?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Choose the women and men separately.</li><li>The two choices determine disjoint parts of the committee.</li><li>Multiply the numbers of choices.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Choose 2 of the 6 women and 3 of the 7 men. These choices are independent, so the number is \(\binom62\binom73=15\cdot35=525\).</div></details>
+<p><b>Problem 2</b> <i>(unlabelled groups)</i>. In how many ways can 8 distinct people be split into two groups of 4 if the groups have no names or labels?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>First choose the members of one group.</li><li>Every split is counted again when the other group is chosen as the first group.</li><li>Divide by the number of ways to exchange the two groups.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">Choosing 4 of the 8 people gives \(\binom84=70\), but each unlabelled split is counted twice: once for each group being selected first. Therefore the number is \(\binom84/2=35\). The division is valid because the two disjoint groups are distinct as sets, even though neither has a label.</div></details>
+<p><b>Problem 3</b> <i>(non-adjacent selection)</i>. A circular table has 9 numbered seats. How many ways can 4 seats be selected so that no two selected seats are adjacent around the circle?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>First count selections on a line of 9 positions with no adjacent choices.</li><li>For the circle, split according to whether seat 1 is selected.</li><li>If seat 1 is selected, seats 2 and 9 are forbidden; otherwise choose 4 from seats 2 through 9 with no adjacency.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">If seat 1 is selected, seats 2 and 9 cannot be selected, and we need 3 non-adjacent seats from the line 3 through 8 (6 positions). The number is \(\binom{6-3+1}{3}=\binom43=4\). If seat 1 is not selected, choose 4 non-adjacent seats from the line 2 through 9 (8 positions), giving \(\binom{8-4+1}{4}=\binom54=5\). The total is \(4+5=9\). The line formula follows by shifting selected positions \(i_1<\cdots<i_k\) with gaps at least 2 to \(j_t=i_t-(t-1)\), producing an ordinary \(k\)-subset of \(n-k+1\) positions.</div></details>
+<p><b>Problem 4</b> <i>(Vandermonde identity)</i>. Let two disjoint groups contain \(m\) and \(n\) people. Prove that
+\[
+\sum_{k=0}^{r}\binom{m}{k}\binom{n}{r-k}=\binom{m+n}{r},
+\]
+where a binomial coefficient is interpreted as zero when its lower index is outside its valid range.</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Count committees of size \(r\) from the combined population.</li><li>Partition committees according to the number \(k\) chosen from the first group.</li><li>Explain why these cases are disjoint and exhaustive.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \(\binom{m+n}{r}\) committees of size \(r\) from the combined population. A committee containing exactly \(k\) people from the first group must contain \(r-k\) from the second, and there are \(\binom mk\binom n{r-k}\) such committees. As \(k\) ranges from 0 to \(r\), these cases are disjoint and cover every committee. Summing their counts gives the identity. The zero convention automatically handles values of \(k\) that are impossible for either group.</div></details>
+<p><b>Problem 5</b> <i>(counting twice)</i>. Prove that
+\[
+\sum_{k=0}^{n}\binom nk^2=\binom{2n}{n}.
+\]
+Give a combinatorial proof, not an algebraic manipulation of factorials.</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Take two disjoint groups, each containing \(n\) people.</li><li>Count committees of size \(n\) from the combined \(2n\) people.</li><li>Partition by the number \(k\) selected from the first group.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \(\binom{2n}{n}\) committees of size \(n\) from the two groups together. If exactly \(k\) are selected from the first group, then \(n-k\) must be selected from the second. The number is \(\binom nk\binom n{n-k}=\binom nk^2\), by symmetry of binomial coefficients. Summing over \(k=0,\ldots,n\) partitions all committees into disjoint cases and proves the identity.</div></details>
 <h3>Common mistakes</h3>
 <p>Using \(P(n,r)\) for a committee. Forgetting to divide when groups are identical. Adding instead of multiplying the independent choices.</p>`,
 quiz: [
