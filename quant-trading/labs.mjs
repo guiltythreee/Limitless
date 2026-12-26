@@ -302,8 +302,8 @@ export const QUANT_TOPIC_LABS = {
       "Report final inventory, parallel-vega exposure and skew-vega exposure separately. Explain why a small net parallel vega does not imply small skew risk."
     ],
     check: "With seed 17 and the stated parameters, the reference run records 15 fill events and 32 contracts. Spread capture is about 3.345, signed terminal markout about −1.719, and fees 0.160, giving P&L about 1.466. The decomposition reconciles to numerical precision. The final book has −3 wing calls and +1 ATM call, with parallel-vega exposure about −25.20 and skew-vega exposure about −45.08 in the stated units. These are synthetic teaching results, not execution forecasts."
-  }, {
-"execution-transaction-costs": [{
+  }],
+  "execution-transaction-costs": [{
     title: "Impact, TWAP and an Almgren–Chriss schedule",
     time: "4 hours, Python",
     goal: "Estimate execution cost and compare schedules under one model.",
