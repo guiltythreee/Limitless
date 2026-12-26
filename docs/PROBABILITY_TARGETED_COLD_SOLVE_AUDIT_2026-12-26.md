@@ -229,3 +229,23 @@ Both complete lesson banks were independently solved:
 | priority-pcount-04 | Conditional on at least one head in four tosses, first toss H occurs in 8 of 15 eligible strings: 8/15. |
 
 **Updated targeted audit total: 136 questions across eleven complete lesson banks.** Source-ID regression tests now pin the complete lesson's answer keys and independent probability calculations.
+
+
+## 11. Probability axioms and countable additivity — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E15 | The assignment P(A∩B)=0.6>P(A)=0.5 violates monotonicity. The other three assignments satisfy the event bounds and are realisable. |
+| new-Z02 | Only (0.6,0.3,0.1) is nonnegative and sums to one. |
+| E27 | A nonempty event may have probability zero; a singleton under a continuous distribution is the standard example. |
+| M27 | First six on an even roll: Σₖ≥1(1/6)(5/6)^(2k−1)=5/11. |
+| M29 | A starts and wins on tosses 1,3,5,…: (1/2)Σₖ≥0(1/4)^k=2/3. |
+| M44 | If every singleton in Ω=ℕ has probability zero, countable additivity forces P(Ω)=ΣₙP({n})=0, contradicting P(Ω)=1. This replaced a third near-duplicate geometric-series exercise. |
+| new-Z01 | P(X even)=Σₖ≥1 2^(−2k)=(1/4)/(1−1/4)=1/3. |
+| new-Z03 | Fréchet bounds give max(0,0.6+0.7−1)≤P(A∩B)≤min(0.6,0.7), i.e. [0.3,0.6]; 0.2 is impossible. |
+| priority-axioms-01 | The same lower bound rules out intersection 0.2 when marginals are 0.7 and 0.6. |
+| priority-axioms-02 | Countable additivity gives Σₙ≥1 2⁻ⁿ=1 for the disjoint union. |
+| priority-axioms-03 | P(A∪B)=1.1 is impossible because every event probability lies in [0,1]. |
+| priority-axioms-04 | A nonempty null event is possible in a continuous model; every subset of it is also null by monotonicity. |
+
+**Updated targeted audit total: 148 questions across twelve complete lesson banks.** The source-ID regression test pins all twelve answer keys and checks the main probability identities. The M44 replacement improves cognitive variety by testing countable additivity rather than another geometric-series calculation.
