@@ -1207,7 +1207,29 @@ int main() {
     updateExecutionAvailability();
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('cf-practice-workspace').hidden) close(); });
   }
+  // Samples first, then the valid saved custom tests, for the test drawer.
+  async function listTests() {
+    const problem = activeProblem;
+    if (!problem) return [];
+    const store = window.LimitlessCodeforcesOffline;
+    const saved = store?.listCustomTests ? await store.listCustomTests(problem).catch(() => []) : [];
+    if (activeProblem !== problem) return [];
+    return samples.map((test, index) => ({ id: 'sample-' + index, label: 'Sample ' + (index + 1), custom: false, test }))
+      .concat(saved.filter(test => !store.validateCustomTest(test, problem)).map((test, index) => ({
+        id: 'custom-' + test.id,
+        label: test.label || ('Custom test ' + (index + 1)),
+        custom: true,
+        test: { input: test.input, output: test.expectedOutput, comparisonMode: test.comparisonMode || 'tokens' }
+      })));
+  }
+  // Runs the chosen tests, or every listed test when no ids are given.
+  async function runTests(ids) {
+    const chosen = (await listTests()).filter(item => !ids || ids.includes(item.id));
+    return runTestCases(chosen.map(item => ({ ...item.test, label: item.label })), chosen.some(item => item.custom) ? 'Custom' : 'Sample');
+  }
   window.LimitlessCodeforcesPractice = {
+    listTests,
+    runTests,
     close() { return close(); },
     open(problem) {
       rememberWorkspaceReturnFocus();
