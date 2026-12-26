@@ -423,7 +423,7 @@ html[data-theme="dark"] .competition-page {
   --comp-ink:#e7f0f8;
   --comp-accent:#80bff0;
 }
-html[data-theme="dark"] .competition-page::after { background:rgba(3,9,17,.62) !important; }
+html[data-theme="dark"] .competition-page::after { background:color-mix(in srgb, var(--ll-bg) 62%, transparent) !important; }
 html[data-theme="dark"] .competition-page .background-art { opacity:.62 !important; filter:none; }
 html[data-theme="dark"] .competition-heading {
   border-color:rgba(119,157,194,.2);
