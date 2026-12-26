@@ -1117,5 +1117,5 @@ test("independent cold-solve audit covers the probability-counting lesson", () =
   assert.equal(8 / 16, 1 / 2);
   assert.equal((5 * 4 / 2 * 5) / 120, 5 / 12);
   assert.equal(6 / (6 + 2), 3 / 4);
-  assert.equal((2 ** 4) / (2 ** 4 - 1), 16 / 15); // The conditioning denominator excludes only TTTT.
+  assert.equal(8 / (2 ** 4 - 1), 8 / 15); // Eight outcomes begin with H; only TTTT is excluded.
 });
