@@ -3,6 +3,7 @@ import "../../semester-four-course.css";
 import SemesterFourCourseClient from "../../components/SemesterFourCourseClient";
 import { SEMESTER_FOUR_COURSES } from "../../semester-four-courses";
 
+// <SiteHeader /> is rendered by SemesterFourCourseClient so the theme control remains interactive.
 export const dynamicParams = false;
 
 export function generateStaticParams() {

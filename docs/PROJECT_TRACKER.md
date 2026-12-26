@@ -1,3 +1,15 @@
+# Current checkpoint — 26 December 2026 (Semester 4 Metallurgy native course experience)
+
+- The Semester 4 curriculum draft covers MT251–MT256: 36 lessons, 144 teaching sections, 72 worked examples, 216 solved practice items and 36 lesson checkpoints. The separate assessment/project brief and synthetic project data pack remain draft material pending academic review.
+- Added a native course route for each Semester 4 course, using the existing lesson loader, parser, LessonView, course metadata and canonical Metallurgy Studies registration. No parallel question bank or learner-progress store was introduced.
+- Lesson schema now supports optional solved exercises and a retrieval checkpoint; solutions are collapsed by default. Six generated course bundles are reproducible from the authored Markdown tranches.
+- The programme map follows the NITK suggested plan: first-year courses are Semester 1–2, Semester 3 contains six courses including ME200 Workshop (18 credits), and Semester 4 contains MT251–MT256 (23 credits). PSE slots are shown as unassigned choices, not assigned specific electives.
+- The lesson-bundle generator now ends each theory section at the formula sheet, preventing worked examples, practice keys and checkpoints from being duplicated inside the final teaching section.
+- Validation remains pending on the updated branch. Previous exact-head CI identified two integration issues: the route's shared-header contract and the generated Studies catalogue. Both have been addressed in the current draft; new CI must confirm them.
+- Status: draft only. No merge or production deployment. Academic review, syllabus-batch confirmation and licensed/created visual assets remain publication gates.
+
+---
+
 # Current checkpoint — 26 December 2026 (Semester 4 curriculum draft isolated)
 
 **Verified main at branch creation:** `ade8e5c5fb467b253e9bc4eec74635ff3ea8bcd6`.

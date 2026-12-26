@@ -34,6 +34,30 @@ export default function LessonView({ lesson }: { lesson: Lesson }) {
         </>
       )}
 
+      {lesson.exercises && lesson.exercises.length > 0 && (
+        <section className="lesson-practice" aria-label="Solved practice">
+          <h3>Practice</h3>
+          <ol>
+            {lesson.exercises.map((exercise, index) => (
+              <li key={index}>
+                <div dangerouslySetInnerHTML={{ __html: mdToHtml(exercise.prompt) }} />
+                <details>
+                  <summary>Show solution</summary>
+                  <div dangerouslySetInnerHTML={{ __html: mdToHtml(exercise.solution) }} />
+                </details>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {lesson.checkpoint && (
+        <section className="lesson-checkpoint" aria-label="Lesson checkpoint">
+          <h3>Checkpoint</h3>
+          <div dangerouslySetInnerHTML={{ __html: mdToHtml(lesson.checkpoint) }} />
+        </section>
+      )}
+
       {lesson.memorise.length > 0 && (
         <div className="memorise">
           <h4>Memorise cold</h4>

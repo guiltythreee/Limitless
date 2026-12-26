@@ -186,6 +186,12 @@ export default function Landing() {
                   </Link>
                 ))}
               </div>
+              {PROGRAMME_SEMESTERS[3].electiveSlots > 0 ? <details className="semester-elective-details">
+                <summary>Programme Specific Elective pool · 1 suggested slot</summary>
+                <div className="semester-elective-grid">
+                  {PROGRAMME_ELECTIVE_POOL.map(([code, title, hours, credits]) => <div key={code}><strong>{code}</strong><span>{title}</span><small>{hours} · {credits} credits</small></div>)}
+                </div>
+              </details> : null}
             </section>
           </> : semester !== "3" ? <section className="semester-course-panel" aria-live="polite">
             <div className="semester-panel-heading">
@@ -209,7 +215,7 @@ export default function Landing() {
               ))}
             </div>
             {selectedSemester?.electiveSlots ? <p className="semester-four-note">{selectedSemester.electiveSlots} elective slot{selectedSemester.electiveSlots === 1 ? "" : "s"} are shown in the suggested plan. The curriculum does not assign individual PSE options to these slots.</p> : null}
-            {["6", "7", "8"].includes(semester) ? <details className="semester-elective-details">
+            {Boolean(selectedSemester?.electiveSlots) ? <details className="semester-elective-details">
               <summary>Programme Specific Elective pool</summary>
               <div className="semester-elective-grid">
                 {PROGRAMME_ELECTIVE_POOL.map(([code, title, hours, credits]) => <div key={code}><strong>{code}</strong><span>{title}</span><small>{hours} · {credits} credits</small></div>)}

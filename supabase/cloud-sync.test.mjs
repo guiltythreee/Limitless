@@ -802,4 +802,31 @@ assert.equal(legacyHydration.storage.getItem("hc3-progress-v1"), legacyV1,
 assert.equal(legacyHydration.storage.getItem("hc3-progress-v2"), legacyV2,
   "legacy v2 migration data hydrates without adapter-side transformation");
 
+// A browser may throw while exposing the localStorage property itself
+// (for example, in a restricted or sandboxed browsing context). Cloud sync
+// must fail closed without preventing the rest of the application from loading.
+{
+  const events = [];
+  const window = {
+    limitlessSupabase: {},
+    addEventListener(type) { events.push(type); },
+    dispatchEvent() { return true; },
+  };
+  Object.defineProperty(window, "localStorage", {
+    get() { throw Object.assign(new Error("storage access denied"), { name: "SecurityError" }); },
+  });
+  const context = {
+    window,
+    Storage: class StorageMock {},
+    console: { warn() {}, error() {} },
+    Promise, Map, JSON, setTimeout, clearTimeout,
+  };
+  assert.doesNotThrow(() => vm.runInNewContext(source, context, { filename: "cloud-sync-storage-denied.js" }),
+    "storage access denial must not crash page initialization");
+  assert.equal(window.LimitlessCloudSync, undefined,
+    "cloud sync remains disabled when browser storage cannot be accessed");
+  assert.deepEqual(events, [],
+    "the disabled adapter must not register listeners or partially initialize");
+}
+
 console.log("Supabase cloud-sync: offline recovery, account isolation, explicit registry, guest-choice flows, account round-trips, tombstones, legacy migration and quota-failure guards passed.");
