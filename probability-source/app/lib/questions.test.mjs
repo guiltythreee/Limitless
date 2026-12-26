@@ -1296,6 +1296,6 @@ test("independent cold-solve audit covers union bounds and symmetric-difference 
   assert.ok(Math.abs(5 * 0.2 - 10 * 0.02 - 0.8) < 1e-12);
   assert.ok(Math.abs((0.8 + 0.7) - 2 * 0.7 - 0.1) < 1e-12);
   assert.ok(Math.abs((0.8 + 0.7) - 2 * 0.5 - 0.5) < 1e-12);
-  assert.equal(1 - 0.7, 0.3);
+  assert.ok(Math.abs(1 - 0.7 - 0.3) < 1e-12);
   assert.equal(0.8 + 0.7 - 1, 0.5);
 });
