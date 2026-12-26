@@ -779,7 +779,16 @@
     const button = $('cf-offline-download-selected');
     if (!toolbar || !button) return;
     const count = state.bulkSelected.size;
-    toolbar.hidden = count === 0;
+    const rows = Array.from(document.querySelectorAll('#cf-problem-list [data-offline-select]'));
+    const ticked = rows.filter(input => input.checked).length;
+    const selectPage = $('cf-offline-select-page');
+    if (selectPage) {
+      selectPage.checked = rows.length > 0 && ticked === rows.length;
+      selectPage.indeterminate = ticked > 0 && ticked < rows.length;
+    }
+    // Keep the bar while ticks from another page are waiting to be downloaded.
+    toolbar.hidden = count === 0 && rows.length === 0;
+    button.hidden = count === 0;
     button.textContent = count ? '↓ Download ' + count + ' selected' : '↓ Download selected';
   }
 
@@ -929,6 +938,14 @@
       if (active && active.classList && active.classList.contains('cf-note-text')) return; // don't steal focus mid-typing
       render();
     });
+    $('cf-offline-select-page')?.addEventListener('change', event => {
+      const checked = event.currentTarget.checked;
+      document.querySelectorAll('#cf-problem-list [data-offline-select]').forEach(input => {
+        input.checked = checked;
+        if (checked) state.bulkSelected.add(input.dataset.offlineSelect); else state.bulkSelected.delete(input.dataset.offlineSelect);
+      });
+      updateBulkDownloadToolbar();
+    });
     $('cf-offline-download-selected')?.addEventListener('click', async buttonEvent => {
       const button = buttonEvent.currentTarget;
       const selected = [...state.bulkSelected].map(key => {
@@ -938,7 +955,9 @@
       }).filter(Boolean);
       if (!selected.length) { const status = document.getElementById('cf-offline-status'); if (status) status.textContent = 'Select at least one problem for offline download first.'; updateBulkDownloadToolbar(); return; }
       if (!window.LimitlessCodeforcesOffline) return;
+      const selectPage = $('cf-offline-select-page');
       button.disabled = true;
+      if (selectPage) selectPage.disabled = true;
       let saved = 0, failed = 0;
       for (const problem of selected) {
         button.textContent = 'Saving ' + (saved + failed + 1) + '/' + selected.length + '…';
@@ -950,6 +969,7 @@
         } catch { failed++; }
       }
       button.disabled = false;
+      if (selectPage) selectPage.disabled = false;
       render();
       const status = document.getElementById('cf-offline-status');
       if (status) status.textContent = saved + ' problem(s) downloaded' + (failed ? '; ' + failed + ' failed. Retry those individually.' : '.');

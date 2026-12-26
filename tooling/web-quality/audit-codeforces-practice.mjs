@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { assertCacheAssetClosure } from "../../shared/browser-acceptance/contracts.mjs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -1254,8 +1255,20 @@ try {
   // the test exercises the same visible path a learner uses from the problem list.
   await page.locator("#cf-practice-close").click();
   await page.waitForFunction(() => document.getElementById("cf-practice-workspace")?.hidden === true, null, { timeout: 10000 });
+  // Select all on this page: ticks every row, keeps the count honest, and clears again.
+  const selectPage = page.locator("#cf-offline-select-page");
+  const rowBoxes = page.locator("#cf-problem-list [data-offline-select]");
+  const rowCount = await rowBoxes.count();
+  assert.ok(rowCount > 1, "select-all needs more than one visible problem");
+  await selectPage.check();
+  assert.equal(await page.locator("#cf-problem-list [data-offline-select]:checked").count(), rowCount);
+  assert.match(await page.locator("#cf-offline-download-selected").textContent(), new RegExp("Download " + rowCount + " selected"));
+  await selectPage.uncheck();
+  assert.equal(await page.locator("#cf-problem-list [data-offline-select]:checked").count(), 0);
+  assert.equal(await page.locator("#cf-offline-download-selected").isVisible(), false);
   await page.locator('#cf-problem-list [data-problem-menu="2000-A"] > summary').click();
   await page.locator('#cf-problem-list [data-offline-select="2000-A"]').check();
+  assert.equal(await selectPage.evaluate(box => box.indeterminate), true);
   await page.locator("#cf-next-page").click();
   await page.waitForFunction(() => {
     const toolbar = document.getElementById("cf-offline-bulk-toolbar");
@@ -1535,7 +1548,7 @@ try {
   const shellCacheReady = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
-    const cache = await caches.open("limitless-codeforces-shell-v14");
+    const cache = await caches.open("limitless-codeforces-shell-v15");
     const required = [
       "/codeforces-red/", "/codeforces-red/index.html",
       "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
@@ -1562,7 +1575,7 @@ try {
     for (const path of required) if (await cache.match(path)) cachedPaths.push(path);
     for (const path of requiredExternal) if (!(await cache.match(path))) missingExternal.push(path);
     return {
-      active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v14")),
+      active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v15")),
       cachedPaths,
       requiredPaths: required,
       missingExternal,
@@ -1778,7 +1791,7 @@ try {
     await restartPage.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
     await restartPage.waitForFunction(() => document.querySelector('#cf-problem-list [data-practice-key="2000-A"]'), null, { timeout: 20000 });
     await restartPage.waitForFunction(async () => { await navigator.serviceWorker?.ready; return Boolean(navigator.serviceWorker?.controller); }, null, { timeout: 20000 });
-    await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v14"), null, { timeout: 15000 });
+    await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v15"), null, { timeout: 15000 });
     const restartExplorer = restartPage.locator("#codeforces-problems");
     if (await restartExplorer.getAttribute("open") !== null) fail("the problem explorer should start collapsed after a browser-process restart");
     await restartExplorer.locator(".cf-explorer-summary").click();
