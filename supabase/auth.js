@@ -103,7 +103,7 @@
   conflictIntro.textContent = "Both versions are preserved. Choose which version to keep for each record; Limitless will not merge or overwrite it automatically.";
   const conflictList = document.createElement("div");
   conflictPanel.append(conflictHeading, conflictIntro, conflictList);
-  document.body.append(conflictPanel);
+  appendToBodyWhenReady(conflictPanel);
 
   function renderSyncConflicts(conflicts) {
     const sync = window.LimitlessCloudSync;
