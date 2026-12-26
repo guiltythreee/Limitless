@@ -53,7 +53,7 @@ Data can also be **discrete** (counts: number of trades) or **continuous** (meas
 
 **Fact 2 (the mean and the median are both "best" centres, for different definitions of best).**
 - The mean minimises the **sum of squared** deviations: f(c) = Σ(xᵢ − c)² is smallest at c = x̄. (Differentiate: f′(c) = −2Σ(xᵢ − c) = 0 gives c = x̄.)
-- The median minimises the **sum of absolute** deviations: g(c) = Σ|xᵢ − c| is smallest at c = median. (Moving c to the right by a tiny amount increases the distance to every point on the left and decreases it to every point on the right, so g falls as long as more points lie to the right than to the left, and rises once more points lie on the left. The turning point is the middle.)
+- The median minimises the **sum of absolute** deviations: g(c) = Σ|xᵢ − c|. If n = 2m + 1, the unique minimiser is the middle order statistic x₍ₘ₊₁₎. If n = 2m, every c in the interval [x₍ₘ₎, x₍ₘ₊₁₎] minimises g; the conventional sample median (the average of the two middle values) is one such minimiser. To see why, moving c right decreases the distances to observations on its right and increases those on its left; the balance changes sign at the middle order statistic, or across the whole middle interval when n is even.
 
 **Fact 3 (linearity).** If yᵢ = a·xᵢ + b, then ȳ = a·x̄ + b and median(y) = a·median(x) + b for a > 0. Changing units changes the mean exactly the way it changes each value.
 
