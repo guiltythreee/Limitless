@@ -179,16 +179,15 @@ Validation boundary: the passing PR #580 workflow is historical implementation e
 
 ## Probability content and audit refresh — 26 December 2026
 
-**Working PR:** [#1542](https://github.com/guiltythreee/Limitless/pull/1542)  
-**Verified source head:** `9119993e1a9d33271c6bf540221b5bd62acd520a`  
-**State:** Draft and unmerged. The Probability export workflow's publish job was skipped; no production deployment was initiated.
+**Historical PR context:** [#1542](https://github.com/guiltythreee/Limitless/pull/1542), source head at the time: `9119993e1a9d33271c6bf540221b5bd62acd520a`. PR #1542 remains draft and unmerged; its Probability artifacts have been reconciled against current `main` in the Chapter 2 audit.  
+**Current Chapter 2 implementation:** [PR #1589](https://github.com/guiltythreee/Limitless/pull/1589), draft and unmerged. No production deployment has been initiated.
 
 ### Current source inventory
 
 - Coverage ledger: **35 areas** — 10 Core, 17 Elective, 7 Enrichment and 1 Planned.
 - Canonical catalogue: **63 lessons** — 32 Core, 24 Elective and 7 Enrichment.
 - All 63 published lessons map to exactly one coverage area; no duplicate or unresolved lesson references remain.
-- Active assessment bank: **639 items across 63 lessons** — 599 multiple-choice items (including 9 multi-select items) and 40 numeric-response items. The historical catalogue retains two archived MCQs and one archived numeric-response item.
+- Active assessment bank: **639 items across 63 lessons** — 599 multiple-choice items (including 9 multi-select items) and 40 numeric-response items. The historical catalogue contains **642 entries** (601 MCQ and 41 numeric-response), with three archived items (two MCQs and one numeric-response item).
 - Current difficulty labels: 68 Easy, 314 Medium and 249 Hard. These are difficulty labels, not cognitive-demand categories; they do **not** establish the requested conceptual / routine / multi-step / unfamiliar-application / proof-counterexample / mixed-advanced distribution.
 - Five learning pathways are defined over the shared lesson catalogue. A new regression test checks that every lesson assigned to a coverage area is present in each pathway named by that area. The audit found and corrected 15 omissions; the current mismatch count is zero.
 
@@ -243,4 +242,4 @@ No lesson IDs, question IDs, pathways' stable IDs, grading semantics or learner 
 - This is not full-bank certification. The six-category cognitive-demand audit, full manual review of all remaining questions, accessibility/first-use review, and scheduled spaced retrieval remain outstanding.
 - Difficulty labels remain 68 Easy, 314 Medium and 249 Hard; they are not substitutes for the requested cognitive-demand classification.
 
-The older 17 December checkpoint and the earlier 26 December sections above are historical snapshots. The current working branch remains PR #1542, draft and unmerged.
+The older 17 December checkpoint and the earlier 26 December sections above are historical snapshots. The current Chapter 2 work is PR #1589, draft and unmerged. PR #1542 remains a stale, unmerged draft; its Probability content is already represented on current `main`, with the differences and non-imported legacy-file deletions documented in `docs/PROBABILITY_CHAPTER2_QUESTION_BANK_AUDIT_2026-12-26.md`.
