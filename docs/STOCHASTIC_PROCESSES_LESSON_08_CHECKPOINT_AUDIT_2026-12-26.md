@@ -255,3 +255,43 @@ The strategy convention is now written as
 with \(H_0=0\), predictable \(S\)-integrability, and an almost-sure terminal limit. This strict lower-bound convention matches the Delbaen–Schachermayer admissibility formulation reproduced in their later joint paper. Since the admissible class takes the union over all finite \(a\), using \(\ge-a\) instead gives the same union of strategies after increasing the bound (a process bounded below by \(-a\) is strictly above \(-(a+1)\)). The \(L^\infty\)-norm closure convention for NFLVR and the infinite-horizon terminal-gain setup are retained.
 
 The authors' 1998 paper, Main Theorem 1.1, states the general semimartingale result with an equivalent sigma-martingale measure and explicitly says that local boundedness allows the local-martingale formulation. It also gives an example showing why the sigma-martingale distinction is necessary without local boundedness. The 1994 publication record is confirmed as *Mathematische Annalen* 300 (1994), no. 2, pp. 463–520. The original 1994 full text was not directly available in the inspected source set, so no unverified theorem number or page-level pinpoint is asserted here.
+
+## Independent price-interval verification by subhedging and superhedging
+
+The EMM parameterisation above can be checked by a separate finite-state linear-programming argument. Write a terminal portfolio payoff as an affine function of the risky gross return,
+\[
+\ell(u)=\alpha+\beta u,
+\]
+where its initial cost is
+\[
+C(\alpha,\beta)=\frac{\alpha}{R}+\beta,
+\qquad R=1.05.
+\]
+The claim values at \(u=(0.8,1,1.3)\) are \(H=(0,1,4)\).
+
+A subhedge is a portfolio with \(\ell(u_i)\le H_i\) in every state. The line
+\[
+\ell_-(u)=10u-9
+\]
+has values \((-1,1,4)\), so it is a valid subhedge. Its initial cost is
+\[
+C_-=10-\frac9{1.05}=\frac{10}{7}.
+\]
+A superhedge is a portfolio with \(\ell(u_i)\ge H_i\) in every state. The line
+\[
+\ell_+(u)=8u-6.4
+\]
+has values \((0,1.6,4)\), so it is a valid superhedge. Its initial cost is
+\[
+C_+=8-\frac{6.4}{1.05}=\frac{40}{21}.
+\]
+
+For any EMM \(q\), \(E_q[u]=R\). Taking expectations of the statewise subhedge and superhedge inequalities and dividing by \(R\) gives
+\[
+\frac{10}{7}\le \frac{E_q[H]}R\le\frac{40}{21}.
+\]
+The two portfolios attain the corresponding limiting bounds. The lower subhedge is tight in states 2 and 3, corresponding to the limiting EMM with \(q_1=0\); the upper superhedge is tight in states 1 and 3, corresponding to the limiting EMM with \(q_2=0\). Those endpoint measures are not equivalent because one state receives zero probability. Therefore the attainable prices under equivalent martingale measures remain exactly the open interval
+\[
+\left(\frac{10}{7},\frac{40}{21}\right).
+\]
+This dual portfolio argument independently verifies both endpoints and explains why they are limits rather than admissible EMM prices. It does not replace the earlier direct solution of the EMM constraints.
