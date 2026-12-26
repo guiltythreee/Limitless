@@ -382,6 +382,14 @@ try {
   await resumePage.getByRole("button", { name: "Resume Test", exact: true }).click();
   await resumePage.getByRole("button", { name: "Continue reading", exact: true }).click();
   await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "2", null, { timeout: 10_000 });
+  assert.equal(await resumePage.getByRole("button", { name: "Next page" }).isDisabled(), true,
+    "next-page navigation should disable at the final page");
+  await resumePage.getByRole("button", { name: "Previous page" }).click();
+  await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "1");
+  assert.equal(await resumePage.getByRole("button", { name: "Previous page" }).isDisabled(), true,
+    "previous-page navigation should disable at the first page");
+  await resumePage.getByRole("button", { name: "Next page" }).click();
+  await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "2");
   const resumedNote = resumePage.locator('.lc-note[data-id="' + resumeNoteId + '"] .lc-note-text');
   await resumedNote.waitFor({ state: "visible", timeout: 10_000 });
   assert.equal(await resumedNote.inputValue(), "Resume alongside this note",
