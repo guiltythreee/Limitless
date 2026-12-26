@@ -390,6 +390,12 @@ try {
     "previous-page navigation should disable at the first page");
   await resumePage.getByRole("button", { name: "Next page" }).click();
   await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "2");
+  const pdfScroller = resumePage.locator(".lc-scroll");
+  await pdfScroller.focus();
+  await pdfScroller.press("Home");
+  await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "1");
+  await pdfScroller.press("End");
+  await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "2");
   const resumedNote = resumePage.locator('.lc-note[data-id="' + resumeNoteId + '"] .lc-note-text');
   await resumedNote.waitFor({ state: "visible", timeout: 10_000 });
   assert.equal(await resumedNote.inputValue(), "Resume alongside this note",
