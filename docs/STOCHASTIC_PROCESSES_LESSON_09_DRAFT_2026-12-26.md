@@ -91,7 +91,7 @@ Strong convergence compares simulated and exact paths using the same Brownian mo
 \[
 \left(\mathbb E|X_T-X_N|^p\right)^{1/p}\longrightarrow0.
 \]
-For Euler–Maruyama, under standard global Lipschitz, linear-growth and finite-moment assumptions, the usual strong order is \(1/2\):
+For Euler–Maruyama, if the coefficients are globally Lipschitz in the state, satisfy linear-growth bounds and suitable moment conditions, and have sufficient time regularity (for example, uniform Lipschitz or appropriate Hölder continuity in time), the usual strong order is \(1/2\):
 \[
 \left(\mathbb E|X_T-X_N|^2\right)^{1/2}
 =O(\Delta t^{1/2}).
@@ -105,7 +105,7 @@ Weak convergence concerns expectations of test functions:
 \left|\mathbb E[\varphi(X_T)]-\mathbb E[\varphi(X_N)]\right|
 \longrightarrow0.
 \]
-For sufficiently smooth coefficients and test functions, with the additional regularity and moment assumptions required by the weak-error theorem, Euler–Maruyama has weak order \(1\):
+For coefficients with the spatial and time regularity required by a weak-error theorem (typically bounded or controlled derivatives through the orders used in its expansion), and sufficiently smooth test functions with suitable growth/moment bounds, Euler–Maruyama has weak order \(1\):
 \[
 \left|\mathbb E[\varphi(X_T)]-\mathbb E[\varphi(X_N)]\right|
 =O(\Delta t).
