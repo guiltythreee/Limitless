@@ -54,6 +54,13 @@ for (const token of [
   assert.ok(css.includes(token), `Probability visual layer includes ${token}`);
 }
 assert.ok(!css.includes("goldhi"), "the refreshed landing does not introduce gold hover styling");
+const learningPage = readFileSync(resolve(root, "probability-source/app/page.tsx"), "utf8");
+const topicTree = readFileSync(resolve(root, "probability-source/app/components/TopicTree.tsx"), "utf8");
+const testSetup = readFileSync(resolve(root, "probability-source/app/components/Test.tsx"), "utf8");
+assert.ok(!learningPage.includes("pathwayId") && !learningPage.includes("Study route"), "Probability lesson workspace has no learner-facing route selector");
+assert.ok(!topicTree.includes("pathway") && !topicTree.includes("Study route"), "Probability topic navigation exposes the full lesson catalogue");
+assert.ok(!testSetup.includes("pathwayId") && !testSetup.includes("pathways"), "Probability mixed-test setup draws from the complete subject catalogue");
+
 const coverage = readFileSync(resolve(root, "probability-source/app/components/Coverage.tsx"), "utf8");
 assert.ok(!coverage.includes("pathways"), "Probability coverage has no learner-facing route filters");
 assert.ok(!coverage.includes("area.status"), "Probability coverage does not expose internal readiness labels");
