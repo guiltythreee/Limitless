@@ -909,7 +909,13 @@
   function init() {
     const explorerDisclosure = $('codeforces-problems');
     const revealExplorerForHash = () => {
-      if (window.location.hash === '#codeforces-problems' && explorerDisclosure) explorerDisclosure.open = true;
+      const wanted = window.location.hash === '#codeforces-problems';
+      // The explorer lives on the home page: show it alone, at the top, like its own page.
+      $('cf-home-view')?.classList.toggle('cf-explorer-only', wanted);
+      if (wanted && explorerDisclosure) {
+        explorerDisclosure.open = true;
+        explorerDisclosure.scrollIntoView();
+      }
     };
     window.addEventListener('hashchange', revealExplorerForHash);
     revealExplorerForHash();
