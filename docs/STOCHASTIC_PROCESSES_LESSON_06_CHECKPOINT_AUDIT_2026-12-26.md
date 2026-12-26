@@ -141,24 +141,7 @@ It is not a true martingale. The Gaussian radial integral gives
 \]
 But \(M_0=1/x\). Its expectation strictly decreases, contradicting the constant-expectation property of a true martingale. This is a strict local martingale. The calculation also shows why positivity of a local martingale only gives a supermartingale conclusion, not a true-martingale conclusion.
 
-## 11. Almost-sure finiteness versus finite expected hitting time
-
-The reflection principle yields
-\[
-\mathbb P(\tau_a\leq t)=2(1-\Phi(a/\sqrt t)),
-\]
-which tends to one as \(t\to\infty\), proving \(\tau_a<\infty\) almost surely. Its survival tail is
-\[
-\mathbb P(\tau_a>t)=2\Phi(a/\sqrt t)-1
-\sim \sqrt{\frac2\pi}\frac{a}{\sqrt t}.
-\]
-The tail is asymptotic to a positive constant times \(t^{-1/2}\), whose integral diverges. By the tail-integral identity,
-\[
-\mathbb E[\tau_a]=\int_0^\infty\mathbb P(\tau_a>t)dt=\infty.
-\]
-Thus almost-sure finiteness and finite expectation are different properties.
-
-## 12. Localization versus uniform integrability
+## 11. Localization versus uniform integrability
 
 Localization is a local control device: stop the process before it leaves a controlled region so that an identity can be proved for each stopped process. Uniform integrability is a limiting control condition: it prevents expectation from escaping into rare large values and permits expectation/conditional-expectation identities to pass to the limit. A localization argument without a limit theorem or uniform-integrability/dominating argument is incomplete.
 
