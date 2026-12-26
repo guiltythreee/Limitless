@@ -188,7 +188,7 @@ Validation boundary: the passing PR #580 workflow is historical implementation e
 - Coverage ledger: **35 areas** — 10 Core, 17 Elective, 7 Enrichment and 1 Planned.
 - Canonical catalogue: **63 lessons** — 32 Core, 24 Elective and 7 Enrichment.
 - All 63 published lessons map to exactly one coverage area; no duplicate or unresolved lesson references remain.
-- Active assessment bank: **631 items across 63 lessons** — 590 multiple-choice items (including 9 multi-select items) and 41 numeric-response items.
+- Active assessment bank: **639 items across 63 lessons** — 590 multiple-choice items (including 9 multi-select items) and 41 numeric-response items.
 - Current difficulty labels: 68 Easy, 314 Medium and 249 Hard. These are difficulty labels, not cognitive-demand categories; they do **not** establish the requested conceptual / routine / multi-step / unfamiliar-application / proof-counterexample / mixed-advanced distribution.
 - Five learning pathways are defined over the shared lesson catalogue. A new regression test checks that every lesson assigned to a coverage area is present in each pathway named by that area. The audit found and corrected 15 omissions; the current mismatch count is zero.
 
@@ -205,7 +205,7 @@ The Probability question/grading test suite now contains 37 top-level tests cove
 - The distinction between mutually exclusive defect types and an exhaustive partition: an item may have none of the listed defect types.
 - Exact coverage-to-pathway alignment.
 
-These checks materially improve confidence, but they do not mean that every one of the 631 questions has been independently cold-solved. The six-category cognitive-demand mix also remains unmeasured because the bank currently records difficulty rather than those cognitive categories.
+These checks materially improve confidence, but they do not mean that every one of the 639 questions has been independently cold-solved. The six-category cognitive-demand mix also remains unmeasured because the bank currently records difficulty rather than those cognitive categories.
 
 ### Scope boundary
 
