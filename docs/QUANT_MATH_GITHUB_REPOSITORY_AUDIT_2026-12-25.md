@@ -197,3 +197,10 @@ This is a prioritized audit register, not an instruction to add all advanced top
 Representative Itô-integral, Itô-formula, SDE and Girsanov statements have now been independently checked. The findings are in [the stochastic-calculus deep audit](QUANT_MATH_STOCHASTIC_CALCULUS_DEEP_AUDIT_2026-12-26.md).
 
 Important authoring correction: “adapted” alone is not a sufficient general measurability condition for an Itô integrand. State predictable/progressively measurable admissibility, distinguish expected square-integrability from pathwise finite energy, and distinguish a positive local martingale from a true martingale when defining a changed measure. The deep audit records the derivations and representative checks.
+
+
+## 12. Stochastic Processes subject proposal (2026-12-26)
+
+A draft course proposal now uses the existing planned Mathematics → Probability and Stochastic Mathematics → Stochastic Processes taxonomy node. It defines prerequisites, a nine-unit sequence, outcomes, the boundary with Probability and Quant Trading, problem-bank standards, reference strategy and technical safeguards. See [Stochastic Processes course proposal](STOCHASTIC_PROCESSES_COURSE_PROPOSAL_2026-12-26.md).
+
+This is a proposal only: no taxonomy node, registration, learner-facing lesson, question bank or pathway has been changed.
