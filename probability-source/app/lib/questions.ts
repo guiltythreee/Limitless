@@ -19,6 +19,7 @@ export type Q = {
 export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "conditional-independence:10", // repeated three-machine posterior; retained as a canonical task in the total-probability/Bayes sequence.
   "conditional-independence:11", // duplicate one-head double-headed-coin Bayes item; retained in Bayes lesson.
+  "total-probability:7", // repeated three-machine posterior; retained in Bayes foundations and supplier-posterior sequence.
 ]);
 
 export const allQuestions: Q[] = lessons.flatMap((l) =>
