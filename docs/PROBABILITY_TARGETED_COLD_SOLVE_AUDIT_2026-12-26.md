@@ -310,3 +310,23 @@ Both complete lesson banks were independently solved:
 | priority-me-08 | The defect categories are disjoint but not exhaustive; complement probability is 1−(0.08+0.05+0.02)=0.85. |
 
 **Updated targeted audit total: 185 questions across fifteen complete lesson banks.** A dedicated regression test pins all twelve answer keys and checks the independence, conditional-probability and inclusion–exclusion identities.
+
+
+## 15. Set theory and generated σ-algebras — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| new-R47 | Choose which of 1,2 is included (2 choices), then any subset of the other three elements: 2·2³=16. |
+| M2 | The intersection of σ-algebras on the same Ω is a σ-algebra: Ω is common, and complements/countable unions of common members remain common. |
+| M1 | Of the four displayed families, only {∅,{1,2},{3,4},Ω} is closed under complements and unions. |
+| M3 | Disjointification gives A₃\(A₁∪A₂)={4}. |
+| new-R46 | Unordered split of four elements into two nonempty blocks: (2⁴−2)/2=7. |
+| priority-set-01 | The two generators produce four membership atoms; all 2⁴=16 unions form the generated σ-algebra. |
+| priority-set-02 | The complement of {1} is {2,3,4}, absent from the proposed family; hence it is not a σ-algebra. |
+| priority-set-03 | A countable union of countable sets is countable by enumerating pairs of indices. |
+| priority-set-04 | One binary observation generates {∅,Ω,{X≤0},{X>0}}, with coincidences possible in degenerate cases. |
+| priority-set-05 | Containing Ω and being closed under complements and countable unions are the σ-algebra axioms. |
+| priority-set-06 | Three nonempty atoms generate all 2³=8 unions. |
+| priority-set-07 | The uncountable union ⋃ₓ∈ℝ{x}=ℝ is uncountable; countability of a union requires a countable index set in the theorem used above. |
+
+**Updated targeted audit total: 197 questions across sixteen complete lesson banks.** Two repetitive patterns were diversified: counting unions of three atoms became the intersection theorem for σ-algebras, and a countable-union-of-finite-sets repetition became a counterexample showing why the index set must be countable.
