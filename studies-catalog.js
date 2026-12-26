@@ -1735,7 +1735,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   {
     "id": "metallurgy",
     "title": "Metallurgy",
-    "description": "Testing of Materials, Mechanics of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
+    "description": "Metallurgical and materials engineering programme courses, including the five existing learning spaces and six Semester 4 lesson-based courses.",
     "href": "metallurgy/",
     "status": "beta",
     "symbol": "⚗",
