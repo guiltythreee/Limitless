@@ -7,6 +7,9 @@ import {
   resolveStudyContentReference,
 } from "./registry.ts";
 import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
+import { STATISTICS_STUDIES_REGISTRATION } from "../../statistics-source/app/studies/registration.ts";
+import { GAME_THEORY_STUDIES_REGISTRATION } from "../../game-theory/registration.ts";
+import { GUESSTIMATION_STUDIES_REGISTRATION } from "../../guesstimation/registration.ts";
 import { LINEAR_ALGEBRA_STUDIES_REGISTRATION } from "../../linear-algebra-source/app/studies/registration.ts";
 import { coverageAreas as linearAlgebraCoverageAreas } from "../../linear-algebra-source/app/content/index.ts";
 import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "../../logical-reasoning-source/app/studies/registration.ts";
@@ -29,8 +32,22 @@ const registrations = STUDY_REGISTRATIONS;
 
 assert.deepEqual(validateStudyRegistry(registrations), []);
 
+const mathematicsRegistrations = [
+  PROBABILITY_STUDIES_REGISTRATION,
+  STATISTICS_STUDIES_REGISTRATION,
+  LINEAR_ALGEBRA_STUDIES_REGISTRATION,
+  LOGICAL_REASONING_STUDIES_REGISTRATION,
+  CALCULUS_STUDIES_REGISTRATION,
+  COMBINATORICS_STUDIES_REGISTRATION,
+  GAME_THEORY_STUDIES_REGISTRATION,
+  GUESSTIMATION_STUDIES_REGISTRATION,
+];
+for (const registration of mathematicsRegistrations) {
+  assert.deepEqual(registration.pathways, [], `${registration.descriptor.id} must not publish learner-facing roadmaps or study plans`);
+}
+
 // Game Theory currently has three stages and seven authored topics with lessons and checkpoints.
-// Keep its existing partial route discoverable; it is not a complete theory curriculum.
+// The mathematical stage/topic order remains in the subject content; it is not registered as a learner-facing study plan.
 assert.equal(GAME_THEORY_STAGES.length, 3);
 assert.equal(GAME_THEORY_TOPICS.length, 7);
 assert.ok(GAME_THEORY_TOPICS.every((topic) => topic.lessons.length >= 2 && topic.checkpoint.questions.length >= 5));
