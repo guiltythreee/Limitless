@@ -427,3 +427,14 @@ test("unbounded stopping-time examples state the conditions used by their identi
   assert.ok(exit.explanation.includes("finite expectation"));
   assert.ok(exit.explanation.includes("dominated convergence"));
 });
+
+
+test("bounded random-walk optional-stopping explanations justify the limiting step", () => {
+  const fairExit = allQuestions.find(({ item }) => item.source === "new-J18")?.item;
+  const biasedExit = allQuestions.find(({ item }) => item.source === "new-J19")?.item;
+  assert.ok(fairExit && biasedExit, "both bounded-exit random walks must remain present");
+  assert.ok(fairExit.explanation.includes("dominated convergence"));
+  assert.ok(fairExit.explanation.includes("almost surely"));
+  assert.ok(biasedExit.explanation.includes("stopped process is bounded"));
+  assert.ok(biasedExit.explanation.includes("dominated convergence"));
+});
