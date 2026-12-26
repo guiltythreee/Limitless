@@ -8302,7 +8302,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "The Radon–Nikodym change-of-measure identity is E_Q[X]=E_P[X(dQ/dP)]=E_P[XL], whenever the expectation is well-defined. Why the other options are wrong: (A) This uses the reciprocal likelihood ratio and therefore changes in the wrong direction. (C) The expectation of a product is not generally the product of expectations, and this is not the change-of-measure identity. (D) Dividing by X is unrelated to the Radon–Nikodym derivative and may not even be defined."
     },
     {
-      "question": "To estimate E_P[h(X)] by sampling X from Q, which likelihood weight gives an unbiased importance-sampling estimator?",
+      "question": "Assume P is absolutely continuous with respect to Q on the support of h. To estimate E_P[h(X)] by sampling X from Q, which likelihood weight gives an unbiased importance-sampling estimator?",
       "options": [
         "dQ/dP",
         "dP/dQ",
