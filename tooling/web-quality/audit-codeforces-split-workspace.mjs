@@ -14,7 +14,7 @@ try {
     return route.fulfill({ json: { status: "OK", result } });
   });
   const sample = (i, o) => `<div class="input"><pre>${i}</pre></div><div class="output"><pre>${o}</pre></div>`;
-  await context.route("**/api/codeforces-problem/**", route => route.fulfill({ contentType: "text/html", body: `<div class="problem-statement"><div class="title">B. Taxi</div>${"<p>A long statement line.</p>".repeat(80)}<div class="sample-tests">${sample("1", "1")}${sample("2", "2")}</div></div>` }));
+  await context.route("**/api/codeforces-problem/**", route => route.fulfill({ contentType: "text/html", body: `<div class="problem-statement"><div class="title">B. Taxi</div>${"<p>A long statement line.</p>".repeat(80)}<div class="sample-tests"><div class="sample-test">${sample("1", "1")}</div><div class="sample-test">${sample("2", "2")}</div></div></div>` }));
   const page = await context.newPage();
   await page.goto(base + "/codeforces-red/");
   await page.evaluate(() => {
@@ -24,7 +24,7 @@ try {
     document.getElementById("codeforces-problems").open = true;
   });
   await page.locator('[data-practice-key="2101-B"]').click();
-  await page.locator("#cf-test-list button").nth(1).waitFor();
+  await page.locator("#cf-test-list button").nth(1).waitFor({ state: "attached" });
 
   const box = selector => page.locator(selector).boundingBox();
   const workspace = await box("#cf-practice-workspace");
@@ -49,11 +49,13 @@ try {
   await page.waitForFunction(() => window.__ran.length === 3);
   assert.equal(await page.locator("#cf-test-drawer").isVisible(), true, "running opens the drawer");
 
+  await page.locator("#cf-test-close").click();
   await page.locator("#cf-practice-custom-tests > summary").click();
   await page.locator("#cf-practice-custom-input").fill("7");
   await page.locator("#cf-practice-custom-expected").fill("7");
   await page.locator("#cf-practice-custom-save").click();
   await page.waitForFunction(() => document.querySelectorAll("#cf-test-list button").length === 3);
+  await page.locator("#cf-test-tab").click();
   await page.locator("#cf-run-all").click();
   await page.waitForFunction(() => window.__ran.length === 6);
   await page.waitForFunction(() => /3 of 3/.test(document.getElementById("cf-test-summary").textContent));

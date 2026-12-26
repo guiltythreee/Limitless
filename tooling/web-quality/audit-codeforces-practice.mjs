@@ -25,8 +25,14 @@ const statement = `<div class="problem-statement">
   </div>
 </div>`;
 
+// This audit uses the offline library and an open problem together, so it keeps the
+// panel inline. The full-screen split view is covered by audit-codeforces-split-workspace.mjs.
+const keepPanelInline = () => window.addEventListener("DOMContentLoaded", () => window.addEventListener("limitless:codeforces-navigation-started",
+  () => setTimeout(() => document.getElementById("cf-practice-workspace")?.classList.remove("cf-split"))));
+
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+await context.addInitScript(keepPanelInline);
 const katexBase = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/";
 const handleKatexFixture = async route => {
   const url = new URL(route.request().url());

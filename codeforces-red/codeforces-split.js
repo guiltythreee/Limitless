@@ -29,8 +29,7 @@
   const runAll = make('button', { id: 'cf-run-all', type: 'button', class: 'cf-practice-close' }, 'Run all');
   runBar.append(runSamples, runAll);
   const summary = make('p', { id: 'cf-test-summary', role: 'status' });
-  drawer.append(head, list, runBar, summary, $('cf-practice-results'), $('cf-practice-custom-tests'));
-  if ($('cf-stress-workbench')) drawer.append($('cf-stress-workbench'));
+  drawer.append(head, list, runBar, summary, $('cf-practice-results'));
   const tab = make('button', { id: 'cf-test-tab', type: 'button', class: 'cf-practice-close', 'aria-controls': 'cf-test-drawer', 'aria-expanded': 'false' }, 'Tests');
   layout.append(drawer, tab);
 
@@ -113,9 +112,11 @@
   window.addEventListener('limitless:codeforces-problem-closed', () => { showDrawer(false); summary.textContent = ''; });
   window.addEventListener('limitless:codeforces-problem-opened', () => { summary.textContent = ''; list.replaceChildren(); });
 
-  // A batch download loads problems into this panel; do not cover the list while it does.
+  // Full screen only for problems the learner opens. A batch download also loads
+  // problems into this panel, and must not cover the list and its progress.
   const batch = $('cf-offline-select-page');
   const fill = () => root.classList.toggle('cf-split', !batch?.disabled);
-  if (batch) new MutationObserver(fill).observe(batch, { attributes: true, attributeFilter: ['disabled'] });
+  window.addEventListener('limitless:codeforces-navigation-started', fill);
+  if (batch) new MutationObserver(() => { if (batch.disabled) fill(); }).observe(batch, { attributes: true, attributeFilter: ['disabled'] });
   fill();
 })();
