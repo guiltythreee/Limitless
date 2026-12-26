@@ -99,3 +99,20 @@ Regression tests pin the changed questions and independently derived results, an
 - Existing tests cover additional source-pinned questions and all 41 numeric-response targets, but the remaining active questions have not all been cold-solved.
 - Difficulty labels (68 Easy, 314 Medium, 249 Hard) are not cognitive-demand labels. No six-category cognitive-demand distribution is claimed.
 - This audit does not certify accessibility, first-use experience, or scheduled spaced retrieval.
+
+
+## 5. Continuity of probability — 7/7
+
+A further complete lesson-bank cold solve covers all seven items:
+
+| Source | Independent derivation / result |
+|---|---|
+| M18 | A countable subset of [0,1] has Lebesgue measure zero, so P(U∈Q)=0 although the intersection is infinite. |
+| M20 | The events increase; continuity from below gives the limit 1. |
+| M45 | The events decrease and the first probability is finite; continuity from above gives limit 1/2. |
+| legacy-184 | The arbitrary-sequence claim is not justified; continuity from above/below requires monotonicity. |
+| new-Y01 | P(X≤1−1/n)=1−1/n→1; the union is [0,1) up to the endpoint convention. |
+| new-Y02 | For n≥2 the clipped interval has probability 2/n; the intersection is {1/2}, a null singleton, so the limit is 0. |
+| new-Y03 | The finite all-tail events decrease with probability 2⁻ⁿ→0; the infinite all-tail event has probability zero. |
+
+**Updated targeted audit total: 65 questions across five complete lesson banks.** Source-ID regression tests now pin these answers as well as the 58 items in sections 1–4.
