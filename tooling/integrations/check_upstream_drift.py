@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 REGISTRY = Path(__file__).with_name("registry.json")
-WATCHED = {"github_release_watch", "pilot_release_watch"}
+WATCHED = {"github_release_watch", "pilot_release_watch", "manual_review_watch"}
 
 
 def github_repo(url: str) -> str:
@@ -56,18 +56,33 @@ def fetch_latest_release(repo: str, token: str = "", opener=urlopen) -> dict | N
 
 
 def inspect_component(integration: dict, component: dict, fetch_release) -> dict:
-    repo = github_repo(component["upstream"])
     row = {
         "integration_id": integration["id"],
         "integration_name": integration["name"],
         "component": component["name"],
         "current_version": component["version"],
         "upstream": component["upstream"],
-        "repo": repo,
+        "repo": None,
         "update_monitor": component["update_monitor"],
         "version_sources": component["version_sources"],
         "monitoring_note": component.get("monitoring_note", "Review the release and its compatibility before changing this pin."),
     }
+    upstream = urlparse(component["upstream"])
+    if upstream.scheme not in {"http", "https"} or not upstream.hostname:
+        row.update(status="error", error="Upstream must be an absolute HTTP(S) URL.")
+        return row
+    if upstream.hostname.lower() != "github.com":
+        row.update(
+            status="manual_review",
+            comparison="This upstream is not hosted on GitHub; review its pinned source revision manually.",
+        )
+        return row
+    try:
+        repo = github_repo(component["upstream"])
+    except ValueError as error:
+        row.update(status="error", error=str(error))
+        return row
+    row["repo"] = repo
     try:
         release = fetch_release(repo)
     except Exception as error:
@@ -106,7 +121,7 @@ def build_report(registry: dict, commit: str, run_id: str, event: str, run_url: 
             rows.append(row)
             if row["status"] == "error":
                 errors.append({"repo": row["repo"], "component": row["component"], "error": row["error"]})
-    drift_count = sum(row["status"] in {"drift", "needs_review"} for row in rows)
+    drift_count = sum(row["status"] in {"drift", "needs_review", "manual_review"} for row in rows)
     return {
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),

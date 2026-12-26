@@ -11,13 +11,14 @@
 | 1. Workflow quality | actionlint 1.7.12; zizmor 1.33.1 | Lint Actions YAML and audit workflow security | GitHub Actions; zizmor findings are retained as SARIF |
 | 2. Web quality | axe-core 4.14.1; Lighthouse CI 0.16.1 | Desktop/mobile accessibility smoke checks and performance budgets for isolated pilots | Playwright in CI; Lighthouse warnings are initially advisory |
 | 3. Mathematical verification | Math-Verify 0.8.0; SymPy 1.14.0 | Compare mathematical expressions, symbolic equivalents and numeric answers with explicit absolute tolerance | Local Python authoring/CI; never replaces expert review |
-| 4. Document ingestion | Docling 2.159.0; MarkItDown 0.1.10 | Convert locally selected PDFs, Word, PowerPoint, Excel and other documents into reviewable Markdown plus source hash | Local Python process; no upload; synthetic HTML/table extraction and real tracked-PDF Tesseract extraction run in heavyweight CI; extracted drafts remain review-required and human accuracy review is outstanding |
+| 4. Document ingestion | Docling 2.159.1; MarkItDown 0.1.10 | Convert locally selected PDFs, Word, PowerPoint, Excel and other documents into reviewable Markdown plus source hash | Local Python process; no upload; synthetic HTML/table extraction and real tracked-PDF Tesseract extraction run in heavyweight CI; extracted drafts remain review-required and human accuracy review is outstanding |
 | 5. EPUB quality | EPUBCheck 5.4.0; DAISY Ace 1.4.6 | EPUB conformance and accessibility reports for a selected file | Local Node/Java tools; does not scan Bookkeys storage |
 | 6. Browser Python | JupyterLite 0.8.8; jupyterlite-pyodide-kernel 0.8.8; Pyodide 314.0.8 | Browser notebook with an explicitly installed Pyodide kernel plus a fixed Monte Carlo lab | Static build artifact and local Web Worker; no server-side code execution |
 | 7. Interactive maths | JSXGraph 1.14.4 | Interactive function/tangent/derivative explorer | Static browser component |
 | 8. Math animation | Manim Community 0.22.1 | Reproducible mathematical video source (law of large numbers pilot) | Exact-head render passes in heavyweight CI; MP4 is an artifact, not auto-published |
 | 9. Dataset cleaning | OpenRefine 3.10.0 | Reviewed whitespace-normalisation recipe for local CSV/TSV copies | Local loopback only; external API is internal/unversioned, so pin and regression-test |
 | 10. Coding agent platform | OpenHands Agent Canvas 1.54.0 + repository microagent | Run an agent against a clean, isolated snapshot and export a reviewable patch | Local Docker container; no source history, remote, GitHub credentials, production secrets, Docker socket or host home mount |
+| 11. Reader runtime assets | PDF.js 4.10.38; pdf-lib 1.17.1; epub.js 0.3.93; JSZip 3.10.1 | Locally vendored PDF/EPUB viewing, PDF export and archive handling | Same-origin local browser assets; no runtime CDN fetch |
 
 ## Commands
 
@@ -193,7 +194,7 @@ The follow-up hardening work was merged in PR [#517](https://github.com/guiltyth
 
 ## Scheduled integration health evidence
 
-The existing workflow runs lightweight checks weekly at 06:17 UTC each Monday and heavyweight Docling/Manim/OpenHands checks monthly at 06:47 UTC on the first day of each month. Manual dispatch and the owner-authored PR heavy-tools opt-in remain available.
+The existing workflow runs lightweight checks weekly at 06:17 UTC each Monday. Manim rendering and OpenHands runtime/image checks run monthly at 06:47 UTC on the first day of each month. The tracked real-PDF Docling corpus audit is owner-triggered only (manual dispatch or an owner-authored PR opt-in); it is not part of scheduled runs. This keeps the source-PDF review under explicit owner control while allowing the other heavyweight integrations to receive recurring checks.
 
 Every workflow run publishes an `integration-health-<run-id>` artifact containing:
 - `integration-health.json` — machine-readable per-integration status, mapped job results, exact commit, run ID, event and generation timestamp.
@@ -205,7 +206,7 @@ Statuses are deliberately conservative:
 - **Degraded:** at least one mapped check failed or was cancelled.
 - **Not run:** no mapped check passed, or a human-only acceptance gate remains outstanding.
 
-The report maps each integration to the existing functional checks rather than treating package installation as proof. Document ingestion requires both the lightweight MarkItDown smoke and the monthly Docling smoke; the browser-Python group requires both JupyterLite build and browser interaction evidence. Lean remains **Not run** until independent subject-expert review; CI cannot clear that gate. The registry's `scheduled_pending_first_run` status means the cadence is configured but no scheduled report has yet been produced. Historical adoption/deployment evidence is never promoted to current health.
+The report maps each integration to the existing functional checks rather than treating package installation as proof. The reader-runtime-assets group is included through the existing `node --test tools/lectern/tests/test-viewer-assets.mjs` contract in `epub-quality`; the health report is tested against the registry so no registered integration can silently disappear from reporting. Document ingestion requires both the lightweight MarkItDown smoke and the owner-triggered Docling smoke to be fully healthy; scheduled reports correctly leave it at Needs attention when the real-PDF audit is not authorised. The browser-Python group requires both JupyterLite build and browser interaction evidence. Manim and OpenHands have independent monthly jobs, so their health no longer depends on running the PDF corpus audit. Lean remains **Not run** until independent subject-expert review; CI cannot clear that gate. The registry's `scheduled_pending_first_run` status means the cadence is configured but no scheduled report has yet been produced. Historical adoption/deployment evidence is never promoted to current health.
 
 ## Dependency vulnerability monitoring — 17 December 2026
 
@@ -230,7 +231,7 @@ OSV-Scanner v2.8.0 is pinned by immutable reusable-workflow commit SHA in this w
 
 The Python scan uses --no-resolve because the current pinned torchvision 0.4.1.post2 caused the upstream resolver to fail. This checks declared direct Python requirement pins; npm package-lock files provide the resolved transitive tree. All nine npm project directories now have committed package-lock.json files after the JS toolchain refresh. Python transitive dependency coverage remains a known limitation until Python lockfiles are adopted.
 
-A read-only weekly release watcher uses the registry's update_monitor ownership field. Dependabot-managed packages are excluded from the release report to avoid duplicate alerts. The watcher checks eight manual pins (actionlint, zizmor, EPUBCheck, DAISY Ace, Pyodide, JSXGraph, OpenRefine and OpenHands Agent Canvas) plus three unmerged Lean pilot pins (Lean 4, Mathlib and lean-action). Newer or uncomparable releases create or update one human-review issue. No version, checksum, CDN URL or container tag is changed automatically.
+A read-only weekly release watcher uses the registry's update_monitor ownership field. Dependabot-managed packages are excluded from the release report to avoid duplicate alerts. The watcher checks eleven manually pinned GitHub-release components (actionlint, zizmor, EPUBCheck, DAISY Ace, Pyodide, JSXGraph, OpenRefine, OpenHands Agent Canvas, PDF.js, epub.js and JSZip), three unmerged Lean pilot pins (Lean 4, Mathlib and lean-action), and one immutable non-GitHub model revision (Docling CodeFormulaV2) reported as `manual_review`. Newer releases and non-GitHub manual-review candidates create or update one human-review issue. No version, checksum, model revision, CDN URL or container tag is changed automatically.
 
 The initial release comparison on 17 December 2026 identified potential drift in OpenRefine (3.10.0 → 3.10.1) and Lean 4 (4.37.0 → 4.37.1); Mathlib remained at 4.37.0. These are review candidates, not approved upgrades. Lean and Mathlib must be evaluated as a compatible pair, and the independent subject-expert review remains mandatory.
 

@@ -36,6 +36,14 @@ The baseline scan after the JS toolchain refresh reported two remaining advisory
 
 These are tracked remediation candidates. Do not force dependency upgrades without checking the owning browser/build contracts.
 
+### Current exact-main scan — 23 December 2026
+
+The full scan in [run #51413870313](https://github.com/guiltythreee/Limitless/actions/runs/51413870313) emitted one finding: [CVE-2026-133245 / GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84), affecting `parse5@7.3.0` in `tools/typing-next-source/package-lock.json`. The advisory rates this High (CVSS 4.0 8.7) and identifies `8.1.1` as the fixed release.
+
+The dependency path is `@types/jsdom@21.1.7 -> parse5@7.3.0`; both are marked development dependencies in the lockfile. The workspace's `jsdom@31.3.0` resolves its own `parse5@8.1.1`, which is the patched version. This is therefore a development-tooling finding, not a confirmed production runtime exposure. The remaining action is tracked in [issue #1397](https://github.com/guiltythreee/Limitless/issues/1397): review the current `@types/jsdom` package, remove or update the stale type dependency, regenerate the lockfile and run typecheck plus the focused Bookkeys tests. Do not suppress the advisory or claim it resolved until the next full scan confirms the vulnerable copy is gone.
+
+The latest SARIF contained one finding; the older two-advisory baseline above is historical and should not be treated as the current scan result.
+
 ## Manual upstream release drift
 
 The registry's update_monitor field defines update ownership:
@@ -43,10 +51,26 @@ The registry's update_monitor field defines update ownership:
 - dependabot: npm/pip/GitHub Actions dependency; Dependabot creates review PRs and the release watcher avoids duplicate alerts.
 - github_release_watch: manually pinned CLI, CDN, local-tool or container release; the weekly watcher compares the current pin with the latest stable GitHub release.
 - pilot_release_watch: unmerged Lean pilot; release drift is informational and cannot clear the expert-review gate.
+- manual_review_watch: immutable upstreams without a GitHub release API (for example, Hugging Face model revisions); the watcher records a manual-review candidate and never attempts a GitHub release comparison.
 
-The watcher checks actionlint, zizmor, EPUBCheck, DAISY Ace, Pyodide, JSXGraph, OpenRefine, OpenHands Agent Canvas, Lean 4, Mathlib and lean-action. It writes upstream-drift.json and upstream-drift.md, tied to the exact commit and run. On mainline pushes, weekly schedules and manual dispatch, newer or uncomparable releases create one issue titled **Review upstream release drift — manually pinned integrations**. Later runs add deduplicated comments. The issue is not auto-closed; a maintainer closes it after review.
+The watcher checks eleven manually pinned GitHub-release components: actionlint, zizmor, EPUBCheck, DAISY Ace, Pyodide, JSXGraph, OpenRefine, OpenHands Agent Canvas, PDF.js, epub.js and JSZip; three Lean pilot components (Lean 4, Mathlib and lean-action); and the CodeFormulaV2 non-GitHub model revision. CodeFormulaV2 is a non-GitHub Hugging Face model revision and is surfaced as `manual_review`, not a release lookup error. Tesseract CLI is installed from the Ubuntu runner's apt repository rather than an in-repository version pin; its actual runtime version is recorded in the OCR audit metadata, so it is not treated as a manually pinned registry component. The watcher writes upstream-drift.json and upstream-drift.md, tied to the exact commit and run. On mainline pushes, weekly schedules and manual dispatch, newer releases, non-GitHub pins requiring manual review, or uncomparable versions create one issue titled **Review upstream release drift — manually pinned integrations**. Later runs add deduplicated comments. The issue is not auto-closed; a maintainer closes it after review.
 
 The monitor is read-only. It never edits the registry's current version, source pins, checksums, CDN URLs, container tags or toolchain manifests.
+
+### Latest exact-main release drift — 23 December 2026
+
+The read-only report in [run #51413870313](https://github.com/guiltythreee/Limitless/actions/runs/51413870313) checked 15 manually pinned components and reported six release candidates with zero lookup errors:
+
+| Component | Current pin | Upstream candidate | Review boundary |
+|---|---:|---:|---|
+| OpenRefine | 3.10.0 | 3.10.1 | Patch update; verify the loopback API and existing cleaning recipe. |
+| OpenHands Agent Canvas | 1.54.0 | v1.58.0 | GitHub release is only a proxy; verify the matching GHCR image and isolated container smoke. |
+| Lean 4 | 4.37.0 | v4.37.1 | Review only as a compatible Lean/Mathlib toolchain. |
+| Mathlib | 4.37.0 | v4.37.1 | Requires the same paired toolchain review and independent subject-expert approval. |
+| lean-action | v1.7.1 | v1.8.0 | Review action pin and compatibility with the paired Lean toolchain. |
+| PDF.js | 4.10.38 | v6.5.438 | Major-version change; require viewer/worker/asset-closure and offline browser compatibility checks. |
+
+These are review candidates, not approved upgrades. The report is evidence of drift detection, not permission to change pins. No pin was changed automatically.
 
 Initial release comparison on 17 December 2026 found:
 - OpenRefine pinned at 3.10.0; upstream stable release 3.10.1.

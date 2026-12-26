@@ -319,6 +319,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
+      - name: Install pinned pdf-lib for the local reader runtime asset
+        run: npm ci --prefix tools/lectern/vendor-build --ignore-scripts --no-audit --no-fund
+      - name: Build local pdf-lib browser asset and retain its license
+        run: node scripts/build-pdf-lib-vendor.mjs tools/lectern/vendor-build/node_modules/pdf-lib
+      - name: Verify locally vendored PDF and EPUB reader runtime assets
+        run: node --test tools/lectern/tests/test-viewer-assets.mjs
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -491,7 +497,6 @@ jobs:
   manual-heavy-tools:
     if: >-
       ${{ github.event_name == 'workflow_dispatch' ||
-        (github.event_name == 'schedule' && github.event.schedule == '47 6 1 * *') ||
         (github.event_name == 'pull_request' &&
          github.event.pull_request.user.login == github.repository_owner &&
          github.event.pull_request.head.repo.full_name == github.repository &&
@@ -517,7 +522,7 @@ jobs:
       - name: Pin CodeFormulaV2 model revision
         id: codeformula
         run: |
-          revision="ecedbe111d15c2dc60bfd4a823cbe80127b58af4"
+          revision="$(python -c 'import json; print(json.load(open("tooling/document_ingestion/model-revisions.json", encoding="utf-8"))["docling-project/CodeFormulaV2"]["revision"])')"
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           echo "Pinned CodeFormulaV2 revision: $revision"
@@ -532,6 +537,24 @@ jobs:
           path: /tmp/limitless-docling-corpus
           if-no-files-found: ignore
           retention-days: 14
+
+  manim-render:
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'schedule' && github.event.schedule == '47 6 1 * *') ||
+        (github.event_name == 'pull_request' &&
+         github.event.pull_request.user.login == github.repository_owner &&
+         github.event.pull_request.head.repo.full_name == github.repository &&
+         contains(github.event.pull_request.body, '<!-- limitless-run-heavy-tools: true -->')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
       - name: Install Manim native dependencies
         run: |
           sudo apt-get update
@@ -575,6 +598,7 @@ jobs:
       - browser-quality
       - jupyterlite-build
       - manual-heavy-tools
+      - manim-render
       - openhands-runtime
       - dependency-vulnerability-scan
       - dependency-vulnerability-pr

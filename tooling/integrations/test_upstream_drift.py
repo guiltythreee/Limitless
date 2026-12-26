@@ -40,7 +40,7 @@ class UpstreamDriftTests(unittest.TestCase):
                             "name": "Lean 4",
                             "version": "v4.37.0 @ commit",
                             "upstream": "https://github.com/leanprover/lean4",
-                            "update_monitor": "pilot_release_watch",
+                            "update_monitor": "manual_review_watch",
                             "version_sources": [{"path": "PR #549: toolchain", "contains": "v4.37.0"}],
                             "monitoring_note": "Keep Lean and Mathlib together.",
                         },
@@ -89,6 +89,37 @@ class UpstreamDriftTests(unittest.TestCase):
         self.assertIn("github.ref == 'refs/heads/main'", image_scan)
         self.assertIn("github.ref == 'refs/heads/main'", issue_publisher)
 
+    def test_document_ingestion_release_watch_contains_only_repository_pins(self):
+        import json
+        registry = json.loads((ROOT / "tooling/integrations/registry.json").read_text(encoding="utf-8"))
+        integration = next(item for item in registry["integrations"] if item["id"] == "document-ingestion")
+        watched = {
+            component["name"]
+            for component in integration["components"]
+            if component["update_monitor"] in {"github_release_watch", "pilot_release_watch", "manual_review_watch"}
+        }
+        self.assertEqual(watched, {"Docling CodeFormulaV2"})
+        component = next(item for item in integration["components"] if item["name"] == "Docling CodeFormulaV2")
+        self.assertEqual(component["update_monitor"], "manual_review_watch")
+
+    def test_only_immutable_model_revisions_are_in_the_model_pin_registry(self):
+        import json
+        registry = json.loads((ROOT / "tooling/integrations/registry.json").read_text(encoding="utf-8"))
+        components = [component for integration in registry["integrations"] if integration["id"] == "document-ingestion" for component in integration["components"]]
+        names = {component["name"] for component in components}
+        self.assertIn("Docling CodeFormulaV2", names)
+        self.assertNotIn("Tesseract OCR CLI", names)
+
+    def test_formula_model_revision_is_read_from_canonical_pin_file(self):
+        import json
+        revision_file = ROOT / "tooling/document_ingestion/model-revisions.json"
+        pins = json.loads(revision_file.read_text(encoding="utf-8"))
+        revision = pins["docling-project/CodeFormulaV2"]["revision"]
+        self.assertRegex(revision, r"^[0-9a-f]{40}$")
+        workflow = (ROOT / ".github/workflows/open-source-tooling.yml").read_text(encoding="utf-8")
+        self.assertIn("tooling/document_ingestion/model-revisions.json", workflow)
+        self.assertNotIn('revision="ecedbe111d15c2dc60bfd4a823cbe80127b58af4"', workflow)
+
     def test_github_repo_extracts_canonical_owner_and_repository(self):
         self.assertEqual(github_repo("https://github.com/OpenHands/OpenHands.git"), "OpenHands/OpenHands")
 
@@ -119,6 +150,25 @@ class UpstreamDriftTests(unittest.TestCase):
         self.assertTrue(all(row["status"] == "unavailable" for row in report["results"]))
         self.assertEqual(report["drift_count"], 0)
 
+    def test_non_github_upstream_is_reported_for_manual_review_not_as_scan_error(self):
+        self.registry["integrations"][0]["components"].append({
+            "name": "CodeFormulaV2",
+            "version": "e" * 40,
+            "upstream": "https://huggingface.co/docling-project/CodeFormulaV2",
+            "update_monitor": "pilot_release_watch",
+            "version_sources": [{"path": "tooling/document_ingestion/model-revisions.json", "contains": "e" * 40}],
+            "monitoring_note": "Review the model card and immutable revision manually.",
+        })
+        report = build_report(
+            self.registry, "abc", "12", "pull_request", "",
+            lambda repo: {"tag_name": "v9.9.9", "html_url": "https://example.test/release"},
+        )
+        row = next(item for item in report["results"] if item["component"] == "CodeFormulaV2")
+        self.assertEqual(row["status"], "manual_review")
+        self.assertEqual(row["upstream"], "https://huggingface.co/docling-project/CodeFormulaV2")
+        self.assertEqual(report["errors"], [])
+        self.assertEqual(report["drift_count"], 3)
+
     def test_api_errors_are_preserved_as_errors(self):
         def broken(repo):
             raise RuntimeError("rate limited")
@@ -137,6 +187,49 @@ class UpstreamDriftTests(unittest.TestCase):
         self.assertIn("Lean and Mathlib", body)
         self.assertIn("OpenRefine", body)
 
+    def test_non_github_manual_review_candidate_is_published_in_issue_body(self):
+        report = {
+            "run_id": "13",
+            "generated_at": "now",
+            "commit": "abc",
+            "run_url": "https://example.test/run",
+            "drift_count": 1,
+            "results": [{
+                "status": "manual_review",
+                "integration_name": "Document ingestion",
+                "component": "CodeFormulaV2",
+                "current_version": "e" * 40,
+                "upstream": "https://huggingface.co/docling-project/CodeFormulaV2",
+                "version_sources": [{"path": "tooling/document_ingestion/model-revisions.json"}],
+                "monitoring_note": "Review the model card and immutable revision manually.",
+            }],
+        }
+        body = build_issue_body(report)
+        self.assertIn("CodeFormulaV2", body)
+        self.assertIn("huggingface.co/docling-project/CodeFormulaV2", body)
+        self.assertIn("Upstream review: [Manual review — non-GitHub source]", body)
+        self.assertIn("Review the model card", body)
+
+    def test_malformed_github_upstream_is_a_scan_error_not_manual_review(self):
+        self.registry["integrations"][0]["components"].append({
+            "name": "Malformed GitHub source",
+            "version": "1.0.0",
+            "upstream": "https://github.com/owner",
+            "update_monitor": "github_release_watch",
+            "version_sources": [],
+        })
+        lookups = []
+        def fetch_release(repo):
+            lookups.append(repo)
+            return {"tag_name": "v9.9.9", "html_url": "https://example.test/release"}
+        report = build_report(self.registry, "abc", "12", "pull_request", "", fetch_release)
+        row = next(item for item in report["results"] if item["component"] == "Malformed GitHub source")
+        self.assertEqual(row["status"], "error")
+        self.assertIn("owner/repository", row["error"])
+        self.assertEqual(lookups, ["OpenRefine/OpenRefine", "leanprover/lean4"])
+        self.assertEqual(len(report["errors"]), 1)
+        self.assertEqual(report["drift_count"], 2)
+
     def test_comment_has_run_deduplication_marker(self):
         report = {"run_id": "123", "generated_at": "2026-12-17T00:00:00Z", "commit": "abc", "run_url": "https://example.test/run", "drift_count": 1, "results": [{"status": "drift", "integration_name": "Manual", "component": "Tool", "current_version": "1.0.0", "latest_release": "1.1.0", "release_url": "https://example.test/release", "upstream": "https://github.com/example/tool", "version_sources": [], "monitoring_note": "Review."}]}
         self.assertIn("<!-- upstream-drift-run: 123 -->", build_comment_body(report))
@@ -153,6 +246,34 @@ class UpstreamDriftTests(unittest.TestCase):
         self.assertEqual(result["action"], "created")
         self.assertEqual(calls[-1][0], "POST")
         self.assertEqual(calls[-1][2]["title"], TITLE)
+
+    def test_publish_creates_issue_for_non_github_manual_review_candidate(self):
+        report = {
+            "run_id": "14",
+            "generated_at": "now",
+            "commit": "abc",
+            "run_url": "https://example.test/run",
+            "drift_count": 1,
+            "results": [{
+                "status": "manual_review",
+                "integration_name": "Document ingestion",
+                "component": "CodeFormulaV2",
+                "current_version": "e" * 40,
+                "upstream": "https://huggingface.co/docling-project/CodeFormulaV2",
+                "version_sources": [{"path": "tooling/document_ingestion/model-revisions.json"}],
+                "monitoring_note": "Review the model card and immutable revision manually.",
+            }],
+        }
+        calls = []
+        def api(method, path, payload, token, api_url):
+            calls.append((method, path, payload))
+            if method == "GET":
+                return []
+            return {"number": 45, "html_url": "https://example.test/issues/45"}
+        result = publish_report(report, "owner/repo", "token", api=api)
+        self.assertEqual(result["action"], "created")
+        self.assertIn("Upstream review: [Manual review — non-GitHub source]", calls[-1][2]["body"])
+        self.assertIn("CodeFormulaV2", calls[-1][2]["body"])
 
     def test_publish_comments_on_existing_issue_and_deduplicates_run(self):
         report = {"run_id": "2", "generated_at": "now", "commit": "abc", "run_url": "", "drift_count": 1, "results": [{"status": "drift", "integration_name": "Manual", "component": "Tool", "current_version": "1.0.0", "latest_release": "1.1.0", "release_url": "https://example.test/release", "upstream": "https://github.com/example/tool", "version_sources": [], "monitoring_note": "Review."}]}
