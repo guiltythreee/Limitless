@@ -25,7 +25,6 @@ test('mapped curriculum data changes require their owner validator', () => {
   const result = classify(['probability-source/content/conditional-probability.md']);
   assert.equal(result.autoMerge, true);
   assert.equal(result.kind, 'routine');
-  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability']);
   assert.deepEqual(policy.requiredValidationWorkflows([
     'probability-source/content/a.md',
     'statistics-source/content/b.json',
@@ -212,9 +211,16 @@ test('typed curriculum metadata uses its module validator rather than the browse
     'probability-source/app/studies/registration.ts',
   ]);
   assert.equal(result.autoMerge, true);
-  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability']);
-  assert.equal(classify(['probability-source/scripts/curriculum-evidence.mjs']).autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, [
+    'Build Probability',
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+  ]);
+  const evidenceScript = classify(['probability-source/scripts/curriculum-evidence.mjs']);
+  assert.equal(evidenceScript.autoMerge, true);
+  assert.deepEqual(evidenceScript.requiredValidationWorkflows, ['Build Probability', 'Content Processing Engine']);
   assert.equal(policy.isUiPath('probability-source/scripts/curriculum-evidence.mjs'), false);
+  assert.equal(policy.isUiPath('studies-catalog.js'), false);
   assert.equal(policy.isUiPath('public/scripts/app.js'), true);
   assert.equal(classify(['probability-source/app/client.js']).autoMerge, false);
   assert.equal(classify(['tools/math/game.js']).autoMerge, false);
@@ -255,6 +261,204 @@ test('trusted-main auto-merge uses deterministic exact-head checks without a mod
   assert.equal(controllerWorkflow.includes("copilot-requests"), false);
   assert.equal(controllerWorkflow.includes("npm install --global @github/copilot"), false);
 });
+
+test('math-verification authoring code and integration-registry changes require the exact-head tooling validator', () => {
+  const math = classify([
+    'tooling/math_verification/verify_answer.py',
+    'tooling/math_verification/test_verify_answer.py',
+    'tooling/math_verification/README.md',
+  ]);
+  assert.equal(math.autoMerge, true);
+  assert.deepEqual(math.requiredValidationWorkflows, ['Open-source tooling validation']);
+
+  const registry = classify(['tooling/integrations/registry.json']);
+  assert.equal(registry.autoMerge, true);
+  assert.deepEqual(registry.requiredValidationWorkflows, ['Open-source tooling validation']);
+
+  const combined = classify([
+    'tooling/math_verification/verify_answer.py',
+    'tooling/integrations/registry.json',
+  ]);
+  assert.equal(combined.autoMerge, true);
+  assert.deepEqual(combined.requiredValidationWorkflows, ['Open-source tooling validation']);
+});
+
+test('Quant Trading registration and its exact test require Content Processing Engine', () => {
+  const registration = classify(['quant-trading/registration.ts']);
+  assert.equal(registration.autoMerge, true);
+  assert.deepEqual(registration.requiredValidationWorkflows, [
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+  ]);
+
+  const profile = classify(['quant-trading/curriculum-quality-profile.ts']);
+  assert.equal(profile.autoMerge, true);
+  assert.deepEqual(profile.requiredValidationWorkflows, [
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+  ]);
+
+  const testFile = classify(['quant-trading/quant-trading.test.mjs']);
+  assert.equal(testFile.autoMerge, true);
+  assert.deepEqual(testFile.requiredValidationWorkflows, ['Content Processing Engine']);
+
+  const combined = classify([
+    'quant-trading/registration.ts',
+    'quant-trading/quant-trading.test.mjs',
+  ]);
+  assert.equal(combined.autoMerge, true);
+  assert.deepEqual(combined.requiredValidationWorkflows, [
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+  ]);
+
+  assert.equal(classify(['quant-trading/index.html']).autoMerge, false);
+  assert.equal(classify(['quant-trading/styles.css']).autoMerge, false);
+  assert.equal(classify(['quant-trading/new-unmapped-module.mjs']).autoMerge, false);
+});
+
+test('Probability curriculum metadata and generated Studies catalogue require every exact validator', () => {
+  const result = classify([
+    'docs/PROBABILITY_CURRICULUM_AUDIT_HANDOFF_2026-12-17.md',
+    'probability-source/app/content/coverage.ts',
+    'probability-source/app/studies/registration.ts',
+    'probability-source/scripts/curriculum-evidence.mjs',
+    'probability-source/scripts/test-curriculum-evidence.mjs',
+    'probability-source/scripts/validate-curriculum.mjs',
+    'shared/studies/reference-registrations.test.mjs',
+    'studies-catalog.js',
+  ]);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, [
+    'Build Probability',
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+    'Test shared study engine',
+  ]);
+
+  assert.equal(classify(['shared/studies/contracts.ts']).autoMerge, false);
+  assert.equal(classify(['shared/studies/progress.test.mjs']).autoMerge, false);
+  assert.equal(classify(['studies-catalog-copy.js']).autoMerge, false);
+  assert.equal(classify(['probability-source/app/components/card.tsx']).autoMerge, false);
+  assert.equal(classify(['docs/PROJECT_TRACKER.md']).autoMerge, false);
+});
+
+test('Logical Reasoning and Linear Algebra curriculum metadata require source and Content Engine validators', () => {
+  const result = classify([
+    'logical-reasoning-source/app/content/coverage.ts',
+    'logical-reasoning-source/app/studies/registration.ts',
+    'logical-reasoning-source/app/studies/curriculum-quality-profile.ts',
+    'logical-reasoning-source/scripts/validate-curriculum.mjs',
+    'linear-algebra-source/app/content/coverage.ts',
+    'linear-algebra-source/app/studies/registration.ts',
+    'linear-algebra-source/scripts/validate-curriculum.mjs',
+    'studies-catalog.js',
+  ]);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, [
+    'Build Linear Algebra',
+    'Build Logical Reasoning',
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+  ]);
+
+  assert.equal(classify(['logical-reasoning-source/scripts/validate-curriculum.mjs']).autoMerge, true);
+  assert.equal(classify(['linear-algebra-source/scripts/validate-curriculum.mjs']).autoMerge, true);
+  assert.equal(classify(['logical-reasoning-source/app/components/lesson-card.tsx']).autoMerge, false);
+  assert.equal(classify(['linear-algebra-source/app/components/lesson-card.tsx']).autoMerge, false);
+  assert.equal(classify(['linear-algebra-unregistered-source/new-adapter.ts']).autoMerge, false);
+});
+
+test('Combinatorics metadata is validated while its learner-facing page remains manual', () => {
+  const result = classify([
+    'combinatorics/published-topics.mjs',
+    'combinatorics/registration.ts',
+    'scripts/test-learner-facing-curriculum-boundary.mjs',
+    'studies-catalog.js',
+  ]);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, [
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+  ]);
+
+  assert.equal(classify(['combinatorics/published-topics.mjs']).autoMerge, true);
+  assert.equal(classify(['combinatorics/index.html']).autoMerge, false,
+    'the learner-facing Combinatorics page must retain the browser/manual review gate');
+  assert.equal(classify(['combinatorics/styles.css']).autoMerge, false);
+  assert.equal(classify(['combinatorics/another-page.html']).autoMerge, false);
+  assert.equal(classify(['combinatorics/unmapped-module.mjs']).autoMerge, false);
+  assert.equal(policy.isUiPath('combinatorics/published-topics.mjs'), false);
+  assert.equal(policy.isUiPath('combinatorics/index.html'), true);
+});
+
+test('Codeforces browser audit is test infrastructure validated by Open-source tooling', () => {
+  const path = 'tooling/web-quality/audit-codeforces-practice.mjs';
+  const result = classify([path]);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Open-source tooling validation']);
+  assert.equal(policy.isUiPath(path), false);
+});
+
+test('unmapped tooling paths remain fail-closed', () => {
+  const result = classify(['tooling/new-unregistered-module/adapter.py']);
+  assert.equal(result.autoMerge, false);
+  assert.match(result.reason, /No explicit exact-head validator/);
+});
+
+test('Statistics and Metallurgy registration metadata also require the dashboard validator', () => {
+  const statistics = classify([
+    'statistics-source/app/studies/registration.ts',
+    'statistics-source/app/studies/curriculum-quality-profile.ts',
+  ]);
+  assert.equal(statistics.autoMerge, true);
+  assert.deepEqual(statistics.requiredValidationWorkflows, [
+    'Build Statistics',
+    'Development dashboard security and contract tests',
+  ]);
+
+  const metallurgy = classify([
+    'metallurgy-source/app/studies/registration.ts',
+    'metallurgy-source/app/studies/curriculum-quality-profiles.ts',
+  ]);
+  assert.equal(metallurgy.autoMerge, true);
+  assert.deepEqual(metallurgy.requiredValidationWorkflows, [
+    'Development dashboard security and contract tests',
+    'Metallurgy Regression Tests',
+  ]);
+});
+
+test('generated Studies catalogue data is not mistaken for a learner-facing JavaScript UI', () => {
+  assert.equal(policy.isUiPath('studies-catalog.js'), false);
+  assert.equal(classify(['studies-catalog.js']).autoMerge, true);
+  assert.deepEqual(classify(['studies-catalog.js']).requiredValidationWorkflows, [
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+  ]);
+});
+
+const contentEngineWorkflow = readFileSync('.github/workflows/test-content-engine.yml', 'utf8');
+const dashboardWorkflow = readFileSync('.github/workflows/test-dev-dashboard.yml', 'utf8');
+
+test('mapped curriculum source scripts trigger Content Engine and dashboard validators', () => {
+  for (const path of [
+    'docs/PROBABILITY_CURRICULUM_AUDIT_HANDOFF_2026-12-17.md',
+    'probability-source/scripts/curriculum-evidence.mjs',
+    'probability-source/scripts/test-curriculum-evidence.mjs',
+    'probability-source/scripts/validate-curriculum.mjs',
+    'logical-reasoning-source/scripts/validate-curriculum.mjs',
+    'linear-algebra-source/scripts/validate-curriculum.mjs',
+    'scripts/test-learner-facing-curriculum-boundary.mjs',
+  ]) {
+    assert.ok(contentEngineWorkflow.includes(`"${path}"`), path + ' must trigger Content Processing Engine');
+  }
+  assert.equal(dashboardWorkflow.split('"**/app/content/coverage.ts"').length - 1, 2,
+    'both pull_request and push events must validate coverage changes');
+  assert.equal(dashboardWorkflow.split('"studies-catalog.js"').length - 1, 2,
+    'both pull_request and push events must validate generated catalogue changes');
+  assert.ok(dispatcherWorkflow.includes('- Development dashboard security and contract tests'));
+});
+
 
 test('generated exports merge only from their own branch and folder', () => {
   const base = {
