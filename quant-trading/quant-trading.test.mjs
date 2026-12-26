@@ -36,6 +36,8 @@ assert.deepEqual(QUANT_TRADING_STUDIES_REGISTRATION.pathways[0].contentIds,QUANT
 const optionSurfaceLesson = QUANT_CURRICULUM["options-derivatives"].lessons.find((lesson) => lesson.title.includes("Volatility surfaces"));
 assert.ok(optionSurfaceLesson, "Options course must include the Quant-specific volatility-surface lesson");
 assert.equal(optionSurfaceLesson.exercises.length, 12, "volatility-surface lesson must meet the Quant problem minimum");
+assert.equal(optionSurfaceLesson.worked.length, 3, "volatility-surface lesson must include three worked examples");
+assert.ok(optionSurfaceLesson.worked.every((problem) => problem.id && problem.level && problem.hints?.length === 3 && problem.commonWrong), "worked examples must carry stable IDs, levels, hints and misconception checks");
 assert.equal(new Set(optionSurfaceLesson.exercises.map((problem) => problem.id)).size, 12, "volatility-surface problem IDs must be unique");
 assert.ok(optionSurfaceLesson.exercises.every((problem) => problem.id && problem.q && problem.a && problem.hints?.length === 3 && problem.commonWrong),
   "every volatility-surface problem needs an ID, answer, three hints and a misconception check");
