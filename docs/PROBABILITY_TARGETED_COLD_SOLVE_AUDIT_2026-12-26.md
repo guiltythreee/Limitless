@@ -209,3 +209,23 @@ Both complete lesson banks were independently solved:
 | new-CB3 | Four cards all different suits: 13⁴/C(52,4)≈0.1055. |
 
 **Updated targeted audit total: 124 questions across ten complete lesson banks.** The new regression test independently checks every keyed answer and the underlying combination/probability calculations.
+
+
+## 10. Probability counting — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E40 | At least one six in four rolls: 1−(5/6)⁴≈0.5177. |
+| M22 | At least two matching dice: 1−(6·5·4)/6³=4/9. |
+| M26 | A needs one win and B needs two: A wins immediately or after B's first win, giving 1/2+1/4=3/4. |
+| M50 | Smallest n with 1−(5/6)ⁿ>1/2 is n=4. |
+| new-F11 | One die four times wins with 1−(5/6)⁴≈0.5177; two dice 24 times wins with 1−(35/36)²⁴≈0.4914. |
+| new-F32 | Repeated rolls stop on 6 or 7; 7 wins with 6/(6+5)=6/11. |
+| new-N34 | Non-transitive dice: each pairwise win count is 20/36=5/9 despite equal means. |
+| new-F20 | As N→∞, coprimality probability is ∏ₚ(1−p⁻²)=1/ζ(2)=6/π²≈0.608. |
+| priority-pcount-01 | Length-four coin strings with no consecutive heads: 8/16=1/2. |
+| priority-pcount-02 | Exactly two evens among three draws: C(5,2)C(5,1)/C(10,3)=5/12. |
+| priority-pcount-03 | Repeated 7-or-11 game: 7 appears first with 6/(6+2)=3/4. |
+| priority-pcount-04 | Conditional on at least one head in four tosses, first toss H occurs in 8 of 15 eligible strings: 8/15. |
+
+**Updated targeted audit total: 136 questions across eleven complete lesson banks.** Source-ID regression tests now pin the complete lesson's answer keys and independent probability calculations.
