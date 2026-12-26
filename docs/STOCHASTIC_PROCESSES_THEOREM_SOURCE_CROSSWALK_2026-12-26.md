@@ -1,0 +1,107 @@
+# Stochastic Processes — theorem and source crosswalk
+
+**Status:** internal source-verification map. This is a reading and checking plan, not a claim that every theorem has already been certified against every source. No source prose, exercises, solutions, code or figures are imported.
+
+## Primary mathematical references
+
+### 1. Karatzas and Shreve — *Brownian Motion and Stochastic Calculus*, 2nd ed.
+
+Springer bibliographic record: https://link.springer.com/book/10.1007/978-1-4612-0949-2
+
+The publisher's table of contents gives the following chapter/page map:
+
+| Chapter | Pages | Main use in this course |
+|---|---:|---|
+| 1. Martingales, Stopping Times, and Filtrations | 1–46 | Filtrations, continuous-time martingales, optional sampling, convergence and stopping |
+| 2. Brownian Motion | 47–127 | Brownian construction, path properties, Markov property, invariance principle |
+| 3. Stochastic Integration | 128–238 | Construction and isometry, Itô change-of-variable formula, continuous local martingales, Girsanov and Novikov |
+| 4. Brownian Motion and Partial Differential Equations | 239–280 | Heat equation, boundary crossing, Feynman–Kac |
+| 5. Stochastic Differential Equations | 281–398 | Strong and weak solutions, existence/uniqueness, Yamada–Watanabe, SDE approximation |
+| 6. P. Lévy's Theory of Brownian Local Time | 399–446 | Optional extension; not required for the proposed core |
+
+Specific section-level anchors visible in the detailed contents:
+- Chapter 1: continuous-time martingales; convergence results; optional sampling theorem.
+- Chapter 3: construction of the stochastic integral (beginning p.129); change-of-variable/Itô rule (beginning p.148); Girsanov theorem (beginning p.190); Novikov condition (beginning p.198).
+- Chapter 4: formulas of Feynman and Kac (beginning p.267).
+- Chapter 5: strong solutions (beginning p.284); approximation of SDEs (beginning p.295); weak solutions (beginning p.300); Yamada–Watanabe results (beginning p.308).
+
+Use this as the main theorem-checking spine for Lessons 1–4 and 6–7. Check the exact edition and page numbering against the copy used by the reviewer before adding page citations to learner-facing content.
+
+### 2. Øksendal — *Stochastic Differential Equations: An Introduction with Applications*, 6th ed.
+
+Springer bibliographic record: https://link.springer.com/book/10.1007/978-3-642-14394-6
+
+Relevant chapter map:
+- Chapter 3, Itô Integrals.
+- Chapter 4, The Itô Formula and the Martingale Representation Theorem.
+- Chapter 5, Stochastic Differential Equations.
+- Chapter 8, Diffusions: Basic Properties.
+- Chapter 9, Other Topics in Diffusion Theory.
+- Chapter 10, Applications to Boundary Value Problems.
+- Chapter 13, Application to Mathematical Finance.
+
+Use as an independent cross-check for the construction of the integral, Itô formula, SDE existence/uniqueness, diffusion theory and Feynman–Kac/PDE links. The general diffusion chapters do not by themselves certify every CIR-specific boundary statement; use a CIR-focused source or derive the scale/speed classification separately.
+
+### 3. Glasserman — *Monte Carlo Methods in Financial Engineering*
+
+Springer bibliographic record: https://link.springer.com/book/10.1007/978-0-387-21617-1
+
+Relevant chapters:
+- Chapter 3, Generating Random Numbers and Random Variables (pp.39–77).
+- Chapter 4, Generating Sample Paths (pp.79–184).
+- Chapter 5, Variance Reduction Techniques (pp.185–279).
+- Chapter 7, Discretization Methods (pp.339–376).
+
+Use Chapter 7 for Euler–Maruyama/Milstein and SDE discretisation assumptions; use Chapters 4–5 for path generation, Monte Carlo error and variance reduction. Numerical experiments remain supporting evidence, not proof of convergence.
+
+### 4. Shreve — *Stochastic Calculus for Finance II: Continuous-Time Models*
+
+Springer bibliographic record: https://link.springer.com/book/9780387401010
+
+Use as a financial-mathematics comparison for continuous-time Brownian models, stochastic calculus, martingales, risk-neutral pricing, PDE connections and changes of numeraire. Keep its instrument-specific examples as references only: the new academic subject must not reproduce the Quant Trading course's applied options, hedging, calibration or trading lessons.
+
+### 5. Continuous-time Fundamental Theorem of Asset Pricing
+
+The finite-state separation argument in Lesson 8 can be independently derived within the lesson. The continuous-time statement must be checked against a dedicated semimartingale-arbitrage reference, such as Delbaen and Schachermayer's *The Mathematics of Arbitrage*, rather than inferred from a binomial model or a Girsanov calculation.
+
+Before publication, the reviewer must pin down:
+- the precise NFLVR definition and admissible-strategy class;
+- the semimartingale assumptions;
+- the equivalent sigma-martingale-measure formulation;
+- the additional local-boundedness hypothesis under which the measure can be taken to make discounted prices local martingales;
+- the claim-space and admissibility assumptions behind any completeness/uniqueness statement.
+
+No exact theorem number is assigned here until the edition and the relevant text have been checked directly.
+
+---
+
+## Lesson-to-source map and acceptance checks
+
+| Lesson | Main theorem or technical claim | Primary source sections | Independent check still required |
+|---|---|---|---|
+| 1. Filtered spaces and Brownian motion | Filtration-relative Brownian property; predictable sigma-algebra; quadratic variation/covariation | K&S Ch.1–2 | Verify all filtration completions, time-zero conventions, deterministic-partition convergence modes |
+| 2. Itô integral | Elementary predictable construction; conditional-mean argument; Itô isometry; \(L^2\) completion | K&S Ch.3, construction of stochastic integral; Øksendal Ch.3 | Check density of elementary predictable processes and distinguish expected energy from pathwise finite energy |
+| 3. Itô formula | One- and multidimensional formula; product rule; quadratic covariation | K&S Ch.3, change-of-variable formula; Øksendal Ch.4 | Check local versus global integrability, Hessian contraction and mixed terms |
+| 4. SDEs | Integral formulation; strong/weak solutions; global Lipschitz theorem; Yamada–Watanabe | K&S Ch.5; Øksendal Ch.5 | Check time regularity, growth assumptions, explosion and the exact scope of the sublinear-diffusion criterion |
+| 5. CIR boundaries | Non-negativity; Feller condition; scale/speed boundary classification; invariant Gamma law | K&S Ch.5; Øksendal Ch.8–9 | Obtain a CIR-specific reference for the boundary classification; independently derive the stationary density and the \(\theta=0\) case |
+| 6. Martingales and stopping | Local martingales; optional sampling; uniform integrability; localization | K&S Ch.1 and Ch.3 | Check path regularity and integrability in optional sampling; verify the strict-local-martingale counterexample |
+| 7. Girsanov | Density process; stochastic exponential; Novikov; drift shift | K&S Ch.3, Girsanov and Novikov; Øksendal Ch.9 | Verify sign conventions, finite-horizon true-martingale conditions, equivalence and Bayes integrability |
+| 8. Martingale pricing | Finite-state EMM theorem; completeness/uniqueness; NFLVR and sigma-martingale measure; conditional pricing identity | Shreve, risk-neutral pricing/PDE chapters; dedicated Delbaen–Schachermayer reference | Check cash-numeraire inclusion, strict positivity, admissibility, local-vs-true martingale, claim space and exact continuous-time FTAP hypotheses |
+| 9. Numerical SDE/PDE methods | Euler–Maruyama and Milstein orders; Monte Carlo error; heat-equation stability; Feynman–Kac | Glasserman Ch.4, Ch.5 and Ch.7; K&S Ch.4–5 | Check time regularity, coefficient derivatives, payoff smoothness, Brownian coupling, norm definition and PDE boundary conditions |
+
+## Publication gates by topic
+
+1. **Measurability:** no general Itô-integrability claim may use adaptedness alone. State predictable/progressive admissibility and the correct energy condition.
+2. **Martingale status:** every expectation identity must distinguish true martingale, local martingale, uniform integrability and stopping-time hypotheses.
+3. **SDE theorems:** state time and state regularity, growth, initial-condition and non-explosion assumptions.
+4. **CIR:** verify the Feller threshold and boundary classification from a specialist source; do not infer strict positivity from non-negativity.
+5. **Girsanov:** verify that the stochastic exponential is a true martingale and is strictly positive when equivalence is claimed.
+6. **Pricing:** do not infer the continuous-time FTAP from the finite-state theorem. Pin down semimartingale and admissibility assumptions.
+7. **Numerics:** state the exact strong/weak norm and all coefficient/payoff regularity assumptions. A numerical slope does not prove a convergence theorem.
+
+## Current review status
+
+- Lessons 1–9 and their checkpoint solution audits exist as internal drafts.
+- The source crosswalk identifies the main textbook chapters and section anchors for the core theory.
+- The CIR-specific boundary reference and the exact semimartingale FTAP theorem reference still need a reviewer to verify against the chosen editions.
+- No taxonomy, course registration, route, learner-facing question bank, progress record or production deployment has been changed.
