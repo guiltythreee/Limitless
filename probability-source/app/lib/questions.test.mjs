@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allQuestions, correctSet, grade, isMulti } from "./questions.ts";
+import { activeQuestions, allQuestions, archivedQuestions, correctSet, grade, isMulti, questionByKey, retiredQuestionKeys } from "./questions.ts";
 import { lessons } from "../content/index.ts";
 import { coverageAreas } from "../content/coverage.ts";
 import { pathways } from "../content/pathways.ts";
@@ -168,8 +168,11 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(allQuestions.length, 639);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 639);
+  assert.equal(activeQuestions.length, 639);
+  assert.equal(allQuestions.length, 640);
+  assert.equal(archivedQuestions.length, 1);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 639);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 640);
 });
 
 test("Gaussian and OU extensions retain their independently derived keys", () => {
@@ -323,10 +326,10 @@ test("independently verify the latest advanced probability assessments", () => {
 
 
 test("the active Probability bank retains valid, unique question structure", () => {
-  const normalized = allQuestions.map(({ item }) => item.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
+  const normalized = activeQuestions.map(({ item }) => item.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
   assert.equal(new Set(normalized).size, normalized.length, "duplicate normalized question stems found");
 
-  for (const { item } of allQuestions) {
+  for (const { item } of activeQuestions) {
     assert.ok(item.question.trim(), "question prompt must not be empty");
     assert.ok(item.explanation.trim(), item.question);
     if (item.numericAnswer) {
@@ -440,9 +443,9 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(allQuestions.length, 639);
-  const numeric = allQuestions.filter(({ item }) => item.numericAnswer);
-  const multipleChoice = allQuestions.filter(({ item }) => !item.numericAnswer);
+  assert.equal(activeQuestions.length, 639);
+  const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
+  const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 41);
   assert.equal(multipleChoice.length, 598);
 
@@ -1464,16 +1467,19 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
     bayes: 12,
   };
   for (const [lessonId, count] of Object.entries(expectedCounts)) {
-    assert.equal(allQuestions.filter((question) => question.lessonId === lessonId).length, count);
+    assert.equal(activeQuestions.filter((question) => question.lessonId === lessonId).length, count);
   }
-  const chapter2 = allQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
+  const chapter2 = activeQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
+  const archivedChapter2 = archivedQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
   assert.equal(chapter2.length, 69);
+  assert.equal(archivedChapter2.length, 1);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 69);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
     "ch2-conditional-02": "conditional:20",
     "ch2-independence-01": "conditional-independence:23",
     "ch2-independence-02": "conditional-independence:24",
+    "ch2-independence-03": "conditional-independence:25",
     "ch2-total-probability-01": "total-probability:9",
     "ch2-total-probability-02": "total-probability:10",
     "ch2-bayes-01": "bayes:10",
@@ -1484,4 +1490,8 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   }
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
+  assert.ok(retiredQuestionKeys.has("conditional-independence:11"));
+  assert.equal(activeQuestions.some((question) => question.key === "conditional-independence:11"), false);
+  assert.equal(questionByKey["conditional-independence:11"].item.source, "bayes-foundations-b06");
+  assert.equal(archivedQuestions[0].key, "conditional-independence:11");
 });
