@@ -25,6 +25,20 @@
     return response;
   }
 
+  async function readWithProgress(response, onBytes) {
+    if (!response.body) return response.arrayBuffer();
+    const reader = response.body.getReader();
+    const parts = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return new Blob(parts).arrayBuffer();
+      parts.push(value);
+      size += value.byteLength;
+      onBytes(size);
+    }
+  }
+
   async function isInstalled() {
     try {
       if (!(await root.caches.has(CACHE))) return false;
@@ -58,13 +72,13 @@
       for (const asset of manifest.assets) {
         const parts = [];
         for (const chunk of asset.chunks) {
-          const bytes = await (await fetchFresh(BASE + "runtime/" + chunk.path)).arrayBuffer();
+          const bytes = await readWithProgress(await fetchFresh(BASE + "runtime/" + chunk.path),
+            done => onProgress(received + done, manifest.totalBytes));
           if (bytes.byteLength !== chunk.size || (await sha256(bytes)) !== chunk.sha256) {
             throw new Error("Downloaded compiler file failed its integrity check. Retry the download.");
           }
           parts.push(bytes);
           received += bytes.byteLength;
-          onProgress(received, manifest.totalBytes);
         }
         const url = BASE + "runtime/" + asset.path;
         await cache.put(url, new Response(new Blob(parts), { headers: { "Content-Type": "application/gzip" } }));
@@ -219,15 +233,10 @@
       try {
         if (installed) await remove();
         else {
-          let timer;
-          await Promise.race([
-            root.navigator.serviceWorker.ready,
-            new Promise((_, reject) => {
-              timer = root.setTimeout(() => reject(new Error("Offline support did not finish setting up. Check your connection and reload the page.")), 60000);
-            })
-          ]).finally(() => root.clearTimeout(timer));
+          button.textContent = "Downloading…";
+          text.textContent = "Starting compiler download…";
           await download((done, total) => {
-            text.textContent = "Downloading compiler… " + Math.floor((done / total) * 100) + "%";
+            text.textContent = "Downloading compiler… " + Math.min(100, Math.floor((done / total) * 100)) + "% of " + Math.round(total / 1048576) + " MB";
           });
         }
         await refresh();

@@ -74,7 +74,11 @@
           }),
           signal: context.signal
         });
-        if (!response.ok) throw new Error("Judge0 returned HTTP " + response.status + ". It may be rate-limited; retry shortly.");
+        if (!response.ok) {
+          const reason = await response.json().then(body => body?.error, () => "");
+          throw new Error("Online run failed (HTTP " + response.status + "). " + (reason || "Retry shortly.")
+            + " The downloaded compiler runs without this service.");
+        }
         const created = await response.json();
         if (!created || !created.token) throw new Error("Judge0 did not return a submission token.");
 

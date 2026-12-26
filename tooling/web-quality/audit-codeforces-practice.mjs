@@ -1494,7 +1494,7 @@ try {
   const shellCacheReady = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
-    const cache = await caches.open("limitless-codeforces-shell-v11");
+    const cache = await caches.open("limitless-codeforces-shell-v12");
     const required = [
       "/codeforces-red/", "/codeforces-red/index.html",
       "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
@@ -1521,7 +1521,7 @@ try {
     for (const path of required) if (await cache.match(path)) cachedPaths.push(path);
     for (const path of requiredExternal) if (!(await cache.match(path))) missingExternal.push(path);
     return {
-      active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v11")),
+      active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v12")),
       cachedPaths,
       requiredPaths: required,
       missingExternal,
@@ -1735,7 +1735,7 @@ try {
     await restartPage.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
     await restartPage.waitForFunction(() => document.querySelector('#cf-problem-list [data-practice-key="2000-A"]'), null, { timeout: 20000 });
     await restartPage.waitForFunction(async () => { await navigator.serviceWorker?.ready; return Boolean(navigator.serviceWorker?.controller); }, null, { timeout: 20000 });
-    await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v11"), null, { timeout: 15000 });
+    await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v12"), null, { timeout: 15000 });
     const restartExplorer = restartPage.locator("#codeforces-problems");
     if (await restartExplorer.getAttribute("open") !== null) fail("the problem explorer should start collapsed after a browser-process restart");
     await restartExplorer.locator(".cf-explorer-summary").click();

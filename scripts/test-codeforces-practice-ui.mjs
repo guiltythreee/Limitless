@@ -130,7 +130,7 @@ assert.ok(practice.includes("new BroadcastChannel('limitless-codeforces-drafts-v
 assert.ok(html.includes('id="cf-practice-draft-history"'), "the editor exposes saved draft history");
 assert.ok(html.includes('data-draft-conflict-choice="current"'), "the learner can choose the latest saved draft");
 assert.ok(html.includes('data-draft-conflict-choice="mine"'), "the learner can preserve and promote their own conflicting draft");
-assert.ok(serviceWorker.includes("limitless-codeforces-shell-v11"), "the offline shell version changes for durable draft UI");
+assert.ok(serviceWorker.includes("limitless-codeforces-shell-v12"), "the offline shell version changes for durable draft UI");
 assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalogue action opens the selected problem");
 assert.match(catalogue, /workspace\.html\?problem=' \+ encodeURIComponent\(String\(p\.contestId\) \+ String\(p\.index\)\)/, "catalogue action opens the selected problem in the workspace");
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
@@ -141,7 +141,7 @@ assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtSta
 assert.match(practice, /async function saveCustomTestFromForm\(/, "custom test form persists locally");
 assert.match(practice, /provider\.requiresNetwork/, "execution availability follows the selected provider network requirement");
 assert.match(practice, /executionProviderFor/, "sample and custom tests select a provider through the shared interface");
-assert.match(serviceWorker, /limitless-codeforces-shell-v11/, "offline shell cache version changes when cached practice assets change");
+assert.match(serviceWorker, /limitless-codeforces-shell-v12/, "offline shell cache version changes when cached practice assets change");
 assert.ok(serviceWorker.includes("const KATEX_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/'"), "the Codeforces offline shell pins the existing KaTeX release");
 assert.ok(serviceWorker.includes("const KATEX_SCRIPTS = [KATEX_BASE + 'katex.min.js', KATEX_BASE + 'contrib/auto-render.min.js']"), "the offline shell preloads both KaTeX renderer scripts");
 assert.match(serviceWorker, /katexCss\.matchAll/, "the offline shell discovers every font referenced by the KaTeX stylesheet");
