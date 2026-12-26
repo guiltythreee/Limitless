@@ -530,6 +530,9 @@ try {
     "the active contents entry must follow CFI-based chapter relocation");
   await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
   await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two");
+  await page.waitForFunction(() => document.querySelector(".lc-epub-page")?.scrollTop > 0);
+  const readerScrollTop = await page.locator(".lc-epub-page").evaluate(node => node.scrollTop);
+  assert.ok(readerScrollTop > 0, "EPUB chapter navigation must scroll the reading viewport to the selected chapter");
   const progress = page.locator(".lc-epub-reading-progress");
   await progress.waitFor({ state: "visible" });
   assert.equal(await progress.getAttribute("max"), "100", "EPUB reading progress must use a bounded percentage scale");
