@@ -636,7 +636,8 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
     if (!document.hidden) start();
   }
 
-  const reviewing = phase === "review" && !!last;
+  // When an archived question has an unfinished draft as well as an older attempt, show the draft selection read-only; do not pair it with feedback for the older submitted answer.
+  const reviewing = phase === "review" && !!last && !(archived && draft);
   const showSolution = reviewing || archived;
   const st = last?.status;
   const historicalPicked = archived && draft ? draft.picked : last?.picked ?? [];
