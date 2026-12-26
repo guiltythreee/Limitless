@@ -1360,10 +1360,10 @@ test("independent cold-solve audit covers common discrete distributions and mixt
   assert.ok(Math.abs(Math.exp(-2) * 2 ** 3 / 6 - 0.1804470443) < 1e-9);
   assert.ok(Math.abs(0.9 ** 10 - 0.3486784401) < 1e-10);
   assert.ok(Math.abs(10 * 0.25 * 0.75 * 42 / 51 - 1.5441176471) < 1e-9);
-  assert.ok(Math.abs((Math.exp(-2) + Math.exp(-6)) / 2 - 0.068938) < 1e-5);
+  assert.ok(Math.abs((Math.exp(-2) + Math.exp(-6)) / 2 - 0.0689070177) < 1e-9);
   assert.equal((1 / 4) / (1 - 1 / 4), 1 / 3);
   assert.equal(1 / (1 - 1 / 4), 4 / 3);
   assert.equal(4 + 4, 8);
   assert.ok(Math.abs(0.8 ** 8 / 0.8 ** 5 - 0.8 ** 3) < 1e-12);
-  assert.ok(Math.abs(1 - (4 * 9 / 36) - 0.25) < 1e-12);
+  assert.equal(9 / 36, 0.25);
 });
