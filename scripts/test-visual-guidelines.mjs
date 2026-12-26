@@ -112,6 +112,10 @@ assert.match(lecternHtml, /<div class="background-art" aria-hidden="true"><\/div
 assert.match(lecternCss, /html\[data-theme="light"\] body\s*\{\s*background: transparent;/);
 assert.match(lecternCss, /html\[data-theme="light"\] \.lc-masthead\s*\{/);
 assert.match(lecternCss, /html\[data-theme="light"\] \.lc-reader\s*\{/);
+assert.match(lecternCss, /html\[data-theme="light"\] \.bt-hint\s*\{\s*color: var\(--ll-ink\);\s*opacity: 1;/);
+assert.match(downloadsCss, /html\[data-theme="light"\] \.downloads-eyebrow\s*\{\s*color: var\(--ll-accent\);/);
+assert.match(downloadsCss, /html\[data-theme="light"\] \.downloads-catalog-card h3/);
+assert.match(codeforcesWorkspaceCss, /html\[data-theme="light"\] \.cf-workspace-picker > \.cr-eyebrow\s*\{\s*color: var\(--ll-accent\);/);
 assert.match(lecternCss, /html:not\(\[data-theme="light"\]\) body\s*\{[^}]*background:[\s\S]*linear-gradient/);
 assert.match(lecternWorker, /limitless-lectern-app-v6/);
 assert.match(lecternClient, /limitless-lectern-app-v6/);
