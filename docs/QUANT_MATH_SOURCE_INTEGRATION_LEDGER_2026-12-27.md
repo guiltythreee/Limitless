@@ -65,7 +65,7 @@ The destinations in the following table identify the general academic concepts t
 
 ## Quant Trading implementation queue
 
-**Active implementation:** [PR #1621](https://github.com/guiltythreee/Limitless/pull/1621) is the first Quant Trading learner-facing batch: volatility surfaces, calibration and static-arbitrage controls. It is still draft and must pass exact-head review/CI before any merge or publish.
+**Active implementation:** [PR #1621](https://github.com/guiltythreee/Limitless/pull/1621) contains two linked Quant Trading batches: volatility-surface construction/calibration/static-arbitrage controls and options market-making with volatility quotes, Greek-bucket inventory, hedging and event/stale-data controls. It is still draft and must pass exact-head review/CI before any merge or publish.
 
 | Quant Trading owner / topic family | Source families to compare | Required Quant Trading outcome |
 |---|---|---|
