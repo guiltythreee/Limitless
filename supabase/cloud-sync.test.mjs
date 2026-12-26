@@ -9,6 +9,7 @@ const allowlistMigration = readFileSync(new URL("./migrations/20261223000000_enf
 const restoreGenerationMigration = readFileSync(new URL("./migrations/20261223201000_cloud_sync_restore_generation.sql", import.meta.url), "utf8");
 
 const storageRegistry = readFileSync(new URL("../docs/CLOUD_SYNC_STORAGE_REGISTRY.md", import.meta.url), "utf8");
+const releaseRunbook = readFileSync(new URL("../docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md", import.meta.url), "utf8");
 const registryKeys = storageRegistry.split("\n").flatMap((line) => {
   const firstCell = line.split("|")[1] || "";
   return [...firstCell.matchAll(/`([^`]+)`/g)].map((match) => match[1]);
@@ -71,6 +72,12 @@ assert.ok(
 );
 assert.doesNotMatch(source, /indexedDB|bookkeys-lib/i,
   "the generic cloud-sync adapter must never access Bookkeys or Lectern IndexedDB file stores");
+assert.match(releaseRunbook, /backup.{0,80}(?:PITR|point-in-time)|(?:PITR|point-in-time).{0,80}backup/i,
+  "the release runbook requires a verified production backup/PITR restore");
+assert.match(releaseRunbook, /traffic gate/i,
+  "the release runbook requires a closed production traffic gate before migration/restore");
+assert.match(releaseRunbook, /generation rotation/i,
+  "the release runbook requires post-restore generation rotation before reopening traffic");
 assert.match(schema, /enabled boolean not null default false/i,
   "fresh-install sync remains disabled until an explicit operator action");
 assert.match(restoreGenerationMigration, /enabled boolean not null default false/i,
