@@ -335,4 +335,6 @@ test("defence-attorney likelihood-ratio question does not invent an unspecified 
   assert.ok(item.explanation.includes("a posterior probability cannot be calculated from the information given"));
   assert.ok(!item.explanation.includes("1 : 9,999"));
   assert.ok(!item.explanation.includes("about 9%"));
+  assert.ok(!item.explanation.includes("equally likely matches"));
+  assert.ok(!item.explanation.includes("1 : 9,999"));
 });
