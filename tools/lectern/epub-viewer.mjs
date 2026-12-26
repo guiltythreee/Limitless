@@ -57,7 +57,6 @@ function progressForLocation(start, spine, fallbackHref = '') {
   const linearItems = spineItems.filter(item => item.linear !== false && item.linear !== 'no' && !item.properties?.includes('nav'));
   const currentHref = fallbackHref || (Number.isInteger(start?.index) ? spineItems[start.index]?.href : start?.href);
   const currentIndex = linearItems.findIndex(item => hrefMatches(item.href, currentHref) || (!fallbackHref && hrefMatches(item.href, start?.href)));
-  console.info('[Lectern EPUB progress debug]', JSON.stringify({ reported, fallbackHref, startHref: start?.href, startIndex: start?.index, currentHref, spineCount: spineItems.length, linear: linearItems.map(item => item.href), currentIndex }));
   if (currentIndex < 0 || !linearItems.length) return Number.isFinite(reported) ? Math.max(0, Math.min(1, reported)) : 0;
   return Math.max(0, Math.min(1, currentIndex / linearItems.length));
 }
