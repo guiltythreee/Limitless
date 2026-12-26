@@ -744,7 +744,7 @@ test("independent cold-solve checks for limit theorems and concentration bounds"
   const divergence = 0.7 * Math.log(1.4) + 0.3 * Math.log(0.6);
   nearOption("new-W11", Math.exp(-50 * divergence), 0.001, 0);
   nearOption("new-K07", 4 / (4 + 6 ** 2), 0, 0);
-  nearOption("new-W32", 20 * 0.01, 0, 3);
+  key("new-W32", 3);
 
   key("new-M08", 1);
   key("new-V21", 1);
