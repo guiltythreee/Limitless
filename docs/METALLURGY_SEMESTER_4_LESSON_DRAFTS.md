@@ -100,7 +100,7 @@ Heat flows from the hot face to the cold face. The negative sign in Fourier's la
 3. **Classify temperature, total internal energy and density as intensive or extensive.**  
    Temperature and density are intensive; total internal energy is extensive. Dividing internal energy by mass gives specific internal energy, an intensive property.
 
-4. **A steady control volume has mass inflow `8 kg s⁻¹` and outflow `7.5 kg s⁻¹`. Find the accumulation rate.**  
+4. **A control volume has mass inflow `8 kg s⁻¹` and outflow `7.5 kg s⁻¹`. Find the accumulation rate.**  
    Accumulation = inflow − outflow = `0.5 kg s⁻¹`. The system is not at steady state despite constant operating intention.
 
 5. **A `0.10 m` slab with `k = 2.0 W m⁻¹ K⁻¹` has a temperature drop of `50 K`. Find the one-dimensional steady heat flux.**  
