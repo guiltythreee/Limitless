@@ -593,3 +593,56 @@ test("every coverage area's declared pathways contain all of its mapped lessons"
     }
   }
 });
+
+
+test("independent cold-solve checks cover core probability, order statistics and dependence", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const key = (source, expectedIndex) => {
+    const item = bySource.get(source);
+    assert.ok(item, "missing reviewed question " + source);
+    assert.equal(item.answer, expectedIndex, source);
+    return item.options[item.answer];
+  };
+  const nearOption = (source, expected, tolerance, index) => {
+    const option = key(source, index).replaceAll(",", "").replace("%", "");
+    const [numerator, denominator] = option.split("/");
+    const actual = denominator === undefined ? Number(numerator) : Number(numerator) / Number(denominator);
+    assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
+    assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
+  };
+
+  // Counting, conditional probability and Bayesian updating.
+  nearOption("priority-count-02", 2296, 0, 1);
+  nearOption("priority-count-03", 9 / 14, 1e-12, 1);
+  nearOption("priority-count-04", 1 / 4, 0, 1);
+  nearOption("priority-demorgan-03", 0.3, 1e-12, 1);
+  nearOption("priority-part-06", 15 / 29, 1e-12, 2);
+  nearOption("new-V04", 0.01 / (0.01 + 0.99 * 0.001), 0.001, 1);
+  nearOption("new-W23", 1000, 0, 1);
+  nearOption("new-W24", 80 / 125, 1e-12, 3);
+
+  // Conditional expectation, distributions, order statistics and PGFs.
+  nearOption("new-N13", 12.25, 0, 2);
+  nearOption("new-H02", 51 / 11, 0.001, 1);
+  nearOption("new-N40", 33 / 7, 0.001, 3);
+  nearOption("new-P09", 21, 0, 3);
+  nearOption("new-N12", 6 - 225 / 216, 0.001, 1);
+  nearOption("new-N29", 2 / 3, 1e-12, 3);
+  nearOption("new-K21", 1 - 0.7 ** 5 - 5 * 0.3 * 0.7 ** 4, 0.001, 3);
+  nearOption("new-H18", 10 * 0.3 ** 3 * 0.7 ** 2 + 5 * 0.3 ** 4 * 0.7 + 0.3 ** 5, 0.001, 3);
+  nearOption("new-K02", 6, 0, 1);
+  nearOption("new-V16", 1 / 8, 0, 0);
+  nearOption("new-V18", Math.exp(-1), 0.001, 2);
+
+  // Brownian motion, OU, copulas, heavy tails and MCMC.
+  key("brownian-core-01", 0);
+  nearOption("new-OU-03", Math.log(2) / 0.4, 0.001, 1);
+  nearOption("new-OU-04", (4 / 3) * Math.exp(-0.6), 0.001, 1);
+  nearOption("new-COPULA-03", 1 / 3, 1e-12, 1);
+  key("new-COPULA-04", 1);
+  key("new-TAIL-01", 1);
+  key("new-TAIL-02", 2);
+  key("new-MEASURE-05", 0);
+  nearOption("new-W18", 0.25, 0, 1);
+  nearOption("new-W20", 0.81, 0, 3);
+});
