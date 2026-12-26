@@ -9,25 +9,25 @@ const allowlistMigration = readFileSync(new URL("./migrations/20261223000000_enf
 const restoreGenerationMigration = readFileSync(new URL("./migrations/20261223201000_cloud_sync_restore_generation.sql", import.meta.url), "utf8");
 
 const storageRegistry = readFileSync(new URL("../docs/CLOUD_SYNC_STORAGE_REGISTRY.md", import.meta.url), "utf8");
-const registryKeys = storageRegistry.split("\\n").flatMap((line) => {
+const registryKeys = storageRegistry.split("\n").flatMap((line) => {
   const firstCell = line.split("|")[1] || "";
   return [...firstCell.matchAll(/`([^`]+)`/g)].map((match) => match[1]);
 }).filter((key) => !key.includes("<problem-key>"));
-const syncKeysBlock = source.match(/const SYNC_KEYS = new Set\\(\\[([\\s\\S]*?)\\]\\);/);
+const syncKeysBlock = source.match(/const SYNC_KEYS = new Set\(\[([\s\S]*?)\]\);/);
 assert.ok(syncKeysBlock, "the browser adapter exposes one canonical exact-key set");
 const clientSyncKeys = [...syncKeysBlock[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
-const sqlAllowlistBlock = allowlistMigration.match(/p_storage_key = any \\(array\\[([\\s\\S]*?)\\]::text\\[\\]\\)/);
+const sqlAllowlistBlock = allowlistMigration.match(/p_storage_key = any \(array\[([\s\S]*?)\]::text\[\]\)/);
 assert.ok(sqlAllowlistBlock, "the CAS RPC exposes its exact-key allowlist");
 const sqlSyncKeys = [...sqlAllowlistBlock[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
 assert.deepEqual([...clientSyncKeys].sort(), [...registryKeys].sort(),
   "the browser exact-key registry must match the canonical documentation inventory");
 assert.deepEqual([...sqlSyncKeys].sort(), [...registryKeys].sort(),
   "the database exact-key allowlist must match the canonical documentation inventory");
-assert.match(storageRegistry, /limitless\\.competition\\.codeforces-note\\.v1\\.<problem-key>/,
+assert.match(storageRegistry, /limitless\.competition\.codeforces-note\.v1\.<problem-key>/,
   "the one documented dynamic Codeforces-note prefix remains explicit");
-assert.match(source, /key\\.startsWith\\("limitless\\.competition\\.codeforces-note\\.v1\\."\\)[\\s\\S]*?key\\.length > "limitless\\.competition\\.codeforces-note\\.v1\\."\\.length/,
+assert.match(source, /key\.startsWith\("limitless\.competition\.codeforces-note\.v1\."\)[\s\S]*?key\.length > "limitless\.competition\.codeforces-note\.v1\."\.length/,
   "the browser adapter accepts only a non-empty suffix for the dynamic Codeforces-note prefix");
-assert.match(allowlistMigration, /p_storage_key like 'limitless\\.competition\\.codeforces-note\\.v1\\.%'[\\s\\S]*?char_length\\(p_storage_key\\) > char_length\\('limitless\\.competition\\.codeforces-note\\.v1\\.'\\)/,
+assert.match(allowlistMigration, /p_storage_key like 'limitless\.competition\.codeforces-note\.v1\.%'[\s\S]*?char_length\(p_storage_key\) > char_length\('limitless\.competition\.codeforces-note\.v1\.'\)/,
   "the database RPC enforces the same non-empty dynamic Codeforces-note prefix");
 
 for (const [label, sql] of [
