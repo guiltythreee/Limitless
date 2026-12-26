@@ -1167,3 +1167,26 @@ test("independent cold-solve audit covers equally likely outcomes and dice sampl
   assert.equal(8 / 30, 4 / 15); // Condition on the 30 non-tie ordered outcomes.
   assert.equal(12 / 36, 1 / 3);
 });
+
+
+test("independent cold-solve audit covers exhaustive partitions and total probability", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E53: 1, E52: 2, "new-X02": 2, "new-X01": 1, "new-X03": 1,
+    "priority-part-01": 1, "priority-part-02": 3, "priority-part-03": 0,
+    "priority-part-04": 0, "priority-part-05": 0, "priority-part-06": 2,
+    "priority-part-07": 1
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(0.1 + 0.25 + 0.15, 0.5);
+  assert.equal(1 - 0.2 - 0.5, 0.3);
+  assert.equal(0.5 * 0.2 + 0.3 * 0.5 + 0.2 * 0.9, 0.43);
+  assert.equal((1 / 3) * (3 / 4) + (2 / 3) * (1 / 4), 5 / 12);
+  assert.equal(0.2 * 0.1 + 0.3 * 0.4 + 0.5 * 0.8, 0.54);
+  assert.equal(0.6 * 0.01, 0.3 * 0.02);
+  assert.ok(Math.abs((0.3 * 0.1) / (0.7 * 0.04 + 0.3 * 0.1) - 15 / 29) < 1e-12);
+  assert.equal(1 - 0.92, 0.08);
+});
