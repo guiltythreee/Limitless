@@ -974,3 +974,5 @@ html[data-theme="light"] .cf-explorer-summary-copy{color:var(--ll-muted)}
 @media (max-width:380px) {
   .cf-quick-toolbar { grid-template-columns:1fr; }
 }
+
+.cf-advanced-filters .cf-filter-grid .cf-wide { grid-column:1 / -1; }
