@@ -331,6 +331,14 @@ The same linear mean-reverting drift does not imply the same state-space behavio
 9. **Matched-moment OU–CIR comparison.** Fix \(\kappa,\theta>0\). Choose the OU diffusion scale \(\eta\) so that the OU and CIR invariant distributions have the same mean and variance. Derive the resulting relation among \(\eta,\sigma,\theta\), and express the CIR Gamma shape parameter in terms of the common mean and variance. Prove that the invariant laws are nevertheless different by comparing their supports and a distributional feature beyond the first two moments. Use the same parameterisation to identify when the CIR zero boundary is attainable, and explain why the OU process has no analogous boundary classification.
 10. Consider the degenerate case \(\theta=0\). Explain why the Gamma calculation breaks down and analyse what happens after the process reaches zero.
 
+11. **Robust boundary classification under calibration uncertainty.** A calibrated CIR model has independent parameter uncertainty
+\[
+\kappa\in[1.8,2.2],\qquad
+\theta\in[0.7,0.9],\qquad
+\sigma\in[1.5,1.8].
+\]
+Determine whether zero is guaranteed to be unattainable, guaranteed to be attainable, or whether the classification depends on the admissible parameter values. Derive the extrema of the Feller ratio over this box rather than sampling a few points. Exhibit admissible parameter triples on both sides of the threshold if the result is uncertain. State a criterion, in terms of the extrema, for when a calibration box would certify strict positivity for every admissible model.
+
 ## Author verification notes
 
 - Parameter convention is fixed throughout: \(\kappa>0,\theta\geq0,\sigma>0\), with diffusion coefficient \(\sigma\sqrt{x}\) and variance coefficient \(\sigma^2x\).
