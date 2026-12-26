@@ -715,3 +715,50 @@ test("independent cold-solve checks for expectation, order statistics and transf
   nearOption("new-H19", 11 / 6, 0.001, 0);
   nearOption("new-R40", Array.from({ length: 100 }, (_, i) => 1 / (i + 1)).reduce((a, b) => a + b, 0), 0.001, 1);
 });
+
+
+test("independent cold-solve checks for limit theorems and concentration bounds", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const key = (source, expectedIndex) => {
+    const item = bySource.get(source);
+    assert.ok(item, "missing reviewed question " + source);
+    assert.equal(item.answer, expectedIndex, source);
+    return item.options[item.answer];
+  };
+  const nearOption = (source, expected, tolerance, index) => {
+    const option = key(source, index).replaceAll(",", "").replace("%", "");
+    const fraction = option.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
+    const leadingNumber = option.match(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i);
+    const actual = fraction
+      ? Number(fraction[1]) / Number(fraction[2])
+      : leadingNumber
+        ? Number(leadingNumber[0])
+        : Number.NaN;
+    assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
+    assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
+  };
+
+  nearOption("new-H37", 2000, 0, 0);
+  nearOption("new-H26", Math.exp(5) / 2 ** 10, 0.001, 1);
+  nearOption("new-W13", (Math.exp(0.5) / 1.5 ** 1.5) ** 20, 0.001, 0);
+  const divergence = 0.7 * Math.log(1.4) + 0.3 * Math.log(0.6);
+  nearOption("new-W11", Math.exp(-50 * divergence), 0.001, 0);
+  nearOption("new-K07", 4 / (4 + 6 ** 2), 0, 0);
+  nearOption("new-W32", 20 * 0.01, 0, 3);
+
+  key("new-M08", 1);
+  key("new-V21", 1);
+  key("new-V22", 0);
+  key("new-W01", 0);
+  key("new-W04", 1);
+  nearOption("new-W02", (1 / (2 * Math.sqrt(4))) ** 2 * 0.04, 1e-12, 2);
+  nearOption("new-W03", Math.exp(-1), 0.001, 0);
+  nearOption("new-W05", Math.sqrt(Math.PI / 2) / 10, 0.001, 0);
+  key("new-CLT-CF-01", 1);
+
+  nearOption("new-H36", 0.0287, 0.001, 1);
+  nearOption("new-R23", 0.0256, 0.001, 3);
+  nearOption("new-R24", 0.0395, 0.001, 2);
+  nearOption("new-R25", 0.0142, 0.001, 3);
+  nearOption("new-V20", 0.770, 0.001, 0);
+});
