@@ -310,3 +310,10 @@ These source checks close the previously listed FTAP-formulation and compact-sta
   \]
 - The squared-Bessel boundary regimes independently reproduce the CIR threshold: \(\delta\ge2\) (equivalently \(\nu\ge1\)) is unattainable/entrance; \(0<\delta<2\) is attainable/instantaneously reflecting; \(\delta=0\) is absorbing.
 - This is a second-method threshold check. The lesson's primary boundary classification remains the explicit scale/speed calculation, and the CIR-specific peer-reviewed source remains the cross-check for the boundary extension.
+
+
+### Global-Lipschitz SDE theorem cross-check (2026-12-26)
+
+- Cross-checked Lesson 4's finite-horizon strong-existence theorem against Glasserman, *Monte Carlo Methods in Financial Engineering*, Appendix B, Theorem B.2.1.
+- The source states the expected sufficient hypotheses: square-integrable initial data, global Lipschitz coefficients and linear growth uniformly over the horizon; it concludes strong existence, pathwise uniqueness and finite second moments, and points to Karatzas–Shreve and Øksendal for proofs.
+- Lesson 4's scalar time-measurable formulation includes the corresponding initial-condition/Brownian independence and moment assumptions. This is an independent textbook cross-check; exact K&S/Øksendal edition/page pinning remains separate.
