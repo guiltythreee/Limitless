@@ -15,7 +15,6 @@ import { createStudyWorkspaceMenu } from "../../shared/studies/StudyWorkspaceMen
 
 // The site is served from /linear-algebra/ when published, so image addresses need that prefix (same as backgrounds).
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const rankName = (num: number) => ranks.find((r) => r.num === num)?.name ?? "";
 // Phones and narrow windows: one button that opens the same foldable chapter list.
 function TopicPicker({ activeId, completed, onChoose, title, unit, pathwayId, onPathwayChange }: { activeId: string; completed: string[]; onChoose: (id: string) => void; title: string; unit: string; pathwayId: string; onPathwayChange: (id: string) => void }) {
   const [shown, setShown] = useState(false);
