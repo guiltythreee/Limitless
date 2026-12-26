@@ -3878,7 +3878,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "Each conditional probability P(E|Bᵢ) is greater than 1/2"
           ],
           "answer": 0,
-          "explanation": "Answer (A). Disjointness and exhaustiveness make E∩Bᵢ a disjoint decomposition of E. Therefore ΣP(E|Bᵢ)P(Bᵢ)=ΣP(E∩Bᵢ)=P(E), and division by P(E) gives a posterior sum of one. Independence and equal priors are unnecessary. Why the other options are wrong: (B) independence among partition cells is unnecessary; they are disjoint by definition. (C) prior probabilities need not be equal. (D) the conditional likelihoods may be any values in [0,1]; normalisation follows from the partition, not a lower bound on each likelihood.",
+          "explanation": "Answer (A). Because the Bᵢ form a partition, the events E∩Bᵢ are pairwise disjoint and their union is E. Hence ΣᵢP(Bᵢ|E)=ΣᵢP(E∩Bᵢ)/P(E)=P(E)/P(E)=1. This proof remains valid even when some P(Bᵢ)=0; it avoids writing P(E|Bᵢ), which is not defined by the elementary ratio when P(Bᵢ)=0. Independence and equal priors are unnecessary. Why the other options are wrong: (B) independence among partition cells is not required; pairwise disjointness is part of the partition. (C) prior probabilities need not be equal. (D) no lower bound on individual conditional likelihoods is needed; normalisation follows from the disjoint exhaustive decomposition.",
           "difficulty": "hard",
           "source": "ch2-total-probability-02"
     },
