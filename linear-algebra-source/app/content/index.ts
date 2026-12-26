@@ -1,5 +1,4 @@
 import type { Lesson } from "./types";
-import { pad2 } from "./types";
 import { rank09 } from "./rank09";
 import { rank08 } from "./rank08";
 import { rank07 } from "./rank07";
@@ -46,6 +45,6 @@ export const unitOf: Record<string, string> = {};
   const seen: Record<number, number> = {};
   for (const l of lessons) {
     seen[l.rank] = (seen[l.rank] ?? 0) + 1;
-    unitOf[l.id] = `${pad2(l.rank)}.${seen[l.rank]}`;
+    unitOf[l.id] = `${10 - l.rank}.${seen[l.rank]}`;
   }
 }
