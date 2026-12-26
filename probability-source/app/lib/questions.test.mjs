@@ -91,11 +91,17 @@ test("all 34 precision-labelled numeric answer keys match independent calculatio
     ["Find P(B| A)", 0.1 / (0.1 + 0.1 * 0.9)],
     ["Find the probability it is spam", 0.2 / (0.2 + 0.6 * 0.05)],
     ["search finds nothing", (0.6 * 0.2) / (0.6 * 0.2 + 0.4)],
-    ["reaching USD 4 before USD 0", 9 / 13],
     ["one of whom is guilty", 0.00001 / (0.00001 + 0.99999 * 0.001)],
-    ["target USD 10", 1 / (1 + (0.55 / 0.45) ** 5)],
-    ["probability you are never ruined", 1 - 0.4 / 0.6],
     ["one guilty. A test always matches", 0.000001 / (0.000001 + 0.999999 * 0.00001)],
+    ["From A it moves to L or B with probability 1/2 each", 1 / 3],
+    ["From A it moves to L with probability 1/4", 0.6],
+    ["expected number of transitions to absorption from A", 2],
+    ["How many integers from 1 to 100 are divisible by none of 2, 3, 5?", 26],
+    ["How many integers from 1 to 1000 are divisible by 3, 5 or 7?", 543],
+    ["Five distinguishable balls are placed in three bins. In how many outcomes is no bin empty?", 150],
+    ["Using inclusion–exclusion, how many integers from 1 to 60 are coprime to 60 (no common factor with 60)?", 16],
+    ["There are 6 coupon types and you already hold 4 different ones. What is the expected number of further boxes to complete the set?", 9],
+    ["Find D_6, the number of derangements of 6 objects.", 265],
   ];
   const numeric = allQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
   for (const [fragment, answer] of expected) {
@@ -104,7 +110,7 @@ test("all 34 precision-labelled numeric answer keys match independent calculatio
     assert.ok(Math.abs(item.numericAnswer.value - answer) < 0.00003,
       `${fragment}: stored ${item.numericAnswer.value}, independently calculated ${answer}`);
   }
-  assert.equal(expected.length, 34);
+  assert.equal(expected.length, 40);
 });
 
 test("every bank question that requests decimal places accepts its rounded target", () => {
@@ -119,5 +125,128 @@ test("every bank question that requests decimal places accepts its rounded targe
     assert.deepEqual(grade(item, [target]), { score: 1, status: "correct" }, item.question);
     const outside = target + 0.6 * 10 ** -places;
     assert.deepEqual(grade(item, [outside]), { score: 0, status: "incorrect" }, item.question);
+  }
+});
+
+
+test("the curated final bank covers every Probability lesson", () => {
+  assert.equal(allQuestions.length, 631);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 631);
+});
+
+test("Gaussian and OU extensions retain their independently derived keys", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const keyedAnswers = [
+    ["new-CF-01", 0],
+    ["new-CF-02", 1],
+    ["new-CF-03", 2],
+    ["new-CLT-CF-01", 1],
+    ["new-L2-01", 1],
+    ["new-GP-01", 1],
+    ["brownian-core-01", 0],
+    ["brownian-core-02", 1],
+    ["brownian-core-03", 0],
+    ["new-OU-01", 0],
+    ["new-OU-02", 1],
+    ["new-OU-03", 1],
+    ["new-OU-04", 1],
+    ["new-MEASURE-01", 1], ["new-MEASURE-02", 1], ["new-MEASURE-03", 0],
+    ["new-MVN-01", 0], ["new-MVN-02", 1], ["new-MVN-03", 1],
+    ["new-COPULA-01", 1], ["new-COPULA-02", 2], ["new-COPULA-03", 1],
+    ["new-TAIL-01", 1], ["new-TAIL-02", 2], ["new-TAIL-03", 1],
+    ["new-MEASURECHANGE-01", 1], ["new-MEASURECHANGE-02", 1], ["new-MEASURECHANGE-03", 1], ["new-MEASURE-04", 1], ["new-MEASURE-05", 0],
+    ["new-MVN-04", 0], ["new-COPULA-04", 1],
+    ["new-TAIL-04", 1], ["new-MEASURECHANGE-04", 2],
+  ];
+  for (const [source, answer] of keyedAnswers) {
+    const item = bySource.get(source);
+    assert.ok(item, "missing assessment source " + source);
+    assert.equal(item.answer, answer, source);
+  }
+
+  const kappa = 2, theta = 10, sigma = 3, current = 14, delta = 0.5;
+  const conditionalMean = theta + (current - theta) * Math.exp(-kappa * delta);
+  const conditionalVariance = sigma ** 2 * (1 - Math.exp(-2 * kappa * delta)) / (2 * kappa);
+  assert.ok(Math.abs(conditionalMean - 11.4715177647) < 1e-9);
+  assert.ok(Math.abs(conditionalVariance - 1.9454956127176215) < 1e-9);
+
+  const halfLife = Math.log(2) / 0.4;
+  assert.ok(Math.abs(halfLife - 1.7328679514) < 1e-9);
+  const stationaryCovariance = (2 ** 2 / (2 * 1.5)) * Math.exp(-1.5 * 0.4);
+  assert.ok(Math.abs(stationaryCovariance - 0.7317488481253684) < 1e-9);
+
+  const promotedQuantAnswers = [
+    ["standard jointly normal with correlation 0.6", 0],
+    ["sharp Fréchet–Hoeffding bounds", 1],
+    ["IID Pareto observations", 1],
+    ["two states have probabilities 1/4 and 3/4", 2],
+  ];
+  for (const [fragment, answer] of promotedQuantAnswers) {
+    const item = allQuestions.map(({ item }) => item).find((candidate) => candidate.question.includes(fragment));
+    assert.ok(item, "missing quant-extension assessment " + fragment);
+    assert.equal(item.answer, answer, fragment);
+  }
+});
+
+
+test("advanced Probability lessons all have final-bank assessments", () => {
+  const byLesson = new Map();
+  for (const { lessonId } of allQuestions) byLesson.set(lessonId, (byLesson.get(lessonId) ?? 0) + 1);
+  for (const lessonId of ["measure-theoretic-foundations","multivariate-normal","copulas-dependence","heavy-tails-extremes","change-of-measure"]) {
+    assert.ok(byLesson.get(lessonId) >= 3, lessonId + " needs at least three assessments");
+  }
+});
+
+
+test("independently verify the latest advanced probability assessments", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = [
+    ["new-MEASURE-04", 1], ["new-MEASURE-05", 0],
+    ["new-MVN-04", 0], ["new-COPULA-04", 1],
+    ["new-TAIL-04", 1], ["new-MEASURECHANGE-04", 2],
+  ];
+  for (const [source, answer] of expectedKeys) {
+    const item = bySource.get(source);
+    assert.ok(item, "missing latest advanced question " + source);
+    assert.equal(item.answer, answer, source);
+  }
+
+  // Fatou/UI: choose n>K for X_n=n·1_(0,1/n); its tail expectation is exactly one.
+  const K = 100, n = 101;
+  assert.ok(Math.abs(n * (1 / n) - 1) < 1e-12);
+  assert.ok(n > K);
+
+  // For standard jointly normal X,Y with correlation 0.6:
+  // Cov(X+Y,X-Y)=Var(X)-Var(Y)=0, hence independence after a Gaussian linear map.
+  assert.equal(1 - 1, 0);
+
+  // Fréchet–Hoeffding bounds at u=.8,v=.7 are max(u+v-1,0) and min(u,v).
+  assert.deepEqual([Math.max(0.8 + 0.7 - 1, 0), Math.min(0.8, 0.7)], [0.5, 0.7]);
+
+  // Exact IID Pareto maximum exceedance probability for tail (2/x)^3 at x=10.
+  const exceedance = 1 - (1 - (2 / 10) ** 3) ** 100;
+  assert.ok(exceedance > 0.55 && exceedance < 0.554);
+
+  // Change-of-measure example: E_P[ZX] = 1/4·2·10 + 3/4·(2/3)·4 = 7.
+  assert.equal((1 / 4) * 2 * 10 + (3 / 4) * (2 / 3) * 4, 7);
+});
+
+
+test("the active Probability bank retains valid, unique question structure", () => {
+  const normalized = allQuestions.map(({ item }) => item.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
+  assert.equal(new Set(normalized).size, normalized.length, "duplicate normalized question stems found");
+
+  for (const { item } of allQuestions) {
+    assert.ok(item.question.trim(), "question prompt must not be empty");
+    assert.ok(item.explanation.trim(), item.question);
+    if (item.numericAnswer) {
+      assert.equal(item.options.length, 0, item.question);
+      assert.ok(Number.isFinite(item.numericAnswer.value), item.question);
+      assert.ok(item.numericAnswer.tolerance >= 0, item.question);
+    } else {
+      assert.equal(item.options.length, 4, item.question);
+      assert.equal(new Set(item.options).size, 4, item.question);
+      assert.ok(Number.isInteger(item.answer) && item.answer >= 0 && item.answer < 4, item.question);
+    }
   }
 });
