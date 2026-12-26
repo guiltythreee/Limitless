@@ -346,3 +346,39 @@ The unconditional component-failure marginals are 1/5, 1/4 and 13/60. Incorrectl
 The active Chapter 2 count remains 69: 21 conditional, 25 conditional-independence, 11 total-probability and 12 Bayes. The historical Chapter 2 catalogue contains 72 entries, three archived. The full Probability catalogue contains 642 entries, with 639 active (599 MCQ and 40 numeric-response). Historical totals are 601 MCQ and 41 numeric-response.
 
 The active Chapter 2 provisional primary-demand classification is now 6 conceptual, 21 routine, 27 multi-step, 7 unfamiliar, 6 proof/counterexample and 2 mixed-advanced items. This is still far from the desired target distribution; the current pass is a targeted deduplication and replacement pass, not a claim that the entire bank is finished or fully compliant.
+
+
+## Phase 8: remove a misplaced diagnostic item and derive the general covariance identity
+
+A fourth item has been archived from active Chapter 2 practice: `conditional-independence:9` (`bayes-foundations-b04`). It is a standalone diagnostic-test posterior calculation, not a conditional-independence question. The Bayes lesson already teaches posterior updating from diagnostic evidence, and the Conditional Independence lesson contains a more relevant two-test conditional-independence application. Retaining another isolated posterior calculation here diluted the lesson's purpose.
+
+The historical key remains at its original index 9. The replacement was appended at `conditional-independence:27` (`ch2-independence-05`); no published key moved.
+
+The replacement assumes (0<P(C)<1), with A and B conditionally independent both given C and given Cᶜ. Set (p=P(C)), (a_1=P(A|C)), (a_0=P(A|C^c)), (b_1=P(B|C)), and (b_0=P(B|C^c)). The law of total covariance gives
+[
+\operatorname{Cov}(1_A,1_B)
+=E[\operatorname{Cov}(1_A,1_B\mid C)]
++\operatorname{Cov}(E[1_A\mid C],E[1_B\mid C]).
+]
+The first term is zero by conditional independence within each stratum. Expanding the second gives
+[
+\operatorname{Cov}(1_A,1_B)
+=p(1-p)(a_1-a_0)(b_1-b_0).
+]
+Thus marginal independence holds exactly when at least one event's conditional probability is unchanged across the two strata (under the stated (0<p<1) assumption). This is the general result underlying the numerical common-cause example at `conditional-independence:23`, rather than a new set of percentages.
+
+### Fourth retirement ledger
+
+- Retired historical key: `conditional-independence:9` (`bayes-foundations-b04`); it remains resolvable in historical review and is excluded from active practice.
+- New active replacement: `conditional-independence:27` (`ch2-independence-05`).
+- The previous three archived keys remain unchanged: `conditional-independence:10`, `conditional-independence:11`, and `total-probability:7`.
+- All four archived questions remain in the historical catalogue; no attempt, bookmark, draft, test result, or progress record was deleted or rewritten.
+- The new theorem question is an MCQ with a full derivation and distractor rationales. A regression test verifies the theorem's identity and the numerical special case (p=1/2), (a_1=b_1=0.9), (a_0=b_0=0.1), which yields covariance (0.16).
+
+### Current catalogue after Phase 8
+
+- Active Probability bank: **639 questions** — 600 MCQ and 39 numeric-response.
+- Historical Probability catalogue: **643 entries** — 602 MCQ and 41 numeric-response, including four archived items (two MCQs and two numeric-response items).
+- Active Chapter 2: **69 questions** — 21 Conditional, 25 Conditional Independence, 11 Total Probability, 12 Bayes.
+- Historical Chapter 2: **73 entries**, including four archived items.
+- The active Chapter 2 provisional primary-demand classification is now 6 conceptual, 20 routine, 27 multi-step, 7 unfamiliar applications, 7 proofs/counterexamples, and 2 mixed-advanced. This is an improvement in lesson alignment and the proof/counterexample share, but it remains materially short of the target distribution. The full distractor-plausibility and cold-solve audits remain open.
