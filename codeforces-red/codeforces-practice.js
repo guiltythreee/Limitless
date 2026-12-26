@@ -149,7 +149,7 @@
     return error?.message || 'Custom-test storage is unavailable. Existing saved tests and the editor draft are unchanged.';
   }
   function setCustomStatus(message) { if ($('cf-practice-custom-status')) $('cf-practice-custom-status').textContent = message; }
-  function executionProviderFor(testCase, suiteLabel, sourceCode = $('cf-practice-code')?.value || '') {
+  function executionProviderFor(testCase, suiteLabel, sourceCode = $('cf-practice-code')?.value || '', providerId = null) {
     const execution = window.LimitlessCodeforcesExecution;
     if (!execution?.selectProvider || !activeProblem) return null;
     return execution.selectProvider({
@@ -158,7 +158,8 @@
       language: 'cpp17',
       compilerOptions: '-std=gnu++17',
       suiteLabel,
-      testCase: testCase || null
+      testCase: testCase || null,
+      providerId: providerId || undefined
     });
   }
   function providerCanRun(provider) {
@@ -178,7 +179,11 @@
       if (!runHelp.dataset.defaultMessage) runHelp.dataset.defaultMessage = runHelp.textContent;
       runHelp.textContent = selectedProvider?.requiresNetwork === false
         ? "Local execution selected. Your source code and test input stay on this device."
-        : runHelp.dataset.defaultMessage;
+        : window.LimitlessCodeforcesExecution?.getJudge0Availability?.().available
+          ? navigator.onLine
+            ? "No local compiler is ready. You can choose the online runner; source code and test input will be sent to that service."
+            : "The configured online runner needs an internet connection. Download the offline compiler to run tests offline."
+          : runHelp.dataset.defaultMessage;
     }
     // Run stays clickable without a compiler, so the click can say what to do.
     const canRunSamples = !running && sourceReady && Boolean(samples.length);
@@ -891,7 +896,7 @@
     window.dispatchEvent(new CustomEvent("limitless:codeforces-problem-closed"));
     return true;
   }
-  async function runTestCases(testCases, suiteLabel) {
+  async function runTestCases(testCases, suiteLabel, providerId = null) {
     if (!activeProblem || running) return false;
     if (!testCases.length) { setStatus('There are no ' + suiteLabel.toLowerCase() + ' tests to run.'); return false; }
     const problemAtStart = activeProblem;
@@ -919,11 +924,11 @@
           : normalizeSampleOutput(value);
         const expected = hasExpected ? normalizeOutput(testCase.output) : null;
         activeExecutionRequiresNetwork = false;
-        const provider = executionProviderFor(testCase, suiteLabel, source);
-        if (!provider) throw new Error('Download the offline compiler first, using the Download compiler button under the editor.');
+        const provider = executionProviderFor(testCase, suiteLabel, source, providerId);
+        if (!provider) throw new Error('No compatible execution provider is available. Download the offline compiler or configure an online runner.');
         activeExecutionRequiresNetwork = provider.requiresNetwork === true;
         if (provider.requiresNetwork && !navigator.onLine) {
-          throw new Error('This runner needs an internet connection. Download the offline compiler first, using the Download compiler button under the editor.');
+          throw new Error('The configured online runner needs an internet connection. Download the offline compiler to run tests offline.');
         }
         const card = document.createElement('article');
         card.className = 'cf-practice-result';
@@ -968,7 +973,19 @@
           '<span>Expected</span><pre>' + (outputDiff ? renderComparedOutput(expected, firstDifferenceIndex) : escapeHtml(hasExpected ? expected : 'Not supplied — inspect the received output.')) + '</pre>' +
           '<span>Received</span><pre>' + (outputDiff ? renderComparedOutput(actual, firstDifferenceIndex) : escapeHtml(actual)) + '</pre>' +
           (outputDiff ? '<small>First differing character is highlighted; ∅ marks the end of a shorter output.</small>' : '');
-        if (status !== 'Accepted') break;
+        if (status !== 'Accepted') {
+          const remoteAvailable = window.LimitlessCodeforcesExecution?.getJudge0Availability?.().available;
+          if (status === 'Compilation Error' && provider.requiresNetwork === false && remoteAvailable && navigator.onLine) {
+            const notice = document.createElement('small');
+            notice.textContent = 'Online retry sends your source code and test input to the configured execution service.';
+            const retry = document.createElement('button');
+            retry.type = 'button'; retry.className = 'cf-practice-close'; retry.textContent = 'Retry with online runner';
+            retry.setAttribute('aria-label', 'Retry this test suite with the configured online runner. Source code and test input will be sent to that service.');
+            retry.addEventListener('click', () => retryWithOnlineRunner(retry, testsToRun, suiteLabel));
+            card.appendChild(notice); card.appendChild(retry);
+          }
+          break;
+        }
       }
       if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return false;
       if (suiteLabel === 'Sample') {
@@ -979,7 +996,22 @@
       completed = true;
     } catch (error) {
       if (activeProblem === problemAtStart && executionGeneration === generationAtStart) {
-        setStatus(error.message || 'Test execution failed. Check the connection and retry.');
+        const remoteAvailable = window.LimitlessCodeforcesExecution?.getJudge0Availability?.().available && navigator.onLine;
+        if (!providerId && remoteAvailable && String(error.message || '').includes('No compatible execution provider')) {
+          setStatus('No local compiler is ready. Choose whether to send this source code and test input to the configured online runner.');
+          const card = document.createElement('article');
+          card.className = 'cf-practice-result';
+          const notice = document.createElement('small');
+          notice.textContent = 'Online execution sends your source code and test input to the configured execution service. Do not continue if you do not want to share them with that service.';
+          const retry = document.createElement('button');
+          retry.type = 'button'; retry.className = 'cf-practice-close'; retry.textContent = 'Run with online runner';
+          retry.setAttribute('aria-label', 'Run this test suite with the online runner. This sends your source code and test input to the configured execution service.');
+          retry.addEventListener('click', () => retryWithOnlineRunner(retry, testsToRun, suiteLabel));
+          card.append(notice, retry);
+          $('cf-practice-results').appendChild(card);
+        } else {
+          setStatus(error.message || 'Test execution failed. Check the connection and retry.');
+        }
       }
     } finally {
       if (activeExecutionController === controller) {
@@ -993,6 +1025,19 @@
     }
     return completed;
   }
+  function retryWithOnlineRunner(button, testsToRun, suiteLabel) {
+    const problemAtStart = activeProblem;
+    const generationAtStart = executionGeneration;
+    button.disabled = true;
+    if (suiteLabel === 'Custom') setCustomStatus('Running custom tests with the online runner…');
+    void runTestCases(testsToRun, suiteLabel, 'judge0-compatible').then(completed => {
+      if (suiteLabel !== 'Custom' || activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return;
+      setCustomStatus(completed
+        ? 'Custom test run finished. See the execution results above.'
+        : 'Custom test execution did not complete. See the status above.');
+    }).finally(() => { button.disabled = false; });
+  }
+
   function runSamples() { return runTestCases(samples, 'Sample'); }
   async function runCustomTests() {
     if (!activeProblem || running) return;
