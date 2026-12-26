@@ -153,6 +153,7 @@ async function auditPage(route, viewport, theme) {
           };
         }).filter((element) => element.right > window.innerWidth + 1 || element.left < -1)
           .sort((a, b) => b.right - a.right).slice(0, 20),
+        horizontalOverflowCandidates: [...document.querySelectorAll("body *")].map((element) => { const style = getComputedStyle(element); return { selector: element.id ? "#" + element.id : element.tagName.toLowerCase() + "." + String(element.className || "").toString().trim().split(/\s+/).slice(0, 2).join("."), scrollWidth: element.scrollWidth, clientWidth: element.clientWidth, overflowX: style.overflowX, minWidth: style.minWidth, position: style.position }; }).filter((element) => element.scrollWidth > element.clientWidth + 1 && !["auto", "scroll", "hidden", "clip"].includes(element.overflowX)).sort((a, b) => b.scrollWidth - a.scrollWidth).slice(0, 12),
         readyState: document.readyState,
       }), {
         themeAttribute: route.themeAttribute || "data-theme",
@@ -267,6 +268,7 @@ async function auditPage(route, viewport, theme) {
       backgroundArt: rendered?.backgroundArt ?? null,
       overflow: failures.some((item) => item.includes("horizontal overflow")),
       overflowNodes: rendered?.overflowNodes ?? [],
+      horizontalOverflowCandidates: rendered?.horizontalOverflowCandidates ?? [],
       browserErrors: pageErrors,
       browserErrorDetails: pageErrorDetails,
       consoleErrors,
