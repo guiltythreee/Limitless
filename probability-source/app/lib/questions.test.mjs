@@ -2,6 +2,42 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { allQuestions, correctSet, grade, isMulti } from "./questions.ts";
 import { lessons } from "../content/index.ts";
+import { coverageAreas } from "../content/coverage.ts";
+
+test("every published Probability lesson is represented exactly once in the coverage ledger", () => {
+  const published = lessons.map((lesson) => lesson.id);
+  const assigned = coverageAreas.flatMap((area) => area.lessonIds);
+  assert.equal(new Set(published).size, published.length, "published lesson IDs must be unique");
+  assert.equal(new Set(assigned).size, assigned.length, "a lesson must not be assigned to multiple areas");
+  assert.deepEqual([...assigned].sort(), [...published].sort(), "coverage ledger must cover exactly the published lessons");
+  for (const area of coverageAreas) {
+    if (area.status === "planned") {
+      assert.equal(area.scope, "planned", area.id);
+      assert.equal(area.lessonIds.length, 0, area.id);
+      assert.equal(area.assessmentLessonIds.length, 0, area.id);
+    } else {
+      assert.ok(area.lessonIds.length > 0, area.id);
+      assert.ok(area.assessmentLessonIds.length > 0, area.id);
+      assert.ok(area.assessmentLessonIds.every((id) => area.lessonIds.includes(id)), area.id);
+    }
+  }
+});
+
+test("every published Probability lesson has a non-empty assessment bank", () => {
+  for (const lesson of lessons) {
+    assert.ok(lesson.quiz.length > 0, lesson.id);
+    assert.ok(lesson.quiz.every((item) => item.question.trim() && item.explanation.trim()), lesson.id);
+  }
+});
+
+test("all coverage prerequisites refer to published lessons", () => {
+  const published = new Set(lessons.map((lesson) => lesson.id));
+  for (const area of coverageAreas) {
+    for (const prerequisite of area.prerequisiteLessonIds) {
+      assert.ok(published.has(prerequisite), `${area.id}: missing prerequisite ${prerequisite}`);
+    }
+  }
+});
 
 const fourDecimalQuestion = {
   question: "Give your answer to 4 decimal places.",
