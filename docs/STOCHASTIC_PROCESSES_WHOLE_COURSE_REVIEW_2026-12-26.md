@@ -267,8 +267,8 @@ This pass independently rechecked representative derivations and theorem interfa
 
 1. Verify the CIR existence/non-negative strong-solution theorem and the full scale/speed boundary classification against the final selected primary references, including boundary-extension conventions.
 2. Verify the precise Yamada–Watanabe and SDE theorem hypotheses for Lessons 4–5 against the chosen primary editions.
-3. Verify the exact Delbaen–Schachermayer NFLVR theorem formulation, admissibility convention, and finite/infinite-horizon scope against the source papers.
-4. Verify the selected Kloeden–Platen Milstein/Euler theorem hypotheses and the weak-order theorem's compact-state/smoothness assumptions against the exact edition used.
+3. The Delbaen–Schachermayer (1998) Main Theorem 1.1 and its general sigma-martingale versus locally bounded local-martingale distinction have been checked directly. Still verify the exact theorem number/page and admissibility convention in the selected 1994 locally bounded source copy.
+4. The Kloeden–Platen corrected-printing Euler and Milstein conditions have been checked directly (Theorems 10.2.2 and 10.3.5), including the derived scalar coefficient \(\sigma\sigma'\). Finish the exact source-to-hypothesis check for the compact-state weak-order theorem.
 5. Independently check every retained solution by a second method where appropriate; the representative checks above do not certify all 82 answers.
 6. Reconcile the PR branch with current main before any merge decision. The latest GitHub metadata snapshot now reports the PR as mergeable; this status is transient and does not authorize a rebase or merge.
 
