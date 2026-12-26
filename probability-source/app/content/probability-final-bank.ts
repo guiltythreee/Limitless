@@ -2942,7 +2942,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "partitions-total-probability-b09"
     },
     {
-      "question": "A family has two children. You learn that at least one of them is a boy born on a Tuesday. Assume each child is independently a boy or a girl with probability 1/2, and is equally likely to be born on any of the 7 days. What is the probability that both children are boys?",
+      "question": "A family has two children. You learn that at least one of them is a boy born on a Tuesday. For each child, assume sex and day of birth are independent, with boy/girl and each of the 7 weekdays equally likely; assume the two children’s sex-and-weekday pairs are independent. What is the probability that both children are boys?",
       "options": [
         "1/3",
         "13/27",
