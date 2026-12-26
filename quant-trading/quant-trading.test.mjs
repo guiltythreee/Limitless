@@ -33,6 +33,21 @@ for (const topic of QUANT_TRADING_TOPICS) {
 }
 assert.deepEqual(QUANT_TRADING_STUDIES_REGISTRATION.pathways[0].contentIds,QUANT_TRADING_TOPICS.map((topic)=>topic.id));
 
+const optionSurfaceLesson = QUANT_CURRICULUM["options-derivatives"].lessons.find((lesson) => lesson.title.includes("Volatility surfaces"));
+assert.ok(optionSurfaceLesson, "Options course must include the Quant-specific volatility-surface lesson");
+assert.equal(optionSurfaceLesson.exercises.length, 12, "volatility-surface lesson must meet the Quant problem minimum");
+assert.equal(new Set(optionSurfaceLesson.exercises.map((problem) => problem.id)).size, 12, "volatility-surface problem IDs must be unique");
+assert.ok(optionSurfaceLesson.exercises.every((problem) => problem.id && problem.q && problem.a && problem.hints?.length === 3 && problem.commonWrong),
+  "every volatility-surface problem needs an ID, answer, three hints and a misconception check");
+assert.deepEqual(
+  ["warm-up", "interview", "hard"].map((level) => optionSurfaceLesson.exercises.filter((problem) => problem.level === level).length),
+  [3, 6, 3],
+  "surface problem bank must retain the declared warm-up/interview/hard progression"
+);
+assert.ok(optionSurfaceLesson.openingProblem?.solution && optionSurfaceLesson.workflow?.length >= 5 && optionSurfaceLesson.failureCase?.text,
+  "surface lesson must expose its opening problem, workflow and failure case");
+
+
 const calculusReferences = referencesForQuantTopic("calculus");
 assert.deepEqual(calculusReferences.map((reference) => reference.canonicalContentId), [
   "limits", "continuity", "derivatives", "applications", "taylor", "integrals", "int-apps", "sequences",
@@ -217,6 +232,7 @@ assert.ok(html.includes('class="quant-primary" href="../probability/studies/"'))
 assert.ok(html.includes('id="career-start-diagnostic" class="quant-secondary"'));
 assert.ok(js.includes('if(stage.id!=="probability")'),"the first stage must not duplicate the hero's primary action");
 assert.ok(js.includes('supportingContent(mount,"Supplementary study notes")'));
+assert.ok(js.includes("Progressive hints") && js.includes("Common wrong turn"), "curriculum renderer must expose hints and misconception feedback when authored");
 assert.ok(js.includes('supportingContent(mount,"Additional labs and problem sets")'));
 assert.ok(js.includes('supportingContent(mount,"External resources and how to use them")'));
 assert.ok(html.includes('../metallurgy/study-path/'),"the career track must preserve the parallel Metallurgy study path");
