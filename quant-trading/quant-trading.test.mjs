@@ -263,6 +263,14 @@ assert.ok(js.includes('if(stage.id!=="probability")'),"the first stage must not 
 assert.ok(js.includes('supportingContent(mount,"Supplementary study notes")'));
 assert.ok(js.includes("Progressive hints") && js.includes("Common wrong turn"), "curriculum renderer must expose hints and misconception feedback when authored");
 
+const optionsFillLab = QUANT_TOPIC_LABS["market-making"].find((lab) => lab.solutionKey === "market-making-fills");
+assert.ok(optionsFillLab, "Market Making must expose the fills, skew and adverse-selection lab");
+assert.ok(QUANT_LAB_SOLUTIONS[optionsFillLab.solutionKey]?.code.includes("signed_markout"),
+  "the fill lab must attribute signed post-fill markout");
+assert.ok(QUANT_LAB_SOLUTIONS[optionsFillLab.solutionKey]?.code.includes("skew_vega"),
+  "the fill lab must report skew exposure separately from parallel vega");
+assert.ok(QUANT_LAB_SOLUTIONS[optionsFillLab.solutionKey]?.code.includes("reconciliation error"),
+  "the fill lab must reconcile its P&L decomposition");
 const optionsMarketMakingLab = QUANT_TOPIC_LABS["market-making"].find((lab) => lab.solutionKey === "market-making-options");
 assert.ok(optionsMarketMakingLab, "Market Making must expose the options quote and expiry-risk lab");
 assert.ok(QUANT_LAB_SOLUTIONS[optionsMarketMakingLab.solutionKey]?.code.includes("call_value_greeks"),
