@@ -339,3 +339,10 @@ Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed.,
   \]
 - Averaging this transform over the candidate Gamma initial law returns \((1+u/\beta)^{-\nu}\), exactly its initial Laplace transform. Thus the transition semigroup preserves the candidate law; it is not merely a formal stationary PDE solution. The \(\theta=0\) absorbing case remains separate.
 - The derivation is now in the Lesson 5 exposition and its checkpoint audit.
+
+### Independent linear-SDE verification — Lesson 4 Problem 9 (2026-12-26)
+
+- Added a reverse-direction check of the affine linear-SDE solution using Itô's formula for the inverse fundamental solution and the product \(\Phi_t^{-1}X_t\).
+- The direct calculation cancels the state-dependent drift and recovers \(d(\Phi^{-1}X)=\Phi^{-1}(c-bd)dt+d\Phi^{-1}dW\), independently confirming the solution formula and the \(-bd\) covariation correction.
+- This verifies the specific variation-of-constants checkpoint by a second algebraic route. It does not constitute second-method verification of all ten Lesson 4 checkpoints or all 82 course checkpoints.
+- The audit remains internal and documentation-only; no learner-facing registration, route, assessment, progress record, merge, rebase or deployment occurred.
