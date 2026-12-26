@@ -40,7 +40,7 @@
 .semester-chapter{display:grid;grid-template-columns:42px minmax(0,1fr) 85px 115px 18px;gap:.8rem;align-items:center;padding:.85rem .65rem;border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent);border-radius:6px;color:inherit;text-decoration:none;transition:background .15s}
 .semester-chapter:hover{background:color-mix(in srgb,var(--gold) 8%,transparent)}
 .semester-chapter-number{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--gold);font-size:.72rem;font-weight:750}
-.semester-chapter-name{min-width:0}.semester-chapter-name strong{display:block;overflow:hidden;color:var(--paper);font-size:.83rem;font-weight:650;text-overflow:ellipsis;white-space:nowrap}.semester-chapter-name small{display:block;margin-top:.22rem;color:var(--faint);font-size:.62rem}
+.semester-chapter-name{min-width:0}.semester-chapter-name strong{display:block;overflow:hidden;color:var(--paper);font-size:.83rem;font-weight:650;text-overflow:ellipsis;white-space:nowrap}.semester-chapter-name small{display:block;margin-top:.22rem;color:var(--faint);font-size:.75rem}
 .semester-chapter-count{color:var(--body);font-size:.75rem;text-align:right}.semester-chapter-count small{color:var(--dim);font-size:.63rem}
 .semester-chapter-status{font-size:.65rem;text-align:right}.status-not-started{color:var(--dim)}.status-in-progress{color:#e2c078}.status-completed{color:#9cc9a4}
 .semester-chapter-arrow{color:var(--gold);font-size:1rem;text-align:right}
@@ -392,11 +392,11 @@
 .semester-four-card{min-width:0;padding:1.15rem 1.2rem;border:1px solid var(--line);border-radius:11px;background:var(--panel-bg);box-shadow:var(--panel-shadow)}
 .semester-four-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
 .semester-four-card .semester-course-symbol{width:38px;height:38px}
-.semester-four-card .semester-course-card-code{display:block;color:var(--gold);font-size:.61rem;font-weight:750;letter-spacing:.13em}
+.semester-four-card .semester-course-card-code{display:block;color:var(--gold);font-size:.75rem;font-weight:750;letter-spacing:.13em}
 .semester-four-card h3{min-height:2.8em;margin:.5rem 0 1rem;color:var(--paper);font:500 1.18rem/1.35 Georgia,serif}
 .semester-four-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.7rem;padding-top:.8rem;border-top:1px solid var(--line)}
 .semester-four-meta div{display:grid;gap:.2rem}
 .semester-four-meta span{color:var(--faint);font-size:.62rem}
 .semester-four-meta strong{color:var(--body);font-size:.83rem;font-variant-numeric:tabular-nums}
-.semester-four-note{margin:1rem 0 0;color:var(--faint);font-size:.68rem;line-height:1.6}
+.semester-four-note{margin:1rem 0 0;color:var(--faint);font-size:.75rem;line-height:1.6}
 @media(max-width:760px){.semester-four-grid{grid-template-columns:1fr}}
