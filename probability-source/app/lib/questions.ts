@@ -38,12 +38,18 @@ export function grade(item: QuizItem, picked: number[]): { score: number; status
     return { score: correct ? 1 : 0, status: correct ? "correct" : "incorrect" };
   }
   const right = correctSet(item);
-  const hits = picked.filter((p) => right.includes(p)).length;
-  const wrong = picked.length - hits;
   if (!isMulti(item)) {
     const ok = picked.length === 1 && picked[0] === item.answer;
     return { score: ok ? 1 : 0, status: ok ? "correct" : "incorrect" };
   }
+  // Treat a malformed selection as incorrect. Counting duplicate picks as separate
+  // hits would let one correct option be repeated to manufacture full credit.
+  const uniquePicks = new Set(picked);
+  const malformed = uniquePicks.size !== picked.length
+    || picked.some((p) => !Number.isInteger(p) || p < 0 || p >= item.options.length);
+  if (malformed) return { score: 0, status: "incorrect" };
+  const hits = picked.filter((p) => right.includes(p)).length;
+  const wrong = picked.length - hits;
   const score = Math.max(0, (hits - wrong) / right.length);
   return { score, status: score === 1 ? "correct" : score > 0 ? "partial" : "incorrect" };
 }
