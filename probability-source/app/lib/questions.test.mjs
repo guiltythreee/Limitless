@@ -326,3 +326,13 @@ test("prosecutor and defence-attorney fallacy explanation separates likelihood r
   assert.ok(item.explanation.includes("prior is needed to calculate a posterior probability"));
   assert.ok(!item.explanation.includes("from 1:10^7 to about 1:10"));
 });
+
+test("defence-attorney likelihood-ratio question does not invent an unspecified prior", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-W23")?.item;
+  assert.ok(item);
+  assert.equal(item.answer, 1);
+  assert.ok(item.explanation.includes("multiplies whatever prior odds apply by 1,000"));
+  assert.ok(item.explanation.includes("a posterior probability cannot be calculated from the information given"));
+  assert.ok(!item.explanation.includes("1 : 9,999"));
+  assert.ok(!item.explanation.includes("about 9%"));
+});
