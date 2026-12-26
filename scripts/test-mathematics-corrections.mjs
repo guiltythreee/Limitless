@@ -143,6 +143,8 @@ assert.match(combinatoricsLessons, /repeated zero root means/);
 assert.match(combinatoricsLessons, /formal power series/);
 assert.match(combinatoricsLessons, /coefficient extraction is algebraic/i);
 assert.match(combinatoricsLessons, /no other three points are collinear/i);
+assert.match(combinatoricsLessons, /For integers \\\(n\\\\ge0\\\\) and \\\(k\\\\ge1\\\\)/);
+assert.match(combinatoricsLessons, /if \\\(n<k\\\\), there are no valid distributions/i);
 const zeroRootSequence = [2, 3];
 for (let n = 2; n < 6; n++) zeroRootSequence[n] = 0 * zeroRootSequence[n - 1] + 0 * zeroRootSequence[n - 2];
 assert.deepEqual(zeroRootSequence, [2, 3, 0, 0, 0, 0]);
