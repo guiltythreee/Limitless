@@ -36,6 +36,17 @@
     });
   }
 
+  async function getSupabaseAccessToken() {
+    const auth = root.limitlessSupabase?.auth;
+    if (typeof auth?.getSession !== "function") return "";
+    try {
+      const result = await auth.getSession();
+      return String(result?.data?.session?.access_token || "").trim();
+    } catch {
+      return "";
+    }
+  }
+
   function createJudge0Provider(options = {}) {
     const fetchImpl = options.fetchImpl || root.fetch.bind(root);
     const pollIntervalMs = Number.isFinite(options.pollIntervalMs) ? options.pollIntervalMs : 800;
@@ -50,10 +61,13 @@
         return context?.language === "cpp17" && getJudge0Availability().available;
       },
       async execute(context) {
+        const accessToken = await getSupabaseAccessToken();
+        if (!accessToken) throw new Error("Sign in to use the configured online runner.");
+        const authorization = "Bearer " + accessToken;
         const endpoint = judge0SubmissionsUrl();
         const response = await fetchImpl(endpoint + "?base64_encoded=false&wait=false", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: authorization },
           body: JSON.stringify({
             source_code: String(context.sourceCode || ""),
             language_id: 54,
@@ -74,7 +88,7 @@
           await wait(pollIntervalMs, context.signal);
           const poll = await fetchImpl(judge0SubmissionsUrl(created.token)
             + "?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory,token", {
-            headers: { Accept: "application/json" },
+            headers: { Accept: "application/json", Authorization: authorization },
             signal: context.signal
           });
           if (!poll.ok) throw new Error("Judge0 status request failed (HTTP " + poll.status + ").");
@@ -138,14 +152,18 @@
   }
 
   async function refreshJudge0Availability() {
+    let configured = false;
     let available = false;
     try {
       const response = await root.fetch(new URL("/api/code-execution/config", root.location.origin).href, {
         headers: { Accept: "application/json" }, credentials: "same-origin"
       });
-      if (response.ok) available = (await response.json())?.available === true;
+      if (response.ok) configured = (await response.json())?.available === true;
     } catch { /* The remote provider is optional; local execution remains usable. */ }
-    judge0Availability = Object.freeze({ available, reason: available ? "" : "No online execution endpoint is configured." });
+    let reason = configured ? "Sign in to use the configured online runner." : "No online execution endpoint is configured.";
+    if (configured) available = Boolean(await getSupabaseAccessToken());
+    if (available) reason = "";
+    judge0Availability = Object.freeze({ available, reason });
     if (available && !unregisterJudge0Provider) unregisterJudge0Provider = registerProvider(createJudge0Provider());
     else if (!available && unregisterJudge0Provider) { unregisterJudge0Provider(); unregisterJudge0Provider = null; }
     return judge0Availability;
@@ -160,5 +178,13 @@
     getProviders: () => root[providerRegistryKey].map(({ id, label, priority }) => ({ id, label, priority }))
   });
   if (typeof root.addEventListener === "function") root.addEventListener("online", refreshJudge0Availability);
+  const auth = root.limitlessSupabase?.auth;
+  if (typeof auth?.onAuthStateChange === "function") {
+    auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
+        root.setTimeout(() => refreshJudge0Availability(), 0);
+      }
+    });
+  }
   refreshJudge0Availability();
 })(window);
