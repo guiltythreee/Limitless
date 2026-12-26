@@ -110,7 +110,7 @@ Stopping does not mean that \(M_\tau\) is automatically integrable for an unboun
 
 A particularly safe finite-horizon statement is:
 
-**Bounded stopping times.** If \(M\) is a martingale and \(\sigma\leq\tau\leq T\) are stopping times bounded by a deterministic finite \(T\), then, under the standard right-continuity conditions on the filtration and the usual integrability assumptions,
+**Bounded stopping times.** If \(M\) is a right-continuous martingale (in particular, if it has continuous paths) and \(\sigma\leq\tau\leq T\) are stopping times bounded by a deterministic finite \(T\), then, under the usual conditions on the filtration and the required integrability assumptions,
 \[
 \mathbb E[M_\tau\mid\mathcal F_\sigma]=M_\sigma.
 \]
