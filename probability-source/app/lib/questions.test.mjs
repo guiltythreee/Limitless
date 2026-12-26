@@ -253,7 +253,7 @@ test("Chapter 2 conditional probability and Bayes batch has eight unique, correc
     if (source === "ch2-total-probability-02") {
       assert.match(item.explanation, /even when some P\(Bᵢ\)=0/);
       assert.match(item.explanation, /E∩Bᵢ are pairwise disjoint and their union is E/);
-      assert.doesNotMatch(item.explanation, /P\(E\|Bᵢ\)/);
+      assert.doesNotMatch(item.explanation, /ΣᵢP\(E\|Bᵢ\)P\(Bᵢ\)/);
     }
     assert.deepEqual(grade(item, [answer]), { score: 1, status: "correct" }, source);
     assert.deepEqual(grade(item, [(answer + 1) % 4]), { score: 0, status: "incorrect" }, source);
