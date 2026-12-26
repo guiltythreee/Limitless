@@ -680,8 +680,8 @@ function QuestionView({ q, queue, index, session, onSessionChange, onGo, onBack,
 
       {showSolution && (
         <div className="mt-6 space-y-4 learning-player-review">
-          {archived && <p className="text-xs text-dim">This question has been retired from active practice. Its historical record is preserved; this view is read-only.</p>
-          {archived && draft && <p className="text-xs text-dim">Saved draft preserved ({fmtTime(draft.ms)} elapsed). Its unfinished selection is shown read-only.</p>}}
+          {archived && <p className="text-xs text-dim">This question has been retired from active practice. Its historical record is preserved; this view is read-only.</p>}
+          {archived && draft && <p className="text-xs text-dim">Saved draft preserved ({fmtTime(draft.ms)} elapsed). Its unfinished selection is shown read-only.</p>}
           {reviewing && last && <>
           <div className={`learning-player-feedback flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border px-4 py-3 text-sm ${st === "correct" ? "border-emerald-700/50 bg-emerald-500/10 text-ok" : st === "partial" ? "border-amber-600/50 bg-amber-500/10 text-body" : "border-red-700/40 bg-red-500/10 text-body"}`}>
             <strong>{st === "correct" ? "Correct" : st === "partial" ? `Partly correct · ${Math.round(last.score * 100)}%` : "Incorrect"}</strong>
