@@ -106,6 +106,14 @@ jobs:
           docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
             < supabase/migrations/20261223000000_enforce_cloud_sync_storage_allowlist.sql
 
+      - name: Verify allowlist migration keeps the legacy CAS RPC revoked
+        run: |
+          legacy_rpc_executable="$(docker exec limitless-cas-postgres psql -h 127.0.0.1 -X -A -t -U supabase_admin -d postgres -c "SELECT has_function_privilege('authenticated', 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)', 'EXECUTE')")"
+          allowlist_policy_count="$(docker exec limitless-cas-postgres psql -h 127.0.0.1 -X -A -t -U supabase_admin -d postgres -c "SELECT count(*) FROM pg_policies WHERE schemaname = 'public' AND tablename = 'user_progress' AND cmd = 'SELECT' AND roles = ARRAY['authenticated']::name[]")"
+          test "$legacy_rpc_executable" = "f"
+          test "$allowlist_policy_count" = "1"
+          echo "The allowlist migration exposes only the reviewed SELECT policy and never grants the unfenced five-argument RPC."
+
       - name: Apply restore-generation fence migration to disposable database
         run: |
           docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
