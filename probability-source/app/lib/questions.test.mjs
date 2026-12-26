@@ -1119,3 +1119,26 @@ test("independent cold-solve audit covers the probability-counting lesson", () =
   assert.equal(6 / (6 + 2), 3 / 4);
   assert.equal(8 / (2 ** 4 - 1), 8 / 15); // Eight outcomes begin with H; only TTTT is excluded.
 });
+
+
+test("independent cold-solve audit covers probability axioms and countable additivity", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E15: 0, "new-Z02": 0, E27: 3, M27: 2, M29: 0, M44: 2,
+    "new-Z01": 1, "new-Z03": 1,
+    "priority-axioms-01": 1, "priority-axioms-02": 1,
+    "priority-axioms-03": 2, "priority-axioms-04": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.ok(Math.abs((0.7 + 0.6 - 1) - 0.3) < 1e-12);
+  assert.equal(0.5 + 0.4, 0.9);
+  assert.ok(Math.abs((1 / 6) * (5 / 6) / (1 - (5 / 6) ** 2) - 5 / 11) < 1e-12);
+  assert.equal((1 / 2) / (1 - 1 / 4), 2 / 3);
+  assert.equal((1 / 8) / (1 - 1 / 8), 1 / 7);
+  assert.equal((1 / 4) / (1 - 1 / 4), 1 / 3);
+  assert.equal(2 ** -1 + 2 ** -2 + 2 ** -3, 7 / 8);
+  assert.equal(0 + 0 + 0, 0); // Every singleton has zero mass; countable additivity gives zero to their union.
+});
