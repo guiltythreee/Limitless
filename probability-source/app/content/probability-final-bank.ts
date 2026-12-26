@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Reviewed quant-prep question bank (MCQ-QS). Replaces every earlier quiz source for the lessons it covers.
- * 597 questions across 57 lessons: every answer re-derived by code or by hand, one correct option, three tagged wrong options,
+ * 631 questions across 63 lessons: every answer re-derived by code or by hand, one correct option, three tagged wrong options,
  * an explanation for every wrong option, and answer positions distributed across A to D.
  */
 export const finalQuizBank: Record<string, QuizItem[]> = {
