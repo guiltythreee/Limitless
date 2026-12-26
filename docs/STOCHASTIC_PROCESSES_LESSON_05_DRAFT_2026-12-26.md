@@ -318,7 +318,7 @@ The same linear mean-reverting drift does not imply the same state-space behavio
 6. Take expectations in the CIR SDE and derive \(\mathbb E[X_t]=\theta+(x_0-\theta)e^{-\kappa t}\). State the integrability justification needed to exchange expectation and the stochastic integral.
 7. For \(0<\nu<1\), the stationary density diverges at zero. Prove that it is nevertheless integrable near zero, and explain why this does not establish a positive atom at zero.
 8. A learner claims: “Since \(\sqrt{x}\) is not Lipschitz at zero, CIR cannot have a unique strong solution.” Explain the logical error and identify the kind of specialised regularity theorem needed to settle the question.
-9. Compare the OU and CIR processes with the same \(\kappa,\theta\). Explain why matching drift and long-run mean do not imply matching support, boundary behaviour, or invariant distributions.
+9. **Matched-moment OU–CIR comparison.** Fix \(\kappa,\theta>0\). Choose the OU diffusion scale \(\eta\) so that the OU and CIR invariant distributions have the same mean and variance. Derive the resulting relation among \(\eta,\sigma,\theta\), and express the CIR Gamma shape parameter in terms of the common mean and variance. Prove that the invariant laws are nevertheless different by comparing their supports and a distributional feature beyond the first two moments. Use the same parameterisation to identify when the CIR zero boundary is attainable, and explain why the OU process has no analogous boundary classification.
 10. Consider the degenerate case \(\theta=0\). Explain why the Gamma calculation breaks down and analyse what happens after the process reaches zero.
 
 ## Author verification notes
