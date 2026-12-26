@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { lessons, pathways } from "../content";
 import { allQuestions } from "../lib/questions";
+import { useStore } from "../lib/store";
 import type { StudyProgressSnapshot } from "../../../shared/studies/contracts";
 import { summarizeStudyProgress } from "../../../shared/studies/registry";
 import SiteHeader from "../components/SiteHeader";
@@ -13,6 +14,7 @@ import "./probability-landing.css";
 export default function ProbabilityStudiesLanding() {
   const [snapshots, setSnapshots] = useState<readonly StudyProgressSnapshot[]>([]);
   const [progressReady, setProgressReady] = useState(false);
+  const practiceStore = useStore();
 
   useEffect(() => {
     try {
@@ -32,6 +34,14 @@ export default function ProbabilityStudiesLanding() {
   const inProgress = lessons.filter((lesson) => byId.get(lesson.id)?.status === "in-progress").length;
   const notStarted = lessons.filter((lesson) => byId.get(lesson.id)?.status === "not-started").length;
   const progressPercent = lessons.length ? Math.round((completed / lessons.length) * 100) : 0;
+  const questionProgress = useMemo(() => {
+    const activeKeys = new Set(allQuestions.map((question) => question.key));
+    const attempts = practiceStore.attempts.filter((attempt) => activeKeys.has(attempt.q));
+    return {
+      attempted: new Set(attempts.map((attempt) => attempt.q)).size,
+      submissions: attempts.length,
+    };
+  }, [practiceStore.attempts]);
   const nextLesson = lessons.find((lesson) => byId.get(lesson.id)?.status === "in-progress")
     ?? lessons.find((lesson) => byId.get(lesson.id)?.status !== "completed")
     ?? lessons[0];
@@ -52,6 +62,9 @@ export default function ProbabilityStudiesLanding() {
           <div className="relative max-w-3xl">
             <h1 className="serif mt-3 text-5xl leading-none tracking-tight text-parchment md:text-7xl">Probability</h1>
             <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">From counting and probability rules to distributions, inference and stochastic processes.</p>
+            <Link href="/?lesson=counting#study" className="mt-6 inline-flex items-center gap-2 border border-gold/40 px-5 py-3 text-xs font-semibold uppercase tracking-[.12em] text-parchment transition hover:border-gold/80 hover:bg-gold/5">
+              Start Chapter 1 · Combinatorial Analysis <span className="text-gold">→</span>
+            </Link>
           </div>
         </section>
 
@@ -78,8 +91,18 @@ export default function ProbabilityStudiesLanding() {
                 ["Topics", lessons.length],
               ].map(([label, value]) => <div key={label} className="border-l border-gold/15 px-3"><div className="serif text-2xl text-parchment md:text-3xl">{value}</div><div className="mt-1 text-[10px] text-dim">{label}</div></div>)}
             </div>
+            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-gold/10 pt-4">
+              <div className="border-l border-gold/15 px-3">
+                <div className="serif text-2xl text-parchment md:text-3xl">{questionProgress.attempted}</div>
+                <div className="mt-1 text-[10px] text-dim">Distinct questions attempted</div>
+              </div>
+              <div className="border-l border-gold/15 px-3">
+                <div className="serif text-2xl text-parchment md:text-3xl">{questionProgress.submissions}</div>
+                <div className="mt-1 text-[10px] text-dim">Submissions, including retries</div>
+              </div>
+            </div>
           </div>
-          <p className="mt-5 text-[10px] leading-5 text-faint">Chapter status is read from the existing Probability progress record. Question attempts and bookmarks remain in the Probability practice workspace.</p>
+          <p className="mt-5 text-[10px] leading-5 text-faint">Lesson completion is separate from question activity. Attempts submitted in All Questions and chapter practice are included in the totals above and in the practice progress meter.</p>
           {progressReady && summary.unknown === summary.totalContent && <p className="mt-2 text-xs text-dim">No recognised progress record was found. Your saved data has not been changed.</p>}
           </section>
         </details>
