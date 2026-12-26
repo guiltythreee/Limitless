@@ -14,5 +14,5 @@ export default async function SemesterFourCoursePage({ params }: { params: Promi
   const { course } = await params;
   const selected = SEMESTER_FOUR_COURSES.find((item) => item.code.toLowerCase() === course.toLowerCase());
   if (!selected) notFound();
-  return <SemesterFourCourseClient courseCode={selected.code} />;
+  return <SemesterFourCourseClient key={selected.code} courseCode={selected.code} />;
 }
