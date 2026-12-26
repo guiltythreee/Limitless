@@ -54,7 +54,7 @@ test("the birthday conditional item accepts its four-decimal rounded answer", ()
   assert.equal(item.numericAnswer.value, 0.571429);
   assert.deepEqual(grade(item, [0.5714]), { score: 1, status: "correct" });
 });
-test("all 34 precision-labelled numeric answer keys match independent calculations", () => {
+test("40 independently calculated numeric answer keys match the active bank", () => {
   const choose = (n, k) => {
     let value = 1;
     for (let i = 1; i <= k; i++) value = value * (n - i + 1) / i;
@@ -71,7 +71,7 @@ test("all 34 precision-labelled numeric answer keys match independent calculatio
     ["With 3 coupon types, find P(T>3)", 1 - 6 / 3 ** 3],
     ["With 4 coupon types, find P(T>4)", 1 - 24 / 4 ** 4],
     ["exactly 2 fixed points", choose(5, 2) * 2 / 120],
-    ["exactly 3 fixed points", choose(6, 3) * 2 / 720],
+    ["A random permutation of 6 objects", choose(6, 3) * 2 / 720],
     ["expected number of swaps", 1 / 2],
     ["3 children", 4 / 7],
     ["Find P(white)", (0.2 + 0.5 + 0.9) / 3],
