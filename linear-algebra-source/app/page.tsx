@@ -241,7 +241,7 @@ export default function Home() {
                 <div>
                   <div className="eyebrow mb-3">The Archive</div>
                   <h2 className="serif text-2xl md:text-3xl">Choose a chapter to begin</h2>
-                  <p className="mt-3 text-sm leading-6 text-dim">Open a sequence in the chapters list, then pick a topic.</p>
+                  <p className="mt-3 text-sm leading-6 text-dim">Choose a chapter from the list, then pick a topic.</p>
                 </div>
               </article>
             ) : (
