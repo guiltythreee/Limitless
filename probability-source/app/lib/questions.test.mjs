@@ -1239,6 +1239,9 @@ test("independent cold-solve audit covers exhaustive partitions and total probab
   assert.ok(Math.abs((1 / 3) * (3 / 4) + (2 / 3) * (1 / 4) - 5 / 12) < 1e-12);
   assert.equal(0.2 * 0.1 + 0.3 * 0.4 + 0.5 * 0.8, 0.54);
   assert.equal(0.6 * 0.01, 0.3 * 0.02);
+  const mutualIndependence = items.get("independence-b09");
+  assert.ok(mutualIndependence);
+  assert.match(mutualIndependence.options[0], /^For a mutually independent family,/);
   assert.ok(Math.abs((0.3 * 0.1) / (0.7 * 0.04 + 0.3 * 0.1) - 15 / 29) < 1e-12);
   assert.ok(Math.abs(1 - 0.92 - 0.08) < 1e-12);
 });
