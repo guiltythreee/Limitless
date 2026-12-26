@@ -265,6 +265,8 @@ assert.ok(js.includes("Progressive hints") && js.includes("Common wrong turn"), 
 
 const optionsFillLab = QUANT_TOPIC_LABS["market-making"].find((lab) => lab.solutionKey === "market-making-fills");
 assert.ok(optionsFillLab, "Market Making must expose the fills, skew and adverse-selection lab");
+assert.ok(QUANT_LAB_SOLUTIONS[optionsFillLab.solutionKey]?.code.includes("S, level, skew, T, dt"),
+  "the deterministic simulation must initialise its underlying and volatility factors");
 assert.ok(QUANT_LAB_SOLUTIONS[optionsFillLab.solutionKey]?.code.includes("signed_markout"),
   "the fill lab must attribute signed post-fill markout");
 assert.ok(QUANT_LAB_SOLUTIONS[optionsFillLab.solutionKey]?.code.includes("skew_vega"),
