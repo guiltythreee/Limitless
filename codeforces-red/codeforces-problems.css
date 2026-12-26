@@ -963,7 +963,7 @@ html[data-theme="light"] .cf-explorer-summary-copy{color:var(--ll-muted)}
 .cf-filter-meta { margin:10px 0; min-height:36px; font-size:14px; }
 .cf-offline-bulk-toolbar { display:flex; justify-content:flex-end; margin:8px 0; }
 .cf-offline-bulk-toolbar[hidden],.cf-submission-status[hidden] { display:none; }
-.cf-offline-select-page { display:inline-flex; align-items:center; gap:8px; margin-right:auto; min-height:40px; font-size:14px; color:var(--comp-ink); cursor:pointer; }
+.cf-offline-select-page { display:inline-flex; align-items:center; gap:8px; margin-right:auto; min-height:40px; font-size:14px; color:var(--cf-ink, var(--comp-ink)); cursor:pointer; }
 .cf-offline-select-page input { width:18px; height:18px; accent-color:var(--comp-accent, currentColor); }
 .cf-offline-bulk-toolbar .cf-offline-select-page span { color:inherit; font-size:14px; }
 .cf-offline-bulk-toolbar button[hidden] { display:none; }
