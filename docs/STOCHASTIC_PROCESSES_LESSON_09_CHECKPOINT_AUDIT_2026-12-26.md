@@ -78,18 +78,41 @@ The diffusion coefficient's spatial derivative multiplies this term, giving
 \]
 The scalar order-one theorem requires sufficient differentiability and growth/moment control on the coefficients (in particular, conditions allowing the stochastic Taylor remainder to be bounded). A generic measurable or merely locally Lipschitz coefficient does not automatically satisfy that theorem. In multidimensional non-commutative noise, iterated cross-integrals/Lévy areas enter; the scalar correction alone is not the general formula.
 
-## 5. OU Euler stability
+## 5. OU stability and the stationary bias of Euler
 
-For the deterministic deviation \(Y_n=X_n-\theta\), the Euler update is
+For the centred OU process \(dX_t=-\kappa X_tdt+\eta dW_t\), Euler–Maruyama gives
 \[
-Y_{n+1}=(1-\kappa h)Y_n.
+X_{n+1}=(1-\kappa h)X_n+\eta\sqrt h\,Z_n,
+\qquad Z_n\overset{\mathrm{iid}}{\sim}N(0,1).
 \]
-The deviation decays in magnitude exactly when \(|1-\kappa h|<1\). Since \(\kappa>0\), this is equivalent to
+The deterministic recursion is stable exactly when
 \[
--1<1-\kappa h<1
+|1-\kappa h|<1
 \quad\Longleftrightarrow\quad 0<\kappa h<2.
 \]
-This is the stability condition of the explicit deterministic recursion. The exact OU transition multiplies the deviation by \(e^{-\kappa h}\), whose magnitude is below one for every \(h>0\). It therefore has no corresponding explicit-Euler stability restriction.
+In that range the chain is a Gaussian AR(1) with a unique invariant distribution. If its stationary variance is \(V_h\), stationarity and independence of \(Z_n\) give
+\[
+V_h=(1-\kappa h)^2V_h+\eta^2h.
+\]
+Hence
+\[
+V_h=\frac{\eta^2h}{1-(1-\kappa h)^2}
+=\frac{\eta^2}{2\kappa-\kappa^2h}.
+\]
+The continuous OU process has invariant variance
+\[
+V=\frac{\eta^2}{2\kappa}.
+\]
+Therefore
+\[
+\frac{V_h}{V}=\frac{1}{1-\kappa h/2},
+\qquad
+V_h-V=\frac{\eta^2h}{4(1-\kappa h/2)}
+=\frac{\eta^2}{4}h+O(h^2).
+\]
+Thus the Euler chain can be stable while its invariant variance is too large. Stability controls decay of deterministic perturbations; it does not remove stationary discretisation bias.
+
+To estimate this bias numerically, compare the empirical stationary variance at several step sizes after controlling burn-in, use independent replications or batch means to quantify sampling uncertainty, and fit the bias against \(h\). If comparing trajectories across step sizes, couple coarse Brownian increments to sums of fine increments; do not mistake path-coupling error for stationary sampling error. A finite simulation also has burn-in error, which is distinct from both invariant-law discretisation bias and Monte Carlo variance.
 
 ## 6. Balance weak bias and Monte Carlo error
 
@@ -167,7 +190,7 @@ The experiment can support the predicted rate for the tested model. It cannot pr
 
 - All ten checkpoint solutions derived independently from the displayed schemes and assumptions.
 - Verified GBM Euler negativity probability is strictly positive for every fixed step when \(\sigma>0\).
-- Verified OU Euler stability factor and exact-transition variance.
+- Verified OU Euler stability factor, exact-transition variance, and the discrete invariant variance \(V_h=\eta^2/(2\kappa-\kappa^2h)\); independently expanded its stationary bias as \(\eta^2h/4+O(h^2)\) for small \(h\).
 - Verified scalar Milstein iterated-integral correction; its order-one theorem must be read with its stated scalar, coefficient-regularity and terminal-time norm restrictions.
 - Verified that the classical Feynman–Kac expectation step needs a true-martingale or justified localization argument, not merely a local-martingale identity.
 - Verified heat-equation Fourier amplification factor and \(r\leq1/2\) stability condition.
