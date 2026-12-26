@@ -517,7 +517,9 @@ test("independent cold-solve checks for stochastic, reliability, inference and s
   };
   const nearOption = (source, expected, tolerance, index) => {
     const text = key(source, index);
-    const actual = Number(text.replaceAll(",", "").replace("%", ""));
+    const cleaned = text.replaceAll(",", "").replace("%", "");
+    const [numerator, denominator] = cleaned.split("/");
+    const actual = denominator === undefined ? Number(numerator) : Number(numerator) / Number(denominator);
     assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
     assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
   };
@@ -543,7 +545,7 @@ test("independent cold-solve checks for stochastic, reliability, inference and s
   nearOption("new-K11", Math.exp(-1), 0.001, 0);
   nearOption("new-V36", 1 - (1 - Math.exp(-1)) ** 2, 0.001, 3);
   nearOption("new-R43", 1 / 0.5 + 1 / 0.5 - 1 / 1, 1e-12, 1);
-  nearOption("new-K12", 1 / 3 + 1 / 2, 0.001, 0);
+  nearOption("new-J13", 1 / 3 + 1 / 2, 0.001, 0);
 
   // Pattern waiting, random walks and ballot/reflection arguments.
   key("new-P04", 1);
