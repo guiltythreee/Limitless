@@ -228,6 +228,8 @@ jobs:
           } >> "$GITHUB_ENV"
       - name: Apply fresh-install schema to disposable local database
         run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Enable sync only in the disposable browser-test database
+        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "UPDATE public.cloud_sync_control SET enabled = true WHERE singleton = true"
       - name: Run real two-browser, two-account sync acceptance
         run: node scripts/test-supabase-cloud-sync-browser.mjs
       - name: Stop isolated local Supabase stack
