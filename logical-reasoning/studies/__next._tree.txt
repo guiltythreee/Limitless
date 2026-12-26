@@ -3,4 +3,4 @@
 :HL["/logical-reasoning/_next/static/chunks/3hs_w45zgtpx2.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"studies","h":96,"c":"$Q2"}]]
-0:{"b":"logical-reasoning-9694718ea023aed5cbcf","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"logical-reasoning-a025fc21e1f81403e56b","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
