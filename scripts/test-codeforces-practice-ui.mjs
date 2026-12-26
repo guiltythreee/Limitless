@@ -91,7 +91,7 @@ function storageHealthApi() {
     CustomEvent: class CustomEvent { constructor(type, options) { this.type = type; this.detail = options?.detail; } },
     dispatchEvent(event) { this.events.push(event); }
   };
-  runInNewContext(storageHealthCore, { window });
+  runInNewContext(storageHealthCore, { window, CustomEvent: window.CustomEvent });
   return window.LimitlessStorageHealth;
 }
 const storageHealth = storageHealthApi();
