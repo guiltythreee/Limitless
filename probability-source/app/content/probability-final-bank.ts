@@ -76,16 +76,16 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "M29"
     },
     {
-      "question": "A fair coin is tossed repeatedly. P(the first head occurs on a toss number divisible by 3) =",
+      "question": "Let Ω = ℕ and suppose P({n}) = 0 for every n ∈ ℕ while P(Ω) = 1. Can this be a probability measure?",
       "options": [
-        "1/3",
-        "1/6",
-        "1/7",
-        "2/7"
+        "Yes, because every singleton has probability zero.",
+        "Yes, if the sample space is infinite.",
+        "No; countable additivity forces P(Ω) = 0.",
+        "No; a singleton must have positive probability."
       ],
       "answer": 2,
-      "explanation": "Answer (C). Σₖ≥1 2^(−3k) = (1/8)/(1 − 1/8) = 1/7. Why the others are wrong: (A) Wrongly assumes every residue class mod 3 is equally likely. (B) No derivation; only the first term gives 1/8. (D) This is the probability of residue class 2 mod 3 ((1/4)/(7/8) = 2/7).",
-      "difficulty": "medium",
+      "explanation": "Answer (C). Since Ω is the countable disjoint union of its singletons, countable additivity gives P(Ω) = Σₙ₌₁∞ P({n}) = Σₙ₌₁∞ 0 = 0, contradicting P(Ω)=1. This is why countable additivity is stronger than finite additivity on an infinite sample space. Why the others are wrong: (A) Countably many zero-probability singletons cannot sum to one under countable additivity. (B) Infinite sample spaces do not remove the additivity axiom. (D) Individual points may have probability zero; the contradiction comes from assigning zero to every point while assigning one to their countable union.",
+      "difficulty": "hard",
       "source": "M44"
     },
     {
