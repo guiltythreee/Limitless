@@ -1,0 +1,140 @@
+# Stochastic Processes — whole-course mathematical and pedagogical review
+
+**Review date:** 2026-12-26  
+**Repository:** guiltythreee/Limitless  
+**Review target:** PR #1557, nine internal Stochastic Processes lesson drafts and their checkpoint-solution audits  
+**Status:** internal review record; not learner-facing approval
+
+## Executive verdict
+
+The nine-unit sequence is logically coherent and the major theorem dependencies are mostly visible. It is a defensible progression from filtered Brownian probability to Itô integration, Itô's formula, SDEs, diffusion boundaries, continuous-time martingales, Girsanov, pricing foundations, and numerical SDE/PDE methods.
+
+**The course is not yet publication-ready.** The checkpoint arithmetic is not the main remaining risk. The remaining work is theorem-level source verification, a complete CIR boundary bridge, more explicit theorem hypotheses in selected lessons, and a problem-bank duplication/cognitive-demand pass.
+
+This review does not register the subject, create learner-facing routes, publish assessments, change progress records, merge the PR, or deploy production content.
+
+## 1. Dependency and progression review
+
+| Unit | Dependency judgement | Review result |
+|---|---|---|
+| 1. Filtered spaces and Brownian motion | Foundational entry point | Appropriate. Establishes filtration-relative information, predictability, Brownian increments and quadratic variation. |
+| 2. Itô integral | Depends on 1 and conditional expectation/L2 foundations | Appropriate. The simple-process construction precedes the isometry and completion. |
+| 3. Itô formula | Depends on 1–2 and multivariable Taylor calculus | Appropriate. It distinguishes the partition heuristic from the theorem and retains covariance cross-terms. |
+| 4. SDEs | Depends on 1–3 and ODE integrating factors | Appropriate. Strong/weak solution and uniqueness notions are separated; global Lipschitz/linear-growth assumptions are not conflated with local existence. |
+| 5. CIR boundaries | Depends on 1–4 | Appropriate position, but the generator/forward-equation bridge and full boundary classification must be explicit in the lesson. |
+| 6. Martingales and stopping | Depends on 1–3; Lesson 4 is useful but not essential | Appropriate. It correctly distinguishes local martingales, true martingales, bounded stopping, UI and localization. |
+| 7. Girsanov | Depends on 2–3 and 6 | Appropriate. Density process, stochastic exponential, finite-horizon scope and sign convention are explicit. |
+| 8. Martingale pricing | Depends on 6–7 plus finite-dimensional separation and semimartingale vocabulary | Appropriate. Finite-state geometry is separated from the continuous-time FTAP. |
+| 9. Numerical SDE/PDE methods | Depends on 2–4; Lesson 6 supports expectation arguments | Appropriate. Feynman–Kac belongs here rather than in Lesson 8; the course proposal now reflects that boundary. |
+
+### Progression decisions retained
+
+- Keep the nine-unit order. Lesson 6 can be studied after Lesson 3 in principle, but placing it after the CIR example is a reasonable pedagogical choice.
+- Keep Lesson 8 focused on EMMs, completeness and FTAP. Do not reintroduce applied binomial replication material owned by Quant Trading Options & Derivatives.
+- Keep Feynman–Kac and the backward-PDE bridge in Lesson 9. This avoids duplicating Lesson 8.
+- Keep existing Probability lessons as prerequisites rather than copying their introductory material into the new subject.
+
+## 2. Mathematical findings and publication gates
+
+### P0 — Lesson 5: CIR scale/speed boundary bridge
+
+**Finding:** the original draft derived the CIR scale density and correctly warned that a scale integral alone is not a complete boundary test. However, it then stated the full attainability classification without showing the speed-density/accessibility step.
+
+**Correction made in this PR:** Lesson 5 now derives the speed density
+\[
+m(x)\propto x^{\nu-1}e^{-2\kappa x/\sigma^2},
+\qquad \nu=\frac{2\kappa\theta}{\sigma^2},
+\]
+checks the accessibility integral for \(0<\nu<1\), and distinguishes the regular, entrance and exit cases:
+- \(0<\nu<1\): regular and accessible; the standard nonnegative CIR solution is instantaneously reflecting;
+- \(\nu\geq1\): entrance and inaccessible from an interior start;
+- \(\nu=0\): exit/absorbing.
+
+The corresponding checkpoint audit now records the same derivation. The model-specific reflecting classification is cross-checked against Mendoza-Arriaga and Linetsky (2014), Example 2.1, DOI 10.1214/13-AAP936.
+
+**Still required before publication:** verify the precise Feller boundary-test conventions and the standard CIR boundary extension against the selected specialist diffusion reference. The lesson must not imply that the scale-density calculation alone proves the classification.
+
+### P1 — Lesson 5: generator and forward-equation entry bridge
+
+**Finding:** Lesson 5's prerequisite prose says learners should already understand generators, but Lessons 1–4 do not introduce the generator as a named object. Lesson 5 then defines the generator and uses the stationary Fokker–Planck equation to derive the Gamma law.
+
+**Required correction:** make this an explicit in-lesson bridge: derive \(\mathcal L f=bf'+\tfrac12af''\) from Itô's formula; explain that the forward operator is the adjoint in the density equation; distinguish a stationary zero-current solution from a general transient density. Do not silently list an unowned generator prerequisite.
+
+### P1 — Lesson 4: Yamada–Watanabe and sublinear-diffusion checkpoint
+
+**Finding:** the draft is appropriately cautious: failure of the sufficient modulus criterion is not treated as proof of non-uniqueness. The checkpoint audit verifies the criterion's implication, not the exact uniqueness classification for every \(\alpha\in(0,\tfrac12)\).
+
+**Required correction:** pin the exact theorem statement and hypotheses to a primary source, including the modulus condition, drift regularity, solution framework and conclusion. Keep the question's current caution; do not upgrade a sufficient criterion into an if-and-only-if result.
+
+### P1 — Lesson 6: bounded optional sampling
+
+**Finding:** the result is mathematically standard and the checkpoint solution uses it consistently, but the lesson's phrase “usual conditions and required integrability assumptions” is less precise than the course's stated standard.
+
+**Required correction:** state the finite-horizon version in an auditable form: right-continuous martingale, bounded stopping times, and the finite-horizon martingale/integrability framework; explain why the bounded-horizon family is uniformly integrable (for example, \(M_t=E[M_T\mid\mathcal F_t]\) for \(t\leq T\)). Keep this separate from the stronger UI condition used for unbounded stopping times.
+
+### P1 — Lesson 8: continuous-time FTAP
+
+**Finding:** the distinction between the general equivalent sigma-martingale measure formulation and the locally bounded equivalent local-martingale measure formulation is correctly preserved. The draft also correctly refuses to claim a full functional-analytic proof.
+
+**Required correction:** before publication, specify the exact NFLVR definition, admissible-strategy class, semimartingale assumptions, local-boundedness condition, and claim-space assumptions used for completeness/uniqueness. The finite-state separation result is not a proof of the continuous-time theorem. Do not assign theorem numbers until checked against the selected edition.
+
+### P1 — Lesson 9: convergence-order hypotheses and PDE solution class
+
+**Finding:** the draft distinguishes strong from weak error, warns that smooth-payoff weak-order results do not automatically cover discontinuous payoffs, and separates discretisation bias from Monte Carlo variance. The scalar Milstein formula is not incorrectly generalized to multidimensional non-commutative noise.
+
+**Required correction:** pin the precise theorem used for each stated order. State the norm (terminal-time versus supremum/grid norm), coefficient time/state regularity, growth and moment conditions, initial-data assumptions, and differentiability required by the scalar Milstein theorem. For Feynman–Kac, state the Markov setup, terminal/boundary conditions, growth/integrability conditions and the solution class (classical versus weak/viscosity). Numerical slopes remain evidence, not proof.
+
+### P2 — Lesson 2: density of elementary predictable processes
+
+The L2 predictable completion argument is structurally sound: the predictable sigma-algebra is generated by left-endpoint information rectangles, and simple functions from the generating algebra are dense on the finite product-measure space. Retain the time-zero null-slice qualification and verify the chosen predictable-sigma-algebra convention against the primary construction reference.
+
+## 3. Problem-bank audit
+
+There are **85 checkpoint prompts** across the nine drafts (5, 7, 7, 10, 10, 12, 12, 12 and 10 respectively). Independent solution audits exist for all nine lessons. This count establishes coverage, not quality or cognitive-demand balance.
+
+### Clear redundancy candidates
+
+1. **Lesson 1 Problem 1 vs Lesson 2 Problem 1:** both ask learners to classify \(W_t\) and \(W_{t+h}\) as adapted/predictable relative to the Brownian filtration. Keep the foundational filtration diagnosis in Lesson 1; replace or remove the duplicate in Lesson 2.
+2. **Lesson 6 Problems 7 and 11:** both centre on the same Brownian first-passage stopping-time example and expectation-limit failure. Combine into one deeper problem that derives the truncated expectation identity and the tail/infinite-mean argument.
+3. **Lesson 7 Problems 4 and 11:** both test the same logical point that failure of Novikov does not imply failure of Girsanov. Keep one; use the freed slot for a distinct density-process or conditional Bayes calculation.
+4. **Lesson 8 Problems 2 and 6:** both ask for an incomplete finite-state market and non-unique EMM expectations. Retain one explicit construction; make the other a rank/null-space proof connecting payoff span, claim-space completeness and EMM uniqueness.
+
+These are removal/replacement candidates, not a quota exercise. Their matching solution-audit entries must be updated at the same time as any question change.
+
+### Cognitive-demand status
+
+The bank contains substantial proof, counterexample, multi-step and unfamiliar-application work. It also contains some routine theorem checks and repeated worked-example transformations. A final tagged classification of every prompt against the Limitless target distribution remains outstanding:
+- 10% conceptual understanding;
+- 10% routine foundations;
+- 25% multi-step reasoning;
+- 25% unfamiliar applications;
+- 15% proofs and counterexamples;
+- 15% mixed advanced problems.
+
+These are targets, not quotas. Do not preserve a weak question to satisfy a percentage. Delete or replace prompts that merely repeat a worked example or test a theorem label without requiring the learner to reason from hypotheses.
+
+## 4. Duplication and ownership review
+
+- The new subject adds the general stochastic-calculus theory missing between existing Probability foundations and applied Quant Trading lessons.
+- Existing Probability Brownian motion, measure foundations, conditional expectation and discrete-time martingales remain prerequisite owners.
+- The six-lesson Quant Trading Stochastic Processes course remains the applied owner for random walks, Markov chains, Poisson arrivals, diffusion interpretation, stationarity and simulation.
+- Quant Trading Options & Derivatives retains instrument-specific pricing, hedging and binomial replication applications.
+- Lesson 8's current finite-state theorem is mathematical foundation, not a return to the removed applied binomial pricing lesson.
+- No evidence in the reviewed draft set justifies creating a parallel Probability course or moving finance-specific applications into this academic subject.
+
+## 5. Overall readiness decision
+
+| Area | Decision |
+|---|---|
+| Nine-lesson logical progression | Pass, with explicit local prerequisites retained |
+| Scope boundaries with existing courses | Pass |
+| Checkpoint-solution coverage | Pass as internal audits; not expert/source certification |
+| CIR boundary derivation | Improved in this PR; specialist-source verification remains |
+| Generator/forward-equation prerequisite bridge | Needs explicit clarification |
+| SDE theorem and Yamada–Watanabe source precision | Needs work |
+| Optional-sampling hypothesis precision | Needs tightening |
+| Continuous-time FTAP theorem specification | Publication blocker |
+| Numerical convergence/Feynman–Kac theorem precision | Publication blocker |
+| Problem-bank duplication and cognitive-demand audit | Publication blocker |
+
+**Decision:** retain the nine-unit architecture and continue technical corrections. Do not register or publish the subject yet. The next pass should complete the generator/forward-equation bridge, pin primary theorem statements for Lessons 4, 6, 8 and 9, then resolve the four duplicate problem pairs and classify the remaining prompts by actual reasoning demand. No taxonomy, learner route, assessment registration, progress record or production deployment is authorized by this review.
