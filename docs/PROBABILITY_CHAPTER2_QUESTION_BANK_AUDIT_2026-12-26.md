@@ -586,4 +586,12 @@ A second cold-read of the family/tuesday problem (`new-P01`) found that its coun
 
 The prompt now states that, for each child, sex and weekday are independent and that the two children's sex-and-weekday pairs are independent. The existing count (196 ordered pairs; 27 satisfying the conditioning event; 13 with both children boys) and answer 13/27 remain unchanged. A regression assertion pins both independence clauses. The source key, answer, and historical learner records are unchanged.
 
-**Audit boundary:** the recorded 72/72 answer-key cold-solve belongs to the earlier audit stage (the then-current 69-item bank plus three additions). It must not be presented as proof that all 69 questions in the current post-retirement bank have been independently cold-solved. The eight replacement items have checked derivations and regression coverage, but the complete current active-bank cold-solve and item-by-item distractor-plausibility/pedagogical-value audit remain open.
+## Phase 18: retire the repeated two-supplier posterior and add continuous conditioning
+
+The provisional comparison between `conditional:15` (`new-P11`) and the three-supplier posterior in Total Probability (`new-R02`) is resolved. Both ask learners to perform the same prior-times-likelihood calculation and normalisation; changing from two suppliers to three does not add a distinct inference principle. The two-supplier item is therefore archived at its original key, while the three-source example remains the canonical finite-partition/posterior example.
+
+A new problem is appended at `conditional:22` (`ch2-conditional-04`): for independent Uniform(0,1) variables X,Y, calculate P(X<1/4 | X<Y). By symmetry P(X<Y)=1/2, and the joint event has probability ∫₀^(1/4)(1−x)dx=7/32, giving 7/16 after normalisation. Its distractors separately encode the unnormalised joint probability, the unconditioned marginal, and the complementary conditional probability.
+
+The retirement preserves `conditional:15` and all saved history. The active Chapter 2 count remains 69; the historical Chapter 2 catalogue increases to 78, with nine archived entries. A regression test checks the new source/key, answer, integral and normalisation, and the archive test verifies the old key remains resolvable but inactive.
+
+**Audit boundary:** the recorded 72/72 answer-key cold-solve belongs to the earlier audit stage (the then-current 69-item bank plus three additions). It must not be presented as proof that all 69 questions in the current post-retirement bank have been independently cold-solved. The current replacements have checked derivations and regression coverage, but the complete current active-bank cold-solve and item-by-item distractor-plausibility/pedagogical-value audit remain open.
