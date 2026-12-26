@@ -398,3 +398,17 @@ test("Tuesday-birthday conditioning explanation identifies the conditioning even
   assert.ok(item, "new-P01 must remain present");
   assert.ok(item.explanation.includes("The Tuesday condition changes the set of outcomes being conditioned on"));
 });
+
+
+test("shrinking-interval probability is clipped to the Uniform(0,1) support", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-Y02")?.item;
+  assert.ok(item, "new-Y02 shrinking-interval example must remain present");
+  const probability = (n) => Math.min(1, 1 / 2 + 1 / n) - Math.max(0, 1 / 2 - 1 / n);
+  assert.equal(probability(1), 1);
+  assert.equal(probability(2), 1);
+  assert.ok(Math.abs(probability(3) - 2 / 3) < 1e-12);
+  assert.ok(Math.abs(probability(100) - 0.02) < 1e-12);
+  assert.equal(item.options[item.answer], "The limit is 0");
+  assert.ok(item.explanation.includes("For n ≥ 2"));
+  assert.ok(item.explanation.includes("single point"));
+});
