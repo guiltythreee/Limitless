@@ -519,8 +519,8 @@ test("independent cold-solve checks for stochastic, reliability, inference and s
   const nearOption = (source, expected, tolerance, index) => {
     const text = key(source, index);
     const cleaned = text.replaceAll(",", "").replace("%", "");
-    const fraction = cleaned.match(/^(-?\\d+(?:\\.\\d+)?)\\/(-?\\d+(?:\\.\\d+)?)/);
-    const leadingNumber = cleaned.match(/^-?\\d+(?:\\.\\d+)?/);
+    const fraction = cleaned.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
+    const leadingNumber = cleaned.match(/^-?\d+(?:\.\d+)?/);
     const actual = fraction
       ? Number(fraction[1]) / Number(fraction[2])
       : leadingNumber
