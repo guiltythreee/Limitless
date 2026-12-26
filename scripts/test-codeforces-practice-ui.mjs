@@ -173,6 +173,8 @@ assert.match(execution, /judge0-compatible/, "the configured online provider has
 assert.ok(!execution.includes("https://ce.judge0.com"), "the public Judge0 service is not hard-coded");
 assert.match(practice, /Retry with online runner/, "local compilation errors offer an explicit online retry when configured");
 assert.match(practice, /Online retry sends your source code and test input/, "online retry discloses source/input transfer before the learner selects it");
+assert.match(practice, /Run with online runner/, "when no local compiler is ready, the online runner requires a separate learner action");
+assert.match(practice, /Do not continue if you do not want to share them/, "the online action discloses source and input transfer before consent");
 assert.ok(html.includes('katex.min.css') && html.includes('crossorigin="anonymous"'), 'Codeforces statement workspace loads the shared KaTeX stylesheet with CORS enabled for the service-worker cache');
 assert.ok(html.includes('auto-render.min.js') && html.includes('crossorigin="anonymous"'), 'Codeforces statement workspace loads KaTeX auto-render with CORS enabled for the service-worker cache');
 assert.ok(practice.includes('left: ' + String.fromCharCode(39) + String.fromCharCode(36).repeat(3) + String.fromCharCode(39)), 'Codeforces triple-dollar math delimiters are recognised');

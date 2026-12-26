@@ -179,8 +179,8 @@
       if (!runHelp.dataset.defaultMessage) runHelp.dataset.defaultMessage = runHelp.textContent;
       runHelp.textContent = selectedProvider?.requiresNetwork === false
         ? "Local execution selected. Your source code and test input stay on this device."
-        : selectedProvider?.requiresNetwork
-          ? "Online runner selected. Your source code and test input are sent to the configured execution service."
+        : window.LimitlessCodeforcesExecution?.getJudge0Availability?.().available
+          ? "No local compiler is ready. You can choose the online runner; source code and test input will be sent to that service."
           : runHelp.dataset.defaultMessage;
     }
     // Run stays clickable without a compiler, so the click can say what to do.
@@ -994,7 +994,22 @@
       completed = true;
     } catch (error) {
       if (activeProblem === problemAtStart && executionGeneration === generationAtStart) {
-        setStatus(error.message || 'Test execution failed. Check the connection and retry.');
+        const remoteAvailable = window.LimitlessCodeforcesExecution?.getJudge0Availability?.().available && navigator.onLine;
+        if (!providerId && remoteAvailable && String(error.message || '').includes('No compatible execution provider')) {
+          setStatus('No local compiler is ready. Choose whether to send this source code and test input to the configured online runner.');
+          const card = document.createElement('article');
+          card.className = 'cf-practice-result';
+          const notice = document.createElement('small');
+          notice.textContent = 'Online execution sends your source code and test input to the configured execution service. Do not continue if you do not want to share them with that service.';
+          const retry = document.createElement('button');
+          retry.type = 'button'; retry.className = 'cf-practice-close'; retry.textContent = 'Run with online runner';
+          retry.setAttribute('aria-label', 'Run this test suite with the online runner. This sends your source code and test input to the configured execution service.');
+          retry.addEventListener('click', () => { retry.disabled = true; void runTestCases(testsToRun, suiteLabel, 'judge0-compatible').finally(() => { retry.disabled = false; }); });
+          card.append(notice, retry);
+          $('cf-practice-results').appendChild(card);
+        } else {
+          setStatus(error.message || 'Test execution failed. Check the connection and retry.');
+        }
       }
     } finally {
       if (activeExecutionController === controller) {

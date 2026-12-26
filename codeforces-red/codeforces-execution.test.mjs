@@ -37,7 +37,8 @@ test("configured online execution is an explicit fallback behind the local provi
   await execution.refreshJudge0Availability();
   assert.equal(execution.getJudge0Availability().available, true);
   assert.equal(execution.getJudge0Endpoint(), "https://limitless.example/api/code-execution/submissions");
-  assert.equal(execution.selectProvider({ language: "cpp17" })?.id, "judge0-compatible");
+  assert.equal(execution.selectProvider({ language: "cpp17" }), null, "the online provider is never selected implicitly");
+  assert.equal(execution.selectProvider({ language: "cpp17", providerId: "judge0-compatible" })?.id, "judge0-compatible");
   assert.equal(execution.selectProvider({ language: "python" }), null);
   const unregisterLocal = execution.registerProvider({
     id: "local-test", label: "Local test", priority: 10, requiresNetwork: false,
