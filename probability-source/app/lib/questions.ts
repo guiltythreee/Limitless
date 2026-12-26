@@ -21,6 +21,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "conditional-independence:11", // duplicate one-head double-headed-coin Bayes item; retained in Bayes lesson.
   "total-probability:7", // repeated three-machine posterior; retained in Bayes foundations and supplier-posterior sequence.
   "conditional-independence:9", // standalone diagnostic posterior belongs in Bayes; replaced by a conditional-covariance identity.
+  "total-probability:2", // repetitive two-source weighted defect-rate average; replaced by a continuous-mixture application.
 ]);
 
 export const allQuestions: Q[] = lessons.flatMap((l) =>
