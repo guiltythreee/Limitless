@@ -297,3 +297,16 @@ These source checks close the previously listed FTAP-formulation and compact-sta
 - Lesson 5 now separates the logical roles: the square-root modulus plus Lipschitz drift gives pathwise uniqueness; weak existence plus the Yamada–Watanabe principle supplies a strong solution; comparison with the zero solution of the \(\theta=0\) equation establishes non-negativity.
 - Directly checked Yamada and Watanabe (1971), Theorem 1, pp. 164–165. The scalar Lesson 4 criterion is a specialization of the original theorem's concave drift-modulus and diffusion-modulus assumptions. The \(\alpha\ge1/2\) conclusion for \(|x|^\alpha\) is retained; below that threshold the criterion is inconclusive, not a proof of non-uniqueness.
 - The scale/speed derivation and boundary-extension convention remain explicitly recorded in Lesson 5 and its checkpoint audit. These source checks do not constitute second-method certification of every checkpoint answer.
+
+
+### Independent CIR boundary-threshold cross-check (2026-12-26)
+
+- Added a second derivation to the Lesson 5 solution audit by transforming the CIR process into a squared-Bessel process under a deterministic time change:
+  \[
+  Z_t=\frac{4}{\sigma^2}e^{\kappa t}X_t,\qquad
+  u(t)=\frac{e^{\kappa t}-1}{\kappa},\qquad
+  dY_u=\delta\,du+2\sqrt{Y_u}\,dB_u,\quad
+  \delta=\frac{4\kappa\theta}{\sigma^2}=2\nu.
+  \]
+- The squared-Bessel boundary regimes independently reproduce the CIR threshold: \(\delta\ge2\) (equivalently \(\nu\ge1\)) is unattainable/entrance; \(0<\delta<2\) is attainable/instantaneously reflecting; \(\delta=0\) is absorbing.
+- This is a second-method threshold check. The lesson's primary boundary classification remains the explicit scale/speed calculation, and the CIR-specific peer-reviewed source remains the cross-check for the boundary extension.
