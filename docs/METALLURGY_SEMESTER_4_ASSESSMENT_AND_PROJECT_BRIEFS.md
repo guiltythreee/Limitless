@@ -87,7 +87,7 @@ A casting model assumes complete liquid mixing, no solid-state diffusion and loc
 ### MT251-P6 — Coupled solidification and segregation model
 
 - **Aim:** Build and critique a first-order heat/solute model for a casting.
-- **Synthetic dataset:** Initial solute `C₀=1.0 wt%`; partition coefficient `k_p=0.30`; solid fractions `0.1) to `0.9`; casting length scale `2 mm`; illustrative thermal diffusivity `5×10⁻⁶ m² s⁻¹` and solute diffusivity `1×10⁻⁹ m² s⁻¹`.
+- **Synthetic dataset:** Initial solute `C₀=1.0 wt%`; partition coefficient `k_p=0.30`; solid fractions `0.1` to `0.9`; casting length scale `2 mm`; illustrative thermal diffusivity `5×10⁻⁶ m² s⁻¹` and solute diffusivity `1×10⁻⁹ m² s⁻¹`.
 - **Tasks:** Calculate Scheil liquid composition versus solid fraction; compare thermal and solute diffusion time scales; identify the assumptions of complete liquid mixing and no solid back-diffusion; propose one measurement to validate each model output.
 - **Deliverables:** Reproducible model, composition plot, time-scale comparison and limitations report.
 - **Assessment:** Correct equations and units (25%), implementation (20%), assumption critique (25%), validation plan (20%), communication (10%).
