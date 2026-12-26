@@ -115,13 +115,7 @@ The lesson has established the filtration and measurability distinctions and the
 
 ## Lesson 2 — Construction of the Itô integral
 
-### Problem 1 — Predictability audit
-
-For Brownian motion with its natural filtration, \(H_t=W_t\) is adapted and has continuous paths. Every continuous adapted process is predictable, so \(H\) is predictable.
-
-For fixed \(h>0\), \(G_t=W_{t+h}\) is generally not \(\mathcal F_t\)-measurable, because it uses a future increment. It is therefore not adapted and cannot be predictable in the natural filtration. The distinction is not whether the process has a random value; it is whether that value is measurable using information available at the required time. The path continuity of \(W\) makes \(H\) predictable, but does not make the future-shifted process \(G\) adapted.
-
-### Problem 2 — Isometry from first principles
+### Problem 1 — Isometry from first principles
 
 Let
 \[
@@ -164,7 +158,7 @@ All cross terms vanish. Summing the diagonal terms gives
 \]
 The filtration is essential: it makes the coefficient for the later interval known before that interval's Brownian increment, whose conditional mean is zero.
 
-### Problem 3 — Random coefficient
+### Problem 2 — Random coefficient
 
 Let \(A\in\mathcal F_s\), \(P(A)=p\), and \(H_t=\mathbf 1_A\) on \((s,u]\), zero elsewhere. The elementary integral is
 \[
@@ -186,7 +180,7 @@ The isometry gives the same result:
 \]
 The independence used here is justified by \(A\in\mathcal F_s\) and the Brownian increment's independence of \(\mathcal F_s\); it is not an assumption about arbitrary random coefficients.
 
-### Problem 4 — Approximation rate
+### Problem 3 — Approximation rate
 
 Suppose
 \[
@@ -206,7 +200,7 @@ Thus the mean-square error is at most \(Cn^{-\alpha}\), and the root-mean-square
 \]
 This decays faster than \(n^{-1}\) exactly when \(\alpha/2>1\), i.e. \(\alpha>2\). At \(\alpha=2\) the bound is order \(n^{-1}\); for \(0<\alpha<2\) it decays more slowly.
 
-### Problem 5 — Deterministic integrand
+### Problem 4 — Deterministic integrand
 
 First let \(h\) be a deterministic step function:
 \[
@@ -226,13 +220,13 @@ For general deterministic \(h\in L^2([0,T])\), choose deterministic step functio
 \]
 Their variances converge to \(\int_0^T h_t^2dt\), so \(\varphi_n(v)\) converges to the characteristic function of \(N(0,\int h^2)\). Therefore \(I_T(h)\) has that Gaussian distribution (degenerate at zero if \(h=0\) almost everywhere).
 
-### Problem 6 — Domain diagnosis
+### Problem 5 — Domain diagnosis
 
 The condition \(\mathbb E\int_0^T H_t^2dt<\infty\) is a norm bound, not a measurability statement. The construction in Lesson 2 completes elementary predictable processes in the predictable \(L^2(dt\times dP)\) space. If \(H\) is only known to be adapted, its joint/predictable measurability has not been established, so it has not been shown to be an element of that space.
 
 A sufficient condition is that \(H\) is predictable and \(\mathbb E\int_0^T H_t^2dt<\infty\). Under the standard Brownian setup, progressive measurability with the same expected-energy condition is another standard admissible formulation. One must state the process class used by the chosen construction.
 
-### Problem 7 — Covariance identity
+### Problem 6 — Covariance identity
 
 For predictable \(H,G\) with finite expected energy, \(H+G\) and \(H-G\) also have finite expected energy. Polarization gives
 \[
