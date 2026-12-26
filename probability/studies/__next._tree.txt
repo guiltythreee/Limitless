@@ -3,4 +3,4 @@
 :HL["/probability/_next/static/chunks/36jl-thk43g4a.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"studies","h":96,"c":"$Q2"}]]
-0:{"b":"probability-b4273db9f2530b081892","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"probability-1fd388e85886d6a25df3","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
