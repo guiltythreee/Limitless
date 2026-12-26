@@ -114,14 +114,17 @@ Thus the Euler chain can be stable while its invariant variance is too large. St
 
 To estimate this bias numerically, compare the empirical stationary variance at several step sizes after controlling burn-in, use independent replications or batch means to quantify sampling uncertainty, and fit the bias against \(h\). If comparing trajectories across step sizes, couple coarse Brownian increments to sums of fine increments; do not mistake path-coupling error for stationary sampling error. A finite simulation also has burn-in error, which is distinct from both invariant-law discretisation bias and Monte Carlo variance.
 
-## 6. Balance weak bias and Monte Carlo error
+## 6. Error budget and computational cost
 
-Suppose the weak bias has magnitude \(O(h)\) and the Monte Carlo standard error is \(O(M^{-1/2})\). To make these comparable, choose
+Let the weak discretisation bias be \(O(h)\) and the Monte Carlo standard error be \(O(M^{-1/2})\). Balancing the two contributions gives
 \[
-h\asymp M^{-1/2},
-\qquad\text{equivalently}\qquad M\asymp h^{-2}.
+h\asymp M^{-1/2},\qquad M\asymp h^{-2}.
 \]
-For example, halving \(h\) requires roughly four times as many independent paths to keep the sampling error at the same order as the discretisation bias. This is only an error-balance rule: constants, payoff regularity, variance reduction and computational cost affect the optimal allocation. If the weak order is not one, the scaling changes.
+For target root-mean-square error \(\varepsilon\), choose \(h\asymp\varepsilon\) to control the bias and \(M\asymp\varepsilon^{-2}\) to control sampling error. On a fixed horizon, one path requires \(O(h^{-1})=O(\varepsilon^{-1})\) time steps. Therefore the total work is
+\[
+\boxed{O(Mh^{-1})=O(\varepsilon^{-3}).}
+\]
+This is a baseline complexity estimate, not a universal lower bound. It assumes a weak-order-one bias with constants uniform over the refinement range, a path payoff variance bounded independently of \(h\), independent Monte Carlo paths, and constant work per time step. Stiffness, path-dependent event detection, a variance that changes with \(h\), expensive coefficient evaluation, or variance-reduction/multilevel methods can change the allocation and cost. If \(h\) is reduced while \(M\) is held fixed, the bias may fall below the Monte Carlo standard error, so the observed error stops improving at the sampling-noise floor.
 
 ## 7. Advection–diffusion finite difference and exact von Neumann stability region
 
