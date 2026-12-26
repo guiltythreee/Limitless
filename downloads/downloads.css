@@ -1,4 +1,10 @@
-.downloads-page { min-height: 100vh; color: #f2ead7; background:radial-gradient(ellipse at 12% 8%,rgba(29,83,112,.34),transparent 38%),radial-gradient(ellipse at 88% 24%,rgba(72,48,104,.22),transparent 34%),#080d18; font-family: Arial, sans-serif; }
+.downloads-page { min-height: 100vh; color: var(--ll-ink); background: transparent; font-family: Arial, sans-serif; }
+html:not([data-theme="light"]) body.downloads-page {
+  background:
+    radial-gradient(ellipse at 12% 8%, color-mix(in srgb, var(--ll-accent) 34%, transparent), transparent 38%),
+    radial-gradient(ellipse at 88% 24%, color-mix(in srgb, var(--ll-secondary) 22%, transparent), transparent 34%),
+    var(--ll-bg);
+}
 .downloads-topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:20px clamp(20px,5vw,72px); border-bottom:1px solid rgba(255,255,255,.1); background:rgba(7,10,18,.88); backdrop-filter:blur(14px); }
 .downloads-brand { color:#f4dfaa; font:700 16px Georgia,serif; letter-spacing:3px; }
 .downloads-nav { display:flex; flex-wrap:wrap; gap:18px; color:#d8d5e7; font-size:12px; }
@@ -54,3 +60,98 @@
 
 .downloads-catalog-card { min-width: 0; padding: 20px; }
 .downloads-catalog-card h3 { margin: 0 0 7px; color: #f4e6c5; font-size: 17px; }
+
+.downloads-theme-toggle {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--ll-line);
+  border-radius: 8px;
+  background: var(--ll-surface);
+  color: var(--ll-ink);
+  cursor: pointer;
+  font: 12px Arial, sans-serif;
+}
+.downloads-theme-toggle:focus-visible { outline: 2px solid var(--ll-focus); outline-offset: 3px; }
+
+html[data-theme="light"] body.downloads-page {
+  background: transparent;
+  color: var(--ll-ink);
+}
+html[data-theme="light"] .downloads-topbar {
+  border-color: var(--ll-line);
+  background: color-mix(in srgb, var(--ll-surface) 90%, transparent);
+}
+html[data-theme="light"] .downloads-brand,
+html[data-theme="light"] .downloads-heading,
+html[data-theme="light"] .downloads-catalog-card h3,
+html[data-theme="light"] .downloads-toolbar h2,
+html[data-theme="light"] .downloads-card h3,
+html[data-theme="light"] .downloads-stat strong,
+html[data-theme="light"] .downloads-storage strong {
+  color: var(--ll-ink);
+}
+html[data-theme="light"] .downloads-eyebrow {
+  color: var(--ll-accent);
+  font-size: 12px;
+}
+html[data-theme="light"] .downloads-nav,
+html[data-theme="light"] .downloads-intro,
+html[data-theme="light"] .downloads-muted,
+html[data-theme="light"] .downloads-meta,
+html[data-theme="light"] .downloads-capabilities,
+html[data-theme="light"] .downloads-limitations,
+html[data-theme="light"] .downloads-catalog > p,
+html[data-theme="light"] .downloads-catalog .downloads-catalog-card p,
+html[data-theme="light"] .downloads-stat span,
+html[data-theme="light"] .downloads-size,
+html[data-theme="light"] .downloads-storage p,
+html[data-theme="light"] .downloads-empty,
+html[data-theme="light"] .downloads-notice {
+  color: var(--ll-muted);
+}
+html[data-theme="light"] .downloads-nav a:hover,
+html[data-theme="light"] .downloads-nav a[aria-current="page"],
+html[data-theme="light"] .downloads-empty a,
+html[data-theme="light"] .downloads-card h4 {
+  color: var(--ll-accent);
+}
+html[data-theme="light"] .downloads-stat,
+html[data-theme="light"] .downloads-card,
+html[data-theme="light"] .downloads-catalog-card {
+  border-color: var(--ll-line);
+  background: color-mix(in srgb, var(--ll-surface) 94%, transparent);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--ll-ink) 7%, transparent);
+}
+html[data-theme="light"] .downloads-search,
+html[data-theme="light"] .downloads-id-form input {
+  border-color: var(--ll-line);
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+}
+html[data-theme="light"] .downloads-button {
+  border-color: var(--ll-accent);
+  background: var(--ll-accent);
+  color: var(--ll-accent-ink);
+}
+html[data-theme="light"] .downloads-button:hover {
+  background: color-mix(in srgb, var(--ll-accent) 88%, var(--ll-surface));
+}
+html[data-theme="light"] .downloads-button:focus-visible,
+html[data-theme="light"] .downloads-nav a:focus-visible,
+html[data-theme="light"] .downloads-search:focus-visible {
+  outline-color: var(--ll-focus);
+}
+html[data-theme="light"] .downloads-card-footer,
+html[data-theme="light"] .downloads-storage {
+  border-color: var(--ll-line);
+}
+html[data-theme="light"] .downloads-storage {
+  background: color-mix(in srgb, var(--ll-surface) 94%, transparent);
+}
+html[data-theme="light"] .downloads-status { color: var(--ll-success); border-color: var(--ll-line); }
+html[data-theme="light"] .downloads-status.warning { color: var(--ll-warning); border-color: var(--ll-line); }
+html[data-theme="light"] .downloads-remove {
+  border-color: var(--ll-danger);
+  background: color-mix(in srgb, var(--ll-danger) 8%, var(--ll-surface));
+  color: var(--ll-danger);
+}
