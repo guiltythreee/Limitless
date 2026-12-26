@@ -28,8 +28,8 @@ assert.match(catalogue, /cf-offline-download-selected/, "the selected-problem bu
 assert.match(catalogue, /catalogueTier/, "the catalogue labels each row's Core/Popular/Recent/Niche curation tier");
 assert.match(catalogue, /sortProblemRows\(rows, sort\)/, "default ordering retains curation priority instead of sorting ties alphabetically");
 assert.match(catalogue, /RECENT_CONTEST_WINDOW = 220/, "freshness follows a rolling contest window");
-assert.match(html, /Core → Popular → Recent → Niche/, "the catalogue explains the within-rating progression");
-assert.match(css, /cf-curation-guide/, "curation guidance has a dedicated readable style");
+assert.doesNotMatch(html, /Within each rating bracket: Core → Popular → Recent → Niche/, "internal curation ordering is not learner-facing copy");
+assert.doesNotMatch(html, /cf-curation-guide/, "curation guidance is not rendered in the problem explorer");
 const ratingStart = html.indexOf('<select id="cf-rating-preset">');
 const ratingEnd = html.indexOf('</select>', ratingStart);
 assert.ok(ratingStart >= 0 && ratingEnd > ratingStart, "the catalogue exposes rating brackets");
