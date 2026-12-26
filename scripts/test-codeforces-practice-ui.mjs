@@ -15,6 +15,7 @@ const offline = readFileSync(new URL("../codeforces-red/codeforces-offline.js", 
 const css = readFileSync(new URL("../codeforces-red/codeforces-problems.css", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../codeforces-red/codeforces-offline-sw.js", import.meta.url), "utf8");
 const storageUi = readFileSync(new URL("../codeforces-red/storage-health-ui.js", import.meta.url), "utf8");
+const storageHealthCss = readFileSync(new URL("../codeforces-red/storage-health.css", import.meta.url), "utf8");
 const storageHealthCore = readFileSync(new URL("../codeforces-red/storage-health-core.js", import.meta.url), "utf8");
 const browserAudit = readFileSync(new URL("../tooling/web-quality/audit-codeforces-practice.mjs", import.meta.url), "utf8");
 const productionVerifier = readFileSync(new URL("../scripts/verify-static-assets-production.mjs", import.meta.url), "utf8");
@@ -83,7 +84,7 @@ assert.match(storageHealthCore, /function errorDetails\(error\)/, "storage diagn
 assert.match(storageUi, /issue\.diagnostic/, "the storage banner renders captured technical diagnostics");
 assert.match(storageUi, /Technical details/, "technical diagnostics are available in a progressively disclosed section");
 assert.match(storageUi, /cf-storage-health__diagnostic/, "technical diagnostics use a readable preformatted block");
-assert.match(css, /\.cf-storage-health__diagnostic/, "technical diagnostics remain readable and wrap long browser error messages");
+assert.match(storageHealthCss, /\.cf-storage-health__diagnostic/, "technical diagnostics remain readable and wrap long browser error messages");
 function storageHealthApi() {
   const window = {
     events: [],
