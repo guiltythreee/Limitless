@@ -146,7 +146,7 @@ The sample space, filtration and coordinate paths are not physically modified by
 
 ## Verification record
 
-- All twelve checkpoint solutions independently derived.
+- All eleven retained checkpoint solutions independently derived.
 - The density and Brownian-shift signs are consistent in scalar and vector forms.
 - The nontrivial-\(\mathcal F_0\) density example is normalized and equivalent, with \(Z_0\neq1\).
 - Finite-horizon versus infinite-horizon equivalence is illustrated by the constant Brownian drift shift.
