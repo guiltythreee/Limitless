@@ -193,7 +193,7 @@ assert.equal(7 * 6 * 5 * 4 * 3 * 2 * 1 / 4, 1260); // Distinct arrangements of B
 assert.equal(2 * 24 + 6 + 1, 55); // Lexicographic rank of CBADE.
 assert.equal(4 ** 3, 64); // Functions from a 3-element set to a 4-element set.
 assert.equal(permute(4, 3), 24); // Injective functions from a 3-element set to a 4-element set.
-assert.equal(permute(26, 6) - permute(24, 6), permute(26, 6) - permute(24, 6)); // Complement count for codes containing A or B.
+assert.equal(permute(26, 6) - permute(24, 6), 68856480); // Complement count for codes containing A or B.
 assert.equal(Array.from({ length: 6 }, (_, k) => choose(8, k) * choose(7, 5 - k)).reduce((a, b) => a + b, 0), choose(15, 5)); // Vandermonde convolution.
 assert.equal([2, 3, 4, 5].reduce((sum, j) => sum + choose(j, 2), 0), choose(6, 3)); // Hockey-stick identity.
 assert.equal(2 ** 5, 32); // Binary strings and subsets of a 5-element set.
