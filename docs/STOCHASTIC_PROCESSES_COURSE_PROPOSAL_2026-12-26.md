@@ -64,8 +64,26 @@ By the end of the core sequence, a learner should be able to:
 | 5 | Nonlinear diffusions and boundary behaviour | CIR, positivity, Feller condition, stationary distributions and model limitations | Analyse parameter regimes and boundary cases; distinguish non-negativity from strict positivity |
 | 6 | Continuous-time martingales and stopping | Local martingales, quadratic variation, optional sampling, uniform integrability and localization | Construct counterexamples to invalid optional-stopping arguments |
 | 7 | Change of measure and Girsanov | Radon–Nikodym density process, stochastic exponential, Novikov condition, drift transformation | Derive the sign of the drift shift and verify the true-martingale condition in examples |
-| 8 | Martingale pricing foundations | Equivalent martingale measures, FTAP assumptions, completeness, Feynman–Kac and pricing PDE connection | State assumptions and derive the general pricing representation; instrument applications remain in Quant Trading |
-| 9 | Numerical SDE and PDE methods | Euler–Maruyama, Milstein, strong/weak order, Monte Carlo error, finite differences and stability | Compare convergence numerically and explain what the experiment does not prove |
+| 8 | Martingale pricing foundations | Equivalent martingale measures, finite-state no-arbitrage, completeness, semimartingale FTAP scope, and local- versus true-martingale pricing | State the finite-state criterion and continuous-time theorem hypotheses; distinguish existence, uniqueness and replication |
+| 9 | Numerical SDE and PDE methods | Euler–Maruyama, Milstein, strong/weak order, Monte Carlo error, Feynman–Kac/backward Kolmogorov connection, finite differences and stability | Compare convergence numerically, derive the PDE link under stated regularity, and explain what experiments do not prove |
+
+### Prerequisite flow between the nine drafts
+
+The sequence is cumulative, but the lesson files must make their local entry requirements explicit rather than relying only on the subject-level prerequisite list:
+
+| Lesson | Required immediately beforehand | Additional existing knowledge to link |
+|---|---|---|
+| 1 | None within this subject | Measure-theoretic probability, conditional expectation, Brownian motion, Taylor expansion and integration |
+| 2 | Lesson 1 | Conditional expectation, discrete-time martingales, and convergence in (L²) |
+| 3 | Lessons 1–2 | One- and multivariable Taylor calculus; conditional expectation and Itô-integral isometry |
+| 4 | Lessons 1–3 | ODE integrating factors, conditional expectation, Itô formula and stochastic-integral admissibility |
+| 5 | Lessons 1–4 | Generator/forward-equation basics and the scale/speed or boundary-classification result used for the Feller test; this boundary theory must be introduced or explicitly supplied as a bridge |
+| 6 | Lessons 1–3 (Lesson 4 is useful, not logically essential) | Discrete-time martingales, stopping times, conditional expectation and uniform integrability |
+| 7 | Lessons 2–3 and 6 | Radon–Nikodym theorem, conditional-expectation density process, continuous local martingales and stochastic exponentials |
+| 8 | Lessons 6–7 | Finite-dimensional linear algebra/separation; semimartingale and admissible-strategy vocabulary for the stated FTAP theorem |
+| 9 | Lessons 2–4; Lesson 6 for martingale/PDE expectations | Numerical analysis, Taylor expansion, Gaussian increments, PDE derivatives and boundary/terminal conditions |
+
+Lesson 8 no longer owns the Feynman–Kac/PDE teaching bridge: that material is assigned to Lesson 9, where it naturally connects diffusion expectations to backward equations and numerical PDE methods. Keep the two lessons linked, but do not teach the same derivation twice.
 
 ### Elective extensions after the core
 
@@ -142,5 +160,7 @@ Before any draft is converted into learner-facing lessons:
 5. Define representative proof, counterexample, multi-step and unfamiliar-application problems for each lesson.
 6. Independently verify every theorem statement, worked solution and numerical example.
 7. Only then create learner-facing lessons and assessments in the existing course architecture.
+
+**Whole-course review checkpoint (2026-12-26):** the nine drafts form a coherent dependency spine from filtered Brownian probability through integration, Itô calculus, SDEs, boundary behaviour, martingale theory, Girsanov, pricing foundations and numerical methods. The review found and corrected a scope inconsistency: the unit table had assigned Feynman–Kac to Lesson 8 even though the actual Lesson 8 draft had been narrowed to FTAP/EMM/completeness and Lesson 9 contains the PDE bridge. The unit table now assigns Feynman–Kac to Lesson 9. The review also makes explicit the missing prerequisite bridge for CIR boundary classification (scale/speed or equivalent Feller-boundary theory), and records lesson-by-lesson prerequisite dependencies. Remaining publication blockers are not checkpoint arithmetic: they are primary-source theorem verification, a rigorous supplied bridge for CIR boundary classification, complete local prerequisite metadata in each lesson file, and a final problem-bank cognitive-demand/duplication audit. No learner-facing integration is implied.
 
 **Current status (2026-12-26):** all nine internal lesson drafts now exist. Independent checkpoint-solution audits cover Lessons 1–9: Lessons 1, 2 and 5–7 are in `STOCHASTIC_PROCESSES_CHECKPOINT_SOLUTIONS_AUDIT_2026-12-26.md`; Lesson 3, Lesson 4, Lesson 8 and Lesson 9 have separate audit files. The Lesson 4 sublinear-diffusion checkpoint deliberately verifies only what the Yamada–Watanabe sufficient criterion proves; it does not claim that criterion settles the exact uniqueness question. The Lesson 8 audit states the continuous-time FTAP with its standard semimartingale qualifications but does not attempt a full proof of that theorem. Lesson 8 has been narrowed to general EMM/completeness/FTAP theory and its binomial replication example was removed to avoid duplicating the Quant Trading Options & Derivatives course; Lesson 9 owns the Feynman–Kac/PDE bridge and numerical methods. Full source-by-source expert theorem review and the original readiness gate remain outstanding. These drafts are not registered, routed, published or counted as learner-facing readiness. The planned taxonomy node remains unchanged, and no learner-facing course route, question-bank registration, progress record or production deployment has changed. Do not treat draft existence or checkpoint solutions as approval to register or publish.
