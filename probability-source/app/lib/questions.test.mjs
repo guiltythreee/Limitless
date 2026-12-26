@@ -656,3 +656,13 @@ test("independent cold-solve checks cover core probability, order statistics and
   nearOption("new-W18", 0.25, 0, 1);
   nearOption("new-W20", 0.81, 0, 3);
 });
+
+
+test("three defect categories are not silently treated as exhaustive", () => {
+  const item = allQuestions.map(({ item }) => item).find((candidate) => candidate.source === "priority-me-08");
+  assert.ok(item, "priority-me-08 must remain present");
+  assert.ok(item.question.includes("may have none of these defects"));
+  assert.ok(item.explanation.includes("They are not exhaustive"));
+  assert.equal(item.answer, 1);
+  assert.equal(item.options[item.answer], "0.85");
+});
