@@ -250,7 +250,11 @@ The examples are mathematically distinct. GBM preserves positivity because its e
 4. The coefficient \(b(x)=x^2\) is locally Lipschitz. Use the deterministic zero-diffusion equation with positive initial value to show why this is not enough for global existence.
 5. Derive the GBM solution using Itô's formula, then independently substitute the candidate into the differential using Itô's formula to verify it. Explain why the solution stays positive.
 6. **OU transition law and stationarity.** Derive the OU solution using an integrating factor, then derive the conditional transition distribution of \(X_t\) given \(\mathcal F_s\), for \(s<t\). Identify and verify the invariant Gaussian law. Prove that starting from this law independently of future Brownian increments makes the process stationary, and compute its autocovariance. Finally distinguish this from a deterministic initial state: explain why convergence of one-time marginals to the invariant law does not make the process stationary at finite times.
-7. Suppose a proposed proof says: “The coefficients are continuous, so the SDE has a unique strong solution.” Identify the missing assumptions and give a counterexample to the conclusion as stated.
+7. **Continuity does not imply uniqueness.** Consider the zero-noise SDE
+\[
+dX_t=\sqrt{|X_t|}\,dt,\qquad X_0=0.
+\]
+Construct at least two distinct global solutions, including the family that waits at zero until an arbitrary deterministic time \(\tau\geq0\) and then departs. Verify each solution directly in the integral equation. Identify the regularity condition that fails and explain why this disproves uniqueness under continuity alone. Keep this non-uniqueness issue distinct from the finite-time explosion example in Problem 4.
 8. Consider \\(dX_t=|X_t|^\\alpha dW_t\\) with \\(0<\\alpha<1/2\\) and \\(X_0=0\\). Explain why the global Lipschitz theorem does not apply. Apply the Yamada–Watanabe modulus criterion to determine whether it proves pathwise uniqueness in this range; explain why failure of a sufficient criterion does not itself prove non-uniqueness. State what additional theorem or construction would be needed to settle the exact uniqueness question.
 9. For a linear SDE \(dX_t=(aX_t+c)dt+(bX_t+d)dW_t\), derive a variation-of-constants or integrating-factor representation. State any conditions needed for the stochastic exponential used in the derivation.
 10. A weak solution exists and pathwise uniqueness holds. State the Yamada–Watanabe conclusion, and explain why this is stronger than merely asserting uniqueness in law.
