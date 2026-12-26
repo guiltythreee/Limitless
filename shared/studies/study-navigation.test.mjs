@@ -18,8 +18,12 @@ for (const app of ["metallurgy-source", "probability-source"]) {
   assert.ok(layout.includes("shared/studies/study-navigation.css"), `${app} loads shared navigation focus styles`);
 }
 
-const tree = readFileSync(resolve(root, "probability-source/app/components/TopicTree.tsx"), "utf8");
-assert.ok(tree.includes('data-study-topic-tree="true"'), "Probability topic tree exposes a stable styling boundary");
+const sharedTree = readFileSync(resolve(root, "shared/studies/ChapterNavigation.ts"), "utf8");
+assert.ok(sharedTree.includes('"data-study-topic-tree": "true"'), "shared chapter renderer exposes the stable topic-tree styling boundary");
+for (const app of ["probability-source", "linear-algebra-source", "logical-reasoning-source"]) {
+  const tree = readFileSync(resolve(root, app, "app/components/TopicTree.tsx"), "utf8");
+  assert.ok(tree.includes("createChapterNavigation"), `${app} uses the shared chapter renderer`);
+}
 const page = readFileSync(resolve(root, "probability-source/app/page.tsx"), "utf8");
 assert.ok(page.includes('data-study-topic-picker="true"'), "mobile Probability topic disclosure exposes the shared focus styling boundary");
 
