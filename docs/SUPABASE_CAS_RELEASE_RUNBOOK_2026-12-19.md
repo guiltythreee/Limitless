@@ -8,8 +8,8 @@
 
 1. Confirm the intended Supabase project and exact reviewed PR commit.
 2. Close the external application/API traffic gate so no client can read or write `user_progress` during the migration sequence.
-3. Apply `supabase/migrations/20261219_user_progress_compare_and_set.sql`.
-4. Apply `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql`.
+3. Apply `supabase/migrations/20261219000000_user_progress_compare_and_set.sql`.
+4. Apply `supabase/migrations/20261223000000_enforce_cloud_sync_storage_allowlist.sql`.
 5. Immediately apply `supabase/migrations/20261223201000_cloud_sync_restore_generation.sql` before reopening any client traffic. Migration two briefly grants browser execution of the five-argument RPC; migration three revokes it and installs the six-argument generation-fenced RPC. Keep the external gate closed throughout all three migrations.
 6. Run the read-only checks in section 2. Stop if any expected permission/security result differs.
 7. Deploy the compatible client while the gate remains closed, then run the synthetic two-browser test in section 4.
@@ -23,8 +23,8 @@ Do not apply the migration until the owner has verified the intended project, ex
 
 Apply all three migrations in this exact order, with the external application/API traffic gate closed for the entire sequence:
 
-1. `supabase/migrations/20261219_user_progress_compare_and_set.sql`
-2. `supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql`
+1. `supabase/migrations/20261219000000_user_progress_compare_and_set.sql`
+2. `supabase/migrations/20261223000000_enforce_cloud_sync_storage_allowlist.sql`
 3. `supabase/migrations/20261223201000_cloud_sync_restore_generation.sql`
 
 Do not edit the SQL during application. Record only the project reference, migration commits, timestamp and pass/fail result. The first migration adds the revision column and initial CAS RPC, revokes browser execution and removes all existing RLS policies. The second tightens the allowlist and installs the authenticated SELECT policy; it also grants authenticated execution of the five-argument CAS overload. The third creates the restore-generation control row and read RPC, revokes browser execution of the five-argument overload, installs the six-argument generation-fenced CAS RPC, installs the Bookkeys/Lectern `BEFORE INSERT OR UPDATE` local-only guard trigger, and reasserts the single allowlisted SELECT policy. For protected Bookkeys/Lectern rows, the trigger returns `NULL` to skip the INSERT or UPDATE (including namespace-promotion attempts); it does not delete or rewrite legacy rows and is not a DELETE guard. Because migration two temporarily makes the unfenced five-argument RPC executable, **do not reopen traffic or allow clients to connect between migrations two and three**. Existing unregistered rows remain physically preserved but hidden from cloud clients; no migration deletes or rewrites them. CI verifies the intentionally fail-closed state after migration one, then applies migrations two and three before running pgTAP and the restore rehearsal.
