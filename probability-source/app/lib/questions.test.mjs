@@ -347,3 +347,30 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
   assert.equal(item.options[item.answer], "The limit is 0");
   assert.ok(item.explanation.includes("For n ≥ 2"));
 });
+
+
+test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
+  assert.equal(allQuestions.length, 631);
+  const numeric = allQuestions.filter(({ item }) => item.numericAnswer);
+  const multipleChoice = allQuestions.filter(({ item }) => !item.numericAnswer);
+  assert.equal(numeric.length, 41);
+  assert.equal(multipleChoice.length, 590);
+
+  for (const { item } of numeric) {
+    assert.equal(item.options.length, 0, item.source);
+    assert.ok(Number.isFinite(item.numericAnswer.value), item.source);
+    assert.ok(Number.isFinite(item.numericAnswer.tolerance) && item.numericAnswer.tolerance >= 0, item.source);
+  }
+
+  for (const { item } of multipleChoice) {
+    assert.equal(item.options.length, 4, item.source);
+    assert.equal(new Set(item.options).size, 4, item.source);
+    assert.ok(Number.isInteger(item.answer) && item.answer >= 0 && item.answer < 4, item.source);
+    assert.match(item.explanation, /Why the others are wrong:|Why the other options are wrong:|The remaining option is wrong:|The correct option is/i, item.source);
+    if (item.answers) {
+      assert.ok(item.answers.length > 1, item.source);
+      assert.equal(new Set(item.answers).size, item.answers.length, item.source);
+      assert.ok(item.answers.every((index) => Number.isInteger(index) && index >= 0 && index < 4), item.source);
+    }
+  }
+});
