@@ -6,6 +6,9 @@
 
 ## Semester 4 Metallurgy authoring
 
+- Author cold-solve audit added at `docs/METALLURGY_SEMESTER_4_COLD_SOLVE_AUDIT.md`: all 216 lesson-end practice prompts independently re-derived against their authored keys; two under-specified phase-diagram prompts corrected. This remains an author self-audit, not independent academic review.
+- The audit records projects that still need actual synthetic datasets or instructor-provided/licensed spectra, micrographs, cooling curves or process tables before they can be assigned as self-contained learner work.
+
 - Six courses MT251–MT256 have six original lessons each: 36 lessons, 72 worked examples, 216 solved practice items and 36 lesson-end checkpoints.
 - The companion assessment/project brief adds 24 cumulative checkpoint questions and 36 detailed applied project/laboratory briefs. Total checkpoint questions: 60.
 - The curriculum blueprint records NITK course-source alignment, prerequisites, observable outcomes, a 16-week sequence, cross-course boundaries and framework-to-assessment traceability.
