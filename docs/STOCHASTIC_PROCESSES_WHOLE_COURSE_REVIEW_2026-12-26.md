@@ -394,3 +394,9 @@ Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed.,
 - Re-derived joint Gaussianity of deterministic Brownian integrals using simultaneous deterministic step approximations and finite-dimensional characteristic functions, rather than the existing scalar linear-combination/Cramér–Wold argument.
 - The approximating integral vector is Gaussian with covariance matrix equal to the step-function Gram matrix. Itô-isometry convergence gives convergence in probability; the Gram matrices converge by (L^2) inner-product continuity. The limiting characteristic function is therefore \(\exp(-\tfrac12u^TGu)\).
 - This independently confirms the Gram covariance formula, the two-component zero-covariance/independence equivalence, and singular-Gram degeneracy. It verifies Lesson 2 Problem 4 only; it does not certify the other Lesson 2 answers or all 82 checkpoints.
+
+### Independent second-method check — Lesson 2 Problem 6 (2026-12-26)
+
+- Verified the covariance identity directly for elementary predictable integrands by expanding the two finite stochastic sums. Off-diagonal terms vanish by conditioning on the left endpoint of the later Brownian increment; diagonal terms give \(\Delta t_i\,E[H_iG_i]\).
+- Extended the identity to the completed predictable \(L^2(dt\times dP)\) space using separate \(L^1\)-product convergence estimates on the stochastic-integral side and integrand side.
+- This is independent of the existing polarization proof and explicitly justifies the limiting products. It verifies Lesson 2 Problem 6 only.
