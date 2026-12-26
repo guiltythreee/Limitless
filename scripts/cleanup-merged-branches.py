@@ -6,6 +6,7 @@ The default is dry-run. Deletion requires --apply --confirm CLEAN-MERGED-BRANCHE
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.error
@@ -17,7 +18,33 @@ OWNER = "guiltythreee"
 REPO = "Limitless"
 API = f"https://api.github.com/repos/{OWNER}/{REPO}"
 PROTECTED_NAMES = {"main", "master", "develop", "production", "staging", "release"}
-BACKUP_PREFIX = "backup/"
+# Protect checkpoint names even when "backup" is not the first path segment.
+BACKUP_TOKEN = re.compile(r"(?:^|[/_-])backup(?:$|[/_-])", re.IGNORECASE)
+# Bookkeys is the former name of Lectern; retain its historical work and handoffs too.
+LECTERN_TOKEN = re.compile(
+    r"(?:^|[/_-])(?:lectern|bookkeys|book-tracker|chapter-splitter)(?:$|[/_-])",
+    re.IGNORECASE,
+)
+
+
+def retention_reason(name, default, open_heads):
+    """Return a stable reason when a branch is outside cleanup scope."""
+    if name == default or name in PROTECTED_NAMES:
+        return "protected-name"
+    if BACKUP_TOKEN.search(name):
+        return "backup-checkpoint"
+    if LECTERN_TOKEN.search(name):
+        return "lectern-work-in-progress"
+    if name in open_heads:
+        return "open-pull-request-head"
+    return None
+
+
+def write_report(report, path):
+    """Write strict JSON with a real trailing newline."""
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2)
+        handle.write("\n")
 
 
 def request(path, method="GET", token=None):
@@ -93,7 +120,7 @@ def main():
     fetched = git("fetch", "--no-tags", "origin", f"+refs/heads/{default}:refs/remotes/origin/{default}",
                   "+refs/heads/*:refs/remotes/origin/*")
     if fetched.returncode:
-        sys.exit("Git fetch failed; no branches were changed:\\n" + fetched.stderr)
+        sys.exit("Git fetch failed; no branches were changed:\n" + fetched.stderr)
     main_ref = f"refs/remotes/origin/{default}"
     main_sha = git("rev-parse", main_ref).stdout.strip()
     if not main_sha:
@@ -114,18 +141,16 @@ def main():
 
     for branch in branches:
         name, sha = branch["name"], branch["commit"]["sha"]
-        reason = None
-        if name == default or name in PROTECTED_NAMES:
-            reason = "protected-name"
-        elif name.startswith(BACKUP_PREFIX):
-            reason = "backup-checkpoint"
-        elif name in open_heads:
-            reason = "open-pull-request-head"
-        else:
+        reason = retention_reason(name, default, open_heads)
+        if not reason:
             local_ref = f"refs/remotes/origin/{name}"
             tip = git("rev-parse", "--verify", local_ref)
             if tip.returncode:
                 reason = "remote-tip-not-fetched"
+            elif tip.stdout.strip() != sha:
+                # The API inventory and fetched Git refs must describe the same
+                # immutable branch tip before it can be considered for deletion.
+                reason = "branch-tip-changed-during-inventory"
             else:
                 ancestor = git("merge-base", "--is-ancestor", local_ref, main_ref)
                 if ancestor.returncode != 0 and (name, sha) not in merged_head_tips:
@@ -160,9 +185,7 @@ def main():
         "deleted": len(report["deleted"]),
         "errors": len(report["errors"]),
     }
-    with open(args.report, "w", encoding="utf-8") as handle:
-        json.dump(report, handle, indent=2)
-        handle.write("\\n")
+    write_report(report, args.report)
     print(json.dumps(report["counts"], indent=2))
     print(f"Detailed report: {args.report}")
     if report["errors"]:
