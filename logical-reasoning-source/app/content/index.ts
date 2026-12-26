@@ -16,7 +16,7 @@ export { coverageAreas } from "./coverage";
 export * from "./types";
 export * from "./backgrounds";
 
-// Teaching order inside each sequence. New lessons must be added here so their position is explicit.
+// Teaching order inside each chapter. New lessons must be added here so their position is explicit.
 const rank09Order = ["statements-connectives", "logical-equivalence", "tautologies-simplification"];
 const rank08Order = ["conditionals", "valid-arguments", "necessary-sufficient"];
 const rank07Order = ["quantifiers", "syllogisms-sets", "quantified-proofs"];
@@ -35,7 +35,7 @@ const position = (l: Lesson) => {
   return i === -1 ? order.length : i;
 };
 
-// Lessons are listed from sequence 09 down to sequence 00, in teaching order.
+// Lessons are listed in chapter order.
 export const lessons: Lesson[] = [...rank09, ...rank08, ...rank07, ...rank06, ...rank05, ...rank04, ...rank03, ...rank02, ...rank01, ...rank00]
   .sort((a, b) => b.rank - a.rank || position(a) - position(b));
 
