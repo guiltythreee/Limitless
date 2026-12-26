@@ -40,7 +40,7 @@ Treat the 40–60 s interval as an illustrative solidification arrest, not an ex
 
 ### MT251-P5 — Diffusion-profile fitting
 
-For the stated one-dimensional error-function solution, use (C_0=0.20) wt% C, (C_s=1.00) wt% C, (D=1.0\times10^{-11}\,\mathrm{m^2\,s^{-1}}) and (t=3600\,\mathrm{s}). The following rounded values are generated from (C(x,t)=C_0+(C_s-C_0)\operatorname{erfc}[x/(2\sqrt{Dt})]):
+For the stated one-dimensional error-function solution, use `C0=0.20 wt% C`, `Cs=1.00 wt% C`, `D=1.0×10⁻¹¹ m² s⁻¹` and `t=3600 s`. The rounded values below are generated from `C(x,t)=C0+(Cs−C0)erfc[x/(2√(Dt))]`.
 
 | Depth (mm) | Carbon (wt%) |
 | ---: | ---: |
@@ -199,7 +199,7 @@ Use (K=0.90), Cu Kα (lambda=0.15406\) nm and the following widths:
 | 44.716 | 0.24 | 0.10 |
 | 65.090 | 0.30 | 0.12 |
 
-For this starter dataset, use Gaussian breadth subtraction (eta_s=\sqrt{\beta_o^2-\beta_i^2}), then convert the corrected breadth to radians before applying Scherrer. This is a model assumption, not a universal line-profile correction.
+For this starter dataset, use Gaussian breadth subtraction `βs=√(βo²−βi²)`, then convert the corrected breadth to radians before applying Scherrer. This is a model assumption, not a universal line-profile correction.
 
 ### MT254-P5 — SEM image and microanalysis interpretation
 
@@ -279,7 +279,7 @@ Design case: water line at 80 °C; nominal gauge pressure 250 kPa; expected oper
 
 ### MT256-P3 — Compare flow-measurement methods
 
-Use water with (ho=1000\) kg m⁻³ in a 0.10 m pipe:
+Use water with `ρ=1000 kg m⁻³` in a 0.10 m pipe:
 
 | Method | Geometry / coefficient | Differential pressure |
 | --- | --- | ---: |
@@ -287,7 +287,7 @@ Use water with (ho=1000\) kg m⁻³ in a 0.10 m pipe:
 | Orifice | (eta=0.50); (C_d=0.62) | 20.0 kPa |
 | Pitot-static | local velocity measurement | 500 Pa |
 
-For Venturi/orifice, state the incompressible, steady-flow and installation assumptions. For Pitot, use (u=\sqrt{2\Delta P/\rho}) for the ideal estimate and discuss coefficient/calibration effects.
+For Venturi/orifice, state the incompressible, steady-flow and installation assumptions. For Pitot, use `u=√(2ΔP/ρ)` for the ideal estimate and discuss coefficient/calibration effects.
 
 ### MT256-P4 — Strain-gauge/load-cell calibration
 
