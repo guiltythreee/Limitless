@@ -722,109 +722,6 @@ async function codeforcesProblemAsset(request, url) {
 }
 
 
-const JUDGE0_UPSTREAM = "https://ce.judge0.com";
-const MAX_CODE_BYTES = 100_000;
-const MAX_STDIN_BYTES = 1_000_000;
-const MAX_EXECUTION_REQUEST_BYTES = MAX_CODE_BYTES + MAX_STDIN_BYTES + 4096;
-
-function sameOriginExecutionRequest(request, url) {
-  const origin = request.headers.get("Origin");
-  const fetchSite = request.headers.get("Sec-Fetch-Site");
-  return (origin === url.origin || (!origin && fetchSite === "same-origin"))
-    && fetchSite !== "cross-site";
-}
-
-async function codeExecution(request, url, match) {
-  if (!sameOriginExecutionRequest(request, url)) return json({ error: "Cross-origin code execution is not allowed." }, 403);
-  const token = match[1] || null;
-  if (!token && request.method !== "POST") return json({ error: "Method not allowed." }, 405, { Allow: "POST" });
-  if (token && request.method !== "GET") return json({ error: "Method not allowed." }, 405, { Allow: "GET" });
-
-  let upstreamUrl;
-  let init;
-  if (token) {
-    if (!/^[A-Za-z0-9-]{1,128}$/.test(token)) return json({ error: "Invalid execution token." }, 400);
-    upstreamUrl = JUDGE0_UPSTREAM + "/submissions/" + encodeURIComponent(token)
-      + "?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory,token,exit_code";
-    init = { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) };
-  } else {
-    const contentType = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
-    if (contentType !== "application/json") return json({ error: "A JSON execution request is required." }, 415);
-    const declaredLength = Number(request.headers.get("Content-Length"));
-    if (Number.isFinite(declaredLength) && declaredLength > MAX_EXECUTION_REQUEST_BYTES) {
-      return json({ error: "The execution request exceeds the size limit." }, 413);
-    }
-    let raw;
-    try { raw = await request.text(); }
-    catch { return json({ error: "The execution request body could not be read." }, 400); }
-    if (new TextEncoder().encode(raw).byteLength > MAX_EXECUTION_REQUEST_BYTES) {
-      return json({ error: "The execution request exceeds the size limit." }, 413);
-    }
-    let payload;
-    try { payload = JSON.parse(raw); }
-    catch { return json({ error: "The execution request is not valid JSON." }, 400); }
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)
-      || typeof payload.source_code !== "string" || !payload.source_code.trim()
-      || new TextEncoder().encode(payload.source_code).byteLength > MAX_CODE_BYTES
-      || typeof (payload.stdin ?? "") !== "string"
-      || new TextEncoder().encode(payload.stdin ?? "").byteLength > MAX_STDIN_BYTES
-      || Number(payload.language_id) !== 54
-      || (payload.compiler_options != null && payload.compiler_options !== "-std=gnu++17")) {
-      return json({ error: "Only bounded GNU++17 source code and standard input are accepted." }, 400);
-    }
-    upstreamUrl = JUDGE0_UPSTREAM + "/submissions?base64_encoded=false&wait=false";
-    init = {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        source_code: payload.source_code,
-        language_id: 54,
-        compiler_options: "-std=gnu++17",
-        stdin: payload.stdin ?? "",
-        cpu_time_limit: 2,
-        cpu_extra_time: 1,
-        memory_limit: 256000,
-      }),
-      signal: AbortSignal.timeout(15000),
-    };
-  }
-
-  try {
-    const upstream = await fetch(upstreamUrl, init);
-    if (!upstream.ok) {
-      try { await upstream.body?.cancel(); } catch { /* Release the upstream response. */ }
-      const status = upstream.status === 429 ? 429 : upstream.status >= 400 && upstream.status < 500 ? upstream.status : 502;
-      return json({ error: status === 429 ? "The execution service is rate-limiting requests. Wait briefly and retry." : "The execution service rejected the request (HTTP " + upstream.status + ")." }, status);
-    }
-    const raw = await readBoundedText(upstream, 64 * 1024);
-    let result;
-    try { result = JSON.parse(raw); } catch { return json({ error: "The execution service returned an invalid response." }, 502); }
-    if (!result || typeof result !== "object" || Array.isArray(result)) {
-      return json({ error: "The execution service returned an invalid response." }, 502);
-    }
-    if (!token) {
-      if (typeof result.token !== "string" || !/^[A-Za-z0-9-]{1,128}$/.test(result.token)) {
-        return json({ error: "The execution service did not return a valid submission token." }, 502);
-      }
-      return json({ token: result.token }, 201);
-    }
-    return json({
-      token: typeof result.token === "string" ? result.token : token,
-      stdout: typeof result.stdout === "string" ? result.stdout : null,
-      stderr: typeof result.stderr === "string" ? result.stderr : null,
-      compile_output: typeof result.compile_output === "string" ? result.compile_output : null,
-      status: result.status && Number.isFinite(Number(result.status.id))
-        ? { id: Number(result.status.id), description: String(result.status.description || "") } : null,
-      exit_code: result.exit_code == null ? null : Number(result.exit_code),
-      time: result.time == null ? null : String(result.time),
-      memory: result.memory == null ? null : Number(result.memory),
-    });
-  } catch (error) {
-    const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
-    return json({ error: timedOut ? "The execution service timed out. Retry the test." : "The execution service could not be reached. Check your connection and retry." }, timedOut ? 504 : 502);
-  }
-}
-
 async function csesProfile(request, url, match) {
   if (request.method !== "GET") return new Response("Not found", { status: 404 });
   const userId = match[1];
@@ -900,8 +797,6 @@ export default {
     const problemMatch = url.pathname.match(/^\/api\/codeforces-problem\/(\d{1,10})\/([A-Za-z]\d{0,2})\/?$/);
     if (problemMatch) return codeforcesProblem(request, url, problemMatch);
     if (url.pathname === "/api/codeforces-problem-asset") return codeforcesProblemAsset(request, url);
-    const executionMatch = url.pathname.match(/^\/api\/code-execution\/submissions(?:\/([A-Za-z0-9-]{1,128}))?\/?$/);
-    if (executionMatch) return codeExecution(request, url, executionMatch);
     const match = url.pathname.match(/^\/api\/cses-profile\/(\d+)\/?$/);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (!match) return new Response("Not found", { status: 404 });

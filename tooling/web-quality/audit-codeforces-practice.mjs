@@ -236,6 +236,26 @@ try {
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "Unknown audit problem" }) });
   });
 
+  // The site has no remote runner. This audit-only provider keeps the network-dependent
+  // paths (held results, problem switching, disconnect) testable without one.
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      window.LimitlessCodeforcesExecution?.registerProvider({
+        id: "audit-remote-provider",
+        label: "Audit remote provider",
+        priority: 100,
+        requiresNetwork: true,
+        canExecute: (context) => context.language === "cpp17",
+        execute: async (context) => {
+          const url = "/api/code-execution/submissions";
+          const created = await (await fetch(url, { method: "POST", body: JSON.stringify({ stdin: String(context.stdin ?? "") }), signal: context.signal })).json();
+          const result = await (await fetch(url + "/" + created.token, { signal: context.signal })).json();
+          return { status: result.status.description, stdout: result.stdout, stderr: result.stderr, compileOutput: result.compile_output, time: result.time, memory: result.memory };
+        }
+      });
+    });
+  });
+
   await page.route("**/api/code-execution/submissions**", async (route) => {
     const request = route.request();
     if (request.method() === "POST") {
@@ -282,7 +302,6 @@ try {
     }
     return route.fulfill({ status: 405, body: "Method not allowed" });
   });
-  await page.route("https://ce.judge0.com/**", (route) => route.abort());
 
   await page.route("**/__offline-migration-seed__", (route) => route.fulfill({
     status: 200,
@@ -606,15 +625,11 @@ try {
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       status: document.getElementById("cf-practice-run-status")?.textContent,
-      endpoint: document.querySelector('meta[name="limitless-code-execution-base-url"]')?.content,
       results: document.getElementById("cf-practice-results")?.innerText,
     }));
     throw new Error("Codeforces sample execution did not complete: " + JSON.stringify({ diagnostics, judgeRequests }) + "; " + error.message);
   }
-  if (judgeRequests.length !== 1) fail("the sample runner did not create exactly one Judge0 submission");
-  if (judgeRequests[0].language_id !== 54 || judgeRequests[0].compiler_options !== "-std=gnu++17") {
-    fail("the sample runner did not request the configured C++17 Judge0 runtime");
-  }
+  if (judgeRequests.length !== 1) fail("the sample runner did not create exactly one remote-provider submission");
   if (judgeRequests[0].stdin !== "1 2") fail("the parsed sample input was not sent to the execution request");
 
   await page.locator("#cf-practice-custom-tests summary").click();
@@ -684,7 +699,7 @@ try {
     state.judgeRequests = judgeRequests.map(({stdin, language_id}) => ({stdin, language_id}));
     fail("custom test execution did not finish: " + JSON.stringify(state) + "; " + error.message);
   }
-  if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing Judge0 execution path");
+  if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing remote-provider execution path");
 
   if (!(await page.locator("#cf-stress-run").isDisabled())) fail("stress execution was enabled without a compatible local provider");
   await page.evaluate(() => {
@@ -744,7 +759,7 @@ try {
     || !stressUiRun.result.includes("candidate-output") || !stressUiRun.result.includes("reference-output")) {
     fail("learner-facing stress UI did not run one deterministic reference/candidate pair with the configured seed: " + JSON.stringify(stressUiRun));
   }
-  if (judgeRequests.length !== 2) fail("the stress loop unexpectedly used the remote Judge0 provider");
+  if (judgeRequests.length !== 2) fail("the stress loop unexpectedly used the remote remote-provider provider");
   await page.locator("#cf-stress-save-counterexample").click();
   await page.waitForFunction(
     () => document.getElementById("cf-stress-saved-list")?.textContent?.includes("Stress tokens · seed 17 · case 1"),
@@ -863,7 +878,7 @@ try {
   await page.locator("#cf-practice-run").click();
   await Promise.race([
     heldPollSeen,
-    new Promise((_, reject) => setTimeout(() => reject(new Error("Judge0 poll was not reached")), 15000)),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("remote-provider poll was not reached")), 15000)),
   ]);
 
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), gymProblem);
@@ -876,7 +891,7 @@ try {
     null,
     { timeout: 20000 },
   );
-  if (typeof releaseHeldPoll !== "function") fail("the delayed Judge0 poll was not held for the problem-switch test");
+  if (typeof releaseHeldPoll !== "function") fail("the delayed remote-provider poll was not held for the problem-switch test");
   releaseHeldPoll();
   await page.waitForFunction(() => document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 15000 });
   if (await page.locator("#cf-practice-results .cf-practice-result").count()) {
@@ -896,7 +911,7 @@ try {
   if (judgeRequests.length !== 3) fail("the problem-switch test did not issue exactly one additional sample execution after the custom test run");
 
   // Provider contract: a registered local provider wins when it supports the source;
-  // unsupported source syntax falls back to the existing remote Judge0 provider.
+  // unsupported source syntax falls back to the existing remote remote-provider provider.
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
   await page.waitForFunction(() => document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 15000 });
   await page.evaluate(() => {
@@ -971,7 +986,7 @@ try {
   const exactReplayCalls = await page.evaluate(() => window.__localProviderCalls.filter((call) => call.stdin === 'exact-mode').length);
   if (exactReplayCalls !== 1) fail('the saved exact-mode counterexample was not replayed by the local provider');
   await page.evaluate((id) => window.LimitlessCodeforcesOffline.removeCustomTest(id), exactCounterexample.id);
-  if (judgeRequests.length !== 3) fail("the local provider path unexpectedly contacted Judge0");
+  if (judgeRequests.length !== 3) fail("the local provider path unexpectedly contacted remote-provider");
   await page.context().setOffline(false);
   await page.waitForFunction(() => navigator.onLine === true && document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 10000 });
 
@@ -979,7 +994,7 @@ try {
   await page.locator("#cf-practice-code").fill(code + "\n// __force_remote__");
   await page.locator("#cf-practice-run").click();
   await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"), null, { timeout: 10000 });
-  if (judgeRequests.length !== 4) fail("an unsupported local source did not fall back to the remote Judge0 provider");
+  if (judgeRequests.length !== 4) fail("an unsupported local source did not fall back to the remote remote-provider provider");
   const localCallsAfterFallback = await page.evaluate(() => window.__localProviderCalls.length);
   if (localCallsAfterFallback !== 0) fail("the local provider was invoked for a source it declared unsupported");
 
@@ -1494,7 +1509,7 @@ try {
   const shellCacheReady = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
-    const cache = await caches.open("limitless-codeforces-shell-v12");
+    const cache = await caches.open("limitless-codeforces-shell-v13");
     const required = [
       "/codeforces-red/", "/codeforces-red/index.html",
       "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
@@ -1521,7 +1536,7 @@ try {
     for (const path of required) if (await cache.match(path)) cachedPaths.push(path);
     for (const path of requiredExternal) if (!(await cache.match(path))) missingExternal.push(path);
     return {
-      active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v12")),
+      active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v13")),
       cachedPaths,
       requiredPaths: required,
       missingExternal,
@@ -1735,7 +1750,7 @@ try {
     await restartPage.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
     await restartPage.waitForFunction(() => document.querySelector('#cf-problem-list [data-practice-key="2000-A"]'), null, { timeout: 20000 });
     await restartPage.waitForFunction(async () => { await navigator.serviceWorker?.ready; return Boolean(navigator.serviceWorker?.controller); }, null, { timeout: 20000 });
-    await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v12"), null, { timeout: 15000 });
+    await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v13"), null, { timeout: 15000 });
     const restartExplorer = restartPage.locator("#codeforces-problems");
     if (await restartExplorer.getAttribute("open") !== null) fail("the problem explorer should start collapsed after a browser-process restart");
     await restartExplorer.locator(".cf-explorer-summary").click();
@@ -1839,7 +1854,7 @@ try {
   await page.context().setOffline(false);
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
-  console.log("PASS Codeforces practice: catalogue launch, sanitized statement, mocked C++17 Judge0 execution, draft/custom-test preservation, IndexedDB quota recovery, failed-refresh rollback, successful retry and cold offline reopen.");
+  console.log("PASS Codeforces practice: catalogue launch, sanitized statement, mocked C++17 remote-provider execution, draft/custom-test preservation, IndexedDB quota recovery, failed-refresh rollback, successful retry and cold offline reopen.");
 } finally {
   await browser.close();
 }

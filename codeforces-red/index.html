@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d18">
   <meta name="description" content="A dedicated Codeforces rating progression from your current level to Grandmaster red.">
-  <meta name="limitless-code-execution-base-url" content="/api/code-execution">
   <title>Road to Codeforces Red | Limitless</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
   <link rel="stylesheet" href="../theme.css">
@@ -447,7 +446,7 @@ sort(a.begin(), a.end());</code></pre></div>
             <details id="cf-practice-custom-tests" class="cf-practice-custom-tests">
               <summary><span>Custom tests</span><small id="cf-practice-custom-count">0 saved</small></summary>
               <div class="cf-practice-custom-body">
-                <p id="cf-practice-custom-help" class="cf-practice-custom-note">Custom tests are saved on this device. Leave expected output blank to inspect output without comparison. Without the offline compiler, running tests sends your code and inputs to Judge0 and requires internet.</p>
+                <p id="cf-practice-custom-help" class="cf-practice-custom-note">Custom tests are saved on this device. Leave expected output blank to inspect output without comparison. Running tests needs the offline compiler.</p>
                 <input id="cf-practice-custom-edit-id" type="hidden">
                 <label>Test name (optional)<input id="cf-practice-custom-label" aria-describedby="cf-practice-custom-help" type="text" maxlength="80" placeholder="e.g. Large values"></label>
                 <label>Input<textarea id="cf-practice-custom-input" aria-describedby="cf-practice-custom-help" rows="4" spellcheck="false" placeholder="Enter test input"></textarea></label>
@@ -480,7 +479,7 @@ int main() {
               <button id="cf-practice-run" class="cf-practice-run" type="button">▶ Run sample tests</button>
               <button id="cf-practice-submit" class="cf-practice-submit" type="button">Submit to Codeforces ↗</button>
             </div>
-            <p id="cf-practice-run-help" class="cf-practice-run-note">Download the offline compiler to run code on this device. Without it, sample and custom tests send your source code and inputs to the Judge0 CE service. Do not include secrets.</p>
+            <p id="cf-practice-run-help" class="cf-practice-run-note">Download the offline compiler to run tests. Your code and inputs stay on this device.</p>
             <div id="cf-practice-run-status" class="cf-practice-run-status" role="status" aria-live="polite">Load a problem to begin.</div>
             <div id="cf-practice-results" class="cf-practice-results" role="region" aria-label="Test results"></div>
             <details id="cf-stress-workbench" class="cf-stress-workbench">
@@ -563,7 +562,7 @@ int main() {
                   <div id="cf-stress-history-list" role="list"><p class="cf-empty">Open a problem to view recent stress runs.</p></div>
                 </section>
                 </div></details>
-          <p class="cf-stress-replay-note">Replaying one saved case uses the normal single-test provider. If Judge0 is selected, the source and input are sent to that remote service; repeated stress runs never use it.</p>
+          <p class="cf-stress-replay-note">Replaying one saved case uses the normal single-test provider. It runs on this device.</p>
               </div>
             </details>
           </aside>

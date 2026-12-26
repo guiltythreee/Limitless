@@ -165,8 +165,6 @@
     return Boolean(provider && (!provider.requiresNetwork || navigator.onLine));
   }
   function updateExecutionAvailability() {
-    const execution = window.LimitlessCodeforcesExecution;
-    const availability = execution?.getJudge0Availability?.();
     const sourceReady = Boolean($('cf-practice-code')?.value?.trim());
     const sampleProvider = samples.length ? executionProviderFor(samples[0], 'Sample') : null;
     const store = window.LimitlessCodeforcesOffline;
@@ -180,16 +178,13 @@
       if (!runHelp.dataset.defaultMessage) runHelp.dataset.defaultMessage = runHelp.textContent;
       runHelp.textContent = selectedProvider?.requiresNetwork === false
         ? "Local execution selected. Your source code and test input stay on this device."
-        : selectedProvider?.requiresNetwork && !navigator.onLine
-          ? "Offline execution requires a compatible local C++ runtime. None is currently available; reconnect to use Judge0 CE."
-          : !selectedProvider && availability && !availability.available
-            ? availability.reason
-            : runHelp.dataset.defaultMessage;
+        : runHelp.dataset.defaultMessage;
     }
-    const canRunSamples = !running && sourceReady && providerCanRun(sampleProvider);
+    // Run stays clickable without a compiler, so the click can say what to do.
+    const canRunSamples = !running && sourceReady && Boolean(samples.length);
     if ($('cf-practice-run')) $('cf-practice-run').disabled = !canRunSamples;
     if ($('cf-practice-custom-run')) {
-      $('cf-practice-custom-run').disabled = running || !sourceReady || !valid || !providerCanRun(customProvider);
+      $('cf-practice-custom-run').disabled = running || !sourceReady || !valid;
     }
   }
   function resetCustomTestForm() {
@@ -844,7 +839,7 @@
         '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong></div><div class="cf-sample-pair"><div><span>Input</span><pre>' + escapeHtml(sample.input) + '</pre></div><div><span>Expected output</span><pre>' + escapeHtml(sample.output) + '</pre></div></div></article>'
       ).join('') : '<p class="cf-empty">No sample tests were published in this statement.</p>';
       if (!navigator.onLine && !providerCanRun(executionProviderFor(samples[0], 'Sample'))) {
-        setStatus('Offline: this problem requires an execution runtime; no compatible local C++ runtime is currently available. Reconnect to use Judge0 CE.');
+        setStatus('Offline. Download the offline compiler first, using the Download compiler button under the editor.');
       } else {
         setStatus(samples.length ? 'Statement loaded · ' + samples.length + ' sample tests ready.' : 'Statement loaded · no sample tests were found.');
       }
@@ -925,10 +920,10 @@
         const expected = hasExpected ? normalizeOutput(testCase.output) : null;
         activeExecutionRequiresNetwork = false;
         const provider = executionProviderFor(testCase, suiteLabel, source);
-        if (!provider) throw new Error('No compatible C++17 execution provider is available for this test.');
+        if (!provider) throw new Error('Download the offline compiler first, using the Download compiler button under the editor.');
         activeExecutionRequiresNetwork = provider.requiresNetwork === true;
         if (provider.requiresNetwork && !navigator.onLine) {
-          throw new Error('No compatible local compiler is available offline. Connect to the internet to use Judge0 CE.');
+          throw new Error('This runner needs an internet connection. Download the offline compiler first, using the Download compiler button under the editor.');
         }
         const card = document.createElement('article');
         card.className = 'cf-practice-result';
@@ -1184,7 +1179,7 @@ int main() {
       } else if (statementNeedsRetry) {
         setStatus('Connection lost while loading the statement. It will retry when you reconnect.');
       } else if (activeProblem && !providerCanRun(executionProviderFor(samples[0], 'Sample'))) {
-        setStatus('Offline: this problem requires an execution runtime; no compatible local C++ runtime is currently available. Reconnect to use Judge0 CE.');
+        setStatus('Offline. Download the offline compiler first, using the Download compiler button under the editor.');
       }
       updateExecutionAvailability();
     });
@@ -1203,11 +1198,6 @@ int main() {
       const loaded = await loadProblem(problem);
       if (!loaded || activeProblem !== problem || !$('cf-practice-statement').innerHTML.trim()) throw new Error('The problem statement could not be loaded for download.');
       return this.currentPackage();
-    },
-    executionEndpoint(token) {
-      const execution = window.LimitlessCodeforcesExecution;
-      if (!execution?.getJudge0Endpoint) throw new Error('The code-execution provider interface is unavailable.');
-      return execution.getJudge0Endpoint(token);
     },
     currentPackage() {
       if (!activeProblem || !$('cf-practice-statement').querySelector('.problem-statement')) throw new Error('Load a problem statement before downloading it.');
