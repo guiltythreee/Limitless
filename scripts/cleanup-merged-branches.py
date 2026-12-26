@@ -74,10 +74,20 @@ def main():
     default = repo["default_branch"]
     branches = paged("/branches", token)
     prs = paged("/pulls?state=open", token)
+    merged_prs = paged("/pulls?state=closed&sort=updated&direction=desc", token)
     open_heads = {
         (pr.get("head") or {}).get("ref")
         for pr in prs
         if ((pr.get("head") or {}).get("repo") or {}).get("full_name", "").lower() == f"{OWNER}/{REPO}".lower()
+    }
+    # Squash/rebase merges do not preserve the original branch tip as an
+    # ancestor of the default branch. Accept only an exact branch-name + SHA
+    # match from a merged PR, so later work pushed to a reused branch is kept.
+    merged_head_tips = {
+        ((pr.get("head") or {}).get("ref"), (pr.get("head") or {}).get("sha"))
+        for pr in merged_prs
+        if pr.get("merged_at")
+        and ((pr.get("head") or {}).get("repo") or {}).get("full_name", "").lower() == f"{OWNER}/{REPO}".lower()
     }
 
     fetched = git("fetch", "--no-tags", "origin", f"+refs/heads/{default}:refs/remotes/origin/{default}",
@@ -118,7 +128,7 @@ def main():
                 reason = "remote-tip-not-fetched"
             else:
                 ancestor = git("merge-base", "--is-ancestor", local_ref, main_ref)
-                if ancestor.returncode != 0:
+                if ancestor.returncode != 0 and (name, sha) not in merged_head_tips:
                     reason = "contains-commits-not-in-default-branch"
         if reason:
             report["retained"].append({"name": name, "sha": sha, "reason": reason})
@@ -144,6 +154,7 @@ def main():
         "branches_seen": len(branches),
         "open_prs_seen": len(prs),
         "open_pr_heads_protected": len(open_heads),
+        "merged_pr_heads_recognized": len(merged_head_tips),
         "eligible": len(report["candidates"]),
         "retained": len(report["retained"]),
         "deleted": len(report["deleted"]),
