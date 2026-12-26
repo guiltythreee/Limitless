@@ -117,12 +117,12 @@ All 83 retained prompts have now been reclassified by their **primary actual dem
 
 | Primary demand | Count | Share | Target |
 |---|---:|---:|---:|
-| Conceptual understanding (C) | 11 | 13.4% | 10% |
-| Routine foundations (R) | 8 | 9.8% | 10% |
-| Multi-step reasoning (M) | 20 | 24.4% | 25% |
+| Conceptual understanding (C) | 11 | 13.3% | 10% |
+| Routine foundations (R) | 8 | 9.6% | 10% |
+| Multi-step reasoning (M) | 20 | 24.1% | 25% |
 | Unfamiliar applications (U) | 12 | 14.5% | 25% |
-| Proofs and counterexamples (P) | 21 | 25.6% | 15% |
-| Mixed advanced synthesis (A) | 11 | 13.4% | 15% |
+| Proofs and counterexamples (P) | 21 | 25.3% | 15% |
+| Mixed advanced synthesis (A) | 11 | 13.3% | 15% |
 | **Total** | **83** | **100%** | **100%** |
 
 The ledger below records the primary classification for each problem number, in lesson order. These labels describe the work demanded by the current prompt, not the original author labels.
@@ -141,7 +141,7 @@ The ledger below records the primary classification for each problem number, in 
 
 **What changed in the bank:** the previous routine OU stability item became a stationary-law bias and experiment-design synthesis; the heat-equation item now derives the full centred advection–diffusion stability region; the Feynman–Kac item requires a localized proof and a valid expectation-limit condition; the OU lesson derives transition kernels and strict stationarity; the OU–CIR comparison matches moments before distinguishing laws; and Girsanov/numeraire/numerical-method prompts now require matrix range conditions, Bayes calculations, cost scaling and statistically defensible convergence diagnostics. Lesson 2 and Lesson 3 also gained joint-Gaussian and covariance-geometry transfer problems.
 
-**Remaining distribution gap:** unfamiliar applications are still materially below target (14.5% versus 25%), and proof/counterexample prompts remain above target (25.6% versus 15%). Mixed advanced synthesis is close to target (13.4% versus 15%). This is a real content gap, not a reason to relabel prompts. The next pass should identify genuinely new transfer contexts that follow from taught material, and replace redundant theorem-proof repetitions where they do not add a distinct skill. Do not add filler or alter labels merely to match percentages.
+**Remaining distribution gap:** unfamiliar applications are still materially below target (14.5% versus 25%), and proof/counterexample prompts remain above target (25.3% versus 15%). Mixed advanced synthesis is close to target (13.3% versus 15%). This is a real content gap, not a reason to relabel prompts. The next pass should identify genuinely new transfer contexts that follow from taught material, and replace redundant theorem-proof repetitions where they do not add a distinct skill. Do not add filler or alter labels merely to match percentages.
 
 ### Verification boundary
 
