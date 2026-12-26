@@ -393,6 +393,40 @@ try {
   });
   assert.ok(resumedFraction > 0.3 && resumedFraction < 0.5,
     `the reader should restore the position within page 2 (got ${resumedFraction})`);
+
+  // Read mode should use the full canvas; annotation modes should open a real side workspace.
+  await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
+  await resumePage.waitForFunction(() => document.querySelector(".lc-reader")?.classList.contains("has-workspace"));
+  const desktopAnnotationLayout = await resumePage.evaluate(() => {
+    const reader = document.querySelector(".lc-reader").getBoundingClientRect();
+    const scroller = document.querySelector(".lc-scroll").getBoundingClientRect();
+    const workspace = document.querySelector(".lc-workspace").getBoundingClientRect();
+    return {
+      readerWidth: reader.width,
+      scrollRight: scroller.right,
+      workspaceLeft: workspace.left,
+      workspaceRight: workspace.right,
+      workspaceWidth: workspace.width,
+      workspaceVisible: workspace.width > 0 && workspace.height > 0,
+    };
+  });
+  assert.ok(desktopAnnotationLayout.workspaceVisible &&
+    desktopAnnotationLayout.workspaceWidth >= 280 &&
+    desktopAnnotationLayout.scrollRight <= desktopAnnotationLayout.workspaceLeft + 1 &&
+    desktopAnnotationLayout.workspaceRight <= desktopAnnotationLayout.readerWidth + 1,
+    `desktop annotation mode should place a usable notes panel beside the reading canvas: ${JSON.stringify(desktopAnnotationLayout)}`);
+  await resumePage.getByRole("button", { name: "Read", exact: true }).click();
+  await resumePage.waitForFunction(() => !document.querySelector(".lc-reader")?.classList.contains("has-workspace"));
+  const fullReadWidth = await resumePage.evaluate(() => {
+    const reader = document.querySelector(".lc-reader").getBoundingClientRect();
+    const scroller = document.querySelector(".lc-scroll").getBoundingClientRect();
+    return { readerWidth: reader.width, scrollerWidth: scroller.width };
+  });
+  assert.ok(fullReadWidth.scrollerWidth >= fullReadWidth.readerWidth - 2,
+    `Read mode should reclaim the full reader width: ${JSON.stringify(fullReadWidth)}`);
+  await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
+  await resumePage.waitForFunction(() => document.querySelector(".lc-reader")?.classList.contains("has-workspace"));
+
   // Exercise the same real reader at a narrow mobile viewport, not just the default desktop size.
   await resumePage.setViewportSize({ width: 390, height: 844 });
   await resumePage.waitForTimeout(150);
@@ -419,6 +453,15 @@ try {
       modeButtonsInsideReader: modeButtons.length === 3 && modeButtons.every(button => inside(button, reader)),
       pageInputVisible: !!document.querySelector(".lc-page-input") &&
         document.querySelector(".lc-page-input").getBoundingClientRect().width > 0,
+      annotationWorkspaceVisible: (() => {
+        const panel = document.querySelector(".lc-workspace");
+        return !!panel && panel.getBoundingClientRect().width > 0 && panel.getBoundingClientRect().height > 0;
+      })(),
+      annotationWorkspaceBelowCanvas: (() => {
+        const canvas = document.querySelector(".lc-scroll").getBoundingClientRect();
+        const panel = document.querySelector(".lc-workspace").getBoundingClientRect();
+        return panel.top >= canvas.bottom - 1 && panel.left >= reader.getBoundingClientRect().left - 1;
+      })(),
     };
   });
   assert.ok(mobileLayout.documentWidth <= mobileLayout.viewportWidth + 1,
@@ -428,6 +471,8 @@ try {
   assert.ok(mobileLayout.readerWidth <= mobileLayout.viewportWidth + 1 && mobileLayout.buttonsInsideToolbar &&
     mobileLayout.modeButtonsInsideReader && mobileLayout.pageInputVisible,
     `mobile reader controls must remain visible inside the reader: ${JSON.stringify(mobileLayout)}`);
+  assert.ok(mobileLayout.annotationWorkspaceVisible && mobileLayout.annotationWorkspaceBelowCanvas,
+    `mobile annotation workspace should stack below the reading canvas without clipping: ${JSON.stringify(mobileLayout)}`);
   assert.deepEqual(resumeErrors, [], "resuming a saved reading position must not throw in the live reader");
   await resumeContext.close();
 
