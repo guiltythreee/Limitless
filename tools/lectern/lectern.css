@@ -1324,3 +1324,19 @@ html[data-theme="light"] .bt-message {
   }
 }
 
+
+/* PDF Contents: preserve bookmark hierarchy and keep the reader's current section visible. */
+#app .lc-contents-item {
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline-start: calc(.75rem + var(--lc-outline-depth, 0) * .9rem);
+}
+#app .lc-contents-item[aria-current="location"] {
+  border-color: var(--ll-accent);
+  background: color-mix(in srgb, var(--ll-accent) 12%, var(--ll-surface-raised));
+}
+.lc-contents-current {
+  margin: .25rem 0 .6rem;
+  color: var(--ll-muted);
+  font-size: .86rem;
+  line-height: 1.45;
+}
