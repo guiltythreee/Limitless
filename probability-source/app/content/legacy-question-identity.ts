@@ -225,7 +225,7 @@ export const legacyQuestionKeyByFingerprint: Record<string, string> = {
   "c1e0a30e": "simpson-prosecutor:3",
   "26d8b6d5": "simpson-prosecutor:4",
   "b230c6a2": "simpson-prosecutor:5",
-  "0dcbd71d": "simpson-prosecutor:6",
+  "962d157c": "simpson-prosecutor:6",
   "728c0481": "simpson-prosecutor:7",
   "c3b30e71": "total-probability:0",
   "15f9431b": "total-probability:1",
