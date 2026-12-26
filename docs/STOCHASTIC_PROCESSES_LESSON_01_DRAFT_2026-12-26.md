@@ -49,7 +49,7 @@ For integration against Brownian motion, the integrand must not choose its value
 
 A process measurable with respect to this \(\sigma\)-algebra is predictable. Intuitively, its value at time \(t\) is determined by information available immediately before \(t\). A left-continuous adapted process is predictable; the converse is not a pointwise continuity claim.
 
-Progressive measurability is another standard condition: for each \(T\), the map \((t,\omega)\mapsto X_t(\omega)\) restricted to \([0,T]\times\Omega\) is \(\mathcal B([0,T])\otimes\mathcal F_T\)-measurable. Predictability implies progressive measurability, which implies adaptedness when the process has the usual joint measurability. These classes are not interchangeable in every theorem.
+Progressive measurability is another standard condition: for each \(T\), the restriction of \((t,\omega)\mapsto X_t(\omega)\) to \([0,T]\times\Omega\) is \(\mathcal B([0,T])\otimes\mathcal F_T\)-measurable. Progressive measurability implies adaptedness, and predictability implies progressive measurability. The converses do not hold in general, so a theorem's required measurability class must be stated explicitly.
 
 **Example.** If \(W\) is Brownian motion and \(h>0\), then \(H_t=W_{t+h}\) is generally not adapted to the Brownian natural filtration at time \(t\): it uses a future value. In contrast, \(H_t=W_t\) is adapted and has continuous paths, hence is predictable.
 
@@ -115,7 +115,7 @@ and the realised squared-increment sum
 Q_\pi(W)=\sum_{i=1}^n(W_{t_i}-W_{t_{i-1}})^2.
 \]
 
-For a differentiable function \(x\), increments are approximately \(x'(t_i)\Delta t_i\), so the sum of squared increments tends to zero as the mesh tends to zero. Brownian motion behaves differently.
+For a continuously differentiable function \(x\) on \([0,T]\), its derivative is bounded, so increments are of order \(\Delta t_i\) and the sum of squared increments tends to zero as the mesh tends to zero. Brownian motion behaves differently.
 
 ### Proposition 3.1 — Mean and variance of the squared-increment sum
 
