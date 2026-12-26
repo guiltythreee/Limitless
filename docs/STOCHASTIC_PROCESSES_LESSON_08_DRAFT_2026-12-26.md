@@ -38,7 +38,7 @@ Do not silently replace “local martingale” by “true martingale.” A local
 
 ## 3. One-period finite-state model: the basic theorem
 
-Let the time-0 price vector be $S_0\in\mathbb R^d$, and let $S_1(\omega)$ be the time-1 vector in a finite state space $\{\omega_1,\ldots,\omega_n\}$. Assume every state has positive physical probability. A portfolio $h\in\mathbb R^d$ has initial cost $h^\top S_0$ and terminal value $h^\top S_1(\omega_j)$ in state $j$.
+Let the time-0 price vector be $S_0\in\mathbb R^d$, and let $S_1(\omega)$ be the time-1 vector in a finite state space $\{\omega_1,\ldots,\omega_n\}$. Assume every state has positive physical probability. A portfolio $h\in\mathbb R^d$ has initial cost $h^\top S_0$ and terminal value $h^\top S_1(\omega_j)$ in state $j$. Assume the cash numeraire is traded and included in the price vector, with price and terminal payoff both equal to one.
 
 A zero-cost arbitrage is a portfolio with $h^\top S_0=0$, terminal value nonnegative in every state, and strictly positive in at least one state. In this finite one-period setting, absence of arbitrage is equivalent to existence of strictly positive state probabilities $q_j>0$, $\sum_jq_j=1$, satisfying
 \[
@@ -134,7 +134,7 @@ A formal drift cancellation without step 4 is not a proof of an EMM. Likewise, a
 ## 9. Checkpoint problems
 
 1. **Derive the one-period criterion.** Prove that a strictly positive state-probability vector satisfying $S_0=E_Q[S_1]$ rules out zero-cost arbitrage in a finite full-support model. Identify exactly where strict positivity is used.
-2. **Find all martingale measures.** For a one-period, three-state model with one risky asset and a cash numeraire, write the linear constraints on $(q_1,q_2,q_3)$. Explain when the solution set is empty, a singleton, or contains multiple strictly positive points.
+2. **Find all martingale measures.** For a one-period, three-state model with one risky asset and a cash numeraire, write the linear constraints on $(q_1,q_2,q_3)$. Show that when a strictly positive solution exists, the constraints generically leave a line segment of EMMs; explain why a singleton solution can occur only at the boundary (and then is not equivalent), and what additional independent traded payoffs are needed to pin down a unique strictly positive measure.
 3. **Binomial boundary cases.** Analyze $R=d$, $R=u$, $R<d$, and $R>u$. Distinguish failure of strict positivity from an explicit arbitrage construction.
 4. **Physical versus pricing probability.** Let the physical up probability be $p\ne q$. Explain why changing $p$ while holding $(S_0,u,d,R)$ fixed does not change the EMM probability, and what does change.
 5. **Replication and expectation.** In the binomial model, solve for stock and bond holdings replicating arbitrary payoffs $(H_u,H_d)$. Derive the risk-neutral expectation price from the replication cost.
