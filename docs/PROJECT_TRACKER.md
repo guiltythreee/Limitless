@@ -1,3 +1,42 @@
+# Current verified checkpoint — 26 December 2026 (accessibility merged and production verified)
+
+**Verified main:** `ce590c1472c5295515717d8d9c1e2593bba42d70` (merge commit for PR #1554). This supersedes the older checkpoint below, which recorded main as `bcda0f1bd80f59c8a764787a511b65b8ca492f41`.
+
+## Recently merged
+
+- [PR #1550](https://github.com/guiltythreee/Limitless/pull/1550) — JupyterLite embedded source-map fix, merge commit `a72c6428b0ba2379d14d5cd6c011e3c92bbf91c0`.
+- [PR #1545](https://github.com/guiltythreee/Limitless/pull/1545) — quantitative-finance mathematics repository audit, merge commit `c99f9c8ce0f507e89f32b6bbd7784e1b6a5224a9`.
+- [PR #1552](https://github.com/guiltythreee/Limitless/pull/1552) — project-tracker checkpoint, merge commit `bcda0f1bd80f59c8a764787a511b65b8ca492f41`.
+- [PR #1554](https://github.com/guiltythreee/Limitless/pull/1554) — consolidated six-file accessibility/theme remediation and 21-route audit, merged as `ce590c1472c5295515717d8d9c1e2593bba42d70`. Its predecessor [#1553](https://github.com/guiltythreee/Limitless/pull/1553) was closed unmerged and preserved for provenance.
+
+## Accessibility validation
+
+- Exact PR head: `44bd130e2359f02a4674a923576c5289fc03ef0f`.
+- Site Visual Quality Acceptance [run #51843184669](https://github.com/guiltythreee/Limitless/actions/runs/51843184669): 126 cases across 21 routes, light/dark themes and desktop/reflow/mobile; zero failed cases, zero serious axe findings and zero critical findings.
+- Open-source tooling validation [run #51843185135](https://github.com/guiltythreee/Limitless/actions/runs/51843185135) and the exact-head evidence gate passed. All five academic exports and isolated asset-tree assembly passed. The 24 screenshots for the four changed routes were reviewed.
+- The PR's Cloudflare validation job passed its static-asset policy check; PR deployment was skipped. The later main-branch release is recorded below.
+
+## Production release
+
+- Main push dispatched the freshness-gated Cloudflare release: dispatcher [run #51904410589](https://github.com/guiltythreee/Limitless/actions/runs/51904410589) succeeded.
+- Cloudflare deployment and live-site marker [run #51904425856](https://github.com/guiltythreee/Limitless/actions/runs/51904425856) completed successfully for main `ce590c1472c5295515717d8d9c1e2593bba42d70`.
+- Deployed Worker version: `7d933734-c7c1-4739-bf8f-0e31a115b568`.
+- The release freshness check, static routes/assets, content registry, Studies/navigation, search index, seven open-source tooling routes/assets, Bookkeys production smoke, Maths Trainer production acceptance (10 browser tests), and production search verification passed. Search reported 377 documents, including six CP/ICPC lessons.
+- Main-commit Open-source tooling validation [run #51904410879](https://github.com/guiltythreee/Limitless/actions/runs/51904410879) was still running its browser-quality job at the time of this checkpoint; do not treat its remaining browser audits as complete.
+
+## Mathematics content standard and curation — split, not merged
+
+- [PR #1542](https://github.com/guiltythreee/Limitless/pull/1542) remains open as Draft. Its head is `370bc994711df29011c2d7dc7c83e67b304ddde1`; compared with current main it is diverged, 167 commits ahead and 31 behind, and changes 78 files.
+- The branch contains a useful proposed Mathematics Content Standard and a broad first curation tranche. The curation record explicitly says the work is not a full semantic review or certification. It reports 631 Probability questions across 63 lesson keys, but the later additions have not all received a fresh full build, independent mathematical answer verification or cold-solvability review.
+- Do not merge #1542 wholesale. Preserve its branch and separate policy adoption from subject-bank changes. Structural checks and counts are not mathematical correctness evidence.
+- The proposed standard is being isolated from the broad content branch and aligned with the existing Curriculum Design Standard, Question Authoring Standard, Quant Authoring Rulebook and Guidelines before adoption. No course content or question bank is changed by that policy-only work.
+
+## Release and data boundary
+
+No learner data, progress stores, course IDs, routes or schemas were migrated by PR #1554. The production deployment above is the verified release for this main commit.
+
+---
+
 # Current verified checkpoint — 26 December 2026 (visual validation complete)
 
 **Verified main:** `bcda0f1bd80f59c8a764787a511b65b8ca492f41`. The generated academic export reconciliation remains closed and deployed. The JupyterLite source-map fix, quantitative-finance mathematics repository audit and documentation checkpoint have merged.
