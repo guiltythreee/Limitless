@@ -4252,16 +4252,16 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "priority-dist-01"
     },
     {
-      "question": "A geometric random variable G counts trials up to and including the first success. After observing five failures, what is the probability that at least three more trials are needed?",
+      "question": "Let G have a geometric distribution with success probability p on {1,2,…}. For integers m,n≥0, what is P(G>m+n | G>m)?",
       "options": [
-        "(1−p)²",
-        "(1−p)³",
-        "p(1−p)²",
-        "1−(1−p)³"
+        "(1−p)ⁿ",
+        "(1−p)ᵐ⁺ⁿ",
+        "(1−p)ᵐ",
+        "1−(1−p)ⁿ"
       ],
       "answer": 0,
-      "explanation": "The event requires the next two trials to fail before a success can occur on the third trial or later. By the memoryless property, its probability is (1−p)². Why the other options are wrong: (B) requires three consecutive failures, not two. (C) requires two failures followed by a success, rather than at least three trials before the first success. (D) is the probability of at least one success within the first three trials, the complement of the event asked.",
-      "difficulty": "medium",
+      "explanation": "The geometric tail is P(G>k)=(1−p)ᵏ. Therefore P(G>m+n|G>m)=P(G>m+n)/P(G>m)=(1−p)ᵐ⁺ⁿ/(1−p)ᵐ=(1−p)ⁿ. This identity for every m,n is the memoryless property. Why the other options are wrong: (B) is the unconditional tail at m+n and omits conditioning. (C) is the probability of surviving the first m trials, not the next n after that survival. (D) is the complementary probability of at least one success in the next n trials.",
+      "difficulty": "hard",
       "source": "priority-dist-02"
     },
     {
