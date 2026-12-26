@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useMemo, useRef, useState } from "react";
-import { lessons, pathways, ranks, pad2, type Difficulty } from "../content";
+import { lessons, pathways, ranks, type Difficulty } from "../content";
 import { Rich } from "../lib/rich";
 import { allQuestions, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
 import { recordTestWithAttempts, useStore, type TestRecord } from "../lib/store";
@@ -58,7 +58,7 @@ function Setup({ currentLessonId, pathwayId, onStart }: { currentLessonId: strin
   const label = chosen.size === allIds.length ? (pathways.find((item) => item.id === pathwayId)?.shortLabel ? `All of ${pathways.find((item) => item.id === pathwayId)!.shortLabel}` : "All of linear algebra")
     : chosen.size === 1 ? lessons.find((l) => chosen.has(l.id))!.title
     : chapters.filter((c) => c.topics.every((t) => chosen.has(t.id))).length && chapters.every((c) => c.topics.every((t) => chosen.has(t.id)) || c.topics.every((t) => !chosen.has(t.id)))
-      ? chapters.filter((c) => c.topics.every((t) => chosen.has(t.id))).map((c) => `Sequence ${pad2(c.rank.num)}`).join(" + ")
+      ? chapters.filter((c) => c.topics.every((t) => chosen.has(t.id))).map((c) => `Chapter ${10 - c.rank.num}`).join(" + ")
       : `${chosen.size} topics`;
 
   function begin() {
@@ -90,7 +90,7 @@ function Setup({ currentLessonId, pathwayId, onStart }: { currentLessonId: strin
                 <button type="button" onClick={() => { const n = new Set(folded); if (n.has(c.rank.num)) n.delete(c.rank.num); else n.add(c.rank.num); setFolded(n); }} aria-expanded={!folded.has(c.rank.num)} aria-label="Fold or unfold this chapter" className="w-4 text-[10px] text-mutedgold">{folded.has(c.rank.num) ? "▶" : "▼"}</button>
                 <label className="flex flex-1 cursor-pointer items-center gap-3 text-sm text-parchment">
                   <input type="checkbox" className="h-4 w-4 accent-[var(--gold)]" checked={on === ids.length} ref={(el) => { if (el) el.indeterminate = on > 0 && on < ids.length; }} onChange={() => toggle(ids)} />
-                  <span className="font-bold">Sequence {pad2(c.rank.num)} · {c.rank.name}</span>
+                  <span className="font-bold">Chapter {10 - c.rank.num}</span>
                   <span className="ml-auto text-xs text-faint">{ids.reduce((n, i) => n + countOf(i), 0)} Qs</span>
                 </label>
                 </div>
