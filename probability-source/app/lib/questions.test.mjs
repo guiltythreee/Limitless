@@ -116,7 +116,7 @@ test("40 independently calculated numeric answer keys match the active bank", ()
     ["second card is an ace", 3 / 51],
     ["all the coins show heads", dieAndCoins],
     ["Find P(two heads)", (0.2 ** 2 + 0.5 ** 2 + 0.8 ** 2) / 3],
-    ["shows a 5", 2 / 3],
+    ["How many permutations of 7 objects have exactly 3 fixed points?", 315],
     ["probability Wednesday is rainy", 0.7 ** 2 + 0.3 * 0.2],
     ["exactly one of them occurs", 3 * (1/3) * (2/3) ** 2],
     ["probability that the biased coin was chosen", 0.9 / (0.9 + 0.5)],
