@@ -281,6 +281,48 @@ The density is integrable for every \(\nu>0\). In particular, a Gamma invariant 
 
 For \(\theta=0\), \(\nu=0\) and this normalised Gamma formula is invalid. The absorbing state at zero has invariant distribution concentrated at zero.
 
+### Verifying that the Gamma candidate is invariant
+
+Solving the stationary forward equation produces a candidate density. To verify that it is genuinely invariant, we can check that the CIR transition semigroup preserves its Laplace transform.
+
+For \(u\ge0\), use the exponential-affine ansatz
+\[
+g(t,x)=\mathbb E_x[e^{-uX_t}]=e^{-A(t)-B(t)x}.
+\]
+The backward equation \(\partial_tg=\mathcal Lg\) gives
+\[
+A'=\kappa\theta B,\qquad
+B'=-\kappa B-\frac12\sigma^2B^2,
+\qquad A(0)=0,\ B(0)=u.
+\]
+Solving these scalar ODEs yields
+\[
+D_t(u)=1+\frac{\sigma^2u}{2\kappa}(1-e^{-\kappa t}),
+\]
+\[
+B(t)=\frac{ue^{-\kappa t}}{D_t(u)},\qquad
+A(t)=\nu\log D_t(u).
+\]
+Therefore
+\[
+\mathbb E_x[e^{-uX_t}]
+=D_t(u)^{-\nu}
+\exp\left(-\frac{xue^{-\kappa t}}{D_t(u)}\right).
+\]
+
+Let \(X_0\) be independent of future Brownian increments and Gamma with shape \(\nu\) and rate \(\beta=2\kappa/\sigma^2\). Its Laplace transform is \((1+s/\beta)^{-\nu}\). Averaging the conditional transform over \(X_0\),
+\[
+\begin{aligned}
+\mathbb E[e^{-uX_t}]
+&=D_t(u)^{-\nu}
+\left(1+\frac{ue^{-\kappa t}}{\beta D_t(u)}\right)^{-\nu}\\
+&=\left(D_t(u)+\frac{ue^{-\kappa t}}{\beta}\right)^{-\nu}\\
+&=\left(1+\frac{u}{\beta}\right)^{-\nu}.
+\end{aligned}
+\]
+This is the same Laplace transform as the initial Gamma law. Hence the transition semigroup preserves that law, proving invariance rather than relying only on the formal stationary forward equation. This argument assumes \(\theta>0\); the absorbing \(\theta=0\) case remains separate.
+
+
 ## 6. Moments and the meaning of the long-run level
 
 For a Gamma random variable with shape \(\nu\) and rate \(\beta\),
