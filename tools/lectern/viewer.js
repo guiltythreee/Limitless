@@ -387,6 +387,20 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
       }).catch(() => showHint('Could not save your reading place on this device.'));
     } catch { showHint('Could not save your reading place on this device.'); }
   };
+  scroller.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && target.closest('button, input, textarea, select, [contenteditable="true"]')) return;
+    let destination = null;
+    if (event.key === 'PageDown') destination = currentPlace().n + 1;
+    else if (event.key === 'PageUp') destination = currentPlace().n - 1;
+    else if (event.key === 'Home') destination = 1;
+    else if (event.key === 'End') destination = total;
+    if (destination === null) return;
+    event.preventDefault();
+    goTo(destination);
+  });
+
   const onScroll = () => {
     if (frame) return;
     frame = requestAnimationFrame(() => {
