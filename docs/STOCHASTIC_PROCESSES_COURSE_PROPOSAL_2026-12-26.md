@@ -131,9 +131,9 @@ Every theorem and problem must be independently derived. Do not copy external ex
 - Distinguish a risk-neutral pricing measure from a real-world probability forecast.
 - Preserve existing IDs and registrations; do not create taxonomy or route changes as part of content drafting.
 
-## 9. Definition of ready to draft
+## 9. Definition of ready for learner-facing registration
 
-Before learner-facing authoring begins:
+Before any draft is converted into learner-facing lessons:
 
 1. Confirm the planned Stochastic Processes taxonomy node is the approved academic owner.
 2. Map every proposed lesson to current prerequisite IDs and verify there is no duplicated Probability content.
@@ -143,4 +143,4 @@ Before learner-facing authoring begins:
 6. Independently verify every theorem statement, worked solution and numerical example.
 7. Only then create learner-facing lessons and assessments in the existing course architecture.
 
-**Current status (2026-12-26):** the proposal and internal draft materials now exist. Lessons 1–7 have separate Markdown drafts; the checkpoint-solution audit has independently derived and checked Lessons 1–2 only. Lessons 8–9 (martingale pricing foundations and numerical SDE/PDE methods) have not yet been drafted. The original readiness gate has not been satisfied: these drafts are not registered, routed, published or counted as learner-facing readiness. No taxonomy, learner-facing course route, question-bank registration, progress record or production deployment has changed. Do not treat draft existence as approval to register or publish.
+**Current status (2026-12-26):** the proposal and all nine internal lesson drafts now exist. Lessons 1–9 cover filtered spaces, Itô integration, Itô formula, SDEs, CIR boundaries, continuous-time martingales/stopping, Girsanov, martingale-pricing foundations, and numerical SDE/PDE methods. The checkpoint-solution audit has independently derived and checked all Lesson 1–2 checkpoints and all Lesson 9 checkpoints; Lessons 3–8 still require full independent checkpoint-solution audits. The Lesson 9 audit is recorded separately in `STOCHASTIC_PROCESSES_LESSON_09_CHECKPOINT_AUDIT_2026-12-26.md`. The original readiness gate has not been satisfied: drafts are not registered, routed, published or counted as learner-facing readiness. The planned taxonomy node remains unchanged, and no learner-facing course route, question-bank registration, progress record or production deployment has changed. Do not treat draft existence as approval to register or publish.
