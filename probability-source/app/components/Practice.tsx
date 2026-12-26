@@ -290,7 +290,8 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
   });
   const isFiltered = status !== "all" || diff !== "all";
   const activeControlCount = Number(status !== "all") + Number(diff !== "all") + Number(sort !== "order");
-  const queuePool = pool.filter((question) => !question.archived);
+  const queuePool = pool;
+  const activeQueuePool = queuePool.filter((question) => !question.archived);
 
   const list = sort === "order" ? filtered : [...filtered].sort((a, b) => {
     const ta = latest[a.key]?.ts, tb = latest[b.key]?.ts;
@@ -303,7 +304,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
   // Filters narrow the visible list, not the player's queue: every question in the
   // selected scope remains reachable after opening any row. Chapter changes use Browse chapters.
 
-  const practiceQueue = sort === "order" ? queuePool : [...queuePool].sort((a, b) => {
+  const practiceQueue = sort === "order" ? activeQueuePool : [...activeQueuePool].sort((a, b) => {
     const ta = latest[a.key]?.ts, tb = latest[b.key]?.ts;
     if (ta === undefined && tb === undefined) return 0;
     if (ta === undefined) return 1;
