@@ -1181,9 +1181,9 @@ html[data-theme="light"] .bt-message {
   overflow-wrap: anywhere; cursor: pointer;
 }
 .lc-epub-contents-item:hover, .lc-epub-contents-item:focus-visible {
-  border-color: rgba(232, 203, 139, .42); background: rgba(232, 203, 139, .08);
+  border-color: var(--ll-focus); background: var(--surface-raised);
 }
 .lc-epub-contents-item.is-current {
-  border-color: rgba(232, 203, 139, .55); color: var(--gold-bright);
-  background: rgba(232, 203, 139, .12); font-weight: 650;
+  border-color: var(--ll-focus); color: var(--gold-bright);
+  background: var(--surface-raised); font-weight: 650;
 }
