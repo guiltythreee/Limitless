@@ -1233,3 +1233,25 @@ test("independent cold-solve audit covers event algebras and countability", () =
   assert.ok(Math.abs(0.2 + 0.3 + 0.5 - 1) < 1e-12);
   assert.deepEqual([3, 4].filter(x => ![1, 2, 2, 3].includes(x)), [4]);
 });
+
+
+test("independent cold-solve audit covers geometric probability and geometric paradoxes", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E81: 1, E82: 3, E78: 3, M9: 1, M10: 3, M11: 0,
+    M12: 1, M21: 0, "new-N30": 1, "legacy-163": 0,
+    "new-F01": 0, "new-F09": 3, "new-K32": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(1 / 2, 0.5);
+  assert.equal(1 / 4, 0.25);
+  assert.equal(1 - (1 / 2) ** 2, 3 / 4);
+  assert.equal((1 / 2) * (1 / 2) * (1 / 2), 1 / 8);
+  assert.equal(1 - (3 / 4) ** 2, 7 / 16);
+  assert.ok(Math.abs(1 / Math.PI - 0.3183098861837907) < 1e-12);
+  assert.equal(3 / 2 ** 2, 3 / 4);
+  assert.equal(5 / 2 ** 4, 5 / 16);
+});
