@@ -215,3 +215,11 @@ These additions do not change the checkpoint count or its category labels. They 
 - This preserves the distinct learning objective and classification (P), leaves Lesson 4 at ten prompts and the course at 82, and does not change aggregate demand counts.
 - No lesson registration, route, learner progress, assessment bank, merge, rebase or deployment was changed.
 
+### Lesson 5 checkpoint-audit alignment (2026-12-26)
+
+- Found and corrected a coverage mismatch: the Lesson 5 draft contained eleven checkpoints, while the solution audit ended at Problem 10.
+- Replaced the stale Problem 9 solution with the actual matched-moment OU–CIR derivation: \(\eta^2=\theta\sigma^2\), common mean/variance parameterisation, distinct support and skewness, and the CIR Feller threshold expressed as \(v\leq m^2\) versus \(v>m^2\).
+- Added the missing Problem 11 solution. Monotonicity gives the exact calibration-box extrema \(\nu_{\min}=7/9\) and \(\nu_{\max}=44/25\), proving that the specified uncertainty box contains both attainable and unattainable zero-boundary regimes. Equality is correctly assigned to the unattainable case.
+- The Lesson 5 draft remains at eleven prompts; course total remains 82. The existing ledger classifications are unchanged. This closes a solution-coverage gap; it does not by itself constitute a separate second-method verification of every CIR theorem.
+- No learner registration, route, progress, assessment bank, merge, rebase or deployment was changed.
+
