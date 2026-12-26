@@ -1182,7 +1182,7 @@ test("independent cold-solve audit covers exhaustive partitions and total probab
     assert.equal(items.get(source).answer, answer, source + " independently derived answer");
   }
   assert.equal(0.1 + 0.25 + 0.15, 0.5);
-  assert.equal(1 - 0.2 - 0.5, 0.3);
+  assert.ok(Math.abs(1 - 0.2 - 0.5 - 0.3) < 1e-12);
   assert.equal(0.5 * 0.2 + 0.3 * 0.5 + 0.2 * 0.9, 0.43);
   assert.equal((1 / 3) * (3 / 4) + (2 / 3) * (1 / 4), 5 / 12);
   assert.equal(0.2 * 0.1 + 0.3 * 0.4 + 0.5 * 0.8, 0.54);
