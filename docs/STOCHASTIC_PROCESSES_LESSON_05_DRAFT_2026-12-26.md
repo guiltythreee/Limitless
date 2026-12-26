@@ -65,7 +65,23 @@ The square root is defined on the non-negative half-line, which is the intended 
 
 The coefficient \(x\mapsto \sigma\sqrt{x}\) is not locally Lipschitz at zero. Consequently, the global Lipschitz theorem from Lesson 4 cannot simply be applied at the boundary. This failure of a sufficient theorem's hypothesis is not a proof of non-existence or non-uniqueness.
 
-For the standard CIR parameter range above, there is a unique non-negative strong solution. The square-root coefficient's \(1/2\)-Hölder regularity, together with the drift structure, is important to the relevant existence and pathwise-uniqueness results. The theorem is more specialised than the global Lipschitz criterion; one must not claim it follows from that criterion.
+For \(\kappa,\theta,\sigma>0\) and \(x_0\ge0\), the standard CIR equation has a unique non-negative strong solution. The proof ingredients must be kept separate:
+
+1. **Pathwise uniqueness:** extend the diffusion coefficient to \(\sigma(x)=\sigma\sqrt{x^+}\) on \(\mathbb R\). Then
+   \[
+   |\sigma(x)-\sigma(y)|\le \sigma\sqrt{|x-y|}.
+   \]
+   The modulus \(\rho(u)=\sigma\sqrt u\) satisfies
+   \[
+   \int_{0+}\rho(u)^{-2}\,du
+   =\frac1{\sigma^2}\int_{0+}\frac{du}{u}
+   =\infty.
+   \]
+   The drift \(b(x)=\kappa(\theta-x)\) is Lipschitz. Thus the scalar Lipschitz-drift specialization of Yamada–Watanabe's pathwise-uniqueness theorem applies.
+2. **Existence and strong-solution conclusion:** combine existence of a weak solution for the CIR equation with pathwise uniqueness via the Yamada–Watanabe principle. The CIR-specific result is stated directly in Mendoza-Arriaga and Linetsky (2014), Example 2.1.
+3. **Non-negativity:** compare with the solution of the \(\theta=0\) equation started at zero, which remains identically zero. The one-dimensional comparison theorem gives \(X_t\ge0\) for all \(t\ge0\) when \(x_0\ge0\).
+
+The cited CIR example points to Revuz–Yor, Theorem IX.1.7, for the Yamada–Watanabe condition and Theorem IX.3.7 for comparison. This is a specialised square-root-diffusion argument; it does not follow from the global Lipschitz theorem in Lesson 4.
 
 ## 3. Non-negativity versus strict positivity
 
