@@ -335,7 +335,7 @@ revoke all on function public.compare_and_set_user_progress(uuid, text, text, bo
 create table if not exists public.cloud_sync_control (
   singleton boolean primary key default true check (singleton),
   generation uuid not null default gen_random_uuid(),
-  enabled boolean not null default true,
+  enabled boolean not null default false,
   rotated_at timestamptz not null default now()
 );
 insert into public.cloud_sync_control (singleton) values (true)
