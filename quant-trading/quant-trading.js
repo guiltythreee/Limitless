@@ -260,7 +260,7 @@ function renderLabs(topicId){
     card.append(top,make("p","quant-resource-use",lab.goal));
     const list=make("ol","quant-lab-tasks"); lab.tasks.forEach((task)=>list.appendChild(make("li","",task))); card.appendChild(list);
     const check=make("div","quant-lab-check"); check.append(make("strong","","Check your result"),make("p","",lab.check)); card.appendChild(check);
-    const solution=index===0?QUANT_LAB_SOLUTIONS[topicId]:null;
+    const solution=QUANT_LAB_SOLUTIONS[lab.solutionKey || (index===0?topicId:"")] || null;
     if(solution){
       const details=make("details","quant-solution"); details.appendChild(make("summary","","Worked solution ("+solution.language+")"));
       const code=make("pre","quant-solution-code"); code.appendChild(make("code","",solution.code)); details.appendChild(code);
