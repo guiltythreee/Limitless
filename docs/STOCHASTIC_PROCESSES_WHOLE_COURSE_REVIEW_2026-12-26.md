@@ -388,3 +388,9 @@ Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed.,
 - Re-derived the minimum-noise calibration solution by Hilbert-space Lagrange multipliers/KKT stationarity, independently of the existing orthogonal-projection perturbation proof.
 - Stationarity gives \(h=F\lambda\), the constraints give \(G\lambda=c\), and strict convexity on the affine feasible set proves the unique global minimum. The Moore–Penrose form and feasibility condition \(c\in\operatorname{Range}(G)\) are confirmed for dependent templates.
 - This independently verifies Lesson 2 Problem 3 only; it is not a second-method certification of the other Lesson 2 checkpoints or all 82 course checkpoints.
+
+### Independent second-method check — Lesson 2 Problem 4 (2026-12-26)
+
+- Re-derived joint Gaussianity of deterministic Brownian integrals using simultaneous deterministic step approximations and finite-dimensional characteristic functions, rather than the existing scalar linear-combination/Cramér–Wold argument.
+- The approximating integral vector is Gaussian with covariance matrix equal to the step-function Gram matrix. Itô-isometry convergence gives convergence in probability; the Gram matrices converge by (L^2) inner-product continuity. The limiting characteristic function is therefore \(\exp(-\tfrac12u^TGu)\).
+- This independently confirms the Gram covariance formula, the two-component zero-covariance/independence equivalence, and singular-Gram degeneracy. It verifies Lesson 2 Problem 4 only; it does not certify the other Lesson 2 answers or all 82 checkpoints.
