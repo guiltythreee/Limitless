@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { lessons, pathways, ranks, unitOf, pad2 } from "../content";
+import { lessons, pathways, ranks, unitOf } from "../content";
 
 const KEY = "hc3-open-chapters-session";
 
@@ -90,7 +90,7 @@ export default function TopicTree({
           const inRank = visibleLessons.filter((lesson) => lesson.rank === rank.num);
           const isOpen = open.includes(rank.num);
           const done = inRank.filter((lesson) => completed.includes(lesson.id)).length;
-          const topicsId = `probability-sequence-${rank.num}-topics`;
+          const topicsId = `probability-chapter-${rank.num}-topics`;
           return (
             <div key={rank.num}>
               <button
