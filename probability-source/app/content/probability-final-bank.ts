@@ -4086,10 +4086,10 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "5/13",
                 "1/2",
                 "1/4",
-                "4/13"
+                "5/8"
           ],
           "answer": 0,
-          "explanation": "Answer (A). With equal priors, Bayes gives 0.25·0.5/[0.25·0.5+0.4·0.5]=0.25/0.65=5/13. The signals are independent under H but not under Hᶜ, since 0.4≠0.5·0.5. Multiplying their marginal likelihood ratios is therefore invalid. Why the other options are wrong: (B) leaves the prior unchanged despite the unequal joint likelihoods. (C) uses only the likelihood under H and ignores the competing Hᶜ likelihood. (D) does not use the correct joint likelihood ratio 0.25/0.4=5/8 with equal prior odds.",
+          "explanation": "Answer (A). With equal priors, Bayes gives 0.25·0.5/[0.25·0.5+0.4·0.5]=0.25/0.65=5/13. The signals are independent under H but not under Hᶜ, since 0.4≠0.5·0.5. Multiplying their marginal likelihood ratios is therefore invalid. Why the other options are wrong: (B) leaves the prior unchanged despite the unequal joint likelihoods. (C) uses only the likelihood under H and ignores the competing Hᶜ likelihood. (D) is the joint likelihood ratio 0.25/0.4=5/8, not the posterior probability. With equal prior odds, that likelihood ratio gives posterior probability 5/(5+8)=5/13.",
           "difficulty": "hard",
           "source": "ch2-bayes-02"
     },
