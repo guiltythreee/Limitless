@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 646 catalogue entries across 63 lessons: 605 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Seven entries are retained in the historical catalogue but excluded from active practice (five MCQs and two numeric-response items); the active bank contains 639 items (600 multiple-choice and 39 numeric-response).
+ * 647 catalogue entries across 63 lessons: 606 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Eight entries are retained in the historical catalogue but excluded from active practice (six MCQs and two numeric-response items); the active bank contains 639 items (600 multiple-choice and 39 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -3032,6 +3032,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
           "explanation": "Answer (C). The intersections Aᵢ∩B remain pairwise disjoint and their union is B∩(⋃Aᵢ). Countable additivity of P gives P(B∩(⋃Aᵢ))=ΣP(Aᵢ∩B); dividing by P(B) proves the identity. Why the other options are wrong: (A) and (D) omit the intersection with B; (B) reverses the required ratio. (A) and (D) omit the intersection with B, so they do not represent Q. (B) reverses the numerator and denominator. Only (C) follows from countable additivity applied to the disjoint sets Aᵢ∩B.",
           "difficulty": "hard",
           "source": "ch2-conditional-02"
+    },
+    {
+      "question": "There are six doors, one hiding a car and five hiding goats. You choose door 1. The host knows where the car is, always opens four goat doors among the other five, and leaves one other door closed. You switch to that remaining door. What is the probability that you win?",
+      "options": [
+        "5/6",
+        "1/6",
+        "2/3",
+        "4/5"
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). Your initial choice is wrong with probability 5/6. If it is wrong, the host has exactly four goat doors available among the other five and must open all four, so the remaining closed door contains the car. Switching therefore wins whenever the initial choice was wrong, with probability 5/6. Why the other options are wrong: (B) is the probability that your initial choice was already correct, which is when switching loses. (C) is the standard three-door result and does not account for five initial alternatives. (D) confuses the four opened goat doors with a probability of 4/5; the winning event is determined by whether the initial choice was correct.",
+      "difficulty": "hard",
+      "source": "ch2-conditional-03"
     }
   ],
   "conditional-independence": [
