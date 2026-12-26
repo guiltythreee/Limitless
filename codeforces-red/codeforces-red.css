@@ -1655,3 +1655,11 @@ html[data-theme="light"] #cf-home-view .cr-launch-icpc .cr-launch-action{
     white-space: nowrap;
   }
 }
+
+/* Smaller views keep one way out: their own "Back to CP Home" control. */
+.cf-explorer-back{display:none}
+#cf-home-view.cf-explorer-only .cf-explorer-back{display:inline-block}
+body.cf-training-active .cr-topbar nav,body.cf-training-active .cr-main>.cr-back,
+body.cf-learning-active .cr-topbar nav,body.cf-learning-active .cr-main>.cr-back,
+body:has(#cf-home-view.cf-explorer-only) .cr-topbar nav,
+body:has(#cf-home-view.cf-explorer-only) .cr-main>.cr-back{display:none!important}
