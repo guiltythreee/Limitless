@@ -58,6 +58,9 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   let layoutId = 0;                    // changes whenever page sizes change
   const total = doc.numPages;
   const contents = await readPdfOutline(doc);
+  let contentsEntryControls = [];
+  let contentsCurrentLabel = null;
+
   let savedPosition = null;
   try {
     const candidate = getReadingPosition?.();
@@ -207,6 +210,24 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     }
   };
 
+  function updateContentsActive(page) {
+    if (!contentsEntryControls.length || !contentsCurrentLabel) return;
+    const currentPage = Math.max(1, Number(page) || 1);
+    let active = null;
+    for (const candidate of contentsEntryControls) {
+      if (candidate.item.p + 1 > currentPage) continue;
+      if (!active || candidate.item.p > active.item.p ||
+          (candidate.item.p === active.item.p && candidate.depth > active.depth)) active = candidate;
+    }
+    for (const candidate of contentsEntryControls) {
+      if (candidate === active) candidate.entry.setAttribute('aria-current', 'location');
+      else candidate.entry.removeAttribute('aria-current');
+    }
+    contentsCurrentLabel.textContent = active
+      ? `Current section: ${active.item.title} · Page ${active.item.p + 1}`
+      : 'Current section: Before the first bookmark';
+  }
+
   function renderWorkspace() {
     if (workspace.hidden) return;
     workspace.replaceChildren();
@@ -219,13 +240,24 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
         workspace.append(el('p', 'lc-workspace-empty', 'This PDF does not contain navigable bookmarks. You can still move through it using the page control.'));
         return;
       }
+      contentsCurrentLabel = el('p', 'lc-contents-current', 'Current section: —');
       const list = el('div', 'lc-workspace-list');
-      for (const item of contents) {
-        const entry = button(`Page ${item.p + 1} · ${item.title}`, `Go to page ${item.p + 1}`, () => goTo(item.p + 1));
-        entry.classList.add('lc-workspace-item', 'lc-contents-item');
-        list.append(entry);
-      }
-      workspace.append(list);
+      contentsEntryControls = [];
+      const appendEntries = (items, depth = 0) => {
+        for (const item of items) {
+          const entry = button(`Page ${item.p + 1} · ${item.title}`, `Go to page ${item.p + 1}: ${item.title}`, () => goTo(item.p + 1));
+          entry.classList.add('lc-workspace-item', 'lc-contents-item');
+          entry.style.setProperty('--lc-outline-depth', String(depth));
+          entry.dataset.page = String(item.p + 1);
+          entry.setAttribute('aria-label', `${item.title}, page ${item.p + 1}`);
+          list.append(entry);
+          contentsEntryControls.push({ item, entry, depth });
+          if (Array.isArray(item.children) && item.children.length) appendEntries(item.children, depth + 1);
+        }
+      };
+      appendEntries(contents);
+      workspace.append(contentsCurrentLabel, list);
+      updateContentsActive(currentPlace().n);
       return;
     }
     const items = workspaceItems(annotations, activeMode);
@@ -407,6 +439,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
       frame = 0;
       if (document.activeElement !== pageInput) pageInput.value = String(currentPlace().n);
       syncPageNavigation(currentPlace().n);
+      updateContentsActive(currentPlace().n);
       if (!restoring && typeof saveReadingPosition === 'function') {
         clearTimeout(saveTimer);
         saveTimer = setTimeout(persistPlace, 450);
@@ -421,6 +454,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     const page = Math.min(Math.max(Math.round(Number(n)) || 1, 1), total);
     pageInput.value = String(page);
     syncPageNavigation(page);
+    updateContentsActive(page);
     scroller.scrollTop = pageEls[page - 1].offsetTop + Math.max(0, Math.min(1, Number(fraction) || 0)) * pageEls[page - 1].offsetHeight;
     const note = noteId && pageEls[page - 1].querySelector(`.lc-note[data-id="${CSS.escape(noteId)}"]`);
     if (note) {
