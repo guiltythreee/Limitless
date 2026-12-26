@@ -9,8 +9,9 @@ import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
 /**
  * Game Theory is registered as a theory-only Studies discipline.
- * Topic IDs and pathway entries are derived from the canonical curriculum
- * data file. No assessments or learner-progress store are claimed.
+ * Topic and lesson entries are derived from the canonical curriculum data
+ * file. This theory reference exposes no learner-facing roadmap or study plan;
+ * no assessments or learner-progress store are claimed.
  */
 export const GAME_THEORY_STUDIES_REGISTRATION = {
   descriptor: {
