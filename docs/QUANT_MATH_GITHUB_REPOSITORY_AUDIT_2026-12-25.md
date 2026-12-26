@@ -162,3 +162,17 @@ No external content has been copied into learner-facing lessons. No course IDs, 
 - [patrick-t98/quantitative-finance-notebooks](https://github.com/patrick-t98/quantitative-finance-notebooks).
 - [cwzx/mqf](https://github.com/cwzx/mqf).
 - [Carlos-CaMa/Quant_Finance_Notebooks](https://github.com/Carlos-CaMa/Quant_Finance_Notebooks).
+
+
+## 8. Verified Phase 1 follow-up (2026-12-26)
+
+The first three priority repositories have now had their default-branch commit, tree, licence status and selected source files inspected. The detailed evidence, exact commit SHAs, sampled file paths, Limitless crosswalk, and the Brownian-motion correctness rejection are recorded in [Phase 1 verification](QUANT_MATH_REFERENCE_AUDIT_PHASE1_2026-12-26.md).
+
+Key corrections to the earlier repository-level assessment:
+
+- `zcoderz/quant-finance-practice-and-theory` is the primary deep-reference candidate, but remains subject to chapter-level proof and solution review; its MIT licence is declared.
+- `FerCorcuera/mit-quant-finance` is a computational supplement, not official MIT courseware; no licence file was found, and sampled notebooks require checking their claims against the actual code.
+- `muntazirabidi/quant-finance` is downgraded to a topic-discovery source after a sampled Brownian-motion note failed a basic correctness check; no licence file was found.
+- Current Probability and Statistics source owners were rechecked on `main`; older gap-audit snapshots must not be repeated as current readiness claims.
+
+This follow-up does not copy external material or alter learner-facing curriculum content.
