@@ -36,13 +36,27 @@ With three states, two linearly independent risky payoff constraints in addition
 
 Let \(\Omega=\{\omega_1,\omega_2\}\), with physical probabilities \(P(\omega_1)=P(\omega_2)=1/2\). Consider a traded claim with initial price zero and terminal payoff \(H=(0,1)\). The nonnegative state-price vector \(q=(1,0)\) gives \(E_Q[H]=0\), so the martingale-price equality holds under this candidate measure. But \(q\) is not equivalent to \(P\): it assigns zero weight to \(\omega_2\), which has positive physical probability. The claim is a zero-cost arbitrage under \(P\), because it never pays negatively and pays positively in \(\omega_2\). Thus a merely nonnegative state-price vector cannot rule out arbitrage; strict positivity is essential.
 
-## 4. Physical versus pricing probability
+## 4. Physical versus pricing probability: numerical application
 
-The martingale condition for the discounted stock is
+The one-period EMM up probability is determined by
 \[
-S_0=\frac1R(q\,uS_0+(1-q)dS_0),
+S_0=\frac1R\left(quS_0+(1-q)dS_0\right),
 \]
-which gives \(q=(R-d)/(u-d)\). The physical up probability \(p\) does not appear. Holding traded prices, up/down multipliers and the numeraire fixed while changing \(p\) therefore leaves \(q\) unchanged. What changes is the physical distribution of returns, real-world expected return, likelihoods of events and physical risk estimates. A pricing measure is constrained by the no-arbitrage price relations; it is not a forecast of the real-world frequency of up moves.
+so
+\[
+q=\frac{R-d}{u-d}
+=\frac{1.05-0.9}{1.2-0.9}
+=\frac12.
+\]
+The digital claim pays \(10\) in the up state and \(0\) in the down state. Its no-arbitrage price is
+\[
+V_0=\frac1R(10q)
+=\frac{5}{1.05}
+=\frac{100}{21}\approx4.7619.
+\]
+Under the physical probability \(p=0.7\), its expected payoff is \(10p=7\), and its discounted physical expected payoff is \(7/1.05\approx6.6667\). If \(p\) changes to \(0.4\), the physical expected payoff becomes \(4\), with discounted value \(4/1.05\approx3.8095\).
+
+The EMM probability \(q=0.5\) and the no-arbitrage price \(100/21\) do not change because \(S_0,u,d,R\) and the claim's state payoffs have not changed. The physical expectation changes because the real-world state probabilities changed. The discounted physical expectation is not generally the no-arbitrage price: pricing is determined by an equivalent martingale measure, not by simply discounting the physical expected payoff.
 
 ## 5. Conditional pricing rule from a true-martingale wealth process
 
