@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 642 catalogue entries across 63 lessons: 601 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Three entries are retained in the historical catalogue but excluded from active practice (two MCQs and one numeric-response item); the active bank contains 639 items (599 multiple-choice and 40 numeric-response).
+ * 643 catalogue entries across 63 lessons: 602 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Four entries are retained in the historical catalogue but excluded from active practice (two MCQs and two numeric-response items); the active bank contains 639 items (600 multiple-choice and 39 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -3388,6 +3388,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (A). Given C, V is independent of (U,N), so B is independent of both A and D; hence A⊥B|C and B⊥D|C. But independent noise does not make a noisy copy independent of its source. When C=1, P(A=1)=0.8 and P(D=1)=0.8(0.8)+0.2(0.2)=0.68. Also P(A=1,D=1)=P(U=1,N=0)=0.8(0.8)=0.64, whereas the product of marginals is 0.8(0.68)=0.544. Thus A and D are dependent given C. Conditional independence is not transitive. Why the other options are wrong: (B) independent noise does not erase the dependence between U and U XOR N. (C) conditioning on C fixes the stratum, and U and V are explicitly independent within it. (D) B=V is independent of (U,N) given C, so it is independent of any function of U and N, including D.",
       "difficulty": "hard",
       "source": "ch2-independence-04"
+    },
+    {
+      "question": "Let 0<P(C)<1. Suppose A and B are conditionally independent given C and also given Cᶜ. Write p=P(C), a₁=P(A|C), a₀=P(A|Cᶜ), b₁=P(B|C), and b₀=P(B|Cᶜ). Which expression equals Cov(1_A,1_B)?",
+      "options": [
+        "p(1-p)(a₁-a₀)(b₁-b₀)",
+        "p a₁b₁+(1-p)a₀b₀",
+        "p(1-p)(a₁-a₀+b₁-b₀)",
+        "0, because A and B are conditionally independent in both strata"
+      ],
+      "answer": 0,
+      "explanation": "Use the law of total covariance. The expected conditional covariance is zero because A and B are independent in each stratum. The remaining term is the covariance of the conditional means: p a₁b₁+(1-p)a₀b₀ − [p a₁+(1-p)a₀][p b₁+(1-p)b₀] = p(1-p)(a₁-a₀)(b₁-b₀). Thus conditional independence in both strata does not force marginal independence: the two conditional success rates can move together or in opposite directions. Why the other options are wrong: (B) is E[1_A1_B], not its covariance. (C) omits the product of the two between-stratum changes. (D) confuses independence within each stratum with independence after the strata are mixed.",
+      "difficulty": "hard",
+      "source": "ch2-independence-05"
     }
   ],
   "gamblers-ruin": [
