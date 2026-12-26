@@ -633,3 +633,98 @@ A precision review found two wording ambiguities in active Conditional Independe
 - `conditional-independence:2` used "when all probabilities are in (0,1)" to qualify the dependence of (A\cap B) and (A\cup B). The intended sufficient condition is now stated directly as (0<P(A),P(B)<1). Under independence this also ensures the intersection and union probabilities are strictly between zero and one.
 
 Both changes clarify assumptions without changing the keyed answers or mathematical conclusions. Regression assertions protect the wording.
+
+
+## Phase 22: independent cold-solve of the current active Chapter 2 bank
+
+The post-retirement Chapter 2 bank was re-solved from the question statements and stated protocols, rather than treating the stored answer key or previous explanation as proof. The 68 active items are recorded below. Numeric values are shown at the requested precision or as exact values where convenient.
+
+### Conditional Probability — 21/21
+
+| Source | Independent result |
+|---|---|
+| `ch3-monty-hall` | Switching wins iff the initial choice is wrong: (2/3). |
+| `ch3-polya-urn` | After the first colour, two of three balls match it: (2/3). |
+| `conditional-b06` | Four of seven equally likely three-child outcomes have at least two girls, given at least one: (4/7). |
+| `partitions-total-probability-b04` | Uniform bag choice: ((0.2+0.5+0.9)/3=8/15approx0.5333). |
+| `new-P02` | Under the ignorant host's random choice, the two surviving car locations have equal likelihood: (1/2). |
+| `new-N03` | Seven of the eleven ordered outcomes with at least one six have sum at least nine: (7/11). |
+| `new-N05` | (P(A	ext{ pardoned and says B})=1/6), (P(	ext{says B})=1/2); posterior (1/3). |
+| `new-N06` | A randomly selected child is a boy with probability (1/2); the joint probability of two boys and a boy opener is (1/4), giving (1/2). |
+| `new-F10` | A gold draw selects uniformly among three gold coins; two belong to the gold-gold box: (2/3). |
+| `conditional-b07` | Given the second card is an ace, three of the remaining 51 cards are aces: (3/51=1/17). |
+| `conditional-b09` | Statements A, B and D follow from the conditional probability definition; C reverses the conditioning event. |
+| `partitions-total-probability-b07` | Average over die outcomes: ((1/6)sum_{k=1}^{6}2^{-k}=21/128). |
+| `partitions-total-probability-b08` | Shared latent coin: (E[p^2]=(0.04+0.25+0.64)/3=0.31). |
+| `partitions-total-probability-b09` | Partition on Tuesday's weather: (0.7(0.7)+0.3(0.2)=0.55). |
+| `new-P01` | Of 196 ordered child-type pairs, 27 meet the Tuesday-boy condition and 13 have two boys: (13/27). |
+| `new-K28` | Pólya draws are exchangeable; the third draw has the same marginal red probability as the first: (1/2). |
+| `new-F07` | Point-by-point craps calculation gives (244/495approx0.4929). |
+| `ch2-conditional-01` | Chain rule (0.6(0.5)(0.2)=0.06); conditional mixture (0.5(0.2)+0.5(0.4)=0.30). |
+| `ch2-conditional-02` | (Q(igcup_i A_i)=sum_iP(A_icap B)/P(B)); the intersections remain disjoint and union to (Bcapigcup_iA_i). |
+| `ch2-conditional-03` | The informed six-door host leaves the car closed exactly when the initial choice was wrong: (5/6). |
+| `ch2-conditional-04` | Joint probability (int_0^{1/4}(1-x),dx=7/32), divided by (P(X<Y)=1/2): (7/16). |
+
+### Conditional Independence — 25/25
+
+| Source | Independent result |
+|---|---|
+| `conditional-independence-q2` | Neither unconditional-to-conditional nor conditional-to-unconditional independence implication holds in general. |
+| `conditional-independence-q3` | Both heads is impossible under exactly one head: conditional probability (0). |
+| `independence-b03` | A and (B^c), and (A^c) and (B^c), are independent; the other two proposed pairs are not. |
+| `independence-b05` | Exactly one of three independent (p=1/3) events: (3(1/3)(2/3)^2=4/9). |
+| `independence-b06` | The parity construction is pairwise independent but not mutually independent; the triple intersection has probability zero, not (1/8). |
+| `repair-302` | Conditional on the biased coin, two heads have probability (0.9^2=0.81). |
+| `repair-303` | Posterior biased-coin probability after one head: (0.45/0.70=9/14). |
+| `repair-304` | Three-head probability after a random fair/biased coin choice: ((0.5^3+0.9^3)/2=0.427). |
+| `repair-305` | A, C and D are true; mixing over the hidden coin destroys unconditional independence. |
+| `repair-315` | Two-headed coin posterior after HH: (0.5/(0.5+0.125)=0.8). |
+| `repair-284` | (P(H_2mid H_1)=0.53/0.70approx0.757); the shared hidden coin creates marginal dependence. |
+| `ch4-k-out-of-n` | Two-out-of-three reliability: (3(0.9^2)(0.1)+0.9^3=0.972). |
+| `independence-b07` | Series component 1 times parallel pair 2/3: (0.9[1-(0.2)(0.3)]=0.846). |
+| `independence-b09` | Statements A, C and D are true; pairwise independence alone does not imply mutual independence. |
+| `conditional-independence-b07` | Given an even sum, both dice are even in (9) of (18) outcomes: (1/2). |
+| `conditional-independence-b08` | Two positive tests: (0.01(0.9^2)/[0.01(0.9^2)+0.99(0.1^2)]=0.45). |
+| `conditional-independence-b09` | (P(Bmid Bcup E)=0.1/0.19=10/19). |
+| `bayes-foundations-b08` | Spam posterior after “free”: (0.20/(0.20+0.03)approx0.8696). |
+| `bayes-foundations-b09` | After a negative search, region-1 posterior (0.6(0.2)/[0.6(0.2)+0.4]approx0.2308). |
+| `new-M01` | (P(+_1)=0.18), (P(+_1,+_2)=0.09), hence (P(+_2mid+_1)=0.5). |
+| `ch2-independence-01` | (E[XY]=0.41), (E[X]E[Y]=0.25), so covariance (0.16). |
+| `ch2-independence-02` | Given (X\ne Y), the joint success probability is (0), while the product of conditional marginals is (1/4). |
+| `ch2-independence-03` | Conditional joint pair (0.75(0.8)=0.60); marginal pair (0.5[(0.75)(0.8)+(0.25)(0.2)]=0.325). |
+| `ch2-independence-04` | At (C=1), (P(A=1,D=1)=0.64), but (P(A=1)P(D=1)=0.8(0.68)=0.544). |
+| `ch2-independence-05` | Law of total covariance gives (p(1-p)(a_1-a_0)(b_1-b_0)). |
+
+### Total Probability — 10/10
+
+| Source | Independent result |
+|---|---|
+| `new-R01` | Weighted defect rate (0.6(0.01)+0.3(0.03)+0.1(0.10)=0.025). |
+| `new-R03` | Expected wait (0.3(0)+0.7(5)=3.5) minutes. |
+| `new-V01` | Conditional expectation ((3.5+7)/2=5.25). |
+| `new-V02` | By symmetry, the second card is an ace with probability (4/52=1/13). |
+| `new-R02` | Supplier-3 defect joint mass (0.1(0.10)=0.01); total defect mass (0.025); posterior (0.4). |
+| `new-V03` | A 4-sided die cannot show 5; the 6-sided likelihood is twice the 12-sided likelihood, giving (2/3). |
+| `ch2-total-probability-02` | The partition gives a disjoint decomposition of (E); posterior masses sum to (P(E)/P(E)=1), including zero-mass cells. |
+| `ch2-total-probability-03` | Mode failure probabilities (0.098,0.124,0.150) yield true mixture (173/1500approx0.1153); independent-marginal shortcut (151/1200approx0.1258). |
+| `ch2-total-probability-04` | (P(E)=int_0^1x^2dx=1/3); joint high-quality mass (7/24); posterior (7/8). |
+| `ch2-total-probability-05` | (P(N=0)=(2e^{-1}+e^{-3})/3); Bayes gives turbulent-regime posterior (1/(2e^2+1)). |
+
+### Bayes — 12/12
+
+| Source | Independent result |
+|---|---|
+| `repair-348` | Double-headed coin posterior after H: ((1/2)/(1/2+1/4)=2/3). |
+| `repair-349` | Positive-test posterior (0.08/(0.08+0.09)=8/17approx0.4706). |
+| `bayes-foundations-q1` | Machine-2 posterior (0.009/0.029=9/29). |
+| `bayes-foundations-q2` | (P(Amid B)=0.24/0.38=12/19). |
+| `new-P07` | Rare two-headed coin posterior after seven heads (128/(128+99)=128/227approx0.5639). |
+| `new-F08` | Taxi-colour posterior (0.12/(0.12+0.17)=12/29approx0.4138). |
+| `new-G01` | Spam posterior (0.18/(0.18+0.07)=0.72). |
+| `new-G03` | Biased-coin posterior (0.7^5(0.3)/[0.7^5(0.3)+0.5^6]approx0.763). |
+| `new-G02` | Prior odds (1:4), multiplied by likelihood ratio (4^2), give posterior probability (4/5). |
+| `ch2-bayes-01` | Prior odds (1:49), joint likelihood ratio (16), posterior probability (16/65). |
+| `ch2-bayes-02` | Joint likelihoods (0.25) and (0.4) with equal priors give posterior (0.25/0.65=5/13). |
+| `ch2-bayes-03` | Beta(2,3) prior plus 3 successes and 1 failure gives Beta(5,4); next-trial predictive mean (5/9). |
+
+**Cold-solve result:** 68/68 active Chapter 2 answer keys independently reproduce from the prompts and stated assumptions. This verifies the keyed answers and principal calculations; it does not by itself certify every distractor as pedagogically optimal or establish the desired six-category cognitive-demand distribution. The full Probability bank outside these 68 questions remains outside this cold-solve scope.
