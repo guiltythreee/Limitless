@@ -167,12 +167,12 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(activeQuestions.length, 639);
+  assert.equal(activeQuestions.length, 638);
   assert.equal(allQuestions.length, 648);
-  assert.equal(archivedQuestions.length, 9);
-  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 639);
+  assert.equal(archivedQuestions.length, 10);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 638);
   assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 648);
-  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 600);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 599);
   assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 39);
   assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 607);
   assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
@@ -451,7 +451,7 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(activeQuestions.length, 639);
+  assert.equal(activeQuestions.length, 638);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 39);
@@ -1484,7 +1484,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   const expectedCounts = {
     conditional: 21,
     "conditional-independence": 25,
-    "total-probability": 11,
+    "total-probability": 10,
     bayes: 12,
   };
   for (const [lessonId, count] of Object.entries(expectedCounts)) {
@@ -1492,11 +1492,11 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   }
   const chapter2 = activeQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
   const archivedChapter2 = archivedQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
-  assert.equal(chapter2.length, 69);
-  assert.equal(archivedChapter2.length, 9);
+  assert.equal(chapter2.length, 68);
+  assert.equal(archivedChapter2.length, 10);
   assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 2);
-  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 7);
-  assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 69);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 8);
+  assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 68);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
     "ch2-conditional-02": "conditional:20",
@@ -1523,7 +1523,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(bySource.get("ch2-conditional-04"), "conditional:22");
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
-  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "bayes:5"]) {
+  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "total-probability:9", "bayes:5"]) {
     assert.ok(retiredQuestionKeys.has(key));
     assert.equal(activeQuestions.some((question) => question.key === key), false);
     assert.equal(activeQuestionByKey[key], undefined);
@@ -1549,6 +1549,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.ok(dependentSignals.explanation.includes("joint likelihood ratio 0.25/0.4=5/8"));
   assert.ok(dependentSignals.explanation.includes("5/(5+8)=5/13"));
   assert.equal(questionByKey["total-probability:7"].item.source, "new-M02");
+  assert.equal(questionByKey["total-probability:9"].item.source, "ch2-total-probability-01");
   assert.match(questionByKey["total-probability:7"].item.question, /three machines/i);
   assert.match(questionByKey["conditional-independence:9"].item.question, /disease has prevalence 2%/i);
   assert.equal(questionByKey["conditional-independence:9"].item.numericAnswer.value, 0.289855);
