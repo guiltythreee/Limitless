@@ -595,3 +595,22 @@ A new problem is appended at `conditional:22` (`ch2-conditional-04`): for indepe
 The retirement preserves `conditional:15` and all saved history. The active Chapter 2 count remains 69; the historical Chapter 2 catalogue increases to 78, with nine archived entries. A regression test checks the new source/key, answer, integral and normalisation, and the archive test verifies the old key remains resolvable but inactive.
 
 **Audit boundary:** the recorded 72/72 answer-key cold-solve belongs to the earlier audit stage (the then-current 69-item bank plus three additions). It must not be presented as proof that all 69 questions in the current post-retirement bank have been independently cold-solved. The current replacements have checked derivations and regression coverage, but the complete current active-bank cold-solve and item-by-item distractor-plausibility/pedagogical-value audit remain open.
+
+
+## Phase 19: retire a third finite-source defect posterior
+
+The Chapter 2 cold-read comparison found that `total-probability:9` (`ch2-total-probability-01`) repeated the same finite-partition calculation already represented by the paired supplier questions `total-probability:0`/`total-probability:5` and the foundational machine-posterior question in Bayes. The values and wording changed, but the learner still performed the same weighted defect-rate sum followed by the same posterior normalisation. It did not add a distinct inference step.
+
+The item is retained at its original historical key and excluded from new practice. The paired supplier example remains active because its two questions form a deliberate progression: first compute the marginal defect rate, then update the supplier probability after observing a defect. The separate Bayes foundations example remains the lesson's finite-source Bayes application. No learner attempt, bookmark, saved test, draft, or key was deleted or reindexed.
+
+### Current counts after Phase 19
+
+- Historical Probability catalogue: **648 entries** across 63 lessons.
+- Active Probability bank: **638 questions** — 599 MCQ and 39 numeric-response.
+- Archived Probability questions: **10** — 8 MCQ and 2 numeric-response.
+- Active Chapter 2: **68 questions** — 21 Conditional, 25 Conditional Independence, 10 Total Probability, 12 Bayes.
+- Historical Chapter 2: **79 entries**, including 10 archived questions.
+
+A regression test now confirms that `total-probability:9` remains resolvable through historical lookup but is excluded from active practice and progress counts. This retirement is a quality-driven reduction; no replacement was added merely to preserve a target count.
+
+**Audit boundary:** the earlier 72/72 cold-solve record still does not certify the current 68 active Chapter 2 questions. The item-by-item cold-solve and distractor/cognitive-demand audit remains in progress.
