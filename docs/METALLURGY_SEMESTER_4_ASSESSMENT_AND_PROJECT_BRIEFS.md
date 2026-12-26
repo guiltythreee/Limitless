@@ -1,10 +1,12 @@
 # Metallurgy Semester 4 — assessment bank and applied project briefs
 
 **Status:** Internal draft for academic review; not a learner-facing question bank or approved laboratory manual.  
-**Companion:** `METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md` and authored lesson tranches 1–6.  
+**Companions:** `METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md`, authored lesson tranches 1–6, and `METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md` (synthetic starter datasets keyed by project ID).  
 **Scope:** Four additional cumulative checkpoint questions per course (to bring each course to ten) and six detailed applied project/laboratory briefs per course. Data are synthetic teaching data unless a project explicitly requires locally approved measurements.
 
 ## Assessment design and use
+
+Where a project brief references a starter dataset, use the matching project ID in `METALLURGY_SEMESTER_4_PROJECT_DATA_PACK.md`. The pack labels all synthetic values and identifies the remaining reference-data/image gates.
 
 Each course already has six lesson-end checkpoint prompts in the six lesson drafts. The four additional questions below complete the planned ten-question cumulative checkpoint set per course. They should be delivered through the existing Metallurgy assessment/question-quality architecture only after answer validation and academic review. This document does not create a parallel question bank.
 
