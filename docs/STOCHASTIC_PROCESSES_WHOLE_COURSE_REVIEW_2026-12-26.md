@@ -191,3 +191,11 @@ These additions do not change the checkpoint count or its category labels. They 
 - Preserved Lesson 4 Problems 2 and 10: the former tests definitions (strong/weak solutions and pathwise/law uniqueness), while the latter tests the Yamada–Watanabe implication from weak existence plus pathwise uniqueness. They are related but not duplicate.
 - Lesson 6 now has 10 retained prompts; the course total is 82. Reclassified distribution: C 11 (13.4%), R 8 (9.8%), M 19 (23.2%), U 14 (17.1%), P 19 (23.2%), A 11 (13.4%). One-decimal shares may sum to 100.1% because of rounding.
 - No replacement prompt was added: removing a redundant item is preferable to padding the bank. No lesson registration, route, learner progress, assessment bank, merge, rebase or deployment was changed.
+
+
+### Lesson 2 transfer upgrade — constrained-noise calibration (2026-12-26)
+
+- Replaced the algebraic approximation-rate checkpoint with a constrained design problem: minimize the variance of a deterministic Brownian-noise integral subject to multiple linear calibration-response constraints.
+- The independently derived solution uses the Itô isometry to identify the objective as the squared \\(L^2\\) norm, solves the Gram system \\(G\\lambda=c\\), proves global optimality and uniqueness by orthogonal decomposition, and gives the minimum variance \\(c^TG^{-1}c\\).
+- The solution also treats linearly dependent response templates: feasibility is equivalent to \\(c\\in\\operatorname{Range}(G)\\), and the Moore–Penrose inverse gives the unique minimum-norm profile even when coefficient representations are non-unique.
+- Lesson 2 remains at six prompts and the course total remains 82. Problem 3 remains classified as unfamiliar application; no demand count changes. This is a replacement, not a seventh prompt.
