@@ -30,9 +30,13 @@ assert.match(quant, /QUANT_TOPIC_LABS/);
 const gameTheoryPage = read("game-theory/index.html");
 const gameTheoryData = read("game-theory/curriculum-data.mjs");
 assert.doesNotMatch(gameTheoryPage, /5 stages|25 topics|learning framework is ready|page structure is in place|will be added to this section|prepared to host/i);
-assert.match(gameTheoryPage, /No lessons are available/);
-// Game Theory now publishes real lessons; the empty-state notice stays only as the fallback when no stages exist.
-assert.match(gameTheoryData, /export const GAME_THEORY_STAGES = \[\s*\{/);
+assert.match(gameTheoryPage, /id="area-cards"/);
+assert.match(gameTheoryPage, /id="area-view"/);
+assert.match(gameTheoryPage, /id="topic-nav"/);
+assert.doesNotMatch(gameTheoryPage, /All stages|stage-cards|stage-view|Stage [0-9]|Lesson guide|What to study|l\.time/,
+  "Game Theory may preserve topical grouping but must not expose a staged roadmap or study plan");
+assert.match(gameTheoryData, /export const GAME_THEORY_STAGES = \[\s*\{/,
+  "the source-owned topic-area taxonomy remains intact internally");
 assert.match(gameTheoryData, /lessons: \[/);
 assert.match(gameTheoryPage, /renderLessons\(t\)/);
 
