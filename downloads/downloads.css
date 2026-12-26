@@ -83,6 +83,7 @@ html[data-theme="light"] .downloads-topbar {
 }
 html[data-theme="light"] .downloads-brand,
 html[data-theme="light"] .downloads-heading,
+html[data-theme="light"] .downloads-catalog-card h3,
 html[data-theme="light"] .downloads-toolbar h2,
 html[data-theme="light"] .downloads-card h3,
 html[data-theme="light"] .downloads-stat strong,
