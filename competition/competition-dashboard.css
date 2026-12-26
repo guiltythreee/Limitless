@@ -355,7 +355,8 @@ html[data-theme="light"] .topic-assignment{background:rgba(255,255,255,.7)}
 }
 html[data-theme="light"] .competition-page { --comp-panel:rgba(255,255,255,.96); --comp-border:#dce5ee; --comp-muted:#64778a; --comp-ink:#1d344b; --comp-accent:#397db5; }
 .competition-page::after { background:rgba(229,237,245,.72) !important; }
-.competition-page .background-art { opacity:.045 !important; filter:blur(2px); }
+/* Light artwork is intentionally visible; readable content sits on semantic panels. */
+.competition-page .background-art { opacity:.78 !important; filter:none; }
 .competition-shell { width:min(1460px,calc(100% - 320px)); margin:0 28px 0 270px; padding:28px 0 64px; }
 .competition-heading {
   padding:26px 28px 22px;
@@ -1309,6 +1310,9 @@ html[data-theme="light"] .roadmap-sequence-day{color:#227b6b}
 }
 .competition-page::after {
   background: color-mix(in srgb, var(--ll-bg) 84%, transparent) !important;
+}
+html[data-theme="light"] .competition-page::after {
+  background: color-mix(in srgb, var(--ll-bg) 16%, transparent) !important;
 }
 .competition-page :is(.safety-panel, .subject-card, .week-card, .data-section, .mock-form, .resource-card, .volume-card, .rating-panel, .settings-card, .today-panel, .recent-activity, .entry-drawer, .overview-syllabus, .mastery-guide-details, .optional-review, .roadmap-insights) {
   border-color: var(--ll-line);
