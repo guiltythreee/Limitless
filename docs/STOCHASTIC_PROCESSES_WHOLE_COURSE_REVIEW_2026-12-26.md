@@ -58,7 +58,7 @@ checks the accessibility integral for \(0<\nu<1\), and distinguishes the regular
 
 The corresponding checkpoint audit now records the same derivation. The model-specific reflecting classification is cross-checked against Mendoza-Arriaga and Linetsky (2014), Example 2.1, DOI 10.1214/13-AAP936.
 
-**Still required before publication:** verify the precise Feller boundary-test conventions and the standard CIR boundary extension against the selected specialist diffusion reference. The lesson must not imply that the scale-density calculation alone proves the classification.
+**Source verification completed in this pass:** the lesson now evaluates the accessibility integral for the regular/exit cases and the complementary entrance integral for \\(\\nu\\ge1\\), including the logarithmic threshold case \\(\\nu=1\\). The classification is cross-checked against Kallenberg, *Foundations of Modern Probability*, Theorem 20.12, and Mendoza-Arriaga–Linetsky (2014), Example 2.1. The selected textbook edition/page citation still needs final bibliographic alignment, but the previous missing speed/entrance-integral derivation has been addressed.
 
 ### P1 — Lesson 5: generator and forward-equation entry bridge
 
