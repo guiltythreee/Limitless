@@ -69,6 +69,7 @@ test("problem explorer keeps its first view compact while preserving every filte
   const tags = tagsFor(page.html);
   assert.match(page.html, /id="cf-search" type="search" placeholder="Problem name or ID"/);
   assert.match(element(tags, "cf-submission-status", "index.html"), /hidden/);
+  assert.match(element(tags, "cf-sync-codeforces", "index.html"), /aria-label="Sync Codeforces submissions"/);
   assert.match(page.html, /<summary>Learning analytics<\/summary>/);
   assert.match(page.html, /data-cf-status-tab="noted"/);
   assert.match(element(tags, "cf-status-filter", "index.html"), /hidden/);
