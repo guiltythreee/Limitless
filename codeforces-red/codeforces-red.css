@@ -1649,7 +1649,7 @@ html[data-theme="light"] #cf-home-view .cr-launch-icpc .cr-launch-action{
   .cr-topbar nav a {
     flex: 0 0 auto;
     padding: 6px 8px;
-    font-size: 10px;
+    font-size: 12px;
     white-space: nowrap;
   }
 }
