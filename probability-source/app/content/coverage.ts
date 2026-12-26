@@ -216,7 +216,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["continuous-rv","expectation-variance","limit-theorems"],
     assessmentLessonIds: ["heavy-tails-extremes"]
   },
-  { area: "Brownian motion and geometric Brownian motion", id: "brownian-motion-and-geometric-brownian-motion", blitzsteinHwang: "Beyond the textbook scope (quant extension)", ross: "Beyond the textbook scope (quant extension)", pathways: ["Stochastic", "Quant Finance"], status: "expanded", acceptance: "Gaussian increments, covariance, reflection principle, quadratic variation and geometric Brownian motion." ,
+  { area: "Brownian motion and geometric Brownian motion", id: "brownian-motion-and-geometric-brownian-motion", blitzsteinHwang: "Beyond the textbook scope (quant extension)", ross: "Beyond the textbook scope (quant extension)", pathways: ["Stochastic", "Quant Finance"], status: "expanded", acceptance: "Gaussian increments, covariance, reflection principle, quadratic variation and geometric Brownian motion; Gaussian-process covariance kernels, the Ornstein–Uhlenbeck SDE, conditional Gaussian transitions, stationary law/covariance and mean-reversion half-life." ,
     scope: "enrichment",
     referenceSections: ["Blitzstein & Hwang (2e), extension beyond ch. 13","Ross (10e), extension beyond ch. 9"],
     lessonIds: ["brownian-motion"],
@@ -257,13 +257,6 @@ export const coverageAreas: CoverageArea[] = [
     lessonIds: ["limit-theorems-deep"],
     prerequisiteLessonIds: ["generating-functions","limit-theorems"],
     assessmentLessonIds: ["limit-theorems-deep"]
-  },
-  { area: "Gaussian processes and mean-reverting models", id: "gaussian-processes-and-mean-reverting-models", blitzsteinHwang: "Beyond the textbook scope (quant extension)", ross: "Beyond the textbook scope (quant extension)", pathways: ["Stochastic", "Quant Finance"], status: "expanded", acceptance: "Gaussian-process definition and covariance kernels; Brownian covariance; OU SDE solution, conditional Gaussian transitions, stationary law/covariance and mean-reversion half-life." ,
-    scope: "enrichment",
-    referenceSections: ["Blitzstein & Hwang (2e), beyond stated scope (advanced extension)","Ross (10e), beyond stated scope (advanced extension)"],
-    lessonIds: ["brownian-motion"],
-    prerequisiteLessonIds: ["multivariate-normal"],
-    assessmentLessonIds: ["brownian-motion"]
   },
   { area: "Stochastic calculus and continuous-time pricing", id: "stochastic-calculus-and-continuous-time-pricing", blitzsteinHwang: "Beyond the textbook scope (future extension)", ross: "Beyond the textbook scope (future extension)", pathways: ["Stochastic", "Quant Finance"], status: "planned", acceptance: "Future extension: construct the Itô integral, establish quadratic variation and Itô's lemma, solve and interpret SDEs, and connect Girsanov changes of measure to risk-neutral pricing. These topics are not claimed as taught by the current Probability lessons.",
     scope: "planned",
