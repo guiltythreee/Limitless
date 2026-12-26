@@ -37,6 +37,19 @@ The eight new open-response problems in the Chapter 2 batch were independently r
 | Bayes | Sequential evidence | Prior odds 1:49 multiplied by joint likelihood ratio 4²=16 gives posterior odds 16:49 and probability 16/65. |
 | Bayes | Independence under only one hypothesis | The joint likelihoods are 0.25 under H and 0.4 under Hᶜ; equal priors give posterior 0.25/(0.25+0.4)=5/13. |
 
+## Cognitive-demand classification of the Chapter 2 batch
+
+The eight new guided problems were classified by the reasoning they require (not by their difficulty label):
+
+| Demand | Count | Problems |
+|---|---:|---|
+| Multi-step reasoning | 3 | Chain rule with conditional mixture; weighted-source posterior; sequential likelihood-ratio update |
+| Unfamiliar application | 1 | Common-cause latent-state model and marginal covariance |
+| Proofs | 2 | Conditional probability as a probability measure; posterior normalisation from a partition |
+| Counterexamples | 2 | Conditioning destroys independence; independence under only one hypothesis does not justify multiplying likelihood ratios |
+
+This is a classification of the eight-problem addition only. It is not a claim that the complete Probability bank meets the six-category target distribution; the full-bank cognitive-demand audit remains open.
+
 ## Edge-case checks
 
 1. **Memorylessness:** S(t)>0 at every finite time and properness are needed. They rule out undefined logarithms and the degenerate λ=0 case.
