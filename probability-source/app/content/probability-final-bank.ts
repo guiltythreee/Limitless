@@ -359,7 +359,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "The limit is 2/n"
       ],
       "answer": 2,
-      "explanation": "Answer (C). P(Bₙ) = 2/n, which tends to 0. By continuity from above, the limit equals the probability of the intersection ⋂ Bₙ = {1/2}, a single point, which has probability 0. Why the others are wrong: (A) The events Bₙ shrink toward the single point 1/2, which has probability 0, not 1/2. (B) Bₙ shrinks as n grows. It does not approach the whole interval. (D) 2/n is P(Bₙ) itself (for large n), which depends on n. The question asks for its limit.",
+      "explanation": "Answer (C). For n ≥ 2, P(Bₙ) = 2/n, which tends to 0. The events decrease and P(B₁) is finite, so continuity from above, the limit equals the probability of the intersection ⋂ Bₙ = {1/2}, a single point, which has probability 0. Why the others are wrong: (A) The events Bₙ shrink toward the single point 1/2, which has probability 0, not 1/2. (B) Bₙ shrinks as n grows. It does not approach the whole interval. (D) 2/n is P(Bₙ) itself (for large n), which depends on n. The question asks for its limit.",
       "difficulty": "medium",
       "source": "new-Y02"
     },
