@@ -33,7 +33,7 @@ This decision supersedes earlier destination suggestions in this ledger that ass
 | Calculus content/figures | `calculus/`, draft PR [#1180](https://github.com/guiltythreee/Limitless/pull/1180) | Keep the existing Calculus lesson/figure work intact; source integration must be additive and mathematically scoped, not a competing course rewrite. |
 | Linear Algebra | `linear-algebra-source/`; withdrawn source-driven draft [#1619](https://github.com/guiltythreee/Limitless/pull/1619) | Existing Mathematics work continues under its independent quality workflow. #1619 is withdrawn because repository-derived learner-facing changes must not be applied to Mathematics by the Quant source programme. If Quant Trading needs numerical-stability material, author the finance-facing application in Quant Trading and link to canonical Mathematics when available. |
 | Statistics | `statistics-source/` | Preserve the current canonical Statistics source and reconcile its active work before adding material. Distinguish mathematical-statistics foundations from Quant Trading's applied data diagnostics. |
-| Quant Trading | `quant-trading/` | Keep finance-facing applications here; link to Mathematics for reusable theory rather than reproducing entire academic lessons. |
+| Quant Trading | `quant-trading/`; first learner-facing source batch in draft PR [#1621](https://github.com/guiltythreee/Limitless/pull/1621) | Keep all seven-repository implementation here. PR #1621 adds a finance-facing volatility-surface construction/calibration lesson to Options & Derivatives, with static-arbitrage checks and an applied project extension. Link to Mathematics for reusable theory; do not copy canonical academic lessons. |
 
 PR heads and branch bases are snapshots, not a substitute for refreshing exact current heads before each code change. No PR is implicitly approved for merge or production publication by this ledger.
 
@@ -64,6 +64,8 @@ The destinations in the following table identify the general academic concepts t
 9. **Do not publish by implication.** No merge, taxonomy activation, assessment migration, learner-progress migration or production deployment without the appropriate explicit authorization and completed acceptance.
 
 ## Quant Trading implementation queue
+
+**Active implementation:** [PR #1621](https://github.com/guiltythreee/Limitless/pull/1621) is the first Quant Trading learner-facing batch: volatility surfaces, calibration and static-arbitrage controls. It is still draft and must pass exact-head review/CI before any merge or publish.
 
 | Quant Trading owner / topic family | Source families to compare | Required Quant Trading outcome |
 |---|---|---|
