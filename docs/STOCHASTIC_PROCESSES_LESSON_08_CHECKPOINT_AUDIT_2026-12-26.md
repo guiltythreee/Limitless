@@ -134,7 +134,7 @@ Completeness means every claim in a specified claim space can be replicated by a
 - All twelve checkpoint solutions independently derived.
 - The finite-state no-arbitrage argument uses strict positivity of state weights and explicitly includes the cash numeraire.
 - The three-state/one-risky-asset constraints cannot yield a unique strictly positive EMM; a singleton can only occur on the boundary.
-- Binomial boundary arbitrages, replication holdings and risk-neutral expectation price are derived algebraically.
+- The former binomial replication checkpoint has been removed to avoid duplicating the Quant Trading options curriculum; the revised audit checks strict positivity, conditional pricing, completeness and the continuous-time theorem scope.
 - The continuous-time FTAP is stated with its semimartingale, admissibility, sigma-martingale and local-boundedness distinctions; its full proof remains outside this solution audit.
 - Local-martingale versus true-martingale pricing requirements are kept separate.
 - No external text, exercises, solutions, code or figures are copied.
