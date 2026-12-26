@@ -71,6 +71,12 @@ assert.ok(
 );
 assert.doesNotMatch(source, /indexedDB|bookkeys-lib/i,
   "the generic cloud-sync adapter must never access Bookkeys or Lectern IndexedDB file stores");
+assert.match(schema, /enabled boolean not null default false/i,
+  "fresh-install sync remains disabled until an explicit operator action");
+assert.match(restoreGenerationMigration, /enabled boolean not null default false/i,
+  "the upgrade migration does not activate cross-device sync");
+assert.match(restoreGenerationMigration, /insert into public\\.cloud_sync_control \\(singleton, enabled\\) values \\(true, false\\)/i,
+  "the first restore-generation control row is inserted disabled");
 assert.match(schema, /revision bigint not null default 1/i,
   "existing cloud rows receive a monotonic server revision");
 assert.match(schema, /create or replace function public\.compare_and_set_user_progress[\s\S]*?p_expected_revision bigint[\s\S]*?revision = up\.revision \+ 1[\s\S]*?up\.revision = p_expected_revision/i,
