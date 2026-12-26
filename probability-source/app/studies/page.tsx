@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { lessons, pathways } from "../content";
-import { allQuestions } from "../lib/questions";
+import { activeQuestions } from "../lib/questions";
 import { useStore } from "../lib/store";
 import type { StudyProgressSnapshot } from "../../../shared/studies/contracts";
 import { summarizeStudyProgress } from "../../../shared/studies/registry";
@@ -35,7 +35,7 @@ export default function ProbabilityStudiesLanding() {
   const notStarted = lessons.filter((lesson) => byId.get(lesson.id)?.status === "not-started").length;
   const progressPercent = lessons.length ? Math.round((completed / lessons.length) * 100) : 0;
   const questionProgress = useMemo(() => {
-    const activeKeys = new Set(allQuestions.map((question) => question.key));
+    const activeKeys = new Set(activeQuestions.map((question) => question.key));
     const attempts = practiceStore.attempts.filter((attempt) => activeKeys.has(attempt.q));
     return {
       attempted: new Set(attempts.map((attempt) => attempt.q)).size,
@@ -81,7 +81,7 @@ export default function ProbabilityStudiesLanding() {
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               {[
-                ["Total Qs", allQuestions.length],
+                ["Total Qs", activeQuestions.length],
                 ["Completed", completed],
                 ["In progress", inProgress],
                 ["Not started", notStarted],
