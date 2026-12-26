@@ -111,23 +111,37 @@ There are **82 retained checkpoint prompts** across the nine drafts (5, 6, 7, 10
 
 The prompt changes and their matching solution-audit changes were committed together. No weak question was retained merely to meet a count.
 
-### Cognitive-demand status
+### Cognitive-demand status — refreshed after prompt upgrades
 
-A first-pass semantic classification of all 82 retained prompts was completed using one primary demand category per item. The classification reflects the actual work required, not the author's original labels.
+All 82 retained prompts have now been reclassified by their **primary actual demand**, after the latest transfer/synthesis upgrades. A prompt receives one category only; secondary skills are not double-counted.
 
-| Primary demand | Actual count | Actual share | Target |
+| Primary demand | Count | Share | Target |
 |---|---:|---:|---:|
-| Conceptual understanding | 19 | 23.2% | 10% |
-| Routine foundations | 13 | 15.9% | 10% |
-| Multi-step reasoning | 20 | 24.4% | 25% |
-| Unfamiliar applications | 9 | 11.0% | 25% |
-| Proofs and counterexamples | 19 | 23.2% | 15% |
-| Mixed advanced problems | 2 | 2.4% | 15% |
+| Conceptual understanding (C) | 11 | 13.4% | 10% |
+| Routine foundations (R) | 8 | 9.8% | 10% |
+| Multi-step reasoning (M) | 20 | 24.4% | 25% |
+| Unfamiliar applications (U) | 11 | 13.4% | 25% |
+| Proofs and counterexamples (P) | 21 | 25.6% | 15% |
+| Mixed advanced synthesis (A) | 11 | 13.4% | 15% |
 | **Total** | **82** | **100%** | **100%** |
 
-The bank is currently proof- and concept-heavy, with a clear shortage of unfamiliar transfer and mixed advanced synthesis. Multi-step reasoning is close to target. The next quality pass should examine whether some conceptual/routine items are genuinely needed as diagnostics and whether the existing advanced lessons can support stronger transfer/synthesis prompts without importing untaught material. Do not relabel items to improve the percentages and do not add filler to hit quotas.
+The ledger below records the primary classification for each problem number, in lesson order. These labels describe the work demanded by the current prompt, not the original author labels.
 
-**Classification refresh required:** after this first-pass count, Lesson 9 checkpoint 5 was upgraded from a one-step OU stability calculation to a multi-part transfer problem deriving the Euler chain's invariant law, stationary variance bias and an experiment that separates discretisation, burn-in and Monte Carlo errors. The total remains 82 prompts, but the category percentages above are now a historical baseline, not a current classification. Reclassify the bank before using those percentages as a readiness measure. Delete or replace prompts that merely repeat a worked example or test a theorem label without requiring the learner to reason from hypotheses.
+| Lesson | Primary-demand codes by problem number |
+|---|---|
+| 1 | P, M, U, M, P |
+| 2 | P, M, U, U, P, P |
+| 3 | M, M, M, U, M, P, P |
+| 4 | R, C, R, P, M, A, P, P, M, C |
+| 5 | R, C, M, M, M, R, P, P, U, P |
+| 6 | C, P, R, R, C, C, M, P, P, U, M |
+| 7 | M, M, U, C, R, M, P, C, A, A, C |
+| 8 | P, M, U, U, M, P, P, C, A, M, A, U |
+| 9 | R, C, U, P, A, A, A, A, A, A |
+
+**What changed in the bank:** the previous routine OU stability item became a stationary-law bias and experiment-design synthesis; the heat-equation item now derives the full centred advection–diffusion stability region; the Feynman–Kac item requires a localized proof and a valid expectation-limit condition; the OU lesson derives transition kernels and strict stationarity; the OU–CIR comparison matches moments before distinguishing laws; and Girsanov/numeraire/numerical-method prompts now require matrix range conditions, Bayes calculations, cost scaling and statistically defensible convergence diagnostics. Lesson 2 and Lesson 3 also gained joint-Gaussian and covariance-geometry transfer problems.
+
+**Remaining distribution gap:** unfamiliar applications are still materially below target (13.4% versus 25%), and proof/counterexample prompts remain above target (25.6% versus 15%). Mixed advanced synthesis is close to target (13.4% versus 15%). This is a real content gap, not a reason to relabel prompts. The next pass should identify genuinely new transfer contexts that follow from taught material, and replace redundant theorem-proof repetitions where they do not add a distinct skill. Do not add filler or alter labels merely to match percentages.
 
 ### Verification boundary
 
@@ -155,6 +169,6 @@ The nine lesson checkpoint-solution audit documents contain worked derivations f
 | Optional-sampling hypothesis precision | Corrected in this PR |
 | Continuous-time FTAP theorem specification | Publication blocker |
 | Numerical convergence/Feynman–Kac theorem precision | Significantly tightened in this PR; final primary-copy and solution-verification checks remain |
-| Problem-bank duplication pass | Corrected in this PR; first-pass cognitive-demand classification completed, transfer/synthesis gap remains |
+| Problem-bank quality and demand balance | Duplicate prompts removed; several transfer/synthesis problems upgraded; all 82 prompts reclassified; unfamiliar-application gap remains |
 
-**Decision:** retain the nine-unit architecture and continue technical corrections. Do not register or publish the subject yet. The next pass should pin primary theorem statements for Lessons 4, 6, 8 and 9, then classify the remaining prompts by actual reasoning demand and finish theorem-source verification. No taxonomy, learner route, assessment registration, progress record or production deployment is authorized by this review.
+**Decision:** retain the nine-unit architecture and continue technical corrections. Do not register or publish the subject yet. The next pass should strengthen unfamiliar applications without padding, complete the primary-source checks for Lessons 4, 5, 8 and 9, and finish second-method solution verification. No taxonomy, learner route, assessment registration, progress record or production deployment is authorized by this review.
