@@ -289,3 +289,18 @@ test("every explicit multi-select key contains distinct in-range option indexes"
     assert.ok(item.answers.every((index) => Number.isInteger(index) && index >= 0 && index < item.options.length), item.question);
   }
 });
+
+
+test("printed answer labels agree with the active single- and multi-select keys", () => {
+  const indexByLetter = { A: 0, B: 1, C: 2, D: 3 };
+  let checked = 0;
+  for (const { item } of allQuestions) {
+    const match = item.explanation.match(/Answer\\s*\\(([A-D](?:\\s*,\\s*[A-D])*)\\)/i);
+    if (!match) continue;
+    const printed = match[1].split(/\\s*,\\s*/).map((letter) => indexByLetter[letter.toUpperCase()]).sort();
+    const keyed = [...(item.answers ?? [item.answer])].sort();
+    assert.deepEqual(printed, keyed, item.source ?? item.question);
+    checked += 1;
+  }
+  assert.ok(checked >= 450, "answer-label coverage changed; review the explanation format");
+});
