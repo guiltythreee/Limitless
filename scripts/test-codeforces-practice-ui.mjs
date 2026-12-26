@@ -133,6 +133,8 @@ assert.match(offline, /mode !== 'readonly' \|\| !retryClosedRead/, "automatic cl
 assert.match(offline, /Browser detail: ' \+ detail/, "read failures expose the browser diagnostic without weakening the no-overwrite guard");
 assert.ok(browserAudit.includes("simulated closed Codeforces database connection") && browserAudit.includes("this.close()"),
   "browser acceptance closes the cached IndexedDB connection and verifies that the offline library reopens it for a read");
+assert.ok(browserAudit.includes("simulated IndexedDB failure <img") && browserAudit.includes("storage-health banner did not expose the original browser error"),
+  "browser acceptance verifies real browser-error details are displayed as safe text in the storage banner");
 assert.match(offline, /retrySave\(pack\)/, "a retried package write refreshes the offline library and status");
 assert.match(offline, /Partial copy/, "packages with unavailable statement images are not presented as complete offline copies");
 assert.match(offline, /const DB_VERSION = 3/, "offline database adds durable drafts through an additive v3 schema migration");
