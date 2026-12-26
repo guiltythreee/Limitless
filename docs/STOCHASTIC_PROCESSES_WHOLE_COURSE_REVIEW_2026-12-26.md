@@ -104,10 +104,10 @@ There are **83 retained checkpoint prompts** across the nine drafts (5, 6, 7, 10
 
 ### Redundancy corrections made in this PR
 
-1. **Lesson 1 Problem 1 vs Lesson 2 Problem 1:** removed the duplicate future-shifted Brownian predictability exercise from Lesson 2. Lesson 1 retains the foundational filtration diagnosis; Lesson 2 now focuses on integral construction, isometry, and the domain.
+1. **Lesson 1 Problem 5 vs Lesson 2 Problem 5:** removed the repeated adapted-plus-integrability theorem-hypothesis diagnosis from Lesson 1. Lesson 1 now uses a deterministic time-change application of Brownian independent increments and covariance; Lesson 2 retains the integrand-domain diagnosis where it belongs.
 2. **Lesson 6 Problems 7 and 11:** merged the tail/infinite-mean calculation into the Brownian first-passage problem and removed the repeated prompt. The corresponding duplicate solution section was removed.
 3. **Lesson 7 Problems 4 and 11:** removed the repeated Novikov-logic question; the retained question tests the sufficient-versus-necessary distinction. The solution audit was aligned.
-4. **Lesson 8 Problems 2 and 6:** replaced the second worked incomplete-market construction with a rank/null-space proof. It now derives the local family of strictly positive EMMs when payoff rank is below the number of states, and connects full rank to completeness and uniqueness. The solution audit contains the independent proof.
+4. **Lesson 8 Problems 2 and 6:** replaced the second worked incomplete-market construction with a rank/null-space proof. It now derives the local family of strictly positive EMMs when payoff rank is below the number of states, and connects full rank to completeness and uniqueness. The solution audit contains the independent proof.\n5. **Lesson 8 Problem 7 vs Problem 6:** removed the near-tautological indicator-payoff proof that equal expectations on every state claim force equal probability vectors; Problem 6 already establishes the stronger rank/null-space uniqueness and completeness relationship. Problem 7 now computes a concrete robust price interval for a non-replicable claim in a three-state incomplete market.
 
 The prompt changes and their matching solution-audit changes were committed together. No weak question was retained merely to meet a count.
 
@@ -120,8 +120,8 @@ All 83 retained prompts have now been reclassified by their **primary actual dem
 | Conceptual understanding (C) | 11 | 13.3% | 10% |
 | Routine foundations (R) | 8 | 9.6% | 10% |
 | Multi-step reasoning (M) | 20 | 24.1% | 25% |
-| Unfamiliar applications (U) | 12 | 14.5% | 25% |
-| Proofs and counterexamples (P) | 21 | 25.3% | 15% |
+| Unfamiliar applications (U) | 14 | 16.9% | 25% |
+| Proofs and counterexamples (P) | 19 | 22.9% | 15% |
 | Mixed advanced synthesis (A) | 11 | 13.3% | 15% |
 | **Total** | **83** | **100%** | **100%** |
 
@@ -129,19 +129,19 @@ The ledger below records the primary classification for each problem number, in 
 
 | Lesson | Primary-demand codes by problem number |
 |---|---|
-| 1 | P, M, U, M, P |
+| 1 | P, M, U, M, U |
 | 2 | P, M, U, U, P, P |
 | 3 | M, M, M, U, M, P, P |
 | 4 | R, C, R, P, M, A, P, P, M, C |
 | 5 | R, C, M, M, M, R, P, P, U, P, U |
 | 6 | C, P, R, R, C, C, M, P, P, U, M |
 | 7 | M, M, U, C, R, M, P, C, A, A, C |
-| 8 | P, M, U, U, M, P, P, C, A, M, A, U |
+| 8 | P, M, U, U, M, P, U, C, A, M, A, U |
 | 9 | R, C, U, P, A, A, A, A, A, A |
 
 **What changed in the bank:** the previous routine OU stability item became a stationary-law bias and experiment-design synthesis; the heat-equation item now derives the full centred advection–diffusion stability region; the Feynman–Kac item requires a localized proof and a valid expectation-limit condition; the OU lesson derives transition kernels and strict stationarity; the OU–CIR comparison matches moments before distinguishing laws; and Girsanov/numeraire/numerical-method prompts now require matrix range conditions, Bayes calculations, cost scaling and statistically defensible convergence diagnostics. Lesson 2 and Lesson 3 also gained joint-Gaussian and covariance-geometry transfer problems.
 
-**Remaining distribution gap:** unfamiliar applications are still materially below target (14.5% versus 25%), and proof/counterexample prompts remain above target (25.3% versus 15%). Mixed advanced synthesis is close to target (13.3% versus 15%). This is a real content gap, not a reason to relabel prompts. The next pass should identify genuinely new transfer contexts that follow from taught material, and replace redundant theorem-proof repetitions where they do not add a distinct skill. Do not add filler or alter labels merely to match percentages.
+**Remaining distribution gap:** unfamiliar applications are still below target (16.9% versus 25%), and proof/counterexample prompts remain above target (22.9% versus 15%). Mixed advanced synthesis is close to target (13.3% versus 15%). This is a real content gap, not a reason to relabel prompts. The next pass should identify genuinely new transfer contexts that follow from taught material, and replace redundant theorem-proof repetitions where they do not add a distinct skill. Do not add filler or alter labels merely to match percentages.
 
 ### Verification boundary
 
