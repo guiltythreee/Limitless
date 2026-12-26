@@ -3248,7 +3248,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
     {
       "question": "Which statements about independence are true? Select all that apply.",
       "options": [
-        "The product rule holds for every subcollection of size at least two.",
+        "For a mutually independent family, the product rule holds for every subcollection of size at least two.",
         "Pairwise independence guarantees independence of the full family.",
         "A null event is independent of every event.",
         "A probability-one event is independent of every event."
