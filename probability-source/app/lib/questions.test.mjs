@@ -250,3 +250,22 @@ test("the active Probability bank retains valid, unique question structure", () 
     }
   }
 });
+
+
+test("mutually exclusive event explanations handle the null-event edge case", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const item = bySource.get("priority-me-07");
+  assert.ok(item);
+  assert.equal(item.answer, 0);
+  assert.match(item.explanation, /if P\\(B\\)>0/);
+  assert.match(item.explanation, /if P\\(B\\)=0/);
+});
+
+test("defect-category complement question states that the categories are not exhaustive", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const item = bySource.get("priority-me-08");
+  assert.ok(item);
+  assert.equal(item.answer, 1);
+  assert.match(item.question, /An item may have none of them/);
+  assert.match(item.explanation, /complement, 0\\.85/);
+});
