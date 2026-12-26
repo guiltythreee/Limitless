@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DEGREE_COURSES, HONORS_REQUIREMENT_NOTE } from "../app/degree-planner/catalog.ts";
+import { DEGREE_COURSES, HONORS_REQUIREMENT_NOTE, PROGRAMME_ELECTIVE_POOL, PROGRAMME_SEMESTER_PLAN } from "../app/degree-planner/catalog.ts";
 import {
   calculateDegreePlanMetrics,
   calculateWeeklyAllocations,
@@ -39,6 +39,39 @@ assert.ok(HONORS_REQUIREMENT_NOTE.includes("15 additional credits"));
 assert.ok(DEGREE_COURSES.some((course) => course.category === "Basic Science Core"));
 assert.ok(DEGREE_COURSES.some((course) => course.category === "Programme Specific Elective"));
 assert.ok(DEGREE_COURSES.some((course) => course.category === "Minor Course"));
+assert.equal(PROGRAMME_SEMESTER_PLAN.length, 8, "the official plan must use eight actual semesters");
+assert.deepEqual(PROGRAMME_SEMESTER_PLAN.map((item) => item.semester), [1, 2, 3, 4, 5, 6, 7, 8]);
+const courseByCode = new Map(DEGREE_COURSES.map((course) => [course.code, course]));
+for (const semester of PROGRAMME_SEMESTER_PLAN) {
+  assert.ok(semester.courseCodes.length > 0, "Semester " + semester.semester + " must contain assigned courses");
+  for (const code of semester.courseCodes) {
+    assert.ok(courseByCode.has(code), "Semester " + semester.semester + " references unknown catalogue course " + code);
+  }
+}
+const semesterCredits = (semester) => {
+  const row = PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === semester);
+  return row.courseCodes.reduce((sum, code) => sum + courseByCode.get(code).credits, 0);
+};
+assert.equal(semesterCredits(2), 23);
+assert.equal(semesterCredits(3), 18);
+assert.equal(semesterCredits(4), 23);
+assert.equal(semesterCredits(5), 21);
+assert.equal(semesterCredits(6), 15, "Semester 6 subtotal excludes unassigned elective slots");
+assert.equal(semesterCredits(7), 23, "Semester 7 subtotal excludes its unassigned elective slot");
+assert.equal(semesterCredits(8), 3, "Semester 8 subtotal excludes unassigned elective slots");
+assert.deepEqual(PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === 3).courseCodes,
+  ["ME200", "WO200", "MT200", "MT201", "MT202", "MT203"]);
+assert.deepEqual(PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === 4).courseCodes,
+  ["MT251", "MT252", "MT253", "MT254", "MT255", "MT256"]);
+assert.ok(PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === 2).courseCodes.includes("CY110"));
+assert.ok(PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === 2).courseCodes.includes("CY111"));
+assert.ok(PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === 2).courseCodes.includes("MT160"));
+assert.equal(PROGRAMME_ELECTIVE_POOL.length, 21);
+assert.ok(PROGRAMME_ELECTIVE_POOL.some((course) => course.code === "MT493"));
+assert.ok(PROGRAMME_ELECTIVE_POOL.every((course) =>
+  !PROGRAMME_SEMESTER_PLAN.some((semester) => semester.courseCodes.includes(course.code))),
+"programme-specific electives must remain unassigned unless the suggested plan names a course");
+
 
 const entry = (code, semester, credits, gradePoint, gpaIncluded = true, difficulty = 3, confidence = 3) => ({
   id: code.toLowerCase() + "-s" + semester, code, title: code, credits, category: "test",
