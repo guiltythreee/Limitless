@@ -145,7 +145,17 @@ x^{1-\nu}x^{\nu-1}=1.
 \]
 The Feller accessibility integral \(\int_0^\varepsilon(s(x)-s(0))m(x)\,dx\) is therefore finite: zero is accessible. The speed density is also integrable at zero when \(\nu>0\), so this is a regular boundary. For the standard nonnegative CIR solution, the boundary behaviour is instantaneously reflecting; it is not absorbing.
 
-For \(\nu\geq1\), the scale integral diverges, so zero is inaccessible from the interior. The speed density remains integrable near zero, giving the entrance classification. For \(\nu=0\), the scale integral is finite but \(m(x)\asymp x^{-1}\) is not integrable at zero; this is the exit/absorbing case, consistent with \(\theta=0\) and the fact that both coefficients vanish at zero.
+For \(\nu\geq1\), the scale integral diverges and \(S(0)=-\infty\), so zero is inaccessible from the interior. To verify the entrance rather than natural classification, use the complementary Feller integral
+\[
+N_0=\int_0^\varepsilon (S(\varepsilon)-S(x))m(x)\,dx.
+\]
+For \(\nu>1\), \(S(\varepsilon)-S(x)\asymp x^{1-\nu}\) and \(m(x)\asymp x^{\nu-1}\), so the integrand is bounded near zero. At \(\nu=1\), the scale difference is of logarithmic order and \(m(x)\asymp1\), so \(\int_0^\varepsilon|\log x|dx<\infty\). Thus \(N_0<\infty\), giving an entrance boundary.
+
+For \(\nu=0\), \(S(0)\) is finite and \(S(x)-S(0)\asymp x\), while \(m(x)\asymp x^{-1}\). The accessibility integral
+\[
+\int_0^\varepsilon (S(x)-S(0))m(x)\,dx
+\]
+is finite, but the speed mass \(\int_0^\varepsilon m(x)dx\) is infinite; this is the exit case. When \(\theta=0\), both CIR coefficients vanish at zero, so the standard nonnegative solution is absorbed after hitting it.
 
 | Parameter regime | Scale/speed classification at zero | Behaviour for the standard CIR solution |
 |---|---|---|
