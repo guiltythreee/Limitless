@@ -1589,7 +1589,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "priority-me-07"
     },
     {
-      "question": "A quality-control system classifies every item into exactly one of three defect categories A, B or C. P(A)=0.08, P(B)=0.05 and P(C)=0.02. What is the probability an item has no listed defect?",
+      "question": "Three mutually exclusive defect types A, B and C have probabilities 0.08, 0.05 and 0.02. An item may have none of these defects. What is the probability that an item has none of the listed defects?",
       "options": [
         "0.15",
         "0.85",
@@ -1597,7 +1597,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "0.99"
       ],
       "answer": 1,
-      "explanation": "The categories are mutually exclusive and exhaustive for listed defects, so P(A∪B∪C)=0.08+0.05+0.02=0.15. The probability of no listed defect is the complement, 0.85. Why the other options are wrong: (A) This is the probability of at least one listed defect, not no listed defect. (C) It adds an unsupported extra 0.05. (D) It subtracts only one listed category and ignores the other two.",
+      "explanation": "The three listed defect events are mutually exclusive, so P(A∪B∪C)=0.08+0.05+0.02=0.15. They are not exhaustive: an item may have none of them. The complement therefore has probability 1−0.15=0.85. Why the other options are wrong: (A) This is the probability of at least one listed defect, not no listed defect. (C) It adds an unsupported extra 0.05. (D) It subtracts only one listed category and ignores the other two.",
       "difficulty": "easy",
       "source": "priority-me-08"
     }
