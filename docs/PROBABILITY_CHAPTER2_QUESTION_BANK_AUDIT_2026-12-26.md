@@ -99,12 +99,12 @@ I independently recalculated the keyed results from the prompt data for all 11 `
 | `total-probability:0` / `new-R01` | (0.6(0.01)+0.3(0.03)+0.1(0.10)=0.025) | Keyed 0.025 |
 | `total-probability:1` / `new-R03` | (0.3(0)+0.7(5)=3.5) minutes | Keyed 3.50 |
 | `total-probability:2` / `legacy-319` | (0.75(0.02)+0.25(0.06)=0.03) | Keyed 3% |
-| `total-probability:3` / `new-V01` | (rac12(3.5)+rac12(7)=5.25) | Keyed 5.25 |
+| `total-probability:3` / `new-V01` | `0.5(3.5)+0.5(7)=5.25` | Keyed 5.25 |
 | `total-probability:4` / `new-V02` | By symmetry, second-card ace probability (4/52=1/13) | Keyed 1/13 |
 | `total-probability:5` / `new-R02` | (0.1(0.10)/0.025=0.4) | Keyed 0.400 |
 | `total-probability:6` / `legacy-320` | (0.009/(0.009+0.0495)=2/13approx0.1538) | Keyed 15.4% |
 | `total-probability:7` / `new-M02` | (0.2(0.05)/[0.5(0.01)+0.3(0.02)+0.2(0.05)]=10/21) | Keyed 0.476 |
-| `total-probability:8` / `new-V03` | (P(6	ext{-sided}mid5)=(1/6)/(1/6+1/12)=2/3) | Keyed 2/3 |
+| `total-probability:8` / `new-V03` | `P(6-sided die | observed 5)=(1/6)/(1/6+1/12)=2/3` | Keyed 2/3 |
 | `total-probability:9` / `ch2-total-probability-01` | (P(D)=0.33), (P(B_3mid D)=0.16/0.33=16/33) | Keyed ((0.33,16/33)) |
 | `total-probability:10` / `ch2-total-probability-02` | Partition disjointness and exhaustiveness imply (sum_iP(B_imid E)=1) | Keyed partition condition |
 
@@ -149,7 +149,7 @@ I checked the remaining 46 Chapter 2 prompts against their keyed answers and wor
 | `conditional:3` / `partitions-total-probability-b04` | ( (0.2+0.5+0.9)/3=8/15). |
 | `conditional:4` / `new-P02` | (1/2) under the explicitly uninformed random-host protocol. |
 | `conditional:5` / `new-N03` | (7/11). |
-| `conditional:6` / `new-N05` | (P(A	ext{ pardoned}mid	ext{guard says B})=1/3) under the stated guard rule. |
+| `conditional:6` / `new-N05` | `P(A pardoned | guard says B)=1/3` under the stated guard rule. |
 | `conditional:7` / `new-N06` | (1/2) when a uniformly selected child opens the door and is a boy. |
 | `conditional:8` / `new-F10` | (2/3), by counting the three equally likely gold-coin faces. |
 | `conditional:9` / `conditional-b07` | (1/17). |
@@ -249,17 +249,11 @@ The exact duplicate one-head double-headed-coin question has now been retired fr
 - Canonical active copy retained: `bayes:0` (`repair-348`).
 - Replacement appended, not inserted: `conditional-independence:25` (`ch2-independence-03`).
 
-The replacement uses a binary Markov chain with factorisation (P(X,Y,Z)=P(X)P(Ymid X)P(Zmid Y)). It asks for both (P(X=1,Z=1mid Y=1)) and (P(X=1,Z=1)). The independent derivation is:
-[
-P(Y=1)=	frac12,qquad P(X=1mid Y=1)=	frac34,
-]
-[
-P(X=1,Z=1 | Y=1)=(3/4)(4/5)=0.60,
-]
-[
-P(X=1,Z=1)=0.5[(3/4)(4/5)+(1/4)(1/5)]=0.325.
-]
-The pair is therefore ((0.60,0.325)). The item tests conditional independence from a Markov factorisation and distinguishes it from marginal dependence.
+The replacement uses a binary Markov chain with factorisation `P(X,Y,Z)=P(X)P(Y|X)P(Z|Y)`. It asks for both `P(X=1,Z=1 | Y=1)` and `P(X=1,Z=1)`. The independent derivation is:
+- `P(Y=1)=1/2`, so `P(X=1 | Y=1)=3/4`.
+- `P(X=1,Z=1 | Y=1)=(3/4)(4/5)=0.60`.
+- `P(X=1,Z=1)=0.5[(3/4)(4/5)+(1/4)(1/5)]=0.325`.
+The pair is therefore `(0.60,0.325)`. The item tests conditional independence from a Markov factorisation and distinguishes it from marginal dependence.
 
 ### Catalogue and progress contract
 
