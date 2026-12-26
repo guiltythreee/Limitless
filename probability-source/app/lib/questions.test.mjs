@@ -1466,6 +1466,9 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   for (const [lessonId, count] of Object.entries(expectedCounts)) {
     assert.equal(allQuestions.filter((question) => question.lessonId === lessonId).length, count);
   }
+  const chapter2 = allQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
+  assert.equal(chapter2.length, 69);
+  assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 69);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
     "ch2-conditional-02": "conditional:20",
