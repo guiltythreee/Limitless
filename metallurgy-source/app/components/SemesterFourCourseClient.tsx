@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SiteHeader from "../platform/SiteHeader";
 import LessonView from "../courses/LessonView";
+import CoursePracticeWorkspace, { type CoursePracticeItem } from "./CoursePracticeWorkspace";
 import type { CourseContentIndex } from "../courses/content-index";
 import { loadCourseLessons } from "../platform/course-lessons";
 import { useCourseLessons } from "../platform/useCourseLessons";
@@ -14,6 +15,7 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
   const course = SEMESTER_FOUR_COURSES.find((item) => item.code === courseCode);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [activeTopic, setActiveTopic] = useState("l1");
+  const [mode, setMode] = useState<"lessons" | "practice">("lessons");
   const bundleRef = useRef<{ code: string; promise: Promise<Record<string, unknown>> } | null>(null);
 
   useEffect(() => {
@@ -56,6 +58,14 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
   }, [course, index, fetchLesson]);
 
   const { items, error, retry } = useCourseLessons(load, Boolean(course));
+  const practiceItems = useMemo<CoursePracticeItem[]>(() => (items ?? []).flatMap((item) =>
+    (item.lesson.exercises ?? []).map((exercise, index) => ({
+      id: `${item.topicId}:q${index + 1}`,
+      lessonTitle: item.lesson.title,
+      prompt: exercise.prompt,
+      solution: exercise.solution,
+    })),
+  ), [items]);
   const current = items?.find((item) => item.topicId === activeTopic) ?? items?.[0];
   const currentIndex = course?.topics.findIndex((topic) => topic.id === (current?.topicId ?? activeTopic)) ?? 0;
 
@@ -86,7 +96,7 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
                 type="button"
                 className={"semester-course " + ((current?.topicId ?? activeTopic) === topic.id ? "is-active" : "")}
                 aria-current={(current?.topicId ?? activeTopic) === topic.id ? "step" : undefined}
-                onClick={() => setActiveTopic(topic.id)}
+                onClick={() => { setMode("lessons"); setActiveTopic(topic.id); }}
               >
                 <span className="semester-course-symbol">{String(index + 1).padStart(2, "0")}</span>
                 <span className="semester-course-copy"><strong>{topic.title}</strong><small>Lesson {index + 1}</small></span>
@@ -117,6 +127,10 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
               <div><strong>{course.credits}</strong><span>Credits</span></div>
             </div>
           </div>
+          <nav className="semester-course-modes" aria-label="Course activities">
+            <button type="button" className={mode === "lessons" ? "is-active" : ""} aria-pressed={mode === "lessons"} onClick={() => setMode("lessons")}>Lessons</button>
+            <button type="button" className={mode === "practice" ? "is-active" : ""} aria-pressed={mode === "practice"} disabled={items === null || practiceItems.length === 0} onClick={() => setMode("practice")}>Practice <span>{practiceItems.length}</span></button>
+          </nav>
           {items === null ? <section className="semester-course-panel"><p className="semester-empty">Loading lesson content…</p></section> : null}
           {error ? (
             <section className="semester-course-panel" role="alert">
@@ -124,7 +138,9 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
               <button className="btn" type="button" onClick={retry}>Retry loading lessons</button>
             </section>
           ) : null}
-          {current ? (
+          {mode === "practice" && items !== null && !error ? (
+            <CoursePracticeWorkspace courseCode={course.code} items={practiceItems} />
+          ) : current && mode === "lessons" ? (
             <>
               <div className="semester-lesson-heading">
                 <div><span className="semester-eyebrow">LESSON {currentIndex + 1} OF 6</span><h2>{current.lesson.title}</h2></div>
@@ -137,7 +153,7 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
                 <button type="button" className="btn btn-gold" disabled={currentIndex === course.topics.length - 1} onClick={() => setActiveTopic(course.topics[currentIndex + 1].id)}>Next lesson →</button>
               </div>
             </>
-          ) : items !== null && !error ? <section className="semester-course-panel"><p className="semester-empty">No lesson content is available for this course yet.</p></section> : null}
+          ) : mode === "lessons" && items !== null && !error ? <section className="semester-course-panel"><p className="semester-empty">No lesson content is available for this course yet.</p></section> : null}
         </main>
       </div>
     </div>

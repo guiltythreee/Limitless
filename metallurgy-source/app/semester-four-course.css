@@ -16,3 +16,26 @@
 .lesson-checkpoint{padding:1rem;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--panel) 88%,transparent)}
 .lesson-checkpoint h3{margin-top:0}
 @media(max-width:620px){.semester-lesson-navigation{flex-wrap:wrap}.semester-lesson-navigation span{order:-1;width:100%;text-align:center}.semester-course-hub .semester-sidebar{max-height:none}}
+
+
+.semester-course-modes{display:flex;gap:.5rem;max-width:1160px;margin:0 auto 1.25rem;padding:.25rem;border:1px solid var(--line);border-radius:10px;background:var(--panel);width:max-content}
+.semester-course-modes button{display:inline-flex;align-items:center;gap:.5rem;min-height:40px;padding:.55rem .9rem;border:0;border-radius:7px;background:transparent;color:var(--body);font:inherit;font-size:.85rem;cursor:pointer}
+.semester-course-modes button.is-active{background:var(--inset);color:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.semester-course-modes button:disabled{opacity:.45;cursor:not-allowed}
+.semester-course-modes button span{color:var(--dim);font-size:.75rem}
+.course-practice-workspace{max-width:1160px;margin:0 auto 2rem;padding:1.25rem;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.course-practice-header{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.course-practice-header h2{margin:.35rem 0;color:var(--paper);font:500 clamp(1.35rem,2.5vw,2rem)/1.25 Georgia,serif}
+.course-practice-header p{max-width:68ch;margin:.4rem 0 0;color:var(--body);font-size:.9rem;line-height:1.65}
+.course-practice-count{flex:none;color:var(--dim);font-size:.82rem}
+.course-practice-context{margin:1.1rem 0 .5rem;color:var(--gold);font-size:.8rem;font-weight:650}
+.course-practice-question{padding:1rem;border:1px solid var(--line);border-radius:10px;background:var(--inset)}
+.course-practice-prompt{color:var(--paper);font-size:1rem;line-height:1.75}
+.course-practice-question label{display:block;margin:1.2rem 0 .45rem;color:var(--body);font-size:.88rem;font-weight:650}
+.course-practice-question textarea{display:block;width:100%;min-height:150px;padding:.85rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--paper);font:inherit;line-height:1.6;resize:vertical}
+.course-practice-question textarea:focus-visible,.semester-course-modes button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.course-practice-actions{display:flex;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin-top:1rem}
+.course-practice-solution{margin-top:1.25rem;padding:1rem;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--body);line-height:1.7}
+.course-practice-solution h3{margin:0 0 .75rem;color:var(--paper);font-size:1rem}
+.course-practice-storage{margin:.9rem 0 0;color:var(--dim);font-size:.75rem}
+@media(max-width:620px){.course-practice-workspace{padding:.75rem}.course-practice-header{align-items:flex-start;flex-direction:column}.course-practice-count{order:-1}.course-practice-actions{display:grid;grid-template-columns:1fr 1fr}.course-practice-actions .btn:last-child{grid-column:1/-1}.semester-course-modes{width:100%}.semester-course-modes button{flex:1;justify-content:center}}
