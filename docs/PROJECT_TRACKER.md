@@ -5,7 +5,7 @@
 - Cumulative authored material: 36/36 lessons, 72/72 worked examples, 216/216 solved practice items, 60/60 checkpoint questions and 36/36 project/lab briefs. The blueprint target remains 10 cumulative checkpoint questions per course (60 total); lesson checkpoints are not a substitute for the complete assessment bank.
 - Numerical calculations and units were checked independently. Data are illustrative; no lab/plant data or independent subject-matter certification is claimed.
 - Reuse decision: **Borrow** the existing Metallurgy course engine, registry/manifests, lesson parser, question-quality system and canonical Studies registration for future native implementation. No parallel registry, schema, question bank or progress store. Documentation-only; no Semester 4 learner route or production deployment.
-- Mainline base at refresh: `36ffb74885a1babde6004d8c1ced0750735bc02a`. Prior PR branch remains preserved.
+- Initial refresh base: `36ffb74885a1babde6004d8c1ced0750735bc02a`; current verified main: `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`. Prior PR branch remains preserved.
 
 ---
 # Current verified checkpoint — 26 December 2026 (Probability CI complete; semantic audit still open)
