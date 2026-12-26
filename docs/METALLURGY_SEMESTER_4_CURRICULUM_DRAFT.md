@@ -44,6 +44,27 @@ Every lesson should:
 
 Practice should progress through: direct concept checks; routine calculations; interpretation of real diagrams/data; multi-step engineering problems; and one unfamiliar transfer problem. Every exercise needs a checked key and a solution that teaches the method, not merely the final number. Numerical solutions must state units, significant figures and assumptions.
 
+### Framework application and outcome-to-assessment traceability
+
+The applicable curriculum-design references have been translated into the following decisions rather than treated as a decorative bibliography:
+
+- **UGC LOCF / Curriculum and Credit Framework:** course outcomes use observable engineering verbs (calculate, interpret, select, compare, construct and evaluate). The course plans state prerequisites and distinguish core outcomes from enrichment.
+- **Constructive alignment (Carnegie Mellon Eberly Center):** each course outcome is taught in the six-lesson sequence, demonstrated in the worked-example bank, practised in the solved exercise bank, sampled by cumulative checkpoints and applied in project briefs.
+- **How People Learn II:** each lesson ends with retrieval; later lessons revisit earlier models in mixed engineering contexts; the six-course project briefs require transfer beyond a single formula.
+- **CAST UDL Guidelines 3.0:** equations define symbols and units; quantitative explanations use intermediate steps; diagram- and data-dependent tasks must include readable labels, text alternatives or tabular data when native course content is implemented.
+- **ABET Engineering Criteria 2026–2027:** engineering-tool use, design trade-offs, uncertainty and environmental constraints are represented in applied briefs. This is a design benchmark only, not a claim of ABET accreditation or programme compliance.
+
+| Course outcome family | Teaching evidence | Demonstration and practice evidence | Independent/cumulative evidence |
+| --- | --- | --- | --- |
+| MT251: formulate conservation/transport models; calculate flow, heat and mass transfer; critique coupled models | Lessons 1–6; formula sheets and worked examples in all six tranches | 36 solved lesson exercises; MT251-P1 to P6 | Six lesson checkpoints plus four additional cumulative questions 7–10 |
+| MT252: apply phase rule/lever rule; interpret binary/ternary equilibria; predict microstructures and validate diagrams | Lessons 1–6, including invariant reactions, non-equilibrium transformations and ternary tie triangles | 36 solved lesson exercises; MT252-P1 to P6 | Six lesson checkpoints plus four additional cumulative questions 7–10 |
+| MT253: balance extraction routes; compare pyro-/hydro-/electrometallurgy; assess recovery and sustainability | Lessons 1–6 from ore characterisation through nickel/process selection | 36 solved lesson exercises; MT253-P1 to P6 | Six lesson checkpoints plus four additional cumulative questions 7–10 |
+| MT254: identify phases/structures; interpret XRD, SEM, EPMA and TEM evidence | Lessons 1–6 from crystallography and Bragg geometry through TEM/electron diffraction | 36 solved lesson exercises; MT254-P1 to P6 | Six lesson checkpoints plus four additional cumulative questions 7–10 |
+| MT255: select analytical methods; interpret thermal, spectroscopic, elemental and surface measurements; quantify uncertainty | Lessons 1–6 from calibration foundations through integrated method selection | 36 solved lesson exercises; MT255-P1 to P6 | Six lesson checkpoints plus four additional cumulative questions 7–10 |
+| MT256: specify sensors; quantify measurement uncertainty; analyse and validate feedback loops | Lessons 1–6 from metrology through integrated process instrumentation | 36 solved lesson exercises; MT256-P1 to P6 | Six lesson checkpoints plus four additional cumulative questions 7–10 |
+
+**Review boundary:** the authored examples and solutions have received arithmetic, unit and internal-consistency checks. That is not an independent subject-matter review or a cold-solvability audit. Before native publication, an independent metallurgical engineering reviewer must test that a learner can solve the core problems using only prior course content, confirm the relevant NITK admission-batch syllabus and review all instrument/laboratory assumptions. Any diagrams, micrographs and experimental datasets used in native lessons must be sourced or created with appropriate rights and clearly labelled; synthetic datasets remain synthetic.
+
 ### Scope labels
 
 - **Core:** required for the stated NITK course scope.
