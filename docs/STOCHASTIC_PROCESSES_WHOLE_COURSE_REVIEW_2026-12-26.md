@@ -70,7 +70,9 @@ The corresponding checkpoint audit now records the same derivation. The model-sp
 
 **Finding:** the draft is appropriately cautious: failure of the sufficient modulus criterion is not treated as proof of non-uniqueness. The checkpoint audit verifies the criterion's implication, not the exact uniqueness classification for every \(\alpha\in(0,\tfrac12)\).
 
-**Required correction:** pin the exact theorem statement and hypotheses to a primary source, including the modulus condition, drift regularity, solution framework and conclusion. Keep the question's current caution; do not upgrade a sufficient criterion into an if-and-only-if result.
+**Correction made in this PR:** Lesson 4 now states the one-dimensional sufficient modulus criterion with its key hypotheses: a drift Lipschitz in the state uniformly over time, a non-decreasing diffusion modulus \(\rho\) vanishing at zero, and the divergence condition \(\int_{0+}\rho(u)^{-2}du=\infty\). It applies the test to \(\sigma(x)=|x|^\alpha\) and explicitly distinguishes the range where the criterion proves uniqueness from the range where it is inconclusive. The weak-existence/pathwise-uniqueness Yamada–Watanabe principle is kept conceptually separate from this modulus criterion.
+
+**Source status:** Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, Chapter 5 (Yamada–Watanabe results, section beginning p. 308), and Revuz–Yor, *Continuous Martingales and Brownian Motion*, Chapter IX, §3, are now identified as theorem-checking references. Exact theorem numbering and pagination must still be verified against the selected editions. The exact pathwise-uniqueness classification below the modulus threshold is not claimed.
 
 ### P1 — Lesson 6: bounded optional sampling
 
@@ -147,7 +149,7 @@ The nine lesson checkpoint-solution audit documents contain worked derivations f
 | Checkpoint-solution coverage | Derivations exist for all lessons; second-method verification remains open |
 | CIR boundary derivation | Improved in this PR; specialist-source verification remains |
 | Generator/forward-equation prerequisite bridge | Corrected in this PR; retain source/regularity review |
-| SDE theorem and Yamada–Watanabe source precision | Needs work |
+| SDE theorem and Yamada–Watanabe source precision | Criterion hypotheses made explicit; exact primary-edition theorem numbering and broader classification remain open |
 | Optional-sampling hypothesis precision | Corrected in this PR |
 | Continuous-time FTAP theorem specification | Publication blocker |
 | Numerical convergence/Feynman–Kac theorem precision | Significantly tightened in this PR; final primary-copy and solution-verification checks remain |
