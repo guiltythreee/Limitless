@@ -67,7 +67,12 @@ async function makeEpub() {
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
   <head><title>Contents</title></head>
   <body><nav epub:type="toc"><h1>Contents</h1><ol>
-    <li><a href="chapter-one.xhtml">Chapter One</a></li>
+    <li><a href="chapter-one.xhtml">Chapter One</a>
+      <ol>
+        <li><a href="chapter-one.xhtml#section-two">Section Two</a></li>
+        <li><a href="chapter-one.xhtml#section-three">Section Three</a></li>
+      </ol>
+    </li>
     <li><a href="chapter-two.xhtml">Chapter Two</a></li>
   </ol></nav></body>
 </html>`);
@@ -88,7 +93,7 @@ async function makeEpub() {
   zip.file("OEBPS/chapter-one.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
   <head><title>Chapter One</title><link rel="stylesheet" href="styles/book.css"/></head>
-  <body><h1>Chapter One</h1><p id="epub-one">The first chapter contains a distinctive passage for highlighting and note anchoring.</p><p>More reading text.</p><p><a href="notes.xhtml#footnote">Read the linked footnote.</a></p><img src="images/one.svg" alt="Chapter one diagram"/></body>
+  <body><h1 id="section-one">Chapter One</h1><p id="epub-one">The first chapter contains a distinctive passage for highlighting and note anchoring.</p><h2 id="section-two">Section Two</h2><p>Second section content for subsection navigation.</p><h2 id="section-three">Section Three</h2><p>Third section content for active subsection tracking.</p><p>More reading text.</p><p><a href="notes.xhtml#footnote">Read the linked footnote.</a></p><img src="images/one.svg" alt="Chapter one diagram"/></body>
 </html>`);
   zip.file("OEBPS/chapter-two.xhtml", `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
@@ -479,6 +484,17 @@ try {
   });
   assert.deepEqual(annotationSnapshotAfterExport, annotationSnapshotBeforeExport, "chapter export must preserve existing CFI annotations and attachments");
   await page.getByRole("button", { name: "Continue reading", exact: true }).click();
+  await contentsNav.getByRole("button", { name: "Section Two", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Section Two");
+  await contentsTab.click();
+  await page.waitForFunction(() => document.querySelector('.lc-epub-contents-list [aria-current="location"]')?.textContent === "Section Two",
+    { timeout: 8_000 });
+  const sectionTwoFrame = await frameContaining("#section-two");
+  await sectionTwoFrame.locator("#section-two").scrollIntoViewIfNeeded();
+  await sectionTwoFrame.locator("#section-three").scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('.lc-epub-contents-list [aria-current="location"]')?.textContent === "Section Three",
+    { timeout: 8_000 });
+
   await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
   const chapterTwoFrame = await frameContaining("#epub-two");
   await chapterTwoFrame.locator("#epub-two").waitFor({ timeout: 15_000 });
