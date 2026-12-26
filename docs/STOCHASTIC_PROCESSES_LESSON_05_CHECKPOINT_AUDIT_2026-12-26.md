@@ -161,9 +161,34 @@ This is the square-root modulus covered by the Yamada–Watanabe pathwise-unique
 \]
 Together with the standard existence result for the CIR equation, this yields a unique nonnegative strong solution. The argument is specialised; it is not an application of global Lipschitz continuity.
 
-## 9. OU and CIR with matching drift
+## 9. Matched-moment OU and CIR comparison
 
-Both have drift \(\kappa(\theta-x)\), but their diffusion coefficients differ. OU has constant additive noise and state space \(\mathbb R\); it can cross below zero and has a Gaussian invariant law. CIR has square-root noise, state space \([0,\infty)\), and a boundary at zero whose attainability depends on the Feller ratio. For \(\theta>0\), its invariant law is Gamma. Equal drift and mean-reversion parameters therefore do not determine support, boundary classification or invariant distribution; the diffusion coefficient matters.
+The OU invariant law is
+\[
+N\!\left(\theta,\frac{\eta^2}{2\kappa}\right),
+\]
+while the CIR invariant law is Gamma with shape and scale
+\[
+\nu=\frac{2\kappa\theta}{\sigma^2},
+\qquad
+s=\frac{\sigma^2}{2\kappa}.
+\]
+Its mean and variance are \(\nu s=\theta\) and \(\nu s^2=\theta\sigma^2/(2\kappa)\). To match the invariant variances, require
+\[
+\frac{\eta^2}{2\kappa}=\frac{\theta\sigma^2}{2\kappa},
+\qquad\boxed{\eta^2=\theta\sigma^2.}
+\]
+Write the common variance as \(v\). Then the CIR parameters become
+\[
+\nu=\frac{\theta^2}{v},\qquad s=\frac v\theta.
+\]
+The first two moments match by construction, but the laws do not. The OU law is supported on all of \(\mathbb R\) and has zero skewness. The CIR Gamma law is supported on \((0,\infty)\) and has skewness
+\[
+\frac{2}{\sqrt\nu}=\frac{2\sqrt v}{\theta}>0.
+\]
+Thus support and the third standardized moment already distinguish them.
+
+The same shape parameter is the Feller ratio. For \(\nu\ge1\), zero is inaccessible from an interior start; for \(0<\nu<1\), zero is attainable (regular, with the standard nonnegative CIR extension instantaneously reflecting). The OU process has constant nondegenerate additive noise on \(\mathbb R\), so zero is not a boundary of its state space and no corresponding boundary classification applies.
 
 ## 10. Degenerate case \(\theta=0\)
 
