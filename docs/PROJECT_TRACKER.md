@@ -1,3 +1,36 @@
+# Current verified checkpoint — 26 December 2026 (Probability CI complete; semantic audit still open)
+
+**Verified main before this checkpoint:** `1624e7d8f588e90e46b36d6380750e48cccde808`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
+
+## Merged mainline
+
+- Mathematics Content Standard PR #1556 is merged.
+- Logical Reasoning export PR #1559 is merged.
+- Project tracker checkpoint PR #1564 is merged.
+- The release workflows for #1556 and #1559 passed static freshness validation. The actual Worker deployment and production smoke steps were skipped, and the live-site marker succeeded. No new Worker deployment/version was created for those merges.
+- #1564 changed only this tracker. No production release was triggered.
+
+## Probability curation — all structural/browser checks pass; deliberately blocked
+
+- [PR #1558](https://github.com/guiltythreee/Limitless/pull/1558) targets main, is Draft and carries the `blocked` label. Head: `732fb42bc96f98b4123a59f5e717065e2e1e2c68`; base: `1624e7d8f588e90e46b36d6380750e48cccde808`; 26 Probability-owned/supporting files.
+- Final bank: 631 questions across 63 published lesson IDs. Curation accounting: 96 new reasoning items, 3 promoted items, 16 replacements and 35 removals. Unique-stem comparison: 115 new stems and 51 old stems removed/replaced (net +64).
+- Exact-head Probability build, Content Processing Engine, generated Studies catalogue, shared-study tests, navigation contract and backlog synchronization passed.
+- Site visual-quality acceptance passed all 126 cases across 21 routes, light/dark themes, desktop/mobile and 200% reflow. There were zero failed cases, zero serious findings and zero critical findings. Probability desktop, dark-mobile, practice and 200% reflow screenshots were inspected; no material visual regression was found.
+- Open-source tooling validation passed: Python verifiers, browser-quality, OSV differential scan, workflow security, EPUB quality, JupyterLite build and integration health. The Agent PR evidence gate passed on the previous ready-for-review head; the PR was then returned to Draft/blocked so structural checks cannot auto-merge it.
+- Manual mathematical review covered a broad sample across event algebra/counting, Bayes, Markov chains, PGFs, Poisson laws, order statistics, CLT/delta method, martingales, Brownian motion, measure theory, Gaussian models, copulas, Pareto tails and measure change. A genuine defect-category wording ambiguity was corrected. Markov hitting-time finiteness assumptions and antithetic-correlation terminology were clarified.
+- All 40 audited numeric-answer fixtures and seven numeric items without explicit precision passed. The optional deterministic 30,000-path Poisson simulation demo passed locally.
+- Seven upstream repositories were screened. Two MIT-licensed sources are selected as references with full licence notices retained; two AGPL and three unlicensed repositories remain research-only. No expressive upstream text, exercises, notebooks, figures or code were copied.
+- **Merge blocker:** the complete 631-question bank has not received an independent semantic and cold-solvability audit. Keep #1558 Draft/blocked until that work is complete. The current evidence does not certify every question or lesson.
+- No learner progress, attempts, XP, rewards, storage keys, course IDs or user data were migrated. No production deployment is requested for #1558.
+
+## Broad Mathematics curation branch — held
+
+- [PR #1542](https://github.com/guiltythreee/Limitless/pull/1542) remains open and must not be merged wholesale. Head: `7f7dd5d7369d27b01339939a8c5faf7df9c056d1`; compared with current main it is 169 commits ahead and 48 behind, with a 78-file diff.
+- Probability is isolated in #1558. The Quant Authoring Rulebook overlap was reconciled in #1556. Game Theory, Linear Algebra, Logical Reasoning, Calculus and Quant Trading changes remain outside #1558.
+- Preserve #1542 for remaining subject-owned extractions and evidence; its curation record does not certify all mathematical answers or core cold-solvability.
+
+---
+
 # Current verified checkpoint — 26 December 2026 (Mathematics policy and Logical Reasoning export merged; Probability audit ongoing)
 
 **Verified main:** `df13945209e6f2978e936fdc743176837e44cc2e`. This checkpoint supersedes the preceding section below.
