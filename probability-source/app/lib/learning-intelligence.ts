@@ -1,5 +1,5 @@
 import { lessons } from "../content";
-import { questionByKey } from "./questions";
+import { activeQuestionByKey } from "./questions";
 import {
   buildConceptMastery,
   buildConceptMistakeSummary,
@@ -13,7 +13,7 @@ const lessonTitles = new Map(lessons.map((lesson) => [lesson.id, lesson.title]))
 /** Adapt Probability's canonical attempt log; unknown legacy timestamps stay excluded. */
 export function toProbabilityLearningAttempts(attempts: readonly Attempt[]): LearningAttempt[] {
   return attempts.flatMap((attempt) => {
-    const question = questionByKey[attempt.q];
+    const question = activeQuestionByKey[attempt.q];
     if (!question || !Number.isFinite(attempt.ts) || attempt.ts <= 0) return [];
     const concept = lessonTitles.get(question.lessonId) ?? question.lessonId;
     return [{
