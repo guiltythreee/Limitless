@@ -543,6 +543,11 @@ test("independent cold-solve checks for stochastic, reliability, inference and s
   nearOption("new-M13", (3 / 4) ** 2 / (1 - 3 / 4), 1e-12, 2);
   nearOption("new-M14", (4 / 3) / (2 * 1), 0.001, 2);
   nearOption("new-K11", Math.exp(-1), 0.001, 0);
+  nearOption("new-J12", 1 / (1 + 2), 0.001, 2);
+  nearOption("new-K12", Math.exp(-0.5) / (Math.exp(-0.5) + Math.exp(-5)), 0.001, 3);
+  nearOption("new-R41", 10, 0, 2);
+  nearOption("new-R42", 0.9 ** 3, 1e-12, 2);
+  nearOption("new-V35", Math.sqrt(Math.log(2)), 0.001, 3);
   nearOption("new-V36", 1 - (1 - Math.exp(-1)) ** 2, 0.001, 3);
   nearOption("new-R43", 1 / 0.5 + 1 / 0.5 - 1 / 1, 1e-12, 1);
   nearOption("new-J13", 1 / 3 + 1 / 2, 0.001, 0);
