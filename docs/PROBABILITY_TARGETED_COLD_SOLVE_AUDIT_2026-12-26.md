@@ -351,3 +351,18 @@ Both complete lesson banks were independently solved:
 | new-K32 | Five random circle points lie in some semicircle with probability n/2^(n−1)=5/16. |
 
 **Updated targeted audit total: 210 questions across seventeen complete lesson banks.** The new regression test pins all thirteen keys and checks the geometric areas and Buffon/circle formulas.
+
+
+## 17. Multinomial counting and category counts — 7/7
+
+| Source | Independent derivation / result |
+|---|---|
+| new-U01 | Labelled teams of sizes 3,3,2: 8!/(3!3!2!)=560. |
+| new-U03 | Distinct strings with multiplicities 2,3,5: 10!/(2!3!5!)=2,520. |
+| new-W07 | MISSISSIPPI arrangements: 11!/(4!4!2!)=34,650. |
+| M25 | BOOK has 12 distinct arrangements; 6 begin with O, so probability 1/2. |
+| new-U02 | Six rolls show each face once in 6!/6⁶=720/46,656≈0.01543. |
+| new-W06 | Replaced a second repeated occupancy calculation with Cov(N₁,N₂) for 12 die rolls. Per-roll covariance is −1/36; independence across rolls gives −12/36=−1/3. |
+| new-W08 | Multinomial probability 6!/(2!2!2!)·(1/6)²(1/6)²(4/6)²=1,440/46,656≈0.03086. |
+
+**Updated targeted audit total: 217 questions across eighteen complete lesson banks.** The covariance replacement adds a genuinely different multinomial concept instead of repeating the equal-frequency count.
