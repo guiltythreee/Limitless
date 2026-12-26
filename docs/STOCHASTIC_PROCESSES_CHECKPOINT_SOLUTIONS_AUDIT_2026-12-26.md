@@ -101,17 +101,32 @@ Hence the cross-increment sum converges to \(\rho T\) in \(L^2\), and in probabi
 
 The covariance assumption is a joint Brownian assumption: the pair has independent increments as a vector and the stated covariance matrix. Zero correlation then implies independent Brownian coordinates. For arbitrary processes, zero correlation alone does not imply independence; uncorrelated non-Gaussian variables can be dependent.
 
-### Problem 5 — Theorem-hypothesis audit
+### Problem 5 — A deterministic change of clock
 
-The proposed argument omits a time-measurability condition. Adaptedness says only that each \(H_t\) is \(\mathcal F_t\)-measurable. It does not, by itself, make \((t,\omega)\mapsto H_t(\omega)\) measurable with respect to the predictable sigma-algebra, nor does it guarantee that the process belongs to the integrand class used to construct the Itô integral.
+For \(s<t\),
+\[
+X_t-X_s=B_{g(t)}-B_{g(s)}.
+\]
+Because \(g\) is non-decreasing, the Brownian time interval \([g(s),g(t)]\) is ordered and has length \(g(t)-g(s)\). Hence
+\[
+X_t-X_s\sim N(0,g(t)-g(s)).
+\]
+If \(0\le t_0<t_1\le t_2<t_3\), the increments over \([g(t_0),g(t_1)]\) and \([g(t_2),g(t_3)]\) are Brownian increments over disjoint (possibly touching at an endpoint) deterministic intervals, so they are independent. The process is centred Gaussian, and for \(s\le t\),
+\[
+\mathbb E[X_sX_t]
+=\mathbb E[B_{g(s)}B_{g(t)}]
+=\min(g(s),g(t))
+=g(s).
+\]
+Thus \(\operatorname{Cov}(X_s,X_t)=g(\min(s,t))\). Continuity of \(g\) and of Brownian paths gives continuous paths for \(X\).
 
-A sufficient correction for the \(L^2\) construction in Lesson 2 is:
-- \(H\) is predictable (or progressively measurable in a standard Itô-integral construction); and
-- \(\mathbb E\int_0^T H_t^2\,dt<\infty\).
+For \(X\) to be standard Brownian motion, its increment variance must equal elapsed calendar time:
+\[
+g(t)-g(s)=t-s\quad\text{for all }s<t.
+\]
+Together with \(g(0)=0\), this is equivalent to \(g(t)=t\) for every \(t\). A nontrivial deterministic clock changes the rate at which variance accumulates. Flat portions of \(g\) produce intervals on which the process is constant; faster-growing portions produce faster variance accumulation.
 
-The lesson has established the filtration and measurability distinctions and the Brownian quadratic-variation facts. It has not yet defined the stochastic integral. That construction belongs to Lesson 2 and must proceed from elementary predictable processes and the Itô isometry.
-
----
+Determinism ensures the clock intervals are fixed rather than carrying additional randomness that can alter the unconditional increment law. Monotonicity ensures the time intervals are ordered and disjoint calendar intervals map to disjoint Brownian intervals, preserving independent increments. A random or non-monotone clock does not inherit these conclusions automatically.
 
 ## Lesson 2 — Construction of the Itô integral
 
