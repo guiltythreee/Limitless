@@ -3,7 +3,7 @@
 This registry is the source-of-truth inventory for keys accepted by
 `supabase/cloud-sync.js`. Unknown localStorage keys are local-only. The sync
 adapter stores each accepted key as one opaque string; it does not parse or
-merge module payloads.
+merge module payloads. The same exact-key allowlist and the single documented dynamic Codeforces-note prefix are enforced again inside the authenticated database RPC; the browser allowlist is not treated as a security boundary.
 
 ## Registered keys
 
@@ -22,7 +22,7 @@ merge module payloads.
 | `limitless.competition.codeforces-problemset.v2` | Competitive Programming | Learning progress | Bookmarked and revisit problem keys in one existing synced problemset record |
 | `limitless.competition.codeforces-mistake-tags.v1` | Competitive Programming | User-authored learning metadata | Per-problem mistake classifications |
 | `limitless.competition.codeforces-notes.v1` | Competitive Programming | User-authored content | Legacy note map retained for migration compatibility |
-| `limitless.competition.codeforces-note.v1.<problem-key>` | Competitive Programming | User-authored content | One note per problem; narrow dynamic prefix |
+| `limitless.competition.codeforces-note.v1.<problem-key>` | Competitive Programming | User-authored content | One note per problem; narrow dynamic prefix with a required non-empty problem-key suffix |
 | `limitless.competition.codeforces-shelf-snapshot.v1` | Competitive Programming | Learning progress | Cached solved-problem shelf data |
 | `limitless.competition.codeforces-replacement-snapshot.v1` | Competitive Programming | Learning progress | Cached solved/wrong badge data for the linked handle |
 | `limitless.codeforces.virtual-contests.v1` | Competitive Programming | Learning progress | Virtual contest records |
@@ -73,7 +73,7 @@ this includes book-identifying metadata, page/chapter fingerprints, drafts,
 positions, annotations, shelves, settings and reward records. The Lectern
 Book Tracker and its PDF fingerprints are also local-only.
 
-Earlier adapter versions could sync Bookkeys and Lectern localStorage keys. The current adapter now excludes the entire Bookkeys and Lectern namespaces from uploads, outbox replay, guest import-to-cloud and remote hydration. Existing legacy rows in `user_progress` are deliberately left untouched; they are insignificant and no cleanup is needed. The updated `supabase/schema.sql` also installs a `BEFORE INSERT OR UPDATE` trigger that skips these namespaces even when an older browser client attempts to write them. Reapply the schema in the Supabase SQL Editor only when applying the server-side safeguard; this is a write-prevention guard, not a data-cleanup operation.
+Earlier adapter versions could sync Bookkeys and Lectern localStorage keys. The current adapter now excludes the entire Bookkeys and Lectern namespaces from uploads, outbox replay, guest import-to-cloud and remote hydration. Existing legacy rows in `user_progress` are deliberately left untouched and preserved. This release does not inspect, classify, delete or rewrite those rows; any future cleanup requires a separate reviewed data-retention decision. Both the fresh-install `supabase/schema.sql` and the ordered upgrade migrations install a `BEFORE INSERT OR UPDATE` trigger that skips inserts into these namespaces, blocks updates to existing rows in them, and prevents renaming those rows into approved sync keys—even on privileged non-CAS database paths. The trigger is not a DELETE guard or a data-cleanup operation; legacy rows remain preserved unless a separately reviewed retention operation changes them.
 
 This PR activates the shared Supabase runtime on every Metallurgy route
 by loading the Supabase client, configuration, client wrapper, cloud-sync
