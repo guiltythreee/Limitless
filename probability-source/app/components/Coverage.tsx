@@ -3,7 +3,7 @@
 import { coverageAreas } from "../content";
 
 export default function Coverage() {
-  const visible = coverageAreas;
+  const visible = coverageAreas.filter((area) => area.lessonIds.length > 0);
 
   return (
     <div className="space-y-6">
