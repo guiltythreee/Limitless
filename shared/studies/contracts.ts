@@ -166,8 +166,8 @@ export interface StudyPathway {
   disciplineId: StudyDisciplineId;
   title: string;
   description?: string;
-  /** Compact human-readable sequence coverage, supplied by the discipline adapter. */
-  sequenceLabel?: string;
+  /** Short learner-facing summary supplied by the discipline adapter. */
+  summaryLabel?: string;
   /** Ordered references to canonical content; may overlap other pathways. */
   contentIds: readonly StudyContentId[];
 }
