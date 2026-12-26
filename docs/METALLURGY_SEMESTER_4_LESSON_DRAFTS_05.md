@@ -527,7 +527,7 @@ The final control element may be a valve, motor drive, heater or power controlle
 **Solution.**
 
 At `t=τ`,
-`y(τ)=100[1-exp(-1)]).
+`y(τ)=100[1-exp(-1)]`.
 
 Since `exp(-1)=0.3679`,
 `y(τ)=100(0.6321)=63.2 °C`.
