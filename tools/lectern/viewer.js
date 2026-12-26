@@ -77,6 +77,13 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   pageInput.value = '1';
   pageInput.setAttribute('aria-label', 'Page number');
   const zoomLabel = el('span', 'lc-zoom-label', '100%');
+  const previousPageButton = button('‹', 'Previous page', () => goTo(currentPlace().n - 1));
+  previousPageButton.classList.add('lc-page-step');
+  previousPageButton.setAttribute('aria-label', 'Previous page');
+  const nextPageButton = button('›', 'Next page', () => goTo(currentPlace().n + 1));
+  nextPageButton.classList.add('lc-page-step');
+  nextPageButton.setAttribute('aria-label', 'Next page');
+  const pageNavigation = el('div', 'lc-page-nav', previousPageButton, pageInput, el('span', 'lc-total', `/ ${total}`), nextPageButton);
 
   const hint = el('span', 'lc-hint');
   hint.hidden = true;
@@ -130,7 +137,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   });
 
   const toolbar = el('div', 'lc-toolbar',
-    pageInput, el('span', 'lc-total', `/ ${total}`), exportPdfButton,
+    pageNavigation, exportPdfButton,
     button('−', 'Zoom out', () => setZoom(zoom / ZOOM_STEP)),
     zoomLabel,
     button('+', 'Zoom in', () => setZoom(zoom * ZOOM_STEP)),
@@ -380,15 +387,21 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     frame = requestAnimationFrame(() => {
       frame = 0;
       if (document.activeElement !== pageInput) pageInput.value = String(currentPlace().n);
+      syncPageNavigation(currentPlace().n);
       if (!restoring && typeof saveReadingPosition === 'function') {
         clearTimeout(saveTimer);
         saveTimer = setTimeout(persistPlace, 450);
       }
     });
   };
+  const syncPageNavigation = page => {
+    previousPageButton.disabled = page <= 1;
+    nextPageButton.disabled = page >= total;
+  };
   const goTo = (n, noteId, fraction = 0) => {
     const page = Math.min(Math.max(Math.round(Number(n)) || 1, 1), total);
     pageInput.value = String(page);
+    syncPageNavigation(page);
     scroller.scrollTop = pageEls[page - 1].offsetTop + Math.max(0, Math.min(1, Number(fraction) || 0)) * pageEls[page - 1].offsetHeight;
     const note = noteId && pageEls[page - 1].querySelector(`.lc-note[data-id="${CSS.escape(noteId)}"]`);
     if (note) {
@@ -417,6 +430,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   });
 
   for (let n = 1; n <= total; n++) sizePage(n);
+  syncPageNavigation(1);
   pageEls.forEach(p => observer.observe(p));
   resizeObserver.observe(scroller);
   if (savedPosition) {
