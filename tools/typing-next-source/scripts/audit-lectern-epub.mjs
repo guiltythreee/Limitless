@@ -483,6 +483,12 @@ try {
   const chapterTwoFrame = await frameContaining("#epub-two");
   await chapterTwoFrame.locator("#epub-two").waitFor({ timeout: 15_000 });
   await chapterTwoFrame.getByText(/reading-position persistence/).waitFor();
+  await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two");
+  const progress = page.locator(".lc-epub-reading-progress");
+  await progress.waitFor({ state: "visible" });
+  assert.equal(await progress.getAttribute("max"), "100", "EPUB reading progress must use a bounded percentage scale");
+  assert.match(await progress.getAttribute("aria-valuetext"), /^\\d+% read$/, "EPUB progress must expose an accessible percentage");
+  assert.match(await page.locator(".lc-epub-progress-label").textContent(), /^\\d+%$/, "EPUB progress label must show the current reading percentage");
   await page.locator('select[aria-label="Text size"]').selectOption("140%");
   await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
