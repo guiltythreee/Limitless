@@ -13,16 +13,17 @@ assert.ok(page.includes('className="algebra-studies-hero'), "hero has a dedicate
 assert.ok(!page.includes("Active discipline") && !page.includes("learning route"), "the introduction omits non-learner route metadata");
 assert.ok(page.includes('className="algebra-studies-progress'), "progress dashboard has a dedicated visual boundary");
 assert.ok(page.includes('className="algebra-studies-grid'), "resource panels share a responsive grid");
+assert.ok(!page.includes("pathways.map"), "Linear Algebra landing does not render a learner-facing study plan");
 assert.equal((page.match(/Open question bank/g) ?? []).length, 1, "the Studies landing exposes one question-bank entry point");
 assert.ok(page.includes('href="/practice/"'), "the question-bank entry routes to Practice");
-assert.equal((page.match(/className="algebra-studies-card/g) ?? []).length, 4, "all four dashboard cards use the refreshed card system");
+assert.equal((page.match(/className="algebra-studies-card/g) ?? []).length, 3, "the three substantive dashboard cards use the refreshed card system; no roadmap card is rendered");
 
 for (const phrase of [
   "LINEAR_ALGEBRA_STUDIES_REGISTRATION.readProgress",
   "summarizeStudyProgress",
   "Read from your existing browser progress",
   "allQuestions.length",
-  "pathways.map",
+
   'href="/practice/"',
 ]) {
   assert.ok(page.includes(phrase), `existing Linear Algebra landing behavior remains present: ${phrase}`);
