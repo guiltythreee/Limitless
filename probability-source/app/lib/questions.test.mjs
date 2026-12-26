@@ -304,3 +304,20 @@ test("printed answer labels agree with the active single- and multi-select keys"
   }
   assert.ok(checked >= 450, "answer-label coverage changed; review the explanation format");
 });
+
+
+test("multi-select grading rejects duplicate and invalid option indexes", () => {
+  const item = {
+    question: "Select all that apply.",
+    options: ["A", "B", "C", "D"],
+    answer: 0,
+    answers: [0, 1, 2],
+    explanation: "Three distinct options are correct.",
+  };
+  assert.deepEqual(grade(item, [0, 1, 2]), { score: 1, status: "correct" });
+  assert.deepEqual(grade(item, [0, 0, 0]), { score: 0, status: "incorrect" });
+  assert.deepEqual(grade(item, [0, 1, 1, 2]), { score: 0, status: "incorrect" });
+  assert.deepEqual(grade(item, [0, 1, 2, 4]), { score: 0, status: "incorrect" });
+  assert.deepEqual(grade(item, [0, 1, 2, -1]), { score: 0, status: "incorrect" });
+  assert.deepEqual(grade(item, [0, 1, 2, 1.5]), { score: 0, status: "incorrect" });
+});
