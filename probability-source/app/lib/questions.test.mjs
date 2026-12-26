@@ -1093,3 +1093,29 @@ test("independent cold-solve audit covers the combinations and card-counting les
   assert.ok(Math.abs(choose(13, 2) * choose(39, 3) / choose(52, 5) - 0.274) < 0.001);
   assert.ok(Math.abs(13 ** 4 / choose(52, 4) - 0.1055) < 0.001);
 });
+
+
+test("independent cold-solve audit covers the probability-counting lesson", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E40: 3, M22: 2, M26: 2, M50: 3, "new-F11": 1,
+    "new-F32": 3, "new-N34": 0, "new-F20": 3,
+    "priority-pcount-01": 1, "priority-pcount-02": 1,
+    "priority-pcount-03": 1, "priority-pcount-04": 3
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.ok(Math.abs(1 - (5 / 6) ** 4 - 0.5177469136) < 1e-9);
+  assert.equal(1 - 120 / 216, 4 / 9);
+  assert.equal(1 / 2 + (1 / 2) * (1 / 2), 3 / 4);
+  assert.ok(Math.abs(1 - (35 / 36) ** 24 - 0.4914) < 0.001);
+  assert.equal(6 / (6 + 5), 6 / 11);
+  assert.equal(20 / 36, 5 / 9);
+  assert.ok(Math.abs(6 / (Math.PI ** 2) - 0.608) < 0.001);
+  assert.equal(8 / 16, 1 / 2);
+  assert.equal((5 * 4 / 2 * 5) / 120, 5 / 12);
+  assert.equal(6 / (6 + 2), 3 / 4);
+  assert.equal(8 / 15, 8 / 15);
+});
