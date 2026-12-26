@@ -142,7 +142,7 @@ A formal drift cancellation without step 4 is not a proof of an EMM. Likewise, a
 8. **Local versus true martingale.** Explain why an ELMM does not automatically justify $\widetilde S_t=E_Q[\widetilde S_T\mid\mathcal F_t]$. State a sufficient condition that would justify the identity.
 9. **Continuous-time theorem scope.** Explain why “NFLVR iff an equivalent local-martingale measure exists” needs a local-boundedness qualification in the standard semimartingale statement. State the sigma-martingale formulation.
 10. **Girsanov workflow.** A candidate density formally removes the drift of a discounted diffusion. List the independent checks still needed before calling it an EMM.
-11. **Numeraire change.** Explain why a martingale condition is attached to discounted prices under a chosen numeraire. What must be reconsidered if the numeraire changes?
+11. **Change of numeraire.** Let \(B\) be a strictly positive base numeraire with equivalent martingale measure \(Q^B\), and let \(N\) be another strictly positive traded numeraire. Assume \(N/B\) is a true \(Q^B\)-martingale. Derive the density process of the \(N\)-numeraire measure \(Q^N\) relative to \(Q^B\). Then use Bayes' formula to prove that \(S/N\) is a \(Q^N\)-martingale whenever \(S/B\) is a true \(Q^B\)-martingale. Identify exactly where strict positivity and the true-martingale assumptions are used, and explain why replacing them by local-martingale assumptions is not sufficient for this derivation.
 12. **Completeness diagnosis.** A model has exactly one EMM but the claim space is restricted to a small subset of all measurable payoffs. Explain why a claim about completeness must specify the claim space and admissibility framework.
 
 ## 10. Prerequisites and scope
