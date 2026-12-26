@@ -12,7 +12,7 @@ import type { Example, Formula, Lesson } from "./types";
 export default function LessonView({ lesson }: { lesson: Lesson }) {
   return (
     <article className="panel prose">
-      <p className="aim">{lesson.aim}</p>
+      {lesson.aim ? <p className="aim">{lesson.aim}</p> : null}
       {lesson.sections.map((s) => (
         <section key={s.heading}>
           <h3>{s.heading}</h3>
@@ -32,6 +32,30 @@ export default function LessonView({ lesson }: { lesson: Lesson }) {
           <h3>Worked examples</h3>
           <ExampleCards examples={lesson.examples} />
         </>
+      )}
+
+      {lesson.exercises && lesson.exercises.length > 0 && (
+        <section className="lesson-practice" aria-label="Solved practice">
+          <h3>Practice</h3>
+          <ol>
+            {lesson.exercises.map((exercise, index) => (
+              <li key={index}>
+                <div dangerouslySetInnerHTML={{ __html: mdToHtml(exercise.prompt) }} />
+                <details>
+                  <summary>Show solution</summary>
+                  <div dangerouslySetInnerHTML={{ __html: mdToHtml(exercise.solution) }} />
+                </details>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {lesson.checkpoint && (
+        <section className="lesson-checkpoint" aria-label="Lesson checkpoint">
+          <h3>Checkpoint</h3>
+          <div dangerouslySetInnerHTML={{ __html: mdToHtml(lesson.checkpoint) }} />
+        </section>
       )}
 
       {lesson.memorise.length > 0 && (

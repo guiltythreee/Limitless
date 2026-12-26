@@ -4,6 +4,7 @@ import { MT202_MANIFEST } from "../courses/manifests/mt202";
 import { MT203_MANIFEST } from "../courses/manifests/mt203";
 import { MT200_MANIFEST } from "../courses/manifests/mt200";
 import { WO200_MANIFEST } from "../courses/manifests/wo200";
+import { SEMESTER_FOUR_COURSES } from "../semester-four-courses";
 import { contentFor } from "../courses/content";
 import type { CourseCapabilities } from "../courses/types";
 import { ALL_QUESTION_IDS, TOPIC_OF } from "../data/qbank/meta";
@@ -96,6 +97,39 @@ for (const manifest of manifests) {
   }
 }
 
+// Semester 4 is lesson-only at this stage: register its real course, topic and lesson
+// references without inventing question banks, progress records or assessment capabilities.
+for (const course of SEMESTER_FOUR_COURSES) {
+  const courseId = course.code.toLowerCase();
+  content.push({
+    id: courseId,
+    disciplineId: "metallurgy",
+    kind: "course",
+    title: `${course.code} — ${course.title}`,
+    route: `/semester-four/${courseId}`,
+    capabilities: ["theory", "formulas", "examples"],
+  });
+  for (const topic of course.topics) {
+    const topicId = `${courseId}:${topic.id}`;
+    content.push({
+      id: topicId,
+      disciplineId: "metallurgy",
+      kind: "topic",
+      title: topic.title,
+      parentId: courseId,
+      capabilities: ["theory", "formulas", "examples"],
+    });
+    content.push({
+      id: `${topicId}:lesson`,
+      disciplineId: "metallurgy",
+      kind: "lesson",
+      title: topic.title,
+      parentId: topicId,
+      capabilities: ["theory"],
+    });
+  }
+}
+
 /**
  * Metallurgy is one discipline with five separately described courses.
  * Course-level capability sets are retained because the four courses do not
@@ -105,7 +139,7 @@ export const METALLURGY_STUDIES_REGISTRATION = {
   descriptor: {
     id: "metallurgy",
     title: "Metallurgy",
-    description: "Testing of Materials, Mechanics of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
+    description: "Metallurgical and materials engineering programme courses, including the five existing learning spaces and six Semester 4 lesson-based courses.",
     route: "/metallurgy",
     status: "active",
     capabilities: sharedCapabilities,

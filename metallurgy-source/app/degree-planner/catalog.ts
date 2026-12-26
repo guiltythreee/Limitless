@@ -126,6 +126,7 @@ export type ProgrammeSemester = {
   semester: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
   courseCodes: readonly string[];
   focusCourseCodes?: readonly string[];
+  electiveSlots?: number;
   electiveNote?: string;
 };
 
@@ -135,9 +136,9 @@ export const PROGRAMME_SEMESTER_PLAN: readonly ProgrammeSemester[] = [
   { year: 2, semester: 3, courseCodes: ["ME200", "WO200", "MT200", "MT201", "MT202", "MT203"] },
   { year: 2, semester: 4, courseCodes: ["MT251", "MT252", "MT253", "MT254", "MT255", "MT256"] },
   { year: 3, semester: 5, courseCodes: ["SM302", "MT300", "MT301", "MT302", "MT303", "MT304", "MT305"] },
-  { year: 3, semester: 6, courseCodes: ["SM300", "MT350", "MT351", "MT352", "MT353", "MT354"], electiveNote: "Programme elective slots are shown in the suggested plan; specific elective courses are not assigned." },
-  { year: 4, semester: 7, courseCodes: ["MT400", "MT401", "MT403", "MT442", "MT440", "MT441", "UC401"], electiveNote: "One programme elective slot is shown; its specific course is not assigned." },
-  { year: 4, semester: 8, courseCodes: ["MT492"], electiveNote: "Programme elective slots are shown in the suggested plan; specific elective courses are not assigned." },
+  { year: 3, semester: 6, courseCodes: ["SM300", "MT350", "MT351", "MT352", "MT353", "MT354"], electiveSlots: 2, electiveNote: "Two programme elective slots are shown in the suggested plan; specific elective courses are not assigned." },
+  { year: 4, semester: 7, courseCodes: ["MT400", "MT401", "MT403", "MT442", "MT440", "MT441", "UC401"], electiveSlots: 2, electiveNote: "Two programme elective slots are shown in the suggested plan; specific elective courses are not assigned." },
+  { year: 4, semester: 8, courseCodes: ["MT492"], electiveSlots: 3, electiveNote: "Three programme elective slots are shown in the suggested plan; specific elective courses are not assigned." },
 ];
 
 /** Programme-specific electives remain a pool unless the official plan assigns one. */
