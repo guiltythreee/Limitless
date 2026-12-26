@@ -93,11 +93,11 @@ Do not state “one EMM implies completeness.” Existence gives no-arbitrage in
 
 ## 6. Continuous-time theorem: state the framework
 
-For this theorem, take the time interval to be \([0,\infty)\), and let the discounted price vector \(S\) be an \(\mathbb R^d\)-valued semimartingale on a filtered probability space. A trading strategy is a predictable, \(S\)-integrable process \(H\) with \(H_0=0\). For \(a\ge0\), call \(H\) \(a\)-admissible when
+For this theorem, take the time interval to be \([0,\infty)\), and let the discounted price vector \(S\) be an \(\mathbb R^d\)-valued semimartingale on a filtered probability space. Since stochastic gains depend on \(dS\), we may replace \(S\) by \(S-S_0\) and assume \(S_0=0\) without changing any gain process. A trading strategy is a predictable, \(S\)-integrable process \(H\) with \(H_0=0\). For \(a>0\), call \(H\) \(a\)-admissible when
 \[
 (H\cdot S)_t>-a\quad\text{for every }t\ge0,
 \]
-and the terminal limit \((H\cdot S)_\infty\) exists almost surely. Call \(H\) admissible if it is \(a\)-admissible for some finite \(a\). This strict lower-bound convention follows the cited Delbaen–Schachermayer formulation. Because the admissible class is the union over all finite \(a\), replacing \(>-a\) by \(\ge-a\) does not change that union: a process bounded below by \(-a\) is strictly above \(-(a+1)\).
+and the terminal limit \((H\cdot S)_\infty\) exists as a finite real-valued limit almost surely. Call \(H\) admissible if it is \(a\)-admissible for some finite \(a>0\). This strict lower-bound convention follows the cited Delbaen–Schachermayer formulation. Because the admissible class is the union over all finite \(a\), replacing \(>-a\) by \(\ge-a\) does not change that union: a process bounded below by \(-a\) is strictly above \(-(a+1)\).
 
 Define the set of terminal gains and the bounded free-lunch cone by
 \[
