@@ -192,3 +192,20 @@ Both complete lesson banks were independently solved:
 | priority-count-04 | Given first letter L in LEVEL, the remaining L is equally likely in four positions; probability last is L equals 1/4. |
 
 **Updated targeted audit total: 115 questions across nine complete lesson banks.** The added source-ID regression test pins all 12 keys and the principal counting identities.
+
+
+## 9. Combinations and card counting — 9/9
+
+| Source | Independent derivation / result |
+|---|---|
+| E67 | Given the first card, 12 of 51 remaining cards share its suit: 12/51=4/17. |
+| E66 | Exactly one red: C(3,1)C(2,1)/C(5,2)=3/5. |
+| new-CB1 | Exclude committees containing both Ann and Bob: C(8,3)−6=50. |
+| M8 | Exactly two aces: C(4,2)C(48,3)/C(52,5)≈0.0399. |
+| M32 | All five ranks distinct, allowing straights/flushes: C(13,5)4⁵/C(52,5)≈0.5071. |
+| M33 | At least one lottery match: 1−C(43,6)/C(49,6)≈0.564. |
+| M37 | Strictly increasing three dice: C(6,3)/6³=5/54. |
+| new-CB2 | Exactly two hearts: C(13,2)C(39,3)/C(52,5)≈0.274. |
+| new-CB3 | Four cards all different suits: 13⁴/C(52,4)≈0.1055. |
+
+**Updated targeted audit total: 124 questions across ten complete lesson banks.** The new regression test independently checks every keyed answer and the underlying combination/probability calculations.
