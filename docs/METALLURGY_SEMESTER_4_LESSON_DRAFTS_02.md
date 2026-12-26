@@ -1,0 +1,544 @@
+# Metallurgy Semester 4 — authored lesson samples, tranche 2
+
+**Status:** Draft teaching content for academic review.  
+**Companion documents:** `METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md` and `METALLURGY_SEMESTER_4_LESSON_DRAFTS.md`.  
+**Scope:** Lesson 2 for each of MT251–MT256. Each lesson contains four teaching sections, two worked examples, six solved practice items and a checkpoint. Numerical values are illustrative, not NITK laboratory data.
+
+---
+
+# MT251 — Transport Phenomena
+## Lesson 2: Momentum transport and laminar Newtonian flow
+
+### 2.1 Momentum moves through a fluid by bulk motion and molecular action
+
+Momentum transport describes how motion is transferred within a fluid and across boundaries. In a flowing melt, bulk motion carries momentum from one region to another, while viscous action transfers momentum between adjacent layers moving at different velocities. The velocity field is therefore central to fluid mechanics.
+
+A **Newtonian fluid** obeys a linear relation between shear stress and the velocity gradient. For simple shear, `τ_xy = μ(du_x/dy)`, where `μ` is dynamic viscosity. Viscosity has SI unit Pa s. A larger viscosity means a larger shear stress is required to maintain the same velocity gradient. Non-Newtonian fluids do not follow this simple proportionality over the full range of shear rates; their apparent viscosity can depend on shear rate or time.
+
+The no-slip boundary condition states that a viscous fluid in contact with a stationary solid surface has zero fluid velocity relative to that surface. This condition is a continuum model supported by a large body of experimental evidence for ordinary engineering flows. It produces a velocity gradient near the wall, and that gradient is the origin of wall shear stress.
+
+### 2.2 Deriving the laminar pipe-flow profile
+
+Consider steady, fully developed, incompressible, laminar flow of a Newtonian fluid through a straight circular pipe. Fully developed means the axial velocity profile no longer changes along the pipe. The axial pressure gradient balances viscous resistance. Applying the cylindrical momentum balance with no slip at the wall gives a parabolic velocity profile:
+
+`u(r) = (ΔP/(4μL))(R² − r²)`
+
+where `R` is pipe radius, `L` is pipe length and `ΔP` is the pressure drop. The centreline velocity is twice the cross-sectional mean velocity. Integrating the profile over the pipe area gives the Hagen–Poiseuille relation:
+
+`Q = πR⁴ΔP/(8μL)`
+
+The fourth-power dependence on radius is important: a small change in pipe radius can cause a large change in flow rate at fixed pressure drop. This equation applies only under its assumptions. It should not be used for turbulent flow, developing flow, non-Newtonian fluids, significant compressibility or a pipe with major fittings without additional modelling.
+
+### 2.3 Reynolds number and model selection
+
+The Reynolds number compares inertial and viscous effects:
+
+`Re = ρuD/μ`
+
+For fully developed flow in a smooth circular pipe, laminar flow is usually associated with `Re` below approximately 2300, transition occupies a range above this, and turbulent flow is commonly observed above approximately 4000. These are engineering guidelines, not universal sharp boundaries. Inlet disturbances, roughness, vibration and geometry can shift transition behaviour.
+
+Do not select the laminar equation simply because the problem gives viscosity. First calculate `Re` using a consistent characteristic velocity and length. For non-circular ducts, hydraulic diameter is often used as a characteristic length in introductory correlations, but the exact friction-factor relation depends on geometry.
+
+### 2.4 Pressure, shear and mechanical-energy interpretation
+
+Pressure decreases along a real flowing pipe because mechanical energy is dissipated by viscous action. In fully developed laminar pipe flow, the wall shear stress is related to the pressure gradient by `τ_w = ΔP D/(4L)`. This provides a direct connection between a measurable pressure drop and the momentum transferred to the wall.
+
+A pump must supply enough pressure rise or head to overcome distributed and local losses while meeting the required flow. A pipe-flow calculation is therefore a component of an equipment balance, not an isolated formula exercise. State whether the pressure difference is static pressure, total pressure or a measured differential pressure.
+
+### Formula sheet
+
+- Newtonian shear: `τ = μ(du/dy)`.
+- Reynolds number: `Re = ρuD/μ`.
+- Hagen–Poiseuille: `Q = πR⁴ΔP/(8μL)`.
+- Mean velocity: `ū = Q/(πR²)`.
+- Fully developed laminar pipe wall shear: `τ_w = ΔP D/(4L)`.
+
+### Worked example 1 — Shear stress in a Newtonian liquid
+
+**Problem.** A Newtonian liquid has dynamic viscosity `μ = 0.80 Pa s`. In a local simple-shear region, the velocity changes by `0.10 m s⁻¹` across a distance of `2.0 mm`. Estimate the shear stress.
+
+**Solution.** The velocity gradient is `du/dy = 0.10/0.0020 = 50 s⁻¹`. Therefore:
+
+`τ = μ(du/dy) = 0.80 × 50 = 40 Pa`.
+
+The units are `(Pa s)(s⁻¹)=Pa`. This estimate assumes a Newtonian response and a locally linear velocity profile.
+
+### Worked example 2 — Laminar pressure drop in a small tube
+
+**Problem.** A liquid with density `1260 kg m⁻³` and viscosity `0.80 Pa s` flows at mean velocity `0.010 m s⁻¹` through a straight tube of diameter `0.010 m` and length `1.0 m`. Check the flow regime and estimate the pressure drop if the flow is fully developed and laminar.
+
+**Solution.**
+
+1. Reynolds number: `Re = ρuD/μ = (1260)(0.010)(0.010)/0.80 = 0.158`. The flow is strongly laminar.
+2. For laminar pipe flow, `ΔP = 32μuL/D²`.
+3. `ΔP = 32(0.80)(0.010)(1.0)/(0.010)² = 2560 Pa = 2.56 kPa`.
+
+**Check.** The low Reynolds number is consistent with the laminar assumption. The result excludes entrance losses and fittings.
+
+### Solved practice
+
+1. **A Newtonian liquid has `μ=0.5 Pa s` and velocity gradient `20 s⁻¹`. Find shear stress.**  
+   `τ=0.5×20=10 Pa`.
+
+2. **A pipe carries a fluid with `ρ=1000 kg m⁻³`, `u=0.2 m s⁻¹`, `D=0.01 m`, `μ=0.001 Pa s`. Find Re.**  
+   `Re=1000×0.2×0.01/0.001=2000`, near the usual laminar-to-transition boundary; use care with the regime assumption.
+
+3. **For a fixed pressure drop, what happens to laminar flow rate if pipe radius doubles?**  
+   Since `Q∝R⁴`, flow rate increases by `2⁴=16`.
+
+4. **A fully developed laminar pipe has `ΔP=5.0 kPa`, `D=0.020 m` and `L=2.0 m`. Find wall shear stress.**  
+   `τ_w=ΔP D/(4L)=5000×0.020/(8)=12.5 Pa`.
+
+5. **Why is no-slip important in pipe-flow derivation?**  
+   It supplies the wall boundary condition `u(R)=0`, which fixes the integration constant and produces the parabolic profile.
+
+6. **A fluid is shear-thinning. Why may Hagen–Poiseuille be unsuitable?**  
+   Its apparent viscosity changes with shear rate, so the Newtonian constitutive law used to derive the equation is invalid without an appropriate non-Newtonian model.
+
+### Checkpoint
+
+A pipe-flow problem gives a pressure drop, diameter and fluid viscosity. List the assumptions you must verify before using Hagen–Poiseuille, and explain why Reynolds number is checked first.
+
+---
+
+# MT252 — Phase Diagrams
+## Lesson 2: Binary isomorphous systems and the lever rule
+
+### 2.1 The liquidus, solidus and phase fields
+
+An isomorphous binary system has complete liquid and solid solubility over the composition range. Its equilibrium diagram contains a liquid field above the liquidus, a single solid-solution field below the solidus, and a two-phase `L + α` region between them. The liquidus is the temperature at which the first solid forms on cooling; the solidus is the temperature at which the last liquid disappears.
+
+At a temperature inside the two-phase field, draw a horizontal tie line. Its intersections with the liquidus and solidus give the equilibrium compositions of liquid and solid, respectively. These endpoint compositions are not generally equal to the overall alloy composition. The overall composition determines the relative amounts of phases through the lever rule.
+
+### 2.2 Read a cooling path in the correct order
+
+For an alloy cooled slowly enough to remain near equilibrium, begin above the liquidus: the alloy is entirely liquid. At the liquidus, the first solid solution appears. As cooling continues through the two-phase field, the solid fraction increases and the liquid composition moves along the liquidus; the solid composition changes along the solidus. At the solidus, the last liquid disappears and the alloy becomes a single solid solution.
+
+This path is a sequence of equilibrium states. In a real casting, the temperature field is not spatially uniform and diffusion may not keep pace with the moving solid–liquid interface. The final material can therefore show segregation and a microstructure that differs from the equilibrium prediction.
+
+### 2.3 Lever rule as a mass balance
+
+The lever rule is a phase-fraction balance. In an `α + L` region, let the overall composition be `C₀`, the solid composition be `C_α`, and the liquid composition be `C_L`, all on the same composition basis. The phase fractions satisfy:
+
+`f_α + f_L = 1`
+
+`C₀ = f_α C_α + f_L C_L`
+
+Solving these two equations gives `f_α=(C_L−C₀)/(C_L−C_α)` and `f_L=(C₀−C_α)/(C_L−C_α)`. The fraction opposite a phase endpoint uses the opposite segment of the tie line. This is the same mass-balance logic as a two-stream mixing problem.
+
+### 2.4 Coring and homogenisation
+
+In an equilibrium solidification path, each increment of solid forms with the composition specified by the solidus. If solid-state diffusion is too slow to equalise composition within the solid, earlier-formed regions and later-formed regions retain different solute contents. This is **coring** or microsegregation.
+
+Homogenisation heat treatment allows diffusion to reduce these composition gradients. The required time depends strongly on temperature and diffusivity, and excessive temperature can cause incipient melting or grain growth. A phase diagram helps identify phase stability limits, while diffusion kinetics determine whether a proposed homogenisation schedule is feasible.
+
+### Formula sheet
+
+- Lever rule: `f_α=(C_L−C₀)/(C_L−C_α)`.
+- Lever rule: `f_L=(C₀−C_α)/(C_L−C_α)`.
+- Phase-fraction closure: `f_α+f_L=1`.
+
+### Worked example 1 — Phase fractions in an isomorphous alloy
+
+**Problem.** At a particular temperature, a binary alloy lies in the `α + L` region. The overall composition is `C₀=35 wt% B`; tie-line endpoints are `C_α=25 wt% B` and `C_L=55 wt% B`. Find the equilibrium mass fractions.
+
+**Solution.**
+
+`f_α=(55−35)/(55−25)=20/30=0.667`.
+
+`f_L=(35−25)/(55−25)=10/30=0.333`.
+
+The fractions sum to one. On a 30 kg basis, this corresponds to 20 kg solid and 10 kg liquid.
+
+### Worked example 2 — Composition balance check
+
+**Problem.** A 100 kg alloy contains 40 kg of α phase and 60 kg of liquid. Their compositions are 20 wt% B and 50 wt% B, respectively. Find the overall composition.
+
+**Solution.**
+
+B in α: `40×0.20=8 kg`.  
+B in liquid: `60×0.50=30 kg`.  
+Total B: `38 kg` in 100 kg alloy.
+
+Therefore `C₀=38 wt% B`. The calculation checks the lever rule from the phase amounts rather than the tie-line distances.
+
+### Solved practice
+
+1. **For `C₀=30`, `C_α=10`, `C_L=50 wt% B`, find `f_α`.**  
+   `f_α=(50−30)/(50−10)=0.50`.
+
+2. **For the same alloy, find `f_L`.**  
+   `f_L=(30−10)/(50−10)=0.50`.
+
+3. **If `f_α=0.75` and total mass is 80 kg, find α mass.**  
+   `m_α=0.75×80=60 kg`.
+
+4. **An alloy is above its liquidus. What phases are present in an equilibrium isomorphous diagram?**  
+   Liquid only.
+
+5. **What does the solidus mark during equilibrium cooling?**  
+   The temperature at which the last liquid disappears; below it the alloy is fully solid α.
+
+6. **Why can coring persist after solidification?**  
+   Solid-state diffusion may be too slow during cooling to homogenise the composition between early- and late-formed solid.
+
+### Checkpoint
+
+A student uses the overall alloy composition as the composition of both coexisting phases inside an `α + L` field. Explain the error and describe how a tie line corrects it.
+
+---
+
+# MT253 — Principles of Extractive Metallurgy
+## Lesson 2: Liberation, size reduction and physical beneficiation
+
+### 2.1 Why liberation precedes separation
+
+An ore is a composite of valuable minerals and gangue. Physical separation is effective only when valuable mineral particles are sufficiently liberated from gangue. If a particle contains both phases, it may report to the wrong product even if the minerals have different densities, magnetic responses or surface chemistry.
+
+Comminution reduces particle size by crushing and grinding. Crushing generally handles coarser size reduction; grinding produces finer particles and exposes mineral boundaries. The target size is not “as fine as possible”: overgrinding consumes energy, creates slimes and can impair downstream separation. A good flowsheet balances liberation, energy and separation efficiency.
+
+### 2.2 Size classification and particle distributions
+
+A particle-size distribution describes the fraction of material finer or coarser than a stated size. Screening separates particles using apertures; classification uses fluid motion and particle settling behaviour. Report whether a size is a mass-based percentile such as `d₈₀`, the size below which 80% of the sample mass passes.
+
+The same nominal mean size can conceal very different distributions. A broad distribution may affect packing, filtration and flotation differently from a narrow distribution. Sampling and dispersion methods must be stated because agglomeration and non-representative sampling can distort measured size.
+
+### 2.3 Physical separation methods
+
+Gravity concentration exploits density differences and particle settling behaviour. Magnetic separation exploits differences in magnetic susceptibility. Electrostatic separation exploits differences in electrical conductivity or charge response. Froth flotation exploits differences in surface wettability: hydrophobic particles attach to bubbles and report to froth, while hydrophilic particles tend to remain in the pulp.
+
+Each method has operating variables and limitations. Gravity separation depends on particle size, shape, density contrast and fluid regime. Magnetic separation depends on field strength and mineral response. Flotation depends on liberation, reagent chemistry, pH, bubble size, air rate and hydrodynamics. No method is universally effective for all ores.
+
+### 2.4 Evaluate a beneficiation stage quantitatively
+
+A simple separation has a feed, concentrate and tailings. Close both total mass and valuable-component balances. Calculate concentrate grade, tailings grade and valuable-component recovery. A concentration ratio (feed mass divided by concentrate mass) describes mass reduction, while enrichment ratio (concentrate grade divided by feed grade) describes grade improvement. Neither replaces recovery.
+
+A process can increase grade while losing valuable mineral to tailings. Therefore, process evaluation should report grade and recovery together and, where possible, energy and water use. For complex ores, a single-stage calculation is only a starting point; a practical flowsheet may require multiple grinding and separation stages.
+
+### Formula sheet
+
+- Concentration ratio: `CR = m_feed/m_concentrate`.
+- Enrichment ratio: `ER = g_concentrate/g_feed`.
+- Recovery: `R = (m_concentrate g_concentrate)/(m_feed g_feed) × 100%`.
+- Overall mass balance: `m_feed = m_concentrate + m_tailings` (two-product, no-loss model).
+
+### Worked example 1 — Grade, recovery and tailings
+
+**Problem.** A dry ore feed of `100 t` contains `1.5 wt% Cu`. It produces `3.0 t` concentrate grading `30 wt% Cu`. Calculate copper recovery and tailings grade.
+
+**Solution.**
+
+1. Copper in feed: `100×0.015=1.50 t`.
+2. Copper in concentrate: `3.0×0.30=0.90 t`.
+3. Recovery: `0.90/1.50×100=60.0%`.
+4. Tailings mass: `100−3=97 t`.
+5. Copper in tailings: `1.50−0.90=0.60 t`.
+6. Tailings grade: `0.60/97×100=0.619 wt% Cu`.
+
+The copper balance closes. The concentrate is rich, but 40% of the feed copper is lost to tailings in this example.
+
+### Worked example 2 — Concentration and enrichment ratios
+
+**Problem.** Using the same feed and concentrate, calculate concentration ratio and enrichment ratio.
+
+**Solution.**
+
+`CR=100/3.0=33.3`. One tonne of concentrate is produced from approximately 33.3 tonnes of feed.
+
+`ER=30/1.5=20`. The concentrate grade is twenty times the feed grade.
+
+These ratios describe different things: CR measures mass reduction; ER measures grade improvement.
+
+### Solved practice
+
+1. **A 200 t feed yields 10 t concentrate. Find CR.**  
+   `CR=200/10=20`.
+
+2. **Feed grade is 2 wt% and concentrate grade is 40 wt%. Find ER.**  
+   `ER=40/2=20`.
+
+3. **A 50 t feed contains 2 t valuable mineral. Find feed grade.**  
+   `2/50×100=4 wt%`.
+
+4. **A 50 t feed at 4 wt% valuable mineral produces concentrate containing 1.5 t valuable mineral. Find recovery.**  
+   Feed inventory is 2.0 t; recovery is `1.5/2.0×100=75%`.
+
+5. **Name one reason overgrinding can reduce beneficiation performance.**  
+   It can create slimes, increase energy demand and impair separation selectivity or bubble-particle attachment.
+
+6. **Why is liberation not equivalent to metal extraction?**  
+   Liberation separates mineral grains physically; chemical extraction converts the valuable compound into a recoverable metal or intermediate.
+
+### Checkpoint
+
+A plant improves concentrate grade but recovery falls. Give two possible physical explanations and identify the data needed to decide whether the change is beneficial.
+
+---
+
+# MT254 — X-ray Diffraction & Electron Microscopy
+## Lesson 2: X-ray production, Bragg diffraction and powder geometry
+
+### 2.1 How an X-ray tube produces radiation
+
+In a conventional X-ray tube, electrons emitted from a cathode are accelerated through a potential difference and strike a metal target. Their deceleration produces a continuous bremsstrahlung spectrum; inner-shell ionisation followed by electronic transitions produces characteristic lines such as Kα and Kβ. The tube voltage controls the maximum photon energy, while target material influences characteristic wavelengths.
+
+The minimum wavelength of the bremsstrahlung spectrum follows the Duane–Hunt relation `λ_min = hc/(eV)`. Increasing tube voltage increases the maximum photon energy and decreases the minimum wavelength. It does not change the characteristic line energies of a fixed target, which are set by its electronic energy levels.
+
+### 2.2 Wavelength selection, absorption and fluorescence
+
+Filters and monochromators can suppress unwanted wavelengths and improve spectral purity. A filter is often chosen so that it preferentially absorbs a target's Kβ radiation while transmitting much of Kα. Sample absorption depends on composition, density, thickness and wavelength; fluorescence can add background when the incident photon energy excites characteristic emission from the sample.
+
+Instrument configuration should match the material. Heavy elements can strongly absorb X-rays; some samples fluoresce under common laboratory wavelengths. A high background or distorted peak shape is not automatically a new phase. Consider source spectrum, detector, sample absorption, fluorescence and geometry before interpreting the pattern.
+
+### 2.3 Bragg condition and the powder diffractometer
+
+Constructive interference from parallel lattice planes occurs when the path difference is an integer number of wavelengths:
+
+`nλ = 2d sinθ`
+
+Here `θ` is the angle between the incident beam and the diffracting planes. In a common Bragg–Brentano powder diffractometer, the detector is positioned at `2θ` relative to the incident beam. The distinction between θ and 2θ must be kept explicit.
+
+A powder contains many crystallites with a range of orientations. For a given plane spacing, some crystallites satisfy the diffraction condition and contribute to a cone of diffracted radiation. The instrument records intensity as a function of 2θ, producing peaks at positions related to interplanar spacings.
+
+### 2.4 Instrument geometry and specimen effects
+
+Peak position depends on wavelength, lattice spacing and geometry. A specimen-height error or zero offset can shift peaks; transparency and displacement can affect low-angle measurements. Preferred orientation changes relative intensities because the powder is not a statistically random orientation distribution. Surface roughness, particle size, packing and sample thickness also matter.
+
+A good measurement uses a suitable specimen preparation method, calibration standard, scan range, step size and counting time. Data quality is not just a property of the instrument: it also depends on the specimen and measurement protocol. Record wavelength and geometry before converting peak positions to lattice spacings.
+
+### Formula sheet
+
+- Bragg condition: `nλ = 2d sinθ`.
+- Minimum X-ray wavelength: `λ_min = hc/(eV)`.
+- Photon energy: `E = hc/λ`.
+- Powder diffractometer axis: detector angle commonly reported as `2θ`.
+
+### Worked example 1 — Convert wavelength to photon energy
+
+**Problem.** A characteristic X-ray has wavelength `λ=0.15406 nm`. Estimate its photon energy in keV. Use `hc≈1.23984 keV nm`.
+
+**Solution.**
+
+`E=hc/λ=1.23984/0.15406=8.048 keV`.
+
+Thus the photon energy is approximately `8.05 keV`. This is an energy per photon; it is not the total energy delivered by the tube.
+
+### Worked example 2 — Calculate the detector angle
+
+**Problem.** A first-order diffraction peak occurs for `λ=0.15406 nm` and `d=0.2000 nm`. Calculate θ and the plotted 2θ position.
+
+**Solution.**
+
+`sinθ=λ/(2d)=0.15406/0.4000=0.38515`.
+
+`θ≈22.65°`; therefore `2θ≈45.30°`.
+
+**Check.** Since the diffractometer axis is 2θ, the peak should be read at approximately 45.3°, not 22.7°.
+
+### Solved practice
+
+1. **A photon has `λ=0.100 nm`. Find energy using `hc=1.23984 keV nm`.**  
+   `E=1.23984/0.100=12.4 keV`.
+
+2. **A Bragg reflection has `d=0.250 nm`, `λ=0.150 nm`, first order. Find θ.**  
+   `sinθ=0.150/(2×0.250)=0.300`; `θ=17.46°`.
+
+3. **For the preceding reflection, find 2θ.**  
+   `2θ=34.9°`.
+
+4. **What happens to λ_min when tube voltage increases?**  
+   `λ_min` decreases because `λ_min=hc/(eV)`; the maximum photon energy increases.
+
+5. **Why can sample fluorescence increase the XRD background?**  
+   The incident beam can excite characteristic X-rays from sample atoms, adding emitted photons to the detected signal.
+
+6. **A pattern has shifted peaks but similar relative intensity. Name two instrumental/specimen causes to investigate before claiming a phase change.**  
+   Check zero offset, specimen displacement/height, wavelength calibration and residual stress or composition change; verify with a standard and multiple peaks.
+
+### Checkpoint
+
+Explain how the characteristic wavelength, interplanar spacing and detector angle are connected. Why must the reported angle convention be recorded with an XRD dataset?
+
+---
+
+# MT255 — Instrumental Methods of Analysis
+## Lesson 2: Thermal analysis — TGA, DTA and DSC
+
+### 2.1 Thermal analysis measures a response during a programmed temperature history
+
+Thermal analysis examines how a material property changes as temperature or time is controlled. The measured signal depends on the instrument, sample mass, heating rate, atmosphere, crucible, calibration and thermal contact. A thermal event is not automatically a unique chemical identification; multiple processes can produce similar curve features.
+
+The experiment begins with a defined programme: initial temperature, final temperature, heating/cooling rate, hold periods and atmosphere. Inert gas may suppress oxidation; air or oxygen may intentionally reveal oxidation or combustion. The atmosphere is part of the experimental condition and must be reported.
+
+### 2.2 Thermogravimetric analysis (TGA)
+
+TGA measures sample mass as a function of temperature or time. A mass decrease can indicate moisture loss, volatilisation, decomposition or reduction; a mass increase can indicate oxidation or gas uptake. The curve does not by itself identify the evolved species. Coupling TGA to mass spectrometry or infrared spectroscopy can help identify evolved gases.
+
+Baseline drift, buoyancy effects, sample geometry and heating rate affect the trace. A derivative thermogravimetric (DTG) curve plots the rate of mass change and can help separate overlapping events. Report mass change relative to the initial sample mass and state the atmosphere and heating rate.
+
+### 2.3 Differential thermal analysis (DTA) and differential scanning calorimetry (DSC)
+
+DTA measures the temperature difference between a sample and a reference during a programmed temperature change. Endothermic and exothermic events produce deviations from the baseline. DSC measures the difference in heat flow supplied to the sample and reference, enabling quantitative estimates of transition enthalpy after appropriate calibration and baseline treatment.
+
+The sign of an endothermic or exothermic peak depends on the instrument convention and plotting software. Never infer peak direction without checking the instrument's sign convention. Peak onset, peak maximum and integrated area answer different questions: onset is often used for transition temperature; the peak maximum is a kinetic/measurement-dependent feature; area can represent enthalpy under a valid calibration.
+
+### 2.4 Experimental design and interpretation limits
+
+Sample mass, pan type, heating rate and atmosphere should be chosen to avoid thermal lag and unwanted reactions. A higher heating rate often shifts observed transition peaks because the sample has less time to respond and kinetic processes become more pronounced. Compare like with like when using reference data.
+
+Modulated DSC can help separate reversing and non-reversing heat-flow contributions; dynamic mechanical thermal analysis (DMTA) measures mechanical response as a function of temperature and frequency. These techniques are complementary, not interchangeable. Use TGA for mass change, DSC for heat-flow/enthalpy, DTA for temperature-difference events and DMTA for viscoelastic mechanical response.
+
+### Formula sheet
+
+- Mass loss percentage: `% loss = (m₀−m_T)/m₀ × 100%`.
+- DSC transition enthalpy: `ΔH = (integrated heat flow)/(sample mass)` after calibration and baseline correction.
+- Heating rate: `β = dT/dt`.
+
+### Worked example 1 — TGA mass-loss calculation
+
+**Problem.** A sample initially weighs `25.0 mg`. At a selected temperature, its mass is `22.0 mg`. Calculate the percentage mass loss.
+
+**Solution.**
+
+`% loss=(25.0−22.0)/25.0×100=12.0%`.
+
+The result quantifies mass change. It does not identify whether the lost material was water, a decomposition product or another volatile species.
+
+### Worked example 2 — Specific enthalpy from a DSC event
+
+**Problem.** A calibrated DSC integration gives a transition heat of `1.50 J` for a sample of mass `12.5 mg`. Calculate the specific transition enthalpy in J g⁻¹.
+
+**Solution.**
+
+Convert mass: `12.5 mg=0.0125 g`.
+
+`ΔH=1.50/0.0125=120 J g⁻¹`.
+
+The result assumes the baseline and calibration are valid and that the integrated event is attributable to the transition of interest.
+
+### Solved practice
+
+1. **A sample falls from 40 mg to 34 mg. Find mass loss percentage.**  
+   `(40−34)/40×100=15%`.
+
+2. **A TGA curve gains mass in air. Give one plausible explanation.**  
+   Oxidation or another gas-uptake reaction can increase sample mass.
+
+3. **Which technique directly measures mass change: TGA, DTA or DSC?**  
+   TGA.
+
+4. **A DSC event integrates to 0.80 J for a 20 mg sample. Find specific enthalpy.**  
+   `20 mg=0.020 g`; `ΔH=0.80/0.020=40 J g⁻¹`.
+
+5. **Why must the DSC endothermic/exothermic sign convention be checked?**  
+   Instruments and software may plot endothermic heat flow upward or downward; the sign is not universal.
+
+6. **Why can a higher heating rate shift an observed transition peak?**  
+   Thermal lag and finite reaction/relaxation kinetics change the measured response; the peak temperature is not always an equilibrium transition temperature.
+
+### Checkpoint
+
+A TGA trace shows a mass loss and a DSC trace shows an endothermic peak over a similar temperature range. Explain what can be inferred and what additional evidence is needed before assigning a chemical reaction.
+
+---
+
+# MT256 — Measurements and Control
+## Lesson 2: Pressure and flow measurement
+
+### 2.1 Pressure is force per unit area, but the reference matters
+
+Pressure is normal force per unit area. Absolute pressure is referenced to a vacuum; gauge pressure is referenced to local atmospheric pressure; differential pressure is the difference between two locations. A process instrument must be selected according to which of these quantities is required.
+
+A liquid-column manometer converts pressure difference into a height difference. For a simple manometer with a single manometric fluid and negligible gas-column density, `ΔP=ρ_m g h`. More complex U-tube arrangements require a hydrostatic pressure balance through each fluid column, with signs determined by moving vertically through the connected columns.
+
+Pressure transducers convert pressure into an electrical signal using mechanisms such as strain gauges, capacitive elements or piezoelectric materials. Range, overload capability, static/dynamic response, temperature sensitivity, wetted materials and calibration all matter. A sensor that survives a pressure spike may still be unsuitable for accurate low-pressure measurement.
+
+### 2.2 Differential-pressure flow meters
+
+An orifice plate and a Venturi meter create a pressure difference by changing flow area. For an incompressible fluid, an ideal energy balance and continuity relation connect the pressure difference to flow rate. A discharge coefficient corrects the ideal prediction for real losses and non-ideal velocity profiles.
+
+For a Venturi meter, a common incompressible relation is:
+
+`Q = C_d A₂ √[2ΔP/(ρ(1−β⁴))]`
+
+where `A₂` is the throat area and `β=D₂/D₁`. The equation assumes appropriate tap locations, a single-phase flow and a calibrated coefficient. Compressible gas flow requires additional corrections. Installation effects, swirl and upstream disturbances can produce significant errors.
+
+### 2.3 Pitot tubes and rotameters
+
+A Pitot-static tube compares stagnation pressure and static pressure. For incompressible flow, the difference is dynamic pressure: `ΔP=½ρu²`. Therefore `u=√(2ΔP/ρ)`. Alignment with the flow is essential; yaw and turbulence can bias the result.
+
+A rotameter is a variable-area flow meter. Fluid flows upward through a tapered tube and lifts a float until drag, buoyancy and weight balance. The float height indicates flow, but the scale depends on fluid density and viscosity. A rotameter calibrated for one gas or liquid cannot be transferred blindly to another fluid.
+
+### 2.4 Installation, calibration and uncertainty
+
+Flow meters are affected by straight-run length, pipe diameter, roughness, temperature, density, viscosity, pulsation and multiphase flow. A differential-pressure meter also introduces a permanent pressure loss, which can increase pumping demand. A measurement plan should specify the operating range and acceptable uncertainty before selecting the instrument.
+
+Calibration compares indicated flow with a reference method over the intended operating range. A single calibration point cannot establish linearity or range-wide accuracy. Repeat points, ascending/descending runs and a traceable reference help identify hysteresis, repeatability and bias.
+
+### Formula sheet
+
+- Hydrostatic manometer: `ΔP=ρ_m g h` (simple single-fluid differential case).
+- Pitot-static velocity: `u=√(2ΔP/ρ)`.
+- Venturi flow: `Q=C_d A₂√[2ΔP/(ρ(1−β⁴))]`.
+- Diameter ratio: `β=D₂/D₁`.
+
+### Worked example 1 — Pressure difference from a manometer
+
+**Problem.** A simple differential manometer contains a liquid of density `1000 kg m⁻³` and shows a level difference of `0.250 m`. Estimate the pressure difference, taking `g=9.81 m s⁻²` and neglecting the density of the gas above the manometer liquid.
+
+**Solution.**
+
+`ΔP=ρ_mgh=1000×9.81×0.250=2452.5 Pa`.
+
+Therefore `ΔP≈2.45 kPa`. This is a differential pressure, not an absolute pressure.
+
+### Worked example 2 — Venturi flow rate
+
+**Problem.** Water of density `1000 kg m⁻³` flows through a Venturi meter. The throat diameter is `0.050 m`, the diameter ratio is `β=0.50`, differential pressure is `10.0 kPa`, and discharge coefficient is `C_d=0.98`. Estimate the volumetric flow rate.
+
+**Solution.**
+
+1. Throat area: `A₂=π(0.050)²/4=1.963×10⁻³ m²`.
+2. Pressure difference: `ΔP=10,000 Pa`.
+3. Velocity factor: `√[2ΔP/(ρ(1−β⁴))] = √[20,000/(1000(1−0.5⁴))]`.
+4. Since `1−β⁴=0.9375`, the factor is `√21.333=4.619 m s⁻¹`.
+5. Flow rate: `Q=0.98×1.963×10⁻³×4.619=8.89×10⁻³ m³ s⁻¹`.
+
+**Check.** The result is approximately 8.9 L s⁻¹. It is an estimate under the stated incompressible-flow and coefficient assumptions.
+
+### Solved practice
+
+1. **A manometer fluid has density 800 kg m⁻³ and height difference 0.10 m. Find ΔP.**  
+   `ΔP=800×9.81×0.10=785 Pa`.
+
+2. **A Pitot-static probe measures ΔP=500 Pa in a fluid of density 1000 kg m⁻³. Find velocity.**  
+   `u=√(2×500/1000)=1.00 m s⁻¹`.
+
+3. **A Venturi has inlet diameter 0.10 m and throat diameter 0.05 m. Find β.**  
+   `β=0.05/0.10=0.50`.
+
+4. **Why does an orifice plate generally cause more permanent pressure loss than a Venturi meter?**  
+   The abrupt contraction and expansion create stronger separation and irreversible losses; the Venturi's gradual geometry recovers more pressure.
+
+5. **Why must a rotameter be recalibrated or corrected when fluid density changes?**  
+   Float force balance and the flow indication depend on fluid density (and viscosity), so the original scale no longer directly represents the new flow.
+
+6. **Name two installation conditions that can bias a differential-pressure flow meter.**  
+   Insufficient straight pipe upstream, swirl, disturbed velocity profile, incorrect pressure taps or impulse-line blockage can bias the reading.
+
+### Checkpoint
+
+A flow meter has a good calibration in a laboratory but produces unstable readings after installation in a plant pipe. Identify at least three installation or process factors to investigate before replacing the instrument.
+
+---
+
+## Tranche 2 numerical audit
+
+- MT251: `Re=0.1575` (reported 0.158); laminar pressure drop `2.56 kPa`; shear stress `40 Pa`.
+- MT252: lever-rule phase fractions `0.667 α` and `0.333 L`; composition balance gives `38 wt% B`.
+- MT253: feed Cu `1.50 t`, concentrate Cu `0.90 t`, recovery `60.0%`, tailings grade `0.619 wt% Cu`, concentration ratio `33.3`, enrichment ratio `20`.
+- MT254: X-ray energy `8.05 keV`; Bragg detector angle `2θ≈45.3°`.
+- MT255: TGA mass loss `12.0%`; DSC specific enthalpy `120 J g⁻¹`.
+- MT256: manometer pressure difference `2.45 kPa`; Venturi flow `8.89×10⁻³ m³ s⁻¹`.
+
+These are arithmetic checks, not independent specialist sign-off. Before publication, validate against the current course syllabus, laboratory procedures, instrument manuals and applicable standards.
