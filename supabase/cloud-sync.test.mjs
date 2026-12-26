@@ -7,6 +7,10 @@ const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
 const migration = readFileSync(new URL("./migrations/20261219000000_user_progress_compare_and_set.sql", import.meta.url), "utf8");
 const allowlistMigration = readFileSync(new URL("./migrations/20261223000000_enforce_cloud_sync_storage_allowlist.sql", import.meta.url), "utf8");
 const restoreGenerationMigration = readFileSync(new URL("./migrations/20261223201000_cloud_sync_restore_generation.sql", import.meta.url), "utf8");
+assert.match(allowlistMigration, /revoke all on function public\\.compare_and_set_user_progress\\(uuid, text, text, boolean, bigint\\) from authenticated/i,
+  "the allowlist migration keeps the unfenced legacy CAS RPC unavailable to browser clients");
+assert.doesNotMatch(allowlistMigration, /grant execute on function public\\.compare_and_set_user_progress\\(uuid, text, text, boolean, bigint\\) to authenticated/i,
+  "the intermediate migration never grants the unfenced legacy CAS RPC");
 
 const storageRegistry = readFileSync(new URL("../docs/CLOUD_SYNC_STORAGE_REGISTRY.md", import.meta.url), "utf8");
 const releaseRunbook = readFileSync(new URL("../docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md", import.meta.url), "utf8");
