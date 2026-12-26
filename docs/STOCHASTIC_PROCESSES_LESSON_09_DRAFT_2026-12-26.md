@@ -342,7 +342,7 @@ Numerical evidence can reveal a bug or support a predicted rate. It cannot prove
 - Euler–Maruyama is derived by freezing the drift and diffusion at the left endpoint of the SDE integral equation.
 - The Euler–Maruyama strong-order statement is now tied to a globally Lipschitz sufficient theorem, a common Brownian driver, an explicit continuous interpolation and a root-mean-square supremum norm; other norms are not conflated.
 - The weak-order-one statement is tied to a deliberately restrictive smooth, uniformly elliptic compact-state theorem; it is not presented as automatic on the real line or for nonsmooth payoffs.
-- The scalar Milstein order-one statement is tied to a globally Lipschitz, \(C^3\)-bounded-derivative sufficient theorem and terminal-time \(L^2\) error; it is not promoted to a path-supremum or multidimensional theorem.
+- The scalar Milstein order-one statement is tied to the autonomous scalar specialization of Kloeden–Platen Theorem 10.3.5: \(b\), \(\sigma\), and the derived coefficient \(\sigma\sigma'\) satisfy the theorem's Lipschitz/growth bounds; time-regularity conditions are automatic in the autonomous case. The estimate is terminal-time \(L^2\), not a path-supremum or multidimensional theorem.
 - The Feynman–Kac expectation step now explicitly requires an integrable terminal value and a true-martingale justification for the Itô term (or a valid localization/UI replacement).
 - The scalar Milstein correction uses \(\frac12\sigma\sigma'((\Delta W)^2-\Delta t)\). Multidimensional non-commutative noise is explicitly excluded from this simplified formula.
 - The OU exact transition variance is \(\eta^2(1-e^{-2\kappa h})/(2\kappa)\); the EM deterministic stability factor is \(1-\kappa h\).
