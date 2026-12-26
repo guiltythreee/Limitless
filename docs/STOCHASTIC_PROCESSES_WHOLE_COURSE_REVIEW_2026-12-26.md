@@ -354,3 +354,10 @@ Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed.,
 - Taking expectations under any EMM with \(E_q[u]=1.05\) bounds the claim price by these costs. Each bound is sharp only at a limiting measure that assigns zero probability to one state, so equivalence leaves the open interval \((10/7,40/21)\).
 - This independently verifies the direct EMM parameterisation and its endpoint interpretation. It does not certify every Lesson 8 checkpoint or the full continuous-time FTAP proof.
 - All work remains internal documentation; no learner-facing registration, route, assessment, progress record, merge, rebase or deployment occurred.
+
+
+### Independent finite-state claim-space verification — Lesson 8 Problem 12
+
+- Constructed a three-state one-period market with attainable space \(\mathcal A=\operatorname{span}\{(1,1,1),(1/2,1,3/2)\}\). It is complete for the restricted claim space \(\mathcal C=\mathcal A\), but the payoff \((0,1,0)\) is not attainable in the full \(\mathbb R^3\) claim space.
+- Solved the EMM constraints independently: \(q=(t,1-2t,t)\), \(0<t<1/2\). Multiple EMMs agree on every attainable affine payoff, while differing on non-attainable state claims.
+- The payoff-space/orthogonal-complement argument independently explains why uniqueness of the EMM is equivalent to completeness only for the full finite-state claim space under the stated full-support assumptions. This verifies the scope distinction in Problem 12; it does not prove the continuous-time FTAP or certify all Lesson 8 checkpoints.
