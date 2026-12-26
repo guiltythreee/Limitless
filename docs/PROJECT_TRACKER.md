@@ -1,14 +1,26 @@
-# Current verified checkpoint — 26 December 2026 (Probability CI complete; semantic audit still open)
+# Current verified checkpoint — 26 December 2026 (Probability progress and export merged; visual remediation in progress)
 
-**Verified main before this checkpoint:** `1624e7d8f588e90e46b36d6380750e48cccde808`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
+**Verified main before this checkpoint:** `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
 
 ## Merged mainline
 
 - Mathematics Content Standard PR #1556 is merged.
 - Logical Reasoning export PR #1559 is merged.
 - Project tracker checkpoint PR #1564 is merged.
+- Probability curriculum and learner progress PR #1581 is merged as `36ffb74885a1babde6004d8c1ced0750735bc02a`; exact-head checks completed with 32 successes, 15 skips and no failures.
+- Probability static export refresh PR #1587 is merged as `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`; its freshness-gated Cloudflare deployment is being verified.
+- Codeforces Problem Explorer deep-link PR #1585 is merged as `1e1bf92a39bee7cbe5b302f1e8f6f5dfb26bcbad`; its production deployment succeeded with Worker version `f96980fa-aa0d-45a4-9004-cb18f0a126cd` ([run #51941422691](https://github.com/guiltythreee/Limitless/actions/runs/51941422691)).
 - The release workflows for #1556 and #1559 passed static freshness validation. The actual Worker deployment and production smoke steps were skipped, and the live-site marker succeeded. No new Worker deployment/version was created for those merges.
 - #1564 changed only this tracker. No production release was triggered.
+
+## Cross-section light-theme/background remediation — PR #1584
+
+- [PR #1584](https://github.com/guiltythreee/Limitless/pull/1584) is the current-main replacement for the earlier stale-base visual branch. It is reconciled with current main `7a1920d9fbaeb110b0ff241bbbfe12a398228c15`; Probability curriculum/progress and export changes plus Codeforces explorer-link behavior are preserved.
+- Root causes found by rendered inspection: opaque page backgrounds and stacked pseudo-element veils hid existing artwork; Humanities, Downloads, Lectern and Game Theory lacked the shared artwork layer; Downloads did not use the global theme runtime; Codeforces' ICPC launch tile retained white text on a light surface; and Lectern hint text fell below 4.5:1 contrast because of inherited opacity.
+- The implementation covers Home, Humanities, Downloads, Lectern, Competition, Codeforces home/workspace and Game Theory. It reuses the shared theme assets/tokens and Lectern's existing offline asset manifest. Dark gradients and the manually curated Metallurgy design are preserved.
+- The first rendered audit found five unique serious-contrast nodes across Downloads, Codeforces and Lectern. The desktop screenshots were inspected and exposed the Codeforces artwork and Game Theory mixed-mode defects; these are corrected in the current branch.
+- The exact-head Site Visual Quality audit covers 23 routes × 2 themes × 3 viewport classes = 138 cases. The first run had zero serious/critical axe findings. Its initial background assertions were corrected to accept the existing legacy (`themes/light`, `themes/dark`, `cathedral-hd.webp`) and shared asset paths; dark Competition artwork opacity was raised from 0.1 to 0.62. The same run exposed a real Codeforces workspace mobile overflow: document/body width 508 px at a 390 px viewport in both themes. The latest branch adds `horizontalOverflowCandidates` diagnostics; exact-head rerun and root-cause correction remain pending.
+- No production deployment is requested or performed.
 
 ## Probability curation — all structural/browser checks pass; deliberately blocked
 
