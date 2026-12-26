@@ -2,7 +2,7 @@
 
 **Status:** Teaching-content draft for academic review.  
 **Companion blueprint:** `docs/METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md`.  
-**Scope of this tranche:** one complete foundation lesson for each of MT251–MT256, with original explanations, worked examples and solved practice. These samples demonstrate the expected teaching depth and answer style; they do not yet constitute all six lessons per course.
+**Scope of this tranche:** the first complete lesson for each of MT251–MT256. The six companion tranches together contain all six lessons per course; this file is not the complete course by itself.
 
 ## Authoring conventions
 
