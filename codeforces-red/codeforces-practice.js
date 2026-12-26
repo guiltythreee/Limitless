@@ -996,8 +996,11 @@
       completed = true;
     } catch (error) {
       if (activeProblem === problemAtStart && executionGeneration === generationAtStart) {
-        const remoteAvailable = window.LimitlessCodeforcesExecution?.getJudge0Availability?.().available && navigator.onLine;
-        if (!providerId && remoteAvailable && String(error.message || '').includes('No compatible execution provider')) {
+        const remoteAvailability = window.LimitlessCodeforcesExecution?.getJudge0Availability?.() || {};
+        const remoteAvailable = remoteAvailability.available && navigator.onLine;
+        if (!providerId && !remoteAvailable && String(remoteAvailability.reason || '').startsWith('Sign in')) {
+          setStatus(remoteAvailability.reason);
+        } else if (!providerId && remoteAvailable && String(error.message || '').includes('No compatible execution provider')) {
           setStatus('No local compiler is ready. Choose whether to send this source code and test input to the configured online runner.');
           const card = document.createElement('article');
           card.className = 'cf-practice-result';
