@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
-import { lessons, pathways, ranks, unitOf, pad2, backgroundStyle, EXPERIMENT_BACKGROUND, type Difficulty } from "./content";
+import { lessons, ranks, unitOf, pad2, backgroundStyle, EXPERIMENT_BACKGROUND, type Difficulty } from "./content";
 import { downloadOfflineLesson } from "./lib/offline-export";
 import { Illustration, Theory } from "./components/Sections";
 import Practice from "./components/Practice";
@@ -17,7 +17,7 @@ import { createStudyWorkspaceMenu } from "../../shared/studies/StudyWorkspaceMen
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const rankName = (num: number) => ranks.find((r) => r.num === num)?.name ?? "";
 // Phones and narrow windows: one button that opens the same foldable chapter list.
-function TopicPicker({ activeId, completed, onChoose, title, unit, pathwayId, onPathwayChange }: { activeId: string; completed: string[]; onChoose: (id: string) => void; title: string; unit: string; pathwayId: string; onPathwayChange: (id: string) => void }) {
+function TopicPicker({ activeId, completed, onChoose, title, unit }: { activeId: string; completed: string[]; onChoose: (id: string) => void; title: string; unit: string }) {
   const [shown, setShown] = useState(false);
   const panelId = useId();
   return (
@@ -26,7 +26,7 @@ function TopicPicker({ activeId, completed, onChoose, title, unit, pathwayId, on
         <span className="min-w-0 flex-1"><span className="eyebrow block text-[9px]!">Topic</span><span className="mt-1 block truncate text-sm text-parchment">{unit ? `${unit} · ` : ""}{title}</span></span>
         <span className={`text-gold transition-transform ${shown ? "rotate-180" : ""}`}>▾</span>
       </button>
-      <div id={panelId} hidden={!shown} className="panel mt-2 max-h-[65vh] max-h-[65dvh] overflow-y-auto overscroll-contain p-3"><TopicTree activeId={activeId} completed={completed} onChoose={(id) => { onChoose(id); setShown(false); }} pathwayId={pathwayId} onPathwayChange={onPathwayChange} /></div>
+      <div id={panelId} hidden={!shown} className="panel mt-2 max-h-[65vh] max-h-[65dvh] overflow-y-auto overscroll-contain p-3"><TopicTree activeId={activeId} completed={completed} onChoose={(id) => { onChoose(id); setShown(false); }} /></div>
     </div>
   );
 }
@@ -41,7 +41,6 @@ export default function Home() {
   const [opened, setOpened] = useState(true);
   const [section, setSection] = useState<Section>("theory");
   const [tab, setTab] = useState<"archive" | "analysis" | "experiment">("archive");
-  const [pathwayId, setPathwayId] = useState<string>("all");
   const [practiceView, setPracticeView] = useState<"overview" | "all" | "topics" | "saved" | "mistakes" | "history">("overview");
   const [practiceDifficulty, setPracticeDifficulty] = useState<Difficulty | "all">("all");
   const [practiceScope, setPracticeScope] = useState<"topic" | "rank" | "all">("topic");
@@ -54,10 +53,6 @@ export default function Home() {
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
     const params = new URLSearchParams(window.location.search);
-    const requestedPathway = params.get("pathway");
-    if (requestedPathway && pathways.some((pathway) => pathway.id === requestedPathway)) {
-      setPathwayId(requestedPathway);
-    }
     const requestedMode = params.get("mode");
     const requestedLesson = params.get("lesson");
     if (requestedLesson) {
@@ -73,12 +68,7 @@ export default function Home() {
       // A practice deep link must always land on a lesson that can render the
       // question player. Some theory lessons have no local quiz of their own,
       // even though the archive-wide question bank is populated.
-      const practiceLessons = requestedPathway
-        ? pathways.find((pathway) => pathway.id === requestedPathway)?.lessonIds
-            .map((id) => lessons.find((lesson) => lesson.id === id))
-            .filter((lesson): lesson is (typeof lessons)[number] => Boolean(lesson?.quiz.length))
-          ?? lessons.filter((lesson) => lesson.quiz.length > 0)
-        : lessons.filter((lesson) => lesson.quiz.length > 0);
+      const practiceLessons = lessons.filter((lesson) => lesson.quiz.length > 0);
       const targetLesson = practiceLessons.find((lesson) => lesson.id === requestedLesson)
         ?? practiceLessons.find((lesson) => !completed.includes(lesson.id))
         ?? practiceLessons[0]
@@ -116,20 +106,14 @@ export default function Home() {
     resumed.current = true;
     const params = new URLSearchParams(window.location.search);
     if (params.has("lesson") || params.get("mode") === "practice") return;
-    const route = pathways.find((pathway) => pathway.id === params.get("pathway"));
-    const candidates = route
-      ? route.lessonIds.map((id) => lessons.find((lesson) => lesson.id === id)).filter((lesson): lesson is (typeof lessons)[number] => Boolean(lesson))
-      : lessons;
+    const candidates = lessons;
     const next = candidates.find((lesson) => !store.completed.includes(lesson.id)) ?? candidates[0];
     if (next && next.id !== lessons[0].id) {
       resumeScroll.current = true;
       setActiveId(next.id);
     }
   }, [hydrated, store.completed]);
-  const visibleLessons = useMemo(() => {
-    const selectedPathway = pathways.find((pathway) => pathway.id === pathwayId);
-    return selectedPathway ? selectedPathway.lessonIds.map((id) => lessons.find((lesson) => lesson.id === id)!).filter(Boolean) : lessons;
-  }, [pathwayId]);
+  const visibleLessons = lessons;
   const activeIndex = Math.max(0, visibleLessons.findIndex((lesson) => lesson.id === activeId));
   const activeLesson = visibleLessons[activeIndex] ?? lessons[0];
   function toggleTheme() {
@@ -154,14 +138,6 @@ export default function Home() {
       setPracticeScope("topic");
     } else {
       setSection("theory");
-    }
-  }
-  function changePathway(id: string) {
-    const route = pathways.find((pathway) => pathway.id === id);
-    const routeLessons = route ? route.lessonIds.map((lessonId) => lessons.find((lesson) => lesson.id === lessonId)!).filter(Boolean) : lessons;
-    setPathwayId(id);
-    if (opened && !routeLessons.some((lesson) => lesson.id === activeId)) {
-      chooseLesson(routeLessons.find((lesson) => !completed.includes(lesson.id))?.id ?? routeLessons[0]?.id ?? lessons[0].id);
     }
   }
   function openPractice() {
@@ -231,9 +207,9 @@ export default function Home() {
           <Analysis />
         ) : tab === "archive" ? (
           <div className="algebra-learning-grid grid grid-cols-1 gap-6 md:grid-cols-[270px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
-            <TopicPicker activeId={opened ? activeId : ""} completed={completed} onChoose={chooseLesson} title={opened ? activeLesson.title : "Choose a topic"} unit={opened ? unitOf[activeLesson.id] : ""} pathwayId={pathwayId} onPathwayChange={changePathway} />
+            <TopicPicker activeId={opened ? activeId : ""} completed={completed} onChoose={chooseLesson} title={opened ? activeLesson.title : "Choose a topic"} unit={opened ? unitOf[activeLesson.id] : ""} />
             <aside className="algebra-topic-rail panel hidden min-w-0 p-4 md:sticky md:top-24 md:block md:max-h-[calc(100vh-7rem)] md:self-start md:overflow-y-auto">
-              <TopicTree activeId={opened ? activeId : ""} completed={completed} onChoose={(id) => chooseLesson(id)} pathwayId={pathwayId} onPathwayChange={changePathway} />
+              <TopicTree activeId={opened ? activeId : ""} completed={completed} onChoose={(id) => chooseLesson(id)} />
               <button onClick={resetProgress} className="mt-5 w-full border-t border-gold/15 pt-4 text-left text-[10px] uppercase tracking-[.14em] text-faint hover:text-gold">Reset saved progress</button>
             </aside>
 
@@ -280,7 +256,7 @@ export default function Home() {
               <div className="algebra-mode-content mt-7" data-active-mode={section}>
                 {section === "theory" && <Theory lesson={activeLesson} />}
                 {section === "practice" && (activeLesson.quiz.length ? <Practice key={activeLesson.id} lessonId={activeLesson.id} onSelectLesson={chooseLesson} initialView={practiceView} initialDifficulty={practiceDifficulty} initialScope={practiceScope} /> : <div className="border border-dashed border-gold/25 p-8 text-center text-sm text-dim">No practice questions for this topic yet.</div>)}
-                <div hidden={section !== "test"}><Test currentLessonId={activeLesson.id} pathwayId={pathwayId} /></div>
+                <div hidden={section !== "test"}><Test currentLessonId={activeLesson.id} /></div>
                 {section === "illustration" && <Illustration lesson={activeLesson} />}
               </div>
 
