@@ -382,6 +382,13 @@ try {
   await resumePage.getByRole("button", { name: "Resume Test", exact: true }).click();
   await resumePage.getByRole("button", { name: "Continue reading", exact: true }).click();
   await resumePage.waitForFunction(() => document.querySelector(".lc-page-input")?.value === "2", null, { timeout: 10_000 });
+  const resumedFraction = await resumePage.evaluate(() => {
+    const scroller = document.querySelector(".lc-scroll");
+    const secondPage = document.querySelector('.lc-page[data-page="2"]');
+    return (scroller.scrollTop - secondPage.offsetTop) / secondPage.offsetHeight;
+  });
+  assert.ok(resumedFraction > 0.3 && resumedFraction < 0.5,
+    `the reader should restore the position within page 2 (got ${resumedFraction})`);
   assert.equal(await resumePage.getByRole("button", { name: "Next page" }).isDisabled(), true,
     "next-page navigation should disable at the final page");
   await resumePage.getByRole("button", { name: "Previous page" }).click();
@@ -394,13 +401,6 @@ try {
   await resumedNote.waitFor({ state: "visible", timeout: 10_000 });
   assert.equal(await resumedNote.inputValue(), "Resume alongside this note",
     "resuming a book must retain and render its existing page note");
-  const resumedFraction = await resumePage.evaluate(() => {
-    const scroller = document.querySelector(".lc-scroll");
-    const secondPage = document.querySelector('.lc-page[data-page="2"]');
-    return (scroller.scrollTop - secondPage.offsetTop) / secondPage.offsetHeight;
-  });
-  assert.ok(resumedFraction > 0.3 && resumedFraction < 0.5,
-    `the reader should restore the position within page 2 (got ${resumedFraction})`);
 
   const pdfScroller = resumePage.locator(".lc-scroll");
   await pdfScroller.focus();
