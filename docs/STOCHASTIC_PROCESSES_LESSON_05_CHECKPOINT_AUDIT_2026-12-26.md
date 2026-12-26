@@ -311,3 +311,54 @@ The standard squared-Bessel boundary classification gives:
 - \(\delta=0\): zero is absorbing.
 
 Since \(\delta\ge2\iff\nu\ge1\iff2\kappa\theta\ge\sigma^2\), this independently reproduces the scale/speed threshold, including equality and the degenerate \(\theta=0\) case. The deterministic time change is strictly increasing for \(\kappa>0\), and the multiplicative factor relating \(Z_t\) to \(X_t\) is strictly positive, so it preserves whether zero is hit. This is a threshold cross-check; the scale/speed derivation remains the lesson's explicit Feller classification proof.
+
+
+## Independent invariant-law verification via the CIR Laplace semigroup
+
+The zero-current stationary-density calculation gives a Gamma candidate. Its invariance can be checked independently from the transition Laplace transform.
+
+For \(u\ge0\), use the affine ansatz
+\[
+g(t,x)=\mathbb E_x[e^{-uX_t}]=e^{-A(t)-B(t)x}.
+\]
+The backward equation \(\partial_tg=\mathcal Lg\), with
+\[
+\mathcal Lf(x)=\kappa(\theta-x)f'(x)+\frac12\sigma^2x f''(x),
+\]
+gives
+\[
+A'(t)=\kappa\theta B(t),\qquad
+B'(t)=-\kappa B(t)-\frac12\sigma^2B(t)^2,
+\quad A(0)=0,\ B(0)=u.
+\]
+Solving,
+\[
+D_t(u)=1+\frac{\sigma^2u}{2\kappa}(1-e^{-\kappa t}),
+\]
+\[
+B(t)=\frac{u e^{-\kappa t}}{D_t(u)},\qquad
+A(t)=\nu\log D_t(u),\quad
+\nu=\frac{2\kappa\theta}{\sigma^2}.
+\]
+Hence
+\[
+\mathbb E_x[e^{-uX_t}]
+=D_t(u)^{-\nu}
+\exp\!\left(-\frac{xue^{-\kappa t}}{D_t(u)}\right).
+\]
+
+Now let \(X_0\) have the candidate Gamma law with shape \(\nu\) and rate \(\beta=2\kappa/\sigma^2\), independently of future Brownian increments. Its Laplace transform is
+\[
+\mathbb E[e^{-sX_0}]=(1+s/\beta)^{-\nu}.
+\]
+Integrating the conditional transform over \(X_0\),
+\[
+\begin{aligned}
+\mathbb E[e^{-uX_t}]
+&=D_t(u)^{-\nu}
+\left(1+\frac{ue^{-\kappa t}}{\beta D_t(u)}\right)^{-\nu}\\
+&=\left(D_t(u)+\frac{ue^{-\kappa t}}{\beta}\right)^{-\nu}\\
+&=\left(1+\frac{u}{\beta}\right)^{-\nu}.
+\end{aligned}
+\]
+The final expression is exactly the initial Gamma Laplace transform. Thus the candidate Gamma law is preserved by the CIR transition semigroup and is genuinely invariant, not merely a formal solution of the stationary forward equation. This check is for \(\theta>0\); the \(\theta=0\) absorbing case remains separate.
