@@ -64,11 +64,11 @@ The running supremum up to \(t\) is \(\mathcal F_t\)-measurable, so this event b
 
 ## 6. Bounded optional sampling
 
-If \(M\) is a right-continuous martingale and \(\sigma\leq\tau\leq T\) are stopping times bounded by a deterministic finite horizon, then, under the usual filtration and integrability hypotheses,
+Suppose \(M\) is a right-continuous true martingale on \([0,T]\), with \(M_T\in L^1\), and the filtration satisfies the usual conditions. If \(\sigma\leq\tau\leq T\) are stopping times, then
 \[
 \mathbb E[M_\tau\mid\mathcal F_\sigma]=M_\sigma.
 \]
-Boundedness is a substantive hypothesis. An almost-surely finite stopping time may be unbounded, and the limiting stopped variables may fail to be uniformly integrable.
+For deterministic \(t\leq T\), \(M_t=\mathbb E[M_T\mid\mathcal F_t]\), so the deterministic-time family is uniformly integrable; right-continuity supports the bounded-stopping approximation. Boundedness is a substantive hypothesis. An almost-surely finite stopping time may be unbounded, and the limiting stopped variables may fail to be uniformly integrable.
 
 ## 7. Brownian first-passage counterexample
 
