@@ -60,6 +60,6 @@ test("a failed Worker configuration lookup fails closed without registering an o
   assert.equal(execution.getJudge0Availability().available, false);
   assert.equal(execution.getProviders().length, 0);
   assert.equal(execution.selectProvider({ language: "cpp17" }), null);
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2, "initial discovery and explicit refresh both fail closed");
   assert.equal(calls[0].url, "https://limitless.example/api/code-execution/config");
 });
