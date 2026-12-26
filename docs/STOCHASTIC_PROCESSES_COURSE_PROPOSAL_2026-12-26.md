@@ -260,7 +260,7 @@ This map was checked against the current Probability coverage ledger and the act
 | 3. Martingales and stopping times | Probability `martingales` | Fair-game interpretation and applied hitting-time examples | Lesson 6 adds continuous-time martingale/local-martingale theory and rigorous stopping hypotheses |
 | 4. Poisson processes and arrivals | Probability `poisson-processes` | Order-arrival, thinning, compound-size and market microstructure examples | No duplicate elementary Poisson course |
 | 5. Brownian motion and diffusion | Probability `brownian-motion` | Volatility scaling, GBM interpretation and trading examples | Lessons 1–5 add the rigorous filtered-space, Itô-integral, Itô-formula, SDE and diffusion-boundary layers |
-| 6. Stationarity, autocorrelation and ergodicity | Statistics/time-series learning; no direct replacement in this nine-unit sequence | AR(1), half-life, stationarity diagnostics and pairs-trading interpretation | Not transferred into this subject; keep as an applied time-series unit |
+| 6. Stationarity, autocorrelation and ergodicity | No direct equivalent in the current Probability process lessons or this nine-unit sequence | AR(1), half-life, stationarity diagnostics and pairs-trading interpretation | Not transferred into this subject; retain in Quant pending a separate Statistics/time-series ownership review |
 
 ### New units with no equivalent full lesson in the six-unit Quant course
 
