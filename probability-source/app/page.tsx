@@ -14,7 +14,6 @@ import { createStudyModeTabs } from "../../shared/studies/StudyModeTabs";
 import { createStudyWorkspaceMenu } from "../../shared/studies/StudyWorkspaceMenu";
 
 // The site is served from /probability/ when published, so image addresses need that prefix (same as backgrounds).
-const rankName = (num: number) => ranks.find((r) => r.num === num)?.name ?? "";
 // Phones and narrow windows: one button that opens the same foldable chapter list.
 function TopicPicker({ activeId, completed, onChoose, title, unit, pathwayId, onPathwayChange }: { activeId: string; completed: string[]; onChoose: (id: string) => void; title: string; unit: string; pathwayId: string; onPathwayChange: (id: string) => void }) {
   const [shown, setShown] = useState(false);
