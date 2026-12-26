@@ -580,4 +580,10 @@ The prompt now explicitly says that daily weather follows a **time-homogeneous f
 
 A regression assertion now requires the prompt to state the Markov assumption. This is a wording/assumption correction, not a new question or a change to the answer key.
 
-**Audit boundary:** the Chapter 2 answer-key cold-solve remains 72/72 for the 69 original active items plus three replacements. The item-by-item distractor-plausibility and pedagogical-value review is still in progress; this correction does not close that audit.
+## Phase 17: make the Tuesday-child sample-space assumptions explicit
+
+A second cold-read of the family/tuesday problem (`new-P01`) found that its counting argument treats each child as one of 14 equally likely sex-and-weekday types. The prompt previously stated equal sex and weekday marginals but did not explicitly state that sex and weekday are independent.
+
+The prompt now states that, for each child, sex and weekday are independent and that the two children's sex-and-weekday pairs are independent. The existing count (196 ordered pairs; 27 satisfying the conditioning event; 13 with both children boys) and answer 13/27 remain unchanged. A regression assertion pins both independence clauses. The source key, answer, and historical learner records are unchanged.
+
+**Audit boundary:** the recorded 72/72 answer-key cold-solve belongs to the earlier audit stage (the then-current 69-item bank plus three additions). It must not be presented as proof that all 69 questions in the current post-retirement bank have been independently cold-solved. The eight replacement items have checked derivations and regression coverage, but the complete current active-bank cold-solve and item-by-item distractor-plausibility/pedagogical-value audit remain open.
