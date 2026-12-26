@@ -498,6 +498,16 @@ test("nested-event independence counterexample states the strict probability arg
 });
 
 
+
+test("continuous conditioning question independently checks the joint event and normalisation", () => {
+  const item = allQuestions.find(({ item }) => item.source === "ch2-conditional-04")?.item;
+  assert.ok(item, "ch2-conditional-04 must remain present");
+  assert.equal(item.answer, 2);
+  assert.ok(item.explanation.includes("7/32"));
+  assert.ok(item.explanation.includes("7/16"));
+  assert.ok(Math.abs((7 / 32) / (1 / 2) - 7 / 16) < 1e-12);
+});
+
 test("Tuesday-birthday conditioning explanation identifies the conditioning event", () => {
   const item = allQuestions.find(({ item }) => item.source === "new-P01")?.item;
   assert.ok(item, "new-P01 must remain present");
@@ -1483,14 +1493,15 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   const chapter2 = activeQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
   const archivedChapter2 = archivedQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
   assert.equal(chapter2.length, 69);
-  assert.equal(archivedChapter2.length, 8);
+  assert.equal(archivedChapter2.length, 9);
   assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 2);
-  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 6);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 7);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 69);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
     "ch2-conditional-02": "conditional:20",
     "ch2-conditional-03": "conditional:21",
+    "ch2-conditional-04": "conditional:22",
     "ch2-independence-01": "conditional-independence:23",
     "ch2-independence-02": "conditional-independence:24",
     "ch2-independence-03": "conditional-independence:25",
@@ -1508,9 +1519,11 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   for (const [source, key] of Object.entries(expectedKeys)) {
     assert.equal(bySource.get(source), key, source + " must retain its published stable key");
   }
+  assert.equal(bySource.get("new-P11"), "conditional:15");
+  assert.equal(bySource.get("ch2-conditional-04"), "conditional:22");
   assert.equal(bySource.get("repair-348"), "bayes:0");
   assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
-  for (const key of ["conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "bayes:5"]) {
+  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "bayes:5"]) {
     assert.ok(retiredQuestionKeys.has(key));
     assert.equal(activeQuestions.some((question) => question.key === key), false);
     assert.equal(activeQuestionByKey[key], undefined);
@@ -1522,6 +1535,7 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(questionByKey["conditional-independence:11"].item.source, "bayes-foundations-b06");
   assert.equal(questionByKey["total-probability:2"].item.source, "legacy-319");
   assert.equal(questionByKey["conditional:16"].item.source, "new-N01");
+  assert.equal(questionByKey["conditional:15"].item.source, "new-P11");
   assert.equal(questionByKey["total-probability:6"].item.source, "legacy-320");
   assert.equal(questionByKey["bayes:5"].item.source, "new-N02");
   const oneHeadCoin = questionByKey["bayes:0"].item;
