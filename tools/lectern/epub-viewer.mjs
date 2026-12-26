@@ -52,11 +52,20 @@ function tocItemForLocation(toc, start, spine) {
 
 function progressForLocation(start, spine, fallbackHref = '') {
   const reported = Number(start?.percentage);
-  if (Number.isFinite(reported) && reported > 0) return Math.max(0, Math.min(1, reported));
   const spineItems = spine?.spineItems || [];
   const linearItems = spineItems.filter(item => item.linear !== false && item.linear !== 'no' && !item.properties?.includes('nav'));
-  const currentHref = fallbackHref || (Number.isInteger(start?.index) ? spineItems[start.index]?.href : start?.href);
-  const currentIndex = linearItems.findIndex(item => hrefMatches(item.href, currentHref) || (!fallbackHref && hrefMatches(item.href, start?.href)));
+
+  // An explicit chapter-navigation request is more authoritative than epub.js's
+  // relocation percentage, which can briefly describe the previous visible view
+  // while the continuous manager is still settling on the requested section.
+  if (fallbackHref && linearItems.length) {
+    const requestedIndex = linearItems.findIndex(item => hrefMatches(item.href, fallbackHref));
+    if (requestedIndex >= 0) return requestedIndex / linearItems.length;
+  }
+
+  if (Number.isFinite(reported) && reported > 0) return Math.max(0, Math.min(1, reported));
+  const currentHref = Number.isInteger(start?.index) ? spineItems[start.index]?.href : start?.href;
+  const currentIndex = linearItems.findIndex(item => hrefMatches(item.href, currentHref) || hrefMatches(item.href, start?.href));
   if (currentIndex < 0 || !linearItems.length) return Number.isFinite(reported) ? Math.max(0, Math.min(1, reported)) : 0;
   return Math.max(0, Math.min(1, currentIndex / linearItems.length));
 }
