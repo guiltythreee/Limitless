@@ -262,3 +262,258 @@ Thus the right-hand side is well-defined and polarization is legitimate.
 - Lesson 2: all seven checkpoint problems independently derived.
 - Key hypotheses checked: filtration-relative Brownian property, deterministic partitions, predictable measurability, expected square-integrability, and the exact convergence modes.
 - This is not yet a verification of Lessons 3–7, and it is not approval to register or publish any lesson.
+
+
+---
+
+## Lesson 3 — Itô's formula, covariation and product rules
+
+### Problem 1 — Derive the Brownian integral
+
+Apply Itô's formula to \(f(x)=x^2\):
+\[
+d(W_t^2)=2W_t\,dW_t+dt.
+\]
+Integrating from \(0\) to \(T\) and using \(W_0=0\),
+\[
+W_T^2=2\int_0^T W_s\,dW_s+T,
+\qquad
+\boxed{\int_0^T W_s\,dW_s=\frac12(W_T^2-T).}
+\]
+The deterministic correction \(-T/2\) is the contribution of Brownian quadratic variation \([W]_T=T\). Ordinary chain rule would omit it.
+
+### Problem 2 — Sixth moment
+
+For \(f(x)=x^6\), \(f'(x)=6x^5\) and \(f''(x)=30x^4\). Itô's formula gives
+\[
+W_t^6=6\int_0^t W_s^5\,dW_s+15\int_0^t W_s^4\,ds.
+\]
+The stochastic integral is square-integrable on each finite horizon because
+\[
+\mathbb E\int_0^t 36W_s^{10}ds
+=36\int_0^t945s^5ds
+=5670t^6<\infty.
+\]
+It is therefore a mean-zero martingale. Using \(\mathbb E[W_s^4]=3s^2\),
+\[
+\mathbb E[W_t^6]
+=15\int_0^t3s^2ds
+=\boxed{15t^3}.
+\]
+This derives the sixth moment from Itô's formula and the fourth moment rather than importing the Gaussian moment formula.
+
+### Problem 3 — Logarithm of geometric Brownian motion
+
+For \(dX_t=\alpha X_tdt+\beta X_tdW_t\), stop first on compact subintervals of \((0,\infty)\) so that \(f(x)=\log x\) is legitimate. Since \(f'(x)=1/x\), \(f''(x)=-1/x^2\), and \(d[X]_t=\beta^2X_t^2dt\),
+\[
+d\log X_t
+=\left(\alpha-\frac12\beta^2\right)dt+\beta\,dW_t.
+\]
+Integrating gives the candidate
+\[
+X_t=X_0\exp\left((\alpha-\tfrac12\beta^2)t+\beta W_t\right).
+\]
+The right-hand side is strictly positive for every finite \(t\), almost surely. Itô's formula applied to this candidate verifies the original SDE. This positivity proves that the logarithmic transformation remains valid on every finite time interval; it is not assumed in advance.
+
+### Problem 4 — Correlated Brownian covariation
+
+By bilinearity of quadratic covariation,
+\[
+[X,Y]_t=[W^1+W^2,W^1]_t
+=[W^1]_t+[W^2,W^1]_t.
+\]
+Since \([W^1]_t=t\) and \([W^2,W^1]_t=\rho t\),
+\[
+\boxed{d[X,Y]_t=(1+\rho)dt.}
+\]
+When \(\rho=0\), the independent-driver cross term vanishes but the shared \(W^1\) term remains, giving \(dt\). Positive or negative correlation changes the cross term by \(\rho dt\).
+
+### Problem 5 — Itô drift correction for \(f(x,y)=x^2y\)
+
+The derivatives are
+\[
+f_x=2xy,\quad f_y=x^2,\quad
+f_{xx}=2y,\quad f_{xy}=f_{yx}=2x,\quad f_{yy}=0.
+\]
+For covariance matrix \(a_t\), the second-order correction is
+\[
+\frac12\left(a_{11}f_{xx}+2a_{12}f_{xy}+a_{22}f_{yy}\right)dt
+=\boxed{(a_{11}y+2a_{12}x)dt}.
+\]
+If \(dX=b\,dt+\sigma\,dW\), the complete drift of \(f(X)\) is
+\[
+\left(2xy\,b_1+x^2b_2+a_{11}y+2a_{12}x\right)dt.
+\]
+The factor \(2a_{12}\) inside the half-Hessian contraction comes from the two equal mixed-derivative entries. Omitting either one would halve the mixed term incorrectly.
+
+### Problem 6 — A non-Gaussian Itô integral
+
+Let
+\[
+H_t=W_1\mathbf1_{(1,2]}(t).
+\]
+This process is predictable because \(W_1\in\mathcal F_1\) is known at the left endpoint of the interval. It is square-integrable:
+\[
+\mathbb E\int_0^2H_t^2dt=\mathbb E[W_1^2]=1.
+\]
+Its integral is
+\[
+I=\int_0^2H_t\,dW_t=W_1(W_2-W_1).
+\]
+The two factors are independent \(N(0,1)\) variables. Thus \(\mathbb E[I]=0\), \(\mathbb E[I^2]=1\), and
+\[
+\mathbb E[I^4]
+=\mathbb E[W_1^4]\mathbb E[(W_2-W_1)^4]
+=3\cdot3=9.
+\]
+A centred Gaussian variable of variance one has fourth moment \(3\), not \(9\). Therefore \(I\) is not Gaussian, despite being an Itô integral with a predictable square-integrable integrand.
+
+### Problem 7 — Applying \(1/x\) near zero
+
+The function \(f(x)=1/x\) is \(C^2\) only on \((0,\infty)\). If \(X\) may hit zero, Itô's formula cannot be applied across that boundary. For \(0<\varepsilon<R\), define
+\[
+\tau_{\varepsilon,R}
+=\inf\{t\geq0:X_t\notin(\varepsilon,R)\}.
+\]
+Apply Itô's formula to \(f(X_{t\wedge\tau_{\varepsilon,R}})\), where the state remains in the compact interval \([\varepsilon,R]\) up to the stopping time. Any limit as \(\varepsilon\downarrow0\) and \(R\uparrow\infty\) requires a separate argument. If zero can be hit, the valid formula is only asserted up to the first hit of zero; one must not continue the \(1/X\) expression through the singularity. To obtain a formula for all finite times, prove a pathwise non-hitting result or use a different function that is regular at zero.
+
+---
+
+## Lesson 4 — SDE solution concepts and standard models
+
+### Problem 1 — Integral formulation and hypotheses
+
+The SDE
+\[
+dX_t=b(t,X_t)dt+\sigma(t,X_t)dW_t,\qquad X_0=\xi
+\]
+means
+\[
+X_t=\xi+\int_0^t b(s,X_s)ds+\int_0^t\sigma(s,X_s)dW_s.
+\]
+A complete specification includes a filtered probability space, a Brownian motion relative to that filtration, an \(\mathcal F_0\)-measurable initial condition, coefficient measurability, and a time horizon/state space. The drift integral needs local time-integrability. The stochastic integral needs a predictable (or suitable progressively measurable) integrand and local square-integrability; a common global sufficient condition is \(\mathbb E\int_0^T|\sigma(s,X_s)|^2ds<\infty\).
+
+### Problem 2 — Strong/weak and uniqueness notions
+
+A strong solution is constructed on a probability space with the Brownian motion and initial condition already specified; it is adapted to that given filtration and satisfies the integral equation. A weak solution allows the probability space, filtration and Brownian motion to be chosen as part of the construction.
+
+Pathwise uniqueness compares two solutions on the same filtered space, with the same Brownian motion and initial condition: they must be indistinguishable. Uniqueness in law says that any two weak solutions have the same distribution as processes. The former is a pathwise statement under shared noise; the latter is a distributional statement and does not by itself identify solutions on a common noise space.
+
+### Problem 3 — Verify the global Lipschitz theorem
+
+For \(b(x)=\mu x\) and \(\sigma(x)=\sigma x\),
+\[
+|b(x)-b(y)|+|\sigma(x)-\sigma(y)|
+=(|\mu|+|\sigma|)|x-y|,
+\]
+so the global Lipschitz condition holds. Also,
+\[
+|b(x)|^2+|\sigma(x)|^2
+=(\mu^2+\sigma^2)x^2
+\leq(\mu^2+\sigma^2)(1+x^2),
+\]
+so a linear-growth bound holds. With a square-integrable \(\mathcal F_0\)-measurable initial condition compatible with the Brownian filtration, the standard theorem gives a unique global strong solution on every finite horizon and finite second moments of the running supremum.
+
+### Problem 4 — Local Lipschitz does not prevent explosion
+
+The coefficient \(b(x)=x^2\) is locally Lipschitz. The zero-diffusion equation
+\[
+dX_t=X_t^2dt,\qquad X_0=x_0>0
+\]
+has solution
+\[
+X_t=\frac{x_0}{1-x_0t},
+\]
+which diverges as \(t\uparrow1/x_0\). Thus local Lipschitz continuity gives local existence/uniqueness up to an explosion time, not global existence on every finite horizon. A global growth condition or a separate non-explosion argument is needed.
+
+### Problem 5 — Derive and verify GBM
+
+For \(dX_t=\alpha X_tdt+\beta X_tdW_t\), Itô's formula for \(\log X_t\), localised on \((0,\infty)\), gives
+\[
+d\log X_t=(\alpha-\tfrac12\beta^2)dt+\beta dW_t.
+\]
+Hence
+\[
+X_t=X_0e^{(\alpha-\beta^2/2)t+\beta W_t}.
+\]
+The candidate is strictly positive. Applying Itô's formula to the exponential gives
+\[
+dX_t=X_t\left[(\alpha-\tfrac12\beta^2)dt+\beta dW_t
++\tfrac12\beta^2dt\right]
+=\alpha X_tdt+\beta X_tdW_t.
+\]
+This verifies the SDE and positivity. Uniqueness follows separately from the global Lipschitz/linear-growth theorem.
+
+### Problem 6 — OU solution, moments and stationarity
+
+For
+\[
+dX_t=\kappa(\theta-X_t)dt+\eta dW_t,
+\]
+multiply by \(e^{\kappa t}\). Since this factor has finite variation, its covariation with \(X\) is zero. Integration gives
+\[
+X_t=\theta+(x_0-\theta)e^{-\kappa t}
++\eta\int_0^t e^{-\kappa(t-s)}dW_s.
+\]
+For \(\kappa>0\), the stochastic integral is centred Gaussian with variance
+\[
+\eta^2\int_0^t e^{-2\kappa(t-s)}ds
+=\frac{\eta^2}{2\kappa}(1-e^{-2\kappa t}).
+\]
+Therefore
+\[
+\mathbb E[X_t]=\theta+(x_0-\theta)e^{-\kappa t},\qquad
+\operatorname{Var}(X_t)=\frac{\eta^2}{2\kappa}(1-e^{-2\kappa t}).
+\]
+The limiting marginal is \(N(\theta,\eta^2/(2\kappa))\). The process is stationary when \(X_0\) is drawn from this invariant Gaussian distribution and is independent of future Brownian increments; then its mean is constant and its covariance is \(\frac{\eta^2}{2\kappa}e^{-\kappa|t-s|}\), depending only on the lag. A deterministic initial point gives convergence to the invariant marginal but not stationarity at finite times.
+
+### Problem 7 — Continuity is not enough
+
+Continuity of \(b,\sigma\) alone does not imply Lipschitz continuity, linear growth, uniqueness or non-explosion. For non-uniqueness, the deterministic equation \(x'=\sqrt{|x|}\), \(x(0)=0\), has both the zero solution and delayed solutions that remain zero until a chosen time and then leave; the coefficient is continuous but not locally Lipschitz at zero. For failure of global existence, \(x'=x^2\), \(x(0)>0\), has the finite-time explosion derived in Problem 4. Thus theorem hypotheses must be checked rather than inferred from continuity.
+
+### Problem 8 — The Yamada–Watanabe modulus criterion
+
+The coefficient \(\sigma(x)=|x|^\alpha\) is not locally Lipschitz at zero for \(0<\alpha<1/2\). A standard one-dimensional sufficient criterion for pathwise uniqueness uses a modulus \(\rho\) satisfying
+\[
+|\sigma(x)-\sigma(y)|\leq\rho(|x-y|),
+\qquad
+\int_{0+}\frac{du}{\rho(u)^2}=\infty,
+\]
+together with the corresponding drift condition. Here one may take \(\rho(u)=u^\alpha\), but
+\[
+\int_0^1u^{-2\alpha}du=\frac{1}{1-2\alpha}<\infty.
+\]
+Therefore this criterion does not prove pathwise uniqueness in the stated range. Its failure is not a proof of non-uniqueness: a sufficient theorem can fail to apply while its conclusion may still hold. To settle the exact uniqueness question one needs a separate theorem with its hypotheses or an explicit construction of distinct solutions. The checkpoint is deliberately about logical scope, not a claim that this one criterion decides the model.
+
+### Problem 9 — Linear SDE with affine coefficients
+
+Assume \(X_0=x_0\) and constants \(a,b,c,d\). Let
+\[
+\Phi_t=\exp((a-\tfrac12b^2)t+bW_t),
+\]
+which solves \(d\Phi_t=a\Phi_tdt+b\Phi_tdW_t\) and is strictly positive. Apply the product rule to \(Y_t=\Phi_t^{-1}X_t\). Since
+\[
+d(\Phi_t^{-1})=(-a+b^2)\Phi_t^{-1}dt-b\Phi_t^{-1}dW_t
+\]
+and
+\[
+d[\Phi^{-1},X]_t=-b\Phi_t^{-1}(bX_t+d)dt,
+\]
+the \(X_t\)-terms cancel, leaving
+\[
+dY_t=\Phi_t^{-1}(c-bd)dt+\Phi_t^{-1}d\,dW_t.
+\]
+Thus
+\[
+\boxed{
+X_t=\Phi_t\left[
+x_0+\int_0^t\Phi_s^{-1}(c-bd)ds
++\int_0^t\Phi_s^{-1}d\,dW_s
+\right].
+}
+\]
+For constant coefficients on a finite horizon, the stochastic integrand is square-integrable in expectation (the required exponential moments of Brownian motion are finite), so the displayed Itô integral is well-defined in \(L^2\). For more general coefficients, its admissibility must be checked rather than assumed.
+
+### Problem 10 — Yamada–Watanabe conclusion
+
+Under the standard SDE framework, weak existence together with pathwise uniqueness implies existence of a strong solution and uniqueness in law. This is stronger than merely saying all weak solutions have the same distribution: it also establishes that a solution can be constructed as an adapted functional of the specified Brownian motion and initial data, and that two solutions driven by that same noise coincide almost surely.
