@@ -191,7 +191,7 @@ export default function Home() {
             <h1 className="serif max-w-3xl text-4xl leading-[1.1] text-parchment sm:text-5xl md:text-7xl">Probability</h1>
             <p className="mt-6 max-w-xl text-sm leading-7 text-dim md:text-base">From counting and Bayes' rule to random variables and limit theorems.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <button onClick={() => { chooseLesson(visibleLessons.find(l => !completed.includes(l.id))?.id ?? visibleLessons[0]?.id ?? lessons[0].id); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/70 bg-gold px-5 py-3 text-xs font-bold uppercase tracking-[.15em] text-ongold transition hover:bg-goldhi">Continue learning <span className="ml-2">→</span></button>
+              <button onClick={() => { chooseLesson("sample-space"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/70 bg-gold px-5 py-3 text-xs font-bold uppercase tracking-[.15em] text-ongold transition hover:bg-goldhi">Continue learning <span className="ml-1 normal-case tracking-normal">· Start Chapter 1: Sample Spaces &amp; Events</span> <span className="ml-2">→</span></button>
             </div>
           </div>
 

@@ -6,7 +6,7 @@ import {
   validateStudyRegistry,
   resolveStudyContentReference,
 } from "./registry.ts";
-import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
+import { PROBABILITY_STUDIES_REGISTRATION, readProbabilityQuestionProgress } from "../../probability-source/app/studies/registration.ts";
 import { LINEAR_ALGEBRA_STUDIES_REGISTRATION } from "../../linear-algebra-source/app/studies/registration.ts";
 import { coverageAreas as linearAlgebraCoverageAreas } from "../../linear-algebra-source/app/content/index.ts";
 import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "../../logical-reasoning-source/app/studies/registration.ts";
@@ -222,7 +222,7 @@ assert.equal(summary.unknown, probability.content.length, "registration must not
 const records = new Map([
   ["hc3-progress-v3", JSON.stringify({
     completed: ["sample-space"],
-    attempts: [{ q: "known-question", ts: 100 }],
+    attempts: [{ q: "sample-space:0", ts: 100 }, { q: "sample-space:0", ts: 200 }],
   })],
   ["mm-mt200-practice-v1", JSON.stringify({ "I:A1": "worked solution", "I:A2": "" })],
   ["mm-wo200-learn-v1", JSON.stringify({ "t1-01": { p: "a", c: true } })],
@@ -242,6 +242,9 @@ const probabilitySnapshots = probability.readProgress();
 const probabilityLesson = probabilitySnapshots.find((item) => item.contentId === "sample-space");
 assert.equal(probabilityLesson?.status, "completed");
 assert.ok(probabilitySnapshots.some((item) => item.contentId === "probability-course" && item.status === "in-progress"));
+const questionProgress = readProbabilityQuestionProgress();
+assert.equal(questionProgress.attempted, 1, "All Questions progress counts distinct question IDs, not retries");
+assert.ok(questionProgress.total > 1, "question progress retains the complete bank denominator");
 
 const metallurgySnapshots = metallurgy.readProgress();
 assert.ok(metallurgySnapshots.some((item) => item.contentId === "mt200" && item.status === "in-progress"));
