@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { loadTheme, saveTheme } from "./lib/progress";
 import { HUB_COURSES } from "./courses/hub-courses";
 import { METALLURGY_STUDIES_REGISTRATION } from "./studies/registration";
+import { SEMESTER_FOUR_COURSES } from "./semester-four-courses";
 
 const COURSES = HUB_COURSES;
 type CourseId = (typeof COURSES)[number]["id"];
@@ -23,7 +24,7 @@ export default function Landing() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [sort, setSort] = useState("number");
-  const [semester, setSemester] = useState("3");
+  const [semester, setSemester] = useState("4");
   const semesters = ["3", "4", "5", "6", "7", "8"];
 
   useEffect(() => {
@@ -111,7 +112,7 @@ export default function Landing() {
             {semesters.map((number) => (
               <button key={number} className={"semester-year " + (semester === number ? "is-active" : "")} aria-pressed={semester === number} onClick={() => { setSemester(number); setCourseOpen(false); }}>
                 <span className="semester-year-number">{number}</span>
-                <span className="semester-year-copy"><strong>Semester {number}</strong><small>{number === "3" ? `${COURSES.length} courses available` : "No courses available"}</small></span>
+                <span className="semester-year-copy"><strong>Semester {number}</strong><small>{number === "3" ? `${COURSES.length} courses available` : number === "4" ? `${SEMESTER_FOUR_COURSES.length} courses · 23 credits` : "No courses available"}</small></span>
                 <span className="semester-year-arrow">{semester === number ? "−" : "+"}</span>
               </button>
             ))}
@@ -143,7 +144,48 @@ export default function Landing() {
         </aside>
 
         <main className="semester-main">
-          {semester !== "3" ? <section className="semester-course-panel" aria-live="polite"><div className="semester-panel-heading"><div><span className="semester-eyebrow">SEMESTER {semester}</span><h2>Learning materials</h2></div></div><p className="semester-empty">No courses are available in this semester.</p></section> : semester === "3" && !courseOpen ? <>
+          {semester === "4" ? <>
+            <div className="semester-main-heading">
+              <div className="semester-breadcrumb">LIMITLESS <span>/</span> METALLURGY <span>/</span> SEMESTER 4</div>
+              <div className="semester-title-row">
+                <div>
+                  <div className="semester-eyebrow">YOUR REGISTERED COURSES</div>
+                  <h1>Semester 4</h1>
+                  <p>Review the six programme course sections, including their registered workload and credits.</p>
+                </div>
+                <div className="semester-title-symbol">⚗</div>
+              </div>
+              <div className="semester-summary">
+                <div><strong>{SEMESTER_FOUR_COURSES.length}</strong><span>Courses</span></div>
+                <div><strong>23</strong><span>Credits</span></div>
+                <div><strong>18</strong><span>Lecture periods</span></div>
+                <div><strong>5 + 1</strong><span>Tutorial + practical periods</span></div>
+              </div>
+            </div>
+            <section className="semester-course-panel semester-four-panel" aria-label="Semester 4 course sections">
+              <div className="semester-panel-heading">
+                <div><span className="semester-eyebrow">PROGRAMME CORE</span><h2>Semester 4 · Course sections</h2></div>
+                <span className="semester-tag">6 COURSES</span>
+              </div>
+              <div className="semester-four-grid">
+                {SEMESTER_FOUR_COURSES.map((course, index) => (
+                  <article className="semester-four-card" key={course.code}>
+                    <div className="semester-four-card-top">
+                      <span className="semester-course-symbol">{["∿", "◈", "⚒", "⌬", "⌁", "⎈"][index]}</span>
+                      <span className="semester-course-index">0{index + 1}</span>
+                    </div>
+                    <span className="semester-course-card-code">{course.code} · SEMESTER 4</span>
+                    <h3>{course.title}</h3>
+                    <div className="semester-four-meta">
+                      <div><span>Lecture · Tutorial · Practical</span><strong>{course.contactHours}</strong></div>
+                      <div><span>Credits</span><strong>{course.credits}</strong></div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <p className="semester-four-note">Course names, contact hours and credits reflect the Semester 4 registration you supplied. Detailed lecture topics and learning materials can be added from the official course syllabi.</p>
+            </section>
+          </> : semester !== "3" ? <section className="semester-course-panel" aria-live="polite"><div className="semester-panel-heading"><div><span className="semester-eyebrow">SEMESTER {semester}</span><h2>Learning materials</h2></div></div><p className="semester-empty">No courses are available in this semester.</p></section> : semester === "3" && !courseOpen ? <>
             <div className="semester-main-heading">
               <div className="semester-breadcrumb">LIMITLESS <span>/</span> METALLURGY <span>/</span> SEMESTER {semester}</div>
               <div className="semester-title-row">

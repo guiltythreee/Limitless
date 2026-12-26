@@ -137,6 +137,9 @@ jobs:
       - name: Metallurgy study path curriculum and route validation
         working-directory: metallurgy-source
         run: npm run test:study-path
+      - name: Semester 4 course sections and registration details
+        working-directory: metallurgy-source
+        run: npm run test:semester-four
       - name: Production static-export build
         working-directory: metallurgy-source
         run: npm run build
