@@ -1,0 +1,555 @@
+# Metallurgy Semester 4 — authored lesson samples, tranche 6
+
+**Status:** Draft teaching content for academic review.  
+**Companion documents:** `METALLURGY_SEMESTER_4_CURRICULUM_DRAFT.md` and lesson-draft tranches 1–5.  
+**Scope:** Lesson 6 for each of MT251–MT256. Each lesson contains four teaching sections, a formula sheet, two worked examples, six solved practice items and a cumulative checkpoint. Numerical values are illustrative, not NITK laboratory or plant data.
+
+---
+
+# MT251 — Transport Phenomena
+
+## Lesson 6: Coupled transport in casting and metallurgical processes
+
+### 6.1 Dimensionless groups connect transport mechanisms
+
+Transport correlations are often expressed using dimensionless groups so that results from one geometry or scale can inform another. The Reynolds number compares inertia with viscosity; Prandtl number compares momentum and thermal diffusivities; Nusselt number compares convective with conductive heat transfer; Schmidt number compares momentum with mass diffusivity; and Sherwood number compares convective mass transfer with molecular diffusion.
+
+`Re=ρuL/μ`, `Pr=μc_p/k`, `Nu=hL/k`, `Sc=μ/(ρD)`, `Sh=k_cL/D`.
+A correlation may have the form `Nu=C Re^m Pr^n` or `Sh=C Re^m Sc^n`. The constants and exponents depend on geometry, boundary conditions and flow regime. Do not transfer a correlation from a flat plate to a packed bed without evidence that its assumptions apply.
+
+### 6.2 Heat and mass transfer can be coupled
+
+In metallurgical processes, temperature changes material properties and reaction rates, while composition changes phase stability and heat release. A casting loses heat through the mould and may release latent heat during solidification. Solute is rejected or absorbed at the solid/liquid interface and transported by diffusion and liquid flow. A simplified energy balance must include sensible heat, latent heat and boundary heat flux; a solute balance must include diffusion, convection and interface partitioning.
+
+A useful first model separates the dominant mechanisms and adds complexity only when measurements require it. For example, estimate a thermal time scale and a diffusion time scale, then compare them with the process residence time. If diffusion is slow relative to interface motion, solute gradients and microsegregation are likely. If fluid mixing is strong, bulk-liquid composition may be more uniform, but a boundary layer can remain near the interface.
+
+### 6.3 Solidification and solute redistribution
+
+At a planar solid/liquid interface, the partition coefficient is often defined as `k_p=C_s^*/C_l^*`, the ratio of equilibrium solid and liquid compositions at the interface. When `k_p<1`, the growing solid rejects solute into the liquid; when `k_p>1`, the solid preferentially incorporates it. The liquid composition ahead of the interface can therefore change as solidification proceeds.
+
+The Scheil model is a limiting approximation for microsegregation: complete mixing in the liquid, no diffusion in the solid and local equilibrium at the interface. It predicts
+`C_l=C_0(1-f_s)^{k_p-1}`,
+where `f_s` is solid fraction. The model is not a universal casting law. Solid-state back-diffusion, liquid mixing, dendrite geometry, non-constant partition coefficient and finite interface kinetics can change the result.
+
+### 6.4 Model validation and engineering judgement
+
+A transport model should be checked against conservation, units, limiting behaviour and measurements. A heat balance should close within stated uncertainty; mass fractions must sum to one; pressure loss must have the correct sign; and a predicted time or length scale must be physically plausible. Sensitivity analysis identifies which uncertain input dominates the result.
+
+For a casting or furnace model, report the geometry, material properties, initial/boundary conditions, heat-transfer coefficients, phase-change treatment, diffusion data and assumptions about mixing. Compare predictions with measured temperature histories, composition profiles or pressure drops. A model that fits one data set is not automatically validated outside that operating range.
+
+### Formula sheet
+
+- `Re=ρuL/μ`; `Pr=μc_p/k`; `Nu=hL/k`.
+- `Sc=μ/(ρD)`; `Sh=k_cL/D`.
+- Partition coefficient: `k_p=C_s^*/C_l^*`.
+- Scheil relation: `C_l=C_0(1-f_s)^{k_p-1}` under its limiting assumptions.
+- Sensible heat: `Q=m c_p ΔT`.
+- Latent heat: `Q_latent=m L_f`.
+- Diffusion time scale: `t_D≈L_c²/D`.
+
+### Worked example 1 — Solute enrichment during Scheil solidification
+
+**Problem.** An alloy begins with liquid solute concentration `C₀=1.0 wt%`. Take partition coefficient `k_p=0.30` and assume the Scheil model. Estimate the liquid concentration when `f_s=0.80`.
+
+**Solution.**
+
+The remaining liquid fraction is `1-f_s=0.20`.
+
+`C_l=C_0(1-f_s)^{k_p-1}=1.0(0.20)^{-0.70}`.
+
+`0.20^{-0.70}=3.085`, so
+`C_l≈3.09 wt%`.
+
+This is the liquid composition predicted by the ideal Scheil assumptions. It is not the average composition of the whole casting and should not be extrapolated to the final instant of solidification without considering terminal phases and model limitations.
+
+### Worked example 2 — Compare thermal and diffusion time scales
+
+**Problem.** A characteristic casting length is `L_c=2.0 mm`. Take thermal diffusivity `α_t=5.0×10⁻⁶ m² s⁻¹` and solute diffusivity `D=1.0×10⁻⁹ m² s⁻¹`. Estimate thermal and solute diffusion time scales over this length.
+
+**Solution.**
+
+Convert length: `L_c=2.0×10⁻³ m`, so `L_c²=4.0×10⁻⁶ m²`.
+
+Thermal time:
+`t_T≈L_c²/α_t=4.0×10⁻⁶/(5.0×10⁻⁶)=0.80 s`.
+
+Solute diffusion time:
+`t_D≈L_c²/D=4.0×10⁻⁶/(1.0×10⁻⁹)=4000 s`.
+
+The solute diffusion time is much longer than the thermal diffusion time for these illustrative values. This supports the possibility of solute gradients during rapid solidification; it is not a complete casting simulation.
+
+### Solved practice
+
+1. **A fluid has `ρ=1000 kg m⁻³`, `u=0.5 m s⁻¹`, `L=0.02 m` and `μ=0.001 Pa s`. Find Re.**  
+   `Re=1000×0.5×0.02/0.001=10,000`.
+
+2. **A material has `μ=0.002 Pa s`, `c_p=800 J kg⁻¹ K⁻¹` and `k=20 W m⁻¹ K⁻¹`. Find Pr.**  
+   `Pr=μc_p/k=0.002×800/20=0.080`.
+
+3. **If `k_p=1`, what does the partition-coefficient definition imply at the interface?**  
+   `C_s^*=C_l^*`; there is no equilibrium composition partitioning at the interface.
+
+4. **Under the Scheil assumptions, why does the liquid solute concentration rise when `k_p<1`?**  
+   The solid incorporates less solute than the adjacent liquid, rejecting solute into the shrinking liquid fraction.
+
+5. **Why is the Scheil model not a complete description of a real casting?**  
+   It neglects solid-state diffusion and assumes complete liquid mixing and local interfacial equilibrium; real castings may violate all three.
+
+6. **Name two independent checks for a coupled transport model.**  
+   Conservation/units checks and comparison with measured temperature or composition data are two examples.
+
+### Checkpoint
+
+Build a first-order model for a casting that couples heat removal and solute redistribution. Identify the energy and species balances, define the dominant dimensionless groups, and state which measurements would be needed to validate the model.
+
+---
+
+# MT252 — Phase Diagrams
+
+## Lesson 6: Engineering alloy systems and phase-diagram determination
+
+### 6.1 The Fe–Fe₃C diagram as an engineering map
+
+The metastable iron–iron carbide diagram is central to understanding steels and cast irons. It shows ferrite, austenite, cementite and liquid fields, along with invariant reactions and composition limits. The eutectoid reaction is important for steel microstructure; the eutectic reaction is important for cast-iron solidification. The diagram is metastable because graphite is the stable carbon phase under many conditions, but cementite is commonly retained in practical steel processing.
+
+A phase diagram predicts equilibrium phases and their compositions at a given temperature and bulk composition. It does not directly predict hardness, grain size, pearlite spacing, transformation rate or final mechanical properties. Those depend on kinetics, thermal history and microstructure. Use the diagram to establish possible phase fields, then connect to transformation kinetics and processing where appropriate.
+
+### 6.2 Al–Si and other commercial alloy systems
+
+The Al–Si system is an important casting-alloy example. The eutectic reaction produces an aluminium-rich solid solution and silicon-rich phase. Near-eutectic compositions have good casting behaviour; hypoeutectic and hypereutectic alloys contain primary aluminium-rich or silicon-rich constituents respectively. Modification and cooling rate can alter eutectic silicon morphology without changing the basic equilibrium phase fields.
+
+Cu–Ni is a classic isomorphous system with complete liquid and solid solubility over the relevant range. Pb–Sn is a familiar eutectic system. These diagrams illustrate different types of phase relationships and should be used to compare solidification paths, phase fractions and engineering implications. Commercial alloys contain additional elements, so binary diagrams are simplified references rather than complete multicomponent predictions.
+
+### 6.3 Determining and validating phase diagrams
+
+Phase diagrams are built from experimental evidence such as thermal analysis, differential scanning calorimetry, microscopy, diffraction and composition measurements. Cooling/heating curves can reveal thermal arrests or transformation ranges; microscopy and diffraction identify phases; chemical analysis establishes compositions. Each method has uncertainty and may miss metastable or low-volume phases.
+
+Thermodynamic assessment combines experimental data with models for Gibbs energy to calculate phase equilibria. CALPHAD methods optimise model parameters against selected data and generate phase diagrams for multicomponent systems. The output is only as reliable as the database, assessed descriptions and intended composition/temperature range. A calculated phase boundary should be compared with experimental or authoritative data when a design decision depends on it.
+
+### 6.4 Computational tools and responsible interpretation
+
+Tools such as pycalphad can calculate equilibrium phase assemblages from thermodynamic databases. A typical workflow defines the elements, phases, composition range, temperature range and database; calculates equilibrium; and plots phase fractions or phase boundaries. The user must check that the database contains the relevant phases and elements and that the chosen thermodynamic descriptions are appropriate.
+
+A calculation should not be presented as experimental proof. Databases may differ, metastable phases may be excluded, and kinetic effects are not captured by equilibrium minimisation alone. Record the database version, phase selection, composition basis, units and constraints. The diagram remains a model of equilibrium, not a full process simulation.
+
+### Formula sheet
+
+- Fixed-pressure phase rule: `F=C-P+1`.
+- Lever rule in a two-phase field: `f_α=(C_β-C₀)/(C_β-C_α)`.
+- Overall composition balance: `C₀=Σ_i f_i C_i`.
+- Thermal arrest: a temperature-time feature associated with latent heat or a transformation.
+- CALPHAD: Gibbs-energy-based thermodynamic assessment and equilibrium calculation.
+- Phase-diagram validation: compare calculations with experimental thermal, diffraction, microscopy and composition evidence.
+
+### Worked example 1 — Primary silicon fraction in a hypereutectic Al–Si alloy
+
+**Problem.** For an illustrative binary Al–Si diagram, take eutectic composition `C_e=12.6 wt% Si`, primary silicon composition `C_{Si}=100 wt% Si`, and an alloy composition `C₀=18.0 wt% Si`. Estimate the primary silicon fraction immediately before the eutectic reaction.
+
+**Solution.**
+
+The alloy is hypereutectic because `C₀>C_e`. Just above the eutectic temperature, the phases are liquid and primary silicon. The lever rule gives
+`f_{Si,primary}=(C₀-C_e)/(C_{Si}-C_e)`.
+
+`f_{Si,primary}=(18.0-12.6)/(100-12.6)=5.4/87.4=0.0618`.
+
+The primary silicon fraction is approximately `6.18 wt%`. The remaining liquid fraction is approximately `93.82 wt%` and becomes the eutectic microconstituent under the equilibrium assumption.
+
+### Worked example 2 — Check a binary lever-rule balance
+
+**Problem.** In a two-phase field, an alloy has `C₀=40 wt% B`; phase compositions are `C_α=20 wt% B` and `C_β=80 wt% B`. Verify the lever-rule fractions using the composition balance.
+
+**Solution.**
+
+`f_α=(80-40)/(80-20)=0.667`; `f_β=0.333`.
+
+Reconstruct the bulk composition:
+`C_{calc}=0.667(20)+0.333(80)`
+`≈13.34+26.64=39.98 wt% B≈40 wt% B`.
+
+The small difference is rounding. The reconstructed composition confirms the mass balance.
+
+### Solved practice
+
+1. **What does the Fe–Fe₃C diagram predict directly?**  
+   Equilibrium phase fields, phase compositions and invariant relationships for the metastable iron–cementite system.
+
+2. **Why can a binary Al–Si diagram be insufficient for a commercial casting alloy?**  
+   Commercial alloys contain additional elements that can create extra phases and shift equilibria.
+
+3. **Which evidence can identify phases in a diagram-determination study?**  
+   Diffraction and microscopy can identify phases; thermal analysis and composition measurements provide complementary evidence.
+
+4. **What does CALPHAD minimise to calculate equilibrium?**  
+   The total Gibbs energy subject to specified composition, temperature, pressure and phase constraints.
+
+5. **Why is a calculated phase boundary not experimental proof?**  
+   It depends on assessed thermodynamic descriptions and database scope; it must be validated against suitable experimental evidence.
+
+6. **An alloy is hypereutectic. Which constituent forms before the eutectic reaction?**  
+   The primary phase on the hypereutectic side forms first; in the Al–Si example, this is primary silicon.
+
+### Checkpoint
+
+Use an Al–Si phase diagram to explain the difference between primary silicon and eutectic microconstituent in a hypereutectic casting alloy. Describe how thermal analysis, microscopy and a CALPHAD calculation could be combined to test the interpretation.
+
+---
+
+# MT253 — Principles of Extractive Metallurgy
+
+## Lesson 6: Nickel extraction, process selection and sustainable flowsheets
+
+### 6.1 Nickel resources require mineralogy-led route selection
+
+Nickel is produced from sulfide and laterite resources, whose mineralogy and chemistry lead to different extraction routes. Sulfide concentrates may be processed by flotation followed by smelting, converting and refining. Laterites include limonitic and saprolitic materials with different iron, magnesium and nickel distributions; hydrometallurgical pressure-acid leaching and pyrometallurgical routes are used depending on ore type and process economics.
+
+A route cannot be selected from nickel grade alone. Mineral association, moisture, acid consumption, magnesium, iron, cobalt, impurity limits, energy, water, location and product specification all matter. A process-selection matrix should state the feed assumptions and compare the same system boundary for each candidate route.
+
+### 6.2 Refining and by-product recovery
+
+After extraction, crude metal or intermediate products may require refining to remove iron, sulfur, copper, cobalt and other impurities. Refining can involve oxidation, reduction, leaching, precipitation, solvent extraction, electrorefining or carbonyl chemistry depending on the route. By-product recovery can improve resource efficiency but adds process complexity and impurity-control requirements.
+
+A metal balance should track nickel through concentrate, matte, slag, leach residue, solution, intermediate precipitate and final product. Report nickel recovery separately from by-product recovery. A high-grade intermediate is not equivalent to high overall recovery if significant nickel remains in slag or residue.
+
+### 6.3 Energy, emissions, water and residue management
+
+Extractive flowsheets consume energy for comminution, heating, drying, smelting, pressure leaching and electrolysis. They also generate off-gas, slag, tailings, leach residue and process water. A sustainability comparison must include the system boundary and avoid shifting burdens between stages. For example, a hydrometallurgical route may reduce high-temperature energy demand but require large reagent quantities and generate a substantial residue.
+
+Useful indicators include energy per unit metal, water withdrawal and consumption, greenhouse-gas emissions, acid/reagent use, metal recovery, residue stability and land/tailings requirements. These indicators should be calculated from supplied or cited data. Do not invent environmental performance values for an illustrative flowsheet.
+
+### 6.4 Process selection and flowsheet optimisation
+
+A defensible flowsheet begins with feed characterisation, route selection and a material balance. Next identify the key separation and reaction stages, estimate recoveries and reagent/energy demands, and check product quality. Sensitivity analysis can show whether grade, recovery, acid consumption, energy price or by-product credit dominates the decision.
+
+A flowsheet should identify recycle streams, purge streams, waste treatment and off-gas capture. Optimisation is constrained: maximising extraction may increase reagent use or impurity dissolution; maximising throughput may reduce residence time and recovery. Engineering judgement balances recovery, cost, product quality, safety and environmental performance.
+
+### Formula sheet
+
+- Metal in feed: `m_M=m_{feed}w_M`.
+- Stage recovery: `R_i=m_{M,out,i}/m_{M,in,i}`.
+- Overall recovery: `R_{overall}=Π_i R_i` when stages are sequential and consistently defined.
+- Energy intensity: `E_s=E_{process}/m_{metal,product}`.
+- Reagent intensity: `r=m_{reagent}/m_{metal,product}`.
+- Mass-balance closure: `closure(%)=100×(inputs accounted for)/(total inputs)`.
+
+### Worked example 1 — Overall nickel recovery through sequential stages
+
+**Problem.** A simplified nickel flowsheet has three sequential stages: beneficiation recovery `R_1=90%`, extraction recovery `R_2=92%` of nickel entering that stage, and refining recovery `R_3=98%`. Estimate overall recovery from ore feed to refined product.
+
+**Solution.**
+
+Convert each recovery to a fraction:
+`R_{overall}=0.90×0.92×0.98`.
+
+`R_{overall}=0.81144=81.1%`.
+
+The overall recovery is lower than each individual stage recovery because losses compound. The result assumes that each stage recovery is defined on the nickel entering that stage and that no recycle changes the boundary.
+
+### Worked example 2 — Energy intensity of metal production
+
+**Problem.** A plant uses `18 GJ` of process energy to produce `2.0 t` of nickel product. Calculate energy intensity in `GJ t⁻¹`.
+
+**Solution.**
+
+`E_s=E/m=18/2.0=9.0 GJ t⁻¹`.
+
+This is an illustrative process-energy intensity. Comparison with another route requires the same energy boundary, product specification and accounting method.
+
+### Solved practice
+
+1. **Why do nickel sulfide and laterite ores often use different extraction routes?**  
+   Their mineralogy, iron/magnesium content, moisture and beneficiation behaviour differ, changing the suitable reaction and separation sequence.
+
+2. **A process stage receives 100 kg Ni and sends 85 kg Ni to the next stage. Find stage recovery.**  
+   `R=85/100=85%`.
+
+3. **Two sequential stages recover 90% and 95%. Find combined recovery.**  
+   `R=0.90×0.95=0.855=85.5%`.
+
+4. **Why should nickel recovery be tracked through slag and residue?**  
+   These streams can contain valuable unrecovered nickel and may determine both economics and environmental risk.
+
+5. **Name three factors, besides metal grade, that influence route selection.**  
+   Mineralogy, reagent/energy demand, water availability, impurity limits, emissions and residue management are examples.
+
+6. **Why must two route energy-intensity figures use the same system boundary?**  
+   Otherwise one route may omit upstream or downstream energy and appear artificially favourable.
+
+### Checkpoint
+
+Compare a sulfide and a laterite nickel route using feed mineralogy, major unit operations, metal-bearing residues, energy/reagent demand and environmental streams. Identify the data needed before recommending one route for a specific ore.
+
+---
+
+# MT254 — X-ray Diffraction & Electron Microscopy
+
+## Lesson 6: Transmission electron microscopy and electron diffraction
+
+### 6.1 TEM forms images from transmitted electrons
+
+Transmission electron microscopy (TEM) sends a high-energy electron beam through a thin specimen. Electrons transmitted without strong scattering and electrons scattered by the specimen are focused by electromagnetic lenses to form images or diffraction patterns. The specimen must be sufficiently thin for useful transmission; thickness, density, orientation and preparation influence contrast.
+
+TEM can resolve nanoscale and atomic-scale structural features under suitable conditions. Bright-field images often use the transmitted beam; dark-field images select a diffracted beam. Contrast can arise from mass-thickness differences, diffraction, strain, defects and phase boundaries. An image must be interpreted with its imaging condition because contrast is not a direct composition map.
+
+### 6.2 Electron diffraction and reciprocal space
+
+Electrons have wave character and can diffract from crystal lattices. The selected-area electron diffraction (SAED) pattern records reciprocal-lattice information from a selected region. Spot patterns are associated with single-crystal or strongly oriented regions; rings can arise from many randomly oriented crystallites. The geometry of the pattern can reveal crystal symmetry, lattice spacings and orientation relationships.
+
+For a calibrated camera length `L_c` and camera constant `K_c=L_cλ`, the product of ring/spot radius `R` and real-space spacing `d` is approximately constant:
+`Rd=L_cλ=K_c`.
+The exact convention depends on the microscope calibration and diffraction geometry. Use a calibration standard and report the camera length and accelerating voltage.
+
+### 6.3 Specimen preparation and analytical modes
+
+TEM specimens may be prepared by electropolishing, mechanical thinning, ion milling, focused-ion-beam lift-out or other methods. Preparation can introduce damage, amorphisation, contamination or redeposition. A specimen that is too thick produces multiple scattering and poor contrast; one that is too thin may not represent the bulk microstructure.
+
+Analytical TEM combines imaging with EDS or electron energy-loss spectroscopy (EELS). EDS identifies elements through characteristic X-rays; EELS measures energy lost by transmitted electrons and can provide elemental and bonding information. The methods require careful thickness, background and beam-damage considerations. Beam-sensitive materials may change during acquisition.
+
+### 6.4 Choose SEM, TEM, XRD and EPMA by the question
+
+SEM is suited to surface morphology, fracture features and microstructural contrast over relatively large fields. TEM is suited to nanoscale internal structure, defects, interfaces and local diffraction. XRD gives bulk-averaged crystalline phase and lattice information over a much larger sampled volume. EPMA/WDS provides quantitative microanalysis at micrometre-scale locations with suitable standards.
+
+These methods are complementary. A TEM image from a tiny selected region should not be treated as representative of an entire casting without a sampling strategy. XRD may miss a low-volume nanoscale precipitate; SEM may not resolve it; TEM may reveal it but sample only a small region. State the scale and sampling limits of every conclusion.
+
+### Formula sheet
+
+- Electron diffraction camera relation: `Rd≈L_cλ=K_c` (for a calibrated geometry).
+- Bright-field imaging: transmitted beam selected.
+- Dark-field imaging: selected diffracted beam selected.
+- SAED: local reciprocal-lattice pattern from a selected area.
+- TEM specimen: thin enough for electron transmission; preparation artefacts must be considered.
+- EDS: characteristic X-rays; EELS: energy loss of transmitted electrons.
+
+### Worked example 1 — Interplanar spacing from a calibrated diffraction pattern
+
+**Problem.** A TEM diffraction pattern has calibrated camera constant `K_c=L_cλ=12.0 mm Å`. A diffraction spot lies at radius `R=6.0 mm`. Estimate the corresponding interplanar spacing.
+
+**Solution.**
+
+Using `Rd=K_c`,
+`d=K_c/R=12.0/6.0=2.0 Å`.
+
+The result assumes the stated camera constant and radius calibration apply to the selected diffraction pattern.
+
+### Worked example 2 — Compare the sampled information volume
+
+**Problem.** A laboratory has SEM, TEM and powder XRD available. It needs (a) fracture-surface morphology, (b) nanoscale precipitate structure and local diffraction, and (c) average crystalline phases in a bulk powder. Select a primary method for each task.
+
+**Solution.**
+
+- Fracture-surface morphology: SEM, using an appropriate secondary-electron detector.
+- Nanoscale precipitate structure and local diffraction: TEM with imaging and selected-area electron diffraction.
+- Average crystalline phases in bulk powder: powder XRD.
+
+The methods are selected by the physical question and sampling volume. A complementary method may still be needed to confirm a conclusion.
+
+### Solved practice
+
+1. **Why must a TEM specimen be thin?**  
+   Electrons must transmit through it; excessive thickness causes strong scattering and degrades image/diffraction interpretation.
+
+2. **What does a ring pattern in SAED often indicate?**  
+   Many crystallites with different orientations, as in a polycrystalline or nanocrystalline region.
+
+3. **A calibrated camera constant is `10 mm Å` and spot radius is `5 mm`. Find d-spacing.**  
+   `d=10/5=2.0 Å`.
+
+4. **Which TEM imaging mode selects a diffracted beam?**  
+   Dark-field imaging.
+
+5. **What is one preparation artefact from ion milling or FIB lift-out?**  
+   Amorphisation, implantation, redeposition, curtaining or surface damage can occur.
+
+6. **Why is a single TEM micrograph not automatically representative of a bulk alloy?**  
+   It samples a very small selected volume; a statistically defensible sampling strategy is needed.
+
+### Checkpoint
+
+A heat-treated alloy contains nanoscale precipitates suspected of controlling strength. Design a complementary SEM/TEM/XRD investigation. State what each method measures, how the TEM specimen should be prepared, and how sampling bias will be controlled.
+
+---
+
+# MT255 — Instrumental Methods of Analysis
+
+## Lesson 6: Analytical method selection, calibration and uncertainty
+
+### 6.1 Start with the measurand, not the instrument
+
+Analytical method selection begins with the question: what quantity is required, at what concentration or temperature range, in what matrix, with what spatial resolution and uncertainty? Thermal analysis measures mass or heat-flow response during a controlled temperature programme; IR/UV–Vis measures molecular/electronic absorption; AAS measures element-specific atomic absorption; XPS measures surface composition and chemical state; AFM/STM measure surface response and topography.
+
+The same specimen may require several methods because bulk composition, surface chemistry, phase constitution and morphology are different measurands. A method should be chosen for its validated capability, not because it is available or produces an attractive spectrum.
+
+### 6.2 Calibration and traceability across instruments
+
+Calibration links an instrument response to reference standards. A calibration model may be linear or nonlinear; residuals and range determine whether it is adequate. A blank measures background, replicate standards assess repeatability, check standards monitor drift and reference materials test accuracy against an independent value. Sample preparation must be included in the calibration or recovery assessment when it can introduce losses.
+
+Traceability requires documented reference standards and calibration chains. The uncertainty budget should include standard uncertainty, repeatability, calibration fit, sample preparation, blank correction, dilution, instrument resolution and relevant matrix effects. A numerical result should not report more significant digits than the method supports.
+
+### 6.3 Thermal and hyphenated techniques
+
+Thermogravimetric analysis (TGA) records mass as temperature or time changes. Differential thermal analysis (DTA) compares sample and reference temperature; differential scanning calorimetry (DSC) measures differential heat flow. Modulated DSC separates reversing and non-reversing heat-flow contributions under suitable conditions. Dynamic mechanical thermal analysis (DMTA) measures mechanical response as temperature, time or frequency changes.
+
+Hyphenated techniques combine separation or thermal methods with an additional detector, such as TGA–MS or GC–MS. They can help identify evolved gases or separate complex mixtures. The coupling adds interfaces, calibration requirements and potential transfer losses. Interpret each signal according to the physical quantity the detector actually measures.
+
+### 6.4 Reporting a defensible analytical conclusion
+
+A report should state sample identity and preparation, instrument and operating conditions, calibration, blank, replicate count, data processing, result with units and uncertainty, detection/quantification limits where relevant, and limitations. A spectrum should be interpreted using reference data and multiple features rather than one peak. A concentration should be linked to the original sample basis after all dilutions and recoveries.
+
+A method comparison should use the same sample and measurand where possible. For example, bulk elemental composition by AAS may be compared with surface composition by XPS, but disagreement can be physically meaningful rather than an instrument failure. The conclusion should distinguish bulk from surface, crystalline from amorphous, and chemical-state evidence from elemental identity.
+
+### Formula sheet
+
+- Calibration residual: `r_i=y_i-y_{fit,i}`.
+- Mean of repeated measurements: `x̄=(1/n)Σx_i`.
+- Sample standard deviation: `s=√[Σ(x_i-x̄)²/(n-1)]`.
+- Relative standard uncertainty: `u_r=u_c/x̄`.
+- Combined uncertainty for independent inputs: `u_c=√(Σu_i²)`.
+- Thermal method: TGA (mass), DTA (temperature difference), DSC (heat flow), DMTA (mechanical response).
+- Method choice: match measurand, range, matrix, resolution, uncertainty and sample preparation.
+
+### Worked example 1 — Mean and repeatability from replicate analysis
+
+**Problem.** Five replicate measurements of an element concentration give `9.8, 10.1, 10.0, 9.9 and 10.2 mg L⁻¹`. Calculate the mean and sample standard deviation.
+
+**Solution.**
+
+Mean:
+`x̄=(9.8+10.1+10.0+9.9+10.2)/5=50.0/5=10.0 mg L⁻¹`.
+
+Squared deviations are `0.04, 0.01, 0, 0.01, 0.04`; their sum is `0.10 (mg L⁻¹)²`.
+
+`s=√[0.10/(5-1)]=√0.025=0.158 mg L⁻¹`.
+
+The standard deviation describes repeatability of these five measurements; it does not include calibration bias or sample-preparation uncertainty.
+
+### Worked example 2 — Combine independent standard uncertainties
+
+**Problem.** A reported concentration has independent standard uncertainty contributions of `0.10 mg L⁻¹` from repeatability, `0.12 mg L⁻¹` from calibration and `0.05 mg L⁻¹` from dilution. Find the combined standard uncertainty.
+
+**Solution.**
+
+`u_c=√(0.10²+0.12²+0.05²)`.
+
+`u_c=√(0.0100+0.0144+0.0025)=√0.0269`.
+
+`u_c=0.164 mg L⁻¹`.
+
+The root-sum-square combination assumes the contributions are independent and expressed as standard uncertainties. Correlated contributions require covariance terms.
+
+### Solved practice
+
+1. **Which quantity does TGA measure directly?**  
+   Sample mass as a function of temperature or time.
+
+2. **Which quantity does DSC measure?**  
+   Differential heat flow between sample and reference under the programmed conditions.
+
+3. **A method gives three independent standard uncertainty contributions of `0.3, 0.4 and 0.0 mg L⁻¹`. Find combined uncertainty.**  
+   `u_c=√(0.3²+0.4²)=0.5 mg L⁻¹`.
+
+4. **Why are check standards measured during a long analytical sequence?**  
+   They monitor drift and help detect changes in calibration or instrument response.
+
+5. **Can a bulk AAS result be compared directly with an XPS surface atomic fraction?**  
+   Not without accounting for the different sampling depths, units, measurands and chemical-state sensitivity.
+
+6. **Why should a report include sample preparation and dilution?**  
+   They determine the relationship between the measured aliquot and the original specimen and can introduce uncertainty or bias.
+
+### Checkpoint
+
+A single alloy specimen must be assessed for bulk elemental composition, surface oxidation, phase constitution and thermal stability. Select an appropriate method for each measurand and outline the calibration, sample preparation, uncertainty and reporting requirements.
+
+---
+
+# MT256 — Measurements and Control
+
+## Lesson 6: Integrated process instrumentation and control-loop evaluation
+
+### 6.1 The measurement-to-actuation chain
+
+A process-control loop links the physical process to a sensor, transmitter, controller and final control element. The sensor responds to the measurand; the transmitter conditions and scales the signal; the controller compares the measured variable with the setpoint; and the actuator changes the manipulated variable. The process responds, and the sensor closes the loop.
+
+A process instrumentation diagram (P&ID) records equipment, instruments, signal connections, control valves and process lines using standardised symbols. The diagram should distinguish measured variables, control functions, alarms, interlocks and shutdown devices. A controller is not a substitute for independent safety protection. Alarm and interlock setpoints require process hazard and engineering review.
+
+### 6.2 Loop dynamics and tuning evidence
+
+A control loop contains process, sensor, transmitter, controller and actuator dynamics. A first-order approximation may be useful for a simple element, but a real process can include multiple time constants, dead time, nonlinearities and disturbances. Controller tuning should be based on process response data and safe test procedures rather than arbitrary gain increases.
+
+A step test changes the manipulated variable by a known small amount and records the process response. The response can be used to estimate steady-state gain, time constant and delay. Tuning methods such as conservative reaction-curve approaches can provide initial settings, but the result must be checked for overshoot, settling time, disturbance rejection, actuator movement and operating constraints.
+
+### 6.3 Instrument range, alarms and failure modes
+
+Sensor range should cover normal operation and credible excursions while maintaining adequate resolution. A range that is too wide can reduce useful signal resolution; a range that is too narrow can saturate during a transient. Alarm limits should provide enough time for operator action and should not be set so tightly that nuisance alarms obscure important events.
+
+Failure modes include open-circuit thermocouples, drifted RTDs, blocked impulse lines, plugged sample probes, failed transmitters, stuck valves and loss of actuator power. The loop design should identify failure indication, safe state, diagnostics, maintenance and calibration intervals. A measurement value that is plausible but biased can be more dangerous than an obvious sensor failure.
+
+### 6.4 Validate the loop as a system
+
+A loop check verifies the signal path from field sensor to control-room indication and final control element. Calibration verifies the measurement relationship; a functional test verifies the controller and actuator response; a process test verifies behaviour under operating conditions. Document test conditions, acceptance limits, observed deviations and corrective action.
+
+A virtual model can support learning and preliminary design. GNU Octave or another approved local tool can simulate first-order responses, controller action and disturbances without requiring a paid hosted service. The model must state its assumptions and should be compared with process data before it is used for operating decisions.
+
+### Formula sheet
+
+- Loop error: `e(t)=SP-PV(t)`.
+- First-order process: `τ(dy/dt)+y=Ku`.
+- Steady-state gain: `K=ΔPV/ΔMV` for a suitable step test.
+- Settling-time estimate for a first-order element: about `4τ` for 98% and `5τ` for 99.3%.
+- Controller output: `u=u_0+K_Pe+K_I∫e dt+K_D(de/dt)` (ideal PID form; practical implementations add limits/filters).
+- Loop verification: calibration, loop check, functional test and process validation are distinct checks.
+
+### Worked example 1 — Estimate process gain from a step test
+
+**Problem.** A furnace fuel-valve command is increased by `5 percentage points`. After the transient settles, furnace temperature increases by `20 °C`. Estimate the steady-state process gain in `°C per percentage point`.
+
+**Solution.**
+
+`K=ΔPV/ΔMV=20/5=4.0 °C per percentage point`.
+
+This is a local gain estimate around the tested operating point. A nonlinear furnace may have a different gain at another load or temperature.
+
+### Worked example 2 — Estimate settling time from a first-order time constant
+
+**Problem.** A simplified temperature-measurement/control element has time constant `τ=30 s`. Estimate the time required to reach approximately 98% of a step response using the `4τ` rule.
+
+**Solution.**
+
+`t_s≈4τ=4×30=120 s`.
+
+The estimate applies to a first-order response without significant dead time or interacting dynamics. A measured loop response may settle more slowly.
+
+### Solved practice
+
+1. **Name the four main blocks in a basic feedback chain after the process.**  
+   Sensor, transmitter/signal conditioning, controller and final control element (actuator).
+
+2. **A step test changes manipulated variable by 2 units and steady process variable by 10 units. Find process gain.**  
+   `K=10/2=5` process-variable units per manipulated-variable unit.
+
+3. **A first-order element has `τ=15 s`. Estimate 99.3% response time.**  
+   `5τ=75 s`.
+
+4. **Why should an alarm not be treated as an automatic safety interlock?**  
+   An alarm relies on detection and operator action; an interlock is a defined protective function with separate design and validation requirements.
+
+5. **What can happen if a temperature transmitter is biased low?**  
+   The controller may drive the heater harder than required because it believes the process is colder than it actually is.
+
+6. **What is the difference between a calibration and a loop check?**  
+   Calibration verifies the sensor/instrument relationship to a reference; a loop check verifies signal transmission and operation through the connected control chain.
+
+### Checkpoint
+
+Prepare a loop-verification plan for a furnace temperature controller. Include sensor calibration, transmitter scaling, controller action, actuator response, alarm/interlock boundaries, step-test evidence and acceptance criteria. Explain how you would identify a biased sensor versus a sluggish process.
+
+---
+
+## Tranche 6 numerical and dimensional audit
+
+- MT251 Scheil example: `C_l=3.09 wt%`; thermal and solute diffusion time scales `0.80 s` and `4000 s`.
+- MT252 Al–Si example: primary silicon fraction `0.0618` (6.18 wt%); remaining liquid/eutectic microconstituent `0.9382`.
+- MT253 sequential recovery: `0.90×0.92×0.98=81.1%`; energy intensity `9.0 GJ t⁻¹`.
+- MT254 calibrated TEM diffraction: `d=2.0 Å`; method-selection example maps SEM, TEM and XRD to the correct measurands.
+- MT255 replicate analysis: mean `10.0 mg L⁻¹`, sample standard deviation `0.158 mg L⁻¹`; combined uncertainty `0.164 mg L⁻¹`.
+- MT256 process gain `4.0 °C per percentage point`; first-order settling estimate `120 s`.
+
