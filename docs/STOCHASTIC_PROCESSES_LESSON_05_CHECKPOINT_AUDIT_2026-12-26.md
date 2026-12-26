@@ -34,6 +34,19 @@ Define
 \]
 For \(x_0>0,\theta>0\), zero is unattainable when \(\nu\geq1\), and attainable when \(0<\nu<1\). In all cases the standard CIR solution remains non-negative.
 
+The scale/speed calculation behind this classification is as follows. With
+\[
+s'(x)=C_1x^{-\nu}e^{2\kappa x/\sigma^2},
+\qquad
+m(x)=\frac{2}{\sigma^2x\,s'(x)}
+=C_2x^{\nu-1}e^{-2\kappa x/\sigma^2},
+\]
+we have \(s'(x)\asymp x^{-\nu}\) and \(m(x)\asymp x^{\nu-1}\) near zero. If \(0<\nu<1\), then \(s(0)\) is finite and
+\[
+(s(x)-s(0))m(x)\asymp x^{1-\nu}x^{\nu-1}=1.
+\]
+The accessibility integral is finite, and the speed density is integrable, so zero is regular and accessible. The standard nonnegative CIR solution has instantaneous reflection there. If \(\nu\geq1\), the scale integral diverges and the boundary is entrance/inaccessible from the interior. If \(\nu=0\), the speed density behaves as \(x^{-1}\), so its integral diverges; zero is an exit/absorbing boundary, consistent with both coefficients vanishing at zero. This supplies the scale-and-speed step that the lesson draft previously left as an explicit gap. The model-specific instantaneously reflecting classification is cross-checked against Mendoza-Arriaga and Linetsky (2014), Example 2.1, DOI 10.1214/13-AAP936.
+
 - (a) \(\kappa=2,\theta=1,\sigma=2\): \(\nu=4/4=1\). Equality is included, so zero is unattainable.
 - (b) \(\kappa=1,\theta=1,\sigma=2\): \(\nu=2/4=1/2\). Zero is attainable, but the process does not cross into negative values.
 - (c) \(\kappa=3,\theta=1,\sigma=\sqrt6\): \(\nu=6/6=1\). Equality again makes zero unattainable.
