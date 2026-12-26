@@ -1,3 +1,62 @@
+# Current verified checkpoint — 26 December 2026 (Mathematics policy and Logical Reasoning export merged; Probability audit ongoing)
+
+**Verified main:** `df13945209e6f2978e936fdc743176837e44cc2e`. This checkpoint supersedes the preceding section below.
+
+## Mainline changes and release status
+
+- Mathematics Content Standard PR #1556 is merged. Its exact-head Guideline, Content Processing Engine, shared-study, Probability build, dashboard security/contract, backlog, open-source tooling and Agent PR evidence checks passed.
+- Logical Reasoning export PR #1559 is merged on top of #1556. The release workflow passed static freshness validation; actual Worker deployment and production smoke steps were skipped, and the live-site marker succeeded. No new Worker deployment/version was created for either merge.
+
+## Probability curation — draft and blocked pending full review
+
+- [PR #1558](https://github.com/guiltythreee/Limitless/pull/1558) targets main and remains Draft/blocked intentionally. Current head: `732fb42bc96f98b4123a59f5e717065e2e1e2c68`; 26 Probability-owned/supporting files.
+- The final bank contains 631 questions across 63 published lesson IDs. The curation accounting is 96 new reasoning items, 3 promoted items, 16 replacements and 35 removals; the unique-stem comparison records 115 new stems and 51 old stems removed/replaced (net +64).
+- Exact-head Probability build, Content Processing Engine, P6 generated Studies catalogue, shared-study tests, navigation contract, visual/accessibility acceptance and Agent PR evidence gate passed. Open-source tooling browser-quality validation remained in progress at checkpoint time.
+- Regression fixes include the ambiguous Pareto selector, duplicate Brownian/Gaussian coverage ownership, generated catalogue refresh, the non-exhaustive defect-category wording, precise antithetic-correlation terminology and finite-expectation assumptions for Markov hitting times.
+- All 40 audited numeric-answer fixtures and seven numeric items without explicit precision passed. A broad targeted sample of new MCQs was independently cold-checked across core probability, counting, Bayes, Markov chains, PGFs, Poisson, order statistics, limit theorems, martingales, Brownian motion, measure theory, Gaussian models, copulas, tails and measure change.
+- The optional deterministic 30,000-path Poisson simulation demo passed locally, including count mean/variance, first-arrival mean, thinning, superposition and conditional order-statistic checks.
+- Seven upstream repositories were screened: two MIT-licensed sources are selected as references with complete licence notices retained; two AGPL and three unlicensed sources remain research-only. No expressive upstream content or code was copied.
+- **Not certified:** the full 631-question bank has not received a complete independent semantic/cold-solvability audit. #1558 must remain blocked until that review is complete. No learner progress or user data was migrated. No production deployment is requested for #1558.
+
+## Broad Mathematics curation branch — held
+
+- [PR #1542](https://github.com/guiltythreee/Limitless/pull/1542) remains open and must not be merged wholesale. Its head is `7f7dd5d7369d27b01339939a8c5faf7df9c056d1`; compared with current main it is 169 commits ahead and 44 behind, with a 78-file diff.
+- Probability is separated into #1558. The Quant Authoring Rulebook overlap was reconciled in #1556. Game Theory, Linear Algebra, Logical Reasoning, Calculus and Quant Trading changes remain outside #1558.
+- Preserve #1542 for remaining subject-owned extractions and evidence; its curation record does not certify all mathematical answers or core cold-solvability.
+
+---
+
+# Current verified checkpoint — 26 December 2026 (Mathematics policy merged; Probability tranche under review)
+
+**Verified main:** `84f6da8f2d628b0eddc49e748f2712ec39c7ed02`. This checkpoint supersedes the prior section below, which was written before the Mathematics policy PR merged.
+
+## Mathematics authoring standard — merged
+
+- [PR #1556](https://github.com/guiltythreee/Limitless/pull/1556) merged as `84f6da8f2d628b0eddc49e748f2712ec39c7ed02`, adding the Mathematics Content Standard, Guidelines/Question Authoring integration, Quant Authoring Rulebook scope clarification, and global curriculum-quality dependency tracking.
+- Exact-head Guideline checks, Content Processing Engine, shared-study tests, Probability build, dashboard security/contract tests, backlog sync, open-source tooling validation and the Agent PR evidence gate passed.
+- Main push release dispatcher and Cloudflare workflow passed. Static exports were already fresh; the actual Worker deployment and production smoke steps were skipped, and the live-site marker succeeded. No new Worker deployment/version was created.
+
+## Probability curation — isolated, not merged
+
+- [PR #1558](https://github.com/guiltythreee/Limitless/pull/1558) is ready for review against current main. It isolates 26 Probability-owned/supporting files from the broad #1542 branch; current head is `a114405547d37a62e9b4f0e9805972e086daafd3`.
+- The active final bank contains 631 questions across 63 published lesson IDs. Compared with current main, the tranche contains 115 new question stems and removes/replaces 51 old stems (net +64). The curation record's accounting is 96 additions, 3 promoted items, 16 replacements, and 35 removals.
+- Exact-head Probability build, Content Processing Engine, P6 generated Studies catalogue, shared study engine, site navigation and backlog synchronization passed. The Agent PR evidence gate passed. Open-source tooling validation and the 126-case route/theme/responsive/accessibility audit were still running at checkpoint time.
+- CI found and the tranche corrected three integration defects: an ambiguous Pareto regression selector, duplicate Brownian/Gaussian coverage ownership, and stale generated Studies catalogue output. A further semantic ambiguity in a defect-category question was corrected. The final-bank header now explicitly states that full independent mathematical verification remains incomplete.
+- All 40 audited numeric-answer keys and the seven numeric items without explicit precision passed their calculation/tolerance tests. A broad targeted sample of new MCQs was independently cold-checked across event algebra/counting, Bayes, Markov chains, PGFs, Poisson, order statistics, CLT/delta method, martingales, Brownian motion, measure theory, Gaussian models, copulas, Pareto tails and measure change.
+- Seven upstream repositories were screened. Two MIT-licensed repositories are selected as references with complete licence notices retained; two AGPL-licensed and three unlicensed repositories remain research-only. No expressive upstream text, exercises, notebooks, figures or code were copied.
+- **Not certified:** the complete 631-question bank has not received a full independent semantic/cold-solvability audit. PR #1558 must not be merged on structural tests or a sample review alone. The optional NumPy Poisson lab demo also remains to be executed.
+- No learner progress, attempts, XP, rewards, storage keys, course IDs or user data were migrated or reset. No production deployment was requested for #1558.
+
+This remains the single canonical project checkpoint; the historical tracker content below is preserved in place, with no parallel tracker or migration.
+
+## Broad Mathematics curation branch — held
+
+- [PR #1542](https://github.com/guiltythreee/Limitless/pull/1542) remains open and must not be merged wholesale. Its current head is `7f7dd5d7369d27b01339939a8c5faf7df9c056d1`; compared with current main it is 169 commits ahead and 43 behind, with a 78-file diff.
+- The Probability tranche is now separated into #1558. The Quant Authoring Rulebook overlap was excluded and reconciled in #1556. Game Theory, Linear Algebra, Logical Reasoning, Calculus and Quant Trading changes remain outside #1558.
+- Preserve the original branch for remaining curation evidence and future subject-owned extractions. Its curation record explicitly does not certify all mathematical answers or core cold-solvability.
+
+---
+
 # Current verified checkpoint — 26 December 2026 (accessibility merged and production verified)
 
 **Verified main:** `ce590c1472c5295515717d8d9c1e2593bba42d70` (merge commit for PR #1554). This supersedes the older checkpoint below, which recorded main as `bcda0f1bd80f59c8a764787a511b65b8ca492f41`.
