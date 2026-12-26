@@ -6,7 +6,7 @@ with your code already in the box. You still pass the human check and press
 
 ## Install (Brave, Chrome, Edge)
 
-1. Unzip the folder somewhere you will keep it.
+1. Download the ZIP from the practice panel on Limitless and unzip it somewhere you will keep it.
 2. Open `brave://extensions` (or `chrome://extensions`).
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and choose this folder.

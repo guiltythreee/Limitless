@@ -186,6 +186,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node codeforces-red/wasm-prototype/prepare-runtime-assets.mjs
+      - name: Package the Codeforces paste extension for download
+        if: steps.export-freshness.outputs.ready == 'true'
+        run: (cd extensions && zip -qr ../codeforces-red/limitless-codeforces-paste.zip codeforces-paste)
       - name: Deploy Worker and static assets
         id: deploy-worker
         if: steps.export-freshness.outputs.ready == 'true'
