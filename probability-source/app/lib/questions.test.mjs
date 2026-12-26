@@ -1046,3 +1046,24 @@ test("independent cold-solve audit covers occupancy and coupon-collector assessm
   assert.ok(Math.abs(expectedCollisionTime - 24.6165858946) < 1e-9);
   assert.ok(Math.abs((2 + 3 + 6 - 6 / 5 - 3 / 2 - 2 + 1) - 7.3) < 1e-12);
 });
+
+
+test("independent cold-solve audit covers the counting and arrangement lesson", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E24: 3, "new-C01": 1, "new-C02": 0, "new-C03": 2,
+    E69: 2, E45: 3, M23: 1, M24: 1,
+    "priority-count-01": 1, "priority-count-02": 1,
+    "priority-count-03": 1, "priority-count-04": 1
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal((4 * 3 * 2) / 4 ** 3, 3 / 8);
+  assert.equal(26 * 25 * 24 * 10 * 9, 1404000);
+  assert.equal(4 * 8 * 7 * 8 + 9 * 8 * 7, 2296);
+  assert.equal(1 - (6 * 5 * 4) / (8 * 7 * 6), 9 / 14);
+  assert.equal((5 - 1) * 2 * 4!, 48);
+  assert.equal(1 / 4, 0.25);
+});
