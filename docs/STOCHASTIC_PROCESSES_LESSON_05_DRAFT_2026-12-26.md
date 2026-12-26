@@ -15,6 +15,12 @@ By the end of this lesson, a learner should be able to:
 6. Explain why a stationary distribution does not imply that every initial condition is stationary.
 7. Compare square-root diffusions with additive-noise Ornstein–Uhlenbeck processes without transferring invalid conclusions between them.
 
+## Prerequisites and scope
+
+**Required:** Lessons 1–4; Probability: conditional-expectation, brownian-motion, martingales; Calculus: derivatives, integrals, odes.
+
+Learners should understand Itô's formula, generators and SDE solution concepts. This lesson introduces the CIR-specific scale-density calculation. The scale integral alone is not a complete boundary classification: the speed-measure test and the precise boundary theorem used to conclude attainability must be stated or cited in the final teaching version.
+
 ## 1. Why boundary behaviour needs its own analysis
 
 For an SDE on the real line,
