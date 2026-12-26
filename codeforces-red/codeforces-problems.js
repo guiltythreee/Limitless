@@ -732,7 +732,7 @@
       if (option.value === 'attempted' || option.value === 'solved') option.disabled = !hasHistory;
     });
     if (select && ((select.value === 'unsolved' && !state.submissionHistoryComplete) || ((select.value === 'attempted' || select.value === 'solved') && !hasHistory))) select.value = 'all';
-    const counts = { all: state.problems.length, unsolved: state.submissionHistoryComplete ? 0 : null, attempted: hasHistory ? 0 : null, solved: hasHistory ? 0 : null, revisit: 0, saved: 0 };
+    const counts = { all: state.problems.length, unsolved: state.submissionHistoryComplete ? 0 : null, attempted: hasHistory ? 0 : null, solved: hasHistory ? 0 : null, revisit: 0, saved: 0, noted: 0 };
     state.problems.forEach(problem => {
       const key = problemKey(problem);
       if (state.submissionHistoryComplete && !state.submitted.has(key)) counts.unsolved += 1;
@@ -740,6 +740,7 @@
       if (hasHistory && state.solved.has(key)) counts.solved += 1;
       if (state.revisit.has(key)) counts.revisit += 1;
       if (state.saved.has(key)) counts.saved += 1;
+      if (noteFor(key).trim()) counts.noted += 1;
     });
     document.querySelectorAll('[data-cf-status-tab]').forEach(button => {
       const filter = button.dataset.cfStatusTab;
@@ -750,7 +751,11 @@
       if (count) count.textContent = counts[filter] == null ? '—' : counts[filter].toLocaleString();
     });
     const note = $('cf-submission-status');
-    if (note) { note.textContent = state.badgeNote || 'Submission status is not available until a linked Codeforces account is synced.'; note.dataset.state = state.badgeState; }
+    if (note) {
+      note.textContent = state.badgeNote || (state.badgeState === 'fresh' ? 'Synced' : state.badgeState === 'stale' ? 'Saved history' : state.badgeState === 'loading' ? 'Syncing…' : '');
+      note.dataset.state = state.badgeState;
+      note.hidden = !note.textContent;
+    }
   }
 
   function recentSubmissionDetails(key) {
@@ -767,6 +772,15 @@
     }).join('') + '</ul>' : '<p>' + (rows === null ? 'Sync with Codeforces to load detailed history.' :
       'No submissions for this problem are in the latest 1,000 synced records.') + '</p>';
     return '<details class="cf-problem-tags"><summary>Recent submissions</summary><div>' + items + '<p>Shows up to five entries from the latest 1,000 synced submissions.</p></div></details>';
+  }
+
+  function updateBulkDownloadToolbar() {
+    const toolbar = $('cf-offline-bulk-toolbar');
+    const button = $('cf-offline-download-selected');
+    if (!toolbar || !button) return;
+    const count = $('cf-problem-list').querySelectorAll('[data-offline-select]:checked').length;
+    toolbar.hidden = count === 0;
+    button.textContent = count ? '↓ Download ' + count + ' selected' : '↓ Download selected';
   }
 
   function render() {
@@ -792,6 +806,8 @@
       const revisitChip = revisit ? '<span class="cf-chip revisit">Revisit</span>' : '';
       return '<article class="cf-problem-card cf-problem-row" data-problem-key="' + esc(key) + '"><div class="cf-problem-main"><a class="cf-problem-title" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + ' ↗</a><div class="cf-problem-meta"><span class="cf-chip rating">' + ratingLabel + '</span>' + curationChip + '<span class="cf-chip">' + esc(p.contestId || 'Gym') + ' · ' + esc(p.index || '') + '</span><span class="cf-chip ' + progressClass + '">' + progressLabel + '</span>' + wrongBadge + revisitChip + tagsDisclosure + (submitted ? recentSubmissionDetails(key) : '') + '</div></div><div class="cf-problem-right"><button class="cf-practice-open" type="button" data-practice-key="' + esc(key) + '" aria-label="Solve here: ' + esc(p.name) + ' in Limitless">Solve here</button><button class="cf-save-problem" type="button" data-save="' + esc(key) + '" aria-pressed="' + saved + '">' + (saved ? '★ Saved' : '☆ Save') + '</button><button class="cf-revisit-problem" type="button" data-revisit="' + esc(key) + '" aria-pressed="' + revisit + '">' + (revisit ? '✓ Revisit' : '↻ Revisit') + '</button><details class="cf-problem-more" data-problem-menu="' + esc(key) + '"' + (openProblemMenus.has(key) ? ' open' : '') + '><summary>More</summary><div class="cf-problem-more-body"><label class="cf-offline-select"><input type="checkbox" data-offline-select="' + esc(key) + '" aria-label="Select ' + esc(p.name) + ' for offline download"><span>Select for download</span></label><button class="cf-offline-download" type="button" data-offline-download="' + esc(key) + '">Download</button><a class="cf-workspace-link" href="./workspace.html?problem=' + encodeURIComponent(String(p.contestId) + String(p.index)) + '" target="_blank" rel="noopener" aria-label="Open workspace for ' + esc(p.name) + ' in a separate coding workspace">Open workspace ↗</a>' + mistakeTagControls(key) + noteControls(key) + '</div></details></div></article>';
     }).join('') || '<p class="cf-empty">No problems match these filters. Try widening the rating range or removing a tag.</p>';
+    updateBulkDownloadToolbar();
+    $('cf-problem-list').querySelectorAll('[data-offline-select]').forEach(input => input.addEventListener('change', updateBulkDownloadToolbar));
     $('cf-problem-list').querySelectorAll('[data-problem-menu]').forEach(menu => menu.addEventListener('toggle', () => {
       if (menu.open) openProblemMenus.add(menu.dataset.problemMenu); else openProblemMenus.delete(menu.dataset.problemMenu);
     }));
@@ -921,7 +937,7 @@
         button.textContent = 'Saving ' + (saved + failed + 1) + '/' + selected.length + '…';
         try { if (await window.LimitlessCodeforcesOffline.download(problem)) saved++; else failed++; } catch { failed++; }
       }
-      button.disabled = false; button.textContent = '↓ Download selected';
+      button.disabled = false; updateBulkDownloadToolbar();
       const status = document.getElementById('cf-offline-status');
       if (status) status.textContent = saved + ' problem(s) downloaded' + (failed ? '; ' + failed + ' failed. Retry those individually.' : '.');
     });
