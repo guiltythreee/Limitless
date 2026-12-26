@@ -254,9 +254,13 @@ For \(X_t=at+bW_t\), with constants \(a,b\), calculate the mean, variance, covar
 
 Let \(W^1,W^2\) be Brownian motions with correlation \(\rho\). For a deterministic partition, show that the cross-increment sum converges in probability to \(\rho T\). State the covariance assumptions used. Explain why zero correlation alone is not enough to assert independence of two arbitrary processes.
 
-### Problem 5 — A theorem-hypothesis audit (proof literacy)
+### Problem 5 — A deterministic change of clock (unfamiliar application)
 
-A student writes: “Since \(H_t\) is adapted and \(\mathbb E\int_0^T H_t^2dt<\infty\), the Itô integral \(\int_0^T H_t\,dW_t\) is defined.” Identify the missing measurability issue and give a sufficient corrected condition. Explain why this lesson has not yet constructed the integral and where that construction belongs.
+Let \(B\) be standard Brownian motion and let \(g:[0,\infty)\to[0,\infty)\) be a deterministic, continuous, non-decreasing function with \(g(0)=0\). Define
+\[
+X_t=B_{g(t)}.
+\]
+Determine the mean, covariance function and distribution of an increment \(X_t-X_s\) for \(s<t\). Prove that disjoint increments are independent. State the exact condition on \(g\) under which \(X\) is itself standard Brownian motion, rather than merely a continuous Gaussian process with independent increments. Explain why the determinism and monotonicity assumptions on the clock matter, and interpret \(g(t)\) as an event-time or operational-time clock.
 
 ---
 
