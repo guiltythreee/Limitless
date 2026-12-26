@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import worker from "../worker.js";
 
+const wranglerConfig = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
+const codeExecutionLimiter = wranglerConfig.ratelimits?.find(binding => binding.name === "CODE_EXECUTION_RATE_LIMITER");
+assert.deepEqual(codeExecutionLimiter?.simple, { limit: 60, period: 60 }, "Wrangler config declares the bounded native code-execution rate limiter");
 const originalFetch = globalThis.fetch;
 const originalCaches = globalThis.caches;
 const request = (path, method = "GET") => new Request("https://limitless.example" + path, { method });
@@ -162,14 +165,17 @@ await test("configured online execution proxies bounded GNU++17 source to the co
 await test("configured online execution polls only the token path and returns bounded result fields", async () => {
   let called = "";
   let init;
+  let limitInput;
   globalThis.fetch = async (url, options) => {
     called = String(url); init = options;
     return new Response(JSON.stringify({ token: "abc-123", stdout: "42", stderr: "", compile_output: null, status: { id: 3, description: "Accepted" }, exit_code: 0, time: "0.01", memory: 1024 }), { headers: { "Content-Type": "application/json" } });
   };
-  const response = await worker.fetch(executionRequest("/api/code-execution/submissions/abc-123"), executionEnv("https://judge0.example/api/v1"));
+  const limiter = { async limit(input) { limitInput = input; return { success: true }; } };
+  const response = await worker.fetch(executionRequest("/api/code-execution/submissions/abc-123"), executionEnv("https://judge0.example/api/v1", limiter));
   assert.equal(response.status, 200);
   assert.equal(called, "https://judge0.example/api/v1/submissions/abc-123?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory,token,exit_code");
   assert.equal(init.redirect, "error");
+  assert.deepEqual(limitInput, { key: "203.0.113.7", delta: 1 }, "polls consume one unit rather than the ten-unit submission weight");
   assert.deepEqual(await response.json(), { token: "abc-123", stdout: "42", stderr: "", compile_output: null, status: { id: 3, description: "Accepted" }, exit_code: 0, time: "0.01", memory: 1024 });
 });
 
