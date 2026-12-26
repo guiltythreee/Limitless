@@ -1,9 +1,9 @@
 :root{--hm-line:var(--ll-line);--hm-panel:color-mix(in srgb,var(--ll-surface) 90%,transparent);--hm-panel2:color-mix(in srgb,var(--ll-surface-raised) 92%,transparent);--hm-text:var(--ll-ink);--hm-muted:var(--ll-muted);--hm-accent:var(--ll-accent);--hm-gold:var(--ll-gold)}
 body.humanities{min-height:100vh;background:transparent;color:var(--hm-text);font-family:Inter,system-ui,sans-serif}
 .hm-top{min-height:62px;display:flex;align-items:center;gap:20px;padding:0 24px;border-bottom:1px solid var(--hm-line);background:color-mix(in srgb,var(--ll-surface) 90%,transparent);position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
-.hm-brand{color:var(--hm-text);text-decoration:none;font-size:11px;letter-spacing:.14em;white-space:nowrap}.hm-brand b{font-size:21px;color:var(--hm-accent)}
+.hm-brand{color:var(--hm-text);text-decoration:none;font-size:12px;letter-spacing:.14em;white-space:nowrap}.hm-brand b{font-size:21px;color:var(--hm-accent)}
 .hm-top-title{display:flex;flex-direction:column;gap:3px}.hm-top-title small,.hm-kicker{font-size:12px;letter-spacing:.12em;color:var(--hm-accent);text-transform:uppercase}.hm-top-title strong{font:17px Georgia,serif}
-.hm-global{display:flex;gap:15px;margin-left:auto;flex-wrap:wrap}.hm-global a{.font-size:10px;color:var(--hm-muted);text-decoration:none}
+.hm-global{display:flex;gap:15px;margin-left:auto;flex-wrap:wrap}.hm-global a{font-size:12px;color:var(--hm-muted);text-decoration:none}
 .hm-main{max-width:1200px;margin:0 auto;padding:30px clamp(14px,4vw,48px) 54px;box-sizing:border-box}
 .hm-crumb{font-size:12px;color:var(--hm-muted);margin-bottom:20px}.hm-crumb a{color:var(--hm-muted);text-decoration:none}
 .hm-hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,52px);border:1px solid var(--hm-line);background:radial-gradient(ellipse at 88% 20%,color-mix(in srgb,var(--ll-accent) 12%,transparent),transparent 35%),linear-gradient(125deg,color-mix(in srgb,var(--ll-surface) 90%,transparent),color-mix(in srgb,var(--ll-surface-raised) 92%,transparent))}
@@ -20,8 +20,8 @@ body.humanities{min-height:100vh;background:transparent;color:var(--hm-text);fon
 .hm-node-button strong,.hm-connection strong{display:block;font:15px Georgia,serif;font-weight:400}.hm-node-button small,.hm-connection small{display:block;margin-top:4px;color:var(--hm-muted);font-size:12px;line-height:1.5}
 .hm-detail h3{font:400 clamp(25px,3vw,36px) Georgia,serif;margin:9px 0}.hm-detail p{color:var(--hm-muted);font-size:12px;line-height:1.8}
 .hm-status{display:inline-flex;border:1px solid var(--hm-line);padding:5px 8px;color:var(--hm-gold);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.hm-connection-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.hm-note{margin-top:15px;padding:12px 14px;border-left:2px solid var(--hm-gold);background:color-mix(in srgb,var(--ll-gold) 10%,transparent);color:var(--hm-muted);font-size:10px;line-height:1.7}
-.hm-empty{padding:14px;color:var(--hm-muted);font-size:12px;line-height:1.7}.hm-footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--hm-line);color:var(--hm-muted);font-size:10px}
+.hm-connection-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.hm-note{margin-top:15px;padding:12px 14px;border-left:2px solid var(--hm-gold);background:color-mix(in srgb,var(--ll-gold) 10%,transparent);color:var(--hm-muted);font-size:12px;line-height:1.7}
+.hm-empty{padding:14px;color:var(--hm-muted);font-size:12px;line-height:1.7}.hm-footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--hm-line);color:var(--hm-muted);font-size:12px}
 @media(max-width:850px){.hm-global{gap:9px}.hm-explorer{grid-template-columns:1fr}.hm-node-list{max-height:240px}.hm-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.hm-top{padding:0 12px;min-height:54px}.hm-global{display:none}.hm-main{padding:18px 11px 34px}.hm-hero{padding:23px 18px}.hm-hero-mark{right:3%;top:4%;font-size:62px}.hm-entry-grid,.hm-connection-list{grid-template-columns:1fr}.hm-entry{min-height:100px}}
 @media(prefers-reduced-motion:reduce){.hm-entry{transition:none}.hm-entry:hover{transform:none}}
