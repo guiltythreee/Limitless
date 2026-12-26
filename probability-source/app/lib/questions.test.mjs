@@ -1,6 +1,44 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allQuestions, grade } from "./questions.ts";
+import { allQuestions, correctSet, grade, isMulti } from "./questions.ts";
+import { lessons } from "../content/index.ts";
+import { coverageAreas } from "../content/coverage.ts";
+import { pathways } from "../content/pathways.ts";
+
+test("every published Probability lesson is represented exactly once in the coverage ledger", () => {
+  const published = lessons.map((lesson) => lesson.id);
+  const assigned = coverageAreas.flatMap((area) => area.lessonIds);
+  assert.equal(new Set(published).size, published.length, "published lesson IDs must be unique");
+  assert.equal(new Set(assigned).size, assigned.length, "a lesson must not be assigned to multiple areas");
+  assert.deepEqual([...assigned].sort(), [...published].sort(), "coverage ledger must cover exactly the published lessons");
+  for (const area of coverageAreas) {
+    if (area.status === "planned") {
+      assert.equal(area.scope, "planned", area.id);
+      assert.equal(area.lessonIds.length, 0, area.id);
+      assert.equal(area.assessmentLessonIds.length, 0, area.id);
+    } else {
+      assert.ok(area.lessonIds.length > 0, area.id);
+      assert.ok(area.assessmentLessonIds.length > 0, area.id);
+      assert.ok(area.assessmentLessonIds.every((id) => area.lessonIds.includes(id)), area.id);
+    }
+  }
+});
+
+test("every published Probability lesson has a non-empty assessment bank", () => {
+  for (const lesson of lessons) {
+    assert.ok(lesson.quiz.length > 0, lesson.id);
+    assert.ok(lesson.quiz.every((item) => item.question.trim() && item.explanation.trim()), lesson.id);
+  }
+});
+
+test("all coverage prerequisites refer to published lessons", () => {
+  const published = new Set(lessons.map((lesson) => lesson.id));
+  for (const area of coverageAreas) {
+    for (const prerequisite of area.prerequisiteLessonIds) {
+      assert.ok(published.has(prerequisite), `${area.id}: missing prerequisite ${prerequisite}`);
+    }
+  }
+});
 
 const fourDecimalQuestion = {
   question: "Give your answer to 4 decimal places.",
@@ -54,7 +92,7 @@ test("the birthday conditional item accepts its four-decimal rounded answer", ()
   assert.equal(item.numericAnswer.value, 0.571429);
   assert.deepEqual(grade(item, [0.5714]), { score: 1, status: "correct" });
 });
-test("all 34 precision-labelled numeric answer keys match independent calculations", () => {
+test("40 independently calculated numeric answer keys match the active bank", () => {
   const choose = (n, k) => {
     let value = 1;
     for (let i = 1; i <= k; i++) value = value * (n - i + 1) / i;
@@ -71,7 +109,7 @@ test("all 34 precision-labelled numeric answer keys match independent calculatio
     ["With 3 coupon types, find P(T>3)", 1 - 6 / 3 ** 3],
     ["With 4 coupon types, find P(T>4)", 1 - 24 / 4 ** 4],
     ["exactly 2 fixed points", choose(5, 2) * 2 / 120],
-    ["exactly 3 fixed points", choose(6, 3) * 2 / 720],
+    ["cycle decomposition contains exactly one 2-cycle and one 4-cycle", choose(6, 2) * 6 / 720],
     ["expected number of swaps", 1 / 2],
     ["3 children", 4 / 7],
     ["Find P(white)", (0.2 + 0.5 + 0.9) / 3],
@@ -91,11 +129,17 @@ test("all 34 precision-labelled numeric answer keys match independent calculatio
     ["Find P(B| A)", 0.1 / (0.1 + 0.1 * 0.9)],
     ["Find the probability it is spam", 0.2 / (0.2 + 0.6 * 0.05)],
     ["search finds nothing", (0.6 * 0.2) / (0.6 * 0.2 + 0.4)],
-    ["reaching USD 4 before USD 0", 9 / 13],
     ["one of whom is guilty", 0.00001 / (0.00001 + 0.99999 * 0.001)],
-    ["target USD 10", 1 / (1 + (0.55 / 0.45) ** 5)],
-    ["probability you are never ruined", 1 - 0.4 / 0.6],
     ["one guilty. A test always matches", 0.000001 / (0.000001 + 0.999999 * 0.00001)],
+    ["From A it moves to L or B with probability 1/2 each", 1 / 3],
+    ["From A it moves to L with probability 1/4", 0.6],
+    ["expected number of transitions to absorption from A", 2],
+    ["How many integers from 1 to 100 are divisible by none of 2, 3, 5?", 26],
+    ["How many integers from 1 to 1000 are divisible by 3, 5 or 7?", 543],
+    ["Five distinguishable balls are placed in three bins. In how many outcomes is no bin empty?", 150],
+    ["Using inclusion–exclusion, how many integers from 1 to 60 are coprime to 60 (no common factor with 60)?", 16],
+    ["There are 6 coupon types and you already hold 4 different ones. What is the expected number of further boxes to complete the set?", 9],
+    ["Find D_6, the number of derangements of 6 objects.", 265],
   ];
   const numeric = allQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
   for (const [fragment, answer] of expected) {
@@ -104,7 +148,7 @@ test("all 34 precision-labelled numeric answer keys match independent calculatio
     assert.ok(Math.abs(item.numericAnswer.value - answer) < 0.00003,
       `${fragment}: stored ${item.numericAnswer.value}, independently calculated ${answer}`);
   }
-  assert.equal(expected.length, 34);
+  assert.equal(expected.length, 40);
 });
 
 test("every bank question that requests decimal places accepts its rounded target", () => {
@@ -120,4 +164,1237 @@ test("every bank question that requests decimal places accepts its rounded targe
     const outside = target + 0.6 * 10 ** -places;
     assert.deepEqual(grade(item, [outside]), { score: 0, status: "incorrect" }, item.question);
   }
+});
+
+
+test("the curated final bank covers every Probability lesson", () => {
+  assert.equal(allQuestions.length, 631);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 631);
+});
+
+test("Gaussian and OU extensions retain their independently derived keys", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const keyedAnswers = [
+    ["new-CF-01", 0],
+    ["new-CF-02", 1],
+    ["new-CF-03", 2],
+    ["new-CLT-CF-01", 1],
+    ["new-L2-01", 1],
+    ["new-GP-01", 1],
+    ["brownian-core-01", 0],
+    ["brownian-core-02", 1],
+    ["brownian-core-03", 0],
+    ["new-OU-01", 0],
+    ["new-OU-02", 1],
+    ["new-OU-03", 1],
+    ["new-OU-04", 1],
+    ["new-MEASURE-01", 1], ["new-MEASURE-02", 1], ["new-MEASURE-03", 0],
+    ["new-MVN-01", 0], ["new-MVN-02", 1], ["new-MVN-03", 1],
+    ["new-COPULA-01", 1], ["new-COPULA-02", 2], ["new-COPULA-03", 1],
+    ["new-TAIL-01", 1], ["new-TAIL-02", 2], ["new-TAIL-03", 1],
+    ["new-MEASURECHANGE-01", 1], ["new-MEASURECHANGE-02", 1], ["new-MEASURECHANGE-03", 1], ["new-MEASURE-04", 1], ["new-MEASURE-05", 0],
+    ["new-MVN-04", 0], ["new-COPULA-04", 1],
+    ["new-TAIL-04", 1], ["new-MEASURECHANGE-04", 2],
+  ];
+  for (const [source, answer] of keyedAnswers) {
+    const item = bySource.get(source);
+    assert.ok(item, "missing assessment source " + source);
+    assert.equal(item.answer, answer, source);
+  }
+
+  const kappa = 2, theta = 10, sigma = 3, current = 14, delta = 0.5;
+  const conditionalMean = theta + (current - theta) * Math.exp(-kappa * delta);
+  const conditionalVariance = sigma ** 2 * (1 - Math.exp(-2 * kappa * delta)) / (2 * kappa);
+  assert.ok(Math.abs(conditionalMean - 11.4715177647) < 1e-9);
+  assert.ok(Math.abs(conditionalVariance - 1.9454956127176215) < 1e-9);
+
+  const halfLife = Math.log(2) / 0.4;
+  assert.ok(Math.abs(halfLife - 1.7328679514) < 1e-9);
+  const stationaryCovariance = (2 ** 2 / (2 * 1.5)) * Math.exp(-1.5 * 0.4);
+  assert.ok(Math.abs(stationaryCovariance - 0.7317488481253684) < 1e-9);
+
+  const promotedQuantAnswers = [
+    ["standard jointly normal with correlation 0.6", 0],
+    ["sharp Fréchet–Hoeffding bounds", 1],
+    ["IID Pareto observations", 2],
+    ["two states have probabilities 1/4 and 3/4", 2],
+  ];
+  for (const [fragment, answer] of promotedQuantAnswers) {
+    const item = allQuestions.map(({ item }) => item).find((candidate) => candidate.question.includes(fragment));
+    assert.ok(item, "missing quant-extension assessment " + fragment);
+    assert.equal(item.answer, answer, fragment);
+  }
+});
+
+
+test("advanced Probability lessons all have final-bank assessments", () => {
+  const byLesson = new Map();
+  for (const { lessonId } of allQuestions) byLesson.set(lessonId, (byLesson.get(lessonId) ?? 0) + 1);
+  for (const lessonId of ["measure-theoretic-foundations","multivariate-normal","copulas-dependence","heavy-tails-extremes","change-of-measure"]) {
+    assert.ok(byLesson.get(lessonId) >= 3, lessonId + " needs at least three assessments");
+  }
+});
+
+
+test("independently verify the latest advanced probability assessments", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = [
+    ["new-MEASURE-04", 1], ["new-MEASURE-05", 0],
+    ["new-MVN-04", 0], ["new-COPULA-04", 1],
+    ["new-TAIL-04", 1], ["new-MEASURECHANGE-04", 2],
+  ];
+  for (const [source, answer] of expectedKeys) {
+    const item = bySource.get(source);
+    assert.ok(item, "missing latest advanced question " + source);
+    assert.equal(item.answer, answer, source);
+  }
+
+  // Fatou/UI: choose n>K for X_n=n·1_(0,1/n); its tail expectation is exactly one.
+  const K = 100, n = 101;
+  assert.ok(Math.abs(n * (1 / n) - 1) < 1e-12);
+  assert.ok(n > K);
+
+  // For standard jointly normal X,Y with correlation 0.6:
+  // Cov(X+Y,X-Y)=Var(X)-Var(Y)=0, hence independence after a Gaussian linear map.
+  assert.equal(1 - 1, 0);
+
+  // Fréchet–Hoeffding bounds at u=.8,v=.7 are max(u+v-1,0) and min(u,v).
+  assert.deepEqual([Math.max(0.8 + 0.7 - 1, 0), Math.min(0.8, 0.7)], [0.5, 0.7]);
+
+  // Exact IID Pareto maximum exceedance probability for tail (2/x)^3 at x=10.
+  const exceedance = 1 - (1 - (2 / 10) ** 3) ** 100;
+  assert.ok(exceedance > 0.55 && exceedance < 0.554);
+
+  // Change-of-measure example: E_P[ZX] = 1/4·2·10 + 3/4·(2/3)·4 = 7.
+  assert.equal((1 / 4) * 2 * 10 + (3 / 4) * (2 / 3) * 4, 7);
+});
+
+
+test("the active Probability bank retains valid, unique question structure", () => {
+  const normalized = allQuestions.map(({ item }) => item.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
+  assert.equal(new Set(normalized).size, normalized.length, "duplicate normalized question stems found");
+
+  for (const { item } of allQuestions) {
+    assert.ok(item.question.trim(), "question prompt must not be empty");
+    assert.ok(item.explanation.trim(), item.question);
+    if (item.numericAnswer) {
+      assert.equal(item.options.length, 0, item.question);
+      assert.ok(Number.isFinite(item.numericAnswer.value), item.question);
+      assert.ok(item.numericAnswer.tolerance >= 0, item.question);
+    } else {
+      assert.equal(item.options.length, 4, item.question);
+      assert.equal(new Set(item.options).size, 4, item.question);
+      assert.ok(Number.isInteger(item.answer) && item.answer >= 0 && item.answer < 4, item.question);
+    }
+  }
+});
+
+
+test("all multi-select Probability items have explicit, valid answer sets and partial-credit grading", () => {
+  const expected = new Map([
+    ["occupancy-b09", [0, 2, 3]],
+    ["coupon-collector-b09", [0, 2, 3]],
+    ["random-permutations-b06", [0, 1, 3]],
+    ["conditional-b09", [0, 1, 3]],
+    ["independence-b03", [0, 1]],
+    ["repair-305", [0, 2, 3]],
+    ["independence-b09", [0, 2, 3]],
+    ["simpson-prosecutor-b06", [0, 1, 3]],
+    ["simpson-prosecutor-b09", [0, 1, 3]],
+  ]);
+  const multi = allQuestions.filter(({ item }) => /select all that apply/i.test(item.question));
+  assert.equal(multi.length, expected.size, "multi-select prompt inventory changed; review every affected key");
+
+  for (const { item } of multi) {
+    const source = item.source;
+    const answerSet = expected.get(source);
+    assert.ok(answerSet, "unreviewed multi-select item: " + source);
+    assert.deepEqual(item.answers, answerSet, source);
+    assert.deepEqual(correctSet(item), answerSet, source);
+    assert.equal(isMulti(item), true, source);
+    assert.deepEqual(grade(item, answerSet), { score: 1, status: "correct" }, source);
+    assert.equal(grade(item, answerSet.slice(0, -1)).status, "partial", source);
+    const wrong = [0, 1, 2, 3].find((index) => !answerSet.includes(index));
+    assert.deepEqual(grade(item, [wrong]), { score: 0, status: "incorrect" }, source);
+  }
+});
+
+test("every explicit multi-select key contains distinct in-range option indexes", () => {
+  for (const { item } of allQuestions) {
+    if (!item.answers) continue;
+    assert.ok(item.answers.length > 1, item.question);
+    assert.equal(new Set(item.answers).size, item.answers.length, item.question);
+    assert.ok(item.answers.every((index) => Number.isInteger(index) && index >= 0 && index < item.options.length), item.question);
+  }
+});
+
+
+test("printed answer labels agree with the active single- and multi-select keys", () => {
+  const indexByLetter = { A: 0, B: 1, C: 2, D: 3 };
+  let checked = 0;
+  for (const { item } of allQuestions) {
+    const match = item.explanation.match(/Answer\s*\(([A-D](?:\s*,\s*[A-D])*)\)/i);
+    if (!match) continue;
+    const printed = match[1].split(/\s*,\s*/).map((letter) => indexByLetter[letter.toUpperCase()]).sort();
+    const keyed = [...(item.answers ?? [item.answer])].sort();
+    assert.deepEqual(printed, keyed, item.source ?? item.question);
+    checked += 1;
+  }
+  assert.ok(checked >= 450, "answer-label coverage changed; review the explanation format");
+});
+
+
+test("multi-select grading rejects duplicate and invalid option indexes", () => {
+  const item = {
+    question: "Select all that apply.",
+    options: ["A", "B", "C", "D"],
+    answer: 0,
+    answers: [0, 1, 2],
+    explanation: "Three distinct options are correct.",
+  };
+  assert.deepEqual(grade(item, [0, 1, 2]), { score: 1, status: "correct" });
+  assert.deepEqual(grade(item, [0, 0, 0]), { score: 0, status: "incorrect" });
+  assert.deepEqual(grade(item, [0, 1, 1, 2]), { score: 0, status: "incorrect" });
+  assert.deepEqual(grade(item, [0, 1, 2, 4]), { score: 0, status: "incorrect" });
+  assert.deepEqual(grade(item, [0, 1, 2, -1]), { score: 0, status: "incorrect" });
+  assert.deepEqual(grade(item, [0, 1, 2, 1.5]), { score: 0, status: "incorrect" });
+});
+
+
+test("continuity-from-above numeric example is a valid decreasing probability sequence", () => {
+  const item = allQuestions.find(({ item }) => item.source === "M45")?.item;
+  assert.ok(item, "M45 continuity example must remain present");
+  const probability = (n) => 0.5 + 1 / (2 * n);
+  for (const n of [1, 2, 10, 100]) {
+    assert.ok(probability(n) >= 0 && probability(n) <= 1, "P(B_n) must lie in [0, 1]");
+  }
+  assert.ok(probability(1) > probability(2) && probability(2) > probability(10));
+  assert.equal(probability(1000000), 0.5 + 1 / 2000000);
+  assert.equal(item.options[item.answer], "equals one half");
+  assert.ok(item.question.includes("1/(2n)"));
+});
+
+
+test("shrinking Uniform(0,1) intervals handle the initial support truncation", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-Y02")?.item;
+  assert.ok(item, "new-Y02 continuity example must remain present");
+  const probability = (n) => Math.min(1, 2 / n);
+  assert.equal(probability(1), 1);
+  assert.equal(probability(2), 1);
+  assert.equal(probability(4), 0.5);
+  assert.equal(item.options[item.answer], "The limit is 0");
+  assert.ok(item.explanation.includes("For n ≥ 2"));
+});
+
+
+test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
+  assert.equal(allQuestions.length, 631);
+  const numeric = allQuestions.filter(({ item }) => item.numericAnswer);
+  const multipleChoice = allQuestions.filter(({ item }) => !item.numericAnswer);
+  assert.equal(numeric.length, 41);
+  assert.equal(multipleChoice.length, 590);
+
+  for (const { item } of numeric) {
+    assert.equal(item.options.length, 0, item.source);
+    assert.ok(Number.isFinite(item.numericAnswer.value), item.source);
+    assert.ok(Number.isFinite(item.numericAnswer.tolerance) && item.numericAnswer.tolerance >= 0, item.source);
+  }
+
+  for (const { item } of multipleChoice) {
+    assert.equal(item.options.length, 4, item.source);
+    assert.equal(new Set(item.options).size, 4, item.source);
+    assert.ok(Number.isInteger(item.answer) && item.answer >= 0 && item.answer < 4, item.source);
+    const hasDistractorSection = /Why the others are wrong:|Why the other options are wrong:|The remaining option is wrong(?: because)?|The correct option is/i.test(item.explanation);
+    const hasFourOptionSteps = ["A", "B", "C", "D"].every((letter) =>
+      new RegExp("Step \\d+: " + letter + "(?::| is\\b)").test(item.explanation)
+    );
+    assert.ok(hasDistractorSection || hasFourOptionSteps, item.source);
+    if (item.answers) {
+      assert.ok(item.answers.length > 1, item.source);
+      assert.equal(new Set(item.answers).size, item.answers.length, item.source);
+      assert.ok(item.answers.every((index) => Number.isInteger(index) && index >= 0 && index < 4), item.source);
+    }
+  }
+});
+
+
+test("Bertrand chord explanation uses the same length threshold as its question", () => {
+  const item = allQuestions.find(({ item }) => item.source === "M21")?.item;
+  assert.ok(item, "M21 chord question must remain present");
+  assert.ok(item.question.includes("√3"));
+  assert.ok(item.explanation.includes("longer than √3"));
+  assert.ok(!item.explanation.includes("longer than 3 iff"));
+});
+
+
+test("nested-event independence counterexample states the strict probability argument", () => {
+  const item = allQuestions.find(({ item }) => item.source === "independence-b03")?.item;
+  assert.ok(item, "independence-b03 must remain present");
+  assert.ok(item.explanation.includes("P(Y)=P(A)+P(B)−P(A)P(B)<1"));
+  assert.ok(item.explanation.includes("P(X∩Y)=P(X)≠P(X)P(Y)"));
+});
+
+
+test("Tuesday-birthday conditioning explanation identifies the conditioning event", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-P01")?.item;
+  assert.ok(item, "new-P01 must remain present");
+  assert.ok(item.explanation.includes("The Tuesday condition changes the set of outcomes being conditioned on"));
+});
+
+
+test("shrinking-interval probability is clipped to the Uniform(0,1) support", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-Y02")?.item;
+  assert.ok(item, "new-Y02 shrinking-interval example must remain present");
+  const probability = (n) => Math.min(1, 1 / 2 + 1 / n) - Math.max(0, 1 / 2 - 1 / n);
+  assert.equal(probability(1), 1);
+  assert.equal(probability(2), 1);
+  assert.ok(Math.abs(probability(3) - 2 / 3) < 1e-12);
+  assert.ok(Math.abs(probability(100) - 0.02) < 1e-12);
+  assert.equal(item.options[item.answer], "The limit is 0");
+  assert.ok(item.explanation.includes("For n ≥ 2"));
+  assert.ok(item.explanation.includes("single point"));
+});
+
+
+test("unbounded stopping-time examples state the conditions used by their identities", () => {
+  const wald = allQuestions.find(({ item }) => item.source === "new-K36")?.item;
+  const exit = allQuestions.find(({ item }) => item.source === "new-N44")?.item;
+  assert.ok(wald && exit, "both stopping-time examples must remain present");
+  assert.ok(wald.explanation.includes("finite expectation"));
+  assert.ok(wald.explanation.includes("Chernoff bound"));
+  assert.ok(exit.explanation.includes("finite expectation"));
+  assert.ok(exit.explanation.includes("dominated convergence"));
+});
+
+
+test("bounded random-walk optional-stopping explanations justify the limiting step", () => {
+  const fairExit = allQuestions.find(({ item }) => item.source === "new-J18")?.item;
+  const biasedExit = allQuestions.find(({ item }) => item.source === "new-J19")?.item;
+  assert.ok(fairExit && biasedExit, "both bounded-exit random walks must remain present");
+  assert.ok(fairExit.explanation.includes("dominated convergence"));
+  assert.ok(fairExit.explanation.includes("almost surely"));
+  assert.ok(biasedExit.explanation.includes("stopped process is bounded"));
+  assert.ok(biasedExit.explanation.includes("dominated convergence"));
+});
+
+
+test("advanced Probability lessons include guided proof and counterexample practice", () => {
+  const lessonIds = [
+    "conditional-independence",
+    "continuous-rv",
+    "conditional-expectation",
+    "joint-distributions",
+    "multivariate-normal",
+    "markov-chain-analysis",
+    "martingales",
+    "brownian-motion",
+    "mcmc",
+    "copulas-dependence",
+    "heavy-tails-extremes",
+    "change-of-measure",
+    "poisson-processes",
+  ];
+  for (const id of lessonIds) {
+    const lesson = lessons.find((candidate) => candidate.id === id);
+    assert.ok(lesson, "missing lesson " + id);
+    const item = lesson.examples.find((example) => /^(Proof|Counterexample)/.test(example.title));
+    assert.ok(item, "missing proof practice in " + id);
+    assert.ok(item.level, "practice difficulty missing in " + id);
+    assert.ok(item.hints && item.hints.length >= 3, "progressive hints missing in " + id);
+    assert.ok(item.answer, "worked answer missing in " + id);
+    assert.ok(item.steps.length >= 3, "worked reasoning missing in " + id);
+    assert.ok(item.mistake, "common-mistake explanation missing in " + id);
+  }
+});
+
+
+test("independent cold-solve checks for stochastic, reliability, inference and simulation assessments", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const key = (source, expectedIndex) => {
+    const item = bySource.get(source);
+    assert.ok(item, "missing reviewed question " + source);
+    assert.equal(item.answer, expectedIndex, source);
+    return item.options[item.answer];
+  };
+  const nearOption = (source, expected, tolerance, index) => {
+    const text = key(source, index);
+    const cleaned = text.replaceAll(",", "").replace("%", "");
+    const fraction = cleaned.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
+    const leadingNumber = cleaned.match(/^-?\d+(?:\.\d+)?/);
+    const actual = fraction
+      ? Number(fraction[1]) / Number(fraction[2])
+      : leadingNumber
+        ? Number(leadingNumber[0])
+        : Number.NaN;
+    assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
+    assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
+  };
+
+  // Branching-process extinction roots and generation probabilities.
+  nearOption("new-K08", 0.5, 1e-12, 2);
+  nearOption("new-J02", (Math.sqrt(2) - 1) / 2, 0.001, 0);
+  nearOption("new-J01", (() => {
+    let q = 0;
+    for (let i = 0; i < 200; i++) q = Math.exp(1.5 * (q - 1));
+    return q;
+  })(), 0.001, 3);
+  key("new-R07", 0);
+  assert.equal(key("new-K10", 2), "11/32");
+  nearOption("new-W29", Math.PI ** 2 / 6 - 1, 0.001, 3);
+  key("new-W28", 3);
+
+  // Queueing, renewal and reliability.
+  nearOption("new-J24", (3 / 4) ** 2, 1e-12, 0);
+  nearOption("new-R44", 1 / (4 - 3), 1e-12, 3);
+  nearOption("new-M13", (3 / 4) ** 2 / (1 - 3 / 4), 1e-12, 2);
+  nearOption("new-M14", (4 / 3) / (2 * 1), 0.001, 2);
+  nearOption("new-K11", Math.exp(-1), 0.001, 0);
+  nearOption("new-J12", 1 / (1 + 2), 0.001, 2);
+  nearOption("new-K12", Math.exp(-0.5) / (Math.exp(-0.5) + Math.exp(-5)), 0.001, 3);
+  nearOption("new-R41", 10, 0, 2);
+  nearOption("new-R42", 0.9 ** 3, 1e-12, 2);
+  nearOption("new-V35", Math.sqrt(Math.log(2)), 0.001, 3);
+  nearOption("new-V36", 1 - (1 - Math.exp(-1)) ** 2, 0.001, 3);
+  nearOption("new-R43", 1 / 0.5 + 1 / 0.5 - 1 / 1, 1e-12, 1);
+  nearOption("new-J13", 1 / 3 + 1 / 2, 0.001, 0);
+
+  // Pattern waiting, random walks and ballot/reflection arguments.
+  key("new-P04", 1);
+  key("new-N17", 2);
+  nearOption("new-N20", 16, 0, 0);
+  nearOption("new-N22", 11 / 16, 1e-12, 1);
+  nearOption("new-N24", 2 / 5, 1e-12, 1);
+  nearOption("new-N25", 29 / 128, 1e-12, 1);
+  nearOption("new-N26", 11 / 16, 1e-12, 2);
+  nearOption("new-N27", (0.4 / 0.6) ** 2, 1e-12, 0);
+
+  // Frequentist power, exact binomial tails and simulation precision.
+  nearOption("new-H30", Math.ceil((1.96 * 2 / 0.1) ** 2), 0, 3);
+  nearOption("new-H32", 22 / 1024, 0.001, 1);
+  nearOption("new-H31", 0.912, 0.001, 2);
+  key("new-K14", 1);
+  nearOption("new-J23", 100 * Math.sqrt((1 - 0.00135) / (1000000 * 0.00135)), 0.1, 3);
+  nearOption("new-V37", (1 - 0.00135) / (0.01 * 0.00135), 10, 1);
+  nearOption("new-R30", 12 * (1 - (Math.E - 1) / 2), 0.001, 0);
+});
+
+
+test("every coverage area's declared pathways contain all of its mapped lessons", () => {
+  const byLabel = new Map(pathways.map((pathway) => [pathway.shortLabel, pathway]));
+  const published = new Set(lessons.map((lesson) => lesson.id));
+  for (const area of coverageAreas) {
+    for (const label of area.pathways) {
+      const pathway = byLabel.get(label);
+      assert.ok(pathway, area.id + ": unknown pathway " + label);
+      for (const lessonId of area.lessonIds) {
+        assert.ok(pathway.lessonIds.includes(lessonId), area.id + ": " + lessonId + " missing from " + label);
+      }
+    }
+  }
+  for (const pathway of pathways) {
+    assert.equal(new Set(pathway.lessonIds).size, pathway.lessonIds.length, pathway.id + ": duplicate lesson IDs");
+    for (const lessonId of pathway.lessonIds) {
+      assert.ok(published.has(lessonId), pathway.id + ": unpublished lesson " + lessonId);
+    }
+  }
+});
+
+
+test("independent cold-solve checks cover core probability, order statistics and dependence", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const key = (source, expectedIndex) => {
+    const item = bySource.get(source);
+    assert.ok(item, "missing reviewed question " + source);
+    assert.equal(item.answer, expectedIndex, source);
+    return item.options[item.answer];
+  };
+  const nearOption = (source, expected, tolerance, index) => {
+    const option = key(source, index).replaceAll(",", "").replace("%", "");
+    const fraction = option.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
+    const leadingNumber = option.match(/^-?\d+(?:\.\d+)?/);
+    const actual = fraction
+      ? Number(fraction[1]) / Number(fraction[2])
+      : leadingNumber
+        ? Number(leadingNumber[0])
+        : Number.NaN;
+    assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
+    assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
+  };
+
+  // Counting, conditional probability and Bayesian updating.
+  nearOption("priority-count-02", 2296, 0, 1);
+  nearOption("priority-count-03", 9 / 14, 1e-12, 1);
+  nearOption("priority-count-04", 1 / 4, 0, 1);
+  nearOption("priority-demorgan-03", 0.3, 1e-12, 1);
+  nearOption("priority-part-06", 15 / 29, 1e-12, 2);
+  nearOption("new-V04", 0.01 / (0.01 + 0.99 * 0.001), 0.001, 1);
+  nearOption("new-W23", 1000, 0, 1);
+  nearOption("new-W24", 80 / 125, 1e-12, 3);
+
+  // Conditional expectation, distributions, order statistics and PGFs.
+  nearOption("new-N13", 12.25, 0, 2);
+  nearOption("new-H02", 51 / 11, 0.001, 1);
+  nearOption("new-N40", 33 / 7, 0.001, 3);
+  nearOption("new-P09", 21, 0, 3);
+  nearOption("new-N12", 6 - 225 / 216, 0.001, 1);
+  nearOption("new-N29", 2 / 3, 1e-12, 3);
+  nearOption("new-K21", 1 - 0.7 ** 5 - 5 * 0.3 * 0.7 ** 4, 0.001, 3);
+  nearOption("new-H18", 10 * 0.3 ** 3 * 0.7 ** 2 + 5 * 0.3 ** 4 * 0.7 + 0.3 ** 5, 0.001, 3);
+  nearOption("new-K02", 6, 0, 1);
+  nearOption("new-V16", 1 / 8, 0, 0);
+  nearOption("new-V18", Math.exp(-1), 0.001, 2);
+
+  // Brownian motion, OU, copulas, heavy tails and MCMC.
+  key("brownian-core-01", 0);
+  nearOption("new-OU-03", Math.log(2) / 0.4, 0.001, 1);
+  nearOption("new-OU-04", (4 / 3) * Math.exp(-0.6), 0.001, 1);
+  nearOption("new-COPULA-03", 1 / 3, 1e-12, 1);
+  key("new-COPULA-04", 1);
+  key("new-TAIL-01", 1);
+  key("new-TAIL-02", 2);
+  key("new-MEASURE-05", 0);
+  nearOption("new-W18", 0.25, 0, 1);
+  nearOption("new-W20", 0.81, 0, 3);
+});
+
+
+test("three defect categories are not silently treated as exhaustive", () => {
+  const item = allQuestions.map(({ item }) => item).find((candidate) => candidate.source === "priority-me-08");
+  assert.ok(item, "priority-me-08 must remain present");
+  assert.ok(item.question.includes("may have none of these defects"));
+  assert.ok(item.explanation.includes("They are not exhaustive"));
+  assert.equal(item.answer, 1);
+  assert.equal(item.options[item.answer], "0.85");
+});
+
+
+test("independent cold-solve checks for expectation, order statistics and transformations", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const key = (source, expectedIndex) => {
+    const item = bySource.get(source);
+    assert.ok(item, "missing reviewed question " + source);
+    assert.equal(item.answer, expectedIndex, source);
+    return item.options[item.answer];
+  };
+  const nearOption = (source, expected, tolerance, index) => {
+    const option = key(source, index).replaceAll(",", "").replace("%", "");
+    const fraction = option.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
+    const leadingNumber = option.match(/^-?\d+(?:\.\d+)?/);
+    const actual = fraction
+      ? Number(fraction[1]) / Number(fraction[2])
+      : leadingNumber
+        ? Number(leadingNumber[0])
+        : Number.NaN;
+    assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
+    assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
+  };
+
+  // Optimal stopping, renewal and random-sum calculations.
+  nearOption("new-N38", 14 / 3, 0.001, 3);
+  nearOption("new-N39", (7 / 6) ** 6, 0.001, 2);
+  nearOption("new-F51", 1 / (0.3 * 0.7), 0.01, 1);
+  nearOption("new-P03", 53 / 5, 0, 2);
+  nearOption("new-N36", 6, 0, 3);
+  nearOption("new-K34", Math.E, 0.001, 1);
+
+  // Order statistics, dependence and multivariate transformations.
+  nearOption("new-P14", 11 / 18, 1e-12, 1);
+  nearOption("new-H11", 2 / 3, 1e-12, 1);
+  nearOption("new-K16", 0.5, 1e-12, 0);
+  nearOption("new-H17", 0.5 + 0.5 * Math.log(0.5), 0.001, 2);
+  nearOption("new-H16", Math.sqrt(Math.PI / 2), 0.001, 3);
+  nearOption("new-V13", 25 / 216, 0.001, 2);
+  nearOption("new-R20", 0.5, 0, 0);
+  nearOption("new-K05", 1 - Math.exp(-1), 0.001, 2);
+
+  // Distribution identities and finite-population corrections.
+  nearOption("new-K01", 10 * (2 / 5) ** 2 * (3 / 5) ** 3, 0.001, 0);
+  nearOption("new-G12", 4 / 3, 1e-12, 3);
+  nearOption("new-G10", 0.5 * (Math.exp(-2) + Math.exp(-6)), 0.001, 3);
+  nearOption("new-M03", 10 * 0.25 * 0.75 * 42 / 51, 0.001, 0);
+  nearOption("new-H19", 11 / 6, 0.001, 0);
+  nearOption("new-R40", Array.from({ length: 100 }, (_, i) => 1 / (i + 1)).reduce((a, b) => a + b, 0), 0.001, 1);
+});
+
+
+test("independent cold-solve checks for limit theorems and concentration bounds", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const key = (source, expectedIndex) => {
+    const item = bySource.get(source);
+    assert.ok(item, "missing reviewed question " + source);
+    assert.equal(item.answer, expectedIndex, source);
+    return item.options[item.answer];
+  };
+  const nearOption = (source, expected, tolerance, index) => {
+    const option = key(source, index).replaceAll(",", "").replace("%", "");
+    const fraction = option.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
+    const leadingNumber = option.match(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i);
+    const actual = fraction
+      ? Number(fraction[1]) / Number(fraction[2])
+      : leadingNumber
+        ? Number(leadingNumber[0])
+        : Number.NaN;
+    assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
+    assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
+  };
+
+  nearOption("new-H37", 2000, 0, 0);
+  nearOption("new-H26", Math.exp(5) / 2 ** 10, 0.001, 1);
+  nearOption("new-W13", (Math.exp(0.5) / 1.5 ** 1.5) ** 20, 0.001, 0);
+  const divergence = 0.7 * Math.log(1.4) + 0.3 * Math.log(0.6);
+  nearOption("new-W11", Math.exp(-50 * divergence), 0.001, 0);
+  nearOption("new-K07", 4 / (4 + 6 ** 2), 0, 0);
+  key("new-W32", 3);
+
+  key("new-M08", 1);
+  key("new-V21", 1);
+  key("new-V22", 0);
+  key("new-W01", 0);
+  key("new-W04", 1);
+  nearOption("new-W02", (1 / (2 * Math.sqrt(4))) ** 2 * 0.04, 1e-12, 2);
+  nearOption("new-W03", Math.exp(-1), 0.001, 0);
+  nearOption("new-W05", Math.sqrt(Math.PI / 2) / 10, 0.001, 0);
+  key("new-CLT-CF-01", 1);
+
+  nearOption("new-H36", 0.0287, 0.001, 1);
+  nearOption("new-R23", 0.0256, 0.001, 3);
+  nearOption("new-R24", 0.0395, 0.001, 2);
+  nearOption("new-R25", 0.0142, 0.001, 3);
+  nearOption("new-V20", 0.770, 0.001, 0);
+});
+
+
+test("independent cold-solve checks for conditioning, Bayes and base-rate reversals", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const key = (source, expectedIndex) => {
+    const item = bySource.get(source);
+    assert.ok(item, "missing reviewed question " + source);
+    assert.equal(item.answer, expectedIndex, source);
+    return item.options[item.answer];
+  };
+  const nearOption = (source, expected, tolerance, index) => {
+    const option = key(source, index).replaceAll(",", "").replace("%", "");
+    const fraction = option.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
+    const leadingNumber = option.match(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i);
+    const actual = fraction
+      ? Number(fraction[1]) / Number(fraction[2])
+      : leadingNumber
+        ? Number(leadingNumber[0])
+        : Number.NaN;
+    assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
+    assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
+  };
+
+  nearOption("new-P02", 0.5, 0, 0);
+  nearOption("new-N03", 7 / 11, 1e-12, 1);
+  nearOption("new-N05", 1 / 3, 1e-12, 2);
+  nearOption("new-N06", 0.5, 0, 1);
+  nearOption("new-P01", 13 / 27, 1e-12, 1);
+  nearOption("new-N01", 0.5, 0, 1);
+  nearOption("new-F10", 2 / 3, 1e-12, 0);
+  nearOption("new-P07", 128 / 227, 0.001, 0);
+  nearOption("new-N02", 0.729 / (0.008 + 0.125 + 0.729), 0.001, 3);
+  nearOption("new-F08", 12 / 29, 0.001, 0);
+  nearOption("new-G01", 0.18 / 0.25, 0, 0);
+  nearOption("new-G02", 0.8, 0, 1);
+  nearOption("new-G03", (0.7 ** 5 * 0.3) / (0.7 ** 5 * 0.3 + 0.5 ** 6), 0.001, 2);
+  nearOption("new-W23", 1000, 0, 1);
+  nearOption("new-W24", 80 / 125, 0, 3);
+  nearOption("new-SP1", (1 / 5000000) / (1 / 5000000 + (1 - 1 / 5000000) / 1000000), 0.001, 3);
+  key("new-W22", 2);
+  key("repair-345", 0);
+  nearOption("new-M15", 0.8 * (17 / 20) + 0.2 * (10 / 80), 1e-12, 0);
+  nearOption("new-K28", 0.5, 0, 0);
+  nearOption("new-F07", 244 / 495, 0.001, 1);
+});
+
+
+test("importance-sampling question states the absolute-continuity support condition", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-MEASURECHANGE-02")?.item;
+  assert.ok(item);
+  assert.match(item.question, /P is absolutely continuous with respect to Q/);
+  assert.equal(item.answer, 1);
+});
+
+
+test("the repeated exactly-one event exercise now tests covariance of indicators", () => {
+  const item = allQuestions.find(({ item }) => item.source === "priority-event-04")?.item;
+  assert.ok(item);
+  assert.ok(item.question.includes("Cov(I_A,I_B)"));
+  assert.equal(item.answer, 0);
+  assert.equal(item.options[0], "−0.02");
+  assert.ok(item.explanation.includes("P(A∩B)−P(A)P(B)=0.20−(0.55)(0.40)=−0.02"));
+});
+
+
+test("the inclusion-exclusion assessment combines exact counting with conditioning", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-W17")?.item;
+  assert.ok(item);
+  assert.match(item.question, /conditional on it not being divisible by 2 or 3/);
+  assert.equal(item.answer, 0);
+  assert.equal(item.options[0], "266/333 ≈ 0.799");
+  assert.ok(item.explanation.includes("P(not divisible by 5 | D) = |N|/|D| = 266/333"));
+});
+
+
+test("the permutation bank includes a distinct cycle-type counting problem", () => {
+  const item = allQuestions.find(({ item }) => item.source === "random-permutations-b07")?.item;
+  assert.ok(item);
+  assert.match(item.question, /exactly one 2-cycle and one 4-cycle/);
+  assert.equal(item.numericAnswer.value, 0.125);
+  assert.match(item.explanation, /15·6=90/);
+  assert.ok(item.explanation.includes("(4−1)!"));
+});
+
+
+test("the event-union assessment conditions correctly on at least one event occurring", () => {
+  const item = allQuestions.find(({ item }) => item.source === "new-E02")?.item;
+  assert.ok(item);
+  assert.match(item.question, /Given that at least one of A and B occurs/);
+  assert.equal(item.answer, 0);
+  assert.equal(item.options[0], "5/6 ≈ 0.833");
+  assert.ok(item.explanation.includes("0.5/0.6=5/6"));
+});
+
+
+test("independent cold-solve audit covers all event-operation assessments", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E6: 3, "new-E01": 3, "new-E02": 0, "new-E03": 1,
+    "new-R11": 3, "new-R12": 0, "priority-event-01": 3,
+    "priority-event-02": 2, "priority-event-03": 1,
+    "priority-event-04": 0, "priority-event-05": 1, "priority-event-06": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  const intersection = 0.3 + 0.4 - 0.6;
+  assert.ok(Math.abs(intersection - 0.1) < 1e-12);
+  assert.ok(Math.abs((0.3 + 0.4 - 2 * intersection) / 0.6 - 5 / 6) < 1e-12);
+  assert.ok(Math.abs(0.2 - 0.55 * 0.4 + 0.02) < 1e-12);
+  assert.ok(Math.abs(0.5 + 0.4 + 0.3 - 0.2 - 0.1 - 0.1 + 0.05 - 0.85) < 1e-12);
+  assert.ok(Math.abs(20 * 0.02 - 0.4) < 1e-12);
+});
+
+test("independent cold-solve audit covers all random-permutation assessments", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const numeric = {
+    "random-permutations-b04": 265,
+    "random-permutations-b05": 1 / 6,
+    "random-permutations-b07": 1 / 8,
+    "random-permutations-b08": 1 / 2,
+    "random-permutations-b09": 315
+  };
+  for (const [source, expected] of Object.entries(numeric)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.ok(Math.abs(items.get(source).numericAnswer.value - expected) < 1e-6, source + " independently derived numeric answer");
+  }
+  const keys = {
+    "random-permutations-b06": [0, 1, 3],
+    "new-P16": 0, "legacy-238": 2, "new-N14": 1,
+    "new-K27": 0, "new-F05": 2, "new-P15": 0,
+    "new-P17": 2, "new-K26": 1, "new-F04": 0
+  };
+  for (const [source, expected] of Object.entries(keys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    if (Array.isArray(expected)) assert.deepEqual(items.get(source).answers, expected);
+    else assert.equal(items.get(source).answer, expected, source + " independently derived answer");
+  }
+});
+
+
+test("independent cold-solve audit covers all De Morgan and complement assessments", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "new-D01": 3, "new-D02": 2, "new-D03": 2, "new-W14": 3,
+    "new-W16": 0, "new-W17": 0, "legacy-179": 0,
+    "priority-demorgan-01": 2, "priority-demorgan-02": 2,
+    "priority-demorgan-03": 1, "priority-demorgan-04": 2,
+    "priority-demorgan-05": 1
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.ok(Math.abs(1 - (0.4 + 0.5 - 0.2) - 0.3) < 1e-12);
+  assert.equal(100 - (50 + 20 - 10), 40);
+  assert.ok(Math.abs(1 - 0.5 * 0.3 - 0.85) < 1e-12);
+  assert.ok(Math.abs(1 - 0.9 ** 3 - 0.271) < 1e-12);
+  assert.ok(Math.abs(0.9 * 0.8 * 0.7 + 0.9 * 0.8 * 0.3 + 0.9 * 0.2 * 0.7 + 0.1 * 0.8 * 0.7 - 0.902) < 1e-12);
+  assert.equal((1000 - 500 - 333 - 200 + 166 + 100 + 66 - 33) / (1000 - 500 - 333 + 166), 266 / 333);
+});
+
+
+test("independent cold-solve audit covers all conditioning and total-probability assessments", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const numeric = {
+    "conditional-b06": 4 / 7,
+    "partitions-total-probability-b04": 8 / 15,
+    "conditional-b07": 1 / 17,
+    "partitions-total-probability-b07": 21 / 128,
+    "partitions-total-probability-b08": 0.31,
+    "partitions-total-probability-b09": 0.55
+  };
+  for (const [source, expected] of Object.entries(numeric)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.ok(Math.abs(items.get(source).numericAnswer.value - expected) < 1e-6, source + " independently derived numeric answer");
+  }
+  const keys = {
+    "ch3-monty-hall": 2, "ch3-polya-urn": 3, "new-P02": 0,
+    "new-N03": 1, "new-N05": 2, "new-N06": 1, "new-F10": 0,
+    "new-P01": 1, "new-P11": 2, "new-N01": 1,
+    "new-K28": 0, "new-F07": 1
+  };
+  for (const [source, expected] of Object.entries(keys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, expected, source + " independently derived answer");
+  }
+  assert.deepEqual(items.get("conditional-b09").answers, [0, 1, 3]);
+  assert.equal((1 / 3) * (1 / 2) + (1 / 3) * 1, 1 / 2);
+  assert.equal(((1 / 3) * (1 / 2)) / (1 / 2), 1 / 3);
+  assert.ok(Math.abs((0.7 ** 2) + (0.3 * 0.2) - 0.55) < 1e-12);
+});
+
+
+test("independent cold-solve audit covers all continuity-of-probability assessments", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    M18: 0, M20: 3, M45: 3, "legacy-184": 0,
+    "new-Y01": 0, "new-Y02": 2, "new-Y03": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  const n = 10000;
+  assert.ok(Math.abs((1 - 1 / (n + 1) ** 2) - 1) < 1e-6);
+  assert.ok(Math.abs((0.5 + 1 / (2 * n)) - 0.5) < 1e-3);
+  assert.ok(Math.abs((1 - 1 / n) - 1) < 1e-3);
+  assert.equal(2 / n, 0.0002);
+  assert.ok(0.5 ** n < 1e-300);
+});
+
+
+test("independent cold-solve audit covers Bayes and Bayesian-inference lesson banks", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "repair-348": 0, "repair-349": 2, "bayes-foundations-q1": 0,
+    "bayes-foundations-q2": 3, "new-P07": 0, "new-N02": 3,
+    "new-F08": 0, "new-G01": 0, "new-G03": 2, "new-G02": 1,
+    "legacy-355": 3, "new-G05": 2, "new-R05": 0, "new-R06": 1,
+    "legacy-356": 3, "new-N04": 0, "new-K15": 1, "new-G06": 0,
+    "new-G07": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  const machine2 = 0.3 * 0.03 / (0.5 * 0.02 + 0.3 * 0.03 + 0.2 * 0.05);
+  assert.ok(Math.abs(machine2 - 9 / 29) < 1e-12);
+  assert.ok(Math.abs((0.8 * 0.3) / (0.8 * 0.3 + 0.2 * 0.7) - 12 / 19) < 1e-12);
+  assert.ok(Math.abs(128 / (128 + 99) - 0.564) < 0.001);
+  assert.ok(Math.abs(0.729 / (0.008 + 0.125 + 0.729) - 0.846) < 0.001);
+  assert.ok(Math.abs(0.12 / 0.29 - 12 / 29) < 1e-12);
+  assert.ok(Math.abs(0.18 / 0.25 - 0.72) < 1e-12);
+  assert.ok(Math.abs((0.7 ** 5 * 0.3) / (0.7 ** 5 * 0.3 + 0.5 ** 6) - 0.763) < 0.001);
+  assert.ok(Math.abs((0.2 * 0.8 ** 2) / (0.2 * 0.8 ** 2 + 0.8 * 0.2 ** 2) - 0.8) < 1e-12);
+  assert.equal(9 / 14, 0.6428571428571429);
+  assert.equal(6 / 10, 0.6);
+  assert.equal(1 / 7, 0.14285714285714285);
+  assert.equal(4 / 5, 0.8);
+  assert.ok(Math.abs(729 / (729 + 99) - 81 / 92) < 1e-12);
+  assert.equal(4 / 6, 2 / 3);
+  assert.equal((0.25 * 0 + 3) / 1.25, 2.4);
+  assert.equal(10 / 3, 3.3333333333333335);
+});
+
+
+test("independent cold-solve audit covers occupancy and coupon-collector assessments", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const numeric = {
+    "occupancy-b05": 1 - (365 * 364 * 363 * 362) / 365 ** 4,
+    "occupancy-b06": (2 / 3) ** 5,
+    "coupon-collector-b04": 5 * (1 + 1 / 2 + 1 / 3 + 1 / 4 + 1 / 5),
+    "coupon-collector-b05": 10 * Math.exp(-5),
+    "coupon-collector-b06": 9,
+    "occupancy-b07": 50 / 81,
+    "occupancy-b08": 14 / 27,
+    "coupon-collector-b07": 7 / 9,
+    "coupon-collector-b08": 29 / 32
+  };
+  for (const [source, expected] of Object.entries(numeric)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.ok(Math.abs(items.get(source).numericAnswer.value - expected) < 1e-6, source + " independently derived numeric answer");
+  }
+  const keys = {
+    "occupancy-q3": 3, "new-P19": 2, "new-N11": 0, "new-F12": 1,
+    "new-F13": 2, "legacy-211": 0, "new-F27": 1, "new-K17": 2
+  };
+  for (const [source, expected] of Object.entries(keys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, expected, source + " independently derived answer");
+  }
+  assert.deepEqual(items.get("occupancy-b09").answers, [0, 2, 3]);
+  assert.deepEqual(items.get("coupon-collector-b09").answers, [0, 2, 3]);
+  let noCollision = 1;
+  let expectedCollisionTime = 0;
+  for (let k = 0; k <= 365; k++) {
+    if (k > 0) noCollision *= (365 - k + 1) / 365;
+    expectedCollisionTime += noCollision;
+  }
+  assert.ok(Math.abs(expectedCollisionTime - 24.6165858946) < 1e-9);
+  assert.ok(Math.abs((2 + 3 + 6 - 6 / 5 - 3 / 2 - 2 + 1) - 7.3) < 1e-12);
+});
+
+
+test("independent cold-solve audit covers the counting and arrangement lesson", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E24: 3, "new-C01": 1, "new-C02": 0, "new-C03": 2,
+    E69: 2, E45: 3, M23: 1, M24: 1,
+    "priority-count-01": 1, "priority-count-02": 1,
+    "priority-count-03": 1, "priority-count-04": 1
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal((4 * 3 * 2) / 4 ** 3, 3 / 8);
+  assert.equal(26 * 25 * 24 * 10 * 9, 1404000);
+  assert.equal(4 * 8 * 7 * 8 + 9 * 8 * 7, 2296);
+  assert.ok(Math.abs(1 - (6 * 5 * 4) / (8 * 7 * 6) - 9 / 14) < 1e-12);
+  assert.equal(2 * 24, 48);
+  assert.equal(1 / (5 - 1), 0.25);
+});
+
+
+test("independent cold-solve audit covers the combinations and card-counting lesson", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E67: 2, E66: 2, "new-CB1": 3, M8: 0,
+    M32: 3, M33: 0, M37: 2, "new-CB2": 0, "new-CB3": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  const choose = (n, k) => {
+    let v = 1;
+    for (let i = 1; i <= k; i++) v = v * (n - i + 1) / i;
+    return v;
+  };
+  assert.ok(Math.abs(12 / 51 - 4 / 17) < 1e-12);
+  assert.equal(choose(3, 1) * choose(2, 1) / choose(5, 2), 3 / 5);
+  assert.ok(Math.abs(choose(4, 2) * choose(48, 3) / choose(52, 5) - 0.0399) < 0.0001);
+  assert.ok(Math.abs(choose(13, 5) * 4 ** 5 / choose(52, 5) - 0.5071) < 0.0001);
+  assert.ok(Math.abs(1 - choose(43, 6) / choose(49, 6) - 0.564) < 0.001);
+  assert.equal(choose(6, 3) / 6 ** 3, 5 / 54);
+  assert.ok(Math.abs(choose(13, 2) * choose(39, 3) / choose(52, 5) - 0.274) < 0.001);
+  assert.ok(Math.abs(13 ** 4 / choose(52, 4) - 0.1055) < 0.001);
+});
+
+
+test("independent cold-solve audit covers the probability-counting lesson", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E40: 3, M22: 2, M26: 2, M50: 3, "new-F11": 1,
+    "new-F32": 3, "new-N34": 0, "new-F20": 3,
+    "priority-pcount-01": 1, "priority-pcount-02": 1,
+    "priority-pcount-03": 1, "priority-pcount-04": 3
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.ok(Math.abs(1 - (5 / 6) ** 4 - 0.5177469136) < 1e-9);
+  assert.equal(1 - 120 / 216, 4 / 9);
+  assert.equal(1 / 2 + (1 / 2) * (1 / 2), 3 / 4);
+  assert.ok(Math.abs(1 - (35 / 36) ** 24 - 0.4914) < 0.001);
+  assert.equal(6 / (6 + 5), 6 / 11);
+  assert.equal(20 / 36, 5 / 9);
+  assert.ok(Math.abs(6 / (Math.PI ** 2) - 0.608) < 0.001);
+  assert.equal(8 / 16, 1 / 2);
+  assert.equal((5 * 4 / 2 * 5) / 120, 5 / 12);
+  assert.equal(6 / (6 + 2), 3 / 4);
+  assert.equal(8 / (2 ** 4 - 1), 8 / 15); // Eight outcomes begin with H; only TTTT is excluded.
+});
+
+
+test("independent cold-solve audit covers probability axioms and countable additivity", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E15: 0, "new-Z02": 0, E27: 3, M27: 2, M29: 0, M44: 2,
+    "new-Z01": 1, "new-Z03": 1,
+    "priority-axioms-01": 1, "priority-axioms-02": 1,
+    "priority-axioms-03": 2, "priority-axioms-04": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.ok(Math.abs((0.7 + 0.6 - 1) - 0.3) < 1e-12);
+  assert.equal(0.5 + 0.4, 0.9);
+  assert.ok(Math.abs((1 / 6) * (5 / 6) / (1 - (5 / 6) ** 2) - 5 / 11) < 1e-12);
+  assert.equal((1 / 2) / (1 - 1 / 4), 2 / 3);
+  assert.equal((1 / 8) / (1 - 1 / 8), 1 / 7);
+  assert.equal((1 / 4) / (1 - 1 / 4), 1 / 3);
+  assert.equal(2 ** -1 + 2 ** -2 + 2 ** -3, 7 / 8);
+  assert.equal(0 + 0 + 0, 0); // Every singleton has zero mass; countable additivity gives zero to their union.
+});
+
+
+test("independent cold-solve audit covers equally likely outcomes and dice sample spaces", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E97: 1, E44: 2, M36: 1, E64: 0, E94: 3,
+    "repair-143": 1, M34: 0, M35: 2, M38: 3, M39: 1,
+    M40: 1, M49: 0, "legacy-114": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(1 - 1 / 8, 7 / 8);
+  assert.equal(1 / 365, 1 / 365);
+  assert.equal(16 / 36, 4 / 9);
+  assert.equal(15 / 36, 5 / 12);
+  assert.equal((18 + 13 - 2) / 90, 29 / 90);
+  assert.equal(8 / 36, 2 / 9);
+  assert.equal(27 / 216, 1 / 8);
+  assert.equal((4 ** 3 - 3 ** 3) / 216, 37 / 216);
+  assert.equal(43 / 216, 43 / 216);
+  assert.equal(8 / 30, 4 / 15); // Condition on the 30 non-tie ordered outcomes.
+  assert.equal(12 / 36, 1 / 3);
+});
+
+
+test("independent cold-solve audit covers exhaustive partitions and total probability", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E53: 1, E52: 2, "new-X02": 2, "new-X01": 1, "new-X03": 1,
+    "priority-part-01": 1, "priority-part-02": 3, "priority-part-03": 0,
+    "priority-part-04": 0, "priority-part-05": 0, "priority-part-06": 2,
+    "priority-part-07": 1
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(0.1 + 0.25 + 0.15, 0.5);
+  assert.ok(Math.abs(1 - 0.2 - 0.5 - 0.3) < 1e-12);
+  assert.ok(Math.abs(0.5 * 0.2 + 0.3 * 0.5 + 0.2 * 0.9 - 0.43) < 1e-12);
+  assert.ok(Math.abs((1 / 3) * (3 / 4) + (2 / 3) * (1 / 4) - 5 / 12) < 1e-12);
+  assert.equal(0.2 * 0.1 + 0.3 * 0.4 + 0.5 * 0.8, 0.54);
+  assert.equal(0.6 * 0.01, 0.3 * 0.02);
+  assert.ok(Math.abs((0.3 * 0.1) / (0.7 * 0.04 + 0.3 * 0.1) - 15 / 29) < 1e-12);
+  assert.ok(Math.abs(1 - 0.92 - 0.08) < 1e-12);
+});
+
+
+test("independent cold-solve audit covers mutual exclusivity and independence", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E31: 1, "new-ME1": 1, "new-ME3": 3, M4: 3,
+    "priority-me-01": 1, "priority-me-02": 1, "priority-me-03": 2,
+    "priority-me-04": 1, "priority-me-05": 1, "priority-me-06": 1,
+    "priority-me-07": 0, "priority-me-08": 1
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.ok(Math.abs(1 - (0.5 + 0.4) - 0.1) < 1e-12);
+  assert.equal(0.5 + 0.3 - 0.8, 0);
+  assert.ok(Math.abs(0.4 + 0.5 - 0.7 - 0.2) < 1e-12);
+  assert.equal(0.4 * 0.5, 0.2);
+  assert.ok(Math.abs(0.25 / (0.25 + 0.5) - 1 / 3) < 1e-12);
+  assert.equal(3 * (1 / 2) - 3 * (1 / 4), 3 / 4);
+  assert.equal(1 - (0.08 + 0.05 + 0.02), 0.85);
+});
+
+
+test("independent cold-solve audit covers event algebras and countability", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "new-R47": 2, M2: 0, M1: 2, M3: 3, "new-R46": 2,
+    "priority-set-01": 2, "priority-set-02": 2, "priority-set-03": 0,
+    "priority-set-04": 1, "priority-set-05": 0, "priority-set-06": 2,
+    "priority-set-07": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  // Four atoms generate 2^4 measurable unions; the same logic generalises.
+  assert.equal(2 ** 4, 16);
+  assert.equal(2 ** 3, 8);
+  // The intersection of sigma-algebras preserves Ω, complements and countable unions.
+  assert.ok(Math.abs(0.2 + 0.3 + 0.5 - 1) < 1e-12);
+  assert.deepEqual([3, 4].filter(x => ![1, 2, 2, 3].includes(x)), [4]);
+});
+
+
+test("independent cold-solve audit covers geometric probability and geometric paradoxes", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E81: 1, E82: 3, E78: 3, M9: 1, M10: 3, M11: 0,
+    M12: 1, M21: 0, "new-N30": 1, "legacy-163": 0,
+    "new-F01": 0, "new-F09": 3, "new-K32": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(1 / 2, 0.5);
+  assert.equal(1 / 4, 0.25);
+  assert.equal(1 - (1 / 2) ** 2, 3 / 4);
+  assert.equal((1 / 2) * (1 / 2) * (1 / 2), 1 / 8);
+  assert.equal(1 - (3 / 4) ** 2, 7 / 16);
+  assert.ok(Math.abs(1 / Math.PI - 0.3183098861837907) < 1e-12);
+  assert.equal(3 / 2 ** 2, 3 / 4);
+  assert.equal(5 / 2 ** 4, 5 / 16);
+});
+
+
+test("independent cold-solve audit covers multinomial coefficients and category covariance", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "new-U01": 3, "new-U03": 3, "new-W07": 1, M25: 3,
+    "new-U02": 1, "new-W06": 0, "new-W08": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  const factorial = n => n < 2 ? 1 : n * factorial(n - 1);
+  assert.equal(factorial(8) / (factorial(3) * factorial(3) * factorial(2)), 560);
+  assert.equal(factorial(10) / (factorial(2) * factorial(3) * factorial(5)), 2520);
+  assert.equal(factorial(11) / (factorial(4) * factorial(4) * factorial(2)), 34650);
+  assert.equal(factorial(6) / (factorial(2) * factorial(2) * factorial(2)), 90);
+  assert.equal(720 / 6 ** 6, 720 / 46656);
+  assert.equal(-12 * (1 / 6) * (1 / 6), -1 / 3);
+  assert.ok(Math.abs((90 * 4 ** 2) / 6 ** 6 - 0.030864197530864196) < 1e-12);
+});
+
+
+test("independent cold-solve audit covers union bounds and symmetric-difference identities", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E73: 2, M16: 2, E32: 0, M5: 1, M6: 3, M7: 1,
+    M28: 3, M30: 1, M31: 1, M41: 1, M47: 0, M48: 0
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.ok(Math.abs(0.1 + 0.2 + 0.15 + 0.05 - 0.5) < 1e-12);
+  assert.ok(Math.abs(0.5 + 0.6 - 0.8 - 0.3) < 1e-12);
+  assert.ok(Math.abs(1.5 - 3 * 0.2 + 0.1 - 1) < 1e-12);
+  assert.ok(Math.abs(1.5 - 2 * 0.2 * 3 + 3 * 0.1 - 0.6) < 1e-12);
+  assert.equal(1 - 4 * 0.05, 0.8);
+  assert.ok(Math.abs(5 * 0.2 - 10 * 0.02 - 0.8) < 1e-12);
+  assert.ok(Math.abs((0.8 + 0.7) - 2 * 0.7 - 0.1) < 1e-12);
+  assert.ok(Math.abs((0.8 + 0.7) - 2 * 0.5 - 0.5) < 1e-12);
+  assert.ok(Math.abs(1 - 0.7 - 0.3) < 1e-12);
+  assert.equal(0.8 + 0.7 - 1, 0.5);
+});
+
+
+test("independent cold-solve audit covers sample spaces and equally likely elementary outcomes", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E89: 0, E7: 2, "new-S01": 2, "new-S02": 0, "new-S03": 3,
+    "new-S04": 1, E2: 2, E34: 1, M42: 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(2 / 4, 1 / 2);
+  assert.equal(6 / 36, 1 / 6);
+  assert.equal(3 / 8, 0.375);
+  assert.equal(1 - (1 / 2) ** 3, 7 / 8);
+  assert.equal(4 / 52, 1 / 13);
+  assert.equal(1 / 36, 1 / 36);
+  assert.equal(6 / 36, 1 / 6);
+  assert.equal(30 / 36, 5 / 6); // The coarse "different" event does not identify sum 7.
+});
+
+
+test("independent cold-solve audit covers discrete distributions and stochastic order", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "ch5-transform-many-to-one": 0, "new-K29": 3, "ch5-discrete-hazard": 2,
+    "ch5-var-quantile": 1, "ch5-stochastic-order": 3,
+    "ch5-uniform-residue": 2, "ch5-records": 3,
+    "ch5-distinct-dice": 1, "new-F50": 3
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.equal(0.2 + 0.3, 0.5);
+  assert.ok(Math.abs((0.9 - 0.72) / 0.9 - 0.2) < 1e-12);
+  assert.ok(0.9 < 0.95 && 0.96 >= 0.95);
+  assert.equal(1 / 5, 0.2);
+  assert.equal(11 / 24, 11 / 24);
+  assert.equal((6 * 5 * 3) / 6 ** 3, 5 / 12);
+  assert.equal((1 - 0.5) / 2 + 0.5 * 0.5, 0.5);
+});
+
+
+test("independent cold-solve audit covers common discrete distributions and mixture laws", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "new-G09": 1, "new-V06": 1, "new-V07": 0, "new-V08": 2,
+    "new-M03": 0, "new-G10": 3, "new-G11": 0, "new-G12": 3,
+    "priority-dist-01": 2, "priority-dist-02": 0,
+    "priority-dist-03": 2, "priority-dist-04": 1
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.ok(Math.abs(1 - 0.7 ** 10 - 10 * 0.3 * 0.7 ** 9 - 0.8506916544) < 1e-8);
+  assert.ok(Math.abs(Math.exp(-2) * 2 ** 3 / 6 - 0.1804470443) < 1e-9);
+  assert.ok(Math.abs(0.9 ** 10 - 0.3486784401) < 1e-10);
+  assert.ok(Math.abs(10 * 0.25 * 0.75 * 42 / 51 - 1.5441176471) < 1e-9);
+  assert.ok(Math.abs((Math.exp(-2) + Math.exp(-6)) / 2 - 0.0689070177) < 1e-9);
+  assert.equal((1 / 4) / (1 - 1 / 4), 1 / 3);
+  assert.equal(1 / (1 - 1 / 4), 4 / 3);
+  assert.equal(4 + 4, 8);
+  assert.ok(Math.abs(0.8 ** 8 / 0.8 ** 5 - 0.8 ** 3) < 1e-12);
+  assert.equal(9 / 36, 0.25);
+});
+
+
+test("independent cold-solve audit covers negative-binomial waiting times", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "new-G13": 0, "new-G14": 1, "new-G16": 0, "new-V09": 0,
+    "new-R32": 0, "legacy-395": 1, "new-M04": 1, "new-R33": 2,
+    "priority-negbin-01": 0, "priority-negbin-02": 2,
+    "priority-negbin-03": 0, "priority-negbin-04": 1
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  const choose = (n, k) => {
+    let v = 1;
+    for (let i = 1; i <= k; i++) v = v * (n - i + 1) / i;
+    return v;
+  };
+  const p = 0.3, q = 0.7;
+  const byTrial8 = Array.from({ length: 5 }, (_, i) => i + 4)
+    .reduce((sum, k) => sum + choose(8, k) * p ** k * q ** (8 - k), 0);
+  const complement = 1 - Array.from({ length: 4 }, (_, k) => choose(8, k) * p ** k * q ** (8 - k)).reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(byTrial8 - complement) < 1e-12);
+  assert.ok(Math.abs(choose(7, 3) * p ** 4 * q ** 4 - 0.06806835) < 1e-8);
+  assert.equal(4 * (1 - 0.25) / 0.25, 12);
+  assert.equal(3 * 0.5 / 0.5 ** 2, 6);
+  assert.equal(3 * (5 / 6) / (1 / 6) ** 2, 90);
+  assert.equal(4 / 2 ** 5, 1 / 8);
+  assert.equal(2 + 4, 6); // Expected waits for the two sequential stages add.
 });

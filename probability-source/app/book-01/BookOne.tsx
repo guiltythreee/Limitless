@@ -209,6 +209,20 @@ function buildItems(questionText: string, solutionText: string, chapter: Chapter
   });
 }
 
+/** Pure parser entry point shared by the reader and its source-content acceptance tests. */
+export function buildChapterSectionItems(
+  questionText: string,
+  solutionText: string,
+  chapter: Chapter,
+  section: SectionKey,
+): SourceItem[] {
+  return buildItems(
+    questionSections(questionText, chapter)[section],
+    solutionSections(solutionText, chapter)[section],
+    chapter,
+  );
+}
+
 export default function BookOne() {
   const [chapter, setChapter] = useState<Chapter>(1);
   const [section, setSection] = useState<SectionKey>("problems");
@@ -304,11 +318,9 @@ export default function BookOne() {
     return () => window.removeEventListener("online", retryOnReconnect);
   }, [error]);
 
-  const questionBySection = useMemo(() => questionSections(questionText, chapter), [questionText, chapter]);
-  const solutionBySection = useMemo(() => solutionSections(solutionText, chapter), [solutionText, chapter]);
   const items = useMemo(
-    () => buildItems(questionBySection[section], solutionBySection[section], chapter),
-    [questionBySection, solutionBySection, chapter, section],
+    () => buildChapterSectionItems(questionText, solutionText, chapter, section),
+    [questionText, solutionText, chapter, section],
   );
   const filteredItems = useMemo(() => {
     const needle = search.trim().toLowerCase();

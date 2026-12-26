@@ -93,10 +93,10 @@ class ProbabilityMathVerificationTests(unittest.TestCase):
             load_final_bank(DEFAULT_SOURCE),
             load_expression_sidecar(DEFAULT_EXPRESSIONS),
         )
-        self.assertEqual(len(manifest["cases"]), 22)
+        self.assertEqual(len(manifest["cases"]), 19)
         report = validate_manifest(manifest)
         self.assertTrue(report["passed"], report)
-        self.assertEqual(report["case_count"], 22)
+        self.assertEqual(report["case_count"], 19)
         self.assertEqual(report["failure_count"], 0)
         rendered = json.dumps(report)
         self.assertNotIn('"gold"', rendered)

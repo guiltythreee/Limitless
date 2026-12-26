@@ -18,6 +18,7 @@ globalThis.window = dom.window;
 globalThis.document = dom.window.document;
 globalThis.localStorage = dom.window.localStorage;
 globalThis.CustomEvent = dom.window.CustomEvent;
+globalThis.Event = dom.window.Event;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const originalFetch = globalThis.fetch;
@@ -25,6 +26,9 @@ const { act, createElement: h } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const BookOne = (await import("../app/book-01/BookOne.tsx")).default;
 const BookTwo = (await import("../app/book-02/BookTwo.tsx")).default;
+const { allQuestions } = await import("../app/lib/questions.ts");
+const { recordAttempt, STORAGE_KEY } = await import("../app/lib/store.ts");
+const { summarizePracticeProgress } = await import("../app/lib/practice-progress.ts");
 
 const settle = async () => act(async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -131,6 +135,37 @@ async function testBookOnePartialContentAndManualRetry() {
   await act(async () => root.unmount());
 }
 
+async function testAllQuestionsPracticeWritesVisibleProgress() {
+  localStorage.clear();
+  const firstQuestion = allQuestions[0];
+  const secondQuestion = allQuestions[1];
+  const scopeKeys = allQuestions.map((question) => question.key);
+
+  assert.deepEqual(summarizePracticeProgress(scopeKeys, []), {
+    attempted: 0, submissions: 0, total: allQuestions.length,
+  });
+
+  const firstAttempt = recordAttempt(firstQuestion.key, [0], 1200);
+  assert.ok(firstAttempt, "submitting a question from the canonical All Questions bank records an attempt");
+  let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  assert.equal(saved.attempts?.length, 1, "the submitted answer is persisted in the canonical Probability record");
+  assert.equal(saved.attempts[0].q, firstQuestion.key, "the attempt retains its canonical question key");
+  assert.deepEqual(summarizePracticeProgress(scopeKeys, saved.attempts), {
+    attempted: 1, submissions: 1, total: allQuestions.length,
+  });
+
+  recordAttempt(firstQuestion.key, [1], 800);
+  saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  assert.deepEqual(summarizePracticeProgress(scopeKeys, saved.attempts), {
+    attempted: 1, submissions: 2, total: allQuestions.length,
+  }, "a retry increases submissions but does not double-count distinct question progress");
+
+  recordAttempt(secondQuestion.key, [0], 900);
+  saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  assert.deepEqual(summarizePracticeProgress(scopeKeys, saved.attempts), {
+    attempted: 2, submissions: 3, total: allQuestions.length,
+  }, "a second distinct question increments the visible progress numerator");
+}
 async function testBookTwoReconnectRetry() {
   document.body.innerHTML = '<div id="root"></div>';
   localStorage.clear();
@@ -171,6 +206,7 @@ async function testBookTwoReconnectRetry() {
 try {
   await testBookOneShowsLoadedQuestionsWhileSolutionsArePending();
   await testBookOnePartialContentAndManualRetry();
+  await testAllQuestionsPracticeWritesVisibleProgress();
   await testBookTwoReconnectRetry();
   console.log("Probability book loading resilience: partial content, manual retry and reconnect checks passed.");
 } finally {

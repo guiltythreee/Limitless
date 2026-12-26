@@ -1,0 +1,462 @@
+# Probability targeted cold-solve and redundancy audit — 26 December 2026
+
+**Working branch:** `content/probability-priority-prune-20261225`  
+**Scope:** Four complete lesson banks, independently re-solved from the problem statements: Events & operations (12), Random permutations (15), De Morgan/complements (12), and Conditioning/total probability (19).  
+**Total:** 58 active questions. This is a targeted lesson-level audit, not a claim that all 631 active questions have been cold-solved.
+
+## 1. Events and operations — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E6 | If A⊆B, then A∩B=A. |
+| new-E01 | 60+50−20=90 take at least one subject; 10 take neither. |
+| new-E02 | P(A∩B)=0.3+0.4−0.6=0.1; P(exactly one)=0.5; conditional on A∪B gives 0.5/0.6=5/6. |
+| new-E03 | A⊆B implies P(B\A)=P(B)−P(A)=0.2. |
+| new-R11 | Three-set inclusion–exclusion: 50+40+30−20−10−8+5=87. |
+| new-R12 | Three mutually exclusive events have union probability 0.9, so the complement is 0.1. |
+| priority-event-01 | P(A△B)=0.6+0.4−2(0.1)=0.8. |
+| priority-event-02 | Three-set inclusion–exclusion gives 0.5+0.4+0.3−0.2−0.1−0.1+0.05=0.85. |
+| priority-event-03 | B is the disjoint union of A and B\A; independence is not required; difference probability is 0.2. |
+| priority-event-04 | Cov(1_A,1_B)=P(A∩B)−P(A)P(B)=0.20−0.55·0.40=−0.02. |
+| priority-event-05 | 1_A+1_B counts how many of A,B occur: 0, 1 or 2. |
+| priority-event-06 | The union bound gives P(any failure)≤20·0.02=0.40 without independence. |
+
+## 2. Random permutations — 15/15
+
+| Source | Independent derivation / result |
+|---|---|
+| random-permutations-b04 | Derangement recurrence gives D₆=5(D₅+D₄)=5(44+9)=265. |
+| random-permutations-b05 | Exactly two fixed points among five: C(5,2)D₃/5!=20/120=1/6. |
+| random-permutations-b06 | The two recurrences and the limit Dₙ/n!→e⁻¹ are valid; n!/e is not exactly an integer. |
+| new-P16 | Two specified fixed-point events: 1/5+1/5−1/20=7/20. |
+| legacy-238 | At least one fixed point: 1−D₅/5!=19/30. |
+| random-permutations-b07 | Cycle type (2,4): C(6,2)(4−1)!=15·6=90; probability 90/720=1/8. |
+| random-permutations-b08 | Expected number of transpositions is C(n,2)/(n(n−1))=1/2. |
+| random-permutations-b09 | Exactly three fixed points among seven: C(7,3)D₄=35·9=315. |
+| new-N14 | For six fixed-point indicators, individual variances sum to 5/6 and ordered-pair covariances sum to 1/6; total variance is 1. |
+| new-K27 | Expected cycles in a uniform permutation of ten elements is H₁₀≈2.929. |
+| new-F05 | The first/last-seat symmetry in the classic random-seat process gives probability 1/2. |
+| new-P15 | Deleting the ace of spades gives a bijection between favourable 52-card decks and all 51-card orderings; probability 1/52. |
+| new-P17 | The four-candidate stopping rule succeeds with (1/4)(1+1/2+1/3)=11/24≈0.458. |
+| new-K26 | The cycle containing 1 has uniform length 1,…,8; averaging (L−1)/7 gives probability 1/2 that 2 shares its cycle. |
+| new-F04 | Failure occurs iff there is a cycle of length k>50; these events are disjoint with probabilities 1/k, so success is 1−Σ₅₁¹⁰⁰1/k≈0.312. |
+
+## 3. De Morgan and complements — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| new-D01 | P(neither)=1−(0.4+0.5−0.2)=0.3. |
+| new-D02 | 100−(50+20−10)=40 integers are divisible by neither 2 nor 5. |
+| new-D03 | P(not both)=1−0.5·0.3=0.85 under independence. |
+| new-W14 | The die outcomes outside {1,2,3,4} are {5,6}; probability 1/3. |
+| new-W16 | Complement of all three components working: 1−0.9³=0.271. |
+| new-W17 | Conditional inclusion–exclusion: 333 integers avoid 2 and 3; 266 avoid 2, 3 and 5; conditional probability 266/333. |
+| legacy-179 | For independent events, P(at least one)=1−(1−p)ⁿ. |
+| priority-demorgan-01 | At least two components work: 0.504+0.216+0.126+0.056=0.902. |
+| priority-demorgan-02 | No alarm means all sensors work: 0.9·0.8·0.7=0.504. |
+| priority-demorgan-03 | Complement of exactly one: 1−(0.6+0.5−2·0.2)=0.3. |
+| priority-demorgan-04 | Device works iff neither failure occurs: Aᶜ∩Bᶜ=(A∪B)ᶜ. |
+| priority-demorgan-05 | 100−(50+33−16)=33 integers are divisible by neither 2 nor 3. |
+
+## 4. Conditioning and total probability — 19/19
+
+| Source | Independent derivation / result |
+|---|---|
+| ch3-monty-hall | Under the knowing-host protocol, switching wins exactly when the first choice was wrong: 2/3. |
+| ch3-polya-urn | After the first draw, the matching colour has two of three balls; second-draw match probability 2/3. |
+| conditional-b06 | Of eight equally likely three-child outcomes, seven have a girl and four have at least two girls: 4/7. |
+| partitions-total-probability-b04 | Uniform bag choice gives (0.2+0.5+0.9)/3=8/15. |
+| new-P02 | With an ignorant host, the two surviving car locations have equal likelihood after the specified goat reveal: 1/2. |
+| new-N03 | Of 11 ordered outcomes with at least one six, seven have sum at least nine: 7/11. |
+| new-N05 | P(guard says B)=1/6+1/3=1/2; posterior A pardoned is (1/6)/(1/2)=1/3. |
+| new-N06 | A randomly selected child is a boy with probability 1/2 in both the two-boy and one-boy family cases combined; posterior both boys is 1/2. |
+| new-F10 | Conditional on a gold draw, two of the three equally likely gold coins come from the gold-gold box: 2/3. |
+| conditional-b07 | Given the second card is an ace, three of the remaining 51 cards are aces: 3/51=1/17. |
+| conditional-b09 | Conditional probability identities A, B and D are true; reversing the conditioning event in C is not valid in general. |
+| partitions-total-probability-b07 | Average over die result: (1/6)Σₖ₌₁⁶2⁻ᵏ=21/128. |
+| partitions-total-probability-b08 | Shared random coin bias gives E[p²]=(0.04+0.25+0.64)/3=0.31. |
+| partitions-total-probability-b09 | Partition on Tuesday: 0.7·0.7+0.3·0.2=0.55. |
+| new-P01 | Among 196 ordered pairs of child types, 27 meet the Tuesday-boy condition and 13 have two boys: 13/27. |
+| new-P11 | Bayes: (0.30·0.06)/(0.70·0.02+0.30·0.06)=0.5625. |
+| new-N01 | For any specified remaining closed door, the host's random four-door selection leaves it closed with probability 1/5 in both the car-at-first-choice and car-at-that-door cases; posterior is 1/2. |
+| new-K28 | Pólya-urn draws are exchangeable; the unconditional probability the third draw is red remains 1/2. |
+| new-F07 | Craps win probability is 8/36+2(3/36)(1/3)+2(4/36)(2/5)+2(5/36)(5/11)=244/495≈0.4929. |
+
+## Redundancy repairs made
+
+Three repeated exercise patterns were changed into distinct reasoning tasks without changing stable question IDs:
+
+1. The repeated “exactly one of A and B” calculation became a conditional probability question, requiring division by P(A∪B).
+2. A second version of that same calculation became covariance of event indicators, with answer −0.02.
+3. A repeated raw inclusion–exclusion count over multiples of 2, 3 and 5 became a conditional counting problem with answer 266/333.
+4. A second “exactly k fixed points” permutation exercise became a cycle-type (2,4) counting problem, with answer 1/8.
+
+Regression tests pin the changed questions and independently derived results, and the full four lesson banks have source-ID-based cold-solve tests.
+
+## Verification boundary
+
+- The 58 questions above have been independently re-solved in this audit.
+- Existing tests cover additional source-pinned questions and all 41 numeric-response targets, but the remaining active questions have not all been cold-solved.
+- Difficulty labels (68 Easy, 314 Medium, 249 Hard) are not cognitive-demand labels. No six-category cognitive-demand distribution is claimed.
+- This audit does not certify accessibility, first-use experience, or scheduled spaced retrieval.
+
+
+## 5. Continuity of probability — 7/7
+
+A further complete lesson-bank cold solve covers all seven items:
+
+| Source | Independent derivation / result |
+|---|---|
+| M18 | A countable subset of [0,1] has Lebesgue measure zero, so P(U∈Q)=0 although the intersection is infinite. |
+| M20 | The events increase; continuity from below gives the limit 1. |
+| M45 | The events decrease and the first probability is finite; continuity from above gives limit 1/2. |
+| legacy-184 | The arbitrary-sequence claim is not justified; continuity from above/below requires monotonicity. |
+| new-Y01 | P(X≤1−1/n)=1−1/n→1; the union is [0,1) up to the endpoint convention. |
+| new-Y02 | For n≥2 the clipped interval has probability 2/n; the intersection is {1/2}, a null singleton, so the limit is 0. |
+| new-Y03 | The finite all-tail events decrease with probability 2⁻ⁿ→0; the infinite all-tail event has probability zero. |
+
+**Updated targeted audit total: 65 questions across five complete lesson banks.** Source-ID regression tests now pin these answers as well as the 58 items in sections 1–4.
+
+
+## 6. Bayes and Bayesian inference — 19/19
+
+Both complete lesson banks were independently solved:
+
+| Source | Independent derivation / result |
+|---|---|
+| repair-348 | Posterior for double-headed coin after a head: (1/2)/(1/2+1/4)=2/3. |
+| repair-349 | Positive-test posterior: 0.8·0.1/[0.8·0.1+0.1·0.9]=8/17≈0.471. |
+| bayes-foundations-q1 | Machine 2 posterior: 0.3·0.03/(0.5·0.02+0.3·0.03+0.2·0.05)=9/29. |
+| bayes-foundations-q2 | P(A|B)=0.8·0.3/[0.8·0.3+0.2·0.7]=12/19. |
+| new-P07 | Two-headed posterior after seven heads: 128/(128+99)=128/227≈0.564. |
+| new-N02 | Posterior for the 0.9-coin after HHH: 0.9³/(0.2³+0.5³+0.9³)≈0.846. |
+| new-F08 | Taxi posterior: 0.15·0.8/(0.15·0.8+0.85·0.2)=12/29≈0.414. |
+| new-G01 | Spam posterior: 0.3·0.6/(0.3·0.6+0.7·0.1)=0.72. |
+| new-G03 | Biased-coin posterior: (0.7⁵·0.3)/(0.7⁵·0.3+0.5⁶)≈0.763. |
+| new-G02 | Two conditionally independent witnesses multiply prior odds 1:4 by 4², giving posterior 4/5. |
+| legacy-355 | Beta(9,5) predictive success probability is the posterior mean 9/14. |
+| new-G05 | Beta(2,3) prior plus four successes and one failure gives Beta(6,4), mean 0.6. |
+| new-R05 | Uniform prior plus five failures gives Beta(1,6), mean 1/7. |
+| new-R06 | Posterior precision 1/4+1 gives posterior variance 4/5=0.8. |
+| legacy-356 | Integrating over uncertain shared p induces positive predictive dependence and extra beta-binomial variance. |
+| new-N04 | Three positives multiply prior odds 1:99 by 9³; posterior is 729/828=81/92≈0.880. |
+| new-K15 | Beta(4,1) posterior gives two-step predictive probability E[p²]=4/6=2/3, not (E[p])². |
+| new-G06 | Normal posterior mean is (0·1/4+3·1)/(1/4+1)=2.4. |
+| new-G07 | Gamma(2,1) prior plus eight counts over two unit intervals gives Gamma(10,3), mean 10/3. |
+
+**Updated targeted audit total: 84 questions across seven complete lesson banks.** This is still not a full-bank cold-solve of all 631 items.
+
+
+## 7. Occupancy and coupon collection — 19/19
+
+| Source | Independent derivation / result |
+|---|---|
+| occupancy-q3 | Birthday collision at 23 people is about 0.507, just over one half. |
+| occupancy-b05 | Four independent birthdays: 1−(365·364·363·362)/365⁴≈0.016356. |
+| occupancy-b06 | Five balls avoid a fixed bin with probability (2/3)⁵=32/243≈0.131687. |
+| coupon-collector-b04 | Five equally likely coupon types: 5H₅=137/12≈11.416667. |
+| coupon-collector-b05 | The stated upper bound is 10e⁻⁵≈0.067379. |
+| coupon-collector-b06 | Two types remain among six; expected additional waits are 6/2+6/1=9. |
+| new-P19 | Expected matching pairs among 23 people: C(23,2)/365=253/365≈0.693. |
+| new-N11 | Expected empty bins: 5(4/5)⁵≈1.6384. |
+| new-F12 | Expected rolls to see all six die faces: 6H₆≈14.7. |
+| new-F13 | Two independent deck orderings have a matching card at some position with probability 1−D₅₂/52!≈1−e⁻¹≈0.632. |
+| legacy-211 | Four draws from three equiprobable categories: (3⁴−3·2⁴+3)/3⁴=4/9. |
+| occupancy-b07 | Five balls into three bins, no bin empty: (3⁵−3·2⁵+3)/3⁵=50/81. |
+| occupancy-b08 | Four balls into three bins, exactly one empty: 3(2⁴−2)/3⁴=14/27. |
+| occupancy-b09 | Statements A, C and D are true; 23-person collision exceeds one half, the exponential approximation is valid for small n, and 366 people force a match. |
+| coupon-collector-b07 | Three types and three draws: P(T>3)=1−3!/3³=7/9. |
+| coupon-collector-b08 | Four types and four draws: P(T>4)=1−4!/4⁴=29/32. |
+| coupon-collector-b09 | E[T]=nHₙ; the final stage has mean n; stage waits increase; growth is n log n, not linear. |
+| new-F27 | Expected first-collision index is Σₖ₌₀³⁶⁵∏ⱼ₌₀ᵏ⁻¹(365−j)/365≈24.6166. |
+| new-K17 | Non-uniform coupon expectation by inclusion–exclusion: 2+3+6−6/5−3/2−2+1=7.3. |
+
+**Updated targeted audit total: 103 questions across eight complete lesson banks.** The new regression test independently checks the numeric targets, keyed choices, multi-select sets, the exact birthday collision-time expectation and the non-uniform coupon-collector expectation.
+
+
+## 8. Counting and arrangements — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E24 | Three distinct letters from four, with repetition otherwise allowed: 4·3·2/4³=3/8. |
+| new-C01 | Distinct letters followed by distinct digits: 26·25·24·10·9=1,404,000. |
+| new-C02 | Treat Ann and Bob as a block: 4!·2=48. |
+| new-C03 | Four-digit no-repeat PIN with nonzero first digit: 9·9·8·7=4,536. |
+| E69 | Two specified books adjacent in a row of four: 2/4=1/2. |
+| E45 | Symmetry between A ahead of B and B ahead of A gives 1/2. |
+| M23 | Two specified people adjacent at an eight-seat round table: 2/7. |
+| M24 | Four-hat derangement probability D₄/4!=9/24=3/8. |
+| priority-count-01 | Six-person circle, two specified not adjacent: (6−1)!−2(6−2)!=120−48=72. |
+| priority-count-02 | Four-digit even code: last digit 0 gives 9·8·7=504; last digit 2,4,6,8 gives 4·8·8·7=1,792; total 2,296. |
+| priority-count-03 | Committee includes A or B: 1−C(6,3)/C(8,3)=9/14. |
+| priority-count-04 | Given first letter L in LEVEL, the remaining L is equally likely in four positions; probability last is L equals 1/4. |
+
+**Updated targeted audit total: 115 questions across nine complete lesson banks.** The added source-ID regression test pins all 12 keys and the principal counting identities.
+
+
+## 9. Combinations and card counting — 9/9
+
+| Source | Independent derivation / result |
+|---|---|
+| E67 | Given the first card, 12 of 51 remaining cards share its suit: 12/51=4/17. |
+| E66 | Exactly one red: C(3,1)C(2,1)/C(5,2)=3/5. |
+| new-CB1 | Exclude committees containing both Ann and Bob: C(8,3)−6=50. |
+| M8 | Exactly two aces: C(4,2)C(48,3)/C(52,5)≈0.0399. |
+| M32 | All five ranks distinct, allowing straights/flushes: C(13,5)4⁵/C(52,5)≈0.5071. |
+| M33 | At least one lottery match: 1−C(43,6)/C(49,6)≈0.564. |
+| M37 | Strictly increasing three dice: C(6,3)/6³=5/54. |
+| new-CB2 | Exactly two hearts: C(13,2)C(39,3)/C(52,5)≈0.274. |
+| new-CB3 | Four cards all different suits: 13⁴/C(52,4)≈0.1055. |
+
+**Updated targeted audit total: 124 questions across ten complete lesson banks.** The new regression test independently checks every keyed answer and the underlying combination/probability calculations.
+
+
+## 10. Probability counting — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E40 | At least one six in four rolls: 1−(5/6)⁴≈0.5177. |
+| M22 | At least two matching dice: 1−(6·5·4)/6³=4/9. |
+| M26 | A needs one win and B needs two: A wins immediately or after B's first win, giving 1/2+1/4=3/4. |
+| M50 | Smallest n with 1−(5/6)ⁿ>1/2 is n=4. |
+| new-F11 | One die four times wins with 1−(5/6)⁴≈0.5177; two dice 24 times wins with 1−(35/36)²⁴≈0.4914. |
+| new-F32 | Repeated rolls stop on 6 or 7; 7 wins with 6/(6+5)=6/11. |
+| new-N34 | Non-transitive dice: each pairwise win count is 20/36=5/9 despite equal means. |
+| new-F20 | As N→∞, coprimality probability is ∏ₚ(1−p⁻²)=1/ζ(2)=6/π²≈0.608. |
+| priority-pcount-01 | Length-four coin strings with no consecutive heads: 8/16=1/2. |
+| priority-pcount-02 | Exactly two evens among three draws: C(5,2)C(5,1)/C(10,3)=5/12. |
+| priority-pcount-03 | Repeated 7-or-11 game: 7 appears first with 6/(6+2)=3/4. |
+| priority-pcount-04 | Conditional on at least one head in four tosses, first toss H occurs in 8 of 15 eligible strings: 8/15. |
+
+**Updated targeted audit total: 136 questions across eleven complete lesson banks.** Source-ID regression tests now pin the complete lesson's answer keys and independent probability calculations.
+
+
+## 11. Probability axioms and countable additivity — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E15 | The assignment P(A∩B)=0.6>P(A)=0.5 violates monotonicity. The other three assignments satisfy the event bounds and are realisable. |
+| new-Z02 | Only (0.6,0.3,0.1) is nonnegative and sums to one. |
+| E27 | A nonempty event may have probability zero; a singleton under a continuous distribution is the standard example. |
+| M27 | First six on an even roll: Σₖ≥1(1/6)(5/6)^(2k−1)=5/11. |
+| M29 | A starts and wins on tosses 1,3,5,…: (1/2)Σₖ≥0(1/4)^k=2/3. |
+| M44 | If every singleton in Ω=ℕ has probability zero, countable additivity forces P(Ω)=ΣₙP({n})=0, contradicting P(Ω)=1. This replaced a third near-duplicate geometric-series exercise. |
+| new-Z01 | P(X even)=Σₖ≥1 2^(−2k)=(1/4)/(1−1/4)=1/3. |
+| new-Z03 | Fréchet bounds give max(0,0.6+0.7−1)≤P(A∩B)≤min(0.6,0.7), i.e. [0.3,0.6]; 0.2 is impossible. |
+| priority-axioms-01 | The same lower bound rules out intersection 0.2 when marginals are 0.7 and 0.6. |
+| priority-axioms-02 | Countable additivity gives Σₙ≥1 2⁻ⁿ=1 for the disjoint union. |
+| priority-axioms-03 | P(A∪B)=1.1 is impossible because every event probability lies in [0,1]. |
+| priority-axioms-04 | A nonempty null event is possible in a continuous model; every subset of it is also null by monotonicity. |
+
+**Updated targeted audit total: 148 questions across twelve complete lesson banks.** The source-ID regression test pins all twelve answer keys and checks the main probability identities. The M44 replacement improves cognitive variety by testing countable additivity rather than another geometric-series calculation.
+
+
+## 12. Equally likely outcomes — 13/13
+
+| Source | Independent derivation / result |
+|---|---|
+| E97 | Complement of three heads: 1−1/8=7/8. |
+| E44 | Fix the first birthday; the second matches with probability 1/365. |
+| M36 | Both dice are at least 3: 4²/6²=4/9. |
+| E64 | By symmetry, among non-ties (30 ordered pairs), 15 have the second die larger: 15/36=5/12. |
+| E94 | Multiples of 5 or 7 from 10 to 99: (18+13−2)/90=29/90. |
+| repair-143 | Sums 7 and 11 have 6+2=8 ordered pairs: 8/36=2/9. |
+| M34 | Exactly 27 ordered triples sum to 10: 27/216=1/8. |
+| M35 | Maximum exactly 4: (4³−3³)/6³=37/216. |
+| M38 | For each b=1,…,6, count (a,c) with 4ac≤b²; counts 0+1+3+8+14+17=43, hence 43/216. |
+| M39 | Prime sums occur in 1+2+4+6+2=15 ordered pairs: 15/36=5/12. |
+| M40 | Given non-ties, 8 of the 30 ordered pairs differ by 2: 8/30=4/15. The exercise was upgraded from an unconditional count to test correct conditioning. |
+| M49 | (a−1)(b−1)≤1 gives 12 ordered pairs: 12/36=1/3. |
+| legacy-114 | Sums are not equiprobable because their fibres in the 36 ordered-pair sample space have different sizes. |
+
+**Updated targeted audit total: 161 questions across thirteen complete lesson banks.** The new source-ID test checks all 13 keyed answers and principal counting identities.
+
+
+## 13. Exhaustive partitions and total probability — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E53 | Disjoint partition pieces give P(B)=ΣᵢP(B∩Aᵢ)=0.1+0.25+0.15=0.5. |
+| E52 | The remaining partition cell has mass 1−0.2−0.5=0.3. |
+| new-X02 | Only {{1,2},{3,4},{5,6}} is pairwise disjoint and exhaustive on a die. |
+| new-X01 | Total probability: 0.5(0.2)+0.3(0.5)+0.2(0.9)=0.43. |
+| new-X03 | Urn A is selected with probability 1/3 and B with 2/3; red probability is (1/3)(3/4)+(2/3)(1/4)=5/12. |
+| priority-part-01 | Weighted event probability: 0.2(0.1)+0.3(0.4)+0.5(0.8)=0.54. |
+| priority-part-02 | Defective joint masses are 0.006, 0.006 and 0.005; lines 1 and 2 tie as most likely after observing a defect. |
+| priority-part-03 | The three die-event cells already are disjoint and exhaustive; no independence or equal-mass condition is needed. |
+| priority-part-04 | Conditional rates must be weighted: 0.7(0.2)+0.3(0.8)=0.38, not added directly. |
+| priority-part-05 | The level sets {X=0},{X=1},{X=2} partition Ω because X takes exactly one of those values on every outcome. |
+| priority-part-06 | P(international|late)=0.3(0.10)/[0.7(0.04)+0.3(0.10)]=15/29. |
+| priority-part-07 | Disjointness without exhaustiveness leaves complement mass 1−0.92=0.08. |
+
+**Updated targeted audit total: 173 questions across fourteen complete lesson banks.** The new regression test pins all twelve keys and checks the weighted sums and posterior calculation.
+
+
+## 14. Mutually exclusive events and independence — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E31 | For disjoint A,B, P(neither)=1−P(A)−P(B)=0.1. |
+| new-ME1 | With P(B)>0, disjointness gives P(A|B)=P(A∩B)/P(B)=0. |
+| new-ME3 | P(A∩B)=0.5+0.3−0.8=0, so events are exclusive but not independent because P(A)P(B)=0.15. |
+| M4 | Pairwise disjointness implies empty triple intersection and finite additivity; empty triple intersection alone does not imply pairwise disjointness. |
+| priority-me-01 | Disjoint positive-probability events cannot be independent: 0=P(A∩B)≠P(A)P(B)=0.12. |
+| priority-me-02 | P(A∩B)=0.4+0.5−0.7=0.2=P(A)P(B), so events are independent but not disjoint. |
+| priority-me-03 | Disjointness makes the union probability 0.9; none occurs with probability 0.1. |
+| priority-me-04 | Conditional on A∪B, P(A)=0.25/0.75=1/3. |
+| priority-me-05 | A is disjoint from B and C, but B,C overlap; the triple intersection is empty, so inclusion–exclusion must subtract P(B∩C). |
+| priority-me-06 | Three-event inclusion–exclusion: 3(1/2)−3(1/4)+0=3/4. This replaces a repeated empty-triple-intersection conceptual check with a calculation that requires all pairwise corrections. |
+| priority-me-07 | Since P(A)>0 and A∩B=∅, P(B|A)=0. The reverse conditional may be undefined if P(B)=0. |
+| priority-me-08 | The defect categories are disjoint but not exhaustive; complement probability is 1−(0.08+0.05+0.02)=0.85. |
+
+**Updated targeted audit total: 185 questions across fifteen complete lesson banks.** A dedicated regression test pins all twelve answer keys and checks the independence, conditional-probability and inclusion–exclusion identities.
+
+
+## 15. Set theory and generated σ-algebras — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| new-R47 | Choose which of 1,2 is included (2 choices), then any subset of the other three elements: 2·2³=16. |
+| M2 | The intersection of σ-algebras on the same Ω is a σ-algebra: Ω is common, and complements/countable unions of common members remain common. |
+| M1 | Of the four displayed families, only {∅,{1,2},{3,4},Ω} is closed under complements and unions. |
+| M3 | Disjointification gives A₃\(A₁∪A₂)={4}. |
+| new-R46 | Unordered split of four elements into two nonempty blocks: (2⁴−2)/2=7. |
+| priority-set-01 | The two generators produce four membership atoms; all 2⁴=16 unions form the generated σ-algebra. |
+| priority-set-02 | The complement of {1} is {2,3,4}, absent from the proposed family; hence it is not a σ-algebra. |
+| priority-set-03 | A countable union of countable sets is countable by enumerating pairs of indices. |
+| priority-set-04 | One binary observation generates {∅,Ω,{X≤0},{X>0}}, with coincidences possible in degenerate cases. |
+| priority-set-05 | Containing Ω and being closed under complements and countable unions are the σ-algebra axioms. |
+| priority-set-06 | Three nonempty atoms generate all 2³=8 unions. |
+| priority-set-07 | The uncountable union ⋃ₓ∈ℝ{x}=ℝ is uncountable; countability of a union requires a countable index set in the theorem used above. |
+
+**Updated targeted audit total: 197 questions across sixteen complete lesson banks.** Two repetitive patterns were diversified: counting unions of three atoms became the intersection theorem for σ-algebras, and a countable-union-of-finite-sets repetition became a counterexample showing why the index set must be countable.
+
+
+## 16. Geometric probability — 13/13
+
+| Source | Independent derivation / result |
+|---|---|
+| E81 | The diagonal x+y=1 bisects the unit square: probability 1/2. |
+| E82 | Area ratio for radius 1 inside radius 2: 1²/2²=1/4. |
+| E78 | Uniform interval probability is its length: 0.7−0.2=0.5. |
+| M9 | The complement is the central square of side 1/2 and area 1/4; boundary-strip probability is 3/4. |
+| M10 | The corner triangle for x+y>1.5 has legs 1/2, so area 1/8. |
+| M11 | Breakpoint U gives min(U,1−U)<1/4 iff U<1/4 or U>3/4, total probability 1/2. |
+| M12 | The three pieces form a triangle iff each is shorter than 1/2; the three disjoint failure regions each have probability 1/4, leaving 1/4. |
+| M21 | Under the stated uniform-midpoint model, chord length >√3 iff midpoint radius <1/2; area ratio 1/4. |
+| new-N30 | The two excluded corner triangles each have area (3/4)²/2; hence P(|X−Y|<1/4)=1−9/16=7/16. |
+| legacy-163 | Bertrand's paradox reflects different probability measures induced by different random-chord procedures. |
+| new-F01 | Buffon's needle: P(crossing)=2ℓ/(πd)=1/π≈0.3183 for ℓ=1,d=2. |
+| new-F09 | Three random circle points contain the centre unless all lie in a semicircle; miss probability 3/4, so contain probability 1/4. |
+| new-K32 | Five random circle points lie in some semicircle with probability n/2^(n−1)=5/16. |
+
+**Updated targeted audit total: 210 questions across seventeen complete lesson banks.** The new regression test pins all thirteen keys and checks the geometric areas and Buffon/circle formulas.
+
+
+## 17. Multinomial counting and category counts — 7/7
+
+| Source | Independent derivation / result |
+|---|---|
+| new-U01 | Labelled teams of sizes 3,3,2: 8!/(3!3!2!)=560. |
+| new-U03 | Distinct strings with multiplicities 2,3,5: 10!/(2!3!5!)=2,520. |
+| new-W07 | MISSISSIPPI arrangements: 11!/(4!4!2!)=34,650. |
+| M25 | BOOK has 12 distinct arrangements; 6 begin with O, so probability 1/2. |
+| new-U02 | Six rolls show each face once in 6!/6⁶=720/46,656≈0.01543. |
+| new-W06 | Replaced a second repeated occupancy calculation with Cov(N₁,N₂) for 12 die rolls. Per-roll covariance is −1/36; independence across rolls gives −12/36=−1/3. |
+| new-W08 | Multinomial probability 6!/(2!2!2!)·(1/6)²(1/6)²(4/6)²=1,440/46,656≈0.03086. |
+
+**Updated targeted audit total: 217 questions across eighteen complete lesson banks.** The covariance replacement adds a genuinely different multinomial concept instead of repeating the equal-frequency count.
+
+
+## 18. Probability bounds and symmetric differences — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E73 | Union bound: P(⋃Aᵢ)≤ΣP(Aᵢ)=0.5. |
+| M16 | P(A∩B)=0.3; symmetric difference probability is P(A∪B)−P(A∩B)=0.5. |
+| E32 | Fréchet lower bound: P(A∩B)≥0.7+0.6−1=0.3. |
+| M5 | Three-event inclusion–exclusion gives 1.5−3(0.2)+0.1=1.0. |
+| M6 | Exactly one of three events: ΣP(Aᵢ)−2ΣP(Aᵢ∩Aⱼ)+3P(A∩B∩C)=1.5−1.2+0.3=0.6. |
+| M7 | Four events each have complement probability 0.05; P(⋂Aᵢ)≥1−4(0.05)=0.8, sharp when complements are disjoint. |
+| M28 | Union-bound equality holds iff pairwise intersections are null (equivalently, the events are pairwise disjoint almost surely). |
+| M30 | Second Bonferroni lower bound: 5(0.2)−10(0.02)=0.8. |
+| M31 | Replaced a duplicate Fréchet-intersection minimum drill: x=P(A∩B)∈[0.5,0.7], so P(A△B)=1.5−2x has sharp range [0.1,0.5]. |
+| M41 | For three events, P(⋂Aᵢ)≥1−ΣP(Aᵢᶜ)=2.3−2=0.3; the bound is sharp. |
+| M47 | P(A∪B) lies in [max(0.4,0.3),0.4+0.3]=[0.4,0.7], so 0.75 is impossible. |
+| M48 | All four universal statements are checked; (IV) fails, e.g. A=B with P(A)=1/2 gives 1/2≤1/4, false. |
+
+**Updated targeted audit total: 229 questions across nineteen complete lesson banks.** The M31 change removes a duplicated lower-bound exercise and adds the sharp symmetric-difference range, derived from the Fréchet bounds.
+
+
+## 19. Sample spaces and equally likely elementary outcomes — 9/9
+
+| Source | Independent derivation / result |
+|---|---|
+| E89 | The unordered multiset {HT} represents two equally likely ordered toss sequences, HT and TH; probability 2/4=1/2. |
+| E7 | Six ordered dice pairs sum to 7. |
+| new-S01 | Exactly two heads among three fair tosses: C(3,2)/2³=3/8. |
+| new-S02 | Six doubles among 36 ordered outcomes: 1/6. |
+| new-S03 | Complement of all boys: 1−(1/2)³=7/8. |
+| new-S04 | With replacement, the second card matches the first rank with probability 4/52=1/13. |
+| E2 | The waiting-time sample space is positive integers together with ∞; the infinite-wait outcome has probability zero but belongs to the abstract sample space. |
+| E34 | Elementary ordered pairs are equiprobable; sum 2 has 1/36 while sum 7 has 6/36. |
+| M42 | The coarse partition {same,different} cannot distinguish the sum-7 subset inside “different”; the sample space is insufficient for that event. |
+
+**Updated targeted audit total: 238 questions across twenty complete lesson banks.** The regression test pins all nine keys and the relevant elementary-outcome counts.
+
+
+## 20. Discrete distributions and stochastic order — 9/9
+
+| Source | Independent derivation / result |
+|---|---|
+| ch5-transform-many-to-one | Y=1 for X∈{1,3}; probability 0.2+0.3=0.5. |
+| new-K29 | By head-tail symmetry, P(H>50)=[1−P(H=50)]/2≈0.4602. |
+| ch5-discrete-hazard | h(2)=P(T=2|T≥2)=[S(1)−S(2)]/S(1)=0.18/0.9=0.2. |
+| ch5-var-quantile | F(0)=0.90<0.95≤F(1)=0.96, so the 95% quantile is 1. |
+| ch5-stochastic-order | The shifted support gives F_X(x)≤F_Y(x) for every x; X first-order stochastically dominates Y. |
+| ch5-uniform-residue | Conditional on Y, exactly one of five equally likely residues of X makes X+Y≡0 mod 5; probability 1/5. |
+| ch5-records | Unsigned Stirling number c(4,2)=11 counts permutations with two left-to-right records; probability 11/24. |
+| ch5-distinct-dice | Exactly two distinct faces: 6 choices for the repeated face, 5 for the singleton, 3 singleton positions; 90/216=5/12. |
+| new-F50 | Comparing Ali's first ten tosses with Bob's ten gives symmetric lead/tie cases; Ali's eleventh toss converts half the tie cases to wins, yielding exactly 1/2. |
+
+**Updated targeted audit total: 247 questions across twenty-one complete lesson banks.** The new test pins all nine answer keys and checks the discrete hazard, stochastic-order and counting identities.
+
+
+## 21. Discrete distribution laws and mixtures — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| new-G09 | Geometric memorylessness after four failures leaves three independent future failures: 0.8³=0.512. |
+| new-V06 | Binomial tail: P(X≥2)=1−0.7¹⁰−10(0.3)(0.7⁹)≈0.8507. |
+| new-V07 | Poisson(λ=2) approximation gives P(N=3)=e⁻²2³/3!≈0.1804; exact binomial is about 0.1805. |
+| new-V08 | Ten failures in a row with failure probability 0.9: 0.9¹⁰≈0.3487. |
+| new-M03 | Hypergeometric variance: 10(1/4)(3/4)(42/51)≈1.5441. |
+| new-G10 | Poisson mixture zero mass: [e⁻²+e⁻⁶]/2≈0.068907; averaging the rates first would incorrectly give e⁻⁴. |
+| new-G11 | For independent Geom(1/2) variables, P(X=Y)=Σₖ≥1(1/4)ᵏ=1/3. |
+| new-G12 | P(min(X,Y)>k)=(1/4)ᵏ, so min is Geom(3/4) with mean 4/3. |
+| priority-dist-01 | Total variance of the Poisson(2)/Poisson(6) mixture is E[λ]+Var(λ)=4+4=8. |
+| priority-dist-02 | General memorylessness: P(G>m+n|G>m)=(1−p)ⁿ, obtained by dividing the geometric tail probabilities. This replaces a near-duplicate numeric memorylessness drill with the general identity. |
+| priority-dist-03 | Fixed-size sampling without replacement gives the exact Hypergeometric(52,4,8) model. |
+| priority-dist-04 | Chebyshev: P(|X−4|≥6)≤9/36=1/4; no normality or nonnegativity follows from the two moments. |
+
+**Updated targeted audit total: 259 questions across twenty-two complete lesson banks.** The geometric memoryless item was generalised to its conditional-tail identity; regression checks include mixture laws, hypergeometric variance and the key distributional calculations.
+
+
+## 22. Negative-binomial waiting times — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| new-G13 | Third success on trial 7: C(6,2)(0.4)³(0.6)⁴≈0.124416. |
+| new-G14 | Expected failures before four successes at p=0.25: r(1−p)/p=12. |
+| new-G16 | Two independent Geom(1/2) waits sum to the second-success time; P(X+Y=5)=C(4,1)/2⁵=1/8. |
+| new-V09 | Second success on trial 6: C(5,1)(0.3)²(0.7)⁴≈0.108045. |
+| new-R32 | Variance of failures before three successes at p=1/2: r(1−p)/p²=6. |
+| legacy-395 | Second success on trial 4 at p=0.4: C(3,1)(0.4)²(0.6)²=0.1728. |
+| new-M04 | Waiting for three sixes is a sum of three Geom(1/6) variables; variance=3(5/6)/(1/6)²=90. |
+| new-R33 | Third head by toss 5 is Binomial(5,1/2)≥3, probability (10+5+1)/32=1/2. |
+| priority-negbin-01 | Replaced another exact-success-time drill with P(T₄≤8)=P(Binomial(8,0.3)≥4), the negative-binomial/binomial CDF identity. |
+| priority-negbin-02 | Sequential geometric stages have expected waits 2 and 4; total expected wait is 6 by linearity. |
+| priority-negbin-03 | After four tails, three heads remain; memorylessness gives expected additional wait 3/(1/2)=6. |
+| priority-negbin-04 | The sum of two independent Geom(p) waiting times is the waiting time to the second success, i.e. a negative-binomial variable. |
+
+**Updated targeted audit total: 271 questions across twenty-three complete lesson banks.** The priority-negbin-01 revision reduces repetition by testing the general binomial/negative-binomial event equivalence rather than another exact endpoint probability.

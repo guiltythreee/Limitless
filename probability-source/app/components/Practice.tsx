@@ -8,6 +8,7 @@ import { clearDraft, latestByQuestion, recordAttempt, recordTest, saveDraft, tog
 import { MISTAKE_CATEGORIES, buildRevisionList, mistakeCategoryLabel, type MistakeCategory } from "../../../shared/studies/mistakes";
 import { analyzeProbabilityLearning } from "../lib/learning-intelligence";
 import { fmtTime } from "../lib/stats";
+import { summarizePracticeProgress } from "../lib/practice-progress";
 import {
   clearPlayerAnswer,
   createLearningPlayerSession,
@@ -59,6 +60,16 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
     [scopeKind, lessonId, lesson.rank],
   );
   const scopeLabel = scopeKind === "topic" ? lesson.title : scopeKind === "rank" ? `Sequence ${pad2(lesson.rank)}` : "All of probability";
+  // Count distinct questions with a saved submitted attempt, not raw retries.
+  // This is the learner-visible progress measure for both All Questions and
+  // chapter-scoped practice; it deliberately does not mark a lesson complete.
+  const practiceProgress = useMemo(
+    () => summarizePracticeProgress(pool.map((question) => question.key), store.attempts),
+    [pool, store.attempts],
+  );
+  const practiceProgressPercent = practiceProgress.total
+    ? Math.round((practiceProgress.attempted / practiceProgress.total) * 100)
+    : 0;
 
   function open(keys: string[], index: number, from: View) {
     const questions = keys.map((key) => questionByKey[key]).filter((question): question is Q => Boolean(question));
@@ -87,6 +98,39 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
           </div>
         </div>
       )}
+
+      <section
+        className="study-utility-panel mb-4"
+        aria-label="Practice progress"
+        data-probability-practice-progress="true"
+      >
+        <div className="study-utility-panel__header">
+          <div className="study-utility-panel__heading">
+            <h2 className="study-utility-panel__title">Practice progress</h2>
+            <p className="study-utility-panel__description">
+              Submitted questions from All Questions and chapter practice are saved to the same Probability progress record.
+            </p>
+          </div>
+          <strong className="text-sm tabular-nums text-gold">
+            {practiceProgress.attempted}/{practiceProgress.total}
+          </strong>
+        </div>
+        <div className="study-utility-panel__content">
+          <div
+            className="study-utility-progress study-utility-progress--overview mt-2"
+            role="progressbar"
+            aria-label="Distinct questions attempted"
+            aria-valuemin={0}
+            aria-valuemax={practiceProgress.total}
+            aria-valuenow={practiceProgress.attempted}
+          >
+            <div className="study-utility-progress__fill" style={{ width: `${practiceProgressPercent}%` }} />
+          </div>
+          <p className="mt-2 text-[11px] text-dim">
+            {practiceProgress.attempted} distinct questions attempted · {practiceProgress.submissions} total submissions · {practiceProgressPercent}%
+          </p>
+        </div>
+      </section>
 
       <div className="mt-3">
         {view === "all" && <QuestionList pool={pool} title={scopeLabel} initialDifficulty={initialDifficulty} onOpen={(k, i) => open(k, i, "all")} />}

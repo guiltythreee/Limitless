@@ -3,12 +3,6 @@
   "cases": [
     {
       "lesson_id": "axioms",
-      "source_id": "E12",
-      "expression": "1 - 0.3",
-      "tolerance": 1e-12
-    },
-    {
-      "lesson_id": "axioms",
       "source_id": "M27",
       "expression": "(5/36)/(1 - 25/36)"
     },
@@ -16,11 +10,6 @@
       "lesson_id": "axioms",
       "source_id": "M29",
       "expression": "(1/2)/(1 - 1/4)"
-    },
-    {
-      "lesson_id": "axioms",
-      "source_id": "M44",
-      "expression": "(1/8)/(1 - 1/8)"
     },
     {
       "lesson_id": "axioms",
@@ -41,11 +30,6 @@
       "lesson_id": "combinations",
       "source_id": "M37",
       "expression": "20/216"
-    },
-    {
-      "lesson_id": "counting",
-      "source_id": "E68",
-      "expression": "4*3*2*1"
     },
     {
       "lesson_id": "counting",
@@ -98,7 +82,8 @@
     {
       "lesson_id": "de-morgan",
       "source_id": "new-W17",
-      "expression": "1000 - (500 + 333 + 200) + (166 + 100 + 66) - 33"
+      "expression": "266/333",
+      "tolerance": 0.0005
     },
     {
       "lesson_id": "equally-likely",

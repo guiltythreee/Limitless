@@ -213,7 +213,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "probability-topic-random-walks-and-gambler-s-ruin",
         "kind": "topic",
-        "title": "Random walks and gambler’s ruin",
+        "title": "Absorbing random walks and boundary hitting",
         "description": "expanded · elective",
         "parentId": "probability-course"
       },
@@ -291,13 +291,13 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "probability-topic-characteristic-functions-and-the-proof-of-the-clt",
         "kind": "topic",
         "title": "Characteristic functions and the proof of the CLT",
-        "description": "planned · planned",
+        "description": "expanded · enrichment",
         "parentId": "probability-course"
       },
       {
-        "id": "probability-topic-gaussian-processes-and-mean-reverting-models",
+        "id": "probability-topic-stochastic-calculus-and-continuous-time-pricing",
         "kind": "topic",
-        "title": "Gaussian processes and mean-reverting models",
+        "title": "Stochastic calculus foundations",
         "description": "planned · planned",
         "parentId": "probability-course"
       },
@@ -472,8 +472,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "gamblers-ruin",
         "kind": "lesson",
-        "title": "First-Step Analysis & Gambler's Ruin",
-        "description": "Use first-step analysis to solve a classic random-walk problem.",
+        "title": "Absorbing Random Walks & Boundary Hitting",
+        "description": "Use first-step equations to analyze finite-state hitting probabilities and absorption times.",
         "route": "/probability/?lesson=gamblers-ruin",
         "parentId": "probability-topic-random-walks-and-gambler-s-ruin"
       },
@@ -608,7 +608,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "generating-functions",
         "kind": "lesson",
-        "title": "Probability Generating Functions & MGFs",
+        "title": "Probability Generating, Moment & Characteristic Functions",
         "description": "Encode a distribution in a function so sums and moments become easier.",
         "route": "/probability/?lesson=generating-functions",
         "parentId": "probability-topic-generating-functions"
@@ -643,7 +643,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Convergence, LLN & the Central Limit Theorem",
         "description": "Understand what becomes stable with many observations—and what remains random.",
         "route": "/probability/?lesson=limit-theorems-deep",
-        "parentId": "probability-topic-inequalities-lln-clt-and-convergence"
+        "parentId": "probability-topic-characteristic-functions-and-the-proof-of-the-clt"
       },
       {
         "id": "concentration-inequalities",
@@ -720,8 +720,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "brownian-motion",
         "kind": "lesson",
-        "title": "Brownian Motion & Geometric Brownian Motion",
-        "description": "Define Brownian motion as the continuous-time limit of a random walk and use its covariance, reflection principle and exponential form.",
+        "title": "Brownian Motion, GBM & Ornstein–Uhlenbeck Processes",
+        "description": "Model Brownian motion as a Gaussian process, apply reflection and GBM results, and derive mean-reverting OU transitions, stationarity and half-life.",
         "route": "/probability/?lesson=brownian-motion",
         "parentId": "probability-topic-brownian-motion-and-geometric-brownian-motion"
       },
