@@ -157,14 +157,14 @@ quiz: [
 <p>Every share-out gives exactly one such row, and every row of 10 stars and 3 bars gives exactly one share-out. So counting share-outs is the same as counting rows.</p>
 <p>A row has \(10+3=13\) places. Choose which 3 places hold the bars and fill the rest with stars: \(\binom{13}{3}=286\).</p>
 <h3>3. The formula</h3>
-<p>The number of ways to put \(n\) identical items into \(k\) distinct boxes, empty boxes allowed, is
+<p>For integers \(n\ge0\) and \(k\ge1\), the number of ways to put \(n\) identical items into \(k\) distinct boxes, with empty boxes allowed, is
 \[\binom{n+k-1}{k-1}=\binom{n+k-1}{n}.\]
 This also counts the solutions of \(x_1+x_2+\dots+x_k=n\) in non-negative integers (where \(x_i\) is the amount in box \(i\)), and the ways to choose \(n\) objects from \(k\) types when repeats are allowed.</p>
 <h3>4. When every box must get something</h3>
-<p>If each box needs at least one item, hand one to every box first. That leaves \(n-k\) items to share freely among \(k\) boxes:
+<p>If each box needs at least one item, then \(n\ge k\) is necessary; if \(n<k\), there are no valid distributions. Hand one item to every box first. That leaves \(n-k\) items to share freely among \(k\) boxes:
 \[\binom{(n-k)+k-1}{k-1}=\binom{n-1}{k-1}.\]
 This counts the solutions of \(x_1+\dots+x_k=n\) in <i>positive</i> integers.</p>
-<p>The same trick handles any minimum amounts: set the required amounts aside, then share out what is left.</p>
+<p>The same trick handles any minimum amounts: set the required amounts aside, then share out what is left. If the required amounts already exceed \(n\), the count is zero.</p>
 <h3>5. A method</h3>
 <p><b>(1)</b> Name the boxes and say what is being shared. <b>(2)</b> Remove any guaranteed amounts so that what is left can be shared freely. <b>(3)</b> Apply \(\binom{n+k-1}{k-1}\) with the remaining \(n\). <b>(4)</b> Test the idea on a tiny case that you can list by hand.</p>
 <h3>6. When the formula does not apply</h3>
