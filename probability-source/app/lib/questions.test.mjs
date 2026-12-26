@@ -383,3 +383,11 @@ test("Bertrand chord explanation uses the same length threshold as its question"
   assert.ok(item.explanation.includes("longer than √3"));
   assert.ok(!item.explanation.includes("longer than 3 iff"));
 });
+
+
+test("nested-event independence counterexample states the strict probability argument", () => {
+  const item = allQuestions.find(({ item }) => item.source === "independence-b03")?.item;
+  assert.ok(item, "independence-b03 must remain present");
+  assert.ok(item.explanation.includes("P(Y)=P(A)+P(B)−P(A)P(B)<1"));
+  assert.ok(item.explanation.includes("P(X∩Y)=P(X)≠P(X)P(Y)"));
+});
