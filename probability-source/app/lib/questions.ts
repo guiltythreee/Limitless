@@ -23,6 +23,7 @@ export const retiredQuestionKeys: ReadonlySet<string> = new Set([
   "conditional-independence:9", // standalone diagnostic posterior belongs in Bayes; replaced by a conditional-covariance identity.
   "total-probability:2", // repetitive two-source weighted defect-rate average; replaced by a continuous-mixture application.
   "bayes:5", // repeated equal-prior coin likelihood calculation; replaced by posterior-predictive inference for an unknown Bernoulli parameter.
+  "total-probability:6", // diagnostic-test posterior is Bayes inference, not a total-probability exercise; replaced by a regime-mixture arrival model.
 ]);
 
 export const allQuestions: Q[] = lessons.flatMap((l) =>
