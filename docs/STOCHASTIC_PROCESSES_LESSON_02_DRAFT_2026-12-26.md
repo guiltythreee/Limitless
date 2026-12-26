@@ -155,7 +155,7 @@ Let \(\mathcal P\) denote the predictable sigma-algebra on ([0,T]\times\Omega). 
 \|H\|_{2,T}^2
 =\mathbb E\!\left[\int_0^T H_t^2\,dt\right]<\infty.
 \]
-This is the (L^2) space of predictable integrands. Elementary predictable processes are dense in this space: simple functions built from the generating predictable rectangles approximate predictable square-integrable functions in the product-measure (L^2) norm.
+This is the (L^2) space of predictable integrands. Elementary predictable processes are dense in this space: simple functions built from the generating predictable rectangles approximate predictable square-integrable functions in the product-measure (L^2) norm. More explicitly, the predictable sigma-algebra is generated (up to the time-zero slice) by rectangles \\((s,t]\\times A\\) with \\(A\\in\\mathcal F_s\\). On the finite measure space \\(([0,T]\\times\\Omega,dt\\times d\\mathbb P)\\), indicators of sets in the generating algebra span a dense subspace of the corresponding \\(L^2\\) space: approximate measurable indicators in measure by sets from the algebra, then approximate square-integrable functions by simple functions (and truncate if necessary). Finite linear combinations of these rectangle indicators are elementary predictable processes. The time-zero slice has zero \\(dt\\times d\\mathbb P\\) measure and does not affect the completion.
 
 Take any predictable (H) with finite norm. Choose elementary predictable (H^{(n)}) such that
 \[
