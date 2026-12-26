@@ -40,7 +40,7 @@ Relevant chapter map:
 - Chapter 10, Applications to Boundary Value Problems.
 - Chapter 13, Application to Mathematical Finance.
 
-Use as an independent cross-check for the construction of the integral, Itô formula, SDE existence/uniqueness, diffusion theory and Feynman–Kac/PDE links. The general diffusion chapters do not by themselves certify every CIR-specific boundary statement; use a CIR-focused source or derive the scale/speed classification separately.
+Use as an independent cross-check for the construction of the integral, Itô formula, SDE existence/uniqueness, diffusion theory and Feynman–Kac/PDE links. For the CIR model, Cox, Ingersoll and Ross, “A Theory of the Term Structure of Interest Rates,” *Econometrica* 53(2) (1985), pp. 385–407, is a primary source for the model and its stationary Gamma law (their steady-state density formula). It is not a substitute for a separate boundary-classification proof. Verify the Feller threshold from the one-dimensional scale/speed boundary tests, using a specialist diffusion reference; a recent exposition of Feller's scale/speed framework is useful as a secondary cross-check, not as the sole authority.
 
 ### 3. Glasserman — *Monte Carlo Methods in Financial Engineering*
 
@@ -62,7 +62,7 @@ Use as a financial-mathematics comparison for continuous-time Brownian models, s
 
 ### 5. Continuous-time Fundamental Theorem of Asset Pricing
 
-The finite-state separation argument in Lesson 8 can be independently derived within the lesson. The continuous-time statement must be checked against a dedicated semimartingale-arbitrage reference, such as Delbaen and Schachermayer's *The Mathematics of Arbitrage*, rather than inferred from a binomial model or a Girsanov calculation.
+The finite-state separation argument in Lesson 8 can be independently derived within the lesson. For finite discrete time on general probability spaces, the Dalang–Morton–Willinger theorem is treated in *The Mathematics of Arbitrage*, pp. 85–109. For the continuous-time theorem, use Delbaen and Schachermayer, *The Mathematics of Arbitrage*, Chapter 9, “A General Version of the Fundamental Theorem of Asset Pricing,” pp. 149–205; the book also includes their treatment of unbounded stochastic processes, pp. 279–317. The underlying 1998 paper, “The Fundamental Theorem of Asset Pricing for Unbounded Stochastic Processes,” *Mathematische Annalen* 312, pp. 215–250, explains why the general semimartingale statement uses equivalent sigma-martingale measures, while local boundedness permits the local-martingale formulation. The theorem must not be inferred from a binomial model or a Girsanov calculation.
 
 Before publication, the reviewer must pin down:
 - the precise NFLVR definition and admissible-strategy class;
