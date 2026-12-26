@@ -21,12 +21,13 @@ This standard governs educational quality. It does not create a new curriculum r
 8. **Use applications to deepen the mathematics.** Quantitative-finance and market examples are valuable when they illuminate a mathematical idea. Do not force a trading story into a topic where a cleaner mathematical, scientific or everyday example teaches it better.
 9. **Prefer depth over volume.** A small bank of distinct, correct, well-explained problems is better than a large bank padded with recall, repeated templates or cosmetic variations.
 10. **Preserve curriculum coherence.** Respect the existing Mathematics subject owner, prerequisite sequence, canonical source files, content IDs, coverage ledgers and project priorities. Do not duplicate a full foundation course inside Quant Trading.
+11. **Teach the mathematics, not a study plan.** Mathematics pages contain substantive explanations, definitions, results, proofs, derivations, examples and exercises. Do not present learner-facing roadmaps, preparation schedules, week-by-week plans, prescribed study programmes or lists of future learning tasks as substitutes for that content. Remove such material from Mathematics learning experiences. Keep the natural logical order of a subject, explicit prerequisites and cross-references between related topics: these are mathematical structure, not a study plan. Internal authoring records, coverage ledgers and engineering handoffs remain internal and must not be rendered as learner-facing plans.
 
 ## 2. Lesson authoring sequence
 
 Use the following elements in an order that suits the mathematical topic; this is a reasoning sequence, not a rigid page template:
 
-1. **Motivation and destination:** explain the question the topic answers, where it is useful and what the learner should be able to do.
+1. **Mathematical question and scope:** explain the question the topic answers, the mathematical objects under study and the scope of the treatment.
 2. **Prerequisites:** name and link the required prior ideas. Teach or bridge any prerequisite not already available in the learner's route.
 3. **Intuition and objects:** introduce the underlying idea with a concrete example, diagram, experiment, small finite model or geometric interpretation.
 4. **Definitions and notation:** state precise definitions, symbols, domains and conventions before relying on them.
@@ -36,7 +37,7 @@ Use the following elements in an order that suits the mathematical topic; this i
 8. **Boundary and failure cases:** show what changes when a key assumption is removed, a parameter reaches a boundary, or a tempting shortcut fails.
 9. **Applications and connections:** include canonical applications and, where useful, quantitative-trading contexts such as market making, probability of execution, inventory/risk, auctions, order-book reasoning, portfolio constraints, statistical validation and stochastic models.
 10. **Independent practice:** move from essential fluency to method selection, multi-step work, transfer, proof/counterexample and synthesis.
-11. **Consolidation:** summarize the central reasoning, common errors and links to the next prerequisite/dependent topic.
+11. **Consolidation:** summarize the central reasoning, assumptions, limitations and links to directly related mathematical concepts.
 
 A lesson is not required to force an “interview-level opening puzzle” before the learner has been taught the tools. Do not use a surprise puzzle as a substitute for a clear conceptual introduction.
 
@@ -119,7 +120,7 @@ Do not call a bank complete because it meets a target percentage, item count or 
 
 ## 7. Quantitative-trading preparation
 
-Quantitative trading is a motivating application and an advanced destination for relevant mathematics. It is not a separate mathematical foundation that should compete with the canonical Mathematics subjects.
+Quantitative trading is a motivating application of relevant mathematics. It is not a separate mathematical foundation that should compete with the canonical Mathematics subjects.
 
 Build the mathematical foundations first and preserve the distinction between:
 - **General mathematics:** probability, statistics, combinatorics, linear algebra, calculus, optimization, stochastic processes, game theory and logical reasoning in their canonical subject owners.
