@@ -1346,6 +1346,9 @@ try {
   });
   const diagnosticDisclosure = page.locator(".cf-storage-health__technical");
   await diagnosticDisclosure.waitFor({ state: "visible", timeout: 10000 });
+  if (!(await diagnosticDisclosure.evaluate(element => element.open))) {
+    fail("technical browser diagnostics were hidden behind a collapsed disclosure");
+  }
   const diagnosticText = await diagnosticDisclosure.locator("pre").textContent();
   if (!diagnosticText.includes("InvalidStateError") || !diagnosticText.includes("simulated IndexedDB failure")) {
     fail("the storage-health banner did not expose the original browser error name and message");
