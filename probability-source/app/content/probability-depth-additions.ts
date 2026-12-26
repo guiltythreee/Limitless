@@ -278,7 +278,7 @@ export const probabilityDepthAdditions: Record<string, Partial<Lesson>> = {
     body: [
       "For any nonnegative random variable X, Tonelli's theorem gives the tail-integral identity E[X]=∫₀∞P(X>t)dt. Pointwise, X can be written as ∫₀∞1_{X>t}dt; taking expectations and interchanging the nonnegative integral yields the formula. It is useful when the survival function is simpler than the density.",
       "The probability integral transform connects distributions to simulation. If F is a continuous CDF and U is Uniform(0,1), then F⁻¹(U) has CDF F, where F⁻¹(u)=inf{x:F(x)≥u}. For non-continuous CDFs the generalized inverse still gives the correct distribution. This is the basis of inverse-transform sampling.",
-      "A hazard rate is the instantaneous event rate conditional on survival to time t: h(t)=f(t)/(1−F(t)) where the survival probability is positive. For an absolutely continuous distribution, S(t)=exp(−∫₀ᵗh(u)du). A constant hazard λ gives the exponential survival e^(−λt); non-constant hazards describe changing conditional event intensity."
+      "A hazard rate is the instantaneous event rate conditional on survival to time t: h(t)=f(t)/S(t) where S(t)=1−F(t)>0. For an absolutely continuous nonnegative lifetime with S(0)=1, the survival function is S(t)=exp(−∫₀ᵗh(u)du). A constant hazard λ gives exponential survival e^(−λt); non-constant hazards describe changing conditional event intensity."
     ],
     formulas: [
       { label: "Tail-integral expectation", text: "E[X]=∫₀∞P(X>t)dt, for X≥0" },
