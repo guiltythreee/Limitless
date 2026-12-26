@@ -855,3 +855,50 @@ test("the event-union assessment conditions correctly on at least one event occu
   assert.equal(item.options[0], "5/6 ≈ 0.833");
   assert.match(item.explanation, /0.5\\/0.6=5\\/6/);
 });
+
+
+test("independent cold-solve audit covers all event-operation assessments", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E6: 3, "new-E01": 3, "new-E02": 0, "new-E03": 1,
+    "new-R11": 3, "new-R12": 0, "priority-event-01": 3,
+    "priority-event-02": 2, "priority-event-03": 1,
+    "priority-event-04": 0, "priority-event-05": 1, "priority-event-06": 2
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  const intersection = 0.3 + 0.4 - 0.6;
+  assert.equal(intersection, 0.1);
+  assert.equal((0.3 + 0.4 - 2 * intersection) / 0.6, 5 / 6);
+  assert.equal(0.2 - 0.55 * 0.4, -0.02);
+  assert.equal(0.5 + 0.4 + 0.3 - 0.2 - 0.1 - 0.1 + 0.05, 0.85);
+  assert.equal(20 * 0.02, 0.4);
+});
+
+test("independent cold-solve audit covers all random-permutation assessments", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const numeric = {
+    "random-permutations-b04": 265,
+    "random-permutations-b05": 1 / 6,
+    "random-permutations-b07": 1 / 8,
+    "random-permutations-b08": 1 / 2,
+    "random-permutations-b09": 315
+  };
+  for (const [source, expected] of Object.entries(numeric)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.ok(Math.abs(items.get(source).numericAnswer.value - expected) < 1e-12, source + " independently derived numeric answer");
+  }
+  const keys = {
+    "random-permutations-b06": [0, 1, 3],
+    "new-P16": 0, "legacy-238": 2, "new-N14": 1,
+    "new-K27": 0, "new-F05": 2, "new-P15": 0,
+    "new-P17": 2, "new-K26": 1, "new-F04": 0
+  };
+  for (const [source, expected] of Object.entries(keys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    if (Array.isArray(expected)) assert.deepEqual(items.get(source).answers, expected);
+    else assert.equal(items.get(source).answer, expected, source + " independently derived answer");
+  }
+});
