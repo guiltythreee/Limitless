@@ -85,6 +85,7 @@ try {
 
   assert.equal(results.ok.status, "Accepted"); assert.equal(results.ok.stdout, "6\n");
   assert.equal(results.broken.status, "Compilation Error"); assert.match(results.broken.compileOutput, /error/);
+  assert.doesNotMatch(results.broken.compileOutput, /GCC-only library/, "an ordinary compile error must not be blamed on a GCC-only library");
   assert.equal(results.crash.status, "Runtime Error");
   assert.equal(results.same.status, "passed", JSON.stringify(results.same));
   assert.equal(results.same.iterationsCompleted, 40);
