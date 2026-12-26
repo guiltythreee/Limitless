@@ -324,3 +324,16 @@ These source checks close the previously listed FTAP-formulation and compact-sta
 ### Direct Girsanov source verification (2026-12-26)
 
 Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, corrected 2nd ed., §3.5, was checked directly. Theorem 5.1 (pp. 191–193) assumes the stochastic exponential is a martingale; Corollary 5.2 gives the progressively measurable formulation; Corollary 5.13 (p. 199) gives Novikov's sufficient condition. The source's density and Brownian-shift signs match Lesson 7 after setting its integrand \(X=-\theta\). It also explicitly warns that consistent finite-horizon measures need not extend to a single measure on the full sigma-field. Lesson 7 and its solution audit now record this source mapping; the true-martingale, positivity/equivalence and finite/infinite-horizon distinctions remain explicit.
+
+
+### Independent CIR invariant-law verification (2026-12-26)
+
+- The stationary Fokker–Planck/zero-current calculation in Lesson 5 gives the Gamma candidate with shape \(\nu=2\kappa\theta/\sigma^2\) and rate \(\beta=2\kappa/\sigma^2\).
+- Added a second verification through the affine backward equation: the transition Laplace transform is
+  \[
+  E_x[e^{-uX_t}]
+  =D_t(u)^{-\nu}\exp\!\left(-\frac{xue^{-\kappa t}}{D_t(u)}\right),
+  \quad D_t(u)=1+\frac{\sigma^2u}{2\kappa}(1-e^{-\kappa t}).
+  \]
+- Averaging this transform over the candidate Gamma initial law returns \((1+u/\beta)^{-\nu}\), exactly its initial Laplace transform. Thus the transition semigroup preserves the candidate law; it is not merely a formal stationary PDE solution. The \(\theta=0\) absorbing case remains separate.
+- The derivation is now in the Lesson 5 exposition and its checkpoint audit.
