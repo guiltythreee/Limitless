@@ -250,7 +250,7 @@ test("Chapter 2 conditional probability and Bayes batch has eight unique, correc
 
   // Independent arithmetic checks for the new exact-answer models.
   assert.equal(0.6 * 0.5 * 0.2, 0.06);
-  assert.equal(0.2 * 0.8 / 0.33, 16 / 33);
+  assert.ok(Math.abs((0.2 * 0.8 / 0.33) - (16 / 33)) < 1e-14);
   assert.equal(0.25 / (0.25 + 0.4), 5 / 13);
   assert.equal(16 / (16 + 49), 16 / 65);
   assert.equal(0.5 * 0.1 + 0.3 * 0.4 + 0.2 * 0.8, 0.33);
@@ -440,11 +440,11 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(allQuestions.length, 631);
+  assert.equal(allQuestions.length, 639);
   const numeric = allQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = allQuestions.filter(({ item }) => !item.numericAnswer);
   assert.equal(numeric.length, 41);
-  assert.equal(multipleChoice.length, 590);
+  assert.equal(multipleChoice.length, 598);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
