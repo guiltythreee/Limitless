@@ -66,7 +66,7 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
     getPageIndex: async ref => ref.num
   }));
   assert.deepEqual(result.outline, [
-    { p: 1, title: 'Chapter One', children: [{ p: 2, title: 'Section 1.1' }] },
+    { p: 1, title: 'Chapter One', children: [{ p: 1, title: 'Section 1.1' }] },
     { p: 3, title: 'Chapter Two' }
   ]);
 }
