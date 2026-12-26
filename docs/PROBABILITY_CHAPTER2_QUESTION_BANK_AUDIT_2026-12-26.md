@@ -53,39 +53,33 @@ These share a model but target different conditional-independence/Bayesian-learn
 - Two-child questions distinguish “at least one child is a girl”, a randomly selected child opening the door, and a boy born on a specified weekday. The information-generating mechanism changes the sample space.
 - The two-test diagnostic example and the latent-signal examples require explicit conditional-independence assumptions. Keep distinct versions when they test whether the assumption holds under both hypotheses.
 
-## Retirement engineering requirements
+## Retirement engineering: implemented
 
-Current implementation facts:
-- `allQuestions` is generated from lesson-local quiz arrays.
-- Keys are generated as `lessonId:index`.
-- `questionByKey` currently resolves the same generated catalogue.
-- The key lookup is used by attempt storage/migration, test-result rendering, statistics, learning-intelligence conversion, and player session construction.
-- The active list is also used for practice pools, test pools, lesson counts, progress denominators, and Studies registration.
+The implementation now separates **historical identity** from **active practice membership**:
+- `allQuestions` retains the complete historical catalogue in original lesson-array order; keys remain `lessonId:index`.
+- `questionByKey` resolves active and archived historical entries for old attempts and test-result rendering.
+- `activeQuestions` and `activeQuestionByKey` drive new practice, tests, lesson counts, progress denominators, current statistics, mastery and learning-intelligence recommendations.
+- `archivedQuestions` exposes retired entries in History when they have saved attempts, drafts or bookmarks.
+- Archived entries are read-only in Practice. Their saved selections and elapsed draft time are visible; retries are disabled and the store independently rejects new attempts keyed to archived questions.
+- Studies registration and current analytics count active questions only. Existing attempts, test records, bookmarks and drafts are not migrated, rewritten or deleted.
 
-A safe retirement design must therefore separate **active practice membership** from **historical key resolution**:
-1. Preserve every original array position and key. Do not splice, reorder, or overwrite a retired item.
-2. Keep a historical key-to-question lookup so old attempts, test records, drafts, and bookmarks can still resolve the original prompt and answer explanation.
-3. Build active practice/test pools and active progress denominators from an explicit active catalogue that excludes retired keys.
-4. Preserve access to bookmarked and historical retired items through a history/review route; do not make saved work disappear.
-5. Decide and test how archived attempts contribute to analytics and lesson activity separately from active practice completion. Do not silently discard them.
-6. Add regression tests proving old keys still resolve to the same source IDs, active pools exclude retired keys, active denominators shrink correctly, and existing saved attempts/bookmarks remain renderable.
-7. Retire an item only after its answer, explanation, distractors, mathematical assumptions, and replacement have been independently checked.
+Regression coverage verifies that archived keys still resolve to their original source IDs and prompts, active pools exclude them, current denominators use active counts, and new submissions against archived keys are rejected. No lesson-local array was spliced or reordered.
 
 ## Next audit phase
 
-Answer-key cold-solving is complete for the 69 original items and two replacements (71/71). Continue with item-by-item distractor plausibility, wording, and pedagogical-value review. The remaining supplier/manufacturing posterior cluster needs a progression-aware keep/replace decision. Do not claim full distractor certification or extrapolate the Chapter 2 classification to the whole Probability bank.
+Answer-key cold-solving is complete for the 69 original items and three replacements (72/72). Continue with item-by-item distractor plausibility, wording, and pedagogical-value review. The two-supplier weighted-average pair and supplier-posterior progression still need a keep/replace decision. Do not claim full distractor certification or extrapolate the Chapter 2 classification to the whole Probability bank.
 
 ## Detailed check of the first overlap candidates
 
 The source-level prompt, options, keyed answer, and explanation were inspected for the first candidate set. This refines the initial pattern-only triage:
 
 - `new-R01` (three-supplier weighted defect rate) and `legacy-319` (two-supplier weighted defect rate) are genuinely close routine calculations. The second adds a two-branch special case but no new theorem or substantial reasoning. Keep both only if the two-branch version is intentionally used as a prerequisite scaffold; otherwise retire/replace one after the full lesson sequence is checked.
-- `new-R02` and `new-M02` both ask for a three-source posterior after observing a defect. The arithmetic data differ, but the operation and reasoning are nearly identical. Retain one as the canonical worked-level assessment and replace the other with a task that changes the reasoning, not merely the numbers.
-- `bayes-foundations-b06` and `repair-348` are the same one-head, fair-versus-double-headed-coin posterior exercise, with only wording and option ordering changed. Retain one copy in the Bayes lesson; the copy under conditional-independence is misplaced and is the clearest retirement candidate.
+- `new-R02` and `new-M02` both asked for a three-source posterior after observing a defect. `new-M02` is now retired in Phase 7; `new-R02` remains paired with the three-supplier total-probability exercise, while the Bayes lesson retains the canonical machine-posterior example.
+- `bayes-foundations-b06` and `repair-348` were the same one-head, fair-versus-two-headed-coin posterior exercise. The conditional-independence copy is now retired; the canonical Bayes copy remains active at `bayes:0`.
 - The fair/biased-coin cluster (`repair-302`, `repair-303`, `repair-304`, `repair-305`, `repair-284`) was checked at the level of the stated task and worked answer. These are **not duplicates**: they separately test conditional independence given the latent coin, posterior identification, a marginal mixture probability, conditional-versus-marginal independence, and posterior-predictive updating. Preserve them for now; improve any weak distractors or routine arithmetic only if the complete audit establishes a better replacement.
 - `new-P11` (two-source supplier posterior) is another Bayes calculation in a different lesson. It may serve as a two-source bridge to three-source examples, but the course should not keep multiple such items unless their learning progression is explicit.
 
-These are candidate decisions, not executed retirements. Before changing the arrays, inspect the full lesson sequence and the answer/distractor quality of every related item. No current key is changed by this audit.
+The three retirements and replacements are recorded in Phases 5–7. Remaining candidates are the two-supplier weighted-average pair and the supplier-posterior progression; keep them only if their scaffold role is explicit and their distractors justify the space.
 
 
 ## Phase 2: independent cold-solve of Total probability and Bayes (23/23)
@@ -233,7 +227,7 @@ A structural scan of the four Chapter 2 arrays found that:
 ### Replacement priorities
 
 1. Remove the cross-lesson duplicate one-head double-headed-coin prompt from one active location while preserving its historical key.
-2. Reduce the repeated three-source manufacturing posterior template; retain only examples with a clear progression role, and replace a redundant instance with a different conditional-independence or partition-reasoning task.
+2. **Completed in Phase 7:** retire the repeated machine-posterior item and replace it with a latent-mode reliability application.
 3. Review the two-supplier weighted-average item against the three-supplier version. Keep the simpler one only if it is intentionally scaffolded and useful to the learning sequence.
 4. Add at least one mixed advanced and one proof/counterexample assessment that tests a genuinely new idea rather than merely increasing arithmetic.
 5. Preserve the fair/biased-coin sequence, Monty Hall host-protocol variants, and two-child information-mechanism variants unless a later item-level review finds a real flaw; their repeated settings currently serve distinct learning objectives.
@@ -241,7 +235,7 @@ A structural scan of the four Chapter 2 arrays found that:
 The classification and replacement list are audit evidence for the next editing pass, not a set of already-executed retirements.
 
 
-## Phase 5: safe retirement and replacement implemented
+## Phase 5: safe retirement and replacement implemented (snapshot before Phases 6–7)
 
 The exact duplicate one-head double-headed-coin question has now been retired from active practice:
 
@@ -269,12 +263,12 @@ The retired question remains at its original lesson-array index; the replacement
 The practice UI now:
 - excludes the retired key from All Questions, chapter practice, tests, active lesson counts, mastery pools, statistics and progress denominators;
 - retains the archived prompt in saved/mistake review when applicable;
-- exposes archived questions with saved attempts or bookmarks in the History view;
+- exposes archived questions with saved attempts, drafts or bookmarks in the History view;
 - resolves historical test results through the unchanged historical key lookup.
 
 The Studies registration now counts only active questions for current lesson activity. The saved attempt payload itself is not migrated, rewritten, or deleted.
 
-### Updated counts
+### Phase 5 snapshot counts (before Phases 6–7)
 
 - Active bank: **639 items** — 598 MCQ and 41 numeric-response.
 - Historical catalogue: **640 entries** — 599 MCQ and 41 numeric-response, including one archived MCQ.
@@ -287,20 +281,18 @@ Regression coverage now checks active/archive counts, historical lookup for the 
 **Still open:** the remaining supplier/manufacturing posterior near-duplicates have not been retired. They need a progression-aware decision and independently checked replacements. The full distractor and cognitive-demand review also remains open.
 
 
-## Phase 6: retire a misplaced duplicate posterior and add a non-transitivity counterexample
+## Phase 6: retire a misplaced duplicate posterior and add a non-transitivity counterexample (snapshot before Phase 7)
 
 A second routine item was removed from active practice: `conditional-independence:10` (`bayes-foundations-b05`). It asks for a three-machine posterior after observing a defect. The same manufacturing-posterior pattern is already taught in the total-probability and Bayes lessons, so this item did not test conditional independence and added little beyond another set of percentages.
 
 Its historical entry remains at index 10. The replacement was appended at `conditional-independence:26` (`ch2-independence-04`), and the previous Markov-chain replacement remains at index 25.
 
-The new counterexample uses A=U, B=V and D=U XOR N, with U, V and N mutually independent conditional on the binary state C. Given C=1, P(U=1)=0.8, P(V=1)=0.5 and P(N=1)=0.2. Thus:
-[
-P(A=1)=0.8,quad P(D=1)=0.8(0.8)+0.2(0.2)=0.68,
-]
-[
-P(A=1,D=1)=P(U=1,N=0)=0.8(0.8)=0.64,
-]
-while the product of the marginals is P(A=1)P(D=1)=0.8(0.68)=0.544. Therefore A and D are not conditionally independent given C, even though A and B are conditionally independent given C, and B and D are conditionally independent given C. This is a non-transitivity counterexample, not another coin or supplier calculation.
+The new counterexample uses A=U, B=V and D=U XOR N, with U, V and N mutually independent conditional on the binary state C. Given C=1:
+- P(A=1)=0.8.
+- P(D=1)=0.8(0.8)+0.2(0.2)=0.68.
+- P(A=1,D=1)=P(U=1,N=0)=0.8(0.8)=0.64.
+- The product of the marginals is 0.8(0.68)=0.544.
+Therefore A and D are not conditionally independent given C, even though A and B are conditionally independent given C, and B and D are conditionally independent given C. This is a non-transitivity counterexample, not another coin or supplier calculation.
 
 ### Second retirement ledger
 
@@ -334,13 +326,13 @@ A third routine item is now archived: `total-probability:7` (`new-M02`). It asks
 
 The original remains at index 7 for historical resolution. A new assessment was appended at `total-probability:11` (`ch2-total-probability-03`); no existing question key moved.
 
-The replacement models a three-component system with a hidden operating mode. Components are independent only conditional on that mode. For mode-specific failure probabilities (p_1,p_2,p_3), the probability of at least two failures is
-[
-p_1p_2+p_1p_3+p_2p_3-2p_1p_2p_3.
-]
-This yields mode-conditional failure probabilities (0.098,0.124,0.150). Weighting by mode probabilities (1/2,1/3,1/6) gives the true system-failure probability (173/1500approx0.1153).
+The replacement models a three-component system with a hidden operating mode. Components are independent only conditional on that mode. For mode-specific failure probabilities p1, p2 and p3, the probability of at least two failures is:
 
-The unconditional component-failure marginals are (1/5,1/4,13/60). Incorrectly treating them as independent gives (151/1200approx0.1258), not the true value. The task therefore checks both total probability over a latent partition and the failure of conditional independence to survive marginalisation. It is classified as an unfamiliar application.
+`p1*p2 + p1*p3 + p2*p3 - 2*p1*p2*p3`.
+
+This gives mode-conditional system-failure probabilities 0.098, 0.124 and 0.150. Weighting by mode probabilities 1/2, 1/3 and 1/6 gives the true system-failure probability `173/1500 = 0.115333...`.
+
+The unconditional component-failure marginals are 1/5, 1/4 and 13/60. Incorrectly treating them as independent gives `151/1200 = 0.125833...`, not the true value. The task tests total probability over a latent partition and the failure of conditional independence to survive marginalisation. It is classified as an unfamiliar application.
 
 ### Third retirement ledger
 
@@ -348,7 +340,7 @@ The unconditional component-failure marginals are (1/5,1/4,13/60). Incorrectly t
 - New active replacement: `total-probability:11` (`ch2-total-probability-03`).
 - The three retired entries remain addressable through `questionByKey` and `archivedQuestions`, but not through `activeQuestions` or `activeQuestionByKey`.
 - Historical attempts, bookmarks, test-result keys and saved drafts are not deleted, rewritten, or reindexed.
-- Archived questions are now explicitly read-only in Practice: prior selections, feedback, explanations and bookmarks remain reviewable, but the UI does not allow a retry or a new submission. The store independently rejects attempts keyed to archived questions.
+- Archived questions are now explicitly read-only in Practice: prior selections, feedback, explanations, bookmarks and saved draft selections/timing remain reviewable, but the UI does not allow a retry or a new submission. The store independently rejects attempts keyed to archived questions.
 - Current statistics, learning intelligence, Studies progress, lesson counts, tests and mastery pools use active question keys only.
 
 The active Chapter 2 count remains 69: 21 conditional, 25 conditional-independence, 11 total-probability and 12 Bayes. The historical Chapter 2 catalogue contains 72 entries, three archived. The full Probability catalogue contains 642 entries, with 639 active (599 MCQ and 40 numeric-response). Historical totals are 601 MCQ and 41 numeric-response.
