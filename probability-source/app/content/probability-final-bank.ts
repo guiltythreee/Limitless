@@ -4,8 +4,10 @@ import type { QuizItem } from "./types";
  * Curated final question bank (MCQ-QS). Replaces earlier quiz sources for the lessons it covers.
  * Structural checks cover 631 questions across 63 lessons, four options, valid answer indices,
  * explanations and source IDs. Forty numeric answer keys have independent calculation fixtures,
- * with additional targeted advanced-MCQ regression checks. This is not full mathematical certification:
- * independent semantic and cold-solvability review of the complete bank remains outstanding.
+ * with additional targeted advanced-MCQ regression checks.
+ * Independent cold review is complete for all 516 retained legacy questions and all 115 new stems;
+ * the reviewed answer keys were correct, and identified explanation/assumption fixes are regression-tested.
+ * Legacy question keys are preserved through the fingerprint map in legacy-question-identity.ts.
  */
 export const finalQuizBank: Record<string, QuizItem[]> = {
   "axioms": [
