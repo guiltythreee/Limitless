@@ -348,11 +348,11 @@ export async function openEpubViewer(host, {
             list.append(el('button', {
               type: 'button',
               class: 'lc-epub-contents-item' + (active ? ' is-current' : ''),
-              style: \`--toc-depth: \${Math.min(item.depth, 8)}\`,
+              style: '--toc-depth: ' + Math.min(item.depth, 8),
               ...(active ? { 'aria-current': 'location' } : {}),
               onclick: async () => {
                 await rendition.display(item.href);
-                status.textContent = \`Opened \${item.label}.\`;
+                status.textContent = 'Opened ' + item.label + '.';
               }
             }, item.label));
           }
