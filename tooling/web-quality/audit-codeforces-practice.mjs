@@ -189,7 +189,7 @@ try {
             problems: [
               standardProblem,
               ...Array.from({ length: 60 }, (_, index) => ({
-                contestId: 3000 + index,
+                contestId: 2001 + index,
                 index: "A",
                 name: "Bulk selection fixture " + (index + 1),
                 rating: 800,
@@ -199,7 +199,7 @@ try {
             problemStatistics: [
               { contestId: 2000, index: "A", solvedCount: 1000000 },
               ...Array.from({ length: 60 }, (_, index) => ({
-                contestId: 3000 + index,
+                contestId: 2001 + index,
                 index: "A",
                 solvedCount: 60 - index,
               })),
