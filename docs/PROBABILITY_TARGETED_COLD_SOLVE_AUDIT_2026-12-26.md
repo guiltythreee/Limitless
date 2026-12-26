@@ -96,7 +96,7 @@ Regression tests pin the changed questions and independently derived results, an
 ## Verification boundary
 
 - The 58 questions above have been independently re-solved in this audit.
-- Existing tests cover additional source-pinned questions and all 41 numeric-response targets, but the remaining active questions have not all been cold-solved.
+- Existing tests cover additional source-pinned questions and all 41 catalogue numeric-response targets (40 active and one archived), but the remaining active questions have not all been cold-solved.
 - Difficulty labels (68 Easy, 314 Medium, 249 Hard) are not cognitive-demand labels. No six-category cognitive-demand distribution is claimed.
 - This audit does not certify accessibility, first-use experience, or scheduled spaced retrieval.
 
