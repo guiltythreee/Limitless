@@ -166,7 +166,7 @@ await test("configured online execution polls only the token path and returns bo
     called = String(url); init = options;
     return new Response(JSON.stringify({ token: "abc-123", stdout: "42", stderr: "", compile_output: null, status: { id: 3, description: "Accepted" }, exit_code: 0, time: "0.01", memory: 1024 }), { headers: { "Content-Type": "application/json" } });
   };
-  const response = await worker.fetch(executionRequest("/api/code-execution/submissions/abc-123"), { JUDGE0_BASE_URL: "https://judge0.example/api/v1" });
+  const response = await worker.fetch(executionRequest("/api/code-execution/submissions/abc-123"), executionEnv("https://judge0.example/api/v1"));
   assert.equal(response.status, 200);
   assert.equal(called, "https://judge0.example/api/v1/submissions/abc-123?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory,token,exit_code");
   assert.equal(init.redirect, "error");
