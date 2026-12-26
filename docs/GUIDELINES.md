@@ -16,7 +16,8 @@ This page is a map, not a second rulebook. If it disagrees with a linked documen
 | If you are changing... | Read |
 |---|---|
 | Curriculum, lessons, examples, problem sets | [Curriculum Design Standard](CURRICULUM_DESIGN_STANDARD.md), [Quality Parameter Contract](CURRICULUM_QUALITY_PARAMETER_CONTRACT.md), [Profile Authoring Gate](CURRICULUM_PROFILE_AUTHORING_GATE.md) |
-| Quant and maths lessons or problems | [Quant Authoring Rulebook](QUANT_AUTHORING_RULEBOOK.md) |
+| Mathematics lessons, examples and problem banks | [Mathematics Content Standard](MATHEMATICS_CONTENT_STANDARD.md), [Curriculum Design Standard](CURRICULUM_DESIGN_STANDARD.md) |
+| Quant Trading and interview-preparation applications | [Mathematics Content Standard](MATHEMATICS_CONTENT_STANDARD.md), [Quant Authoring Rulebook](QUANT_AUTHORING_RULEBOOK.md) |
 | Questions and answer keys | [Question Authoring Standard](../QUESTION_AUTHORING_STANDARD.md) |
 | Where content belongs | [Content Placement](CONTENT_PLACEMENT.md), [Academic Classification Policy](ACADEMIC_CLASSIFICATION_POLICY.md) |
 | Study screens or learner-facing text | [Learner Experience Rulebook](LEARNER_EXPERIENCE_RULEBOOK.md), [Studies Visual System](STUDIES_VISUAL_SYSTEM.md) |

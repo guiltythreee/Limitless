@@ -583,6 +583,7 @@ export function findAffectedCurriculumQualityEvidence(graph, changedNodeIds = []
 
 const GLOBAL_CURRICULUM_CONTRACT_FILES = new Set([
   "docs/CURRICULUM_DESIGN_STANDARD.md",
+  "docs/MATHEMATICS_CONTENT_STANDARD.md",
   "QUESTION_AUTHORING_STANDARD.md",
   "shared/studies/contracts.ts",
   "shared/studies/academic-taxonomy.json",

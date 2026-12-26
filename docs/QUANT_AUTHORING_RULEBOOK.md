@@ -1,6 +1,6 @@
 # Quant authoring rulebook: exactly what to write
 
-**Applies to:** lessons and problems in quant trading, interview preparation, probability, statistics, linear algebra, calculus, logical reasoning and guesstimation.
+**Applies to:** Quant Trading lessons, market-specific mathematical applications and quantitative-trading interview preparation, including relevant Guesstimation practice. General mathematical foundations in Probability, Statistics, Linear Algebra, Calculus, Combinatorics and Logical Reasoning follow the [Mathematics Content Standard](MATHEMATICS_CONTENT_STANDARD.md); Quant Trading links to those canonical subject owners rather than duplicating their foundations.
 These are minimums, added to the [Curriculum Design Standard](CURRICULUM_DESIGN_STANDARD.md).
 If you cannot meet a rule, say which one and why in the PR, and call the lesson partial. This rulebook is a mandatory quant-trading authoring profile: it supplements, and never weakens, the Curriculum Design Standard and Question Authoring Standard.
 

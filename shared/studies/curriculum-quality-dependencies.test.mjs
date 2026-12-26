@@ -270,9 +270,11 @@ assert.equal(sourceImpact.summary.requiresReview,true,
 // A shared contract or quality-engine change invalidates every declared
 // profile, even when no course-specific source file changed.
 const globalImpact = findChangedCurriculumQualityEvidence(graph, [
-  "shared/studies/curriculum-quality-parameters.json"
+  "shared/studies/curriculum-quality-parameters.json",
+  "docs/MATHEMATICS_CONTENT_STANDARD.md"
 ]);
 assert.ok(globalImpact.globalContractPaths.includes("shared/studies/curriculum-quality-parameters.json"));
+assert.ok(globalImpact.globalContractPaths.includes("docs/MATHEMATICS_CONTENT_STANDARD.md"));
 assert.ok(globalImpact.changedNodeIds.includes(profileNode));
 assert.ok(globalImpact.invalidatedNodeIds.includes(profileNode));
 assert.ok(globalImpact.invalidatedNodeIds.includes(outcomeNode),
@@ -281,7 +283,7 @@ assert.ok(globalImpact.invalidatedEvidence.some(node => node.kind === "topic"),
   "a global contract change invalidates topic-level evidence too");
 assert.ok(globalImpact.invalidatedEvidence.some(node => node.kind === "visual-asset"),
   "a global contract change invalidates illustration evidence too");
-assert.equal(globalImpact.summary.globalContractChangeCount,1);
+assert.equal(globalImpact.summary.globalContractChangeCount,2);
 
 // A content source path that is not declared by the current profile is a
 // review finding candidate, not a false claim that no dependency exists.
