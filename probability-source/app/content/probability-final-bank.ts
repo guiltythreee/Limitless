@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 645 catalogue entries across 63 lessons: 604 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Six entries are retained in the historical catalogue but excluded from active practice (four MCQs and two numeric-response items); the active bank contains 639 items (600 multiple-choice and 39 numeric-response).
+ * 646 catalogue entries across 63 lessons: 605 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Seven entries are retained in the historical catalogue but excluded from active practice (five MCQs and two numeric-response items); the active bank contains 639 items (600 multiple-choice and 39 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -3907,6 +3907,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (A). The continuous law of total probability gives P(E)=∫₀¹P(E|X=x)f_X(x)dx=∫₀¹x²dx=1/3. The joint probability P(X>1/2,E)=∫₁/₂¹x²dx=7/24. Therefore P(X>1/2|E)=(7/24)/(1/3)=7/8. The success event strongly favours larger latent quality values. Why the other options are wrong: (B) gives the joint probability P(X>1/2,E), not the posterior conditional probability. (C) replaces E[X²] by (E[X])², which is not the average conditional success probability. (D) reports the prior probability P(X>1/2), ignoring the information supplied by success.",
       "difficulty": "hard",
       "source": "ch2-total-probability-04"
+    },
+    {
+      "question": "A one-hour arrival process is in a calm regime with probability 2/3 and a turbulent regime with probability 1/3. The regime is selected once for the whole hour. Conditional on the regime, the arrival count N is Poisson with rate 1 per hour in the calm regime and 3 per hour in the turbulent regime. Which ordered pair equals (P(N=0), P(turbulent|N=0))?",
+      "options": [
+        "((2e⁻¹+e⁻³)/3, 1/(2e²+1))",
+        "(e⁻⁵ᐟ³, 1/3)",
+        "((2e⁻¹+e⁻³)/3, 1/3)",
+        "(e⁻¹, 1/(2e²+1))"
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). Conditional on a regime with Poisson rate λ, P(N=0|λ)=e⁻λ. Total probability gives P(N=0)=(2/3)e⁻¹+(1/3)e⁻³=(2e⁻¹+e⁻³)/3. Bayes' rule then gives P(turbulent|N=0)=[(1/3)e⁻³]/[(2/3)e⁻¹+(1/3)e⁻³]=1/(2e²+1). A quiet interval is evidence for the lower-rate regime. Why the other options are wrong: (B) replaces the random regime by its mean rate 5/3; a mixed-Poisson count is not generally Poisson with the mean rate, and the observation should update the regime probability. (C) gets the marginal quiet probability but leaves the posterior at its prior 1/3. (D) uses only the calm-regime quiet probability and omits the turbulent branch from total probability.",
+      "difficulty": "hard",
+      "source": "ch2-total-probability-05"
     }
   ],
   "bayes": [
