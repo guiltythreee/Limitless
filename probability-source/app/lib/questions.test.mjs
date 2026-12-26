@@ -924,3 +924,34 @@ test("independent cold-solve audit covers all De Morgan and complement assessmen
   assert.equal(0.9 * 0.8 * 0.7 + 0.9 * 0.8 * 0.3 + 0.9 * 0.2 * 0.7 + 0.1 * 0.8 * 0.7, 0.902);
   assert.equal((1000 - 500 - 333 - 200 + 166 + 100 + 66 - 33) / (1000 - 500 - 333 + 166), 266 / 333);
 });
+
+
+test("independent cold-solve audit covers all conditioning and total-probability assessments", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const numeric = {
+    "conditional-b06": 4 / 7,
+    "partitions-total-probability-b04": 8 / 15,
+    "conditional-b07": 1 / 17,
+    "partitions-total-probability-b07": 21 / 128,
+    "partitions-total-probability-b08": 0.31,
+    "partitions-total-probability-b09": 0.55
+  };
+  for (const [source, expected] of Object.entries(numeric)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.ok(Math.abs(items.get(source).numericAnswer.value - expected) < 1e-6, source + " independently derived numeric answer");
+  }
+  const keys = {
+    "ch3-monty-hall": 2, "ch3-polya-urn": 3, "new-P02": 0,
+    "new-N03": 1, "new-N05": 2, "new-N06": 1, "new-F10": 0,
+    "new-P01": 1, "new-P11": 2, "new-N01": 1,
+    "new-K28": 0, "new-F07": 1
+  };
+  for (const [source, expected] of Object.entries(keys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, expected, source + " independently derived answer");
+  }
+  assert.deepEqual(items.get("conditional-b09").answers, [0, 1, 3]);
+  assert.equal((1 / 3) * (1 / 2) + (1 / 3) * 1, 1 / 2);
+  assert.equal((1 / 6) * (1 / 2) / (1 / 2), 1 / 6);
+  assert.equal((0.7 ** 2) + (0.3 * 0.2), 0.55);
+});
