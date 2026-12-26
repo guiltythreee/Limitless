@@ -558,3 +558,398 @@ html[data-theme="light"] .lc-epub-attachment button,
 html[data-theme="light"] .lc-note-error {
   color: var(--ll-danger);
 }
+
+
+/* ---- Lectern reading-room refinement: local to Lectern; shared theme tokens only. ---- */
+#app {
+  max-width: 1380px;
+  padding: clamp(1.25rem, 3.2vw, 3rem) clamp(1rem, 3vw, 2.5rem) 6rem;
+}
+.lc-masthead {
+  min-height: 250px;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 30%);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+  border-radius: 16px;
+  border-color: color-mix(in srgb, var(--ll-accent) 32%, var(--ll-line));
+  box-shadow: 0 26px 72px color-mix(in srgb, var(--ll-ink) 18%, transparent),
+    inset 0 1px color-mix(in srgb, white 7%, transparent);
+}
+.lc-masthead::before { right: 5%; top: -245px; }
+.lc-masthead::after { right: 9%; top: -198px; }
+.lc-mast-copy { max-width: 700px; }
+.lc-eyebrow { letter-spacing: .2em; }
+.lc-mast-copy h1 { font-size: clamp(3.8rem, 7vw, 6.6rem); }
+.lc-deck { max-width: 520px; font-size: 1.05rem; line-height: 1.75; }
+.lc-mast-actions { gap: .9rem; }
+#app button.lc-primary {
+  min-height: 2.8rem;
+  padding: .78rem 1.35rem;
+  border-radius: 7px;
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+#app button.lc-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--ll-ink) 20%, transparent);
+}
+.lc-library-tools {
+  align-items: center;
+  gap: .55rem;
+  padding-top: 1.1rem;
+  border-top-color: color-mix(in srgb, var(--ll-accent) 22%, transparent);
+}
+.lc-library-tools .bt-small { flex: 1 1 100%; margin: 0; }
+#app .lc-library-tools button,
+#app .lc-library-tools .bt-button {
+  min-height: 2.35rem;
+  padding: .55rem .85rem;
+  border-radius: 6px;
+  font-size: .78rem;
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+}
+#app .lc-library-tools button:hover,
+#app .lc-library-tools .bt-button:hover { transform: translateY(-1px); }
+.bt-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: .7rem;
+  margin: 2rem 0 1.25rem;
+}
+.bt-tabs::before {
+  content: "YOUR LIBRARY";
+  grid-column: 1 / -1;
+  color: var(--ll-muted);
+  font: 600 .7rem/1.4 Arial, sans-serif;
+  letter-spacing: .18em;
+  padding: 0 0 .25rem;
+}
+#app .bt-tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 4.5rem;
+  padding: .9rem 1rem .9rem 3.2rem;
+  border: 1px solid var(--ll-line);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--ll-surface) 92%, transparent);
+  color: var(--ll-ink);
+  text-align: left;
+  line-height: 1.4;
+  white-space: normal;
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--ll-ink) 5%, transparent);
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+#app .bt-tabs button::before {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  width: 1.15rem;
+  height: 1.55rem;
+  transform: translateY(-50%);
+  border: 1px solid color-mix(in srgb, var(--ll-accent) 70%, var(--ll-line));
+  border-radius: 2px 5px 5px 2px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ll-accent) 25%, transparent) 0 16%, transparent 16%);
+  box-shadow: inset 2px 0 color-mix(in srgb, var(--ll-accent) 35%, transparent);
+}
+#app .bt-tabs button:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ll-accent) 58%, var(--ll-line));
+}
+#app .bt-tabs button.is-active {
+  border-color: var(--ll-accent);
+  background: color-mix(in srgb, var(--ll-accent) 13%, var(--ll-surface));
+  color: var(--ll-ink);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ll-accent) 10%, transparent);
+}
+.bt-form {
+  margin-top: 1.25rem;
+  padding: clamp(1.25rem, 3vw, 2.4rem);
+  border: 1px solid var(--ll-line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ll-surface) 96%, transparent);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--ll-ink) 9%, transparent);
+}
+.bt-form h2, .bt-summary h2 {
+  margin-top: 0;
+  color: var(--ll-ink);
+  font: normal clamp(1.5rem, 2.5vw, 2rem)/1.25 Georgia, "Times New Roman", serif;
+}
+.bt-form > .bt-hint {
+  max-width: 760px;
+  color: var(--ll-muted);
+  font-size: .98rem;
+  line-height: 1.7;
+}
+.bt-form > .bt-actions { gap: .65rem; }
+#app .bt-form .bt-button,
+#app .bt-form button {
+  min-height: 2.7rem;
+  padding: .65rem 1rem;
+  border: 1px solid var(--ll-line);
+  border-radius: 7px;
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+}
+#app .bt-form .bt-button:hover,
+#app .bt-form button:hover {
+  border-color: var(--ll-accent);
+  transform: translateY(-1px);
+}
+.bt-outline {
+  min-height: 20rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--ll-line);
+  border-radius: 9px;
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+  font: .92rem/1.75 ui-monospace, SFMono-Regular, Consolas, monospace;
+  caret-color: var(--ll-accent);
+  tab-size: 2;
+}
+.bt-outline:focus-visible,
+.lc-page-input:focus-visible,
+.lc-epub-note-body:focus-visible,
+#app button:focus-visible,
+#app .bt-button:focus-visible {
+  outline: 2px solid var(--ll-focus);
+  outline-offset: 3px;
+}
+.bt-summary {
+  padding: clamp(1.2rem, 2.6vw, 1.8rem);
+  border: 1px solid var(--ll-line);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--ll-surface) 95%, transparent);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--ll-ink) 7%, transparent);
+}
+.bt-chapter {
+  border: 1px solid var(--ll-line);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--ll-surface) 92%, transparent);
+}
+.bt-chapter > summary { min-height: 3.5rem; }
+.bt-chapter > summary:hover { background: color-mix(in srgb, var(--ll-accent) 7%, transparent); }
+.bt-chapter .bt-title { color: var(--ll-ink); font-size: 1rem; }
+.bt-reading-position { color: var(--ll-muted); font-size: .88rem; }
+.bt-bar { background: color-mix(in srgb, var(--ll-accent) 18%, var(--ll-surface-raised)); }
+.bt-fill { background: var(--ll-accent); }
+#app .bt-chip {
+  min-width: 2.8rem;
+  min-height: 2.5rem;
+  border-radius: 6px;
+  border-color: var(--ll-line);
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+}
+#app .bt-chip.is-done {
+  border-color: var(--ll-accent);
+  background: var(--ll-accent);
+  color: var(--ll-accent-ink);
+}
+
+/* Reader: give the page, navigation and annotation modes a real workspace. */
+.bt-head {
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: .25rem 0 1rem;
+}
+.bt-head::after { opacity: .45; }
+.bt-head h1.lc-reader-title {
+  max-width: min(70vw, 900px);
+  overflow: hidden;
+  color: var(--ll-ink);
+  font: normal clamp(1.35rem, 2.4vw, 1.9rem)/1.25 Georgia, "Times New Roman", serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lc-reader {
+  height: clamp(34rem, calc(100dvh - 13rem), 66rem);
+  min-height: 34rem;
+  margin-top: .75rem;
+  border: 1px solid var(--ll-line);
+  border-radius: 14px;
+  background: var(--ll-surface);
+  box-shadow: 0 22px 65px color-mix(in srgb, var(--ll-ink) 14%, transparent);
+}
+.lc-toolbar,
+.lc-modebar {
+  gap: .55rem;
+  padding: .7rem .9rem;
+  border-color: var(--ll-line);
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+}
+#app .lc-toolbar button,
+#app .lc-modebar button,
+#app .lc-workspace button {
+  min-height: 2.35rem;
+  border: 1px solid var(--ll-line);
+  border-radius: 6px;
+  background: var(--ll-surface);
+  color: var(--ll-ink);
+}
+#app .lc-modebar .lc-btn[aria-pressed="true"],
+#app .lc-btn[aria-pressed="true"] {
+  border-color: var(--ll-accent);
+  background: var(--ll-accent);
+  color: var(--ll-accent-ink);
+}
+.lc-page-input {
+  min-height: 2.2rem;
+  border-color: var(--ll-line);
+  border-radius: 6px;
+  background: var(--ll-surface);
+  color: var(--ll-ink);
+}
+.lc-scroll {
+  padding: clamp(1rem, 2vw, 2rem) .75rem 3rem;
+  background: var(--ll-bg);
+  scrollbar-gutter: stable;
+}
+.lc-page {
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--ll-ink) 24%, transparent);
+}
+.lc-workspace {
+  max-height: min(19rem, 30vh);
+  padding: .9rem 1rem;
+  border-color: var(--ll-line);
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+}
+.lc-workspace h2 { color: var(--ll-ink); font: normal 1.2rem/1.3 Georgia, "Times New Roman", serif; }
+.lc-workspace-help, .lc-workspace-empty { color: var(--ll-muted); font-size: .9rem; line-height: 1.55; }
+.lc-workspace-list { gap: .5rem; }
+#app .lc-workspace-item {
+  max-width: min(100%, 34rem);
+  min-height: 2.5rem;
+  padding: .55rem .8rem;
+  border-radius: 7px;
+  font-size: .86rem;
+  white-space: normal;
+}
+.lc-epub-toolbar,
+.lc-epub-tabs,
+.lc-epub-selection {
+  padding: .7rem .9rem;
+  border-color: var(--ll-line);
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+}
+#app .lc-epub-button,
+#app .lc-epub-tab {
+  min-height: 2.4rem;
+  padding: .55rem .85rem;
+  border: 1px solid var(--ll-line);
+  border-radius: 7px;
+  background: var(--ll-surface);
+  color: var(--ll-ink);
+}
+#app .lc-epub-tab.is-active {
+  border-color: var(--ll-accent);
+  background: var(--ll-accent);
+  color: var(--ll-accent-ink);
+}
+.lc-epub-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+  gap: 1rem;
+  padding: 1rem;
+}
+.lc-epub-page {
+  height: min(78vh, 980px);
+  min-height: 34rem;
+  border: 1px solid var(--ll-line);
+  border-radius: 10px;
+  box-shadow: 0 10px 34px color-mix(in srgb, var(--ll-ink) 12%, transparent);
+}
+.lc-epub-workspace {
+  max-height: min(78vh, 980px);
+  padding: 1rem;
+  border: 1px solid var(--ll-line);
+  border-radius: 10px;
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+}
+.lc-epub-annotation {
+  gap: .5rem .7rem;
+  padding: .75rem;
+  border-color: var(--ll-line);
+  border-radius: 8px;
+  background: var(--ll-surface);
+}
+.lc-epub-annotation-open { color: var(--ll-ink); line-height: 1.55; }
+.lc-epub-annotation-meta, .lc-epub-empty { color: var(--ll-muted); font-size: .85rem; }
+.lc-epub-note-body {
+  min-height: 9rem;
+  padding: .8rem;
+  border-color: var(--ll-line);
+  border-radius: 8px;
+  background: var(--ll-surface);
+  color: var(--ll-ink);
+  line-height: 1.6;
+}
+.lc-epub-note-quote {
+  padding: .8rem 1rem;
+  border-left-color: var(--ll-accent);
+  background: color-mix(in srgb, var(--ll-accent) 8%, transparent);
+  color: var(--ll-muted);
+  line-height: 1.65;
+}
+.lc-offline-status { max-width: 1380px; }
+
+/* Keep the reader usable in narrow and short viewports without changing its controls. */
+@media (max-width: 760px) {
+  #app { padding-top: 1.25rem; }
+  .lc-masthead {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding: 1.5rem;
+  }
+  .lc-mast-copy { max-width: 100%; }
+  .lc-mast-copy h1 { font-size: clamp(3.3rem, 15vw, 4.8rem); }
+  .lc-mast-art {
+    position: absolute;
+    top: 1rem;
+    right: 0;
+    width: 42%;
+    height: 190px;
+    opacity: .25;
+  }
+  .lc-deck { max-width: 32rem; }
+  .lc-library-tools { margin-top: 1rem; }
+  .bt-tabs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 165px), 1fr)); }
+  .lc-reader {
+    height: calc(100dvh - 10rem);
+    min-height: 28rem;
+    border-radius: 10px;
+  }
+  .lc-epub-layout { grid-template-columns: minmax(0, 1fr); padding: .65rem; }
+  .lc-epub-page { height: 70dvh; min-height: 27rem; }
+  .lc-epub-workspace { max-height: 42dvh; }
+}
+@media (max-width: 480px) {
+  .lc-masthead { padding: 1.35rem 1.1rem; border-radius: 12px; }
+  .lc-mast-art { width: 62%; opacity: .15; }
+  .lc-mast-copy h1 { font-size: 3.45rem; }
+  .lc-deck { max-width: 19rem; font-size: .95rem; }
+  .lc-library-tools { align-items: stretch; }
+  #app .lc-library-tools button,
+  #app .lc-library-tools .bt-button { flex: 1 1 calc(50% - .5rem); justify-content: center; }
+  .bt-tabs { grid-template-columns: minmax(0, 1fr); }
+  #app .bt-tabs button { min-height: 3.8rem; }
+  .bt-form { padding: 1.1rem; border-radius: 10px; }
+  .bt-outline { min-height: 15rem; }
+  .bt-head { align-items: flex-start; }
+  .bt-head h1.lc-reader-title { max-width: 100%; white-space: normal; }
+  .lc-reader { height: calc(100dvh - 9rem); min-height: 25rem; }
+  .lc-toolbar { gap: .35rem; padding: .5rem; }
+  .lc-workspace { max-height: 11rem; }
+  .lc-epub-toolbar, .lc-epub-tabs { padding: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app button,
+  #app .bt-button,
+  #app .bt-tabs button { transition: none; }
+}
