@@ -820,10 +820,10 @@ test("importance-sampling question states the absolute-continuity support condit
 test("the repeated exactly-one event exercise now tests covariance of indicators", () => {
   const item = allQuestions.find(({ item }) => item.source === "priority-event-04")?.item;
   assert.ok(item);
-  assert.match(item.question, /Cov\\(I_A,I_B\\)/);
+  assert.ok(item.question.includes("Cov(I_A,I_B)"));
   assert.equal(item.answer, 0);
   assert.equal(item.options[0], "−0.02");
-  assert.match(item.explanation, /P\\(A∩B\\)−P\\(A\\)P\\(B\\)=0.20−\\(0.55\\)\\(0.40\\)=−0.02/);
+  assert.ok(item.explanation.includes("P(A∩B)−P(A)P(B)=0.20−(0.55)(0.40)=−0.02"));
 });
 
 
@@ -833,7 +833,7 @@ test("the inclusion-exclusion assessment combines exact counting with conditioni
   assert.match(item.question, /conditional on it not being divisible by 2 or 3/);
   assert.equal(item.answer, 0);
   assert.equal(item.options[0], "266/333 ≈ 0.799");
-  assert.match(item.explanation, /P\\(not divisible by 5 \\| D\\) = \\|N\\|\\/\\|D\\| = 266\\/333/);
+  assert.ok(item.explanation.includes("P(not divisible by 5 | D) = |N|/|D| = 266/333"));
 });
 
 
@@ -843,7 +843,7 @@ test("the permutation bank includes a distinct cycle-type counting problem", () 
   assert.match(item.question, /exactly one 2-cycle and one 4-cycle/);
   assert.equal(item.numericAnswer.value, 0.125);
   assert.match(item.explanation, /15·6=90/);
-  assert.match(item.explanation, /\\(4−1\\)!/);
+  assert.ok(item.explanation.includes("(4−1)!"));
 });
 
 
@@ -853,7 +853,7 @@ test("the event-union assessment conditions correctly on at least one event occu
   assert.match(item.question, /Given that at least one of A and B occurs/);
   assert.equal(item.answer, 0);
   assert.equal(item.options[0], "5/6 ≈ 0.833");
-  assert.match(item.explanation, /0.5\\/0.6=5\\/6/);
+  assert.ok(item.explanation.includes("0.5/0.6=5/6"));
 });
 
 
