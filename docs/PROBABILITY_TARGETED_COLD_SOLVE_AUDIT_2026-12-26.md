@@ -403,3 +403,20 @@ Both complete lesson banks were independently solved:
 | M42 | The coarse partition {same,different} cannot distinguish the sum-7 subset inside “different”; the sample space is insufficient for that event. |
 
 **Updated targeted audit total: 238 questions across twenty complete lesson banks.** The regression test pins all nine keys and the relevant elementary-outcome counts.
+
+
+## 20. Discrete distributions and stochastic order — 9/9
+
+| Source | Independent derivation / result |
+|---|---|
+| ch5-transform-many-to-one | Y=1 for X∈{1,3}; probability 0.2+0.3=0.5. |
+| new-K29 | By head-tail symmetry, P(H>50)=[1−P(H=50)]/2≈0.4602. |
+| ch5-discrete-hazard | h(2)=P(T=2|T≥2)=[S(1)−S(2)]/S(1)=0.18/0.9=0.2. |
+| ch5-var-quantile | F(0)=0.90<0.95≤F(1)=0.96, so the 95% quantile is 1. |
+| ch5-stochastic-order | The shifted support gives F_X(x)≤F_Y(x) for every x; X first-order stochastically dominates Y. |
+| ch5-uniform-residue | Conditional on Y, exactly one of five equally likely residues of X makes X+Y≡0 mod 5; probability 1/5. |
+| ch5-records | Unsigned Stirling number c(4,2)=11 counts permutations with two left-to-right records; probability 11/24. |
+| ch5-distinct-dice | Exactly two distinct faces: 6 choices for the repeated face, 5 for the singleton, 3 singleton positions; 90/216=5/12. |
+| new-F50 | Comparing Ali's first ten tosses with Bob's ten gives symmetric lead/tie cases; Ali's eleventh toss converts half the tie cases to wins, yielding exactly 1/2. |
+
+**Updated targeted audit total: 247 questions across twenty-one complete lesson banks.** The new test pins all nine answer keys and checks the discrete hazard, stochastic-order and counting identities.
