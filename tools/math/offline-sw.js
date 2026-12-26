@@ -206,6 +206,14 @@ async function sendPackStatus(port) {
   send(port, { type: 'PACK_STATUS', ready: true, canRemove: true, ...(await marker.json()) });
 }
 
+// The server redirects /index.html to the folder, and browsers refuse to open a
+// page from a reply marked as redirected. Copy it into a plain reply.
+function unredirected(response) {
+  return response.redirected
+    ? new Response(response.body, { status: response.status, statusText: response.statusText, headers: response.headers })
+    : response;
+}
+
 self.addEventListener('install', event => event.waitUntil((async () => {
   // Cache reviewed app/runtime assets automatically on first visit and worker updates.
   const complete = await downloadPack(null);
@@ -240,7 +248,7 @@ self.addEventListener('fetch', event => {
     if (!allowed.has(requestUrl.pathname)) return fetch(request);
     const active = await findActiveCache();
     const cached = active && await active.match(request, { ignoreSearch: true });
-    if (cached) return cached;
+    if (cached) return unredirected(cached);
     return fetch(request);
   })());
 });
