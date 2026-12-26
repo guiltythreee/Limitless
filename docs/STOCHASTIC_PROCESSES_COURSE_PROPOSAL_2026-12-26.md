@@ -77,7 +77,7 @@ The sequence is cumulative, but the lesson files must make their local entry req
 | 2 | Lesson 1 | Conditional expectation, discrete-time martingales, and convergence in (L²) |
 | 3 | Lessons 1–2 | One- and multivariable Taylor calculus; conditional expectation and Itô-integral isometry |
 | 4 | Lessons 1–3 | ODE integrating factors, conditional expectation, Itô formula and stochastic-integral admissibility |
-| 5 | Lessons 1–4 | Generator/forward-equation basics and the scale/speed or boundary-classification result used for the Feller test; this boundary theory must be introduced or explicitly supplied as a bridge |
+| 5 | Lessons 1–4 | Generator and forward-equation bridge is introduced in Lesson 5; scale/speed boundary classification is derived there and cross-checked against a specialist diffusion reference |
 | 6 | Lessons 1–3 (Lesson 4 is useful, not logically essential) | Discrete-time martingales, stopping times, conditional expectation and uniform integrability |
 | 7 | Lessons 2–3 and 6 | Radon–Nikodym theorem, conditional-expectation density process, continuous local martingales and stochastic exponentials |
 | 8 | Lessons 6–7 | Finite-dimensional linear algebra/separation; semimartingale and admissible-strategy vocabulary for the stated FTAP theorem |
