@@ -1,0 +1,280 @@
+# Stochastic Processes — Lesson 5 Draft
+## Nonlinear diffusions and boundary behaviour: the CIR process
+
+> **Status:** curriculum draft for review. This file is not registered, routed, published, or counted as learner-facing course readiness.
+
+## Learning objectives
+
+By the end of this lesson, a learner should be able to:
+
+1. Explain why a state-dependent diffusion coefficient changes the boundary behaviour of an SDE.
+2. State the Cox–Ingersoll–Ross (CIR) equation and identify its parameter restrictions and state space.
+3. Distinguish non-negativity, strict positivity, and attainability of a boundary.
+4. State and interpret the Feller condition, including the equality case.
+5. Derive the invariant Gamma density from the stationary forward equation and verify its moments.
+6. Explain why a stationary distribution does not imply that every initial condition is stationary.
+7. Compare square-root diffusions with additive-noise Ornstein–Uhlenbeck processes without transferring invalid conclusions between them.
+
+## 1. Why boundary behaviour needs its own analysis
+
+For an SDE on the real line,
+\[
+dX_t=b(X_t)dt+\sigma(X_t)dW_t,
+\]
+the coefficient functions influence both local motion and the possibility of reaching the edge of a proposed state space.
+
+The Ornstein–Uhlenbeck process has additive noise:
+\[
+dX_t=\kappa(\theta-X_t)dt+\eta dW_t.
+\]
+Even if it starts positive, its Gaussian noise can take it below zero. A Gaussian state variable has no built-in positivity constraint.
+
+A square-root diffusion behaves differently. Its noise amplitude decreases as the state approaches zero. This can preserve non-negativity, but it does not automatically make zero unreachable. Those are separate mathematical questions:
+
+- **Non-negativity:** \(X_t\geq 0\) for all \(t\), almost surely.
+- **Strict positivity from \(x_0>0\):** \(X_t>0\) for every finite \(t\), almost surely.
+- **Boundary attainability:** whether the process starting in the interior can hit the boundary in finite time with positive probability.
+
+Do not use these phrases interchangeably.
+
+## 2. The CIR model and its parameters
+
+The CIR process is the solution of
+\[
+\boxed{dX_t=\kappa(\theta-X_t)dt+\sigma\sqrt{X_t}\,dW_t,}
+\qquad X_0=x_0\geq 0,
+\]
+with parameters
+\[
+\kappa>0,\qquad \theta\geq 0,\qquad \sigma>0.
+\]
+
+Here:
+- \(\kappa\) controls the strength of the mean-reverting drift;
+- \(\theta\) is the long-run mean level when the usual ergodic conditions hold;
+- \(\sigma\) controls the magnitude of the state-dependent noise;
+- \(x_0\) is the initial state.
+
+The square root is defined on the non-negative half-line, which is the intended state space. The drift at zero is \(\kappa\theta\), while the diffusion coefficient at zero is zero.
+
+The coefficient \(x\mapsto \sigma\sqrt{x}\) is not locally Lipschitz at zero. Consequently, the global Lipschitz theorem from Lesson 4 cannot simply be applied at the boundary. This failure of a sufficient theorem's hypothesis is not a proof of non-existence or non-uniqueness.
+
+For the standard CIR parameter range above, there is a unique non-negative strong solution. The square-root coefficient's \(1/2\)-Hölder regularity, together with the drift structure, is important to the relevant existence and pathwise-uniqueness results. The theorem is more specialised than the global Lipschitz criterion; one must not claim it follows from that criterion.
+
+## 3. Non-negativity versus strict positivity
+
+For \(\theta>0\), the drift at zero is strictly positive:
+\[
+b(0)=\kappa\theta>0,
+\]
+whereas the instantaneous diffusion coefficient vanishes:
+\[
+\sigma\sqrt{0}=0.
+\]
+
+This structure is consistent with a process that is constrained to the non-negative half-line and is pushed upward by its drift when near zero. It does **not** by itself prove that a path starting above zero can never reach zero. Whether it can reach the boundary depends on the balance between mean reversion and noise.
+
+The decisive dimensionless ratio is
+\[
+\nu=\frac{2\kappa\theta}{\sigma^2}.
+\]
+
+For a process started at \(x_0>0\):
+
+- If \(\nu\geq 1\), equivalently \(2\kappa\theta\geq\sigma^2\), zero is unattainable. The process remains strictly positive at every finite time almost surely.
+- If \(0<\nu<1\), equivalently \(0<2\kappa\theta<\sigma^2\), zero is attainable. The process nevertheless remains non-negative; reaching zero does not mean it crosses into negative values.
+
+The equality case belongs to the unattainable regime. It is not a boundary between strict positivity and possible negativity: both regimes preserve non-negativity.
+
+When \(\theta=0\), the usual positive-shape Gamma stationary law discussed below does not apply. In this case zero is absorbing: if the process reaches zero, both drift and diffusion coefficients vanish there. This degenerate case should not be silently folded into the \(0<\nu<1\), \(\theta>0\) description.
+
+The Feller condition is therefore a condition for **inaccessibility of zero from the interior**, not the condition that makes the process non-negative.
+
+## 4. Where the Feller threshold comes from
+
+A useful way to understand the threshold is through the one-dimensional diffusion boundary test.
+
+For a diffusion with drift \(b(x)\) and variance coefficient \(a(x)=\sigma(x)^2\), a scale density on the interior is, up to a positive multiplicative constant,
+\[
+s'(x)=\exp\left(-\int^x\frac{2b(y)}{a(y)}\,dy\right).
+\]
+
+For CIR,
+\[
+b(x)=\kappa(\theta-x),\qquad a(x)=\sigma^2x.
+\]
+Thus
+\[
+\frac{2b(x)}{a(x)}
+=\frac{2\kappa\theta}{\sigma^2x}-\frac{2\kappa}{\sigma^2}.
+\]
+Integrating and exponentiating gives
+\[
+s'(x)=C x^{-\nu}\exp\left(\frac{2\kappa}{\sigma^2}x\right),
+\qquad \nu=\frac{2\kappa\theta}{\sigma^2},
+\]
+for some constant \(C>0\).
+
+Near zero, the exponential factor tends to one, so the scale density behaves like \(x^{-\nu}\). Its integral near zero changes behaviour at \(\nu=1\):
+\[
+\int_0^\varepsilon x^{-\nu}\,dx
+\begin{cases}
+<\infty,&\nu<1,\\
+=\infty,&\nu\geq 1.
+\end{cases}
+\]
+
+This is the source of the Feller threshold. A complete boundary classification uses the scale and speed tests together; the scale integral alone should not be presented as a universal boundary theorem. For the CIR coefficients, the full classification yields the attainability statements in the preceding section.
+
+**Interpretation:** increasing \(\kappa\theta\) strengthens the upward drift near zero; increasing \(\sigma^2\) strengthens the local variance relative to that drift. The threshold compares these effects.
+
+## 5. The generator and stationary forward equation
+
+For a sufficiently smooth test function \(f\), the infinitesimal generator of the CIR diffusion is
+\[
+\mathcal L f(x)
+=\kappa(\theta-x)f'(x)
++\frac12\sigma^2x f''(x).
+\]
+
+If a stationary distribution has a smooth density \(p\) on \(x>0\), the stationary Fokker–Planck equation is
+\[
+0=-\frac{d}{dx}\bigl(\kappa(\theta-x)p(x)\bigr)
++\frac12\frac{d^2}{dx^2}\bigl(\sigma^2x p(x)\bigr).
+\]
+
+Equivalently, the probability current
+\[
+J(x)=\kappa(\theta-x)p(x)
+-\frac12\frac{d}{dx}\bigl(\sigma^2x p(x)\bigr)
+\]
+is constant in \(x\). For the invariant probability density on the positive half-line, use the zero-current solution:
+\[
+\kappa(\theta-x)p(x)
+-\frac{\sigma^2}{2}\frac{d}{dx}(xp(x))=0.
+\]
+
+This zero-current condition is the appropriate stationary, non-flux solution; it is not a boundary condition to impose indiscriminately on every transient density or every diffusion.
+
+Rearrange:
+\[
+\frac{d}{dx}(xp(x))
+=\frac{2\kappa}{\sigma^2}(\theta-x)p(x).
+\]
+Let \(q(x)=xp(x)\), so \(p(x)=q(x)/x\). Then
+\[
+\frac{q'(x)}{q(x)}
+=\frac{2\kappa\theta}{\sigma^2x}
+-\frac{2\kappa}{\sigma^2}.
+\]
+Integrating,
+\[
+\log q(x)
+=\nu\log x-\frac{2\kappa}{\sigma^2}x+C_0.
+\]
+Therefore
+\[
+p(x)=C_1x^{\nu-1}
+\exp\left(-\frac{2\kappa}{\sigma^2}x\right),
+\qquad x>0.
+\]
+
+Normalising with the Gamma integral gives
+\[
+\boxed{
+p(x)=
+\frac{\beta^\nu}{\Gamma(\nu)}
+x^{\nu-1}e^{-\beta x},
+\quad x>0,
+\qquad
+\nu=\frac{2\kappa\theta}{\sigma^2},
+\quad
+\beta=\frac{2\kappa}{\sigma^2}.
+}
+\]
+
+Thus, when \(\theta>0\), the invariant distribution is Gamma with:
+- shape \(\nu=2\kappa\theta/\sigma^2\);
+- rate \(\beta=2\kappa/\sigma^2\);
+- equivalently, scale \(1/\beta=\sigma^2/(2\kappa)\).
+
+The density is integrable for every \(\nu>0\). In particular, a Gamma invariant density exists even when \(0<\nu<1\) and zero is attainable. The density may diverge as \(x\downarrow0\) in that regime, but an integrable density singularity is not a point mass at zero.
+
+For \(\theta=0\), \(\nu=0\) and this normalised Gamma formula is invalid. The absorbing state at zero has invariant distribution concentrated at zero.
+
+## 6. Moments and the meaning of the long-run level
+
+For a Gamma random variable with shape \(\nu\) and rate \(\beta\),
+\[
+\mathbb E[X]=\frac{\nu}{\beta}=\theta,
+\qquad
+\operatorname{Var}(X)=\frac{\nu}{\beta^2}
+=\frac{\theta\sigma^2}{2\kappa}.
+\]
+
+These are moments of the invariant distribution. They also agree with the long-run moment limits of the CIR process under the standard parameter conditions.
+
+The first moment can be checked directly from the SDE. Taking expectations, with the required integrability,
+\[
+m'(t)=\kappa(\theta-m(t)),\qquad m(0)=x_0.
+\]
+Solving,
+\[
+\boxed{\mathbb E[X_t]=\theta+(x_0-\theta)e^{-\kappa t}.}
+\]
+
+The mean converges to \(\theta\), but this calculation alone does not prove convergence of the full distribution or stationarity. The invariant density is a separate result. When \(\theta>0\), the CIR diffusion is ergodic with the Gamma invariant law above.
+
+A stationary process must start with its invariant distribution. Starting at a fixed value \(x_0\) generally gives a transient process whose distribution approaches the invariant law; it is not stationary at finite times merely because the invariant law exists.
+
+## 7. CIR compared with OU
+
+| Property | Ornstein–Uhlenbeck | CIR |
+|---|---|---|
+| Drift | \(\kappa(\theta-x)\) | \(\kappa(\theta-x)\) |
+| Diffusion coefficient | Constant \(\eta\) | State-dependent \(\sigma\sqrt{x}\) |
+| Natural state space | \(\mathbb R\) | \([0,\infty)\) |
+| Can a path starting positive become negative? | Yes | No |
+| Can it hit zero from \(x_0>0\)? | Zero is not a special boundary | Depends on the Feller condition |
+| Invariant law for \(\kappa>0\) | Gaussian | Gamma when \(\theta>0\) |
+
+The same linear mean-reverting drift does not imply the same state-space behaviour. The diffusion coefficient matters.
+
+## 8. Common failure modes
+
+- **“The Feller condition makes CIR non-negative.”** Incorrect. Non-negativity holds in the standard CIR model across the parameter regimes described here; the Feller condition determines whether zero is attainable from a positive initial state.
+- **“If the Feller condition fails, CIR becomes negative.”** Incorrect. Failure means zero can be reached, not that the process crosses into negative values.
+- **“Equality fails the condition.”** Incorrect. The condition is \(2\kappa\theta\geq\sigma^2\), including equality.
+- **“The square-root coefficient is Lipschitz at zero.”** It is not. The global Lipschitz theorem from Lesson 4 cannot be invoked as written.
+- **“A singular density at zero is an atom at zero.”** Incorrect. For \(0<\nu<1\), the Gamma density diverges at zero but remains integrable; this is not a point mass.
+- **“The stationary Gamma law applies when \(\theta=0\).”** Incorrect. Its shape parameter is then zero; the absorbing state at zero must be treated separately.
+- **“The mean tends to \(\theta\), so the process is stationary.”** Incorrect. A limiting mean is not a proof of stationarity or convergence in distribution.
+- **“The scale density alone proves the full boundary classification.”** Incomplete. The full one-dimensional boundary test uses scale and speed information; the CIR classification is a model-specific conclusion.
+
+## 9. Checkpoint problems
+
+1. Write the CIR SDE and state the parameter restrictions. Identify its drift and instantaneous variance functions.
+2. Explain, without using the Feller condition as a synonym, the difference between non-negativity and strict positivity.
+3. For each parameter triple below, classify whether zero is attainable from \(x_0>0\), and state whether the process can become negative:
+   - (a) \(\kappa=2,\theta=1,\sigma=2\);
+   - (b) \(\kappa=1,\theta=1,\sigma=2\);
+   - (c) \(\kappa=3,\theta=1,\sigma=\sqrt 6\).
+   Justify the equality case.
+4. Starting from the generator, write the stationary Fokker–Planck equation. Derive the zero-current ODE and solve it without skipping the normalisation step.
+5. Show that the Gamma density has mean \(\theta\) and variance \(\theta\sigma^2/(2\kappa)\). Explain why these are invariant-law moments rather than automatically the moments of \(X_t\) for every initial condition.
+6. Take expectations in the CIR SDE and derive \(\mathbb E[X_t]=\theta+(x_0-\theta)e^{-\kappa t}\). State the integrability justification needed to exchange expectation and the stochastic integral.
+7. For \(0<\nu<1\), the stationary density diverges at zero. Prove that it is nevertheless integrable near zero, and explain why this does not establish a positive atom at zero.
+8. A learner claims: “Since \(\sqrt{x}\) is not Lipschitz at zero, CIR cannot have a unique strong solution.” Explain the logical error and identify the kind of specialised regularity theorem needed to settle the question.
+9. Compare the OU and CIR processes with the same \(\kappa,\theta\). Explain why matching drift and long-run mean do not imply matching support, boundary behaviour, or invariant distributions.
+10. Consider the degenerate case \(\theta=0\). Explain why the Gamma calculation breaks down and analyse what happens after the process reaches zero.
+
+## Author verification notes
+
+- Parameter convention is fixed throughout: \(\kappa>0,\theta\geq0,\sigma>0\), with diffusion coefficient \(\sigma\sqrt{x}\) and variance coefficient \(\sigma^2x\).
+- Feller threshold is \(2\kappa\theta\geq\sigma^2\), equivalently \(\nu\geq1\). Equality is included in the zero-unattainable regime for a process started at \(x_0>0\).
+- For \(0<\nu<1\), zero is attainable from the interior but the standard CIR solution remains non-negative. Do not describe this as crossing or becoming negative.
+- The \(\theta=0\) case is kept separate: zero is absorbing, and the positive-shape Gamma density is not defined.
+- The stationary density derivation uses the zero-current stationary solution and is normalised as Gamma(shape \(\nu\), rate \(2\kappa/\sigma^2\)). Its mean and variance are checked against the standard Gamma moments.
+- The first-moment ODE is a separate check; it is not used as a substitute for proving the invariant distribution.
+- No finance-specific pricing or short-rate application is introduced; those remain in Quant Trading.
+- No external text, exercises, solutions, code, or figures are copied.
