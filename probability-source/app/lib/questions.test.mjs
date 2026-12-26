@@ -257,8 +257,8 @@ test("mutually exclusive event explanations handle the null-event edge case", ()
   const item = bySource.get("priority-me-07");
   assert.ok(item);
   assert.equal(item.answer, 0);
-  assert.match(item.explanation, /if P\\(B\\)>0/);
-  assert.match(item.explanation, /if P\\(B\\)=0/);
+  assert.ok(item.explanation.includes("if P(B)>0"));
+  assert.ok(item.explanation.includes("if P(B)=0"));
 });
 
 test("defect-category complement question states that the categories are not exhaustive", () => {
@@ -267,5 +267,5 @@ test("defect-category complement question states that the categories are not exh
   assert.ok(item);
   assert.equal(item.answer, 1);
   assert.match(item.question, /An item may have none of them/);
-  assert.match(item.explanation, /complement, 0\\.85/);
+  assert.ok(item.explanation.includes("complement, 0.85"));
 });
