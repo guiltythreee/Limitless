@@ -396,7 +396,7 @@
 .semester-four-card h3{min-height:2.8em;margin:.5rem 0 1rem;color:var(--paper);font:500 1.18rem/1.35 Georgia,serif}
 .semester-four-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.7rem;padding-top:.8rem;border-top:1px solid var(--line)}
 .semester-four-meta div{display:grid;gap:.2rem}
-.semester-four-meta span{color:var(--faint);font-size:.62rem}
+.semester-four-meta span{color:var(--faint);font-size:.75rem}
 .semester-four-meta strong{color:var(--body);font-size:.83rem;font-variant-numeric:tabular-nums}
 .semester-four-note{margin:1rem 0 0;color:var(--faint);font-size:.75rem;line-height:1.6}
 @media(max-width:760px){.semester-four-grid{grid-template-columns:1fr}}
