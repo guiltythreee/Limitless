@@ -1281,7 +1281,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "1/6"
       ],
       "answer": 0,
-      "explanation": "Answer (A). The chord is longer than 3 iff its midpoint is within distance 1/2 of the centre: area ratio (π/4)/π = 1/4. Why the others are wrong: (B) This is the answer for the “two random endpoints” model. (C) This is the answer for the “random distance along a radius” model. (D) No standard model gives 1/6.",
+      "explanation": "Answer (A). The chord is longer than √3 iff its midpoint is within distance 1/2 of the centre: area ratio (π/4)/π = 1/4. Why the others are wrong: (B) This is the answer for the “two random endpoints” model. (C) This is the answer for the “random distance along a radius” model. (D) No standard model gives 1/6.",
       "difficulty": "medium",
       "source": "M21"
     },
