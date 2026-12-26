@@ -241,8 +241,13 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     const list = el('div', 'lc-workspace-list');
     for (const item of items) {
       const label = workspaceItemLabel(item);
-      const entry = button(`Page ${item.page} · ${label.slice(0, 110)}`, `Go to page ${item.page}`, () => goTo(item.page, item.kind === 'note' ? item.id : null));
+      const entry = button(`Page ${item.page}`, `Go to page ${item.page}: ${label.slice(0, 180)}`, () => goTo(item.page, item.kind === 'note' ? item.id : null));
       entry.classList.add('lc-workspace-item');
+      entry.setAttribute('aria-label', `Page ${item.page}. ${label}`);
+      entry.title = label;
+      const pageLabel = el('span', 'lc-workspace-page', `Page ${item.page}`);
+      const preview = el('span', 'lc-workspace-preview', label);
+      entry.replaceChildren(pageLabel, preview);
       list.append(entry);
     }
     workspace.append(list);
