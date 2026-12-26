@@ -109,15 +109,17 @@ export async function openEpubViewer(host, {
     const progressLabel = el('span', { class: 'lc-epub-progress-label' }, '0%');
     const progressRow = el('div', { class: 'lc-epub-progress-row' }, progress, progressLabel);
 
+    let requestedTocHref = '';
     const chapterSelect = el('select', { class: 'lc-epub-chapters', 'aria-label': 'Go to chapter' });
     chapterSelect.append(el('option', { value: '' }, 'Contents'));
     toc.forEach(item => chapterSelect.append(el('option', { value: item.href }, `${'— '.repeat(item.depth)}${item.label}`)));
     async function navigateToTocItem(href) {
       const item = toc.find(entry => entry.href === href);
       if (!item) return;
-      console.info('[Lectern EPUB debug] navigate requested', JSON.stringify({ href: item.href, label: item.label }));
+      requestedTocHref = item.href;
+      title.textContent = item.label;
+      chapterSelect.value = item.href;
       await rendition.display(item.href);
-      console.info('[Lectern EPUB debug] navigate resolved', JSON.stringify({ href: item.href, label: item.label, title: title.textContent, current: currentLocation(rendition) }));
       // epub.js can report a CFI location before its href is normalized to the
       // navigation document. Keep the chapter label tied to the completed
       // navigation request, then let subsequent relocations refine it.
@@ -367,7 +369,9 @@ export async function openEpubViewer(host, {
           list.append(el('p', { class: 'lc-epub-empty' }, 'This book does not provide a table of contents.'));
         } else {
           for (const item of toc) {
-            const activeItem = tocItemForLocation(toc, currentLocation(rendition), book.spine);
+            const activeItem = toc.find(entry => entry.href === requestedTocHref) ||
+              toc.find(entry => entry.href === chapterSelect.value) ||
+              tocItemForLocation(toc, currentLocation(rendition), book.spine);
             const active = activeItem?.href === item.href;
             list.append(el('button', {
               type: 'button',
@@ -424,9 +428,11 @@ export async function openEpubViewer(host, {
     rendition.on('relocated', location => {
       const start = location?.start;
       if (!start?.cfi) return;
-      const matching = tocItemForLocation(toc, start, book.spine) ||
+      const locationMatch = tocItemForLocation(toc, start, book.spine);
+      const requestedMatch = toc.find(item => item.href === requestedTocHref) || null;
+      const matching = requestedMatch || locationMatch ||
         toc.find(item => item.href === chapterSelect.value) || null;
-      console.info('[Lectern EPUB debug] relocated', JSON.stringify({ start: { href: start.href, index: start.index, cfi: start.cfi }, spineHref: book.spine?.spineItems?.[start.index]?.href, matching: matching?.href, selected: chapterSelect.value, label: matching?.label }));
+      if (requestedMatch && locationMatch?.href === requestedMatch.href) requestedTocHref = '';
       title.textContent = matching?.label || (start.href ? start.href.split('/').pop().split('#')[0] : 'Reading');
       if (matching) chapterSelect.value = matching.href;
       if (workspaceKind === 'contents') void renderWorkspace();
