@@ -125,7 +125,9 @@ A first-pass semantic classification of all 82 retained prompts was completed us
 | Mixed advanced problems | 2 | 2.4% | 15% |
 | **Total** | **82** | **100%** | **100%** |
 
-The bank is currently proof- and concept-heavy, with a clear shortage of unfamiliar transfer and mixed advanced synthesis. Multi-step reasoning is close to target. The next quality pass should examine whether some conceptual/routine items are genuinely needed as diagnostics and whether the existing advanced lessons can support stronger transfer/synthesis prompts without importing untaught material. Do not relabel items to improve the percentages and do not add filler to hit quotas. Delete or replace prompts that merely repeat a worked example or test a theorem label without requiring the learner to reason from hypotheses.
+The bank is currently proof- and concept-heavy, with a clear shortage of unfamiliar transfer and mixed advanced synthesis. Multi-step reasoning is close to target. The next quality pass should examine whether some conceptual/routine items are genuinely needed as diagnostics and whether the existing advanced lessons can support stronger transfer/synthesis prompts without importing untaught material. Do not relabel items to improve the percentages and do not add filler to hit quotas.
+
+**Classification refresh required:** after this first-pass count, Lesson 9 checkpoint 5 was upgraded from a one-step OU stability calculation to a multi-part transfer problem deriving the Euler chain's invariant law, stationary variance bias and an experiment that separates discretisation, burn-in and Monte Carlo errors. The total remains 82 prompts, but the category percentages above are now a historical baseline, not a current classification. Reclassify the bank before using those percentages as a readiness measure. Delete or replace prompts that merely repeat a worked example or test a theorem label without requiring the learner to reason from hypotheses.
 
 ### Verification boundary
 
