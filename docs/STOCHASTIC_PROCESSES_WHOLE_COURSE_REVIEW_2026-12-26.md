@@ -103,15 +103,23 @@ The prompt changes and their matching solution-audit changes were committed toge
 
 ### Cognitive-demand status
 
-The bank contains substantial proof, counterexample, multi-step and unfamiliar-application work. It also contains some routine theorem checks and repeated worked-example transformations. A final tagged classification of every prompt against the Limitless target distribution remains outstanding:
-- 10% conceptual understanding;
-- 10% routine foundations;
-- 25% multi-step reasoning;
-- 25% unfamiliar applications;
-- 15% proofs and counterexamples;
-- 15% mixed advanced problems.
+A first-pass semantic classification of all 82 retained prompts was completed using one primary demand category per item. The classification reflects the actual work required, not the author's original labels.
 
-These are targets, not quotas. Do not preserve a weak question to satisfy a percentage. Delete or replace prompts that merely repeat a worked example or test a theorem label without requiring the learner to reason from hypotheses.
+| Primary demand | Actual count | Actual share | Target |
+|---|---:|---:|---:|
+| Conceptual understanding | 19 | 23.2% | 10% |
+| Routine foundations | 13 | 15.9% | 10% |
+| Multi-step reasoning | 20 | 24.4% | 25% |
+| Unfamiliar applications | 9 | 11.0% | 25% |
+| Proofs and counterexamples | 19 | 23.2% | 15% |
+| Mixed advanced problems | 2 | 2.4% | 15% |
+| **Total** | **82** | **100%** | **100%** |
+
+The bank is currently proof- and concept-heavy, with a clear shortage of unfamiliar transfer and mixed advanced synthesis. Multi-step reasoning is close to target. The next quality pass should examine whether some conceptual/routine items are genuinely needed as diagnostics and whether the existing advanced lessons can support stronger transfer/synthesis prompts without importing untaught material. Do not relabel items to improve the percentages and do not add filler to hit quotas. Delete or replace prompts that merely repeat a worked example or test a theorem label without requiring the learner to reason from hypotheses.
+
+### Verification boundary
+
+The nine lesson checkpoint-solution audit documents contain worked derivations for the retained exercises. Their existence establishes solution coverage, not full independent verification under the Mathematics Content Standard. Before publication, each retained answer still needs a genuinely separate check where appropriate (alternative derivation, exact calculation, exhaustive finite-case check or independent numerical experiment), and theorem statements need primary-source verification. Do not describe the whole bank as independently certified.
 
 ## 4. Duplication and ownership review
 
@@ -128,13 +136,13 @@ These are targets, not quotas. Do not preserve a weak question to satisfy a perc
 |---|---|
 | Nine-lesson logical progression | Pass, with explicit local prerequisites retained |
 | Scope boundaries with existing courses | Pass |
-| Checkpoint-solution coverage | Pass as internal audits; not expert/source certification |
+| Checkpoint-solution coverage | Derivations exist for all lessons; second-method verification remains open |
 | CIR boundary derivation | Improved in this PR; specialist-source verification remains |
 | Generator/forward-equation prerequisite bridge | Corrected in this PR; retain source/regularity review |
 | SDE theorem and Yamada–Watanabe source precision | Needs work |
 | Optional-sampling hypothesis precision | Corrected in this PR |
 | Continuous-time FTAP theorem specification | Publication blocker |
 | Numerical convergence/Feynman–Kac theorem precision | Publication blocker |
-| Problem-bank duplication pass | Corrected in this PR; cognitive-demand classification remains outstanding |
+| Problem-bank duplication pass | Corrected in this PR; first-pass cognitive-demand classification completed, transfer/synthesis gap remains |
 
 **Decision:** retain the nine-unit architecture and continue technical corrections. Do not register or publish the subject yet. The next pass should pin primary theorem statements for Lessons 4, 6, 8 and 9, then classify the remaining prompts by actual reasoning demand and finish theorem-source verification. No taxonomy, learner route, assessment registration, progress record or production deployment is authorized by this review.
