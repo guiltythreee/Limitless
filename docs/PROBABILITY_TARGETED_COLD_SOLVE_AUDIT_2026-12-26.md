@@ -1,0 +1,101 @@
+# Probability targeted cold-solve and redundancy audit — 26 December 2026
+
+**Working branch:** `content/probability-priority-prune-20261225`  
+**Scope:** Four complete lesson banks, independently re-solved from the problem statements: Events & operations (12), Random permutations (15), De Morgan/complements (12), and Conditioning/total probability (19).  
+**Total:** 58 active questions. This is a targeted lesson-level audit, not a claim that all 631 active questions have been cold-solved.
+
+## 1. Events and operations — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E6 | If A⊆B, then A∩B=A. |
+| new-E01 | 60+50−20=90 take at least one subject; 10 take neither. |
+| new-E02 | P(A∩B)=0.3+0.4−0.6=0.1; P(exactly one)=0.5; conditional on A∪B gives 0.5/0.6=5/6. |
+| new-E03 | A⊆B implies P(B\A)=P(B)−P(A)=0.2. |
+| new-R11 | Three-set inclusion–exclusion: 50+40+30−20−10−8+5=87. |
+| new-R12 | Three mutually exclusive events have union probability 0.9, so the complement is 0.1. |
+| priority-event-01 | P(A△B)=0.6+0.4−2(0.1)=0.8. |
+| priority-event-02 | Three-set inclusion–exclusion gives 0.5+0.4+0.3−0.2−0.1−0.1+0.05=0.85. |
+| priority-event-03 | B is the disjoint union of A and B\A; independence is not required; difference probability is 0.2. |
+| priority-event-04 | Cov(1_A,1_B)=P(A∩B)−P(A)P(B)=0.20−0.55·0.40=−0.02. |
+| priority-event-05 | 1_A+1_B counts how many of A,B occur: 0, 1 or 2. |
+| priority-event-06 | The union bound gives P(any failure)≤20·0.02=0.40 without independence. |
+
+## 2. Random permutations — 15/15
+
+| Source | Independent derivation / result |
+|---|---|
+| random-permutations-b04 | Derangement recurrence gives D₆=5(D₅+D₄)=5(44+9)=265. |
+| random-permutations-b05 | Exactly two fixed points among five: C(5,2)D₃/5!=20/120=1/6. |
+| random-permutations-b06 | The two recurrences and the limit Dₙ/n!→e⁻¹ are valid; n!/e is not exactly an integer. |
+| new-P16 | Two specified fixed-point events: 1/5+1/5−1/20=7/20. |
+| legacy-238 | At least one fixed point: 1−D₅/5!=19/30. |
+| random-permutations-b07 | Cycle type (2,4): C(6,2)(4−1)!=15·6=90; probability 90/720=1/8. |
+| random-permutations-b08 | Expected number of transpositions is C(n,2)/(n(n−1))=1/2. |
+| random-permutations-b09 | Exactly three fixed points among seven: C(7,3)D₄=35·9=315. |
+| new-N14 | For six fixed-point indicators, individual variances sum to 5/6 and ordered-pair covariances sum to 1/6; total variance is 1. |
+| new-K27 | Expected cycles in a uniform permutation of ten elements is H₁₀≈2.929. |
+| new-F05 | The first/last-seat symmetry in the classic random-seat process gives probability 1/2. |
+| new-P15 | Deleting the ace of spades gives a bijection between favourable 52-card decks and all 51-card orderings; probability 1/52. |
+| new-P17 | The four-candidate stopping rule succeeds with (1/4)(1+1/2+1/3)=11/24≈0.458. |
+| new-K26 | The cycle containing 1 has uniform length 1,…,8; averaging (L−1)/7 gives probability 1/2 that 2 shares its cycle. |
+| new-F04 | Failure occurs iff there is a cycle of length k>50; these events are disjoint with probabilities 1/k, so success is 1−Σ₅₁¹⁰⁰1/k≈0.312. |
+
+## 3. De Morgan and complements — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| new-D01 | P(neither)=1−(0.4+0.5−0.2)=0.3. |
+| new-D02 | 100−(50+20−10)=40 integers are divisible by neither 2 nor 5. |
+| new-D03 | P(not both)=1−0.5·0.3=0.85 under independence. |
+| new-W14 | The die outcomes outside {1,2,3,4} are {5,6}; probability 1/3. |
+| new-W16 | Complement of all three components working: 1−0.9³=0.271. |
+| new-W17 | Conditional inclusion–exclusion: 333 integers avoid 2 and 3; 266 avoid 2, 3 and 5; conditional probability 266/333. |
+| legacy-179 | For independent events, P(at least one)=1−(1−p)ⁿ. |
+| priority-demorgan-01 | At least two components work: 0.504+0.216+0.126+0.056=0.902. |
+| priority-demorgan-02 | No alarm means all sensors work: 0.9·0.8·0.7=0.504. |
+| priority-demorgan-03 | Complement of exactly one: 1−(0.6+0.5−2·0.2)=0.3. |
+| priority-demorgan-04 | Device works iff neither failure occurs: Aᶜ∩Bᶜ=(A∪B)ᶜ. |
+| priority-demorgan-05 | 100−(50+33−16)=33 integers are divisible by neither 2 nor 3. |
+
+## 4. Conditioning and total probability — 19/19
+
+| Source | Independent derivation / result |
+|---|---|
+| ch3-monty-hall | Under the knowing-host protocol, switching wins exactly when the first choice was wrong: 2/3. |
+| ch3-polya-urn | After the first draw, the matching colour has two of three balls; second-draw match probability 2/3. |
+| conditional-b06 | Of eight equally likely three-child outcomes, seven have a girl and four have at least two girls: 4/7. |
+| partitions-total-probability-b04 | Uniform bag choice gives (0.2+0.5+0.9)/3=8/15. |
+| new-P02 | With an ignorant host, the two surviving car locations have equal likelihood after the specified goat reveal: 1/2. |
+| new-N03 | Of 11 ordered outcomes with at least one six, seven have sum at least nine: 7/11. |
+| new-N05 | P(guard says B)=1/6+1/3=1/2; posterior A pardoned is (1/6)/(1/2)=1/3. |
+| new-N06 | A randomly selected child is a boy with probability 1/2 in both the two-boy and one-boy family cases combined; posterior both boys is 1/2. |
+| new-F10 | Conditional on a gold draw, two of the three equally likely gold coins come from the gold-gold box: 2/3. |
+| conditional-b07 | Given the second card is an ace, three of the remaining 51 cards are aces: 3/51=1/17. |
+| conditional-b09 | Conditional probability identities A, B and D are true; reversing the conditioning event in C is not valid in general. |
+| partitions-total-probability-b07 | Average over die result: (1/6)Σₖ₌₁⁶2⁻ᵏ=21/128. |
+| partitions-total-probability-b08 | Shared random coin bias gives E[p²]=(0.04+0.25+0.64)/3=0.31. |
+| partitions-total-probability-b09 | Partition on Tuesday: 0.7·0.7+0.3·0.2=0.55. |
+| new-P01 | Among 196 ordered pairs of child types, 27 meet the Tuesday-boy condition and 13 have two boys: 13/27. |
+| new-P11 | Bayes: (0.30·0.06)/(0.70·0.02+0.30·0.06)=0.5625. |
+| new-N01 | For any specified remaining closed door, the host's random four-door selection leaves it closed with probability 1/5 in both the car-at-first-choice and car-at-that-door cases; posterior is 1/2. |
+| new-K28 | Pólya-urn draws are exchangeable; the unconditional probability the third draw is red remains 1/2. |
+| new-F07 | Craps win probability is 8/36+2(3/36)(1/3)+2(4/36)(2/5)+2(5/36)(5/11)=244/495≈0.4929. |
+
+## Redundancy repairs made
+
+Three repeated exercise patterns were changed into distinct reasoning tasks without changing stable question IDs:
+
+1. The repeated “exactly one of A and B” calculation became a conditional probability question, requiring division by P(A∪B).
+2. A second version of that same calculation became covariance of event indicators, with answer −0.02.
+3. A repeated raw inclusion–exclusion count over multiples of 2, 3 and 5 became a conditional counting problem with answer 266/333.
+4. A second “exactly k fixed points” permutation exercise became a cycle-type (2,4) counting problem, with answer 1/8.
+
+Regression tests pin the changed questions and independently derived results, and the full four lesson banks have source-ID-based cold-solve tests.
+
+## Verification boundary
+
+- The 58 questions above have been independently re-solved in this audit.
+- Existing tests cover additional source-pinned questions and all 41 numeric-response targets, but the remaining active questions have not all been cold-solved.
+- Difficulty labels (68 Easy, 314 Medium, 249 Hard) are not cognitive-demand labels. No six-category cognitive-demand distribution is claimed.
+- This audit does not certify accessibility, first-use experience, or scheduled spaced retrieval.
