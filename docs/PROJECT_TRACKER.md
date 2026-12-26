@@ -1,3 +1,30 @@
+# Current verified checkpoint — 26 December 2026 (Codeforces Explorer merged; Probability held for release authorization)
+
+**Verified main:** `abac54d3e096712d0c7546724764006948a46239` (includes merged PR #1567).  
+**Production deployment:** none. Validation below used CI builds, isolated export assembly and browser audits only.
+
+### Completed on main
+
+- **PR #1567 — Compact Codeforces Problem Explorer:** merged. The first view now prioritizes problems and compact status chips; advanced filters are collapsed; sync messaging is contextual; selection/download is available only when needed. Cross-page bulk selection survives catalogue rerenders and downloads selected problems. Exact-head Playwright acceptance passed, including offline recovery and cross-page selection; the 126-case route/theme/responsive/accessibility audit passed.
+- **PR #1566 — Local-first C++ workspace changes:** merged. The separate optional online-execution fallback is being restored/reconciled in PR #1568; do not treat the removal of Judge0 as the final hybrid-provider design.
+- Previously merged foundations remain in place: discipline accessibility (#1554), Mathematics content standard (#1556), Logical Reasoning export (#1559), and tracker checkpoints (#1564/#1565).
+
+### Active and held work
+
+- **PR #1558 — Probability curation:** Draft/blocked; no merge or deployment authorization. Current head `53d3208836ef124f4557f29f614f78111b8e639f`, based on the current mainline. The curated bank has 631 questions across 63 lesson IDs: 516 retained legacy identities, 51 archived identities, and 115 new questions. The 516/516 legacy cold-solvability review is complete. Three explanation corrections cover the M21 chord factor, the shrinking-interval continuity boundary, and the distinction between likelihood ratio, prior odds and posterior probability. The two removed numeric-expression cases correspond to archived questions. The former 99-question Sequence 07/08 pack was unreachable: all six lesson IDs were already overridden by the canonical final bank in `content/index.ts`; removing those dead shards does not reduce learner-visible questions. Exact-head Probability build, content engine, shared-study/P6 contracts, navigation, all five exports, asset-tree assembly, Python verifiers, workflow security, OSV, JupyterLite and EPUB checks have passed. Exact-head route/theme/accessibility and browser-quality reruns remain in progress. Keep Draft until the user explicitly authorizes release.
+- **PR #1568 — Optional online execution fallback:** Draft. Local WASM remains the primary/offline provider; the existing configurable Judge0-compatible adapter is optional and must not become a mandatory public-hosted dependency. No production endpoint or paid service is authorized.
+- **PR #1557 — Stochastic Processes research:** remains Draft pending independent source and mathematical verification.
+- **PR #1542 — Broad Mathematics curation:** remains held; do not merge wholesale while independent mathematical verification is incomplete.
+
+### Operating constraints
+
+- Keep the single canonical study-registration architecture; do not create parallel discipline registries.
+- Preserve learner attempts, bookmarks, drafts, submissions and offline packages during curation or identity changes.
+- Keep production deployment separate from CI/browser validation and require the release gate plus explicit authorization.
+- Prefer existing open-source components and local/offline execution; no new paid or hosted dependency without approval.
+
+---
+
 # Current verified checkpoint — 26 December 2026 (Probability CI complete; semantic audit still open)
 
 **Verified main before this checkpoint:** `1624e7d8f588e90e46b36d6380750e48cccde808`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
