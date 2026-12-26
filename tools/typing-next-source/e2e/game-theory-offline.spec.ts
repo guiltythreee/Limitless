@@ -60,7 +60,10 @@ test("Game Theory downloads its curriculum and works offline", async ({ browser 
     if (!(await page.locator("#topic-nav .topic-link").first().isVisible())) await page.locator("#game-theory-browse > summary").click();
     await page.locator("#topic-nav .topic-link").first().click();
     await expect(page.locator("#topic-view")).toBeVisible();
-    const firstAnswer = page.locator("#lesson-list .qa-item details").first();
+    const firstLesson = page.locator("#lesson-list details.lesson").first();
+    await firstLesson.locator(":scope > summary").click();
+    await expect(firstLesson).toHaveAttribute("open", "");
+    const firstAnswer = firstLesson.locator(".qa-item details").first();
     await firstAnswer.locator("summary").click();
     await expect(firstAnswer.locator("p")).toBeVisible();
     expect(pageErrors).toEqual([]);
