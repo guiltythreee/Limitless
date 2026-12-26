@@ -89,7 +89,7 @@ jobs:
       - name: Apply revision migration to disposable database
         run: |
           docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
-            < supabase/migrations/20261219_user_progress_compare_and_set.sql
+            < supabase/migrations/20261219000000_user_progress_compare_and_set.sql
 
       - name: Verify the intermediate migration state fails closed
         run: |
@@ -104,7 +104,7 @@ jobs:
       - name: Apply storage allowlist migration to disposable database
         run: |
           docker exec -i limitless-cas-postgres psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres -f - \
-            < supabase/migrations/20261223_enforce_cloud_sync_storage_allowlist.sql
+            < supabase/migrations/20261223000000_enforce_cloud_sync_storage_allowlist.sql
 
       - name: Apply restore-generation fence migration to disposable database
         run: |
