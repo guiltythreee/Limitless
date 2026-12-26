@@ -1,3 +1,27 @@
+# Current verified checkpoint — 26 December 2026 (Semester 4 authored lesson tranche 2)
+
+**Branch:** `draft/metallurgy-semester-4-curriculum-20261226`.  
+**Lesson tranche commit:** `523ada0cb6ba16461bcb7d416166c3ef136c16db`.  
+**Review PR:** [#1586](https://github.com/guiltythreee/Limitless/pull/1586).
+
+## Authored teaching content added
+
+- Added `docs/METALLURGY_SEMESTER_4_LESSON_DRAFTS_02.md`.
+- Added lesson 2 for each course: MT251 laminar momentum transport; MT252 isomorphous binary systems; MT253 liberation/beneficiation; MT254 X-ray generation and powder diffraction; MT255 thermal analysis; MT256 pressure and flow measurement.
+- Each lesson includes four teaching sections, equations, two worked examples, six solved practice items and a checkpoint.
+- Included a numerical audit record. Calculations use stated assumptions and illustrative data.
+
+## Cumulative authored coverage
+
+- Two of six planned lessons drafted for each of six courses: 12 lesson drafts total.
+- 24 worked examples, 72 solved practice items and 12 cumulative checkpoints across the two tranches.
+- Remaining target: 24 lessons, 48 additional worked examples and 144 additional solved practice items, plus course-specific lab/project data and assessment design.
+- Still documentation-only: native course manifests/routes, lesson data files, practice bank registration, course quality profiles and learner-facing integration have not been implemented.
+
+No runtime code, learner progress, generated exports or production deployment changed.
+
+---
+
 # Current verified checkpoint — 26 December 2026 (Semester 4 authored lesson tranche)
 
 **Branch:** `draft/metallurgy-semester-4-curriculum-20261226`.  
