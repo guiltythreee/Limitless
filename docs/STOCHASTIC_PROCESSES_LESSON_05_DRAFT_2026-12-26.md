@@ -19,7 +19,7 @@ By the end of this lesson, a learner should be able to:
 
 **Required:** Lessons 1–4; Probability: conditional-expectation, brownian-motion, martingales; Calculus: derivatives, integrals, odes.
 
-Learners should understand Itô's formula, generators and SDE solution concepts. This lesson introduces the CIR-specific scale-density calculation. The scale integral alone is not a complete boundary classification: the speed-measure test and the precise boundary theorem used to conclude attainability must be stated or cited in the final teaching version.
+Learners should understand Itô's formula and SDE solution concepts. The generator and forward equation are introduced explicitly in this lesson before they are used for the invariant-density calculation. The scale integral alone is not a complete boundary classification: the speed-measure test and the precise boundary theorem used to conclude attainability must be stated or cited in the final teaching version.
 
 ## 1. Why boundary behaviour needs its own analysis
 
@@ -158,6 +158,30 @@ The scale/speed test is a standard one-dimensional diffusion theorem; the model-
 **Interpretation:** increasing \(\kappa\theta\) strengthens the upward drift near zero; increasing \(\sigma^2\) strengthens the local variance relative to that drift. The threshold compares these effects.
 
 ## 5. The generator and stationary forward equation
+
+The generator is the local drift of a smooth test function of the diffusion. If
+\[
+dX_t=b(X_t)dt+\sqrt{a(X_t)}\,dW_t,
+\]
+Itô's formula gives
+\[
+df(X_t)=\left(b(X_t)f'(X_t)+\frac12a(X_t)f''(X_t)\right)dt
++f'(X_t)\sqrt{a(X_t)}\,dW_t.
+\]
+This motivates the generator
+\[
+\mathcal Lf(x)=b(x)f'(x)+\frac12a(x)f''(x).
+\]
+The forward equation is the adjoint statement for the law of \(X_t\): if \(p(t,x)\) is a sufficiently regular density and boundary terms are controlled, integration by parts in
+\(\frac{d}{dt}E[f(X_t)]=E[\mathcal Lf(X_t)]\)
+gives
+\[
+\partial_t p(t,x)=-\partial_x(b(x)p(t,x))
++\frac12\partial_{xx}(a(x)p(t,x)).
+\]
+A stationary density has no time dependence, so it solves the stationary version of this equation. These regularity and boundary assumptions matter; the formal adjoint calculation is not by itself an existence theorem for a density.
+
+For the CIR process, \(b(x)=\kappa(\theta-x)\) and \(a(x)=\sigma^2x\). Thus the generator and stationary forward equation are obtained as follows.
 
 For a sufficiently smooth test function \(f\), the infinitesimal generator of the CIR diffusion is
 \[
