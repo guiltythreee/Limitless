@@ -79,6 +79,7 @@
         item.appendChild(node("p", "", issue.owner + ": " + issue.message));
         if (issue.diagnostic) {
           const technical = node("details", "cf-storage-health__technical");
+          technical.open = true;
           technical.appendChild(node("summary", "", "Technical details"));
           technical.appendChild(node("pre", "cf-storage-health__diagnostic", issue.diagnostic));
           item.appendChild(technical);
