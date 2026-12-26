@@ -1276,3 +1276,26 @@ test("independent cold-solve audit covers multinomial coefficients and category 
   assert.equal(-12 * (1 / 6) * (1 / 6), -1 / 3);
   assert.ok(Math.abs((90 * 4 ** 2) / 6 ** 6 - 0.030864197530864196) < 1e-12);
 });
+
+
+test("independent cold-solve audit covers union bounds and symmetric-difference identities", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    E73: 2, M16: 2, E32: 0, M5: 1, M6: 3, M7: 1,
+    M28: 3, M30: 1, M31: 1, M41: 1, M47: 0, M48: 0
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  assert.ok(Math.abs(0.1 + 0.2 + 0.15 + 0.05 - 0.5) < 1e-12);
+  assert.ok(Math.abs(0.5 + 0.6 - 0.8 - 0.3) < 1e-12);
+  assert.ok(Math.abs(1.5 - 3 * 0.2 + 0.1 - 1) < 1e-12);
+  assert.ok(Math.abs(1.5 - 2 * 0.2 * 3 + 3 * 0.1 - 0.6) < 1e-12);
+  assert.equal(1 - 4 * 0.05, 0.8);
+  assert.ok(Math.abs(5 * 0.2 - 10 * 0.02 - 0.8) < 1e-12);
+  assert.ok(Math.abs((0.8 + 0.7) - 2 * 0.7 - 0.1) < 1e-12);
+  assert.ok(Math.abs((0.8 + 0.7) - 2 * 0.5 - 0.5) < 1e-12);
+  assert.equal(1 - 0.7, 0.3);
+  assert.equal(0.8 + 0.7 - 1, 0.5);
+});
