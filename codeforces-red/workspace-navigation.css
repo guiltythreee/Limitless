@@ -1,7 +1,7 @@
 .cf-workspace-link, .cf-workspace-form button {
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--cf-accent); border-radius: 10px; padding: .65rem 1rem;
-  color: #baf3ff; background: #102b3b; text-decoration: none; font-weight: 600;
+  color: var(--cf-ink); background: var(--cf-panel-strong); text-decoration: none; font-weight: 600;
 }
 .cf-workspace-link:focus-visible, .cf-workspace-form :focus-visible, .cf-workspace-saved a:focus-visible {
   outline: 2px solid var(--cf-accent); outline-offset: 3px;
@@ -14,15 +14,15 @@
 .cf-workspace-picker p { line-height: 1.55; }
 .cf-workspace-form { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 .cf-workspace-form input {
-  min-width: 0; width: min(16rem, 100%); padding: .7rem; border: 1px solid #507086;
-  border-radius: 9px; background: #0a1420; color: var(--cf-ink); font: inherit;
+  min-width: 0; width: min(16rem, 100%); padding: .7rem; border: 1px solid var(--cf-border);
+  border-radius: 9px; background: var(--cf-panel-strong); color: var(--cf-ink); font: inherit;
 }
 .cf-workspace-form button { cursor: pointer; }
 .cf-workspace-form button:disabled { opacity: .55; cursor: wait; }
 .cf-workspace-saved { margin-top: 1rem; }
 .cf-workspace-saved summary { cursor: pointer; font-weight: 600; }
 #workspace-saved-list { display: grid; gap: .55rem; margin-top: .7rem; }
-#workspace-saved-list a { color: #8ae6ff; }
+#workspace-saved-list a { color: var(--cf-accent); }
 @media (max-width: 600px) {
   .cf-workspace-form { align-items: stretch; flex-direction: column; }
   .cf-workspace-form input { width: 100%; box-sizing: border-box; }
