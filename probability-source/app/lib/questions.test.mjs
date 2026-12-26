@@ -967,7 +967,7 @@ test("independent cold-solve audit covers all continuity-of-probability assessme
     assert.ok(items.has(source), source + " must remain in the active bank");
     assert.equal(items.get(source).answer, answer, source + " independently derived answer");
   }
-  const n = 1000;
+  const n = 10000;
   assert.ok(Math.abs((1 - 1 / (n + 1) ** 2) - 1) < 1e-6);
   assert.ok(Math.abs((0.5 + 1 / (2 * n)) - 0.5) < 1e-3);
   assert.ok(Math.abs((1 - 1 / n) - 1) < 1e-3);
