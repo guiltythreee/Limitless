@@ -116,5 +116,35 @@ const rows: DegreeCourse[] = [
 export const DEGREE_COURSES: DegreeCourse[] = rows;
 export const COURSE_CATEGORIES = [...new Set(rows.map((course) => course.category))];
 
+/**
+ * Official suggested semester placement from the NITK 2025 B.Tech plan.
+ * This is programme-catalogue metadata only; it does not register lesson
+ * content or imply that a course has a live learning route.
+ */
+export type ProgrammeSemester = {
+  year: 1 | 2 | 3 | 4;
+  semester: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  courseCodes: readonly string[];
+  focusCourseCodes?: readonly string[];
+  electiveNote?: string;
+};
+
+export const PROGRAMME_SEMESTER_PLAN: readonly ProgrammeSemester[] = [
+  { year: 1, semester: 1, courseCodes: ["MA110", "PH110", "PH111", "EC100", "EE110", "ME110", "ME111", "SM110", "SM111"] },
+  { year: 1, semester: 2, courseCodes: ["CY110", "CY111", "MA111", "CS100", "CS101", "WO110", "MT160", "CV110", "UC100"], focusCourseCodes: ["CY110", "CY111", "MT160"] },
+  { year: 2, semester: 3, courseCodes: ["ME200", "WO200", "MT200", "MT201", "MT202", "MT203"] },
+  { year: 2, semester: 4, courseCodes: ["MT251", "MT252", "MT253", "MT254", "MT255", "MT256"] },
+  { year: 3, semester: 5, courseCodes: ["SM302", "MT300", "MT301", "MT302", "MT303", "MT304", "MT305"] },
+  { year: 3, semester: 6, courseCodes: ["SM300", "MT350", "MT351", "MT352", "MT353", "MT354"], electiveNote: "Programme elective slots are shown in the suggested plan; specific elective courses are not assigned." },
+  { year: 4, semester: 7, courseCodes: ["MT400", "MT401", "MT403", "MT442", "MT440", "MT441", "UC401"], electiveNote: "One programme elective slot is shown; its specific course is not assigned." },
+  { year: 4, semester: 8, courseCodes: ["MT492"], electiveNote: "Programme elective slots are shown in the suggested plan; specific elective courses are not assigned." },
+];
+
+/** Programme-specific electives remain a pool unless the official plan assigns one. */
+export const PROGRAMME_ELECTIVE_POOL = DEGREE_COURSES.filter(
+  (course) => course.category === "Programme Specific Elective",
+);
+
+
 export const HONORS_REQUIREMENT_NOTE =
   "Honors requires at least 15 additional credits from at least five postgraduate courses; the department's DUGC decides the offered courses. Individual PG course options are not listed in the supplied curriculum.";
