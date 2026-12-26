@@ -604,15 +604,15 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "new-W16"
     },
     {
-      "question": "How many of the integers from 1 to 1,000 are divisible by none of 2, 3 and 5?",
+      "question": "An integer is chosen uniformly from 1 to 1,000, conditional on it not being divisible by 2 or 3. What is the probability that it is also not divisible by 5?",
       "options": [
-        "266",
-        "299",
-        "267",
-        "333"
+        "266/333 ≈ 0.799",
+        "266/1000 = 0.266",
+        "299/333 ≈ 0.898",
+        "2/3 ≈ 0.667"
       ],
       "answer": 0,
-      "explanation": "Answer (A). By inclusion-exclusion: 1000 − (500 + 333 + 200) + (166 + 100 + 66) − 33 = 266. Why the others are wrong: (B) Uses 1000 − (500 + 333 + 200) + (166 + 100 + 66) = 299 and leaves out the final term −33 for the multiples of 30. (C) Rounds 1000 × (1/2)(2/3)(4/5) = 266.67 up. The exact count is 266. (D) This is the number of multiples of 3, which has no connection with the count of non-multiples.",
+      "explanation": "Let D be the event that the chosen integer is divisible by neither 2 nor 3, and N the event that it is divisible by none of 2, 3 or 5. Inclusion-exclusion gives |D| = 1000 − 500 − 333 + 166 = 333. For the numerator, |N| = 1000 − 500 − 333 − 200 + 166 + 100 + 66 − 33 = 266. Thus P(not divisible by 5 | D) = |N|/|D| = 266/333 ≈ 0.799. Why the other options are wrong: (B) Divides by the full population rather than conditioning on D. (C) Omits the triple-overlap correction in the numerator. (D) Treats divisibility by 5 as independent of the restriction to integers not divisible by 2 or 3; the exact count must account for the overlaps.",
       "difficulty": "medium",
       "source": "new-W17"
     },
