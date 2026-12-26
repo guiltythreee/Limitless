@@ -93,6 +93,7 @@ const lecternCss = readFileSync(new URL("../tools/lectern/lectern.css", import.m
 const lecternWorker = readFileSync(new URL("../tools/lectern/offline-sw.js", import.meta.url), "utf8");
 const lecternClient = readFileSync(new URL("../tools/lectern/offline.js", import.meta.url), "utf8");
 const codeforcesWorkspaceCss = readFileSync(new URL("../codeforces-red/workspace-navigation.css", import.meta.url), "utf8");
+const codeforcesProblemsCss = readFileSync(new URL("../codeforces-red/codeforces-problems.css", import.meta.url), "utf8");
 const gameTheoryHtml = readFileSync(new URL("../game-theory/index.html", import.meta.url), "utf8");
 const downloadsHtml = readFileSync(new URL("../downloads/index.html", import.meta.url), "utf8");
 const downloadsCss = readFileSync(new URL("../downloads/downloads.css", import.meta.url), "utf8");
@@ -122,6 +123,7 @@ assert.match(lecternWorker, /limitless-lectern-app-v6/);
 assert.match(lecternClient, /limitless-lectern-app-v6/);
 assert.match(codeforcesWorkspaceCss, /html\[data-theme="light"\] \.cf-workspace-picker\s*\{/);
 assert.match(codeforcesWorkspaceCss, /html\[data-theme="light"\] \.cf-workspace-form input\s*\{/);
+assert.match(codeforcesProblemsCss, /#cf-offline-status\{[^}]*max-width:100%[^}]*white-space:normal[^}]*overflow-wrap:anywhere/s);
 assert.match(codeforcesCss, /html\[data-theme="light"\] \.cf-red-page\s*\{\s*background:\s*radial-gradient[\s\S]*var\(--ll-accent\) 12%/);
 assert.match(codeforcesCss, /html\[data-theme="light"\] #cf-home-view \.cr-launch-icpc\{/);
 assert.match(codeforcesCss, /html\[data-theme="light"\] #cf-home-view \.cr-launch-icpc \.cr-launch-copy\{color:var\(--ll-muted\)/);
