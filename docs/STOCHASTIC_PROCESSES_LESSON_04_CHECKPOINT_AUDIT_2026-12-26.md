@@ -1,0 +1,183 @@
+# Stochastic Processes — Lesson 4 checkpoint solution audit
+
+**Status:** internal mathematical verification. These solutions are not registered, routed, published, or exposed to learners.  
+**Scope:** all ten checkpoints in Lesson 4, “Stochastic differential equations: solution concepts, existence, uniqueness, GBM and OU”.
+
+---
+
+## 1. Integral formulation and admissibility
+
+On a filtered probability space carrying a Brownian motion \(W\) relative to \((\mathcal F_t)\), an SDE
+\[
+dX_t=b(t,X_t)dt+\sigma(t,X_t)dW_t,\qquad X_0=\xi
+\]
+means
+\[
+X_t=\xi+\int_0^t b(s,X_s)ds+\int_0^t\sigma(s,X_s)dW_s.
+\]
+The initial value must be \(\mathcal F_0\)-measurable. The drift must be time-integrable, and the diffusion integrand must be predictable (or in an equivalent admissible Itô-integrand class) with locally finite quadratic energy. A common local requirement is
+\[
+\int_0^T|b(s,X_s)|ds+\int_0^T|\sigma(s,X_s)|^2ds<\infty
+\quad\text{a.s.}
+\]
+For a square-integrable global solution, one typically imposes the corresponding expected integrability. The Brownian property is relative to the filtration; marginal normality alone is insufficient.
+
+## 2. Strong/weak solutions and uniqueness notions
+
+A strong solution is constructed on a prescribed filtered probability space with a prescribed Brownian driver and initial condition; it is adapted to that filtration and satisfies the integral equation. A weak solution allows the probability space, filtration and Brownian driver to be part of the construction.
+
+Pathwise uniqueness says that two solutions on the same space, driven by the same Brownian motion and with the same initial condition, are indistinguishable. Uniqueness in law says that any two weak solutions have the same process distribution. The first is a same-noise pathwise comparison; the second is a distributional statement. Neither definition implies the other without an additional theorem.
+
+## 3. Global Lipschitz and linear-growth hypotheses
+
+For all \(t\in[0,T]\) and \(x,y\in\mathbb R\), suppose
+\[
+|b(t,x)-b(t,y)|+|\sigma(t,x)-\sigma(t,y)|\leq L|x-y|
+\]
+and
+\[
+|b(t,x)|^2+|\sigma(t,x)|^2\leq K^2(1+|x|^2).
+\]
+Assume time measurability, Brownian/filtration compatibility, and \(\mathbb E|\xi|^2<\infty\) with \(\xi\in\mathcal F_0\). The standard theorem gives a unique strong solution on every finite horizon, with
+\[
+\mathbb E\sup_{0\leq t\leq T}|X_t|^2<\infty.
+\]
+Lipschitz continuity and linear growth are distinct requirements: the former controls sensitivity to the state, while the latter controls growth at infinity. This is a sufficient theorem, not a necessary condition.
+
+## 4. Local Lipschitz does not prevent explosion
+
+For \(dX_t=X_t^2dt\), \(X_0=x_0>0\), separation of variables gives
+\[
+\frac{dX}{X^2}=dt,\qquad -\frac1{X_t}=-\frac1{x_0}+t,
+\]
+so
+\[
+X_t=\frac{x_0}{1-x_0t}.
+\]
+The coefficient \(x\mapsto x^2\) is locally Lipschitz, but the solution explodes at \(t=1/x_0\). Local Lipschitzness gives local well-posedness up to the explosion time; a global growth condition or another non-explosion argument is needed for global existence.
+
+## 5. GBM derivation and verification
+
+For \(dS_t=\mu S_tdt+\sigma S_tdW_t\), \(S_0=s_0>0\), stop first inside \((\varepsilon,R)\) and apply Itô to \(\log S_t\):
+\[
+d\log S_t=(\mu-\tfrac12\sigma^2)dt+\sigma dW_t.
+\]
+This yields the candidate
+\[
+S_t=s_0\exp((\mu-\tfrac12\sigma^2)t+\sigma W_t).
+\]
+The candidate is strictly positive for every finite time. Applying Itô's formula to this exponential gives
+\[
+dS_t=\mu S_tdt+\sigma S_tdW_t,
+\]
+so it is a global positive solution. The coefficients are globally Lipschitz with linear growth, hence the standard theorem gives pathwise uniqueness. The explicit verification establishes existence; the uniqueness theorem establishes that no other strong solution driven by the same Brownian motion differs from it.
+
+## 6. OU solution, moments and stationarity
+
+For
+\[
+dX_t=\kappa(\theta-X_t)dt+\eta dW_t,
+\]
+multiply by \(e^{\kappa t}\). Since the integrating factor has finite variation, its quadratic covariation with \(X\) is zero:
+\[
+d(e^{\kappa t}X_t)=\kappa\theta e^{\kappa t}dt+\eta e^{\kappa t}dW_t.
+\]
+Integration gives
+\[
+X_t=\theta+(x_0-\theta)e^{-\kappa t}
++\eta\int_0^t e^{-\kappa(t-s)}dW_s.
+\]
+For \(\kappa>0\), the deterministic integral has mean zero and variance
+\[
+\eta^2\int_0^t e^{-2\kappa(t-s)}ds
+=\frac{\eta^2}{2\kappa}(1-e^{-2\kappa t}).
+\]
+Thus the displayed Gaussian marginal in Lesson 4 follows. Its limit is \(N(\theta,\eta^2/(2\kappa))\). The process is stationary when it is initialized with this invariant Gaussian law, independently of future Brownian increments; a deterministic \(x_0\) gives convergence to that law but not stationarity at finite times. In stationarity, the covariance is
+\[
+\operatorname{Cov}(X_s,X_t)=\frac{\eta^2}{2\kappa}e^{-\kappa|t-s|}.
+\]
+
+## 7. Continuity of coefficients is not enough for uniqueness
+
+Consider the deterministic equation
+\[
+dX_t=\sqrt{|X_t|}\,dt,\qquad X_0=0.
+\]
+The coefficient is continuous. Both \(X_t\equiv0\) and, for any \(c\geq0\),
+\[
+X_t^{(c)}=
+\begin{cases}
+0,&t\leq c,\\
+(t-c)^2/4,&t>c
+\end{cases}
+\]
+solve the equation: after \(c\), \(dX_t/dt=(t-c)/2=\sqrt{X_t^{(c)}}\), and before \(c\) both sides vanish. Thus continuity alone does not guarantee uniqueness. A sufficient uniqueness theorem needs stronger conditions, such as Lipschitz continuity or an appropriate modulus criterion.
+
+## 8. Yamada–Watanabe modulus criterion for \(0<\alpha<1/2\)
+
+For \(\sigma(x)=|x|^\alpha\), \(0<\alpha<1\), the inequality
+\[
+\big||x|^\alpha-|y|^\alpha\big|\leq |x-y|^\alpha
+\]
+holds. The Yamada–Watanabe modulus criterion uses a modulus \(\rho\) for which
+\[
+\int_{0+}\frac{du}{\rho(u)^2}=\infty
+\]
+(to obtain pathwise uniqueness under the accompanying drift and setup hypotheses). Taking \(\rho(u)=u^\alpha\),
+\[
+\int_0^1u^{-2\alpha}du<\infty
+\quad\text{when }0<\alpha<\tfrac12.
+\]
+Therefore this sufficient criterion does **not** prove pathwise uniqueness in the stated range. That failure is not itself a proof of non-uniqueness. To settle the exact equation, one needs a separate theorem with its exact hypotheses or an explicit construction of two distinct solutions on the same Brownian space. The draft deliberately does not infer non-uniqueness from failure of the criterion.
+
+## 9. Linear SDE variation of constants
+
+For constants \(a,b,c,d\), consider
+\[
+dX_t=(aX_t+c)dt+(bX_t+d)dW_t,\qquad X_0=x_0.
+\]
+Let
+\[
+\Phi_t=\exp((a-\tfrac12b^2)t+bW_t),
+\]
+which solves \(d\Phi_t=a\Phi_tdt+b\Phi_tdW_t\) and is strictly positive. Define \(Y_t\) by
+\[
+dY_t=\Phi_t^{-1}(c-bd)dt+\Phi_t^{-1}d\,dW_t,\qquad Y_0=x_0.
+\]
+Using \(X_t=\Phi_tY_t\), the product rule gives
+\[
+dX_t=Y_td\Phi_t+\Phi_tdY_t+d[\Phi,Y]_t.
+\]
+The covariation term is \(d[\Phi,Y]_t=bd\,dt\). The drift is
+\[
+aX_tdt+(c-bd)dt+bd\,dt=(aX_t+c)dt,
+\]
+and the diffusion is
+\[
+bX_tdW_t+d\,dW_t=(bX_t+d)dW_t.
+\]
+Hence
+\[
+\boxed{
+X_t=\Phi_t\left[
+x_0+\int_0^t\Phi_s^{-1}(c-bd)ds
++\int_0^t\Phi_s^{-1}d\,dW_s
+\right].
+}
+\]
+The stochastic integral is well-defined locally; on finite horizons, the integrand is continuous and pathwise square-integrable after localisation. For global moment statements, the relevant expectations must also be checked. This representation is not an assertion that all such stochastic integrals have finite moments of every order.
+
+## 10. Yamada–Watanabe conclusion
+
+Under the standard hypotheses of the Yamada–Watanabe theorem, weak existence together with pathwise uniqueness implies existence of a strong solution and uniqueness in law. This is stronger than uniqueness in law alone: it supplies a solution adapted to the originally specified Brownian driver, while also establishing that all weak solutions have the same distribution. The theorem's framework and compatibility hypotheses must be stated; the implication is not a definition.
+
+---
+
+## Verification record
+
+- All ten checkpoint solutions independently derived.
+- The continuous-coefficient non-uniqueness example is explicitly verified by differentiation.
+- The sublinear-diffusion modulus integral is evaluated; no conclusion of non-uniqueness is inferred solely from failure of a sufficient criterion.
+- The linear SDE representation includes the \(bd\,dt\) covariation term.
+- GBM positivity, OU stationary initialization and the distinction between weak/strong and pathwise/law uniqueness are checked.
+- No external text, exercises, solutions, code or figures are copied.
