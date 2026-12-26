@@ -1,0 +1,562 @@
+{
+  "l1": {
+    "title": "Crystal geometry, lattice planes and reciprocal-space foundations",
+    "subtitle": "Lesson 1 of 6",
+    "aim": "Connect crystal geometry to the diffraction and imaging methods used later in the course.",
+    "sections": [
+      {
+        "heading": "1.1 Crystal lattice and basis",
+        "body": "A crystal is a periodic arrangement of atoms. A **lattice** is the repeating geometric set of points; a **basis** is the atom or group of atoms attached to each lattice point. The crystal structure is the lattice plus the basis. Confusing these terms causes errors when counting atoms per unit cell or interpreting diffraction intensities.\n\nA unit cell is a repeating volume described by three edge lengths `a, b, c` and three interaxial angles `α, β, γ`. The seven crystal systems classify the allowed metric symmetries; the fourteen Bravais lattices classify distinct three-dimensional lattice-centering types. A familiar structure such as FCC is a face-centred cubic Bravais lattice with a one-atom primitive basis in the conventional description.\n\nCrystal symmetry constrains equivalent directions and planes. Directions are written `[uvw]`; a family of symmetry-equivalent directions uses angle brackets `⟨uvw⟩`. Planes are written `(hkl)`; a family of equivalent planes uses braces `{hkl}`. A negative index is represented with a bar over the index."
+      },
+      {
+        "heading": "1.2 Miller indices and interplanar spacing",
+        "body": "To find Miller indices of a plane, determine its intercepts in units of the lattice parameters, take reciprocals and clear fractions to the smallest integers. A plane parallel to an axis has an infinite intercept and therefore a zero index for that axis. The method describes orientation, not a unique physical plane location: parallel lattice planes share the same `(hkl)` orientation.\n\nFor a cubic lattice, the perpendicular spacing between adjacent `(hkl)` planes is `d_hkl = a/√(h²+k²+l²)`. This simple expression relies on cubic geometry. Do not apply it to tetragonal, hexagonal or lower-symmetry crystals without using the appropriate metric relation."
+      },
+      {
+        "heading": "1.3 Reciprocal lattice: why diffraction uses it",
+        "body": "Diffraction is naturally described in reciprocal space because a set of equally spaced lattice planes corresponds to a reciprocal-lattice vector normal to those planes. The magnitude of that vector is inversely proportional to the plane spacing. A diffraction condition selects reciprocal-lattice points that satisfy the scattering geometry.\n\nThis is not an abstract mathematical detour: it explains why diffraction spots and rings encode crystal orientation and lattice spacings. In a powder, many crystallite orientations are sampled, producing rings or peaks; in an oriented single crystal, the pattern depends strongly on orientation."
+      },
+      {
+        "heading": "1.4 From geometry to evidence",
+        "body": "XRD peak positions primarily constrain interplanar spacings and lattice parameters. Relative intensities depend on structure factors, multiplicity, absorption, preferred orientation and instrument geometry. Electron diffraction can probe much smaller regions and is often paired with TEM imaging to relate local structure to defects or phases.\n\nNo single pattern should be interpreted in isolation. Specimen preparation, texture, overlapping peaks, fluorescence, finite crystallite size, strain and calibration can all alter observed data. A defensible analysis states what the data establish, what is inferred and what remains ambiguous.\n\n### Formula sheet\n\n- Cubic interplanar spacing: `d_hkl = a/√(h²+k²+l²)`.\n- Bragg condition: `nλ = 2d sin θ`.\n- Reciprocal-vector magnitude under the crystallographic convention: `|g_hkl| = 1/d_hkl` (some texts include `2π`; state convention).\n\n### Worked example 1 — Interplanar spacing in a cubic metal\n\n**Problem.** A cubic crystal has lattice parameter `a = 0.3615 nm`. Calculate `d₁₁₁`.\n\n**Solution.**\n\n`d₁₁₁ = a/√(1²+1²+1²) = 0.3615/√3 = 0.2087 nm`.\n\n**Check.** The (111) plane spacing is smaller than `a`, as expected for a diagonal plane family.\n\n### Worked example 2 — Bragg angle\n\n**Problem.** X-rays of wavelength `λ = 0.15406 nm` diffract in first order from planes spaced `d = 0.2087 nm`. Calculate the Bragg angle `θ`.\n\n**Solution.**\n\n`sin θ = nλ/(2d) = 0.15406/(2 × 0.2087) = 0.3691`.\n\n`θ = sin⁻¹(0.3691) ≈ 21.7°`. A conventional powder diffractometer reports the detector position as `2θ ≈ 43.4°`.\n\n**Check.** The instrument's plotted axis is commonly `2θ`, not `θ`; confusing the two produces a factor-of-two error in angle.\n\n### Solved practice\n\n1. **Find `d₂₀₀` for a cubic lattice with `a = 0.400 nm`.**  \n   `d₂₀₀ = 0.400/√4 = 0.200 nm`.\n\n2. **Find `d₁₁₀` for the same lattice.**  \n   `d₁₁₀ = 0.400/√2 = 0.283 nm` (3 significant figures).\n\n3. **A plane has intercepts `a, b, ∞`. Find its Miller indices.**  \n   Intercepts are `(1,1,∞)`; reciprocals are `(1,1,0)`; indices are `(110)`.\n\n4. **For first-order diffraction, `λ=0.100 nm` and `θ=30°`. Find d.**  \n   `d = λ/(2 sinθ) = 0.100/(2 × 0.5) = 0.100 nm`.\n\n5. **A powder peak is plotted at `2θ=60°`. What is θ?**  \n   `θ=30°`.\n\n6. **Explain why XRD peak position alone is not enough for unambiguous phase identification.**  \n   Different phases can have overlapping spacings; identification also needs a set of peaks and intensity/context checks, plus consideration of texture, calibration and specimen effects.\n\n### Checkpoint\n\nExplain the difference between a lattice, a basis and a crystal structure. Then connect the interplanar spacing of a plane family to the position of a diffraction peak.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Cubic interplanar spacing",
+        "expr": "d_hkl = a/√(h²+k²+l²)"
+      },
+      {
+        "name": "Bragg condition",
+        "expr": "nλ = 2d sin θ"
+      },
+      {
+        "name": "Reciprocal-vector magnitude under the crystallographic convention",
+        "expr": "|g_hkl| = 1/d_hkl` (some texts include `2π`; state convention)"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Interplanar spacing in a cubic metal",
+        "problem": "A cubic crystal has lattice parameter `a = 0.3615 nm`. Calculate `d₁₁₁`.",
+        "steps": [
+          "`d₁₁₁ = a/√(1²+1²+1²) = 0.3615/√3 = 0.2087 nm`.",
+          "Check: The (111) plane spacing is smaller than `a`, as expected for a diagonal plane family."
+        ]
+      },
+      {
+        "title": "Bragg angle",
+        "problem": "X-rays of wavelength `λ = 0.15406 nm` diffract in first order from planes spaced `d = 0.2087 nm`. Calculate the Bragg angle `θ`.",
+        "steps": [
+          "`sin θ = nλ/(2d) = 0.15406/(2 × 0.2087) = 0.3691`.",
+          "`θ = sin⁻¹(0.3691) ≈ 21.7°`. A conventional powder diffractometer reports the detector position as `2θ ≈ 43.4°`.",
+          "Check: The instrument's plotted axis is commonly `2θ`, not `θ`; confusing the two produces a factor-of-two error in angle."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "Find `d₂₀₀` for a cubic lattice with `a = 0.400 nm`.",
+        "solution": "`d₂₀₀ = 0.400/√4 = 0.200 nm`."
+      },
+      {
+        "prompt": "Find `d₁₁₀` for the same lattice.",
+        "solution": "`d₁₁₀ = 0.400/√2 = 0.283 nm` (3 significant figures)."
+      },
+      {
+        "prompt": "A plane has intercepts `a, b, ∞`. Find its Miller indices.",
+        "solution": "Intercepts are `(1,1,∞)`; reciprocals are `(1,1,0)`; indices are `(110)`."
+      },
+      {
+        "prompt": "For first-order diffraction, `λ=0.100 nm` and `θ=30°`. Find d.",
+        "solution": "`d = λ/(2 sinθ) = 0.100/(2 × 0.5) = 0.100 nm`."
+      },
+      {
+        "prompt": "A powder peak is plotted at `2θ=60°`. What is θ?",
+        "solution": "`θ=30°`."
+      },
+      {
+        "prompt": "Explain why XRD peak position alone is not enough for unambiguous phase identification.",
+        "solution": "Different phases can have overlapping spacings; identification also needs a set of peaks and intensity/context checks, plus consideration of texture, calibration and specimen effects."
+      }
+    ],
+    "checkpoint": "Explain the difference between a lattice, a basis and a crystal structure. Then connect the interplanar spacing of a plane family to the position of a diffraction peak."
+  },
+  "l2": {
+    "title": "X-ray production, Bragg diffraction and powder geometry",
+    "subtitle": "Lesson 2 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "2.1 How an X-ray tube produces radiation",
+        "body": "In a conventional X-ray tube, electrons emitted from a cathode are accelerated through a potential difference and strike a metal target. Their deceleration produces a continuous bremsstrahlung spectrum; inner-shell ionisation followed by electronic transitions produces characteristic lines such as Kα and Kβ. The tube voltage controls the maximum photon energy, while target material influences characteristic wavelengths.\n\nThe minimum wavelength of the bremsstrahlung spectrum follows the Duane–Hunt relation `λ_min = hc/(eV)`. Increasing tube voltage increases the maximum photon energy and decreases the minimum wavelength. It does not change the characteristic line energies of a fixed target, which are set by its electronic energy levels."
+      },
+      {
+        "heading": "2.2 Wavelength selection, absorption and fluorescence",
+        "body": "Filters and monochromators can suppress unwanted wavelengths and improve spectral purity. A filter is often chosen so that it preferentially absorbs a target's Kβ radiation while transmitting much of Kα. Sample absorption depends on composition, density, thickness and wavelength; fluorescence can add background when the incident photon energy excites characteristic emission from the sample.\n\nInstrument configuration should match the material. Heavy elements can strongly absorb X-rays; some samples fluoresce under common laboratory wavelengths. A high background or distorted peak shape is not automatically a new phase. Consider source spectrum, detector, sample absorption, fluorescence and geometry before interpreting the pattern."
+      },
+      {
+        "heading": "2.3 Bragg condition and the powder diffractometer",
+        "body": "Constructive interference from parallel lattice planes occurs when the path difference is an integer number of wavelengths:\n\n`nλ = 2d sinθ`\n\nHere `θ` is the angle between the incident beam and the diffracting planes. In a common Bragg–Brentano powder diffractometer, the detector is positioned at `2θ` relative to the incident beam. The distinction between θ and 2θ must be kept explicit.\n\nA powder contains many crystallites with a range of orientations. For a given plane spacing, some crystallites satisfy the diffraction condition and contribute to a cone of diffracted radiation. The instrument records intensity as a function of 2θ, producing peaks at positions related to interplanar spacings."
+      },
+      {
+        "heading": "2.4 Instrument geometry and specimen effects",
+        "body": "Peak position depends on wavelength, lattice spacing and geometry. A specimen-height error or zero offset can shift peaks; transparency and displacement can affect low-angle measurements. Preferred orientation changes relative intensities because the powder is not a statistically random orientation distribution. Surface roughness, particle size, packing and sample thickness also matter.\n\nA good measurement uses a suitable specimen preparation method, calibration standard, scan range, step size and counting time. Data quality is not just a property of the instrument: it also depends on the specimen and measurement protocol. Record wavelength and geometry before converting peak positions to lattice spacings.\n\n### Formula sheet\n\n- Bragg condition: `nλ = 2d sinθ`.\n- Minimum X-ray wavelength: `λ_min = hc/(eV)`.\n- Photon energy: `E = hc/λ`.\n- Powder diffractometer axis: detector angle commonly reported as `2θ`.\n\n### Worked example 1 — Convert wavelength to photon energy\n\n**Problem.** A characteristic X-ray has wavelength `λ=0.15406 nm`. Estimate its photon energy in keV. Use `hc≈1.23984 keV nm`.\n\n**Solution.**\n\n`E=hc/λ=1.23984/0.15406=8.048 keV`.\n\nThus the photon energy is approximately `8.05 keV`. This is an energy per photon; it is not the total energy delivered by the tube.\n\n### Worked example 2 — Calculate the detector angle\n\n**Problem.** A first-order diffraction peak occurs for `λ=0.15406 nm` and `d=0.2000 nm`. Calculate θ and the plotted 2θ position.\n\n**Solution.**\n\n`sinθ=λ/(2d)=0.15406/0.4000=0.38515`.\n\n`θ≈22.65°`; therefore `2θ≈45.30°`.\n\n**Check.** Since the diffractometer axis is 2θ, the peak should be read at approximately 45.3°, not 22.7°.\n\n### Solved practice\n\n1. **A photon has `λ=0.100 nm`. Find energy using `hc=1.23984 keV nm`.**  \n   `E=1.23984/0.100=12.4 keV`.\n\n2. **A Bragg reflection has `d=0.250 nm`, `λ=0.150 nm`, first order. Find θ.**  \n   `sinθ=0.150/(2×0.250)=0.300`; `θ=17.46°`.\n\n3. **For the preceding reflection, find 2θ.**  \n   `2θ=34.9°`.\n\n4. **What happens to λ_min when tube voltage increases?**  \n   `λ_min` decreases because `λ_min=hc/(eV)`; the maximum photon energy increases.\n\n5. **Why can sample fluorescence increase the XRD background?**  \n   The incident beam can excite characteristic X-rays from sample atoms, adding emitted photons to the detected signal.\n\n6. **A pattern has shifted peaks but similar relative intensity. Name two instrumental/specimen causes to investigate before claiming a phase change.**  \n   Check zero offset, specimen displacement/height, wavelength calibration and residual stress or composition change; verify with a standard and multiple peaks.\n\n### Checkpoint\n\nExplain how the characteristic wavelength, interplanar spacing and detector angle are connected. Why must the reported angle convention be recorded with an XRD dataset?\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Bragg condition",
+        "expr": "nλ = 2d sinθ"
+      },
+      {
+        "name": "Minimum X-ray wavelength",
+        "expr": "λ_min = hc/(eV)"
+      },
+      {
+        "name": "Photon energy",
+        "expr": "E = hc/λ"
+      },
+      {
+        "name": "Powder diffractometer axis",
+        "expr": "detector angle commonly reported as `2θ"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Convert wavelength to photon energy",
+        "problem": "A characteristic X-ray has wavelength `λ=0.15406 nm`. Estimate its photon energy in keV. Use `hc≈1.23984 keV nm`.",
+        "steps": [
+          "`E=hc/λ=1.23984/0.15406=8.048 keV`.",
+          "Thus the photon energy is approximately `8.05 keV`. This is an energy per photon; it is not the total energy delivered by the tube."
+        ]
+      },
+      {
+        "title": "Calculate the detector angle",
+        "problem": "A first-order diffraction peak occurs for `λ=0.15406 nm` and `d=0.2000 nm`. Calculate θ and the plotted 2θ position.",
+        "steps": [
+          "`sinθ=λ/(2d)=0.15406/0.4000=0.38515`.",
+          "`θ≈22.65°`; therefore `2θ≈45.30°`.",
+          "Check: Since the diffractometer axis is 2θ, the peak should be read at approximately 45.3°, not 22.7°."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A photon has `λ=0.100 nm`. Find energy using `hc=1.23984 keV nm`.",
+        "solution": "`E=1.23984/0.100=12.4 keV`."
+      },
+      {
+        "prompt": "A Bragg reflection has `d=0.250 nm`, `λ=0.150 nm`, first order. Find θ.",
+        "solution": "`sinθ=0.150/(2×0.250)=0.300`; `θ=17.46°`."
+      },
+      {
+        "prompt": "For the preceding reflection, find 2θ.",
+        "solution": "`2θ=34.9°`."
+      },
+      {
+        "prompt": "What happens to λ_min when tube voltage increases?",
+        "solution": "`λ_min` decreases because `λ_min=hc/(eV)`; the maximum photon energy increases."
+      },
+      {
+        "prompt": "Why can sample fluorescence increase the XRD background?",
+        "solution": "The incident beam can excite characteristic X-rays from sample atoms, adding emitted photons to the detected signal."
+      },
+      {
+        "prompt": "A pattern has shifted peaks but similar relative intensity. Name two instrumental/specimen causes to investigate before claiming a phase change.",
+        "solution": "Check zero offset, specimen displacement/height, wavelength calibration and residual stress or composition change; verify with a standard and multiple peaks."
+      }
+    ],
+    "checkpoint": "Explain how the characteristic wavelength, interplanar spacing and detector angle are connected. Why must the reported angle convention be recorded with an XRD dataset?"
+  },
+  "l3": {
+    "title": "Powder diffraction, indexing and lattice parameters",
+    "subtitle": "Lesson 3 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "3.1 A diffraction peak is a geometric constraint",
+        "body": "In a crystalline solid, regularly spaced lattice planes scatter X-rays. Constructive interference occurs when the path difference between rays scattered by adjacent planes equals an integer number of wavelengths. For first-order diffraction:\n`λ = 2d sinθ`,\nwhere `λ` is the X-ray wavelength, `d` is interplanar spacing and `θ` is the Bragg angle. A powder diffractometer usually reports the detector angle `2θ`, so calculations must use half the displayed angle.\n\nEach peak therefore constrains a plane spacing. A pattern contains a set of peaks, and indexing assigns Miller indices `(hkl)` to them. A single peak rarely identifies a structure uniquely. Reliable identification uses several peaks, their relative positions and intensities, expected systematic absences, reference patterns and the possibility of overlapping phases."
+      },
+      {
+        "heading": "3.2 Cubic lattice geometry and systematic absences",
+        "body": "For a cubic crystal with lattice parameter `a`, the spacing of the `(hkl)` planes is\n`d_{hkl}=a/√(h²+k²+l²)`.\nCombining this with Bragg's law gives a relationship between measured peak position and the lattice parameter. For a cubic powder pattern, the sequence of `1/d²` values is proportional to `h²+k²+l²`. This helps identify candidate indexing sequences.\n\nThe lattice type controls which reflections are allowed. For a body-centred cubic (BCC) lattice, reflections are allowed when `h+k+l` is even. For a face-centred cubic (FCC) lattice, allowed reflections have indices that are all odd or all even. These are systematic absences caused by the lattice structure factor. They are not random weak peaks. Real patterns can still contain extra peaks from another phase, impurities, texture, multiple diffraction or instrument artefacts."
+      },
+      {
+        "heading": "3.3 Structure factor and intensity",
+        "body": "Peak position primarily provides lattice-spacing information; peak intensity contains additional structural information. The structure factor is the complex sum of scattering amplitudes from atoms in the unit cell:\n`F_{hkl}=Σ_j f_j exp[2πi(hx_j+ky_j+lz_j)]`,\nwhere `f_j` is the atomic scattering factor and `(x_j,y_j,z_j)` is the fractional coordinate of atom `j`. The measured intensity is proportional to `|F_{hkl}|²` multiplied by geometric, multiplicity, Lorentz-polarisation, absorption and other factors.\n\nA reflection can be systematically absent when the structure-factor sum cancels. Relative intensities also depend on atomic species, thermal motion, preferred orientation, absorption and specimen preparation. Do not infer phase abundance directly from raw peak height without a suitable quantitative method and corrections."
+      },
+      {
+        "heading": "3.4 Indexing workflow and common errors",
+        "body": "A defensible introductory indexing workflow is: calibrate or verify the instrument; identify candidate peaks; convert `2θ` to `θ`; calculate `d) using Bragg's law; test candidate `hkl) sequences; estimate `a` from several reflections; check systematic absences; and compare all strong peaks against a reference pattern. Report the radiation wavelength and whether a correction for instrumental zero shift or specimen displacement was applied.\n\nPeak overlap, Kα doublets, residual stress, crystallite-size broadening and microstrain can complicate the pattern. A broad peak is not automatically evidence of a small particle: coherent diffraction-domain size, microstrain and instrumental broadening all contribute. Use multiple peaks and an appropriate model before drawing a microstructural conclusion.\n\n### Formula sheet\n\n- Bragg law: `nλ=2d sinθ` (usually use `n=1`).\n- Cubic spacing: `d_{hkl}=a/√(h²+k²+l²)`.\n- Cubic lattice parameter: `a=d_{hkl}√(h²+k²+l²)`.\n- BCC reflection condition: `h+k+l` even.\n- FCC reflection condition: `h,k,l` all odd or all even.\n- Structure factor: `F_{hkl}=Σ_j f_j exp[2πi(hx_j+ky_j+lz_j)]`; intensity contains `|F_{hkl}|²`.\n\n### Worked example 1 — Lattice parameter of a BCC metal\n\n**Problem.** A powder pattern collected using Cu Kα radiation (`λ=1.5406 Å`) has a peak at `2θ=44.70°`. Treat it as the BCC (110) reflection. Estimate the lattice parameter.\n\n**Solution.**\n\n1. Bragg angle is `θ=44.70°/2=22.35°`.\n2. For first order, `d=λ/(2 sinθ)=1.5406/[2 sin(22.35°)]≈2.026 Å`.\n3. For (110), `h²+k²+l²=1+1+0=2`.\n4. Therefore `a=d√2≈2.026×1.4142=2.865 Å`.\n\nThe result is consistent with a BCC lattice parameter near `2.87 Å`. A real indexing result should use several peaks rather than one assumed assignment.\n\n### Worked example 2 — Interplanar spacing from a measured angle\n\n**Problem.** A first-order diffraction peak occurs at `2θ=30.00°` using radiation of wavelength `1.5406 Å`. Calculate the interplanar spacing.\n\n**Solution.**\n\n`θ=15.00°`.\n\n`d=λ/(2 sinθ)=1.5406/[2 sin(15.00°)]≈2.976 Å`.\n\nThe detector angle is not substituted directly into the sine. Using `2θ` instead of `θ` would produce an incorrect spacing.\n\n### Solved practice\n\n1. **A peak is reported at `2θ=60°`. What Bragg angle is used in the first-order equation?**  \n   `θ=30°`.\n\n2. **For cubic (200), write `d` in terms of `a`.**  \n   `d_{200}=a/√4=a/2`.\n\n3. **Is the BCC (111) reflection allowed?**  \n   `1+1+1=3`, which is odd; it is systematically absent for an ideal BCC lattice.\n\n4. **Is the FCC (220) reflection allowed?**  \n   All indices are even, so it is allowed.\n\n5. **A cubic reflection has `d=1.50 Å` and indices (200). Find `a`.**  \n   `a=d√4=1.50×2=3.00 Å`.\n\n6. **Why should several peaks be used to estimate a lattice parameter?**  \n   Multiple reflections reveal indexing mistakes and reduce sensitivity to peak-position uncertainty, specimen displacement and zero shift.\n\n### Checkpoint\n\nGiven a powder pattern with several measured `2θ` values, outline a reproducible indexing sequence for testing BCC and FCC candidates. Explain how systematic absences and a multi-peak lattice-parameter consistency check distinguish a plausible assignment from a coincidental match.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Bragg law",
+        "expr": "nλ=2d sinθ` (usually use `n=1`)"
+      },
+      {
+        "name": "Cubic spacing",
+        "expr": "d_{hkl}=a/√(h²+k²+l²)"
+      },
+      {
+        "name": "Cubic lattice parameter",
+        "expr": "a=d_{hkl}√(h²+k²+l²)"
+      },
+      {
+        "name": "BCC reflection condition",
+        "expr": "h+k+l` even"
+      },
+      {
+        "name": "FCC reflection condition",
+        "expr": "h,k,l` all odd or all even"
+      },
+      {
+        "name": "Structure factor",
+        "expr": "F_{hkl}=Σ_j f_j exp[2πi(hx_j+ky_j+lz_j)]`; intensity contains `|F_{hkl}|²"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Lattice parameter of a BCC metal",
+        "problem": "A powder pattern collected using Cu Kα radiation (`λ=1.5406 Å`) has a peak at `2θ=44.70°`. Treat it as the BCC (110) reflection. Estimate the lattice parameter.",
+        "steps": [
+          "1. Bragg angle is `θ=44.70°/2=22.35°`.\n2. For first order, `d=λ/(2 sinθ)=1.5406/[2 sin(22.35°)]≈2.026 Å`.\n3. For (110), `h²+k²+l²=1+1+0=2`.\n4. Therefore `a=d√2≈2.026×1.4142=2.865 Å`.",
+          "The result is consistent with a BCC lattice parameter near `2.87 Å`. A real indexing result should use several peaks rather than one assumed assignment."
+        ]
+      },
+      {
+        "title": "Interplanar spacing from a measured angle",
+        "problem": "A first-order diffraction peak occurs at `2θ=30.00°` using radiation of wavelength `1.5406 Å`. Calculate the interplanar spacing.",
+        "steps": [
+          "`θ=15.00°`.",
+          "`d=λ/(2 sinθ)=1.5406/[2 sin(15.00°)]≈2.976 Å`.",
+          "The detector angle is not substituted directly into the sine. Using `2θ` instead of `θ` would produce an incorrect spacing."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A peak is reported at `2θ=60°`. What Bragg angle is used in the first-order equation?",
+        "solution": "`θ=30°`."
+      },
+      {
+        "prompt": "For cubic (200), write `d` in terms of `a`.",
+        "solution": "`d_{200}=a/√4=a/2`."
+      },
+      {
+        "prompt": "Is the BCC (111) reflection allowed?",
+        "solution": "`1+1+1=3`, which is odd; it is systematically absent for an ideal BCC lattice."
+      },
+      {
+        "prompt": "Is the FCC (220) reflection allowed?",
+        "solution": "All indices are even, so it is allowed."
+      },
+      {
+        "prompt": "A cubic reflection has `d=1.50 Å` and indices (200). Find `a`.",
+        "solution": "`a=d√4=1.50×2=3.00 Å`."
+      },
+      {
+        "prompt": "Why should several peaks be used to estimate a lattice parameter?",
+        "solution": "Multiple reflections reveal indexing mistakes and reduce sensitivity to peak-position uncertainty, specimen displacement and zero shift."
+      }
+    ],
+    "checkpoint": "Given a powder pattern with several measured `2θ` values, outline a reproducible indexing sequence for testing BCC and FCC candidates. Explain how systematic absences and a multi-peak lattice-parameter consistency check distinguish a plausible assignment from a coincidental match."
+  },
+  "l4": {
+    "title": "Phase identification, peak broadening, texture and residual stress",
+    "subtitle": "Lesson 4 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "4.1 From indexed peaks to phase identification",
+        "body": "Once diffraction peaks have been indexed, the set of peak positions and relative intensities can be compared with reference patterns to identify crystalline phases. A defensible identification uses several independent reflections, considers possible overlap and checks whether the proposed phases are chemically plausible for the specimen. A match on one strong peak is not sufficient because different phases can have peaks at similar positions.\n\nA multiphase specimen produces a superposition of patterns. Peak overlap, preferred orientation and absorption can change apparent intensities. Quantitative phase analysis requires an appropriate refinement or calibration method; raw peak heights are not directly equal to mass fractions. Amorphous material contributes diffuse scattering and may be underestimated by methods designed only for crystalline phases."
+      },
+      {
+        "heading": "4.2 Peak broadening and coherent diffraction-domain size",
+        "body": "Diffraction peaks have finite width. Instrumental resolution, coherent domain size, microstrain, defects and overlapping reflections can all contribute. The Scherrer equation estimates a mean coherent diffraction-domain size:\n`D=Kλ/(β cosθ)`,\nwhere `K` is a shape factor, `λ` is wavelength, `β` is the specimen broadening in radians of `2θ` after instrumental correction, and `θ` is the Bragg angle. The angle in the cosine is half the reported detector angle.\n\nA coherent diffraction domain is not necessarily the same as a particle or grain. One particle can contain several domains, and a grain can contain subgrain boundaries. The Scherrer estimate is most defensible when size broadening dominates. If microstrain is significant, use a method such as Williamson–Hall analysis or a suitable whole-pattern model rather than attributing all broadening to size."
+      },
+      {
+        "heading": "4.3 Texture and preferred orientation",
+        "body": "A randomly oriented powder contains crystallites with orientations distributed approximately uniformly. A rolled, drawn or directionally solidified metal may have preferred orientation, called texture. Texture changes relative diffraction intensities because some plane normals occur more frequently in the measurement geometry. A missing or weak reflection may therefore result from orientation, not necessarily from a forbidden lattice reflection or absence of a phase.\n\nTexture can be measured using pole figures or inferred using suitable diffraction methods. A simple texture coefficient compares a measured relative intensity with a reference intensity and normalises across selected reflections. This is a screening indicator, not a full orientation distribution function. Specimen preparation and measurement geometry must be reported."
+      },
+      {
+        "heading": "4.4 Residual stress and the limits of a peak shift",
+        "body": "Residual stress can change lattice spacing and therefore shift diffraction peaks. In a common sin²ψ method, the specimen is measured at several tilt angles `ψ`; the change in lattice spacing is related to elastic strain and, with appropriate diffraction elastic constants and geometry, to stress. A single peak shift is not enough to calculate a general stress state because zero shift, specimen displacement, temperature, composition and instrumental alignment can also move peaks.\n\nThe diffraction method samples a near-surface volume whose depth depends on radiation and material absorption. It measures lattice strain in diffracting crystallites, not macroscopic force directly. Report the reflection, radiation, geometry, tilt range, elastic constants and stress convention. Texture, coarse grains and multiphase stress partitioning can complicate interpretation.\n\n### Formula sheet\n\n- Phase identification: compare multiple d-spacings and relative intensities with reference patterns.\n- Scherrer estimate: `D=Kλ/(β cosθ)`.\n- Convert peak width: `β_{rad}=β_{deg}π/180`.\n- Simple texture coefficient: `TC_i=(I_i/I_{ref,i})/[ (1/N)Σ_j(I_j/I_{ref,j}) ]`.\n- Small lattice strain: `ε_d≈Δd/d`.\n- Stress measurement: use a validated multi-tilt `sin²ψ` model with suitable diffraction elastic constants; do not infer stress from one uncorrected peak shift.\n\n### Worked example 1 — Coherent domain size from peak broadening\n\n**Problem.** A diffraction peak has specimen broadening `β=0.20°` in `2θ`, after instrumental broadening correction. Use `K=0.90`, `λ=0.15406 nm` and `θ=20°` to estimate the coherent domain size.\n\n**Solution.**\n\nConvert the breadth to radians:\n`β=0.20×π/180=0.003491 rad`.\n\nThen\n`D=0.90×0.15406/[0.003491×cos(20°)] nm`.\n\nSince `cos(20°)=0.9397`,\n`D≈0.13865/0.003281≈42.3 nm`.\n\nThis is a coherent diffraction-domain estimate. It is not automatically a particle diameter or metallographic grain size, and microstrain must be negligible or separately accounted for.\n\n### Worked example 2 — A simple texture-coefficient comparison\n\n**Problem.** Two selected reflections have measured-to-reference intensity ratios of `2.0` and `1.0`. Using only these two reflections, calculate their normalised texture coefficients.\n\n**Solution.**\n\nThe average ratio is `(2.0+1.0)/2=1.5`.\n\nFor reflection 1:\n`TC_1=2.0/1.5=1.33`.\n\nFor reflection 2:\n`TC_2=1.0/1.5=0.667`.\n\nThe first reflection is enhanced relative to the two-reflection average and the second is suppressed. This small example illustrates normalisation only; a real texture analysis requires more reflections and a justified reference pattern.\n\n### Solved practice\n\n1. **Why is one diffraction peak insufficient for phase identification?**  \n   Different phases can have overlapping peaks; multiple reflections and chemical plausibility are needed.\n\n2. **A measured peak width is `0.10°`. Convert it to radians.**  \n   `β=0.10π/180=1.745×10⁻³ rad`.\n\n3. **Does Scherrer size necessarily equal particle diameter?**  \n   No. It estimates coherent diffraction-domain size; a particle may contain several domains.\n\n4. **What can cause a strong peak to become weak in a rolled specimen?**  \n   Preferred orientation/texture can change the number of crystallites satisfying the diffraction condition.\n\n5. **Why is a multi-tilt measurement used for residual stress?**  \n   It measures lattice-spacing changes with specimen tilt, allowing elastic strain to be separated and related to stress under a validated model.\n\n6. **Name two causes of peak-position shift other than residual stress.**  \n   Instrument zero error/specimen displacement and changes in composition or temperature are examples.\n\n### Checkpoint\n\nAn XRD pattern from a rolled multiphase alloy shows overlapping peaks, strong intensity variation and broadening. Separate the possible evidence for phase identity, texture, coherent domain size and residual stress. State which additional measurement or correction is required for each claim.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Phase identification",
+        "expr": "compare multiple d-spacings and relative intensities with reference patterns"
+      },
+      {
+        "name": "Scherrer estimate",
+        "expr": "D=Kλ/(β cosθ)"
+      },
+      {
+        "name": "Convert peak width",
+        "expr": "β_{rad}=β_{deg}π/180"
+      },
+      {
+        "name": "Simple texture coefficient",
+        "expr": "TC_i=(I_i/I_{ref,i})/[ (1/N)Σ_j(I_j/I_{ref,j}) ]"
+      },
+      {
+        "name": "Small lattice strain",
+        "expr": "ε_d≈Δd/d"
+      },
+      {
+        "name": "Stress measurement",
+        "expr": "use a validated multi-tilt `sin²ψ` model with suitable diffraction elastic constants; do not infer stress from one uncorrected peak shift"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Coherent domain size from peak broadening",
+        "problem": "A diffraction peak has specimen broadening `β=0.20°` in `2θ`, after instrumental broadening correction. Use `K=0.90`, `λ=0.15406 nm` and `θ=20°` to estimate the coherent domain size.",
+        "steps": [
+          "Convert the breadth to radians:\n`β=0.20×π/180=0.003491 rad`.",
+          "Then\n`D=0.90×0.15406/[0.003491×cos(20°)] nm`.",
+          "Since `cos(20°)=0.9397`,\n`D≈0.13865/0.003281≈42.3 nm`.",
+          "This is a coherent diffraction-domain estimate. It is not automatically a particle diameter or metallographic grain size, and microstrain must be negligible or separately accounted for."
+        ]
+      },
+      {
+        "title": "A simple texture-coefficient comparison",
+        "problem": "Two selected reflections have measured-to-reference intensity ratios of `2.0` and `1.0`. Using only these two reflections, calculate their normalised texture coefficients.",
+        "steps": [
+          "The average ratio is `(2.0+1.0)/2=1.5`.",
+          "For reflection 1:\n`TC_1=2.0/1.5=1.33`.",
+          "For reflection 2:\n`TC_2=1.0/1.5=0.667`.",
+          "The first reflection is enhanced relative to the two-reflection average and the second is suppressed. This small example illustrates normalisation only; a real texture analysis requires more reflections and a justified reference pattern."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "Why is one diffraction peak insufficient for phase identification?",
+        "solution": "Different phases can have overlapping peaks; multiple reflections and chemical plausibility are needed."
+      },
+      {
+        "prompt": "A measured peak width is `0.10°`. Convert it to radians.",
+        "solution": "`β=0.10π/180=1.745×10⁻³ rad`."
+      },
+      {
+        "prompt": "Does Scherrer size necessarily equal particle diameter?",
+        "solution": "No. It estimates coherent diffraction-domain size; a particle may contain several domains."
+      },
+      {
+        "prompt": "What can cause a strong peak to become weak in a rolled specimen?",
+        "solution": "Preferred orientation/texture can change the number of crystallites satisfying the diffraction condition."
+      },
+      {
+        "prompt": "Why is a multi-tilt measurement used for residual stress?",
+        "solution": "It measures lattice-spacing changes with specimen tilt, allowing elastic strain to be separated and related to stress under a validated model."
+      },
+      {
+        "prompt": "Name two causes of peak-position shift other than residual stress.",
+        "solution": "Instrument zero error/specimen displacement and changes in composition or temperature are examples."
+      }
+    ],
+    "checkpoint": "An XRD pattern from a rolled multiphase alloy shows overlapping peaks, strong intensity variation and broadening. Separate the possible evidence for phase identity, texture, coherent domain size and residual stress. State which additional measurement or correction is required for each claim."
+  },
+  "l5": {
+    "title": "Scanning electron microscopy and microanalysis",
+    "subtitle": "Lesson 5 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "5.1 Electron–matter interactions create different signals",
+        "body": "A scanning electron microscope (SEM) focuses an electron beam onto a specimen and raster-scans the surface. Beam electrons interact with atoms and generate signals including secondary electrons, backscattered electrons and characteristic X-rays. The signals carry different information: secondary electrons are sensitive to near-surface topography; backscattered electrons are sensitive to average atomic number and composition; characteristic X-rays support elemental analysis.\n\nThe interaction volume depends on accelerating voltage, atomic number, density and specimen geometry. Higher beam energy generally increases penetration and interaction volume, which can reduce spatial localisation of an X-ray signal. A thin coating may reduce charging in non-conductive samples but can alter surface chemistry and fine topographic detail. Sample preparation must match the intended measurement."
+      },
+      {
+        "heading": "5.2 Secondary and backscattered electron imaging",
+        "body": "Secondary electrons are low-energy electrons that escape from a shallow region near the surface. Their yield depends on surface inclination, edges and detector geometry, producing strong topographic contrast. Backscattered electrons are incident electrons elastically scattered out of the specimen. Their yield generally increases with mean atomic number, so compositionally different phases can appear with different brightness.\n\nNeither signal is a direct photograph of the surface. Contrast depends on detector position, beam conditions, working distance, charging, topography and specimen tilt. A bright region in a backscattered image may indicate a higher mean atomic number, but crystallographic channeling and topographic effects can also affect brightness."
+      },
+      {
+        "heading": "5.3 EDS and electron-probe microanalysis",
+        "body": "Energy-dispersive X-ray spectroscopy (EDS) measures the energies and counts of characteristic X-rays generated by the electron beam. It can identify elements and estimate composition. Quantification requires standards or a validated standardless correction, background subtraction, peak deconvolution and matrix corrections. Peak overlap, absorption, fluorescence, detector efficiency and light-element sensitivity limit accuracy.\n\nElectron-probe microanalysis (EPMA) commonly uses wavelength-dispersive spectrometers for higher spectral resolution and quantitative analysis with standards. EDS is often faster and more convenient for broad survey work; WDS can resolve overlapping lines and provide improved trace/quantitative capability. The correct choice depends on the question, concentration range, spatial scale and required uncertainty."
+      },
+      {
+        "heading": "5.4 Resolution, magnification and specimen preparation",
+        "body": "Magnification is the ratio of displayed image size to the corresponding specimen dimension. It does not equal resolution. Resolution is the ability to distinguish two nearby features; it depends on probe size, interaction volume, signal, working distance, beam energy, specimen and detector. Increasing magnification beyond the available resolution only enlarges blur or noise.\n\nConductive mounting, grounding, polishing, coating and contamination control affect image quality. A polished cross-section is useful for phase morphology and compositional contrast; a fracture surface is useful for failure morphology but may be unsuitable for quantitative microanalysis. Always record accelerating voltage, working distance, detector, coating, calibration and scale bar.\n\n### Formula sheet\n\n- Magnification: `M=image size/specimen size`.\n- Approximate relativistic electron wavelength: `λ(Å)≈12.27/√[V(1+0.978×10⁻⁶V)]`, with accelerating voltage `V` in volts.\n- Secondary electrons: near-surface topographic contrast.\n- Backscattered electrons: atomic-number/compositional contrast plus topographic/channeling effects.\n- EDS: energy-dispersive characteristic X-ray spectrum.\n- EPMA/WDS: wavelength-dispersive X-ray analysis, often used for higher-resolution quantitative work.\n\n### Worked example 1 — Calculate SEM magnification\n\n**Problem.** A feature that is `10 μm` wide on the specimen is displayed as `50 mm` wide on the image. Find the magnification.\n\n**Solution.**\n\nConvert the displayed size to micrometres: `50 mm=50,000 μm`.\n\n`M=50,000/10=5000`.\n\nThe image magnification is `5000×`. This does not establish that the feature edges are resolved; resolution must be assessed separately.\n\n### Worked example 2 — Electron wavelength at 20 kV\n\n**Problem.** Estimate the relativistic electron wavelength for an SEM accelerating voltage of `20 kV` using `λ(Å)≈12.27/√[V(1+0.978×10⁻⁶V)]`.\n\n**Solution.**\n\n`V=20,000 V`.\n\nThe correction factor is `1+0.978×10⁻⁶×20,000=1.01956`.\n\n`λ=12.27/√(20,000×1.01956)`\n`=12.27/√20,391.2≈12.27/142.8≈0.0859 Å`.\n\nThis is the electron de Broglie wavelength, not the practical SEM image resolution. Probe size and specimen interactions also matter.\n\n### Solved practice\n\n1. **Which SEM signal is usually most sensitive to surface topography?**  \n   Secondary electrons.\n\n2. **Which signal often gives atomic-number contrast between phases?**  \n   Backscattered electrons, subject to topography and channeling effects.\n\n3. **A specimen feature is `5 μm` and the displayed width is `25 mm`. Find magnification.**  \n   `25 mm=25,000 μm`; `M=25,000/5=5000×`.\n\n4. **Why can higher accelerating voltage worsen spatial localisation in EDS?**  \n   It can enlarge the electron interaction volume, so characteristic X-rays may originate from a larger region.\n\n5. **Why might WDS be selected instead of EDS for two overlapping elemental lines?**  \n   WDS has higher spectral resolution and can separate lines that EDS may not resolve.\n\n6. **Does a magnification of 100,000× prove a 10 nm feature is resolved?**  \n   No. Magnification enlarges the display; actual resolution depends on the probe, interaction, signal and specimen.\n\n### Checkpoint\n\nA polished multiphase alloy is examined by SEM. Choose a detector for (a) surface relief and (b) phase-composition contrast, then select EDS or EPMA/WDS for quantitative composition. Explain the role of accelerating voltage, coating and standards.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Magnification",
+        "expr": "M=image size/specimen size"
+      },
+      {
+        "name": "Approximate relativistic electron wavelength",
+        "expr": "λ(Å)≈12.27/√[V(1+0.978×10⁻⁶V)]`, with accelerating voltage `V` in volts"
+      },
+      {
+        "name": "Secondary electrons",
+        "expr": "near-surface topographic contrast"
+      },
+      {
+        "name": "Backscattered electrons",
+        "expr": "atomic-number/compositional contrast plus topographic/channeling effects"
+      },
+      {
+        "name": "EDS",
+        "expr": "energy-dispersive characteristic X-ray spectrum"
+      },
+      {
+        "name": "EPMA/WDS",
+        "expr": "wavelength-dispersive X-ray analysis, often used for higher-resolution quantitative work"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Calculate SEM magnification",
+        "problem": "A feature that is `10 μm` wide on the specimen is displayed as `50 mm` wide on the image. Find the magnification.",
+        "steps": [
+          "Convert the displayed size to micrometres: `50 mm=50,000 μm`.",
+          "`M=50,000/10=5000`.",
+          "The image magnification is `5000×`. This does not establish that the feature edges are resolved; resolution must be assessed separately."
+        ]
+      },
+      {
+        "title": "Electron wavelength at 20 kV",
+        "problem": "Estimate the relativistic electron wavelength for an SEM accelerating voltage of `20 kV` using `λ(Å)≈12.27/√[V(1+0.978×10⁻⁶V)]`.",
+        "steps": [
+          "`V=20,000 V`.",
+          "The correction factor is `1+0.978×10⁻⁶×20,000=1.01956`.",
+          "`λ=12.27/√(20,000×1.01956)`\n`=12.27/√20,391.2≈12.27/142.8≈0.0859 Å`.",
+          "This is the electron de Broglie wavelength, not the practical SEM image resolution. Probe size and specimen interactions also matter."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "Which SEM signal is usually most sensitive to surface topography?",
+        "solution": "Secondary electrons."
+      },
+      {
+        "prompt": "Which signal often gives atomic-number contrast between phases?",
+        "solution": "Backscattered electrons, subject to topography and channeling effects."
+      },
+      {
+        "prompt": "A specimen feature is `5 μm` and the displayed width is `25 mm`. Find magnification.",
+        "solution": "`25 mm=25,000 μm`; `M=25,000/5=5000×`."
+      },
+      {
+        "prompt": "Why can higher accelerating voltage worsen spatial localisation in EDS?",
+        "solution": "It can enlarge the electron interaction volume, so characteristic X-rays may originate from a larger region."
+      },
+      {
+        "prompt": "Why might WDS be selected instead of EDS for two overlapping elemental lines?",
+        "solution": "WDS has higher spectral resolution and can separate lines that EDS may not resolve."
+      },
+      {
+        "prompt": "Does a magnification of 100,000× prove a 10 nm feature is resolved?",
+        "solution": "No. Magnification enlarges the display; actual resolution depends on the probe, interaction, signal and specimen."
+      }
+    ],
+    "checkpoint": "A polished multiphase alloy is examined by SEM. Choose a detector for (a) surface relief and (b) phase-composition contrast, then select EDS or EPMA/WDS for quantitative composition. Explain the role of accelerating voltage, coating and standards."
+  },
+  "l6": {
+    "title": "Transmission electron microscopy and electron diffraction",
+    "subtitle": "Lesson 6 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "6.1 TEM forms images from transmitted electrons",
+        "body": "Transmission electron microscopy (TEM) sends a high-energy electron beam through a thin specimen. Electrons transmitted without strong scattering and electrons scattered by the specimen are focused by electromagnetic lenses to form images or diffraction patterns. The specimen must be sufficiently thin for useful transmission; thickness, density, orientation and preparation influence contrast.\n\nTEM can resolve nanoscale and atomic-scale structural features under suitable conditions. Bright-field images often use the transmitted beam; dark-field images select a diffracted beam. Contrast can arise from mass-thickness differences, diffraction, strain, defects and phase boundaries. An image must be interpreted with its imaging condition because contrast is not a direct composition map."
+      },
+      {
+        "heading": "6.2 Electron diffraction and reciprocal space",
+        "body": "Electrons have wave character and can diffract from crystal lattices. The selected-area electron diffraction (SAED) pattern records reciprocal-lattice information from a selected region. Spot patterns are associated with single-crystal or strongly oriented regions; rings can arise from many randomly oriented crystallites. The geometry of the pattern can reveal crystal symmetry, lattice spacings and orientation relationships.\n\nFor a calibrated camera length `L_c` and camera constant `K_c=L_cλ`, the product of ring/spot radius `R` and real-space spacing `d` is approximately constant:\n`Rd=L_cλ=K_c`.\nThe exact convention depends on the microscope calibration and diffraction geometry. Use a calibration standard and report the camera length and accelerating voltage."
+      },
+      {
+        "heading": "6.3 Specimen preparation and analytical modes",
+        "body": "TEM specimens may be prepared by electropolishing, mechanical thinning, ion milling, focused-ion-beam lift-out or other methods. Preparation can introduce damage, amorphisation, contamination or redeposition. A specimen that is too thick produces multiple scattering and poor contrast; one that is too thin may not represent the bulk microstructure.\n\nAnalytical TEM combines imaging with EDS or electron energy-loss spectroscopy (EELS). EDS identifies elements through characteristic X-rays; EELS measures energy lost by transmitted electrons and can provide elemental and bonding information. The methods require careful thickness, background and beam-damage considerations. Beam-sensitive materials may change during acquisition."
+      },
+      {
+        "heading": "6.4 Choose SEM, TEM, XRD and EPMA by the question",
+        "body": "SEM is suited to surface morphology, fracture features and microstructural contrast over relatively large fields. TEM is suited to nanoscale internal structure, defects, interfaces and local diffraction. XRD gives bulk-averaged crystalline phase and lattice information over a much larger sampled volume. EPMA/WDS provides quantitative microanalysis at micrometre-scale locations with suitable standards.\n\nThese methods are complementary. A TEM image from a tiny selected region should not be treated as representative of an entire casting without a sampling strategy. XRD may miss a low-volume nanoscale precipitate; SEM may not resolve it; TEM may reveal it but sample only a small region. State the scale and sampling limits of every conclusion.\n\n### Formula sheet\n\n- Electron diffraction camera relation: `Rd≈L_cλ=K_c` (for a calibrated geometry).\n- Bright-field imaging: transmitted beam selected.\n- Dark-field imaging: selected diffracted beam selected.\n- SAED: local reciprocal-lattice pattern from a selected area.\n- TEM specimen: thin enough for electron transmission; preparation artefacts must be considered.\n- EDS: characteristic X-rays; EELS: energy loss of transmitted electrons.\n\n### Worked example 1 — Interplanar spacing from a calibrated diffraction pattern\n\n**Problem.** A TEM diffraction pattern has calibrated camera constant `K_c=L_cλ=12.0 mm Å`. A diffraction spot lies at radius `R=6.0 mm`. Estimate the corresponding interplanar spacing.\n\n**Solution.**\n\nUsing `Rd=K_c`,\n`d=K_c/R=12.0/6.0=2.0 Å`.\n\nThe result assumes the stated camera constant and radius calibration apply to the selected diffraction pattern.\n\n### Worked example 2 — Compare the sampled information volume\n\n**Problem.** A laboratory has SEM, TEM and powder XRD available. It needs (a) fracture-surface morphology, (b) nanoscale precipitate structure and local diffraction, and (c) average crystalline phases in a bulk powder. Select a primary method for each task.\n\n**Solution.**\n\n- Fracture-surface morphology: SEM, using an appropriate secondary-electron detector.\n- Nanoscale precipitate structure and local diffraction: TEM with imaging and selected-area electron diffraction.\n- Average crystalline phases in bulk powder: powder XRD.\n\nThe methods are selected by the physical question and sampling volume. A complementary method may still be needed to confirm a conclusion.\n\n### Solved practice\n\n1. **Why must a TEM specimen be thin?**  \n   Electrons must transmit through it; excessive thickness causes strong scattering and degrades image/diffraction interpretation.\n\n2. **What does a ring pattern in SAED often indicate?**  \n   Many crystallites with different orientations, as in a polycrystalline or nanocrystalline region.\n\n3. **A calibrated camera constant is `10 mm Å` and spot radius is `5 mm`. Find d-spacing.**  \n   `d=10/5=2.0 Å`.\n\n4. **Which TEM imaging mode selects a diffracted beam?**  \n   Dark-field imaging.\n\n5. **What is one preparation artefact from ion milling or FIB lift-out?**  \n   Amorphisation, implantation, redeposition, curtaining or surface damage can occur.\n\n6. **Why is a single TEM micrograph not automatically representative of a bulk alloy?**  \n   It samples a very small selected volume; a statistically defensible sampling strategy is needed.\n\n### Checkpoint\n\nA heat-treated alloy contains nanoscale precipitates suspected of controlling strength. Design a complementary SEM/TEM/XRD investigation. State what each method measures, how the TEM specimen should be prepared, and how sampling bias will be controlled.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Electron diffraction camera relation",
+        "expr": "Rd≈L_cλ=K_c` (for a calibrated geometry)"
+      },
+      {
+        "name": "Bright-field imaging",
+        "expr": "transmitted beam selected"
+      },
+      {
+        "name": "Dark-field imaging",
+        "expr": "selected diffracted beam selected"
+      },
+      {
+        "name": "SAED",
+        "expr": "local reciprocal-lattice pattern from a selected area"
+      },
+      {
+        "name": "TEM specimen",
+        "expr": "thin enough for electron transmission; preparation artefacts must be considered"
+      },
+      {
+        "name": "EDS",
+        "expr": "characteristic X-rays; EELS: energy loss of transmitted electrons"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Interplanar spacing from a calibrated diffraction pattern",
+        "problem": "A TEM diffraction pattern has calibrated camera constant `K_c=L_cλ=12.0 mm Å`. A diffraction spot lies at radius `R=6.0 mm`. Estimate the corresponding interplanar spacing.",
+        "steps": [
+          "Using `Rd=K_c`,\n`d=K_c/R=12.0/6.0=2.0 Å`.",
+          "The result assumes the stated camera constant and radius calibration apply to the selected diffraction pattern."
+        ]
+      },
+      {
+        "title": "Compare the sampled information volume",
+        "problem": "A laboratory has SEM, TEM and powder XRD available. It needs (a) fracture-surface morphology, (b) nanoscale precipitate structure and local diffraction, and (c) average crystalline phases in a bulk powder. Select a primary method for each task.",
+        "steps": [
+          "- Fracture-surface morphology: SEM, using an appropriate secondary-electron detector.\n- Nanoscale precipitate structure and local diffraction: TEM with imaging and selected-area electron diffraction.\n- Average crystalline phases in bulk powder: powder XRD.",
+          "The methods are selected by the physical question and sampling volume. A complementary method may still be needed to confirm a conclusion."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "Why must a TEM specimen be thin?",
+        "solution": "Electrons must transmit through it; excessive thickness causes strong scattering and degrades image/diffraction interpretation."
+      },
+      {
+        "prompt": "What does a ring pattern in SAED often indicate?",
+        "solution": "Many crystallites with different orientations, as in a polycrystalline or nanocrystalline region."
+      },
+      {
+        "prompt": "A calibrated camera constant is `10 mm Å` and spot radius is `5 mm`. Find d-spacing.",
+        "solution": "`d=10/5=2.0 Å`."
+      },
+      {
+        "prompt": "Which TEM imaging mode selects a diffracted beam?",
+        "solution": "Dark-field imaging."
+      },
+      {
+        "prompt": "What is one preparation artefact from ion milling or FIB lift-out?",
+        "solution": "Amorphisation, implantation, redeposition, curtaining or surface damage can occur."
+      },
+      {
+        "prompt": "Why is a single TEM micrograph not automatically representative of a bulk alloy?",
+        "solution": "It samples a very small selected volume; a statistically defensible sampling strategy is needed."
+      }
+    ],
+    "checkpoint": "A heat-treated alloy contains nanoscale precipitates suspected of controlling strength. Design a complementary SEM/TEM/XRD investigation. State what each method measures, how the TEM specimen should be prepared, and how sampling bias will be controlled."
+  }
+}

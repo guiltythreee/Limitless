@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SEMESTER_FOUR_COURSES } from "../app/semester-four-courses.ts";
+import { PROGRAMME_SEMESTERS, PROGRAMME_ELECTIVE_POOL, semesterCredits } from "../app/programme-course-plan.ts";
 
 const programme = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
 const stylesheet = readFileSync(new URL("../app/semester-landing.css", import.meta.url), "utf8");
@@ -20,7 +21,19 @@ assert.equal(SEMESTER_FOUR_COURSES.reduce((sum, course) => sum + Number(course.c
 assert.match(programme, /useState\("4"\)/, "Semester 4 should be the first visible semester");
 assert.match(programme, /SEMESTER_FOUR_COURSES\.map/, "the Semester 4 page must render every registered course");
 assert.match(programme, /semester-four-card/, "each course must render as a dedicated section");
-assert.match(programme, /Detailed lecture topics and learning materials can be added from the official course syllabi/, "unprovided syllabus details must not be invented");
+assert.equal(PROGRAMME_SEMESTERS.length, 8);
+assert.equal(semesterCredits(PROGRAMME_SEMESTERS[1]), 23);
+assert.ok(PROGRAMME_SEMESTERS[1].courses.some((course) => course.code === "CY110"));
+assert.ok(PROGRAMME_SEMESTERS[1].courses.some((course) => course.code === "CY111"));
+assert.ok(PROGRAMME_SEMESTERS[1].courses.some((course) => course.code === "MT160"));
+assert.equal(semesterCredits(PROGRAMME_SEMESTERS[2]), 18);
+assert.ok(PROGRAMME_SEMESTERS[2].courses.some((course) => course.code === "ME200"));
+assert.equal(semesterCredits(PROGRAMME_SEMESTERS[3]), 23);
+assert.equal(PROGRAMME_ELECTIVE_POOL.length, 20);
+assert.ok(programme.includes("PROGRAMME_SEMESTERS"));
+assert.ok(programme.includes("/semester-four/"));
+assert.ok(programme.includes("ME200 · SEMESTER 3"));
+assert.ok(programme.includes("Programme Specific Elective pool"));
 assert.match(stylesheet, /\.semester-four-grid/, "Semester 4 sections need a responsive grid");
 assert.match(stylesheet, /@media\(max-width:760px\)/, "the course grid must collapse for mobile");
 

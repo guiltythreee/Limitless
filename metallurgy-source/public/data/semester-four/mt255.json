@@ -1,0 +1,560 @@
+{
+  "l1": {
+    "title": "Analytical questions, calibration and measurement quality",
+    "subtitle": "Lesson 1 of 6",
+    "aim": "Learn to turn a material question into a measurement plan and distinguish a measured signal from a reported concentration.",
+    "sections": [
+      {
+        "heading": "1.1 Define the analytical question before choosing an instrument",
+        "body": "Analytical chemistry begins with a question: identify a substance, quantify an element, detect a surface chemical state or measure a thermal event. The **analyte** is the species or property of interest; the **matrix** is everything else in the sample. A method that works for a clean standard may fail in a complex alloy, slag, oxide or polymer because matrix components alter the signal.\n\nSampling is part of measurement. A highly precise instrument cannot repair a non-representative sample. Heterogeneity, contamination, oxidation, moisture, particle size and sample preparation can dominate the uncertainty before the instrument is switched on. Record sample identity, preparation, storage and measurement conditions.\n\nMethod selection should consider selectivity, sensitivity, working range, sample destruction, detection limit, analysis time and available standards. A thermal method answers a different question from an elemental method; a surface-sensitive method does not automatically represent bulk composition. Match the method to the claim you intend to make."
+      },
+      {
+        "heading": "1.2 Signal, calibration and response model",
+        "body": "An instrument produces a signal, not a concentration by magic. Calibration establishes the relationship between known analyte amounts and measured response under specified conditions. A simple linear calibration is `S = mC + b`, where `S` is signal, `C` is concentration, `m` is sensitivity (slope) and `b` is the blank/background intercept.\n\nStandards should bracket the expected sample concentration. A blank helps estimate background; replicate standards help reveal scatter; independent quality-control samples test whether the calibration remains valid. A high coefficient of determination does not by itself prove that the model is appropriate: inspect residuals, range, matrix match and outliers."
+      },
+      {
+        "heading": "1.3 Accuracy, precision, sensitivity and detection limits",
+        "body": "**Precision** describes the spread of repeated measurements; **accuracy** describes closeness to the accepted reference value. A method can be precise but biased. Sensitivity is the change in signal per unit change in analyte concentration, represented by the calibration slope in a linear method.\n\nThe detection limit is the lowest level distinguishable from background under a stated decision rule; the quantification limit is the level at which quantitative results meet a specified performance criterion. A common teaching approximation is `LOD ≈ 3σ_blank/m` and `LOQ ≈ 10σ_blank/m`, where `σ_blank` is the standard deviation of blank response and `m` is calibration slope. The exact protocol depends on the method and applicable standard."
+      },
+      {
+        "heading": "1.4 Beer–Lambert law as a model example",
+        "body": "For a dilute absorbing solution under suitable conditions, absorbance is proportional to concentration and optical path length: `A = εℓc`. Here `ε` is molar absorptivity, `ℓ` is path length and `c` is molar concentration. This is a model with assumptions: monochromatic radiation, suitable chemical form, limited scattering and no strong concentration-dependent interactions.\n\nAn absorbance measurement should be blank-corrected and performed within the validated linear range. If the sample is too concentrated, dilute it using a recorded dilution factor. If the matrix changes the analyte's chemical form or optical response, an external calibration may be biased; matrix matching or standard addition may be needed.\n\n### Formula sheet\n\n- Linear calibration: `S = mC + b`.\n- Beer–Lambert law: `A = εℓc`.\n- Approximate detection/quantification limits: `LOD ≈ 3σ_blank/m`; `LOQ ≈ 10σ_blank/m`.\n\n### Worked example 1 — Concentration from a calibration line\n\n**Problem.** An instrument has calibration `S = 0.250 C + 0.010`, where C is in mg L⁻¹. A sample gives signal `S = 0.135`. Find its concentration, assuming the sample is within the validated range.\n\n**Solution.**\n\n`C = (S − b)/m = (0.135 − 0.010)/0.250 = 0.500 mg L⁻¹`.\n\n**Check.** Substituting back gives `S = 0.250(0.500)+0.010 = 0.135`.\n\n### Worked example 2 — Beer–Lambert concentration\n\n**Problem.** A solution has absorbance `A=0.300` in a cell of path length `ℓ=1.00 cm`. Its molar absorptivity is `ε=1.50 × 10⁴ L mol⁻¹ cm⁻¹`. Find concentration in mol L⁻¹.\n\n**Solution.**\n\n`c = A/(εℓ) = 0.300/[(1.50 × 10⁴)(1.00)] = 2.00 × 10⁻⁵ mol L⁻¹`.\n\n**Check.** Units reduce to mol L⁻¹. The calculation assumes the stated molar absorptivity applies to this analyte form and measurement wavelength.\n\n### Solved practice\n\n1. **A calibration slope is `2.0 signal units per mg L⁻¹`. Interpret it.**  \n   For each 1 mg L⁻¹ increase in concentration, predicted signal increases by 2.0 units within the linear range.\n\n2. **A sample signal is 0.410; calibration is `S=0.200C+0.010`. Find C.**  \n   `C=(0.410−0.010)/0.200=2.00 mg L⁻¹`.\n\n3. **A blank standard deviation is 0.006 signal units and slope is 0.30 signal units per mg L⁻¹. Estimate LOD using 3σ/m.**  \n   `LOD=3(0.006)/0.30=0.060 mg L⁻¹`.\n\n4. **Two methods have the same mean but one has a much larger standard deviation. Which is more precise?**  \n   The method with the smaller standard deviation is more precise; precision alone does not establish accuracy.\n\n5. **Why should calibration standards bracket the expected sample concentration?**  \n   Interpolation within the calibrated range is generally more defensible than extrapolation, where response may become nonlinear or unvalidated.\n\n6. **A sample is diluted by taking 2.00 mL to a final volume of 50.0 mL. Find the dilution factor.**  \n   `DF=50.0/2.00=25.0`. Multiply the measured diluted-sample concentration by 25.0 to recover the original concentration, provided no analyte is lost.\n\n### Checkpoint\n\nA calibration has an excellent linear fit but the sample matrix differs substantially from the standards. Explain why the reported concentration may still be biased and propose one way to test or reduce the bias.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Linear calibration",
+        "expr": "S = mC + b"
+      },
+      {
+        "name": "Beer–Lambert law",
+        "expr": "A = εℓc"
+      },
+      {
+        "name": "Approximate detection/quantification limits",
+        "expr": "LOD ≈ 3σ_blank/m`; `LOQ ≈ 10σ_blank/m"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Concentration from a calibration line",
+        "problem": "An instrument has calibration `S = 0.250 C + 0.010`, where C is in mg L⁻¹. A sample gives signal `S = 0.135`. Find its concentration, assuming the sample is within the validated range.",
+        "steps": [
+          "`C = (S − b)/m = (0.135 − 0.010)/0.250 = 0.500 mg L⁻¹`.",
+          "Check: Substituting back gives `S = 0.250(0.500)+0.010 = 0.135`."
+        ]
+      },
+      {
+        "title": "Beer–Lambert concentration",
+        "problem": "A solution has absorbance `A=0.300` in a cell of path length `ℓ=1.00 cm`. Its molar absorptivity is `ε=1.50 × 10⁴ L mol⁻¹ cm⁻¹`. Find concentration in mol L⁻¹.",
+        "steps": [
+          "`c = A/(εℓ) = 0.300/[(1.50 × 10⁴)(1.00)] = 2.00 × 10⁻⁵ mol L⁻¹`.",
+          "Check: Units reduce to mol L⁻¹. The calculation assumes the stated molar absorptivity applies to this analyte form and measurement wavelength."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A calibration slope is `2.0 signal units per mg L⁻¹`. Interpret it.",
+        "solution": "For each 1 mg L⁻¹ increase in concentration, predicted signal increases by 2.0 units within the linear range."
+      },
+      {
+        "prompt": "A sample signal is 0.410; calibration is `S=0.200C+0.010`. Find C.",
+        "solution": "`C=(0.410−0.010)/0.200=2.00 mg L⁻¹`."
+      },
+      {
+        "prompt": "A blank standard deviation is 0.006 signal units and slope is 0.30 signal units per mg L⁻¹. Estimate LOD using 3σ/m.",
+        "solution": "`LOD=3(0.006)/0.30=0.060 mg L⁻¹`."
+      },
+      {
+        "prompt": "Two methods have the same mean but one has a much larger standard deviation. Which is more precise?",
+        "solution": "The method with the smaller standard deviation is more precise; precision alone does not establish accuracy."
+      },
+      {
+        "prompt": "Why should calibration standards bracket the expected sample concentration?",
+        "solution": "Interpolation within the calibrated range is generally more defensible than extrapolation, where response may become nonlinear or unvalidated."
+      },
+      {
+        "prompt": "A sample is diluted by taking 2.00 mL to a final volume of 50.0 mL. Find the dilution factor.",
+        "solution": "`DF=50.0/2.00=25.0`. Multiply the measured diluted-sample concentration by 25.0 to recover the original concentration, provided no analyte is lost."
+      }
+    ],
+    "checkpoint": "A calibration has an excellent linear fit but the sample matrix differs substantially from the standards. Explain why the reported concentration may still be biased and propose one way to test or reduce the bias."
+  },
+  "l2": {
+    "title": "Thermal analysis — TGA, DTA and DSC",
+    "subtitle": "Lesson 2 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "2.1 Thermal analysis measures a response during a programmed temperature history",
+        "body": "Thermal analysis examines how a material property changes as temperature or time is controlled. The measured signal depends on the instrument, sample mass, heating rate, atmosphere, crucible, calibration and thermal contact. A thermal event is not automatically a unique chemical identification; multiple processes can produce similar curve features.\n\nThe experiment begins with a defined programme: initial temperature, final temperature, heating/cooling rate, hold periods and atmosphere. Inert gas may suppress oxidation; air or oxygen may intentionally reveal oxidation or combustion. The atmosphere is part of the experimental condition and must be reported."
+      },
+      {
+        "heading": "2.2 Thermogravimetric analysis (TGA)",
+        "body": "TGA measures sample mass as a function of temperature or time. A mass decrease can indicate moisture loss, volatilisation, decomposition or reduction; a mass increase can indicate oxidation or gas uptake. The curve does not by itself identify the evolved species. Coupling TGA to mass spectrometry or infrared spectroscopy can help identify evolved gases.\n\nBaseline drift, buoyancy effects, sample geometry and heating rate affect the trace. A derivative thermogravimetric (DTG) curve plots the rate of mass change and can help separate overlapping events. Report mass change relative to the initial sample mass and state the atmosphere and heating rate."
+      },
+      {
+        "heading": "2.3 Differential thermal analysis (DTA) and differential scanning calorimetry (DSC)",
+        "body": "DTA measures the temperature difference between a sample and a reference during a programmed temperature change. Endothermic and exothermic events produce deviations from the baseline. DSC measures the difference in heat flow supplied to the sample and reference, enabling quantitative estimates of transition enthalpy after appropriate calibration and baseline treatment.\n\nThe sign of an endothermic or exothermic peak depends on the instrument convention and plotting software. Never infer peak direction without checking the instrument's sign convention. Peak onset, peak maximum and integrated area answer different questions: onset is often used for transition temperature; the peak maximum is a kinetic/measurement-dependent feature; area can represent enthalpy under a valid calibration."
+      },
+      {
+        "heading": "2.4 Experimental design and interpretation limits",
+        "body": "Sample mass, pan type, heating rate and atmosphere should be chosen to avoid thermal lag and unwanted reactions. A higher heating rate often shifts observed transition peaks because the sample has less time to respond and kinetic processes become more pronounced. Compare like with like when using reference data.\n\nModulated DSC can help separate reversing and non-reversing heat-flow contributions; dynamic mechanical thermal analysis (DMTA) measures mechanical response as a function of temperature and frequency. These techniques are complementary, not interchangeable. Use TGA for mass change, DSC for heat-flow/enthalpy, DTA for temperature-difference events and DMTA for viscoelastic mechanical response.\n\n### Formula sheet\n\n- Mass loss percentage: `% loss = (m₀−m_T)/m₀ × 100%`.\n- DSC transition enthalpy: `ΔH = (integrated heat flow)/(sample mass)` after calibration and baseline correction.\n- Heating rate: `β = dT/dt`.\n\n### Worked example 1 — TGA mass-loss calculation\n\n**Problem.** A sample initially weighs `25.0 mg`. At a selected temperature, its mass is `22.0 mg`. Calculate the percentage mass loss.\n\n**Solution.**\n\n`% loss=(25.0−22.0)/25.0×100=12.0%`.\n\nThe result quantifies mass change. It does not identify whether the lost material was water, a decomposition product or another volatile species.\n\n### Worked example 2 — Specific enthalpy from a DSC event\n\n**Problem.** A calibrated DSC integration gives a transition heat of `1.50 J` for a sample of mass `12.5 mg`. Calculate the specific transition enthalpy in J g⁻¹.\n\n**Solution.**\n\nConvert mass: `12.5 mg=0.0125 g`.\n\n`ΔH=1.50/0.0125=120 J g⁻¹`.\n\nThe result assumes the baseline and calibration are valid and that the integrated event is attributable to the transition of interest.\n\n### Solved practice\n\n1. **A sample falls from 40 mg to 34 mg. Find mass loss percentage.**  \n   `(40−34)/40×100=15%`.\n\n2. **A TGA curve gains mass in air. Give one plausible explanation.**  \n   Oxidation or another gas-uptake reaction can increase sample mass.\n\n3. **Which technique directly measures mass change: TGA, DTA or DSC?**  \n   TGA.\n\n4. **A DSC event integrates to 0.80 J for a 20 mg sample. Find specific enthalpy.**  \n   `20 mg=0.020 g`; `ΔH=0.80/0.020=40 J g⁻¹`.\n\n5. **Why must the DSC endothermic/exothermic sign convention be checked?**  \n   Instruments and software may plot endothermic heat flow upward or downward; the sign is not universal.\n\n6. **Why can a higher heating rate shift an observed transition peak?**  \n   Thermal lag and finite reaction/relaxation kinetics change the measured response; the peak temperature is not always an equilibrium transition temperature.\n\n### Checkpoint\n\nA TGA trace shows a mass loss and a DSC trace shows an endothermic peak over a similar temperature range. Explain what can be inferred and what additional evidence is needed before assigning a chemical reaction.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Mass loss percentage",
+        "expr": "% loss = (m₀−m_T)/m₀ × 100%"
+      },
+      {
+        "name": "DSC transition enthalpy",
+        "expr": "ΔH = (integrated heat flow)/(sample mass)` after calibration and baseline correction"
+      },
+      {
+        "name": "Heating rate",
+        "expr": "β = dT/dt"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "TGA mass-loss calculation",
+        "problem": "A sample initially weighs `25.0 mg`. At a selected temperature, its mass is `22.0 mg`. Calculate the percentage mass loss.",
+        "steps": [
+          "`% loss=(25.0−22.0)/25.0×100=12.0%`.",
+          "The result quantifies mass change. It does not identify whether the lost material was water, a decomposition product or another volatile species."
+        ]
+      },
+      {
+        "title": "Specific enthalpy from a DSC event",
+        "problem": "A calibrated DSC integration gives a transition heat of `1.50 J` for a sample of mass `12.5 mg`. Calculate the specific transition enthalpy in J g⁻¹.",
+        "steps": [
+          "Convert mass: `12.5 mg=0.0125 g`.",
+          "`ΔH=1.50/0.0125=120 J g⁻¹`.",
+          "The result assumes the baseline and calibration are valid and that the integrated event is attributable to the transition of interest."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A sample falls from 40 mg to 34 mg. Find mass loss percentage.",
+        "solution": "`(40−34)/40×100=15%`."
+      },
+      {
+        "prompt": "A TGA curve gains mass in air. Give one plausible explanation.",
+        "solution": "Oxidation or another gas-uptake reaction can increase sample mass."
+      },
+      {
+        "prompt": "Which technique directly measures mass change: TGA, DTA or DSC?",
+        "solution": "TGA."
+      },
+      {
+        "prompt": "A DSC event integrates to 0.80 J for a 20 mg sample. Find specific enthalpy.",
+        "solution": "`20 mg=0.020 g`; `ΔH=0.80/0.020=40 J g⁻¹`."
+      },
+      {
+        "prompt": "Why must the DSC endothermic/exothermic sign convention be checked?",
+        "solution": "Instruments and software may plot endothermic heat flow upward or downward; the sign is not universal."
+      },
+      {
+        "prompt": "Why can a higher heating rate shift an observed transition peak?",
+        "solution": "Thermal lag and finite reaction/relaxation kinetics change the measured response; the peak temperature is not always an equilibrium transition temperature."
+      }
+    ],
+    "checkpoint": "A TGA trace shows a mass loss and a DSC trace shows an endothermic peak over a similar temperature range. Explain what can be inferred and what additional evidence is needed before assigning a chemical reaction."
+  },
+  "l3": {
+    "title": "Molecular spectroscopy — infrared and ultraviolet-visible methods",
+    "subtitle": "Lesson 3 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "3.1 Spectroscopy measures transitions between energy states",
+        "body": "Spectroscopy studies how matter interacts with electromagnetic radiation. A molecule can absorb radiation when the photon energy matches an allowed transition between molecular energy states. Infrared (IR) absorption commonly excites vibrational modes; ultraviolet-visible (UV–Vis) absorption commonly involves electronic transitions. The instrument records a response as a function of wavelength or wavenumber, and the pattern can reveal chemical bonds, chromophores or concentration.\n\nPhoton energy is `E=hν=hc/λ`. Wavenumber is `ṽ=1/λ`, commonly expressed in `cm⁻¹` for IR spectroscopy. Shorter wavelength corresponds to higher photon energy. Keep wavelength and wavenumber units explicit; converting metres to centimetres incorrectly creates powers-of-ten errors."
+      },
+      {
+        "heading": "3.2 Infrared absorption and molecular vibrations",
+        "body": "A molecular vibration is IR-active when it produces a change in dipole moment. The vibrational frequency depends approximately on the bond's force constant and the reduced mass of the vibrating atoms. A simplified diatomic oscillator model gives\n`ν=(1/2π)√(k/μ_r)`,\nwhere `k` is the effective force constant and `μ_r` is reduced mass. Stronger bonds generally vibrate at higher frequency; heavier atoms generally lower the frequency for a comparable bond.\n\nAn IR spectrum is often plotted as absorbance or transmittance versus wavenumber. Functional-group regions provide useful clues, while the fingerprint region contains many coupled vibrations that can help distinguish compounds. A peak should not be assigned from one number alone: compare the full pattern, sample state, reference spectrum and possible overlap. FTIR instruments use an interferometer and Fourier transformation to recover the spectrum; the transformation is a measurement-processing step, not a different molecular selection rule."
+      },
+      {
+        "heading": "3.3 UV–Visible absorption and Beer–Lambert law",
+        "body": "UV–Vis absorption is useful for species with electronic transitions in the measured spectral range. For a dilute absorbing solution under suitable conditions, the Beer–Lambert law is\n`A=εbc`,\nwhere `A` is absorbance, `ε` is molar absorptivity, `b` is optical path length and `c` is concentration. Absorbance is dimensionless; if `ε` is in `L mol⁻¹ cm⁻¹` and `b` is in cm, concentration is in `mol L⁻¹`.\n\nThe law assumes a suitable monochromatic beam, a stable chemical species, a clear sample and a concentration range where the response is linear. Stray light, scattering, chemical equilibria, high concentration and dirty cuvettes can cause departures. Quantitative work should use a blank and a calibration curve over the relevant range. If a sample lies outside the calibrated range, dilute it and account for the dilution factor."
+      },
+      {
+        "heading": "3.4 Calibration, sample preparation and interpretation",
+        "body": "A calibration curve relates instrument response to known standards. For a linear calibration `A=mc+b_0`, the slope `m` is sensitivity and `b_0` is the intercept. The intercept should not be forced to zero unless the measurement design and residuals justify it. Use replicate standards and samples to assess repeatability; inspect residuals rather than relying only on a high coefficient of determination.\n\nSample preparation can dominate analytical uncertainty. Solids may need dissolution, digestion, extraction or controlled surface preparation. For IR, sample thickness, contact and moisture affect the spectrum; for UV–Vis, path length, solvent, blank and turbidity matter. A reported concentration should include the calibration range, dilution, blank treatment and uncertainty where known. This course complements MT254: spectroscopy identifies molecular/electronic response and does not replace XRD or electron microscopy for crystal structure and morphology.\n\n### Formula sheet\n\n- Photon energy: `E=hν=hc/λ`.\n- Wavenumber: `ṽ=1/λ` (use consistent length units).\n- Approximate diatomic vibration: `ν=(1/2π)√(k/μ_r)`.\n- Beer–Lambert: `A=εbc`.\n- Linear calibration: `A=mc+b_0`.\n- Dilution: `C_1V_1=C_2V_2`.\n\n### Worked example 1 — Concentration from Beer–Lambert law\n\n**Problem.** A solution has absorbance `A=0.600` at the analytical wavelength. Its molar absorptivity is `ε=150 L mol⁻¹ cm⁻¹`, and the cuvette path length is `b=1.00 cm`. Estimate concentration.\n\n**Solution.**\n\n`c=A/(εb)=0.600/[150×1.00]=0.00400 mol L⁻¹`.\n\nThus `c=4.00×10⁻³ mol L⁻¹`. The result assumes the sample lies in the linear Beer–Lambert range and the blank and wavelength are appropriate.\n\n### Worked example 2 — Concentration from a calibration line\n\n**Problem.** A UV–Vis calibration is `A=0.0250c+0.010`, where `c` is concentration in `mg L⁻¹`. A diluted sample gives `A=0.510`. The original sample was diluted by a factor of 5. Find the original concentration.\n\n**Solution.**\n\nFor the diluted sample:\n`c_d=(A-0.010)/0.0250=(0.510-0.010)/0.0250=20.0 mg L⁻¹`.\n\nUndo the dilution:\n`c_original=5×20.0=100 mg L⁻¹`.\n\nThe reported value is valid only if the diluted sample lies within the calibration range and the calibration matrix is appropriate.\n\n### Solved practice\n\n1. **A solution has `A=0.30`, `ε=100 L mol⁻¹ cm⁻¹` and `b=1.0 cm`. Find `c`.**  \n   `c=0.30/(100×1.0)=0.0030 mol L⁻¹`.\n\n2. **A cuvette path length doubles while concentration and absorptivity remain constant. What happens to absorbance in the Beer–Lambert range?**  \n   Absorbance doubles because `A∝b`.\n\n3. **A stock solution of `0.20 mol L⁻¹` is used to prepare `100 mL` of `0.050 mol L⁻¹` solution. Find stock volume.**  \n   `V_1=C_2V_2/C_1=(0.050×100)/0.20=25 mL`.\n\n4. **A sample has strong scattering/turbidity. Why can direct UV–Vis concentration measurement be biased?**  \n   Scattering removes light from the detector and can be interpreted as absorption, violating the simple Beer–Lambert model.\n\n5. **What molecular change is required for a vibration to be IR-active?**  \n   The vibration must produce a change in molecular dipole moment.\n\n6. **Why is a calibration intercept not automatically set to zero?**  \n   Blank offset, background signal and instrument response may produce a real intercept; forcing zero can bias the slope and inferred concentration.\n\n### Checkpoint\n\nA solid alloying additive is dissolved and analysed by UV–Vis using a coloured complex. Describe the calibration and sample-preparation steps needed for a defensible concentration result. Identify two ways the matrix could change the response and explain how you would detect or control them.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Photon energy",
+        "expr": "E=hν=hc/λ"
+      },
+      {
+        "name": "Wavenumber",
+        "expr": "ṽ=1/λ` (use consistent length units)"
+      },
+      {
+        "name": "Approximate diatomic vibration",
+        "expr": "ν=(1/2π)√(k/μ_r)"
+      },
+      {
+        "name": "Beer–Lambert",
+        "expr": "A=εbc"
+      },
+      {
+        "name": "Linear calibration",
+        "expr": "A=mc+b_0"
+      },
+      {
+        "name": "Dilution",
+        "expr": "C_1V_1=C_2V_2"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Concentration from Beer–Lambert law",
+        "problem": "A solution has absorbance `A=0.600` at the analytical wavelength. Its molar absorptivity is `ε=150 L mol⁻¹ cm⁻¹`, and the cuvette path length is `b=1.00 cm`. Estimate concentration.",
+        "steps": [
+          "`c=A/(εb)=0.600/[150×1.00]=0.00400 mol L⁻¹`.",
+          "Thus `c=4.00×10⁻³ mol L⁻¹`. The result assumes the sample lies in the linear Beer–Lambert range and the blank and wavelength are appropriate."
+        ]
+      },
+      {
+        "title": "Concentration from a calibration line",
+        "problem": "A UV–Vis calibration is `A=0.0250c+0.010`, where `c` is concentration in `mg L⁻¹`. A diluted sample gives `A=0.510`. The original sample was diluted by a factor of 5. Find the original concentration.",
+        "steps": [
+          "For the diluted sample:\n`c_d=(A-0.010)/0.0250=(0.510-0.010)/0.0250=20.0 mg L⁻¹`.",
+          "Undo the dilution:\n`c_original=5×20.0=100 mg L⁻¹`.",
+          "The reported value is valid only if the diluted sample lies within the calibration range and the calibration matrix is appropriate."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A solution has `A=0.30`, `ε=100 L mol⁻¹ cm⁻¹` and `b=1.0 cm`. Find `c`.",
+        "solution": "`c=0.30/(100×1.0)=0.0030 mol L⁻¹`."
+      },
+      {
+        "prompt": "A cuvette path length doubles while concentration and absorptivity remain constant. What happens to absorbance in the Beer–Lambert range?",
+        "solution": "Absorbance doubles because `A∝b`."
+      },
+      {
+        "prompt": "A stock solution of `0.20 mol L⁻¹` is used to prepare `100 mL` of `0.050 mol L⁻¹` solution. Find stock volume.",
+        "solution": "`V_1=C_2V_2/C_1=(0.050×100)/0.20=25 mL`."
+      },
+      {
+        "prompt": "A sample has strong scattering/turbidity. Why can direct UV–Vis concentration measurement be biased?",
+        "solution": "Scattering removes light from the detector and can be interpreted as absorption, violating the simple Beer–Lambert model."
+      },
+      {
+        "prompt": "What molecular change is required for a vibration to be IR-active?",
+        "solution": "The vibration must produce a change in molecular dipole moment."
+      },
+      {
+        "prompt": "Why is a calibration intercept not automatically set to zero?",
+        "solution": "Blank offset, background signal and instrument response may produce a real intercept; forcing zero can bias the slope and inferred concentration."
+      }
+    ],
+    "checkpoint": "A solid alloying additive is dissolved and analysed by UV–Vis using a coloured complex. Describe the calibration and sample-preparation steps needed for a defensible concentration result. Identify two ways the matrix could change the response and explain how you would detect or control them."
+  },
+  "l4": {
+    "title": "Atomic absorption spectroscopy and elemental concentration",
+    "subtitle": "Lesson 4 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "4.1 Atomic absorption measures element-specific light absorption",
+        "body": "Atomic absorption spectroscopy (AAS) determines an element's concentration by measuring absorption by free ground-state atoms. A line source emits radiation characteristic of the element; the atomiser converts the sample into free atoms; and the detector measures the reduction in transmitted intensity. The analytical wavelength is selected to match an atomic transition of the target element.\n\nFor a simple absorbance measurement,\n`A=log₁₀(I₀/I)`,\nwhere `I₀` is incident intensity and `I` is transmitted intensity. The instrument response is calibrated against standards because atomisation efficiency, matrix composition and instrument conditions affect the signal. AAS is element-selective but generally measures one element at a time in conventional configurations."
+      },
+      {
+        "heading": "4.2 Flame and electrothermal atomisation",
+        "body": "In flame AAS, a liquid sample is nebulised into an aerosol and transported into a flame. The flame desolvates droplets, vaporises material and produces free atoms. The flame composition and temperature influence atomisation and chemical interference. Flame AAS is useful for routine concentrations but may be less sensitive than electrothermal graphite-furnace AAS for low-level analytes.\n\nIn graphite-furnace AAS, a small sample is heated through programmed drying, ashing and atomisation stages. The longer residence time can improve sensitivity, but matrix effects and background correction are important. The method choice depends on concentration range, sample matrix, throughput, precision and available instrumentation. Instrument settings must follow validated method conditions rather than generic temperature values."
+      },
+      {
+        "heading": "4.3 Calibration, matrix effects and quality control",
+        "body": "A calibration curve relates absorbance to concentration over a validated range. Standards should bracket the expected sample concentration, and blanks reveal contamination or background signal. Replicates assess repeatability. A sample above the calibration range should be diluted and remeasured; extrapolating far beyond the standards is not defensible.\n\nChemical interference occurs when the analyte forms a stable compound that atomises poorly. Ionisation interference changes the fraction of neutral ground-state atoms. Physical interference arises when viscosity, surface tension or dissolved solids alter nebulisation and transport. Matrix matching, releasing/protective agents, ionisation buffers, standard additions or an alternative atomisation method may help, but the remedy must be selected for the specific analyte and matrix."
+      },
+      {
+        "heading": "4.4 From a measured signal to a reported result",
+        "body": "The analytical result must include sample preparation and dilution. If a solid alloy is dissolved and diluted before analysis, convert the measured solution concentration back to the original sample mass using the final volume, dilution factor and sample mass. Include blank correction, calibration range, replicate variability and any recovery correction.\n\nA result is not automatically accurate because the instrument displays several decimal places. Accuracy depends on traceable standards, representative sampling, complete digestion, contamination control and matrix effects. A spike-recovery check can reveal losses or suppression: add a known amount of analyte to a sample and compare the measured increase with the amount added. Recovery close to 100% is supportive but does not prove all biases are absent.\n\n### Formula sheet\n\n- Absorbance: `A=log₁₀(I₀/I)`.\n- Linear calibration: `A=mc+b₀`.\n- Concentration from calibration: `c=(A-b₀)/m`.\n- Dilution factor: `DF=V_final/V_aliquot`.\n- Original solution concentration: `c_original=DF×c_measured`.\n- Spike recovery: `Recovery(%)=[(C_spiked-C_unspiked)/C_added]×100`.\n\n### Worked example 1 — Element concentration from an AAS calibration\n\n**Problem.** An AAS calibration for an element is `A=0.0100c+0.005`, with `c` in `mg L⁻¹`. A prepared sample gives `A=0.255`. Find the concentration in the measured solution.\n\n**Solution.**\n\n`c=(A-b₀)/m=(0.255-0.005)/0.0100`.\n\n`c=25.0 mg L⁻¹`.\n\nThis result is valid only if the calibration is linear and the sample response lies within the validated standard range.\n\n### Worked example 2 — Correcting for dilution and sample mass\n\n**Problem.** A `0.500 g` alloy sample is digested and made up to `100.0 mL`. A `10.0 mL` aliquot is diluted to `50.0 mL`. AAS reports `4.00 mg L⁻¹` in the diluted solution. Find the analyte mass in the original alloy and its mass fraction in `mg kg⁻¹`.\n\n**Solution.**\n\nThe dilution factor is `50.0/10.0=5.00`. The digest concentration is\n`c_digest=5.00×4.00=20.0 mg L⁻¹`.\n\nThe digest volume is `0.1000 L`, so analyte mass is\n`m=20.0×0.1000=2.00 mg`.\n\nThe original sample mass is `0.000500 kg`. Therefore\n`C=2.00/0.000500=4000 mg kg⁻¹`.\n\nThe result assumes complete digestion, no contamination or analyte loss, and a valid matrix-matched calibration.\n\n### Solved practice\n\n1. **If `I₀=100` units and `I=10` units, find absorbance.**  \n   `A=log₁₀(100/10)=1.00`.\n\n2. **A calibration is `A=0.020c+0.010`; sample absorbance is `0.410`. Find concentration.**  \n   `c=(0.410-0.010)/0.020=20.0 mg L⁻¹`.\n\n3. **A `5 mL` aliquot is diluted to `25 mL`. Find dilution factor.**  \n   `DF=25/5=5`.\n\n4. **Why can high dissolved-solids content change a flame-AAS result?**  \n   It can alter viscosity, nebulisation and aerosol transport, causing physical matrix interference.\n\n5. **What does a spike-recovery test assess?**  \n   It checks whether a known added analyte amount is recovered through the sample preparation and measurement procedure.\n\n6. **Why should a sample outside the calibration range be diluted rather than extrapolated?**  \n   The response may no longer be linear or validated outside the standards; dilution returns the measurement to a supported range.\n\n### Checkpoint\n\nA steel sample is digested and analysed by flame AAS. Describe the calibration, blank, dilution and spike-recovery checks needed before reporting the element concentration. Identify one chemical and one physical matrix interference and a suitable way to investigate each.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Absorbance",
+        "expr": "A=log₁₀(I₀/I)"
+      },
+      {
+        "name": "Linear calibration",
+        "expr": "A=mc+b₀"
+      },
+      {
+        "name": "Concentration from calibration",
+        "expr": "c=(A-b₀)/m"
+      },
+      {
+        "name": "Dilution factor",
+        "expr": "DF=V_final/V_aliquot"
+      },
+      {
+        "name": "Original solution concentration",
+        "expr": "c_original=DF×c_measured"
+      },
+      {
+        "name": "Spike recovery",
+        "expr": "Recovery(%)=[(C_spiked-C_unspiked)/C_added]×100"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Element concentration from an AAS calibration",
+        "problem": "An AAS calibration for an element is `A=0.0100c+0.005`, with `c` in `mg L⁻¹`. A prepared sample gives `A=0.255`. Find the concentration in the measured solution.",
+        "steps": [
+          "`c=(A-b₀)/m=(0.255-0.005)/0.0100`.",
+          "`c=25.0 mg L⁻¹`.",
+          "This result is valid only if the calibration is linear and the sample response lies within the validated standard range."
+        ]
+      },
+      {
+        "title": "Correcting for dilution and sample mass",
+        "problem": "A `0.500 g` alloy sample is digested and made up to `100.0 mL`. A `10.0 mL` aliquot is diluted to `50.0 mL`. AAS reports `4.00 mg L⁻¹` in the diluted solution. Find the analyte mass in the original alloy and its mass fraction in `mg kg⁻¹`.",
+        "steps": [
+          "The dilution factor is `50.0/10.0=5.00`. The digest concentration is\n`c_digest=5.00×4.00=20.0 mg L⁻¹`.",
+          "The digest volume is `0.1000 L`, so analyte mass is\n`m=20.0×0.1000=2.00 mg`.",
+          "The original sample mass is `0.000500 kg`. Therefore\n`C=2.00/0.000500=4000 mg kg⁻¹`.",
+          "The result assumes complete digestion, no contamination or analyte loss, and a valid matrix-matched calibration."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "If `I₀=100` units and `I=10` units, find absorbance.",
+        "solution": "`A=log₁₀(100/10)=1.00`."
+      },
+      {
+        "prompt": "A calibration is `A=0.020c+0.010`; sample absorbance is `0.410`. Find concentration.",
+        "solution": "`c=(0.410-0.010)/0.020=20.0 mg L⁻¹`."
+      },
+      {
+        "prompt": "A `5 mL` aliquot is diluted to `25 mL`. Find dilution factor.",
+        "solution": "`DF=25/5=5`."
+      },
+      {
+        "prompt": "Why can high dissolved-solids content change a flame-AAS result?",
+        "solution": "It can alter viscosity, nebulisation and aerosol transport, causing physical matrix interference."
+      },
+      {
+        "prompt": "What does a spike-recovery test assess?",
+        "solution": "It checks whether a known added analyte amount is recovered through the sample preparation and measurement procedure."
+      },
+      {
+        "prompt": "Why should a sample outside the calibration range be diluted rather than extrapolated?",
+        "solution": "The response may no longer be linear or validated outside the standards; dilution returns the measurement to a supported range."
+      }
+    ],
+    "checkpoint": "A steel sample is digested and analysed by flame AAS. Describe the calibration, blank, dilution and spike-recovery checks needed before reporting the element concentration. Identify one chemical and one physical matrix interference and a suitable way to investigate each."
+  },
+  "l5": {
+    "title": "Surface analysis — XPS, AFM and STM",
+    "subtitle": "Lesson 5 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "5.1 Surface chemistry is not the same as bulk composition",
+        "body": "Surface-sensitive methods are used when the outermost atomic layers differ from the bulk because of oxidation, segregation, contamination, coatings or treatment. X-ray photoelectron spectroscopy (XPS) irradiates a surface with X-rays and measures the kinetic energy of emitted photoelectrons. The binding energy is obtained from the photon energy, measured kinetic energy and instrument work function:\n`E_B=hν-E_K-φ`.\nElement-specific binding energies and chemical shifts help identify elements and chemical states.\n\nXPS is surface-sensitive because photoelectrons lose energy as they travel through matter. The sampling depth is typically only a few nanometres, depending on kinetic energy and material. Surface contamination, charging and sample transfer can change the measured spectrum. Sputter depth profiling can reveal composition versus depth but may alter chemistry, preferentially sputter elements or mix interfaces."
+      },
+      {
+        "heading": "5.2 XPS quantification and chemical-state interpretation",
+        "body": "A survey spectrum identifies elements; high-resolution spectra examine selected core levels and chemical states. Peak areas are corrected using relative sensitivity factors to estimate atomic fractions. A simplified expression is\n`x_i=(I_i/S_i)/Σ_j(I_j/S_j)`,\nwhere `I_i) is a background-corrected peak area and `S_i) is a sensitivity factor. The result is semi-quantitative unless acquisition, background, transmission and matrix effects are controlled.\n\nChemical shifts arise because local bonding changes the electron binding energy. Peak fitting must use physically defensible line shapes, backgrounds, spin-orbit constraints and charge referencing. Do not assign a chemical state from a small energy difference without considering calibration, charging and known reference behaviour."
+      },
+      {
+        "heading": "5.3 AFM and STM measure surface topography through different interactions",
+        "body": "Atomic force microscopy (AFM) uses a sharp tip on a cantilever to measure forces between the tip and surface. The cantilever deflection or oscillation response is converted into a surface-height map. AFM can examine conductive and insulating surfaces and can operate in contact, tapping or non-contact modes. Tip shape, force setpoint, feedback bandwidth, vibration and surface contamination affect the result.\n\nScanning tunnelling microscopy (STM) measures tunnelling current between a conductive tip and a conductive or semiconducting surface separated by a very small gap. The current depends strongly on tip–sample separation and electronic structure. STM can achieve atomic-scale contrast under suitable conditions, but it is not a general-purpose method for insulating specimens. The image reflects electronic density as well as geometric topography."
+      },
+      {
+        "heading": "5.4 Method selection, artefacts and sample handling",
+        "body": "Choose XPS when the question concerns surface elemental composition or chemical state; AFM when nanoscale topography or roughness is required on conductive or insulating materials; and STM when atomic-scale electronic/topographic information is needed on a suitable conductive surface. These techniques answer different questions and should not be treated as interchangeable.\n\nSurface preparation is critical. Cleaning can remove contamination but also remove a real oxide or adsorbed layer. Air exposure can rapidly oxidise reactive metals. Mounting adhesives, conductive coatings and sputter cleaning can introduce contaminants or alter the surface. Record sample history, preparation, transfer environment, calibration, analysis area and uncertainty.\n\n### Formula sheet\n\n- XPS binding energy: `E_B=hν-E_K-φ`.\n- Simplified sensitivity-corrected atomic fraction: `x_i=(I_i/S_i)/Σ_j(I_j/S_j)`.\n- AFM: cantilever response is calibrated to infer surface height.\n- STM: tunnelling current depends strongly on tip–sample separation and electronic structure.\n- Surface sensitivity: photoelectron escape depth limits the XPS sampling depth.\n\n### Worked example 1 — XPS photoelectron binding energy\n\n**Problem.** An XPS instrument uses photons of energy `hν=1486.6 eV`. A photoelectron is measured with kinetic energy `E_K=1200.0 eV`, and the work-function term is `φ=4.5 eV`. Calculate binding energy.\n\n**Solution.**\n\n`E_B=hν-E_K-φ`.\n\n`E_B=1486.6-1200.0-4.5=282.1 eV`.\n\nThe result is referenced to the stated energy calibration and work-function convention. Chemical-state assignment requires comparison with appropriate reference data and charging correction.\n\n### Worked example 2 — Sensitivity-corrected atomic fractions\n\n**Problem.** Two elements A and B have corrected peak areas `I_A=600` and `I_B=400`, with sensitivity factors `S_A=2.0` and `S_B=1.0`. Estimate their normalised atomic fractions.\n\n**Solution.**\n\nCorrected signals are `I_A/S_A=600/2=300` and `I_B/S_B=400/1=400`.\n\nTotal corrected signal is `700`.\n\n`x_A=300/700=0.429` and `x_B=400/700=0.571`.\n\nThus the estimated surface composition is `42.9 at.% A` and `57.1 at.% B` for this two-element illustration. A real quantification includes all detected elements and validated sensitivity factors.\n\n### Solved practice\n\n1. **XPS uses a photon energy of `1000 eV`, kinetic energy `700 eV` and work function `4 eV`. Find binding energy.**  \n   `E_B=1000-700-4=296 eV`.\n\n2. **Why is XPS surface-sensitive?**  \n   Photoelectrons lose energy through inelastic scattering; only electrons escaping from a shallow depth contribute to sharp photoelectron peaks.\n\n3. **Which method can measure topography on an insulating polished surface: AFM or STM?**  \n   AFM; STM requires a suitable conductive or semiconducting surface.\n\n4. **What does an AFM cantilever deflection represent?**  \n   It is a calibrated response to tip–sample forces and is used by the feedback system to infer surface height.\n\n5. **Why can sputter cleaning change an XPS chemical-state result?**  \n   Ion bombardment can reduce oxides, preferentially remove elements, create defects or mix layers.\n\n6. **Why does an STM image not represent purely geometric height?**  \n   Tunnelling current also depends on local electronic density of states and tip–sample electronic structure.\n\n### Checkpoint\n\nA heat-treated alloy has a suspected surface oxide and nanoscale roughness. Select an appropriate method for chemical state, elemental surface composition and topography. Explain sample-transfer risks and one artefact that could mislead each measurement.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "XPS binding energy",
+        "expr": "E_B=hν-E_K-φ"
+      },
+      {
+        "name": "Simplified sensitivity-corrected atomic fraction",
+        "expr": "x_i=(I_i/S_i)/Σ_j(I_j/S_j)"
+      },
+      {
+        "name": "AFM",
+        "expr": "cantilever response is calibrated to infer surface height"
+      },
+      {
+        "name": "STM",
+        "expr": "tunnelling current depends strongly on tip–sample separation and electronic structure"
+      },
+      {
+        "name": "Surface sensitivity",
+        "expr": "photoelectron escape depth limits the XPS sampling depth"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "XPS photoelectron binding energy",
+        "problem": "An XPS instrument uses photons of energy `hν=1486.6 eV`. A photoelectron is measured with kinetic energy `E_K=1200.0 eV`, and the work-function term is `φ=4.5 eV`. Calculate binding energy.",
+        "steps": [
+          "`E_B=hν-E_K-φ`.",
+          "`E_B=1486.6-1200.0-4.5=282.1 eV`.",
+          "The result is referenced to the stated energy calibration and work-function convention. Chemical-state assignment requires comparison with appropriate reference data and charging correction."
+        ]
+      },
+      {
+        "title": "Sensitivity-corrected atomic fractions",
+        "problem": "Two elements A and B have corrected peak areas `I_A=600` and `I_B=400`, with sensitivity factors `S_A=2.0` and `S_B=1.0`. Estimate their normalised atomic fractions.",
+        "steps": [
+          "Corrected signals are `I_A/S_A=600/2=300` and `I_B/S_B=400/1=400`.",
+          "Total corrected signal is `700`.",
+          "`x_A=300/700=0.429` and `x_B=400/700=0.571`.",
+          "Thus the estimated surface composition is `42.9 at.% A` and `57.1 at.% B` for this two-element illustration. A real quantification includes all detected elements and validated sensitivity factors."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "XPS uses a photon energy of `1000 eV`, kinetic energy `700 eV` and work function `4 eV`. Find binding energy.",
+        "solution": "`E_B=1000-700-4=296 eV`."
+      },
+      {
+        "prompt": "Why is XPS surface-sensitive?",
+        "solution": "Photoelectrons lose energy through inelastic scattering; only electrons escaping from a shallow depth contribute to sharp photoelectron peaks."
+      },
+      {
+        "prompt": "Which method can measure topography on an insulating polished surface: AFM or STM?",
+        "solution": "AFM; STM requires a suitable conductive or semiconducting surface."
+      },
+      {
+        "prompt": "What does an AFM cantilever deflection represent?",
+        "solution": "It is a calibrated response to tip–sample forces and is used by the feedback system to infer surface height."
+      },
+      {
+        "prompt": "Why can sputter cleaning change an XPS chemical-state result?",
+        "solution": "Ion bombardment can reduce oxides, preferentially remove elements, create defects or mix layers."
+      },
+      {
+        "prompt": "Why does an STM image not represent purely geometric height?",
+        "solution": "Tunnelling current also depends on local electronic density of states and tip–sample electronic structure."
+      }
+    ],
+    "checkpoint": "A heat-treated alloy has a suspected surface oxide and nanoscale roughness. Select an appropriate method for chemical state, elemental surface composition and topography. Explain sample-transfer risks and one artefact that could mislead each measurement."
+  },
+  "l6": {
+    "title": "Analytical method selection, calibration and uncertainty",
+    "subtitle": "Lesson 6 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "6.1 Start with the measurand, not the instrument",
+        "body": "Analytical method selection begins with the question: what quantity is required, at what concentration or temperature range, in what matrix, with what spatial resolution and uncertainty? Thermal analysis measures mass or heat-flow response during a controlled temperature programme; IR/UV–Vis measures molecular/electronic absorption; AAS measures element-specific atomic absorption; XPS measures surface composition and chemical state; AFM/STM measure surface response and topography.\n\nThe same specimen may require several methods because bulk composition, surface chemistry, phase constitution and morphology are different measurands. A method should be chosen for its validated capability, not because it is available or produces an attractive spectrum."
+      },
+      {
+        "heading": "6.2 Calibration and traceability across instruments",
+        "body": "Calibration links an instrument response to reference standards. A calibration model may be linear or nonlinear; residuals and range determine whether it is adequate. A blank measures background, replicate standards assess repeatability, check standards monitor drift and reference materials test accuracy against an independent value. Sample preparation must be included in the calibration or recovery assessment when it can introduce losses.\n\nTraceability requires documented reference standards and calibration chains. The uncertainty budget should include standard uncertainty, repeatability, calibration fit, sample preparation, blank correction, dilution, instrument resolution and relevant matrix effects. A numerical result should not report more significant digits than the method supports."
+      },
+      {
+        "heading": "6.3 Thermal and hyphenated techniques",
+        "body": "Thermogravimetric analysis (TGA) records mass as temperature or time changes. Differential thermal analysis (DTA) compares sample and reference temperature; differential scanning calorimetry (DSC) measures differential heat flow. Modulated DSC separates reversing and non-reversing heat-flow contributions under suitable conditions. Dynamic mechanical thermal analysis (DMTA) measures mechanical response as temperature, time or frequency changes.\n\nHyphenated techniques combine separation or thermal methods with an additional detector, such as TGA–MS or GC–MS. They can help identify evolved gases or separate complex mixtures. The coupling adds interfaces, calibration requirements and potential transfer losses. Interpret each signal according to the physical quantity the detector actually measures."
+      },
+      {
+        "heading": "6.4 Reporting a defensible analytical conclusion",
+        "body": "A report should state sample identity and preparation, instrument and operating conditions, calibration, blank, replicate count, data processing, result with units and uncertainty, detection/quantification limits where relevant, and limitations. A spectrum should be interpreted using reference data and multiple features rather than one peak. A concentration should be linked to the original sample basis after all dilutions and recoveries.\n\nA method comparison should use the same sample and measurand where possible. For example, bulk elemental composition by AAS may be compared with surface composition by XPS, but disagreement can be physically meaningful rather than an instrument failure. The conclusion should distinguish bulk from surface, crystalline from amorphous, and chemical-state evidence from elemental identity.\n\n### Formula sheet\n\n- Calibration residual: `r_i=y_i-y_{fit,i}`.\n- Mean of repeated measurements: `x̄=(1/n)Σx_i`.\n- Sample standard deviation: `s=√[Σ(x_i-x̄)²/(n-1)]`.\n- Relative standard uncertainty: `u_r=u_c/x̄`.\n- Combined uncertainty for independent inputs: `u_c=√(Σu_i²)`.\n- Thermal method: TGA (mass), DTA (temperature difference), DSC (heat flow), DMTA (mechanical response).\n- Method choice: match measurand, range, matrix, resolution, uncertainty and sample preparation.\n\n### Worked example 1 — Mean and repeatability from replicate analysis\n\n**Problem.** Five replicate measurements of an element concentration give `9.8, 10.1, 10.0, 9.9 and 10.2 mg L⁻¹`. Calculate the mean and sample standard deviation.\n\n**Solution.**\n\nMean:\n`x̄=(9.8+10.1+10.0+9.9+10.2)/5=50.0/5=10.0 mg L⁻¹`.\n\nSquared deviations are `0.04, 0.01, 0, 0.01, 0.04`; their sum is `0.10 (mg L⁻¹)²`.\n\n`s=√[0.10/(5-1)]=√0.025=0.158 mg L⁻¹`.\n\nThe standard deviation describes repeatability of these five measurements; it does not include calibration bias or sample-preparation uncertainty.\n\n### Worked example 2 — Combine independent standard uncertainties\n\n**Problem.** A reported concentration has independent standard uncertainty contributions of `0.10 mg L⁻¹` from repeatability, `0.12 mg L⁻¹` from calibration and `0.05 mg L⁻¹` from dilution. Find the combined standard uncertainty.\n\n**Solution.**\n\n`u_c=√(0.10²+0.12²+0.05²)`.\n\n`u_c=√(0.0100+0.0144+0.0025)=√0.0269`.\n\n`u_c=0.164 mg L⁻¹`.\n\nThe root-sum-square combination assumes the contributions are independent and expressed as standard uncertainties. Correlated contributions require covariance terms.\n\n### Solved practice\n\n1. **Which quantity does TGA measure directly?**  \n   Sample mass as a function of temperature or time.\n\n2. **Which quantity does DSC measure?**  \n   Differential heat flow between sample and reference under the programmed conditions.\n\n3. **A method gives three independent standard uncertainty contributions of `0.3, 0.4 and 0.0 mg L⁻¹`. Find combined uncertainty.**  \n   `u_c=√(0.3²+0.4²)=0.5 mg L⁻¹`.\n\n4. **Why are check standards measured during a long analytical sequence?**  \n   They monitor drift and help detect changes in calibration or instrument response.\n\n5. **Can a bulk AAS result be compared directly with an XPS surface atomic fraction?**  \n   Not without accounting for the different sampling depths, units, measurands and chemical-state sensitivity.\n\n6. **Why should a report include sample preparation and dilution?**  \n   They determine the relationship between the measured aliquot and the original specimen and can introduce uncertainty or bias.\n\n### Checkpoint\n\nA single alloy specimen must be assessed for bulk elemental composition, surface oxidation, phase constitution and thermal stability. Select an appropriate method for each measurand and outline the calibration, sample preparation, uncertainty and reporting requirements.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Calibration residual",
+        "expr": "r_i=y_i-y_{fit,i}"
+      },
+      {
+        "name": "Mean of repeated measurements",
+        "expr": "x̄=(1/n)Σx_i"
+      },
+      {
+        "name": "Sample standard deviation",
+        "expr": "s=√[Σ(x_i-x̄)²/(n-1)]"
+      },
+      {
+        "name": "Relative standard uncertainty",
+        "expr": "u_r=u_c/x̄"
+      },
+      {
+        "name": "Combined uncertainty for independent inputs",
+        "expr": "u_c=√(Σu_i²)"
+      },
+      {
+        "name": "Thermal method",
+        "expr": "TGA (mass), DTA (temperature difference), DSC (heat flow), DMTA (mechanical response)"
+      },
+      {
+        "name": "Method choice",
+        "expr": "match measurand, range, matrix, resolution, uncertainty and sample preparation"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Mean and repeatability from replicate analysis",
+        "problem": "Five replicate measurements of an element concentration give `9.8, 10.1, 10.0, 9.9 and 10.2 mg L⁻¹`. Calculate the mean and sample standard deviation.",
+        "steps": [
+          "Mean:\n`x̄=(9.8+10.1+10.0+9.9+10.2)/5=50.0/5=10.0 mg L⁻¹`.",
+          "Squared deviations are `0.04, 0.01, 0, 0.01, 0.04`; their sum is `0.10 (mg L⁻¹)²`.",
+          "`s=√[0.10/(5-1)]=√0.025=0.158 mg L⁻¹`.",
+          "The standard deviation describes repeatability of these five measurements; it does not include calibration bias or sample-preparation uncertainty."
+        ]
+      },
+      {
+        "title": "Combine independent standard uncertainties",
+        "problem": "A reported concentration has independent standard uncertainty contributions of `0.10 mg L⁻¹` from repeatability, `0.12 mg L⁻¹` from calibration and `0.05 mg L⁻¹` from dilution. Find the combined standard uncertainty.",
+        "steps": [
+          "`u_c=√(0.10²+0.12²+0.05²)`.",
+          "`u_c=√(0.0100+0.0144+0.0025)=√0.0269`.",
+          "`u_c=0.164 mg L⁻¹`.",
+          "The root-sum-square combination assumes the contributions are independent and expressed as standard uncertainties. Correlated contributions require covariance terms."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "Which quantity does TGA measure directly?",
+        "solution": "Sample mass as a function of temperature or time."
+      },
+      {
+        "prompt": "Which quantity does DSC measure?",
+        "solution": "Differential heat flow between sample and reference under the programmed conditions."
+      },
+      {
+        "prompt": "A method gives three independent standard uncertainty contributions of `0.3, 0.4 and 0.0 mg L⁻¹`. Find combined uncertainty.",
+        "solution": "`u_c=√(0.3²+0.4²)=0.5 mg L⁻¹`."
+      },
+      {
+        "prompt": "Why are check standards measured during a long analytical sequence?",
+        "solution": "They monitor drift and help detect changes in calibration or instrument response."
+      },
+      {
+        "prompt": "Can a bulk AAS result be compared directly with an XPS surface atomic fraction?",
+        "solution": "Not without accounting for the different sampling depths, units, measurands and chemical-state sensitivity."
+      },
+      {
+        "prompt": "Why should a report include sample preparation and dilution?",
+        "solution": "They determine the relationship between the measured aliquot and the original specimen and can introduce uncertainty or bias."
+      }
+    ],
+    "checkpoint": "A single alloy specimen must be assessed for bulk elemental composition, surface oxidation, phase constitution and thermal stability. Select an appropriate method for each measurand and outline the calibration, sample preparation, uncertainty and reporting requirements."
+  }
+}

@@ -109,6 +109,11 @@ export interface Example {
   steps: string[];
 }
 
+export interface LessonExercise {
+  prompt: string;
+  solution: string;
+}
+
 export interface Lesson {
   topicId: TopicId;
   title: string;
@@ -118,6 +123,10 @@ export interface Lesson {
   formulas: Formula[];
   memorise: string[];
   examples: Example[];
+  /** Short-answer and calculation practice embedded in a lesson; not a separate question bank. */
+  exercises?: LessonExercise[];
+  /** One open-response retrieval checkpoint at the end of the lesson. */
+  checkpoint?: string;
 }
 
 export interface Subtopic {

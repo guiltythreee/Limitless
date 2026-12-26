@@ -12,7 +12,7 @@ import type { Example, Formula, Lesson } from "./types";
 export default function LessonView({ lesson }: { lesson: Lesson }) {
   return (
     <article className="panel prose">
-      <p className="aim">{lesson.aim}</p>
+      {lesson.aim ? <p className="aim">{lesson.aim}</p> : null}
       {lesson.sections.map((s) => (
         <section key={s.heading}>
           <h3>{s.heading}</h3>

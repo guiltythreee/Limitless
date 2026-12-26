@@ -1,0 +1,599 @@
+{
+  "l1": {
+    "title": "Transport properties, fluxes and conservation balances",
+    "subtitle": "Lesson 1 of 6",
+    "aim": "Build the vocabulary used in momentum, heat and mass transport. By the end, a learner should distinguish a property from a flux, choose a control volume, write a conservation balance and check the units of each term.",
+    "sections": [
+      {
+        "heading": "1.1 A transport process is a transfer across a boundary",
+        "body": "Transport phenomena studies how an extensive quantity moves through matter or across a surface. The three principal quantities in this course are momentum, energy and chemical species. In a steelmaking vessel, for example, liquid motion transports momentum, temperature gradients drive heat transfer, and concentration gradients drive carbon or alloying-element diffusion.\n\nA transport description needs both a *driving force* and a *transport law*. A temperature gradient alone does not tell us the heat-transfer rate: the thermal conductivity and geometry also matter. Likewise, a concentration gradient does not determine a diffusion flux without a diffusivity. Keep the distinction clear: the gradient describes the local state; the constitutive law relates that state to a flux.\n\nA **flux** is the amount of a transported quantity crossing unit area per unit time. Its direction matters. Heat flux has units W m⁻²; mass flux has units kg m⁻² s⁻¹ (or mol m⁻² s⁻¹); momentum flux has units that reduce to pressure. A flow rate, by contrast, is the amount crossing the whole section per unit time. For a uniform normal flux, flow rate equals flux multiplied by area."
+      },
+      {
+        "heading": "1.2 Properties, fields and constitutive laws",
+        "body": "A continuum model treats material properties such as pressure, temperature, density and concentration as fields that vary with position and time. This approximation is appropriate when the length scale of interest is much larger than molecular spacing and the averaging volume contains enough atoms or molecules to define stable local properties.\n\nSome properties are scalars (temperature, density); velocity and heat flux are vectors; stress is a second-order tensor. The distinction is not decorative: a vector has direction, and a tensor describes how a force component acts on a surface with a particular orientation. In one-dimensional introductory problems, the geometry often lets us work with signed scalar components, but the underlying quantities retain their vector/tensor character.\n\nA constitutive law closes a conservation equation. Newton's law of viscosity relates shear stress to the velocity gradient for a Newtonian fluid; Fourier's law relates heat flux to temperature gradient; Fick's law relates diffusive species flux to concentration gradient. These laws are empirical or molecularly motivated material relations with a range of validity. They are not conservation laws and should not be applied outside their assumptions without justification."
+      },
+      {
+        "heading": "1.3 Control-volume balance",
+        "body": "Choose a fixed or moving region in space and call it the **control volume**. Its boundary is the **control surface**. For any conserved extensive quantity, the general accounting statement is:\n\n`Accumulation = Inflow − Outflow + Generation`\n\nFor mass, generation is zero in the absence of nuclear or chemical mass-source modelling; chemical reactions redistribute species but do not create total mass. For a species, reaction can appear as a source or sink. For energy, heat and work cross the control surface and energy can be generated internally by reaction or dissipation, depending on the chosen balance.\n\nFor a steady, one-inlet/one-outlet flow with no leakage, mass conservation becomes `ρ₁u₁A₁ = ρ₂u₂A₂`. If density is constant, this reduces to `u₁A₁ = u₂A₂`. Do not assume constant density for compressible gases or large temperature/pressure changes. A balance is only as good as its boundary, sign convention and assumptions."
+      },
+      {
+        "heading": "1.4 Differential form and dimensional audit",
+        "body": "The integral balance is useful for whole equipment; a differential balance describes local variation. In a simple one-dimensional steady diffusion problem with no generation, the flux is constant through the layer. In transient problems, local accumulation is non-zero and the field changes with time.\n\nBefore solving, write units beside each term. For mass conservation, `ρuA` has units `(kg m⁻³)(m s⁻¹)(m²) = kg s⁻¹`. For heat conduction, `kA ΔT/L` has units `(W m⁻¹ K⁻¹)(m²)(K)/m = W`. A dimensional mismatch is usually evidence of a missing area, length, density or time factor.\n\n### Formula sheet\n\n| Quantity | Relation | SI unit |\n|---|---|---|\n| Mass flow rate | `ṁ = ρuA` | kg s⁻¹ |\n| Volumetric flow rate | `Q = uA` | m³ s⁻¹ |\n| Newtonian shear | `τ = μ (du/dy)` | Pa |\n| Fourier heat flux | `q″ = −k(dT/dx)` | W m⁻² |\n| Fickian species flux | `J_A = −D_AB(dC_A/dx)` | mol m⁻² s⁻¹ |\n\n### Worked example 1 — Continuity through a contraction\n\n**Problem.** A liquid metal surrogate of density `7000 kg m⁻³` flows steadily through a circular pipe. The inlet diameter is `0.080 m` and the mean inlet velocity is `0.50 m s⁻¹`. The outlet diameter is `0.040 m`. Assume constant density and no leakage. Find the mass flow rate and outlet mean velocity.\n\n**Solution.**\n\n1. Inlet area: `A₁ = πD₁²/4 = π(0.080 m)²/4 = 5.027 × 10⁻³ m²`.\n2. Volumetric flow: `Q = u₁A₁ = (0.50 m s⁻¹)(5.027 × 10⁻³ m²) = 2.513 × 10⁻³ m³ s⁻¹`.\n3. Mass flow: `ṁ = ρQ = (7000 kg m⁻³)(2.513 × 10⁻³ m³ s⁻¹) = 17.6 kg s⁻¹`.\n4. Outlet area is one quarter of inlet area because the diameter is halved. Continuity therefore requires `u₂ = 4u₁ = 2.00 m s⁻¹`.\n\n**Check.** The same `Q` passes both sections. The velocity increases when the area decreases; the mass flow remains unchanged.\n\n### Worked example 2 — Heat conduction through a refractory slab\n\n**Problem.** A plane refractory wall is `0.20 m` thick. Its thermal conductivity is `1.5 W m⁻¹ K⁻¹`. The hot-face and cold-face temperatures are `1000 °C` and `200 °C`. Estimate the steady heat flux, assuming one-dimensional conduction and constant conductivity.\n\n**Solution.**\n\nFourier's law gives the magnitude `q″ = k(T_h − T_c)/L`.\n\n`q″ = (1.5 W m⁻¹ K⁻¹)(800 K)/(0.20 m) = 6000 W m⁻²`.\n\nHeat flows from the hot face to the cold face. The negative sign in Fourier's law indicates that direction when the positive coordinate points toward increasing temperature.\n\n**Check.** Doubling wall thickness would halve the heat flux under the same idealised conditions. Surface convection and temperature-dependent conductivity are not included.\n\n### Solved practice\n\n1. **A pipe carries `Q = 0.012 m³ s⁻¹` through an area of `0.006 m²`. Find the mean velocity.**  \n   `u = Q/A = 0.012/0.006 = 2.0 m s⁻¹`.\n\n2. **A fluid has density `850 kg m⁻³` and flows at `1.2 m s⁻¹` through area `0.015 m²`. Find `ṁ`.**  \n   `ṁ = ρuA = 850 × 1.2 × 0.015 = 15.3 kg s⁻¹`.\n\n3. **Classify temperature, total internal energy and density as intensive or extensive.**  \n   Temperature and density are intensive; total internal energy is extensive. Dividing internal energy by mass gives specific internal energy, an intensive property.\n\n4. **A control volume has mass inflow `8 kg s⁻¹` and outflow `7.5 kg s⁻¹`. Find the accumulation rate.**  \n   Accumulation = inflow − outflow = `0.5 kg s⁻¹`. The system is not at steady state despite constant operating intention.\n\n5. **A `0.10 m` slab with `k = 2.0 W m⁻¹ K⁻¹` has a temperature drop of `50 K`. Find the one-dimensional steady heat flux.**  \n   `q″ = kΔT/L = 2.0 × 50/0.10 = 1000 W m⁻²`.\n\n6. **A species flux is `2.0 × 10⁻⁵ mol m⁻² s⁻¹` through an area of `0.25 m²`. Find the molar transfer rate.**  \n   `Ṅ = JA = 2.0 × 10⁻⁵ × 0.25 = 5.0 × 10⁻⁶ mol s⁻¹`.\n\n### Checkpoint\n\nExplain why conservation of mass and Fick's law are not interchangeable. In your answer, identify which one is a balance and which one is a constitutive relation.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Mass flow rate",
+        "expr": "`ṁ = ρuA`",
+        "note": "SI unit: kg s⁻¹"
+      },
+      {
+        "name": "Volumetric flow rate",
+        "expr": "`Q = uA`",
+        "note": "SI unit: m³ s⁻¹"
+      },
+      {
+        "name": "Newtonian shear",
+        "expr": "`τ = μ (du/dy)`",
+        "note": "SI unit: Pa"
+      },
+      {
+        "name": "Fourier heat flux",
+        "expr": "`q″ = −k(dT/dx)`",
+        "note": "SI unit: W m⁻²"
+      },
+      {
+        "name": "Fickian species flux",
+        "expr": "`J_A = −D_AB(dC_A/dx)`",
+        "note": "SI unit: mol m⁻² s⁻¹"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Continuity through a contraction",
+        "problem": "A liquid metal surrogate of density `7000 kg m⁻³` flows steadily through a circular pipe. The inlet diameter is `0.080 m` and the mean inlet velocity is `0.50 m s⁻¹`. The outlet diameter is `0.040 m`. Assume constant density and no leakage. Find the mass flow rate and outlet mean velocity.",
+        "steps": [
+          "1. Inlet area: `A₁ = πD₁²/4 = π(0.080 m)²/4 = 5.027 × 10⁻³ m²`.\n2. Volumetric flow: `Q = u₁A₁ = (0.50 m s⁻¹)(5.027 × 10⁻³ m²) = 2.513 × 10⁻³ m³ s⁻¹`.\n3. Mass flow: `ṁ = ρQ = (7000 kg m⁻³)(2.513 × 10⁻³ m³ s⁻¹) = 17.6 kg s⁻¹`.\n4. Outlet area is one quarter of inlet area because the diameter is halved. Continuity therefore requires `u₂ = 4u₁ = 2.00 m s⁻¹`.",
+          "Check: The same `Q` passes both sections. The velocity increases when the area decreases; the mass flow remains unchanged."
+        ]
+      },
+      {
+        "title": "Heat conduction through a refractory slab",
+        "problem": "A plane refractory wall is `0.20 m` thick. Its thermal conductivity is `1.5 W m⁻¹ K⁻¹`. The hot-face and cold-face temperatures are `1000 °C` and `200 °C`. Estimate the steady heat flux, assuming one-dimensional conduction and constant conductivity.",
+        "steps": [
+          "Fourier's law gives the magnitude `q″ = k(T_h − T_c)/L`.",
+          "`q″ = (1.5 W m⁻¹ K⁻¹)(800 K)/(0.20 m) = 6000 W m⁻²`.",
+          "Heat flows from the hot face to the cold face. The negative sign in Fourier's law indicates that direction when the positive coordinate points toward increasing temperature.",
+          "Check: Doubling wall thickness would halve the heat flux under the same idealised conditions. Surface convection and temperature-dependent conductivity are not included."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A pipe carries `Q = 0.012 m³ s⁻¹` through an area of `0.006 m²`. Find the mean velocity.",
+        "solution": "`u = Q/A = 0.012/0.006 = 2.0 m s⁻¹`."
+      },
+      {
+        "prompt": "A fluid has density `850 kg m⁻³` and flows at `1.2 m s⁻¹` through area `0.015 m²`. Find `ṁ`.",
+        "solution": "`ṁ = ρuA = 850 × 1.2 × 0.015 = 15.3 kg s⁻¹`."
+      },
+      {
+        "prompt": "Classify temperature, total internal energy and density as intensive or extensive.",
+        "solution": "Temperature and density are intensive; total internal energy is extensive. Dividing internal energy by mass gives specific internal energy, an intensive property."
+      },
+      {
+        "prompt": "A control volume has mass inflow `8 kg s⁻¹` and outflow `7.5 kg s⁻¹`. Find the accumulation rate.",
+        "solution": "Accumulation = inflow − outflow = `0.5 kg s⁻¹`. The system is not at steady state despite constant operating intention."
+      },
+      {
+        "prompt": "A `0.10 m` slab with `k = 2.0 W m⁻¹ K⁻¹` has a temperature drop of `50 K`. Find the one-dimensional steady heat flux.",
+        "solution": "`q″ = kΔT/L = 2.0 × 50/0.10 = 1000 W m⁻²`."
+      },
+      {
+        "prompt": "A species flux is `2.0 × 10⁻⁵ mol m⁻² s⁻¹` through an area of `0.25 m²`. Find the molar transfer rate.",
+        "solution": "`Ṅ = JA = 2.0 × 10⁻⁵ × 0.25 = 5.0 × 10⁻⁶ mol s⁻¹`."
+      }
+    ],
+    "checkpoint": "Explain why conservation of mass and Fick's law are not interchangeable. In your answer, identify which one is a balance and which one is a constitutive relation."
+  },
+  "l2": {
+    "title": "Momentum transport and laminar Newtonian flow",
+    "subtitle": "Lesson 2 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "2.1 Momentum moves through a fluid by bulk motion and molecular action",
+        "body": "Momentum transport describes how motion is transferred within a fluid and across boundaries. In a flowing melt, bulk motion carries momentum from one region to another, while viscous action transfers momentum between adjacent layers moving at different velocities. The velocity field is therefore central to fluid mechanics.\n\nA **Newtonian fluid** obeys a linear relation between shear stress and the velocity gradient. For simple shear, `τ_xy = μ(du_x/dy)`, where `μ` is dynamic viscosity. Viscosity has SI unit Pa s. A larger viscosity means a larger shear stress is required to maintain the same velocity gradient. Non-Newtonian fluids do not follow this simple proportionality over the full range of shear rates; their apparent viscosity can depend on shear rate or time.\n\nThe no-slip boundary condition states that a viscous fluid in contact with a stationary solid surface has zero fluid velocity relative to that surface. This condition is a continuum model supported by a large body of experimental evidence for ordinary engineering flows. It produces a velocity gradient near the wall, and that gradient is the origin of wall shear stress."
+      },
+      {
+        "heading": "2.2 Deriving the laminar pipe-flow profile",
+        "body": "Consider steady, fully developed, incompressible, laminar flow of a Newtonian fluid through a straight circular pipe. Fully developed means the axial velocity profile no longer changes along the pipe. The axial pressure gradient balances viscous resistance. Applying the cylindrical momentum balance with no slip at the wall gives a parabolic velocity profile:\n\n`u(r) = (ΔP/(4μL))(R² − r²)`\n\nwhere `R` is pipe radius, `L` is pipe length and `ΔP` is the pressure drop. The centreline velocity is twice the cross-sectional mean velocity. Integrating the profile over the pipe area gives the Hagen–Poiseuille relation:\n\n`Q = πR⁴ΔP/(8μL)`\n\nThe fourth-power dependence on radius is important: a small change in pipe radius can cause a large change in flow rate at fixed pressure drop. This equation applies only under its assumptions. It should not be used for turbulent flow, developing flow, non-Newtonian fluids, significant compressibility or a pipe with major fittings without additional modelling."
+      },
+      {
+        "heading": "2.3 Reynolds number and model selection",
+        "body": "The Reynolds number compares inertial and viscous effects:\n\n`Re = ρuD/μ`\n\nFor fully developed flow in a smooth circular pipe, laminar flow is usually associated with `Re` below approximately 2300, transition occupies a range above this, and turbulent flow is commonly observed above approximately 4000. These are engineering guidelines, not universal sharp boundaries. Inlet disturbances, roughness, vibration and geometry can shift transition behaviour.\n\nDo not select the laminar equation simply because the problem gives viscosity. First calculate `Re` using a consistent characteristic velocity and length. For non-circular ducts, hydraulic diameter is often used as a characteristic length in introductory correlations, but the exact friction-factor relation depends on geometry."
+      },
+      {
+        "heading": "2.4 Pressure, shear and mechanical-energy interpretation",
+        "body": "Pressure decreases along a real flowing pipe because mechanical energy is dissipated by viscous action. In fully developed laminar pipe flow, the wall shear stress is related to the pressure gradient by `τ_w = ΔP D/(4L)`. This provides a direct connection between a measurable pressure drop and the momentum transferred to the wall.\n\nA pump must supply enough pressure rise or head to overcome distributed and local losses while meeting the required flow. A pipe-flow calculation is therefore a component of an equipment balance, not an isolated formula exercise. State whether the pressure difference is static pressure, total pressure or a measured differential pressure.\n\n### Formula sheet\n\n- Newtonian shear: `τ = μ(du/dy)`.\n- Reynolds number: `Re = ρuD/μ`.\n- Hagen–Poiseuille: `Q = πR⁴ΔP/(8μL)`.\n- Mean velocity: `ū = Q/(πR²)`.\n- Fully developed laminar pipe wall shear: `τ_w = ΔP D/(4L)`.\n\n### Worked example 1 — Shear stress in a Newtonian liquid\n\n**Problem.** A Newtonian liquid has dynamic viscosity `μ = 0.80 Pa s`. In a local simple-shear region, the velocity changes by `0.10 m s⁻¹` across a distance of `2.0 mm`. Estimate the shear stress.\n\n**Solution.** The velocity gradient is `du/dy = 0.10/0.0020 = 50 s⁻¹`. Therefore:\n\n`τ = μ(du/dy) = 0.80 × 50 = 40 Pa`.\n\nThe units are `(Pa s)(s⁻¹)=Pa`. This estimate assumes a Newtonian response and a locally linear velocity profile.\n\n### Worked example 2 — Laminar pressure drop in a small tube\n\n**Problem.** A liquid with density `1260 kg m⁻³` and viscosity `0.80 Pa s` flows at mean velocity `0.010 m s⁻¹` through a straight tube of diameter `0.010 m` and length `1.0 m`. Check the flow regime and estimate the pressure drop if the flow is fully developed and laminar.\n\n**Solution.**\n\n1. Reynolds number: `Re = ρuD/μ = (1260)(0.010)(0.010)/0.80 = 0.158`. The flow is strongly laminar.\n2. For laminar pipe flow, `ΔP = 32μuL/D²`.\n3. `ΔP = 32(0.80)(0.010)(1.0)/(0.010)² = 2560 Pa = 2.56 kPa`.\n\n**Check.** The low Reynolds number is consistent with the laminar assumption. The result excludes entrance losses and fittings.\n\n### Solved practice\n\n1. **A Newtonian liquid has `μ=0.5 Pa s` and velocity gradient `20 s⁻¹`. Find shear stress.**  \n   `τ=0.5×20=10 Pa`.\n\n2. **A pipe carries a fluid with `ρ=1000 kg m⁻³`, `u=0.2 m s⁻¹`, `D=0.01 m`, `μ=0.001 Pa s`. Find Re.**  \n   `Re=1000×0.2×0.01/0.001=2000`, near the usual laminar-to-transition boundary; use care with the regime assumption.\n\n3. **For a fixed pressure drop, what happens to laminar flow rate if pipe radius doubles?**  \n   Since `Q∝R⁴`, flow rate increases by `2⁴=16`.\n\n4. **A fully developed laminar pipe has `ΔP=5.0 kPa`, `D=0.020 m` and `L=2.0 m`. Find wall shear stress.**  \n   `τ_w=ΔP D/(4L)=5000×0.020/(8)=12.5 Pa`.\n\n5. **Why is no-slip important in pipe-flow derivation?**  \n   It supplies the wall boundary condition `u(R)=0`, which fixes the integration constant and produces the parabolic profile.\n\n6. **A fluid is shear-thinning. Why may Hagen–Poiseuille be unsuitable?**  \n   Its apparent viscosity changes with shear rate, so the Newtonian constitutive law used to derive the equation is invalid without an appropriate non-Newtonian model.\n\n### Checkpoint\n\nA pipe-flow problem gives a pressure drop, diameter and fluid viscosity. List the assumptions you must verify before using Hagen–Poiseuille, and explain why Reynolds number is checked first.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Newtonian shear",
+        "expr": "τ = μ(du/dy)"
+      },
+      {
+        "name": "Reynolds number",
+        "expr": "Re = ρuD/μ"
+      },
+      {
+        "name": "Hagen–Poiseuille",
+        "expr": "Q = πR⁴ΔP/(8μL)"
+      },
+      {
+        "name": "Mean velocity",
+        "expr": "ū = Q/(πR²)"
+      },
+      {
+        "name": "Fully developed laminar pipe wall shear",
+        "expr": "τ_w = ΔP D/(4L)"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Shear stress in a Newtonian liquid",
+        "problem": "A Newtonian liquid has dynamic viscosity `μ = 0.80 Pa s`. In a local simple-shear region, the velocity changes by `0.10 m s⁻¹` across a distance of `2.0 mm`. Estimate the shear stress.",
+        "steps": [
+          "The velocity gradient is `du/dy = 0.10/0.0020 = 50 s⁻¹`. Therefore:",
+          "`τ = μ(du/dy) = 0.80 × 50 = 40 Pa`.",
+          "The units are `(Pa s)(s⁻¹)=Pa`. This estimate assumes a Newtonian response and a locally linear velocity profile."
+        ]
+      },
+      {
+        "title": "Laminar pressure drop in a small tube",
+        "problem": "A liquid with density `1260 kg m⁻³` and viscosity `0.80 Pa s` flows at mean velocity `0.010 m s⁻¹` through a straight tube of diameter `0.010 m` and length `1.0 m`. Check the flow regime and estimate the pressure drop if the flow is fully developed and laminar.",
+        "steps": [
+          "1. Reynolds number: `Re = ρuD/μ = (1260)(0.010)(0.010)/0.80 = 0.158`. The flow is strongly laminar.\n2. For laminar pipe flow, `ΔP = 32μuL/D²`.\n3. `ΔP = 32(0.80)(0.010)(1.0)/(0.010)² = 2560 Pa = 2.56 kPa`.",
+          "Check: The low Reynolds number is consistent with the laminar assumption. The result excludes entrance losses and fittings."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A Newtonian liquid has `μ=0.5 Pa s` and velocity gradient `20 s⁻¹`. Find shear stress.",
+        "solution": "`τ=0.5×20=10 Pa`."
+      },
+      {
+        "prompt": "A pipe carries a fluid with `ρ=1000 kg m⁻³`, `u=0.2 m s⁻¹`, `D=0.01 m`, `μ=0.001 Pa s`. Find Re.",
+        "solution": "`Re=1000×0.2×0.01/0.001=2000`, near the usual laminar-to-transition boundary; use care with the regime assumption."
+      },
+      {
+        "prompt": "For a fixed pressure drop, what happens to laminar flow rate if pipe radius doubles?",
+        "solution": "Since `Q∝R⁴`, flow rate increases by `2⁴=16`."
+      },
+      {
+        "prompt": "A fully developed laminar pipe has `ΔP=5.0 kPa`, `D=0.020 m` and `L=2.0 m`. Find wall shear stress.",
+        "solution": "`τ_w=ΔP D/(4L)=5000×0.020/(8)=12.5 Pa`."
+      },
+      {
+        "prompt": "Why is no-slip important in pipe-flow derivation?",
+        "solution": "It supplies the wall boundary condition `u(R)=0`, which fixes the integration constant and produces the parabolic profile."
+      },
+      {
+        "prompt": "A fluid is shear-thinning. Why may Hagen–Poiseuille be unsuitable?",
+        "solution": "Its apparent viscosity changes with shear rate, so the Newtonian constitutive law used to derive the equation is invalid without an appropriate non-Newtonian model."
+      }
+    ],
+    "checkpoint": "A pipe-flow problem gives a pressure drop, diameter and fluid viscosity. List the assumptions you must verify before using Hagen–Poiseuille, and explain why Reynolds number is checked first."
+  },
+  "l3": {
+    "title": "Engineering flow systems, friction losses and packed beds",
+    "subtitle": "Lesson 3 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "3.1 From a local velocity field to an engineering pressure-loss model",
+        "body": "The laminar pipe model from Lesson 2 is useful when viscous effects dominate and the flow is fully developed. Many metallurgical systems operate outside that regime: cooling-water lines, gas ducts, slurry circuits, packed columns and porous beds can have substantial inertial effects. An engineering calculation therefore starts by identifying the geometry, fluid properties, characteristic velocity and the physical mechanism that creates resistance.\n\nFor a straight, constant-diameter pipe, the Darcy–Weisbach equation expresses the distributed pressure loss as\n`ΔP = f_D (L/D)(ρu²/2)`,\nwhere `f_D` is the Darcy friction factor, `L` is pipe length, `D` is internal diameter, `ρ` is density and `u` is mean velocity. The factor `ρu²/2` is dynamic pressure. The Darcy factor is not the Fanning factor: for the same flow, `f_D = 4 f_F`. Mixing these conventions creates a factor-of-four error.\n\nThe friction factor depends on Reynolds number and relative roughness `ε_r/D`. In laminar circular-pipe flow, `f_D = 64/Re`. In turbulent flow it is obtained from a suitable correlation or Moody chart. A smooth-pipe approximation may be adequate in some ranges, but industrial pipe roughness, deposits, bends and valves can matter. The correlation must match the flow regime and geometry."
+      },
+      {
+        "heading": "3.2 Local losses and dimensional analysis",
+        "body": "Elbows, contractions, expansions, valves and entrances disturb the velocity field and dissipate mechanical energy. Their losses are commonly represented as\n`ΔP_local = K(ρu²/2)`,\nwhere `K` is a dimensionless loss coefficient referenced to a stated velocity. For a system with several fittings, sum the individual losses using consistent reference velocities. A pump calculation then includes both distributed and local losses, elevation change and any required process pressure difference.\n\nDimensional analysis reduces the number of independent variables in a physical problem. The Buckingham π theorem states that a dimensionally homogeneous relationship involving `n` variables and `k` independent fundamental dimensions can be expressed using `n-k` independent dimensionless groups. Reynolds number compares inertia with viscosity; relative roughness describes wall geometry; and a pressure-loss coefficient normalises pressure drop by dynamic pressure. Similarity is useful only when the important dimensionless groups and boundary conditions are represented adequately."
+      },
+      {
+        "heading": "3.3 Flow through packed beds: the Ergun equation",
+        "body": "A packed bed contains interconnected void spaces between particles. Fluid passes through tortuous channels, so the pressure drop is larger than it would be in an empty vessel. The Ergun equation combines a viscous contribution and an inertial contribution:\n`ΔP/L = 150 μ(1-ε)²u/[ε³ d_p²] + 1.75ρ(1-ε)u²/[ε³ d_p]`,\nwhere `ε` is bed void fraction, `d_p` is an effective particle diameter and `u` is superficial velocity based on the empty column cross-sectional area. The first term scales linearly with velocity; the second scales with velocity squared.\n\nThe equation is an engineering correlation for a packed bed of particles. Particle shape, size distribution, wall effects, channeling, bed compaction and non-uniform packing can cause departures. Do not substitute interstitial velocity for superficial velocity without changing the equation consistently. As flow increases, the pressure gradient rises until the bed weight per unit cross-sectional area is balanced by the fluid pressure force; this is the onset of fluidisation. The Ergun relation can support a first estimate, but a minimum-fluidisation calculation needs a force balance and a clearly stated bed condition."
+      },
+      {
+        "heading": "3.4 Metallurgical interpretation and equipment choices",
+        "body": "Packed beds appear in gas cleaning, filters, some reactors and heat-transfer equipment. Fluidised beds are used where particle–gas contact and mixing are valuable. A pressure-drop estimate helps select a blower or pump, size a line and detect operating changes such as plugging or loss of bed permeability. A rising pressure drop at fixed flow may indicate fouling, compaction or a change in particle distribution; it is not automatically evidence of a higher fluid viscosity.\n\nIn a real plant, the measured pressure difference may include elevation head, acceleration, taps and instrument-line effects. Separate the process model from the measurement model. Record whether the pressure is gauge, absolute or differential, and whether the reported friction factor is Darcy or Fanning. A calculation is only as defensible as its conventions and boundary conditions.\n\n### Formula sheet\n\n- Reynolds number: `Re = ρuD/μ`.\n- Darcy–Weisbach: `ΔP = f_D(L/D)(ρu²/2)`.\n- Laminar circular-pipe Darcy factor: `f_D = 64/Re`.\n- Local fitting loss: `ΔP_local = K(ρu²/2)`.\n- Ergun equation: `ΔP/L = 150μ(1-ε)²u/(ε³d_p²) + 1.75ρ(1-ε)u²/(ε³d_p)`.\n- Superficial velocity: `u = Q/A_column`.\n\n### Worked example 1 — Pressure loss in a turbulent pipe\n\n**Problem.** Water of density `1000 kg m⁻³` flows at a mean velocity of `2.0 m s⁻¹` through a `0.10 m` diameter, `20 m` long pipe. Use a Darcy friction factor of `0.030` to estimate the distributed pressure loss. Ignore fittings and elevation.\n\n**Solution.**\n\n1. Dynamic pressure is `ρu²/2 = 1000(2.0)²/2 = 2000 Pa`.\n2. The length-to-diameter ratio is `L/D = 20/0.10 = 200`.\n3. Therefore `ΔP = 0.030(200)(2000) = 12,000 Pa = 12.0 kPa`.\n\nThe result is a distributed loss only. A real system calculation would add fitting losses and elevation effects. The friction factor was supplied, so this example does not claim that it has been independently selected from a Moody chart.\n\n### Worked example 2 — Pressure gradient through a packed bed\n\n**Problem.** A gas with `ρ = 1.0 kg m⁻³` and `μ = 1.0×10⁻⁵ Pa s` passes through a bed with void fraction `ε = 0.40`, effective particle diameter `d_p = 5.0 mm` and superficial velocity `u = 0.20 m s⁻¹`. Estimate the pressure gradient using the Ergun equation.\n\n**Solution.**\n\nThe viscous contribution is\n`150(1.0×10⁻⁵)(0.60)²(0.20)/[(0.40)³(0.005)²] = 16.9 Pa m⁻¹`.\n\nThe inertial contribution is\n`1.75(1.0)(0.60)(0.20)²/[(0.40)³(0.005)] = 131.3 Pa m⁻¹`.\n\nThus `ΔP/L ≈ 148 Pa m⁻¹`. For a uniform bed of length `2.0 m`, the predicted bed pressure drop is approximately `296 Pa`. The inertial term dominates for these inputs. The result assumes a uniformly packed bed and the superficial-velocity convention.\n\n### Solved practice\n\n1. **A pipe has `Re = 800`. Find the Darcy friction factor for fully developed laminar circular-pipe flow.**  \n   `f_D = 64/800 = 0.080`.\n\n2. **A turbulent pipe has `f_D=0.025`, `L/D=100` and dynamic pressure `1500 Pa`. Find the distributed loss.**  \n   `ΔP=0.025×100×1500=3750 Pa=3.75 kPa`.\n\n3. **A fitting has `K=2.0` and the reference dynamic pressure is `800 Pa`. Find its pressure loss.**  \n   `ΔP_local=2.0×800=1600 Pa`.\n\n4. **A packed-bed calculation uses `Q=0.012 m³ s⁻¹` and column area `0.060 m²`. Find superficial velocity.**  \n   `u=Q/A=0.012/0.060=0.20 m s⁻¹`.\n\n5. **Why must the Ergun equation use superficial velocity as defined?**  \n   Its empirical coefficients are tied to the empty-column area convention. Interstitial velocity is higher by a void-fraction factor and cannot be substituted without reformulating the expression.\n\n6. **At fixed properties and bed structure, which Ergun contribution grows faster with velocity?**  \n   The inertial term grows as `u²`, while the viscous term grows as `u`; therefore the inertial contribution becomes relatively more important as velocity rises.\n\n### Checkpoint\n\nA packed-bed filter shows a higher pressure drop than predicted at the same measured flow. Identify at least three physical or measurement causes, and state which additional observations would help distinguish plugging, compaction, channeling and a faulty pressure measurement.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Reynolds number",
+        "expr": "Re = ρuD/μ"
+      },
+      {
+        "name": "Darcy–Weisbach",
+        "expr": "ΔP = f_D(L/D)(ρu²/2)"
+      },
+      {
+        "name": "Laminar circular-pipe Darcy factor",
+        "expr": "f_D = 64/Re"
+      },
+      {
+        "name": "Local fitting loss",
+        "expr": "ΔP_local = K(ρu²/2)"
+      },
+      {
+        "name": "Ergun equation",
+        "expr": "ΔP/L = 150μ(1-ε)²u/(ε³d_p²) + 1.75ρ(1-ε)u²/(ε³d_p)"
+      },
+      {
+        "name": "Superficial velocity",
+        "expr": "u = Q/A_column"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Pressure loss in a turbulent pipe",
+        "problem": "Water of density `1000 kg m⁻³` flows at a mean velocity of `2.0 m s⁻¹` through a `0.10 m` diameter, `20 m` long pipe. Use a Darcy friction factor of `0.030` to estimate the distributed pressure loss. Ignore fittings and elevation.",
+        "steps": [
+          "1. Dynamic pressure is `ρu²/2 = 1000(2.0)²/2 = 2000 Pa`.\n2. The length-to-diameter ratio is `L/D = 20/0.10 = 200`.\n3. Therefore `ΔP = 0.030(200)(2000) = 12,000 Pa = 12.0 kPa`.",
+          "The result is a distributed loss only. A real system calculation would add fitting losses and elevation effects. The friction factor was supplied, so this example does not claim that it has been independently selected from a Moody chart."
+        ]
+      },
+      {
+        "title": "Pressure gradient through a packed bed",
+        "problem": "A gas with `ρ = 1.0 kg m⁻³` and `μ = 1.0×10⁻⁵ Pa s` passes through a bed with void fraction `ε = 0.40`, effective particle diameter `d_p = 5.0 mm` and superficial velocity `u = 0.20 m s⁻¹`. Estimate the pressure gradient using the Ergun equation.",
+        "steps": [
+          "The viscous contribution is\n`150(1.0×10⁻⁵)(0.60)²(0.20)/[(0.40)³(0.005)²] = 16.9 Pa m⁻¹`.",
+          "The inertial contribution is\n`1.75(1.0)(0.60)(0.20)²/[(0.40)³(0.005)] = 131.3 Pa m⁻¹`.",
+          "Thus `ΔP/L ≈ 148 Pa m⁻¹`. For a uniform bed of length `2.0 m`, the predicted bed pressure drop is approximately `296 Pa`. The inertial term dominates for these inputs. The result assumes a uniformly packed bed and the superficial-velocity convention."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A pipe has `Re = 800`. Find the Darcy friction factor for fully developed laminar circular-pipe flow.",
+        "solution": "`f_D = 64/800 = 0.080`."
+      },
+      {
+        "prompt": "A turbulent pipe has `f_D=0.025`, `L/D=100` and dynamic pressure `1500 Pa`. Find the distributed loss.",
+        "solution": "`ΔP=0.025×100×1500=3750 Pa=3.75 kPa`."
+      },
+      {
+        "prompt": "A fitting has `K=2.0` and the reference dynamic pressure is `800 Pa`. Find its pressure loss.",
+        "solution": "`ΔP_local=2.0×800=1600 Pa`."
+      },
+      {
+        "prompt": "A packed-bed calculation uses `Q=0.012 m³ s⁻¹` and column area `0.060 m²`. Find superficial velocity.",
+        "solution": "`u=Q/A=0.012/0.060=0.20 m s⁻¹`."
+      },
+      {
+        "prompt": "Why must the Ergun equation use superficial velocity as defined?",
+        "solution": "Its empirical coefficients are tied to the empty-column area convention. Interstitial velocity is higher by a void-fraction factor and cannot be substituted without reformulating the expression."
+      },
+      {
+        "prompt": "At fixed properties and bed structure, which Ergun contribution grows faster with velocity?",
+        "solution": "The inertial term grows as `u²`, while the viscous term grows as `u`; therefore the inertial contribution becomes relatively more important as velocity rises."
+      }
+    ],
+    "checkpoint": "A packed-bed filter shows a higher pressure drop than predicted at the same measured flow. Identify at least three physical or measurement causes, and state which additional observations would help distinguish plugging, compaction, channeling and a faulty pressure measurement."
+  },
+  "l4": {
+    "title": "Heat transport — conduction, convection and radiation",
+    "subtitle": "Lesson 4 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "4.1 Heat flux and Fourier's law",
+        "body": "Heat transfer is energy transfer caused by a temperature difference. In a stationary solid, conduction transfers energy through microscopic interactions without bulk material motion. Fourier's law in one dimension is\n`q''_x=-k(dT/dx)`,\nwhere `q''` is heat flux in `W m⁻²`, `k` is thermal conductivity in `W m⁻¹ K⁻¹` and `dT/dx` is the temperature gradient. The negative sign means heat flows down the temperature gradient.\n\nFor a plane wall of thickness `L`, constant conductivity and steady one-dimensional conduction with no internal generation, integration gives\n`Q̇=kA(T_1-T_2)/L`.\nThis model assumes the area is constant and edge losses are negligible. For a composite wall, thermal resistances in series add: `R_cond=L/(kA)` and `Q̇=ΔT/R_total`. Contact resistance can matter when surfaces are rough or imperfectly joined."
+      },
+      {
+        "heading": "4.2 Cylindrical conduction and transient response",
+        "body": "A furnace wall, pipe insulation or cylindrical refractory lining has a changing area with radius. For steady radial conduction through a cylindrical layer,\n`Q̇=2πkL(T_i-T_o)/ln(r_o/r_i)`.\nThe logarithm appears because the heat-flow area is `2πrL`, not a constant. For multiple concentric layers, the cylindrical resistances add in series. Always use radii, not diameters, in the logarithmic expression.\n\nTransient conduction occurs when temperature changes with time. The thermal diffusivity is `α_t=k/(ρc_p)`, with SI unit `m² s⁻¹`. A characteristic diffusion time over length `L_c` scales as `t_c≈L_c²/α_t`. The lumped-capacitance approximation treats a body as spatially uniform in temperature; it is usually defensible when the Biot number `Bi=hL_c/k_s` is small (a common screening threshold is `Bi<0.1`). A small Biot number means internal conduction is fast relative to surface convection."
+      },
+      {
+        "heading": "4.3 Convection and radiation",
+        "body": "Convection transfers heat between a surface and a moving fluid. Newton's cooling law is `Q̇=hA(T_s-T_∞)`, where `h` is the convective heat-transfer coefficient. Its value depends on geometry, flow regime, fluid properties and boundary conditions; it is not a universal material constant. Correlations often use Nusselt, Reynolds and Prandtl numbers to estimate `h`.\n\nThermal radiation is electromagnetic energy emitted by matter. For a small grey surface exchanging radiation with a large isothermal enclosure,\n`Q̇=εσA(T_s⁴-T_sur⁴)`,\nwhere `ε` is emissivity and `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`. Absolute temperature in kelvin is required. Radiation rises strongly with temperature because of the fourth-power dependence. A real furnace may involve view factors, participating gases and multiple surfaces; the simple enclosure model is an estimate, not a full furnace radiation network."
+      },
+      {
+        "heading": "4.4 Metallurgical applications and model selection",
+        "body": "Heat-transfer models support furnace sizing, refractory selection, casting cooling estimates, heat treatment and thermal protection. The dominant mechanism changes with the process: conduction through a refractory, convection to a cooling fluid and radiation across a hot furnace chamber can act simultaneously. Build a resistance network only when the physical paths and boundary conditions justify it.\n\nFor a casting, latent heat released during solidification changes the energy balance. A simple sensible-heat cooling calculation cannot predict a solidification plateau unless latent heat and phase-change behaviour are included. For refractory design, conductivity can vary with temperature and porosity; a constant-`k` model should be labelled as an approximation. Report whether temperatures are surface, bulk-fluid or furnace-gas values.\n\n### Formula sheet\n\n- Fourier's law: `q''=-k(dT/dx)`.\n- Plane-wall conduction: `Q̇=kAΔT/L`.\n- Plane conduction resistance: `R=L/(kA)`.\n- Cylindrical conduction: `Q̇=2πkLΔT/ln(r_o/r_i)`.\n- Thermal diffusivity: `α_t=k/(ρc_p)`.\n- Biot number: `Bi=hL_c/k_s`.\n- Convection: `Q̇=hA(T_s-T_∞)`.\n- Grey-surface radiation to a large enclosure: `Q̇=εσA(T_s⁴-T_sur⁴)`.\n\n### Worked example 1 — Heat loss through a cylindrical refractory\n\n**Problem.** A cylindrical furnace lining has inner radius `r_i=0.10 m`, outer radius `r_o=0.20 m`, length `L=2.0 m` and constant conductivity `k=1.5 W m⁻¹ K⁻¹`. The inner and outer surface temperatures are `800 °C` and `300 °C`. Estimate steady radial heat loss, neglecting end effects.\n\n**Solution.**\n\nThe temperature difference is `ΔT=500 K`. Use the cylindrical expression:\n`Q̇=2π(1.5)(2.0)(500)/ln(0.20/0.10)`.\n\nSince `ln 2=0.6931`,\n`Q̇≈9424.8/0.6931≈13,600 W=13.6 kW`.\n\nThe calculation assumes constant conductivity and fixed surface temperatures. It excludes external convection and radiation beyond the stated outer surface.\n\n### Worked example 2 — Radiation from a hot surface\n\n**Problem.** A surface of area `1.0 m²` and emissivity `0.80` is at `800 K` inside a large enclosure at `300 K`. Estimate net radiative heat transfer using `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`.\n\n**Solution.**\n\n`Q̇=εσA(T_s⁴-T_sur⁴)`.\n\n`800⁴=4.096×10¹¹ K⁴` and `300⁴=8.10×10⁹ K⁴`.\n\nTherefore\n`Q̇=0.80(5.670×10⁻⁸)(1.0)(4.015×10¹¹)`\n`≈18,230 W≈18.2 kW`.\n\nThe fourth-power law requires kelvin. The result assumes a large enclosure and a suitable effective emissivity/view factor of one.\n\n### Solved practice\n\n1. **A plane wall has `k=10 W m⁻¹ K⁻¹`, area `2 m²`, thickness `0.10 m` and temperature difference `50 K`. Find heat rate.**  \n   `Q̇=kAΔT/L=10×2×50/0.10=10,000 W`.\n\n2. **A composite wall has two conduction resistances of `0.20 K W⁻¹` and `0.30 K W⁻¹`. At `100 K` total temperature difference, find heat rate.**  \n   `R_total=0.50 K W⁻¹`; `Q̇=100/0.50=200 W`.\n\n3. **A solid has `k=20 W m⁻¹ K⁻¹`, density `8000 kg m⁻³` and heat capacity `500 J kg⁻¹ K⁻¹`. Find thermal diffusivity.**  \n   `α_t=20/(8000×500)=5.0×10⁻⁶ m² s⁻¹`.\n\n4. **A surface at `500 K` exchanges heat with fluid at `400 K`; `h=30 W m⁻² K⁻¹` and `A=0.50 m²`. Find convective heat rate.**  \n   `Q̇=30×0.50×100=1500 W`.\n\n5. **Why must absolute temperature be used in the Stefan–Boltzmann equation?**  \n   The fourth-power radiation law is defined on the absolute thermodynamic temperature scale; Celsius raised to the fourth power has no physical meaning here.\n\n6. **A body has `Bi=0.04`. What does this suggest about a lumped-capacitance approximation?**  \n   Since `Bi<0.1`, internal temperature gradients are likely small enough for a first lumped estimate, subject to the geometry and boundary assumptions.\n\n### Checkpoint\n\nA steel casting cools in a mould while the mould loses heat to the surroundings. Draw the sequence of heat-transfer resistances and identify where latent heat enters the energy balance. State which data are needed before a cooling-time prediction can be trusted.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Fourier's law",
+        "expr": "q''=-k(dT/dx)"
+      },
+      {
+        "name": "Plane-wall conduction",
+        "expr": "Q̇=kAΔT/L"
+      },
+      {
+        "name": "Plane conduction resistance",
+        "expr": "R=L/(kA)"
+      },
+      {
+        "name": "Cylindrical conduction",
+        "expr": "Q̇=2πkLΔT/ln(r_o/r_i)"
+      },
+      {
+        "name": "Thermal diffusivity",
+        "expr": "α_t=k/(ρc_p)"
+      },
+      {
+        "name": "Biot number",
+        "expr": "Bi=hL_c/k_s"
+      },
+      {
+        "name": "Convection",
+        "expr": "Q̇=hA(T_s-T_∞)"
+      },
+      {
+        "name": "Grey-surface radiation to a large enclosure",
+        "expr": "Q̇=εσA(T_s⁴-T_sur⁴)"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Heat loss through a cylindrical refractory",
+        "problem": "A cylindrical furnace lining has inner radius `r_i=0.10 m`, outer radius `r_o=0.20 m`, length `L=2.0 m` and constant conductivity `k=1.5 W m⁻¹ K⁻¹`. The inner and outer surface temperatures are `800 °C` and `300 °C`. Estimate steady radial heat loss, neglecting end effects.",
+        "steps": [
+          "The temperature difference is `ΔT=500 K`. Use the cylindrical expression:\n`Q̇=2π(1.5)(2.0)(500)/ln(0.20/0.10)`.",
+          "Since `ln 2=0.6931`,\n`Q̇≈9424.8/0.6931≈13,600 W=13.6 kW`.",
+          "The calculation assumes constant conductivity and fixed surface temperatures. It excludes external convection and radiation beyond the stated outer surface."
+        ]
+      },
+      {
+        "title": "Radiation from a hot surface",
+        "problem": "A surface of area `1.0 m²` and emissivity `0.80` is at `800 K` inside a large enclosure at `300 K`. Estimate net radiative heat transfer using `σ=5.670×10⁻⁸ W m⁻² K⁻⁴`.",
+        "steps": [
+          "`Q̇=εσA(T_s⁴-T_sur⁴)`.",
+          "`800⁴=4.096×10¹¹ K⁴` and `300⁴=8.10×10⁹ K⁴`.",
+          "Therefore\n`Q̇=0.80(5.670×10⁻⁸)(1.0)(4.015×10¹¹)`\n`≈18,230 W≈18.2 kW`.",
+          "The fourth-power law requires kelvin. The result assumes a large enclosure and a suitable effective emissivity/view factor of one."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A plane wall has `k=10 W m⁻¹ K⁻¹`, area `2 m²`, thickness `0.10 m` and temperature difference `50 K`. Find heat rate.",
+        "solution": "`Q̇=kAΔT/L=10×2×50/0.10=10,000 W`."
+      },
+      {
+        "prompt": "A composite wall has two conduction resistances of `0.20 K W⁻¹` and `0.30 K W⁻¹`. At `100 K` total temperature difference, find heat rate.",
+        "solution": "`R_total=0.50 K W⁻¹`; `Q̇=100/0.50=200 W`."
+      },
+      {
+        "prompt": "A solid has `k=20 W m⁻¹ K⁻¹`, density `8000 kg m⁻³` and heat capacity `500 J kg⁻¹ K⁻¹`. Find thermal diffusivity.",
+        "solution": "`α_t=20/(8000×500)=5.0×10⁻⁶ m² s⁻¹`."
+      },
+      {
+        "prompt": "A surface at `500 K` exchanges heat with fluid at `400 K`; `h=30 W m⁻² K⁻¹` and `A=0.50 m²`. Find convective heat rate.",
+        "solution": "`Q̇=30×0.50×100=1500 W`."
+      },
+      {
+        "prompt": "Why must absolute temperature be used in the Stefan–Boltzmann equation?",
+        "solution": "The fourth-power radiation law is defined on the absolute thermodynamic temperature scale; Celsius raised to the fourth power has no physical meaning here."
+      },
+      {
+        "prompt": "A body has `Bi=0.04`. What does this suggest about a lumped-capacitance approximation?",
+        "solution": "Since `Bi<0.1`, internal temperature gradients are likely small enough for a first lumped estimate, subject to the geometry and boundary assumptions."
+      }
+    ],
+    "checkpoint": "A steel casting cools in a mould while the mould loses heat to the surroundings. Draw the sequence of heat-transfer resistances and identify where latent heat enters the energy balance. State which data are needed before a cooling-time prediction can be trusted."
+  },
+  "l5": {
+    "title": "Mass transport — diffusion, convection and interfacial transfer",
+    "subtitle": "Lesson 5 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "5.1 Diffusion is driven by a concentration gradient",
+        "body": "Mass transfer moves a chemical species from one location to another. Diffusion is molecular transport caused by random molecular motion in the presence of a concentration or chemical-potential gradient. For a dilute species in a simple one-dimensional system, Fick's first law is\n`J_A=-D_{AB}(dC_A/dx)`,\nwhere `J_A` is molar or mass flux (depending on the concentration basis), `D_{AB}` is the diffusion coefficient and `C_A` is the corresponding concentration. The negative sign indicates transport down the concentration gradient.\n\nThe concentration basis must be consistent. If `C_A` is in `kg m⁻³` and `D` in `m² s⁻¹`, the flux is in `kg m⁻² s⁻¹`. If concentration is in `mol m⁻³`, the flux is molar. Do not combine a mass concentration with a molar diffusion coefficient without converting the basis."
+      },
+      {
+        "heading": "5.2 Steady and transient diffusion",
+        "body": "For steady diffusion through a planar layer of thickness `L`, constant diffusivity and fixed surface concentrations, integration gives\n`J_A=D_{AB}(C_{A,1}-C_{A,2})/L`.\nThe flux is uniform through the layer if there is no generation or accumulation. This model is useful for diffusion through a stagnant film or a thin solid layer, but it assumes a constant diffusion coefficient and a simple geometry.\n\nFor unsteady diffusion in a stationary medium with constant diffusivity and no reaction, Fick's second law is\n`∂C_A/∂t=D_{AB}∂²C_A/∂x²`.\nA characteristic diffusion distance scales as `ℓ≈√(D t)`. This scaling is not an exact concentration profile; it estimates how far diffusion can act over a given time. In alloys, diffusivity depends strongly on temperature and may depend on composition and phase."
+      },
+      {
+        "heading": "5.3 Convective mass transfer and boundary layers",
+        "body": "Bulk fluid motion carries species by convection, while molecular diffusion transports species across thin boundary layers next to surfaces. A common engineering expression is\n`N_A=k_c(C_{A,s}-C_{A,b})`,\nwhere `k_c` is a mass-transfer coefficient, `C_{A,s}` is interfacial concentration and `C_{A,b}` is bulk concentration. The coefficient depends on geometry, flow regime and fluid properties; it is not a universal material constant.\n\nDimensionless correlations often express the Sherwood number as a function of Reynolds and Schmidt numbers:\n`Sh=k_c L_c/D_{AB}`, `Sc=μ/(ρD_{AB})`.\nThe Sherwood number is the mass-transfer analogue of the Nusselt number. Correlations must be selected for the correct geometry and flow regime. A mass-transfer resistance may be controlled by the fluid film, the solid, or both; changing agitation can reduce a liquid-film resistance but cannot eliminate slow diffusion inside a solid particle."
+      },
+      {
+        "heading": "5.4 Metallurgical applications and coupled transport",
+        "body": "Diffusion controls processes such as carburising, decarburising, homogenisation, oxidation, reduction and solute redistribution during solidification. A diffusion calculation should identify the species, phase, temperature, boundary condition, diffusion distance and time. The diffusion coefficient can vary by orders of magnitude with temperature, so quoting a value without its temperature and phase is incomplete.\n\nAt a gas–liquid or liquid–solid interface, chemical reaction and transport may occur in series. A reaction can be fast while the overall rate is limited by transport to the interface; alternatively, slow surface kinetics may dominate. In casting, solute is redistributed by both diffusion and fluid flow. The appropriate model depends on whether the liquid is mixed, whether the solid can back-diffuse, and how quickly the interface advances.\n\n### Formula sheet\n\n- Fick's first law: `J_A=-D_{AB}(dC_A/dx)`.\n- Steady planar diffusion: `J_A=D_{AB}(C_{A,1}-C_{A,2})/L`.\n- Fick's second law: `∂C_A/∂t=D_{AB}∂²C_A/∂x²`.\n- Diffusion length scale: `ℓ≈√(D t)`.\n- Convective mass transfer: `N_A=k_c(C_{A,s}-C_{A,b})`.\n- Sherwood number: `Sh=k_cL_c/D_{AB}`.\n- Schmidt number: `Sc=μ/(ρD_{AB})`.\n\n### Worked example 1 — Steady diffusion through a solid layer\n\n**Problem.** Carbon diffuses through a planar solid layer of thickness `L=1.0 mm`. At the stated temperature, take `D=2.0×10⁻¹¹ m² s⁻¹`. The carbon mass concentration decreases from `1.0 kg m⁻³` to `0.20 kg m⁻³` across the layer. Estimate the steady mass flux.\n\n**Solution.**\n\nConvert thickness: `L=1.0×10⁻³ m`. The concentration difference is `0.80 kg m⁻³`.\n\n`J=DΔC/L=(2.0×10⁻¹¹)(0.80)/(1.0×10⁻³)`.\n\n`J=1.6×10⁻⁸ kg m⁻² s⁻¹`.\n\nThe result assumes steady one-dimensional diffusion, constant diffusivity and no reaction or accumulation within the layer.\n\n### Worked example 2 — Diffusion distance over a process hold\n\n**Problem.** During a thermal hold, take the diffusion coefficient as `D=1.0×10⁻¹⁰ m² s⁻¹` and the hold time as `t=3600 s`. Estimate the characteristic diffusion distance.\n\n**Solution.**\n\n`ℓ≈√(Dt)=√[(1.0×10⁻¹⁰)(3600)]`.\n\n`ℓ=√(3.6×10⁻⁷)=6.0×10⁻⁴ m=0.60 mm`.\n\nThis is a scaling length, not a sharp diffusion front. A concentration profile requires the appropriate initial and boundary conditions.\n\n### Solved practice\n\n1. **A species has `D=1.0×10⁻⁹ m² s⁻¹` and concentration gradient `dC/dx=200 mol m⁻⁴`. Find the magnitude of molar flux.**  \n   `|J|=D|dC/dx|=2.0×10⁻⁷ mol m⁻² s⁻¹`.\n\n2. **What is the direction of diffusive flux when concentration increases with x?**  \n   The flux is in the negative x direction because of the negative sign in Fick's first law.\n\n3. **A diffusion layer thickness doubles while D and concentration difference remain fixed. What happens to steady flux?**  \n   It halves because `J∝1/L`.\n\n4. **If diffusivity increases by a factor of four at fixed time, how does the characteristic diffusion distance change?**  \n   It doubles because `ℓ∝√D`.\n\n5. **Why can stronger stirring fail to eliminate a solid-state diffusion limitation?**  \n   Stirring reduces fluid-side boundary-layer resistance, but it does not remove the slow diffusion resistance inside the solid.\n\n6. **What information is essential when selecting a diffusion coefficient for an alloy?**  \n   The diffusing species, host phase, temperature, composition range and units must match the process.\n\n### Checkpoint\n\nA carburising process is limited by carbon transfer from a gas to a steel surface and then by diffusion into the steel. Draw the two resistances in series, identify the relevant concentration gradients and explain how increasing gas flow differs from increasing temperature.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Fick's first law",
+        "expr": "J_A=-D_{AB}(dC_A/dx)"
+      },
+      {
+        "name": "Steady planar diffusion",
+        "expr": "J_A=D_{AB}(C_{A,1}-C_{A,2})/L"
+      },
+      {
+        "name": "Fick's second law",
+        "expr": "∂C_A/∂t=D_{AB}∂²C_A/∂x²"
+      },
+      {
+        "name": "Diffusion length scale",
+        "expr": "ℓ≈√(D t)"
+      },
+      {
+        "name": "Convective mass transfer",
+        "expr": "N_A=k_c(C_{A,s}-C_{A,b})"
+      },
+      {
+        "name": "Sherwood number",
+        "expr": "Sh=k_cL_c/D_{AB}"
+      },
+      {
+        "name": "Schmidt number",
+        "expr": "Sc=μ/(ρD_{AB})"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Steady diffusion through a solid layer",
+        "problem": "Carbon diffuses through a planar solid layer of thickness `L=1.0 mm`. At the stated temperature, take `D=2.0×10⁻¹¹ m² s⁻¹`. The carbon mass concentration decreases from `1.0 kg m⁻³` to `0.20 kg m⁻³` across the layer. Estimate the steady mass flux.",
+        "steps": [
+          "Convert thickness: `L=1.0×10⁻³ m`. The concentration difference is `0.80 kg m⁻³`.",
+          "`J=DΔC/L=(2.0×10⁻¹¹)(0.80)/(1.0×10⁻³)`.",
+          "`J=1.6×10⁻⁸ kg m⁻² s⁻¹`.",
+          "The result assumes steady one-dimensional diffusion, constant diffusivity and no reaction or accumulation within the layer."
+        ]
+      },
+      {
+        "title": "Diffusion distance over a process hold",
+        "problem": "During a thermal hold, take the diffusion coefficient as `D=1.0×10⁻¹⁰ m² s⁻¹` and the hold time as `t=3600 s`. Estimate the characteristic diffusion distance.",
+        "steps": [
+          "`ℓ≈√(Dt)=√[(1.0×10⁻¹⁰)(3600)]`.",
+          "`ℓ=√(3.6×10⁻⁷)=6.0×10⁻⁴ m=0.60 mm`.",
+          "This is a scaling length, not a sharp diffusion front. A concentration profile requires the appropriate initial and boundary conditions."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A species has `D=1.0×10⁻⁹ m² s⁻¹` and concentration gradient `dC/dx=200 mol m⁻⁴`. Find the magnitude of molar flux.",
+        "solution": "`|J|=D|dC/dx|=2.0×10⁻⁷ mol m⁻² s⁻¹`."
+      },
+      {
+        "prompt": "What is the direction of diffusive flux when concentration increases with x?",
+        "solution": "The flux is in the negative x direction because of the negative sign in Fick's first law."
+      },
+      {
+        "prompt": "A diffusion layer thickness doubles while D and concentration difference remain fixed. What happens to steady flux?",
+        "solution": "It halves because `J∝1/L`."
+      },
+      {
+        "prompt": "If diffusivity increases by a factor of four at fixed time, how does the characteristic diffusion distance change?",
+        "solution": "It doubles because `ℓ∝√D`."
+      },
+      {
+        "prompt": "Why can stronger stirring fail to eliminate a solid-state diffusion limitation?",
+        "solution": "Stirring reduces fluid-side boundary-layer resistance, but it does not remove the slow diffusion resistance inside the solid."
+      },
+      {
+        "prompt": "What information is essential when selecting a diffusion coefficient for an alloy?",
+        "solution": "The diffusing species, host phase, temperature, composition range and units must match the process."
+      }
+    ],
+    "checkpoint": "A carburising process is limited by carbon transfer from a gas to a steel surface and then by diffusion into the steel. Draw the two resistances in series, identify the relevant concentration gradients and explain how increasing gas flow differs from increasing temperature."
+  },
+  "l6": {
+    "title": "Coupled transport in casting and metallurgical processes",
+    "subtitle": "Lesson 6 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "6.1 Dimensionless groups connect transport mechanisms",
+        "body": "Transport correlations are often expressed using dimensionless groups so that results from one geometry or scale can inform another. The Reynolds number compares inertia with viscosity; Prandtl number compares momentum and thermal diffusivities; Nusselt number compares convective with conductive heat transfer; Schmidt number compares momentum with mass diffusivity; and Sherwood number compares convective mass transfer with molecular diffusion.\n\n`Re=ρuL/μ`, `Pr=μc_p/k`, `Nu=hL/k`, `Sc=μ/(ρD)`, `Sh=k_cL/D`.\nA correlation may have the form `Nu=C Re^m Pr^n` or `Sh=C Re^m Sc^n`. The constants and exponents depend on geometry, boundary conditions and flow regime. Do not transfer a correlation from a flat plate to a packed bed without evidence that its assumptions apply."
+      },
+      {
+        "heading": "6.2 Heat and mass transfer can be coupled",
+        "body": "In metallurgical processes, temperature changes material properties and reaction rates, while composition changes phase stability and heat release. A casting loses heat through the mould and may release latent heat during solidification. Solute is rejected or absorbed at the solid/liquid interface and transported by diffusion and liquid flow. A simplified energy balance must include sensible heat, latent heat and boundary heat flux; a solute balance must include diffusion, convection and interface partitioning.\n\nA useful first model separates the dominant mechanisms and adds complexity only when measurements require it. For example, estimate a thermal time scale and a diffusion time scale, then compare them with the process residence time. If diffusion is slow relative to interface motion, solute gradients and microsegregation are likely. If fluid mixing is strong, bulk-liquid composition may be more uniform, but a boundary layer can remain near the interface."
+      },
+      {
+        "heading": "6.3 Solidification and solute redistribution",
+        "body": "At a planar solid/liquid interface, the partition coefficient is often defined as `k_p=C_s^*/C_l^*`, the ratio of equilibrium solid and liquid compositions at the interface. When `k_p<1`, the growing solid rejects solute into the liquid; when `k_p>1`, the solid preferentially incorporates it. The liquid composition ahead of the interface can therefore change as solidification proceeds.\n\nThe Scheil model is a limiting approximation for microsegregation: complete mixing in the liquid, no diffusion in the solid and local equilibrium at the interface. It predicts\n`C_l=C_0(1-f_s)^{k_p-1}`,\nwhere `f_s` is solid fraction. The model is not a universal casting law. Solid-state back-diffusion, liquid mixing, dendrite geometry, non-constant partition coefficient and finite interface kinetics can change the result."
+      },
+      {
+        "heading": "6.4 Model validation and engineering judgement",
+        "body": "A transport model should be checked against conservation, units, limiting behaviour and measurements. A heat balance should close within stated uncertainty; mass fractions must sum to one; pressure loss must have the correct sign; and a predicted time or length scale must be physically plausible. Sensitivity analysis identifies which uncertain input dominates the result.\n\nFor a casting or furnace model, report the geometry, material properties, initial/boundary conditions, heat-transfer coefficients, phase-change treatment, diffusion data and assumptions about mixing. Compare predictions with measured temperature histories, composition profiles or pressure drops. A model that fits one data set is not automatically validated outside that operating range.\n\n### Formula sheet\n\n- `Re=ρuL/μ`; `Pr=μc_p/k`; `Nu=hL/k`.\n- `Sc=μ/(ρD)`; `Sh=k_cL/D`.\n- Partition coefficient: `k_p=C_s^*/C_l^*`.\n- Scheil relation: `C_l=C_0(1-f_s)^{k_p-1}` under its limiting assumptions.\n- Sensible heat: `Q=m c_p ΔT`.\n- Latent heat: `Q_latent=m L_f`.\n- Diffusion time scale: `t_D≈L_c²/D`.\n\n### Worked example 1 — Solute enrichment during Scheil solidification\n\n**Problem.** An alloy begins with liquid solute concentration `C₀=1.0 wt%`. Take partition coefficient `k_p=0.30` and assume the Scheil model. Estimate the liquid concentration when `f_s=0.80`.\n\n**Solution.**\n\nThe remaining liquid fraction is `1-f_s=0.20`.\n\n`C_l=C_0(1-f_s)^{k_p-1}=1.0(0.20)^{-0.70}`.\n\n`0.20^{-0.70}=3.085`, so\n`C_l≈3.09 wt%`.\n\nThis is the liquid composition predicted by the ideal Scheil assumptions. It is not the average composition of the whole casting and should not be extrapolated to the final instant of solidification without considering terminal phases and model limitations.\n\n### Worked example 2 — Compare thermal and diffusion time scales\n\n**Problem.** A characteristic casting length is `L_c=2.0 mm`. Take thermal diffusivity `α_t=5.0×10⁻⁶ m² s⁻¹` and solute diffusivity `D=1.0×10⁻⁹ m² s⁻¹`. Estimate thermal and solute diffusion time scales over this length.\n\n**Solution.**\n\nConvert length: `L_c=2.0×10⁻³ m`, so `L_c²=4.0×10⁻⁶ m²`.\n\nThermal time:\n`t_T≈L_c²/α_t=4.0×10⁻⁶/(5.0×10⁻⁶)=0.80 s`.\n\nSolute diffusion time:\n`t_D≈L_c²/D=4.0×10⁻⁶/(1.0×10⁻⁹)=4000 s`.\n\nThe solute diffusion time is much longer than the thermal diffusion time for these illustrative values. This supports the possibility of solute gradients during rapid solidification; it is not a complete casting simulation.\n\n### Solved practice\n\n1. **A fluid has `ρ=1000 kg m⁻³`, `u=0.5 m s⁻¹`, `L=0.02 m` and `μ=0.001 Pa s`. Find Re.**  \n   `Re=1000×0.5×0.02/0.001=10,000`.\n\n2. **A material has `μ=0.002 Pa s`, `c_p=800 J kg⁻¹ K⁻¹` and `k=20 W m⁻¹ K⁻¹`. Find Pr.**  \n   `Pr=μc_p/k=0.002×800/20=0.080`.\n\n3. **If `k_p=1`, what does the partition-coefficient definition imply at the interface?**  \n   `C_s^*=C_l^*`; there is no equilibrium composition partitioning at the interface.\n\n4. **Under the Scheil assumptions, why does the liquid solute concentration rise when `k_p<1`?**  \n   The solid incorporates less solute than the adjacent liquid, rejecting solute into the shrinking liquid fraction.\n\n5. **Why is the Scheil model not a complete description of a real casting?**  \n   It neglects solid-state diffusion and assumes complete liquid mixing and local interfacial equilibrium; real castings may violate all three.\n\n6. **Name two independent checks for a coupled transport model.**  \n   Conservation/units checks and comparison with measured temperature or composition data are two examples.\n\n### Checkpoint\n\nBuild a first-order model for a casting that couples heat removal and solute redistribution. Identify the energy and species balances, define the dominant dimensionless groups, and state which measurements would be needed to validate the model.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Relation 1",
+        "expr": "Re=ρuL/μ`; `Pr=μc_p/k`; `Nu=hL/k"
+      },
+      {
+        "name": "Relation 2",
+        "expr": "Sc=μ/(ρD)`; `Sh=k_cL/D"
+      },
+      {
+        "name": "Partition coefficient",
+        "expr": "k_p=C_s^*/C_l^*"
+      },
+      {
+        "name": "Scheil relation",
+        "expr": "C_l=C_0(1-f_s)^{k_p-1}` under its limiting assumptions"
+      },
+      {
+        "name": "Sensible heat",
+        "expr": "Q=m c_p ΔT"
+      },
+      {
+        "name": "Latent heat",
+        "expr": "Q_latent=m L_f"
+      },
+      {
+        "name": "Diffusion time scale",
+        "expr": "t_D≈L_c²/D"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Solute enrichment during Scheil solidification",
+        "problem": "An alloy begins with liquid solute concentration `C₀=1.0 wt%`. Take partition coefficient `k_p=0.30` and assume the Scheil model. Estimate the liquid concentration when `f_s=0.80`.",
+        "steps": [
+          "The remaining liquid fraction is `1-f_s=0.20`.",
+          "`C_l=C_0(1-f_s)^{k_p-1}=1.0(0.20)^{-0.70}`.",
+          "`0.20^{-0.70}=3.085`, so\n`C_l≈3.09 wt%`.",
+          "This is the liquid composition predicted by the ideal Scheil assumptions. It is not the average composition of the whole casting and should not be extrapolated to the final instant of solidification without considering terminal phases and model limitations."
+        ]
+      },
+      {
+        "title": "Compare thermal and diffusion time scales",
+        "problem": "A characteristic casting length is `L_c=2.0 mm`. Take thermal diffusivity `α_t=5.0×10⁻⁶ m² s⁻¹` and solute diffusivity `D=1.0×10⁻⁹ m² s⁻¹`. Estimate thermal and solute diffusion time scales over this length.",
+        "steps": [
+          "Convert length: `L_c=2.0×10⁻³ m`, so `L_c²=4.0×10⁻⁶ m²`.",
+          "Thermal time:\n`t_T≈L_c²/α_t=4.0×10⁻⁶/(5.0×10⁻⁶)=0.80 s`.",
+          "Solute diffusion time:\n`t_D≈L_c²/D=4.0×10⁻⁶/(1.0×10⁻⁹)=4000 s`.",
+          "The solute diffusion time is much longer than the thermal diffusion time for these illustrative values. This supports the possibility of solute gradients during rapid solidification; it is not a complete casting simulation."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A fluid has `ρ=1000 kg m⁻³`, `u=0.5 m s⁻¹`, `L=0.02 m` and `μ=0.001 Pa s`. Find Re.",
+        "solution": "`Re=1000×0.5×0.02/0.001=10,000`."
+      },
+      {
+        "prompt": "A material has `μ=0.002 Pa s`, `c_p=800 J kg⁻¹ K⁻¹` and `k=20 W m⁻¹ K⁻¹`. Find Pr.",
+        "solution": "`Pr=μc_p/k=0.002×800/20=0.080`."
+      },
+      {
+        "prompt": "If `k_p=1`, what does the partition-coefficient definition imply at the interface?",
+        "solution": "`C_s^*=C_l^*`; there is no equilibrium composition partitioning at the interface."
+      },
+      {
+        "prompt": "Under the Scheil assumptions, why does the liquid solute concentration rise when `k_p<1`?",
+        "solution": "The solid incorporates less solute than the adjacent liquid, rejecting solute into the shrinking liquid fraction."
+      },
+      {
+        "prompt": "Why is the Scheil model not a complete description of a real casting?",
+        "solution": "It neglects solid-state diffusion and assumes complete liquid mixing and local interfacial equilibrium; real castings may violate all three."
+      },
+      {
+        "prompt": "Name two independent checks for a coupled transport model.",
+        "solution": "Conservation/units checks and comparison with measured temperature or composition data are two examples."
+      }
+    ],
+    "checkpoint": "Build a first-order model for a casting that couples heat removal and solute redistribution. Identify the energy and species balances, define the dominant dimensionless groups, and state which measurements would be needed to validate the model."
+  }
+}

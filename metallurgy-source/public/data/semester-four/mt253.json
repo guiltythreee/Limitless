@@ -1,0 +1,567 @@
+{
+  "l1": {
+    "title": "Ore characterisation, extraction routes and material balances",
+    "subtitle": "Lesson 1 of 6",
+    "aim": "Establish the mass-balance language and process logic used from ore preparation through metal recovery.",
+    "sections": [
+      {
+        "heading": "1.1 Mineral, ore, gangue and grade",
+        "body": "A **mineral** is a naturally occurring material with a characteristic chemical composition and structure. An **ore** is a mineral-bearing resource that can be processed economically under specified technical, environmental and market conditions. The distinction is contextual: a material is not an ore merely because it contains a valuable element.\n\n**Gangue** refers to unwanted minerals associated with the valuable mineral. **Grade** is the concentration of the valuable component in a feed or product, reported on a stated basis (mass percent is common for solid feeds). A grade value is meaningless without identifying the material stream and basis. Moisture, impurities and sampling heterogeneity can substantially alter an apparent grade.\n\nBeneficiation increases the concentration of valuable mineral before extraction. It does not normally produce pure metal. The concentrate still requires chemical separation and refining. Keep the process chain clear: liberation and concentration prepare the feed; extraction converts the valuable compound to a recoverable metal or intermediate; refining removes remaining impurities."
+      },
+      {
+        "heading": "1.2 Three broad extraction routes",
+        "body": "Pyrometallurgy uses high-temperature reactions and phase separation. Typical operations include drying, calcination, roasting, smelting and converting. The driving forces include chemical reaction equilibria, heat transfer and separation between metal, matte, slag and gas phases.\n\nHydrometallurgy uses aqueous or other liquid solutions to dissolve and separate metals. Leaching transfers a target species from a solid into solution; purification separates it from dissolved impurities; precipitation, solvent extraction, ion exchange or electrowinning recovers the metal or a concentrated intermediate. Solution chemistry, pH, redox potential and mass transfer strongly influence performance.\n\nElectrometallurgy uses electrical energy to drive or refine electrochemical reactions. Electrowinning recovers metal from solution; electrorefining dissolves an impure anode and deposits purer metal at the cathode. These routes are not mutually exclusive: modern flowsheets often combine thermal, aqueous and electrochemical stages."
+      },
+      {
+        "heading": "1.3 Grade, recovery and mass balance",
+        "body": "A process mass balance tracks each material stream. For a steady process with no accumulation, total mass entering equals total mass leaving. A component balance applies the same accounting to the valuable metal or mineral. The total mass balance alone is not enough to determine recovery because gangue and valuable material distribute differently among streams.\n\nThe **recovery** of a valuable component is the mass of that component in the desired product divided by the mass of that component in the feed. Product grade describes concentration; recovery describes how much valuable material was captured. A high-grade concentrate can have poor recovery if much of the valuable mineral is lost to tailings. A lower-grade product can have higher recovery. Evaluate both."
+      },
+      {
+        "heading": "1.4 Choosing a route is a constrained engineering decision",
+        "body": "Route selection depends on mineralogy, grade, liberation size, impurity chemistry, thermodynamic stability, kinetics, energy and reagent costs, water availability, emissions, tailings and metal-market requirements. A route that is chemically possible may be economically or environmentally unsuitable.\n\nA sound preliminary comparison identifies the valuable species, likely separations, major consumables, energy inputs and waste streams. It then tests whether each stage has a plausible driving force and a measurable performance metric. Do not choose a route solely because a reaction equation balances; process feasibility also depends on rates, separations and material handling.\n\n### Formula sheet\n\n- Total mass balance at steady state: `Σṁ_in = Σṁ_out`.\n- Component balance: `m_{valuable,feed} = Σm_{valuable,products}` (for a closed steady balance).\n- Grade: `g = m_{valuable}/m_{stream}`.\n- Recovery: `R = (m_{valuable,desired product}/m_{valuable,feed}) × 100%`.\n\n### Worked example 1 — Ore grade and valuable-metal inventory\n\n**Problem.** A plant receives `500 t` of dry ore grading `2.0 wt% Cu`. Find the mass of copper contained in the feed.\n\n**Solution.** Convert the grade to a mass fraction: `0.020`. Copper inventory is `500 t × 0.020 = 10.0 t Cu`.\n\n**Check.** The copper mass is 2% of the feed mass and is therefore much smaller than the total ore mass.\n\n### Worked example 2 — Recovery and concentrate grade\n\n**Problem.** A beneficiation plant treats `500 t` of ore at `2.0 wt% Cu`. It produces `20 t` of concentrate at `45 wt% Cu`. Calculate copper recovery and tailings copper grade, assuming the only output streams are concentrate and tailings and the feed is dry.\n\n**Solution.**\n\n1. Copper in feed: `500 × 0.020 = 10.0 t Cu`.\n2. Copper in concentrate: `20 × 0.45 = 9.0 t Cu`.\n3. Recovery: `(9.0/10.0) × 100 = 90.0%`.\n4. Tailings mass: `500 − 20 = 480 t`.\n5. Copper in tailings: `10.0 − 9.0 = 1.0 t`.\n6. Tailings grade: `(1.0/480) × 100 = 0.208 wt% Cu`.\n\n**Check.** Copper balance closes: `9.0 + 1.0 = 10.0 t`. The concentrate grade is not the recovery.\n\n### Solved practice\n\n1. **A 250 t feed contains 1.2 wt% Zn. Find Zn inventory.**  \n   `250 × 0.012 = 3.0 t Zn`.\n\n2. **A product contains 18 t valuable metal from a feed containing 24 t. Find recovery.**  \n   `R = 18/24 × 100 = 75%`.\n\n3. **A 100 t feed produces 12 t concentrate. Find the mass of tailings if there are no other streams.**  \n   `100 − 12 = 88 t`.\n\n4. **A concentrate contains 6 t Cu in 15 t of dry concentrate. Find its Cu grade.**  \n   `6/15 × 100 = 40 wt% Cu`.\n\n5. **A process has 85% recovery from a feed containing 4.0 t valuable metal. Find recovered metal.**  \n   `0.85 × 4.0 = 3.4 t`.\n\n6. **Explain why a high concentrate grade does not prove high recovery.**  \n   Grade is the fraction of valuable material in the product; recovery is the fraction of feed valuable material captured. A small, very rich concentrate can still discard substantial valuable metal to tailings.\n\n### Checkpoint\n\nA flowsheet reports concentrate grade but not recovery. Explain why this is insufficient to judge beneficiation performance and name the additional stream data required.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Total mass balance at steady state",
+        "expr": "Σṁ_in = Σṁ_out"
+      },
+      {
+        "name": "Component balance",
+        "expr": "m_{valuable,feed} = Σm_{valuable,products}` (for a closed steady balance)"
+      },
+      {
+        "name": "Grade",
+        "expr": "g = m_{valuable}/m_{stream}"
+      },
+      {
+        "name": "Recovery",
+        "expr": "R = (m_{valuable,desired product}/m_{valuable,feed}) × 100%"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Ore grade and valuable-metal inventory",
+        "problem": "A plant receives `500 t` of dry ore grading `2.0 wt% Cu`. Find the mass of copper contained in the feed.",
+        "steps": [
+          "Convert the grade to a mass fraction: `0.020`. Copper inventory is `500 t × 0.020 = 10.0 t Cu`.",
+          "Check: The copper mass is 2% of the feed mass and is therefore much smaller than the total ore mass."
+        ]
+      },
+      {
+        "title": "Recovery and concentrate grade",
+        "problem": "A beneficiation plant treats `500 t` of ore at `2.0 wt% Cu`. It produces `20 t` of concentrate at `45 wt% Cu`. Calculate copper recovery and tailings copper grade, assuming the only output streams are concentrate and tailings and the feed is dry.",
+        "steps": [
+          "1. Copper in feed: `500 × 0.020 = 10.0 t Cu`.\n2. Copper in concentrate: `20 × 0.45 = 9.0 t Cu`.\n3. Recovery: `(9.0/10.0) × 100 = 90.0%`.\n4. Tailings mass: `500 − 20 = 480 t`.\n5. Copper in tailings: `10.0 − 9.0 = 1.0 t`.\n6. Tailings grade: `(1.0/480) × 100 = 0.208 wt% Cu`.",
+          "Check: Copper balance closes: `9.0 + 1.0 = 10.0 t`. The concentrate grade is not the recovery."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A 250 t feed contains 1.2 wt% Zn. Find Zn inventory.",
+        "solution": "`250 × 0.012 = 3.0 t Zn`."
+      },
+      {
+        "prompt": "A product contains 18 t valuable metal from a feed containing 24 t. Find recovery.",
+        "solution": "`R = 18/24 × 100 = 75%`."
+      },
+      {
+        "prompt": "A 100 t feed produces 12 t concentrate. Find the mass of tailings if there are no other streams.",
+        "solution": "`100 − 12 = 88 t`."
+      },
+      {
+        "prompt": "A concentrate contains 6 t Cu in 15 t of dry concentrate. Find its Cu grade.",
+        "solution": "`6/15 × 100 = 40 wt% Cu`."
+      },
+      {
+        "prompt": "A process has 85% recovery from a feed containing 4.0 t valuable metal. Find recovered metal.",
+        "solution": "`0.85 × 4.0 = 3.4 t`."
+      },
+      {
+        "prompt": "Explain why a high concentrate grade does not prove high recovery.",
+        "solution": "Grade is the fraction of valuable material in the product; recovery is the fraction of feed valuable material captured. A small, very rich concentrate can still discard substantial valuable metal to tailings."
+      }
+    ],
+    "checkpoint": "A flowsheet reports concentrate grade but not recovery. Explain why this is insufficient to judge beneficiation performance and name the additional stream data required."
+  },
+  "l2": {
+    "title": "Liberation, size reduction and physical beneficiation",
+    "subtitle": "Lesson 2 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "2.1 Why liberation precedes separation",
+        "body": "An ore is a composite of valuable minerals and gangue. Physical separation is effective only when valuable mineral particles are sufficiently liberated from gangue. If a particle contains both phases, it may report to the wrong product even if the minerals have different densities, magnetic responses or surface chemistry.\n\nComminution reduces particle size by crushing and grinding. Crushing generally handles coarser size reduction; grinding produces finer particles and exposes mineral boundaries. The target size is not “as fine as possible”: overgrinding consumes energy, creates slimes and can impair downstream separation. A good flowsheet balances liberation, energy and separation efficiency."
+      },
+      {
+        "heading": "2.2 Size classification and particle distributions",
+        "body": "A particle-size distribution describes the fraction of material finer or coarser than a stated size. Screening separates particles using apertures; classification uses fluid motion and particle settling behaviour. Report whether a size is a mass-based percentile such as `d₈₀`, the size below which 80% of the sample mass passes.\n\nThe same nominal mean size can conceal very different distributions. A broad distribution may affect packing, filtration and flotation differently from a narrow distribution. Sampling and dispersion methods must be stated because agglomeration and non-representative sampling can distort measured size."
+      },
+      {
+        "heading": "2.3 Physical separation methods",
+        "body": "Gravity concentration exploits density differences and particle settling behaviour. Magnetic separation exploits differences in magnetic susceptibility. Electrostatic separation exploits differences in electrical conductivity or charge response. Froth flotation exploits differences in surface wettability: hydrophobic particles attach to bubbles and report to froth, while hydrophilic particles tend to remain in the pulp.\n\nEach method has operating variables and limitations. Gravity separation depends on particle size, shape, density contrast and fluid regime. Magnetic separation depends on field strength and mineral response. Flotation depends on liberation, reagent chemistry, pH, bubble size, air rate and hydrodynamics. No method is universally effective for all ores."
+      },
+      {
+        "heading": "2.4 Evaluate a beneficiation stage quantitatively",
+        "body": "A simple separation has a feed, concentrate and tailings. Close both total mass and valuable-component balances. Calculate concentrate grade, tailings grade and valuable-component recovery. A concentration ratio (feed mass divided by concentrate mass) describes mass reduction, while enrichment ratio (concentrate grade divided by feed grade) describes grade improvement. Neither replaces recovery.\n\nA process can increase grade while losing valuable mineral to tailings. Therefore, process evaluation should report grade and recovery together and, where possible, energy and water use. For complex ores, a single-stage calculation is only a starting point; a practical flowsheet may require multiple grinding and separation stages.\n\n### Formula sheet\n\n- Concentration ratio: `CR = m_feed/m_concentrate`.\n- Enrichment ratio: `ER = g_concentrate/g_feed`.\n- Recovery: `R = (m_concentrate g_concentrate)/(m_feed g_feed) × 100%`.\n- Overall mass balance: `m_feed = m_concentrate + m_tailings` (two-product, no-loss model).\n\n### Worked example 1 — Grade, recovery and tailings\n\n**Problem.** A dry ore feed of `100 t` contains `1.5 wt% Cu`. It produces `3.0 t` concentrate grading `30 wt% Cu`. Calculate copper recovery and tailings grade.\n\n**Solution.**\n\n1. Copper in feed: `100×0.015=1.50 t`.\n2. Copper in concentrate: `3.0×0.30=0.90 t`.\n3. Recovery: `0.90/1.50×100=60.0%`.\n4. Tailings mass: `100−3=97 t`.\n5. Copper in tailings: `1.50−0.90=0.60 t`.\n6. Tailings grade: `0.60/97×100=0.619 wt% Cu`.\n\nThe copper balance closes. The concentrate is rich, but 40% of the feed copper is lost to tailings in this example.\n\n### Worked example 2 — Concentration and enrichment ratios\n\n**Problem.** Using the same feed and concentrate, calculate concentration ratio and enrichment ratio.\n\n**Solution.**\n\n`CR=100/3.0=33.3`. One tonne of concentrate is produced from approximately 33.3 tonnes of feed.\n\n`ER=30/1.5=20`. The concentrate grade is twenty times the feed grade.\n\nThese ratios describe different things: CR measures mass reduction; ER measures grade improvement.\n\n### Solved practice\n\n1. **A 200 t feed yields 10 t concentrate. Find CR.**  \n   `CR=200/10=20`.\n\n2. **Feed grade is 2 wt% and concentrate grade is 40 wt%. Find ER.**  \n   `ER=40/2=20`.\n\n3. **A 50 t feed contains 2 t valuable mineral. Find feed grade.**  \n   `2/50×100=4 wt%`.\n\n4. **A 50 t feed at 4 wt% valuable mineral produces concentrate containing 1.5 t valuable mineral. Find recovery.**  \n   Feed inventory is 2.0 t; recovery is `1.5/2.0×100=75%`.\n\n5. **Name one reason overgrinding can reduce beneficiation performance.**  \n   It can create slimes, increase energy demand and impair separation selectivity or bubble-particle attachment.\n\n6. **Why is liberation not equivalent to metal extraction?**  \n   Liberation separates mineral grains physically; chemical extraction converts the valuable compound into a recoverable metal or intermediate.\n\n### Checkpoint\n\nA plant improves concentrate grade but recovery falls. Give two possible physical explanations and identify the data needed to decide whether the change is beneficial.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Concentration ratio",
+        "expr": "CR = m_feed/m_concentrate"
+      },
+      {
+        "name": "Enrichment ratio",
+        "expr": "ER = g_concentrate/g_feed"
+      },
+      {
+        "name": "Recovery",
+        "expr": "R = (m_concentrate g_concentrate)/(m_feed g_feed) × 100%"
+      },
+      {
+        "name": "Overall mass balance",
+        "expr": "m_feed = m_concentrate + m_tailings` (two-product, no-loss model)"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Grade, recovery and tailings",
+        "problem": "A dry ore feed of `100 t` contains `1.5 wt% Cu`. It produces `3.0 t` concentrate grading `30 wt% Cu`. Calculate copper recovery and tailings grade.",
+        "steps": [
+          "1. Copper in feed: `100×0.015=1.50 t`.\n2. Copper in concentrate: `3.0×0.30=0.90 t`.\n3. Recovery: `0.90/1.50×100=60.0%`.\n4. Tailings mass: `100−3=97 t`.\n5. Copper in tailings: `1.50−0.90=0.60 t`.\n6. Tailings grade: `0.60/97×100=0.619 wt% Cu`.",
+          "The copper balance closes. The concentrate is rich, but 40% of the feed copper is lost to tailings in this example."
+        ]
+      },
+      {
+        "title": "Concentration and enrichment ratios",
+        "problem": "Using the same feed and concentrate, calculate concentration ratio and enrichment ratio.",
+        "steps": [
+          "`CR=100/3.0=33.3`. One tonne of concentrate is produced from approximately 33.3 tonnes of feed.",
+          "`ER=30/1.5=20`. The concentrate grade is twenty times the feed grade.",
+          "These ratios describe different things: CR measures mass reduction; ER measures grade improvement."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "A 200 t feed yields 10 t concentrate. Find CR.",
+        "solution": "`CR=200/10=20`."
+      },
+      {
+        "prompt": "Feed grade is 2 wt% and concentrate grade is 40 wt%. Find ER.",
+        "solution": "`ER=40/2=20`."
+      },
+      {
+        "prompt": "A 50 t feed contains 2 t valuable mineral. Find feed grade.",
+        "solution": "`2/50×100=4 wt%`."
+      },
+      {
+        "prompt": "A 50 t feed at 4 wt% valuable mineral produces concentrate containing 1.5 t valuable mineral. Find recovery.",
+        "solution": "Feed inventory is 2.0 t; recovery is `1.5/2.0×100=75%`."
+      },
+      {
+        "prompt": "Name one reason overgrinding can reduce beneficiation performance.",
+        "solution": "It can create slimes, increase energy demand and impair separation selectivity or bubble-particle attachment."
+      },
+      {
+        "prompt": "Why is liberation not equivalent to metal extraction?",
+        "solution": "Liberation separates mineral grains physically; chemical extraction converts the valuable compound into a recoverable metal or intermediate."
+      }
+    ],
+    "checkpoint": "A plant improves concentrate grade but recovery falls. Give two possible physical explanations and identify the data needed to decide whether the change is beneficial."
+  },
+  "l3": {
+    "title": "Pyrometallurgical foundations — combustion, roasting, calcination and smelting",
+    "subtitle": "Lesson 3 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "3.1 Why high-temperature extraction uses distinct unit operations",
+        "body": "Pyrometallurgy uses heat to drive chemical reactions and separate phases. The route may include drying, calcination, roasting, agglomeration, smelting, converting and refining. These operations are not interchangeable. Drying removes physically held moisture; calcination decomposes a compound by heating, often releasing a gas; roasting heats an ore in a controlled atmosphere to change its chemical state; smelting produces a molten phase separation, commonly metal or matte plus slag.\n\nA process flowsheet links the operations. For each stage, identify the feed, product, reaction, atmosphere, temperature range, heat source and material streams. The same metal may be extracted through different routes depending on mineralogy, grade, impurities, energy cost and environmental constraints. A balanced reaction is the starting point for a material balance, not a complete plant design."
+      },
+      {
+        "heading": "3.2 Combustion and theoretical oxygen",
+        "body": "Fuel combustion supplies heat and may also create a reducing atmosphere. For complete carbon combustion:\n`C + O₂ → CO₂`.\nFor incomplete combustion:\n`2C + O₂ → 2CO`.\nCarbon monoxide can act as a reducing gas in a furnace. The oxygen requirement follows from reaction stoichiometry. Actual furnaces often use excess air to promote combustion, but excess air also heats additional nitrogen and residual oxygen, increasing flue-gas volume and potentially reducing thermal efficiency.\n\nFor a fuel containing several combustible species, calculate the oxygen requirement for each reaction and sum the contributions. Convert air to oxygen using the stated dry-air composition assumption; a common first approximation is 21 mol% oxygen. Distinguish theoretical oxygen from actual supplied oxygen. If the excess-air ratio is `λ`, then actual air is `λ` times the stoichiometric air, where `λ>1` indicates excess air."
+      },
+      {
+        "heading": "3.3 Roasting and calcination: control the reaction atmosphere",
+        "body": "Sulfide roasting commonly uses oxygen to convert sulfide minerals into oxides while producing sulfur dioxide. For zinc sulfide:\n`ZnS + 3/2 O₂ → ZnO + SO₂`.\nThe equation shows one mole of ZnS produces one mole each of ZnO and SO₂. Sulfur dioxide is an important emissions and process-gas stream; in industrial practice it may be captured and converted to sulfuric acid rather than released.\n\nCalcination can decompose carbonates. For limestone:\n`CaCO₃ → CaO + CO₂`.\nThe reaction consumes heat and releases carbon dioxide. The calcined lime can serve as a flux in a later smelting stage. The temperature and gas partial pressure affect equilibrium and reaction rate. A balanced equation does not by itself establish the required residence time or furnace temperature."
+      },
+      {
+        "heading": "3.4 Smelting, slag and reduction",
+        "body": "Smelting uses high temperature to produce a liquid phase separation. A slag collects selected gangue and impurity oxides; a metal or matte phase concentrates valuable components. Fluxes are added to adjust slag chemistry and melting behaviour. Slag basicity is often expressed using a specified oxide ratio, but conventions differ by process; state the exact definition rather than using the word \"basicity\" without a formula.\n\nReduction removes oxygen from a metal oxide. Carbon and carbon monoxide are common reducing agents in high-temperature processes. Whether reduction is thermodynamically favourable depends on temperature and gas composition; kinetics, contact and mass transfer also matter. Slag viscosity, density difference and settling time influence metal/slag separation. A good extraction calculation therefore tracks valuable metal, slag-forming oxides, gas products and unrecovered losses.\n\n### Formula sheet\n\n- Carbon complete combustion: `C+O₂→CO₂`.\n- Carbon incomplete combustion: `2C+O₂→2CO`.\n- Stoichiometric oxygen: sum the oxygen coefficients from balanced reactions on a consistent molar basis.\n- Excess-air ratio: `λ = actual air / stoichiometric air`.\n- Zinc sulfide roasting: `ZnS + 3/2 O₂ → ZnO + SO₂`.\n- Limestone calcination: `CaCO₃ → CaO + CO₂`.\n- Theoretical product mass: `m_product = m_feed × purity × (ν_product M_product)/(ν_feed M_feed)`.\n\n### Worked example 1 — Zinc sulfide roasting material balance\n\n**Problem.** A feed contains `1000 kg` of material at `90 wt%` ZnS. Assume complete roasting by `ZnS + 3/2 O₂ → ZnO + SO₂`. Estimate the theoretical ZnO produced and oxygen consumed. Use molar masses `M_ZnS=97.44 kg kmol⁻¹`, `M_ZnO=81.38 kg kmol⁻¹` and `M_O₂=32.00 kg kmol⁻¹`.\n\n**Solution.**\n\n1. Pure ZnS in the feed is `1000×0.90=900 kg`.\n2. ZnS amount is `900/97.44=9.236 kmol`.\n3. The reaction gives one mole ZnO per mole ZnS, so ZnO is `9.236×81.38=751.7 kg`.\n4. Oxygen requirement is `1.5×9.236=13.854 kmol`, or `13.854×32.00=443.3 kg O₂`.\n\nThese are theoretical values for complete conversion. They exclude excess air, incomplete reaction, dust loss and downstream yield.\n\n### Worked example 2 — Theoretical air for carbon combustion\n\n**Problem.** A furnace burns `100 kg` of pure carbon completely to CO₂. Estimate the stoichiometric oxygen and dry air required. Use `M_C=12 kg kmol⁻¹` and assume dry air contains `21 mol%` O₂.\n\n**Solution.**\n\n1. Carbon amount is `100/12=8.333 kmol`.\n2. The reaction requires one mole O₂ per mole C, so oxygen required is `8.333 kmol`, or `266.7 kg O₂`.\n3. Dry air amount is `8.333/0.21=39.68 kmol air`.\n4. Using an average dry-air molar mass of approximately `28.97 kg kmol⁻¹`, air mass is `39.68×28.97≈1150 kg`.\n\nThis is stoichiometric air, not a practical furnace setpoint. Real operation generally requires an excess-air or controlled-atmosphere specification.\n\n### Solved practice\n\n1. **Balance the calcination reaction for magnesium carbonate.**  \n   `MgCO₃ → MgO + CO₂` is already balanced 1:1:1.\n\n2. **How many kmol O₂ are needed to burn 2.0 kmol C completely to CO₂?**  \n   The ratio is 1:1, so `2.0 kmol O₂`.\n\n3. **For 10 kmol C, calculate stoichiometric dry air at 21 mol% O₂.**  \n   `n_air=10/0.21=47.62 kmol`.\n\n4. **A feed has 500 kg of ZnS at 80 wt% purity. Find pure ZnS mass.**  \n   `500×0.80=400 kg ZnS`.\n\n5. **Name the main gas product of ZnS oxidative roasting and one responsible process concern.**  \n   `SO₂`; it requires effective capture and treatment because of its environmental and health impacts.\n\n6. **Why is a balanced reduction reaction insufficient to guarantee high metal recovery?**  \n   Equilibrium, kinetics, gas/solid contact, slag chemistry, mass transfer, residence time and physical separation all affect actual conversion and recovery.\n\n### Checkpoint\n\nCompare roasting and calcination using one sulfide and one carbonate example. Then explain how the products of roasting enter a subsequent smelting or reduction stage, identifying at least one gas stream and one slag-forming stream that must be managed.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Carbon complete combustion",
+        "expr": "C+O₂→CO₂"
+      },
+      {
+        "name": "Carbon incomplete combustion",
+        "expr": "2C+O₂→2CO"
+      },
+      {
+        "name": "Stoichiometric oxygen",
+        "expr": "sum the oxygen coefficients from balanced reactions on a consistent molar basis"
+      },
+      {
+        "name": "Excess-air ratio",
+        "expr": "λ = actual air / stoichiometric air"
+      },
+      {
+        "name": "Zinc sulfide roasting",
+        "expr": "ZnS + 3/2 O₂ → ZnO + SO₂"
+      },
+      {
+        "name": "Limestone calcination",
+        "expr": "CaCO₃ → CaO + CO₂"
+      },
+      {
+        "name": "Theoretical product mass",
+        "expr": "m_product = m_feed × purity × (ν_product M_product)/(ν_feed M_feed)"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Zinc sulfide roasting material balance",
+        "problem": "A feed contains `1000 kg` of material at `90 wt%` ZnS. Assume complete roasting by `ZnS + 3/2 O₂ → ZnO + SO₂`. Estimate the theoretical ZnO produced and oxygen consumed. Use molar masses `M_ZnS=97.44 kg kmol⁻¹`, `M_ZnO=81.38 kg kmol⁻¹` and `M_O₂=32.00 kg kmol⁻¹`.",
+        "steps": [
+          "1. Pure ZnS in the feed is `1000×0.90=900 kg`.\n2. ZnS amount is `900/97.44=9.236 kmol`.\n3. The reaction gives one mole ZnO per mole ZnS, so ZnO is `9.236×81.38=751.7 kg`.\n4. Oxygen requirement is `1.5×9.236=13.854 kmol`, or `13.854×32.00=443.3 kg O₂`.",
+          "These are theoretical values for complete conversion. They exclude excess air, incomplete reaction, dust loss and downstream yield."
+        ]
+      },
+      {
+        "title": "Theoretical air for carbon combustion",
+        "problem": "A furnace burns `100 kg` of pure carbon completely to CO₂. Estimate the stoichiometric oxygen and dry air required. Use `M_C=12 kg kmol⁻¹` and assume dry air contains `21 mol%` O₂.",
+        "steps": [
+          "1. Carbon amount is `100/12=8.333 kmol`.\n2. The reaction requires one mole O₂ per mole C, so oxygen required is `8.333 kmol`, or `266.7 kg O₂`.\n3. Dry air amount is `8.333/0.21=39.68 kmol air`.\n4. Using an average dry-air molar mass of approximately `28.97 kg kmol⁻¹`, air mass is `39.68×28.97≈1150 kg`.",
+          "This is stoichiometric air, not a practical furnace setpoint. Real operation generally requires an excess-air or controlled-atmosphere specification."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "Balance the calcination reaction for magnesium carbonate.",
+        "solution": "`MgCO₃ → MgO + CO₂` is already balanced 1:1:1."
+      },
+      {
+        "prompt": "How many kmol O₂ are needed to burn 2.0 kmol C completely to CO₂?",
+        "solution": "The ratio is 1:1, so `2.0 kmol O₂`."
+      },
+      {
+        "prompt": "For 10 kmol C, calculate stoichiometric dry air at 21 mol% O₂.",
+        "solution": "`n_air=10/0.21=47.62 kmol`."
+      },
+      {
+        "prompt": "A feed has 500 kg of ZnS at 80 wt% purity. Find pure ZnS mass.",
+        "solution": "`500×0.80=400 kg ZnS`."
+      },
+      {
+        "prompt": "Name the main gas product of ZnS oxidative roasting and one responsible process concern.",
+        "solution": "`SO₂`; it requires effective capture and treatment because of its environmental and health impacts."
+      },
+      {
+        "prompt": "Why is a balanced reduction reaction insufficient to guarantee high metal recovery?",
+        "solution": "Equilibrium, kinetics, gas/solid contact, slag chemistry, mass transfer, residence time and physical separation all affect actual conversion and recovery."
+      }
+    ],
+    "checkpoint": "Compare roasting and calcination using one sulfide and one carbonate example. Then explain how the products of roasting enter a subsequent smelting or reduction stage, identifying at least one gas stream and one slag-forming stream that must be managed."
+  },
+  "l4": {
+    "title": "Major non-ferrous extraction routes — aluminium and copper",
+    "subtitle": "Lesson 4 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "4.1 Aluminium extraction begins with alumina purification",
+        "body": "Aluminium is highly reactive, so it is not extracted by ordinary carbon reduction of its oxide. The Bayer process first converts suitable bauxite into purified alumina. In simplified terms, aluminium-bearing minerals dissolve in hot concentrated caustic liquor; insoluble residue is separated; aluminium hydroxide is precipitated from the liquor; and the hydroxide is calcined to alumina (`Al₂O₃`). Actual bauxite mineralogy, silica content, digestion conditions and residue chemistry determine process performance.\n\nThe Bayer process is a hydrometallurgical purification route followed by thermal calcination. It does not itself produce aluminium metal. Its material balance must distinguish bauxite feed, alumina content, extraction/recovery, residue and product purity. A high alumina recovery cannot be assumed from feed grade alone; it is an explicit process yield."
+      },
+      {
+        "heading": "4.2 Hall–Héroult electrolysis and Faraday's law",
+        "body": "Aluminium metal is produced by electrolytic reduction of alumina dissolved in a molten fluoride bath. The electrolyte lowers the operating temperature compared with melting pure alumina. Carbon anodes participate in the cell reaction and are consumed; the overall cell chemistry is more complex than simply depositing aluminium from an inert electrode.\n\nThe cathode reaction is `Al³⁺+3e⁻→Al`. Faraday's law gives the theoretical deposited mass:\n`m = (MIt)/(nF)`,\nwhere `M` is molar mass, `I` is current, `t` is time, `n` electrons per ion and `F=96485 C mol⁻¹`. With current efficiency `η`, actual mass is `m_actual=ηMIt/(nF)`. Current efficiency accounts for side reactions and other losses; cell voltage and electrical energy must be considered separately."
+      },
+      {
+        "heading": "4.3 Copper matte smelting and converting",
+        "body": "Copper sulfide concentrates are commonly processed by smelting to produce a copper-rich matte and a slag. The matte contains copper and iron sulfides; flux and oxygen help transfer iron into slag and sulfur into process gas. Converting oxidises remaining iron sulfide and then copper sulfide to produce blister copper. Sulfur dioxide-rich off-gas can be captured for acid production. The exact reactions and furnace arrangement vary by process.\n\nA simplified reaction for converting iron sulfide is\n`2FeS+3O₂→2FeO+2SO₂`.\nIron oxide reacts with silica flux to form an iron-silicate slag (simplified as `FeO+SiO₂→FeSiO₃`). The chemistry illustrates why oxygen and flux are introduced, but industrial slags are multicomponent liquids and should not be represented as a single pure compound in detailed design."
+      },
+      {
+        "heading": "4.4 Zinc, lead and magnesium: route comparison",
+        "body": "Zinc sulfide concentrates are commonly roasted to zinc oxide and then processed through hydrometallurgical leaching/purification/electrowinning or a pyrometallurgical reduction route. Lead sulfide concentrates can be sintered/roasted and smelted; lead bullion then undergoes refining to remove impurities. Magnesium can be produced by electrolytic or thermal routes depending on feedstock and energy economics.\n\nRoute selection depends on ore mineralogy, impurity behaviour, energy availability, water, emissions, capital cost, metal recovery and by-product markets. The best route is not determined by reaction stoichiometry alone. A process comparison should use the same system boundary and include off-gas, slag, residue, recycle and product-quality requirements.\n\n### Formula sheet\n\n- Bayer alumina recovery: `m_{Al₂O₃,product}=m_{feed}×w_{Al₂O₃}×R`.\n- Aluminium metal from alumina: `Al₂O₃→2Al + 3/2 O₂` (formal stoichiometric relation).\n- Faraday's law: `m_actual=ηMIt/(nF)`.\n- Charge: `Q=It`.\n- Copper converting simplification: `2FeS+3O₂→2FeO+2SO₂`.\n- Slag formation illustration: `FeO+SiO₂→FeSiO₃`.\n\n### Worked example 1 — Alumina recovery from a bauxite feed\n\n**Problem.** A bauxite feed is `1000 kg` and contains `50 wt%` available alumina. Assume the Bayer circuit recovers `90%` of that alumina into product. Estimate the alumina product mass and the theoretical aluminium mass that this alumina could contain. Use `M_{Al₂O₃}=101.96 kg kmol⁻¹` and `M_{Al}=26.98 kg kmol⁻¹`.\n\n**Solution.**\n\nAvailable alumina is `1000×0.50=500 kg`. Recovered alumina is\n`m_{Al₂O₃}=500×0.90=450 kg`.\n\nOne mole of alumina contains two moles of aluminium. The aluminium mass fraction in alumina is\n`(2×26.98)/101.96=0.5292`.\n\nThe theoretical aluminium content is\n`450×0.5292≈238.1 kg Al`.\nThis is a stoichiometric content, not the actual metal output of an electrolytic plant; current efficiency and process losses remain.\n\n### Worked example 2 — Aluminium production by Faraday's law\n\n**Problem.** An electrolytic cell operates at `I=10,000 A` for `t=3600 s`. Assume current efficiency `η=0.90`, `M_{Al}=26.98 g mol⁻¹`, `n=3` and `F=96485 C mol⁻¹`. Estimate aluminium produced.\n\n**Solution.**\n\n`m=ηMIt/(nF)`.\n\n`m=0.90×26.98×10,000×3600/(3×96485)` grams.\n\n`m≈3017 g≈3.02 kg`.\n\nThe current efficiency reduces the theoretical deposition by 10%. The calculation does not estimate electrical energy because cell voltage was not supplied.\n\n### Solved practice\n\n1. **What is the role of the Bayer process in aluminium production?**  \n   It purifies aluminium-bearing bauxite into alumina; it does not produce aluminium metal.\n\n2. **How many electrons are required to reduce one `Al³⁺` ion to aluminium?**  \n   Three electrons.\n\n3. **A cell passes `1000 A` for `1 h`. Find charge in coulombs.**  \n   `Q=It=1000×3600=3.60×10⁶ C`.\n\n4. **Why are carbon anodes consumed in the Hall–Héroult cell?**  \n   Oxygen formed from alumina reacts with carbon anodes, producing carbon oxides; the anode is therefore not inert.\n\n5. **What are the main destinations of iron and sulfur during copper matte converting?**  \n   Iron is transferred largely to slag after oxidation; sulfur is oxidised to sulfur dioxide in the off-gas.\n\n6. **Why should a route comparison include residue and off-gas streams?**  \n   They contain unrecovered metal, impurities and emissions; ignoring them overstates recovery and hides environmental and economic burdens.\n\n### Checkpoint\n\nCompare the Bayer and Hall–Héroult stages by feed, driving force, product and major loss stream. Then explain how Faraday's law connects charge to metal production and why current efficiency must be included in an industrial estimate.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Bayer alumina recovery",
+        "expr": "m_{Al₂O₃,product}=m_{feed}×w_{Al₂O₃}×R"
+      },
+      {
+        "name": "Aluminium metal from alumina",
+        "expr": "Al₂O₃→2Al + 3/2 O₂` (formal stoichiometric relation)"
+      },
+      {
+        "name": "Faraday's law",
+        "expr": "m_actual=ηMIt/(nF)"
+      },
+      {
+        "name": "Charge",
+        "expr": "Q=It"
+      },
+      {
+        "name": "Copper converting simplification",
+        "expr": "2FeS+3O₂→2FeO+2SO₂"
+      },
+      {
+        "name": "Slag formation illustration",
+        "expr": "FeO+SiO₂→FeSiO₃"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Alumina recovery from a bauxite feed",
+        "problem": "A bauxite feed is `1000 kg` and contains `50 wt%` available alumina. Assume the Bayer circuit recovers `90%` of that alumina into product. Estimate the alumina product mass and the theoretical aluminium mass that this alumina could contain. Use `M_{Al₂O₃}=101.96 kg kmol⁻¹` and `M_{Al}=26.98 kg kmol⁻¹`.",
+        "steps": [
+          "Available alumina is `1000×0.50=500 kg`. Recovered alumina is\n`m_{Al₂O₃}=500×0.90=450 kg`.",
+          "One mole of alumina contains two moles of aluminium. The aluminium mass fraction in alumina is\n`(2×26.98)/101.96=0.5292`.",
+          "The theoretical aluminium content is\n`450×0.5292≈238.1 kg Al`.\nThis is a stoichiometric content, not the actual metal output of an electrolytic plant; current efficiency and process losses remain."
+        ]
+      },
+      {
+        "title": "Aluminium production by Faraday's law",
+        "problem": "An electrolytic cell operates at `I=10,000 A` for `t=3600 s`. Assume current efficiency `η=0.90`, `M_{Al}=26.98 g mol⁻¹`, `n=3` and `F=96485 C mol⁻¹`. Estimate aluminium produced.",
+        "steps": [
+          "`m=ηMIt/(nF)`.",
+          "`m=0.90×26.98×10,000×3600/(3×96485)` grams.",
+          "`m≈3017 g≈3.02 kg`.",
+          "The current efficiency reduces the theoretical deposition by 10%. The calculation does not estimate electrical energy because cell voltage was not supplied."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "What is the role of the Bayer process in aluminium production?",
+        "solution": "It purifies aluminium-bearing bauxite into alumina; it does not produce aluminium metal."
+      },
+      {
+        "prompt": "How many electrons are required to reduce one `Al³⁺` ion to aluminium?",
+        "solution": "Three electrons."
+      },
+      {
+        "prompt": "A cell passes `1000 A` for `1 h`. Find charge in coulombs.",
+        "solution": "`Q=It=1000×3600=3.60×10⁶ C`."
+      },
+      {
+        "prompt": "Why are carbon anodes consumed in the Hall–Héroult cell?",
+        "solution": "Oxygen formed from alumina reacts with carbon anodes, producing carbon oxides; the anode is therefore not inert."
+      },
+      {
+        "prompt": "What are the main destinations of iron and sulfur during copper matte converting?",
+        "solution": "Iron is transferred largely to slag after oxidation; sulfur is oxidised to sulfur dioxide in the off-gas."
+      },
+      {
+        "prompt": "Why should a route comparison include residue and off-gas streams?",
+        "solution": "They contain unrecovered metal, impurities and emissions; ignoring them overstates recovery and hides environmental and economic burdens."
+      }
+    ],
+    "checkpoint": "Compare the Bayer and Hall–Héroult stages by feed, driving force, product and major loss stream. Then explain how Faraday's law connects charge to metal production and why current efficiency must be included in an industrial estimate."
+  },
+  "l5": {
+    "title": "Hydrometallurgy, solution purification and electrowinning",
+    "subtitle": "Lesson 5 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "5.1 Leaching transfers a valuable species into solution",
+        "body": "Hydrometallurgy extracts metals through aqueous chemistry. Leaching contacts an ore, concentrate or intermediate solid with a solution that dissolves the target species. The leachant may be acidic, alkaline, oxidising or complexing, depending on the metal and mineral. The process must balance chemical driving force with selectivity, reagent consumption, kinetics, temperature, particle size and downstream solution treatment.\n\nA leach recovery is the fraction of metal in the feed that enters the leach solution or recovered product, depending on the stated boundary. If the feed contains `m_f` metal and a fraction `R` is extracted, then `m_{leached}=Rm_f`. Distinguish extraction from final plant recovery: metal may be lost in residue, purification, solvent extraction, precipitation or electrowinning."
+      },
+      {
+        "heading": "5.2 Solution purification and separation",
+        "body": "The pregnant leach solution (PLS) may contain target metal plus dissolved impurities. Purification can use precipitation, cementation, solvent extraction or ion exchange. Cementation uses a more reactive metal to displace a less reactive metal from solution; solvent extraction transfers a selected species between aqueous and organic phases; ion exchange uses selective binding sites in a resin.\n\nThe separation factor and selectivity matter because an impurity that follows the target can contaminate the final product or interfere with electrolysis. Reagent recycle and aqueous/organic phase separation are important process operations. A flowsheet should identify the aqueous stream, organic stream, loaded/stripped phases, residues and recycle loops rather than treating purification as a black box."
+      },
+      {
+        "heading": "5.3 Electrowinning and electrorefining",
+        "body": "Electrowinning deposits metal from a purified solution using an applied electrical current. Electrorefining dissolves an impure anode and deposits purer metal at the cathode. Both depend on electrode reactions, current density, electrolyte composition, mass transfer, overpotential and current efficiency. Faraday's law connects charge to the theoretical amount of metal deposited.\n\nFor a metal ion `M^{z+}`, the cathode reaction is `M^{z+}+ze⁻→M`. The actual deposited mass is\n`m=ηMIt/(zF)`.\nCurrent efficiency is reduced by side reactions, incomplete current use and operating losses. The cell voltage and energy consumption require an electrical balance beyond Faraday's mass calculation."
+      },
+      {
+        "heading": "5.4 Process integration and recovery accounting",
+        "body": "A hydrometallurgical flowsheet is a sequence of leach, solid/liquid separation, purification, metal recovery and solution recycle. Overall recovery is the product of stage recoveries only when the stage boundaries and metal streams are defined consistently. For example, a 90% leach extraction followed by 95% downstream recovery gives 85.5% overall recovery if the downstream percentage applies to the leached metal.\n\nWater balance, reagent recycle, impurity build-up, residue stability and effluent treatment affect process sustainability. A high extraction percentage may be uneconomic if reagent consumption is excessive or the residue is difficult to manage. A sound process comparison includes metal recovery, reagent use, energy, water, impurity rejection and environmental controls.\n\n### Formula sheet\n\n- Leach extraction: `m_{leached}=R_Lm_{metal,feed}`.\n- Solution concentration: `C=m_{solute}/V_{solution}`.\n- Overall sequential recovery: `R_{overall}=R_1R_2…R_n` when stage boundaries are consistent.\n- Cathode reaction: `M^{z+}+ze⁻→M`.\n- Faraday's law: `m=ηMIt/(zF)`.\n- Charge: `Q=It`.\n\n### Worked example 1 — Copper leach and pregnant-solution concentration\n\n**Problem.** An ore feed of `1000 kg` contains `2.0 wt%` copper. The leach extracts `85%` of the copper into `10.0 m³` of solution. Estimate copper mass leached and solution concentration in `g L⁻¹`.\n\n**Solution.**\n\nCopper in feed is `1000×0.020=20.0 kg`. Leached copper is\n`m_{leached}=0.85×20.0=17.0 kg`.\n\nSolution volume is `10.0 m³=10,000 L`. Therefore\n`C=17.0 kg/10,000 L=0.00170 kg L⁻¹=1.70 g L⁻¹`.\n\nThe calculation assumes the leached copper is uniformly distributed in the stated solution volume and ignores entrained solution in residue.\n\n### Worked example 2 — Copper electrowinning by Faraday's law\n\n**Problem.** A copper electrowinning cell operates at `I=500 A` for `4.0 h`. Use current efficiency `η=0.95`, copper molar mass `M=63.546 g mol⁻¹`, `z=2` and `F=96485 C mol⁻¹`. Estimate deposited copper mass.\n\n**Solution.**\n\nConvert time: `t=4.0×3600=14,400 s`.\n\n`m=ηMIt/(zF)`\n`=0.95×63.546×500×14,400/(2×96,485) g`\n`≈2252 g=2.25 kg`.\n\nThe result estimates deposited mass. It does not calculate energy use because cell voltage and electrical losses were not supplied.\n\n### Solved practice\n\n1. **An ore contains `50 kg` of target metal and leach extraction is `80%`. Find metal entering solution.**  \n   `m=0.80×50=40 kg`.\n\n2. **A `2.0 m³` solution contains `6.0 kg` dissolved metal. Find concentration in `g L⁻¹`.**  \n   `6.0 kg/2000 L=0.0030 kg L⁻¹=3.0 g L⁻¹`.\n\n3. **Leach extraction is 90% and downstream recovery is 95%. Find overall recovery.**  \n   `R=0.90×0.95=0.855=85.5%`.\n\n4. **What is the difference between electrowinning and electrorefining?**  \n   Electrowinning deposits metal from solution; electrorefining dissolves an impure metal anode and deposits purified metal.\n\n5. **Why is purification required before electrowinning?**  \n   Dissolved impurities can co-deposit, contaminate cathode metal or interfere with electrolyte and electrode behaviour.\n\n6. **Name two environmental streams that a hydrometallurgical flowsheet must manage.**  \n   Leach residue/tailings and spent or impurity-bearing aqueous effluent are two examples.\n\n### Checkpoint\n\nDesign the block sequence for a copper hydrometallurgical route from ore to cathode metal. Show where metal can be lost, how solution purification protects the electrowinning stage, and how stage recoveries combine into an overall recovery.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Leach extraction",
+        "expr": "m_{leached}=R_Lm_{metal,feed}"
+      },
+      {
+        "name": "Solution concentration",
+        "expr": "C=m_{solute}/V_{solution}"
+      },
+      {
+        "name": "Overall sequential recovery",
+        "expr": "R_{overall}=R_1R_2…R_n` when stage boundaries are consistent"
+      },
+      {
+        "name": "Cathode reaction",
+        "expr": "M^{z+}+ze⁻→M"
+      },
+      {
+        "name": "Faraday's law",
+        "expr": "m=ηMIt/(zF)"
+      },
+      {
+        "name": "Charge",
+        "expr": "Q=It"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Copper leach and pregnant-solution concentration",
+        "problem": "An ore feed of `1000 kg` contains `2.0 wt%` copper. The leach extracts `85%` of the copper into `10.0 m³` of solution. Estimate copper mass leached and solution concentration in `g L⁻¹`.",
+        "steps": [
+          "Copper in feed is `1000×0.020=20.0 kg`. Leached copper is\n`m_{leached}=0.85×20.0=17.0 kg`.",
+          "Solution volume is `10.0 m³=10,000 L`. Therefore\n`C=17.0 kg/10,000 L=0.00170 kg L⁻¹=1.70 g L⁻¹`.",
+          "The calculation assumes the leached copper is uniformly distributed in the stated solution volume and ignores entrained solution in residue."
+        ]
+      },
+      {
+        "title": "Copper electrowinning by Faraday's law",
+        "problem": "A copper electrowinning cell operates at `I=500 A` for `4.0 h`. Use current efficiency `η=0.95`, copper molar mass `M=63.546 g mol⁻¹`, `z=2` and `F=96485 C mol⁻¹`. Estimate deposited copper mass.",
+        "steps": [
+          "Convert time: `t=4.0×3600=14,400 s`.",
+          "`m=ηMIt/(zF)`\n`=0.95×63.546×500×14,400/(2×96,485) g`\n`≈2252 g=2.25 kg`.",
+          "The result estimates deposited mass. It does not calculate energy use because cell voltage and electrical losses were not supplied."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "An ore contains `50 kg` of target metal and leach extraction is `80%`. Find metal entering solution.",
+        "solution": "`m=0.80×50=40 kg`."
+      },
+      {
+        "prompt": "A `2.0 m³` solution contains `6.0 kg` dissolved metal. Find concentration in `g L⁻¹`.",
+        "solution": "`6.0 kg/2000 L=0.0030 kg L⁻¹=3.0 g L⁻¹`."
+      },
+      {
+        "prompt": "Leach extraction is 90% and downstream recovery is 95%. Find overall recovery.",
+        "solution": "`R=0.90×0.95=0.855=85.5%`."
+      },
+      {
+        "prompt": "What is the difference between electrowinning and electrorefining?",
+        "solution": "Electrowinning deposits metal from solution; electrorefining dissolves an impure metal anode and deposits purified metal."
+      },
+      {
+        "prompt": "Why is purification required before electrowinning?",
+        "solution": "Dissolved impurities can co-deposit, contaminate cathode metal or interfere with electrolyte and electrode behaviour."
+      },
+      {
+        "prompt": "Name two environmental streams that a hydrometallurgical flowsheet must manage.",
+        "solution": "Leach residue/tailings and spent or impurity-bearing aqueous effluent are two examples."
+      }
+    ],
+    "checkpoint": "Design the block sequence for a copper hydrometallurgical route from ore to cathode metal. Show where metal can be lost, how solution purification protects the electrowinning stage, and how stage recoveries combine into an overall recovery."
+  },
+  "l6": {
+    "title": "Nickel extraction, process selection and sustainable flowsheets",
+    "subtitle": "Lesson 6 of 6",
+    "aim": "",
+    "sections": [
+      {
+        "heading": "6.1 Nickel resources require mineralogy-led route selection",
+        "body": "Nickel is produced from sulfide and laterite resources, whose mineralogy and chemistry lead to different extraction routes. Sulfide concentrates may be processed by flotation followed by smelting, converting and refining. Laterites include limonitic and saprolitic materials with different iron, magnesium and nickel distributions; hydrometallurgical pressure-acid leaching and pyrometallurgical routes are used depending on ore type and process economics.\n\nA route cannot be selected from nickel grade alone. Mineral association, moisture, acid consumption, magnesium, iron, cobalt, impurity limits, energy, water, location and product specification all matter. A process-selection matrix should state the feed assumptions and compare the same system boundary for each candidate route."
+      },
+      {
+        "heading": "6.2 Refining and by-product recovery",
+        "body": "After extraction, crude metal or intermediate products may require refining to remove iron, sulfur, copper, cobalt and other impurities. Refining can involve oxidation, reduction, leaching, precipitation, solvent extraction, electrorefining or carbonyl chemistry depending on the route. By-product recovery can improve resource efficiency but adds process complexity and impurity-control requirements.\n\nA metal balance should track nickel through concentrate, matte, slag, leach residue, solution, intermediate precipitate and final product. Report nickel recovery separately from by-product recovery. A high-grade intermediate is not equivalent to high overall recovery if significant nickel remains in slag or residue."
+      },
+      {
+        "heading": "6.3 Energy, emissions, water and residue management",
+        "body": "Extractive flowsheets consume energy for comminution, heating, drying, smelting, pressure leaching and electrolysis. They also generate off-gas, slag, tailings, leach residue and process water. A sustainability comparison must include the system boundary and avoid shifting burdens between stages. For example, a hydrometallurgical route may reduce high-temperature energy demand but require large reagent quantities and generate a substantial residue.\n\nUseful indicators include energy per unit metal, water withdrawal and consumption, greenhouse-gas emissions, acid/reagent use, metal recovery, residue stability and land/tailings requirements. These indicators should be calculated from supplied or cited data. Do not invent environmental performance values for an illustrative flowsheet."
+      },
+      {
+        "heading": "6.4 Process selection and flowsheet optimisation",
+        "body": "A defensible flowsheet begins with feed characterisation, route selection and a material balance. Next identify the key separation and reaction stages, estimate recoveries and reagent/energy demands, and check product quality. Sensitivity analysis can show whether grade, recovery, acid consumption, energy price or by-product credit dominates the decision.\n\nA flowsheet should identify recycle streams, purge streams, waste treatment and off-gas capture. Optimisation is constrained: maximising extraction may increase reagent use or impurity dissolution; maximising throughput may reduce residence time and recovery. Engineering judgement balances recovery, cost, product quality, safety and environmental performance.\n\n### Formula sheet\n\n- Metal in feed: `m_M=m_{feed}w_M`.\n- Stage recovery: `R_i=m_{M,out,i}/m_{M,in,i}`.\n- Overall recovery: `R_{overall}=Π_i R_i` when stages are sequential and consistently defined.\n- Energy intensity: `E_s=E_{process}/m_{metal,product}`.\n- Reagent intensity: `r=m_{reagent}/m_{metal,product}`.\n- Mass-balance closure: `closure(%)=100×(inputs accounted for)/(total inputs)`.\n\n### Worked example 1 — Overall nickel recovery through sequential stages\n\n**Problem.** A simplified nickel flowsheet has three sequential stages: beneficiation recovery `R_1=90%`, extraction recovery `R_2=92%` of nickel entering that stage, and refining recovery `R_3=98%`. Estimate overall recovery from ore feed to refined product.\n\n**Solution.**\n\nConvert each recovery to a fraction:\n`R_{overall}=0.90×0.92×0.98`.\n\n`R_{overall}=0.81144=81.1%`.\n\nThe overall recovery is lower than each individual stage recovery because losses compound. The result assumes that each stage recovery is defined on the nickel entering that stage and that no recycle changes the boundary.\n\n### Worked example 2 — Energy intensity of metal production\n\n**Problem.** A plant uses `18 GJ` of process energy to produce `2.0 t` of nickel product. Calculate energy intensity in `GJ t⁻¹`.\n\n**Solution.**\n\n`E_s=E/m=18/2.0=9.0 GJ t⁻¹`.\n\nThis is an illustrative process-energy intensity. Comparison with another route requires the same energy boundary, product specification and accounting method.\n\n### Solved practice\n\n1. **Why do nickel sulfide and laterite ores often use different extraction routes?**  \n   Their mineralogy, iron/magnesium content, moisture and beneficiation behaviour differ, changing the suitable reaction and separation sequence.\n\n2. **A process stage receives 100 kg Ni and sends 85 kg Ni to the next stage. Find stage recovery.**  \n   `R=85/100=85%`.\n\n3. **Two sequential stages recover 90% and 95%. Find combined recovery.**  \n   `R=0.90×0.95=0.855=85.5%`.\n\n4. **Why should nickel recovery be tracked through slag and residue?**  \n   These streams can contain valuable unrecovered nickel and may determine both economics and environmental risk.\n\n5. **Name three factors, besides metal grade, that influence route selection.**  \n   Mineralogy, reagent/energy demand, water availability, impurity limits, emissions and residue management are examples.\n\n6. **Why must two route energy-intensity figures use the same system boundary?**  \n   Otherwise one route may omit upstream or downstream energy and appear artificially favourable.\n\n### Checkpoint\n\nCompare a sulfide and a laterite nickel route using feed mineralogy, major unit operations, metal-bearing residues, energy/reagent demand and environmental streams. Identify the data needed before recommending one route for a specific ore.\n\n---"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "Metal in feed",
+        "expr": "m_M=m_{feed}w_M"
+      },
+      {
+        "name": "Stage recovery",
+        "expr": "R_i=m_{M,out,i}/m_{M,in,i}"
+      },
+      {
+        "name": "Overall recovery",
+        "expr": "R_{overall}=Π_i R_i` when stages are sequential and consistently defined"
+      },
+      {
+        "name": "Energy intensity",
+        "expr": "E_s=E_{process}/m_{metal,product}"
+      },
+      {
+        "name": "Reagent intensity",
+        "expr": "r=m_{reagent}/m_{metal,product}"
+      },
+      {
+        "name": "Mass-balance closure",
+        "expr": "closure(%)=100×(inputs accounted for)/(total inputs)"
+      }
+    ],
+    "memorise": [],
+    "examples": [
+      {
+        "title": "Overall nickel recovery through sequential stages",
+        "problem": "A simplified nickel flowsheet has three sequential stages: beneficiation recovery `R_1=90%`, extraction recovery `R_2=92%` of nickel entering that stage, and refining recovery `R_3=98%`. Estimate overall recovery from ore feed to refined product.",
+        "steps": [
+          "Convert each recovery to a fraction:\n`R_{overall}=0.90×0.92×0.98`.",
+          "`R_{overall}=0.81144=81.1%`.",
+          "The overall recovery is lower than each individual stage recovery because losses compound. The result assumes that each stage recovery is defined on the nickel entering that stage and that no recycle changes the boundary."
+        ]
+      },
+      {
+        "title": "Energy intensity of metal production",
+        "problem": "A plant uses `18 GJ` of process energy to produce `2.0 t` of nickel product. Calculate energy intensity in `GJ t⁻¹`.",
+        "steps": [
+          "`E_s=E/m=18/2.0=9.0 GJ t⁻¹`.",
+          "This is an illustrative process-energy intensity. Comparison with another route requires the same energy boundary, product specification and accounting method."
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "Why do nickel sulfide and laterite ores often use different extraction routes?",
+        "solution": "Their mineralogy, iron/magnesium content, moisture and beneficiation behaviour differ, changing the suitable reaction and separation sequence."
+      },
+      {
+        "prompt": "A process stage receives 100 kg Ni and sends 85 kg Ni to the next stage. Find stage recovery.",
+        "solution": "`R=85/100=85%`."
+      },
+      {
+        "prompt": "Two sequential stages recover 90% and 95%. Find combined recovery.",
+        "solution": "`R=0.90×0.95=0.855=85.5%`."
+      },
+      {
+        "prompt": "Why should nickel recovery be tracked through slag and residue?",
+        "solution": "These streams can contain valuable unrecovered nickel and may determine both economics and environmental risk."
+      },
+      {
+        "prompt": "Name three factors, besides metal grade, that influence route selection.",
+        "solution": "Mineralogy, reagent/energy demand, water availability, impurity limits, emissions and residue management are examples."
+      },
+      {
+        "prompt": "Why must two route energy-intensity figures use the same system boundary?",
+        "solution": "Otherwise one route may omit upstream or downstream energy and appear artificially favourable."
+      }
+    ],
+    "checkpoint": "Compare a sulfide and a laterite nickel route using feed mineralogy, major unit operations, metal-bearing residues, energy/reagent demand and environmental streams. Identify the data needed before recommending one route for a specific ore."
+  }
+}
