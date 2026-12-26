@@ -19,6 +19,8 @@
 - **Not certified:** the complete 631-question bank has not received a full independent semantic/cold-solvability audit. PR #1558 must not be merged on structural tests or a sample review alone. The optional NumPy Poisson lab demo also remains to be executed.
 - No learner progress, attempts, XP, rewards, storage keys, course IDs or user data were migrated or reset. No production deployment was requested for #1558.
 
+This remains the single canonical project checkpoint; the historical tracker content below is preserved in place, with no parallel tracker or migration.
+
 ## Broad Mathematics curation branch — held
 
 - [PR #1542](https://github.com/guiltythreee/Limitless/pull/1542) remains open and must not be merged wholesale. Its current head is `7f7dd5d7369d27b01339939a8c5faf7df9c056d1`; compared with current main it is 169 commits ahead and 43 behind, with a 78-file diff.
