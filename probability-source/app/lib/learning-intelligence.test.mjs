@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { allQuestions } from "./questions.ts";
+import { allQuestions, archivedQuestions } from "./questions.ts";
 import {
   analyzeProbabilityLearning,
   toProbabilityLearningAttempts,
@@ -37,3 +37,13 @@ assert.equal(report.recurringMistakes[0].occurrences, 2);
 assert.equal(attempts.length, 9, "adapter must not mutate canonical attempts");
 
 console.log("Probability learning adapter: all assertions passed.");
+
+
+if (archivedQuestions.length) {
+  const archived = archivedQuestions[0];
+  const historical = toProbabilityLearningAttempts([{
+    id: "archived-history", q: archived.key, picked: [0], score: 0,
+    status: "incorrect", ms: 1000, ts: Date.now(),
+  }]);
+  assert.equal(historical.length, 0, "archived attempts remain in history but do not feed current mastery recommendations");
+}

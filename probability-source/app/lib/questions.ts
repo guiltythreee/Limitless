@@ -11,10 +11,36 @@ export type Q = {
   difficulty: Difficulty;
 };
 
+/**
+ * Retired items remain in the canonical catalogue at their original array
+ * positions so historical attempts, bookmarks and test results keep resolving.
+ * Only activeQuestions may feed new practice, tests, mastery and progress totals.
+ */
+export const retiredQuestionKeys: ReadonlySet<string> = new Set([
+  "conditional-independence:10", // repeated three-machine posterior; retained as a canonical task in the total-probability/Bayes sequence.
+  "conditional-independence:11", // duplicate one-head double-headed-coin Bayes item; retained in Bayes lesson.
+  "total-probability:7", // repeated three-machine posterior; retained in Bayes foundations and supplier-posterior sequence.
+  "conditional-independence:9", // standalone diagnostic posterior belongs in Bayes; replaced by a conditional-covariance identity.
+  "total-probability:2", // repetitive two-source weighted defect-rate average; replaced by a continuous-mixture application.
+  "bayes:5", // repeated equal-prior coin likelihood calculation; replaced by posterior-predictive inference for an unknown Bernoulli parameter.
+  "total-probability:6", // diagnostic-test posterior is Bayes inference, not a total-probability exercise; replaced by a regime-mixture arrival model.
+  "conditional:16", // repeats the ignorant-host Monty Hall protocol already tested at conditional:4; replaced by a distinct informed-host six-door protocol.
+  "conditional:15", // repeats the prior-likelihood-normalisation posterior already represented by the three-supplier example in Total Probability.
+]);
+
 export const allQuestions: Q[] = lessons.flatMap((l) =>
   l.quiz.map((item, index) => ({ key: `${l.id}:${index}`, lessonId: l.id, index, rank: l.rank, item, difficulty: item.difficulty ?? "easy" })),
 );
+
+const unknownRetiredKeys = [...retiredQuestionKeys].filter((key) => !allQuestions.some((question) => question.key === key));
+if (unknownRetiredKeys.length) {
+  throw new Error("Retired Probability question keys are missing from the historical catalogue: " + unknownRetiredKeys.join(", "));
+}
+
+export const archivedQuestions: Q[] = allQuestions.filter((question) => retiredQuestionKeys.has(question.key));
+export const activeQuestions: Q[] = allQuestions.filter((question) => !retiredQuestionKeys.has(question.key));
 export const questionByKey: Record<string, Q> = Object.fromEntries(allQuestions.map((q) => [q.key, q]));
+export const activeQuestionByKey: Record<string, Q> = Object.fromEntries(activeQuestions.map((q) => [q.key, q]));
 
 export const correctSet = (item: QuizItem) => item.numericAnswer ? [] : item.answers ?? [item.answer];
 export const isMulti = (item: QuizItem) => (item.answers?.length ?? 0) > 1;

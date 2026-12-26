@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allQuestions, correctSet, grade, isMulti } from "./questions.ts";
+import { activeQuestionByKey, activeQuestions, allQuestions, archivedQuestions, correctSet, grade, isMulti, questionByKey, retiredQuestionKeys } from "./questions.ts";
 import { lessons } from "../content/index.ts";
 import { coverageAreas } from "../content/coverage.ts";
 import { pathways } from "../content/pathways.ts";
@@ -92,7 +92,7 @@ test("the birthday conditional item accepts its four-decimal rounded answer", ()
   assert.equal(item.numericAnswer.value, 0.571429);
   assert.deepEqual(grade(item, [0.5714]), { score: 1, status: "correct" });
 });
-test("40 independently calculated numeric answer keys match the active bank", () => {
+test("39 independently calculated numeric answer keys match the active bank", () => {
   const choose = (n, k) => {
     let value = 1;
     for (let i = 1; i <= k; i++) value = value * (n - i + 1) / i;
@@ -116,12 +116,11 @@ test("40 independently calculated numeric answer keys match the active bank", ()
     ["second card is an ace", 3 / 51],
     ["all the coins show heads", dieAndCoins],
     ["Find P(two heads)", (0.2 ** 2 + 0.5 ** 2 + 0.8 ** 2) / 3],
+    ["How many permutations of 7 objects have exactly 3 fixed points?", 315],
     ["probability Wednesday is rainy", 0.7 ** 2 + 0.3 * 0.2],
     ["exactly one of them occurs", 3 * (1/3) * (2/3) ** 2],
     ["probability that the biased coin was chosen", 0.9 / (0.9 + 0.5)],
     ["probability of three heads", (0.5 ** 3 + 0.9 ** 3) / 2],
-    ["probability they are sick", 0.02 / (0.02 + 0.98 * 0.05)],
-    ["probability it came from M_3", 0.005 / (0.006 + 0.006 + 0.005)],
     ["probability that it is the two-headed coin", 0.5 / (0.5 + 0.5 * 0.5 ** 2)],
     ["probability the system works", 0.9 * (1 - 0.2 * 0.3)],
     ["P(A∩ B| C)", 1 / 2],
@@ -141,14 +140,14 @@ test("40 independently calculated numeric answer keys match the active bank", ()
     ["There are 6 coupon types and you already hold 4 different ones. What is the expected number of further boxes to complete the set?", 9],
     ["Find D_6, the number of derangements of 6 objects.", 265],
   ];
-  const numeric = allQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
+  const numeric = activeQuestions.map(({ item }) => item).filter((item) => item.numericAnswer);
   for (const [fragment, answer] of expected) {
     const item = numeric.find((candidate) => candidate.question.includes(fragment));
     assert.ok(item, `missing independently solved question: ${fragment}`);
     assert.ok(Math.abs(item.numericAnswer.value - answer) < 0.00003,
       `${fragment}: stored ${item.numericAnswer.value}, independently calculated ${answer}`);
   }
-  assert.equal(expected.length, 40);
+  assert.equal(expected.length, 39);
 });
 
 test("every bank question that requests decimal places accepts its rounded target", () => {
@@ -168,8 +167,15 @@ test("every bank question that requests decimal places accepts its rounded targe
 
 
 test("the curated final bank covers every Probability lesson", () => {
-  assert.equal(allQuestions.length, 631);
-  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 631);
+  assert.equal(activeQuestions.length, 639);
+  assert.equal(allQuestions.length, 648);
+  assert.equal(archivedQuestions.length, 9);
+  assert.equal(new Set(activeQuestions.map(({ item }) => item.source)).size, 639);
+  assert.equal(new Set(allQuestions.map(({ item }) => item.source)).size, 648);
+  assert.equal(activeQuestions.filter(({ item }) => !item.numericAnswer).length, 600);
+  assert.equal(activeQuestions.filter(({ item }) => !!item.numericAnswer).length, 39);
+  assert.equal(allQuestions.filter(({ item }) => !item.numericAnswer).length, 607);
+  assert.equal(allQuestions.filter(({ item }) => !!item.numericAnswer).length, 41);
 });
 
 test("Gaussian and OU extensions retain their independently derived keys", () => {
@@ -227,6 +233,63 @@ test("Gaussian and OU extensions retain their independently derived keys", () =>
 });
 
 
+test("Chapter 2 conditional probability and Bayes batch has eight unique, correctly keyed assessments", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expected = [
+    ["ch2-conditional-01", 0],
+    ["ch2-conditional-02", 2],
+    ["ch2-independence-01", 1],
+    ["ch2-independence-02", 1],
+    ["ch2-total-probability-01", 2],
+    ["ch2-total-probability-02", 0],
+    ["ch2-bayes-01", 0],
+    ["ch2-bayes-02", 0],
+  ];
+  for (const [source, answer] of expected) {
+    const item = bySource.get(source);
+    assert.ok(item, "missing Chapter 2 assessment " + source);
+    assert.equal(item.answer, answer, source);
+    assert.equal(item.options.length, 4, source);
+    if (source === "ch2-total-probability-02") {
+      assert.match(item.explanation, /even when some P\(Bᵢ\)=0/);
+      assert.match(item.explanation, /E∩Bᵢ are pairwise disjoint and their union is E/);
+      assert.doesNotMatch(item.explanation, /ΣᵢP\(E\|Bᵢ\)P\(Bᵢ\)/);
+    }
+    assert.deepEqual(grade(item, [answer]), { score: 1, status: "correct" }, source);
+    assert.deepEqual(grade(item, [(answer + 1) % 4]), { score: 0, status: "incorrect" }, source);
+  }
+
+  // Independent arithmetic checks for the new exact-answer models.
+  assert.equal(0.6 * 0.5 * 0.2, 0.06);
+  assert.ok(Math.abs((0.2 * 0.8 / 0.33) - (16 / 33)) < 1e-14);
+  assert.ok(Math.abs((0.25 / (0.25 + 0.4)) - (5 / 13)) < 1e-14);
+  assert.equal(16 / (16 + 49), 16 / 65);
+  assert.equal(0.5 * 0.1 + 0.3 * 0.4 + 0.2 * 0.8, 0.33);
+});
+
+test("Chapter 2 guided open-response problems are published with hints and worked solutions", () => {
+  const expected = [
+    ["conditional", "Derivation · The chain rule without independence"],
+    ["conditional", "Proof · Conditional probability is a probability measure"],
+    ["conditional-independence", "Derivation · A common cause creates marginal dependence"],
+    ["conditional-independence", "Counterexample · Conditioning can destroy independence"],
+    ["total-probability", "Multi-stage reasoning · Recover a mixture and its posterior"],
+    ["total-probability", "Proof · Posterior probabilities sum to one"],
+    ["bayes", "Sequential evidence · When likelihood ratios may be multiplied"],
+    ["bayes", "Counterexample · Independence under one hypothesis is not enough"],
+  ];
+  for (const [lessonId, title] of expected) {
+    const lesson = lessons.find((candidate) => candidate.id === lessonId);
+    assert.ok(lesson, "missing lesson " + lessonId);
+    const exercise = lesson.examples.find((candidate) => candidate.title === title);
+    assert.ok(exercise, "missing guided problem " + title);
+    assert.ok(exercise.hints.length >= 2, title + " needs progressive hints");
+    assert.ok(exercise.answer.trim(), title + " needs a concise answer");
+    assert.ok(exercise.steps.length >= 3, title + " needs a worked derivation");
+    assert.ok(exercise.mistake.trim(), title + " needs a common-mistake explanation");
+  }
+});
+
 test("advanced Probability lessons all have final-bank assessments", () => {
   const byLesson = new Map();
   for (const { lessonId } of allQuestions) byLesson.set(lessonId, (byLesson.get(lessonId) ?? 0) + 1);
@@ -271,10 +334,10 @@ test("independently verify the latest advanced probability assessments", () => {
 
 
 test("the active Probability bank retains valid, unique question structure", () => {
-  const normalized = allQuestions.map(({ item }) => item.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
+  const normalized = activeQuestions.map(({ item }) => item.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
   assert.equal(new Set(normalized).size, normalized.length, "duplicate normalized question stems found");
 
-  for (const { item } of allQuestions) {
+  for (const { item } of activeQuestions) {
     assert.ok(item.question.trim(), "question prompt must not be empty");
     assert.ok(item.explanation.trim(), item.question);
     if (item.numericAnswer) {
@@ -388,11 +451,11 @@ test("shrinking Uniform(0,1) intervals handle the initial support truncation", (
 
 
 test("the curated Probability bank has complete schemas and worked distractor rationales", () => {
-  assert.equal(allQuestions.length, 631);
-  const numeric = allQuestions.filter(({ item }) => item.numericAnswer);
-  const multipleChoice = allQuestions.filter(({ item }) => !item.numericAnswer);
-  assert.equal(numeric.length, 41);
-  assert.equal(multipleChoice.length, 590);
+  assert.equal(activeQuestions.length, 639);
+  const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
+  const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
+  assert.equal(numeric.length, 39);
+  assert.equal(multipleChoice.length, 600);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
@@ -435,9 +498,21 @@ test("nested-event independence counterexample states the strict probability arg
 });
 
 
+
+test("continuous conditioning question independently checks the joint event and normalisation", () => {
+  const item = allQuestions.find(({ item }) => item.source === "ch2-conditional-04")?.item;
+  assert.ok(item, "ch2-conditional-04 must remain present");
+  assert.equal(item.answer, 2);
+  assert.ok(item.explanation.includes("7/32"));
+  assert.ok(item.explanation.includes("7/16"));
+  assert.ok(Math.abs((7 / 32) / (1 / 2) - 7 / 16) < 1e-12);
+});
+
 test("Tuesday-birthday conditioning explanation identifies the conditioning event", () => {
   const item = allQuestions.find(({ item }) => item.source === "new-P01")?.item;
   assert.ok(item, "new-P01 must remain present");
+  assert.ok(item.question.includes("sex and day of birth are independent"));
+  assert.ok(item.question.includes("sex-and-weekday pairs are independent"));
   assert.ok(item.explanation.includes("The Tuesday condition changes the set of outcomes being conditioned on"));
 });
 
@@ -954,6 +1029,7 @@ test("independent cold-solve audit covers all conditioning and total-probability
   assert.equal((1 / 3) * (1 / 2) + (1 / 3) * 1, 1 / 2);
   assert.equal(((1 / 3) * (1 / 2)) / (1 / 2), 1 / 3);
   assert.ok(Math.abs((0.7 ** 2) + (0.3 * 0.2) - 0.55) < 1e-12);
+  assert.ok(items.get("partitions-total-probability-b09").question.includes("time-homogeneous first-order Markov chain"));
 });
 
 
@@ -1187,6 +1263,9 @@ test("independent cold-solve audit covers exhaustive partitions and total probab
   assert.ok(Math.abs((1 / 3) * (3 / 4) + (2 / 3) * (1 / 4) - 5 / 12) < 1e-12);
   assert.equal(0.2 * 0.1 + 0.3 * 0.4 + 0.5 * 0.8, 0.54);
   assert.equal(0.6 * 0.01, 0.3 * 0.02);
+  const mutualIndependence = items.get("independence-b09");
+  assert.ok(mutualIndependence);
+  assert.match(mutualIndependence.options[0], /^For a mutually independent family,/);
   assert.ok(Math.abs((0.3 * 0.1) / (0.7 * 0.04 + 0.3 * 0.1) - 15 / 29) < 1e-12);
   assert.ok(Math.abs(1 - 0.92 - 0.08) < 1e-12);
 });
@@ -1397,4 +1476,120 @@ test("independent cold-solve audit covers negative-binomial waiting times", () =
   assert.equal(3 * (5 / 6) / (1 / 6) ** 2, 90);
   assert.equal(4 / 2 ** 5, 1 / 8);
   assert.equal(2 + 4, 6); // Expected waits for the two sequential stages add.
+});
+
+
+test("Chapter 2 additions preserve every pre-existing question index", () => {
+  const bySource = new Map(allQuestions.map(({ item, key }) => [item.source, key]));
+  const expectedCounts = {
+    conditional: 21,
+    "conditional-independence": 25,
+    "total-probability": 11,
+    bayes: 12,
+  };
+  for (const [lessonId, count] of Object.entries(expectedCounts)) {
+    assert.equal(activeQuestions.filter((question) => question.lessonId === lessonId).length, count);
+  }
+  const chapter2 = activeQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
+  const archivedChapter2 = archivedQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
+  assert.equal(chapter2.length, 69);
+  assert.equal(archivedChapter2.length, 9);
+  assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 2);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 7);
+  assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 69);
+  const expectedKeys = {
+    "ch2-conditional-01": "conditional:19",
+    "ch2-conditional-02": "conditional:20",
+    "ch2-conditional-03": "conditional:21",
+    "ch2-conditional-04": "conditional:22",
+    "ch2-independence-01": "conditional-independence:23",
+    "ch2-independence-02": "conditional-independence:24",
+    "ch2-independence-03": "conditional-independence:25",
+    "ch2-independence-04": "conditional-independence:26",
+    "ch2-independence-05": "conditional-independence:27",
+    "ch2-total-probability-01": "total-probability:9",
+    "ch2-total-probability-02": "total-probability:10",
+    "ch2-total-probability-03": "total-probability:11",
+    "ch2-total-probability-04": "total-probability:12",
+    "ch2-total-probability-05": "total-probability:13",
+    "ch2-bayes-01": "bayes:10",
+    "ch2-bayes-02": "bayes:11",
+    "ch2-bayes-03": "bayes:12",
+  };
+  for (const [source, key] of Object.entries(expectedKeys)) {
+    assert.equal(bySource.get(source), key, source + " must retain its published stable key");
+  }
+  assert.equal(bySource.get("new-P11"), "conditional:15");
+  assert.equal(bySource.get("ch2-conditional-04"), "conditional:22");
+  assert.equal(bySource.get("repair-348"), "bayes:0");
+  assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
+  for (const key of ["conditional:15", "conditional:16", "conditional-independence:9", "conditional-independence:10", "conditional-independence:11", "total-probability:2", "total-probability:6", "total-probability:7", "bayes:5"]) {
+    assert.ok(retiredQuestionKeys.has(key));
+    assert.equal(activeQuestions.some((question) => question.key === key), false);
+    assert.equal(activeQuestionByKey[key], undefined);
+    assert.ok(questionByKey[key], key + " must remain resolvable from history");
+    assert.ok(archivedQuestions.some((question) => question.key === key));
+  }
+  assert.equal(questionByKey["conditional-independence:9"].item.source, "bayes-foundations-b04");
+  assert.equal(questionByKey["conditional-independence:10"].item.source, "bayes-foundations-b05");
+  assert.equal(questionByKey["conditional-independence:11"].item.source, "bayes-foundations-b06");
+  assert.equal(questionByKey["total-probability:2"].item.source, "legacy-319");
+  assert.equal(questionByKey["conditional:16"].item.source, "new-N01");
+  assert.equal(questionByKey["conditional:15"].item.source, "new-P11");
+  assert.equal(questionByKey["total-probability:6"].item.source, "legacy-320");
+  assert.equal(questionByKey["bayes:5"].item.source, "new-N02");
+  const oneHeadCoin = questionByKey["bayes:0"].item;
+  assert.ok(oneHeadCoin.explanation.includes("joint probability of choosing the fair coin"));
+  const sequentialSignals = questionByKey["bayes:10"].item;
+  assert.equal(sequentialSignals.options[3], "0.32");
+  assert.ok(sequentialSignals.explanation.includes("uses only one signal"));
+  assert.ok(sequentialSignals.explanation.includes("Likelihood ratios multiply prior odds, not prior probabilities"));
+  const dependentSignals = questionByKey["bayes:11"].item;
+  assert.equal(dependentSignals.options[3], "5/8");
+  assert.ok(dependentSignals.explanation.includes("joint likelihood ratio 0.25/0.4=5/8"));
+  assert.ok(dependentSignals.explanation.includes("5/(5+8)=5/13"));
+  assert.equal(questionByKey["total-probability:7"].item.source, "new-M02");
+  assert.match(questionByKey["total-probability:7"].item.question, /three machines/i);
+  assert.match(questionByKey["conditional-independence:9"].item.question, /disease has prevalence 2%/i);
+  assert.equal(questionByKey["conditional-independence:9"].item.numericAnswer.value, 0.289855);
+  assert.match(questionByKey["conditional-independence:10"].item.question, /M_1.*M_2.*M_3/);
+  assert.match(questionByKey["conditional-independence:11"].item.question, /two-headed/i);
+  const covarianceIdentity = questionByKey["conditional-independence:27"].item;
+  assert.equal(covarianceIdentity.source, "ch2-independence-05");
+  assert.equal(covarianceIdentity.answer, 0);
+  assert.ok(covarianceIdentity.explanation.includes("p(1-p)(a₁-a₀)(b₁-b₀)"));
+  const p = 0.5, a1 = 0.9, a0 = 0.1, b1 = 0.9, b0 = 0.1;
+  assert.ok(Math.abs(p * (1 - p) * (a1 - a0) * (b1 - b0) - 0.16) < 1e-12);
+  const informedHost = questionByKey["conditional:21"].item;
+  assert.equal(informedHost.source, "ch2-conditional-03");
+  assert.equal(informedHost.answer, 0);
+  assert.ok(informedHost.explanation.includes("5/6"));
+  assert.equal(1 - 1 / 6, 5 / 6);
+  const regimeMixture = questionByKey["total-probability:13"].item;
+  assert.equal(regimeMixture.source, "ch2-total-probability-05");
+  assert.equal(regimeMixture.answer, 0);
+  assert.ok(regimeMixture.explanation.includes("(2e⁻¹+e⁻³)/3"));
+  assert.ok(regimeMixture.explanation.includes("1/(2e²+1)"));
+  const quietProbability = (2 * Math.exp(-1) + Math.exp(-3)) / 3;
+  const turbulentQuietJoint = Math.exp(-3) / 3;
+  assert.ok(Math.abs(turbulentQuietJoint / quietProbability - 1 / (2 * Math.E ** 2 + 1)) < 1e-12);
+  const predictive = questionByKey["bayes:12"].item;
+  assert.equal(predictive.source, "ch2-bayes-03");
+  assert.equal(predictive.answer, 0);
+  assert.ok(predictive.explanation.includes("Beta(5,4)"));
+  assert.ok(predictive.explanation.includes("B(6,4)/B(5,4)=5/9"));
+  const factorial = (n) => n <= 1 ? 1 : n * factorial(n - 1);
+  const beta = (a, b) => factorial(a - 1) * factorial(b - 1) / factorial(a + b - 1);
+  assert.ok(Math.abs(beta(6, 4) / beta(5, 4) - 5 / 9) < 1e-12);
+  const continuousMixture = questionByKey["total-probability:12"].item;
+  assert.equal(continuousMixture.source, "ch2-total-probability-04");
+  assert.equal(continuousMixture.answer, 0);
+  assert.ok(continuousMixture.explanation.includes("∫₀¹x²dx=1/3"));
+  assert.ok(continuousMixture.explanation.includes("7/24"));
+  assert.ok(Math.abs((7 / 24) / (1 / 3) - 7 / 8) < 1e-12);
+  const replacement = questionByKey["total-probability:11"].item;
+  assert.equal(replacement.source, "ch2-total-probability-03");
+  assert.equal(replacement.answer, 0);
+  assert.ok(replacement.explanation.includes("173/1500"));
+  assert.ok(replacement.explanation.includes("151/1200"));
 });

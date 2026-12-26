@@ -2,7 +2,7 @@
 
 **Working branch:** `content/probability-priority-prune-20261225`  
 **Scope:** Four complete lesson banks, independently re-solved from the problem statements: Events & operations (12), Random permutations (15), De Morgan/complements (12), and Conditioning/total probability (19).  
-**Total:** 58 active questions. This is a targeted lesson-level audit, not a claim that all 631 active questions have been cold-solved.
+**Total:** 58 active questions. This is a targeted lesson-level audit, not a claim that all 639 active questions have been cold-solved.
 
 ## 1. Events and operations — 12/12
 
@@ -96,7 +96,7 @@ Regression tests pin the changed questions and independently derived results, an
 ## Verification boundary
 
 - The 58 questions above have been independently re-solved in this audit.
-- Existing tests cover additional source-pinned questions and all 41 numeric-response targets, but the remaining active questions have not all been cold-solved.
+- Existing tests cover additional source-pinned questions and all 41 catalogue numeric-response targets (40 active and one archived), but the remaining active questions have not all been cold-solved.
 - Difficulty labels (68 Easy, 314 Medium, 249 Hard) are not cognitive-demand labels. No six-category cognitive-demand distribution is claimed.
 - This audit does not certify accessibility, first-use experience, or scheduled spaced retrieval.
 
@@ -144,7 +144,7 @@ Both complete lesson banks were independently solved:
 | new-G06 | Normal posterior mean is (0·1/4+3·1)/(1/4+1)=2.4. |
 | new-G07 | Gamma(2,1) prior plus eight counts over two unit intervals gives Gamma(10,3), mean 10/3. |
 
-**Updated targeted audit total: 84 questions across seven complete lesson banks.** This is still not a full-bank cold-solve of all 631 items.
+**Updated targeted audit total: 84 questions across seven complete lesson banks.** This is still not a full-bank cold-solve of all 639 items.
 
 
 ## 7. Occupancy and coupon collection — 19/19

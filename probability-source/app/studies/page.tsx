@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { lessons, pathways } from "../content";
-import { allQuestions } from "../lib/questions";
+import { activeQuestions } from "../lib/questions";
 import { useStore } from "../lib/store";
 import type { StudyProgressSnapshot } from "../../../shared/studies/contracts";
 import { summarizeStudyProgress } from "../../../shared/studies/registry";
@@ -35,7 +35,7 @@ export default function ProbabilityStudiesLanding() {
   const notStarted = lessons.filter((lesson) => byId.get(lesson.id)?.status === "not-started").length;
   const progressPercent = lessons.length ? Math.round((completed / lessons.length) * 100) : 0;
   const questionProgress = useMemo(() => {
-    const activeKeys = new Set(allQuestions.map((question) => question.key));
+    const activeKeys = new Set(activeQuestions.map((question) => question.key));
     const attempts = practiceStore.attempts.filter((attempt) => activeKeys.has(attempt.q));
     return {
       attempted: new Set(attempts.map((attempt) => attempt.q)).size,
@@ -81,7 +81,7 @@ export default function ProbabilityStudiesLanding() {
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               {[
-                ["Total Qs", allQuestions.length],
+                ["Total Qs", activeQuestions.length],
                 ["Completed", completed],
                 ["In progress", inProgress],
                 ["Not started", notStarted],
@@ -129,7 +129,7 @@ export default function ProbabilityStudiesLanding() {
               <h2 className="serif mt-3 text-2xl text-parchment">Practice</h2>
               <p className="mt-4 text-sm leading-6 text-dim">Use one workspace to browse chapters, practise questions, and review saved questions, mistakes and test history.</p>
               <div className="mt-5 flex items-center justify-between border-t border-gold/10 pt-4">
-                <span className="text-xs text-dim">{allQuestions.length} questions</span>
+                <span className="text-xs text-dim">{activeQuestions.length} questions</span>
                 <Link href="/practice/" className="inline-flex items-center gap-2 border border-gold/35 px-4 py-2 text-xs text-parchment transition hover:border-gold/70 hover:bg-gold/5">Open question bank <span className="text-gold">→</span></Link>
               </div>
             </article>

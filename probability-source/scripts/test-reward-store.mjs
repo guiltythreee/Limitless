@@ -66,8 +66,13 @@ function boot(seed, options = {}) {
     dispatchEvent(event) { events.push(event.type); return true; },
   };
   const questionByKey = Object.fromEntries(questions.map((question) => [question.key, question]));
+  const retiredKeys = new Set(options.retiredKeys ?? []);
+  const activeQuestions = questions.filter((question) => !retiredKeys.has(question.key));
+  const activeQuestionByKey = Object.fromEntries(activeQuestions.map((question) => [question.key, question]));
   const fakeQuestions = {
     allQuestions: questions,
+    activeQuestions,
+    activeQuestionByKey,
     questionByKey,
     grade: (_item, picked) => ({
       score: picked.length ? 1 : 0,
@@ -464,3 +469,12 @@ const extension = { owner: "another-module", nested: { schema: 4, flags: ["keep"
 console.log("Probability LSR-1 store integration: all checks passed.");
 console.log("- Atomic test submission, idempotency, one-time pass record, topic/pathway mastery, and meaningful assessment gate verified.");
 console.log("- Legacy and unknown progress-root fields survive writes and reset.");
+
+
+{
+  const retiredKey = "lesson-a:4";
+  const { api } = boot({}, { retiredKeys: [retiredKey] });
+  const saved = api.recordAttempt(retiredKey, [0], 250);
+  assert.equal(saved, null, "archived questions remain readable but cannot accept new attempts");
+  assert.equal(api.useStore().attempts.length, 0, "a retired question cannot create a new progress record");
+}
