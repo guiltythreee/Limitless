@@ -52,6 +52,7 @@ is a martingale (under the chosen definition, the stopped processes are required
 The sequence \((\tau_n)\) is called a localizing sequence. It makes the process behave like a martingale on increasingly large stopped regions or time intervals.
 
 Every martingale is a local martingale (take \(\tau_n=n\)). The converse is false. In particular, a local martingale need not have constant expectation. A non-negative local martingale is a supermartingale, but need not be a true martingale.
+For deterministic \(t\leq T\), the martingale property gives \(M_t=\mathbb E[M_T\mid\mathcal F_t]\); conditional expectations of the single integrable variable \(M_T\) form a uniformly integrable family. Right-continuity supports the bounded-stopping approximation used by the theorem.
 
 This distinction is essential in stochastic calculus. Itô's formula often shows that a process is a local martingale after its drift term vanishes. An additional integrability or uniform-integrability argument may be needed before calling it a martingale.
 
@@ -116,7 +117,7 @@ Stopping does not mean that \(M_\tau\) is automatically integrable for an unboun
 
 A particularly safe finite-horizon statement is:
 
-**Bounded stopping times.** If \(M\) is a right-continuous martingale (in particular, if it has continuous paths) and \(\sigma\leq\tau\leq T\) are stopping times bounded by a deterministic finite \(T\), then, under the usual conditions on the filtration and the required integrability assumptions,
+**Bounded stopping times.** Suppose \(M\) is a right-continuous true martingale on \([0,T]\), with \(M_T\in L^1\), and the filtration satisfies the usual conditions. If \(\sigma\leq\tau\leq T\) are stopping times, then
 \[
 \mathbb E[M_\tau\mid\mathcal F_\sigma]=M_\sigma.
 \]
