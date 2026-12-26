@@ -92,7 +92,7 @@ test("the birthday conditional item accepts its four-decimal rounded answer", ()
   assert.equal(item.numericAnswer.value, 0.571429);
   assert.deepEqual(grade(item, [0.5714]), { score: 1, status: "correct" });
 });
-test("40 independently calculated numeric answer keys match the active bank", () => {
+test("39 independently calculated numeric answer keys match the active bank", () => {
   const choose = (n, k) => {
     let value = 1;
     for (let i = 1; i <= k; i++) value = value * (n - i + 1) / i;
@@ -121,7 +121,6 @@ test("40 independently calculated numeric answer keys match the active bank", ()
     ["exactly one of them occurs", 3 * (1/3) * (2/3) ** 2],
     ["probability that the biased coin was chosen", 0.9 / (0.9 + 0.5)],
     ["probability of three heads", (0.5 ** 3 + 0.9 ** 3) / 2],
-    ["probability they are sick", 0.02 / (0.02 + 0.98 * 0.05)],
     ["probability that it is the two-headed coin", 0.5 / (0.5 + 0.5 * 0.5 ** 2)],
     ["probability the system works", 0.9 * (1 - 0.2 * 0.3)],
     ["P(A∩ B| C)", 1 / 2],
@@ -148,7 +147,7 @@ test("40 independently calculated numeric answer keys match the active bank", ()
     assert.ok(Math.abs(item.numericAnswer.value - answer) < 0.00003,
       `${fragment}: stored ${item.numericAnswer.value}, independently calculated ${answer}`);
   }
-  assert.equal(expected.length, 40);
+  assert.equal(expected.length, 39);
 });
 
 test("every bank question that requests decimal places accepts its rounded target", () => {
@@ -450,8 +449,8 @@ test("the curated Probability bank has complete schemas and worked distractor ra
   assert.equal(activeQuestions.length, 639);
   const numeric = activeQuestions.filter(({ item }) => item.numericAnswer);
   const multipleChoice = activeQuestions.filter(({ item }) => !item.numericAnswer);
-  assert.equal(numeric.length, 40);
-  assert.equal(multipleChoice.length, 599);
+  assert.equal(numeric.length, 39);
+  assert.equal(multipleChoice.length, 600);
 
   for (const { item } of numeric) {
     assert.equal(item.options.length, 0, item.source);
@@ -1477,6 +1476,8 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   const archivedChapter2 = archivedQuestions.filter((question) => Object.hasOwn(expectedCounts, question.lessonId));
   assert.equal(chapter2.length, 69);
   assert.equal(archivedChapter2.length, 4);
+  assert.equal(archivedQuestions.filter((question) => question.item.numericAnswer).length, 2);
+  assert.equal(archivedQuestions.filter((question) => !question.item.numericAnswer).length, 2);
   assert.equal(new Set(chapter2.map((question) => question.item.source)).size, 69);
   const expectedKeys = {
     "ch2-conditional-01": "conditional:19",
