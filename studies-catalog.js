@@ -3803,6 +3803,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "options-derivatives:lesson:lesson-7-volatility-surfaces-calibration-and-static-arbitrage-controls",
+        "kind": "lesson",
+        "title": "Lesson 7. Volatility surfaces, calibration and static-arbitrage controls",
+        "parentId": "options-derivatives",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "fixed-income",
         "kind": "topic",
         "title": "Fixed Income & Interest Rates",
