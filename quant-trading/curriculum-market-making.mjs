@@ -303,21 +303,25 @@ export const QUANT_CURRICULUM_MARKET_MAKING = {
     ],
     project: {
       title: "Project: simulate a market maker in Python",
-      time: "7 hours",
-      goal: "Build the models from the course as simulations and check each against the number you derived by hand.",
+      time: "10 hours",
+      goal: "Build the models from the course as simulations and check each against the number you derived by hand, then extend the simulator to options quotes and Greek-aware inventory control.",
       tasks: [
         "Simulate 400,000 rounds of the Lesson 3 market: V is 90 or 110 with equal chance, μ = 0.2 of traders are informed and the rest buy or sell with equal chance. For half-spreads h = 0, 1, 2, 3, 4 quote 100 ± h and record the mean profit per trade with its standard error. Compare each with h − 2.",
         "In the same simulation report the informed fraction among buyers and the share of buys that occurred when V = 110. Compare them with μ and (1 + μ)/2.",
         "Write update(π, trade, μ) and quotes(π, μ). Print the quote table for buy-buy-buy and buy-buy-sell from π = 0.5, then simulate 1,000,000 first trades and confirm that the average value estimate after the trade is 100.",
         "Write avellaneda_stoikov(s, q, γ, σ, τ, k) returning the reservation price, the spread, the bid and the ask. Reproduce the Lesson 5 table.",
         "Simulate 4,000 paths with a mid that moves by σ√dt × N(0, 1) each step (σ = 2, T = 1, dt = 0.005). On each step a buy arrives with probability 40·e^(−1.5·δ_ask)·dt and a sell with probability 40·e^(−1.5·δ_bid)·dt, where δ is the quote's distance from the mid. Use γ = 0.1 and a fixed half-spread of 0.8454. Run once with quotes centred on the mid and once centred on the reservation price s − qγσ²(T − t). Compare mean final wealth, its standard deviation and the standard deviation of final inventory.",
-        "For each simulated fill record spread capture (its distance from the mid at the fill, in your favour) and the 10-step markout. Check that total spread capture plus the inventory P&L, the sum over steps of q × (change in mid), equals final wealth to rounding error."
+        "For each simulated fill record spread capture (its distance from the mid at the fill, in your favour) and the 10-step markout. Check that total spread capture plus the inventory P&L, the sum over steps of q × (change in mid), equals final wealth to rounding error.",
+        "Extend the simulator to one European option across three expiries. At every time step obtain the forward and expiry-specific volatility from a supplied surface, reprice the option and calculate delta, gamma and vega. Build volatility bid/ask quotes, reprice both endpoints exactly, and compare their price widths with the local vega approximation across strikes and quote widths.",
+        "Maintain a portfolio with positions in at least two expiries. Hedge delta in the underlying after fills, but retain gamma and vega buckets. Run separate parallel-volatility, front-up/back-down term-structure and spot-gap scenarios; attribute P&L to delta, gamma, vega, theta, spread capture, hedge slippage and fees, and reconcile the components to total simulated P&L within a stated numerical tolerance.",
+        "Add a bounded expiry-specific volatility lean that responds to the sign and size of the vega bucket. Compare no lean, a fixed parallel lean and an expiry-specific lean using fill rates, residual bucket risk, adverse-selection markouts and P&L dispersion. Do not assume a higher fill rate is automatically better.",
+        "Inject a stale surface timestamp and a scheduled-event volatility shock. Verify that stale inputs disable affected quotes, that quotes reopen only after a successful refresh, and that event mode changes width and size under explicit risk limits. Record every quote-state transition and assert that no fill is accepted while quoting is disabled."
       ],
       check: "The mean profit per trade is about −2.01, −1.01, −0.01, 0.99 and 1.99 for h = 0 to 4 (standard error about 0.015), so the break-even half-spread is 2. The informed fraction among buyers is about 0.200 and P(V = 110 | buy) is about 0.600. The quote table matches Lesson 4 (98 / 102, then 100 / 103.85, 102 / 105.43, 103.85 / 106.70), and the average estimate after one trade is 100. The Avellaneda–Stoikov function gives 97.15 / 98.85 for q = 5. In the inventory simulation (4,000 paths, seed-dependent, so expect a few percent of noise) mean final wealth is about 19 for both strategies (19.2 centred on the mid and 18.3 with skewing), the standard deviation of final wealth falls from about 7.8 to 4.6 and the standard deviation of final inventory halves from about 4.6 to 2.3: skewing gives up a little profit for much less risk. Spread capture averages about 18 per path with inventory P&L near zero, and capture plus inventory P&L matches final wealth to about 1e-12."
     },
     checkpoint: {
       title: "Checkpoint test",
-      time: "90 minutes, closed book. Pass mark: 8 out of 10.",
+      time: "105 minutes, closed book. Pass mark: 10 out of 12.",
       questions: [
         { q: "Fair value is 250 and you quote 248 / 252. What is the edge per fill, and the expected profit from 300 balanced, uninformed trades?", a: "Edge 2 per fill. Expected profit = 300 × 2 = 600." },
         { q: "What is the fair value of the larger of two fair dice, and of the sum of two dice given that the sum is at least 9?", a: "Larger die: 161/36 = 4.47. Sum given at least 9: 10." },
@@ -328,7 +332,9 @@ export const QUANT_CURRICULUM_MARKET_MAKING = {
         { q: "s = 200, q = −3, γ = 0.1, σ = 1, τ = 2. Find the reservation price.", a: "r = 200 − (−3)(0.1)(1)(2) = 200.6." },
         { q: "Fills arrive at A·e^(−kδ) with k = 2. What distance maximises profit per side, and what is the profit rate as a fraction of A?", a: "δ = 1/k = 0.5, and the profit rate is A/(ke) = A/(2e) = 0.184 A." },
         { q: "A strategy captures 0.05 per fill and loses 0.15 on each informed fill. What informed share makes it break even?", a: "0.05/0.15 = 1/3." },
-        { q: "You make 5,000 fills with mean spread capture 0.05 and mean 1-minute markout −0.03. What is the expected P&L, and what does it say about the strategy?", a: "5,000 × 0.02 = 100. It is profitable, but more than half of the capture (0.03 of 0.05) goes to adverse selection, so a small rise in informed flow would turn it unprofitable." }
+        { q: "You make 5,000 fills with mean spread capture 0.05 and mean 1-minute markout −0.03. What is the expected P&L, and what does it say about the strategy?", a: "5,000 × 0.02 = 100. It is profitable, but more than half of the capture (0.03 of 0.05) goes to adverse selection, so a small rise in informed flow would turn it unprofitable." },
+        { q: "A call has vega 15 per 1.00 volatility. What is the local price change for a 0.4-vol-point rise?", a: "0.4 vol points is 0.004 in decimal volatility, so the approximate price change is 15 × 0.004 = 0.06." },
+        { q: "A delta-neutral book is short $700 vega per point in the front expiry and long $500 per point in the back expiry. Front vol rises 2 points while back vol falls 1 point. Find the first-order vega P&L and name the risk a delta hedge leaves untouched.", a: "Vega P&L = (−700 × 2) + (500 × −1) = −1,400 − 500 = −$1,900. Delta hedging does not remove gamma or expiry-bucket vega exposure." }
       ]
     }
   }
