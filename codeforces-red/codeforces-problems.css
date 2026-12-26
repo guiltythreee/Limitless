@@ -980,3 +980,4 @@ html[data-theme="light"] .cf-explorer-summary-copy{color:var(--ll-muted)}
 }
 
 .cf-advanced-filters .cf-filter-grid .cf-wide { grid-column:1 / -1; }
+#cf-paste-extension a { color:inherit; text-decoration:underline; font-weight:700; }

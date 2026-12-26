@@ -25,3 +25,6 @@ Thumbs.db
 
 # Generated pinned compiler assets are staged by CI and never committed.
 /codeforces-red/wasm-prototype/runtime/
+
+# Built by the release workflow from extensions/codeforces-paste.
+codeforces-red/limitless-codeforces-paste.zip
