@@ -3932,7 +3932,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         "1"
       ],
       "answer": 0,
-      "explanation": "Answer (A). P(head and double-headed) = ½·1 = ½. P(head and fair) = ½·½ = ¼. P(double-headed | head) = (1/2)/(3/4) = 2/3. Why the others are wrong: (B) 1/4 is the chance of picking the double-headed coin and then also something else. It is not a conditional probability. (C) This is the prior: two coins, equally likely. A head is evidence for the double-headed coin. (D) A head is possible with the fair coin too, so the answer cannot be 1.",
+      "explanation": "Answer (A). P(head and double-headed) = ½·1 = ½. P(head and fair) = ½·½ = ¼. P(double-headed | head) = (1/2)/(3/4) = 2/3. Why the others are wrong: (B) 1/4 is the joint probability of choosing the fair coin and then observing heads, one of the two paths contributing to P(head). It is not the posterior probability of the double-headed coin. (C) This is the prior: two coins, equally likely. A head is evidence for the double-headed coin. (D) A head is possible with the fair coin too, so the answer cannot be 1.",
       "difficulty": "easy",
       "source": "repair-348"
     },
@@ -4060,10 +4060,10 @@ export const finalQuizBank: Record<string, QuizItem[]> =
                 "16/65",
                 "16/49",
                 "4/53",
-                "1/5"
+                "0.32"
           ],
           "answer": 0,
-          "explanation": "Answer (A). Prior odds are 0.02/0.98=1/49. Conditional independence under both H and Hᶜ makes the joint likelihood ratio 4·4=16. Posterior odds are 16/49, which converts to probability 16/(16+49)=16/65. Why the other options are wrong: (B) is the posterior odds, not the posterior probability. (C) does not apply the joint likelihood ratio to the prior odds correctly. (D) is a rough fraction unrelated to the exact odds update; converting 16:49 gives 16/65.",
+          "explanation": "Answer (A). Prior odds are 0.02/0.98=1/49. Conditional independence under both H and Hᶜ makes the joint likelihood ratio 4·4=16. Posterior odds are 16/49, which converts to probability 16/(16+49)=16/65. Why the other options are wrong: (B) is the posterior odds, not the posterior probability. (C) uses only one signal: prior odds 1:49 become 4:49, giving 4/53; the second independent signal supplies another factor of 4. (D) multiplies the prior probability 0.02 directly by 16. Likelihood ratios multiply prior odds, not prior probabilities.",
           "difficulty": "hard",
           "source": "ch2-bayes-01"
     },
