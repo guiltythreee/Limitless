@@ -152,3 +152,45 @@ On the stopped interval, \(X_{t\wedge\tau_{\varepsilon,R}}\) remains in the comp
 - The non-Gaussian example uses a predictable square-integrable integrand.
 - The reciprocal transform is restricted to a compactly stopped positive state interval; no unjustified limit passage is asserted.
 - No external text, exercises, solutions, code or figures are copied.
+
+
+## Independent covariance-factorization check for checkpoint 5
+
+Use the positive-definite covariance-rate matrix
+\[
+a=\begin{pmatrix}4&1\\1&1\end{pmatrix},
+\qquad \det(a)=3>0.
+\]
+For \(f(x,y)=x^2y\), its Hessian is
+\[
+D^2f(x,y)=\begin{pmatrix}2y&2x\\2x&0\end{pmatrix}.
+\]
+The direct contraction gives
+\[
+\frac12\operatorname{tr}(aD^2f)
+=\frac12(8y+4x)
+=4y+2x.
+\]
+
+Now factor the same covariance as \(a=LL^\top\), where
+\[
+L=\begin{pmatrix}2&0\\[2pt]1/2&\sqrt3/2\end{pmatrix}.
+\]
+The two columns are the diffusion directions
+\[
+v_1=(2,1/2)^\top,\qquad
+v_2=(0,\sqrt3/2)^\top.
+\]
+The equivalent directional-Hessian expression is
+\[
+\frac12\sum_{k=1}^2v_k^\top D^2f,v_k.
+\]
+Here
+\[
+v_1^\top D^2f,v_1=8y+4x,
+\qquad
+v_2^\top D^2f,v_2=0,
+\]
+so the factorized calculation again gives \(4y+2x\).
+
+This second derivation verifies the mixed term independently: the off-diagonal covariance rate contributes \(2x\), not \(x\). It also checks that the covariance matrix is admissible (positive definite), rather than using an arbitrary symmetric matrix that could not be a Brownian covariance rate.
