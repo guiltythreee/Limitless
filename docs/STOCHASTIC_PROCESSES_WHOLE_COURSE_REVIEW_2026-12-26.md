@@ -265,8 +265,8 @@ This pass independently rechecked representative derivations and theorem interfa
 
 ### Remaining publication gates
 
-1. Verify the CIR existence/non-negative strong-solution theorem and the full scale/speed boundary classification against the final selected primary references, including boundary-extension conventions.
-2. Verify the precise Yamada–Watanabe and SDE theorem hypotheses for Lessons 4–5 against the chosen primary editions.
+1. The CIR existence/non-negative strong-solution and Feller boundary statements are now checked against Mendoza-Arriaga–Linetsky (2014), Example 2.1; the lesson independently derives the scale/speed integrals, including the entrance test at equality. Final selected-textbook page alignment is still desirable, but the mathematical boundary derivation and CIR-specific source check are recorded.
+2. Yamada–Watanabe (1971), original Theorem 1, has now been checked directly; Lesson 4's scalar Lipschitz-drift criterion matches its stated diffusion/drift modulus hypotheses. The general global-Lipschitz existence theorem still needs final edition-specific page alignment.
 3. The Delbaen–Schachermayer (1998) Main Theorem 1.1 and its general sigma-martingale versus locally bounded local-martingale distinction have been checked directly. Still verify the exact theorem number/page and admissibility convention in the selected 1994 locally bounded source copy.
 4. The Kloeden–Platen corrected-printing Euler and Milstein conditions were checked directly (Theorems 10.2.2 and 10.3.5), including the derived scalar coefficient \(\sigma\sigma'\). Vaes Proposition 3 and Theorem 4 were also checked directly: smooth periodic drift, diffusion and test function on the one-dimensional torus, with \(\sigma(x)\ge c>0\), imply the stated terminal weak-error bound \(O(h)\). Lesson 9 now matches the source's exact ellipticity condition and keeps the real-line and nonsmooth-payoff caveats.
 5. Independently check every retained solution by a second method where appropriate; the representative checks above do not certify all 82 answers.
@@ -289,3 +289,11 @@ This check found and corrected an assumption gap in the previous draft wording. 
 - **Weak Euler order:** Vaes Proposition 3 assumes smooth periodic \(b,\sigma,f\) on the one-dimensional torus and \(\sigma(x)\ge c>0\); Theorem 4 proves a terminal-expectation weak-error bound \(C h\). Remark 3 limits that theorem to the torus and separately states real-line sufficient conditions \(b,\sigma\in C_b^4\), \(f\in C_p^4\), with additional PDE regularity work. Lesson 9 now states the exact torus condition and does not extrapolate the result to arbitrary real-line SDEs or nonsmooth payoffs.
 
 These source checks close the previously listed FTAP-formulation and compact-state weak-order checks at the stated scope. They do not certify all 82 checkpoint solutions or the remaining SDE/CIR source gates.
+
+
+### CIR and Yamada–Watanabe source verification (2026-12-26)
+
+- Directly checked Mendoza-Arriaga and Linetsky (2014), *The Annals of Applied Probability* 24(2), Example 2.1. It states unique strong solvability for the standard CIR parameter range, identifies the square-root coefficient's Yamada–Watanabe condition, uses the one-dimensional comparison theorem for non-negativity, and gives the Feller threshold: zero is entrance/unattainable from an interior start when \(2\kappa\theta\ge\sigma^2\), and instantaneously reflecting/attainable below it.
+- Lesson 5 now separates the logical roles: the square-root modulus plus Lipschitz drift gives pathwise uniqueness; weak existence plus the Yamada–Watanabe principle supplies a strong solution; comparison with the zero solution of the \(\theta=0\) equation establishes non-negativity.
+- Directly checked Yamada and Watanabe (1971), Theorem 1, pp. 164–165. The scalar Lesson 4 criterion is a specialization of the original theorem's concave drift-modulus and diffusion-modulus assumptions. The \(\alpha\ge1/2\) conclusion for \(|x|^\alpha\) is retained; below that threshold the criterion is inconclusive, not a proof of non-uniqueness.
+- The scale/speed derivation and boundary-extension convention remain explicitly recorded in Lesson 5 and its checkpoint audit. These source checks do not constitute second-method certification of every checkpoint answer.
