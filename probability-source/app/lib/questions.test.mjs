@@ -666,3 +666,52 @@ test("three defect categories are not silently treated as exhaustive", () => {
   assert.equal(item.answer, 1);
   assert.equal(item.options[item.answer], "0.85");
 });
+
+
+test("independent cold-solve checks for expectation, order statistics and transformations", () => {
+  const bySource = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const key = (source, expectedIndex) => {
+    const item = bySource.get(source);
+    assert.ok(item, "missing reviewed question " + source);
+    assert.equal(item.answer, expectedIndex, source);
+    return item.options[item.answer];
+  };
+  const nearOption = (source, expected, tolerance, index) => {
+    const option = key(source, index).replaceAll(",", "").replace("%", "");
+    const fraction = option.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
+    const leadingNumber = option.match(/^-?\d+(?:\.\d+)?/);
+    const actual = fraction
+      ? Number(fraction[1]) / Number(fraction[2])
+      : leadingNumber
+        ? Number(leadingNumber[0])
+        : Number.NaN;
+    assert.ok(Number.isFinite(actual), source + " correct option must be numeric");
+    assert.ok(Math.abs(actual - expected) <= tolerance, source + ": " + actual + " vs " + expected);
+  };
+
+  // Optimal stopping, renewal and random-sum calculations.
+  nearOption("new-N38", 14 / 3, 0.001, 3);
+  nearOption("new-N39", (7 / 6) ** 6, 0.001, 2);
+  nearOption("new-F51", 1 / (0.3 * 0.7), 0.01, 1);
+  nearOption("new-P03", 53 / 5, 0, 2);
+  nearOption("new-N36", 6, 0, 3);
+  nearOption("new-K34", Math.E, 0.001, 1);
+
+  // Order statistics, dependence and multivariate transformations.
+  nearOption("new-P14", 11 / 18, 1e-12, 1);
+  nearOption("new-H11", 2 / 3, 1e-12, 1);
+  nearOption("new-K16", 0.5, 1e-12, 0);
+  nearOption("new-H17", 0.5 + 0.5 * Math.log(0.5), 0.001, 2);
+  nearOption("new-H16", Math.sqrt(Math.PI / 2), 0.001, 3);
+  nearOption("new-V13", 25 / 216, 0.001, 2);
+  nearOption("new-R20", 0.5, 0, 0);
+  nearOption("new-K05", 1 - Math.exp(-1), 0.001, 2);
+
+  // Distribution identities and finite-population corrections.
+  nearOption("new-K01", 10 * (2 / 5) ** 2 * (3 / 5) ** 3, 0.001, 0);
+  nearOption("new-G12", 4 / 3, 1e-12, 3);
+  nearOption("new-G10", 0.5 * (Math.exp(-2) + Math.exp(-6)), 0.001, 3);
+  nearOption("new-M03", 10 * 0.25 * 0.75 * 42 / 51, 0.001, 0);
+  nearOption("new-H19", 11 / 6, 0.001, 0);
+  nearOption("new-R40", Array.from({ length: 100 }, (_, i) => 1 / (i + 1)).reduce((a, b) => a + b, 0), 0.001, 1);
+});
