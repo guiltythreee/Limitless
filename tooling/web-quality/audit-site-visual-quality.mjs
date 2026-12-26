@@ -8,6 +8,7 @@ const outputDir = path.resolve(process.env.VISUAL_QUALITY_OUTPUT_DIR || "artifac
 const strict = process.env.VISUAL_QUALITY_STRICT === "1";
 const routes = [
   { id: "home", path: "/" },
+  { id: "downloads", path: "/downloads/" },
   { id: "mathematics", path: "/mathematics/" },
   { id: "calculus", path: "/calculus/" },
   { id: "combinatorics", path: "/combinatorics/" },
@@ -26,6 +27,7 @@ const routes = [
   { id: "studies-gallery", path: "/studies-design-system/", themeAttribute: "data-study-theme", persistTheme: false, themeControl: "#theme-toggle" },
   { id: "game-theory", path: "/game-theory/" },
   { id: "codeforces", path: "/codeforces-red/" },
+  { id: "codeforces-workspace", path: "/codeforces-red/workspace.html" },
   { id: "metallurgy", path: "/metallurgy/" },
   { id: "lectern", path: "/tools/lectern/" },
 ];
@@ -213,6 +215,22 @@ async function auditPage(route, viewport, theme) {
     const status = critical ? "critical-accessibility-failure"
       : failures.length ? "functional-or-layout-failure"
       : serious ? "serious-findings" : "passed";
+    if (critical || serious) {
+      console.error("ACCESSIBILITY_DETAILS " + JSON.stringify({
+        route: route.path,
+        theme,
+        viewport: viewport.id,
+        violations: accessibility.violations
+          .filter((item) => item.impact === "critical" || item.impact === "serious")
+          .map((item) => ({
+            id: item.id,
+            impact: item.impact,
+            help: item.help,
+            nodes: item.nodes,
+            totalNodes: item.totalNodes,
+          })),
+      }));
+    }
     results.push({
       route: route.path,
       viewport: viewport.id,
