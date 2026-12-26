@@ -803,7 +803,7 @@ test("independent cold-solve checks for conditioning, Bayes and base-rate revers
   nearOption("new-SP1", (1 / 5000000) / (1 / 5000000 + (1 - 1 / 5000000) / 1000000), 0.001, 3);
   key("new-W22", 2);
   key("repair-345", 0);
-  nearOption("new-M15", 0.8 * (17 / 20) + 0.2 * (10 / 80), 0, 0);
+  nearOption("new-M15", 0.8 * (17 / 20) + 0.2 * (10 / 80), 1e-12, 0);
   nearOption("new-K28", 0.5, 0, 0);
   nearOption("new-F07", 244 / 495, 0.001, 1);
 });
