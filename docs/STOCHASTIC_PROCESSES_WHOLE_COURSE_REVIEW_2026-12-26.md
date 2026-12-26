@@ -208,3 +208,10 @@ These additions do not change the checkpoint count or its category labels. They 
 - Lesson 3 remains at seven prompts and the course remains at 82. The demand ledger changes Problem 3 from multi-step reasoning to unfamiliar application; aggregate counts are now M 18 (22.0%) and U 15 (18.3%). This is a replacement, not an added prompt.
 - No learner-facing route, registration, assessment bank, progress record, merge, rebase or deployment was changed.
 
+### Lesson 4 counterexample precision pass (2026-12-26)
+
+- Tightened Problem 7 so it no longer reuses the \(x'=x^2\) explosion example already used in Problem 4. Problem 4 remains the local-Lipschitz/non-explosion distinction; Problem 7 now isolates continuity-versus-uniqueness.
+- Replaced the generic continuity prompt with an explicit family of delayed solutions for \(dX_t=\sqrt{|X_t|}\,dt\), \(X_0=0\). The worked audit verifies each path directly in the integral equation and shows that the coefficient is continuous but not locally Lipschitz at zero.
+- This preserves the distinct learning objective and classification (P), leaves Lesson 4 at ten prompts and the course at 82, and does not change aggregate demand counts.
+- No lesson registration, route, learner progress, assessment bank, merge, rebase or deployment was changed.
+
