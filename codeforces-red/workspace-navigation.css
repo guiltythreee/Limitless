@@ -27,3 +27,42 @@
   .cf-workspace-form { align-items: stretch; flex-direction: column; }
   .cf-workspace-form input { width: 100%; box-sizing: border-box; }
 }
+
+
+/* Catalogue hub: one entry point for the existing CP problem collections. */
+.cf-catalogue-hub {
+  margin: 1rem 0 1.25rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--comp-border, #345268);
+  border-radius: 16px;
+  background: var(--comp-panel, #101c2b);
+  color: var(--comp-ink, #e4edf6);
+}
+.cf-catalogue-heading h1 { margin: .35rem 0; font-size: clamp(1.45rem, 3vw, 2rem); }
+.cf-catalogue-heading p { max-width: 66ch; margin: .4rem 0 1rem; line-height: 1.55; color: var(--comp-muted, #a9bfd7); }
+.cf-catalogue-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.cf-catalogue-card {
+  display: flex; min-width: 0; flex-direction: column; gap: .55rem;
+  padding: 1rem; border: 1px solid var(--comp-border, #345268);
+  border-radius: 12px; background: var(--comp-surface, rgba(7, 18, 31, .55));
+  color: var(--comp-ink, #e4edf6); text-decoration: none;
+  transition: border-color .16s ease, transform .16s ease;
+}
+.cf-catalogue-card:hover { border-color: var(--comp-accent, #50cce5); transform: translateY(-2px); }
+.cf-catalogue-card:focus-visible, .cf-catalogue-reference-row a:focus-visible {
+  outline: 2px solid var(--comp-accent, #71e5ff); outline-offset: 3px;
+}
+.cf-catalogue-kind { color: var(--comp-muted, #9eb5ce); font-size: .72rem; font-weight: 700; letter-spacing: .08em; }
+.cf-catalogue-card strong { font-size: 1.05rem; }
+.cf-catalogue-card > span:not(.cf-catalogue-kind) { flex: 1; color: var(--comp-muted, #a9bfd7); line-height: 1.5; font-size: .9rem; }
+.cf-catalogue-card b { color: var(--comp-accent, #71d9ee); font-size: .88rem; }
+.cf-catalogue-card-primary { border-color: var(--comp-accent, #50cce5); }
+.cf-catalogue-reference-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem;
+  margin-top: .9rem; padding-top: .85rem; border-top: 1px solid var(--comp-border, #345268);
+  color: var(--comp-ink, #e4edf6);
+}
+.cf-catalogue-reference-row strong { margin-right: .25rem; font-size: .9rem; }
+.cf-catalogue-reference-row a { color: var(--comp-accent, #71d9ee); font-size: .9rem; }
+@media (max-width: 760px) { .cf-catalogue-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .cf-catalogue-card { transition: none; } .cf-catalogue-card:hover { transform: none; } }
