@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { inspectAddedCssLines } from "./check-visual-guidelines.mjs";
 
 const clean = [
@@ -79,4 +80,16 @@ const tokenFallbackLiteral = [
   "+ .fallback { color: var(--ll-ink, #fff); }"
 ].join("\n");
 assert.equal(inspectAddedCssLines(tokenFallbackLiteral).length, 1);
-console.log("Visual guidelines gate tests passed.");
+
+// Regression guard: the dedicated light artwork must remain visible behind readable surfaces.
+const themeCss = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
+const homeCss = readFileSync(new URL("../home-dashboard.css", import.meta.url), "utf8");
+const competitionCss = readFileSync(new URL("../competition/competition-dashboard.css", import.meta.url), "utf8");
+const codeforcesCss = readFileSync(new URL("../codeforces-red/codeforces-red.css", import.meta.url), "utf8");
+assert.match(themeCss, /html\[data-theme="light"\] \.background-art\s*\{[^}]*opacity:\s*\.78/s);
+assert.match(themeCss, /html\[data-theme="light"\] body::after\s*\{[^}]*var\(--ll-bg\) 16%[^}]*var\(--ll-bg\) 10%[^}]*var\(--ll-bg\) 22%/s);
+assert.match(homeCss, /html\[data-theme="light"\] body\.home-dashboard-page::after\s*\{[^}]*var\(--ll-bg\) 18%[^}]*var\(--ll-bg\) 12%[^}]*var\(--ll-bg\) 24%/s);
+assert.match(competitionCss, /\.competition-page \.background-art\s*\{\s*opacity:\.78 !important;\s*filter:none;/);
+assert.match(competitionCss, /html\[data-theme="light"\] \.competition-page::after\s*\{\s*background: color-mix\(in srgb, var\(--ll-bg\) 16%, transparent\) !important;/);
+assert.match(codeforcesCss, /html\[data-theme="light"\] \.cf-red-page::after\s*\{\s*background: color-mix\(in srgb, var\(--ll-bg\) 16%, transparent\);/);
+console.log("Visual guidelines and light-artwork regression tests passed.");
