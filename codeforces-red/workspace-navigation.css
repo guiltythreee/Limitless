@@ -95,3 +95,14 @@ html[data-theme="light"] .cf-workspace-form input {
 html[data-theme="light"] #workspace-saved-list a {
   color: var(--ll-accent);
 }
+
+
+/* Keep long offline-storage and service-worker status messages inside the mobile workspace. */
+.cr-main > #cf-offline-status {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
