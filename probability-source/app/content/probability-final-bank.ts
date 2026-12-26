@@ -2,7 +2,7 @@ import type { QuizItem } from "./types";
 
 /**
  * Curated quant-prep question bank. Replaces earlier quiz sources for the lessons it covers.
- * 643 catalogue entries across 63 lessons: 602 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Four entries are retained in the historical catalogue but excluded from active practice (two MCQs and two numeric-response items); the active bank contains 639 items (600 multiple-choice and 39 numeric-response).
+ * 644 catalogue entries across 63 lessons: 603 multiple-choice items (including 9 multi-select items) and 41 numeric-response items. Five entries are retained in the historical catalogue but excluded from active practice (three MCQs and two numeric-response items); the active bank contains 639 items (600 multiple-choice and 39 numeric-response).
  * Multiple-choice items carry keyed answers and worked distractor rationales; numeric items carry target/tolerance metadata.
  * Difficulty defaults to "easy" when omitted. Independent verification evidence is recorded in questions.test.mjs;
  * those targeted checks do not imply that every item has received a separate full cold-solve review.
@@ -3894,6 +3894,19 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "explanation": "Answer (A). In a mode with independent failure probabilities p₁,p₂,p₃, the probability of at least two failures is p₁p₂+p₁p₃+p₂p₃−2p₁p₂p₃. This gives 0.098 in mode A, 0.124 in mode B and 0.150 in mode C. Total probability therefore gives (1/2)(0.098)+(1/3)(0.124)+(1/6)(0.150)=173/1500≈0.1153. The unconditional failure marginals are P(F₁)=0.2, P(F₂)=0.25 and P(F₃)=13/60. If these were incorrectly treated as independent, the at-least-two formula would give 151/1200≈0.1258. The hidden common mode induces marginal dependence, so conditional independence cannot be carried across the mixture. Why the other options are wrong: (B) reverses the true and naive values. (C) incorrectly assumes mixing preserves independence. (D) uses the mode-C failure probability as the overall answer rather than weighting all modes.",
       "difficulty": "hard",
       "source": "ch2-total-probability-03"
+    },
+    {
+      "question": "A latent quality parameter X is uniformly distributed on [0,1]. Conditional on X=x, an inspection succeeds with probability x². Let E denote the event that the inspection succeeds. Which ordered pair equals (P(E), P(X>1/2|E))?",
+      "options": [
+        "(1/3, 7/8)",
+        "(1/3, 7/24)",
+        "(1/4, 7/8)",
+        "(1/3, 1/2)"
+      ],
+      "answer": 0,
+      "explanation": "Answer (A). The continuous law of total probability gives P(E)=∫₀¹P(E|X=x)f_X(x)dx=∫₀¹x²dx=1/3. The joint probability P(X>1/2,E)=∫₁/₂¹x²dx=7/24. Therefore P(X>1/2|E)=(7/24)/(1/3)=7/8. The success event strongly favours larger latent quality values. Why the other options are wrong: (B) gives the joint probability P(X>1/2,E), not the posterior conditional probability. (C) replaces E[X²] by (E[X])², which is not the average conditional success probability. (D) reports the prior probability P(X>1/2), ignoring the information supplied by success.",
+      "difficulty": "hard",
+      "source": "ch2-total-probability-04"
     }
   ],
   "bayes": [
