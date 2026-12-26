@@ -198,6 +198,51 @@ assert.equal(Array.from({ length: 6 }, (_, k) => choose(8, k) * choose(7, 5 - k)
 assert.equal([2, 3, 4, 5].reduce((sum, j) => sum + choose(j, 2), 0), choose(6, 3)); // Hockey-stick identity.
 assert.equal(2 ** 5, 32); // Binary strings and subsets of a 5-element set.
 
+// Cross-check selected closed-form answers by direct enumeration, using a
+// different counting procedure from the displayed solutions.
+let fiveDigitEven = 0;
+for (let first = 1; first <= 9; first++) {
+  for (let second = 0; second <= 9; second++) {
+    for (let third = 0; third <= 9; third++) {
+      for (let fourth = 0; fourth <= 9; fourth++) {
+        for (let last = 0; last <= 8; last += 2) {
+          const digits = [first, second, third, fourth, last];
+          if (new Set(digits).size === 5) fiveDigitEven++;
+        }
+      }
+    }
+  }
+}
+assert.equal(fiveDigitEven, 13776);
+
+let nonAdjacentCycleSelections = 0;
+for (let mask = 0; mask < 2 ** 9; mask++) {
+  if (mask.toString(2).replaceAll("0", "").length !== 4) continue;
+  let valid = true;
+  for (let seat = 0; seat < 9; seat++) {
+    if ((mask & (1 << seat)) && (mask & (1 << ((seat + 1) % 9)))) valid = false;
+  }
+  if (valid) nonAdjacentCycleSelections++;
+}
+assert.equal(nonAdjacentCycleSelections, 9);
+
+let boundedCompositions = 0;
+for (let x = 0; x <= 6; x++) {
+  for (let y = 0; y <= 6; y++) {
+    const z = 12 - x - y;
+    if (z >= 0 && z <= 6) boundedCompositions++;
+  }
+}
+assert.equal(boundedCompositions, 28);
+
+let threeDiceTwelve = 0;
+for (let a = 1; a <= 6; a++) {
+  for (let b = 1; b <= 6; b++) {
+    for (let c = 1; c <= 6; c++) if (a + b + c === 12) threeDiceTwelve++;
+  }
+}
+assert.equal(threeDiceTwelve, 25);
+
 
 
 assert.deepEqual(
