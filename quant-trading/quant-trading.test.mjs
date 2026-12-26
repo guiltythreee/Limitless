@@ -46,6 +46,8 @@ assert.deepEqual(
   [3, 6, 3],
   "surface problem bank must retain the declared warm-up/interview/hard progression"
 );
+assert.ok(optionSurfaceLesson.surfaceFigure && optionSurfaceLesson.surfaceFigure.includes("forward log-moneyness"), "surface lesson must include an accessible geometry example");
+assert.ok(js.includes("Illustrative volatility-surface slice"), "curriculum renderer must display the authored surface geometry");
 assert.ok(optionSurfaceLesson.openingProblem?.solution && optionSurfaceLesson.workflow?.length >= 5 && optionSurfaceLesson.failureCase?.text,
   "surface lesson must expose its opening problem, workflow and failure case");
 
