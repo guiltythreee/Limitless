@@ -530,6 +530,18 @@ try {
     "the active contents entry must follow CFI-based chapter relocation");
   await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
   await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two");
+  console.log("[Lectern EPUB scroll snapshot]", JSON.stringify(await page.evaluate(() => {
+    const reader = document.querySelector(".lc-epub-page");
+    const container = reader?.querySelector(".epub-container");
+    return {
+      reader: reader && { scrollTop: reader.scrollTop, scrollHeight: reader.scrollHeight, clientHeight: reader.clientHeight, overflowY: getComputedStyle(reader).overflowY },
+      container: container && { scrollTop: container.scrollTop, scrollHeight: container.scrollHeight, clientHeight: container.clientHeight, overflowY: getComputedStyle(container).overflowY },
+      frames: Array.from(reader?.querySelectorAll("iframe") || []).map(frame => {
+        const rect = frame.getBoundingClientRect();
+        return { text: frame.contentDocument?.body?.innerText?.slice(0, 60), top: rect.top, bottom: rect.bottom, height: rect.height, style: frame.getAttribute("style") };
+      })
+    };
+  })));
   await page.waitForFunction(() => document.querySelector(".lc-epub-page")?.scrollTop > 0);
   const readerScrollTop = await page.locator(".lc-epub-page").evaluate(node => node.scrollTop);
   assert.ok(readerScrollTop > 0, "EPUB chapter navigation must scroll the reading viewport to the selected chapter");
