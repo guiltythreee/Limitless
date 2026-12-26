@@ -2054,15 +2054,15 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "new-R47"
     },
     {
-      "question": "Ω = {1, . . . , 6}. How many events does the smallest σ-algebra containing {1, 2}, {3, 4} and {5, 6} have?",
+      "question": "If 𝓕 and 𝓖 are σ-algebras on the same sample space Ω, which statement must hold?",
       "options": [
-        "6",
-        "8",
-        "3",
-        "64"
+        "𝓕∩𝓖 is a σ-algebra.",
+        "𝓕∩𝓖 must equal the power set of Ω.",
+        "𝓕∩𝓖 contains every singleton subset of Ω.",
+        "𝓕∩𝓖 is not closed under countable unions."
       ],
-      "answer": 1,
-      "explanation": "Answer (B). It consists of all unions of the three blocks (each block in or out): 2³ = 8 events. Why the others are wrong: (A) Has no derivation: each of the 3 blocks is in or out of an event, giving 2³ = 8 events including ∅ and Ω, not 6. (C) Counts just the generating blocks; unions and complements must be included. (D) 2⁶ is the number of all subsets of Ω; the σ-algebra cannot separate 1 from 2.",
+      "answer": 0,
+      "explanation": "Answer (A). Ω belongs to both σ-algebras. If E is in 𝓕∩𝓖, then Eᶜ belongs to both, so Eᶜ is in the intersection. A countable union of sets in the intersection belongs to each σ-algebra and hence to the intersection. Thus their intersection is a σ-algebra. The same argument works for any nonempty family of σ-algebras on Ω. Why the other options are wrong: (B) The intersection can be strictly smaller than the power set. (C) A σ-algebra need not contain every singleton. (D) Closure under countable unions is inherited from both σ-algebras.",
       "difficulty": "easy",
       "source": "M2"
     },
@@ -2184,15 +2184,15 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "priority-set-06"
     },
     {
-      "question": "A set is written as a countable union of finite sets. Which reasoning correctly establishes that it is countable?",
+      "question": "For each real number x, let Aₓ={x}. What can be said about the union ⋃ₓ∈ℝ Aₓ?",
       "options": [
-        "Every finite set is uncountable, so the union is uncountable.",
-        "A countable union of finite sets is countable, since each finite set is countable.",
-        "The union is countable only if the finite sets are disjoint.",
-        "The union is countable only if all finite sets have the same size."
+        "It is empty.",
+        "It is countable.",
+        "It is uncountable; it equals ℝ.",
+        "It is finite because each Aₓ is a singleton."
       ],
-      "answer": 1,
-      "explanation": "Every finite set is countable, and a countable union of countable sets is countable. Overlap and varying finite sizes do not affect the conclusion. Why the other options are wrong: (A) Finite sets are countable, not uncountable. (C) Disjointness is not needed for a union to be countable. (D) The finite sets may have different sizes; countability is preserved under a countable union.",
+      "answer": 2,
+      "explanation": "The index set is uncountable: ⋃ₓ∈ℝ{x}=ℝ, which is uncountable. The theorem that a countable union of countable sets is countable requires a countable index set; it cannot be extended to arbitrary uncountable unions. Why the other options are wrong: (A) Every real x belongs to its singleton Aₓ, so the union is all of ℝ. (B) The union is ℝ, not a countable set. (D) Uncountably many distinct singleton sets can have an uncountable union.",
       "difficulty": "easy",
       "source": "priority-set-07"
     }
