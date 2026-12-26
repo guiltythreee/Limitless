@@ -203,6 +203,15 @@ assert.match(css, /Integrated Codeforces practice session/, "workspace has dedic
 const practiceMarkup = html.indexOf('<section id="cf-practice-workspace"');
 const offlineLibraryMarkup = html.indexOf('<section id="cf-offline-library"');
 const workspacePage = readFileSync(new URL("../codeforces-red/workspace.html", import.meta.url), "utf8");
+assert.match(html, /class="cr-training-launch-tile cr-launch-catalogues" href="\.\/workspace\.html"/,
+  "the CP dashboard exposes the Coding Workspace beside its four existing launch cards");
+assert.match(workspacePage, /class="cf-catalogue-hub"/, "the standalone Coding Workspace groups the available catalogues");
+for (const href of ["./index.html#codeforces-problems", "https://cses.fi/problemset/", "https://usaco.guide/"]) {
+  assert.ok(workspacePage.includes(href), "the catalogue hub exposes " + href);
+}
+for (const href of ["https://cp-algorithms.com/", "https://cpbook.net/", "https://u.icpc.global/curriculum/"]) {
+  assert.ok(workspacePage.includes(href), "the catalogue hub keeps the related reference index " + href);
+}
 const contestPage = readFileSync(new URL("../codeforces-red/virtual-contests.html", import.meta.url), "utf8");
 const workspaceClose = html.lastIndexOf("</section>", offlineLibraryMarkup);
 assert.ok(workspaceClose > practiceMarkup && html.slice(workspaceClose + "</section>".length, offlineLibraryMarkup).trim() === "", "the offline library is outside the initially hidden practice workspace");
