@@ -260,16 +260,12 @@ await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const origin = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ headless: true });
 const pageErrors = [];
-const browserConsole = [];
 const externalRequests = [];
 
 try {
   const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   page.on("pageerror", error => pageErrors.push(error.message));
-  page.on("console", message => {
-    if (message.text().includes("[Lectern EPUB")) browserConsole.push(message.text());
-  });
   page.on("request", request => {
     if (!request.url().startsWith(origin + "/") && !request.url().startsWith("blob:")) externalRequests.push(request.url());
   });
@@ -487,19 +483,6 @@ try {
   const chapterTwoFrame = await frameContaining("#epub-two");
   await chapterTwoFrame.locator("#epub-two").waitFor({ timeout: 15_000 });
   await chapterTwoFrame.getByText(/reading-position persistence/).waitFor();
-  console.log("[Lectern EPUB debug snapshot]", JSON.stringify(await page.evaluate(() => {
-    const select = document.querySelector('select[aria-label="Go to chapter"]');
-    return {
-      title: document.querySelector(".lc-epub-chapter-title")?.textContent,
-      selectedChapter: select?.value,
-      chapterOptions: Array.from(select?.options || []).map(option => ({ label: option.textContent, value: option.value })),
-      frames: Array.from(document.querySelectorAll(".lc-epub-page iframe")).map(frame => ({
-        src: frame.getAttribute("src"),
-        title: frame.title,
-        text: frame.contentDocument?.body?.innerText?.slice(0, 220)
-      }))
-    };
-  })));
   try {
     await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two", { timeout: 8_000 });
   } catch (error) {
@@ -512,8 +495,7 @@ try {
       }))
     }));
     throw new Error("EPUB chapter title did not follow Chapter Two navigation. Snapshot: " +
-      JSON.stringify(snapshot) + "; EPUB events: " + browserConsole.join(" | ") +
-      "; browser errors: " + pageErrors.join(" | ") + "; " + error.message);
+      JSON.stringify(snapshot) + "; browser errors: " + pageErrors.join(" | ") + "; " + error.message);
   }
   const contentsTab = page.getByRole("button", { name: "Contents", exact: true });
   await contentsTab.click();
@@ -530,31 +512,12 @@ try {
     "the active contents entry must follow CFI-based chapter relocation");
   await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
   await page.waitForFunction(() => document.querySelector(".lc-epub-chapter-title")?.textContent === "Chapter Two");
-  console.log("[Lectern EPUB scroll snapshot]", JSON.stringify(await page.evaluate(() => {
-    const reader = document.querySelector(".lc-epub-page");
-    const container = reader?.querySelector(".epub-container");
-    return {
-      reader: reader && { scrollTop: reader.scrollTop, scrollHeight: reader.scrollHeight, clientHeight: reader.clientHeight, overflowY: getComputedStyle(reader).overflowY },
-      container: container && { scrollTop: container.scrollTop, scrollHeight: container.scrollHeight, clientHeight: container.clientHeight, overflowY: getComputedStyle(container).overflowY },
-      frames: Array.from(reader?.querySelectorAll("iframe") || []).map(frame => {
-        const rect = frame.getBoundingClientRect();
-        return { text: frame.contentDocument?.body?.innerText?.slice(0, 60), top: rect.top, bottom: rect.bottom, height: rect.height, style: frame.getAttribute("style") };
-      })
-    };
-  })));
   await page.waitForFunction(() => document.querySelector(".lc-epub-page .epub-container")?.scrollTop > 0);
   const readerScrollTop = await page.locator(".lc-epub-page .epub-container").evaluate(node => node.scrollTop);
   assert.ok(readerScrollTop > 0, "EPUB chapter navigation must scroll the reading viewport to the selected chapter");
   const progress = page.locator(".lc-epub-reading-progress");
   await progress.waitFor({ state: "visible" });
   assert.equal(await progress.getAttribute("max"), "100", "EPUB reading progress must use a bounded percentage scale");
-  console.log("[Lectern EPUB relocation events]", browserConsole.join(" | "));
-  console.log("[Lectern EPUB progress]", JSON.stringify({
-    value: await progress.getAttribute("value"),
-    ariaValueNow: await progress.getAttribute("aria-valuenow"),
-    ariaValueText: await progress.getAttribute("aria-valuetext"),
-    label: await page.locator(".lc-epub-progress-label").textContent()
-  }));
   const progressText = await progress.getAttribute("aria-valuetext");
   assert.ok(/^[0-9]+% read$/.test(progressText || ""), "EPUB progress must expose an accessible percentage");
   assert.ok(Number(await progress.getAttribute("value")) > 0, "navigating to Chapter Two must advance whole-book reading progress");
