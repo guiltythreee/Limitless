@@ -3045,7 +3045,7 @@ export const finalQuizBank: Record<string, QuizItem[]> =
         0,
         1
       ],
-      "explanation": "Answer (A, B). Complements of independent events stay independent. Step 1: A: P(A∩ B^c)=P(A)-P(A∩ B)=P(A)(1-P(B))=P(A)P(B^c). Step 2: B: apply the same argument again to the pair (A,B^c). Step 3: C is false: P(A∩ A)=P(A)≠P(A)^2 unless P(A)∈(0,1). Step 4: D is false in general: A∩ B⊆ A∪ B, so the intersection is P(A∩ B), not the product. The remaining option is wrong because (C) compares A with itself: P(A∩A)=P(A), which equals P(A)^2 only in the degenerate cases P(A)=0 or 1. The pair in (D) is also not independent in general because A∩B is contained in A∪B.",
+      "explanation": "Answer (A, B). Complements of independent events stay independent. Step 1: A: P(A∩ B^c)=P(A)-P(A∩ B)=P(A)(1-P(B))=P(A)P(B^c). Step 2: B: apply the same argument again to the pair (A,B^c). Step 3: C is false: P(A∩ A)=P(A), which is not P(A)^2 when 0<P(A)<1. Step 4: D is false in general: A∩ B⊆ A∪ B, so the intersection is P(A∩ B), not the product. The remaining option is wrong because (C) compares A with itself: P(A∩A)=P(A), which equals P(A)^2 only in the degenerate cases P(A)=0 or 1. The pair in (D) is also not independent in general because A∩B is contained in A∪B.",
       "difficulty": "medium",
       "source": "independence-b03"
     },
