@@ -29,6 +29,22 @@ if (unmappedProbabilityLessons.length) {
 // this adapter so the framework-neutral registry tests do not import React.
 const PROBABILITY_STORAGE_KEY = "hc3-progress-v3";
 
+/** Count distinct attempted questions from the canonical Probability progress record. */
+export function readProbabilityQuestionProgress(): { attempted: number; total: number } {
+  const total = allQuestions.length;
+  if (typeof window === "undefined") return { attempted: 0, total };
+  const stored = readStoredProgress((key) => window.localStorage.getItem(key), PROBABILITY_STORAGE_KEY);
+  if (stored.status !== "available" || (stored.value.attempts !== undefined && !Array.isArray(stored.value.attempts))) return { attempted: 0, total };
+  const valid = new Set(allQuestions.map((question) => question.key));
+  const attempted = new Set<string>();
+  for (const value of Array.isArray(stored.value.attempts) ? stored.value.attempts : []) {
+    if (!value || typeof value !== "object") continue;
+    const q = (value as { q?: unknown }).q;
+    if (typeof q === "string" && valid.has(q)) attempted.add(q);
+  }
+  return { attempted: attempted.size, total };
+}
+
 /**
  * Probability registration for the shared Studies directory.
  *
