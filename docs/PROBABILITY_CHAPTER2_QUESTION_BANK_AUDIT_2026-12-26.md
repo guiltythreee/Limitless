@@ -203,3 +203,39 @@ The original first option in `independence-b09` asserted the product rule for ev
 ### Combined Chapter 2 answer-key result
 
 The 23 Total-probability/Bayes items and 46 Conditional/Conditional-independence items have now been independently recalculated: **69/69 answer keys agree**. This is an answer-key arithmetic/logical check, not yet a full quality certification: distractor validity, wording, cognitive demand, duplication, and suitability of every item still require review. The one wording defect above was fixed; no assessment item was removed or reordered.
+
+
+## Phase 4: first-pass cognitive-demand classification and distractor structure
+
+A provisional primary-demand label was assigned to each of the 69 MCQ/numeric items, based on the reasoning required by the prompt rather than its easy/medium/hard tag. The labels are intentionally single-primary-category for this first pass; some items genuinely combine categories.
+
+| Primary demand | Count | Share |
+|---|---:|---:|
+| Conceptual understanding | 6 | 8.7% |
+| Routine foundations | 24 | 34.8% |
+| Multi-step reasoning | 26 | 37.7% |
+| Unfamiliar applications | 6 | 8.7% |
+| Proofs and counterexamples | 5 | 7.2% |
+| Mixed advanced | 2 | 2.9% |
+| **Total** | **69** | **100%** |
+
+This is a preliminary classification, not a claim of full curriculum compliance. It exposes the main quality gap: routine examples are overrepresented, while unfamiliar applications, proofs/counterexamples, and mixed advanced reasoning are underrepresented relative to the project's target mix. Do not keep routine questions merely to preserve volume; replace weak repetitions with genuinely different reasoning.
+
+The eight new guided open-response additions have their own independently recorded batch classification (3 multi-step, 1 unfamiliar application, 2 proofs, 2 counterexamples). They are a separate exercise set and are not silently blended into the 69-item MCQ-bank distribution above.
+
+### Distractor/explanation structure scan
+
+A structural scan of the four Chapter 2 arrays found that:
+- Every multiple-choice item has an explanation containing some explicit wrong-option rationale or false-statement explanation.
+- Numeric-response items have worked calculation steps.
+- This only checks for the presence of explanation structure. It does not establish that every distractor is plausible, diagnostically meaningful, or free of accidental ambiguity; those still require item-by-item review.
+
+### Replacement priorities
+
+1. Remove the cross-lesson duplicate one-head double-headed-coin prompt from one active location while preserving its historical key.
+2. Reduce the repeated three-source manufacturing posterior template; retain only examples with a clear progression role, and replace a redundant instance with a different conditional-independence or partition-reasoning task.
+3. Review the two-supplier weighted-average item against the three-supplier version. Keep the simpler one only if it is intentionally scaffolded and useful to the learning sequence.
+4. Add at least one mixed advanced and one proof/counterexample assessment that tests a genuinely new idea rather than merely increasing arithmetic.
+5. Preserve the fair/biased-coin sequence, Monty Hall host-protocol variants, and two-child information-mechanism variants unless a later item-level review finds a real flaw; their repeated settings currently serve distinct learning objectives.
+
+The classification and replacement list are audit evidence for the next editing pass, not a set of already-executed retirements.
