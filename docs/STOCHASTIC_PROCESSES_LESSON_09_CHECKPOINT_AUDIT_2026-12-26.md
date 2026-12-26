@@ -193,22 +193,6 @@ To pass expectations to the limit, one still needs a valid condition, for exampl
 
 If the coefficients or terminal payoff are not smooth enough, a classical \(C^{1,2}\) solution may not exist. A weak or viscosity solution may be appropriate, but its probabilistic representation requires the corresponding existence and uniqueness/comparison theorem in that solution class. A local-martingale term alone does not justify replacing its expectation by zero.
 
-## 8. Feynman–Kac conditions
-
-A classical Feynman–Kac argument requires a non-explosive diffusion and a classical solution \(u\in C^{1,2}\) of
-\[
-u_t+\mathcal L_tu=0,\qquad u(T,x)=g(x),
-\]
-with terminal/boundary conditions appropriate to the state space. It also requires \(g(X_T)\in L^1\) and a justification for taking expectations in Itô's formula. One transparent sufficient condition is
-\[
-\mathbb E\!\left[\int_t^T|\sigma(s,X_s)u_x(s,X_s)|^2ds\right]<\infty,
-\]
-which makes the stochastic integral a true square-integrable martingale. More general conditions can be used, but localization must be followed by a valid uniform-integrability or expectation-limit argument. A local martingale alone does not justify replacing its expectation by zero. Under these conditions,
-\[
-u(t,x)=\mathbb E_{t,x}[g(X_T)],
-\]
-If the coefficients or terminal payoff are not smooth enough, a classical \(C^{1,2}\) solution may not exist. One may instead need a weak or viscosity solution and a corresponding uniqueness/comparison theorem in that solution class.
-
 ## 9. Coupled refinement and strong-order estimation
 
 For each coarse interval of length \(h\), generate independent
@@ -251,20 +235,6 @@ A defensible numerical audit must:
 - verify coefficient regularity, growth, moment assumptions, initial-data assumptions and scalar-noise scope of the theorem independently of the numerical plot.
 
 A slope estimate near one is evidence that the experiment is consistent with order one for the tested SDE and norm. It is not a proof of the convergence theorem, nor does it establish the theorem's hypotheses.
-
-## 10. What is needed before claiming an observed Milstein rate
-
-A log-log slope near one is not enough. Check:
-- the SDE coefficients satisfy the differentiability, growth and moment assumptions of the chosen strong-order theorem;
-- the implementation uses the correct scalar Milstein correction and the same Brownian path at each refinement;
-- several time-step refinements lie in the asymptotic regime rather than the pre-asymptotic or roundoff-dominated regime;
-- the reference solution is exact or sufficiently more accurate, and its error is negligible relative to the measured error;
-- the norm being plotted matches the theorem (terminal-time \(L^2\), path supremum, or another specified norm);
-- enough independent Brownian paths are used to estimate the root-mean-square error with uncertainty bars;
-- the fitted slope is stable to removing the coarsest/fine-most points and is not dominated by Monte Carlo noise;
-- the same initial condition, coefficients and coupling are used at every resolution.
-
-The experiment can support the predicted rate for the tested model. It cannot prove the theorem or show that the theorem's hypotheses hold for all models.
 
 ---
 
