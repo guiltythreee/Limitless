@@ -1453,3 +1453,32 @@ test("independent cold-solve audit covers negative-binomial waiting times", () =
   assert.equal(4 / 2 ** 5, 1 / 8);
   assert.equal(2 + 4, 6); // Expected waits for the two sequential stages add.
 });
+
+
+test("Chapter 2 additions preserve every pre-existing question index", () => {
+  const bySource = new Map(allQuestions.map(({ item, key }) => [item.source, key]));
+  const expectedCounts = {
+    conditional: 21,
+    "conditional-independence": 25,
+    "total-probability": 11,
+    bayes: 12,
+  };
+  for (const [lessonId, count] of Object.entries(expectedCounts)) {
+    assert.equal(allQuestions.filter((question) => question.lessonId === lessonId).length, count);
+  }
+  const expectedKeys = {
+    "ch2-conditional-01": "conditional:19",
+    "ch2-conditional-02": "conditional:20",
+    "ch2-independence-01": "conditional-independence:23",
+    "ch2-independence-02": "conditional-independence:24",
+    "ch2-total-probability-01": "total-probability:9",
+    "ch2-total-probability-02": "total-probability:10",
+    "ch2-bayes-01": "bayes:10",
+    "ch2-bayes-02": "bayes:11",
+  };
+  for (const [source, key] of Object.entries(expectedKeys)) {
+    assert.equal(bySource.get(source), key, source + " must retain its published stable key");
+  }
+  assert.equal(bySource.get("repair-348"), "bayes:0");
+  assert.equal(bySource.get("bayes-foundations-b06"), "conditional-independence:11");
+});
