@@ -68,6 +68,7 @@ function boot(seed, options = {}) {
   const questionByKey = Object.fromEntries(questions.map((question) => [question.key, question]));
   const fakeQuestions = {
     allQuestions: questions,
+    activeQuestions: questions,
     questionByKey,
     grade: (_item, picked) => ({
       score: picked.length ? 1 : 0,
