@@ -4,6 +4,7 @@
   const DEFAULT_JUDGE0_BASE_URL = "/api/code-execution";
   let judge0Availability = Object.freeze({ available: false, reason: "No online execution endpoint is configured." });
   let unregisterJudge0Provider = null;
+  const providers = [];
 
   function getJudge0Availability() { return judge0Availability; }
 
