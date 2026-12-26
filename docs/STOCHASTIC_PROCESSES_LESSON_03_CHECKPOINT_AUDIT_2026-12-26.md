@@ -48,23 +48,79 @@ Taking expectations is therefore justified. Since \(W_s\sim N(0,s)\), \(\mathbb 
 \]
 Equivalently, the moment satisfies \(m_6'(t)=45t^2\), \(m_6(0)=0\). This is consistent with the sixth moment of a centred normal variable of variance \(t\).
 
-## 3. Logarithm of geometric Brownian motion
+## 3. Relative-price dynamics for correlated geometric Brownian motions
 
-For
+Let
 \[
-dX_t=\alpha X_tdt+\beta X_tdW_t,\qquad X_0=x_0>0,
+dS_t^i=\mu_iS_t^i dt+\sigma_iS_t^i dW_t^i,
+\qquad S_0^i>0,
+\qquad d[W^1,W^2]_t=\rho\,dt.
 \]
-apply Itô's formula to \(\log x\) only while \(X_t>0\). On a stopped interval before leaving \((\varepsilon,R)\),
+The explicit GBM solutions are strictly positive, so logarithms and the ratio are well-defined on finite horizons. Applying Itô's formula to each logarithm gives
 \[
-d\log X_t
-=\frac1{X_t}dX_t-\frac1{2X_t^2}d[X]_t
-=(\alpha-\tfrac12\beta^2)dt+\beta dW_t.
+d\log S_t^i=(\mu_i-\tfrac12\sigma_i^2)dt+\sigma_i dW_t^i.
 \]
-Integrating gives
+For \(R_t=\log(S_t^1/S_t^2)\),
 \[
-X_t=x_0\exp((\alpha-\tfrac12\beta^2)t+\beta W_t).
+dR_t=m\,dt+\sigma_1dW_t^1-\sigma_2dW_t^2,
+\qquad
+m=\mu_1-\mu_2-\tfrac12(\sigma_1^2-\sigma_2^2).
 \]
-The right-hand side is strictly positive for every finite \(t\), almost surely. It therefore verifies that the solution never reaches zero or the negative half-line, so the logarithmic calculation is valid globally on each finite horizon. The explicit candidate also satisfies the SDE by Itô's formula; uniqueness follows from the global Lipschitz/linear-growth theorem for these coefficients.
+The Brownian linear combination has variance rate
+\[
+v=\sigma_1^2+\sigma_2^2-2\rho\sigma_1\sigma_2\geq0.
+\]
+Consequently, for \(0\leq s<t\),
+\[
+R_t-R_s\sim N(m(t-s),v(t-s)).
+\]
+When \(v=0\), the normal law is interpreted as the point mass at \(m(t-s)\); the stochastic term vanishes.
+
+Since \(Z_t=S_t^1/S_t^2=e^{R_t}\), Itô's formula gives
+\[
+dZ_t=Z_t\left[(m+\tfrac12v)dt+\sigma_1dW_t^1-\sigma_2dW_t^2\right].
+\]
+Thus the ratio drift is
+\[
+\gamma=m+\tfrac12v
+=\mu_1-\mu_2+\sigma_2^2-\rho\sigma_1\sigma_2.
+\]
+The stochastic exponential has finite expectation on every finite horizon because its volatility is constant. More explicitly,
+\[
+\mathbb E[Z_t\mid\mathcal F_s]=Z_s e^{\gamma(t-s)}.
+\]
+Therefore \(Z\) is a true martingale on every finite horizon exactly when
+\[
+\boxed{\mu_1-\mu_2+\sigma_2^2-\rho\sigma_1\sigma_2=0.}
+\]
+If \(v=0\), this reduces to the deterministic condition \(m=0\). Zero drift of the log-ratio means \(m=0\), which is not generally the same as zero drift of the ratio: exponentiation contributes the correction \(v/2\).
+
+### Independent ratio-SDE verification by the quotient rule
+
+The ratio drift can be checked without exponentiating the log-ratio. Itô's formula for the reciprocal of \(S^2\) gives
+\[
+d\big((S_t^2)^{-1}\big)
+=(S_t^2)^{-1}\left[(-\mu_2+\sigma_2^2)dt-\sigma_2dW_t^2\right].
+\]
+Now write \(Z=S^1(S^2)^{-1}\). The product rule gives
+\[
+dZ=(S^2)^{-1}dS^1+S^1d((S^2)^{-1})
++d[S^1,(S^2)^{-1}].
+\]
+The covariation is
+\[
+d[S^1,(S^2)^{-1}]_t
+=-\rho\sigma_1\sigma_2 Z_tdt.
+\]
+Collecting terms yields
+\[
+dZ_t=Z_t\left[
+(\mu_1-\mu_2+\sigma_2^2-\rho\sigma_1\sigma_2)dt
++\sigma_1dW_t^1-\sigma_2dW_t^2
+\right],
+\]
+which independently confirms the drift correction, diffusion coefficient and exact true-martingale condition obtained from the log-ratio method. This check also identifies the covariance correction directly as the cross-variation between \(S^1\) and \((S^2)^{-1}\).
+
 
 ## 4. Linear transforms of correlated Brownian motion
 
