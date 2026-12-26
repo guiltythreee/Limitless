@@ -208,6 +208,7 @@ function renderCurriculum(topicId){
       const opening=make("article","quant-lab"); opening.appendChild(make("strong","quant-lab-title","Opening problem")); opening.appendChild(make("p","quant-note-text",lesson.openingProblem.q)); body.appendChild(opening);
     }
     lesson.teach.forEach((p)=>body.appendChild(make("p","quant-note-text",p)));
+    if(lesson.surfaceFigure){body.appendChild(make("div","quant-solution-label","Illustrative volatility-surface slice"));body.appendChild(make("pre","quant-solution-code",lesson.surfaceFigure));}
     if(lesson.workflow&&lesson.workflow.length){
       const workflow=make("article","quant-lab"); workflow.appendChild(make("strong","quant-lab-title","Desk workflow"));
       const steps=make("ol","quant-lab-tasks"); lesson.workflow.forEach((step)=>steps.appendChild(make("li","",step))); workflow.appendChild(steps); body.appendChild(workflow);
