@@ -155,7 +155,7 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
               </div>
             </section>
             <QuestionList
-              pool={archivedQuestions.filter((question) => store.bookmarks.includes(question.key) || store.attempts.some((attempt) => attempt.q === question.key))}
+              pool={archivedQuestions.filter((question) => store.bookmarks.includes(question.key) || Boolean(store.drafts[question.key]) || store.attempts.some((attempt) => attempt.q === question.key))}
               title="Archived question history"
               empty="No archived questions have saved attempts or bookmarks."
               onOpen={(keys, index) => open(keys, index, "history")}
