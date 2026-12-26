@@ -249,3 +249,24 @@ Both complete lesson banks were independently solved:
 | priority-axioms-04 | A nonempty null event is possible in a continuous model; every subset of it is also null by monotonicity. |
 
 **Updated targeted audit total: 148 questions across twelve complete lesson banks.** The source-ID regression test pins all twelve answer keys and checks the main probability identities. The M44 replacement improves cognitive variety by testing countable additivity rather than another geometric-series calculation.
+
+
+## 12. Equally likely outcomes — 13/13
+
+| Source | Independent derivation / result |
+|---|---|
+| E97 | Complement of three heads: 1−1/8=7/8. |
+| E44 | Fix the first birthday; the second matches with probability 1/365. |
+| M36 | Both dice are at least 3: 4²/6²=4/9. |
+| E64 | By symmetry, among non-ties (30 ordered pairs), 15 have the second die larger: 15/36=5/12. |
+| E94 | Multiples of 5 or 7 from 10 to 99: (18+13−2)/90=29/90. |
+| repair-143 | Sums 7 and 11 have 6+2=8 ordered pairs: 8/36=2/9. |
+| M34 | Exactly 27 ordered triples sum to 10: 27/216=1/8. |
+| M35 | Maximum exactly 4: (4³−3³)/6³=37/216. |
+| M38 | For each b=1,…,6, count (a,c) with 4ac≤b²; counts 0+1+3+8+14+17=43, hence 43/216. |
+| M39 | Prime sums occur in 1+2+4+6+2=15 ordered pairs: 15/36=5/12. |
+| M40 | Given non-ties, 8 of the 30 ordered pairs differ by 2: 8/30=4/15. The exercise was upgraded from an unconditional count to test correct conditioning. |
+| M49 | (a−1)(b−1)≤1 gives 12 ordered pairs: 12/36=1/3. |
+| legacy-114 | Sums are not equiprobable because their fibres in the 36 ordered-pair sample space have different sizes. |
+
+**Updated targeted audit total: 161 questions across thirteen complete lesson banks.** The new source-ID test checks all 13 keyed answers and principal counting identities.
