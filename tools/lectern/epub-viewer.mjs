@@ -42,12 +42,66 @@ function currentLocation(rendition) {
   catch { return null; }
 }
 
-function tocItemForLocation(toc, start, spine) {
+function fragmentForHref(value) {
+  if (!value) return '';
+  const hash = String(value).indexOf('#');
+  if (hash < 0) return '';
+  let fragment = String(value).slice(hash + 1).split('?')[0];
+  try { fragment = decodeURIComponent(fragment); } catch {}
+  return fragment;
+}
+
+function tocItemForLocation(toc, start, spine, rendition) {
   if (!start) return null;
   const spineHref = Number.isInteger(start.index)
     ? spine?.spineItems?.[start.index]?.href || ''
     : '';
-  return toc.find(item => hrefMatches(item.href, start.href) || hrefMatches(item.href, spineHref)) || null;
+  const matchesLocation = item =>
+    hrefMatches(item.href, start.href) || hrefMatches(item.href, spineHref);
+
+  const currentFragment = fragmentForHref(start.href);
+  if (currentFragment) {
+    const exact = toc.find(item =>
+      matchesLocation(item) && fragmentForHref(item.href) === currentFragment
+    );
+    if (exact) return exact;
+  }
+
+  // epub.js usually reports the spine document href rather than the fragment
+  // that began the visible range. Resolve its CFI against the visible view and
+  // choose the latest TOC fragment anchor at or before that reading position.
+  let range = null;
+  try {
+    if (start.cfi && typeof rendition?.getRange === 'function') {
+      range = rendition.getRange(start.cfi);
+    }
+  } catch {}
+  const container = range?.startContainer;
+  const doc = container?.ownerDocument || (container?.nodeType === 9 ? container : null);
+  if (container && doc) {
+    let active = null;
+    for (const item of toc) {
+      if (!matchesLocation(item)) continue;
+      const fragment = fragmentForHref(item.href);
+      if (!fragment) continue;
+      const target = doc.getElementById(fragment);
+      if (!target) continue;
+      const precedesLocation = target === container ||
+        target.contains(container) ||
+        Boolean(target.compareDocumentPosition(container) & 4);
+      if (!precedesLocation) continue;
+      if (!active || (active.target !== target &&
+          (active.target.compareDocumentPosition(target) & 4))) {
+        active = { item, target };
+      }
+    }
+    if (active) return active.item;
+  }
+
+  // Prefer a chapter-level entry when the current location has no resolvable
+  // subsection anchor; never let an unrelated nested entry win by list order.
+  return toc.find(item => matchesLocation(item) && !fragmentForHref(item.href)) ||
+    toc.find(matchesLocation) || null;
 }
 
 function progressForLocation(start, spine, fallbackHref = '') {
@@ -460,7 +514,7 @@ export async function openEpubViewer(host, {
           for (const item of toc) {
             const activeItem = toc.find(entry => entry.href === requestedTocHref) ||
               toc.find(entry => entry.href === chapterSelect.value) ||
-              tocItemForLocation(toc, currentLocation(rendition), book.spine);
+              tocItemForLocation(toc, currentLocation(rendition), book.spine, rendition);
             const active = activeItem?.href === item.href;
             list.append(el('button', {
               type: 'button',
@@ -517,7 +571,7 @@ export async function openEpubViewer(host, {
     rendition.on('relocated', location => {
       const start = location?.start;
       if (!start?.cfi) return;
-      const locationMatch = tocItemForLocation(toc, start, book.spine);
+      const locationMatch = tocItemForLocation(toc, start, book.spine, rendition);
       const requestedMatch = toc.find(item => item.href === requestedTocHref) || null;
       const matching = requestedMatch || locationMatch ||
         toc.find(item => item.href === chapterSelect.value) || null;
