@@ -100,7 +100,7 @@ The L2 predictable completion argument is structurally sound: the predictable si
 
 ## 3. Problem-bank audit
 
-There are **83 retained checkpoint prompts** across the nine drafts (5, 6, 7, 10, 11, 11, 11, 12 and 10 respectively). Independent solution audits exist for all nine lessons. This count establishes coverage, not quality or cognitive-demand balance.
+There are **82 retained checkpoint prompts** across the nine drafts (5, 6, 7, 10, 11, 10, 11, 12 and 10 respectively). Independent solution audits exist for all nine lessons. This count establishes coverage, not quality or cognitive-demand balance.
 
 ### Redundancy corrections made in this PR
 
@@ -117,13 +117,13 @@ All 83 retained prompts have now been reclassified by their **primary actual dem
 
 | Primary demand | Count | Share | Target |
 |---|---:|---:|---:|
-| Conceptual understanding (C) | 11 | 13.3% | 10% |
-| Routine foundations (R) | 8 | 9.6% | 10% |
-| Multi-step reasoning (M) | 20 | 24.1% | 25% |
-| Unfamiliar applications (U) | 14 | 16.9% | 25% |
-| Proofs and counterexamples (P) | 19 | 22.9% | 15% |
-| Mixed advanced synthesis (A) | 11 | 13.3% | 15% |
-| **Total** | **83** | **100%** | **100%** |
+| Conceptual understanding (C) | 11 | 13.4% | 10% |
+| Routine foundations (R) | 8 | 9.8% | 10% |
+| Multi-step reasoning (M) | 19 | 23.2% | 25% |
+| Unfamiliar applications (U) | 14 | 17.1% | 25% |
+| Proofs and counterexamples (P) | 19 | 23.2% | 15% |
+| Mixed advanced synthesis (A) | 11 | 13.4% | 15% |
+| **Total** | **82** | **100%** | **100%** |
 
 The ledger below records the primary classification for each problem number, in lesson order. These labels describe the work demanded by the current prompt, not the original author labels.
 
@@ -134,14 +134,14 @@ The ledger below records the primary classification for each problem number, in 
 | 3 | M, M, M, U, M, P, P |
 | 4 | R, C, R, P, M, A, P, P, M, C |
 | 5 | R, C, M, M, M, R, P, P, U, P, U |
-| 6 | C, P, R, R, C, C, M, P, P, U, M |
+| 6 | C, P, R, R, C, C, M, P, P, U |
 | 7 | M, M, U, C, R, M, P, C, A, A, C |
 | 8 | P, M, U, U, M, P, U, C, A, M, A, U |
 | 9 | R, C, U, P, A, A, A, A, A, A |
 
 **What changed in the bank:** the previous routine OU stability item became a stationary-law bias and experiment-design synthesis; the heat-equation item now derives the full centred advection–diffusion stability region; the Feynman–Kac item requires a localized proof and a valid expectation-limit condition; the OU lesson derives transition kernels and strict stationarity; the OU–CIR comparison matches moments before distinguishing laws; and Girsanov/numeraire/numerical-method prompts now require matrix range conditions, Bayes calculations, cost scaling and statistically defensible convergence diagnostics. Lesson 2 and Lesson 3 also gained joint-Gaussian and covariance-geometry transfer problems.
 
-**Remaining distribution gap:** unfamiliar applications are still below target (16.9% versus 25%), and proof/counterexample prompts remain above target (22.9% versus 15%). Mixed advanced synthesis is close to target (13.3% versus 15%). This is a real content gap, not a reason to relabel prompts. The next pass should identify genuinely new transfer contexts that follow from taught material, and replace redundant theorem-proof repetitions where they do not add a distinct skill. Do not add filler or alter labels merely to match percentages.
+**Remaining distribution gap:** unfamiliar applications are still below target (17.1% versus 25%), and proof/counterexample prompts remain above target (23.2% versus 15%). Mixed advanced synthesis is close to target (13.4% versus 15%). This is a real content gap, not a reason to relabel prompts. The next pass should identify genuinely new transfer contexts that follow from taught material, and replace redundant theorem-proof repetitions where they do not add a distinct skill. Do not add filler or alter labels merely to match percentages.
 
 ### Verification boundary
 
@@ -169,7 +169,7 @@ The nine lesson checkpoint-solution audit documents contain worked derivations f
 | Optional-sampling hypothesis precision | Corrected in this PR |
 | Continuous-time FTAP theorem specification | Admissibility, NFLVR topology and sigma-/local-martingale distinction now stated and source-anchored; full proof remains out of scope |
 | Numerical convergence/Feynman–Kac theorem precision | Significantly tightened in this PR; final primary-copy and solution-verification checks remain |
-| Problem-bank quality and demand balance | Duplicate prompts removed; several transfer/synthesis problems upgraded; all 83 prompts reclassified; unfamiliar-application gap remains |
+| Problem-bank quality and demand balance | Duplicate prompts removed; several transfer/synthesis problems upgraded; all 82 retained prompts reclassified; unfamiliar-application gap remains |
 
 **Decision:** retain the nine-unit architecture and continue technical corrections. Do not register or publish the subject yet. The next pass should strengthen unfamiliar applications without padding, complete the primary-source checks for Lessons 4, 5, 8 and 9, and finish second-method solution verification. No taxonomy, learner route, assessment registration, progress record or production deployment is authorized by this review.
 
@@ -182,3 +182,12 @@ Two checkpoint-solution audits now contain independent calculations beyond the o
 - **Lesson 9, Euler–Maruyama applied to GBM:** the one-step probability of a negative multiplier is derived exactly as a Gaussian tail. Independence across uniform-grid increments gives the finite-horizon probability \(1-(1-p_h)^{T/h}\). Mills' ratio shows this probability tends to zero as \(h\downarrow0\) on a fixed horizon, even though it is strictly positive on every fixed finite grid. This separates a finite-step positivity defect from the scheme's convergence-rate claim.
 
 These additions do not change the checkpoint count or its category labels. They strengthen two existing solution audits; they do not constitute a complete independent verification of every theorem or checkpoint in the course.
+
+
+## Lesson 6 redundancy correction (2026-12-26)
+
+- Removed former Lesson 6 Problem 11 because its localization-versus-uniform-integrability comparison duplicated the work already required by Problem 9: identify the steps needed to pass from stopped martingales to a true-martingale conclusion, including the limiting-integrability justification.
+- Removed the matching worked-solution section. The distinction itself remains taught in the lesson exposition and is still exercised by Problems 8–9 and the Brownian first-passage counterexample; no unique learning objective was lost.
+- Preserved Lesson 4 Problems 2 and 10: the former tests definitions (strong/weak solutions and pathwise/law uniqueness), while the latter tests the Yamada–Watanabe implication from weak existence plus pathwise uniqueness. They are related but not duplicate.
+- Lesson 6 now has 10 retained prompts; the course total is 82. Reclassified distribution: C 11 (13.4%), R 8 (9.8%), M 19 (23.2%), U 14 (17.1%), P 19 (23.2%), A 11 (13.4%). One-decimal shares may sum to 100.1% because of rounding.
+- No replacement prompt was added: removing a redundant item is preferable to padding the bank. No lesson registration, route, learner progress, assessment bank, merge, rebase or deployment was changed.
