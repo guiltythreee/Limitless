@@ -69,7 +69,7 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["random-variables"],
     assessmentLessonIds: ["expectation-variance","joint-distributions","conditional-expectation"]
   },
-  { area: "Generating functions", id: "generating-functions", blitzsteinHwang: "Generating functions and sum distributions", ross: "Moment-generating functions and distributional methods", pathways: ["Statistics", "Quant Finance", "Stochastic"], status: "expanded", acceptance: "PGF/MGF definitions, derivatives, independent sums, domain caveats." ,
+  { area: "Generating functions", id: "generating-functions", blitzsteinHwang: "Generating functions and sum distributions", ross: "Moment-generating functions and distributional methods", pathways: ["Statistics", "Quant Finance", "Stochastic"], status: "expanded", acceptance: "PGF/MGF definitions, derivatives, independent sums and domain caveats; characteristic functions, existence for all real-valued laws, uniqueness and independent-sum products." ,
     scope: "elective",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 6","Ross (10e), ch. 7"],
     lessonIds: ["generating-functions"],
@@ -79,9 +79,9 @@ export const coverageAreas: CoverageArea[] = [
   { area: "Inequalities, LLN, CLT and convergence", id: "inequalities-lln-clt-and-convergence", blitzsteinHwang: "Limit theorems and concentration techniques", ross: "Chebyshev, LLN, CLT and approximations", pathways: ["Statistics", "Quant Finance", "Stochastic", "Computation"], status: "expanded", acceptance: "Distinguish almost-sure, probability and distributional convergence; state IID moment assumptions for WLLN/SLLN/CLT; derive Chebyshev WLLN; standardize CLT correctly; separate bounds from finite-sample approximations." ,
     scope: "core",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 10","Ross (10e), ch. 8"],
-    lessonIds: ["limit-theorems","limit-theorems-deep"],
+    lessonIds: ["limit-theorems"],
     prerequisiteLessonIds: ["expectation-variance","generating-functions"],
-    assessmentLessonIds: ["limit-theorems","limit-theorems-deep"]
+    assessmentLessonIds: ["limit-theorems"]
   },
   { area: "Geometric probability", id: "geometric-probability", blitzsteinHwang: "Geometric probability and continuous sample spaces", ross: "Geometric probability models", pathways: ["Foundations", "Statistics", "Quant Finance"], status: "expanded", acceptance: "Length/area ratios, zero-probability points, explicit sampling measures, Bertrand chord models, Buffon needle derivation and applications, integral-region calculations, worked examples and graded questions." ,
     scope: "elective",
@@ -251,12 +251,12 @@ export const coverageAreas: CoverageArea[] = [
     prerequisiteLessonIds: ["likelihood-estimation","limit-theorems"],
     assessmentLessonIds: ["confidence-hypothesis-tests"]
   },
-  { area: "Characteristic functions and the proof of the CLT", id: "characteristic-functions-and-the-proof-of-the-clt", blitzsteinHwang: "Beyond the textbook scope (advanced extension)", ross: "Beyond the textbook scope (advanced extension)", pathways: ["Statistics", "Stochastic"], status: "expanded", acceptance: "Characteristic functions always exist and uniquely determine laws; independent sums multiply; Lévy continuity theorem; characteristic-function derivation of the IID finite-variance CLT." ,
+  { area: "Characteristic functions and the proof of the CLT", id: "characteristic-functions-and-the-proof-of-the-clt", blitzsteinHwang: "Beyond the textbook scope (advanced extension)", ross: "Beyond the textbook scope (advanced extension)", pathways: ["Statistics", "Stochastic"], status: "expanded", acceptance: "Lévy continuity theorem and characteristic-function derivation of the IID finite-variance CLT, including the small-argument expansion and the limiting Gaussian law." ,
     scope: "enrichment",
     referenceSections: ["Blitzstein & Hwang (2e), beyond stated scope (advanced extension)","Ross (10e), beyond stated scope (advanced extension)"],
-    lessonIds: ["generating-functions","limit-theorems-deep"],
-    prerequisiteLessonIds: ["limit-theorems"],
-    assessmentLessonIds: ["generating-functions","limit-theorems-deep"]
+    lessonIds: ["limit-theorems-deep"],
+    prerequisiteLessonIds: ["generating-functions","limit-theorems"],
+    assessmentLessonIds: ["limit-theorems-deep"]
   },
   { area: "Gaussian processes and mean-reverting models", id: "gaussian-processes-and-mean-reverting-models", blitzsteinHwang: "Beyond the textbook scope (quant extension)", ross: "Beyond the textbook scope (quant extension)", pathways: ["Stochastic", "Quant Finance"], status: "expanded", acceptance: "Gaussian-process definition and covariance kernels; Brownian covariance; OU SDE solution, conditional Gaussian transitions, stationary law/covariance and mean-reversion half-life." ,
     scope: "enrichment",
@@ -264,5 +264,12 @@ export const coverageAreas: CoverageArea[] = [
     lessonIds: ["brownian-motion"],
     prerequisiteLessonIds: ["multivariate-normal"],
     assessmentLessonIds: ["brownian-motion"]
+  },
+  { area: "Stochastic calculus and continuous-time pricing", id: "stochastic-calculus-and-continuous-time-pricing", blitzsteinHwang: "Beyond the textbook scope (future extension)", ross: "Beyond the textbook scope (future extension)", pathways: ["Stochastic", "Quant Finance"], status: "planned", acceptance: "Future extension: construct the Itô integral, establish quadratic variation and Itô's lemma, solve and interpret SDEs, and connect Girsanov changes of measure to risk-neutral pricing. These topics are not claimed as taught by the current Probability lessons.",
+    scope: "planned",
+    referenceSections: ["Blitzstein & Hwang (2e), beyond stated scope (future extension)","Ross (10e), beyond stated scope (future extension)"],
+    lessonIds: [],
+    prerequisiteLessonIds: ["brownian-motion","change-of-measure"],
+    assessmentLessonIds: []
   },
 ];
