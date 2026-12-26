@@ -1177,23 +1177,55 @@ assert.ok(guestImportSnapshotReadFailure.storage.getItem(GUEST_KEY),
   "the guest snapshot remains durable after a snapshot-read failure");
 guestImportSnapshotReadFailure.storage.failGetKeys.delete(PROGRESS_KEY);
 
-/* A failed outbox write rolls back the local guest replacement. */
+/* A failed outbox write rolls back every local guest mutation.
+ * Seed a genuinely owned account and matching cloud rows: an unowned local
+ * value is guest data and is intentionally captured/cleared during sign-in.
+ */
+const PROFILE_KEY = "limitless.profile-equipment.v1";
+const DELETED_KEY = "limitless.global-activity-goal.v1";
+const accountBeforeImport = JSON.stringify({ completed: ["account-before-import"] });
+const accountProfileBeforeImport = JSON.stringify({ profile: "account-profile-before-import" });
+const accountDeletedKeyBeforeImport = JSON.stringify({ goal: "account-goal-before-import" });
 const guestImportOutboxFailure = await boot({
-  [GUEST_KEY]: JSON.stringify([{
-    storage_key: PROGRESS_KEY,
-    value_text: JSON.stringify({ completed: ["guest-replacement"] }),
-    is_deleted: false,
-  }]),
-  [PROGRESS_KEY]: JSON.stringify({ completed: ["account-before-import"] }),
-}, [], { disableGuestConfirm: true });
+  "limitless.cloud-sync.owner": USER_ID,
+  [GUEST_KEY]: JSON.stringify([
+    {
+      storage_key: PROGRESS_KEY,
+      value_text: JSON.stringify({ completed: ["guest-replacement"] }),
+      is_deleted: false,
+    },
+    {
+      storage_key: PROFILE_KEY,
+      value_text: JSON.stringify({ profile: "guest-addition" }),
+      is_deleted: false,
+    },
+    {
+      storage_key: DELETED_KEY,
+      value_text: null,
+      is_deleted: true,
+    },
+  ]),
+  [PROGRESS_KEY]: accountBeforeImport,
+  [PROFILE_KEY]: accountProfileBeforeImport,
+  [DELETED_KEY]: accountDeletedKeyBeforeImport,
+}, [
+  { storage_key: PROGRESS_KEY, value_text: accountBeforeImport, is_deleted: false },
+  { storage_key: PROFILE_KEY, value_text: accountProfileBeforeImport, is_deleted: false },
+  { storage_key: DELETED_KEY, value_text: accountDeletedKeyBeforeImport, is_deleted: false },
+], { disableGuestConfirm: true });
 guestImportOutboxFailure.storage.failSetKeys.add(OUTBOX_KEY);
 assert.equal(await guestImportOutboxFailure.window.LimitlessCloudSync.resolveGuestProgress(true), false,
   "a failed outbox write aborts guest import");
-assert.equal(guestImportOutboxFailure.storage.getItem(PROGRESS_KEY),
-  JSON.stringify({ completed: ["account-before-import"] }),
-  "the account's previous local progress is restored after outbox persistence fails");
+assert.equal(guestImportOutboxFailure.storage.getItem(PROGRESS_KEY), accountBeforeImport,
+  "the replaced account value is restored after outbox persistence fails");
+assert.equal(guestImportOutboxFailure.storage.getItem(PROFILE_KEY), accountProfileBeforeImport,
+  "a guest addition is removed again when its outbox cannot be persisted");
+assert.equal(guestImportOutboxFailure.storage.getItem(DELETED_KEY), accountDeletedKeyBeforeImport,
+  "a guest tombstone restores the previously existing account value on rollback");
 assert.ok(guestImportOutboxFailure.storage.getItem(GUEST_KEY),
   "the guest snapshot remains durable after outbox persistence fails");
+assert.equal(guestImportOutboxFailure.storage.getItem(OUTBOX_KEY), null,
+  "a failed first outbox write does not leave a partial durable outbox");
 guestImportOutboxFailure.storage.failSetKeys.delete(OUTBOX_KEY);
 
 /* A user switch while the guest CAS is in flight must not clear the guest snapshot. */
