@@ -183,3 +183,10 @@ This follow-up does not copy external material or alter learner-facing curriculu
 The remaining four candidates have now had their default branches, commit snapshots, licence metadata and selected files inspected. The evidence and updated seven-repository classification are recorded in [Phase 2 verification](QUANT_MATH_REFERENCE_AUDIT_PHASE2_2026-12-26.md).
 
 The Quant Prep is the strongest breadth cross-check; Patrick's and Carlos-CaMa's repositories are computational supplements with AGPL-3.0 licences; cwzx/mqf is a much older C++ implementation project with no licence file found. The selected-file scope remains limited and does not certify any repository in full.
+
+
+## 10. Limitless gap register (2026-12-26)
+
+The source comparison has been mapped to current-main lesson owners and stable IDs in [the quant-mathematics gap register](QUANT_MATH_REFERENCE_GAP_REGISTER_2026-12-26.md). The highest-priority missing layer is a rigorous continuous-time stochastic-calculus progression: Itô integration/formula, SDE solution concepts, and theorem-level Girsanov/FTAP/Feynman–Kac assumptions. Existing Brownian motion, martingale, change-of-measure, Statistics and Linear Algebra material is explicitly classified so that future work does not duplicate owners or rely on stale “empty course” claims.
+
+This is a prioritized audit register, not an instruction to add all advanced topics immediately. Any additions must preserve current course ownership and pass the established mathematical quality standard.
