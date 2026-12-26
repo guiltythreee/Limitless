@@ -63,7 +63,7 @@ A standard implication under the usual hypotheses is that existence of a weak so
 
 ## 3. A standard existence and uniqueness theorem
 
-A useful sufficient theorem is the global Lipschitz and linear-growth criterion. In the time-homogeneous scalar case, suppose there are constants \(L,K<\infty\) such that for all \(x,y\in\mathbb R\) and \(t\in[0,T]\),
+A useful sufficient theorem is the global Lipschitz and linear-growth criterion. In the scalar case on a finite time horizon, suppose there are constants \(L,K<\infty\) such that for all \(x,y\in\mathbb R\) and \(t\in[0,T]\),
 \[
 |b(t,x)-b(t,y)|+|\sigma(t,x)-\sigma(t,y)|
 \le L|x-y|,
