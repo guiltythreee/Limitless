@@ -77,6 +77,16 @@ export async function openEpubViewer(host, {
     const selectionActions = el('div', { class: 'lc-epub-selection', hidden: true });
     const status = el('p', { class: 'lc-epub-status', role: 'status', 'aria-live': 'polite' });
     const title = el('div', { class: 'lc-epub-chapter-title' }, 'Loading book…');
+    const progress = el('progress', {
+      class: 'lc-epub-reading-progress',
+      max: 100,
+      value: 0,
+      role: 'progressbar',
+      'aria-label': 'Book reading progress',
+      'aria-valuetext': '0% read'
+    });
+    const progressLabel = el('span', { class: 'lc-epub-progress-label' }, '0%');
+    const progressRow = el('div', { class: 'lc-epub-progress-row' }, progress, progressLabel);
 
     const chapterSelect = el('select', { class: 'lc-epub-chapters', 'aria-label': 'Go to chapter' });
     chapterSelect.append(el('option', { value: '' }, 'Contents'));
@@ -123,7 +133,7 @@ export async function openEpubViewer(host, {
       el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('notes') }, 'Notes'),
       el('button', { type: 'button', class: 'lc-epub-tab', onclick: () => showWorkspace('markers') }, 'Markers'));
     const layout = el('div', { class: 'lc-epub-layout' }, reader, workspace);
-    host.replaceChildren(toolbar, title, selectionActions, status, tabs, layout);
+    host.replaceChildren(toolbar, title, progressRow, selectionActions, status, tabs, layout);
 
     rendition = book.renderTo(reader, {
       width: '100%',
@@ -354,17 +364,25 @@ export async function openEpubViewer(host, {
     rendition.on('relocated', location => {
       const start = location?.start;
       if (!start?.cfi) return;
-      title.textContent = start.href ? start.href.split('/').pop().split('#')[0] : 'Reading';
-      if (start.href) {
-        const matching = toc.find(item => item.href.split('#')[0] === start.href.split('#')[0]);
-        if (matching) chapterSelect.value = matching.href;
-      }
+      const matching = start.href
+        ? toc.find(item => item.href.split('#')[0] === start.href.split('#')[0])
+        : null;
+      title.textContent = matching?.label || (start.href ? start.href.split('/').pop().split('#')[0] : 'Reading');
+      if (matching) chapterSelect.value = matching.href;
+      const percentage = Number.isFinite(start.percentage)
+        ? Math.max(0, Math.min(1, start.percentage))
+        : 0;
+      const percentLabel = Math.round(percentage * 100);
+      progress.value = percentLabel;
+      progressLabel.textContent = percentLabel + '%';
+      progress.setAttribute('aria-valuenow', String(percentLabel));
+      progress.setAttribute('aria-valuetext', percentLabel + '% read');
       const position = {
         format: 'epub',
         cfi: start.cfi,
         href: start.href || '',
         spineIndex: Number.isInteger(start.index) ? start.index : 0,
-        percentage: Number.isFinite(start.percentage) ? start.percentage : 0
+        percentage
       };
       if (!saveReadingPosition(position)) status.textContent = 'Reading position could not be saved. Export a backup before closing this tab.';
     });
