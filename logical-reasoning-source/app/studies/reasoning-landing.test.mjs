@@ -39,4 +39,9 @@ for (const token of [
   assert.ok(css.includes(token), `Logical Reasoning visual layer includes ${token}`);
 }
 assert.ok(!css.includes("goldhi"), "the refreshed landing does not introduce gold hover styling");
+const coverage = readFileSync(resolve(root, "logical-reasoning-source/app/components/Coverage.tsx"), "utf8");
+assert.ok(!coverage.includes("pathways"), "Logical Reasoning coverage has no learner-facing route filters");
+assert.ok(!coverage.includes("area.status"), "Logical Reasoning coverage does not expose internal readiness labels");
+assert.ok(coverage.includes("area.scope"), "Logical Reasoning coverage retains substantive topic descriptions");
+
 console.log("Reasoning Archive landing visual contract: all assertions passed");
