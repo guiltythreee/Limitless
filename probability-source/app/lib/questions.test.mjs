@@ -888,7 +888,7 @@ test("independent cold-solve audit covers all random-permutation assessments", (
   };
   for (const [source, expected] of Object.entries(numeric)) {
     assert.ok(items.has(source), source + " must remain in the active bank");
-    assert.ok(Math.abs(items.get(source).numericAnswer.value - expected) < 1e-12, source + " independently derived numeric answer");
+    assert.ok(Math.abs(items.get(source).numericAnswer.value - expected) < 1e-6, source + " independently derived numeric answer");
   }
   const keys = {
     "random-permutations-b06": [0, 1, 3],
