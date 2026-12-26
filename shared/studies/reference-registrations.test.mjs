@@ -44,7 +44,7 @@ assert.equal(gameTheoryResolved?.route, "/game-theory/");
 assert.equal(gameTheoryResolved?.curriculumState?.curriculumReadiness, "partial");
 
 const probability = PROBABILITY_STUDIES_REGISTRATION;
-assert.equal(probability.pathways.length, 5);
+assert.deepEqual(probability.pathways, [], "Probability registers the complete subject without learner-facing study plans");
 assert.ok(probability.content.some((item) => item.id === "sample-space" && item.kind === "lesson"));
 const probabilityTopics = probability.content.filter((item) => item.kind === "topic");
 const probabilityLessons = probability.content.filter((item) => item.kind === "lesson");
@@ -162,10 +162,8 @@ for (const topic of PUBLISHED_CALCULUS_TOPICS) {
   assert.equal(lessonNode?.route, `/calculus/#topic-${topic.id}`, "existing Calculus hash routes must remain intact");
 }
 
-const probabilityAppearances = probability.pathways.reduce((sum, pathway) => sum + pathway.contentIds.length, 0);
-const probabilityUnique = uniquePathwayContentRefs([probability])
-  .filter((item) => item.disciplineId === "probability").length;
-assert.ok(probabilityUnique < probabilityAppearances, "overlapping pathways must reuse canonical Probability lessons");
+assert.equal(uniquePathwayContentRefs([probability]).filter((item) => item.disciplineId === "probability").length, 0,
+  "Probability does not publish pathway content references");
 
 const metallurgy = METALLURGY_STUDIES_REGISTRATION;
 const courses = metallurgy.content.filter((item) => item.kind === "course");
