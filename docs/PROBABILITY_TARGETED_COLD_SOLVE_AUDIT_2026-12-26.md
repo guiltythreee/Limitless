@@ -145,3 +145,30 @@ Both complete lesson banks were independently solved:
 | new-G07 | Gamma(2,1) prior plus eight counts over two unit intervals gives Gamma(10,3), mean 10/3. |
 
 **Updated targeted audit total: 84 questions across seven complete lesson banks.** This is still not a full-bank cold-solve of all 631 items.
+
+
+## 7. Occupancy and coupon collection — 19/19
+
+| Source | Independent derivation / result |
+|---|---|
+| occupancy-q3 | Birthday collision at 23 people is about 0.507, just over one half. |
+| occupancy-b05 | Four independent birthdays: 1−(365·364·363·362)/365⁴≈0.016356. |
+| occupancy-b06 | Five balls avoid a fixed bin with probability (2/3)⁵=32/243≈0.131687. |
+| coupon-collector-b04 | Five equally likely coupon types: 5H₅=137/12≈11.416667. |
+| coupon-collector-b05 | The stated upper bound is 10e⁻⁵≈0.067379. |
+| coupon-collector-b06 | Two types remain among six; expected additional waits are 6/2+6/1=9. |
+| new-P19 | Expected matching pairs among 23 people: C(23,2)/365=253/365≈0.693. |
+| new-N11 | Expected empty bins: 5(4/5)⁵≈1.6384. |
+| new-F12 | Expected rolls to see all six die faces: 6H₆≈14.7. |
+| new-F13 | Two independent deck orderings have a matching card at some position with probability 1−D₅₂/52!≈1−e⁻¹≈0.632. |
+| legacy-211 | Four draws from three equiprobable categories: (3⁴−3·2⁴+3)/3⁴=4/9. |
+| occupancy-b07 | Five balls into three bins, no bin empty: (3⁵−3·2⁵+3)/3⁵=50/81. |
+| occupancy-b08 | Four balls into three bins, exactly one empty: 3(2⁴−2)/3⁴=14/27. |
+| occupancy-b09 | Statements A, C and D are true; 23-person collision exceeds one half, the exponential approximation is valid for small n, and 366 people force a match. |
+| coupon-collector-b07 | Three types and three draws: P(T>3)=1−3!/3³=7/9. |
+| coupon-collector-b08 | Four types and four draws: P(T>4)=1−4!/4⁴=29/32. |
+| coupon-collector-b09 | E[T]=nHₙ; the final stage has mean n; stage waits increase; growth is n log n, not linear. |
+| new-F27 | Expected first-collision index is Σₖ₌₀³⁶⁵∏ⱼ₌₀ᵏ⁻¹(365−j)/365≈24.6166. |
+| new-K17 | Non-uniform coupon expectation by inclusion–exclusion: 2+3+6−6/5−3/2−2+1=7.3. |
+
+**Updated targeted audit total: 103 questions across eight complete lesson banks.** The new regression test independently checks the numeric targets, keyed choices, multi-select sets, the exact birthday collision-time expectation and the non-uniform coupon-collector expectation.
