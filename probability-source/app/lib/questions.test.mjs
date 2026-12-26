@@ -178,7 +178,7 @@ test("Gaussian and OU extensions retain their independently derived keys", () =>
   const promotedQuantAnswers = [
     ["standard jointly normal with correlation 0.6", 0],
     ["sharp Fréchet–Hoeffding bounds", 1],
-    ["IID Pareto observations", 1],
+    ["tail P(X>x)=(2/x)^3", 1],
     ["two states have probabilities 1/4 and 3/4", 2],
   ];
   for (const [fragment, answer] of promotedQuantAnswers) {
