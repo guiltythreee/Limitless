@@ -3886,6 +3886,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "market-making:lesson:lesson-7-options-market-making-volatility-quotes-greeks-and-inventory",
+        "kind": "lesson",
+        "title": "Lesson 7. Options market making: volatility quotes, Greeks and inventory",
+        "parentId": "market-making",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "execution-transaction-costs",
         "kind": "topic",
         "title": "Execution & Transaction Costs",
