@@ -50,6 +50,17 @@ function tocItemForLocation(toc, start, spine) {
   return toc.find(item => hrefMatches(item.href, start.href) || hrefMatches(item.href, spineHref)) || null;
 }
 
+function progressForLocation(start, spine) {
+  const reported = Number(start?.percentage);
+  if (Number.isFinite(reported) && reported > 0) return Math.max(0, Math.min(1, reported));
+  const spineItems = spine?.spineItems || [];
+  const linearItems = spineItems.filter(item => item.linear !== false && !item.properties?.includes('nav'));
+  const currentHref = Number.isInteger(start?.index) ? spineItems[start.index]?.href : start?.href;
+  const currentIndex = linearItems.findIndex(item => hrefMatches(item.href, currentHref) || hrefMatches(item.href, start?.href));
+  if (currentIndex < 0 || !linearItems.length) return Number.isFinite(reported) ? Math.max(0, Math.min(1, reported)) : 0;
+  return Math.max(0, Math.min(1, currentIndex / linearItems.length));
+}
+
 function highlightStyle(annotation) {
   return {
     fill: COLOR_HEX[annotation.color] || COLOR_HEX.yellow,
@@ -436,9 +447,7 @@ export async function openEpubViewer(host, {
       title.textContent = matching?.label || (start.href ? start.href.split('/').pop().split('#')[0] : 'Reading');
       if (matching) chapterSelect.value = matching.href;
       if (workspaceKind === 'contents') void renderWorkspace();
-      const percentage = Number.isFinite(start.percentage)
-        ? Math.max(0, Math.min(1, start.percentage))
-        : 0;
+      const percentage = progressForLocation(start, book.spine);
       const percentLabel = Math.round(percentage * 100);
       progress.value = percentLabel;
       progressLabel.textContent = percentLabel + '%';
