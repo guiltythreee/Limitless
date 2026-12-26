@@ -181,7 +181,7 @@
   const auth = root.limitlessSupabase?.auth;
   if (typeof auth?.onAuthStateChange === "function") {
     auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
+      if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
         root.setTimeout(() => refreshJudge0Availability(), 0);
       }
     });
