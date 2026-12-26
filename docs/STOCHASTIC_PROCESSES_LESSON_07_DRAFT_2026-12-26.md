@@ -13,9 +13,9 @@ By the Radon–Nikodym theorem, if $Q\ll P$ there is a nonnegative density $L_T=
 \[
 Z_t=E_P[L_T\mid\mathcal F_t],\qquad 0\leq t\leq T,
 \]
-is a $P$-martingale, with $Z_0=1$ when the initial sigma-field is trivial (more generally $Z_0=E_P[L_T\mid\mathcal F_0]$). If $L_T>0$ $P$-almost surely, the measures are equivalent. If $L_T$ can vanish, this construction gives absolute continuity but not equivalence.
+If $L_T>0$ $P$-almost surely, the measures are equivalent. If $P(L_T=0)>0$, then $Q\ll P$ still holds but $P\not\ll Q$, so equivalence fails.
 
-For an integrable $\mathcal F_t$-measurable random variable $X$, Bayes' formula takes the form
+For a $Q$-integrable $\mathcal F_t$-measurable random variable $X$ (equivalently, $E_P[Z_t|X|]<\infty$), Bayes' formula takes the form
 \[
 E_Q[X\mid\mathcal F_s]
 =\frac{E_P[Z_tX\mid\mathcal F_s]}{Z_s},
