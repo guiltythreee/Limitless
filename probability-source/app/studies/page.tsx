@@ -62,9 +62,6 @@ export default function ProbabilityStudiesLanding() {
           <div className="relative max-w-3xl">
             <h1 className="serif mt-3 text-5xl leading-none tracking-tight text-parchment md:text-7xl">Probability</h1>
             <p className="mt-5 max-w-2xl text-sm leading-7 text-dim md:text-base">From counting and probability rules to distributions, inference and stochastic processes.</p>
-            <Link href="/?lesson=counting#study" className="mt-6 inline-flex items-center gap-2 border border-gold/40 px-5 py-3 text-xs font-semibold uppercase tracking-[.12em] text-parchment transition hover:border-gold/80 hover:bg-gold/5">
-              Start Chapter 1 · Combinatorial Analysis <span className="text-gold">→</span>
-            </Link>
           </div>
         </section>
 
@@ -113,6 +110,10 @@ export default function ProbabilityStudiesLanding() {
             <h2 className="serif mt-3 text-2xl text-parchment">Continue learning</h2>
             <Link href={`/?lesson=${encodeURIComponent(nextLesson.id)}#study`} className="mt-5 flex items-center justify-between gap-3 border border-gold/30 p-4 transition hover:border-gold/70 hover:bg-gold/5">
               <span><span className="block text-[10px] text-dim">Next chapter</span><strong className="serif mt-1 block text-lg text-parchment">{nextLesson.title}</strong><span className="mt-2 block text-[10px] text-dim">Sequence {String(nextLesson.rank).padStart(2, "0")} · {nextLesson.minutes} min</span></span><span className="text-xl text-gold">→</span>
+            </Link>
+            <Link href="/?lesson=counting#study" className="mt-3 flex items-center justify-between gap-3 border border-gold/30 p-4 text-xs text-parchment transition hover:border-gold/70 hover:bg-gold/5">
+              <span><span className="block text-[10px] text-dim">Start at the beginning</span><strong className="mt-1 block">Chapter 1 · Combinatorial Analysis</strong></span>
+              <span className="text-gold">→</span>
             </Link>
           </article>
 
