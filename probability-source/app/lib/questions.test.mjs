@@ -251,7 +251,7 @@ test("Chapter 2 conditional probability and Bayes batch has eight unique, correc
   // Independent arithmetic checks for the new exact-answer models.
   assert.equal(0.6 * 0.5 * 0.2, 0.06);
   assert.ok(Math.abs((0.2 * 0.8 / 0.33) - (16 / 33)) < 1e-14);
-  assert.equal(0.25 / (0.25 + 0.4), 5 / 13);
+  assert.ok(Math.abs((0.25 / (0.25 + 0.4)) - (5 / 13)) < 1e-14);
   assert.equal(16 / (16 + 49), 16 / 65);
   assert.equal(0.5 * 0.1 + 0.3 * 0.4 + 0.2 * 0.8, 0.33);
 });
