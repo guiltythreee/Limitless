@@ -283,6 +283,32 @@ The condition \(\mathbb E\int_0^T H_t^2dt<\infty\) is a norm bound, not a measur
 
 A sufficient condition is that \(H\) is predictable and \(\mathbb E\int_0^T H_t^2dt<\infty\). Under the standard Brownian setup, progressive measurability with the same expected-energy condition is another standard admissible formulation. One must state the process class used by the chosen construction.
 
+**Independent second-method verification — bilinear extension from elementary predictable processes.** First take elementary predictable \\(H,G\\) on a common deterministic partition \\(0=t_0<\\cdots<t_n=T\\), with coefficients \\(H_i,G_i\\in\\mathcal F_{t_i}\\). Expanding both stochastic sums,
+\\[
+\\mathbb E[I_T(H)I_T(G)]
+=\\sum_{i,j}\\mathbb E[H_iG_j\\Delta_iW\\Delta_jW].
+\\]
+For \\(i<j\\), the factor \\(H_iG_j\\Delta_iW\\) is \\(\\mathcal F_{t_j}\\)-measurable, while \\(\\mathbb E[\\Delta_jW\\mid\\mathcal F_{t_j}]=0\\); hence that term vanishes. The case \\(j<i\\) is symmetric. On the diagonal, conditional variance and measurability give
+\\[
+\\mathbb E[H_iG_i(\\Delta_iW)^2]
+=\\Delta t_i\\,\\mathbb E[H_iG_i].
+\\]
+Summing proves the covariance identity for elementary integrands directly, without polarization.
+
+For general predictable square-integrable \\(H,G\\), choose elementary predictable approximations \\(H_n\\to H\\) and \\(G_n\\to G\\) in \\(L^2(dt\\times dP)\\). The isometry gives \\(I_T(H_n)\\to I_T(H)\\) and \\(I_T(G_n)\\to I_T(G)\\) in \\(L^2(\\Omega)\\). Their products converge in \\(L^1(\\Omega)\\), since
+\\[
+\\|I(H_n)I(G_n)-I(H)I(G)\\|_1
+\\leq\\|I(H_n)-I(H)\\|_2\\|I(G_n)\\|_2
++\\|I(H)\\|_2\\|I(G_n)-I(G)\\|_2\\to0.
+\\]
+Likewise the right-hand products converge in \\(L^1(dt\\times dP)\\):
+\\[
+\\|H_nG_n-HG\\|_1
+\\leq\\|H_n-H\\|_2\\|G_n\\|_2
++\\|H\\|_2\\|G_n-G\\|_2\\to0.
+\\]
+Passing to the limit proves the identity for the completed predictable \\(L^2\\) space. This second proof isolates the martingale-difference cancellation in the elementary construction and verifies both limiting passages explicitly.
+
 ### Problem 6 — Covariance identity
 
 For predictable \(H,G\) with finite expected energy, \(H+G\) and \(H-G\) also have finite expected energy. Polarization gives
