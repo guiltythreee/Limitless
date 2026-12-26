@@ -386,3 +386,20 @@ Both complete lesson banks were independently solved:
 | M48 | All four universal statements are checked; (IV) fails, e.g. A=B with P(A)=1/2 gives 1/2≤1/4, false. |
 
 **Updated targeted audit total: 229 questions across nineteen complete lesson banks.** The M31 change removes a duplicated lower-bound exercise and adds the sharp symmetric-difference range, derived from the Fréchet bounds.
+
+
+## 19. Sample spaces and equally likely elementary outcomes — 9/9
+
+| Source | Independent derivation / result |
+|---|---|
+| E89 | The unordered multiset {HT} represents two equally likely ordered toss sequences, HT and TH; probability 2/4=1/2. |
+| E7 | Six ordered dice pairs sum to 7. |
+| new-S01 | Exactly two heads among three fair tosses: C(3,2)/2³=3/8. |
+| new-S02 | Six doubles among 36 ordered outcomes: 1/6. |
+| new-S03 | Complement of all boys: 1−(1/2)³=7/8. |
+| new-S04 | With replacement, the second card matches the first rank with probability 4/52=1/13. |
+| E2 | The waiting-time sample space is positive integers together with ∞; the infinite-wait outcome has probability zero but belongs to the abstract sample space. |
+| E34 | Elementary ordered pairs are equiprobable; sum 2 has 1/36 while sum 7 has 6/36. |
+| M42 | The coarse partition {same,different} cannot distinguish the sum-7 subset inside “different”; the sample space is insufficient for that event. |
+
+**Updated targeted audit total: 238 questions across twenty complete lesson banks.** The regression test pins all nine keys and the relevant elementary-outcome counts.
