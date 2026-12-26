@@ -107,7 +107,7 @@ export default function Landing() {
           <a className="semester-back" href="../">← <span>Home</span></a>
           <div className="semester-brand">
             <span className="semester-brand-mark">⚗</span>
-            <div><strong>Metallurgy</strong><small>Programme courses · {COURSES.length} available</small></div>
+            <div><strong>Metallurgy</strong><small>{COURSES.length} courses available in the practice archive</small></div>
           </div>
           <div className="semester-sidebar-label">YEAR · SEMESTER</div>
           <div className="semester-year-list">
