@@ -1511,12 +1511,13 @@ test("Chapter 2 additions preserve every pre-existing question index", () => {
   assert.equal(questionByKey["total-probability:7"].item.source, "new-M02");
   assert.match(questionByKey["total-probability:7"].item.question, /three machines/i);
   assert.match(questionByKey["conditional-independence:9"].item.question, /disease has prevalence 2%/i);
+  assert.equal(questionByKey["conditional-independence:9"].item.numericAnswer.value, 0.289855);
   assert.match(questionByKey["conditional-independence:10"].item.question, /M_1.*M_2.*M_3/);
   assert.match(questionByKey["conditional-independence:11"].item.question, /two-headed/i);
   const covarianceIdentity = questionByKey["conditional-independence:27"].item;
   assert.equal(covarianceIdentity.source, "ch2-independence-05");
   assert.equal(covarianceIdentity.answer, 0);
-  assert.match(covarianceIdentity.explanation, /law of total covariance/i);
+  assert.match(covarianceIdentity.explanation, /p\(1-p\)\(a₁-a₀\)\(b₁-b₀\)/);
   assert.match(covarianceIdentity.explanation, /p\\(1-p\\)\\(a₁-a₀\\)\\(b₁-b₀\\)/);
   const p = 0.5, a1 = 0.9, a0 = 0.1, b1 = 0.9, b0 = 0.1;
   assert.ok(Math.abs(p * (1 - p) * (a1 - a0) * (b1 - b0) - 0.16) < 1e-12);
