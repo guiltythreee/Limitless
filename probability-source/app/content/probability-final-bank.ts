@@ -2632,14 +2632,14 @@ export const finalQuizBank: Record<string, QuizItem[]> =
       "source": "legacy-238"
     },
     {
-      "question": "A random permutation of 6 objects is chosen. What is the probability it has exactly 3 fixed points? Give your answer to 4 decimal places.",
+      "question": "A uniformly random permutation of 6 objects is chosen. What is the probability that its cycle decomposition contains exactly one 2-cycle and one 4-cycle? Give your answer to 4 decimal places.",
       "options": [],
       "answer": 0,
       "numericAnswer": {
-        "value": 0.055556,
+        "value": 0.125,
         "tolerance": 0.00005
       },
-      "explanation": "(C(6,3) D_3)/(720)=(1)/(18)≈0.0556. Step 1: Choose the 3 fixed positions: C(6,3)=20. Step 2: The other 3 must be deranged: D_3=2. Step 3: (20·2)/(720)=(40)/(720)=(1)/(18)≈0.0556.",
+      "explanation": "A permutation with cycle type (2,4) is formed by choosing the two elements in the 2-cycle, then arranging the remaining four elements into one 4-cycle. There are C(6,2)=15 choices for the 2-cycle. The remaining four elements have (4−1)!=6 distinct 4-cycles. Thus there are 15·6=90 such permutations out of 6!=720, giving probability 90/720=1/8=0.125. The factor (4−1)! rather than 4! accounts for cyclic rotations representing the same cycle.",
       "difficulty": "hard",
       "source": "random-permutations-b07"
     },
