@@ -276,6 +276,19 @@ export const QUANT_TOPIC_LABS = {
       "Make a fraction of the order flow informed, so that fills are followed by a price move against you. Report how much spread you need to break even."
     ],
     check: "Reservation price 99.6 and total spread about 1.69. The inventory-skewed maker should show clearly lower inventory variance, at similar or slightly lower mean profit."
+  }, {
+    title: "Options quotes and expiry-bucket risk",
+    solutionKey: "market-making-options",
+    time: "4 hours, Python 3 (numpy, scipy)",
+    goal: "Turn an expiry-specific volatility surface into tick-valid option quotes, then measure the risk that remains after delta hedging.",
+    tasks: [
+      "Implement a European call pricer and its delta, gamma and vega. Define a small synthetic surface across two expiries and three strikes; state clearly that it is a teaching surface, not a calibrated market surface.",
+      "For each option, quote one volatility point either side of theo. Reprice both endpoints exactly, convert them into prices and round the bid down and ask up to a 0.05 tick. Compare exact repricing with the local vega approximation.",
+      "Apply the supplied option positions and contract multiplier. Aggregate delta, gamma and vega by expiry, then calculate the underlying hedge that neutralises the portfolio delta without claiming that it removes gamma or volatility risk.",
+      "Calculate first-order scenario P&L for a parallel volatility move and for a non-parallel term-structure shock. Explain why the same net vega can produce different outcomes under different expiry shocks.",
+      "Apply a bounded expiry-specific volatility lean proportional to negative bucket vega. Check the sign: a short-vega bucket receives a positive volatility lean so option sellers are more likely to trade into the maker's bid."
+    ],
+    check: "For the supplied positions, portfolio delta is about −642.20 shares, so the local hedge is to buy 642 shares. Gamma is about −24.78 shares per dollar and vega is about −$144.44 per vol point, split into −$151.63 for three months and +$7.18 for nine months. A +1-point parallel volatility shock combined with a +$1 spot move gives a local gamma-plus-vega estimate near −$156.83 before theta and cross terms. A +2-point front / −1-point back shock gives about −$310.44. The front bucket should receive a positive lean; the back bucket a small negative lean."
   }],
   "execution-transaction-costs": [{
     title: "Impact, TWAP and an Almgren–Chriss schedule",
