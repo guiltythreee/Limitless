@@ -188,7 +188,7 @@ Validation boundary: the passing PR #580 workflow is historical implementation e
 - Coverage ledger: **35 areas** — 10 Core, 17 Elective, 7 Enrichment and 1 Planned.
 - Canonical catalogue: **63 lessons** — 32 Core, 24 Elective and 7 Enrichment.
 - All 63 published lessons map to exactly one coverage area; no duplicate or unresolved lesson references remain.
-- Active assessment bank: **639 items across 63 lessons** — 599 multiple-choice items (including 9 multi-select items) and 40 numeric-response items. The historical catalogue retains one archived MCQ and one archived numeric-response item.
+- Active assessment bank: **639 items across 63 lessons** — 599 multiple-choice items (including 9 multi-select items) and 40 numeric-response items. The historical catalogue retains two archived MCQs and one archived numeric-response item.
 - Current difficulty labels: 68 Easy, 314 Medium and 249 Hard. These are difficulty labels, not cognitive-demand categories; they do **not** establish the requested conceptual / routine / multi-step / unfamiliar-application / proof-counterexample / mixed-advanced distribution.
 - Five learning pathways are defined over the shared lesson catalogue. A new regression test checks that every lesson assigned to a coverage area is present in each pathway named by that area. The audit found and corrected 15 omissions; the current mismatch count is zero.
 
