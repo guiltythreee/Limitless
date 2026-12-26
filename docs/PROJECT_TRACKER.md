@@ -20,6 +20,7 @@
 - No learner progress, attempts, XP, storage keys, production exports or deployment changed in this documentation branch.
 
 ---
+
 # Current verified checkpoint — 26 December 2026 (Probability CI complete; semantic audit still open)
 
 **Verified main before this checkpoint:** `1624e7d8f588e90e46b36d6380750e48cccde808`. This section supersedes the earlier checkpoint below, which recorded the visual and open-source audits while they were still running.
