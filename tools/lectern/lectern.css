@@ -1125,3 +1125,47 @@ html[data-theme="light"] .bt-message {
   outline: 2px solid var(--gold-bright);
   outline-offset: 2px;
 }
+
+
+/* EPUB reading position: a quiet, accessible progress indicator beneath the chapter title. */
+.lc-epub-progress-row {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  max-width: 52rem;
+  padding: 0 .85rem .45rem;
+}
+.lc-epub-reading-progress {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: .32rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  appearance: none;
+  background: var(--surface-raised, rgba(255,255,255,.08));
+  color: var(--gold-bright);
+}
+.lc-epub-reading-progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--surface-raised, rgba(255,255,255,.08));
+}
+.lc-epub-reading-progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--gold-bright);
+}
+.lc-epub-reading-progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--gold-bright);
+}
+.lc-epub-progress-label {
+  min-width: 2.8rem;
+  color: var(--muted, #aaa);
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+@media (max-width: 560px) {
+  .lc-epub-progress-row { padding-inline: .65rem; }
+}
