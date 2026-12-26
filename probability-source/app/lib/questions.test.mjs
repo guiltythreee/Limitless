@@ -286,6 +286,9 @@ test("curation preserves legacy question keys and archives removed question hist
   const rewordedIndependence = allQuestions.find((question) => question.item.source === "independence-b09");
   assert.ok(rewordedIndependence);
   assert.equal(rewordedIndependence.key, "conditional-independence:16");
+  const clarifiedLikelihoodRatio = allQuestions.find((question) => question.item.source === "new-W23");
+  assert.ok(clarifiedLikelihoodRatio);
+  assert.equal(clarifiedLikelihoodRatio.key, "simpson-prosecutor:6");
 
   const archivedKeys = legacyArchivedQuestions.map((question) => question.key);
   assert.equal(new Set(archivedKeys).size, 51);
