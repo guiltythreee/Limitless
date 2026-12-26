@@ -1008,3 +1008,41 @@ test("independent cold-solve audit covers Bayes and Bayesian-inference lesson ba
   assert.equal((0.25 * 0 + 3) / 1.25, 2.4);
   assert.equal(10 / 3, 3.3333333333333335);
 });
+
+
+test("independent cold-solve audit covers occupancy and coupon-collector assessments", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const numeric = {
+    "occupancy-b05": 1 - (365 * 364 * 363 * 362) / 365 ** 4,
+    "occupancy-b06": (2 / 3) ** 5,
+    "coupon-collector-b04": 5 * (1 + 1 / 2 + 1 / 3 + 1 / 4 + 1 / 5),
+    "coupon-collector-b05": 10 * Math.exp(-5),
+    "coupon-collector-b06": 9,
+    "occupancy-b07": 50 / 81,
+    "occupancy-b08": 14 / 27,
+    "coupon-collector-b07": 7 / 9,
+    "coupon-collector-b08": 29 / 32
+  };
+  for (const [source, expected] of Object.entries(numeric)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.ok(Math.abs(items.get(source).numericAnswer.value - expected) < 1e-6, source + " independently derived numeric answer");
+  }
+  const keys = {
+    "occupancy-q3": 3, "new-P19": 2, "new-N11": 0, "new-F12": 1,
+    "new-F13": 2, "legacy-211": 0, "new-F27": 1, "new-K17": 2
+  };
+  for (const [source, expected] of Object.entries(keys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, expected, source + " independently derived answer");
+  }
+  assert.deepEqual(items.get("occupancy-b09").answers, [0, 2, 3]);
+  assert.deepEqual(items.get("coupon-collector-b09").answers, [0, 2, 3]);
+  let noCollision = 1;
+  let expectedCollisionTime = 0;
+  for (let k = 0; k <= 365; k++) {
+    if (k > 0) noCollision *= (365 - k + 1) / 365;
+    expectedCollisionTime += noCollision;
+  }
+  assert.ok(Math.abs(expectedCollisionTime - 24.6165858946) < 1e-9);
+  assert.ok(Math.abs((2 + 3 + 6 - 6 / 5 - 3 / 2 - 2 + 1) - 7.3) < 1e-12);
+});
