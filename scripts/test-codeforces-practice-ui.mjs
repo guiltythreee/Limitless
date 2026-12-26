@@ -30,7 +30,7 @@ assert.match(catalogue, /sortProblemRows\(rows, sort\)/, "default ordering retai
 assert.match(catalogue, /RECENT_CONTEST_WINDOW = 220/, "freshness follows a rolling contest window");
 assert.doesNotMatch(html, /Within each rating bracket: Core → Popular → Recent → Niche/, "internal curation ordering is not learner-facing copy");
 assert.doesNotMatch(html, /cf-curation-guide/, "curation guidance is not rendered in the problem explorer");
-const ratingStart = html.indexOf('<select id="cf-rating-preset">');
+const ratingStart = html.indexOf('<select id="cf-rating-preset"');
 const ratingEnd = html.indexOf('</select>', ratingStart);
 assert.ok(ratingStart >= 0 && ratingEnd > ratingStart, "the catalogue exposes rating brackets");
 const ratingPreset = html.slice(ratingStart, ratingEnd);
