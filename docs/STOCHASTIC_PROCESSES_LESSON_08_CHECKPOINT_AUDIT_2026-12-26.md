@@ -56,27 +56,36 @@ V_t=B_tE_Q[H/B_T\mid\mathcal F_t].
 \]
 Attainability is used to identify the terminal wealth with the claim. The true-martingale condition is used to invoke the conditional-expectation identity. A local-martingale property alone is not sufficient.
 
-## 6. A finite-state incomplete-market example
+## 6. Rank, null spaces and EMM uniqueness
 
-Take three states, cash, and one risky asset with
+Let \(A\in\mathbb R^{n\times d}\) be the matrix whose columns are the terminal payoff vectors of the \(d\) traded assets, including the cash numeraire. Let \(p_0\in\mathbb R^d\) be their time-zero price vector. A martingale-measure probability vector \(q\in\mathbb R^n\) satisfies
 \[
-S_0=1,\qquad S_1=(1/2,1,3/2).
+A^\top q=p_0,\qquad q_j>0\quad(j=1,\ldots,n).
 \]
-The EMM constraints are
-\[
-q_1+q_2+q_3=1,\qquad
-\tfrac12q_1+q_2+\tfrac32q_3=1.
-\]
-Subtracting gives \(q_1=q_3\), so
-\[
-(q_1,q_2,q_3)=(a,1-2a,a),\qquad 0<a<1/2.
-\]
-There are infinitely many strictly positive EMMs. For the nontraded payoff \(H=(1,0,0)\),
-\[
-E_Q[H]=q_1=a,
-\]
-which varies over \((0,1/2)\). The market is incomplete because cash and the one risky payoff do not span all three state-contingent payoffs.
+Assume one strictly positive solution \(q_0\) exists.
 
+If \(\operatorname{rank}(A)<n\), rank-nullity gives a nonzero \(z\in\ker(A^\top)\). Since the cash payoff is the all-ones column of \(A\),
+\[
+\mathbf1^\top z=0.
+\]
+For sufficiently small \(\varepsilon>0\), both
+\[
+q_+=q_0+\varepsilon z,\qquad q_-=q_0-\varepsilon z
+\]
+remain strictly positive. They satisfy
+\[
+A^\top q_\pm=A^\top q_0\pm\varepsilon A^\top z=p_0,
+\]
+so they are distinct EMM probability vectors. Taking the claim payoff \(H=z\in\mathbb R^n\),
+\[
+E_{Q_+}[H]-E_{Q_-}[H]
+=q_+^\top z-q_-^\top z
+=2\varepsilon\|z\|^2>0.
+\]
+Thus an unspanned claim can have different expectations under distinct EMMs.
+
+If \(\operatorname{rank}(A)=n\), then \(\ker(A^\top)=\{0\}\), so the linear EMM constraints have at most one solution. Under the assumed existence of a strictly positive solution, the EMM is unique. The traded payoff columns span the full \(n\)-dimensional state-claim space, so every state-contingent claim is attainable: the market is complete. This proves the finite-state rank/uniqueness relationship without relying on a second worked example.
+ 
 ## 7. Agreement on every state-contingent payoff forces equal EMMs
 
 For each state \(\omega_j\), consider the indicator payoff \(H_j=\mathbf1_{\{\omega_j\}}\). Its expectation under \(Q\) is exactly \(q_j\). If two EMMs \(Q\) and \(Q'\) agree on the expectation of every state-contingent payoff, then
