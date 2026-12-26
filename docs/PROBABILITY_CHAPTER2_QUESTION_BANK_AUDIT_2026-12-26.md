@@ -609,7 +609,7 @@ The item is retained at its original historical key and excluded from new practi
 - Active Probability bank: **638 questions** — 599 MCQ and 39 numeric-response.
 - Archived Probability questions: **10** — 8 MCQ and 2 numeric-response.
 - Active Chapter 2: **68 questions** — 21 Conditional, 25 Conditional Independence, 10 Total Probability, 12 Bayes.
-- Historical Chapter 2: **79 entries**, including 10 archived questions.
+- Historical Chapter 2: **78 entries**, including 10 archived questions.
 
 A regression test now confirms that `total-probability:9` remains resolvable through historical lookup but is excluded from active practice and progress counts. This retirement is a quality-driven reduction; no replacement was added merely to preserve a target count.
 
