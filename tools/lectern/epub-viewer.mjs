@@ -142,9 +142,16 @@ export async function openEpubViewer(host, {
       title.textContent = item.label;
       chapterSelect.value = item.href;
       await rendition.display(item.href);
-      // epub.js can report a CFI location before its href is normalized to the
-      // navigation document. Keep the chapter label and whole-book progress
-      // tied to the completed navigation request, then let relocations refine them.
+      // Continuous epub.js views can be present in the document before their
+      // section becomes the visible reading position. Scroll the manager's
+      // actual container to the selected view after it has been rendered.
+      const targetView = rendition.views().find(view => hrefMatches(view.section?.href, item.href));
+      if (targetView && rendition.manager?.scrollTo) {
+        const offset = targetView.offset();
+        rendition.manager.scrollTo(offset.left, offset.top, true);
+      }
+      // Keep the chapter label and whole-book progress tied to the completed
+      // navigation request, then let relocations refine them.
       title.textContent = item.label;
       chapterSelect.value = item.href;
       setReadingProgress(progress, progressForLocation(currentLocation(rendition), book.spine, item.href));
