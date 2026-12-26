@@ -244,3 +244,32 @@ These additions do not change the checkpoint count or its category labels. They 
 - Lesson 8 remains at twelve prompts and the course remains at 82. This is a prompt/solution numbering alignment, not an addition; no demand classification changes.
 - No learner registration, route, progress, assessment bank, merge, rebase or deployment was changed.
 
+
+
+## Deeper mathematical verification pass — Lessons 4–9 (2026-12-26)
+
+This pass independently rechecked representative derivations and theorem interfaces in the current lesson drafts and their solution audits. It is an algebraic/structural verification pass, not a substitute for checking every theorem against the final selected primary-source editions.
+
+### Checks that passed
+
+- **Lesson 4 — SDE solution concepts:** the delayed family for (dX_t=\sqrt{|X_t|}\,dt), (X_0=0), satisfies the integral equation; the Yamada–Watanabe modulus integral has the stated threshold; the OU integrating-factor solution and transition variance are consistent. The lesson correctly treats failure of a sufficient uniqueness test as inconclusive.
+- **Lesson 5 — CIR:** recomputed the scale and speed asymptotics at zero for (\nu=2\kappa\theta/\sigma^2). The accessibility integral is finite for (0<\nu<1); the scale divergence makes zero inaccessible for (\nu\ge1), including equality; the (\nu=0) speed mass is divergent and the absorbing zero state is treated separately. Rechecked Gamma shape/rate normalisation, moments, integrable density singularity, matched OU–CIR variance condition (\eta^2=\theta\sigma^2), and the robust calibration extrema (7/9) and (44/25).
+- **Lesson 7 — Girsanov:** rederived the scalar and vector drift signs from the density convention (\mathcal E(-\int\theta^\top dW)); checked the range condition and pseudoinverse/null-space family for vector drift targeting. The distinction between a true-martingale density and a positive local martingale, and between finite-horizon equivalence and an infinite-horizon extension, is correctly maintained.
+- **Lesson 8 — martingale pricing:** independently solved the three-state EMM constraints, obtaining (1/6<q_3<1/2) and the strict no-arbitrage price interval (10/7<V_0<40/21). The endpoints are not attained by equivalent measures. The affine-payoff test proves non-replicability. The rank/null-space argument correctly uses the cash column to force perturbations to sum to zero; full row rank spans the full finite-state claim space. The NFLVR statement keeps the sigma-martingale general theorem distinct from the locally bounded ELMM specialization.
+- **Lesson 9 — numerical methods:** recomputed the OU Euler invariant variance (V_h=\eta^2/(2\kappa-\kappa^2h)), its leading bias (\eta^2h/4+O(h^2)), and the exact centred advection–diffusion stability region (c^2\le2r,\ 0<r\le1/2). The weak-bias/Monte-Carlo balance gives the stated baseline cost (O(\varepsilon^{-3})). The Feynman–Kac argument correctly separates stopped martingale identities from the uniform-integrability/dominating condition needed to pass to the terminal expectation.
+
+### Audit metadata corrected
+
+- Lesson 5 solution-audit header now says **eleven retained checkpoints**, matching the current lesson draft and the eleven solution sections.
+- Lesson 7 solution-audit header now says **eleven retained checkpoints**, matching the current lesson draft and its eleven retained solution sections. Older twelve-prompt counts in historical notes refer to the pre-deduplication version and are not current coverage.
+
+### Remaining publication gates
+
+1. Verify the CIR existence/non-negative strong-solution theorem and the full scale/speed boundary classification against the final selected primary references, including boundary-extension conventions.
+2. Verify the precise Yamada–Watanabe and SDE theorem hypotheses for Lessons 4–5 against the chosen primary editions.
+3. Verify the exact Delbaen–Schachermayer NFLVR theorem formulation, admissibility convention, and finite/infinite-horizon scope against the source papers.
+4. Verify the selected Kloeden–Platen Milstein/Euler theorem hypotheses and the weak-order theorem's compact-state/smoothness assumptions against the exact edition used.
+5. Independently check every retained solution by a second method where appropriate; the representative checks above do not certify all 82 answers.
+6. Reconcile the PR branch with current main before any merge decision. GitHub currently reports the PR as not mergeable; no rebase or merge is authorized in this pass.
+
+No taxonomy registration, route, learner-facing publication, assessment migration, learner-progress change, merge, rebase, or production deployment occurred.
