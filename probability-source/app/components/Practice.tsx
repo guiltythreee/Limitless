@@ -59,6 +59,11 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
     [scopeKind, lessonId, lesson.rank],
   );
   const scopeLabel = scopeKind === "topic" ? lesson.title : scopeKind === "rank" ? `Sequence ${pad2(lesson.rank)}` : "All of probability";
+  const knownQuestions = Object.values(questionByKey).filter((q) =>
+    scopeKind === "topic" ? q.lessonId === lessonId : scopeKind === "rank" ? q.rank === lesson.rank : true,
+  );
+  const savedPool = knownQuestions.filter((q) => store.bookmarks.includes(q.key));
+  const mistakePool = knownQuestions.filter((q) => ["incorrect", "partial"].includes(statusOf(q.key)));
 
   function open(keys: string[], index: number, from: View) {
     const questions = keys.map((key) => questionByKey[key]).filter((question): question is Q => Boolean(question));
@@ -90,8 +95,8 @@ export default function Practice({ lessonId, initialView = "overview", initialDi
 
       <div className="mt-3">
         {view === "all" && <QuestionList pool={pool} title={scopeLabel} initialDifficulty={initialDifficulty} onOpen={(k, i) => open(k, i, "all")} />}
-        {view === "saved" && <QuestionList pool={pool.filter((q) => store.bookmarks.includes(q.key))} title="Bookmarked questions" empty="Nothing saved yet. Tap ☆ on a question to keep it here." onOpen={(k, i) => open(k, i, "saved")} />}
-        {view === "mistakes" && <><MistakeRevisionPanel attempts={store.attempts} /><QuestionList pool={pool.filter((q) => ["incorrect", "partial"].includes(statusOf(q.key)))} title="My mistakes (latest attempt not fully correct)" empty="No mistakes right now. Keep going." onOpen={(k, i) => open(k, i, "mistakes")} /></>}
+        {view === "saved" && <QuestionList pool={savedPool} title="Bookmarked questions" empty="Nothing saved yet. Tap ☆ on a question to keep it here." onOpen={(k, i) => open(k, i, "saved")} />}
+        {view === "mistakes" && <><MistakeRevisionPanel attempts={store.attempts} /><QuestionList pool={mistakePool} title="My mistakes (latest attempt not fully correct)" empty="No mistakes right now. Keep going." onOpen={(k, i) => open(k, i, "mistakes")} /></>}
 
         {view === "history" && (
           <section className="study-utility-panel">
@@ -286,6 +291,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
   const isFiltered = status !== "all" || diff !== "all";
   const activeControlCount = Number(status !== "all") + Number(diff !== "all") + Number(sort !== "order");
   const queuePool = pool;
+  const activeQueuePool = queuePool.filter((question) => !question.archived);
 
   const list = sort === "order" ? filtered : [...filtered].sort((a, b) => {
     const ta = latest[a.key]?.ts, tb = latest[b.key]?.ts;
@@ -298,7 +304,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
   // Filters narrow the visible list, not the player's queue: every question in the
   // selected scope remains reachable after opening any row. Chapter changes use Browse chapters.
 
-  const practiceQueue = sort === "order" ? queuePool : [...queuePool].sort((a, b) => {
+  const practiceQueue = sort === "order" ? activeQueuePool : [...activeQueuePool].sort((a, b) => {
     const ta = latest[a.key]?.ts, tb = latest[b.key]?.ts;
     if (ta === undefined && tb === undefined) return 0;
     if (ta === undefined) return 1;
@@ -354,7 +360,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
           const st: Status = latest[q.key]?.status ?? "unattempted";
           const n = store.attempts.filter((a) => a.q === q.key).length;
           return (
-            <button key={q.key} className="rowq study-utility-row study-utility-row--question" onClick={() => onOpen(practiceQueue.map((x) => x.key), Math.max(0, practiceQueue.findIndex((x) => x.key === q.key)))}>
+            <button key={q.key} disabled={q.archived} aria-label={q.archived ? "Archived question; historical data retained" : undefined} className={`rowq study-utility-row study-utility-row--question ${q.archived ? "cursor-not-allowed opacity-70" : ""}`} onClick={() => onOpen(practiceQueue.map((x) => x.key), Math.max(0, practiceQueue.findIndex((x) => x.key === q.key)))}>
               <span className="rn"><span>{i + 1}</span><span className={`mt-1 text-base leading-none ${MARKCLS[st]}`} title={st}>{MARK[st] || " "}</span></span>
               <span className="min-w-0">
                 <span className="clamp2 block text-[15px] leading-6 text-body"><Rich text={q.item.question} /></span>
@@ -362,7 +368,7 @@ function QuestionList({ pool, title, empty, onOpen, initialDifficulty = "all" }:
                   <span>{lessonTitle(q.lessonId)}</span>
                   <span className={`dbadge dbadge-${q.difficulty}`}>{DIFF_LABEL[q.difficulty]}</span>
                   {n > 0 && <span>{n} attempt{n > 1 ? "s" : ""}</span>}
-                  {store.bookmarks.includes(q.key) && <span className="text-gold">★ saved</span>}
+                  {store.bookmarks.includes(q.key) && <span className="text-gold">★ saved</span>}{store.drafts[q.key] && <span>Draft retained</span>}{q.archived && <span className="dbadge">Archived · history retained</span>}
                 </span>
               </span>
             </button>
