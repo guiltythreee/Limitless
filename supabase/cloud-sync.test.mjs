@@ -75,7 +75,7 @@ assert.match(schema, /enabled boolean not null default false/i,
   "fresh-install sync remains disabled until an explicit operator action");
 assert.match(restoreGenerationMigration, /enabled boolean not null default false/i,
   "the upgrade migration does not activate cross-device sync");
-assert.match(restoreGenerationMigration, /insert into public\\.cloud_sync_control \\(singleton, enabled\\) values \\(true, false\\)/i,
+assert.match(restoreGenerationMigration, /insert into public\.cloud_sync_control \(singleton, enabled\) values \(true, false\)/i,
   "the first restore-generation control row is inserted disabled");
 assert.match(schema, /revision bigint not null default 1/i,
   "existing cloud rows receive a monotonic server revision");
