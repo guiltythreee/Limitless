@@ -403,6 +403,7 @@ try {
     const workspace = document.querySelector(".lc-workspace").getBoundingClientRect();
     return {
       readerWidth: reader.width,
+      readerRight: reader.right,
       scrollRight: scroller.right,
       workspaceLeft: workspace.left,
       workspaceRight: workspace.right,
@@ -413,7 +414,7 @@ try {
   assert.ok(desktopAnnotationLayout.workspaceVisible &&
     desktopAnnotationLayout.workspaceWidth >= 280 &&
     desktopAnnotationLayout.scrollRight <= desktopAnnotationLayout.workspaceLeft + 1 &&
-    desktopAnnotationLayout.workspaceRight <= desktopAnnotationLayout.readerWidth + 1,
+    desktopAnnotationLayout.workspaceRight <= desktopAnnotationLayout.readerRight + 1,
     `desktop annotation mode should place a usable notes panel beside the reading canvas: ${JSON.stringify(desktopAnnotationLayout)}`);
   await resumePage.getByRole("button", { name: "Read", exact: true }).click();
   await resumePage.waitForFunction(() => !document.querySelector(".lc-reader")?.classList.contains("has-workspace"));
