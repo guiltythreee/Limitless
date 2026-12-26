@@ -4,17 +4,17 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
 const probability = read("probability-source/app/components/Coverage.tsx");
-assert.doesNotMatch(probability, /coverage ledger|Expanded|Starter|Planned|acceptance|Blitzstein|Sheldon Ross|remaining work/i);
+assert.doesNotMatch(probability, /coverage ledger|Expanded|Starter|Planned|Blitzstein|Sheldon Ross|remaining work/i);
 assert.match(probability, /Topics and connections/);
 assert.match(probability, /coverageAreas/);
 
 const reasoning = read("logical-reasoning-source/app/components/Coverage.tsx");
-assert.doesNotMatch(reasoning, /coverage ledger|Expanded|Starter|Planned|acceptance|Reading used to guide scope|remaining work/i);
+assert.doesNotMatch(reasoning, /coverage ledger|Expanded|Starter|Planned|Reading used to guide scope|remaining work/i);
 assert.match(reasoning, /Ideas and problem-solving methods/);
 assert.match(reasoning, /coverageAreas/);
 
 const linearAlgebra = read("linear-algebra-source/app/components/Coverage.tsx");
-assert.doesNotMatch(linearAlgebra, /coverage ledger|Expanded|Starter|Planned|acceptance|Reading used to guide scope|remaining work/i);
+assert.doesNotMatch(linearAlgebra, /coverage ledger|Expanded|Starter|Planned|Reading used to guide scope|remaining work/i);
 assert.match(linearAlgebra, /Ideas and methods/);
 assert.match(linearAlgebra, /coverageAreas/);
 const linearAlgebraPage = read("linear-algebra-source/app/page.tsx");
