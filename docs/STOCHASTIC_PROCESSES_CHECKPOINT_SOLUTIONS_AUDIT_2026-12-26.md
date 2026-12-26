@@ -346,19 +346,52 @@ X_t=X_0\exp\left((\alpha-\tfrac12\beta^2)t+\beta W_t\right).
 \]
 The right-hand side is strictly positive for every finite \(t\), almost surely. Itô's formula applied to this candidate verifies the original SDE. This positivity proves that the logarithmic transformation remains valid on every finite time interval; it is not assumed in advance.
 
-### Problem 4 — Correlated Brownian covariation
+### Problem 4 — Linear transforms of correlated Brownian motion
 
-By bilinearity of quadratic covariation,
+Let
 \[
-[X,Y]_t=[W^1+W^2,W^1]_t
-=[W^1]_t+[W^2,W^1]_t.
+X_t=aW_t^1+bW_t^2,\qquad
+Y_t=cW_t^1+dW_t^2,
 \]
-Since \([W^1]_t=t\) and \([W^2,W^1]_t=\rho t\),
+where \((W^1,W^2)\) is a two-dimensional Brownian motion with
 \[
-\boxed{d[X,Y]_t=(1+\rho)dt.}
+d[W^1]_t=d[W^2]_t=dt,\qquad
+d[W^1,W^2]_t=\rho\,dt.
 \]
-When \(\rho=0\), the independent-driver cross term vanishes but the shared \(W^1\) term remains, giving \(dt\). Positive or negative correlation changes the cross term by \(\rho dt\).
+Bilinearity of quadratic covariation gives
+\[
+\boxed{d[X]_t=(a^2+b^2+2ab\rho)dt,}
+\]
+\[
+\boxed{d[Y]_t=(c^2+d^2+2cd\rho)dt,}
+\]
+and
+\[
+\boxed{d[X,Y]_t=
+\bigl(ac+bd+(ad+bc)\rho\bigr)dt.}
+\]
+Thus zero cross-variation holds exactly when
+\[
+\boxed{ac+bd+(ad+bc)\rho=0.}
+\]
+This condition is an orthogonality relation under the covariance inner product induced by the driver covariance matrix; it is not generally the ordinary Euclidean condition \(ac+bd=0\).
 
+Write
+\[
+v_X=a^2+b^2+2ab\rho,\qquad
+v_Y=c^2+d^2+2cd\rho.
+\]
+When \(v_X,v_Y>0\), the normalized processes
+\[
+\widetilde X_t=X_t/\sqrt{v_X},\qquad
+\widetilde Y_t=Y_t/\sqrt{v_Y}
+\]
+are each standard Brownian motions. They are jointly Gaussian because they are deterministic linear transforms of the jointly Gaussian Brownian vector. Their cross-covariation rate is
+\[
+\frac{ac+bd+(ad+bc)\rho}{\sqrt{v_Xv_Y}}.
+\]
+If the cross-variation is zero, their joint covariance matrix is the identity at every time increment. Joint Gaussianity then implies independent increments across the two coordinates, so the normalized processes are independent standard Brownian motions. Without joint Gaussianity, zero covariance or zero cross-covariation alone does not establish independence.
+ 
 ### Problem 5 — Itô drift correction for \(f(x,y)=x^2y\)
 
 The derivatives are
