@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allQuestions, grade } from "./questions.ts";
+import { allQuestions, correctSet, grade, isMulti } from "./questions.ts";
 
 const fourDecimalQuestion = {
   question: "Give your answer to 4 decimal places.",
@@ -248,5 +248,44 @@ test("the active Probability bank retains valid, unique question structure", () 
       assert.equal(new Set(item.options).size, 4, item.question);
       assert.ok(Number.isInteger(item.answer) && item.answer >= 0 && item.answer < 4, item.question);
     }
+  }
+});
+
+
+test("all multi-select Probability items have explicit, valid answer sets and partial-credit grading", () => {
+  const expected = new Map([
+    ["occupancy-b09", [0, 2, 3]],
+    ["coupon-collector-b09", [0, 2, 3]],
+    ["random-permutations-b06", [0, 1, 3]],
+    ["conditional-b09", [0, 1, 3]],
+    ["independence-b03", [0, 1]],
+    ["repair-305", [0, 2, 3]],
+    ["independence-b09", [0, 2, 3]],
+    ["simpson-prosecutor-b06", [0, 1, 3]],
+    ["simpson-prosecutor-b09", [0, 1, 3]],
+  ]);
+  const multi = allQuestions.filter(({ item }) => /select all that apply/i.test(item.question));
+  assert.equal(multi.length, expected.size, "multi-select prompt inventory changed; review every affected key");
+
+  for (const { item } of multi) {
+    const source = item.source;
+    const answerSet = expected.get(source);
+    assert.ok(answerSet, "unreviewed multi-select item: " + source);
+    assert.deepEqual(item.answers, answerSet, source);
+    assert.deepEqual(correctSet(item), answerSet, source);
+    assert.equal(isMulti(item), true, source);
+    assert.deepEqual(grade(item, answerSet), { score: 1, status: "correct" }, source);
+    assert.equal(grade(item, answerSet.slice(0, -1)).status, "partial", source);
+    const wrong = [0, 1, 2, 3].find((index) => !answerSet.includes(index));
+    assert.deepEqual(grade(item, [wrong]), { score: 0, status: "incorrect" }, source);
+  }
+});
+
+test("every explicit multi-select key contains distinct in-range option indexes", () => {
+  for (const { item } of allQuestions) {
+    if (!item.answers) continue;
+    assert.ok(item.answers.length > 1, item.question);
+    assert.equal(new Set(item.answers).size, item.answers.length, item.question);
+    assert.ok(item.answers.every((index) => Number.isInteger(index) && index >= 0 && index < item.options.length), item.question);
   }
 });
