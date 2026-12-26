@@ -14,6 +14,12 @@ By the end of this lesson, a learner should be able to:
 5. Derive the geometric Brownian motion and Ornstein–Uhlenbeck solutions, checking each transformation with Itô's formula.
 6. Distinguish an explicit solution formula from a proof that the solution concept and hypotheses are satisfied.
 
+## Prerequisites and scope
+
+**Required:** Lessons 1–3; Probability: conditional-expectation, martingales, brownian-motion; Calculus: derivatives, taylor, integrals, odes.
+
+Learners must be able to apply Itô's formula and distinguish a true Itô integral from a merely local stochastic integral. This lesson introduces SDE solution concepts and sufficient existence/uniqueness conditions; it does not claim that the global Lipschitz theorem covers every diffusion.
+
 ## 1. From differential notation to an integral equation
 
 Consider the scalar SDE
