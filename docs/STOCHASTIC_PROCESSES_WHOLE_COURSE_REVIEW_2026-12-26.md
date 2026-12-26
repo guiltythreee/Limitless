@@ -90,16 +90,16 @@ The L2 predictable completion argument is structurally sound: the predictable si
 
 ## 3. Problem-bank audit
 
-There are **85 checkpoint prompts** across the nine drafts (5, 7, 7, 10, 10, 12, 12, 12 and 10 respectively). Independent solution audits exist for all nine lessons. This count establishes coverage, not quality or cognitive-demand balance.
+There are **82 retained checkpoint prompts** across the nine drafts (5, 6, 7, 10, 10, 11, 11, 12 and 10 respectively). Independent solution audits exist for all nine lessons. This count establishes coverage, not quality or cognitive-demand balance.
 
-### Clear redundancy candidates
+### Redundancy corrections made in this PR
 
-1. **Lesson 1 Problem 1 vs Lesson 2 Problem 1:** both ask learners to classify \(W_t\) and \(W_{t+h}\) as adapted/predictable relative to the Brownian filtration. Keep the foundational filtration diagnosis in Lesson 1; replace or remove the duplicate in Lesson 2.
-2. **Lesson 6 Problems 7 and 11:** both centre on the same Brownian first-passage stopping-time example and expectation-limit failure. Combine into one deeper problem that derives the truncated expectation identity and the tail/infinite-mean argument.
-3. **Lesson 7 Problems 4 and 11:** both test the same logical point that failure of Novikov does not imply failure of Girsanov. Keep one; use the freed slot for a distinct density-process or conditional Bayes calculation.
-4. **Lesson 8 Problems 2 and 6:** both ask for an incomplete finite-state market and non-unique EMM expectations. Retain one explicit construction; make the other a rank/null-space proof connecting payoff span, claim-space completeness and EMM uniqueness.
+1. **Lesson 1 Problem 1 vs Lesson 2 Problem 1:** removed the duplicate future-shifted Brownian predictability exercise from Lesson 2. Lesson 1 retains the foundational filtration diagnosis; Lesson 2 now focuses on integral construction, isometry, and the domain.
+2. **Lesson 6 Problems 7 and 11:** merged the tail/infinite-mean calculation into the Brownian first-passage problem and removed the repeated prompt. The corresponding duplicate solution section was removed.
+3. **Lesson 7 Problems 4 and 11:** removed the repeated Novikov-logic question; the retained question tests the sufficient-versus-necessary distinction. The solution audit was aligned.
+4. **Lesson 8 Problems 2 and 6:** replaced the second worked incomplete-market construction with a rank/null-space proof. It now derives the local family of strictly positive EMMs when payoff rank is below the number of states, and connects full rank to completeness and uniqueness. The solution audit contains the independent proof.
 
-These are removal/replacement candidates, not a quota exercise. Their matching solution-audit entries must be updated at the same time as any question change.
+The prompt changes and their matching solution-audit changes were committed together. No weak question was retained merely to meet a count.
 
 ### Cognitive-demand status
 
@@ -135,6 +135,6 @@ These are targets, not quotas. Do not preserve a weak question to satisfy a perc
 | Optional-sampling hypothesis precision | Needs tightening |
 | Continuous-time FTAP theorem specification | Publication blocker |
 | Numerical convergence/Feynman–Kac theorem precision | Publication blocker |
-| Problem-bank duplication and cognitive-demand audit | Publication blocker |
+| Problem-bank duplication pass | Corrected in this PR; cognitive-demand classification remains outstanding |
 
-**Decision:** retain the nine-unit architecture and continue technical corrections. Do not register or publish the subject yet. The next pass should pin primary theorem statements for Lessons 4, 6, 8 and 9, then resolve the four duplicate problem pairs and classify the remaining prompts by actual reasoning demand. No taxonomy, learner route, assessment registration, progress record or production deployment is authorized by this review.
+**Decision:** retain the nine-unit architecture and continue technical corrections. Do not register or publish the subject yet. The next pass should pin primary theorem statements for Lessons 4, 6, 8 and 9, then classify the remaining prompts by actual reasoning demand and finish theorem-source verification. No taxonomy, learner route, assessment registration, progress record or production deployment is authorized by this review.
