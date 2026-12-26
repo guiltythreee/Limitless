@@ -416,4 +416,13 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     "both the recent-priority and maximum-history windows roll forward with the live feed");
 }
 
-console.log("PASS Codeforces catalogue curation, rolling freshness, rating bands and exact-tag replacement contracts");
+const bulkToolbar = slice("  function updateBulkDownloadToolbar()", "  function render()");
+assert.match(bulkToolbar, /const count = state\\.bulkSelected\\.size;/,
+  "the bulk toolbar counts selections across all catalogue pages");
+const bulkHandler = slice("    $('cf-offline-download-selected')?.addEventListener", "    bindFilters();");
+assert.match(bulkHandler, /const selected = \\[\\.\\.\\.state\\.bulkSelected\\]/,
+  "bulk download resolves selected problem identities from canonical state, not the current page DOM");
+assert.match(bulkHandler, /state\\.bulkSelected\\.delete\\(problemKey\\(problem\\)\\)/,
+  "successful downloads clear their selection while failures remain retryable");
+
+console.log("PASS Codeforces catalogue curation, rolling freshness, rating bands and cross-page bulk selection contracts");
