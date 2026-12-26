@@ -190,6 +190,32 @@ Thus support and the third standardized moment already distinguish them.
 
 The same shape parameter is the Feller ratio. For \(\nu\ge1\), zero is inaccessible from an interior start; for \(0<\nu<1\), zero is attainable (regular, with the standard nonnegative CIR extension instantaneously reflecting). The OU process has constant nondegenerate additive noise on \(\mathbb R\), so zero is not a boundary of its state space and no corresponding boundary classification applies.
 
+### Independent verification of the matched stationary variances
+
+The density calculation above can be checked without using the Gamma normalization. For a stationary diffusion with sufficient moment integrability, the generator identity \(E[\mathcal L f(X)]=0\) applies to \(f(x)=x\) and \(f(x)=x^2\) (or to suitable truncations followed by justified limits).
+
+For OU,
+\[
+\mathcal L_{\mathrm{OU}}f(x)=\kappa(\theta-x)f'(x)+\frac{\eta^2}{2}f''(x).
+\]
+Taking \(f(x)=x\) gives \(E[X]=\theta\). Taking \(f(x)=x^2\) gives
+\[
+0=2\kappa\theta E[X]-2\kappa E[X^2]+\eta^2,
+\]
+so \(\operatorname{Var}(X)=\eta^2/(2\kappa)\).
+
+For CIR,
+\[
+\mathcal L_{\mathrm{CIR}}f(x)=\kappa(\theta-x)f'(x)+\frac{\sigma^2x}{2}f''(x).
+\]
+The same test functions give \(E[X]=\theta\) and
+\[
+0=(2\kappa\theta+\sigma^2)E[X]-2\kappa E[X^2],
+\]
+hence \(\operatorname{Var}(X)=\theta\sigma^2/(2\kappa)\). This independently confirms the matching relation \(\eta^2=\theta\sigma^2\). The generator argument checks only the first two moments; it does not replace the Gamma-density derivation or prove equality of distributions.
+
+
+
 ## 10. Degenerate case \(\theta=0\)
 
 When \(\theta=0\), the shape parameter \(\nu=2\kappa\theta/\sigma^2\) is zero, so the Gamma normalising constant \(\Gamma(\nu)\) is not defined and the positive-shape Gamma density does not apply. At \(X_t=0\), both coefficients vanish:
