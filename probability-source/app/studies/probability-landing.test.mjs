@@ -65,5 +65,6 @@ const coverage = readFileSync(resolve(root, "probability-source/app/components/C
 assert.ok(!coverage.includes("pathways"), "Probability coverage has no learner-facing route filters");
 assert.ok(!coverage.includes("area.status"), "Probability coverage does not expose internal readiness labels");
 assert.ok(coverage.includes("area.acceptance"), "Probability coverage retains substantive topic descriptions");
+assert.ok(coverage.includes("area.lessonIds.length > 0"), "Probability coverage does not expose future-only topics without lessons");
 
 console.log("Probability Archive landing visual contract: 17 assertions passed");
