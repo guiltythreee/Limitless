@@ -128,6 +128,8 @@ assert.match(codeforcesCss, /html\[data-theme="light"\] #cf-home-view \.cr-launc
 assert.match(gameTheoryHtml, /<div class="background-art" aria-hidden="true"><\/div>/);
 assert.match(gameTheoryHtml, /html\[data-theme="light"\] body\.gt\{[^}]*--l:var\(--ll-line\)/);
 assert.match(gameTheoryHtml, /html\[data-theme="light"\] body\.gt \.hero\{/);
+assert.match(gameTheoryHtml, /html\[data-theme="light"\] body\.gt \.brand,[\s\S]*?\.top-title strong\{\s*color:var\(--ll-ink\)!important;/);
+assert.match(codeforcesCss, /@media \(max-width: 720px\) \{\s*\.cr-topbar\s*\{\s*display: flex;[\s\S]*?\.cr-topbar nav\s*\{[\s\S]*?flex-wrap: wrap;/);
 assert.ok(downloadsHtml.includes("../theme.css") && downloadsHtml.includes("../site-theme.js"), "Downloads must use the global theme runtime");
 assert.match(downloadsHtml, /<div class="background-art" aria-hidden="true"><\/div>/);
 assert.match(downloadsHtml, /id="theme-toggle"/);
