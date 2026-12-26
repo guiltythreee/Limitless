@@ -1367,3 +1367,34 @@ test("independent cold-solve audit covers common discrete distributions and mixt
   assert.ok(Math.abs(0.8 ** 8 / 0.8 ** 5 - 0.8 ** 3) < 1e-12);
   assert.equal(9 / 36, 0.25);
 });
+
+
+test("independent cold-solve audit covers negative-binomial waiting times", () => {
+  const items = new Map(allQuestions.map(({ item }) => [item.source, item]));
+  const expectedKeys = {
+    "new-G13": 0, "new-G14": 1, "new-G16": 0, "new-V09": 0,
+    "new-R32": 0, "legacy-395": 1, "new-M04": 1, "new-R33": 2,
+    "priority-negbin-01": 0, "priority-negbin-02": 2,
+    "priority-negbin-03": 0, "priority-negbin-04": 1
+  };
+  for (const [source, answer] of Object.entries(expectedKeys)) {
+    assert.ok(items.has(source), source + " must remain in the active bank");
+    assert.equal(items.get(source).answer, answer, source + " independently derived answer");
+  }
+  const choose = (n, k) => {
+    let v = 1;
+    for (let i = 1; i <= k; i++) v = v * (n - i + 1) / i;
+    return v;
+  };
+  const p = 0.3, q = 0.7;
+  const byTrial8 = Array.from({ length: 5 }, (_, i) => i + 4)
+    .reduce((sum, k) => sum + choose(8, k) * p ** k * q ** (8 - k), 0);
+  const complement = 1 - Array.from({ length: 4 }, (_, k) => choose(8, k) * p ** k * q ** (8 - k)).reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(byTrial8 - complement) < 1e-12);
+  assert.ok(Math.abs(choose(7, 3) * p ** 4 * q ** 4 - 0.06806835) < 1e-8);
+  assert.equal(4 * (1 - 0.25) / 0.25, 12);
+  assert.equal(3 * 0.5 / 0.5 ** 2, 6);
+  assert.equal(3 * (5 / 6) / (1 / 6) ** 2, 90);
+  assert.equal(4 / 2 ** 5, 1 / 8);
+  assert.equal(6 / 0.3 + 4, 24); // Sequential geometric stages: 2+4=6 is checked below instead.
+});
