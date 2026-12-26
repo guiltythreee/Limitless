@@ -1,8 +1,24 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SEMESTER_FOUR_COURSES } from "../app/semester-four-courses.ts";
+import { DEGREE_COURSES, PROGRAMME_SEMESTER_PLAN } from "../app/degree-planner/catalog.ts";
+import { HUB_COURSES } from "../app/courses/hub-courses.ts";
 import { parseLessonFile } from "../app/platform/lesson-content.ts";
 import { readFileSync as readSource } from "node:fs";
+
+
+const semester3 = PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === 3);
+const semester4 = PROGRAMME_SEMESTER_PLAN.find((item) => item.semester === 4);
+assert.ok(semester3 && semester4, "Semesters 3 and 4 must exist in the canonical programme plan");
+assert.deepEqual(semester3.courseCodes, ["ME200", "WO200", "MT200", "MT201", "MT202", "MT203"]);
+assert.equal(semester3.courseCodes.reduce((sum, code) => sum + (DEGREE_COURSES.find((course) => course.code === code)?.credits ?? 0), 0), 18);
+assert.deepEqual(semester4.courseCodes, SEMESTER_FOUR_COURSES.map((course) => course.code));
+assert.equal(semester4.courseCodes.reduce((sum, code) => sum + (DEGREE_COURSES.find((course) => course.code === code)?.credits ?? 0), 0), 23);
+assert.deepEqual(HUB_COURSES.map((course) => course.code).sort(), ["MT200", "MT201", "MT202", "MT203", "WO200"].sort());
+assert.ok(HUB_COURSES.every((course) => course.capabilities.practice), "all five content-backed Semester 3 courses must retain their native practice capability");
+assert.ok(!HUB_COURSES.some((course) => course.code === "ME200"), "catalogue-only ME200 must not be registered as a content-backed course");
+const programmeLanding = readSource(new URL("../app/page.tsx", import.meta.url), "utf8");
+assert.ok(programmeLanding.includes("ME200 · SEMESTER 3") && programmeLanding.includes("semester-catalogue-only"), "ME200 must remain visible as a catalogue-only Semester 3 entry");
 
 let lessonCount = 0;
 let exampleCount = 0;
