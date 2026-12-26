@@ -37,12 +37,6 @@ export const rank04: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "What is the next term of 2, 6, 18, 54, …?", options: ["108", "162", "216", "72"], answer: 1, difficulty: "easy", explanation: "Each term is 3 times the previous one, so the next term is 54 × 3 = 162." },
-      { question: "What is the 10th term of the arithmetic sequence 4, 7, 10, …?", options: ["30", "31", "34", "37"], answer: 1, difficulty: "easy", explanation: "Here a₁ = 4 and d = 3, so a₁₀ = 4 + 9 × 3 = 31." },
-      { question: "A sequence has constant second differences. It is…", options: ["Arithmetic", "Geometric", "Quadratic in n", "Periodic"], answer: 2, difficulty: "medium", explanation: "Constant second differences mean the terms follow a quadratic in n. An arithmetic sequence has constant first differences instead." },
-      { question: "What is 1 + 2 + … + 100?", options: ["5000", "5050", "5100", "10100"], answer: 1, difficulty: "medium", explanation: "Use n(n + 1)/2 with n = 100: 100 × 101 / 2 = 5050." },
-      { question: "What is the next term of 1, 3, 7, 13, 21, …?", options: ["29", "31", "33", "34"], answer: 1, difficulty: "hard", explanation: "The first differences are 2, 4, 6, 8, so the next difference is 10 and the next term is 21 + 10 = 31." },
-      { question: "What is 1 + 2 + 4 + … + 2⁹?", options: ["1022", "1023", "1024", "2047"], answer: 1, difficulty: "hard", explanation: "This is a geometric sum with a = 1, r = 2 and 10 terms, so the sum is (2¹⁰ − 1)/(2 − 1) = 1023." }
     ]
   },
   {
@@ -80,10 +74,6 @@ export const rank04: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "What is 47 mod 5?", options: ["1", "2", "3", "4"], answer: 1, difficulty: "easy", explanation: "47 = 5 × 9 + 2, so the remainder is 2." },
-      { question: "The sum of two odd integers is always…", options: ["odd", "even", "a multiple of 4", "prime"], answer: 1, difficulty: "easy", explanation: "Odd + odd ≡ 1 + 1 ≡ 0 (mod 2), so the sum is even." },
-      { question: "What is the last digit of 7²⁰?", options: ["1", "3", "7", "9"], answer: 0, difficulty: "medium", explanation: "The powers of 7 end in 7, 9, 3, 1 with period 4. Since 20 is a multiple of 4, 7²⁰ ends in 1." },
-      { question: "What is the remainder when 2¹⁰⁰ is divided by 3?", options: ["0", "1", "2", "4"], answer: 1, difficulty: "medium", explanation: "2 ≡ −1 (mod 3), so 2¹⁰⁰ ≡ (−1)¹⁰⁰ = 1." },
       { question: "Which of these numbers cannot be written as a sum of two integer squares, by a modulo-4 argument?", options: ["34", "45", "39", "50"], answer: 2, difficulty: "hard", explanation: "39 ≡ 3 (mod 4), but a sum of two squares is 0, 1 or 2 modulo 4. The others work: 34 = 25 + 9, 45 = 36 + 9 and 50 = 25 + 25." },
       { question: "How many integers n with 0 ≤ n < 7 satisfy n² ≡ 2 (mod 7)?", options: ["0", "1", "2", "3"], answer: 2, difficulty: "hard", explanation: "The squares of 0 to 6 modulo 7 are 0, 1, 4, 2, 2, 4, 1. The value 2 appears for n = 3 and n = 4." }
     ]
@@ -123,8 +113,6 @@ export const rank04: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "Which of these numbers is divisible by 9?", options: ["4,321", "5,184", "6,203", "7,010"], answer: 1, difficulty: "easy", explanation: "The digit sum of 5,184 is 5 + 1 + 8 + 4 = 18, a multiple of 9. The other digit sums are 10, 11 and 8." },
-      { question: "A number is divisible by 4 when…", options: ["its last digit is even", "its last two digits form a multiple of 4", "its digit sum is a multiple of 4", "its last digit is 4"], answer: 1, difficulty: "easy", explanation: "Since 100 is a multiple of 4, only the last two digits matter." },
       { question: "Which digit d makes the number 72d divisible by both 3 and 5?", options: ["0", "3", "5", "6"], answer: 0, difficulty: "medium", explanation: "Divisibility by 5 needs d = 0 or 5. The digit sum 7 + 2 + d must be a multiple of 3: for d = 0 it is 9, for d = 5 it is 14. So d = 0." },
       { question: "Is 3,729 divisible by 11?", options: ["Yes: the alternating sum is 11", "No: the digit sum is 21", "Yes: because it is odd", "No: because it ends in 9"], answer: 0, difficulty: "medium", explanation: "From the right the alternating sum is 9 − 2 + 7 − 3 = 11, a multiple of 11. Indeed 3,729 = 11 × 339." },
       { question: "For how many digits d from 0 to 9 is the number 3d6 divisible by 6?", options: ["2", "3", "4", "5"], answer: 2, difficulty: "hard", explanation: "The number ends in 6, so it is even. It is divisible by 3 when 3 + d + 6 = 9 + d is a multiple of 3, which holds for d = 0, 3, 6 and 9: four digits." },

@@ -75,7 +75,7 @@ export const QUANT_CURRICULUM_MARKET_MICROSTRUCTURE = {
           { q: "Bid size 40 and ask size 10. Calculate queue imbalance.", a: "(40 - 10)/(40 + 10) = 0.6." },
           { q: "Bid 50 with size 20; ask 50.10 with size 60. Calculate micro-price.", a: "(50×60 + 50.10×20)/80 = 50.025." },
           { q: "Does a positive queue imbalance guarantee an upward price move?", a: "No. Orders can cancel, informed trades can arrive, hidden liquidity may matter and the statistic is only a conditional signal." },
-          { q: "What is the range of (B - A)/(B + A) for non-negative B and A with a positive sum?", a: "It is between -1 and 1 inclusive." },
+          { q: "A book has bid 100.00 × 30 and ask 100.10 × 10. A new sell cancellation removes 20 units from the bid. Calculate queue imbalance before and after, and explain why the change alone does not establish a price move.", a: "Initially I=(30-10)/(30+10)=0.5. After the cancellation, I=(10-10)/(10+10)=0. The displayed imbalance has moved to neutral, but this is a state statistic: new orders, hidden liquidity, trades and further cancellations can change the next event, so no deterministic price move follows." },
           { q: "Why should order-flow imbalance include cancellations as well as trades?", a: "A cancellation removes displayed supply or demand and changes the queue even though no trade occurs." }
         ]
       },
@@ -97,7 +97,7 @@ export const QUANT_CURRICULUM_MARKET_MICROSTRUCTURE = {
           { q: "A sell fills at 100.20 and the later mid is 100.25. What is its signed markout?", a: "100.20 - 100.25 = -0.05 per unit, an adverse move for the seller." },
           { q: "Why is a market touch not enough to model a passive fill?", a: "Orders ahead may consume the available trade volume, and the order may have arrived after the touch." },
           { q: "What should be reported alongside a high passive fill rate?", a: "Queue assumptions, fill timing and signed markouts, plus costs and results by market condition." },
-          { q: "If a buy has a positive markout, what happened?", a: "The later reference price is above the buy execution price, so the price move was favourable to the buyer." },
+          { q: "A passive buy fills 8 units at 50.00. The mid-price is 50.03 after 100 ms and 49.96 after one second. Calculate both signed markouts and explain why the horizon must be reported.", a: "The 100 ms markout is +0.03 per unit; the one-second markout is -0.04. The same fill looks favourable at the short horizon but adverse at the longer horizon, so markout horizon is part of the metric definition and should match the strategy's risk horizon." },
           { q: "Why is assuming every cancellation improves your queue position optimistic?", a: "The feed may not reveal which order was cancelled; the cancellation could have been behind the simulated order." }
         ]
       },
@@ -116,7 +116,7 @@ export const QUANT_CURRICULUM_MARKET_MICROSTRUCTURE = {
           { q: "What happens to the reservation price for the same inputs if q=-1?", a: "The adjustment changes sign. r = 100 - (-1)(0.1)(4)(1) = 100.4, above the mid, encouraging the short maker to buy back inventory." }
         ],
         exercises: [
-          { q: "A maker is long 10 units. Should the strategy generally make buying more or selling more attractive?", a: "Selling should become more attractive and further buying less attractive, so inventory can be reduced." },
+          { q: "A simplified reservation price is r=s-qγσ²τ. Let s=200, q=5, γ=0.02, σ=1.5 and τ=4. Calculate r. If volatility doubles with other inputs fixed, calculate the new r and explain the change.", a: "Initially the adjustment is 5×0.02×(1.5²)×4 = 0.9, so r=199.1. Doubling σ quadruples σ², making the adjustment 3.6 and r=196.4. The stronger downward skew reflects greater modeled inventory risk; the formula remains a stylised model, not a venue-independent optimum." },
           { q: "If σ doubles while other inputs remain fixed, how does the absolute reservation-price adjustment change in this simplified formula?", a: "It quadruples because volatility enters as σ²." },
           { q: "Why must the time units of σ and τ be consistent?", a: "Volatility scales with the square root of time. Inconsistent units change the risk adjustment by an invalid factor." },
           { q: "What should happen at a hard inventory limit?", a: "The strategy must enforce its predefined risk response, such as reducing or disabling the risky side, rather than continuing normal quoting." },

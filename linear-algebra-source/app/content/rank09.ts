@@ -42,7 +42,6 @@ export const rank09: Lesson[] = [
     ],
     quiz: [
       { question: "What is 3(1, −2) + (4, 0)?", options: ["(7, −2)", "(7, −6)", "(5, −2)", "(−1, −6)"], answer: 1, difficulty: "easy", explanation: "Scale first: 3(1, −2) = (3, −6). Then add (4, 0) entry by entry to get (7, −6)." },
-      { question: "The span of a single nonzero vector v in ℝ² is…", options: ["the whole plane", "a line through the origin", "a single point", "a line that need not pass through the origin"], answer: 1, difficulty: "easy", explanation: "The span is the set of all multiples t·v. These all lie on one line, and t = 0 puts the origin on it." },
       { question: "Which vector lies in span{(1, 0, 0), (0, 1, 0)} inside ℝ³?", options: ["(3, −2, 1)", "(0, 0, 1)", "(1, 1, 1)", "(3, −2, 0)"], answer: 3, difficulty: "medium", explanation: "Combinations a(1, 0, 0) + b(0, 1, 0) = (a, b, 0) always have third entry 0. Only (3, −2, 0) has that form." },
       { question: "Compute v · w for v = (2, −1, 3) and w = (1, 4, −2).", options: ["8", "0", "−8", "−4"], answer: 2, difficulty: "medium", explanation: "2·1 + (−1)·4 + 3·(−2) = 2 − 4 − 6 = −8." },
       { question: "For which value of k does b = (5, k) lie in span{(1, 2)}?", options: ["k = 5", "k = 7", "Every k works", "k = 10"], answer: 3, difficulty: "hard", explanation: "Vectors in the span have the form (t, 2t). The first entry 5 forces t = 5, so the second entry must be 10. Only k = 10 works." },
@@ -87,8 +86,6 @@ export const rank09: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "A system of linear equations can have…", options: ["only 0 or 1 solutions", "0, 1, or 2 solutions", "exactly one solution whenever it is square", "0, 1, or infinitely many solutions"], answer: 3, difficulty: "easy", explanation: "Solution sets of linear systems are empty, a single point, or infinite. Exactly two solutions can never happen, and a square system can still be inconsistent or have infinitely many solutions." },
-      { question: "In the column picture, Ax equals…", options: ["the sum of the rows of A, scaled by the entries of x", "a linear combination of the columns of A with weights x₁, …, xₙ", "the product of every entry of A with every entry of x", "the transpose of x multiplied on the left of A"], answer: 1, difficulty: "easy", explanation: "Writing A with columns a₁, …, aₙ gives Ax = x₁a₁ + … + xₙaₙ. The unknowns are the weights." },
       { question: "Solve x + 2y = 7 and 3x − y = 7.", options: ["x = 1, y = 3", "x = 2, y = 3", "x = 3, y = 2", "x = 7, y = 0"], answer: 2, difficulty: "medium", explanation: "From the second equation y = 3x − 7. Then x + 6x − 14 = 7, so x = 3 and y = 2. The other options satisfy only the first equation, not both." },
       { question: "After elimination, an augmented matrix contains the row [0 0 0 | 5]. What does this mean?", options: ["The system has a unique solution", "The system has no solution", "The system has infinitely many solutions", "The solution has x = 5"], answer: 1, difficulty: "medium", explanation: "That row states 0 = 5, which no choice of unknowns can satisfy, so the system is inconsistent." },
       { question: "For which k does x + y = 1, 2x + 2y = k have at least one solution?", options: ["Every k", "Every k except 2", "Only k = 0", "Only k = 2"], answer: 3, difficulty: "hard", explanation: "R₂ − 2R₁ gives 0 = k − 2. The system is consistent exactly when k = 2, and then it has infinitely many solutions." },
@@ -134,12 +131,9 @@ export const rank09: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "The rank of a matrix equals…", options: ["the number of rows in the matrix", "the number of pivots in its echelon form", "the number of columns in the matrix", "the number of nonzero entries in the matrix"], answer: 1, difficulty: "easy", explanation: "Rank is defined by the pivots left after row reduction. It does not depend on which echelon form you reach." },
-      { question: "A system has 4 unknowns and its RREF has 3 pivots. How many free variables are there?", options: ["1", "3", "4", "0"], answer: 0, difficulty: "easy", explanation: "Free variables = unknowns − pivots = 4 − 3 = 1." },
       { question: "For unknowns x, y, z the augmented RREF is [[1, 0, 2 | 3], [0, 1, −1 | 4]]. What is the general solution?", options: ["(3, 4, 0) + t(−2, 1, 1)", "(3, 4, 0) + t(2, −1, 1)", "(3, 4, 0) + t(2, 1, 1)", "(−3, −4, 0) + t(−2, 1, 1)"], answer: 0, difficulty: "medium", explanation: "z is free (set z = t). Then x = 3 − 2t and y = 4 + t, which is (3, 4, 0) + t(−2, 1, 1)." },
       { question: "A consistent system has 3 equations and 5 unknowns. What must be true?", options: ["It has a unique solution", "It has infinitely many solutions", "It has no solution", "It has exactly five solutions"], answer: 1, difficulty: "medium", explanation: "The rank is at most 3, so there are at least 5 − 3 = 2 free variables. A consistent system with a free variable has infinitely many solutions." },
       { question: "A is a 3 × 3 matrix of rank 2 and b lies in the span of its columns. The solution set of Ax = b is…", options: ["a single point", "a plane", "a line", "empty"], answer: 2, difficulty: "hard", explanation: "There are 3 − 2 = 1 free variable, so the solutions form a particular solution plus all multiples of one direction: a line. It is not empty because b is in the column span." },
-      { question: "A is a 3 × 4 matrix. Which statement about Ax = 0 is always true?", options: ["It has a nonzero solution", "It has only the zero solution", "It is inconsistent", "It has exactly one free variable"], answer: 0, difficulty: "hard", explanation: "The rank is at most 3, so there is at least 4 − 3 = 1 free variable, giving nonzero solutions. There might be more than one free variable, so “exactly one” is not guaranteed." }
     ]
   }
 ];

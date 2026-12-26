@@ -104,8 +104,9 @@ const types = read("app/content/pathways.ts").match(/export type PathwayId = ([^
 const declared = types ? [...types[1].matchAll(/"([^"]+)"/g)].map((item) => item[1]) : [];
 if (JSON.stringify([...declared].sort()) !== JSON.stringify([...pathwayIds].sort())) fail("PathwayId type must list exactly the pathway IDs.");
 
-// Lesson quality: worked examples, graded questions at every difficulty, valid answer indexes.
+// Lesson quality: worked examples and valid retained questions. There is no fixed quiz-count or per-lesson difficulty quota: weak questions are deleted, and genuine assessment gaps are reported.
 let questionTotal = 0;
+const underassessed = [];
 for (const lesson of lessons) {
   if (!lesson.title || !lesson.description || !lesson.objective) fail(lesson.id + " needs a title, description and objective.");
   if (lesson.body.length < 4) fail(lesson.id + " needs at least four theory paragraphs.");
@@ -114,19 +115,16 @@ for (const lesson of lessons) {
   for (const example of lesson.examples) {
     if (!example.problem || example.steps.length < 2) fail(lesson.id + " has a worked example without a problem and at least two steps.");
   }
-  if (lesson.quiz.length < 6) fail(lesson.id + " needs at least six graded questions.");
-  const counts = { easy: 0, medium: 0, hard: 0 };
+  if (lesson.quiz.length < 3) underassessed.push(lesson.id);
   for (const [index, q] of lesson.quiz.entries()) {
     const label = lesson.id + " question " + (index + 1);
     if (!["easy", "medium", "hard"].includes(q.difficulty)) fail(label + " needs an explicit difficulty.");
-    counts[q.difficulty]++;
     if (!Array.isArray(q.options) || q.options.length !== 4) fail(label + " must have exactly four options.");
     if (new Set(q.options).size !== q.options.length) fail(label + " has duplicate options.");
     if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length) fail(label + " has an answer index outside its options.");
     if (!q.explanation || q.explanation.length < 25) fail(label + " needs a real explanation.");
     questionTotal++;
   }
-  for (const level of ["easy", "medium", "hard"]) if (counts[level] < 2) fail(lesson.id + " needs at least two " + level + " questions.");
 }
 
 // Coverage ledger: valid status and pathway tags.
@@ -164,4 +162,5 @@ if (lessons.length === 0) fail("The curriculum must contain at least one lesson.
 const populated = [...new Set(lessons.map((lesson) => lesson.rank))].sort((a, b) => b - a);
 populated.forEach((rank, i) => { if (rank !== 9 - i) fail("Sequences with lessons must run continuously from 09; found a gap before " + rank + "."); });
 
+if (underassessed.length) console.warn("Assessment coverage gaps (fewer than three retained questions; not a failure): " + underassessed.join(", "));
 console.log("Linear Algebra curriculum valid: " + lessons.length + " lessons, " + questionTotal + " graded questions, " + pathways.length + " pathways, " + coverageAreas.length + " coverage areas.");

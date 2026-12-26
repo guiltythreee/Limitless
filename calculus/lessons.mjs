@@ -37,8 +37,6 @@ limits: { html: r`
 <h3>Common mistakes</h3>
 <p>Reading \(\frac00\) as 0 or 1. Checking only one side. Writing \(\infty-\infty=0\).</p>`,
 quiz: [
-[r`\(\lim_{x\to2}\frac{x^2-4}{x-2}\)`,["0","2","4","Does not exist"],2,r`Factor: \((x-2)(x+2)/(x-2)=x+2\to4\).`],
-[r`\(\lim_{x\to0}\frac{\sin 5x}{x}\)`,["1","5",r`\(1/5\)`,"0"],1,r`Write it as \(5\cdot\frac{\sin5x}{5x}\to5\).`],
 [r`\(\lim_{x\to0}\frac{\sqrt{x+4}-2}{x}\)`,[r`\(1/4\)`,r`\(1/2\)`,"0","4"],0,r`Multiply by the conjugate to get \(1/(\sqrt{x+4}+2)\to1/4\).`]]},
 continuity: { html: r`
 <h3>1. The picture</h3>
@@ -59,8 +57,6 @@ continuity: { html: r`
 <p><b>Example.</b> \(f(x)=x^3+x-1\): \(f(0)=-1\), \(f(1)=1\), so a root lies in \((0,1)\). Now \(f(0.5)=-0.375\), so it lies in \((0.5,1)\). Repeating this halving is the <b>bisection method</b>.</p>
 <p>The theorem needs continuity: \(1/x\) changes sign between \(-1\) and \(1\) but has no root.</p>`,
 quiz: [
-[r`Find \(k\) making \(f(x)=\frac{x^2-1}{x-1}\) for \(x\ne1\), \(f(1)=k\), continuous.`,["0","1","2","No such k"],2,r`The limit is \(x+1\to2\), so \(k=2\).`],
-[r`The floor function at \(x=1\) has which discontinuity?`,["Removable","Jump","Infinite","None"],1,"The left limit is 0 and the right limit is 1."],
 [r`Which interval must contain a root of \(x^3-x-2\)?`,["(−1, 0)","(0, 1)","(1, 2)","(2, 3)"],2,r`\(f(1)=-2\) and \(f(2)=4\) have opposite signs.`]]},
 derivatives: { html: r`
 <h3>1. From average to instant</h3>
@@ -76,8 +72,6 @@ derivatives: { html: r`
 <h3>5. Implicit differentiation</h3>
 <p>Differentiate both sides, treating \(y\) as a function of \(x\). From \(x^2+y^2=25\): \(2x+2yy'=0\), so \(y'=-x/y\).</p>`,
 quiz: [
-[r`Derivative of \(\sin(x^2)\)`,[r`\(\cos(x^2)\)`,r`\(2x\cos(x^2)\)`,r`\(2\sin x\cos x\)`,r`\(-2x\cos(x^2)\)`],1,r`Chain rule: outer \(\cos(x^2)\) times inner \(2x\).`],
-[r`Derivative of \(xe^x\)`,[r`\(e^x\)`,r`\(xe^{x-1}\)`,r`\((1+x)e^x\)`,r`\(xe^x\)`],2,r`Product rule: \(e^x+xe^x\).`],
 [r`Slope of \(x^2+y^2=25\) at \((3,4)\)`,[r`\(3/4\)`,r`\(-3/4\)`,r`\(-4/3\)`,r`\(4/3\)`],1,r`\(y'=-x/y=-3/4\).`]]},
 applications: { html: r`
 <h3>1. Sign of the derivative</h3>
@@ -93,9 +87,7 @@ applications: { html: r`
 <p>Name the variable, write the quantity, use the constraint to leave one variable, differentiate, check.</p>
 <p><b>Example.</b> Rectangle with perimeter 20: \(A=x(10-x)\), \(A'=10-2x=0\), so \(x=5\) and \(A=25\).</p>`,
 quiz: [
-[r`\(f(x)=x^3-3x\) has a local maximum at`,["x = 1","x = −1","x = 0","nowhere"],1,r`\(f'=3x^2-3=0\) at \(\pm1\); \(f''=6x<0\) at \(-1\).`],
-[r`Maximum of \(x^2\) on \([-1,3]\)`,["0","1","9","3"],2,"Compare −1, 0 and 3: values 1, 0, 9."],
-[r`For \(f=x^2\) on \([0,4]\), the mean value point \(c\) is`,["1","2","3","4"],1,r`Average slope is 4, and \(2c=4\).`]]}
+[r`Maximum of \(x^2\) on \([-1,3]\)`,["0","1","9","3"],2,"Compare −1, 0 and 3: values 1, 0, 9."]]},
 };
 
 // Publish only the reviewed extensions supplied for the Calculus section.

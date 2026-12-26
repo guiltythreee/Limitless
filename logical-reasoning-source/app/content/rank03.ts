@@ -37,11 +37,6 @@ export const rank03: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "A proof by induction has two required parts. They are…", options: ["A base case and an inductive step", "A counterexample and a proof", "Two different base cases", "A contradiction and a case split"], answer: 0, difficulty: "easy", explanation: "You prove the first case directly, then prove that each case implies the next." },
-      { question: "In the inductive step, what is the inductive hypothesis?", options: ["P(k + 1) is true", "P(k) is true for some k ≥ n₀", "P(n) is false", "The base case holds"], answer: 1, difficulty: "easy", explanation: "The hypothesis is the assumption that the statement holds for the current case k, which is then used to prove case k + 1." },
-      { question: "To prove 1 + 2 + … + n = n(n + 1)/2 by induction, after assuming it for n = k, what must you show for n = k + 1?", options: ["1 + 2 + … + k = k(k + 1)/2", "1 + 2 + … + (k + 1) = (k + 1)(k + 2)/2", "1 + 2 + … + k = (k + 1)(k + 2)/2", "k + 1 = (k + 1)(k + 2)/2"], answer: 1, difficulty: "medium", explanation: "Replace n by k + 1 on both sides: the sum up to k + 1 must equal (k + 1)(k + 2)/2." },
-      { question: "Which is the base case check for proving 3ⁿ ≥ 2n + 1 for all n ≥ 1?", options: ["3⁰ ≥ 1", "3¹ ≥ 3", "3² ≥ 5", "3ⁿ ≥ 2n + 1 for some n"], answer: 1, difficulty: "medium", explanation: "The statement starts at n = 1, so the base case is 3¹ ≥ 2(1) + 1, that is 3 ≥ 3." },
-      { question: "To prove that 7ⁿ − 1 is divisible by 6, you assume 7ᵏ − 1 = 6m. Which expression correctly shows that 7ᵏ⁺¹ − 1 is divisible by 6?", options: ["6(7m + 1)", "6(6m + 1)", "7(6m)", "6m + 7"], answer: 0, difficulty: "hard", explanation: "7ᵏ⁺¹ − 1 = 7 · 7ᵏ − 1 = 7(6m + 1) − 1 = 42m + 6 = 6(7m + 1)." },
       { question: "The induction “proof” that all horses have the same colour fails because…", options: ["the base case n = 1 is false", "the inductive step is invalid when going from k = 1 to k + 1 = 2", "induction cannot be used for horses", "the hypothesis is never used"], answer: 1, difficulty: "hard", explanation: "The argument relies on two overlapping groups of horses sharing a horse. With two horses, the groups are single horses and do not overlap, so the step breaks there." }
     ]
   },
@@ -123,8 +118,6 @@ export const rank03: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "Strong induction assumes…", options: ["only P(k)", "P(m) for all m from the start up to k", "P(k + 1)", "¬P(k)"], answer: 1, difficulty: "easy", explanation: "The strong hypothesis uses every earlier case, not just the immediate predecessor." },
-      { question: "If an inductive step uses the two previous cases P(k − 1) and P(k), how many base cases are typically needed?", options: ["One", "Two", "Three", "None"], answer: 1, difficulty: "easy", explanation: "The first application of the step already needs two cases to exist." },
       { question: "In the postage proof for 4-cent and 5-cent stamps, which base cases are needed?", options: ["12 only", "12, 13, 14 and 15", "4 and 5", "16 only"], answer: 1, difficulty: "medium", explanation: "The step adds a 4-cent stamp to an amount that is 4 smaller, so four consecutive starting amounts are needed." },
       { question: "Which combination makes 17 cents from 4-cent and 5-cent stamps?", options: ["4 + 4 + 4 + 5", "4 + 5 + 5 + 5", "4 + 4 + 5 + 5", "5 + 5 + 5 + 5"], answer: 0, difficulty: "medium", explanation: "4 + 4 + 4 + 5 = 17. The other combinations give 19, 18 and 20." },
       { question: "With F₁ = F₂ = 1 and Fₙ = Fₙ₋₁ + Fₙ₋₂, what is F₁ + F₂ + … + F₈?", options: ["33", "54", "55", "88"], answer: 1, difficulty: "hard", explanation: "The terms are 1, 1, 2, 3, 5, 8, 13, 21 with sum 54, which equals F₁₀ − 1 = 55 − 1." },

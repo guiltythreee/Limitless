@@ -41,12 +41,7 @@ export const rank05: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "Vectors v and w are orthogonal when…", options: ["v · w = 0", "v = w", "‖v‖ = ‖w‖", "v + w = 0"], answer: 0, difficulty: "easy", explanation: "Orthogonal means perpendicular, which is exactly the condition that the dot product is zero." },
-      { question: "A set of vectors is orthonormal if it is orthogonal and…", options: ["every vector has all entries positive", "the vectors sum to zero", "there are exactly two vectors", "every vector has length 1"], answer: 3, difficulty: "easy", explanation: "Orthonormal means orthogonal plus unit length: qᵢ · qⱼ = 0 for i ≠ j and qᵢ · qᵢ = 1." },
-      { question: "If Q has orthonormal columns, then QᵀQ equals…", options: ["the matrix Q itself, unchanged", "the zero matrix, since columns are orthogonal", "the identity matrix", "the transpose Qᵀ, by symmetry"], answer: 2, difficulty: "medium", explanation: "The (i, j) entry of QᵀQ is the dot product of column i with column j, which is 1 on the diagonal and 0 elsewhere." },
       { question: "With q₁ = (3/5, 4/5) and q₂ = (−4/5, 3/5), what are the coordinates of x = (1, 3) relative to {q₁, q₂}?", options: ["(1, 3)", "(3, −1)", "(3, 1)", "(5, 0)"], answer: 2, difficulty: "medium", explanation: "x · q₁ = 3/5 + 12/5 = 3 and x · q₂ = −4/5 + 9/5 = 1. Check: 3q₁ + q₂ = (9/5 − 4/5, 12/5 + 3/5) = (1, 3)." },
-      { question: "W is a 2-dimensional subspace of ℝ⁵. What is dim W⊥?", options: ["2", "3", "5", "7"], answer: 1, difficulty: "hard", explanation: "dim W + dim W⊥ = 5, so dim W⊥ = 5 − 2 = 3." },
-      { question: "Which of these matrices is orthogonal?", options: ["[[1, 1], [1, −1]]", "[[1, 2], [2, 1]]", "[[3/5, −4/5], [4/5, 3/5]]", "[[1, 0], [1, 1]]"], answer: 2, difficulty: "hard", explanation: "The first has orthogonal columns, but each has length √2, so QᵀQ = 2I rather than I. The second and fourth have non-orthogonal columns. The third has orthonormal columns, so QᵀQ = I." }
     ]
   },
   {
@@ -86,10 +81,7 @@ export const rank05: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "The orthogonal projection p of b onto a subspace S is the vector in S that is…", options: ["farthest from b", "closest to b", "parallel to b", "equal in length to b"], answer: 1, difficulty: "easy", explanation: "The projection is the nearest point of S to b, and the error b − p is perpendicular to S." },
-      { question: "Which property holds for every projection matrix P?", options: ["P² = 0", "P² = P", "P² = I", "P = −P"], answer: 1, difficulty: "easy", explanation: "Projecting a vector that is already in the subspace changes nothing, so applying P twice gives the same result as applying it once: P² = P." },
       { question: "What is the projection of b = (1, 3) onto the line through a = (1, 1)?", options: ["(2, 2)", "(1, 3)", "(4, 4)", "(1, 1)"], answer: 0, difficulty: "medium", explanation: "a · b = 4 and a · a = 2, so p = 2(1, 1) = (2, 2). The error (−1, 1) is perpendicular to (1, 1)." },
-      { question: "The normal equations for projecting b onto the column space of A are…", options: ["AAᵀx̂ = b", "Ax̂ = b", "AᵀAx̂ = b", "AᵀAx̂ = Aᵀb"], answer: 3, difficulty: "medium", explanation: "Requiring the error b − Ax̂ to be perpendicular to every column of A means Aᵀ(b − Ax̂) = 0, which rearranges to AᵀAx̂ = Aᵀb." },
       { question: "P projects onto a 3-dimensional subspace of ℝ⁵. What are rank P and rank(I − P)?", options: ["3 and 2", "3 and 3", "2 and 3", "5 and 0"], answer: 0, difficulty: "hard", explanation: "rank P = dim S = 3, and I − P projects onto S⊥, which has dimension 5 − 3 = 2." },
       { question: "‖b‖ = 5 and its projection onto a subspace has length 3. How far is b from the subspace?", options: ["2", "8", "√34", "4"], answer: 3, difficulty: "hard", explanation: "By Pythagoras, ‖e‖² = ‖b‖² − ‖p‖² = 25 − 9 = 16, so the distance is 4." }
     ]
@@ -131,12 +123,9 @@ export const rank05: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "Least squares chooses x to minimise…", options: ["‖b − Ax‖²", "‖x‖²", "‖Ax‖", "the number of violated equations"], answer: 0, difficulty: "easy", explanation: "It minimises the sum of squared residuals, the squared length of the error vector b − Ax." },
-      { question: "The normal equations are…", options: ["Ax̂ = b", "AAᵀx̂ = Ab", "AᵀAx̂ = Aᵀb", "AᵀAx̂ = b"], answer: 2, difficulty: "easy", explanation: "Setting the error perpendicular to the columns of A gives Aᵀ(b − Ax̂) = 0, which is AᵀAx̂ = Aᵀb." },
       { question: "To fit y = c + dt to the times t = 1, 2, 3, what is the matrix A (unknowns c and d)?", options: ["[[1, 1], [1, 2], [1, 3]]", "[[1, 1, 1], [1, 2, 3]]", "[[1, 1], [2, 2], [3, 3]]", "[[1, 0], [1, 1], [1, 2]]"], answer: 0, difficulty: "medium", explanation: "Each data point gives one row (1, tᵢ), so the columns are the all-ones vector for c and the vector of times for d." },
       { question: "What constant best fits the data (2, 4, 9) in the least-squares sense?", options: ["4", "5", "9", "15"], answer: 1, difficulty: "medium", explanation: "For a constant model A = (1, 1, 1)ᵀ, so x̂ = (Σb)/3 = 15/3 = 5, the mean. The median 4 minimises absolute error, not squared error." },
       { question: "A has independent columns and x̂ is the least-squares solution. What does the residual e = b − Ax̂ satisfy?", options: ["Ae = 0", "e lies in the column space of A", "e = b", "Aᵀe = 0"], answer: 3, difficulty: "hard", explanation: "The residual is perpendicular to every column of A, which is the statement Aᵀe = 0. It lies in the left null space, not the column space." },
-      { question: "In a least-squares fit that includes an intercept column of ones, the residuals sum to…", options: ["1", "n, the number of data points", "‖y‖", "0"], answer: 3, difficulty: "hard", explanation: "The residual vector is perpendicular to the all-ones column, and that dot product is exactly the sum of the residuals." }
     ]
   }
 ];

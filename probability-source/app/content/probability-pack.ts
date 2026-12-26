@@ -3,32 +3,45 @@ import type { Lesson } from "./types";
 /** New Sequence 07 lessons from the validated supplemental content pack. */
 export const probabilityPackLessons: Lesson[] = [
   {
-    id: "gamblers-ruin", rank: 7, title: "First-Step Analysis & Gambler's Ruin", minutes: 14,
-    description: "Use first-step analysis to solve a classic random-walk problem.",
-    objective: "Condition on the first move, derive a recurrence, and calculate the probability of reaching a target before ruin.",
+    id: "gamblers-ruin", rank: 7, title: "Absorbing Random Walks & Boundary Hitting", minutes: 22,
+    description: "Use first-step equations to analyze finite-state hitting probabilities and absorption times.",
+    objective: "Derive first-step equations, impose absorbing boundary conditions, and solve finite-state hitting and expected-time systems.",
     body: [
-      "First-step analysis solves a problem by conditioning on what happens first. After that first outcome, the remaining problem often has the same structure but a different starting state. Total probability combines the cases.",
-      "In the gambler's ruin model, a player starts with i units and bets one unit per round. Each round is a win with probability p and a loss with probability q = 1 − p. Play stops on reaching N units (success) or 0 units (ruin). Let rᵢ be the probability of reaching N before 0 from starting fortune i.",
-      "Condition on the first bet. A win moves the fortune to i + 1; a loss moves it to i − 1. Therefore rᵢ = p rᵢ₊₁ + q rᵢ₋₁, with boundary conditions r₀ = 0 and r_N = 1.",
-      "For a fair game, p = q = 1/2. The recurrence says each value is the average of its neighbours, so the solution is linear: rᵢ = i/N. The chance of reaching the target is proportional to the starting fortune.",
-      "For an unfair game with p ≠ 1/2, put ρ = q/p. The probability is rᵢ = (1 − ρⁱ)/(1 − ρᴺ). If the game is unfavourable (ρ > 1), the chance of reaching a distant target can become very small. The formula assumes independent rounds, fixed win probability, and unit-size bets."
+      "First-step analysis conditions on the next transition. The Markov property says that once the next state is known, the remaining hitting problem has the same structure as the original problem but begins from that new state. Summing over possible next states gives a linear equation.",
+      "Consider a finite Markov chain with two disjoint absorbing sets L and U and transient states T. Define hᵢ=Pᵢ(T_U<T_L), the probability of reaching U before L when starting from transient state i. The boundary values are h=0 on L and h=1 on U. For each transient state, hᵢ=ΣⱼPᵢⱼhⱼ, where the sum includes both transient and absorbing destinations.",
+      "Let Q be the transition matrix restricted to transient-to-transient moves, and let rᵢ be the one-step probability of entering U from transient state i. When absorption occurs with probability one, the hitting probabilities solve (I−Q)h=r. This is a finite linear system; its boundary terms are contained in r.",
+      "Expected absorption times use the same first-step partition. If tᵢ is the expected number of transitions before reaching either absorbing set, then tᵢ=1+Σⱼ∈T Pᵢⱼtⱼ, with t=0 on L∪U. In matrix form, (I−Q)t=1. The extra 1 counts the transition just taken.",
+      "For the simple symmetric nearest-neighbour walk on states 0,1,…,N with absorbing endpoints, hᵢ=(hᵢ₊₁+hᵢ₋₁)/2. Rearranging shows that successive differences hᵢ−hᵢ₋₁ are constant; the boundary values h₀=0 and h_N=1 therefore give hᵢ=i/N. This is a special case of the general first-step system.",
+      "A finite chain is absorbed almost surely from every transient state when there is no closed communicating class outside the absorbing sets. Equivalently, the transient transition matrix satisfies Qⁿ→0. If a closed class can trap the process, an absorbing state may exist without being reached from every starting state. Always check reachability before solving or interpreting the system."
     ],
     formulas: [
-      { label: "First-step recurrence", text: "rᵢ = p rᵢ₊₁ + q rᵢ₋₁;  r₀ = 0, r_N = 1" },
-      { label: "Fair game", text: "p = 1/2:  rᵢ = i/N" },
-      { label: "Unfair game", text: "p ≠ 1/2:  rᵢ = (1 − (q/p)ⁱ)/(1 − (q/p)ᴺ)" }
+      { label: "Hitting probability recurrence", text: "hᵢ = Σⱼ Pᵢⱼ hⱼ on transient states; h=0 on L, h=1 on U" },
+      { label: "Transient-state system", text: "(I−Q)h = r" },
+      { label: "Expected absorption time", text: "tᵢ = 1 + Σⱼ∈T Pᵢⱼtⱼ; t=0 on absorbing states" },
+      { label: "Expected-time system", text: "(I−Q)t = 1" },
+      { label: "Symmetric nearest-neighbour case", text: "hᵢ = i/N on {0,…,N} with absorbing endpoints" }
     ],
     examples: [
-      { title: "A fair target", problem: "You start with 3 units and play a fair game until you reach 10 units or 0. Find the probability of reaching 10.", steps: [
-        "For a fair game, rᵢ = i/N.",
-        "Here i = 3 and N = 10.",
-        "Thus r₃ = 3/10 = 0.3. The probability of ruin is 1 − 0.3 = 0.7."
+      { title: "A two-state hitting system", problem: "A finite chain has absorbing states L and U and transient states A and B. From A it moves to L or B with probability 1/2 each. From B it moves to A or U with probability 1/2 each. Find the probability of reaching U before L from A.", steps: [
+        "Let h_A and h_B be the required probabilities. The boundary values are h_L=0 and h_U=1.",
+        "First-step equations give h_A=(1/2)h_B and h_B=(1/2)h_A+(1/2).",
+        "Substitute the first equation into the second: h_B=(1/4)h_B+(1/2), so h_B=2/3 and h_A=1/3."
+      ] },
+      { title: "Expected time to absorption", problem: "For the same four-state chain, find the expected number of transitions before absorption when starting from A.", steps: [
+        "Let t_A and t_B be expected remaining transition counts. Each step is taken before the process can stop, so t_A=1+(1/2)t_B and t_B=1+(1/2)t_A.",
+        "Substitute: t_A=1+(1/2)(1+(1/2)t_A)=3/2+(1/4)t_A.",
+        "Thus (3/4)t_A=3/2 and t_A=2. By symmetry, t_B=2 as well."
+      ] },
+      { title: "A symmetric boundary problem", problem: "A symmetric nearest-neighbour process moves on states 0 through 6 and is absorbed at 0 or 6. Starting from state 4, find the probability of reaching 6 first.", steps: [
+        "For a symmetric walk, the first-step recurrence has zero second difference, so the hitting probability is linear in the starting state.",
+        "The boundary values are h_0=0 and h_6=1, giving h_i=i/6.",
+        "At state 4, h_4=4/6=2/3."
       ] }
     ],
     quiz: [
-      { question: "In a fair gambler's ruin game, you start with 2 units and the target is 8 units. What is the probability of reaching the target before ruin?", options: ["1/4", "1/2", "3/4", "1/8"], answer: 0, difficulty: "easy", explanation: "Answer (A). For a fair game rᵢ = i/N. Here r₂ = 2/8 = 1/4." },
-      { question: "A player starts with 1 unit, the target is 3 units, and p = 0.6. What is the probability of reaching the target before ruin?", options: ["9/19", "1/3", "0.6", "10/19"], answer: 0, difficulty: "medium", explanation: "Answer (A). Here q = 0.4 and ρ = q/p = 2/3. Thus r₁ = (1 − 2/3)/(1 − (2/3)³) = (1/3)/(19/27) = 9/19 ≈ 0.474." },
-      { question: "In first-step analysis for gambler's ruin, what do we condition on?", options: ["The final fortune", "The outcome of the first bet", "The total number of bets", "The target fortune"], answer: 1, difficulty: "easy", explanation: "Answer (B). The first bet moves the fortune to i + 1 or i − 1. The remaining game has the same structure from that new state." }
+      { question: "For a finite Markov chain, let hᵢ be the probability of reaching absorbing set U before absorbing set L. What equation holds at a transient state i?", options: ["hᵢ = 1 + Σⱼ Pᵢⱼhⱼ", "hᵢ = Σⱼ Pᵢⱼhⱼ", "hᵢ = P(i∈U)", "hᵢ = Σⱼ Pⱼᵢhⱼ"], answer: 1, difficulty: "medium", explanation: "Condition on the next state and apply the Markov property. The extra 1 belongs in an expected-time recurrence, not a hitting-probability recurrence; the other options confuse a boundary value or use incoming rather than outgoing transition probabilities." },
+      { question: "For hᵢ=Pᵢ(T_U<T_L), which boundary values are correct?", options: ["h=1 on L and h=0 on U", "h=0 on both sets", "h=0 on L and h=1 on U", "h=1 on both sets"], answer: 2, difficulty: "medium", explanation: "Starting in L means U is reached before L with probability zero; starting in U means the target has already been reached. The other assignments reverse or erase these boundary conditions." },
+      { question: "If Q is the transient-to-transient transition matrix and rᵢ is the one-step probability of entering U, which system gives the hitting probabilities?", options: ["(I+Q)h=r", "Qh=r", "(I−Qᵀ)h=r", "(I−Q)h=r"], answer: 3, difficulty: "hard", explanation: "The first-step equations are h=Qh+r, so rearranging gives (I−Q)h=r. The other matrices do not represent that equation under the stated row-transition convention." }
     ]
   },
   {

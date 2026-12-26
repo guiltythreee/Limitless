@@ -38,10 +38,6 @@ export const rank08: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "When is P → Q false?", options: ["When P is false", "When P is true and Q is false", "When both P and Q are false", "When P is false and Q is true"], answer: 1, difficulty: "easy", explanation: "A conditional fails only when the hypothesis is true and the conclusion is false." },
-      { question: "What is the contrapositive of “If it is a square, then it is a rectangle”?", options: ["If it is a rectangle, then it is a square", "If it is not a square, then it is not a rectangle", "If it is not a rectangle, then it is not a square", "It is a square and not a rectangle"], answer: 2, difficulty: "easy", explanation: "The contrapositive of P → Q is ¬Q → ¬P: swap the parts and negate both." },
-      { question: "Which statement is equivalent to P → Q?", options: ["Q → P", "¬P → ¬Q", "¬Q → ¬P", "P ∧ ¬Q"], answer: 2, difficulty: "medium", explanation: "Only the contrapositive is equivalent. Q → P is the converse and ¬P → ¬Q is the inverse; P ∧ ¬Q is the negation of P → Q." },
-      { question: "“You may enter only if you have a ticket.” Let E = you may enter and T = you have a ticket. Which symbolic form is correct?", options: ["T → E", "E → T", "E ↔ T", "¬E → T"], answer: 1, difficulty: "medium", explanation: "“E only if T” means that entering requires a ticket: E → T. Having a ticket is necessary, not sufficient." },
       { question: "Statement S: “If x² > 4 then x > 2.” Which value of x is a counterexample to S?", options: ["x = 3", "x = 1", "x = −3", "x = 2"], answer: 2, difficulty: "hard", explanation: "A counterexample makes the hypothesis true and the conclusion false. For x = −3 we have x² = 9 > 4 but x > 2 is false. For x = 3 both parts are true, for x = 1 and x = 2 the hypothesis is false." },
       { question: "P → Q is true. Which of the following can you conclude for certain?", options: ["If Q is true then P is true", "If P is false then Q is false", "If Q is false then P is false", "P and Q have the same truth value"], answer: 2, difficulty: "hard", explanation: "That is the contrapositive, ¬Q → ¬P. The other three claims use the converse, the inverse, or a biconditional, none of which follows from P → Q." }
     ]
@@ -82,9 +78,6 @@ export const rank08: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "An argument is valid when…", options: ["its premises are all true in reality", "its conclusion is true in reality", "the conclusion is true whenever all the premises are true", "it has at least two premises"], answer: 2, difficulty: "easy", explanation: "Validity is a property of form: no situation makes all premises true and the conclusion false." },
-      { question: "“If it snows, school closes. It snows. So school closes.” Which rule is this?", options: ["Modus tollens", "Modus ponens", "Disjunctive syllogism", "Affirming the consequent"], answer: 1, difficulty: "easy", explanation: "From P → Q and P, conclude Q: this is modus ponens." },
-      { question: "From P → Q and ¬Q you can validly conclude…", options: ["P", "Q", "¬P", "Nothing"], answer: 2, difficulty: "medium", explanation: "This is modus tollens: if the conclusion of a true conditional is false, the hypothesis must be false." },
       { question: "“If the alarm is armed, the door is locked. The door is locked. So the alarm is armed.” This argument is…", options: ["Valid by modus ponens", "Valid by modus tollens", "Invalid: it affirms the consequent", "Invalid: it denies the antecedent"], answer: 2, difficulty: "medium", explanation: "The premises are A → L and L, with conclusion A. A false and L true makes the premises true and the conclusion false, so it is invalid." },
       { question: "Premises: P ∨ Q, P → R, Q → R. Which conclusion follows validly?", options: ["R", "P", "Q", "¬R"], answer: 0, difficulty: "hard", explanation: "This is proof by cases. At least one of P, Q holds, and each leads to R, so R holds. Neither P nor Q is forced individually." },
       { question: "Premises: P → Q, Q → R, ¬R. Which of the following is NOT validly implied?", options: ["¬Q", "¬P", "P → R", "Q"], answer: 3, difficulty: "hard", explanation: "From Q → R and ¬R, modus tollens gives ¬Q; then P → Q gives ¬P; hypothetical syllogism gives P → R. Q itself is false, so it is not implied." }
@@ -125,8 +118,6 @@ export const rank08: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "“P only if Q” is symbolised as…", options: ["Q → P", "P → Q", "P ↔ Q", "¬P → Q"], answer: 1, difficulty: "easy", explanation: "“Only if” introduces a requirement: P can hold only when Q holds, so P → Q." },
-      { question: "In P → Q, the condition Q is…", options: ["sufficient for P", "necessary for P", "both necessary and sufficient", "neither"], answer: 1, difficulty: "easy", explanation: "If P holds then Q must hold, so Q is necessary for P." },
       { question: "“A number is divisible by 4” is ____ for “the number is even”.", options: ["necessary but not sufficient", "sufficient but not necessary", "both necessary and sufficient", "neither"], answer: 1, difficulty: "medium", explanation: "Divisible by 4 implies even, so it is sufficient. But 6 is even and not divisible by 4, so it is not necessary." },
       { question: "“I will go unless it rains.” It does not rain. What follows?", options: ["I will go", "I will not go", "Nothing follows", "It rains"], answer: 0, difficulty: "medium", explanation: "“G unless R” means ¬R → G. Since it does not rain, G follows." },
       { question: "Consider “A triangle is equilateral only if it is isosceles” and “A triangle is isosceles only if it is equilateral”. Which holds for triangles in general?", options: ["Only the first", "Only the second", "Both", "Neither"], answer: 0, difficulty: "hard", explanation: "Every equilateral triangle is isosceles, so the first statement holds. A triangle with two equal sides need not have three, so the second fails." },

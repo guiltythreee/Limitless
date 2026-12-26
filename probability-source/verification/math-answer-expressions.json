@@ -3,12 +3,6 @@
   "cases": [
     {
       "lesson_id": "axioms",
-      "source_id": "E12",
-      "expression": "1 - 0.3",
-      "tolerance": 1e-12
-    },
-    {
-      "lesson_id": "axioms",
       "source_id": "M27",
       "expression": "(5/36)/(1 - 25/36)"
     },
@@ -41,11 +35,6 @@
       "lesson_id": "combinations",
       "source_id": "M37",
       "expression": "20/216"
-    },
-    {
-      "lesson_id": "counting",
-      "source_id": "E68",
-      "expression": "4*3*2*1"
     },
     {
       "lesson_id": "counting",

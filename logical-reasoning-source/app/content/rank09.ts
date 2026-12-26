@@ -42,11 +42,6 @@ export const rank09: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "Which of the following is a statement in logic?", options: ["Please sit down.", "Is 9 a square number?", "9 is a square number.", "x is a square number."], answer: 2, difficulty: "easy", explanation: "“9 is a square number” is definitely true. The first is a command, the second a question, and the fourth is an open sentence with no truth value until x is chosen." },
-      { question: "If P is true and Q is false, what is the truth value of P ∨ Q?", options: ["False", "True", "Undefined", "It depends on the order"], answer: 1, difficulty: "easy", explanation: "The inclusive “or” is true when at least one part is true, and P is true." },
-      { question: "How many rows does the truth table of a compound statement built from four basic statements have?", options: ["8", "12", "16", "4"], answer: 2, difficulty: "medium", explanation: "Each basic statement doubles the number of rows, so there are 2⁴ = 16 rows." },
-      { question: "Which symbolic form means “neither P nor Q”?", options: ["¬P ∨ ¬Q", "¬(P ∧ Q)", "¬P ∧ ¬Q", "P ⊕ Q"], answer: 2, difficulty: "medium", explanation: "“Neither” means both fail, so ¬P ∧ ¬Q. The forms ¬P ∨ ¬Q and ¬(P ∧ Q) only say that at least one of them fails." },
-      { question: "For which truth values of P and Q is P ⊕ Q false?", options: ["Only when both are true", "Only when both are false", "Whenever P and Q have the same truth value", "Whenever P and Q have different truth values"], answer: 2, difficulty: "hard", explanation: "Exclusive or is true when exactly one part is true. It is therefore false when the two parts agree: both true or both false." },
       { question: "The statement (P ∧ Q) ∨ ¬P is false in exactly which case?", options: ["P true and Q false", "P false and Q true", "P false and Q false", "It is never false"], answer: 0, difficulty: "hard", explanation: "If P is false then ¬P is true, so the statement is true. If P is true the statement reduces to Q, so it is false only when Q is false. It is false only for P true, Q false." }
     ]
   },
@@ -86,8 +81,6 @@ export const rank09: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "By De Morgan’s law, ¬(P ∨ Q) is equivalent to which statement?", options: ["¬P ∨ ¬Q", "¬P ∧ ¬Q", "P ∧ Q", "¬P ∧ Q"], answer: 1, difficulty: "easy", explanation: "Negation flips the connective and negates both parts: ¬(P ∨ Q) ≡ ¬P ∧ ¬Q." },
-      { question: "What is ¬¬P equivalent to?", options: ["¬P", "P", "True", "False"], answer: 1, difficulty: "easy", explanation: "Two negations cancel: ¬¬P ≡ P." },
       { question: "Which statement is the negation of “The test passed and the build is green”?", options: ["The test failed and the build is not green", "The test passed or the build is green", "The test failed or the build is not green", "The test failed and the build is green"], answer: 2, difficulty: "medium", explanation: "The statement is T ∧ G. Its negation is ¬T ∨ ¬G: at least one of the two conditions failed." },
       { question: "Three of these statements are equivalent. Which one is the odd one out?", options: ["¬(P ∧ Q)", "¬P ∨ ¬Q", "¬(Q ∧ P)", "¬P ∧ ¬Q"], answer: 3, difficulty: "medium", explanation: "The first three all say that at least one of P, Q is false. ¬P ∧ ¬Q says both are false, which is stronger." },
       { question: "Which statement is equivalent to P ∧ (Q ∨ R)?", options: ["(P ∧ Q) ∨ R", "(P ∧ Q) ∨ (P ∧ R)", "(P ∨ Q) ∧ (P ∨ R)", "P ∨ (Q ∧ R)"], answer: 1, difficulty: "hard", explanation: "This is the distributive law. The first option differs when P is false and R is true; the last two are equivalent to P ∨ (Q ∧ R), which differs when P is false and Q and R are true." },

@@ -37,11 +37,7 @@ export const rank00: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "How many outcomes can a single weighing on a balance scale have?", options: ["2", "3", "4", "It depends on the coins"], answer: 1, difficulty: "easy", explanation: "The scale tips left, tips right or balances: three outcomes." },
-      { question: "At minimum, how many yes/no questions are needed to pick out one of 8 equally possible items?", options: ["2", "3", "4", "8"], answer: 1, difficulty: "easy", explanation: "k questions distinguish 2ᵏ items, and 2³ = 8." },
       { question: "One of 27 coins is heavier. What is the least number of weighings that guarantees finding it?", options: ["2", "3", "4", "9"], answer: 1, difficulty: "medium", explanation: "Two weighings give only 3² = 9 outcomes, while three give 3³ = 27, exactly enough." },
-      { question: "One of 28 coins is heavier. What is the least number of weighings that guarantees finding it?", options: ["3", "4", "5", "28"], answer: 1, difficulty: "medium", explanation: "Three weighings give at most 27 outcomes, which is fewer than 28 cases, so four weighings are needed." },
-      { question: "What is the least number of yes/no questions that always identifies a chosen card from a 52-card deck?", options: ["5", "6", "26", "52"], answer: 1, difficulty: "hard", explanation: "2⁵ = 32 is less than 52 and 2⁶ = 64 is at least 52, so 6 questions are needed." },
       { question: "One of 12 coins is either heavier or lighter, you do not know which, and you must find it and say which. What is the smallest number of weighings that the information count alone allows?", options: ["2", "3", "4", "12"], answer: 1, difficulty: "hard", explanation: "There are 12 × 2 = 24 cases. Two weighings give only 9 outcomes, while three give 27 ≥ 24, so counting allows 3." }
     ]
   },
@@ -123,10 +119,8 @@ export const rank00: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "In the line-of-prisoners strategy, what does the first speaker announce?", options: ["Their own hat colour", "The parity of the black hats they see", "The number of white hats", "Nothing"], answer: 1, difficulty: "easy", explanation: "The parity of the hats in front is the information that everyone else decodes." },
       { question: "In the two-person puzzle, A guesses “same colour as B” and B guesses “different from A”. How many guesses are correct?", options: ["0", "Exactly 1", "Exactly 2", "It depends on the hats"], answer: 1, difficulty: "easy", explanation: "If the hats match, A is right and B is wrong. If they differ, B is right and A is wrong." },
       { question: "With 20 prisoners using the parity strategy, at least how many are guaranteed to survive?", options: ["10", "19", "20", "1"], answer: 1, difficulty: "medium", explanation: "Everyone except the first speaker survives for certain." },
-      { question: "The first prisoner sees 6 black hats and announces “black” for an even number and “white” for an odd number. What does he say?", options: ["White", "Black", "He cannot decide", "He says nothing"], answer: 1, difficulty: "medium", explanation: "6 is even, so he announces “black”." },
       { question: "P1 (back), P2 and P3 (front). P1 announces “black”, meaning an even number of black hats in front of him. P2 sees P3 wearing black. What is P2’s own hat?", options: ["Black", "White", "It cannot be determined", "It depends on P1’s hat"], answer: 0, difficulty: "hard", explanation: "P2 and P3 together have an even number of black hats. P3 is black, so P2 must be black too." },
       { question: "P1 announces that there is an odd number of black hats in front of him. P2 sees P3 in white and P4 in black. What is P2’s own hat?", options: ["Black", "White", "It cannot be determined", "The same as P1’s"], answer: 1, difficulty: "hard", explanation: "The hats of P2, P3 and P4 contain an odd number of black hats. P3 and P4 contribute one black hat, so P2 must not be black." }
     ]

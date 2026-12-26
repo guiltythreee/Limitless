@@ -47,11 +47,7 @@ export const rank02: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "The eigenvalues of a real symmetric matrix are…", options: ["always real", "always positive", "always integers", "always distinct"], answer: 0, difficulty: "easy", explanation: "Real eigenvalues are part of the spectral theorem. They can be negative, zero or repeated." },
-      { question: "The spectral theorem says a real symmetric matrix S can be written as…", options: ["QΛQᵀ with Q orthogonal and Λ diagonal", "LU with L lower and U upper triangular", "QR with R upper triangular", "PDP⁻¹ with P any invertible matrix"], answer: 0, difficulty: "easy", explanation: "S = QΛQᵀ: orthonormal eigenvectors in Q and eigenvalues in Λ. Because Q⁻¹ = Qᵀ, it is a special case of PDP⁻¹." },
-      { question: "Eigenvectors of a symmetric matrix belonging to different eigenvalues are…", options: ["parallel", "orthogonal", "equal", "linearly dependent"], answer: 1, difficulty: "medium", explanation: "From λ(v · w) = μ(v · w) with λ ≠ μ we get v · w = 0." },
       { question: "What are the eigenvalues of S = [[2, 1], [1, 2]]?", options: ["2 and 1", "3 and 1", "4 and 0", "3 and 2"], answer: 1, difficulty: "medium", explanation: "The trace is 4 and the determinant is 3, so λ² − 4λ + 3 = 0, giving λ = 3 and λ = 1." },
-      { question: "In S = Σ λᵢqᵢqᵢᵀ, each matrix qᵢqᵢᵀ is…", options: ["a rank-one projection onto the direction qᵢ", "the identity matrix on the whole space", "the zero matrix, because qᵢ has length one", "a copy of S acting only along the direction qᵢ"], answer: 0, difficulty: "hard", explanation: "For a unit vector qᵢ, the matrix qᵢqᵢᵀ projects onto the line through qᵢ and has rank 1." },
       { question: "Which of these matrices cannot be orthogonally diagonalised?", options: ["[[2, 1], [1, 2]]", "[[1, 0], [0, 5]]", "[[1, 1], [0, 1]]", "[[0, 1], [1, 0]]"], answer: 2, difficulty: "hard", explanation: "Only symmetric matrices can be orthogonally diagonalised, and [[1, 1], [0, 1]] is not symmetric (it is not even diagonalisable)." }
     ]
   },
@@ -91,12 +87,9 @@ export const rank02: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "A symmetric matrix S is positive definite if…", options: ["all entries of S are positive", "det S > 0", "xᵀSx > 0 for every nonzero x", "S has no zero entries"], answer: 2, difficulty: "easy", explanation: "That is the definition. A positive determinant alone is not enough (two negative eigenvalues also give a positive determinant), and positive entries do not guarantee it." },
-      { question: "A symmetric positive definite matrix has eigenvalues that are…", options: ["all nonnegative with at least one zero", "of mixed signs", "all equal", "all positive"], answer: 3, difficulty: "easy", explanation: "xᵀSx = Σ λᵢ(qᵢ · x)², which is positive for all x ≠ 0 exactly when every λᵢ > 0." },
       { question: "How is S = [[2, 1], [1, 2]] classified?", options: ["Indefinite", "Negative definite", "Positive definite", "Positive semidefinite but not definite"], answer: 2, difficulty: "medium", explanation: "The leading minors 2 and 3 are positive, and the eigenvalues 3 and 1 are positive." },
       { question: "How is S = [[1, 2], [2, 1]] classified?", options: ["Positive definite", "Indefinite", "Negative definite", "Positive semidefinite"], answer: 1, difficulty: "medium", explanation: "The eigenvalues are 3 and −1, so xᵀSx takes both signs." },
       { question: "For which k is [[1, k], [k, 4]] positive definite?", options: ["k > 0", "|k| ≤ 2", "k < 4", "|k| < 2"], answer: 3, difficulty: "hard", explanation: "We need 1 > 0 and 4 − k² > 0, so |k| < 2. At |k| = 2 the matrix is only semidefinite." },
-      { question: "Which matrices are guaranteed to be positive definite?", options: ["AᵀA where A has independent columns", "AᵀA for any matrix A", "A + Aᵀ for any matrix A", "Any symmetric matrix with positive diagonal"], answer: 0, difficulty: "hard", explanation: "xᵀAᵀAx = ‖Ax‖², which is positive for x ≠ 0 exactly when Ax ≠ 0 for all nonzero x, that is, when the columns of A are independent. For dependent columns it is only semidefinite." }
     ]
   },
   {
@@ -141,11 +134,7 @@ export const rank02: Lesson[] = [
       ] }
     ],
     quiz: [
-      { question: "For any matrix A, the matrix AᵀA is…", options: ["always positive definite, for every A", "always indefinite, with mixed signs", "always equal to the identity matrix", "symmetric and positive semidefinite"], answer: 3, difficulty: "easy", explanation: "AᵀA is symmetric, and xᵀAᵀAx = ‖Ax‖² ≥ 0. It is positive definite only if A has independent columns." },
-      { question: "The Cholesky factorisation writes a positive definite matrix as…", options: ["QR with Q orthogonal and R upper triangular", "PDP⁻¹ with P an arbitrary invertible matrix", "LLᵀ with L lower triangular and positive diagonal", "UΣVᵀ with U and V orthogonal"], answer: 2, difficulty: "easy", explanation: "Σ = LLᵀ with a lower triangular L with positive diagonal. It is the symmetric analogue of LU." },
       { question: "What is the Cholesky factor L of [[4, 2], [2, 5]]?", options: ["[[2, 0], [2, 1]]", "[[4, 0], [2, 5]]", "[[2, 0], [1, 2]]", "[[2, 1], [0, 2]]"], answer: 2, difficulty: "medium", explanation: "l₁₁ = 2, l₂₁ = 2/2 = 1, l₂₂ = √(5 − 1) = 2. Then LLᵀ = [[4, 2], [2, 5]]." },
-      { question: "A portfolio with weights w has return covariance Σ. Its variance is…", options: ["Σw", "wᵀw", "det Σ", "wᵀΣw"], answer: 3, difficulty: "medium", explanation: "The variance of the weighted sum wᵀr of random returns r is wᵀΣw, a quadratic form." },
-      { question: "The maximum of the Rayleigh quotient xᵀSx/xᵀx over x ≠ 0 equals…", options: ["the trace of S", "the largest eigenvalue of S", "the determinant of S", "the largest entry of S"], answer: 1, difficulty: "hard", explanation: "R(x) = Σ λᵢcᵢ²/Σ cᵢ² is a weighted average of eigenvalues, so it is at most λ_max, and equality holds at the top eigenvector." },
       { question: "z has covariance I and Σ = LLᵀ. What is the covariance of x = Lz?", options: ["L", "Σ", "I", "LᵀL"], answer: 1, difficulty: "hard", explanation: "Cov(Lz) = L Cov(z) Lᵀ = L I Lᵀ = LLᵀ = Σ." }
     ]
   }

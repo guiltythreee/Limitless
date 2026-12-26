@@ -74,7 +74,7 @@ In every lesson:
 - Give a concrete example next to each abstract idea.
 - State the assumptions and show one case where they fail.
 
-For quantitative courses, follow the [Quant Authoring Rulebook](QUANT_AUTHORING_RULEBOOK.md). It sets the lesson order, difficulty levels, problem counts and answer checks.
+For every Mathematics subject, follow the mandatory [Mathematics Content Standard](MATHEMATICS_CONTENT_STANDARD.md), including its first-principles teaching requirements, six-category cognitive-demand targets and delete-not-cosmetically-rewrite rule. Quant Trading follows the [Quant Authoring Rulebook](QUANT_AUTHORING_RULEBOOK.md) as an application-specific supplement. Difficulty metadata and cognitive-demand categories are separate dimensions.
 
 These rules apply across disciplines. State actual prerequisites for each course and teach or link missing foundations. Do not assume expertise in a new field, skip introductory reasoning, or require a finance connection where the subject has a better motivating example. Break important claims down to their first principles at the level the course promises. Show how the pieces fit, what assumptions matter and where the explanation stops.
 
