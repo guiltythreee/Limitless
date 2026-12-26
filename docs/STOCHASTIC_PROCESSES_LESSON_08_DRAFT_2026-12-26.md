@@ -58,27 +58,26 @@ A nonnegative random variable with zero expectation under a measure assigning po
 
 Conversely, in a finite-dimensional finite-state model, a separating-hyperplane argument applied to the attainable payoff space and the nonnegative orthant produces strictly positive state-price weights when the model is arbitrage-free. Normalizing those weights gives the probability vector $q$. This converse is a finite-dimensional separation result; it should not be generalized to arbitrary continuous-time models without the appropriate functional-analytic hypotheses.
 
-## 4. Worked example: one-step binomial model
+## 4. Worked example: a three-state incomplete market
 
-Let a stock have current price $S_0>0$. At time 1 it is either $uS_0$ or $dS_0$, where $0<d<u$. Let the risk-free account grow by a factor $R>0$ over the period. Discounted stock price is a martingale under a risk-neutral probability $q$ precisely when
+Take three states, cash, and one risky asset with
 \[
-S_0=\frac{1}{R}\big(q uS_0+(1-q)dS_0\big).
+S_0=1,\qquad S_1=(1/2,1,3/2).
 \]
-Solving,
+An EMM must satisfy
 \[
-q=\frac{R-d}{u-d}.
+q_1+q_2+q_3=1,\qquad
+\frac12q_1+q_2+\frac32q_3=1,\qquad q_j>0.
 \]
-A strictly positive probability with $q<1$ exists exactly when
+Subtracting the first equation from the second gives \(q_1=q_3\). Thus
 \[
-d<R<u.
+(q_1,q_2,q_3)=(a,1-2a,a),\qquad 0<a<1/2.
 \]
-This is the no-arbitrage condition in this one-period binomial model. The physical up probability does not appear in this equation: it affects real-world expected returns and risk estimates, but not the EMM probability determined by the traded prices and numeraire.
-
-For a European claim with payoffs $H_u$ and $H_d$, the time-0 price is
+There is a continuum of equivalent martingale measures. For the state-contingent payoff \(H=(1,0,0)\),
 \[
-V_0=\frac{1}{R}\big(qH_u+(1-q)H_d\big),
+E_Q[H]=q_1=a,
 \]
-provided the claim is priced by replication (which is possible in this one-stock, two-state model when $u\ne d$). For a call with strike $K$, substitute $H_u=(uS_0-K)^+$ and $H_d=(dS_0-K)^+$.
+so its EMM expectation is not unique. This is not a contradiction: the one risky payoff and cash do not span all three state-contingent payoffs. The example isolates incompleteness without repeating the binomial replication/pricing calculations already taught in Quant Trading.
 
 ## 5. Completeness and uniqueness
 
@@ -135,9 +134,9 @@ A formal drift cancellation without step 4 is not a proof of an EMM. Likewise, a
 
 1. **Derive the one-period criterion.** Prove that a strictly positive state-probability vector satisfying $S_0=E_Q[S_1]$ rules out zero-cost arbitrage in a finite full-support model. Identify exactly where strict positivity is used.
 2. **Find all martingale measures.** For a one-period, three-state model with one risky asset and a cash numeraire, write the linear constraints on $(q_1,q_2,q_3)$. Show that when a strictly positive solution exists, the constraints generically leave a line segment of EMMs; explain why a singleton solution can occur only at the boundary (and then is not equivalent), and what additional independent traded payoffs are needed to pin down a unique strictly positive measure.
-3. **Binomial boundary cases.** Analyze $R=d$, $R=u$, $R<d$, and $R>u$. Distinguish failure of strict positivity from an explicit arbitrage construction.
+3. **Strict positivity matters.** Construct a two-state model with a nonnegative state-price vector that assigns zero weight to one state. Show how a payoff supported only in that omitted state can have zero expectation under the candidate measure, and explain why this does not rule out arbitrage under a full-support physical measure.
 4. **Physical versus pricing probability.** Let the physical up probability be $p\ne q$. Explain why changing $p$ while holding $(S_0,u,d,R)$ fixed does not change the EMM probability, and what does change.
-5. **Replication and expectation.** In the binomial model, solve for stock and bond holdings replicating arbitrary payoffs $(H_u,H_d)$. Derive the risk-neutral expectation price from the replication cost.
+5. **Conditional pricing rule.** Starting from a self-financing replicating strategy whose discounted wealth is a true $Q$-martingale, derive $V_t=B_tE_Q[H/B_T\mid\mathcal F_t]$. State exactly where attainability and true-martingale integrability enter.
 6. **Incomplete market.** Construct a finite-state payoff space with fewer independent traded payoff vectors than states. Exhibit why a nontraded payoff need not have a unique expectation across EMMs.
 7. **Uniqueness logic.** Prove in a finite full-support model that if two EMMs agree on the expectation of every state-contingent payoff, then they are identical. Relate this to completeness.
 8. **Local versus true martingale.** Explain why an ELMM does not automatically justify $\widetilde S_t=E_Q[\widetilde S_T\mid\mathcal F_t]$. State a sufficient condition that would justify the identity.
