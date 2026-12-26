@@ -4,6 +4,7 @@
 // Only pages near the screen are drawn, and pages that scroll far away are cleared again,
 // so a 500-page book does not fill the device's memory.
 import { fitScale, clampZoom, pageAtScroll } from './viewer-math.mjs';
+import { readPdfOutline } from './pdf-read.mjs';
 import { COLORS, newId } from './annotations.mjs';
 import { mountOverlay, highlightSelection, swatch } from './overlay.js';
 import { loadAnnotationsForViewer } from './viewer-storage.mjs';
@@ -56,6 +57,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   let zoom = 1;
   let layoutId = 0;                    // changes whenever page sizes change
   const total = doc.numPages;
+  const contents = await readPdfOutline(doc);
   let savedPosition = null;
   try {
     const candidate = getReadingPosition?.();
@@ -104,7 +106,8 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   const readModeButton = button('Read', 'Read the PDF', () => setMode('read'));
   const highlightModeButton = button('Highlights', 'Review and create saved highlights', () => setMode('highlights'));
   const notesModeButton = button('Notes', 'Review and create saved notes', () => setMode('notes'));
-  modeButtons.append(readModeButton, highlightModeButton, notesModeButton);
+  const contentsModeButton = button('Contents', 'Navigate the PDF bookmarks', () => setMode('contents'));
+  modeButtons.append(readModeButton, highlightModeButton, notesModeButton, contentsModeButton);
 
   const exportPdfButton = button('Export annotated PDF', 'Download a separate PDF copy with saved highlights and notes', async () => {
     if (typeof onExportAnnotatedPdf !== 'function' || exportPdfButton.disabled) return;
@@ -199,8 +202,26 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
 
   function renderWorkspace() {
     if (workspace.hidden) return;
-    const items = workspaceItems(annotations, activeMode);
     workspace.replaceChildren();
+    if (activeMode === 'contents') {
+      workspace.append(
+        el('h2', '', 'Contents'),
+        el('p', 'lc-workspace-help', 'Use the publisher bookmarks to move directly to a chapter.')
+      );
+      if (!contents.length) {
+        workspace.append(el('p', 'lc-workspace-empty', 'This PDF does not contain navigable bookmarks. You can still move through it using the page control.'));
+        return;
+      }
+      const list = el('div', 'lc-workspace-list');
+      for (const item of contents) {
+        const entry = button(`Page ${item.p + 1} · ${item.title}`, `Go to page ${item.p + 1}`, () => goTo(item.p + 1));
+        entry.classList.add('lc-workspace-item', 'lc-contents-item');
+        list.append(entry);
+      }
+      workspace.append(list);
+      return;
+    }
+    const items = workspaceItems(annotations, activeMode);
     const heading = el('h2', '', activeMode === 'notes' ? 'Saved notes' : 'Saved highlights');
     const description = el('p', 'lc-workspace-help',
       activeMode === 'notes'
@@ -221,8 +242,8 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
   }
 
   function setMode(next) {
-    activeMode = ['read', 'highlights', 'notes'].includes(next) ? next : 'read';
-    for (const [name, control] of [['read', readModeButton], ['highlights', highlightModeButton], ['notes', notesModeButton]]) {
+    activeMode = ['read', 'highlights', 'notes', 'contents'].includes(next) ? next : 'read';
+    for (const [name, control] of [['read', readModeButton], ['highlights', highlightModeButton], ['notes', notesModeButton], ['contents', contentsModeButton]]) {
       control.setAttribute('aria-pressed', String(activeMode === name));
     }
     swatches.hidden = activeMode !== 'highlights';
