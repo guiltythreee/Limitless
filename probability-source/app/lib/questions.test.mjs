@@ -835,3 +835,13 @@ test("the inclusion-exclusion assessment combines exact counting with conditioni
   assert.equal(item.options[0], "266/333 ≈ 0.799");
   assert.match(item.explanation, /P\\(not divisible by 5 \\| D\\) = \\|N\\|\\/\\|D\\| = 266\\/333/);
 });
+
+
+test("the permutation bank includes a distinct cycle-type counting problem", () => {
+  const item = allQuestions.find(({ item }) => item.source === "random-permutations-b07")?.item;
+  assert.ok(item);
+  assert.match(item.question, /exactly one 2-cycle and one 4-cycle/);
+  assert.equal(item.numericAnswer.value, 0.125);
+  assert.match(item.explanation, /15·6=90/);
+  assert.match(item.explanation, /\\(4−1\\)!/);
+});
