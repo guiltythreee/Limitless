@@ -157,10 +157,9 @@ const branches = [
   }
 ];
 const availableSubjectCount = branches.reduce((total, branch) => total + branch.available.length, 0);
-const plannedSubjectCount = branches.reduce((total, branch) => total + branch.planned.length, 0);
 assert.equal((mathematics.match(/class="math-branch"/g) || []).length, branches.length, "All nine mathematical branches must remain visible");
 assert.equal((mathematics.match(/class="math-subject-card math-subject-available/g) || []).length, availableSubjectCount, "Every available mathematical study route must remain clickable");
-assert.equal((mathematics.match(/class="math-subject-card math-subject-planned"/g) || []).length, plannedSubjectCount, "Every planned subject must have a Coming Soon card");
+assert.equal((mathematics.match(/class="math-subject-card math-subject-planned"/g) || []).length, 0, "The learner-facing Mathematics directory must not render future-study roadmap cards");
 assert.ok(mathematics.includes("<h1>Mathematics</h1>"));
 assert.ok(mathematics.includes('href="../" aria-label="Limitless home"'));
 assert.ok(mathematics.includes("<!-- site-nav:start -->") && mathematics.includes("<!-- site-nav:end -->"));
@@ -185,16 +184,8 @@ for (const branch of branches) {
     assert.ok(section.includes("<strong>" + name + "</strong>"), name + " must be nested under " + branch.title);
   }
   for (const name of branch.planned) {
-    const label = 'aria-label="' + name + ', coming soon"';
-    const labelIndex = section.indexOf(label);
-    assert.ok(labelIndex >= 0, name + " must have an accessible Coming Soon card");
-    const cardStart = section.lastIndexOf('<div class="math-subject-card math-subject-planned"', labelIndex);
-    const cardEnd = section.indexOf("</div>", labelIndex);
-    assert.ok(cardStart >= 0 && cardEnd > cardStart, name + " must render as a complete non-interactive card");
-    const card = section.slice(cardStart, cardEnd + 6);
-    assert.ok(card.includes('<span class="math-subject-state">Coming Soon</span>'), name + " must be labelled Coming Soon");
-    assert.ok(card.includes("<strong>" + name + "</strong>"), name + " must retain its taxonomy title");
-    assert.ok(!card.includes("href="), name + " must not be clickable before a course is published");
+    assert.ok(!section.includes("<strong>" + name + "</strong>"),
+      name + " remains internal taxonomy metadata and must not be rendered as a learner-facing future-study task");
   }
 }
 assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain available under Applied Mathematics");
