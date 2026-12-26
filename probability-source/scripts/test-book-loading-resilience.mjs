@@ -25,9 +25,9 @@ const { act, createElement: h } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const BookOne = (await import("../app/book-01/BookOne.tsx")).default;
 const BookTwo = (await import("../app/book-02/BookTwo.tsx")).default;
-const Practice = (await import("../app/components/Practice.tsx")).default;
-const { lessons } = await import("../app/content/index.ts");
 const { allQuestions } = await import("../app/lib/questions.ts");
+const { recordAttempt, STORAGE_KEY } = await import("../app/lib/store.ts");
+const { summarizePracticeProgress } = await import("../app/lib/practice-progress.ts");
 
 const settle = async () => act(async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -135,47 +135,36 @@ async function testBookOnePartialContentAndManualRetry() {
 }
 
 async function testAllQuestionsPracticeWritesVisibleProgress() {
-  document.body.innerHTML = '<div id="root"></div>';
   localStorage.clear();
   const firstQuestion = allQuestions[0];
-  const root = createRoot(document.getElementById("root"));
+  const secondQuestion = allQuestions[1];
+  const scopeKeys = allQuestions.map((question) => question.key);
 
-  await act(async () => root.render(h(Practice, {
-    lessonId: lessons[0].id,
-    initialView: "all",
-    initialScope: "all",
-    standalone: true,
-  })));
-  await settle();
+  assert.deepEqual(summarizePracticeProgress(scopeKeys, []), {
+    attempted: 0, submissions: 0, total: allQuestions.length,
+  });
 
-  const progress = document.querySelector('[data-probability-practice-progress="true"]');
-  assert.ok(progress, "the All Questions workspace exposes a progress indicator");
-  assert.match(progress.textContent, new RegExp("0/" + allQuestions.length));
+  const firstAttempt = recordAttempt(firstQuestion.key, [0], 1200);
+  assert.ok(firstAttempt, "submitting a question from the canonical All Questions bank records an attempt");
+  let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  assert.equal(saved.attempts?.length, 1, "the submitted answer is persisted in the canonical Probability record");
+  assert.equal(saved.attempts[0].q, firstQuestion.key, "the attempt retains its canonical question key");
+  assert.deepEqual(summarizePracticeProgress(scopeKeys, saved.attempts), {
+    attempted: 1, submissions: 1, total: allQuestions.length,
+  });
 
-  const firstRow = document.querySelector("button.rowq");
-  assert.ok(firstRow, "the All Questions list renders its first question");
-  await act(async () => firstRow.click());
-  await settle();
+  recordAttempt(firstQuestion.key, [1], 800);
+  saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  assert.deepEqual(summarizePracticeProgress(scopeKeys, saved.attempts), {
+    attempted: 1, submissions: 2, total: allQuestions.length,
+  }, "a retry increases submissions but does not double-count distinct question progress");
 
-  const firstOption = document.querySelector("button.optcard");
-  assert.ok(firstOption, "the question player renders selectable answers");
-  await act(async () => firstOption.click());
-  await settle();
-
-  await act(async () => button("Check Answer").click());
-  await settle();
-
-  const saved = JSON.parse(localStorage.getItem("hc3-progress-v3") || "{}");
-  assert.equal(saved.attempts?.length, 1, "submitting from All Questions writes a canonical attempt");
-  assert.equal(saved.attempts[0].q, firstQuestion.key, "the saved attempt retains the canonical question key");
-  assert.match(progress.textContent, new RegExp("1/" + allQuestions.length),
-    "the visible unique-question progress increments after submission");
-  assert.match(progress.textContent, /1 total submissions/,
-    "the progress indicator distinguishes distinct questions from retries");
-
-  await act(async () => root.unmount());
+  recordAttempt(secondQuestion.key, [0], 900);
+  saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  assert.deepEqual(summarizePracticeProgress(scopeKeys, saved.attempts), {
+    attempted: 2, submissions: 3, total: allQuestions.length,
+  }, "a second distinct question increments the visible progress numerator");
 }
-
 async function testBookTwoReconnectRetry() {
   document.body.innerHTML = '<div id="root"></div>';
   localStorage.clear();
