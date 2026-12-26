@@ -132,7 +132,7 @@ The same random variable $X_t$ has a different drift description under the new m
 7. **Density process.** Starting from $L_T=dQ/dP$, show that $Z_t=E_P[L_T\mid\mathcal F_t]$ is a martingale. Explain why $Z_0$ need not equal one when $\mathcal F_0$ is nontrivial.
 8. **Theorem diagnosis.** A proposed proof defines $Q$ using a positive stochastic exponential but never proves its expectation is one. Identify the missing step and explain why positivity alone is insufficient.
 9. **Finite horizon.** Explain why proving the density is a martingale on every finite interval does not, without further argument, settle equivalence on the infinite-horizon sigma-field.
-10. **Drift targeting.** Under the stated convention, what predictable $\theta$ would formally change a scalar diffusion drift $\mu_t$ to a target drift $\widetilde\mu_t$ when $\sigma_t\ne0$? State the additional theorem-level condition that must still be verified.
+10. **Vector drift targeting and attainability.** Let \(X\in\mathbb R^d\) satisfy \(dX_t=b_tdt+\Sigma_t dW_t\), where \(W\in\mathbb R^m\), and use the lesson's convention \(W_t^Q=W_t+\int_0^t\theta_sds\). Given a target drift \(\widetilde b_t\), characterize when a predictable \(\theta_t\in\mathbb R^m\) can produce it. Express the condition using the range of \(\Sigma_t\), describe the family of solutions when it is non-unique, and identify a sufficient boundedness condition that gives Novikov on a finite horizon. Explain why solving the linear algebra problem does not by itself establish an equivalent change of measure.
 11. **Measure interpretation.** Explain in precise terms why the paths of $X$ have not been physically changed when its drift representation changes from $P$ to $Q$.
 
 ## 8. Prerequisite and scope links
