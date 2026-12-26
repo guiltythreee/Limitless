@@ -953,3 +953,54 @@ html[data-theme="light"] .lc-note-error {
   #app .bt-button,
   #app .bt-tabs button { transition: none; }
 }
+
+
+/* PDF reading mode uses the full canvas; annotation modes open a dedicated side workspace. */
+.lc-reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.lc-modebar,
+.lc-toolbar { grid-column: 1 / -1; }
+.lc-scroll {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  min-width: 0;
+  min-height: 0;
+}
+.lc-reader.has-workspace {
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+}
+.lc-reader.has-workspace .lc-scroll { grid-column: 1; }
+.lc-reader.has-workspace .lc-workspace {
+  grid-row: 3;
+  grid-column: 2;
+  max-height: none;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  border-bottom: 0;
+  border-left: 1px solid var(--ll-line);
+}
+.lc-reader.has-workspace .lc-workspace-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 760px) {
+  .lc-reader.has-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  .lc-reader.has-workspace .lc-scroll {
+    grid-row: 3;
+    grid-column: 1;
+  }
+  .lc-reader.has-workspace .lc-workspace {
+    grid-row: 4;
+    grid-column: 1;
+    max-height: 13rem;
+    border-left: 0;
+    border-top: 1px solid var(--ll-line);
+  }
+}
