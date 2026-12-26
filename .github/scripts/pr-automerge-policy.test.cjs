@@ -494,3 +494,9 @@ test('protected automation policy and workflow changes always require human revi
     assert.match(result.reason, /Infrastructure|protected|manual/i);
   }
 });
+
+test('current-main degree-planner UI changes remain manual after validator mapping expansion', () => {
+  const result = classify(['metallurgy-source/app/degree-planner/page.tsx']);
+  assert.equal(result.autoMerge, false);
+  assert.match(result.reason, /manual review/i);
+});
