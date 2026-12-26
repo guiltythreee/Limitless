@@ -274,3 +274,13 @@ production remains untouched. Compiler and CP development remain out of scope.
 - Exact-head sync workflow [run #51439786687](https://github.com/guiltythreee/Limitless/actions/runs/51439786687) is queued. No test result is claimed until it completes.
 - Branch comparison is 325 commits ahead and 36 behind `main`. No rebase or merge was attempted; compiler/CP changes remain outside scope.
 - No production Supabase project, production data, migration, deployment, merge or sync activation was touched.
+
+
+## Current-main reconciliation checkpoint — 26 December 2026
+
+- PR #1614 ports the CAS implementation to current main in a new branch; the original PR #1281 and its branch remain preserved as historical evidence.
+- The current-main guarded storage access is retained. The CAS adapter includes durable outbox recovery, revision checks, explicit conflicts, keyset hydration and restore-generation fencing.
+- Fresh-install schema and upgrade migration now default the restore-generation control row to disabled. The disposable browser test explicitly enables sync only in its isolated local database; no production activation occurs.
+- Migration filenames use standard 14-digit timestamps and are tested in the order revision/CAS → allowlist/RLS → restore-generation fence.
+- Exact-head tests are running. Independent SQL/RLS review, production backup/PITR restore evidence, closed traffic-gate rehearsal and active-client cutover review remain release gates.
+- Bookkeys and Lectern data remain device-local. No Lectern application or data files were changed.
