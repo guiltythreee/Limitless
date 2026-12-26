@@ -200,25 +200,31 @@ Thus the mean-square error is at most \(Cn^{-\alpha}\), and the root-mean-square
 \]
 This decays faster than \(n^{-1}\) exactly when \(\alpha/2>1\), i.e. \(\alpha>2\). At \(\alpha=2\) the bound is order \(n^{-1}\); for \(0<\alpha<2\) it decays more slowly.
 
-### Problem 4 — Deterministic integrand
+### Problem 4 — Joint Gaussian structure of deterministic integrals
 
-First let \(h\) be a deterministic step function:
+For deterministic \(h_1,\ldots,h_k\in L^2([0,T])\), define
 \[
-h_t=\sum_i c_i\mathbf 1_{(t_i,t_{i+1}]}(t).
+I_j=\int_0^T h_j(t)\,dW_t.
 \]
-Then
+For any \(\lambda=(\lambda_1,\ldots,\lambda_k)\in\mathbb R^k\), linearity of the integral gives
 \[
-I_T(h)=\sum_i c_i(W_{t_{i+1}}-W_{t_i}).
+\sum_{j=1}^k\lambda_j I_j
+=\int_0^T\left(\sum_{j=1}^k\lambda_jh_j(t)\right)dW_t.
 \]
-The increments are independent centred Gaussian variables. A linear combination of independent Gaussian variables is Gaussian, with mean zero and variance
+The integrand is deterministic and in \(L^2\). Approximate it by deterministic step functions in \(L^2\); their integrals are centred normal, and the Itô isometry gives convergence in \(L^2\). The limiting integral is centred normal with variance equal to the squared \(L^2\) norm of the combined integrand. Since every linear combination is normal, \((I_1,\ldots,I_k)\) is a centred multivariate Gaussian vector.
+
+Its covariance matrix is the Gram matrix
 \[
-\sum_i c_i^2(t_{i+1}-t_i)=\int_0^T h_t^2dt.
+\boxed{\operatorname{Cov}(I_i,I_j)
+=\int_0^T h_i(t)h_j(t)\,dt.}
 \]
-For general deterministic \(h\in L^2([0,T])\), choose deterministic step functions \(h^{(n)}\to h\) in \(L^2([0,T])\). The isometry gives \(I_T(h^{(n)})\to I_T(h)\) in \(L^2\), hence in probability. The characteristic functions of the approximating normal variables are
+For two components, joint Gaussianity implies independence exactly when their covariance vanishes:
 \[
-\varphi_n(v)=\exp\left(-\frac{v^2}{2}\int_0^T(h_t^{(n)})^2dt\right).
+I_i\perp I_j
+\quad\Longleftrightarrow\quad
+\int_0^T h_i(t)h_j(t)\,dt=0.
 \]
-Their variances converge to \(\int_0^T h_t^2dt\), so \(\varphi_n(v)\) converges to the characteristic function of \(N(0,\int h^2)\). Therefore \(I_T(h)\) has that Gaussian distribution (degenerate at zero if \(h=0\) almost everywhere).
+Linear dependence of the functions in \(L^2\) makes the Gram matrix singular and produces a degenerate Gaussian vector; for example, if \(h_2=ah_1\) almost everywhere, then \(I_2=aI_1\) almost surely. Zero covariance implies independence here because the vector is jointly Gaussian. It does not imply independence for arbitrary non-Gaussian random variables.
 
 ### Problem 5 — Domain diagnosis
 
