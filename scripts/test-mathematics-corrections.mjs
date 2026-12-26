@@ -148,9 +148,9 @@ assert.ok(combinatoricsLessons.includes("if \\(n<k\\), there are no valid distri
 assert.ok(combinatoricsLessons.includes("For integers \\(n\\ge0\\) and \\(0\\le r\\le n\\)"));
 for (const id of ["counting", "permutations", "combinations", "binomial"]) {
   const html = COMBINATORICS_LESSONS[id].html;
-  assert.equal((html.match(/<b>Problem \\d+<\\/b>/g) || []).length, 5, `${id} should contain five structured problems`);
-  assert.equal((html.match(/<summary>Hints<\\/summary>/g) || []).length, 5, `${id} should contain five hint sets`);
-  assert.equal((html.match(/<summary>Solution<\\/summary>/g) || []).length, 5, `${id} should contain five worked solutions`);
+  assert.equal((html.match(/<b>Problem \d+<\/b>/g) || []).length, 5, `${id} should contain five structured problems`);
+  assert.equal((html.match(/<summary>Hints<\/summary>/g) || []).length, 5, `${id} should contain five hint sets`);
+  assert.equal((html.match(/<summary>Solution<\/summary>/g) || []).length, 5, `${id} should contain five worked solutions`);
 }
 
 const zeroRootSequence = [2, 3];
@@ -173,7 +173,6 @@ let diceNines = 0;
 for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) for (let d = 1; d <= 6; d++) if (a + b + d === 9) diceNines++;
 assert.equal(diceNines, 25);
 assert.equal(9 * 8 * 7 * 6 + 4 * 8 * 8 * 7 * 6, 13776); // Five-digit even numbers with distinct digits.
-assert.equal(6 * 5 * 4 * 3 / 2, 180); // Intermediate factor for the 7-letter circular adjacency check.
 assert.equal(6 * 5 * 4 * 3 * 2, 720); // Circular arrangements of seven distinct people.
 assert.equal(720 - 2 * 120, 480); // Two specified people not adjacent around a 7-person table.
 assert.equal(choose(6, 4) * 120 * 24, 43200); // Five men and four women, no adjacent women.
