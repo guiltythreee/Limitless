@@ -270,3 +270,23 @@ Both complete lesson banks were independently solved:
 | legacy-114 | Sums are not equiprobable because their fibres in the 36 ordered-pair sample space have different sizes. |
 
 **Updated targeted audit total: 161 questions across thirteen complete lesson banks.** The new source-ID test checks all 13 keyed answers and principal counting identities.
+
+
+## 13. Exhaustive partitions and total probability — 12/12
+
+| Source | Independent derivation / result |
+|---|---|
+| E53 | Disjoint partition pieces give P(B)=ΣᵢP(B∩Aᵢ)=0.1+0.25+0.15=0.5. |
+| E52 | The remaining partition cell has mass 1−0.2−0.5=0.3. |
+| new-X02 | Only {{1,2},{3,4},{5,6}} is pairwise disjoint and exhaustive on a die. |
+| new-X01 | Total probability: 0.5(0.2)+0.3(0.5)+0.2(0.9)=0.43. |
+| new-X03 | Urn A is selected with probability 1/3 and B with 2/3; red probability is (1/3)(3/4)+(2/3)(1/4)=5/12. |
+| priority-part-01 | Weighted event probability: 0.2(0.1)+0.3(0.4)+0.5(0.8)=0.54. |
+| priority-part-02 | Defective joint masses are 0.006, 0.006 and 0.005; lines 1 and 2 tie as most likely after observing a defect. |
+| priority-part-03 | The three die-event cells already are disjoint and exhaustive; no independence or equal-mass condition is needed. |
+| priority-part-04 | Conditional rates must be weighted: 0.7(0.2)+0.3(0.8)=0.38, not added directly. |
+| priority-part-05 | The level sets {X=0},{X=1},{X=2} partition Ω because X takes exactly one of those values on every outcome. |
+| priority-part-06 | P(international|late)=0.3(0.10)/[0.7(0.04)+0.3(0.10)]=15/29. |
+| priority-part-07 | Disjointness without exhaustiveness leaves complement mass 1−0.92=0.08. |
+
+**Updated targeted audit total: 173 questions across fourteen complete lesson banks.** The new regression test pins all twelve keys and checks the weighted sums and posterior calculation.
