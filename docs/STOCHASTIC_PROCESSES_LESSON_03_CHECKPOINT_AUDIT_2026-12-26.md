@@ -66,18 +66,34 @@ X_t=x_0\exp((\alpha-\tfrac12\beta^2)t+\beta W_t).
 \]
 The right-hand side is strictly positive for every finite \(t\), almost surely. It therefore verifies that the solution never reaches zero or the negative half-line, so the logarithmic calculation is valid globally on each finite horizon. The explicit candidate also satisfies the SDE by Itô's formula; uniqueness follows from the global Lipschitz/linear-growth theorem for these coefficients.
 
-## 4. Correlated Brownian covariation
+## 4. Linear transforms of correlated Brownian motion
 
-Let \(d[W^1,W^1]_t=dt\) and \(d[W^2,W^1]_t=\rho\,dt\). By bilinearity of quadratic covariation,
+Let \((W^1,W^2)\) be a two-dimensional Brownian motion with
 \[
-d[X,Y]_t=d[W^1+W^2,W^1]_t
-=d[W^1,W^1]_t+d[W^2,W^1]_t.
+d[W^1]_t=d[W^2]_t=dt,\qquad d[W^1,W^2]_t=\rho\,dt.
 \]
-Hence
+For
 \[
-\boxed{d[X,Y]_t=(1+\rho)dt.}
+X_t=aW_t^1+bW_t^2,\qquad
+Y_t=cW_t^1+dW_t^2,
 \]
-If the drivers are independent, \(\rho=0\) and the rate is \(1\). If they are perfectly negatively correlated, \(\rho=-1\), then \(W^1+W^2\) has zero quadratic variation and is constant up to its initial value. The cross-variation therefore depends on the joint Brownian covariance, not just the individual variances.
+bilinearity gives
+\[
+d[X]_t=(a^2+b^2+2\rho ab)dt,
+\]
+\[
+d[Y]_t=(c^2+d^2+2\rho cd)dt,
+\]
+and
+\[
+\boxed{d[X,Y]_t=(ac+bd+\rho(ad+bc))dt.}
+\]
+Thus the exact zero-cross-variation condition is
+\[
+ac+bd+\rho(ad+bc)=0.
+\]
+
+Write \(q_X=a^2+b^2+2\rho ab\) and \(q_Y=c^2+d^2+2\rho cd\). If both are strictly positive, \(\bar X=X/\sqrt{q_X}\) and \(\bar Y=Y/\sqrt{q_Y}\) are standard Brownian motions. The pair is jointly Gaussian with independent increments. Under the zero-cross-variation condition its covariance matrix is the identity at every time, so the two Brownian components are independent. This conclusion uses joint Gaussianity of the Brownian vector; zero covariance alone does not imply independence for arbitrary processes.
 
 ## 5. Itô correction for \(f(x,y)=x^2y\)
 
