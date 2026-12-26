@@ -76,11 +76,11 @@ from Itô's formula, obtains the forward equation as the adjoint identity under 
 
 **Source status:** Karatzas–Shreve, *Brownian Motion and Stochastic Calculus*, Chapter 5 (Yamada–Watanabe results, section beginning p. 308), and Revuz–Yor, *Continuous Martingales and Brownian Motion*, Chapter IX, §3, are now identified as theorem-checking references. Exact theorem numbering and pagination must still be verified against the selected editions. The exact pathwise-uniqueness classification below the modulus threshold is not claimed.
 
-### P1 — Lesson 6: bounded optional sampling
+### Closed — Lesson 6: bounded optional sampling
 
-**Finding:** the result is mathematically standard and the checkpoint solution uses it consistently, but the lesson's phrase “usual conditions and required integrability assumptions” is less precise than the course's stated standard.
+The lesson and checkpoint audit now state a right-continuous true martingale on a finite horizon with integrable terminal value, bounded stopping times, and the usual filtration conditions. They explain the finite-horizon uniform-integrability step via \(M_t=E[M_T\mid\mathcal F_t]\), and keep it separate from the additional UI condition used for unbounded stopping times.
 
-**Correction made in this PR:** the lesson and checkpoint audit now state a right-continuous true martingale on a finite horizon with integrable terminal value, bounded stopping times, and the usual filtration conditions. They explain the finite-horizon uniform-integrability step via \(M_t=E[M_T\mid\mathcal F_t]\), and keep it separate from the additional UI condition used for unbounded stopping times.
+**Direct source check:** Karatzas–Shreve, corrected 2nd ed., §1.3, Theorem 3.22 (Theorem 1.3.22 outside Chapter 1, p. 20), was checked directly. It gives optional sampling for right-continuous submartingales with a last element; equality holds for martingales. Problem 3.23(i) gives the bounded-stopping-time specialization. The finite-horizon process is extended constantly after (T) to supply the last element (M_T). This item is closed at the stated finite-horizon scope; no unrestricted optional-sampling claim is made for arbitrary almost-surely finite stopping times.
 
 ### P1 — Lesson 8: continuous-time FTAP
 
