@@ -66,3 +66,32 @@
 .cf-catalogue-reference-row a { color: var(--cf-accent); font-size: .9rem; }
 @media (max-width: 760px) { .cf-catalogue-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .cf-catalogue-card { transition: none; } .cf-catalogue-card:hover { transform: none; } }
+
+html[data-theme="light"] .cf-workspace-link,
+html[data-theme="light"] .cf-workspace-form button {
+  border-color: var(--ll-accent);
+  background: var(--ll-accent);
+  color: var(--ll-accent-ink);
+}
+html[data-theme="light"] .cf-workspace-link:focus-visible,
+html[data-theme="light"] .cf-workspace-form :focus-visible,
+html[data-theme="light"] .cf-workspace-saved a:focus-visible {
+  outline-color: var(--ll-focus);
+}
+html[data-theme="light"] .cf-workspace-picker > .cr-eyebrow {
+  color: var(--ll-accent);
+  font-size: 12px;
+}
+html[data-theme="light"] .cf-workspace-picker {
+  border-color: var(--ll-line);
+  background: var(--ll-surface);
+  color: var(--ll-ink);
+}
+html[data-theme="light"] .cf-workspace-form input {
+  border-color: var(--ll-line);
+  background: var(--ll-surface-raised);
+  color: var(--ll-ink);
+}
+html[data-theme="light"] #workspace-saved-list a {
+  color: var(--ll-accent);
+}

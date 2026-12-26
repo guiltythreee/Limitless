@@ -452,7 +452,7 @@ html[data-theme="light"] #cf-practice-code{background:#10243a;color:#e7f3ff}
 .cf-offline-item strong{color:var(--comp-ink);font-size:12px}
 .cf-offline-item span,.cf-offline-item small{color:var(--comp-muted);font-size:10px}
 .cf-offline-item>div:last-child{display:flex;gap:6px;flex-wrap:wrap}
-#cf-offline-status{min-height:16px}
+#cf-offline-status{min-height:16px;min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
 @media(max-width:560px){.cf-practice-header-actions,.cf-offline-library>header,.cf-offline-item{align-items:stretch;flex-direction:column}.cf-practice-header-actions button{width:100%}.cf-offline-item>div:last-child button{flex:1}}
 html[data-theme="light"] .cf-offline-library{background:rgba(232,242,252,.65)}
 
