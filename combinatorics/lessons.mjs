@@ -33,7 +33,18 @@ counting: { html: r`
 <h3>Illustration 8: numbers from given digits</h3>
 <p>Three-digit numbers using the digits 1, 2, 3, 4, 5 and divisible by 5: the last digit must be 5. With repetition allowed the other two digits have \(5\times5=25\) options; without repetition, \(4\times3=12\).</p>
 <h3>Common mistakes</h3>
-<p>Adding when you should multiply. Forgetting that a later choice may depend on an earlier one. Counting a case twice because the "or" ways overlap.</p>`,
+<p>Adding when you should multiply. Forgetting that a later choice may depend on an earlier one. Counting a case twice because the "or" ways overlap.</p>
+<h3>Practice</h3>
+<p>Use a case split or a complement, and state exactly what each factor counts.</p>
+<p><b>Problem 1</b> <i>(multi-step case split)</i>. How many six-digit even numbers have six distinct digits?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Split according to whether the final digit is 0 or one of 2, 4, 6, 8.</li><li>If the final digit is 0, the first digit has 9 choices. If it is nonzero even, the first digit has 8 choices.</li><li>After choosing the first and last digits, fill the four middle positions without repetition.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">If the last digit is 0, the first digit has 9 choices and the four middle positions have \(8\cdot7\cdot6\cdot5\) choices, giving \(9\cdot8\cdot7\cdot6\cdot5=15{,}120\). If the last digit is 2, 4, 6 or 8, there are 4 choices for it, 8 choices for the nonzero first digit, and \(8\cdot7\cdot6\cdot5\) ways to fill the middle, giving \(4\cdot8\cdot8\cdot7\cdot6\cdot5=53{,}760\). The cases are disjoint, so the total is \(68{,}880\).</div></details>
+<p><b>Problem 2</b> <i>(complement and injectivity)</i>. How many length-5 strings over a 26-letter alphabet contain at least one repeated letter?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>Count all strings, allowing repetition.</li><li>Count the strings with no repeated letter by filling five ordered positions.</li><li>Subtract the no-repeat count from the total.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \(26^5=11{,}881{,}376\) strings in total. With no repeated letter, the positions have \(26\cdot25\cdot24\cdot23\cdot22=7{,}893{,}600\) fillings. Hence at least one repetition occurs in \(11{,}881{,}376-7{,}893{,}600=3{,}987{,}776\) strings.</div></details>
+<p><b>Problem 3</b> <i>(inclusion–exclusion preview)</i>. How many functions from a 4-element set onto a 3-element set are there?</p>
+<details class="learner-disclosure"><summary>Hints</summary><div class="learner-disclosure__body"><ol><li>There are \(3^4\) functions before requiring every target to be used.</li><li>Subtract functions that miss at least one target; add back those that miss two targets.</li><li>Use inclusion–exclusion over the three possible missing targets.</li></ol></div></details>
+<details class="learner-disclosure"><summary>Solution</summary><div class="learner-disclosure__body">There are \(3^4=81\) functions. For each specified target that is missed, all four inputs map to the other two targets, giving \(2^4=16\) functions; subtract \(3\cdot16\). If two specified targets are missed, all inputs must map to the remaining target, giving one function for each of the three pairs; add 3. The result is \(81-48+3=36\).</div></details>`,
 quiz: [
 [r`A code has 2 letters (A–Z) followed by 3 digits (0–9). How many codes?`,[r`\(26^2\cdot10^3\)`,r`\(26\cdot2+10\cdot3\)`,r`\(26^3\cdot10^2\)`,r`\(36^5\)`],0,r`Five stages: \(26\cdot26\cdot10\cdot10\cdot10\).`]]},
 
