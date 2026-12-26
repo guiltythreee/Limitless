@@ -923,3 +923,54 @@ html[data-theme="light"] .cf-explorer-disclosure{background:var(--ll-surface-rai
 html[data-theme="light"] .cf-explorer-summary strong{color:var(--ll-ink)}
 html[data-theme="light"] .cf-explorer-summary-copy{color:var(--ll-muted)}
 @media(max-width:560px){.cf-explorer-summary{grid-template-columns:minmax(0,1fr);padding:13px}.cf-explorer-summary .cr-eyebrow,.cf-explorer-summary-copy,.cf-explorer-summary-action{grid-column:1;grid-row:auto}.cf-explorer-summary strong{font-size:15px}.cf-explorer-summary-action{justify-self:start;margin-top:5px}}
+
+/* Compact problem explorer: expose the problem list first and keep secondary controls on demand. */
+.cf-explorer { padding:16px; }
+.cr-problem-explorer-section > .cr-section-head { margin-bottom:10px; }
+.cr-problem-explorer-section > .cr-section-head h2 { margin:0; font-size:20px; }
+.cf-explorer-toolbar { margin-bottom:10px; }
+.cf-explorer-toolbar p { font-size:13px; }
+.cf-explorer-actions .action-button { min-height:38px; font-size:14px; }
+.cf-quick-toolbar { grid-template-columns:minmax(0,1fr) minmax(150px,190px); margin:10px 0 12px; }
+.cf-quick-toolbar label { font-size:14px; }
+.cf-quick-toolbar input,.cf-quick-toolbar select { min-height:44px; font-size:16px; }
+.cf-status-tabs {
+  display:flex; flex-wrap:nowrap; gap:6px; margin:0 0 10px; padding:2px 0 6px;
+  overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin;
+}
+.cf-status-tabs button {
+  flex:0 0 auto; min-height:38px; padding:7px 11px;
+  border:1px solid var(--comp-border); border-radius:999px;
+  background:var(--comp-panel); color:var(--comp-ink);
+  font:14px/1.2 Arial,sans-serif; cursor:pointer;
+}
+.cf-status-tabs button[aria-pressed="true"] {
+  border-color:var(--study-neon-cyan,var(--comp-border));
+  background:var(--comp-panel); color:var(--comp-ink);
+  box-shadow:inset 0 -2px 0 var(--study-neon-cyan,var(--comp-border));
+}
+.cf-status-tabs button:disabled { opacity:.55; cursor:not-allowed; }
+.cf-status-tabs [data-status-count] { margin-left:4px; font-variant-numeric:tabular-nums; }
+.cf-submission-status { display:inline-flex; margin:0 0 8px; font-size:13px; }
+.cf-learning-analytics { margin:8px 0; }
+.cf-learning-analytics summary { font-size:14px; }
+.cf-advanced-filters { margin:8px 0; padding:8px 11px; }
+.cf-advanced-filters summary { font-size:14px; }
+.cf-advanced-filters .cf-filter-grid { grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+.cf-advanced-filters .cf-filter-grid label { font-size:14px; }
+.cf-advanced-filters .cf-filter-grid input,.cf-advanced-filters .cf-filter-grid select { min-height:42px; font-size:16px; }
+.cf-tag-select { min-height:120px; }
+.cf-filter-meta { margin:10px 0; min-height:36px; font-size:14px; }
+.cf-offline-bulk-toolbar { display:flex; justify-content:flex-end; margin:8px 0; }
+.cf-offline-bulk-toolbar[hidden],.cf-submission-status[hidden] { display:none; }
+.cf-offline-bulk-toolbar button { min-height:40px; padding:8px 12px; border:1px solid var(--comp-border); border-radius:8px; background:var(--comp-panel); color:var(--comp-ink); font-size:14px; cursor:pointer; }
+.cf-curation-guide { display:none; }
+@media (max-width:650px) {
+  .cf-explorer { padding:12px; }
+  .cf-quick-toolbar { grid-template-columns:minmax(0,1fr) 135px; gap:8px; }
+  .cf-status-tabs { margin-inline:-2px; }
+  .cf-filter-meta { align-items:center; }
+}
+@media (max-width:380px) {
+  .cf-quick-toolbar { grid-template-columns:1fr; }
+}
