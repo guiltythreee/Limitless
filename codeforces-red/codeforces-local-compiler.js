@@ -154,7 +154,10 @@
           let stderr = data.stderr || "";
           if (status === "Compilation Error") {
             compileOutput = (plainLog + (data.message || "")).trim();
-            if (/ext\/|extc\+\+|_Find_(first|next)|__gnu_(pbds|cxx)/.test(compileOutput)) {
+            // The log echoes the compiler command, whose -I/work/ext/pb_ds path
+            // would match on every failure, so look only at the error lines.
+            const errors = compileOutput.split("\n").filter(line => line.includes("error:")).join("\n");
+            if (/ext\/|extc\+\+|_Find_(first|next)|__gnu_(pbds|cxx)/.test(errors)) {
               compileOutput += "\n\nThis uses a GCC-only library (rope, _Find_first, PBDS hash tables and similar; ordered_set does work). The offline compiler cannot build it, but Codeforces G++ can.";
             }
           } else if (status === "Runtime Error") {
