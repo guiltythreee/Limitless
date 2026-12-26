@@ -172,7 +172,7 @@ is that \(\widetilde S\) is a true \(Q\)-martingale on the interval; uniform int
 
 Let \(S\) be an \(\mathbb R^d\)-valued semimartingale on the time interval \([0,\infty)\). An \(a\)-admissible predictable strategy \(H\) is \(S\)-integrable, has \(H_0=0\), satisfies
 \[
-(H\cdot S)_t\ge -a\quad\text{for all }t,
+(H\cdot S)_t> -a\quad\text{for all }t,
 \]
 and has an almost-sure terminal limit \((H\cdot S)_\infty\). A strategy is admissible if it is \(a\)-admissible for some finite \(a\). Define
 \[
@@ -244,3 +244,14 @@ Completeness means every claim in a specified claim space can be replicated by a
 - The continuous-time FTAP is stated with its semimartingale, admissibility, sigma-martingale and local-boundedness distinctions; its full proof remains outside this solution audit.
 - Local-martingale versus true-martingale pricing requirements are kept separate.
 - No external text, exercises, solutions, code or figures are copied.
+
+
+## FTAP admissibility-convention source check
+
+The strategy convention is now written as
+\[
+(H\cdot S)_t>-a\quad\text{for every }t\ge0,
+\]
+with \(H_0=0\), predictable \(S\)-integrability, and an almost-sure terminal limit. This strict lower-bound convention matches the Delbaen–Schachermayer admissibility formulation reproduced in their later joint paper. Since the admissible class takes the union over all finite \(a\), using \(\ge-a\) instead gives the same union of strategies after increasing the bound (a process bounded below by \(-a\) is strictly above \(-(a+1)\)). The \(L^\infty\)-norm closure convention for NFLVR and the infinite-horizon terminal-gain setup are retained.
+
+The authors' 1998 paper, Main Theorem 1.1, states the general semimartingale result with an equivalent sigma-martingale measure and explicitly says that local boundedness allows the local-martingale formulation. It also gives an example showing why the sigma-martingale distinction is necessary without local boundedness. The 1994 publication record is confirmed as *Mathematische Annalen* 300 (1994), no. 2, pp. 463–520. The original 1994 full text was not directly available in the inspected source set, so no unverified theorem number or page-level pinpoint is asserted here.
