@@ -117,7 +117,7 @@ export default function SemesterFourCourseClient({ courseCode }: { courseCode: s
                 <div className="semester-eyebrow">{course.code} · PROGRAMME CORE</div>
                 <h1>{course.title}</h1>
                 <p>Follow the lessons in sequence or open a topic directly.</p>
-                <p className="semester-four-note" role="note">{SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE}</p>
+                <p className="semester-four-scope-note" role="note">{SEMESTER_FOUR_CURRICULUM_SCOPE_NOTE}</p>
               </div>
               <div className="semester-title-symbol">⚗</div>
             </div>
