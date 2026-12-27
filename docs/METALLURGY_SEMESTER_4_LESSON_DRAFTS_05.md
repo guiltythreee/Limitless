@@ -42,6 +42,12 @@ The Sherwood number is the mass-transfer analogue of the Nusselt number. Correla
 
 Diffusion controls processes such as carburising, decarburising, homogenisation, oxidation, reduction and solute redistribution during solidification. A diffusion calculation should identify the species, phase, temperature, boundary condition, diffusion distance and time. The diffusion coefficient can vary by orders of magnitude with temperature, so quoting a value without its temperature and phase is incomplete.
 
+When a species diffuses through a moving mixture, total molar flux includes both molecular diffusion and bulk motion. For a binary mixture, `N_A=J_A+y_A(N_A+N_B)`; equimolar counterdiffusion has `N_A+N_B=0`, while diffusion of A through stagnant B has `N_B=0` and a non-zero bulk-flow contribution. The driving force for a finite concentration change may be expressed using a logarithmic mean concentration difference, `ΔC_lm=(ΔC_1−ΔC_2)/ln(ΔC_1/ΔC_2)`, when the end differences are positive and the chosen film model justifies it.
+
+In very small pores, the molecular mean free path can become comparable to pore radius and molecule–wall collisions dominate. This is Knudsen diffusion. For a cylindrical pore of radius `r_p`, `D_K=(2/3)r_p√(8RT/(πM_A))`; when molecular and Knudsen resistances act in series, a common Bosanquet approximation is `1/D_eff=1/D_AB+1/D_K`. Use consistent SI units and distinguish pore diffusivity from effective diffusivity in a tortuous porous solid.
+
+Many metallurgical separations are staged. In a counter-current leaching or extraction cascade, fresh solvent contacts the most depleted solid/raffinate while the richest feed contacts the most loaded solvent, maintaining a driving force along the equipment. An ideal-stage calculation combines an equilibrium relation with an operating line; the number of theoretical stages is found by stepping between the two relations (the graphical McCabe–Thiele construction for suitable systems). Real stages have finite efficiency, so theoretical stage count is not automatically the number of physical vessels.
+
 At a gas–liquid or liquid–solid interface, chemical reaction and transport may occur in series. A reaction can be fast while the overall rate is limited by transport to the interface; alternatively, slow surface kinetics may dominate. In casting, solute is redistributed by both diffusion and fluid flow. The appropriate model depends on whether the liquid is mixed, whether the solid can back-diffuse, and how quickly the interface advances.
 
 ### Formula sheet
@@ -53,6 +59,10 @@ At a gas–liquid or liquid–solid interface, chemical reaction and transport m
 - Convective mass transfer: `N_A=k_c(C_{A,s}-C_{A,b})`.
 - Sherwood number: `Sh=k_cL_c/D_{AB}`.
 - Schmidt number: `Sc=μ/(ρD_{AB})`.
+- Binary total molar flux: `N_A=J_A+y_A(N_A+N_B)`.
+- Logarithmic mean concentration difference: `ΔC_lm=(ΔC_1−ΔC_2)/ln(ΔC_1/ΔC_2)`.
+- Knudsen diffusivity: `D_K=(2/3)r_p√(8RT/(πM_A))`.
+- Bosanquet approximation: `1/D_eff=1/D_AB+1/D_K`.
 
 ### Worked example 1 — Steady diffusion through a solid layer
 
